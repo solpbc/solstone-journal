@@ -44,14 +44,17 @@ pub fn routes_with_talent_roots(
         .route("/app/stats/background", get(assets::background))
         .route(
             "/app/stats/api/stats",
-            get(move |locale: Option<Extension<ResponseLocale>>| {
-                stats_data(
-                    response_locale(locale),
-                    stats_root.clone(),
-                    stats_clock.clone(),
-                    talent_roots.clone(),
-                )
-            }),
+            get(
+                move |query: Query<StatsQuery>, locale: Option<Extension<ResponseLocale>>| {
+                    stats_data(
+                        response_locale(locale),
+                        stats_root.clone(),
+                        stats_clock.clone(),
+                        talent_roots.clone(),
+                        query.view.as_deref() == Some("dashboard"),
+                    )
+                },
+            ),
         )
         .route(
             "/app/stats/api/usage",
@@ -78,6 +81,11 @@ pub fn routes_with_talent_roots(
                 },
             ),
         )
+}
+
+#[derive(Deserialize)]
+struct StatsQuery {
+    view: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -153,11 +161,34 @@ async fn month_stats(
     .await
 }
 
+fn read_dashboard(root: &Path) -> Option<Value> {
+    let path = root.join("stats-dashboard.json");
+    let metadata = std::fs::symlink_metadata(&path).ok()?;
+    if !metadata.is_file() {
+        return None;
+    }
+    let bytes = solstone_core_journal_io::read_regular_file_capped(&path, metadata.len()).ok()?;
+    let value: Value = serde_json::from_slice(&bytes).ok()?;
+    (value["schema_version"].as_u64() == Some(10)
+        && value["days"].is_object()
+        && value["day_count"].is_u64()
+        && value["totals"].is_object()
+        && value["tokens"].is_object()
+        && value["talents"].is_object()
+        && value["facets"].is_object()
+        && value["heatmap"].is_array()
+        && value["generated_at"]
+            .as_str()
+            .is_some_and(|s| s.parse::<jiff::Timestamp>().is_ok()))
+    .then_some(value)
+}
+
 async fn stats_data(
     locale: &'static str,
     root: PathBuf,
     clock: Clock,
     talent_roots: Option<(PathBuf, PathBuf)>,
+    dashboard: bool,
 ) -> axum::response::Response {
     spawn_blocking_response(OwnerReadRole::StatsData, move || {
         let utc_now = clock.now();
@@ -168,7 +199,12 @@ async fn stats_data(
                 return StatsError::StatsRead.response(locale);
             }
         };
-        if path.is_file() {
+        // Existing journals can serve their last completed full report until the
+        // first dashboard publication. Neither path walks chronicle on a read.
+        let compact = if dashboard { read_dashboard(&root) } else { None };
+        if let Some(compact) = compact {
+            response["stats"] = compact;
+        } else if path.is_file() {
             let text = match solstone_core_journal_io::read_text(&path, String::new()) {
                 Ok(text) => text,
                 Err(_) => {
@@ -194,9 +230,27 @@ async fn stats_data(
             response["stats"] = stats;
         }
 
-        let gen_at = response["stats"]
-            .get("generated_at")
-            .and_then(Value::as_str);
+        // A health publication can be newer than the chart observations.
+        // Keep its age with the verdict and the chart time with the charts.
+        let mut health = if dashboard {
+            solstone_core_system_health::read_health_observation(&root).ok()
+        } else {
+            None
+        };
+        let gen_at = if dashboard {
+            if let Some(obj) = response["stats"].as_object_mut() {
+                if let Some(backlog) = health.as_mut().and_then(|value| value.get_mut("backlog")) {
+                    obj.insert("backlog".to_owned(), backlog.take());
+                } else {
+                    obj.remove("backlog");
+                }
+            }
+            health.as_ref()
+                .and_then(|value| value.get("generated_at"))
+                .and_then(Value::as_str)
+        } else {
+            response["stats"].get("generated_at").and_then(Value::as_str)
+        };
         let bl_obj = response["stats"].get("backlog").and_then(Value::as_object);
         let zone = solstone_core_journal_config::owner_zone(&root);
         let owner_local = utc_now.to_zoned_datetime(zone).datetime();
@@ -245,6 +299,9 @@ async fn stats_data(
         // admin terminal wherever it asks the owner to run one.
         if cfg!(target_os = "macos") {
             response["admin_terminal"] = json!(true);
+        }
+        if dashboard {
+            return (StatusCode::OK, Json(response)).into_response();
         }
         let Some((talent_root, apps_root)) = talent_roots.or_else(|| {
             std::env::current_exe()

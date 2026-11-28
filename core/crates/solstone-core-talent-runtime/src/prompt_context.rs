@@ -9,7 +9,9 @@ use std::path::Path;
 
 use jiff::civil::Date;
 use serde_json::{Map, Value};
-use solstone_core_format::segment::segment_start_and_end_seconds;
+use solstone_core_format::segment::{
+    activity_segment_bounds as segment_bounds, estimate_duration_minutes,
+};
 use solstone_core_system_health::find_segment_dir;
 
 pub(crate) fn build(
@@ -182,13 +184,6 @@ fn format_day(day: &str) -> String {
         .unwrap_or_else(|| day.to_owned())
 }
 
-fn segment_bounds(segment: &str) -> Option<(u64, u64)> {
-    let (start, end) = segment_start_and_end_seconds(segment)?;
-    let start =
-        u64::from(start.hour) * 3_600 + u64::from(start.minute) * 60 + u64::from(start.second);
-    Some((start, end))
-}
-
 fn formatted_segment_times(segment: &str) -> Option<(String, String)> {
     let (start, end) = segment_bounds(segment)?;
     Some((format_time(start), format_time(end)))
@@ -204,15 +199,6 @@ fn format_time(seconds: u64) -> String {
         _ => (hour - 12, "PM"),
     };
     format!("{hour}:{minute:02} {meridiem}")
-}
-
-fn estimate_duration_minutes(segments: &[String]) -> u64 {
-    let seconds = segments
-        .iter()
-        .filter_map(|segment| segment_bounds(segment))
-        .map(|(start, end)| end.saturating_sub(start))
-        .sum::<u64>();
-    (seconds / 60).max(1)
 }
 
 /// The owner's correction as a talent reads it last, when one stands.

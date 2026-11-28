@@ -131,6 +131,24 @@ pub fn segment_start_and_end_seconds(value: &str) -> Option<(SegmentTimes, u64)>
     ))
 }
 
+/// Wall-clock bounds used to display and total activity segments on their journal day.
+pub fn activity_segment_bounds(segment: &str) -> Option<(u64, u64)> {
+    let (start, end) = segment_start_and_end_seconds(segment)?;
+    let start =
+        u64::from(start.hour) * 3_600 + u64::from(start.minute) * 60 + u64::from(start.second);
+    Some((start, end))
+}
+
+/// Estimated whole minutes of an activity, with a one-minute minimum.
+pub fn estimate_duration_minutes(segments: &[String]) -> u64 {
+    let seconds: u64 = segments
+        .iter()
+        .filter_map(|s| activity_segment_bounds(s))
+        .map(|(start, end)| end - start)
+        .sum();
+    (seconds / 60).max(1)
+}
+
 pub fn time_bucket(rel: &str) -> String {
     segment_parse(rel)
         .map(|times| hour_bucket(u32::from(times.hour)))

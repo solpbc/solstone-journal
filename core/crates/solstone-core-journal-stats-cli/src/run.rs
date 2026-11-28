@@ -121,6 +121,27 @@ fn run_cli_with_admission<W: DayCacheWriter>(
         }
     };
 
+    if options.health_only {
+        let admit = || checkpoint.map_or(Ok(()), |check| check());
+        return match crate::update_health_observation_checked(
+            journal_root,
+            now,
+            system_talent_root,
+            apps_root,
+            &admit,
+        ) {
+            Ok(()) => CliRun {
+                stdout: String::new(),
+                stderr: String::new(),
+                exit_code: 0,
+            },
+            Err(error) => CliRun {
+                stdout: String::new(),
+                stderr: format!("{error}\n"),
+                exit_code: 1,
+            },
+        };
+    }
     match run(
         journal_root,
         now,
@@ -131,9 +152,16 @@ fn run_cli_with_admission<W: DayCacheWriter>(
         document_writer,
         cache_writer,
         options.debug,
+        options.maintenance,
+        options.scheduled,
         checkpoint,
     ) {
-        Ok((day_count, diagnostics)) => {
+        Ok(None) => CliRun {
+            stdout: String::new(),
+            stderr: String::new(),
+            exit_code: 0,
+        },
+        Ok(Some((day_count, diagnostics))) => {
             let path = format!("{}/stats.json", journal_root.display());
             let mut stderr = String::new();
             if options.verbose {
@@ -179,8 +207,10 @@ fn run<W: DayCacheWriter>(
     document_writer: &dyn DocumentWriter,
     cache_writer: &W,
     debug: bool,
+    maintenance: bool,
+    scheduled: bool,
     checkpoint: Option<&dyn Fn() -> Result<(), String>>,
-) -> Result<(usize, Vec<String>), String> {
+) -> Result<Option<(usize, Vec<String>)>, String> {
     let admit = || checkpoint.map_or(Ok(()), |checkpoint| checkpoint());
     admit()?;
     // Daily processing and a scheduled summary can overlap. Hold the same
@@ -208,6 +238,13 @@ fn run<W: DayCacheWriter>(
     let checkpoint = Some(&checked as &dyn Fn() -> Result<(), String>);
     let admit = || checked();
     admit()?;
+    // The supervisor may have queued this before a manual or mobile refresh
+    // completed. Re-evaluate after admitting the single writer.
+    if maintenance && !crate::historical_refresh::full_maintenance_due(journal_root, now)? {
+        return Ok(None);
+    }
+    let claimed =
+        crate::historical_refresh::claim_refresh(journal_root, now, maintenance, &checked)?;
     let days = solstone_core_journal_io::day_dirs(journal_root)
         .map_err(|error| copy::display("journal.cli.stats.enumerate", [("error", &error)]))?;
     let mut days = days.into_iter().collect::<Vec<_>>();
@@ -222,28 +259,74 @@ fn run<W: DayCacheWriter>(
     // scanned.  Their failure is a property of the journal's configuration,
     // not of whichever day happened to sort first, and it must not be reported
     // against a day or contained as if that day were damaged.
-    solstone_core_system::daily_coverage::daily_configs(
-        journal_root,
-        system_talent_root,
-        apps_root,
-    )
-    // ⛔ Not "talent" -- this string reaches an owner. `run_cli` puts a failed
-    // `run` straight onto stderr, and `journal journal-stats` is a command the
-    // doctor's own fix line now tells owners to run, so a bare "talent" here is
-    // an owner-facing vocabulary defect.
-    // ⚠ `{message}` is still an upstream `String` and is NOT bounded for
-    // vocabulary.
-    .map_err(|message| copy::strings("journal.cli.stats.configuration", [("error", &message)]))?;
+    let today = solstone_core_system::daily_coverage::local_day(journal_root, now);
+    let mut pass =
+        crate::refresh::SourcePass::load(journal_root, system_talent_root, apps_root, &today)
+            .map_err(|err| {
+                copy::strings(
+                    "journal.cli.stats.configuration",
+                    [("error", &err.to_string())],
+                )
+            })?;
+    let mut caches = BTreeMap::new();
+    let mut migrate = std::collections::BTreeSet::new();
+    // A background upgrade keeps serving the previous report while it rebuilds
+    // a bounded number of incompatible or absent contributions per pass.
+    let upgrade = (maintenance || scheduled)
+        && use_cache
+        && days.len() > crate::refresh::SWEEP_DAYS
+        && crate::historical_refresh::usable_saved_report(journal_root, now);
+    if use_cache {
+        for (day, dir) in &days {
+            admit()?;
+            let cached = crate::cache::read_day_cache(&dir.join("stats.json"));
+            if upgrade
+                && cached
+                    .as_ref()
+                    .and_then(|s| s.input_revision)
+                    .is_none_or(|r| r.configuration != pass.configuration)
+                && crate::cache::unreadable_checked_at(dir).is_none()
+            {
+                migrate.insert(day.clone());
+            }
+            if let Some(scan) = cached
+                && scan.input_revision.is_some()
+            {
+                caches.insert(day.clone(), scan);
+            }
+        }
+    }
+    use crate::historical_refresh::Claim;
+    let (rotation, more_evidence) = if maintenance || scheduled {
+        crate::refresh::oldest(&caches, now)
+    } else {
+        Default::default()
+    };
+    // A quiet historical sweep can checkpoint just its selected days. Keep
+    // the previous completed observations until the sweep can finish.
+    let evidence_slice =
+        more_evidence && upgrade && claimed == Claim::EvidenceOnly && migrate.is_empty();
+    days.reverse();
+    if evidence_slice {
+        days.sort_by_key(|(day, _)| !rotation.contains(day));
+    }
+    let mut slice_progress = evidence_slice;
+    let warming = migrate.len() > crate::refresh::SWEEP_DAYS;
+    if warming {
+        days.sort_by_key(|(day, _)| !migrate.contains(day));
+    }
+    let mut warmed = 0;
+    let mut evidence_at = now;
     let mut scans = BTreeMap::new();
     let mut diagnostics = Vec::new();
     let mut evidence_unreadable_days = Vec::new();
-    // Each day publishes its own cache as it is scanned, so a run cut short by
-    // its phase budget leaves the days it reached warm and the next run starts
-    // further along.  ⚠ Before containment the loop aborted on the first
-    // damaged day, so a full cold walk of a large corpus has never been
-    // exercised; it converges across runs rather than in one.
-    for (day, _) in days {
+    // Publish each contribution as it finishes so an interrupted migration can resume.
+    for (index, (day, _)) in days.into_iter().enumerate() {
         admit()?;
+        if slice_progress && index == rotation.len() {
+            crate::historical_refresh::record_publication(journal_root, &checked)?;
+            return Ok(None);
+        }
         // One day's damaged bytes cannot discard every other day's statistics.
         // A day that cannot be scanned contributes nothing and is named with
         // its cause.  A failure caused by the day's content is remembered
@@ -264,25 +347,67 @@ fn run<W: DayCacheWriter>(
             },
             use_cache,
             checkpoint,
+            &mut pass,
+            caches.remove(&day),
+            rotation.contains(&day) || (evidence_slice && !slice_progress),
         );
         // Stop/root loss is not damaged evidence and cannot make a successful
         // final document, even when an optional cache publication soft-fails.
         admit()?;
         match outcome {
             Ok(outcome) => {
+                if matches!(outcome.cache_status, CacheStatus::SaveFailed { .. }) {
+                    // If per-day progress cannot be saved, finish and publish
+                    // an observed full sweep rather than retry the same slice forever.
+                    slice_progress = false;
+                }
+                if warming && migrate.contains(&day) && outcome.cache_status == CacheStatus::Saved {
+                    warmed += 1;
+                    if warmed == crate::refresh::SWEEP_DAYS {
+                        // Retain the work claim. A restart or the next quarter-hour tick
+                        // resumes using the contributions already published. Unsavable
+                        // caches cannot hold the report hostage.
+                        return Ok(None);
+                    }
+                }
                 if debug && let CacheStatus::SaveFailed { message } = &outcome.cache_status {
                     diagnostics.push(copy::strings(
                         "journal.cli.stats.day.cache",
                         [("day", &day), ("error", message)],
                     ));
                 }
+                if let Some(coverage) = &outcome.scan.daily_coverage
+                    && let Ok(observed) = Timestamp::from_millisecond(coverage.as_of_ms)
+                    && matches!(outcome.cache_status, CacheStatus::Hit)
+                {
+                    evidence_at = evidence_at.min(observed);
+                }
                 scans.insert(day, outcome.scan);
             }
-            Err(error) => evidence_unreadable_days.push(UnreadableDay {
-                day: day.clone(),
-                cause: error.to_string(),
-                cause_copy: error.stored_cause(),
-            }),
+            Err(error) => {
+                if slice_progress
+                    && crate::cache::unreadable_checked_at(
+                        &journal_root.join("chronicle").join(&day),
+                    )
+                    .is_none()
+                {
+                    slice_progress = false;
+                }
+                if matches!(
+                    error,
+                    crate::JournalStatsError::Remembered { .. }
+                        | crate::JournalStatsError::UnchangedUnreadable(_)
+                ) && let Some(observed) =
+                    crate::cache::unreadable_checked_at(&journal_root.join("chronicle").join(&day))
+                {
+                    evidence_at = evidence_at.min(observed);
+                }
+                evidence_unreadable_days.push(UnreadableDay {
+                    day: day.clone(),
+                    cause: error.to_string(),
+                    cause_copy: error.stored_cause(),
+                });
+            }
         }
     }
 
@@ -291,9 +416,16 @@ fn run<W: DayCacheWriter>(
         .unwrap_or_else(|_| degraded_backlog_view());
     admit()?;
     let tokens =
-        scan_tokens_with_checkpoint(journal_root, now, use_cache, &mut diagnostics, checkpoint);
+        scan_tokens_with_checkpoint(journal_root, now, use_cache, &mut diagnostics, checkpoint)?;
     admit()?;
-    let document = assemble_document(&scans, tokens, backlog, now, evidence_unreadable_days);
+    evidence_unreadable_days.sort_by(|left, right| left.day.cmp(&right.day));
+    let document = assemble_document(
+        &scans,
+        tokens,
+        backlog,
+        evidence_at,
+        evidence_unreadable_days,
+    );
     document.validate().map_err(|error| {
         copy::strings(
             "journal.cli.stats.validate",
@@ -315,10 +447,43 @@ fn run<W: DayCacheWriter>(
             [("error", &error.render(copy::cli_locale()))],
         )
     })?;
+    let observed = solstone_core_time::rfc3339(
+        now,
+        jiff::tz::Offset::UTC,
+        solstone_core_time::Precision::Micros,
+        false,
+    );
+    use solstone_core_system_health::{
+        EVIDENCE_OBSERVATION_FILE, EvidenceObservation, HEALTH_OBSERVATION_FILE, HealthObservation,
+    };
+    // Commit derived views only after the compatibility report succeeds.
+    let disk_measured_at = scans.values().filter_map(|day| day.disk_measured_at).min();
+    let publish =
+        |name: &str| crate::publication::StatsPublication::open(&journal_root.join(name), &checked);
+    (|| -> Result<(), crate::JournalStatsError> {
+        publish(HEALTH_OBSERVATION_FILE)?.json(
+            &HealthObservation::new(&observed, &document.backlog),
+            &checked,
+        )?;
+        publish(EVIDENCE_OBSERVATION_FILE)?.json(
+            &EvidenceObservation::new(
+                &document.generated_at,
+                &document.evidence_unreadable_days,
+                &document.segment_fold_failed_days,
+            ),
+            &checked,
+        )?;
+        publish("stats-dashboard.json")?
+            .json(&document.dashboard(&observed, disk_measured_at), &checked)
+    })()
+    .map_err(|error| error.render(copy::cli_locale()))?;
     if !debug {
         diagnostics.clear();
     }
-    Ok((document.day_count, diagnostics))
+    if claimed != Claim::None {
+        crate::historical_refresh::record_publication(journal_root, &checked)?;
+    }
+    Ok(Some((document.day_count, diagnostics)))
 }
 
 fn success(stdout: String) -> CliRun {

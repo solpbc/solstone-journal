@@ -525,6 +525,8 @@ function statsAnswer(overrides = {}) {
   });
   const stats = {
     schema_version: 10,
+    day_count: 120,
+    disk_measured_at: '2026-11-13T08:00:00Z',
     generated_at: '2026-11-14T10:00:00Z',
     days,
     totals: { total_transcript_duration: 21600, total_percept_duration: 5400, day_bytes: 6144, transcript_sessions: 4, pending_segments: 1, segments_pending_think: 0 },
@@ -571,7 +573,6 @@ function journal(overrides = {}) {
     switch (key) {
       case 'GET /app/stats/api/stats': return statsAnswer();
       case 'GET /app/stats/api/usage': return usageAnswer(u.searchParams.get('day'));
-      case 'GET /app/stats/api/index': return { coverage: [[YESTERDAY, TODAY]], months: {} };
       case 'POST /app/health/api/reprocess': return { status: 'queued' };
       default: return {};
     }
@@ -811,7 +812,7 @@ function goneViewUntouched(root, outcome) {
   assert.ok(pressed.getAttribute('aria-busy') === 'true', `${outcome}: the gone view is left as it was`);
 }
 
-const isStats = (call) => call.url === '/app/stats/api/stats';
+const isStats = (call) => call.url === '/app/stats/api/stats?view=dashboard';
 const isWrite = (call) => call.method === 'POST' && call.url === '/app/health/api/reprocess';
 const GONE = ['Dashboard', 'BACKLOG_COPY', 'mountStats', 'render', 'load', 'reportStatsReady', 'requestBacklogReprocess', 'renderBacklog', 'select', 'renderRollup'];
 
@@ -826,7 +827,7 @@ module.exports = async function statsContractCases(crateDir) {
 
   await test('the fragment is a contract view with its first read, no inline script and no handler naming a global', async () => {
     assert.ok(workspace.includes('<!-- view-contract -->'));
-    assert.ok(workspace.includes('<!-- first-read: /app/stats/ -> /app/stats/api/stats -->'));
+    assert.ok(workspace.includes('<!-- first-read: /app/stats/ -> /app/stats/api/stats?view=dashboard -->'));
     assert.ok(!/\son[a-z]+="/.test(workspace), 'no inline handler attribute');
     assert.ok(!/<script>/.test(workspace), 'no inline script');
     const order = [...workspace.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
@@ -853,19 +854,38 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(p.byId('mainContent').style.display === 'none', 'nothing drawn');
   });
 
-  await test('a mount reads stats, the day and the coverage, draws, and reports ready once', async () => {
+  await test('a mount reads the compact charts and selected day without walking token history', async () => {
     const p = await boot(env);
-    assert.ok(p.reads('/app/stats/api/stats').length === 1, 'stats asked once');
-    assert.ok(p.reads('/app/stats/api/stats')[0].kind === 'fetch', 'through the store\'s fetch, so the early read is adopted');
+    assert.ok(p.reads('/app/stats/api/stats?view=dashboard').length === 1, 'stats asked once');
+    assert.ok(p.reads('/app/stats/api/stats?view=dashboard')[0].kind === 'fetch', 'through the store\'s fetch, so the early read is adopted');
     assert.ok(p.reads(`/app/stats/api/usage?day=${TODAY}`).length === 1, 'today\'s usage');
-    assert.ok(p.reads('/app/stats/api/index').length === 1, 'coverage');
+    assert.ok(p.reads('/app/stats/api/index').length === 0, 'no corpus-wide token read');
     assert.ok(p.byId('mainContent').style.display === 'block', 'drawn');
     assert.ok(p.qa('.stat-card').length === 5, 'five tiles');
+    assert.strictEqual(p.qa('.stat-card .stat-value')[0].textContent, '120', 'lifetime day count includes days outside the chart');
+    assert.strictEqual(p.q('.stat-card time').getAttribute('datetime'), '2026-11-13T08:00:00Z', 'disk shows its own observation time');
     assert.ok(p.qa('[data-backlog-flavor]').length === 4, 'two backlog days, two actions each');
     assert.ok(p.qa('.token-rollup__bar').length === 2, 'the rollup reached the card');
     assert.ok(p.find('button', 'refresh')?.isConnected === true, 'refresh is drawn');
     assert.deepStrictEqual(p.ready, ['content']);
     assert.ok(p.errors.length === 0, 'no error logged');
+  });
+
+  await test('an unreadable selected day hides prior details and another selection recovers', async () => {
+    const p = await boot(env);
+    const yesterday = p.q(`[data-tokens-day="${YESTERDAY}"]`);
+    p.statuses.push([call => call.url === `/app/stats/api/usage?day=${YESTERDAY}`, 503]);
+    p.press(yesterday);
+    await settle();
+    assert.strictEqual(p.byId('tokens').dataset.tokenCardState, 'usage-error');
+    assert.ok(p.q('.token-detail').hidden);
+    assert.ok(p.byId('tokenCardStatus').textContent.length > 0);
+    assert.strictEqual(yesterday.getAttribute('aria-pressed'), 'true');
+    assert.strictEqual(p.reads('/app/stats/api/index').length, 0);
+    p.press(p.q(`[data-tokens-day="${TODAY}"]`));
+    await settle();
+    assert.strictEqual(p.byId('tokens').dataset.tokenCardState, 'ready');
+    assert.ok(!p.q('.token-detail').hidden);
   });
 
   await test('dispose leaves no listener, timer, read, global or day control, and stats mounts again in the same page', async () => {
@@ -875,7 +895,7 @@ module.exports = async function statsContractCases(crateDir) {
     const listeners = listenerCounts(p);
     for (let round = 0; round < 2; round += 1) {
       p.place();
-      p.holds.push((call) => call.url.startsWith('/app/stats/api/index'));
+      p.holds.push((call) => call.url.startsWith('/app/stats/api/usage'));
       await p.mount();
       assert.ok(p.qa('#statsDateNav [data-date-nav-prev]').length === 1, `round ${round}: the day control is drawn`);
       assert.ok(p.qa('.stat-card').length === 5, `round ${round}: drawn`);
@@ -899,7 +919,7 @@ module.exports = async function statsContractCases(crateDir) {
   });
 
   await test('a read out when stats goes is cut, and its late answer draws nothing and reloads nothing', async () => {
-    for (const [name, test] of [['stats', isStats], ['usage', (c) => c.url.startsWith('/app/stats/api/usage')], ['index', (c) => c.url.startsWith('/app/stats/api/index')]]) {
+    for (const [name, test] of [['stats', isStats], ['usage', (c) => c.url.startsWith('/app/stats/api/usage')]]) {
       const p = makePage(env);
       p.loadScripts();
       p.place();
@@ -1013,7 +1033,7 @@ module.exports = async function statsContractCases(crateDir) {
     p.loadScripts();
     p.leave();
     await p.arrive();
-    const stats = () => p.reads('/app/stats/api/stats').length;
+    const stats = () => p.reads('/app/stats/api/stats?view=dashboard').length;
     // refresh
     const s0 = stats();
     p.press(p.find('button', 'refresh'));
@@ -1151,7 +1171,7 @@ module.exports = async function statsContractCases(crateDir) {
     await settle();
     assert.ok(refresh.getAttribute('aria-busy') === 'true' && !refresh.disabled, 'busy, not disabled');
     p.press(refresh);
-    assert.ok(p.reads('/app/stats/api/stats').length === 2, 'a press while busy asks nothing');
+    assert.ok(p.reads('/app/stats/api/stats?view=dashboard').length === 2, 'a press while busy asks nothing');
     const grid = p.q('.stat-card');
     answerHeld(p, isStats, statsAnswer({ totals: { total_transcript_duration: 36000, total_percept_duration: 5400, day_bytes: 6144, transcript_sessions: 5, pending_segments: 0, segments_pending_think: 0 } }));
     await settle();

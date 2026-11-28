@@ -6,7 +6,8 @@
 use std::{collections::BTreeMap, fs, path::Path};
 
 use serde_json::Value;
-use solstone_core_format::segment::segment_parse;
+use solstone_core_format::segment::activity_segment_bounds as segment_bounds;
+pub use solstone_core_format::segment::estimate_duration_minutes;
 
 use crate::{
     error::JournalStatsError,
@@ -125,23 +126,6 @@ pub(crate) fn facet_names(journal_root: &Path) -> Result<Vec<String>, JournalSta
     }
     names.sort();
     Ok(names)
-}
-
-pub fn estimate_duration_minutes(segments: &[String]) -> u64 {
-    let seconds: u64 = segments
-        .iter()
-        .filter_map(|segment| segment_bounds(segment).map(|(start, end)| end - start))
-        .sum();
-    (seconds / 60).max(1)
-}
-
-fn segment_bounds(segment: &str) -> Option<(u64, u64)> {
-    let start = segment_parse(segment)?;
-    let (_, duration) = segment.split_once('_')?;
-    let duration = duration.parse::<u64>().ok()?;
-    let start =
-        u64::from(start.hour) * 3_600 + u64::from(start.minute) * 60 + u64::from(start.second);
-    Some((start, start.saturating_add(duration).min(86_399)))
 }
 
 fn add_heatmap_range(hours: &mut BTreeMap<u8, f64>, start: u64, end: u64) {

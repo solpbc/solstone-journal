@@ -8,6 +8,9 @@ pub(crate) struct Options {
     pub(crate) use_cache: bool,
     pub(crate) verbose: bool,
     pub(crate) debug: bool,
+    pub(crate) maintenance: bool,
+    pub(crate) health_only: bool,
+    pub(crate) scheduled: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -29,7 +32,13 @@ pub(crate) fn parse(args: &[OsString]) -> Result<ParseResult, String> {
         ..Options::default()
     };
     for argument in args {
-        if argument == OsStr::new("--no-cache") {
+        if argument == OsStr::new("--refresh-if-due") {
+            options.maintenance = true;
+        } else if argument == OsStr::new("--scheduled-report") {
+            options.scheduled = true;
+        } else if argument == OsStr::new("--refresh-health") {
+            options.health_only = true;
+        } else if argument == OsStr::new("--no-cache") {
             options.use_cache = false;
         } else if argument == OsStr::new("-v") || argument == OsStr::new("--verbose") {
             options.verbose = true;

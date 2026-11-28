@@ -224,6 +224,25 @@ fn run_with_phase_process(
     // night).  Any doubt counts as work.
     let day_had_work = !lifecycle_blockers.is_empty() || force_all_repairs;
     let daily_did_work = std::cell::Cell::new(false);
+    let report_ready = std::cell::OnceCell::new();
+    let historical_stats = || {
+        *report_ready.get_or_init(|| {
+            if !args.batch_historical_stats || !args.daily_only {
+                return None;
+            }
+            let now = Timestamp::now();
+            let today = now
+                .to_zoned_datetime(solstone_core_journal_config::owner_zone(&context.journal))
+                .date();
+            let yesterday = solstone_core_time::day_key(today - jiff::Span::new().days(1));
+            (context.day < yesterday).then(|| {
+                solstone_core_journal_stats_cli::historical_refresh::usable_saved_report(
+                    &context.journal,
+                    now,
+                )
+            })
+        })
+    };
     let halted = std::cell::Cell::new(false);
     // A resumed rebuild sealed its segment phase in an earlier run.
     let rebuild_sealed = std::cell::Cell::new(args.daily_only);
@@ -526,6 +545,15 @@ fn run_with_phase_process(
                         halted.set(true);
                         return failed_phase("journal_stats", "thinking cancelled");
                     }
+                    if historical_stats() == Some(true) {
+                        let pending = solstone_core_journal_stats_cli::historical_refresh::record_pending_refresh(
+                            &context.journal, Timestamp::now(), &|| context.checkpoint(),
+                        );
+                        match pending {
+                            Ok(()) => return skipped_phase("journal_stats", "refresh_scheduled"),
+                            Err(error) => log::warn!("could not queue statistics refresh: {error}"),
+                        }
+                    }
                     let command = journal_command(&["journal-stats"]);
                     let result = run_process_phase(
                         phase_process,
@@ -547,6 +575,9 @@ fn run_with_phase_process(
                 &segment_outcome.borrow(),
                 context.rebuild.is_some() && !rebuild_sealed.get(),
             ),
+            // The journal's first usable observation still needs a real scan,
+            // including a scheduled historical day with nothing new to write.
+            "journal_stats" if historical_stats() == Some(false) => None,
             "indexer" | "journal_stats" if !day_had_work && !daily_did_work.get() => {
                 Some(SKIP_NOTHING_CHANGED)
             }
@@ -3180,6 +3211,90 @@ mod tests {
             ]
         );
         assert_eq!(marker_generation(journal.path()), Some(0));
+    }
+
+    #[test]
+    fn historical_stats_lifecycle_selects_trailing_or_inline_from_real_daily_work() {
+        for (label, yesterday, automatic, work, saved, expected, dirty) in [
+            ("automatic work", false, true, true, true, 0, true),
+            ("automatic unchanged", false, true, false, true, 0, false),
+            ("manual work", false, false, true, true, 1, false),
+            ("yesterday work", true, true, true, true, 1, false),
+            ("first unchanged", false, true, false, false, 1, false),
+        ] {
+            let tmp = tempdir().unwrap();
+            let root = tmp.path();
+            let mut context = if work {
+                terminal_context(root, UseEndState::Finish)
+            } else {
+                context(root)
+            };
+            let now = Timestamp::now();
+            let today = now
+                .to_zoned_datetime(solstone_core_journal_config::owner_zone(root))
+                .date();
+            context.day = solstone_core_time::day_key(
+                today - jiff::Span::new().days(if yesterday { 1 } else { 3 }),
+            );
+            context.day_dir = crate::day::create_day(root, &context.day).unwrap();
+            context.now_ms = now.as_millisecond();
+            if saved {
+                let report = serde_json::json!({
+                    "schema_version": solstone_core_journal_stats_cli::SCHEMA_VERSION,
+                    "generated_at": now.to_string(), "day_count": 0, "days": {}, "totals": {},
+                    "tokens": {}, "talents": {}, "facets": {}, "heatmap": [], "backlog": {},
+                    "evidence_unreadable_days": [], "segment_fold_failed_days": []
+                });
+                fs::write(root.join("stats.json"), report.to_string()).unwrap();
+            }
+            let runner = RecordingPhaseProcessRunner::new([
+                PhaseProcessOutcome::Exited(0),
+                PhaseProcessOutcome::Exited(0),
+            ]);
+            let mut log = RunLogWriter::open(root, &context.day, "daily");
+            let result = run_with_phase_process(
+                &context,
+                &mut log,
+                &ThinkArgs {
+                    daily_only: true,
+                    batch_historical_stats: automatic,
+                    ..Default::default()
+                },
+                1,
+                None,
+                &runner,
+                &Default::default(),
+            )
+            .unwrap();
+            let calls = runner.calls.lock().unwrap();
+            assert_eq!(
+                calls.iter().filter(|(name, _)| *name == "indexer").count(),
+                usize::from(work),
+                "{label}"
+            );
+            assert_eq!(
+                calls
+                    .iter()
+                    .filter(|(name, _)| *name == "journal_stats")
+                    .count(),
+                expected,
+                "{label}"
+            );
+            assert_eq!(
+                root.join("stats-refresh-work.json").exists(),
+                dirty,
+                "{label}"
+            );
+            if dirty {
+                assert!(
+                    result
+                        .skipped_names
+                        .iter()
+                        .any(|s| s == "journal_stats (refresh_scheduled)"),
+                    "{label}"
+                );
+            }
+        }
     }
 
     #[test]

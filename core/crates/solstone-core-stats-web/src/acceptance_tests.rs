@@ -57,6 +57,68 @@ mod tests {
         fs::write(dir.join(file), lines.join("\n") + "\n").unwrap();
     }
 
+    #[tokio::test]
+    async fn dashboard_reads_the_compact_charts_and_dates_health_separately() {
+        let temp = TempDir::new().unwrap();
+        let root = temp.path();
+        let chart_time = "2026-11-23T00:00:00Z";
+        let health_time = "2026-11-28T00:00:00Z";
+        let now = health_time.parse::<Timestamp>().unwrap();
+        let dashboard = json!({
+            "schema_version": 10, "generated_at": chart_time, "day_count": 120,
+            "days": {"20261127": {"day_bytes": 12}}, "totals": {"day_bytes": 128},
+            "tokens": {"by_day": {}, "by_model": {}}, "talents": {"counts_by_day": {}},
+            "facets": {"counts_by_day": {}}, "heatmap": []
+        });
+        fs::write(root.join("stats-dashboard.json"), dashboard.to_string()).unwrap();
+        fs::write(
+            root.join("stats-health.json"),
+            json!({
+                "version": 1, "generated_at": health_time,
+                    "backlog": {"days": [], "stuck_days": 0, "pending_days": 0, "degraded": false}
+            })
+            .to_string(),
+        )
+        .unwrap();
+        fs::write(root.join("stats.json"), b"damaged legacy document").unwrap();
+        let app = routes(root.to_owned(), make_clock(now));
+        let read = |url: &'static str| {
+            let app = app.clone();
+            async move {
+                let response = app
+                    .oneshot(Request::get(url).body(Body::empty()).unwrap())
+                    .await
+                    .unwrap();
+                let status = response.status();
+                let body: Value = serde_json::from_slice(
+                    &to_bytes(response.into_body(), 256 * 1024).await.unwrap(),
+                )
+                .unwrap();
+                (status, body)
+            }
+        };
+        let (status, body) = read("/app/stats/api/stats?view=dashboard").await;
+        assert!(status.is_success());
+        assert_eq!(body["stats"]["day_count"], 120);
+        assert_eq!(body["stats"]["generated_at"], chart_time);
+        assert_eq!(body["stats"]["journal_status"]["freshness"], "fresh");
+        assert!(body.get("generators").is_none());
+        assert!(read("/app/stats/api/stats").await.0.is_server_error());
+
+        fs::remove_file(root.join("stats-dashboard.json")).unwrap();
+        fs::write(
+            root.join("stats.json"),
+            json!({
+                "generated_at": chart_time, "retained_extension": 123, "days": {}
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let (status, body) = read("/app/stats/api/stats?view=dashboard").await;
+        assert!(status.is_success());
+        assert_eq!(body["stats"]["retained_extension"], 123);
+    }
+
     /// A stuck day's reason on the stats page comes from the same mapping as
     /// /app/health, so two days with different codes read differently here.
     #[test]

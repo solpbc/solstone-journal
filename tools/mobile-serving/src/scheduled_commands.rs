@@ -87,7 +87,7 @@ fn journal_stats(hosted: &HostedCommand, checkpoint: &StopCheckpoint) -> i32 {
         }
     };
     let result = solstone_core_journal_stats_cli::run_cli_with_cache_checked(
-        &[],
+        &["--scheduled-report".into()],
         &hosted.journal,
         Timestamp::now(),
         &hosted.talent_root,

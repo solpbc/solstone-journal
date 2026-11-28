@@ -246,6 +246,7 @@ Verified directly against source, not against this table's own history — a sta
 
 | Domain | Write-owning module(s) |
 |--------|------------------------|
+| Journal statistics (`stats.json`, `chronicle/<day>/stats.json`, `stats-dashboard.json`, `stats-health.json`, `stats-evidence.json`, `stats-refresh-work.json`, and token rollup caches) | `core/crates/solstone-core-journal-stats-cli/` publishes the reports and records pending refresh work. |
 | Entities (`entities/*/entity.json`) | `core/crates/solstone-core-entity/` (`store/write.rs`, `store/create.rs`, `store/merge.rs`, `store/lifecycle.rs`) |
 | Entity voiceprints (`entities/*/voiceprints.npz`) | `core/crates/solstone-core-entity/src/store/voiceprints.rs` (`save_voiceprints_batch`), called by `core/crates/solstone-core-speaker-resolve/` |
 | Entity face evidence, owner choices and derived rules (`entities/*/{faceprints.npz,faces_state.json,photo.jpg}`, `entities/faces_derived.json`) | `core/crates/solstone-core-entity/src/store/faceprints/`; participation writes reconcile through the facets crate, and removal and recovery call the entity store |

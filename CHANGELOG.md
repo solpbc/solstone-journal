@@ -31,6 +31,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when your journal catches up on older days, stats can refresh in the background without holding up the next day.
+- hiding an activity now updates the counts on the stats page.
 - changing the daily maintenance time in settings → storage now takes effect right away, so restarting your journal right after a change no longer runs daily tasks early.
 - when a connected agent without body permission searches a large journal for a common word, your journal no longer pauses for several seconds before returning results.
 - exporting your journal no longer stops when the journal folder contains symbolic links. old helper links created by earlier versions of solstone are left out automatically, any other symbolic links are skipped without being followed, and `solstone journal archive export` notes which ones were skipped.

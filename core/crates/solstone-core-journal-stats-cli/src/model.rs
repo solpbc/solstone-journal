@@ -42,9 +42,24 @@ pub struct HeatmapData {
     pub hours: BTreeMap<u8, f64>,
 }
 
+/// The journal configuration and day inputs used to compute a contribution.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct InputRevision {
+    pub root: u64,
+    pub configuration: u64,
+    pub day: u64,
+}
+
 /// Durable per-day cache payload and the result of a cache hit or scan.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DayScan {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub home_revision: Option<crate::HomeDayRevision>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_revision: Option<InputRevision>,
+    /// Date of the independent regular-file byte measurement.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub disk_measured_at: Option<jiff::Timestamp>,
     #[serde(default)]
     pub daily_coverage: Option<solstone_core_system::daily_coverage::DailyCoverage>,
     pub schema_version: u32,
@@ -58,6 +73,9 @@ impl Default for DayScan {
     fn default() -> Self {
         Self {
             schema_version: SCHEMA_VERSION,
+            input_revision: None,
+            home_revision: None,
+            disk_measured_at: None,
             daily_coverage: None,
             stats: DayStats::default(),
             agent_data: BTreeMap::new(),

@@ -9,23 +9,6 @@ use solstone_core_processing_record::{MediaKind, media_kind};
 
 use crate::{DayScan, JournalStatsError, SCHEMA_VERSION};
 
-const DAY_FIELDS: &[&str] = &[
-    "transcript_sessions",
-    "transcript_segments",
-    "transcript_duration",
-    "transcript_ranges",
-    "percept_sessions",
-    "percept_frames",
-    "percept_duration",
-    "percept_ranges",
-    "browser_segments",
-    "pending_segments",
-    "segments_pending_think",
-    "outputs_processed",
-    "outputs_pending",
-    "day_bytes",
-];
-
 /// Publishes a complete per-day cache payload.
 pub trait DayCacheWriter {
     fn write_day_cache(&self, path: &Path, payload: &DayScan) -> Result<(), JournalStatsError>;
@@ -86,29 +69,17 @@ pub fn load_fresh_day_cache(day_dir: &Path) -> Result<Option<DayScan>, JournalSt
     if input_mtime.is_some_and(|input| cache_mtime <= input) {
         return Ok(None);
     }
-    let Ok(text) = solstone_core_journal_io::read_text(&path, String::new()) else {
-        return Ok(None);
-    };
-    let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) else {
-        return Ok(None);
-    };
-    if value
-        .get("schema_version")
-        .and_then(serde_json::Value::as_u64)
-        != Some(u64::from(SCHEMA_VERSION))
-    {
-        return Ok(None);
-    }
-    let Some(stats) = value.get("stats").and_then(serde_json::Value::as_object) else {
-        return Ok(None);
-    };
-    if DAY_FIELDS.iter().any(|field| !stats.contains_key(*field)) {
-        return Ok(None);
-    }
-    match serde_json::from_value(value) {
-        Ok(payload) => Ok(Some(payload)),
-        Err(_) => Ok(None),
-    }
+    Ok(read_day_cache(&path))
+}
+
+pub(crate) fn read_regular(path: &Path) -> Option<Vec<u8>> {
+    let size = fs::symlink_metadata(path).ok()?.len();
+    solstone_core_journal_io::read_regular_file_capped(path, size).ok()
+}
+
+pub(crate) fn read_day_cache(path: &Path) -> Option<DayScan> {
+    let scan: DayScan = serde_json::from_slice(&read_regular(path)?).ok()?;
+    (scan.schema_version == SCHEMA_VERSION).then_some(scan)
 }
 
 /// A fingerprint of every input a day's scan can read, taken from `stat` alone.
@@ -165,7 +136,7 @@ pub(crate) fn unreadable_inputs_fingerprint(
     Ok(format!("{:016x}-{}", hasher.finish(), entries.len()))
 }
 
-fn stat_one(
+pub(crate) fn stat_one(
     base: &Path,
     path: &Path,
     entries: &mut Vec<(String, u64, u128, i128)>,
@@ -199,7 +170,7 @@ fn stat_one(
     }
 }
 
-fn stat_tree(
+pub(crate) fn stat_tree(
     base: &Path,
     dir: &Path,
     entries: &mut Vec<(String, u64, u128, i128)>,
@@ -227,10 +198,24 @@ fn stat_tree(
     Ok(())
 }
 
+pub(crate) fn unreadable_checked_at(day_dir: &Path) -> Option<jiff::Timestamp> {
+    #[derive(serde::Deserialize)]
+    struct Record {
+        unreadable: Failure,
+    }
+    #[derive(serde::Deserialize)]
+    struct Failure {
+        checked_at: jiff::Timestamp,
+    }
+    serde_json::from_slice::<Record>(&read_regular(&day_dir.join("stats.json"))?)
+        .ok()
+        .map(|record| record.unreadable.checked_at)
+}
+
 /// The remembered failure for a day whose inputs are unchanged, if any.
 pub(crate) fn load_unreadable_day(day_dir: &Path, fingerprint: &str) -> Option<JournalStatsError> {
-    let text = fs::read_to_string(day_dir.join("stats.json")).ok()?;
-    let cached: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let bytes = read_regular(&day_dir.join("stats.json"))?;
+    let cached: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
     if cached
         .get("schema_version")
         .and_then(serde_json::Value::as_u64)
@@ -252,8 +237,13 @@ pub(crate) fn load_unreadable_day(day_dir: &Path, fingerprint: &str) -> Option<J
     })
 }
 
-fn unreadable_record(fingerprint: &str, error: &JournalStatsError) -> serde_json::Value {
-    let mut detail = serde_json::json!({"inputs":fingerprint,"cause":error.to_string()});
+fn unreadable_record(
+    fingerprint: &str,
+    error: &JournalStatsError,
+    now: jiff::Timestamp,
+) -> serde_json::Value {
+    let mut detail =
+        serde_json::json!({"checked_at":now,"inputs":fingerprint,"cause":error.to_string()});
     if let Some(copy) = error.stored_cause() {
         detail["cause_copy"] = serde_json::json!(copy);
     }
@@ -265,10 +255,11 @@ pub(crate) fn save_unreadable_day(
     day_dir: &Path,
     fingerprint: &str,
     error: &JournalStatsError,
+    now: jiff::Timestamp,
 ) -> Result<(), JournalStatsError> {
     solstone_core_journal_io::write_json(
         day_dir.join("stats.json"),
-        &unreadable_record(fingerprint, error),
+        &unreadable_record(fingerprint, error, now),
         solstone_core_journal_io::JsonWriteOptions::default(),
     )?;
     Ok(())
@@ -278,11 +269,12 @@ pub(crate) fn save_unreadable_day_checked(
     day_dir: &Path,
     fingerprint: &str,
     error: &JournalStatsError,
+    now: jiff::Timestamp,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), JournalStatsError> {
     let publication =
         crate::publication::StatsPublication::open(&day_dir.join("stats.json"), checkpoint)?;
-    publication.json(&unreadable_record(fingerprint, error), checkpoint)
+    publication.json(&unreadable_record(fingerprint, error, now), checkpoint)
 }
 
 /// Latest mtime among precisely the Python day-cache bounded input set.

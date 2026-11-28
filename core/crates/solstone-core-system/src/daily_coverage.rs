@@ -431,6 +431,36 @@ impl DailyCoveragePass {
         })
     }
 
+    /// The shared inputs to a day's coverage. Use the same effective contract
+    /// (including packaged schemas, templates, model and facet declarations)
+    /// as a unit read. A malformed unit remains a day-scoped diagnostic.
+    pub fn configuration_revision(&self, journal: &Path) -> Result<u64, String> {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        let mut digest = DefaultHasher::new();
+        let settings = solstone_core_journal_config::read_journal_config(journal)
+            .map_err(|error| error.to_string())?
+            .config
+            .unwrap_or_default();
+        settings.get("daily_inputs").hash(&mut digest);
+        settings
+            .get("identity")
+            .and_then(|identity| identity.get("timezone"))
+            .hash(&mut digest);
+        for config in &self.configs {
+            config.key.hash(&mut digest);
+            solstone_core_indexer::daily_evidence::compute_contract_digest(
+                journal,
+                &config.key,
+                &config.metadata,
+                &config.body,
+                None,
+                None,
+            )
+            .hash(&mut digest);
+        }
+        Ok(digest.finish())
+    }
+
     pub fn read_day(&self, journal: &Path, day: &str) -> Result<DailyCoverage, String> {
         read_daily_coverage_core(
             journal,
