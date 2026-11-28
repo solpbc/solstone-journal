@@ -3678,7 +3678,20 @@ mod tests {
         solstone_core_indexer_store::scan::scan_journal(server.journal.path(), true).unwrap();
         let mut client = connect_tls(server.address, Arc::clone(&client_config)).await;
 
+        // Each save gets its own second. Saves sharing a second share a candidate
+        // segment key, whose random-walk deconfliction can land a later note on an
+        // earlier key, and recall lists newest first by segment path.
+        let journal_path = server.journal.path().to_path_buf();
+        let base_now = "2026-09-01T12:00:00Z".parse::<jiff::Timestamp>().unwrap();
+        let save_at = |second: i64| {
+            crate::memory_tools::faults::set_now(
+                &journal_path,
+                base_now + jiff::SignedDuration::from_secs(second),
+            );
+        };
+
         // Unkeyed legacy-shaped note: immediately own_recall: "ready" without manual scan.
+        save_at(0);
         let unkeyed = post_json(
             &mut client,
             &writer.token,
@@ -3695,6 +3708,7 @@ mod tests {
         assert!(unkeyed_result["origin"].get("key").is_none());
 
         // Keyed v1: immediately own_recall: "ready" and immediately recallable by key.
+        save_at(1);
         let v1 = post_json(
             &mut client,
             &writer.token,
@@ -3762,6 +3776,7 @@ mod tests {
         }
 
         // Keyed v2 supersedes v1 on the same (source_key, key), immediately ready.
+        save_at(2);
         let v2 = post_json(
             &mut client,
             &writer.token,
@@ -3779,6 +3794,7 @@ mod tests {
         assert_eq!(memory_result(&v2)["own_recall"], "ready");
 
         // Another connection using the same key stays isolated.
+        save_at(3);
         let other_save = post_json(
             &mut client,
             &other.token,
@@ -3893,6 +3909,7 @@ mod tests {
             Default::default(),
         )
         .unwrap();
+        save_at(4);
         let started = std::time::Instant::now();
         let pending_save = post_json(
             &mut client,
