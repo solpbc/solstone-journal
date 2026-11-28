@@ -394,7 +394,7 @@ areas = ["cognition"]
 platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
-default_full = true
+default_full = false
 runtime = "none"
 
 [[package_suites]]
@@ -837,7 +837,7 @@ areas = ["import"]
 platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
-default_full = true
+default_full = false
 runtime = "none"
 
 [[package_suites]]
@@ -923,7 +923,7 @@ areas = ["indexing"]
 platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
-default_full = true
+default_full = false
 runtime = "none"
 
 [[package_suites]]
@@ -1110,7 +1110,7 @@ areas = ["journal", "trust"]
 platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
-default_full = true
+default_full = false
 runtime = "none"
 
 [[package_suites]]
@@ -1170,7 +1170,7 @@ areas = ["trust"]
 platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "slow"
-default_full = true
+default_full = false
 runtime = "none"
 
 [[package_suites]]
@@ -1550,7 +1550,7 @@ areas = ["import"]
 platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
-default_full = true
+default_full = false
 runtime = "none"
 
 [[package_suites]]

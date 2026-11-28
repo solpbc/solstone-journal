@@ -473,7 +473,7 @@ ci-full-prep-cargo: ci-prep-ffmpeg
 	@set -eu; for manifest in $(STANDALONE_LOCK_MANIFESTS); do \
 		cargo fetch --manifest-path "$$manifest" --locked; \
 	done
-	cargo check --manifest-path $(RUST_MANIFEST) --workspace $(RUST_HOST_EXCLUDES) --lib --bins --locked
+	cargo build --manifest-path $(RUST_MANIFEST) --workspace $(RUST_HOST_EXCLUDES) --locked
 	cargo test --manifest-path $(RUST_MANIFEST) --workspace $(RUST_ROUTINE_EXCLUDES) --lib --bins --no-run --locked
 	cargo check --manifest-path $(RUST_MANIFEST) $(RUST_NATIVE_ROUTINE_PACKAGES) --lib --bins --locked
 	cargo test --manifest-path $(RUST_MANIFEST) $(RUST_NATIVE_ROUTINE_PACKAGES) --no-default-features --lib --no-run --locked
@@ -702,14 +702,13 @@ check-rust-doc:
 	cargo test --manifest-path $(RUST_MANIFEST) -p solstone-core-assets --doc --locked -- --test-threads=1
 	cargo test --manifest-path $(RUST_MANIFEST) --workspace $(RUST_HOST_EXCLUDES) --exclude solstone-core-backup-runtime --exclude solstone-core-assets --doc --locked -- --test-threads=1
 
-# In the routine gate the two tools run without `-p`, so Cargo resolves their
-# features across the workspace, as the Clippy and unit steps do, and those
-# steps reuse what the tools compiled. With `-p <tool>` Cargo resolves features
-# for that one package: about 190 third-party crates were compiled for the
-# tools with narrower features and then again for the workspace. Every other
-# caller keeps `-p`, so the producer and the full gate build exactly the
-# package they name.
-ifneq ($(strip $(filter ci ci-contained ci-under-poison ci-prep-ffmpeg,$(MAKECMDGOALS))),)
+# In the routine and full gates the CI tools run without `-p`, so Cargo resolves
+# their features across the workspace, as the Clippy, build, and unit steps do,
+# and those steps reuse what the tools compiled. With `-p <tool>` Cargo resolves
+# features for that one package: about 190 third-party crates were compiled for
+# the tools with narrower features and then again for the workspace. Every other
+# caller keeps `-p`, so the producer builds exactly the package it names.
+ifneq ($(strip $(filter ci ci-contained ci-under-poison ci-prep-ffmpeg ci-full ci-full-under-poison ci-full-plan ci-full-prep ci-full-prep-cargo,$(MAKECMDGOALS))),)
 export SOLSTONE_CI_ROUTINE := 1
 endif
 ifeq ($(SOLSTONE_CI_ROUTINE),1)
@@ -1020,7 +1019,7 @@ check-rust-windows:
 	@$(REQUIRE_CARGO)
 	@$(REQUIRE_RUSTUP)
 	@rustup target list --installed 2>/dev/null | grep -qx "$(WINDOWS_TARGET)" || { echo "Rust target $(WINDOWS_TARGET) is required for the Windows gate; run rustup target add $(WINDOWS_TARGET)" >&2; exit 1; }
-	cargo run --manifest-path $(RUST_MANIFEST) -p solstone-core-repository-contracts --bin solstone-windows-crosscheck --locked --offline -- core/ci/windows-crosscheck.toml
+	cargo run --manifest-path $(RUST_MANIFEST) --bin solstone-windows-crosscheck --locked --offline -- core/ci/windows-crosscheck.toml
 
 # Native Windows transport. The public repo carries the exact-tree bundle,
 # source binding, and native runner; the box-local bootstrap lives outside this
@@ -1141,24 +1140,29 @@ build-shipped-features: build
 
 # Build is necessary but not sufficient: these are the binaries delivered by
 # the packaging leaves, and each must start successfully after the workspace
-# build.
+# build. Run the built binaries directly rather than `cargo run -p <pkg>` so
+# each smoke check reuses the workspace build instead of recompiling its crate
+# closure under single-package feature unification.
 check-rust-shipped-binaries: build
 	@$(REQUIRE_CARGO)
-	@if [ "$$(uname -s)" = "Linux" ]; then $(REQUIRE_ONNX_HOST_RUNTIME); fi
-	cargo run --quiet --manifest-path $(RUST_MANIFEST) -p solstone-core --bin solstone-core --locked -- --version >/dev/null
-	cargo run --quiet --manifest-path $(RUST_MANIFEST) -p solstone-core-journal-bin --bin solstone-core-journal --locked -- --version >/dev/null
-	cargo run --quiet --manifest-path $(RUST_MANIFEST) -p solstone-core-retention-cli --bin solstone-retention --locked -- --help >/dev/null
-	cargo run --quiet --manifest-path $(RUST_MANIFEST) -p solstone-core-sol-bin --bin solstone-core-sol --locked -- --version >/dev/null
-	cargo run --quiet --manifest-path $(RUST_MANIFEST) -p solstone-core-describe --bin solstone-core-describe --locked -- --version >/dev/null
-	cargo run --quiet --manifest-path $(RUST_MANIFEST) -p solstone-core-pdf --bin solstone-core-pdf --locked -- --version >/dev/null
+	@if [ "$$(uname -s)" = "Linux" ]; then \
+		$(REQUIRE_ONNX_HOST_RUNTIME); \
+		$(VAD_ANALYZE_HOST_ORT_ENV) cargo build --manifest-path $(RUST_MANIFEST) -p solstone-core-speakers-analyze -p solstone-core-vad-analyze --locked; \
+	fi
+	"$(RUST_TARGET_DIR)/debug/solstone-core" --version >/dev/null
+	"$(RUST_TARGET_DIR)/debug/solstone-core-journal" --version >/dev/null
+	"$(RUST_TARGET_DIR)/debug/solstone-retention" --help >/dev/null
+	"$(RUST_TARGET_DIR)/debug/solstone-core-sol" --version >/dev/null
+	"$(RUST_TARGET_DIR)/debug/solstone-core-describe" --version >/dev/null
+	"$(RUST_TARGET_DIR)/debug/solstone-core-pdf" --version >/dev/null
 	@set -eu; \
 	if [ "$$(uname -s)" != "Linux" ]; then \
 		echo "Vulkan-probe smoke: not run on $$(uname -s); this wheel ships on Linux"; \
 	else \
-		cargo run --quiet --manifest-path $(RUST_MANIFEST) -p solstone-core-vulkan-probe --bin solstone-core-vulkan-probe --locked -- --version >/dev/null; \
+		"$(RUST_TARGET_DIR)/debug/solstone-core-vulkan-probe" --version >/dev/null; \
 	fi
 	@set -eu; \
-	if output=$$(cargo run --quiet --manifest-path $(RUST_MANIFEST) -p solstone-core-depict --bin solstone-core-depict --locked 2>&1); then \
+	if output=$$("$(RUST_TARGET_DIR)/debug/solstone-core-depict" 2>&1); then \
 		echo "solstone-core-depict unexpectedly accepted an empty invocation" >&2; \
 		exit 1; \
 	else \
@@ -1172,7 +1176,7 @@ check-rust-shipped-binaries: build
 	@set -eu; \
 	if [ "$$(uname -s)" != "Linux" ]; then \
 		echo "analysis-helper smoke: not run on $$(uname -s); these wheels ship on Linux"; \
-	elif output=$$($(VAD_ANALYZE_HOST_ORT_ENV) cargo run --quiet --manifest-path $(RUST_MANIFEST) -p solstone-core-speakers-analyze --bin solstone-core-speakers-analyze --locked </dev/null 2>&1); then \
+	elif output=$$($(VAD_ANALYZE_HOST_ORT_ENV) "$(RUST_TARGET_DIR)/debug/solstone-core-speakers-analyze" </dev/null 2>&1); then \
 		echo "solstone-core-speakers-analyze unexpectedly accepted an empty request" >&2; \
 		exit 1; \
 	else \
@@ -1188,7 +1192,7 @@ check-rust-shipped-binaries: build
 	@set -eu; \
 	if [ "$$(uname -s)" != "Linux" ]; then \
 		:; \
-	elif output=$$($(VAD_ANALYZE_HOST_ORT_ENV) cargo run --quiet --manifest-path $(RUST_MANIFEST) -p solstone-core-vad-analyze --bin solstone-core-vad-analyze --locked </dev/null 2>&1); then \
+	elif output=$$($(VAD_ANALYZE_HOST_ORT_ENV) "$(RUST_TARGET_DIR)/debug/solstone-core-vad-analyze" </dev/null 2>&1); then \
 		echo "solstone-core-vad-analyze unexpectedly accepted an empty request" >&2; \
 		exit 1; \
 	else \

@@ -3,7 +3,7 @@
 
 use crate::ci::CoverageEntry;
 use serde::Deserialize;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -38,6 +38,31 @@ struct Exclusion {
 struct Metadata {
     packages: Vec<Package>,
     workspace_members: Vec<String>,
+    resolve: Resolve,
+}
+
+#[derive(Debug, Deserialize)]
+struct Resolve {
+    nodes: Vec<ResolveNode>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ResolveNode {
+    id: String,
+    #[serde(default)]
+    deps: Vec<ResolveDep>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ResolveDep {
+    pkg: String,
+    #[serde(default)]
+    dep_kinds: Vec<DepKind>,
+}
+
+#[derive(Debug, Deserialize)]
+struct DepKind {
+    kind: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -331,6 +356,40 @@ fn probe_exclusive_diagnostic(
     Ok(())
 }
 
+fn metadata_closure(
+    packages_by_id: &BTreeMap<&str, PackageKey>,
+    deps_by_id: &BTreeMap<&str, &[ResolveDep]>,
+    root_id: &str,
+    sweep: Sweep,
+) -> BTreeSet<PackageKey> {
+    let mut visited = BTreeSet::new();
+    let mut queue = VecDeque::new();
+    visited.insert(root_id);
+    queue.push_back((root_id, true));
+
+    while let Some((node_id, is_root)) = queue.pop_front() {
+        let Some(deps) = deps_by_id.get(node_id) else {
+            continue;
+        };
+        for dep in *deps {
+            let follow = (is_root && sweep.includes_dev())
+                || dep.dep_kinds.is_empty()
+                || dep
+                    .dep_kinds
+                    .iter()
+                    .any(|kind| kind.kind.as_deref() != Some("dev"));
+            if follow && visited.insert(dep.pkg.as_str()) {
+                queue.push_back((dep.pkg.as_str(), false));
+            }
+        }
+    }
+
+    visited
+        .into_iter()
+        .filter_map(|id| packages_by_id.get(id).cloned())
+        .collect()
+}
+
 fn sweep(
     repo: &Path,
     target: &str,
@@ -338,6 +397,14 @@ fn sweep(
     exclusions: &[(&Exclusion, PackageKey)],
     sweep: Sweep,
 ) -> Result<CoverageEntry, String> {
+    enum SweepPlan<'a> {
+        Excluded {
+            package: &'a str,
+            roots: Vec<&'a str>,
+        },
+        Check(&'a str),
+    }
+
     let workspace = metadata.workspace_members.iter().collect::<BTreeSet<_>>();
     let packages = metadata
         .packages
@@ -351,6 +418,25 @@ fn sweep(
                     .any(|target| target.kind.iter().any(|kind| kind == "lib"))
         })
         .collect::<Vec<_>>();
+    let packages_by_id = metadata
+        .packages
+        .iter()
+        .map(|package| {
+            (
+                package.id.as_str(),
+                PackageKey {
+                    name: package.name.clone(),
+                    version: package.version.clone(),
+                },
+            )
+        })
+        .collect::<BTreeMap<_, _>>();
+    let deps_by_id = metadata
+        .resolve
+        .nodes
+        .iter()
+        .map(|node| (node.id.as_str(), node.deps.as_slice()))
+        .collect::<BTreeMap<_, _>>();
     let exclusion_index = exclusions
         .iter()
         .enumerate()
@@ -359,6 +445,8 @@ fn sweep(
     let mut passed = 0usize;
     let mut excluded = 0usize;
     let mut hit_roots = vec![false; exclusions.len()];
+    let mut plan = Vec::with_capacity(packages.len());
+    let mut to_check = Vec::new();
 
     println!(
         "\nWindows {} sweep ({} packages)",
@@ -366,11 +454,24 @@ fn sweep(
         packages.len()
     );
     for package in packages {
-        let closure = dependency_packages(repo, target, &package.name, sweep)?;
-        let roots = closure
+        // Workspace metadata unifies features across all workspace members, so its
+        // closure is a strict superset of any single package's dependency tree.
+        // Packages clear of every exclusion root here cannot hit one individually;
+        // candidates that touch an exclusion root are confirmed via `cargo tree`
+        // so optional workspace-unified features do not over-exclude.
+        let meta_closure = metadata_closure(&packages_by_id, &deps_by_id, &package.id, sweep);
+        let maybe_excluded = meta_closure
             .iter()
-            .filter_map(|key| exclusion_index.get(key).copied())
-            .collect::<BTreeSet<_>>();
+            .any(|key| exclusion_index.contains_key(key));
+        let roots = if maybe_excluded {
+            let closure = dependency_packages(repo, target, &package.name, sweep)?;
+            closure
+                .iter()
+                .filter_map(|key| exclusion_index.get(key).copied())
+                .collect::<BTreeSet<_>>()
+        } else {
+            BTreeSet::new()
+        };
         if !roots.is_empty() {
             excluded += 1;
             let mut names = Vec::with_capacity(roots.len());
@@ -378,20 +479,49 @@ fn sweep(
                 hit_roots[index] = true;
                 names.push(exclusions[index].0.package.as_str());
             }
-            println!("EXCLUDED\t{}\t{}", package.name, names.join(","));
+            plan.push(SweepPlan::Excluded {
+                package: package.name.as_str(),
+                roots: names,
+            });
             continue;
         }
-        let output = cargo_check(repo, target, &package.name, sweep)?;
-        if !output.status.success() {
-            return Err(format!(
-                "unexplained Windows {} failure for {}:\n{}",
-                sweep.label(),
-                package.name,
-                output_text(&output)
-            ));
+        to_check.push(package.name.as_str());
+        plan.push(SweepPlan::Check(package.name.as_str()));
+    }
+
+    if !to_check.is_empty() {
+        let batch_output = cargo_check_batch(repo, target, &to_check, sweep)?;
+        if !batch_output.status.success() {
+            // Fall back to per-package checks so failures attribute to the exact
+            // package and unified-feature collisions do not cause false reds.
+            for &package_name in &to_check {
+                let output = cargo_check(repo, target, package_name, sweep)?;
+                if !output.status.success() {
+                    return Err(format!(
+                        "unexplained Windows {} failure for {}:\n{}",
+                        sweep.label(),
+                        package_name,
+                        output_text(&output)
+                    ));
+                }
+            }
+            eprintln!(
+                "Windows {} batch check failed under workspace unification, but every non-excluded package passed individually",
+                sweep.label()
+            );
         }
-        passed += 1;
-        println!("PASS\t{}", package.name);
+    }
+
+    for entry in plan {
+        match entry {
+            SweepPlan::Excluded { package, roots } => {
+                println!("EXCLUDED\t{package}\t{}", roots.join(","));
+            }
+            SweepPlan::Check(package) => {
+                passed += 1;
+                println!("PASS\t{package}");
+            }
+        }
     }
     println!(
         "Windows {} totals: pass={} excluded={} total={}",
@@ -437,14 +567,75 @@ fn cargo_check(repo: &Path, target: &str, package: &str, sweep: Sweep) -> Result
     cargo_check_with(repo, target, package, sweep, false)
 }
 
-/// The Windows checks build in their own directory under the target directory.
-/// Sharing the main one makes every other build wait on its lock while these
-/// serial checks compile.
+/// The Windows checks build in their own directory under the target directory
+/// so other builds never wait on its lock. Cap compilation jobs to half the
+/// host's logical CPUs (up to 4) so the leg finishes quickly without starving
+/// sibling CI shards.
 fn windows_target_dir(repo: &Path) -> PathBuf {
     let base = std::env::var_os("CARGO_TARGET_DIR")
         .filter(|value| !value.is_empty())
         .map_or_else(|| repo.join("core/target"), |value| repo.join(value));
     base.join("windows-crosscheck")
+}
+
+fn windows_check_jobs_for(parallelism: usize) -> usize {
+    (parallelism / 2).clamp(1, 4)
+}
+
+fn windows_check_jobs() -> String {
+    let parallelism = std::thread::available_parallelism().map_or(2, usize::from);
+    windows_check_jobs_for(parallelism).to_string()
+}
+
+fn cargo_check_args<'a>(
+    target: &'a str,
+    packages: &[&'a str],
+    sweep: Sweep,
+    message_format_json: bool,
+) -> Vec<&'a str> {
+    let mut args = vec![
+        "check",
+        "--manifest-path",
+        "core/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--target",
+        target,
+    ];
+    for package in packages {
+        args.push("-p");
+        args.push(package);
+    }
+    match sweep {
+        Sweep::Library => args.push("--lib"),
+        Sweep::Tests => args.push("--tests"),
+    }
+    if message_format_json {
+        args.push("--message-format=json");
+    }
+    args
+}
+
+fn cargo_check_batch(
+    repo: &Path,
+    target: &str,
+    packages: &[&str],
+    sweep: Sweep,
+) -> Result<Output, String> {
+    let args = cargo_check_args(target, packages, sweep, false);
+    Command::new("cargo")
+        .args(args)
+        .current_dir(repo)
+        .env("CARGO_TARGET_DIR", windows_target_dir(repo))
+        .env("CARGO_BUILD_JOBS", windows_check_jobs())
+        .output()
+        .map_err(|error| {
+            format!(
+                "start batched Windows {} cargo check ({} packages): {error}",
+                sweep.label(),
+                packages.len()
+            )
+        })
 }
 
 fn cargo_check_with(
@@ -454,33 +645,12 @@ fn cargo_check_with(
     sweep: Sweep,
     message_format_json: bool,
 ) -> Result<Output, String> {
-    let mut command = Command::new("cargo");
-    command.args([
-        "check",
-        "--manifest-path",
-        "core/Cargo.toml",
-        "-p",
-        package,
-        "--locked",
-        "--offline",
-        "--target",
-        target,
-    ]);
-    match sweep {
-        Sweep::Library => {
-            command.arg("--lib");
-        }
-        Sweep::Tests => {
-            command.arg("--tests");
-        }
-    }
-    if message_format_json {
-        command.arg("--message-format=json");
-    }
-    command
+    let args = cargo_check_args(target, &[package], sweep, message_format_json);
+    Command::new("cargo")
+        .args(args)
         .current_dir(repo)
         .env("CARGO_TARGET_DIR", windows_target_dir(repo))
-        .env("CARGO_BUILD_JOBS", "1")
+        .env("CARGO_BUILD_JOBS", windows_check_jobs())
         .output()
         .map_err(|error| format!("start Windows cargo check for {package}: {error}"))
 }
@@ -643,9 +813,11 @@ fn output_text(output: &Output) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        Exclusion, PackageKey, format_hit_roots_basis, parse_package_tree,
-        validate_exclusive_diagnostic,
+        DepKind, Exclusion, PackageKey, ResolveDep, Sweep, cargo_check_args,
+        format_hit_roots_basis, metadata_closure, parse_package_tree,
+        validate_exclusive_diagnostic, windows_check_jobs_for,
     };
+    use std::collections::BTreeMap;
 
     const MARKER: &str = "solstone-core-journal-io requires a Unix target: atomic write, locking, and lease durability guarantees have no portable backend";
     const PACKAGE: &str = "solstone-core-journal-io";
@@ -846,6 +1018,128 @@ mod tests {
         assert!(
             error.contains("null error code") && error.contains("E0432"),
             "{error}"
+        );
+    }
+
+    #[test]
+    fn metadata_closure_follows_normal_build_and_root_only_dev_edges() {
+        let packages = BTreeMap::from([
+            ("root", package_key("root", "1.0.0")),
+            ("normal-dep", package_key("normal-dep", "1.0.0")),
+            ("build-dep", package_key("build-dep", "1.0.0")),
+            ("root-dev", package_key("root-dev", "1.0.0")),
+            ("root-dev-normal", package_key("root-dev-normal", "1.0.0")),
+            ("transitive-dev", package_key("transitive-dev", "1.0.0")),
+        ]);
+        let normal_kind = DepKind { kind: None };
+        let build_kind = DepKind {
+            kind: Some("build".to_owned()),
+        };
+        let dev_kind = DepKind {
+            kind: Some("dev".to_owned()),
+        };
+        let root_deps = [
+            ResolveDep {
+                pkg: "normal-dep".to_owned(),
+                dep_kinds: vec![DepKind { kind: None }],
+            },
+            ResolveDep {
+                pkg: "build-dep".to_owned(),
+                dep_kinds: vec![build_kind],
+            },
+            ResolveDep {
+                pkg: "root-dev".to_owned(),
+                dep_kinds: vec![DepKind {
+                    kind: Some("dev".to_owned()),
+                }],
+            },
+        ];
+        let normal_dep_deps = [ResolveDep {
+            pkg: "transitive-dev".to_owned(),
+            dep_kinds: vec![dev_kind],
+        }];
+        let root_dev_deps = [ResolveDep {
+            pkg: "root-dev-normal".to_owned(),
+            dep_kinds: vec![normal_kind],
+        }];
+        let deps = BTreeMap::from([
+            ("root", root_deps.as_slice()),
+            ("normal-dep", normal_dep_deps.as_slice()),
+            ("root-dev", root_dev_deps.as_slice()),
+        ]);
+
+        let lib_closure = metadata_closure(&packages, &deps, "root", Sweep::Library);
+        assert!(lib_closure.contains(&package_key("root", "1.0.0")));
+        assert!(lib_closure.contains(&package_key("normal-dep", "1.0.0")));
+        assert!(lib_closure.contains(&package_key("build-dep", "1.0.0")));
+        assert!(
+            !lib_closure.contains(&package_key("root-dev", "1.0.0")),
+            "library sweep must not follow root dev-dependencies"
+        );
+        assert!(
+            !lib_closure.contains(&package_key("transitive-dev", "1.0.0")),
+            "library sweep must not follow transitive dev-dependencies"
+        );
+
+        let tests_closure = metadata_closure(&packages, &deps, "root", Sweep::Tests);
+        assert!(tests_closure.contains(&package_key("root-dev", "1.0.0")));
+        assert!(tests_closure.contains(&package_key("root-dev-normal", "1.0.0")));
+        assert!(
+            !tests_closure.contains(&package_key("transitive-dev", "1.0.0")),
+            "tests sweep must not follow non-root transitive dev-dependencies"
+        );
+    }
+
+    #[test]
+    fn windows_check_jobs_bounds_parallelism() {
+        assert_eq!(windows_check_jobs_for(1), 1);
+        assert_eq!(windows_check_jobs_for(2), 1);
+        assert_eq!(windows_check_jobs_for(4), 2);
+        assert_eq!(windows_check_jobs_for(8), 4);
+        assert_eq!(windows_check_jobs_for(32), 4);
+    }
+
+    #[test]
+    fn batch_check_args_name_every_package_and_sweep_kind() {
+        let lib_args = cargo_check_args(
+            "x86_64-pc-windows-msvc",
+            &["pkg-a", "pkg-b"],
+            Sweep::Library,
+            false,
+        );
+        assert_eq!(
+            lib_args,
+            [
+                "check",
+                "--manifest-path",
+                "core/Cargo.toml",
+                "--locked",
+                "--offline",
+                "--target",
+                "x86_64-pc-windows-msvc",
+                "-p",
+                "pkg-a",
+                "-p",
+                "pkg-b",
+                "--lib",
+            ]
+        );
+        let tests_args = cargo_check_args("x86_64-pc-windows-msvc", &["pkg-a"], Sweep::Tests, true);
+        assert_eq!(
+            tests_args,
+            [
+                "check",
+                "--manifest-path",
+                "core/Cargo.toml",
+                "--locked",
+                "--offline",
+                "--target",
+                "x86_64-pc-windows-msvc",
+                "-p",
+                "pkg-a",
+                "--tests",
+                "--message-format=json",
+            ]
         );
     }
 }
