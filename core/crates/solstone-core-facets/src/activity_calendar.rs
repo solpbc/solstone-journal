@@ -10,10 +10,16 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 use solstone_core_indexer_store::calendar_schedule::{
-    scheduled_day_counts_between, scheduled_on_day,
+    has_scheduled_on_day, scheduled_day_counts_between, scheduled_on_day,
 };
 
 pub use solstone_core_indexer_store::calendar_schedule::{InvitedPerson, ScheduledEvent};
+
+/// Whether the owner's calendar has any active (`latest`) event scheduled on `day` (`YYYYMMDD`).
+/// Returns `Ok(false)` when no index or calendar table exists yet; propagates index read errors.
+pub fn has_calendar_on_day(journal: &Path, day: &str) -> Result<bool, String> {
+    has_scheduled_on_day(journal, day).map_err(|error| error.to_string())
+}
 
 /// Non-declined scheduled calendar event counts per day across `[from, to]`.
 pub fn calendar_day_counts_between(

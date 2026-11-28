@@ -108,6 +108,34 @@ entity_id TEXT NOT NULL,
 PRIMARY KEY(event, occurrence, position)
 )";
 
+/// Whether the owner's calendar has any active (`latest`) event listed on `day`
+/// (`YYYYMMDD`). Returns `Ok(false)` when no search index or calendar table
+/// exists yet.
+pub fn has_scheduled_on_day(journal: &Path, day: &str) -> Result<bool, StoreError> {
+    if !db_path(journal).is_file() {
+        return Ok(false);
+    }
+    let conn = open_index_reader(journal)?;
+    let has_table: bool = conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='calendar_hits')",
+        [],
+        |row| row.get(0),
+    )?;
+    if !has_table {
+        return Ok(false);
+    }
+    let found: bool = conn.query_row(
+        "SELECT EXISTS(\
+           SELECT 1 FROM calendar_hits h \
+           JOIN chunks c ON c.rowid=h.rowid AND c.path=h.path AND c.idx=h.idx \
+           WHERE h.version='latest' AND c.day=?1\
+         )",
+        params![day],
+        |row| row.get(0),
+    )?;
+    Ok(found)
+}
+
 /// Every event the owner's calendar has on `day` (`YYYYMMDD`), timed events
 /// by start. A journal with no search index has none.
 pub fn scheduled_on_day(journal: &Path, day: &str) -> Result<Vec<ScheduledEvent>, StoreError> {

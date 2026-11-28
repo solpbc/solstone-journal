@@ -319,6 +319,14 @@ pub struct ConnectionSearchRequest {
     /// slot during relevance-ordered search. Defaults to `true`.
     #[serde(default = "default_true")]
     pub collapse_segments: bool,
+    /// Optional filter restricting results to one calendar hit version
+    /// (`latest` or `recorded`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub calendar_version: Option<CalendarVersion>,
+    /// Optional inclusive upper bound (`YYYYMMDD` or `YYYY-MM-DD`) on the
+    /// recorded date of each surviving calendar hit's `changed_at`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub calendar_changed_to: Option<String>,
 }
 
 impl Default for ConnectionSearchRequest {
@@ -337,6 +345,8 @@ impl Default for ConnectionSearchRequest {
             relax: false,
             order: Order::Relevance,
             collapse_segments: true,
+            calendar_version: None,
+            calendar_changed_to: None,
         }
     }
 }
@@ -390,13 +400,22 @@ pub struct SearchMetadata {
 }
 
 /// Which version of a calendar event a hit is.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CalendarVersion {
     /// The latest version received, listed under a day the event happens.
     Latest,
     /// A change, found on the day it was recorded.
     Recorded,
+}
+
+impl CalendarVersion {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Latest => "latest",
+            Self::Recorded => "recorded",
+        }
+    }
 }
 
 /// What a calendar hit says about itself.

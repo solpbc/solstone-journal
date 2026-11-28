@@ -491,6 +491,10 @@ fn scope_refusal(
                     .as_ref()
                     .map(|_| AdmittedCategory::Transcripts),
             )
+            .chain(
+                (request.calendar_version.is_some() || request.calendar_changed_to.is_some())
+                    .then_some(AdmittedCategory::Calendar),
+            )
             .find(|category| !snapshot.categories.contains(category)),
         _ => fetch_target_missing_kind(journal_root, principal, snapshot, request),
     };
@@ -701,6 +705,14 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
                     arguments.insert("speaker".to_owned(), speaker.into());
                 }
             }
+            if let Some(version) = request.calendar_version {
+                arguments.insert("calendar_version".to_owned(), version.as_str().into());
+            }
+            insert_present(
+                &mut arguments,
+                "calendar_changed_to",
+                request.calendar_changed_to.as_deref(),
+            );
             if request.dedup != SearchDedup::Segment {
                 arguments.insert("dedup".to_owned(), request.dedup.as_str().into());
             }
@@ -1216,6 +1228,8 @@ pub(crate) fn week_kind_summaries_range(
             place: None,
             activity: None,
             speaker: None,
+            calendar_version: None,
+            calendar_changed_to: None,
             dedup: SearchDedup::Segment,
         };
         let mut result = match search(journal, principal, snapshot, request) {
@@ -2046,7 +2060,9 @@ fn search(
         || request.activity.is_some()
         || request.person.is_some()
         || request.place.is_some()
-        || request.speaker.is_some();
+        || request.speaker.is_some()
+        || request.calendar_version.is_some()
+        || request.calendar_changed_to.is_some();
     let implicit_end = filtered
         && request.query.trim().is_empty()
         && request.day.is_none()
@@ -2061,6 +2077,8 @@ fn search(
     };
     let boundary = if request.speaker.is_some() {
         boundary.filtered_to(Some(AdmittedCategory::Transcripts))
+    } else if request.calendar_version.is_some() || request.calendar_changed_to.is_some() {
+        boundary.filtered_to(Some(AdmittedCategory::Calendar))
     } else {
         boundary
     };
@@ -2124,10 +2142,14 @@ fn search(
         ("place", &request.place),
         ("activity", &request.activity),
         ("speaker", &request.speaker),
+        ("calendar_changed_to", &request.calendar_changed_to),
     ] {
         if let Some(value) = value {
             query_identity[key] = json!(value);
         }
+    }
+    if let Some(version) = request.calendar_version {
+        query_identity["calendar_version"] = json!(version.as_str());
     }
     if request.dedup != SearchDedup::Segment {
         query_identity["dedup"] = json!(request.dedup.as_str());
@@ -2255,6 +2277,8 @@ fn search(
                 // words; `relaxed` tells the agent the hits match only some of them.
                 relax: true,
                 collapse_segments: request.dedup.collapse_segments(),
+                calendar_version: request.calendar_version,
+                calendar_changed_to: request.calendar_changed_to.clone(),
                 ..ConnectionSearchRequest::default()
             },
             // Journal days are the owner's days, so relative dates resolve against
@@ -2852,12 +2876,24 @@ fn search(
                     "reference": reference,
                 })
             };
-            if live_experience.is_none() {
+            if live_experience.is_none() && category != AdmittedCategory::Calendar {
                 owner_links.entry(
                     journal_root,
                     &mut value,
                     &hit.metadata.path,
                     hit_activity_id.as_deref(),
+                );
+            }
+            if category == AdmittedCategory::Calendar
+                && value.get("link").is_none()
+                && solstone_core_journal_io::is_day_key(&hit.metadata.day)
+            {
+                crate::journal_links::attach(
+                    journal_root,
+                    &mut value,
+                    solstone_core_journal_link::Place::Day {
+                        day: hit.metadata.day.clone(),
+                    },
                 );
             }
             let hit_kind = if record.as_ref().is_some_and(|record| {
@@ -3323,6 +3359,8 @@ fn search_withheld_body(
     request: &ValidatedSearch,
 ) -> Result<bool, DispatchError> {
     if crate::body_source::holds_body(snapshot)
+        || request.calendar_version.is_some()
+        || request.calendar_changed_to.is_some()
         || request.category.is_some_and(|kind| {
             !matches!(
                 kind,
@@ -4183,6 +4221,18 @@ fn fetch(
                 let kind = indexed_entry_kind(journal_root, &entry.path, record.as_ref())
                     .ok_or(DispatchError::Tool(ToolError::ReferenceNotFound))?;
                 insert_indexed_kind(&mut value, &entry.path, kind);
+                if kind == AdmittedCategory::Calendar
+                    && value.get("link").is_none()
+                    && solstone_core_journal_io::is_day_key(&entry.day)
+                {
+                    crate::journal_links::attach(
+                        journal_root,
+                        &mut value,
+                        solstone_core_journal_link::Place::Day {
+                            day: entry.day.clone(),
+                        },
+                    );
+                }
             }
             if let Some(stream) = indexed_hit_stream(&entry.stream, &entry.path, record.as_ref()) {
                 value["source"] = json!(source_label(&source_labels(journal_root), stream));

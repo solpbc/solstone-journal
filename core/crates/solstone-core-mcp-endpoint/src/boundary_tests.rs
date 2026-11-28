@@ -23511,9 +23511,9 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(
         mf["groups"],
         json!([
-            {"month": "2026-01", "facet": "Alpha", "facet_id": FACET_A, "count": 1, "timed_count": 1, "duration_sec": 600},
-            {"month": "2026-01", "facet": "Beta", "facet_id": FACET_B, "count": 1, "timed_count": 1, "duration_sec": 300},
-            {"month": "2026-02", "facet": "Alpha", "facet_id": FACET_A, "count": 2, "timed_count": 1, "duration_sec": 180},
+            {"month": "2026-01", "facet": "Alpha", "facet_id": FACET_A, "count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115"},
+            {"month": "2026-01", "facet": "Beta", "facet_id": FACET_B, "count": 1, "timed_count": 1, "duration_sec": 300, "days": 1, "first_day": "20260120", "last_day": "20260120"},
+            {"month": "2026-02", "facet": "Alpha", "facet_id": FACET_A, "count": 2, "timed_count": 1, "duration_sec": 180, "days": 1, "first_day": "20260210", "last_day": "20260210"},
         ]),
         "{mf}"
     );
@@ -23533,8 +23533,8 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(
         by_person["groups"],
         json!([
-            {"person": "Alice", "count": 1, "timed_count": 1, "duration_sec": 600},
-            {"person": "Bob", "count": 1, "timed_count": 1, "duration_sec": 600},
+            {"person": "Alice", "count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115"},
+            {"person": "Bob", "count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115"},
         ]),
         "{by_person}"
     );
@@ -23549,7 +23549,7 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(by_photo["roles"], json!(["in_photo"]));
     assert_eq!(
         by_photo["groups"],
-        json!([{"person": "Alice", "count": 1, "timed_count": 0, "duration_sec": 0}])
+        json!([{"person": "Alice", "count": 1, "timed_count": 0, "duration_sec": 0, "days": 1, "first_day": "20260210", "last_day": "20260210"}])
     );
 
     let by_corr = probe(
@@ -23560,7 +23560,7 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     .unwrap();
     assert_eq!(
         by_corr["groups"],
-        json!([{"person": "Carol", "count": 1, "timed_count": 1, "duration_sec": 180}])
+        json!([{"person": "Carol", "count": 1, "timed_count": 1, "duration_sec": 180, "days": 1, "first_day": "20260210", "last_day": "20260210"}])
     );
 
     // 4. Solo day with group_by: ["person"] emits empty groups with truthful people-empty note, non-zero total.
@@ -23611,7 +23611,7 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     .unwrap();
     assert_eq!(
         scoped["groups"],
-        json!([{"facet": "Alpha", "facet_id": FACET_A, "count": 3, "timed_count": 2, "duration_sec": 780}])
+        json!([{"facet": "Alpha", "facet_id": FACET_A, "count": 3, "timed_count": 2, "duration_sec": 780, "days": 2, "first_day": "20260115", "last_day": "20260210"}])
     );
     assert_eq!(
         scoped["total"],
@@ -23627,6 +23627,174 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(
         foreign["total"],
         json!({"count": 0, "timed_count": 0, "duration_sec": 0})
+    );
+}
+
+#[test]
+fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+
+    let append_raw = |facet: &str, day: &str, row: Value| {
+        let dir = root.join("facets").join(facet).join("activities");
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(format!("{day}.jsonl"));
+        let mut content = fs::read_to_string(&path).unwrap_or_default();
+        content.push_str(&row.to_string());
+        content.push('\n');
+        fs::write(path, content).unwrap();
+    };
+
+    // Two meetings with Alice on the same day (20260110) must count as 1 distinct day.
+    append_raw(
+        "alpha",
+        "20260110",
+        json!({
+            "id": "a_jan10_1",
+            "title": "Morning coffee",
+            "activity": "meeting",
+            "stream": "talk",
+            "segments": ["090000_600"],
+            "created_at": 100,
+            "participation": [{"name": "Alice", "role": "attendee"}]
+        }),
+    );
+    append_raw(
+        "alpha",
+        "20260110",
+        json!({
+            "id": "a_jan10_2",
+            "title": "Afternoon check-in",
+            "activity": "meeting",
+            "stream": "talk",
+            "segments": ["140000_300"],
+            "created_at": 200,
+            "participation": [{"name": "Alice", "role": "attendee"}]
+        }),
+    );
+    // Second distinct day in January with Alice + Bob.
+    append_raw(
+        "alpha",
+        "20260125",
+        json!({
+            "id": "a_jan25",
+            "title": "Design walk",
+            "activity": "walking",
+            "stream": "talk",
+            "segments": ["110000_900"],
+            "created_at": 300,
+            "participation": [
+                {"name": "Alice", "role": "attendee"},
+                {"name": "Bob", "role": "heard"}
+            ]
+        }),
+    );
+    // Third distinct day in February with Alice.
+    append_raw(
+        "alpha",
+        "20260205",
+        json!({
+            "id": "a_feb05",
+            "title": "Dinner",
+            "activity": "social",
+            "stream": "talk",
+            "segments": ["190000_1200"],
+            "created_at": 400,
+            "participation": [{"name": "Alice", "role": "attendee"}]
+        }),
+    );
+
+    // 1. group_by: ["person"] tracks first_day, last_day, and distinct days across months.
+    let by_person = probe(
+        &journal,
+        "list_activities",
+        json!({"day_from": "20260101", "day_to": "20260228", "group_by": ["person"]}),
+    )
+    .unwrap();
+    assert_eq!(
+        by_person["groups"],
+        json!([
+            {
+                "person": "Alice",
+                "count": 4,
+                "timed_count": 4,
+                "duration_sec": 3000,
+                "days": 3,
+                "first_day": "20260110",
+                "last_day": "20260205"
+            },
+            {
+                "person": "Bob",
+                "count": 1,
+                "timed_count": 1,
+                "duration_sec": 900,
+                "days": 1,
+                "first_day": "20260125",
+                "last_day": "20260125"
+            }
+        ]),
+        "{by_person}"
+    );
+
+    // 2. Multi-axis group_by: ["person", "month"] scopes first_day/last_day/days to each bucket.
+    let by_person_month = probe(
+        &journal,
+        "list_activities",
+        json!({"day_from": "20260101", "day_to": "20260228", "group_by": ["person", "month"]}),
+    )
+    .unwrap();
+    assert_eq!(
+        by_person_month["groups"],
+        json!([
+            {
+                "person": "Alice",
+                "month": "2026-01",
+                "count": 3,
+                "timed_count": 3,
+                "duration_sec": 1800,
+                "days": 2,
+                "first_day": "20260110",
+                "last_day": "20260125"
+            },
+            {
+                "person": "Alice",
+                "month": "2026-02",
+                "count": 1,
+                "timed_count": 1,
+                "duration_sec": 1200,
+                "days": 1,
+                "first_day": "20260205",
+                "last_day": "20260205"
+            },
+            {
+                "person": "Bob",
+                "month": "2026-01",
+                "count": 1,
+                "timed_count": 1,
+                "duration_sec": 900,
+                "days": 1,
+                "first_day": "20260125",
+                "last_day": "20260125"
+            }
+        ]),
+        "{by_person_month}"
+    );
+
+    // 3. Non-person group_by: ["activity"] and ["day"] emit consistent first_day/last_day/days.
+    let by_activity = probe(
+        &journal,
+        "list_activities",
+        json!({"day_from": "20260101", "day_to": "20260228", "group_by": ["activity"]}),
+    )
+    .unwrap();
+    assert_eq!(
+        by_activity["groups"],
+        json!([
+            {"activity": "meeting", "count": 2, "timed_count": 2, "duration_sec": 900, "days": 1, "first_day": "20260110", "last_day": "20260110"},
+            {"activity": "social", "count": 1, "timed_count": 1, "duration_sec": 1200, "days": 1, "first_day": "20260205", "last_day": "20260205"},
+            {"activity": "walking", "count": 1, "timed_count": 1, "duration_sec": 900, "days": 1, "first_day": "20260125", "last_day": "20260125"},
+        ]),
+        "{by_activity}"
     );
 }
 

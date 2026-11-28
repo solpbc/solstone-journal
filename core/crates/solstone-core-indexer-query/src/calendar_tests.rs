@@ -469,3 +469,153 @@ fn nothing_after_today_is_returned_until_that_day_arrives() {
         Some("20300612")
     );
 }
+
+#[test]
+fn calendar_version_and_changed_to_filter_connection_search_across_recency_relevance_and_legacy_db()
+{
+    let journal = journal_with_golden_lines();
+    let boundary =
+        ConnectionBoundary::from_category_tokens(["calendar"], ConnectionScope::WholeJournal)
+            .unwrap();
+    let query = |req: ConnectionSearchRequest| {
+        search_connection(journal.path(), &boundary, &req, reference())
+            .unwrap()
+            .results
+            .into_iter()
+            .map(|hit| {
+                let cal = hit.metadata.calendar.expect("calendar metadata");
+                (hit.metadata.day, cal.version, cal.changed_at)
+            })
+            .collect::<Vec<_>>()
+    };
+
+    // Omitted filters return both latest and recorded hits (backward compatible).
+    let both = query(ConnectionSearchRequest {
+        query: "design".to_owned(),
+        limit: 20,
+        ..ConnectionSearchRequest::default()
+    });
+    assert_eq!(both.len(), 2, "{both:?}");
+    assert!(both.iter().any(|(_, v, _)| *v == CalendarVersion::Latest));
+    assert!(both.iter().any(|(_, v, _)| *v == CalendarVersion::Recorded));
+
+    // calendar_version: latest deduplicates to event-day rows only (both FTS and blank browse).
+    let latest_fts = query(ConnectionSearchRequest {
+        query: "design".to_owned(),
+        limit: 20,
+        calendar_version: Some(CalendarVersion::Latest),
+        ..ConnectionSearchRequest::default()
+    });
+    assert_eq!(
+        latest_fts,
+        vec![(
+            "20261027".to_owned(),
+            CalendarVersion::Latest,
+            "2026-10-19T09:42:00-06:00".to_owned(),
+        )]
+    );
+
+    let latest_browse = query(ConnectionSearchRequest {
+        query: String::new(),
+        limit: 20,
+        day_from: Some("20261001".to_owned()),
+        day_to: Some("20261130".to_owned()),
+        calendar_version: Some(CalendarVersion::Latest),
+        ..ConnectionSearchRequest::default()
+    });
+    assert!(!latest_browse.is_empty());
+    assert!(
+        latest_browse
+            .iter()
+            .all(|(_, v, _)| *v == CalendarVersion::Latest),
+        "{latest_browse:?}"
+    );
+    assert!(latest_browse.iter().any(|(d, _, _)| d == "20261027"));
+    assert!(latest_browse.iter().any(|(d, _, _)| d == "20261021"));
+
+    // calendar_version: recorded returns only recorded-day change notes.
+    let recorded = query(ConnectionSearchRequest {
+        query: String::new(),
+        limit: 20,
+        day_from: Some("20261001".to_owned()),
+        day_to: Some("20261130".to_owned()),
+        calendar_version: Some(CalendarVersion::Recorded),
+        ..ConnectionSearchRequest::default()
+    });
+    assert!(!recorded.is_empty());
+    assert!(
+        recorded
+            .iter()
+            .all(|(_, v, _)| *v == CalendarVersion::Recorded),
+        "{recorded:?}"
+    );
+
+    // calendar_changed_to filters inclusively on the recorded date of changed_at (YYYYMMDD and YYYY-MM-DD).
+    for cutoff in ["20261019", "2026-10-19"] {
+        let on_or_before = query(ConnectionSearchRequest {
+            query: String::new(),
+            limit: 20,
+            day_from: Some("20261001".to_owned()),
+            day_to: Some("20261130".to_owned()),
+            calendar_changed_to: Some(cutoff.to_owned()),
+            ..ConnectionSearchRequest::default()
+        });
+        assert_eq!(on_or_before.len(), 2, "{cutoff}: {on_or_before:?}");
+        assert!(
+            on_or_before
+                .iter()
+                .all(|(_, _, at)| at.starts_with("2026-10-19")),
+            "{on_or_before:?}"
+        );
+    }
+
+    // Combined calendar_version + calendar_changed_to narrows to the single matching row.
+    let combined = query(ConnectionSearchRequest {
+        query: String::new(),
+        limit: 20,
+        day_from: Some("20261001".to_owned()),
+        day_to: Some("20261130".to_owned()),
+        calendar_version: Some(CalendarVersion::Latest),
+        calendar_changed_to: Some("2026-10-19".to_owned()),
+        ..ConnectionSearchRequest::default()
+    });
+    assert_eq!(
+        combined,
+        vec![(
+            "20261027".to_owned(),
+            CalendarVersion::Latest,
+            "2026-10-19T09:42:00-06:00".to_owned(),
+        )]
+    );
+
+    // Cutoff before any recorded calendar note yields 0 results.
+    let before_all = query(ConnectionSearchRequest {
+        query: "design".to_owned(),
+        limit: 20,
+        calendar_changed_to: Some("2026-10-18".to_owned()),
+        ..ConnectionSearchRequest::default()
+    });
+    assert!(before_all.is_empty(), "{before_all:?}");
+
+    // Invalid calendar_changed_to fails closed.
+    let invalid_cutoff = query(ConnectionSearchRequest {
+        query: "design".to_owned(),
+        limit: 20,
+        calendar_changed_to: Some("2026-02-30".to_owned()),
+        ..ConnectionSearchRequest::default()
+    });
+    assert!(invalid_cutoff.is_empty(), "{invalid_cutoff:?}");
+
+    // Legacy index missing calendar_hits table fails closed without error.
+    let conn = rusqlite::Connection::open(solstone_core_indexer_store::db::db_path(journal.path()))
+        .unwrap();
+    conn.execute("DROP TABLE calendar_hits", []).unwrap();
+    drop(conn);
+    let legacy = query(ConnectionSearchRequest {
+        query: "design".to_owned(),
+        limit: 20,
+        calendar_version: Some(CalendarVersion::Latest),
+        ..ConnectionSearchRequest::default()
+    });
+    assert!(legacy.is_empty(), "{legacy:?}");
+}

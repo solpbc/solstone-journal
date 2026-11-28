@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use serde::Deserialize;
 use serde_json::Value;
-use solstone_core_indexer_query::AdmittedCategory;
+use solstone_core_indexer_query::{AdmittedCategory, CalendarVersion};
 
 use super::{
     MAX_DAY_BYTES, MAX_FACET_BYTES, MAX_OPAQUE_REFERENCE_BYTES, ToolError, normalize_day,
@@ -52,6 +52,8 @@ pub(crate) struct ValidatedSearch {
     pub(crate) place: Option<String>,
     pub(crate) activity: Option<String>,
     pub(crate) speaker: Option<String>,
+    pub(crate) calendar_version: Option<CalendarVersion>,
+    pub(crate) calendar_changed_to: Option<String>,
     pub(crate) dedup: SearchDedup,
     pub(crate) facet_id: Option<String>,
 }
@@ -83,6 +85,10 @@ struct SearchParams {
     activity: Option<String>,
     #[serde(default)]
     speaker: Option<String>,
+    #[serde(default)]
+    calendar_version: Option<String>,
+    #[serde(default)]
+    calendar_changed_to: Option<String>,
     #[serde(default)]
     dedup: Option<String>,
     #[serde(default)]
@@ -126,6 +132,8 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
         serde_json::from_value::<SearchParams>(params).map_err(|_| ToolError::InvalidInput)?;
     // Without keywords, require a date or a find filter.
     let day_bounded = params.day.is_some() || params.day_from.is_some() || params.day_to.is_some();
+    let has_calendar_filter =
+        params.calendar_version.is_some() || params.calendar_changed_to.is_some();
     if (params.query.trim().is_empty()
         && !day_bounded
         && params.kind.is_none()
@@ -133,7 +141,8 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
         && params.person.is_none()
         && params.place.is_none()
         && params.activity.is_none()
-        && params.speaker.is_none())
+        && params.speaker.is_none()
+        && !has_calendar_filter)
         || params.query.len() > MAX_QUERY_BYTES
         || !(1..=MAX_LIMIT).contains(&params.limit)
         || params
@@ -143,6 +152,7 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
         || !optional_string_within_limit(&params.day, MAX_DAY_BYTES)
         || !optional_string_within_limit(&params.day_from, MAX_DAY_BYTES)
         || !optional_string_within_limit(&params.day_to, MAX_DAY_BYTES)
+        || !optional_string_within_limit(&params.calendar_changed_to, MAX_DAY_BYTES)
         || !optional_string_within_limit(&params.facet, MAX_FACET_BYTES)
         || !optional_string_within_limit(&params.speaker, MAX_OPAQUE_REFERENCE_BYTES)
         || params
@@ -165,6 +175,13 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
         .map(|word| AdmittedCategory::from_stored_word(word).ok_or(ToolError::InvalidInput))
         .transpose()?;
     let content_kinds = params.kind.map(ContentKinds::validate).transpose()?;
+    let calendar_version = match params.calendar_version.as_deref() {
+        None => None,
+        Some("latest") => Some(CalendarVersion::Latest),
+        Some("recorded") => Some(CalendarVersion::Recorded),
+        Some(_) => return Err(ToolError::InvalidInput),
+    };
+    let calendar_changed_to = normalize_day(params.calendar_changed_to)?;
     let dedup = match params.dedup.as_deref() {
         None | Some("segment") => SearchDedup::Segment,
         Some("none") => SearchDedup::None,
@@ -177,7 +194,20 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
                 .is_some_and(|kinds| kinds.iter().any(|k| *k != AdmittedCategory::Transcripts))
             || params.person.is_some()
             || params.place.is_some()
-            || params.activity.is_some())
+            || params.activity.is_some()
+            || has_calendar_filter)
+    {
+        return Err(ToolError::InvalidInput);
+    }
+    if has_calendar_filter
+        && (category.is_some_and(|cat| cat != AdmittedCategory::Calendar)
+            || content_kinds
+                .as_ref()
+                .is_some_and(|kinds| kinds.iter().any(|k| *k != AdmittedCategory::Calendar))
+            || params.person.is_some()
+            || params.place.is_some()
+            || params.activity.is_some()
+            || params.speaker.is_some())
     {
         return Err(ToolError::InvalidInput);
     }
@@ -197,6 +227,8 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
         place: params.place,
         activity: params.activity,
         speaker: params.speaker,
+        calendar_version,
+        calendar_changed_to,
         dedup,
         facet_id: params.facet,
     })
@@ -229,5 +261,49 @@ mod tests {
             assert!(validate(Some(&refused)).is_err(), "{refused}");
         }
         assert!(validate(Some(&json!({"query": "launch"}))).is_ok());
+    }
+
+    #[test]
+    fn calendar_version_and_calendar_changed_to_validation() {
+        use solstone_core_indexer_query::CalendarVersion;
+
+        let latest = validate(Some(&json!({"calendar_version": "latest"})))
+            .expect("calendar_version alone allows blank query");
+        assert_eq!(latest.calendar_version, Some(CalendarVersion::Latest));
+        assert_eq!(latest.calendar_changed_to, None);
+
+        let recorded = validate(Some(&json!({
+            "kind": ["calendar"],
+            "calendar_version": "recorded",
+            "calendar_changed_to": "2026-10-19"
+        })))
+        .expect("calendar_version + calendar_changed_to with kind calendar");
+        assert_eq!(recorded.calendar_version, Some(CalendarVersion::Recorded));
+        assert_eq!(recorded.calendar_changed_to.as_deref(), Some("20261019"));
+
+        let compact_day = validate(Some(&json!({
+            "category": "calendar",
+            "calendar_changed_to": "20261019"
+        })))
+        .expect("calendar_changed_to compact YYYYMMDD with category calendar");
+        assert_eq!(compact_day.calendar_version, None);
+        assert_eq!(compact_day.calendar_changed_to.as_deref(), Some("20261019"));
+
+        for refused in [
+            json!({"calendar_version": "all"}),
+            json!({"calendar_version": ""}),
+            json!({"calendar_changed_to": "2026-02-30"}),
+            json!({"calendar_changed_to": "tuesday"}),
+            json!({"calendar_version": "latest", "kind": "transcripts"}),
+            json!({"calendar_version": "latest", "kind": ["calendar", "notes"]}),
+            json!({"calendar_changed_to": "20261019", "category": "notes"}),
+            json!({"calendar_version": "latest", "person": "Ada"}),
+            json!({"calendar_version": "latest", "place": "Cafe"}),
+            json!({"calendar_version": "latest", "activity": "meeting"}),
+            json!({"calendar_version": "latest", "speaker": "owner"}),
+            json!({"calendar_changed_to": "20261019", "speaker": "owner"}),
+        ] {
+            assert!(validate(Some(&refused)).is_err(), "{refused}");
+        }
     }
 }

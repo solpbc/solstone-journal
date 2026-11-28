@@ -486,3 +486,194 @@ fn an_activity_says_where_a_device_was_only_to_a_connection_that_reads_the_whole
     grant_categories(root, &["facets", "transcripts"], ReadScope::WholeJournal);
     assert_eq!(place_beside_activities(root), [Value::Null, Value::Null]);
 }
+
+#[test]
+fn calendar_links_and_version_changed_to_filters_on_search_and_fetch() {
+    let journal = journal();
+    let root = journal.path();
+    calendar_file(root, "20261019", "094000_300", &[golden(0)]);
+    calendar_file(root, "20261020", "163000_300", &[golden(1), golden(2)]);
+    capture(root, DAY, "080000_300", "design notes for the review");
+    index(root);
+
+    grant(root, ReadScope::WholeJournal);
+
+    // 1. C1: Every calendar hit from kind=["calendar"] and unfiltered search carries a Place::Day link,
+    //    and both single fetch and batch fetch carry the exact same link.
+    let cal_only = search(
+        root,
+        json!({"query": "design", "kind": ["calendar"], "limit": 10}),
+    );
+    let hits = cal_only["results"].as_array().unwrap();
+    assert_eq!(hits.len(), 2, "{cal_only}");
+    let mut refs = Vec::new();
+    for hit in hits {
+        let link = hit["link"]
+            .as_str()
+            .unwrap_or_else(|| panic!("calendar search hit missing link: {hit}"));
+        let sealed = link.strip_prefix("https://go.solstone.app/j#").unwrap();
+        assert_eq!(
+            solstone_core_journal_link::open(root, sealed).unwrap(),
+            solstone_core_journal_link::Place::Day {
+                day: hit["date"].as_str().unwrap().to_owned(),
+            }
+        );
+        let fetched = run_mcp_probe(
+            root,
+            CONNECTION,
+            "fetch",
+            &json!({"reference": hit["reference"]}),
+        )
+        .unwrap();
+        assert_eq!(fetched["link"].as_str(), Some(link), "{fetched}");
+        refs.push(hit["reference"].clone());
+    }
+    let batched = run_mcp_probe(root, CONNECTION, "fetch", &json!({"references": refs})).unwrap();
+    let batch_items = batched["items"].as_array().unwrap();
+    assert_eq!(batch_items.len(), 2, "{batched}");
+    for (item, hit) in batch_items.iter().zip(hits.iter()) {
+        assert_eq!(item["result"]["link"], hit["link"], "{item}");
+    }
+
+    let unfiltered = search(root, json!({"query": "design", "limit": 10}));
+    let unfiltered_cal: Vec<_> = unfiltered["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|hit| hit.get("calendar").is_some())
+        .collect();
+    assert_eq!(unfiltered_cal.len(), 2, "{unfiltered}");
+    for hit in unfiltered_cal {
+        assert!(
+            hit["link"]
+                .as_str()
+                .is_some_and(|l| l.starts_with("https://go.solstone.app/j#")),
+            "{hit}"
+        );
+    }
+
+    // 2. C2: calendar_version="latest" deduplicates to latest only (works with blank query too).
+    let latest_only = search(
+        root,
+        json!({"calendar_version": "latest", "day_from": "20261001", "day_to": "20261130", "limit": 10}),
+    );
+    let latest_hits = latest_only["results"].as_array().unwrap();
+    assert_eq!(latest_hits.len(), 3, "{latest_only}");
+    assert!(
+        latest_hits
+            .iter()
+            .all(|h| h["calendar"]["version"] == "latest" && h["link"].is_string()),
+        "{latest_only}"
+    );
+
+    // calendar_version="recorded" returns only recorded-day change notes.
+    let recorded_only = search(
+        root,
+        json!({"calendar_version": "recorded", "day_from": "20261001", "day_to": "20261130", "limit": 10}),
+    );
+    let recorded_hits = recorded_only["results"].as_array().unwrap();
+    assert_eq!(recorded_hits.len(), 3, "{recorded_only}");
+    assert!(
+        recorded_hits
+            .iter()
+            .all(|h| h["calendar"]["version"] == "recorded" && h["link"].is_string()),
+        "{recorded_only}"
+    );
+
+    // calendar_changed_to filters inclusively by changed_at date (both YYYY-MM-DD and YYYYMMDD).
+    let cutoff = search(
+        root,
+        json!({
+            "calendar_version": "latest",
+            "calendar_changed_to": "2026-10-19",
+            "day_from": "20261001",
+            "day_to": "20261130",
+            "limit": 10
+        }),
+    );
+    let cutoff_hits = cutoff["results"].as_array().unwrap();
+    assert_eq!(cutoff_hits.len(), 1, "{cutoff}");
+    assert_eq!(cutoff_hits[0]["date"], "20261027");
+    assert_eq!(
+        cutoff_hits[0]["calendar"]["changed_at"],
+        "2026-10-19T09:42:00-06:00"
+    );
+
+    // 3. Cursor pagination honors calendar_version and refuses mismatched calendar_version / calendar_changed_to.
+    let page1 = search(
+        root,
+        json!({"calendar_version": "latest", "day_from": "20261001", "day_to": "20261130", "limit": 1}),
+    );
+    let cursor = page1["next_cursor"]
+        .as_str()
+        .expect("next_cursor")
+        .to_owned();
+    let page2 = search(
+        root,
+        json!({"calendar_version": "latest", "day_from": "20261001", "day_to": "20261130", "limit": 1, "cursor": cursor}),
+    );
+    assert_eq!(page2["results"].as_array().unwrap().len(), 1, "{page2}");
+    assert_ne!(page2["results"][0]["date"], page1["results"][0]["date"]);
+    assert!(
+        run_mcp_probe(
+            root,
+            CONNECTION,
+            "search",
+            &json!({"calendar_version": "recorded", "day_from": "20261001", "day_to": "20261130", "limit": 1, "cursor": cursor}),
+        )
+        .is_err(),
+        "cursor minted for latest must fail for recorded"
+    );
+    assert!(
+        run_mcp_probe(
+            root,
+            CONNECTION,
+            "search",
+            &json!({"calendar_version": "latest", "calendar_changed_to": "2026-10-19", "day_from": "20261001", "day_to": "20261130", "limit": 1, "cursor": cursor}),
+        )
+        .is_err(),
+        "cursor minted without calendar_changed_to must fail when calendar_changed_to is added"
+    );
+
+    // 4. Audit log records calendar_version and calendar_changed_to.
+    let audit = crate::activity::read_activity(
+        root,
+        &crate::activity::ActivityQuery {
+            connection: Some(CONNECTION.to_owned()),
+            tool: Some(solstone_core_mcp_audit::ToolName::Search),
+            limit: 50,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        audit.entries.iter().any(|entry| {
+            entry.request.as_ref().is_some_and(|req| {
+                req.arguments
+                    .get("calendar_version")
+                    .and_then(Value::as_str)
+                    == Some("latest")
+                    && req
+                        .arguments
+                        .get("calendar_changed_to")
+                        .and_then(Value::as_str)
+                        == Some("20261019")
+            })
+        }),
+        "expected audit entry recording calendar_version and calendar_changed_to"
+    );
+
+    // 5. Connection without calendar permission is refused when passing calendar_version or calendar_changed_to.
+    grant_categories(root, &["transcripts"], ReadScope::WholeJournal);
+    for args in [
+        json!({"calendar_version": "latest"}),
+        json!({"calendar_changed_to": "2026-10-19"}),
+    ] {
+        let err = run_mcp_probe(root, CONNECTION, "search", &args).unwrap_err();
+        assert_eq!(
+            err,
+            crate::dispatch::McpProbeError::PermissionDenied,
+            "{args} expected calendar permission refusal, got: {err:?}"
+        );
+    }
+}

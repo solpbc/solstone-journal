@@ -5,7 +5,9 @@ use jiff::civil::Date;
 
 use crate::atomize::relaxation_terms;
 use crate::compile::compile_query;
-use crate::execute::{QueryConnection, SqlPlan, plan_from_outcome_with_boundary};
+use crate::execute::{
+    CalendarQueryFilter, QueryConnection, SqlPlan, plan_from_outcome_with_boundary,
+};
 use crate::{ConnectionBoundary, IndexAccessError, QueryCompilation, SearchRequest};
 
 const MIN_PREFIX_CHARS: usize = 4;
@@ -28,6 +30,7 @@ pub(super) fn relaxed_candidate_plans(
     reference_date: Date,
     boundary: Option<&ConnectionBoundary>,
     speech_lines_only: bool,
+    calendar_filter: Option<&CalendarQueryFilter>,
 ) -> Vec<SqlPlan> {
     let Some(words) = relaxation_terms(&compilation.temporal.remaining_text) else {
         return Vec::new();
@@ -47,6 +50,7 @@ pub(super) fn relaxed_candidate_plans(
             reference_date,
             boundary,
             speech_lines_only,
+            calendar_filter,
         ));
     }
 
@@ -58,6 +62,7 @@ pub(super) fn relaxed_candidate_plans(
             reference_date,
             boundary,
             speech_lines_only,
+            calendar_filter,
         ));
     }
 
@@ -77,6 +82,7 @@ pub(super) fn relaxed_candidate_plans(
             reference_date,
             boundary,
             speech_lines_only,
+            calendar_filter,
         ));
     }
 
@@ -88,6 +94,7 @@ pub(super) fn relaxed_candidate_plans(
             request,
             boundary,
             speech_lines_only,
+            calendar_filter,
         ));
     }
 
@@ -102,6 +109,7 @@ pub(super) fn relaxed_plan(
     reference_date: Date,
     boundary: Option<&ConnectionBoundary>,
     speech_lines_only: bool,
+    calendar_filter: Option<&CalendarQueryFilter>,
 ) -> Result<Option<SqlPlan>, IndexAccessError> {
     for plan in relaxed_candidate_plans(
         compilation,
@@ -109,6 +117,7 @@ pub(super) fn relaxed_plan(
         reference_date,
         boundary,
         speech_lines_only,
+        calendar_filter,
     ) {
         if connection.has_rows(&plan)? {
             return Ok(Some(plan));
@@ -124,6 +133,7 @@ fn candidate_plan(
     reference_date: Date,
     boundary: Option<&ConnectionBoundary>,
     speech_lines_only: bool,
+    calendar_filter: Option<&CalendarQueryFilter>,
 ) -> SqlPlan {
     let candidate = compile_query(candidate_text, reference_date);
     plan_from_outcome_with_boundary(
@@ -132,6 +142,7 @@ fn candidate_plan(
         request,
         boundary,
         speech_lines_only,
+        calendar_filter,
     )
 }
 

@@ -1289,6 +1289,7 @@ struct GroupBucket {
     count: usize,
     timed_count: usize,
     duration_sec: u64,
+    days: BTreeSet<String>,
     person_display: Option<String>,
 }
 
@@ -1776,6 +1777,7 @@ pub(crate) fn execute_list(
                         bucket.timed_count += 1;
                     }
                     bucket.duration_sec = bucket.duration_sec.saturating_add(dur_sec);
+                    bucket.days.insert(item.day.clone());
                     if bucket.person_display.is_none() {
                         bucket.person_display = person_display;
                     }
@@ -1839,6 +1841,13 @@ pub(crate) fn execute_list(
                 row.insert("count".to_owned(), json!(bucket.count));
                 row.insert("timed_count".to_owned(), json!(bucket.timed_count));
                 row.insert("duration_sec".to_owned(), json!(bucket.duration_sec));
+                row.insert("days".to_owned(), json!(bucket.days.len()));
+                if let Some(first_day) = bucket.days.first() {
+                    row.insert("first_day".to_owned(), json!(first_day));
+                }
+                if let Some(last_day) = bucket.days.last() {
+                    row.insert("last_day".to_owned(), json!(last_day));
+                }
                 Value::Object(row)
             })
             .collect();

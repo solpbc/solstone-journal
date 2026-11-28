@@ -21,7 +21,7 @@ use crate::ladder::{relaxed_candidate_plans, relaxed_plan};
 use crate::predicate::{EffectiveDateConstraint, PredicateInput, QueryPredicate};
 use crate::temporal::TemporalExtraction;
 use crate::types::{
-    AdmittedCategory, CalendarHit, ConnectionBoundary, ConnectionCorpusRefusal,
+    AdmittedCategory, CalendarHit, CalendarVersion, ConnectionBoundary, ConnectionCorpusRefusal,
     ConnectionIndexDegraded, ConnectionScope, ConnectionSearchHit, ConnectionSearchRequest,
     ConnectionSearchResponse, CountsResponse, CoverageResponse, CoverageState, IndexAccessError,
     IndexBuildCounts, IndexDegraded, Order, OwnerBoundary, QueryBoundary, SearchHit,
@@ -183,6 +183,7 @@ pub fn connection_search_withheld_body(
         compilation,
         Some(boundary),
         false,
+        None,
     )?;
     // An activity file's rows are judged by the admission: body entries and
     // Strava lines only.
@@ -251,6 +252,16 @@ fn search_connection_admitting(
     }
     let owner_request = owner_request_for_connection(request);
     let cleaned_query = compilation.temporal.remaining_text.clone();
+    let calendar_filter =
+        if request.calendar_version.is_some() || request.calendar_changed_to.is_some() {
+            let has_calendar_hits = connection.has_calendar_hits_table()?;
+            Some(CalendarQueryFilter::from_request(
+                request,
+                has_calendar_hits,
+            ))
+        } else {
+            None
+        };
     let (mut plan, relaxed) = resolve_plan_with_boundary(
         &mut connection,
         &owner_request,
@@ -258,6 +269,7 @@ fn search_connection_admitting(
         compilation,
         Some(boundary.connection().expect("connection boundary")),
         speech_lines_only,
+        calendar_filter.as_ref(),
     )?;
     let order = if plan.has_live_match_expression {
         request.order
@@ -628,7 +640,76 @@ fn resolve_plan(
         compilation,
         None,
         false,
+        None,
     )
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct CalendarQueryFilter {
+    version: Option<CalendarVersion>,
+    changed_to_iso: Option<String>,
+    reject_all: bool,
+}
+
+impl CalendarQueryFilter {
+    fn from_request(request: &ConnectionSearchRequest, has_calendar_hits_table: bool) -> Self {
+        if !has_calendar_hits_table {
+            return Self {
+                version: None,
+                changed_to_iso: None,
+                reject_all: true,
+            };
+        }
+        let changed_to_iso = match request.calendar_changed_to.as_deref() {
+            Some(raw) => match calendar_day_iso(raw) {
+                Some(iso) => Some(iso),
+                None => {
+                    return Self {
+                        version: None,
+                        changed_to_iso: None,
+                        reject_all: true,
+                    };
+                }
+            },
+            None => None,
+        };
+        Self {
+            version: request.calendar_version,
+            changed_to_iso,
+            reject_all: false,
+        }
+    }
+}
+
+/// Normalize a validated calendar day (`YYYYMMDD` or `YYYY-MM-DD`) into
+/// `YYYY-MM-DD` for lexical prefix comparison against RFC 3339 `changed_at`.
+fn calendar_day_iso(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if !trimmed.is_ascii() {
+        return None;
+    }
+    let compact = if trimmed.len() == 8 && trimmed.bytes().all(|b| b.is_ascii_digit()) {
+        trimmed.to_owned()
+    } else if trimmed.len() == 10 && trimmed.as_bytes()[4] == b'-' && trimmed.as_bytes()[7] == b'-'
+    {
+        let mut digits = String::with_capacity(8);
+        digits.push_str(&trimmed[0..4]);
+        digits.push_str(&trimmed[5..7]);
+        digits.push_str(&trimmed[8..10]);
+        if !digits.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        digits
+    } else {
+        return None;
+    };
+    let date = solstone_core_time::parse_day(&compact)?;
+    Some(format!(
+        "{:04}-{:02}-{:02}",
+        date.year(),
+        date.month(),
+        date.day()
+    ))
 }
 
 fn resolve_plan_with_boundary(
@@ -638,6 +719,7 @@ fn resolve_plan_with_boundary(
     compilation: crate::QueryCompilation,
     boundary: Option<&ConnectionBoundary>,
     speech_lines_only: bool,
+    calendar_filter: Option<&CalendarQueryFilter>,
 ) -> Result<(SqlPlan, bool), IndexAccessError> {
     let mut plan = match boundary {
         Some(boundary) => plan_from_outcome_with_boundary(
@@ -646,6 +728,7 @@ fn resolve_plan_with_boundary(
             request,
             Some(boundary),
             speech_lines_only,
+            calendar_filter,
         ),
         None => plan_from_outcome(compilation.outcome.clone(), &compilation.temporal, request),
     };
@@ -659,6 +742,7 @@ fn resolve_plan_with_boundary(
             reference_date,
             boundary,
             speech_lines_only,
+            calendar_filter,
         )?
     {
         plan = candidate;
@@ -681,7 +765,7 @@ pub(crate) fn plan_from_outcome(
     temporal: &TemporalExtraction,
     request: &SearchRequest,
 ) -> SqlPlan {
-    plan_from_outcome_with_boundary(outcome, temporal, request, None, false)
+    plan_from_outcome_with_boundary(outcome, temporal, request, None, false, None)
 }
 
 pub(crate) fn plan_from_outcome_with_boundary(
@@ -690,6 +774,7 @@ pub(crate) fn plan_from_outcome_with_boundary(
     request: &SearchRequest,
     boundary: Option<&ConnectionBoundary>,
     speech_lines_only: bool,
+    calendar_filter: Option<&CalendarQueryFilter>,
 ) -> SqlPlan {
     let predicate = QueryPredicate::new(outcome, temporal, predicate_input(request));
     let mut plan = match &predicate.outcome {
@@ -733,8 +818,34 @@ pub(crate) fn plan_from_outcome_with_boundary(
     if let Some(boundary) = boundary {
         append_connection_prefilter(&mut plan, boundary);
     }
+    if let Some(filter) = calendar_filter {
+        append_calendar_filter(&mut plan, filter);
+    }
     append_filters(&mut plan, &predicate);
     plan
+}
+
+fn append_calendar_filter(plan: &mut SqlPlan, filter: &CalendarQueryFilter) {
+    if filter.reject_all {
+        push_keyed(plan, " AND 0", &[]);
+        return;
+    }
+    let mut clause = String::from(
+        " AND EXISTS (SELECT 1 FROM calendar_hits ch WHERE ch.rowid=chunks.rowid AND ch.path=chunks.path AND ch.idx=chunks.idx",
+    );
+    let mut params = Vec::new();
+    if let Some(version) = filter.version {
+        clause.push_str(" AND ch.version=?");
+        params.push(version.as_str().to_owned());
+    }
+    if let Some(changed_to_iso) = &filter.changed_to_iso {
+        clause.push_str(
+            " AND substr(ch.changed_at, 1, 10) GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND substr(ch.changed_at, 1, 10)<=?",
+        );
+        params.push(changed_to_iso.clone());
+    }
+    clause.push(')');
+    push_keyed(plan, &clause, &params);
 }
 
 fn predicate_input(request: &SearchRequest) -> PredicateInput {
@@ -2386,6 +2497,16 @@ impl QueryConnection {
         Ok((columns.join(", "), joins))
     }
 
+    fn has_calendar_hits_table(&self) -> Result<bool, IndexAccessError> {
+        self.connection
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='calendar_hits')",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(|error| self.classify(error))
+    }
+
     fn require_nonempty_chunks(
         &mut self,
         boundary: &QueryBoundary,
@@ -3042,6 +3163,7 @@ impl QueryConnection {
             owner_request,
             Some(boundary),
             false,
+            None,
         );
 
         // 1. Small FTS5 match set (rare/normal queries): evaluate the exact
@@ -3083,6 +3205,7 @@ impl QueryConnection {
                     reference_date,
                     Some(boundary),
                     false,
+                    None,
                 );
                 if relaxed_plans.is_empty() {
                     return Ok(Some(false));
@@ -3157,6 +3280,7 @@ impl QueryConnection {
             reference_date,
             Some(boundary),
             false,
+            None,
         );
         if relaxed_plans.is_empty() {
             return Ok(Some(false));

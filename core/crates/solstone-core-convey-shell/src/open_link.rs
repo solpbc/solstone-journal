@@ -27,8 +27,8 @@ use solstone_core_convey_http::cant_open::{LinkPageAction, link_cant_open_respon
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_facets::{
     FacetIdResolveError, RetiredFacets, activity_value_truthy, get_activity_record,
-    list_activity_day_stems, list_declared_facet_names, load_activity_records, read_retired_facets,
-    resolve_facet_id, retired_facets_path,
+    has_calendar_on_day, list_activity_day_stems, list_declared_facet_names, load_activity_records,
+    read_retired_facets, resolve_facet_id, retired_facets_path,
 };
 use solstone_core_format::segment::segment_start_and_end_seconds;
 use solstone_core_journal_io::paths::{
@@ -208,8 +208,9 @@ fn resolve_place(
 }
 
 /// A day opens on what happened in it: its activities when any facet has
-/// one to show, otherwise its recordings. A day whose activities are all
-/// hidden is no more there than a day with none.
+/// one to show or the calendar has an event scheduled on it, otherwise its
+/// recordings. A day whose activities are all hidden is no more there than
+/// a day with none.
 fn resolve_day(journal: &Path, day: &str) -> Result<Landing, String> {
     if !is_calendar_day(day) {
         return Ok(Landing::Absent);
@@ -226,10 +227,21 @@ fn resolve_day(journal: &Path, day: &str) -> Result<Landing, String> {
             return Ok(redirect(format!("/app/activities/{day}")));
         }
     }
-    if journal.join("chronicle").join(day).is_dir() {
-        return Ok(redirect(format!("/app/transcripts/{day}")));
+    match has_calendar_on_day(journal, day) {
+        Ok(true) => Ok(redirect(format!("/app/activities/{day}"))),
+        Ok(false) => {
+            if journal.join("chronicle").join(day).is_dir() {
+                return Ok(redirect(format!("/app/transcripts/{day}")));
+            }
+            Ok(Landing::Absent)
+        }
+        Err(error) => {
+            if journal.join("chronicle").join(day).is_dir() {
+                return Ok(redirect(format!("/app/transcripts/{day}")));
+            }
+            Err(error)
+        }
     }
-    Ok(Landing::Absent)
 }
 
 fn resolve_recording(

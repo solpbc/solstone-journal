@@ -902,3 +902,164 @@ async fn journal_links_from_fixture_tools_open_their_places() {
         println!("journal-link-proof {tool}: {} links", found.len());
     }
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn calendar_links_from_search_and_fetch_open_quiet_and_future_days() {
+    use sha2::{Digest, Sha256};
+    use solstone_core_mcp_endpoint::{PermissionStore, ReadPermission, ReadScope, run_mcp_probe};
+
+    const GOLDEN: &str = include_str!("../../../fixtures/calendar_notes/golden.jsonl");
+    let golden = |idx: usize| GOLDEN.lines().nth(idx).unwrap();
+
+    let journal = tempdir().unwrap();
+    let root = journal.path();
+    write_json(
+        &root.join("config/journal.json"),
+        &json!({
+            "setup": {"completed_at": 1_700_000_000_000i64},
+            "identity": {"name": "Test Owner", "timezone": "America/Denver"}
+        }),
+    );
+    write_json(
+        &root.join("streams/phone_calendar.json"),
+        &json!({
+            "name": "phone_calendar", "kind": "observer", "host": null, "platform": null,
+            "created_at": 0, "last_day": null, "last_segment": null, "seq": 1,
+            "cid": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "source": "calendar",
+        }),
+    );
+
+    let write_calendar = |day: &str, segment: &str, lines: &[&str]| {
+        let dir = root
+            .join("chronicle")
+            .join(day)
+            .join("phone_calendar")
+            .join(segment);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("stream.json"),
+            r#"{"stream":"phone_calendar","prev_day":null,"prev_segment":null,"seq":1}"#,
+        )
+        .unwrap();
+        let mut bytes = lines.join("\n").into_bytes();
+        bytes.push(b'\n');
+        fs::write(
+            dir.join(format!("calendar_{:x}.jsonl", Sha256::digest(&bytes))),
+            bytes,
+        )
+        .unwrap();
+    };
+
+    // 1. Quiet past event day (20261027): recorded on 20261019, NO chronicle/20261027 and NO facet activities.
+    // 2. Future event day (20300612): recorded on 20261020, NO chronicle/20300612 and NO facet activities.
+    // 3. Removed event day (20261028): added on 20261019, removed on 20261020, NO chronicle/20261028.
+    let future_event = golden(0)
+        .replace(
+            "6CF25C80-68D2-44D9-B52C-6CAD5BEC8C10",
+            "11111111-1111-4111-8111-111111111111",
+        )
+        .replace("2026-10-19T09:42:00-06:00", "2026-10-20T09:42:00-06:00")
+        .replace("2026-10-27T10:00:00-06:00", "2030-06-12T10:00:00-06:00")
+        .replace("2026-10-27T11:00:00-06:00", "2030-06-12T11:00:00-06:00")
+        .replace("design review", "summer offsite");
+    let removed_add = golden(0)
+        .replace(
+            "6CF25C80-68D2-44D9-B52C-6CAD5BEC8C10",
+            "22222222-2222-4222-8222-222222222222",
+        )
+        .replace("2026-10-27T10:00:00-06:00", "2026-10-28T10:00:00-06:00")
+        .replace("2026-10-27T11:00:00-06:00", "2026-10-28T11:00:00-06:00")
+        .replace("design review", "cancelled sync");
+    let removed_tombstone = golden(4)
+        .replace(
+            "6CF25C80-68D2-44D9-B52C-6CAD5BEC8C10",
+            "22222222-2222-4222-8222-222222222222",
+        )
+        .replace("2026-10-22T08:05:12-06:00", "2026-10-20T12:00:00-06:00")
+        .replace("design review", "cancelled sync");
+
+    write_calendar("20261019", "094000_300", &[golden(0), &removed_add]);
+    write_calendar(
+        "20261020",
+        "094000_300",
+        &[&future_event, &removed_tombstone],
+    );
+
+    assert!(!root.join("chronicle/20261027").exists());
+    assert!(!root.join("chronicle/20261028").exists());
+    assert!(!root.join("chronicle/20300612").exists());
+
+    let report = solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    assert_eq!(report.failed, 0, "{report:?}");
+
+    let conn = "bearer:calendar-links";
+    PermissionStore::open(root)
+        .set_permission(
+            conn,
+            ReadPermission {
+                categories: vec!["calendar".to_owned()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    // Every calendar hit from kind=["calendar"] and unfiltered search carries a resolvable link.
+    for args in [
+        json!({"query": "design", "kind": ["calendar"], "limit": 10}),
+        json!({"query": "design", "limit": 10}),
+    ] {
+        let searched = run_mcp_probe(root, conn, "search", &args).unwrap();
+        let hits = searched["results"].as_array().unwrap();
+        assert_eq!(hits.len(), 2, "{args}: {searched}");
+
+        let mut refs = Vec::new();
+        for hit in hits {
+            let link = hit["link"]
+                .as_str()
+                .unwrap_or_else(|| panic!("missing link on search hit: {hit}"));
+            let sealed = link.strip_prefix("https://go.solstone.app/j#").unwrap();
+            let place = solstone_core_journal_link::open(root, sealed).unwrap();
+            let hit_day = hit["date"].as_str().unwrap();
+            assert_eq!(
+                place,
+                Place::Day {
+                    day: hit_day.to_owned()
+                }
+            );
+
+            let (status, body, location) = open(root, sealed).await;
+            assert_eq!(status, StatusCode::FOUND, "{hit_day}: {body}");
+            if hit["calendar"]["version"] == "latest" {
+                assert_eq!(location.as_deref(), Some("/app/activities/20261027"));
+            } else {
+                assert_eq!(location.as_deref(), Some("/app/transcripts/20261019"));
+            }
+
+            // Single fetch carries the same link and resolves identically.
+            let fetched =
+                run_mcp_probe(root, conn, "fetch", &json!({"reference": hit["reference"]}))
+                    .unwrap();
+            assert_eq!(fetched["link"].as_str(), Some(link), "{fetched}");
+            refs.push(hit["reference"].clone());
+        }
+
+        // Batch fetch carries the same links on every item.
+        let batched = run_mcp_probe(root, conn, "fetch", &json!({"references": refs})).unwrap();
+        let items = batched["items"].as_array().unwrap();
+        assert_eq!(items.len(), 2, "{batched}");
+        for (item, hit) in items.iter().zip(hits.iter()) {
+            assert_eq!(item["result"]["link"], hit["link"], "{item}");
+        }
+    }
+
+    // A future scheduled event day with no chronicle dir and no facet activities resolves 302 to /app/activities/<day>.
+    let future_sealed = seal(root, &day("20300612")).unwrap();
+    let (status, body, location) = open(root, &future_sealed).await;
+    assert_eq!(status, StatusCode::FOUND, "future calendar day: {body}");
+    assert_eq!(location.as_deref(), Some("/app/activities/20300612"));
+
+    // A removed event's empty day stays absent (404).
+    is_absent(root, &day("20261028")).await;
+}

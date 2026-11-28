@@ -25,6 +25,7 @@ pub use action_log::{
 };
 pub use activity_calendar::{
     InvitedPerson, ScheduledEvent, calendar_beside, calendar_day_counts_between, calendar_on_day,
+    has_calendar_on_day,
 };
 pub use activity_placement::{
     ActivityCourse, PlacedRecord, ResolvedSegment, activity_span, place_activity_records,

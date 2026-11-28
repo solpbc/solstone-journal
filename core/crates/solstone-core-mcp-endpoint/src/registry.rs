@@ -188,7 +188,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::Search,
         wire_name: "search",
         title: "search the journal",
-        description: "find what this connection may read in the owner's journal. give a few keywords, or leave query out to browse by day or kind. a query ranks closer matches first; browsing without a query returns the newest entries first. use kind for one kind or a list. for writing in a week, use kind with notes and facets, activity writing, and the date range. experiences match by title, summary and moments when summaries permission (kind facets) and the experience's facet allow them (omitting hidden experiences) and return references for fetch. person matches names on activities. place matches named location information. notes and photos give a preview and a journal link when available. photo results carry time when known and time_source when available, and browsing photos returns each complete day's photos in chronological order. places returns one result per day; when kind includes places, on the first page it also returns places_precision and the owner's places list (for each place: day counts, a combined count of visits and stays, the sum of their known durations in seconds, and coordinates or ~1 km cells when allowed). pass next_cursor as cursor with the same filters. when transcripts are allowed, search also reads spoken transcript lines and returns each line's time (or untimed when true), speaker when known, and segment reference. pass speaker to narrow spoken transcript search before per-segment deduplication (requires transcripts permission: owner, a person's entity reference which also requires entities permission, or a display name or speaker label). pass dedup: \"none\" to return every matching entry or line in a segment instead of one hit per segment. use get_transcript to read the surrounding transcript before quoting anyone. use fetch to read the entry itself. screen text shows what was visible. it does not establish what the owner read or did.",
+        description: "find what this connection may read in the owner's journal. give a few keywords, or leave query out to browse by day or kind. a query ranks closer matches first; browsing without a query returns the newest entries first. use kind for one kind or a list. for writing in a week, use kind with notes and facets, activity writing, and the date range. experiences match by title, summary and moments when summaries permission (kind facets) and the experience's facet allow them (omitting hidden experiences) and return references for fetch. person matches names on activities. place matches named location information. notes and photos give a preview and a journal link when available. calendar hits carry a journal link for their day and calendar metadata (version and changed_at); pass calendar_version (\"latest\" or \"recorded\") to keep one version instead of both, and pass calendar_changed_to (YYYYMMDD or YYYY-MM-DD) to keep only surviving calendar rows whose recorded changed_at date is on or before that day (this filters indexed rows rather than replaying later edits or removals). photo results carry time when known and time_source when available, and browsing photos returns each complete day's photos in chronological order. places returns one result per day; when kind includes places, on the first page it also returns places_precision and the owner's places list (for each place: day counts, a combined count of visits and stays, the sum of their known durations in seconds, and coordinates or ~1 km cells when allowed). pass next_cursor as cursor with the same filters. when transcripts are allowed, search also reads spoken transcript lines and returns each line's time (or untimed when true), speaker when known, and segment reference. pass speaker to narrow spoken transcript search before per-segment deduplication (requires transcripts permission: owner, a person's entity reference which also requires entities permission, or a display name or speaker label). pass dedup: \"none\" to return every matching entry or line in a segment instead of one hit per segment. use get_transcript to read the surrounding transcript before quoting anyone. use fetch to read the entry itself. screen text shows what was visible. it does not establish what the owner read or did.",
         input_schema: search_input_schema,
         requires: SEARCH,
         audit_name: solstone_core_mcp_audit::ToolName::Search,
@@ -251,7 +251,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::ListActivities,
         wire_name: "list_activities",
         title: "list activities",
-        description: "list individual activities from the facets this connection may read, or group them into exact counts and summed durations. use list_activities for a full second-person timeline of readable activities on a day or range; for higher-level third-person episodes and milestones, read experiences from get_week or search. use day or an inclusive range with day_from and day_to. for a day-by-day overview across a month, a season or a year (with day links, memories, owner quotes and optional daily summaries), use get_week with day_from and day_to instead when available. a moment in several facets appears once, from its primary facet, with the other facets in also_in. filter by facet, entity, person, roles or activity (matching the activity kind field such as reading or meeting). participants and heard both count as spoken or attended presence; corresponded lists people from messages or email; in_photo lists people seen in imported photos separately from on_screen entries (screen recordings, imported screenshots and other non-photo entries); mentioned, on_screen and scheduled alone do not establish attendance. pass roles with person or entity to keep only specific participation roles, or with group_by including person (which counts attendee and heard when roles is omitted). pass group_by to return up to 500 groups of exact activity counts, timed activity counts and summed durations in seconds in one call, with top-level groups_count giving the number of groups returned (and truncated true with groups_total if more) plus total across all matching activities, instead of paging every row; when grouping by person, an activity with several people counts toward each of them while total counts each matching activity once. pass compact: true for smaller activity rows (title, facet, day, start, duration, kind, source, reference, link, also_in and sources_unreadable) without people, entities, place, scheduled or beside fields. when places is allowed and compact is false, an activity carries place when available, with words and, according to permission, exact coordinates or a ~1 km cell. pass reference to get_activity_sources; a row with sources_unreadable true has no source this connection may read, so get_activity_sources would return none. pass next_cursor as cursor with the same filters. give the owner a journal link when available.",
+        description: "list individual activities from the facets this connection may read, or group them into exact counts and summed durations. use list_activities for a full second-person timeline of readable activities on a day or range; for higher-level third-person episodes and milestones, read experiences from get_week or search. use day or an inclusive range with day_from and day_to. for a day-by-day overview across a month, a season or a year (with day links, memories, owner quotes and optional daily summaries), use get_week with day_from and day_to instead when available. a moment in several facets appears once, from its primary facet, with the other facets in also_in. filter by facet, entity, person, roles or activity (matching the activity kind field such as reading or meeting). participants and heard both count as spoken or attended presence; corresponded lists people from messages or email; in_photo lists people seen in imported photos separately from on_screen entries (screen recordings, imported screenshots and other non-photo entries); mentioned, on_screen and scheduled alone do not establish attendance. pass roles with person or entity to keep only specific participation roles, or with group_by including person (which counts attendee and heard when roles is omitted). pass group_by to return up to 500 groups of exact activity counts, timed activity counts, summed durations in seconds, distinct activity days (`days`), and earliest and latest days (`first_day`, `last_day` as YYYYMMDD) in one call, with top-level groups_count giving the number of groups returned (and truncated true with groups_total if more) plus total across all matching activities, instead of paging every row; when grouping by person, an activity with several people counts toward each of them while total counts each matching activity once. pass compact: true for smaller activity rows (title, facet, day, start, duration, kind, source, reference, link, also_in and sources_unreadable) without people, entities, place, scheduled or beside fields. when places is allowed and compact is false, an activity carries place when available, with words and, according to permission, exact coordinates or a ~1 km cell. pass reference to get_activity_sources; a row with sources_unreadable true has no source this connection may read, so get_activity_sources would return none. pass next_cursor as cursor with the same filters. give the owner a journal link when available.",
         input_schema: list_activities_input_schema,
         requires: FACETS,
         audit_name: solstone_core_mcp_audit::ToolName::ListActivities,
@@ -614,11 +614,17 @@ fn explain_arguments(name: &str, schema: &Value, arguments: Option<&Value>) -> S
         return "search takes either `kind` or `category`.".to_owned();
     }
     if name == "search" && arguments.contains_key("speaker") {
-        if ["person", "place", "activity"]
-            .iter()
-            .any(|key| arguments.contains_key(*key))
+        if [
+            "person",
+            "place",
+            "activity",
+            "calendar_version",
+            "calendar_changed_to",
+        ]
+        .iter()
+        .any(|key| arguments.contains_key(*key))
         {
-            return "search cannot combine `speaker` with `person`, `place`, or `activity`."
+            return "search cannot combine `speaker` with `person`, `place`, `activity`, `calendar_version`, or `calendar_changed_to`."
                 .to_owned();
         }
         let non_transcript_category = arguments
@@ -634,6 +640,31 @@ fn explain_arguments(name: &str, schema: &Value, arguments: Option<&Value>) -> S
         };
         if non_transcript_category || non_transcript_kind {
             return "search `speaker` only filters spoken transcripts; omit `kind` or pass `transcripts`."
+                .to_owned();
+        }
+    }
+    if name == "search"
+        && (arguments.contains_key("calendar_version")
+            || arguments.contains_key("calendar_changed_to"))
+    {
+        if ["person", "place", "activity", "speaker"]
+            .iter()
+            .any(|key| arguments.contains_key(*key))
+        {
+            return "search cannot combine `calendar_version` or `calendar_changed_to` with `person`, `place`, `activity`, or `speaker`."
+                .to_owned();
+        }
+        let non_calendar_category = arguments
+            .get("category")
+            .and_then(Value::as_str)
+            .is_some_and(|word| word != "calendar");
+        let non_calendar_kind = match arguments.get("kind") {
+            Some(Value::String(word)) => word != "calendar",
+            Some(Value::Array(items)) => items.iter().any(|item| item.as_str() != Some("calendar")),
+            _ => false,
+        };
+        if non_calendar_category || non_calendar_kind {
+            return "search `calendar_version` and `calendar_changed_to` only filter calendar hits; omit `kind` or pass `calendar`."
                 .to_owned();
         }
     }
@@ -754,9 +785,18 @@ fn explain_arguments(name: &str, schema: &Value, arguments: Option<&Value>) -> S
     if name == "search"
         && query_empty
         && !day_bounded
-        && !["kind", "category", "person", "place", "activity", "speaker"]
-            .iter()
-            .any(|key| arguments.contains_key(*key))
+        && ![
+            "kind",
+            "category",
+            "person",
+            "place",
+            "activity",
+            "speaker",
+            "calendar_version",
+            "calendar_changed_to",
+        ]
+        .iter()
+        .any(|key| arguments.contains_key(*key))
     {
         return "search needs `query`, a day or date range, or a find filter such as `kind`."
             .to_owned();
@@ -785,7 +825,9 @@ fn is_earlier_name(tool: &str, key: &str) -> bool {
 /// type, length and range checks cannot see.
 fn format_rule(key: &str) -> Option<&'static str> {
     match key {
-        "day" | "day_from" | "day_to" | "from" | "to" => Some("is YYYYMMDD or YYYY-MM-DD"),
+        "day" | "day_from" | "day_to" | "from" | "to" | "calendar_changed_to" => {
+            Some("is YYYYMMDD or YYYY-MM-DD")
+        }
         "week" => Some("is YYYYMMDD or YYYY-MM-DD"),
         "time_from" | "time_to" => Some("is HH:MM"),
         "operation_id" | "key" => Some("uses only letters, digits, '.', '_', ':' or '-'"),
@@ -981,7 +1023,9 @@ fn search_input_schema(context: &SchemaContext<'_>) -> Value {
             "day": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION },
             "day_from": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION },
             "day_to": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION },
-            "speaker": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "filter spoken transcript lines by speaker before per-segment deduplication. requires transcripts permission: owner, a person's entity reference (also requires entities permission), or a display name or speaker label. cannot be combined with non-transcript kinds or person, place or activity." },
+            "speaker": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "filter spoken transcript lines by speaker before per-segment deduplication. requires transcripts permission: owner, a person's entity reference (also requires entities permission), or a display name or speaker label. cannot be combined with non-transcript kinds or person, place, activity, calendar_version or calendar_changed_to." },
+            "calendar_version": { "type": "string", "enum": ["latest", "recorded"], "description": "filter calendar hits by version: latest (current event state on each day it happens) or recorded (calendar changes on the day recorded). omit to return both. requires calendar permission; cannot be combined with non-calendar kinds or person, place, activity or speaker." },
+            "calendar_changed_to": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "inclusive upper bound on the recorded date of each surviving calendar hit's changed_at, as YYYYMMDD or YYYY-MM-DD. filters indexed calendar rows by their recorded changed_at date and does not replay later edits or removals. requires calendar permission; cannot be combined with non-calendar kinds or person, place, activity or speaker." },
             "dedup": { "type": "string", "enum": ["segment", "none"], "default": "segment", "description": "how relevance-ordered search groups multiple hits in one segment: segment (default, one hit per segment) or none (return every matching entry or line in a segment; documents still return one hit per document and places one per day)." },
         }
     });
@@ -1205,7 +1249,7 @@ fn list_activities_input_schema(context: &SchemaContext<'_>) -> Value {
                 "minItems": 1,
                 "maxItems": group_by_enum.len(),
                 "items": { "type": "string", "enum": group_by_enum },
-                "description": "group matching activities in the journal and return up to 500 groups with exact count, timed_count and duration_sec per group, top-level groups_count giving the number of groups returned (and truncated true with groups_total if more), and total across all matching activities, in one call. cannot be combined with limit, cursor or compact. grouping by person without roles counts attendee and heard."
+                "description": "group matching activities in the journal and return up to 500 groups with exact count, timed_count, duration_sec, days (distinct activity days), first_day and last_day (YYYYMMDD) per group, top-level groups_count giving the number of groups returned (and truncated true with groups_total if more), and total across all matching activities, in one call. cannot be combined with limit, cursor or compact. grouping by person without roles counts attendee and heard."
             },
             "compact": { "type": "boolean", "default": false, "description": "return smaller activity rows (title, facet, day, start, duration, kind, source, reference, link, also_in and sources_unreadable), omitting people, entities, place, scheduled and beside fields. cannot be combined with group_by." },
             "limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10, "description": "maximum number of activities to return per page (default 10, max 100). cannot be combined with group_by." },
@@ -1600,6 +1644,31 @@ mod tests {
                 json!({"reference": "ref-1", "audio_encoding": "base64"}),
                 "`audio: true`",
             ),
+            (
+                ToolName::Search,
+                json!({"calendar_version": "all"}),
+                "`calendar_version`",
+            ),
+            (
+                ToolName::Search,
+                json!({"calendar_changed_to": "tuesday"}),
+                "`calendar_changed_to`",
+            ),
+            (
+                ToolName::Search,
+                json!({"calendar_version": "latest", "kind": ["calendar", "notes"]}),
+                "`calendar`",
+            ),
+            (
+                ToolName::Search,
+                json!({"calendar_version": "latest", "person": "Ada"}),
+                "`calendar_version`",
+            ),
+            (
+                ToolName::Search,
+                json!({"calendar_changed_to": "2026-10-19", "speaker": "owner"}),
+                "`calendar_changed_to`",
+            ),
         ] {
             let message = explain(tool, arguments);
             assert!(message.contains(named), "{message} does not name {named}");
@@ -1669,6 +1738,14 @@ mod tests {
         assert_eq!(
             search_input_schema(&context)["properties"]["query"]["maxLength"],
             MAX_QUERY_BYTES
+        );
+        assert_eq!(
+            search_input_schema(&context)["properties"]["calendar_version"]["enum"],
+            json!(["latest", "recorded"])
+        );
+        assert_eq!(
+            search_input_schema(&context)["properties"]["calendar_changed_to"]["pattern"],
+            DAY_PATTERN
         );
         assert!(crate::tools::facets::validate(Some(&json!({"cursor": "nope"}))).is_ok());
         assert!(crate::tools::facets::validate(Some(&json!({"cursor": ""}))).is_err());
