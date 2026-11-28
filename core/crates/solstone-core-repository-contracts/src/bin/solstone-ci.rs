@@ -10,6 +10,9 @@ use solstone_core_repository_contracts::ci::{
     Suite, boundary_errors, load_registry, pin_ci_cargo_environment, read_coverage_report,
     scan_routine_boundaries, validate_registry,
 };
+use solstone_core_repository_contracts::prebuilt_tests::{
+    PrebuiltEntry, load_verified_manifest, prebuild as run_prebuild,
+};
 use solstone_core_repository_contracts::release_manifest::{ManifestSelection, run_manifest_check};
 use solstone_core_repository_contracts::windows_package::{
     capture_child, execute_windows_packages,
@@ -68,6 +71,26 @@ fn run() -> Result<i32, String> {
                 return Err("validate does not accept arguments".to_owned());
             }
             validate_all(&repo, &registry_path)?;
+            Ok(0)
+        }
+        "prebuild" => {
+            if args.next().is_some() {
+                return Err("prebuild does not accept arguments".to_owned());
+            }
+            let registry = load_registry(&registry_path)?;
+            let summary = run_prebuild(&repo, &registry)?;
+            if summary.dirty_tree {
+                println!(
+                    "Prebuild warmed default workspace tests only (dirty worktree; manifest not written)"
+                );
+            } else if let Some(path) = summary.manifest_path {
+                println!(
+                    "Prebuilt CI tests: {} entries cached ({} left on Cargo fallback for bin-feature parity) -> {}",
+                    summary.cached_entries,
+                    summary.skipped_bin_parity.len(),
+                    path.display()
+                );
+            }
             Ok(0)
         }
         "plan" | "run" => {
@@ -178,7 +201,7 @@ fn run() -> Result<i32, String> {
         }
         "help" | "--help" | "-h" => {
             println!(
-                "usage: solstone-ci <validate|plan|run|classified|unit-targets|boundary-snapshot|release-manifest-check|advisory-audit|windows-plan|windows-run> [options]"
+                "usage: solstone-ci <validate|prebuild|plan|run|classified|unit-targets|boundary-snapshot|release-manifest-check|advisory-audit|windows-plan|windows-run> [options]"
             );
             println!("selectors union within a dimension and intersect across dimensions");
             Ok(0)
@@ -855,6 +878,7 @@ enum ItemKind {
         package: String,
         features: Vec<String>,
         runtime: String,
+        test_threads: Option<u8>,
     },
     Leg {
         make_target: String,
@@ -933,6 +957,7 @@ impl From<&PackageSuite> for PlanItem {
                 package: package_suite.package.clone(),
                 features: package_suite.features.clone(),
                 runtime: package_suite.runtime.clone(),
+                test_threads: package_suite.test_threads,
             },
         }
     }
@@ -1100,10 +1125,32 @@ fn execute(
     fs::create_dir_all(&log_root)
         .map_err(|error| format!("create log directory {}: {error}", log_root.display()))?;
     let mut prerequisite_cache = BTreeMap::<String, Result<(), String>>::new();
+    let prebuilt = load_verified_manifest(repo, &revision)?;
+    if let Some((ref manifest, ref path)) = prebuilt {
+        println!(
+            "solstone-ci: using prebuilt test manifest ({} entries) from {}",
+            manifest.entries.len(),
+            path.display()
+        );
+    }
     let mut results = Vec::new();
 
     for (index, item) in plan.into_iter().enumerate() {
-        let command = item_command(&item);
+        let prebuilt_entry = prebuilt
+            .as_ref()
+            .and_then(|(manifest, _)| manifest.entries.get(&item.id))
+            .filter(|entry| {
+                matches!(item.kind, ItemKind::Suite { .. } | ItemKind::Package { .. })
+                    && !entry.binaries.is_empty()
+                    && entry
+                        .binaries
+                        .iter()
+                        .all(|binary| resolve_prebuilt_path(repo, &binary.executable).is_file())
+            });
+        let command = match prebuilt_entry {
+            Some(entry) => prebuilt_item_command(repo, &item, entry),
+            None => item_command(&item),
+        };
         println!("\n==> {}", item.id);
         if !item
             .platforms
@@ -1184,13 +1231,23 @@ fn execute(
             .replace('\\', "/");
         println!("log: {receipt_log_path}");
         let started = Instant::now();
-        let outcome = run_item(
-            repo,
-            &item,
-            Duration::from_secs(timeout),
-            &log_path,
-            &coverage_path,
-        );
+        let outcome = match prebuilt_entry {
+            Some(entry) => run_prebuilt_item(
+                repo,
+                &item,
+                entry,
+                Duration::from_secs(timeout),
+                &log_path,
+                &coverage_path,
+            ),
+            None => run_item(
+                repo,
+                &item,
+                Duration::from_secs(timeout),
+                &log_path,
+                &coverage_path,
+            ),
+        };
         let duration_ms = started.elapsed().as_millis();
         let (verdict, detail, cpu_user_ms, cpu_system_ms) = match outcome {
             Ok(outcome) if outcome.status.is_some_and(|status| status.success()) => (
@@ -1323,15 +1380,184 @@ fn item_command(item: &PlanItem) -> Vec<String> {
             package,
             features,
             runtime,
-        } => vec![
-            "make".to_owned(),
-            "--no-print-directory".to_owned(),
-            "check-rust-registry-package".to_owned(),
-            format!("CI_PACKAGE={package}"),
-            format!("CI_FEATURES={}", features.join(",")),
-            format!("CI_RUNTIME={runtime}"),
-        ],
+            test_threads,
+        } => {
+            let mut command = vec![
+                "make".to_owned(),
+                "--no-print-directory".to_owned(),
+                "check-rust-registry-package".to_owned(),
+                format!("CI_PACKAGE={package}"),
+                format!("CI_FEATURES={}", features.join(",")),
+                format!("CI_RUNTIME={runtime}"),
+            ];
+            if let Some(threads) = test_threads {
+                command.push(format!("CI_TEST_THREADS={threads}"));
+            }
+            command
+        }
     }
+}
+
+fn item_test_threads(item: &PlanItem) -> u8 {
+    match &item.kind {
+        ItemKind::Suite { test_threads, .. } | ItemKind::Package { test_threads, .. } => {
+            test_threads.unwrap_or(1)
+        }
+        ItemKind::Leg { .. } => 1,
+    }
+}
+
+fn resolve_prebuilt_path(repo: &Path, path: &Path) -> PathBuf {
+    if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        repo.join(path)
+    }
+}
+
+fn prebuilt_item_command(repo: &Path, item: &PlanItem, entry: &PrebuiltEntry) -> Vec<String> {
+    let threads = item_test_threads(item);
+    let mut argv = Vec::with_capacity(entry.binaries.len() + 1);
+    for binary in &entry.binaries {
+        argv.push(
+            resolve_prebuilt_path(repo, &binary.executable)
+                .strip_prefix(repo)
+                .unwrap_or(&binary.executable)
+                .to_string_lossy()
+                .replace('\\', "/"),
+        );
+    }
+    argv.push(format!("--test-threads={threads}"));
+    argv
+}
+
+fn run_prebuilt_item(
+    repo: &Path,
+    item: &PlanItem,
+    entry: &PrebuiltEntry,
+    timeout: Duration,
+    log_path: &Path,
+    coverage_path: &Path,
+) -> Result<RunOutcome, String> {
+    let entry_tmp = EntryTempDir::create();
+    let mut log = File::create(log_path)
+        .map_err(|error| format!("create log {}: {error}", log_path.display()))?;
+    writeln!(log, "ci entry TMPDIR={}", entry_tmp.path().display())
+        .map_err(|error| format!("write log {}: {error}", log_path.display()))?;
+
+    let threads_arg = format!("--test-threads={}", item_test_threads(item));
+    let manifest_dir = resolve_prebuilt_path(repo, &entry.manifest_dir);
+    let cargo_bin = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let before = child_cpu_usage()?;
+    let started = Instant::now();
+    let mut final_status: Option<ExitStatus> = None;
+
+    for binary in &entry.binaries {
+        let Some(remaining) = timeout.checked_sub(started.elapsed()) else {
+            let (cpu_user_ms, cpu_system_ms) = child_cpu_delta(before)?;
+            return Ok(RunOutcome {
+                status: None,
+                cpu_user_ms,
+                cpu_system_ms,
+            });
+        };
+        let executable = resolve_prebuilt_path(repo, &binary.executable);
+        let display_exec = executable
+            .strip_prefix(repo)
+            .unwrap_or(&executable)
+            .to_string_lossy()
+            .replace('\\', "/");
+        writeln!(log, "     Running {} ({display_exec})", binary.label)
+            .map_err(|error| format!("write log {}: {error}", log_path.display()))?;
+        log.flush()
+            .map_err(|error| format!("flush log {}: {error}", log_path.display()))?;
+
+        let stdout_log = log
+            .try_clone()
+            .map_err(|error| format!("clone log {}: {error}", log_path.display()))?;
+        let stderr_log = log
+            .try_clone()
+            .map_err(|error| format!("clone log {}: {error}", log_path.display()))?;
+
+        let mut command = Command::new(&executable);
+        pin_ci_cargo_environment(&mut command);
+        command
+            .arg(&threads_arg)
+            .current_dir(&manifest_dir)
+            .env("CARGO", &cargo_bin)
+            .env("CARGO_MANIFEST_DIR", &manifest_dir)
+            .env("CARGO_PKG_NAME", &entry.package)
+            .env("CARGO_NET_OFFLINE", "true")
+            .env("TMPDIR", entry_tmp.path())
+            .env_remove("SOLSTONE_CI_ENTRY_TMPDIR")
+            .env(COVERAGE_REPORT_PATH_ENV, coverage_path)
+            .env_remove("CI_TEST_THREADS")
+            .env_remove("MAKEFLAGS")
+            .env_remove("MFLAGS")
+            .env_remove("GNUMAKEFLAGS")
+            .env_remove("MAKELEVEL")
+            .env_remove("MAKEOVERRIDES")
+            .stdin(Stdio::null())
+            .stdout(Stdio::from(stdout_log))
+            .stderr(Stdio::from(stderr_log));
+        for (bin_name, bin_path) in &entry.package_bins {
+            command.env(
+                format!("CARGO_BIN_EXE_{bin_name}"),
+                resolve_prebuilt_path(repo, bin_path),
+            );
+        }
+        if entry_tmp.owned {
+            command.env("SOLSTONE_CI_ENTRY_TMPDIR", entry_tmp.path());
+        }
+        #[cfg(unix)]
+        command.process_group(0);
+
+        let mut child = command
+            .spawn()
+            .map_err(|error| format!("start prebuilt {}: {error}", executable.display()))?;
+        let bin_started = Instant::now();
+        let status = loop {
+            match child.try_wait() {
+                Ok(Some(status)) => break Some(status),
+                Ok(None) if bin_started.elapsed() < remaining => {
+                    thread::sleep(Duration::from_millis(50));
+                }
+                Ok(None) => {
+                    terminate_child_tree(&mut child)?;
+                    break None;
+                }
+                Err(error) => return Err(format!("wait for {}: {error}", item.id)),
+            }
+        };
+        match status {
+            Some(status) if status.success() => {
+                final_status = Some(status);
+            }
+            Some(status) => {
+                let (cpu_user_ms, cpu_system_ms) = child_cpu_delta(before)?;
+                return Ok(RunOutcome {
+                    status: Some(status),
+                    cpu_user_ms,
+                    cpu_system_ms,
+                });
+            }
+            None => {
+                let (cpu_user_ms, cpu_system_ms) = child_cpu_delta(before)?;
+                return Ok(RunOutcome {
+                    status: None,
+                    cpu_user_ms,
+                    cpu_system_ms,
+                });
+            }
+        }
+    }
+
+    let (cpu_user_ms, cpu_system_ms) = child_cpu_delta(before)?;
+    Ok(RunOutcome {
+        status: final_status,
+        cpu_user_ms,
+        cpu_system_ms,
+    })
 }
 
 struct RunOutcome {
@@ -1955,6 +2181,7 @@ mod tests {
                     default_full: false,
                     runtime: "none".to_owned(),
                     features: Vec::new(),
+                    test_threads: None,
                 },
                 PackageSuite {
                     id: "package::support".to_owned(),
@@ -1968,6 +2195,7 @@ mod tests {
                     default_full: false,
                     runtime: "none".to_owned(),
                     features: Vec::new(),
+                    test_threads: None,
                 },
             ],
             legs: vec![Leg {
@@ -2116,6 +2344,18 @@ mod tests {
         let threaded = PlanItem::from(&registry.suites[0]);
         assert_eq!(
             item_command(&threaded).last().map(String::as_str),
+            Some("CI_TEST_THREADS=4")
+        );
+        let plain_pkg = PlanItem::from(&registry.package_suites[0]);
+        assert!(
+            !item_command(&plain_pkg)
+                .iter()
+                .any(|arg| arg.starts_with("CI_TEST_THREADS="))
+        );
+        registry.package_suites[0].test_threads = Some(4);
+        let threaded_pkg = PlanItem::from(&registry.package_suites[0]);
+        assert_eq!(
+            item_command(&threaded_pkg).last().map(String::as_str),
             Some("CI_TEST_THREADS=4")
         );
     }

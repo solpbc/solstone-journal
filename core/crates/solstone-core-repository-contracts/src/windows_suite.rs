@@ -1483,6 +1483,7 @@ mod tests {
             default_full: false,
             runtime: "none".to_owned(),
             features: features.iter().map(|f| (*f).to_owned()).collect(),
+            test_threads: None,
         }
     }
 

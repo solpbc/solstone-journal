@@ -490,26 +490,18 @@ fn sweep(
     }
 
     if !to_check.is_empty() {
-        let batch_output = cargo_check_batch(repo, target, &to_check, sweep)?;
-        if !batch_output.status.success() {
-            // Fall back to per-package checks so failures attribute to the exact
-            // package and unified-feature collisions do not cause false reds.
-            for &package_name in &to_check {
-                let output = cargo_check(repo, target, package_name, sweep)?;
-                if !output.status.success() {
-                    return Err(format!(
-                        "unexplained Windows {} failure for {}:\n{}",
-                        sweep.label(),
-                        package_name,
-                        output_text(&output)
-                    ));
-                }
-            }
-            eprintln!(
-                "Windows {} batch check failed under workspace unification, but every non-excluded package passed individually",
-                sweep.label()
-            );
-        }
+        verify_checked_packages(
+            sweep,
+            &to_check,
+            |packages| {
+                let output = cargo_check_batch(repo, target, packages, sweep)?;
+                Ok((output.status.success(), output_text(&output)))
+            },
+            |package| {
+                let output = cargo_check(repo, target, package, sweep)?;
+                Ok((output.status.success(), output_text(&output)))
+            },
+        )?;
     }
 
     for entry in plan {
@@ -536,6 +528,36 @@ fn sweep(
         excluded,
         basis: format_hit_roots_basis(exclusions, &hit_roots),
     })
+}
+
+fn verify_checked_packages<'a>(
+    sweep: Sweep,
+    to_check: &[&'a str],
+    mut run_batch: impl FnMut(&[&'a str]) -> Result<(bool, String), String>,
+    mut run_one: impl FnMut(&'a str) -> Result<(bool, String), String>,
+) -> Result<(), String> {
+    let (batch_ok, _batch_text) = run_batch(to_check)?;
+    if batch_ok {
+        return Ok(());
+    }
+    // Fall back to per-package checks so failures attribute to the exact
+    // package and unified-feature collisions do not cause false reds.
+    for &package_name in to_check {
+        let (ok, text) = run_one(package_name)?;
+        if !ok {
+            return Err(format!(
+                "unexplained Windows {} failure for {}:\n{}",
+                sweep.label(),
+                package_name,
+                text
+            ));
+        }
+    }
+    eprintln!(
+        "Windows {} batch check failed under workspace unification, but every non-excluded package passed individually",
+        sweep.label()
+    );
+    Ok(())
 }
 
 /// The registered exclusion roots this sweep actually excluded a package for,
@@ -815,7 +837,7 @@ mod tests {
     use super::{
         DepKind, Exclusion, PackageKey, ResolveDep, Sweep, cargo_check_args,
         format_hit_roots_basis, metadata_closure, parse_package_tree,
-        validate_exclusive_diagnostic, windows_check_jobs_for,
+        validate_exclusive_diagnostic, verify_checked_packages, windows_check_jobs_for,
     };
     use std::collections::BTreeMap;
 
@@ -1141,5 +1163,51 @@ mod tests {
                 "--message-format=json",
             ]
         );
+    }
+
+    #[test]
+    fn batch_failure_falls_back_and_attributes_failing_package() {
+        let packages = ["pkg-ok", "pkg-broken", "pkg-after"];
+        let mut checked_individually = Vec::new();
+        let error = verify_checked_packages(
+            Sweep::Library,
+            &packages,
+            |_| Ok((false, "batch compiler error".to_owned())),
+            |pkg| {
+                checked_individually.push(pkg);
+                if pkg == "pkg-broken" {
+                    Ok((false, "error[E0432]: unresolved import".to_owned()))
+                } else {
+                    Ok((true, String::new()))
+                }
+            },
+        )
+        .expect_err("broken package must fail");
+        assert_eq!(checked_individually, ["pkg-ok", "pkg-broken"]);
+        assert!(
+            error.contains("unexplained Windows lib failure for pkg-broken")
+                && error.contains("unresolved import"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn batch_success_skips_individual_fallback_checks() {
+        let packages = ["pkg-a", "pkg-b"];
+        let mut individual_calls = 0usize;
+        verify_checked_packages(
+            Sweep::Tests,
+            &packages,
+            |batch| {
+                assert_eq!(batch, &packages);
+                Ok((true, String::new()))
+            },
+            |_| {
+                individual_calls += 1;
+                Ok((true, String::new()))
+            },
+        )
+        .expect("batch pass succeeds");
+        assert_eq!(individual_calls, 0);
     }
 }

@@ -114,6 +114,10 @@ pub struct PackageSuite {
     /// names it here so those tests run somewhere.
     #[serde(default)]
     pub features: Vec<String>,
+    /// Test threads for this package suite's test harnesses. Absent means one;
+    /// a package opts in only after repeated green runs at the declared count.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_threads: Option<u8>,
 }
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -396,6 +400,14 @@ pub fn validate_registry(repo: &Path, registry: &Registry) -> Result<(), Vec<Str
             errors.push(format!(
                 "package suite {} uses unknown runtime {}",
                 package_suite.id, package_suite.runtime
+            ));
+        }
+        if let Some(threads) = package_suite.test_threads
+            && !(2..=8).contains(&threads)
+        {
+            errors.push(format!(
+                "package suite {} test_threads must be between 2 and 8, or absent for one",
+                package_suite.id
             ));
         }
         validate_default_exclusion(
@@ -1651,6 +1663,7 @@ features = ["full-tests"]
                 default_full: false,
                 runtime: "none".to_owned(),
                 features: Vec::new(),
+                test_threads: None,
             }],
             legs: Vec::new(),
         };

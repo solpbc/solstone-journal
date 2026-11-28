@@ -474,7 +474,7 @@ ci-full-prep-cargo: ci-prep-ffmpeg
 		cargo fetch --manifest-path "$$manifest" --locked; \
 	done
 	cargo build --manifest-path $(RUST_MANIFEST) --workspace $(RUST_HOST_EXCLUDES) --locked
-	cargo test --manifest-path $(RUST_MANIFEST) --workspace $(RUST_ROUTINE_EXCLUDES) --lib --bins --no-run --locked
+	$(SOLSTONE_CI_RUNNER) prebuild
 	cargo check --manifest-path $(RUST_MANIFEST) $(RUST_NATIVE_ROUTINE_PACKAGES) --lib --bins --locked
 	cargo test --manifest-path $(RUST_MANIFEST) $(RUST_NATIVE_ROUTINE_PACKAGES) --no-default-features --lib --no-run --locked
 
