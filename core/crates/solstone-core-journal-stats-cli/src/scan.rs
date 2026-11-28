@@ -105,9 +105,9 @@ pub(crate) fn count_day_transcripts(day_dir: &Path) -> Result<(u64, f64), Journa
         if path.extension().is_none_or(|ext| ext != "jsonl") {
             continue;
         }
-        let relative = path.strip_prefix(day_dir).expect("enumerated within day");
-        let resolved =
-            solstone_core_journal_io::contained_path(day_dir, &relative.to_string_lossy())?;
+        let relative = solstone_core_journal_io::journal_relative_path(day_dir, &path)
+            .ok_or_else(|| JournalStatsError::io(&path, std::io::ErrorKind::InvalidInput.into()))?;
+        let resolved = solstone_core_journal_io::contained_path(day_dir, &relative)?;
         let metadata =
             fs::symlink_metadata(&path).map_err(|error| JournalStatsError::io(&path, error))?;
         if !metadata.is_file() {
