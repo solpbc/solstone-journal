@@ -554,7 +554,7 @@ fn run_with_phase_process(
                             Err(error) => log::warn!("could not queue statistics refresh: {error}"),
                         }
                     }
-                    let command = journal_command(&["journal-stats"]);
+                    let command = journal_command(&["journal-stats", "--daily-report"]);
                     let result = run_process_phase(
                         phase_process,
                         "journal_stats",
@@ -4138,7 +4138,11 @@ mod tests {
             INDEXER_ARGS
         );
         assert_eq!(calls[1].0, "journal_stats");
-        assert_eq!(calls[1].1.last().map(String::as_str), Some("journal-stats"));
+        assert!(
+            calls[1]
+                .1
+                .ends_with(&["journal-stats".into(), "--daily-report".into()])
+        );
         // ⚠ The marker IS published. `indexer --rescan` walks the whole journal,
         // so its failure is not evidence about this day.
         assert_eq!(marker_generation(journal.path()), Some(0));
@@ -4183,7 +4187,11 @@ mod tests {
             .collect::<Vec<_>>();
         assert!(calls[0].1.ends_with(&indexer));
         assert_eq!(calls[1].0, "journal_stats");
-        assert_eq!(calls[1].1.last().map(String::as_str), Some("journal-stats"));
+        assert!(
+            calls[1]
+                .1
+                .ends_with(&["journal-stats".into(), "--daily-report".into()])
+        );
         // ... and the day still completes.  A whole-corpus statistics scan can
         // time out on some other day's bytes; that is not this day's evidence.
         assert_eq!(marker_generation(journal.path()), Some(1));

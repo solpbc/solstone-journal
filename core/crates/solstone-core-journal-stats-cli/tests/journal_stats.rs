@@ -1450,7 +1450,17 @@ fn upgrade_keeps_last_report_until_its_bounded_source_rebuild_finishes() {
             &crate::FilesystemDocumentWriter,
         )
     };
-    let warmed = refresh(now());
+    // The first thinking run after an upgrade must also bound migration,
+    // and leave the continuation on disk even without a previous work claim.
+    let warmed = run_cli(
+        &words(&["--daily-report"]),
+        root,
+        now(),
+        &system,
+        &apps,
+        &EmptyBacklog,
+        &crate::FilesystemDocumentWriter,
+    );
     assert_eq!(warmed.exit_code, 0, "{}", warmed.stderr);
     assert!(warmed.stdout.is_empty());
     assert_eq!(fs::read(root.join("stats.json")).unwrap(), previous_report);
@@ -1461,6 +1471,15 @@ fn upgrade_keeps_last_report_until_its_bounded_source_rebuild_finishes() {
         .filter(|day| day.join("stats.json").is_file())
         .count();
     assert_eq!(count, crate::refresh::SWEEP_DAYS);
+    assert!(
+        root.join("chronicle")
+            .join(DAY)
+            .join("stats.json")
+            .is_file()
+    );
+    let work: Value =
+        serde_json::from_slice(&fs::read(root.join("stats-refresh-work.json")).unwrap()).unwrap();
+    assert_eq!(work["pending_since"], now().as_millisecond());
     let finished = refresh(now() + jiff::SignedDuration::from_mins(15));
     assert_eq!(finished.exit_code, 0, "{}", finished.stderr);
     assert!(!finished.stdout.is_empty());

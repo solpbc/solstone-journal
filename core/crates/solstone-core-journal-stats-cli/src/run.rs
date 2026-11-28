@@ -152,8 +152,7 @@ fn run_cli_with_admission<W: DayCacheWriter>(
         document_writer,
         cache_writer,
         options.debug,
-        options.maintenance,
-        options.scheduled,
+        options.mode,
         checkpoint,
     ) {
         Ok(None) => CliRun {
@@ -207,8 +206,7 @@ fn run<W: DayCacheWriter>(
     document_writer: &dyn DocumentWriter,
     cache_writer: &W,
     debug: bool,
-    maintenance: bool,
-    scheduled: bool,
+    mode: cli::ReportMode,
     checkpoint: Option<&dyn Fn() -> Result<(), String>>,
 ) -> Result<Option<(usize, Vec<String>)>, String> {
     let admit = || checkpoint.map_or(Ok(()), |checkpoint| checkpoint());
@@ -240,6 +238,7 @@ fn run<W: DayCacheWriter>(
     admit()?;
     // The supervisor may have queued this before a manual or mobile refresh
     // completed. Re-evaluate after admitting the single writer.
+    let maintenance = mode == cli::ReportMode::Maintenance;
     if maintenance && !crate::historical_refresh::full_maintenance_due(journal_root, now)? {
         return Ok(None);
     }
@@ -272,15 +271,12 @@ fn run<W: DayCacheWriter>(
     let mut migrate = std::collections::BTreeSet::new();
     // A background upgrade keeps serving the previous report while it rebuilds
     // a bounded number of incompatible or absent contributions per pass.
-    let upgrade = (maintenance || scheduled)
-        && use_cache
-        && days.len() > crate::refresh::SWEEP_DAYS
-        && crate::historical_refresh::usable_saved_report(journal_root, now);
+    let may_warm = mode != cli::ReportMode::Explicit && days.len() > crate::refresh::SWEEP_DAYS;
     if use_cache {
         for (day, dir) in &days {
             admit()?;
             let cached = crate::cache::read_day_cache(&dir.join("stats.json"));
-            if upgrade
+            if may_warm
                 && cached
                     .as_ref()
                     .and_then(|s| s.input_revision)
@@ -297,21 +293,24 @@ fn run<W: DayCacheWriter>(
         }
     }
     use crate::historical_refresh::Claim;
-    let (rotation, more_evidence) = if maintenance || scheduled {
+    let (rotation, more_evidence) = if maintenance || mode == cli::ReportMode::Scheduled {
         crate::refresh::oldest(&caches, now)
     } else {
         Default::default()
     };
     // A quiet historical sweep can checkpoint just its selected days. Keep
     // the previous completed observations until the sweep can finish.
-    let evidence_slice =
-        more_evidence && upgrade && claimed == Claim::EvidenceOnly && migrate.is_empty();
+    let needs_slice = more_evidence && claimed == Claim::EvidenceOnly && migrate.is_empty();
+    let needs_warmup = migrate.len() > crate::refresh::SWEEP_DAYS;
+    let keep_previous = (needs_slice || needs_warmup)
+        && crate::historical_refresh::usable_saved_report(journal_root, now);
+    let evidence_slice = needs_slice && keep_previous;
     days.reverse();
     if evidence_slice {
         days.sort_by_key(|(day, _)| !rotation.contains(day));
     }
     let mut slice_progress = evidence_slice;
-    let warming = migrate.len() > crate::refresh::SWEEP_DAYS;
+    let warming = needs_warmup && keep_previous;
     if warming {
         days.sort_by_key(|(day, _)| !migrate.contains(day));
     }
@@ -367,6 +366,13 @@ fn run<W: DayCacheWriter>(
                         // Retain the work claim. A restart or the next quarter-hour tick
                         // resumes using the contributions already published. Unsavable
                         // caches cannot hold the report hostage.
+                        if claimed == Claim::None {
+                            crate::historical_refresh::record_pending_refresh(
+                                journal_root,
+                                now,
+                                &checked,
+                            )?;
+                        }
                         return Ok(None);
                     }
                 }
