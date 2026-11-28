@@ -592,6 +592,7 @@ pub(crate) fn apply_result_cancellable(
         "wrote": counts.wrote,
         "skipped": counts.skipped,
         "dropped": counts.dropped,
+        "dropped_by": counts.dropped_by,
         "errored": counts.errored,
         "error": error,
         "ts": jiff::Timestamp::now().as_millisecond(),
@@ -608,7 +609,16 @@ struct DetectionCounts {
     wrote: usize,
     skipped: usize,
     dropped: usize,
+    /// Why each dropped row went, so a zero-write outcome can be read.
+    dropped_by: BTreeMap<&'static str, usize>,
     errored: usize,
+}
+
+impl DetectionCounts {
+    fn drop(&mut self, reason: &'static str) {
+        self.dropped += 1;
+        *self.dropped_by.entry(reason).or_default() += 1;
+    }
 }
 
 fn apply_detections(
@@ -671,7 +681,7 @@ fn apply_detections(
     let owner = crate::JournalOwner::load(journal).ok();
     for row in rows {
         let Some(row) = row.as_object() else {
-            counts.dropped += 1;
+            counts.drop("malformed");
             continue;
         };
         let (Some(name), Some(facet), Some(description)) = (
@@ -679,12 +689,16 @@ fn apply_detections(
             row.get("facet").and_then(Value::as_str),
             row.get("description").and_then(Value::as_str),
         ) else {
-            counts.dropped += 1;
+            counts.drop("malformed");
             continue;
         };
         let name = name.trim();
-        if name.is_empty() || !facets.contains(facet) {
-            counts.dropped += 1;
+        if name.is_empty() {
+            counts.drop("malformed");
+            continue;
+        }
+        if !facets.contains(facet) {
+            counts.drop("facet_not_in_sense");
             continue;
         }
         let Some(entity_type) = written_types
@@ -694,7 +708,7 @@ fn apply_detections(
             .or_else(|| slug_types.get(&solstone_core_entity_matching::entity_slug(name)))
             .cloned()
         else {
-            counts.dropped += 1;
+            counts.drop("name_not_in_sense");
             continue;
         };
         if entity_type.eq_ignore_ascii_case("person")
@@ -702,7 +716,7 @@ fn apply_detections(
                 owner.actor(name) == crate::NamedActor::Owner || owner.sounds_like(name)
             })
         {
-            counts.dropped += 1;
+            counts.drop("owner");
             continue;
         }
         kept_by_facet.entry(facet.to_owned()).or_default().push(
@@ -913,7 +927,38 @@ mod tests {
         .unwrap();
         assert_eq!(outcome["wrote"], 1);
         assert_eq!(outcome["dropped"], 2);
+        assert_eq!(outcome["dropped_by"], serde_json::json!({"malformed": 2}));
         assert_eq!(outcome["errored"], 0);
+    }
+
+    #[test]
+    fn a_detection_dropped_for_what_sense_did_not_say_records_why() {
+        let root = tempfile::tempdir().unwrap();
+        let segment = root.path().join("chronicle/20260101/090000_300/talents");
+        fs::create_dir_all(&segment).unwrap();
+        fs::write(
+            segment.join("sense.json"),
+            r#"{"facets":[{"facet":"qa"}],"entities":[{"name":"Mara Quill","type":"Person"}]}"#,
+        )
+        .unwrap();
+        apply_result(
+            root.path(),
+            r#"{"detections":[{"name":"Mara Quill","facet":"work","description":"Wrong facet."},{"name":"Tobin","facet":"qa","description":"Not in sense."},{"name":"Mara Quill","facet":"qa","description":"Kept."}]}"#,
+            "20260101",
+            "090000_300",
+            None,
+        )
+        .unwrap();
+        let outcome: Value = serde_json::from_str(
+            &fs::read_to_string(segment.join("detection_outcome.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(outcome["wrote"], 1);
+        assert_eq!(outcome["dropped"], 2);
+        assert_eq!(
+            outcome["dropped_by"],
+            serde_json::json!({"facet_not_in_sense": 1, "name_not_in_sense": 1})
+        );
     }
 
     #[test]
@@ -1085,5 +1130,6 @@ mod tests {
         .unwrap();
         assert_eq!(outcome["wrote"], 1);
         assert_eq!(outcome["dropped"], 3);
+        assert_eq!(outcome["dropped_by"], serde_json::json!({"owner": 3}));
     }
 }
