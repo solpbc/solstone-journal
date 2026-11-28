@@ -25,6 +25,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- connected agents now receive updated instructions for journal links on calendar results and calendar search filters, earliest and latest day spans in grouped activity summaries and week or date-range people summaries, and checking both person notes and past-year calendar entries for birthdays and recurring dates.
 - if you erase a folder segment that brought in a PDF, an identical copy of that PDF stays out when you add another folder. a revised PDF can still come in.
 
 - scanned and image-only PDF pages are now read locally on your computer without using thoughts across manual imports, synced folders, and email attachments. for those pages, only manual imports fall back to your model, and only when local reading finds no text (such as a diagram or photo) or can't run.
