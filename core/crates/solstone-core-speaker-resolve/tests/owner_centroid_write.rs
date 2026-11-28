@@ -194,3 +194,86 @@ fn ac19_owner_centroid_busy_lock_preserves_bytes_and_sidecar() {
     assert_eq!(fs::read(&path).unwrap(), before);
     assert!(path.with_file_name("owner_centroid.npz.lock").exists());
 }
+
+/// The saved-voice form written before `last_refreshed_at` existed: the same
+/// moment was named `version`.
+fn save_voice_before_last_refreshed_at(t: &TempDir, centroid: &[f32]) {
+    use solstone_core_npy::write_npy;
+    use std::io::Write;
+    let version = "2026-04-14T16:02:11";
+    let members: Vec<(&str, Vec<u8>)> = vec![
+        (
+            "centroid.npy",
+            write_npy(
+                "<f4",
+                &format!("({},)", centroid.len()),
+                &centroid
+                    .iter()
+                    .flat_map(|v| v.to_le_bytes())
+                    .collect::<Vec<_>>(),
+            ),
+        ),
+        (
+            "cluster_size.npy",
+            write_npy("<i4", "()", &36i32.to_le_bytes()),
+        ),
+        (
+            "threshold.npy",
+            write_npy("<f4", "()", &0.43f32.to_le_bytes()),
+        ),
+        (
+            "version.npy",
+            write_npy(
+                &format!("<U{}", version.len()),
+                "()",
+                &version
+                    .chars()
+                    .flat_map(|c| (c as u32).to_le_bytes())
+                    .collect::<Vec<_>>(),
+            ),
+        ),
+    ];
+    let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    for (name, bytes) in members {
+        writer.start_file(name, options).unwrap();
+        writer.write_all(&bytes).unwrap();
+    }
+    fs::write(
+        t.path().join("entities/owner/owner_centroid.npz"),
+        writer.finish().unwrap().into_inner(),
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_voice_saved_before_last_refreshed_at_can_be_taught_again() {
+    let t = TempDir::new();
+    principal(&t);
+    save_voice_before_last_refreshed_at(&t, &[1.0, 0.0]);
+    let saved = load_owner_centroid(t.path(), "owner").unwrap().unwrap();
+    assert_eq!(
+        saved.last_refreshed_at.as_deref(),
+        Some("2026-04-14T16:02:11")
+    );
+    assert!(matches!(
+        rebuild_owner_centroid(t.path(), "owner", &rebuild_input(vec![1.0, 0.1])).unwrap(),
+        OwnerCentroidRebuildOutcome::Rebuilt { .. }
+    ));
+    let rebuilt = load_owner_centroid(t.path(), "owner").unwrap().unwrap();
+    assert_eq!(rebuilt.created_at.as_deref(), Some("2026-04-14T16:02:11"));
+    assert_eq!(
+        rebuilt.last_refreshed_at.as_deref(),
+        Some("2026-08-09T12:00:00Z")
+    );
+    // A different voice is still refused, as for any saved voice.
+    let mut other = rebuild_input(vec![0.0, 1.0]);
+    other.evidence_hash = "other-hash".into();
+    assert_eq!(
+        rebuild_owner_centroid(t.path(), "owner", &other).unwrap(),
+        OwnerCentroidRebuildOutcome::Refused {
+            reason: "centroid_agreement_too_low".into()
+        }
+    );
+}

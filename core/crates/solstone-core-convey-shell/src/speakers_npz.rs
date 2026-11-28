@@ -117,9 +117,13 @@ pub(crate) fn owner_centroid_summary(
         return Ok(None);
     };
     let margin = member(&mut archive, &names, "margin.npy")?.and_then(|bytes| f32_scalar(&bytes));
-    let last_refreshed_at = member(&mut archive, &names, "last_refreshed_at.npy")?
-        .and_then(|bytes| unicode_scalar(&bytes))
-        .unwrap_or_default();
+    // A voice saved before last_refreshed_at existed names it `version`.
+    let last_refreshed_at = match member(&mut archive, &names, "last_refreshed_at.npy")? {
+        Some(bytes) => Some(bytes),
+        None => member(&mut archive, &names, "version.npy")?,
+    }
+    .and_then(|bytes| unicode_scalar(&bytes))
+    .unwrap_or_default();
     let created_at = member(&mut archive, &names, "created_at.npy")?
         .and_then(|bytes| unicode_scalar(&bytes))
         .filter(|value| !value.is_empty());

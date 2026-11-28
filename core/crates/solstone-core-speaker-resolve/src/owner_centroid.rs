@@ -234,7 +234,13 @@ pub fn load_centroid_of_admitted_owner(
     let threshold_bytes = read_member_bytes(&mut archive, &names, "threshold.npy")?;
     let cluster_size_bytes = read_member_bytes(&mut archive, &names, "cluster_size.npy")?;
     let margin = optional_member(&mut archive, &names, "margin.npy")?;
-    let last_refreshed_at = optional_member(&mut archive, &names, "last_refreshed_at.npy")?;
+    // A voice saved before last_refreshed_at existed names the same moment
+    // `version`; without it a saved voice reads as never saved and can't be redone.
+    let last_refreshed_at = match optional_member(&mut archive, &names, "last_refreshed_at.npy")? {
+        Some(bytes) => Some((bytes, "last_refreshed_at.npy")),
+        None => optional_member(&mut archive, &names, "version.npy")?
+            .map(|bytes| (bytes, "version.npy")),
+    };
     let created_at = optional_member(&mut archive, &names, "created_at.npy")?;
     let evidence_tier = optional_member(&mut archive, &names, "evidence_tier.npy")?;
     let evidence_hash = optional_member(&mut archive, &names, "evidence_hash.npy")?;
@@ -263,10 +269,7 @@ pub fn load_centroid_of_admitted_owner(
         .map(|blob| f32_scalar(&blob, "margin.npy"))
         .transpose()?;
     let last_refreshed_at = last_refreshed_at
-        .as_deref()
-        .map(parse_blob)
-        .transpose()?
-        .map(|blob| unicode_scalar(&blob, "last_refreshed_at.npy"))
+        .map(|(bytes, name)| unicode_scalar(&parse_blob(&bytes)?, name))
         .transpose()?
         .filter(|value| !value.is_empty());
     let created_at = optional_unicode_scalar(created_at, "created_at.npy")?;
