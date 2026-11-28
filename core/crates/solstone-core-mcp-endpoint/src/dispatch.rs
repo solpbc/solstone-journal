@@ -89,8 +89,15 @@ const SEARCH_OUTSIDE_FACETS: &str = "This connection sees only some facets. Cale
 and the rest of the journal that belongs to no facet are not in these results.";
 const LIST_FACETS_EMPTY: &str = "No facets. This connection can see none.";
 const LIST_ENTITIES_EMPTY: &str = "No entities. This connection can see none that match. This is a complete answer, not an error.";
-const LIST_TRANSCRIPTS_EMPTY: &str = "No transcript segments. This connection can see none that \
+pub(crate) const LIST_TRANSCRIPTS_EMPTY: &str = "No transcript segments. This connection can see none that \
 match. This is a complete answer, not an error.";
+// A list that left out a kind says so, so an empty one is never taken for an empty day.
+pub(crate) const LIST_TRANSCRIPTS_KINDS_WITHHELD: &str = "this connection doesn't have the permission for \
+each kind in withheld_kinds, so what this list covers of those kinds isn't shown. the owner can \
+grant them in the journal's agents app.";
+pub(crate) const LIST_TRANSCRIPTS_EMPTY_KINDS_WITHHELD: &str = "No transcript segments this connection may \
+read. This list covers entries of the kinds in withheld_kinds, which this connection doesn't have \
+the permission for. The owner can grant them in the journal's agents app.";
 const LIST_TRANSCRIPTS_BODY_ELSEWHERE: &str = "No transcript segments, but this journal holds body data. List a day to see which body sources it holds in other_sources.";
 const LIST_TRANSCRIPTS_OTHER_SOURCES: &str = "No transcript segments, but this day holds body data. Pass a label from other_sources as source to list it.";
 const LIST_TRANSCRIPTS_WORKOUTS: &str = "This list leaves out Strava workouts, counted in omitted_workouts. No source label lists them: search finds a workout by its words, and list_activities lists the activity recorded for it, when it has one.";
@@ -5334,6 +5341,7 @@ fn list_transcripts(
     let mut last_examined: Option<(String, String, String)> = None;
     let mut has_more = false;
     let mut omitted_body = false;
+    let mut withheld_kinds = std::collections::BTreeSet::new();
     // Each workout counts once, by its id: a workout has a tile every five
     // minutes of its span.
     let mut omitted_workouts = std::collections::BTreeSet::new();
@@ -5631,6 +5639,13 @@ fn list_transcripts(
             if !allowed {
                 continue;
             }
+            // What this segment holds of a kind the connection lacks is said,
+            // not silently left out. Body says so in its own words.
+            withheld_kinds.extend(
+                solstone_core_transcripts::segment_withheld_kinds(&segment, &snapshot.categories)
+                    .into_iter()
+                    .filter(|kind| *kind != AdmittedCategory::Body),
+            );
 
             let page = match page.expect("allowed reads page") {
                 Ok(page) => page,
@@ -5797,6 +5812,15 @@ fn list_transcripts(
     if body_withheld {
         response_val["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
     }
+    if !withheld_kinds.is_empty() {
+        response_val["withheld_kinds"] = json!(
+            withheld_kinds
+                .iter()
+                .map(|kind: &AdmittedCategory| kind.as_str())
+                .collect::<Vec<_>>()
+        );
+        response_val["kinds_note"] = json!(LIST_TRANSCRIPTS_KINDS_WITHHELD);
+    }
     let empty_note = if body_withheld && other_sources.is_empty() {
         crate::body_source::BODY_NOT_GRANTED
     } else if other_sources.is_empty() {
@@ -5804,6 +5828,8 @@ fn list_transcripts(
             LIST_TRANSCRIPTS_BODY_ELSEWHERE
         } else if !omitted_workouts.is_empty() {
             LIST_TRANSCRIPTS_WORKOUTS
+        } else if !withheld_kinds.is_empty() {
+            LIST_TRANSCRIPTS_EMPTY_KINDS_WITHHELD
         } else {
             LIST_TRANSCRIPTS_EMPTY
         }

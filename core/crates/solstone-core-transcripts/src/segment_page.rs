@@ -629,6 +629,38 @@ pub fn segment_has_permitted_files(
         .is_ok_and(|files| !files.paths.is_empty() || !files.content_kinds.is_empty())
 }
 
+/// The kinds of this segment's agent files that these permissions leave out,
+/// so a list can say what it did not show. Sub-options are never named: what
+/// they hold is part of the kind they belong to.
+pub fn segment_withheld_kinds(
+    segment: &Segment,
+    permissions: &BTreeSet<solstone_core_format::content::AdmittedCategory>,
+) -> BTreeSet<solstone_core_format::content::AdmittedCategory> {
+    use solstone_core_format::content::kinds::segment_file_permission;
+    let Ok(files) = transcript_files(segment.path()) else {
+        return BTreeSet::new();
+    };
+    let origin = segment_origin(segment.path());
+    let mut withheld = BTreeSet::new();
+    for path in files {
+        let relative = format!("{origin}/{}", file_inside_segment(segment.path(), &path));
+        let ordinary = segment_file_permission(&relative);
+        let required: &[_] = match file_medium(&path, &relative) {
+            Some(medium) => medium.required_permissions(),
+            None => std::slice::from_ref(&ordinary),
+        };
+        withheld.extend(
+            required
+                .iter()
+                .filter(|kind| {
+                    !permissions.contains(kind) && kind.kind_spec().option_of().is_none()
+                })
+                .copied(),
+        );
+    }
+    withheld
+}
+
 fn has_screen_media(segment: &Path, origin: &str) -> Result<bool, SegmentTranscriptReadError> {
     Ok(has_screen_description(segment)
         || fs::read_dir(segment)

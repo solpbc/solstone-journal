@@ -52,7 +52,7 @@ pub use segment_page::{
     read_segment_transcript_page, read_segment_transcript_page_leaving_out,
     read_segment_transcript_page_with_body_policy, read_segment_transcript_page_with_permissions,
     read_spoken_conversation, read_spoken_segment_lines, read_talent_conversation, segment_clock,
-    segment_has_permitted_files, segment_has_spoken_transcript_files,
+    segment_has_permitted_files, segment_has_spoken_transcript_files, segment_withheld_kinds,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]

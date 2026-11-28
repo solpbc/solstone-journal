@@ -3328,6 +3328,100 @@ fn list_transcripts_offers_no_cursor_when_only_withheld_segments_remain() {
 }
 
 #[test]
+fn a_day_list_says_which_kinds_it_left_out_instead_of_reading_as_an_empty_day() {
+    let journal = tempfile::Builder::new()
+        .prefix("list-kinds-withheld-")
+        .tempdir_in(crate::test_scratch())
+        .unwrap();
+    setup_facets(journal.path());
+    let grant = |categories: &[&str]| {
+        PermissionStore::open(journal.path())
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: categories.iter().map(|word| (*word).to_owned()).collect(),
+                    scope: ReadScope::Facets {
+                        ids: vec![FACET_A.to_owned()],
+                    },
+                },
+            )
+            .unwrap();
+    };
+    let day = journal.path().join("chronicle/20261010");
+    let write = |stream: &str, name: &str, facet: &str, file: &str| {
+        let seg = day.join(stream).join(name);
+        fs::create_dir_all(seg.join("talents")).unwrap();
+        fs::write(
+            seg.join("talents/facets.json"),
+            format!("[{{\"facet\":\"{facet}\"}}]"),
+        )
+        .unwrap();
+        let text = if file == "audio.jsonl" {
+            format!(
+                "{}\n",
+                json!({"start": "10:00:00", "text": "made-up speech"})
+            )
+        } else {
+            "a made-up note\n".to_owned()
+        };
+        fs::write(seg.join(file), text).unwrap();
+    };
+    let list = || dispatch_output(&journal, "list_transcripts", json!({"day": "20261010"}));
+
+    // A note outside this connection's facets is not its to be told of.
+    grant(&["transcripts"]);
+    write("import.text", "080000_300", "beta", "note_transcript.md");
+    let out = list();
+    assert!(out.value.get("withheld_kinds").is_none(), "{}", out.value);
+    assert_eq!(
+        out.empty_note.as_deref(),
+        Some(crate::dispatch::LIST_TRANSCRIPTS_EMPTY)
+    );
+
+    // The same note in its facet, without the notes permission: said, not an empty day.
+    write("import.text", "090000_300", "alpha", "note_transcript.md");
+    let out = list();
+    assert!(out.value["transcripts"].as_array().unwrap().is_empty());
+    assert_eq!(
+        out.value["withheld_kinds"],
+        json!(["notes"]),
+        "{}",
+        out.value
+    );
+    assert_eq!(
+        out.value["kinds_note"],
+        crate::dispatch::LIST_TRANSCRIPTS_KINDS_WITHHELD
+    );
+    assert_eq!(
+        out.empty_note.as_deref(),
+        Some(crate::dispatch::LIST_TRANSCRIPTS_EMPTY_KINDS_WITHHELD)
+    );
+
+    // A list that shows something still says what it left out.
+    write("alpha", "100000_300", "alpha", "audio.jsonl");
+    let out = list();
+    assert_eq!(out.value["transcripts"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        out.value["withheld_kinds"],
+        json!(["notes"]),
+        "{}",
+        out.value
+    );
+
+    // Once granted, the note is listed and nothing is said to be left out.
+    grant(&["transcripts", "notes"]);
+    let out = list();
+    let listed = out.value["transcripts"].as_array().unwrap();
+    assert_eq!(listed.len(), 2, "{}", out.value);
+    assert!(
+        listed
+            .iter()
+            .any(|row| row["content_kinds"] == json!(["notes"]))
+    );
+    assert!(out.value.get("withheld_kinds").is_none(), "{}", out.value);
+}
+
+#[test]
 fn list_transcripts_filters_by_time_and_pages_with_a_bound_cursor() {
     let journal = tempfile::Builder::new()
         .prefix("list-test-")
