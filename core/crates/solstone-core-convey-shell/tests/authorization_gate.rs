@@ -310,7 +310,7 @@ async fn ac6_gate_rejects_non_regular_ledger_without_blocking() {
     let app = authorized_router(fixture.root.clone(), receiver).into_inner();
     let path = authorization_path(&fixture);
 
-    warn_capture::install_and_clear();
+    let _warn_capture = warn_capture::install_and_clear();
     log::warn!("authorization-gate warn capture control");
     assert!(warn_capture::contains("warn capture control"));
 

@@ -5,7 +5,7 @@ pub mod advisory_audit;
 pub mod ci;
 #[cfg(test)]
 mod payload_inventory;
-pub mod prebuilt_tests;
+pub mod prebuilt;
 pub mod release_manifest;
 pub mod windows_crosscheck;
 pub mod windows_package;

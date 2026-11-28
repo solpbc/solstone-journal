@@ -4812,7 +4812,7 @@ async fn ac5b_non_regular_handshake_ledger_fails_closed_and_recovers() {
     handle.stop_authorization_refresh().await;
     let path = fixture.root.join("link/authorized_clients.json");
 
-    warn_capture::install_and_clear();
+    let _warn_capture = warn_capture::install_and_clear();
     log::warn!("handshake warn capture control");
     assert!(warn_capture::contains("warn capture control"));
     warn_capture::clear();

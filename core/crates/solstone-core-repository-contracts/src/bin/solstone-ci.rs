@@ -10,7 +10,7 @@ use solstone_core_repository_contracts::ci::{
     Suite, boundary_errors, load_registry, pin_ci_cargo_environment, read_coverage_report,
     scan_routine_boundaries, validate_registry,
 };
-use solstone_core_repository_contracts::prebuilt_tests::{
+use solstone_core_repository_contracts::prebuilt::{
     PrebuiltEntry, load_verified_manifest, prebuild as run_prebuild,
 };
 use solstone_core_repository_contracts::release_manifest::{ManifestSelection, run_manifest_check};

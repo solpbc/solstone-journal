@@ -279,8 +279,9 @@ async fn prove_released(root: &Path, domain: &str) {
     .expect("reacquisition worker completes");
 }
 
-#[tokio::test]
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn busy_routes_contend_on_their_real_trust_locks() {
+    let mut tasks = tokio::task::JoinSet::new();
     for (kind, domain) in [
         ("hide_detected", "facet"),
         ("detach_entity", "facet"),
@@ -294,16 +295,21 @@ async fn busy_routes_contend_on_their_real_trust_locks() {
         ("update_entity", "facet"),
         ("add_aka", "facet"),
     ] {
-        let journal = Journal::new();
-        let prepared = prepare(journal.path(), kind);
-        let held = hold_trust_lock(journal.path(), domain);
-        let (status, body) =
-            tokio::time::timeout(ROUTE_BOUND, drive(journal.path(), kind, &prepared))
-                .await
-                .unwrap_or_else(|_| panic!("{kind} exceeded route bound"));
-        assert_eq!(status, 503, "{kind} contended status: {body}");
-        assert_eq!(body["reason_code"], "entity_busy", "{kind} reason");
-        drop(held);
-        prove_released(journal.path(), domain).await;
+        tasks.spawn(async move {
+            let journal = Journal::new();
+            let prepared = prepare(journal.path(), kind);
+            let held = hold_trust_lock(journal.path(), domain);
+            let (status, body) =
+                tokio::time::timeout(ROUTE_BOUND, drive(journal.path(), kind, &prepared))
+                    .await
+                    .unwrap_or_else(|_| panic!("{kind} exceeded route bound"));
+            assert_eq!(status, 503, "{kind} contended status: {body}");
+            assert_eq!(body["reason_code"], "entity_busy", "{kind} reason");
+            drop(held);
+            prove_released(journal.path(), domain).await;
+        });
+    }
+    while let Some(result) = tasks.join_next().await {
+        result.expect("trust-lock contention case completes without panic");
     }
 }
