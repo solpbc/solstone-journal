@@ -641,6 +641,11 @@ fn owed_report(
     }
     let today = now.to_zoned_datetime(zone.clone()).date();
     let through = through.min(today.yesterday().expect("today has a yesterday"));
+    let pass = solstone_core_system::daily_coverage::DailyCoveragePass::load_in(
+        journal,
+        solstone_core_time::day_key(today),
+        copy::cli_locale(),
+    );
     let mut lines = Vec::new();
     let mut json_days = Vec::new();
     let mut causes = std::collections::BTreeMap::<String, usize>::new();
@@ -654,11 +659,10 @@ fn owed_report(
         if !day_path(journal, &day, false).is_ok_and(|path| path.is_dir()) {
             continue;
         }
-        let coverage = solstone_core_system::daily_coverage::read_daily_coverage_in(
-            journal,
-            &day,
-            copy::cli_locale(),
-        );
+        let coverage = match &pass {
+            Ok(pass) => pass.read_day(journal, &day),
+            Err(error) => Err(error.clone()),
+        };
         if json {
             let markers = match solstone_core_journal_io::day_marker_pair_status(journal, &day) {
                 Ok(status) if status.is_complete() => "complete",

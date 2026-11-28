@@ -70,13 +70,18 @@ pub fn read_backlog_view<H: HealthLogSource, S: SegmentSource>(
     window: usize,
     now: Timestamp,
 ) -> Result<BacklogView, HealthError> {
+    let pass_day = solstone_core_system::daily_coverage::local_day(journal, now);
+    let pass = solstone_core_system::daily_coverage::DailyCoveragePass::load(journal, &pass_day);
     read_backlog_view_using(
         health_source,
         segment_source,
         journal,
         window,
         now,
-        &|day| solstone_core_system::daily_coverage::read_daily_coverage(journal, day),
+        &|day| match &pass {
+            Ok(pass) => pass.read_day(journal, day),
+            Err(error) => Err(error.clone()),
+        },
     )
 }
 
@@ -91,19 +96,22 @@ pub fn read_backlog_view_with_roots<H: HealthLogSource, S: SegmentSource>(
     talent_root: &Path,
     apps_root: &Path,
 ) -> Result<BacklogView, HealthError> {
+    let pass_day = solstone_core_system::daily_coverage::local_day(journal, now);
+    let pass = solstone_core_system::daily_coverage::DailyCoveragePass::load_with_roots(
+        journal,
+        talent_root,
+        apps_root,
+        &pass_day,
+    );
     read_backlog_view_using(
         health_source,
         segment_source,
         journal,
         window,
         now,
-        &|day| {
-            solstone_core_system::daily_coverage::read_daily_coverage_with_roots(
-                journal,
-                day,
-                talent_root,
-                apps_root,
-            )
+        &|day| match &pass {
+            Ok(pass) => pass.read_day(journal, day),
+            Err(error) => Err(error.clone()),
         },
     )
 }
@@ -120,13 +128,17 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
         -> Result<solstone_core_system::daily_coverage::DailyCoverage, String>,
 ) -> Result<BacklogView, HealthError> {
     // A day holding only calendar notes or body records holds nothing the owner
-    // did, so it is never pending.
-    let mut days = solstone_core_journal_io::day_dirs(journal)?
+    // did, so it is never pending. Sort descending first so only the newest
+    // window is inspected instead of every historical day in the chronicle.
+    let mut all_days = solstone_core_journal_io::day_dirs(journal)?
         .into_keys()
-        .filter(|day| !solstone_core_segment::day_holds_nothing_the_owner_did(journal, day))
         .collect::<Vec<_>>();
-    days.sort_by(|left, right| right.cmp(left));
-    days.truncate(window);
+    all_days.sort_by(|left, right| right.cmp(left));
+    let days = all_days
+        .into_iter()
+        .filter(|day| !solstone_core_segment::day_holds_nothing_the_owner_did(journal, day))
+        .take(window)
+        .collect::<Vec<_>>();
 
     let mut backlog_days = Vec::new();
     let mut errors = Vec::new();

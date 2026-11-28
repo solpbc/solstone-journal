@@ -114,6 +114,54 @@ fn read_audio_sidecar_first_row(path: &Path) -> SidecarReadOutcome {
     }
 }
 
+/// Inspect an arbitrarily named `.jsonl` file in a single read, matching the
+/// combined semantics of `is_transcribe_output` followed by `read_audio_sidecar_first_row`.
+fn read_arbitrary_jsonl_sidecar_first_row(path: &Path) -> SidecarReadOutcome {
+    let Ok(mut file) = File::open(path) else {
+        return SidecarReadOutcome::Skip;
+    };
+    let mut window = Vec::with_capacity(vocab::MAX_FIRST_ROW_BYTES + 1);
+    if file
+        .by_ref()
+        .take((vocab::MAX_FIRST_ROW_BYTES + 1) as u64)
+        .read_to_end(&mut window)
+        .is_err()
+    {
+        return SidecarReadOutcome::Skip;
+    }
+    let newline = window.iter().position(|byte| *byte == b'\n');
+    let first_line = match newline {
+        Some(pos) => &window[..pos],
+        None if window.len() <= vocab::MAX_FIRST_ROW_BYTES => &window[..],
+        None => return SidecarReadOutcome::Skip,
+    };
+    let Ok(Value::Object(header_obj)) =
+        serde_json::from_slice::<Value>(first_line.trim_ascii_end())
+    else {
+        return SidecarReadOutcome::Skip;
+    };
+    let Some(Value::Object(record_obj)) = header_obj.get("_solstone_processing") else {
+        return SidecarReadOutcome::Skip;
+    };
+    if record_obj.get("handler").and_then(Value::as_str) != Some(vocab::HANDLER_TRANSCRIBE) {
+        return SidecarReadOutcome::Skip;
+    }
+    if newline.is_none() {
+        return SidecarReadOutcome::CannotDetermine(copy::display(
+            "journal.cli.doctor.unretryable.transcribe.input.row.unavailable",
+            [("path", &path.display())],
+        ));
+    }
+    if record_obj.get("state").and_then(Value::as_str) != Some(vocab::STATE_FAILED) {
+        return SidecarReadOutcome::Skip;
+    }
+    if record_obj.get("reason_code").and_then(Value::as_str) == Some(vocab::REASON_CORRUPT_INPUT) {
+        SidecarReadOutcome::Count
+    } else {
+        SidecarReadOutcome::Skip
+    }
+}
+
 pub(crate) fn scan(journal: &Path) -> UnretryableScan {
     let days_map = match day_dirs(journal) {
         Ok(d) => d,
@@ -171,13 +219,24 @@ pub(crate) fn scan(journal: &Path) -> UnretryableScan {
                     }
                 };
                 if let Some(name) = entry.file_name().to_str() {
-                    if !entry.path().is_file()
-                        || !(is_audio_sidecar_name(name)
-                            || solstone_core_processing_record::is_transcribe_output(&entry.path()))
-                    {
+                    if !name.ends_with(".jsonl") {
                         continue;
                     }
-                    match read_audio_sidecar_first_row(&entry.path()) {
+                    let path = entry.path();
+                    let is_file = match entry.file_type() {
+                        Ok(ft) if ft.is_file() => true,
+                        Ok(ft) if ft.is_symlink() => path.is_file(),
+                        _ => false,
+                    };
+                    if !is_file {
+                        continue;
+                    }
+                    let outcome = if is_audio_sidecar_name(name) {
+                        read_audio_sidecar_first_row(&path)
+                    } else {
+                        read_arbitrary_jsonl_sidecar_first_row(&path)
+                    };
+                    match outcome {
                         SidecarReadOutcome::Count => {
                             identities.insert((day.clone(), stream.to_owned(), key.to_owned()));
                         }

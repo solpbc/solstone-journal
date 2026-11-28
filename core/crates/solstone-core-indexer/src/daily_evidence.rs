@@ -11,9 +11,11 @@ use sha2::{Digest, Sha256};
 use solstone_core_format::content::strava_body::STRAVA_STREAM;
 use solstone_core_format::content::{self, ContentResolution, Family};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap},
     fs, io,
     path::{Path, PathBuf},
+    sync::{Mutex, PoisonError},
+    time::SystemTime,
 };
 
 /// Part of every daily contract.  ⚠ Bumping it re-derives only today and the
@@ -160,7 +162,13 @@ fn normalized_rel(rel: &str) -> String {
     }
 }
 
-fn strict_text(path: &Path, locale: &str) -> Result<String, String> {
+enum StrictSource {
+    Jsonl { text: String, rows: Vec<Value> },
+    Json { text: String, value: Value },
+    Text(String),
+}
+
+fn read_strict_source(path: &Path, locale: &str) -> Result<StrictSource, String> {
     let text = fs::read_to_string(path).map_err(|e| {
         solstone_core_cli_copy::display_for(
             locale,
@@ -170,6 +178,7 @@ fn strict_text(path: &Path, locale: &str) -> Result<String, String> {
     })?;
     match path.extension().and_then(|v| v.to_str()) {
         Some("jsonl") => {
+            let mut rows = Vec::new();
             for (i, line) in text
                 .lines()
                 .enumerate()
@@ -189,7 +198,9 @@ fn strict_text(path: &Path, locale: &str) -> Result<String, String> {
                         [("path", &path.display()), ("line", &(i + 1))],
                     ));
                 }
+                rows.push(row);
             }
+            Ok(StrictSource::Jsonl { text, rows })
         }
         Some("json") => {
             let value: Value =
@@ -201,10 +212,10 @@ fn strict_text(path: &Path, locale: &str) -> Result<String, String> {
                     [("path", &path.display())],
                 ));
             }
+            Ok(StrictSource::Json { text, value })
         }
-        _ => {}
+        _ => Ok(StrictSource::Text(text)),
     }
-    Ok(text)
 }
 
 /// Day documents the journal derives for search, at `chronicle/<day>/<name>`.
@@ -302,6 +313,16 @@ fn capture_day_projection_in(
     day: &str,
     locale: &str,
 ) -> Result<SourceProjection, String> {
+    capture_day_projection_with_facets_os(journal, day, locale, None, true)
+}
+
+fn capture_day_projection_with_facets_os(
+    journal: &Path,
+    day: &str,
+    locale: &str,
+    cached_facets: Option<&[(std::ffi::OsString, PathBuf)]>,
+    collect_chunks: bool,
+) -> Result<SourceProjection, String> {
     solstone_core_time::parse_day(day).ok_or_else(|| {
         solstone_core_cli_copy::display_for(
             locale,
@@ -312,9 +333,17 @@ fn capture_day_projection_in(
     let chronicle = journal.join("chronicle");
     let mut files = BTreeMap::new();
     collect(&chronicle, &chronicle.join(day), &mut files, locale)?;
-    for facet in facet_folders(journal, locale)? {
+    let owned_facets;
+    let facet_paths: Vec<PathBuf> = match cached_facets {
+        Some(facets) => facets.iter().map(|(_, path)| path.clone()).collect(),
+        None => {
+            owned_facets = facet_folders(journal, locale)?;
+            owned_facets.iter().map(fs::DirEntry::path).collect()
+        }
+    };
+    for facet_path in &facet_paths {
         for kind in ["activities", "events", "entities"] {
-            let path = facet.path().join(kind).join(format!("{day}.jsonl"));
+            let path = facet_path.join(kind).join(format!("{day}.jsonl"));
             match fs::metadata(&path) {
                 Ok(_) => {
                     files.insert(
@@ -331,12 +360,12 @@ fn capture_day_projection_in(
         }
         collect(
             journal,
-            &facet.path().join("activities").join(day),
+            &facet_path.join("activities").join(day),
             &mut files,
             locale,
         )?;
     }
-    project_sources(files, locale)
+    project_sources_inner(files, locale, collect_chunks)
 }
 
 /// Whether `rel` sits in a Strava tile that holds body data alone. A tile is
@@ -349,12 +378,32 @@ fn in_strava_tile(rel: &str) -> bool {
     parts.len() >= 4 && parts[1] == STRAVA_STREAM
 }
 
-fn project_sources(
+fn digest_jsonl_rows(mut rows: Vec<Value>) -> String {
+    for row in &mut rows {
+        // Processing status is an operational header annotation. All
+        // factual fields and occurrence times retain their full values.
+        if let Some(object) = row.as_object_mut() {
+            object.remove("_solstone_processing");
+        }
+    }
+    digest(&Value::Array(rows))
+}
+
+fn digest_str(text: &str) -> String {
+    format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec(text).expect("JSON string serializes"))
+    )
+}
+
+fn project_sources_inner(
     files: BTreeMap<String, PathBuf>,
     locale: &str,
+    collect_chunks: bool,
 ) -> Result<SourceProjection, String> {
     let mut chunks = Vec::new();
     let mut sources = Vec::new();
+    let mut shape_cache: HashMap<PathBuf, Option<Map<String, Value>>> = HashMap::new();
     for (rel, path) in files {
         if output_path(&rel) || in_strava_tile(&rel) {
             continue;
@@ -381,32 +430,40 @@ fn project_sources(
         );
         // A written shape is an input contract: malformed/unreadable sidecars cannot mean empty evidence.
         let sidecar = path.with_file_name(content::SHAPE_SIDECAR_BASENAME);
-        match fs::read_to_string(&sidecar) {
-            Ok(text) => {
-                let shape: Value = serde_json::from_str(&text)
-                    .map_err(|e| format!("{}: {e}", sidecar.display()))?;
-                let shape = shape.as_object().ok_or_else(|| {
-                    solstone_core_cli_copy::render_for(
+        let shape_map = if let Some(cached) = shape_cache.get(&sidecar) {
+            cached.as_ref()
+        } else {
+            let loaded = match fs::read_to_string(&sidecar) {
+                Ok(text) => {
+                    let shape: Value = serde_json::from_str(&text)
+                        .map_err(|e| format!("{}: {e}", sidecar.display()))?;
+                    let shape = shape.as_object().ok_or_else(|| {
+                        solstone_core_cli_copy::render_for(
+                            locale,
+                            "journal.cli.reprocess.shape.object",
+                            &[],
+                        )
+                    })?;
+                    Some(shape.clone())
+                }
+                Err(e) if e.kind() == io::ErrorKind::NotFound => None,
+                Err(e) => return Err(e.to_string()),
+            };
+            shape_cache.entry(sidecar).or_insert(loaded).as_ref()
+        };
+        if !path_selected_family
+            && let Some(value) = shape_map.and_then(|shape| shape.get(filename))
+        {
+            resolution = value
+                .as_str()
+                .and_then(content::parse_shape_name)
+                .ok_or_else(|| {
+                    solstone_core_cli_copy::display_for(
                         locale,
-                        "journal.cli.reprocess.shape.object",
-                        &[],
+                        "journal.cli.reprocess.shape.invalid",
+                        [("path", &rel)],
                     )
                 })?;
-                if !path_selected_family && let Some(value) = shape.get(filename) {
-                    resolution = value
-                        .as_str()
-                        .and_then(content::parse_shape_name)
-                        .ok_or_else(|| {
-                            solstone_core_cli_copy::display_for(
-                                locale,
-                                "journal.cli.reprocess.shape.invalid",
-                                [("path", &rel)],
-                            )
-                        })?;
-                }
-            }
-            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e.to_string()),
         }
         if matches!(
             resolution,
@@ -414,7 +471,8 @@ fn project_sources(
         ) {
             continue;
         }
-        let mut text = if path_selected_family {
+        let is_jsonl_ext = path.extension().and_then(|v| v.to_str()) == Some("jsonl");
+        let (text, content_digest) = if path_selected_family {
             let raw = fs::read_to_string(&path).map_err(|e| {
                 solstone_core_cli_copy::display_for(
                     locale,
@@ -422,43 +480,72 @@ fn project_sources(
                     [("path", &path.display()), ("error", &e)],
                 )
             })?;
-            raw.lines()
-                .filter(|line| {
-                    let trimmed = line.trim();
-                    !trimmed.is_empty()
-                        && serde_json::from_str::<Value>(trimmed)
-                            .ok()
-                            .is_some_and(|v| v.is_object())
-                })
-                .collect::<Vec<_>>()
-                .join("\n")
-        } else {
-            strict_text(&path, locale)?
-        };
-        if resolution == ContentResolution::Indexed(Family::Activity) {
-            text = text
-                .lines()
-                .filter(|line| !line.trim().is_empty())
-                .map(|line| serde_json::from_str::<Value>(line).expect("validated JSONL"))
-                // Nor is a body record: it refers to a body window and copies none of it.
-                .filter(|row| {
-                    !matches!(
-                        row.get("source").and_then(Value::as_str),
-                        Some("anticipated" | solstone_core_format::content::BODY_RECORD_SOURCE)
-                    )
-                })
-                // Nor is thinking's reading of a Strava workout, which is body data.
-                .filter(|row| !row.as_object().is_some_and(content::is_strava_reading))
-                .map(|row| row.to_string())
-                .collect::<Vec<_>>()
-                .join("\n");
-            // A file containing only generated anticipations is not factual
-            // evidence, including when the generated file first appears.
-            if text.is_empty() {
-                continue;
+            let mut kept_lines = Vec::new();
+            let mut kept_rows = Vec::new();
+            for line in raw.lines() {
+                let trimmed = line.trim();
+                if trimmed.is_empty() {
+                    continue;
+                }
+                if let Ok(value) = serde_json::from_str::<Value>(trimmed)
+                    && value.is_object()
+                {
+                    kept_lines.push(line);
+                    if is_jsonl_ext {
+                        kept_rows.push(value);
+                    }
+                }
             }
-        }
-        let content_digest = source_content_digest(&path, &text)?;
+            let joined = kept_lines.join("\n");
+            let content_digest = if is_jsonl_ext {
+                digest_jsonl_rows(kept_rows)
+            } else {
+                source_content_digest(&path, &joined)?
+            };
+            (joined, content_digest)
+        } else {
+            match read_strict_source(&path, locale)? {
+                StrictSource::Jsonl { text, mut rows } => {
+                    if resolution == ContentResolution::Indexed(Family::Activity) {
+                        rows.retain(|row| {
+                            // Nor is a body record: it refers to a body window and copies none of it.
+                            !matches!(
+                                row.get("source").and_then(Value::as_str),
+                                Some(
+                                    "anticipated"
+                                        | solstone_core_format::content::BODY_RECORD_SOURCE
+                                )
+                            )
+                            // Nor is thinking's reading of a Strava workout, which is body data.
+                            && !row.as_object().is_some_and(content::is_strava_reading)
+                        });
+                        // A file containing only generated anticipations is not factual
+                        // evidence, including when the generated file first appears.
+                        if rows.is_empty() {
+                            continue;
+                        }
+                        let filtered = rows
+                            .iter()
+                            .map(ToString::to_string)
+                            .collect::<Vec<_>>()
+                            .join("\n");
+                        let content_digest = digest_jsonl_rows(rows);
+                        (filtered, content_digest)
+                    } else {
+                        let content_digest = digest_jsonl_rows(rows);
+                        (text, content_digest)
+                    }
+                }
+                StrictSource::Json { text, value } => {
+                    let content_digest = digest(&value);
+                    (text, content_digest)
+                }
+                StrictSource::Text(text) => {
+                    let content_digest = digest_str(&text);
+                    (text, content_digest)
+                }
+            }
+        };
         let produced = match resolution {
             ContentResolution::Indexed(family) => {
                 content::produce_chunks(family, &normalized, &text)
@@ -482,6 +569,8 @@ fn project_sources(
             .agent_override
             .unwrap_or(metadata.agent)
             .to_lowercase();
+        let facet_lower = metadata.facet.to_lowercase();
+        let warnings: Vec<String> = produced.warnings.iter().map(ToString::to_string).collect();
         // Search formatting may collapse whitespace or omit structured fields.
         // Revision identity must retain every source field the hooks can read,
         // even when this source produces no searchable chunks at all.
@@ -490,29 +579,33 @@ fn project_sources(
             shape: resolution.fingerprint_token(),
             content_digest,
             agent: agent.clone(),
-            facet: metadata.facet.to_lowercase(),
-            warnings: produced.warnings.iter().map(ToString::to_string).collect(),
+            facet: facet_lower.clone(),
+            warnings: warnings.clone(),
         });
-        for (idx, chunk) in produced.chunks.into_iter().enumerate() {
-            if chunk.content.trim().is_empty() {
-                continue;
+        if collect_chunks {
+            for (idx, chunk) in produced.chunks.into_iter().enumerate() {
+                if chunk.content.trim().is_empty() {
+                    continue;
+                }
+                chunks.push(SourceChunk {
+                    path: rel.clone(),
+                    idx,
+                    text: chunk.content.trim().to_owned(),
+                    day: metadata.day.clone(),
+                    facet: facet_lower.clone(),
+                    agent: agent.clone(),
+                    occurrence_time_ms: chunk.occurrence_time_ms.map(|t| t.0),
+                    warnings: warnings.clone(),
+                });
             }
-            chunks.push(SourceChunk {
-                path: rel.clone(),
-                idx,
-                text: chunk.content.trim().to_owned(),
-                day: metadata.day.clone(),
-                facet: metadata.facet.to_lowercase(),
-                agent: agent.clone(),
-                occurrence_time_ms: chunk.occurrence_time_ms.map(|t| t.0),
-                warnings: produced.warnings.iter().map(ToString::to_string).collect(),
-            });
         }
     }
-    // Path, then chunk order. Occurrence times mix two clocks across source
-    // families (true epoch, and local wall time stored as if it were UTC), so
-    // they cannot order chunks from different sources.
-    chunks.sort_by(|a, b| a.path.cmp(&b.path).then_with(|| a.idx.cmp(&b.idx)));
+    if collect_chunks {
+        // Path, then chunk order. Occurrence times mix two clocks across source
+        // families (true epoch, and local wall time stored as if it were UTC), so
+        // they cannot order chunks from different sources.
+        chunks.sort_by(|a, b| a.path.cmp(&b.path).then_with(|| a.idx.cmp(&b.idx)));
+    }
     Ok(SourceProjection { chunks, sources })
 }
 
@@ -571,7 +664,7 @@ fn capture_facet_day_sources(
             Err(e) => return Err(e.to_string()),
         }
     }
-    project_sources(files, locale)
+    project_sources_inner(files, locale, false)
 }
 
 pub fn daily_hook(name: &str, metadata: &Map<String, Value>) -> Result<String, String> {
@@ -649,6 +742,34 @@ fn compute_contract_digest_in(
     daily_inputs: Option<&Map<String, Value>>,
     locale: &str,
 ) -> Result<String, String> {
+    let facets = facet_declarations(journal, locale)?;
+    let configured = solstone_core_journal_config::read_journal_config(journal)
+        .map_err(|e| e.to_string())?
+        .config
+        .unwrap_or_default();
+    compute_contract_digest_with_context(
+        name,
+        metadata,
+        body,
+        overrides,
+        daily_inputs,
+        &facets,
+        &configured,
+        locale,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn compute_contract_digest_with_context(
+    name: &str,
+    metadata: &Map<String, Value>,
+    body: &str,
+    overrides: Option<&Map<String, Value>>,
+    daily_inputs: Option<&Map<String, Value>>,
+    facets: &BTreeMap<String, Value>,
+    configured: &Map<String, Value>,
+    locale: &str,
+) -> Result<String, String> {
     let mut effective = metadata.clone();
     let key = name
         .split_once(':')
@@ -703,11 +824,6 @@ fn compute_contract_digest_in(
         effective.remove(key);
     }
     // Facet declarations determine both prompt scope and runtime schema substitution.
-    let facets = facet_declarations(journal, locale)?;
-    let configured = solstone_core_journal_config::read_journal_config(journal)
-        .map_err(|e| e.to_string())?
-        .config
-        .unwrap_or_default();
     let active = configured.get("providers").and_then(|v| v.get("active"));
     let brain = json!({"provider":active.and_then(|v|v.get("provider")),"model":active.and_then(|v|v.get("model"))});
     let mut contract = json!({"version":SEMANTIC_EVIDENCE_VERSION,"name":name,"metadata":effective,"body":body.trim(),"templates":templates,"facets":facets,"brain":brain});
@@ -720,10 +836,237 @@ fn compute_contract_digest_in(
     Ok(digest(&contract))
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+struct FacetFileStamp {
+    len: u64,
+    modified: Option<SystemTime>,
+    #[cfg(unix)]
+    ino: u64,
+    #[cfg(unix)]
+    dev: u64,
+    #[cfg(unix)]
+    ctime: i64,
+    #[cfg(unix)]
+    ctime_nsec: i64,
+}
+
+impl FacetFileStamp {
+    fn from_metadata(metadata: &fs::Metadata) -> Self {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            Self {
+                len: metadata.len(),
+                modified: metadata.modified().ok(),
+                ino: metadata.ino(),
+                dev: metadata.dev(),
+                ctime: metadata.ctime(),
+                ctime_nsec: metadata.ctime_nsec(),
+            }
+        }
+        #[cfg(not(unix))]
+        {
+            Self {
+                len: metadata.len(),
+                modified: metadata.modified().ok(),
+            }
+        }
+    }
+}
+
+const FACET_FILE_CACHE_LIMIT: usize = 512;
+
+type ContractCacheKey = [u8; 32];
+type FacetFileCache = HashMap<(PathBuf, FacetFileStamp), Result<Vec<SourceEvidence>, String>>;
+
+fn contract_cache_key(
+    name: &str,
+    metadata: &Map<String, Value>,
+    body: &str,
+    inputs: &Map<String, Value>,
+) -> ContractCacheKey {
+    let mut hasher = Sha256::new();
+    hasher.update(name.len().to_le_bytes());
+    hasher.update(name.as_bytes());
+    hasher.update(body.len().to_le_bytes());
+    hasher.update(body.as_bytes());
+    let meta_bytes = serde_json::to_vec(metadata).expect("metadata serializes");
+    hasher.update(meta_bytes.len().to_le_bytes());
+    hasher.update(&meta_bytes);
+    let input_bytes = serde_json::to_vec(inputs).expect("inputs serialize");
+    hasher.update(input_bytes.len().to_le_bytes());
+    hasher.update(&input_bytes);
+    hasher.finalize().into()
+}
+
+/// Pass-scoped evidence context reused across all days of one coverage pass.
+///
+/// Snapshots journal configuration, facet declarations, and facet directories
+/// once for the pass, memoizes immutable talent contract digests, and caches
+/// individual facet day files keyed by filesystem metadata stamp so rolling
+/// multi-day windows avoid re-reading and re-parsing unchanged files.
+pub struct DailyEvidencePass {
+    journal: PathBuf,
+    locale: String,
+    configured: Result<Map<String, Value>, String>,
+    facet_dirs: Result<Vec<(std::ffi::OsString, PathBuf)>, String>,
+    facet_declarations: Result<BTreeMap<String, Value>, String>,
+    contracts: Mutex<BTreeMap<ContractCacheKey, String>>,
+    facet_files: Mutex<FacetFileCache>,
+}
+
+impl DailyEvidencePass {
+    pub fn load_in(journal: &Path, locale: &str) -> Self {
+        let configured = solstone_core_journal_config::read_journal_config(journal)
+            .map(|read| read.config.unwrap_or_default())
+            .map_err(|e| e.to_string());
+        let facet_dirs = facet_folders(journal, locale).map(|entries| {
+            entries
+                .into_iter()
+                .map(|entry| (entry.file_name(), entry.path()))
+                .collect::<Vec<_>>()
+        });
+        let facet_declarations = match &facet_dirs {
+            Ok(dirs) => facet_declarations_from_dirs(dirs, locale),
+            Err(error) => Err(error.clone()),
+        };
+        Self {
+            journal: journal.to_path_buf(),
+            locale: locale.to_owned(),
+            configured,
+            facet_dirs,
+            facet_declarations,
+            contracts: Mutex::new(BTreeMap::new()),
+            facet_files: Mutex::new(HashMap::new()),
+        }
+    }
+
+    fn contract_digest(
+        &self,
+        name: &str,
+        metadata: &Map<String, Value>,
+        body: &str,
+        overrides: Option<&Map<String, Value>>,
+        inputs: &Map<String, Value>,
+    ) -> Result<String, String> {
+        let facets = self.facet_declarations.as_ref().map_err(Clone::clone)?;
+        let configured = self.configured.as_ref().map_err(Clone::clone)?;
+        if overrides.is_some() {
+            return compute_contract_digest_with_context(
+                name,
+                metadata,
+                body,
+                overrides,
+                Some(inputs),
+                facets,
+                configured,
+                &self.locale,
+            );
+        }
+        let cache_key = contract_cache_key(name, metadata, body, inputs);
+        if let Some(cached) = self
+            .contracts
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&cache_key)
+            .cloned()
+        {
+            return Ok(cached);
+        }
+        let computed = compute_contract_digest_with_context(
+            name,
+            metadata,
+            body,
+            None,
+            Some(inputs),
+            facets,
+            configured,
+            &self.locale,
+        )?;
+        self.contracts
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(cache_key, computed.clone());
+        Ok(computed)
+    }
+
+    fn capture_facet_day_sources(
+        &self,
+        day: &str,
+        kind: &str,
+        selected: Option<&str>,
+    ) -> Result<Vec<SourceEvidence>, String> {
+        let dirs = self.facet_dirs.as_ref().map_err(Clone::clone)?;
+        let mut out = Vec::new();
+        for (facet_name, facet_path) in dirs {
+            if selected.is_some_and(|name| facet_name.as_os_str() != std::ffi::OsStr::new(name)) {
+                continue;
+            }
+            let path = facet_path.join(kind).join(format!("{day}.jsonl"));
+            let metadata = match fs::metadata(&path) {
+                Ok(meta) => meta,
+                Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
+                Err(e) => return Err(e.to_string()),
+            };
+            let stamp = FacetFileStamp::from_metadata(&metadata);
+            let cache_key = (path.clone(), stamp);
+            let cached = self
+                .facet_files
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .get(&cache_key)
+                .cloned();
+            let sources = match cached {
+                Some(result) => result?,
+                None => {
+                    let rel = path
+                        .strip_prefix(&self.journal)
+                        .map_err(|e| e.to_string())?
+                        .to_str()
+                        .ok_or_else(|| {
+                            solstone_core_cli_copy::render_for(
+                                &self.locale,
+                                "journal.cli.reprocess.path.utf8",
+                                &[],
+                            )
+                        })?
+                        .replace('\\', "/");
+                    let mut files = BTreeMap::new();
+                    files.insert(rel, path);
+                    let result =
+                        project_sources_inner(files, &self.locale, false).map(|p| p.sources);
+                    let mut guard = self
+                        .facet_files
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner);
+                    if guard.len() >= FACET_FILE_CACHE_LIMIT {
+                        guard.clear();
+                    }
+                    guard.insert(cache_key, result.clone());
+                    result?
+                }
+            };
+            out.extend(sources);
+        }
+        Ok(out)
+    }
+}
+
 fn facet_declarations(journal: &Path, locale: &str) -> Result<BTreeMap<String, Value>, String> {
+    let dirs: Vec<(std::ffi::OsString, PathBuf)> = facet_folders(journal, locale)?
+        .into_iter()
+        .map(|entry| (entry.file_name(), entry.path()))
+        .collect();
+    facet_declarations_from_dirs(&dirs, locale)
+}
+
+fn facet_declarations_from_dirs(
+    dirs: &[(std::ffi::OsString, PathBuf)],
+    locale: &str,
+) -> Result<BTreeMap<String, Value>, String> {
     let mut out = BTreeMap::new();
-    for facet in facet_folders(journal, locale)? {
-        let path = facet.path().join("facet.json");
+    for (facet_name, facet_path) in dirs {
+        let path = facet_path.join("facet.json");
         match fs::read_to_string(&path) {
             Ok(text) => {
                 let mut value: Value =
@@ -734,8 +1077,7 @@ fn facet_declarations(journal: &Path, locale: &str) -> Result<BTreeMap<String, V
                     }
                 }
                 out.insert(
-                    facet
-                        .file_name()
+                    facet_name
                         .to_str()
                         .ok_or_else(|| {
                             solstone_core_cli_copy::render_for(
@@ -807,13 +1149,26 @@ impl DayProjectionCache {
         self.requests
     }
 
-    fn sources(&mut self) -> Result<Vec<SourceEvidence>, String> {
+    fn sources_with_pass(
+        &mut self,
+        pass: Option<&DailyEvidencePass>,
+    ) -> Result<Vec<SourceEvidence>, String> {
         self.requests += 1;
         if self.sources.is_none() {
             self.captures += 1;
+            let facet_paths = match pass.filter(|p| p.journal == self.journal) {
+                Some(p) => Some(p.facet_dirs.as_ref().map_err(Clone::clone)?),
+                None => None,
+            };
             self.sources = Some(
-                capture_day_projection_in(&self.journal, &self.day, &self.locale)
-                    .map(|projection| projection.sources),
+                capture_day_projection_with_facets_os(
+                    &self.journal,
+                    &self.day,
+                    &self.locale,
+                    facet_paths.map(Vec::as_slice),
+                    false,
+                )
+                .map(|projection| projection.sources),
             );
         }
         match self.sources.as_ref() {
@@ -935,22 +1290,52 @@ pub fn compute_daily_evidence_cached(
     overrides: Option<&Map<String, Value>>,
     cache: &mut DayProjectionCache,
 ) -> Result<DailyEvidence, String> {
+    compute_daily_evidence_in_pass(
+        journal, day, name, metadata, body, facet, overrides, cache, None,
+    )
+}
+
+/// [`compute_daily_evidence_cached`] reusing pass-scoped config, contracts, and facet file caches.
+#[allow(clippy::too_many_arguments)] // The unit identity, cache, and pass travel together.
+pub fn compute_daily_evidence_in_pass(
+    journal: &Path,
+    day: &str,
+    name: &str,
+    metadata: &Map<String, Value>,
+    body: &str,
+    facet: Option<&str>,
+    overrides: Option<&Map<String, Value>>,
+    cache: &mut DayProjectionCache,
+    pass: Option<&DailyEvidencePass>,
+) -> Result<DailyEvidence, String> {
+    let active_pass = pass.filter(|p| p.journal == journal && p.locale == cache.locale);
     let locale = cache.locale.as_str();
     let hook = daily_hook(name, metadata)?;
-    let configured = solstone_core_journal_config::read_journal_config(journal)
-        .map_err(|error| error.to_string())?
-        .config
-        .unwrap_or_default();
-    let inputs = daily_input_contract(&hook, day, &configured)?;
-    let contract = compute_contract_digest_in(
-        journal,
-        name,
-        metadata,
-        body,
-        overrides,
-        Some(&inputs),
-        &cache.locale,
-    )?;
+    let inputs = match active_pass {
+        Some(p) => {
+            let configured = p.configured.as_ref().map_err(Clone::clone)?;
+            daily_input_contract(&hook, day, configured)?
+        }
+        None => {
+            let configured = solstone_core_journal_config::read_journal_config(journal)
+                .map_err(|error| error.to_string())?
+                .config
+                .unwrap_or_default();
+            daily_input_contract(&hook, day, &configured)?
+        }
+    };
+    let contract = match active_pass {
+        Some(p) => p.contract_digest(name, metadata, body, overrides, &inputs)?,
+        None => compute_contract_digest_in(
+            journal,
+            name,
+            metadata,
+            body,
+            overrides,
+            Some(&inputs),
+            &cache.locale,
+        )?,
+    };
     let date = solstone_core_time::parse_day(day).ok_or_else(|| {
         solstone_core_cli_copy::display_for(
             locale,
@@ -973,17 +1358,40 @@ pub fn compute_daily_evidence_cached(
                     .map_err(|e| e.to_string())?,
             );
             sources.extend(if hook == "entities:entities_review" {
-                capture_facet_day_sources(journal, &d, "entities", facet, &cache.locale)?.sources
+                match active_pass {
+                    Some(p) => p.capture_facet_day_sources(&d, "entities", facet)?,
+                    None => {
+                        capture_facet_day_sources(journal, &d, "entities", facet, &cache.locale)?
+                            .sources
+                    }
+                }
             } else if matches!(
                 hook.as_str(),
                 "experiences_detect_facet" | "experiences_detect"
             ) {
-                capture_facet_day_sources(journal, &d, "activities", facet, &cache.locale)?.sources
+                match active_pass {
+                    Some(p) => p.capture_facet_day_sources(&d, "activities", facet)?,
+                    None => {
+                        capture_facet_day_sources(journal, &d, "activities", facet, &cache.locale)?
+                            .sources
+                    }
+                }
             } else if cache.journal == journal && cache.day == d {
-                cache.sources()?
+                cache.sources_with_pass(active_pass)?
             } else {
                 cache.captures += 1;
-                capture_day_projection_in(journal, &d, &cache.locale)?.sources
+                let facet_paths = match active_pass {
+                    Some(p) => Some(p.facet_dirs.as_ref().map_err(Clone::clone)?),
+                    None => None,
+                };
+                capture_day_projection_with_facets_os(
+                    journal,
+                    &d,
+                    &cache.locale,
+                    facet_paths.map(Vec::as_slice),
+                    false,
+                )?
+                .sources
             });
         }
         let suggestions_digest = if hook == "entities:entity_observer" {
@@ -2605,6 +3013,116 @@ mod tests {
         assert_eq!(act_chunks[1].occurrence_time_ms, Some(1792027850000));
         assert_eq!(act_chunks[1].agent, "desktop_activity");
         assert!(act_chunks[1].text.contains("bash"));
+
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn daily_evidence_pass_matches_uncached_and_invalidates_changed_facet_files() {
+        let root = shared_day("daily-evidence-pass-equiv");
+        write(
+            &root,
+            "facets/work/entities/20260908.jsonl",
+            "{\"name\":\"Alpha\"}\n",
+        );
+        write(
+            &root,
+            "facets/work/entities/20260909.jsonl",
+            "{\"name\":\"Beta\"}\n",
+        );
+        write(
+            &root,
+            "facets/work/activities/20260910.jsonl",
+            "{\"id\":\"a1\",\"source\":\"observed\",\"summary\":\"Review\"}\n",
+        );
+        write(
+            &root,
+            "facets/work/activities/20260911.jsonl",
+            "{\"id\":\"a2\",\"source\":\"observed\",\"summary\":\"Follow up\"}\n",
+        );
+        write(
+            &root,
+            "chronicle/20260911/100000_60/_transcript.md",
+            "# Day two\n\nSome speech.",
+        );
+        write(
+            &root,
+            "config/journal.json",
+            r#"{"providers":{"active":{"provider":"test","model":"m1"}},"daily_inputs":{"location":{"location-words-1":"20260911"}}}"#,
+        );
+
+        let pass = DailyEvidencePass::load_in(&root, solstone_core_cli_copy::ENGLISH);
+        let check_all = |day: &str| {
+            let mut cache = DayProjectionCache::new(&root, day);
+            for (name, facet) in [
+                ("morning_briefing", None),
+                ("entities:entity_suggest", Some("work")),
+                ("entities:entity_observer", Some("work")),
+                ("entities:entities_review", Some("work")),
+                ("experiences_detect_facet", Some("work")),
+                ("experiences_detect", None),
+            ] {
+                let meta = unit_metadata(name);
+                let got = compute_daily_evidence_in_pass(
+                    &root,
+                    day,
+                    name,
+                    &meta,
+                    "prompt body",
+                    facet,
+                    None,
+                    &mut cache,
+                    Some(&pass),
+                )
+                .unwrap();
+                let expected =
+                    compute_daily_evidence(&root, day, name, &meta, "prompt body", facet, None)
+                        .unwrap();
+                assert_eq!(got.contract, expected.contract, "{day} {name}");
+                assert_eq!(got.revision, expected.revision, "{day} {name}");
+            }
+        };
+
+        check_all("20260910");
+        check_all("20260911");
+
+        // Mutate a cached facet file (changing length/content) and verify the pass
+        // invalidates its stamped entry rather than serving stale evidence.
+        write(
+            &root,
+            "facets/work/entities/20260909.jsonl",
+            "{\"name\":\"Beta\"}\n{\"name\":\"Gamma\"}\n",
+        );
+        check_all("20260911");
+
+        // A different prompt body for the same talent name on the same pass must
+        // not reuse the prior contract digest.
+        let meta = metadata_for("morning_briefing");
+        let mut cache = DayProjectionCache::new(&root, "20260911");
+        let got_alt = compute_daily_evidence_in_pass(
+            &root,
+            "20260911",
+            "morning_briefing",
+            &meta,
+            "alternate prompt body",
+            None,
+            None,
+            &mut cache,
+            Some(&pass),
+        )
+        .unwrap();
+        let expected_alt = compute_daily_evidence(
+            &root,
+            "20260911",
+            "morning_briefing",
+            &meta,
+            "alternate prompt body",
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(got_alt.contract, expected_alt.contract);
+        assert_eq!(got_alt.revision, expected_alt.revision);
 
         fs::remove_dir_all(root).unwrap();
     }

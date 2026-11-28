@@ -8,7 +8,7 @@ use jiff::Timestamp;
 use jiff::civil::{DateTime, Time};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use solstone_core_indexer::daily_evidence::{DailyEvidence, DayProjectionCache};
+use solstone_core_indexer::daily_evidence::{DailyEvidence, DailyEvidencePass, DayProjectionCache};
 use solstone_core_journal_io::{DailyUnitIdentity, DailyUnitStatus, observe_daily_unit_record};
 use solstone_core_talent_config::{
     TalentConfig, TalentFilter, load_talent_configs_in, read_talent_overrides_checked,
@@ -390,11 +390,20 @@ pub struct DailyCoveragePass {
     configs: Vec<TalentConfig>,
     facets: Vec<String>,
     locale: String,
+    zone: solstone_core_journal_config::TimeZone,
+    evidence: DailyEvidencePass,
 }
 
 impl DailyCoveragePass {
     pub fn load(journal: &Path, pass_day: impl Into<String>) -> Result<Self, String> {
-        let locale = solstone_core_cli_copy::ENGLISH;
+        Self::load_in(journal, pass_day, solstone_core_cli_copy::ENGLISH)
+    }
+
+    pub fn load_in(
+        journal: &Path,
+        pass_day: impl Into<String>,
+        locale: &str,
+    ) -> Result<Self, String> {
         let (talent, apps) = package_roots_in(locale)?;
         Self::load_with_roots_in(journal, &talent, &apps, pass_day, locale)
     }
@@ -424,10 +433,14 @@ impl DailyCoveragePass {
         let configs = daily_configs_in(journal, talent, apps, locale)?;
         let facets =
             solstone_core_facets::list_declared_facet_names(journal).map_err(|e| e.to_string())?;
+        let zone = solstone_core_journal_config::owner_zone(journal);
+        let evidence = DailyEvidencePass::load_in(journal, locale);
         Ok(Self {
             configs,
             facets,
             locale: locale.to_owned(),
+            zone,
+            evidence,
         })
     }
 
@@ -439,6 +452,8 @@ impl DailyCoveragePass {
             &self.facets,
             &mut DayProjectionCache::new_in(journal, day, &self.locale),
             &self.locale,
+            Some(&self.zone),
+            Some(&self.evidence),
         )
     }
 }
@@ -459,9 +474,10 @@ fn read_daily_coverage_with_cache(
     let configs = daily_configs_in(journal, talent, apps, locale)?;
     let facets =
         solstone_core_facets::list_declared_facet_names(journal).map_err(|e| e.to_string())?;
-    read_daily_coverage_unlocked(journal, day, &configs, &facets, cache, locale)
+    read_daily_coverage_unlocked(journal, day, &configs, &facets, cache, locale, None, None)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn read_daily_coverage_core(
     journal: &Path,
     day: &str,
@@ -469,11 +485,23 @@ fn read_daily_coverage_core(
     facets: &[String],
     cache: &mut DayProjectionCache,
     locale: &str,
+    zone: Option<&solstone_core_journal_config::TimeZone>,
+    evidence_pass: Option<&DailyEvidencePass>,
 ) -> Result<DailyCoverage, String> {
     let _one_read_at_a_time = acquire_coverage_read(&COVERAGE_READ, day);
-    read_daily_coverage_unlocked(journal, day, configs, facets, cache, locale)
+    read_daily_coverage_unlocked(
+        journal,
+        day,
+        configs,
+        facets,
+        cache,
+        locale,
+        zone,
+        evidence_pass,
+    )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn read_daily_coverage_unlocked(
     journal: &Path,
     day: &str,
@@ -481,10 +509,17 @@ fn read_daily_coverage_unlocked(
     facets: &[String],
     cache: &mut DayProjectionCache,
     locale: &str,
+    zone: Option<&solstone_core_journal_config::TimeZone>,
+    evidence_pass: Option<&DailyEvidencePass>,
 ) -> Result<DailyCoverage, String> {
     let (active, non_historical_active) =
         crate::activity_state::active_facets_with_non_historical_checked_in(journal, day, locale)?;
-    let today = local_day(journal, Timestamp::now());
+    let now_ts = Timestamp::now();
+    let now_dt = match zone {
+        Some(zone) => now_ts.to_zoned_datetime(zone.clone()).datetime(),
+        None => local_now(journal, now_ts),
+    };
+    let today = solstone_core_time::day_key(now_dt.date());
     let mut backfill_only: Option<bool> = None;
     let mut is_backfill_only = || -> bool {
         *backfill_only.get_or_insert_with(|| {
@@ -506,9 +541,11 @@ fn read_daily_coverage_unlocked(
                     journal,
                     day,
                     &today,
+                    now_dt,
                     config,
                     Some(facet),
                     cache,
+                    evidence_pass,
                     &mut is_backfill_only,
                     &mut || facet_historical_only,
                 )?);
@@ -532,9 +569,11 @@ fn read_daily_coverage_unlocked(
                 journal,
                 day,
                 &today,
+                now_dt,
                 config,
                 None,
                 cache,
+                evidence_pass,
                 &mut is_backfill_only,
                 &mut || day_facets_historical_only,
             )?);
@@ -745,14 +784,17 @@ pub fn read_unit_coverage(
     config: &TalentConfig,
     facet: Option<&str>,
 ) -> Result<UnitCoverage, String> {
-    let today = local_day(journal, Timestamp::now());
+    let now_dt = local_now(journal, Timestamp::now());
+    let today = solstone_core_time::day_key(now_dt.date());
     read_unit_coverage_cached_with_backfill(
         journal,
         day,
         &today,
+        now_dt,
         config,
         facet,
         &mut DayProjectionCache::new(journal, day),
+        None,
         &mut || solstone_core_segment::day_holds_only_backfill_streams(journal, day),
         &mut || crate::activity_state::facet_is_historical_backfill_only(journal, day, facet),
     )
@@ -763,9 +805,11 @@ fn read_unit_coverage_cached_with_backfill(
     journal: &Path,
     day: &str,
     today: &str,
+    now: DateTime,
     config: &TalentConfig,
     facet: Option<&str>,
     cache: &mut DayProjectionCache,
+    evidence_pass: Option<&DailyEvidencePass>,
     is_backfill_only: &mut dyn FnMut() -> bool,
     is_facet_historical_only: &mut dyn FnMut() -> bool,
 ) -> Result<UnitCoverage, String> {
@@ -804,7 +848,7 @@ fn read_unit_coverage_cached_with_backfill(
             owed_by: None,
         });
     }
-    let evidence = solstone_core_indexer::daily_evidence::compute_daily_evidence_cached(
+    let evidence = solstone_core_indexer::daily_evidence::compute_daily_evidence_in_pass(
         journal,
         day,
         &config.key,
@@ -813,6 +857,7 @@ fn read_unit_coverage_cached_with_backfill(
         facet,
         None,
         cache,
+        evidence_pass,
     );
     let evidence = match evidence {
         Ok(evidence) => evidence,
@@ -830,7 +875,6 @@ fn read_unit_coverage_cached_with_backfill(
         Err(error) => return Err(error),
     };
     let (e, contract) = (evidence.revision.clone(), evidence.contract.clone());
-    let now = local_now(journal, Timestamp::now());
     let record = observe_daily_unit_record(journal, &identity).map_err(|e| e.to_string())?;
     let mut reason = None;
     let mut earlier_version = None;
@@ -2662,5 +2706,44 @@ mod tests {
             CoverageState::Outstanding,
             "owner thaw must still re-open a mixed closed day"
         );
+    }
+
+    #[test]
+    fn daily_coverage_pass_matches_direct_reads_across_consecutive_days() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let (talent, apps) = package_roots().unwrap();
+        let put = |rel: &str, body: &str| {
+            let path = root.join(rel);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, body).unwrap();
+        };
+        for (day, text) in [
+            ("20260908", "first day transcript"),
+            ("20260909", "second day transcript"),
+            ("20260910", "third day transcript"),
+        ] {
+            put(
+                &format!("chronicle/{day}/phone.audio/090000_60/audio_transcript.md"),
+                text,
+            );
+            put(
+                &format!("facets/work/activities/{day}.jsonl"),
+                &format!(r#"{{"id":"a-{day}","source":"observed","summary":"note"}}"#),
+            );
+            put(
+                &format!("facets/work/entities/{day}.jsonl"),
+                &format!(r#"{{"name":"Entity-{day}"}}"#),
+            );
+        }
+        put("facets/work/facet.json", r#"{"name":"work"}"#);
+
+        let pass = DailyCoveragePass::load_with_roots(root, &talent, &apps, "20260911").unwrap();
+        for day in ["20260908", "20260909", "20260910"] {
+            let via_pass = pass.read_day(root, day).unwrap();
+            let direct = read_daily_coverage_with_roots(root, day, &talent, &apps).unwrap();
+            assert_eq!(via_pass.state, direct.state, "{day}");
+            assert_eq!(via_pass.units, direct.units, "{day}");
+        }
     }
 }

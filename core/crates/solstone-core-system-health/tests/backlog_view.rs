@@ -1234,3 +1234,90 @@ fn backlog_view_review_unit_lifecycle_states() {
         assert_eq!(day_entry.state, BACKLOG_STATE_STUCK, "{status:?}");
     }
 }
+
+#[test]
+fn backlog_window_skips_ineligible_recent_days_and_keeps_empty_and_active_days() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+
+    // Bind a calendar stream so calendar-only segments classify as ineligible.
+    std::fs::create_dir_all(root.join("streams")).unwrap();
+    std::fs::write(
+        root.join("streams/phone_calendar.json"),
+        serde_json::json!({
+            "name": "phone_calendar",
+            "kind": "observer",
+            "host": null,
+            "platform": null,
+            "created_at": 0,
+            "last_day": null,
+            "last_segment": null,
+            "seq": 1,
+            "cid": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "source": "calendar",
+        })
+        .to_string(),
+    )
+    .unwrap();
+
+    // Plant more than BACKLOG_DEFAULT_WINDOW (30) days with recent ineligible days
+    // (body-only, calendar-only, transactions-only), an empty recent day directory
+    // (which remains eligible because it has no segments to mark ineligible), and
+    // active capture days reaching past the 30th raw chronicle directory.
+    // Filtering before truncating keeps 30 eligible days; truncating before
+    // filtering would yield fewer than 30.
+    let start = jiff::civil::Date::new(2026, 7, 1).unwrap();
+    let mut expected_eligible = Vec::new();
+    for offset in 0..40i64 {
+        let day =
+            solstone_core_time::day_key(start.checked_add(jiff::Span::new().days(offset)).unwrap());
+        match offset {
+            // Newest days include all three ineligible kinds plus an empty day dir.
+            39 | 36 | 33 | 10 => {
+                let seg = root
+                    .join("chronicle")
+                    .join(&day)
+                    .join("import.apple_health/064000_300");
+                std::fs::create_dir_all(&seg).unwrap();
+                std::fs::write(seg.join("body.jsonl"), "{}\n").unwrap();
+            }
+            38 | 34 => {
+                let seg = root
+                    .join("chronicle")
+                    .join(&day)
+                    .join("phone_calendar/080000_300");
+                std::fs::create_dir_all(&seg).unwrap();
+                std::fs::write(seg.join("events.jsonl"), "{}\n").unwrap();
+            }
+            37 | 31 => {
+                let seg = root
+                    .join("chronicle")
+                    .join(&day)
+                    .join("import.transactions/090000_300");
+                std::fs::create_dir_all(&seg).unwrap();
+                std::fs::write(seg.join("transaction_transcript.md"), "coffee\n").unwrap();
+            }
+            35 => {
+                // Empty day dir (no segments): day_holds_nothing_the_owner_did is false.
+                std::fs::create_dir_all(root.join("chronicle").join(&day)).unwrap();
+                expected_eligible.push(day);
+            }
+            _ => {
+                let seg = root
+                    .join("chronicle")
+                    .join(&day)
+                    .join("phone.audio/090000_60");
+                std::fs::create_dir_all(&seg).unwrap();
+                std::fs::write(seg.join("audio_transcript.md"), "hello\n").unwrap();
+                expected_eligible.push(day);
+            }
+        }
+    }
+    expected_eligible.sort_by(|left, right| right.cmp(left));
+    expected_eligible.truncate(BACKLOG_DEFAULT_WINDOW);
+
+    let result = view(root, BACKLOG_DEFAULT_WINDOW);
+    let days: Vec<String> = result.days.into_iter().map(|d| d.day).collect();
+    assert_eq!(days.len(), BACKLOG_DEFAULT_WINDOW);
+    assert_eq!(days, expected_eligible);
+}

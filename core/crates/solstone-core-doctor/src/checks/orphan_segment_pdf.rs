@@ -17,13 +17,8 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
             None::<String>,
         ));
     }
-    let mut orphans = segment_files(&context.journal_path, &chronicle)
+    let mut orphans = pdf_segment_files(&context.journal_path, &chronicle)
         .into_iter()
-        .filter(|path| {
-            path.extension()
-                .and_then(|value| value.to_str())
-                .is_some_and(|extension| extension.eq_ignore_ascii_case("pdf"))
-        })
         .filter(|path| !has_transcript(path.parent().unwrap_or(Path::new(""))))
         .filter_map(|path| {
             path.strip_prefix(&context.journal_path)
@@ -32,6 +27,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
         })
         .collect::<Vec<_>>();
     orphans.sort();
+    orphans.dedup();
     if orphans.is_empty() {
         Ok(make_result(
             check,
@@ -55,56 +51,77 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
         ))
     }
 }
-/// Files held directly in a chronicle segment, in both layouts: a segment
+
+fn is_pdf_name(name: &std::ffi::OsStr) -> bool {
+    Path::new(name)
+        .extension()
+        .and_then(|value| value.to_str())
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("pdf"))
+}
+
+fn entry_is_dir(entry: &std::fs::DirEntry) -> bool {
+    match entry.file_type() {
+        Ok(ft) if ft.is_dir() => true,
+        Ok(ft) if ft.is_symlink() => entry.path().is_dir(),
+        _ => false,
+    }
+}
+
+fn entry_is_file(entry: &std::fs::DirEntry) -> bool {
+    match entry.file_type() {
+        Ok(ft) if ft.is_file() => true,
+        Ok(ft) if ft.is_symlink() => entry.path().is_file(),
+        _ => false,
+    }
+}
+
+/// PDF files held directly in a chronicle segment, in both layouts: a segment
 /// under a stream directory (`<day>/<stream>/<segment>/`) and a default-stream
 /// segment that sits directly in the day (`<day>/<segment>/`).
-fn segment_files(journal: &Path, chronicle: &Path) -> Vec<PathBuf> {
+fn pdf_segment_files(journal: &Path, chronicle: &Path) -> Vec<PathBuf> {
     let mut files = Vec::new();
-    visit(chronicle, 0, &mut files);
-    for day in sorted_entries(chronicle) {
-        if !day.is_dir() {
+    let Ok(days) = std::fs::read_dir(chronicle) else {
+        return files;
+    };
+    for day_entry in days.filter_map(Result::ok) {
+        if !entry_is_dir(&day_entry) {
             continue;
         }
-        let Ok(segments) = solstone_core_journal_io::iter_segments_skipping_unreadable_streams(
+        let day_path = day_entry.path();
+        visit_pdfs(&day_path, 1, &mut files);
+        if let Ok(segments) = solstone_core_journal_io::iter_segments_skipping_unreadable_streams(
             journal,
-            solstone_core_journal_io::PathOrDay::Directory(&day),
-        ) else {
-            continue;
-        };
-        for segment in segments
-            .iter()
-            .filter(|segment| segment.stream().is_direct())
-        {
-            files.extend(
-                sorted_entries(segment.path())
-                    .into_iter()
-                    .filter(|entry| entry.is_file()),
-            );
+            solstone_core_journal_io::PathOrDay::Directory(&day_path),
+        ) {
+            for segment in segments
+                .iter()
+                .filter(|segment| segment.stream().is_direct())
+            {
+                let Ok(entries) = std::fs::read_dir(segment.path()) else {
+                    continue;
+                };
+                for entry in entries.filter_map(Result::ok) {
+                    if is_pdf_name(&entry.file_name()) && entry_is_file(&entry) {
+                        files.push(entry.path());
+                    }
+                }
+            }
         }
     }
-    files.sort();
-    files.dedup();
     files
 }
-fn sorted_entries(root: &Path) -> Vec<PathBuf> {
+
+fn visit_pdfs(root: &Path, depth: usize, files: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(root) else {
-        return Vec::new();
+        return;
     };
-    let mut entries = entries
-        .filter_map(Result::ok)
-        .map(|entry| entry.path())
-        .collect::<Vec<_>>();
-    entries.sort();
-    entries
-}
-fn visit(root: &Path, depth: usize, files: &mut Vec<PathBuf>) {
-    for entry in sorted_entries(root) {
+    for entry in entries.filter_map(Result::ok) {
         if depth == 3 {
-            if entry.is_file() {
-                files.push(entry);
+            if is_pdf_name(&entry.file_name()) && entry_is_file(&entry) {
+                files.push(entry.path());
             }
-        } else if entry.is_dir() {
-            visit(&entry, depth + 1, files);
+        } else if entry_is_dir(&entry) {
+            visit_pdfs(&entry.path(), depth + 1, files);
         }
     }
 }
