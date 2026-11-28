@@ -27,6 +27,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when your journal catches up on older days, stats can refresh in the background without holding up the next day.
+- hiding an activity now updates the counts on the stats page.
 - on busy days with many activities, your journal now finishes writing experience summaries instead of stopping early on long stretches, avoids overlapping duplicate experiences in the same facet, and keeps summaries in third person with cleaner links back to their source recordings and photos.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
 - fixed a problem that could make the android and iphone development journals close unexpectedly when you stopped local thinking.

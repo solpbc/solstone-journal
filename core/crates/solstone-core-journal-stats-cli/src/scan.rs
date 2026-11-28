@@ -21,18 +21,21 @@ use crate::{
 pub(crate) fn compute_day<S, H, W>(
     request: &DayScanRequest<'_, S, H, W>,
     day_dir: &Path,
+    coverage_pass: &solstone_core_system::daily_coverage::DailyCoveragePass,
+    disk_sample: Option<(jiff::Timestamp, u64)>,
 ) -> Result<DayScan, JournalStatsError>
 where
     S: solstone_core_system_health::SegmentSource,
     H: solstone_core_system_health::HealthLogSource,
 {
     let mut scan = DayScan::default();
-    let transcript = count_transcripts(day_dir)?;
+    let paths = segment_files(day_dir)?;
+    let transcript = count_transcripts(&paths)?;
     scan.stats.transcript_sessions = transcript.sessions;
     scan.stats.transcript_segments = transcript.segments;
     scan.stats.transcript_duration = transcript.duration;
 
-    let percept = count_screens(day_dir)?;
+    let percept = count_screens(&paths)?;
     scan.stats.percept_sessions = percept.sessions;
     scan.stats.percept_frames = percept.frames;
     scan.stats.percept_duration = percept.duration;
@@ -55,14 +58,15 @@ where
     scan.agent_data = activities.agent_data;
     scan.facet_data = activities.facet_data;
     scan.heatmap_data = activities.heatmap_data;
-    scan.stats.day_bytes = day_bytes(day_dir)?;
-    let mut coverage = solstone_core_system::daily_coverage::read_daily_coverage_with_roots(
-        request.journal_root,
-        request.day,
-        request.system_talent_root,
-        request.apps_root,
-    )
-    .map_err(JournalStatsError::Validation)?;
+    let (measured_at, bytes) = match disk_sample {
+        Some(sample) => sample,
+        None => (request.now, day_bytes(day_dir)?),
+    };
+    scan.disk_measured_at = Some(measured_at);
+    scan.stats.day_bytes = bytes;
+    let mut coverage = coverage_pass
+        .read_day(request.journal_root, request.day)
+        .map_err(JournalStatsError::Validation)?;
     coverage.as_of_ms = request.now.as_millisecond();
     scan.stats.outputs_processed = coverage
         .units
@@ -95,24 +99,62 @@ struct TranscriptCounts {
     duration: f64,
 }
 
-fn count_transcripts(day_dir: &Path) -> Result<TranscriptCounts, JournalStatsError> {
-    let paths: BTreeSet<PathBuf> = two_level_paths(day_dir)?
-        .into_iter()
-        .filter(|path| {
-            let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
-                return false;
-            };
-            name == "audio.jsonl"
-                || has_nonempty_prefix(name, "_audio.jsonl")
-                || has_nonempty_prefix(name, "_transcript.jsonl")
-                || solstone_core_processing_record::is_transcribe_output(path)
+pub(crate) fn count_day_transcripts(day_dir: &Path) -> Result<(u64, f64), JournalStatsError> {
+    let mut files = Vec::new();
+    for path in segment_files(day_dir)? {
+        if path.extension().is_none_or(|ext| ext != "jsonl") {
+            continue;
+        }
+        let relative = solstone_core_journal_io::journal_relative_path(day_dir, &path)
+            .ok_or_else(|| JournalStatsError::io(&path, std::io::ErrorKind::InvalidInput.into()))?;
+        let resolved = solstone_core_journal_io::contained_path(day_dir, &relative)?;
+        let metadata =
+            fs::symlink_metadata(&path).map_err(|error| JournalStatsError::io(&path, error))?;
+        if !metadata.is_file() {
+            return Err(JournalStatsError::io(
+                &path,
+                std::io::ErrorKind::InvalidData.into(),
+            ));
+        }
+        files.push(resolved);
+    }
+    let counts = count_transcripts_with(&files, |path| {
+        let size = fs::symlink_metadata(path)
+            .map_err(|e| JournalStatsError::io(path, e))?
+            .len();
+        let bytes = solstone_core_journal_io::read_regular_file_capped(path, size)?;
+        String::from_utf8(bytes).map(Some).map_err(|e| {
+            JournalStatsError::io(
+                path,
+                std::io::Error::new(std::io::ErrorKind::InvalidData, e),
+            )
         })
-        .collect();
+    })?;
+    Ok((counts.segments, counts.duration))
+}
+
+fn count_transcripts(files: &[PathBuf]) -> Result<TranscriptCounts, JournalStatsError> {
+    count_transcripts_with(files, |path| Ok(fs::read_to_string(path).ok()))
+}
+
+fn count_transcripts_with(
+    files: &[PathBuf],
+    read: impl Fn(&Path) -> Result<Option<String>, JournalStatsError>,
+) -> Result<TranscriptCounts, JournalStatsError> {
+    let paths = files.iter().filter(|path| {
+        let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+            return false;
+        };
+        name == "audio.jsonl"
+            || has_nonempty_prefix(name, "_audio.jsonl")
+            || has_nonempty_prefix(name, "_transcript.jsonl")
+            || solstone_core_processing_record::is_transcribe_output(path)
+    });
 
     let mut counts = TranscriptCounts::default();
     for path in paths {
         counts.sessions += 1;
-        let Ok(contents) = fs::read_to_string(&path) else {
+        let Some(contents) = read(path)? else {
             continue;
         };
         let lines: Vec<&str> = contents
@@ -150,23 +192,19 @@ struct ScreenCounts {
     duration: f64,
 }
 
-fn count_screens(day_dir: &Path) -> Result<ScreenCounts, JournalStatsError> {
-    let mut paths: Vec<PathBuf> = two_level_paths(day_dir)?
-        .into_iter()
-        .filter(|path| {
-            path.file_name()
-                .and_then(|name| name.to_str())
-                .is_some_and(|name| {
-                    name == "screen.jsonl" || has_nonempty_prefix(name, "_screen.jsonl")
-                })
-        })
-        .collect();
-    paths.sort();
+fn count_screens(files: &[PathBuf]) -> Result<ScreenCounts, JournalStatsError> {
+    let paths = files.iter().filter(|path| {
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| {
+                name == "screen.jsonl" || has_nonempty_prefix(name, "_screen.jsonl")
+            })
+    });
 
     let mut counts = ScreenCounts::default();
     for path in paths {
         counts.sessions += 1;
-        let Ok(contents) = fs::read_to_string(&path) else {
+        let Ok(contents) = fs::read_to_string(path) else {
             continue;
         };
         let mut timestamps = Vec::new();
@@ -248,29 +286,16 @@ fn day_bytes(path: &Path) -> Result<u64, JournalStatsError> {
     Ok(bytes)
 }
 
-fn two_level_paths(day_dir: &Path) -> Result<Vec<PathBuf>, JournalStatsError> {
+fn segment_files(day_dir: &Path) -> Result<Vec<PathBuf>, JournalStatsError> {
     let mut paths = Vec::new();
-    for first in read_dir(day_dir)? {
-        if !first
-            .file_type()
-            .map_err(|source| JournalStatsError::io(first.path(), source))?
-            .is_dir()
-        {
-            continue;
-        }
-        for second in read_dir(&first.path())? {
-            if !second
-                .file_type()
-                .map_err(|source| JournalStatsError::io(second.path(), source))?
-                .is_dir()
-            {
-                continue;
-            }
-            for entry in read_dir(&second.path())? {
-                paths.push(entry.path());
-            }
-        }
+    for segment in iter_segments(day_dir, PathOrDay::Directory(day_dir))? {
+        paths.extend(
+            read_dir(segment.path())?
+                .into_iter()
+                .map(|entry| entry.path()),
+        );
     }
+    paths.sort();
     Ok(paths)
 }
 
@@ -315,7 +340,7 @@ mod speech_tests {
         let speech = segment.join("note-0.jsonl");
         fs::write(&speech, "{\"_solstone_processing\":{\"handler\":\"transcribe\"}}\n{\"text\":\"first\",\"start\":\"00:00:00\"}\n{\"text\":\"last\",\"start\":\"00:00:04\"}\n").unwrap();
         fs::write(segment.join("events.jsonl"), "{\"event\":\"accepted\"}\n").unwrap();
-        let counts = count_transcripts(temp.path()).unwrap();
+        let counts = count_transcripts(&segment_files(temp.path()).unwrap()).unwrap();
         assert_eq!(
             (counts.sessions, counts.segments, counts.duration),
             (1, 2, 4.0)
@@ -326,7 +351,12 @@ mod speech_tests {
                 .is_some()
         );
         fs::write(speech, "{\"event\":\"accepted\"}\n").unwrap();
-        assert_eq!(count_transcripts(temp.path()).unwrap().sessions, 0);
+        assert_eq!(
+            count_transcripts(&segment_files(temp.path()).unwrap())
+                .unwrap()
+                .sessions,
+            0
+        );
         assert!(
             crate::cache::bounded_input_mtime(temp.path())
                 .unwrap()

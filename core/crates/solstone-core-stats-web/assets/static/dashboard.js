@@ -8,7 +8,7 @@
 (function() {
   'use strict';
 
-  const STATS_URL = '/app/stats/api/stats';
+  const STATS_URL = '/app/stats/api/stats?view=dashboard';
 
   // Owner copy for the backlog section.
   const BACKLOG_COPY = Object.freeze({
@@ -959,7 +959,7 @@
     // Calculate derived values
     const days = Object.keys(stats.days).sort();
     const totals = stats.totals || {};
-    const totalDays = days.length;
+    const totalDays = Number.isInteger(stats.day_count) ? stats.day_count : days.length;
     const totalAudioHours = Math.round((stats.totals.total_transcript_duration || 0) / 3600);
     const totalScreenHours = Math.round((stats.totals.total_percept_duration || 0) / 3600);
 
@@ -976,7 +976,14 @@
     statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.audio'), totalAudioHours.toLocaleString(), window.JournalI18n.render('journal.window.stats.totals.hours.unit')));
     statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.screen'), totalScreenHours.toLocaleString(), window.JournalI18n.render('journal.window.stats.totals.hours.unit')));
     statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.tokens'), fmtTokens(totalTokens), window.JournalI18n.render('journal.window.stats.totals.tokens.unit')));
-    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.disk'), fmtBytes(totals.day_bytes || 0), window.JournalI18n.render('journal.window.stats.totals.disk.unit')));
+    const diskCard = statCard(window.JournalI18n.render('journal.window.stats.totals.disk'), fmtBytes(totals.day_bytes || 0), window.JournalI18n.render('journal.window.stats.totals.disk.unit'));
+    if (stats.disk_measured_at) {
+      const age = relativeTime(Date.now() - new Date(stats.disk_measured_at).getTime());
+      diskCard.appendChild(el('time', {className: 'stat-subtitle', datetime: stats.disk_measured_at}, [
+        window.JournalI18n.render('journal.window.stats.freshness', [['age', String(age)]])
+      ]));
+    }
+    statsGrid.appendChild(diskCard);
 
     // Render progress cards
     const progressSection = document.getElementById('progressSection');

@@ -120,6 +120,10 @@ pub fn journal_not_yet(journal: &Path, local_now: DateTime) -> Option<NotYet> {
 /// The backlog summary's own reading: only a summary that does not exist can be
 /// "not yet". Any file there, readable or not, keeps today's rules.
 pub fn summary_not_yet(journal: &Path, local_now: DateTime) -> Option<NotYet> {
+    if !matches!(std::fs::symlink_metadata(journal.join(crate::HEALTH_OBSERVATION_FILE)), Err(error) if error.kind() == std::io::ErrorKind::NotFound)
+    {
+        return None;
+    }
     match std::fs::symlink_metadata(journal.join("stats.json")) {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             journal_not_yet(journal, local_now)

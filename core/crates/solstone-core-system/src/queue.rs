@@ -4263,6 +4263,24 @@ fn preflight_then_start(
     }
 }
 
+/// Mark only priority-resolved, internally admitted catch-up work. Owner
+/// requests, scheduled commands and manual invocations keep their full pass.
+/// The queue key stays stable when an owner raises an already-queued task.
+fn worker_argv(dispatch: &Dispatch) -> std::borrow::Cow<'_, [String]> {
+    let command = &dispatch.submission.command;
+    if dispatch.daily_catchup_admission.is_some()
+        && dispatch.sources.iter().all(|source| source.discovered)
+        && dispatch.priority.band > solstone_core_journal_config::work_priority::WorkBand::Waiting
+        && command.iter().any(|arg| arg == "--daily-only")
+    {
+        let mut marked = command.clone();
+        marked.push("--batch-historical-stats".into());
+        std::borrow::Cow::Owned(marked)
+    } else {
+        std::borrow::Cow::Borrowed(command)
+    }
+}
+
 fn start_dispatch_frame(inner: Arc<QueueInner>, mut dispatch: Dispatch) {
     if is_analysis_command(&dispatch.submission.command)
         && (!crate::processing::processing_allowed(&inner.options.journal_root)
@@ -4377,7 +4395,7 @@ fn start_dispatch_frame(inner: Arc<QueueInner>, mut dispatch: Dispatch) {
             };
             let result = catch_unwind(AssertUnwindSafe(|| {
                 callable_worker(
-                    &worker_dispatch.submission.command,
+                    &worker_argv(&worker_dispatch),
                     CallableTaskContext {
                         reference: worker_dispatch.submission.reference.clone(),
                         cancelled: Arc::clone(&worker_stop),
@@ -5144,7 +5162,7 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
     let spawn_res = spawner(
         exec_command(
             inner.options.task_binary.as_deref(),
-            &dispatch.submission.command,
+            &worker_argv(&dispatch),
         ),
         SpawnOptions {
             journal_root: inner.options.journal_root.clone(),
@@ -7918,6 +7936,56 @@ mod tests {
         }
         let pause = queue.pause_local_analysis();
         assert!(!pause.is_idle(), "shutdown never admits a replacement");
+    }
+
+    #[test]
+    fn only_unaccompanied_automatically_admitted_dailies_batch_their_statistics() {
+        use solstone_core_journal_config::work_priority::WorkBand;
+        let command = [
+            "solstone",
+            "journal",
+            "think",
+            "--day",
+            "20260101",
+            "--daily-only",
+        ];
+        let mut source = normalize_request(
+            command_request(&command, "automatic", None),
+            &DefaultCapResolver::default(),
+        );
+        source.discovered = true;
+        let mut dispatch = Dispatch {
+            generation: 1,
+            sources: vec![source.clone()],
+            priority: WorkPriority {
+                band: WorkBand::Remake,
+                source_time: 0,
+            },
+            submission: source.clone(),
+            references: vec!["automatic".into()],
+            daily_catchup_admission: None,
+            preflight: None,
+        };
+        let marked = |d: &Dispatch| {
+            worker_argv(d)
+                .iter()
+                .any(|s| s == "--batch-historical-stats")
+        };
+        assert!(!marked(&dispatch), "no admission");
+        dispatch.daily_catchup_admission = Some(DailyCatchupAdmission {
+            generation: 1,
+            fingerprint: String::new(),
+        });
+        assert!(marked(&dispatch));
+        dispatch.priority.band = WorkBand::Waiting;
+        assert!(!marked(&dispatch), "owner-promoted work");
+        dispatch.priority.band = WorkBand::Remake;
+        source.discovered = false;
+        dispatch.sources.push(source);
+        assert!(
+            !marked(&dispatch),
+            "direct request coalesced into the same run"
+        );
     }
 
     fn command_request(

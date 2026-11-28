@@ -333,21 +333,29 @@ pub fn read_pending_facet_routing<S: HealthLogSource>(
     source: &S,
     day: &str,
 ) -> Result<FoldRead<BTreeMap<SegmentIdentity, Option<String>>>, HealthError> {
-    let mut scanned = read_day_records(source, day)?;
-    scanned.value.sort_by_key(|record| record.ts);
+    let scanned = read_day_records(source, day)?;
+    Ok(FoldRead {
+        value: fold_pending_facet_routing(&scanned.value),
+        malformed_line_count: scanned.malformed_line_count,
+    })
+}
+
+pub(crate) fn fold_pending_facet_routing(
+    ordered_records: &[RunLogRecord],
+) -> BTreeMap<SegmentIdentity, Option<String>> {
     let mut pending = BTreeMap::new();
-    for record in scanned.value {
-        let (payload, unresolved) = match record.event {
+    for record in ordered_records {
+        let (payload, unresolved) = match &record.event {
             HealthEvent::FacetRoutingPending(payload) => (payload, true),
             HealthEvent::FacetRoutingResolved(payload) => (payload, false),
             _ => continue,
         };
-        let Some(segment) = payload.segment else {
+        let Some(segment) = &payload.segment else {
             continue;
         };
         let key = SegmentIdentity {
-            stream: payload.stream,
-            segment,
+            stream: payload.stream.clone(),
+            segment: segment.clone(),
         };
         if unresolved {
             pending.insert(
@@ -362,8 +370,5 @@ pub fn read_pending_facet_routing<S: HealthLogSource>(
             pending.remove(&key);
         }
     }
-    Ok(FoldRead {
-        value: pending,
-        malformed_line_count: scanned.malformed_line_count,
-    })
+    pending
 }

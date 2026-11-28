@@ -368,8 +368,18 @@ impl Serialize for IndexerPhase {
 
 impl Serialize for BacklogDay {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_fields(serializer, true)
+    }
+}
+
+impl BacklogDay {
+    fn serialize_fields<S: Serializer>(
+        &self,
+        serializer: S,
+        include_coverage: bool,
+    ) -> Result<S::Ok, S::Error> {
         let mut map = serializer.serialize_map(None)?;
-        if let Some(coverage) = &self.daily_coverage {
+        if include_coverage && let Some(coverage) = &self.daily_coverage {
             map.serialize_entry("daily_coverage", coverage)?;
         }
         map.serialize_entry("day", &self.day)?;
@@ -433,11 +443,39 @@ impl Serialize for BacklogDay {
     }
 }
 
+struct DisplayDay<'a>(&'a BacklogDay);
+
+impl Serialize for DisplayDay<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.0.serialize_fields(serializer, false)
+    }
+}
+
+/// Health displays need the day verdict and its reasons. Evidence for every
+/// daily unit belongs to the full inspection report.
+pub(crate) fn serialize_display_backlog<S: Serializer>(
+    view: &BacklogView,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    let days: Vec<_> = view.days.iter().map(DisplayDay).collect();
+    view.serialize_with_days(serializer, &days)
+}
+
 impl Serialize for BacklogView {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_with_days(serializer, &self.days)
+    }
+}
+
+impl BacklogView {
+    fn serialize_with_days<S: Serializer>(
+        &self,
+        serializer: S,
+        days: &impl Serialize,
+    ) -> Result<S::Ok, S::Error> {
         let mut map = serializer.serialize_map(None)?;
         map.serialize_entry("window", &self.window)?;
-        map.serialize_entry("days", &self.days)?;
+        map.serialize_entry("days", days)?;
         map.serialize_entry("pending_days", &self.pending_days)?;
         map.serialize_entry("stuck_days", &self.stuck_days)?;
         map.serialize_entry("oldest_pending_day", &self.oldest_pending_day)?;

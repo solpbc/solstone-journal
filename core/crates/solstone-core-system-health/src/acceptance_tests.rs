@@ -404,6 +404,51 @@ mod tests {
         assert!(view.days[0].unfinished_activities.is_none());
     }
 
+    #[test]
+    fn bounded_backlog_reads_complete_and_incomplete_days_once_each() {
+        struct CountingHealth<'a> {
+            source: FilesystemHealthLogSource,
+            calls: &'a std::cell::RefCell<Vec<String>>,
+        }
+        impl HealthLogSource for CountingHealth<'_> {
+            fn is_journal_log(&self, journal: &Path) -> bool {
+                self.source.is_journal_log(journal)
+            }
+
+            fn health_log_paths(&self, day: &str) -> Result<Vec<PathBuf>, HealthError> {
+                self.calls.borrow_mut().push(day.to_owned());
+                self.source.health_log_paths(day)
+            }
+        }
+
+        let journal = TempDir::new().unwrap();
+        let root = journal.path();
+        configure_daily_work(root, None);
+        let complete = "20990101";
+        let incomplete = "20990102";
+        let indexer = r#"{"ts":123000,"event":"phase.complete","phase":"indexer","success":true}"#;
+        write_run_log(root, complete, "one.jsonl", &[indexer]);
+        write_run_log(root, incomplete, "two.jsonl", &[indexer, "broken"]);
+        fs::write(root.join("chronicle/20990102/health/stream.updated"), b"").unwrap();
+        let calls = std::cell::RefCell::new(Vec::new());
+        let health = CountingHealth {
+            source: FilesystemHealthLogSource::new(root),
+            calls: &calls,
+        };
+        let view = read_backlog_view(
+            &health,
+            &FilesystemSegmentSource,
+            root,
+            2,
+            Timestamp::new(1_800_000_000, 0).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(*calls.borrow(), [incomplete, complete]);
+        assert_eq!(view.days[1].state, BACKLOG_STATE_COMPLETE);
+        assert_eq!(view.malformed_line_count, 2);
+        assert!(view.indexer_phase.unwrap().success);
+    }
+
     struct FailingHealthOnDayRecords;
 
     impl HealthLogSource for FailingHealthOnDayRecords {

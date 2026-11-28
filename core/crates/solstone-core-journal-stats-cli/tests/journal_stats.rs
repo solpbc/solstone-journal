@@ -151,7 +151,7 @@ fn checked_stats_native_stage_control(replace_parent: bool) {
                     .as_str()
                     .is_some_and(|cause| !cause.is_empty())
             ),
-            2 => assert_eq!(saved["model"]["input"], 3),
+            2 => assert_eq!(saved["models"]["model"]["input"], 3),
             3 => assert_eq!(saved["tokens"]["by_day"][DAY]["model"]["input"], 3),
             _ => unreachable!(),
         }
@@ -184,6 +184,43 @@ fn setup() -> (TempDir, PathBuf, PathBuf) {
     let system_talent_root = temporary.path().join("system-talents");
     let apps_root = temporary.path().join("apps");
     (temporary, system_talent_root, apps_root)
+}
+
+#[test]
+fn historical_stats_final_pending_signal_publishes_after_restart_without_another_daily() {
+    let (temporary, talents, apps) = setup();
+    let root = temporary.path();
+    let start = now();
+    let invoke = |args: &[OsString], ms| {
+        let at = Timestamp::from_millisecond(start.as_millisecond() + ms).unwrap();
+        let run = run_cli(
+            args,
+            root,
+            at,
+            &talents,
+            &apps,
+            &EmptyBacklog,
+            &crate::FilesystemDocumentWriter,
+        );
+        assert_eq!(run.exit_code, 0, "{}", run.stderr);
+        run.stdout
+    };
+    assert!(!invoke(&[], 0).is_empty());
+    // All eligibility and acknowledgment live on disk. Each invocation is a
+    // fresh CLI instance, with no scheduler timer or prior worker in memory.
+    crate::historical_refresh::record_pending_refresh(root, start, &|| Ok(())).unwrap();
+    fs::create_dir_all(root.join("chronicle").join(OTHER_DAY)).unwrap();
+    let automatic = words(&["--refresh-if-due"]);
+    assert!(invoke(&automatic, 899_999).is_empty());
+    let saved_days = || -> u64 {
+        let doc: Value =
+            serde_json::from_slice(&fs::read(root.join("stats.json")).unwrap()).unwrap();
+        doc["day_count"].as_u64().unwrap()
+    };
+    assert_eq!(saved_days(), 1);
+    assert!(!invoke(&automatic, 900_000).is_empty());
+    assert_eq!(saved_days(), 2);
+    assert!(invoke(&automatic, 900_001).is_empty());
 }
 
 fn empty_backlog() -> BacklogView {
@@ -548,7 +585,7 @@ fn ac4_token_miss_uses_filename_day_and_tolerates_bad_entries() {
 }
 
 #[test]
-fn ac5_token_hit_assigns_file_stem_and_soft_fails_cache_io() {
+fn ac5_unversioned_token_cache_rebuilds_and_cache_io_is_optional() {
     let (temporary, system, apps) = setup();
     let root = temporary.path();
     let tokens = root.join("tokens");
@@ -585,8 +622,8 @@ fn ac5_token_hit_assigns_file_stem_and_soft_fails_cache_io() {
     let document = value(writer.document());
 
     assert_eq!(result.exit_code, 0);
-    assert_eq!(document["tokens"]["by_day"][DAY]["cached"]["input"], 9);
-    assert!(document["tokens"]["by_day"][DAY].get("source").is_none());
+    assert_eq!(document["tokens"]["by_day"][DAY]["source"]["input"], 1);
+    assert!(document["tokens"]["by_day"][DAY].get("cached").is_none());
     assert_eq!(
         document["tokens"]["by_day"]["20260104"]["fallback"]["input"],
         2
@@ -663,6 +700,11 @@ fn ac7_no_cache_bypasses_day_and_token_caches() {
     );
     let day_cache_bytes = fs::read(&day_cache).unwrap();
     let day_cache_mtime = fs::metadata(&day_cache).unwrap().modified().unwrap();
+    // Give the no-cache invocation a structurally valid but incorrect saved
+    // count. It must use the source, and leave even this sidecar untouched.
+    let mut poisoned: Value = serde_json::from_slice(&fs::read(&cache).unwrap()).unwrap();
+    poisoned["models"]["model"]["input"] = json!(88);
+    fs::write(&cache, serde_json::to_vec(&poisoned).unwrap()).unwrap();
     let token_cache_bytes = fs::read(&cache).unwrap();
     let token_cache_mtime = fs::metadata(&cache).unwrap().modified().unwrap();
     let uncached_day_cache = root.join("chronicle").join(OTHER_DAY).join("stats.json");
@@ -691,9 +733,10 @@ fn ac7_no_cache_bypasses_day_and_token_caches() {
     );
     let cached = value(cached_writer.document());
     let uncached = value(uncached_writer.document());
-    assert_eq!(cached["days"][DAY]["transcript_sessions"], 99);
+    // An unsigned day cache predates source validation and must be rebuilt.
+    assert_eq!(cached["days"][DAY]["transcript_sessions"], 0);
     assert_eq!(uncached["days"][DAY]["transcript_sessions"], 0);
-    assert_eq!(cached["tokens"]["by_day"][DAY]["model"]["input"], 99);
+    assert_eq!(cached["tokens"]["by_day"][DAY]["model"]["input"], 1);
     assert_eq!(uncached["tokens"]["by_day"][DAY]["model"]["input"], 1);
     assert_eq!(fs::read(&day_cache).unwrap(), day_cache_bytes);
     assert_eq!(
@@ -1255,5 +1298,210 @@ fn cancellation_while_waiting_for_summary_authority_preserves_the_previous_docum
         )
         .exit_code,
         0
+    );
+}
+
+#[test]
+fn historical_contributions_follow_hidden_moved_and_removed_sources() {
+    let (temp, system, apps) = setup();
+    let root = temp.path();
+    // Exceed the rotating check budget. The edited day sorts after its first batch.
+    for offset in 1..=40 {
+        let date = solstone_core_time::parse_day(DAY).unwrap() - jiff::Span::new().days(offset);
+        fs::create_dir_all(
+            root.join("chronicle")
+                .join(solstone_core_time::day_key(date)),
+        )
+        .unwrap();
+    }
+    let at: Timestamp = "2026-04-03T12:00:00Z".parse().unwrap();
+    let run = |args: &[&str], time| {
+        let result = run_cli(
+            &words(args),
+            root,
+            time,
+            &system,
+            &apps,
+            &EmptyBacklog,
+            &crate::FilesystemDocumentWriter,
+        );
+        assert_eq!(result.exit_code, 0, "{}", result.stderr);
+        serde_json::from_slice::<Value>(&fs::read(root.join("stats.json")).unwrap()).unwrap()
+    };
+    let day = root.join("chronicle").join(DAY);
+    let direct = day.join("120000_60");
+    fs::create_dir(&direct).unwrap();
+    let transcript = direct.join("audio.jsonl");
+    fs::write(&transcript, "header\n{\"start\":\"12:00:00\"}\n").unwrap();
+    fs::write(
+        direct.join("screen.jsonl"),
+        "{\"frame_id\":1,\"timestamp\":1}\n",
+    )
+    .unwrap();
+    let activity = root
+        .join("facets/work/activities")
+        .join(format!("{DAY}.jsonl"));
+    fs::create_dir_all(activity.parent().unwrap()).unwrap();
+    let visible = "{\"activity\":\"meeting\",\"segments\":[\"120000_60\"]}\n";
+    fs::write(&activity, visible).unwrap();
+    let oldest = solstone_core_time::day_key(
+        solstone_core_time::parse_day(DAY).unwrap() - jiff::Span::new().days(40),
+    );
+    fs::write(
+        activity.with_file_name(format!("{oldest}.jsonl")),
+        visible.replace("meeting", "reading"),
+    )
+    .unwrap();
+    fs::create_dir_all(root.join("tokens")).unwrap();
+    fs::write(
+        root.join("tokens").join(format!("{oldest}.jsonl")),
+        r#"{"timestamp":1,"model":"local","usage":{"total_tokens":7}}"#,
+    )
+    .unwrap();
+    let original = run(&[], at);
+    assert_eq!(original["days"][DAY]["transcript_segments"], 1);
+    assert_eq!(original["days"][DAY]["percept_frames"], 1);
+    assert_eq!(original["talents"]["counts"]["meeting"], 1);
+    fs::write(
+        &activity,
+        visible.replace("\"activity\"", "\"hidden\":true,\"activity\""),
+    )
+    .unwrap();
+    let later = at + jiff::SignedDuration::from_mins(15);
+    let hidden = run(&[], later);
+    assert!(hidden["talents"]["counts"].get("meeting").is_none());
+    assert_eq!(hidden["day_count"], 41);
+    // The legacy clock dates the least recent source check, not the chart publication.
+    assert_eq!(original["generated_at"], hidden["generated_at"]);
+    let compact: Value =
+        serde_json::from_slice(&fs::read(root.join("stats-dashboard.json")).unwrap()).unwrap();
+    assert_ne!(compact["generated_at"], hidden["generated_at"]);
+    assert_eq!(compact["day_count"], hidden["day_count"]);
+    assert_eq!(compact["days"].as_object().unwrap().len(), 30);
+    assert!(compact["days"][DAY].get("daily_coverage").is_none());
+    assert!(compact["days"].get(&oldest).is_none());
+    assert_eq!(
+        compact["tokens"]["by_day"][&oldest]["local"]["total_tokens"],
+        7
+    );
+    assert_eq!(compact["talents"]["counts_by_day"][&oldest]["reading"], 1);
+    assert_eq!(compact["facets"]["counts_by_day"][&oldest]["work"], 1);
+    assert_eq!(
+        compact["disk_measured_at"]
+            .as_str()
+            .unwrap()
+            .parse::<Timestamp>()
+            .unwrap(),
+        at
+    );
+
+    let moved = root
+        .join("facets/personal/activities")
+        .join(format!("{DAY}.jsonl"));
+    fs::create_dir_all(moved.parent().unwrap()).unwrap();
+    fs::rename(&activity, &moved).unwrap();
+    fs::write(moved, visible).unwrap();
+    fs::remove_file(transcript).unwrap();
+    let refreshed = run(&[], later);
+    let rebuilt = run(&["--no-cache"], later);
+    assert_eq!(refreshed["days"][DAY]["transcript_segments"], 0);
+    assert_eq!(
+        refreshed["days"][DAY]["transcript_segments"],
+        rebuilt["days"][DAY]["transcript_segments"]
+    );
+    assert_eq!(refreshed["facets"], rebuilt["facets"]);
+    assert_eq!(refreshed["facets"]["counts"]["personal"], 1);
+    assert_eq!(refreshed["heatmap"], rebuilt["heatmap"]);
+}
+
+#[test]
+fn upgrade_keeps_last_report_until_its_bounded_source_rebuild_finishes() {
+    let (temp, system, apps) = setup();
+    let root = temp.path();
+    for offset in 0..35 {
+        let date = solstone_core_time::parse_day(DAY).unwrap() - jiff::Span::new().days(offset);
+        fs::create_dir_all(
+            root.join("chronicle")
+                .join(solstone_core_time::day_key(date)),
+        )
+        .unwrap();
+    }
+    let previous_report = serde_json::to_vec(&assemble_document(
+        &Default::default(),
+        TokenUsage::default(),
+        empty_backlog(),
+        now(),
+        vec![],
+    ))
+    .unwrap();
+    fs::write(root.join("stats.json"), &previous_report).unwrap();
+    set_modified(
+        &root.join("stats.json"),
+        SystemTime::try_from(now()).unwrap(),
+    );
+    let refresh = |at| {
+        run_cli(
+            &words(&["--refresh-if-due"]),
+            root,
+            at,
+            &system,
+            &apps,
+            &EmptyBacklog,
+            &crate::FilesystemDocumentWriter,
+        )
+    };
+    // The first thinking run after an upgrade must also bound migration,
+    // and leave the continuation on disk even without a previous work claim.
+    let warmed = run_cli(
+        &words(&["--daily-report"]),
+        root,
+        now(),
+        &system,
+        &apps,
+        &EmptyBacklog,
+        &crate::FilesystemDocumentWriter,
+    );
+    assert_eq!(warmed.exit_code, 0, "{}", warmed.stderr);
+    assert!(warmed.stdout.is_empty());
+    assert_eq!(fs::read(root.join("stats.json")).unwrap(), previous_report);
+    assert!(!root.join("stats-evidence.json").exists());
+    let count = solstone_core_journal_io::day_dirs(root)
+        .unwrap()
+        .values()
+        .filter(|day| day.join("stats.json").is_file())
+        .count();
+    assert_eq!(count, crate::refresh::SWEEP_DAYS);
+    assert!(
+        root.join("chronicle")
+            .join(DAY)
+            .join("stats.json")
+            .is_file()
+    );
+    let work: Value =
+        serde_json::from_slice(&fs::read(root.join("stats-refresh-work.json")).unwrap()).unwrap();
+    assert_eq!(work["pending_since"], now().as_millisecond());
+    let finished = refresh(now() + jiff::SignedDuration::from_mins(15));
+    assert_eq!(finished.exit_code, 0, "{}", finished.stderr);
+    assert!(!finished.stdout.is_empty());
+    let report: Value =
+        serde_json::from_slice(&fs::read(root.join("stats.json")).unwrap()).unwrap();
+    assert_eq!(report["day_count"], 35);
+    assert!(root.join("stats-evidence.json").is_file());
+    set_modified(
+        &root.join("stats.json"),
+        SystemTime::try_from(now() + jiff::SignedDuration::from_mins(15)).unwrap(),
+    );
+    let stable = fs::read(root.join("stats.json")).unwrap();
+    let due = now() + jiff::SignedDuration::from_hours(25);
+    let slice = refresh(due);
+    assert_eq!(slice.exit_code, 0, "{}", slice.stderr);
+    assert!(slice.stdout.is_empty());
+    assert_eq!(fs::read(root.join("stats.json")).unwrap(), stable);
+    let completed = refresh(due + jiff::SignedDuration::from_mins(15));
+    assert_eq!(completed.exit_code, 0, "{}", completed.stderr);
+    assert!(!completed.stdout.is_empty());
+    assert_eq!(
+        solstone_core_system_health::evidence_checked_at(root),
+        Some(due)
     );
 }

@@ -11,7 +11,7 @@ use solstone_core_time::Precision;
 
 use crate::{ActivityTotals, DayScan, JournalStatsError, SCHEMA_VERSION};
 
-/// Complete schema-v9 journal statistics document.
+/// Complete schema-v10 journal statistics document.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct StatsDocument {
     pub schema_version: u32,
@@ -191,6 +191,28 @@ pub(crate) fn assemble_document(
 }
 
 impl StatsDocument {
+    /// Project a completed report without copying historical coverage or changing lifetime totals.
+    pub(crate) fn dashboard(
+        &self,
+        generated_at: &str,
+        disk_measured_at: Option<Timestamp>,
+    ) -> serde_json::Value {
+        fn recent<T>(days: &BTreeMap<String, T>) -> BTreeMap<&String, &T> {
+            days.iter().rev().take(30).collect()
+        }
+        let days: BTreeMap<_, _> = recent(&self.days).into_iter().map(|(key, day)| (key, serde_json::json!({
+            "transcript_duration": day.transcript_duration, "percept_duration": day.percept_duration,
+            "day_bytes": day.day_bytes,
+        }))).collect();
+        serde_json::json!({
+            "schema_version": self.schema_version, "generated_at": generated_at, "day_count": self.day_count,
+            "days": days, "totals": self.totals, "heatmap": self.heatmap, "disk_measured_at":disk_measured_at,
+            "tokens": {"by_model": self.tokens.by_model, "by_day": recent(&self.tokens.by_day)},
+            "facets": {"counts_by_day": recent(&self.facets.counts_by_day)},
+            "talents": {"counts_by_day": recent(&self.talents.counts_by_day)},
+        })
+    }
+
     pub(crate) fn validate(&self) -> Result<(), JournalStatsError> {
         if self.schema_version != SCHEMA_VERSION {
             return Err(JournalStatsError::SchemaVersion {

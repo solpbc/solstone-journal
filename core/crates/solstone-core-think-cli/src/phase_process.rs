@@ -76,7 +76,7 @@ impl PhaseProcessRunner for HostedPhaseRunner {
         day: &str,
         timeout: Duration,
     ) -> PhaseProcessOutcome {
-        let _ = (command, day);
+        let _ = day;
         let deadline = Instant::now() + timeout;
         let admit = || {
             if (self.cancel_checkpoint)() {
@@ -105,8 +105,11 @@ impl PhaseProcessRunner for HostedPhaseRunner {
             }
             "journal_stats" => {
                 let backlog = solstone_core_journal_stats_cli::FilesystemBacklogViewReader;
+                // journal_command prefixes the executable and subcommand. Use the
+                // same phase arguments as the native child on a hosted journal.
+                let args: Vec<_> = command.into_iter().skip(2).map(Into::into).collect();
                 let run = solstone_core_journal_stats_cli::run_cli_with_cache_checked(
-                    &[],
+                    &args,
                     journal,
                     jiff::Timestamp::now(),
                     &self.talent_root,

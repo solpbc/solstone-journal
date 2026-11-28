@@ -64,28 +64,23 @@ fn listed(days: &[String]) -> String {
 }
 
 pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
-    let path = context.journal_path.join("stats.json");
-    // ⛔ An absent or unparseable document is not a clean bill of health: the
-    // check could not look. Unknown is not no.
-    let Ok(bytes) = std::fs::read(&path) else {
-        // ⛔ Do not say "never written": a read also fails on a permission or
-        // I/O error, and this arm cannot tell those apart.
-        return Ok(make_result(
-            check,
-            Status::Skip,
-            copy::text("journal.cli.doctor.journal.sources.readable.stats.missing"),
-            None::<String>,
-        ));
-    };
-    let Ok(document) = serde_json::from_slice::<Value>(&bytes) else {
-        // The read succeeded; the parse did not.
-        return Ok(make_result(
-            check,
-            Status::Skip,
-            copy::text("journal.cli.doctor.journal.sources.readable.stats.invalid"),
-            None::<String>,
-        ));
-    };
+    let document =
+        match solstone_core_system_health::read_evidence_observation(&context.journal_path) {
+            Ok(document) => document,
+            Err(error) => {
+                let key = if error.kind() == std::io::ErrorKind::InvalidData {
+                    "journal.cli.doctor.journal.sources.readable.stats.invalid"
+                } else {
+                    "journal.cli.doctor.journal.sources.readable.stats.missing"
+                };
+                return Ok(make_result(
+                    check,
+                    Status::Skip,
+                    copy::text(key),
+                    None::<String>,
+                ));
+            }
+        };
     // ⛔ A document written before this record existed cannot carry the field,
     // so an absent list means "this document predates the record", never
     // "there is nothing to record". Keying on the field's PRESENCE rather than

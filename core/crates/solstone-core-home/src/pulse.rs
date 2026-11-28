@@ -22,8 +22,8 @@ use crate::readers::{
     collect_top_activities_yesterday, compute_briefing_phase, count_journal_age_days,
     get_capture_health, last_observe_relative_seconds, load_awareness, load_backlog_source,
     load_briefing, load_connections_network, load_flow_md, load_pulse_narrative,
-    load_pulse_narrative_at, load_stats, load_yesterday_stats, overnight_window_passed,
-    read_attention, render_briefing_sections, resolve_owner_voice_tier, summarize_pipeline_day,
+    load_pulse_narrative_at, overnight_window_passed, read_attention, read_home_day,
+    render_briefing_sections, resolve_owner_voice_tier, summarize_pipeline_day,
 };
 
 const FIRST_WEEK_FRAMING_ID: &str = "journal.window.home.welcome.first.week.framing";
@@ -77,19 +77,14 @@ fn build_pulse_context(
         .as_ref()
         .map(|notice| notice.project(context.locale()))
         .unwrap_or(Value::Null);
-    let stats_data = load_stats(account_context, &today);
-    let stats = stats_data
-        .get("stats")
-        .cloned()
-        .unwrap_or_else(|| json!({}));
-    let segment_count = stats
-        .get("transcript_segments")
-        .and_then(Value::as_i64)
-        .unwrap_or(0);
-    let facet_data = stats_data
-        .get("facet_data")
-        .cloned()
-        .unwrap_or_else(|| json!({}));
+    let day_observation = read_home_day(account_context, &today).unwrap_or_default();
+    let observed_segments = day_observation.stats.transcript_segments;
+    let segment_count = observed_segments.unwrap_or(0);
+    let facet_data = if day_observation.facet_data.is_null() {
+        json!({})
+    } else {
+        day_observation.facet_data
+    };
     let flow = load_flow_md(account_context, &today, latest);
     let flow_updated_at = flow.updated_at.and_then(|timestamp| {
         Timestamp::new(timestamp as i64, 0)
@@ -320,7 +315,7 @@ fn build_pulse_context(
     fields.insert("integrity".to_owned(), integrity);
     fields.insert("capture_health".to_owned(), capture_health);
     fields.insert("attention".to_owned(), attention);
-    fields.insert("segment_count".to_owned(), segment_count.into());
+    fields.insert("segment_count".to_owned(), json!(observed_segments));
     fields.insert("facet_data".to_owned(), facet_data);
     fields.insert("narrative_content".to_owned(), narrative_content.into());
     fields.insert(
@@ -714,31 +709,18 @@ fn load_connections_card(
 }
 
 fn summarize_yesterday_processing(context: &HomeContext, journal_age_days: i64) -> Option<Value> {
-    let stats_data = load_yesterday_stats(context)?;
     if journal_age_days == 0 {
         return None;
     }
-    let stats = stats_data
-        .get("stats")
-        .cloned()
-        .unwrap_or_else(|| json!({}));
-    let transcript_seconds = stats
-        .get("transcript_duration")
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0);
-    let transcript_segments = stats
-        .get("transcript_segments")
-        .and_then(Value::as_i64)
-        .unwrap_or(0);
-    let has_facet_activity = stats_data
-        .get("facet_data")
-        .and_then(Value::as_object)
-        .is_some_and(|facets| {
-            facets.values().any(|facet| {
-                facet.get("minutes").and_then(Value::as_f64).unwrap_or(0.0) > 0.0
-                    || facet.get("count").and_then(Value::as_i64).unwrap_or(0) > 0
-            })
-        });
+    let observation = read_home_day(context, &context.yesterday())?;
+    let transcript_seconds = observation.stats.transcript_duration.unwrap_or(0.0);
+    let transcript_segments = observation.stats.transcript_segments.unwrap_or(0);
+    let has_facet_activity = observation.facet_data.as_object().is_some_and(|facets| {
+        facets.values().any(|facet| {
+            facet.get("minutes").and_then(Value::as_f64).unwrap_or(0.0) > 0.0
+                || facet.get("count").and_then(Value::as_i64).unwrap_or(0) > 0
+        })
+    });
     let activities = collect_top_activities_yesterday(context);
     if transcript_seconds <= 0.0
         && transcript_segments <= 0
@@ -1336,6 +1318,8 @@ mod tests {
         );
         let mut reference = reference_payload("reference-pulse-empty-journal.json");
         reference["pulse"]["narrative_window"] = Value::Null;
+        // Before the first observation the row count is unknown.
+        reference["pulse"]["segment_count"] = Value::Null;
         // Empty registry no longer injects an inline `set one up` CTA beside status headlines.
         reference["pulse"]["health_glance"]["cta"] = Value::Null;
         retire_dropped_fields(&mut reference);

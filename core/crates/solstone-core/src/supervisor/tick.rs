@@ -320,6 +320,7 @@ pub(crate) async fn run(
         &solstone_core_system::process::AdmittedInstalledTaskLaunch,
     >,
 ) -> SupervisorStopReason {
+    let mut last_stats_check = None;
     let mut last_status = Instant::now() - state.timing.status_interval;
     let mut last_sync = Instant::now() - Duration::from_secs_f64(DEFAULT_INTERVAL_SECONDS);
     loop {
@@ -357,6 +358,12 @@ pub(crate) async fn run(
             tick,
         );
         let today = solstone_core_time::day_key(wall.date());
+        if last_stats_check
+            .is_none_or(|last| tick.saturating_duration_since(last) >= Duration::from_secs(30))
+        {
+            last_stats_check = Some(tick);
+            check_stats_refresh(&state.journal, &state.queue, wall.timestamp());
+        }
         check_index_todo(
             &state.journal,
             &state.queue,
@@ -497,6 +504,33 @@ pub(crate) async fn run(
 
 fn scratch_sweep_due(last: Option<Instant>, tick: Instant) -> bool {
     last.is_none_or(|last| tick.saturating_duration_since(last) >= SCRATCH_SWEEP_INTERVAL)
+}
+
+fn check_stats_refresh(journal: &Path, queue: &TaskQueue, now: jiff::Timestamp) {
+    const REFERENCE: &str = "supervisor-statistics-refresh";
+    if queue.contains_reference(REFERENCE) {
+        return;
+    }
+    let flag = match solstone_core_journal_stats_cli::historical_refresh::full_maintenance_due(
+        journal, now,
+    ) {
+        Ok(true) => "--refresh-if-due",
+        Ok(false) if solstone_core_system_health::health_observation_due(journal, now) => {
+            "--refresh-health"
+        }
+        Ok(false) => return,
+        Err(error) => {
+            log::warn!("could not check pending journal statistics: {error}");
+            return;
+        }
+    };
+    submit_task(
+        queue,
+        canonical_journal_command(["journal-stats", flag]),
+        REFERENCE.into(),
+        None,
+        None,
+    );
 }
 
 pub(crate) fn check_index_todo(
