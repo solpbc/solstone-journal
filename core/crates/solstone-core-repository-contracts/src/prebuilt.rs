@@ -226,6 +226,12 @@ pub fn load_verified_manifest(
     if !path.is_file() {
         return Ok(None);
     }
+    if is_dirty_tree(repo)? {
+        println!(
+            "solstone-ci: working tree has uncommitted changes; skipping prebuilt test manifest"
+        );
+        return Ok(None);
+    }
     let bytes = match fs::read(&path) {
         Ok(bytes) => bytes,
         Err(error) => {

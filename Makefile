@@ -711,7 +711,11 @@ check-rust-doc:
 ifneq ($(strip $(filter ci ci-contained ci-under-poison ci-prep-ffmpeg ci-full ci-full-under-poison ci-full-plan ci-full-prep ci-full-prep-cargo,$(MAKECMDGOALS))),)
 export SOLSTONE_CI_ROUTINE := 1
 endif
-ifeq ($(SOLSTONE_CI_ROUTINE),1)
+ifeq ($(SOLSTONE_CI_PREBUILT_BINS),1)
+SOLSTONE_CI_RUNNER := $(RUST_TARGET_DIR)/debug/solstone-ci
+SOLSTONE_DISTRIBUTION := cargo run --manifest-path $(RUST_MANIFEST) --bin solstone-distribution --locked --offline --
+SOLSTONE_DISTRIBUTION_ACQUIRE := cargo run --manifest-path $(RUST_MANIFEST) --bin solstone-distribution --locked --
+else ifeq ($(SOLSTONE_CI_ROUTINE),1)
 SOLSTONE_CI_RUNNER := cargo run --manifest-path $(RUST_MANIFEST) --bin solstone-ci --locked --offline --
 SOLSTONE_DISTRIBUTION := cargo run --manifest-path $(RUST_MANIFEST) --bin solstone-distribution --locked --offline --
 SOLSTONE_DISTRIBUTION_ACQUIRE := cargo run --manifest-path $(RUST_MANIFEST) --bin solstone-distribution --locked --
@@ -1019,7 +1023,11 @@ check-rust-windows:
 	@$(REQUIRE_CARGO)
 	@$(REQUIRE_RUSTUP)
 	@rustup target list --installed 2>/dev/null | grep -qx "$(WINDOWS_TARGET)" || { echo "Rust target $(WINDOWS_TARGET) is required for the Windows gate; run rustup target add $(WINDOWS_TARGET)" >&2; exit 1; }
+ifeq ($(SOLSTONE_CI_PREBUILT_BINS),1)
+	"$(RUST_TARGET_DIR)/debug/solstone-windows-crosscheck" core/ci/windows-crosscheck.toml
+else
 	cargo run --manifest-path $(RUST_MANIFEST) --bin solstone-windows-crosscheck --locked --offline -- core/ci/windows-crosscheck.toml
+endif
 
 # Native Windows transport. The public repo carries the exact-tree bundle,
 # source binding, and native runner; the box-local bootstrap lives outside this
@@ -1143,7 +1151,12 @@ build-shipped-features: build
 # build. Run the built binaries directly rather than `cargo run -p <pkg>` so
 # each smoke check reuses the workspace build instead of recompiling its crate
 # closure under single-package feature unification.
-check-rust-shipped-binaries: build
+ifeq ($(SOLSTONE_CI_PREBUILT_BINS),1)
+SHIPPED_BINARIES_PREREQ :=
+else
+SHIPPED_BINARIES_PREREQ := build
+endif
+check-rust-shipped-binaries: $(SHIPPED_BINARIES_PREREQ)
 	@$(REQUIRE_CARGO)
 	@if [ "$$(uname -s)" = "Linux" ]; then \
 		$(REQUIRE_ONNX_HOST_RUNTIME); \

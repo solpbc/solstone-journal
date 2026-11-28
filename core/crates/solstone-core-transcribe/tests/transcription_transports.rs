@@ -765,8 +765,9 @@ fn hosted_speaker_process_fixture() {
 #[test]
 fn hosted_speaker_has_distinct_admission_and_cannot_launch_after_seal() {
     use solstone_core_system::lifecycle::{
-        AdmissionAcknowledgement, AdmissionIdentity, AdmissionResult, AdmissionResultState,
-        HostedServiceKind, ParentLossLedger, acknowledge_parent_loss_admission,
+        AdmissionAcknowledgement, AdmissionIdentity, AdmissionIntent, AdmissionResult,
+        AdmissionResultState, HostedServiceKind, ParentLossLedger,
+        acknowledge_parent_loss_admission, write_parent_loss_admission_intent,
     };
     use solstone_core_system::process::{
         InspectResult, ProcessInstanceSource, SystemProcessInstanceSource,
@@ -790,6 +791,13 @@ fn hosted_speaker_has_distinct_admission_and_cannot_launch_after_seal() {
             .persist_coordinator_identity(active.generation, instance)
             .unwrap();
         ledger.mark_admitting(active.generation, instance).unwrap();
+        if role != "unacknowledged" {
+            write_parent_loss_admission_intent(
+                &journal,
+                &AdmissionIntent::new(active.generation, "transcribe-parent", None, None),
+            )
+            .unwrap();
+        }
         if role == "sealed" {
             ledger.seal(active.generation, instance).unwrap();
         }
@@ -830,31 +838,40 @@ fn hosted_speaker_has_distinct_admission_and_cannot_launch_after_seal() {
             String::from_utf8_lossy(&output.stdout),
             String::from_utf8_lossy(&output.stderr)
         );
-        let admissions = ledger.generation_path(active.generation).join("admissions");
+        let generation_path = ledger.generation_path(active.generation);
+        let admissions = generation_path.join("admissions");
+        let discharged_dir = generation_path.join("discharged");
         if role == "unacknowledged" {
             assert!(!admissions.exists());
+            assert!(!discharged_dir.exists());
             continue;
         }
-        let children: Vec<_> = fs::read_dir(&admissions)
+        let remaining_children: Vec<_> = fs::read_dir(&admissions)
             .unwrap()
             .map(Result::unwrap)
             .filter(|entry| entry.file_name() != "transcribe-parent")
             .collect();
+        assert!(remaining_children.is_empty());
         if role != "parent" {
-            assert!(children.is_empty());
+            assert!(!discharged_dir.exists());
         } else {
             let parent: AdmissionAcknowledgement = serde_json::from_slice(
                 &fs::read(admissions.join("transcribe-parent/acknowledgement.json")).unwrap(),
             )
             .unwrap();
-            assert_eq!(children.len(), 1);
+            let discharged_children: Vec<_> = fs::read_dir(&discharged_dir)
+                .unwrap()
+                .map(Result::unwrap)
+                .collect();
+            assert_eq!(discharged_children.len(), 1);
             let child: AdmissionAcknowledgement = serde_json::from_slice(
-                &fs::read(children[0].path().join("acknowledgement.json")).unwrap(),
+                &fs::read(discharged_children[0].path().join("acknowledgement.json")).unwrap(),
             )
             .unwrap();
-            let result: AdmissionResult =
-                serde_json::from_slice(&fs::read(children[0].path().join("result.json")).unwrap())
-                    .unwrap();
+            let result: AdmissionResult = serde_json::from_slice(
+                &fs::read(discharged_children[0].path().join("result.json")).unwrap(),
+            )
+            .unwrap();
             assert_eq!(
                 child.identity.parent_launch_id.as_deref(),
                 Some("transcribe-parent")

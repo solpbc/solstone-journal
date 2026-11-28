@@ -1246,6 +1246,20 @@ fn execute(
                 Duration::from_secs(timeout),
                 &log_path,
                 &coverage_path,
+                prebuilt.as_ref().is_some_and(|(m, _)| {
+                    let debug = m.target_dir.join("debug");
+                    [
+                        "solstone-ci",
+                        "solstone-windows-crosscheck",
+                        "solstone-core",
+                    ]
+                    .iter()
+                    .all(|bin| {
+                        debug
+                            .join(format!("{bin}{}", env::consts::EXE_SUFFIX))
+                            .is_file()
+                    })
+                }),
             ),
         };
         let duration_ms = started.elapsed().as_millis();
@@ -1572,6 +1586,7 @@ fn run_item(
     timeout: Duration,
     log_path: &Path,
     coverage_path: &Path,
+    prebuilt_bins_ready: bool,
 ) -> Result<RunOutcome, String> {
     let argv = item_command(item);
     let entry_tmp = EntryTempDir::create();
@@ -1591,6 +1606,7 @@ fn run_item(
         .env("CARGO_NET_OFFLINE", "true")
         .env("TMPDIR", entry_tmp.path())
         .env_remove("SOLSTONE_CI_ENTRY_TMPDIR")
+        .env_remove("SOLSTONE_CI_PREBUILT_BINS")
         .env(COVERAGE_REPORT_PATH_ENV, coverage_path)
         .env_remove("CI_TEST_THREADS")
         .env_remove("MAKEFLAGS")
@@ -1601,6 +1617,9 @@ fn run_item(
         .stdin(Stdio::null())
         .stdout(Stdio::from(log))
         .stderr(Stdio::from(stderr_log));
+    if prebuilt_bins_ready {
+        command.env("SOLSTONE_CI_PREBUILT_BINS", "1");
+    }
     if entry_tmp.owned {
         command.env("SOLSTONE_CI_ENTRY_TMPDIR", entry_tmp.path());
     }

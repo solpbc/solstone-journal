@@ -23,7 +23,7 @@ test-fixture-pin = ["solstone-core-local/test-fixture-pin"]
 [[test]]
 name = "transcription_transports"
 path = "tests/transcription_transports.rs"
-required-features = ["test-hooks"]
+required-features = ["full-tests", "test-hooks"]
 
 [dependencies]
 solstone-core-cli-copy.workspace = true
