@@ -123,7 +123,7 @@ const LISTED: &[(&str, &str, &str, usize, &str)] = &[
     ),
     (
         "core/crates/solstone-core-indexer/src/daily_evidence.rs",
-        "facet_declarations",
+        "facet_declarations_from_dirs",
         "facet.json",
         1,
         "derived: digest of facet declarations; the indexer sits below the facets crate",
