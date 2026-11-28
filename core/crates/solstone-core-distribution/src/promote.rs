@@ -272,32 +272,78 @@ pub fn promote(request: &PromoteRequest) -> Result<PathBuf, PromoteError> {
     render_installed_manifest(request, &stage)?;
 
     let tar_name = format!("{}.tar.gz", request.basename);
-    crate::tar::write_tar_gz(&stage, &partial.join(&tar_name))
-        .map_err(|error| PromoteError::new(error.to_string()))?;
-    checkpoint(request, PromoteStep::Tar)?;
-
-    if request.os == OS_LINUX {
+    if request.os == OS_LINUX
+        && fail_after(request).is_none()
+        && !crate::container_seam::is_active()
+    {
         let [_tar, deb_name, rpm_name] = artifact_archives(&request.basename);
-        write_deb(
-            &stage,
-            &partial.join(deb_name),
-            DebMeta {
-                version: &request.version,
-                arch: &request.deb_arch,
-            },
-        )
-        .map_err(|error| PromoteError::new(error.to_string()))?;
-        checkpoint(request, PromoteStep::Deb)?;
-        write_rpm(
-            &stage,
-            &partial.join(rpm_name),
-            RpmMeta {
-                version: &request.version,
-                arch: &request.rpm_arch,
-            },
-        )
-        .map_err(|error| PromoteError::new(error.to_string()))?;
-        checkpoint(request, PromoteStep::Rpm)?;
+        let tar_path = partial.join(&tar_name);
+        let deb_path = partial.join(deb_name);
+        let rpm_path = partial.join(rpm_name);
+        let (tar_res, deb_res, rpm_res) = std::thread::scope(|scope| {
+            let tar_handle = scope.spawn(|| {
+                crate::tar::write_tar_gz(&stage, &tar_path)
+                    .map_err(|error| PromoteError::new(error.to_string()))
+            });
+            let deb_handle = scope.spawn(|| {
+                write_deb(
+                    &stage,
+                    &deb_path,
+                    DebMeta {
+                        version: &request.version,
+                        arch: &request.deb_arch,
+                    },
+                )
+                .map_err(|error| PromoteError::new(error.to_string()))
+            });
+            let rpm_res = write_rpm(
+                &stage,
+                &rpm_path,
+                RpmMeta {
+                    version: &request.version,
+                    arch: &request.rpm_arch,
+                },
+            )
+            .map_err(|error| PromoteError::new(error.to_string()));
+            let tar_res = tar_handle
+                .join()
+                .unwrap_or_else(|_| Err(PromoteError::new("tar.gz writer panicked")));
+            let deb_res = deb_handle
+                .join()
+                .unwrap_or_else(|_| Err(PromoteError::new("deb writer panicked")));
+            (tar_res, deb_res, rpm_res)
+        });
+        tar_res?;
+        deb_res?;
+        rpm_res?;
+    } else {
+        crate::tar::write_tar_gz(&stage, &partial.join(&tar_name))
+            .map_err(|error| PromoteError::new(error.to_string()))?;
+        checkpoint(request, PromoteStep::Tar)?;
+
+        if request.os == OS_LINUX {
+            let [_tar, deb_name, rpm_name] = artifact_archives(&request.basename);
+            write_deb(
+                &stage,
+                &partial.join(deb_name),
+                DebMeta {
+                    version: &request.version,
+                    arch: &request.deb_arch,
+                },
+            )
+            .map_err(|error| PromoteError::new(error.to_string()))?;
+            checkpoint(request, PromoteStep::Deb)?;
+            write_rpm(
+                &stage,
+                &partial.join(rpm_name),
+                RpmMeta {
+                    version: &request.version,
+                    arch: &request.rpm_arch,
+                },
+            )
+            .map_err(|error| PromoteError::new(error.to_string()))?;
+            checkpoint(request, PromoteStep::Rpm)?;
+        }
     }
     verify_installed_containers(request, &partial, &tar_name)?;
     checkpoint(request, PromoteStep::VerifyInstalled)?;
@@ -1433,5 +1479,84 @@ mod tests {
         );
         assert_ne!(shipped.bytes, dylib);
         assert_ne!(listed["sha256"].as_str().expect("sha"), pre_sign_digest);
+    }
+
+    #[test]
+    fn parallel_linux_archive_generation_matches_sequential_byte_for_byte() {
+        use crate::provenance::Provenance;
+
+        let root = promotion_root("linux-parallel-parity");
+        let version = env!("CARGO_PKG_VERSION");
+        let basename = format!("solstone-journal-{version}-linux-x86_64");
+        let tree = vec![
+            (
+                "bin/solstone-core".into(),
+                b"core-binary-payload-bytes".to_vec(),
+                0o755,
+            ),
+            (
+                "bin/solstone".into(),
+                b"#!/bin/sh\nexec solstone-core \"$@\"\n".to_vec(),
+                0o755,
+            ),
+            (
+                "share/doc/readme.txt".into(),
+                b"deterministic archive parity fixture\n".to_vec(),
+                0o644,
+            ),
+        ];
+        let parallel_dest = root.path().join("dest-parallel");
+        let seq_dest = root.path().join("dest-seq");
+        let make_req =
+            |dest: PathBuf, work: PathBuf, fail_after: Option<String>| super::PromoteRequest {
+                dest,
+                work,
+                tree: tree.clone(),
+                version: version.to_owned(),
+                basename: basename.clone(),
+                os: "linux".into(),
+                arch: "linux-x86_64".into(),
+                deb_arch: "amd64".into(),
+                rpm_arch: "x86_64".into(),
+                dirty: false,
+                observed: Provenance {
+                    commit: "aaa".into(),
+                    lock_sha256: "bbb".into(),
+                },
+                expected: Provenance {
+                    commit: "aaa".into(),
+                    lock_sha256: "bbb".into(),
+                },
+                fail_after,
+                apple: None,
+                inventory: test_inventory(),
+                fail_evidence_install: false,
+                archives: Vec::new(),
+                stage_mutator: None,
+            };
+
+        // fail_after: None runs the parallel Linux tar/deb/rpm writer.
+        super::promote(&make_req(
+            parallel_dest.clone(),
+            root.path().join("work-parallel"),
+            None,
+        ))
+        .expect("parallel promote");
+        // Non-matching fail_after token exercises the exact sequential path to completion.
+        super::promote(&make_req(
+            seq_dest.clone(),
+            root.path().join("work-seq"),
+            Some("never-matches".into()),
+        ))
+        .expect("sequential promote");
+
+        for name in crate::inventory::artifact_set(&basename) {
+            let par_bytes = fs::read(parallel_dest.join(&name)).expect("parallel artifact");
+            let seq_bytes = fs::read(seq_dest.join(&name)).expect("sequential artifact");
+            assert_eq!(
+                par_bytes, seq_bytes,
+                "artifact {name} must be byte-for-byte identical between parallel and sequential paths"
+            );
+        }
     }
 }

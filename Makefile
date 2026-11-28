@@ -788,12 +788,15 @@ check-systemd-test:
 # AR_<triple>/RANLIB_<triple> must point at zig wrappers before this recipe
 # invokes the producer: PATH poison covers `ar`, so cc/ffmpeg-sys-next/ort
 # fallthrough must not find the shim.
+SOLSTONE_DISTRIBUTION_TARGETS ?= linux-x86_64 linux-aarch64
+SOLSTONE_DISTRIBUTION_PARALLEL ?= 1
 check-rust-distribution-under-poison:
 	@test "$$SOLSTONE_CI_POISONED" = 1 || { echo "check-rust-distribution-under-poison is internal; run 'make check-rust-distribution'" >&2; exit 2; }
 	@$(REQUIRE_CARGO)
 	@set -eu; \
 	wrapper_dir=$$(mktemp -d); \
-	trap 'rm -rf "$$wrapper_dir"' 0 1 2 15; \
+	log_dir=$$(mktemp -d); \
+	trap 'rm -rf "$$wrapper_dir" "$$log_dir"' 0 1 2 15; \
 	printf '%s\n' '#!/bin/sh' 'exec zig ar "$$@"' > "$$wrapper_dir/zigar"; \
 	printf '%s\n' '#!/bin/sh' 'exec zig ranlib "$$@"' > "$$wrapper_dir/zigranlib"; \
 	chmod 755 "$$wrapper_dir/zigar" "$$wrapper_dir/zigranlib"; \
@@ -804,29 +807,59 @@ check-rust-distribution-under-poison:
 		export PATH; \
 	fi; \
 	out_root=$${SOLSTONE_DISTRIBUTION_OUT:-/var/tmp/solstone-distribution-out}; \
-	echo "producing linux-x86_64 and linux-aarch64 under poison into $$out_root"; \
-	AR=$$wrapper_dir/zigar \
-	RANLIB=$$wrapper_dir/zigranlib \
-	AR_x86_64_unknown_linux_gnu="$$wrapper_dir/zigar" \
-	RANLIB_x86_64_unknown_linux_gnu="$$wrapper_dir/zigranlib" \
-	AR_aarch64_unknown_linux_gnu="$$wrapper_dir/zigar" \
-	RANLIB_aarch64_unknown_linux_gnu="$$wrapper_dir/zigranlib" \
-	AR_x86_64_unknown_linux_musl="$$wrapper_dir/zigar" \
-	RANLIB_x86_64_unknown_linux_musl="$$wrapper_dir/zigranlib" \
-	AR_aarch64_unknown_linux_musl="$$wrapper_dir/zigar" \
-	RANLIB_aarch64_unknown_linux_musl="$$wrapper_dir/zigranlib" \
-	$(SOLSTONE_DISTRIBUTION) produce linux-x86_64 "$$out_root/linux-x86_64"; \
-	AR=$$wrapper_dir/zigar \
-	RANLIB=$$wrapper_dir/zigranlib \
-	AR_x86_64_unknown_linux_gnu="$$wrapper_dir/zigar" \
-	RANLIB_x86_64_unknown_linux_gnu="$$wrapper_dir/zigranlib" \
-	AR_aarch64_unknown_linux_gnu="$$wrapper_dir/zigar" \
-	RANLIB_aarch64_unknown_linux_gnu="$$wrapper_dir/zigranlib" \
-	AR_x86_64_unknown_linux_musl="$$wrapper_dir/zigar" \
-	RANLIB_x86_64_unknown_linux_musl="$$wrapper_dir/zigranlib" \
-	AR_aarch64_unknown_linux_musl="$$wrapper_dir/zigar" \
-	RANLIB_aarch64_unknown_linux_musl="$$wrapper_dir/zigranlib" \
-	$(SOLSTONE_DISTRIBUTION) produce linux-aarch64 "$$out_root/linux-aarch64"; \
+	targets="$(SOLSTONE_DISTRIBUTION_TARGETS)"; \
+	target_count=0; \
+	for _t in $$targets; do target_count=$$((target_count + 1)); done; \
+	test "$$target_count" -gt 0 || { echo "SOLSTONE_DISTRIBUTION_TARGETS must name at least one target" >&2; exit 2; }; \
+	export \
+		AR="$$wrapper_dir/zigar" \
+		RANLIB="$$wrapper_dir/zigranlib" \
+		AR_x86_64_unknown_linux_gnu="$$wrapper_dir/zigar" \
+		RANLIB_x86_64_unknown_linux_gnu="$$wrapper_dir/zigranlib" \
+		AR_aarch64_unknown_linux_gnu="$$wrapper_dir/zigar" \
+		RANLIB_aarch64_unknown_linux_gnu="$$wrapper_dir/zigranlib" \
+		AR_x86_64_unknown_linux_musl="$$wrapper_dir/zigar" \
+		RANLIB_x86_64_unknown_linux_musl="$$wrapper_dir/zigranlib" \
+		AR_aarch64_unknown_linux_musl="$$wrapper_dir/zigar" \
+		RANLIB_aarch64_unknown_linux_musl="$$wrapper_dir/zigranlib"; \
+	cargo build --manifest-path $(RUST_MANIFEST) -p solstone-core-distribution --bin solstone-distribution --locked --offline; \
+	dist_bin="$(RUST_TARGET_DIR)/debug/solstone-distribution"; \
+	run_target() { ( \
+		t=$$1; \
+		t_jobs=$$2; \
+		if [ -n "$$t_jobs" ]; then \
+			export CARGO_BUILD_JOBS="$$t_jobs"; \
+		fi; \
+		if [ -n "$${SOLSTONE_DISTRIBUTION_WORK:-}" ] && [ "$$target_count" -gt 1 ]; then \
+			export SOLSTONE_DISTRIBUTION_WORK="$$SOLSTONE_DISTRIBUTION_WORK/$$t"; \
+		fi; \
+		exec "$$dist_bin" produce "$$t" "$$out_root/$$t"; \
+	); }; \
+	if [ "$(SOLSTONE_DISTRIBUTION_PARALLEL)" = "1" ] && [ "$$target_count" -gt 1 ]; then \
+		cpus=$$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4); \
+		jobs=$${CARGO_BUILD_JOBS:-$$((cpus / target_count))}; \
+		if [ "$$jobs" -lt 1 ]; then jobs=1; fi; \
+		echo "producing $$targets in parallel (CARGO_BUILD_JOBS=$$jobs each) under poison into $$out_root"; \
+		pids=""; \
+		for t in $$targets; do \
+			( run_target "$$t" "$$jobs" >"$$log_dir/$$t.log" 2>&1 ) & \
+			pids="$$pids $$!:$$t"; \
+		done; \
+		rc=0; \
+		for entry in $$pids; do \
+			pid=$${entry%%:*}; \
+			t=$${entry#*:}; \
+			if ! wait "$$pid"; then rc=1; fi; \
+			cat "$$log_dir/$$t.log"; \
+		done; \
+		test "$$rc" -eq 0 || exit "$$rc"; \
+	else \
+		jobs=$${CARGO_BUILD_JOBS:-}; \
+		echo "producing $$targets sequentially under poison into $$out_root"; \
+		for t in $$targets; do \
+			run_target "$$t" "$$jobs"; \
+		done; \
+	fi; \
 	if [ -s "$${SOLSTONE_POISON_LOG:-}" ]; then \
 		echo "poison log is not empty:" >&2; \
 		cat "$$SOLSTONE_POISON_LOG" >&2; \

@@ -42,6 +42,17 @@ pub(crate) fn install(seam: ContainerSeam) -> ContainerSeamGuard {
     ContainerSeamGuard
 }
 
+pub(crate) fn is_active() -> bool {
+    #[cfg(test)]
+    {
+        SEAM.with(|cell| cell.get().is_some())
+    }
+    #[cfg(not(test))]
+    {
+        false
+    }
+}
+
 /// `None` omits the member. Any other member is returned unchanged when no
 /// seam is installed, which is every release build.
 pub(crate) fn apply(dest: &str, bytes: Vec<u8>) -> Option<Vec<u8>> {

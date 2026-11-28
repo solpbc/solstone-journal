@@ -167,6 +167,35 @@ fn lock_work_dir(work: &Path) -> Result<File, ProduceError> {
     }
 }
 
+fn checkout_dir_name(target_id: &str) -> String {
+    format!("checkout-{target_id}")
+}
+
+fn lock_worktree_in_common_dir(common_dir: &Path) -> Result<File, ProduceError> {
+    fs::create_dir_all(common_dir)?;
+    let path = common_dir.join("solstone-distribution-worktree.lock");
+    let file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(&path)?;
+    file.lock().map_err(|error| {
+        ProduceError::new(format!(
+            "could not lock git worktree metadata {}: {error}",
+            path.display()
+        ))
+    })?;
+    Ok(file)
+}
+
+/// Serialize `git worktree` admin mutations across concurrent targets sharing
+/// one source repository, without placing any file inside the tracked tree.
+fn lock_git_worktree(repo: &Path) -> Result<File, ProduceError> {
+    let common_raw = git_stdout(repo, &["rev-parse", "--git-common-dir"])?;
+    lock_worktree_in_common_dir(&repo.join(common_raw))
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum OnnxInput {
     Local(PathBuf),
@@ -486,7 +515,7 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
             )));
         }
     }
-    let checkout = work.join("checkout");
+    let checkout = work.join(checkout_dir_name(&target.id));
     let catalog_cache = produce_catalog_cache(repo);
     let wrappers = work.join("wrappers");
     let onnx_dir = work.join("onnx");
@@ -496,21 +525,24 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
     fs::create_dir_all(&target_dir)?;
     let mut generations = target_cache::Generations::new(&target_dir);
 
-    let _ = git_run(
-        repo,
-        &["worktree", "remove", "--force", &checkout.to_string_lossy()],
-    );
-    let _ = fs::remove_dir_all(&checkout);
-    git_run(
-        repo,
-        &[
-            "worktree",
-            "add",
-            "--detach",
-            &checkout.to_string_lossy(),
-            &commit,
-        ],
-    )?;
+    {
+        let _git_worktree_lock = lock_git_worktree(repo)?;
+        let _ = git_run(
+            repo,
+            &["worktree", "remove", "--force", &checkout.to_string_lossy()],
+        );
+        let _ = fs::remove_dir_all(&checkout);
+        git_run(
+            repo,
+            &[
+                "worktree",
+                "add",
+                "--detach",
+                &checkout.to_string_lossy(),
+                &commit,
+            ],
+        )?;
+    }
 
     let result = (|| {
         let mlx_toolchain = if target.os == OS_MACOS {
@@ -816,11 +848,14 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
         report
     });
 
-    let _ = git_run(
-        repo,
-        &["worktree", "remove", "--force", &checkout.to_string_lossy()],
-    );
-    let _ = fs::remove_dir_all(&checkout);
+    {
+        let _git_worktree_lock = lock_git_worktree(repo).ok();
+        let _ = git_run(
+            repo,
+            &["worktree", "remove", "--force", &checkout.to_string_lossy()],
+        );
+        let _ = fs::remove_dir_all(&checkout);
+    }
     result
 }
 
@@ -2787,6 +2822,33 @@ mod tests {
             work,
             Path::new("/var/tmp/solstone-distribution-work/linux-x86_64")
         );
+    }
+
+    #[test]
+    fn target_checkouts_use_distinct_worktree_names_and_lock_lives_in_common_dir() {
+        assert_eq!(checkout_dir_name("linux-x86_64"), "checkout-linux-x86_64");
+        assert_eq!(checkout_dir_name("linux-aarch64"), "checkout-linux-aarch64");
+        assert_ne!(
+            checkout_dir_name("linux-x86_64"),
+            checkout_dir_name("linux-aarch64")
+        );
+
+        let root = tempfile::tempdir().unwrap();
+        let common_dir = root.path().join(".git");
+        let lock = lock_worktree_in_common_dir(&common_dir).unwrap();
+        assert!(
+            common_dir
+                .join("solstone-distribution-worktree.lock")
+                .is_file()
+        );
+        let probe = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(common_dir.join("solstone-distribution-worktree.lock"))
+            .unwrap();
+        assert!(matches!(probe.try_lock(), Err(TryLockError::WouldBlock)));
+        drop(lock);
+        probe.try_lock().unwrap();
     }
 
     fn write_ffmpeg_pin(repo: &Path, sha256: &str) {
