@@ -25,6 +25,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- connected agents now receive guidance for answering as of an earlier date: keeping non-calendar date filters on or before that day, limiting calendar results to entries recorded by that date and using their journal links instead of opening a later day, and leaving out entity notes or descriptions from after that date.
 - daily experiences now separate distinct parts of a busy day more cleanly, leave out routine solo computer work and background TV or podcasts more often, and keep unrelated screen text out of a conversation's summary.
 - connected agents now receive updated instructions for journal links on calendar results and calendar search filters, earliest and latest day spans in grouped activity summaries and week or date-range people summaries, and checking both person notes and past-year calendar entries for birthdays and recurring dates.
 - if you erase a folder segment that brought in a PDF, an identical copy of that PDF stays out when you add another folder. a revised PDF can still come in.
