@@ -195,8 +195,10 @@ pub fn resolve(
         .into_iter()
         .collect::<Vec<_>>();
     // Centroids count only rows whose segment named the person or the owner
-    // labelled (journal #403).
-    let mut cache = VoiceprintCentroidCache::with_evidence(journal_root);
+    // labelled (journal #403), and no row in the owner's own voice that the
+    // owner did not label as that person.
+    let mut cache = VoiceprintCentroidCache::with_evidence(journal_root)
+        .excluding_owner_voice(&owner.centroid, owner.threshold);
     let mut voiceprint_gaps = Vec::new();
     let layer1 = separate_owner_statements(
         &embeddings.statements,

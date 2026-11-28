@@ -47,6 +47,9 @@ pub struct VoiceprintCentroidCache {
     /// When set, a centroid is built only from rows the journal has evidence
     /// for (see [`crate::voiceprint_evidence`]).
     evidence: Option<crate::voiceprint_evidence::VoiceprintEvidence>,
+    /// The saved owner voice: a row that sounds like it counts toward someone
+    /// else only when the owner labelled that line as them by hand.
+    owner: Option<(Vec<f32>, f32)>,
 }
 
 impl VoiceprintCentroidCache {
@@ -58,6 +61,18 @@ impl VoiceprintCentroidCache {
             )),
             ..Self::default()
         }
+    }
+
+    /// Also leave out of every other person's centroid the rows that sound
+    /// like the owner's saved voice, as accumulation refuses to add them.
+    ///
+    /// A voice saved from the wrong person lets the owner's speech into other
+    /// people's voices; once the right voice is saved, those rows would keep
+    /// claiming the owner's lines for them.
+    #[must_use]
+    pub fn excluding_owner_voice(mut self, centroid: &[f32], threshold: f32) -> Self {
+        self.owner = normalize_embedding(centroid).map(|centroid| (centroid, threshold));
+        self
     }
 
     /// Persist what this call learned about segment evidence.
@@ -111,6 +126,16 @@ impl VoiceprintCentroidCache {
                         .filter(|(_, metadata)| evidence.supports(entity_id, metadata))
                         .collect(),
                     None => rows,
+                };
+                let rows = match (&self.owner, self.evidence.as_mut()) {
+                    (Some((owner, threshold)), Some(evidence)) => rows
+                        .into_iter()
+                        .filter(|(embedding, metadata)| {
+                            !sounds_like(embedding, owner, *threshold)
+                                || evidence.labelled_by_owner(entity_id, metadata)
+                        })
+                        .collect(),
+                    _ => rows,
                 };
                 let centroid = decay_weighted_centroid(&rows, stream, now_ms);
                 VoiceprintCentroidEntry {
@@ -173,6 +198,17 @@ pub fn decay_weighted_centroid(
         *value /= total_weight as f32;
     }
     normalize_embedding(&weighted_sum)
+}
+
+fn sounds_like(embedding: &[f32], voice: &[f32], threshold: f32) -> bool {
+    normalize_embedding(embedding).is_some_and(|embedding| {
+        embedding
+            .iter()
+            .zip(voice)
+            .map(|(left, right)| left * right)
+            .sum::<f32>()
+            >= threshold
+    })
 }
 
 fn empty_entry() -> VoiceprintCentroidEntry {

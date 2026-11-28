@@ -74,19 +74,30 @@ impl VoiceprintEvidence {
 
     /// Whether the row described by `metadata` has evidence for `entity_id`.
     pub fn supports(&mut self, entity_id: &str, metadata: &Value) -> bool {
-        let Some((segment, sentence_id)) = row_segment(metadata) else {
-            return false;
-        };
+        self.evidence_for(entity_id, metadata)
+            .is_some_and(|(named, labelled)| named || labelled)
+    }
+
+    /// Whether the owner labelled the row's line as `entity_id` by hand.
+    pub fn labelled_by_owner(&mut self, entity_id: &str, metadata: &Value) -> bool {
+        self.evidence_for(entity_id, metadata)
+            .is_some_and(|(_, labelled)| labelled)
+    }
+
+    /// Whether the row's segment named the person, and whether the owner
+    /// labelled its line as them.
+    fn evidence_for(&mut self, entity_id: &str, metadata: &Value) -> Option<(bool, bool)> {
+        let (segment, sentence_id) = row_segment(metadata)?;
         self.refresh(&segment);
         let ids = self.ids_for(entity_id);
-        let Some(evidence) = self.segments.get(&segment) else {
-            return false;
-        };
-        evidence.named.iter().any(|named| ids.contains(named))
-            || evidence
+        let evidence = self.segments.get(&segment)?;
+        Some((
+            evidence.named.iter().any(|named| ids.contains(named)),
+            evidence
                 .owner
                 .get(&sentence_id)
-                .is_some_and(|owner| ids.contains(owner))
+                .is_some_and(|owner| ids.contains(owner)),
+        ))
     }
 
     /// Write the index back when this call learned anything new.

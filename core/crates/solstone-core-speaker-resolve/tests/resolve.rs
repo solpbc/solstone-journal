@@ -185,6 +185,60 @@ fn write_rival_row(root: &Path, entity_id: &str, named: bool) {
     )
     .expect("write rival voiceprint");
 }
+/// One rival row in `voice`, from an earlier segment that named the rival,
+/// whose line the owner labelled as the rival by hand when `hand_labelled`.
+fn write_rival_row_in(root: &Path, entity_id: &str, voice: Vec<f32>, hand_labelled: bool) {
+    let earlier = root.join("chronicle/20260807/mic/110000_300/talents");
+    fs::create_dir_all(&earlier).expect("create earlier segment");
+    let labels = if hand_labelled {
+        json!([{"sentence_id": 1, "speaker": entity_id, "method": "user_assigned"}])
+    } else {
+        json!([{"sentence_id": 1, "speaker": entity_id, "method": "acoustic"}])
+    };
+    fs::write(
+        earlier.join("speaker_labels.json"),
+        json!({"labels": labels,
+               "candidate_evidence": [{"entity_id": entity_id, "sources": ["speakers"]}]})
+        .to_string(),
+    )
+    .expect("write earlier labels");
+    save_voiceprints_batch(
+        root,
+        entity_id,
+        &[VoiceprintItem {
+            embedding: voice,
+            metadata: json!({"stream": "mic", "stream_layout": "named", "day": "20260807",
+                             "segment_key": "110000_300", "source": "mic_audio",
+                             "sentence_id": 1, "added_at": 1}),
+        }],
+        &EncoderIdentity {
+            id: "test".to_owned(),
+            sha256: "0".repeat(64),
+            width: 256,
+        },
+    )
+    .expect("write rival voiceprint");
+}
+fn resolve_statement(
+    root: &Path,
+    voice: Vec<f32>,
+) -> solstone_core_speaker_resolve::resolve::ResolveOutput {
+    let segment = segment(root);
+    embeddings(&segment.join("mic_audio.npz"), &[1], &[voice]);
+    let ResolveOutcome::Resolved(output) = resolve(
+        root,
+        "20260808",
+        "mic",
+        "120000_300",
+        SegmentLayout::Named,
+        true,
+        1,
+    )
+    .expect("resolve") else {
+        panic!("expected resolved");
+    };
+    *output
+}
 fn write_malformed_voiceprint(root: &Path, entity_id: &str) {
     fs::write(
         root.join("entities")
@@ -576,11 +630,13 @@ fn resolve_corrupt_embeddings_are_an_empty_source_result() {
 
 #[test]
 fn ac8_person_rival_declines_owner_margin_and_non_persons_do_not() {
+    // A rival whose voice is close to the owner's, and a line that sounds as
+    // much like one as the other.
     let person = TempDir::new();
     seed_owner_with_margin(person.path());
     entity_typed(person.path(), "rival", "Rival", "Person", false);
-    write_rival_voiceprint(person.path(), "rival");
-    let output = resolve_owner_statement(person.path());
+    write_rival_row_in(person.path(), "rival", embedding(0.4, 0.9165), false);
+    let output = resolve_statement(person.path(), embedding(1.4, 0.9165));
     assert_eq!(output.labels[0].owner_margin_declined, Some(true));
     assert_ne!(output.labels[0].speaker.as_deref(), Some("principal"));
 
@@ -610,6 +666,26 @@ fn ac8_person_rival_declines_owner_margin_and_non_persons_do_not() {
                 .is_none_or(|gaps| !gaps.iter().any(|gap| gap.entity_id == id))
         );
     }
+}
+
+#[test]
+fn a_person_whose_saved_voice_took_in_the_owners_speech_does_not_claim_the_owners_lines() {
+    let temporary = TempDir::new();
+    seed_owner_with_margin(temporary.path());
+    entity_typed(temporary.path(), "rival", "Rival", "Person", false);
+    write_rival_row_in(temporary.path(), "rival", embedding(1.0, 0.0), false);
+    let output = resolve_owner_statement(temporary.path());
+    assert_eq!(output.labels[0].speaker.as_deref(), Some("principal"));
+    assert_eq!(output.labels[0].owner_margin_declined, None);
+
+    // A line the owner labelled as that person by hand still counts for them.
+    let labelled = TempDir::new();
+    seed_owner_with_margin(labelled.path());
+    entity_typed(labelled.path(), "rival", "Rival", "Person", false);
+    write_rival_row_in(labelled.path(), "rival", embedding(1.0, 0.0), true);
+    let output = resolve_owner_statement(labelled.path());
+    assert_eq!(output.labels[0].owner_margin_declined, Some(true));
+    assert_ne!(output.labels[0].speaker.as_deref(), Some("principal"));
 }
 
 #[test]
