@@ -129,7 +129,7 @@ fn group_observed_terminals_ref<'a>(
     records
 }
 
-fn fold_terminal_records_ref<'a>(
+pub(crate) fn fold_terminal_records_ref<'a>(
     input: impl IntoIterator<Item = (&'a str, &'a RunLogRecord)>,
     scoped_day: Option<&str>,
 ) -> BTreeMap<TerminalUnit, TerminalState> {

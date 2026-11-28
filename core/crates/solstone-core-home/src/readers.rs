@@ -20,12 +20,13 @@ use solstone_core_entities::{ATTENDANCE_KINDS, ENTITIES_COPY};
 use solstone_core_facets::{
     list_declared_facet_names, load_activity_records, load_current, read_facet_declaration,
 };
+use solstone_core_format::segment::estimate_duration_minutes;
 use solstone_core_indexer_query::{NetworkRequest, load_entity_network};
 use solstone_core_journal_io::{
     JournalRoot,
     operational_log::{OplogFormat, fold_oplogs},
 };
-use solstone_core_journal_stats_cli::estimate_duration_minutes;
+use solstone_core_journal_stats_cli::HomeDayObservation;
 use solstone_core_sol_link::client_status::{
     ClientActivityState, ClientAssessment, ClientCaptureState, ClientInspection,
     ConnectionFreshness, SourceDelivery, inspect_clients_at, rollup_client_capture_states,
@@ -227,6 +228,12 @@ pub fn load_stats(context: &HomeContext, day: &str) -> Value {
 /// Raw prior-day stats from the corrected chronicle path.
 pub fn load_yesterday_stats(context: &HomeContext) -> Option<Value> {
     read_json_value(&day_root(context, &context.yesterday()).join("stats.json"))
+}
+
+pub(crate) fn read_home_day(context: &HomeContext, day: &str) -> Option<HomeDayObservation> {
+    solstone_core_journal_stats_cli::read_home_day(context.journal_root(), day)
+        .ok()
+        .flatten()
 }
 
 /// Return declared facets, including muted facets and excluding directories without `facet.json`.
@@ -683,9 +690,8 @@ pub fn briefing_lateness_state(now: &ZonedDateTime, phase: &str) -> Value {
 /// Read serialized root backlog data without generating it.
 pub fn load_backlog_source(context: &HomeContext) -> BacklogSource {
     let saved_lane = solstone_core_journal_config::saved_thinking_lane(context.journal_root());
-    let path = context.journal_root().join("stats.json");
-    let bytes = match fs::read(path) {
-        Ok(bytes) => bytes,
+    let value = match solstone_core_system_health::read_health_observation(context.journal_root()) {
+        Ok(value) => value,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             let validity = solstone_core_system_health::summary_not_yet(
                 context.journal_root(),
@@ -699,17 +705,6 @@ pub fn load_backlog_source(context: &HomeContext) -> BacklogSource {
                 saved_lane,
             };
         }
-        Err(_) => {
-            return BacklogSource {
-                backlog: None,
-                validity: BacklogValidity::Unparseable,
-                generated_at: None,
-                saved_lane,
-            };
-        }
-    };
-    let value: Value = match serde_json::from_slice(&bytes) {
-        Ok(value) => value,
         Err(_) => {
             return BacklogSource {
                 backlog: None,
@@ -1514,6 +1509,21 @@ mod tests {
             7
         );
         assert_eq!(load_stats(&context, "20260602")["facet_data"]["right"], 1);
+    }
+
+    #[test]
+    fn home_day_observations_distinguish_no_measurement_from_zero() {
+        let root = TempDir::new().unwrap();
+        let context = context(root.path());
+        assert!(read_home_day(&context, "20260602").is_none());
+        write(
+            root.path(),
+            "chronicle/20260602/stats.json",
+            r#"{"stats":{"transcript_segments":0,"transcript_duration":0},"daily_coverage":{"units":[1,2,3]},"facet_data":{"work":{"minutes":12}}}"#,
+        );
+        let observed = read_home_day(&context, "20260602").unwrap();
+        assert_eq!(observed.stats.transcript_segments, Some(0));
+        assert_eq!(observed.facet_data["work"]["minutes"], 12);
     }
 
     #[test]

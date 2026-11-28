@@ -11,9 +11,13 @@ mod document;
 mod document_writer;
 mod error;
 mod fold;
+mod health_observation;
+pub mod historical_refresh;
+mod home_day;
 mod migrations;
 mod model;
 mod publication;
+mod refresh;
 mod run;
 mod scan;
 mod tokens;
@@ -40,10 +44,13 @@ pub use cache::{
 pub use document::StatsDocument;
 pub use document_writer::{DocumentWriter, FilesystemDocumentWriter};
 pub use error::{JournalStatsError, StatsCause, display_saved_cause};
+pub use health_observation::update_health_observation_checked;
+pub use home_day::{HomeDayObservation, HomeDayRevision, read_home_day};
 pub use migrations::{StatsTopicMigrationReport, migrate_stats_topic_keys};
 pub use model::{
     ActivityTotals, CacheStatus, DayScan, DayStats, HeatmapData, SCHEMA_VERSION, ScanDayOutcome,
 };
+pub use refresh::historical_evidence_due;
 pub use run::{CliRun, run_cli, run_cli_with_cache, run_cli_with_cache_checked};
 
 /// Read token usage keyed by the token-file filename day without writing
@@ -90,13 +97,26 @@ where
     H: HealthLogSource,
     W: DayCacheWriter,
 {
-    scan_day_with_checkpoint(request, use_cache, None)
+    let mut pass = refresh::SourcePass::load(
+        request.journal_root,
+        request.system_talent_root,
+        request.apps_root,
+        &solstone_core_system::daily_coverage::local_day(request.journal_root, request.now),
+    )?;
+    let day_dir = solstone_core_journal_io::day_path(request.journal_root, request.day, false)?;
+    let cached = use_cache
+        .then(|| cache::read_day_cache(&day_dir.join("stats.json")))
+        .flatten();
+    scan_day_with_checkpoint(request, use_cache, None, &mut pass, cached, false)
 }
 
 pub(crate) fn scan_day_with_checkpoint<S, H, W>(
     request: DayScanRequest<'_, S, H, W>,
     use_cache: bool,
     checkpoint: Option<&dyn Fn() -> Result<(), String>>,
+    pass: &mut refresh::SourcePass,
+    cached: Option<DayScan>,
+    recheck: bool,
 ) -> Result<ScanDayOutcome, JournalStatsError>
 where
     S: SegmentSource,
@@ -115,41 +135,83 @@ where
             cache_status: CacheStatus::NotSavedMissingDay,
         });
     }
-    if use_cache && let Some(scan) = cache::load_fresh_day_cache(&day_dir)? {
+    let (revision, home_revision) = use_cache
+        .then(|| pass.revision(request.journal_root, request.day))
+        .transpose()?
+        .unzip();
+    let missing = cached.is_none();
+    let disk_sample = cached.as_ref().and_then(|s| {
+        let observed = s.disk_measured_at?;
+        // A copied cache must first bind to this root and this configuration.
+        (s.input_revision?.root == revision?.root
+            && (0..43_200).contains(&(request.now.as_second() - observed.as_second())))
+        .then_some((observed, s.stats.day_bytes))
+    });
+    if !recheck
+        && let Some(scan) = cached
+        && scan.input_revision.is_some()
+        && scan.input_revision == revision
+        && scan
+            .daily_coverage
+            .as_ref()
+            .is_some_and(|c| c.as_of_ms <= request.now.as_millisecond())
+    {
         return Ok(ScanDayOutcome {
             scan,
             cache_status: CacheStatus::Hit,
         });
     }
 
-    let unreadable_inputs = if use_cache {
+    let recent_failure = use_cache
+        && missing
+        && cache::unreadable_checked_at(&day_dir).is_some_and(|observed| {
+            (0..43_200).contains(&(request.now.as_second() - observed.as_second()))
+        });
+    let unreadable_inputs = if recent_failure {
         let fingerprint = cache::unreadable_inputs_fingerprint(request.journal_root, request.day)?;
-        if let Some(cause) = cache::load_unreadable_day(&day_dir, &fingerprint) {
+        if !recheck
+            && let Some(cause) = cache::load_unreadable_day(
+                &day_dir,
+                &format!(
+                    "{}:{fingerprint}",
+                    revision.map(|r| r.configuration).unwrap_or_default()
+                ),
+            )
+        {
             return Err(cause);
         }
         Some(fingerprint)
     } else {
         None
     };
-    let scan = match scan::compute_day(&request, &day_dir) {
+    let mut scan = match scan::compute_day(&request, &day_dir, &pass.coverage, disk_sample) {
         Ok(scan) => scan,
         Err(error) => {
             // Only a failure raised by the day's evidence read is remembered.
             // Its text can also carry a read error there, which then waits for
             // an input or the build to change; every other failure is retried.
-            if let (Some(fingerprint), JournalStatsError::Validation(_)) =
-                (unreadable_inputs, &error)
-            {
+            if use_cache && matches!(error, JournalStatsError::Validation(_)) {
+                let fingerprint = match unreadable_inputs {
+                    Some(fingerprint) => fingerprint,
+                    None => {
+                        cache::unreadable_inputs_fingerprint(request.journal_root, request.day)?
+                    }
+                };
+                let fingerprint = format!(
+                    "{}:{fingerprint}",
+                    revision.map(|r| r.configuration).unwrap_or_default()
+                );
                 // Best effort: an unsaved failure is only scanned again next run.
                 if let Some(checkpoint) = checkpoint {
                     let _ = cache::save_unreadable_day_checked(
                         &day_dir,
                         &fingerprint,
                         &error,
+                        request.now,
                         checkpoint,
                     );
                 } else {
-                    let _ = cache::save_unreadable_day(&day_dir, &fingerprint, &error);
+                    let _ = cache::save_unreadable_day(&day_dir, &fingerprint, &error, request.now);
                 }
             }
             return Err(error);
@@ -161,6 +223,8 @@ where
             cache_status: CacheStatus::NotSavedNoCache,
         });
     }
+    scan.input_revision = revision;
+    scan.home_revision = home_revision;
     let cache_path = day_dir.join("stats.json");
     let saved = if let Some(checkpoint) = checkpoint {
         request

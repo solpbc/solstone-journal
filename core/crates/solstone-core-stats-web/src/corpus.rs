@@ -358,7 +358,8 @@ fn merged_card_declares_each_state_and_day_scoped_selection_contract() {
     assert!(script.contains("rollup: rollupFromStats"));
     assert!(stats_script.contains("hooks.rollup(stats.tokens.by_day || {});"));
     assert!(stats_script.contains("rollup(byDay) { card.rollup(byDay); }"));
-    assert!(script.contains("/app/stats/api/index"));
+    assert!(script.contains("/app/stats/api/usage?day="));
+    assert!(!script.contains("/app/stats/api/index"));
     // A picked day is the card's own history entry, written through the
     // router on stats' own path.
     assert!(script.contains("ctx.history.push(`${OWN_PATH}?tokens=${day}#tokens`)"));
@@ -397,10 +398,6 @@ fn card_empty_state_is_declared() {
 fn card_usage_error_state_is_declared() {
     assert_card_state("usage-error");
 }
-#[test]
-fn card_index_error_state_is_declared() {
-    assert_card_state("index-error");
-}
 fn assert_card_state(state: &str) {
     let script = include_str!("../assets/static/token-card.js");
     let assignment = match state {
@@ -408,7 +405,6 @@ fn assert_card_state(state: &str) {
         "ready" => "state('ready',",
         "empty" => "state('empty',",
         "usage-error" => "state('usage-error',",
-        "index-error" => "state('index-error',",
         _ => unreachable!("known token-card state"),
     };
     assert!(script.contains(assignment), "card state assignment {state}");

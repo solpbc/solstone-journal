@@ -49,6 +49,7 @@ mod indexing_observation;
 pub mod integrity;
 mod loader;
 mod not_yet;
+mod observations;
 mod progress;
 mod read;
 mod safe_text;
@@ -111,6 +112,11 @@ pub use loader::{
 pub use not_yet::{
     NOT_YET_SEARCH_ID, NotYet, OVERNIGHT_WINDOW_END_HOUR, journal_not_yet, not_yet_evaluation,
     not_yet_evaluation_in, not_yet_rule, summary_not_yet,
+};
+pub use observations::{
+    EVIDENCE_OBSERVATION_FILE, EvidenceObservation, HEALTH_OBSERVATION_FILE, HealthObservation,
+    evidence_checked_at, health_observation_due, read_evidence_observation,
+    read_health_observation, summary_expected,
 };
 pub use progress::{read_pending_facet_routing, read_segment_progress};
 pub use safe_text::{

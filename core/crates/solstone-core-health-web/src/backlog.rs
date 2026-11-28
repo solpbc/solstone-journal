@@ -5,13 +5,7 @@ use serde_json::{Map, Value, json};
 use solstone_core_convey_http::window_catalog::text;
 
 pub fn load(root: &std::path::Path) -> (Option<String>, Option<Map<String, Value>>) {
-    let Ok(bytes) = std::fs::read(root.join("stats.json")) else {
-        return (None, None);
-    };
-    let Some(obj) = serde_json::from_slice::<Value>(&bytes)
-        .ok()
-        .and_then(|v| v.as_object().cloned())
-    else {
+    let Ok(Value::Object(obj)) = solstone_core_system_health::read_health_observation(root) else {
         return (None, None);
     };
     let generated_at = obj

@@ -11,8 +11,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use jiff::Timestamp;
 use serde_json::Value;
 
+use crate::progress::{fold_pending_facet_routing, fold_segment_progress};
 use crate::read::read_day_records;
-use crate::terminal::fold_terminal_records;
+use crate::source::day_is_complete_with_routing;
+use crate::terminal::fold_terminal_records_ref;
 use crate::{
     BACKLOG_STATE_COMPLETE, BACKLOG_STATE_PENDING, BACKLOG_STATE_STUCK, BACKLOG_STATE_UNKNOWN,
     BacklogDay, BacklogError, BacklogUnit, BacklogView, CappedDailySummary, CappedDailyUnit,
@@ -25,9 +27,9 @@ use crate::{
     SegmentRepairSummary, SegmentSource, TerminalEvent, TerminalState, TerminalUnit,
     UnfinishedActivities, WHY_CORRUPT_RAW, WHY_FAILED, WHY_NEVER_ATTEMPTED,
     WHY_NO_SENSE_COMPLETE_AGED, WHY_SENSED_NOT_THOUGHT, classify_segment_completion,
-    day_is_complete_with, lookup_segment_progress, read_backoff_summary, read_segment_progress,
-    read_segment_repair_attempted, read_segment_repair_summary, scan_day, segment_fully_sensed,
-    segment_fully_thought, segment_requires_processing,
+    lookup_segment_progress, read_backoff_summary, read_segment_repair_attempted,
+    read_segment_repair_summary, scan_day, segment_fully_sensed, segment_fully_thought,
+    segment_requires_processing,
 };
 
 /// Known limit: Indexer phase completion rows outside the inspected backlog window are invisible to this fold.
@@ -156,7 +158,28 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
         let repair = read_segment_repair_summary(journal, &day);
         let repair_attempted = read_segment_repair_attempted(journal, &day);
         let coverage = read_coverage(&day);
-        let completeness = day_is_complete_with(journal, &day, coverage.as_ref());
+        // Routing, terminal state and segment progress observe the same ordered
+        // log rows. Only read routing when the markers and coverage admit it.
+        let mut records = None;
+        let completeness = day_is_complete_with_routing(journal, &day, coverage.as_ref(), || {
+            if !health_source.is_journal_log(journal) {
+                let routing = crate::read_pending_facet_routing(
+                    &crate::FilesystemHealthLogSource::new(journal),
+                    &day,
+                )?;
+                return Ok(routing.malformed_line_count == 0 && routing.value.is_empty());
+            }
+            let scanned = read_day_records(health_source, &day)?;
+            let clear = scanned.malformed_line_count == 0
+                && fold_pending_facet_routing(&scanned.value).is_empty();
+            records = Some(scanned);
+            Ok(clear)
+        });
+        let day_records = || {
+            records
+                .map(Ok)
+                .unwrap_or_else(|| read_day_records(health_source, &day))
+        };
         coverage_by_day.insert(day.clone(), coverage);
         match completeness {
             Ok(true) => {
@@ -170,18 +193,15 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                             continue;
                         }
                     };
-                match read_day_records(health_source, &day) {
+                match day_records() {
                     Ok(scanned) => {
                         malformed_line_count += scanned.malformed_line_count;
                         for (index, record) in scanned.value.iter().enumerate() {
                             record_indexer_candidate(&mut indexer_winner, &day, index, record);
                         }
                         // Known limit: An unfinished activity unit is cleared only by a later talent.complete for that same unit, even if the activity is later hidden or removed.
-                        let terminals = fold_terminal_records(
-                            scanned
-                                .value
-                                .into_iter()
-                                .map(|record| (day.clone(), record)),
+                        let terminals = fold_terminal_records_ref(
+                            scanned.value.iter().map(|record| (day.as_str(), record)),
                             Some(&day),
                         );
                         let stream_updated_ms = stream_updated_ms(journal, &day);
@@ -241,7 +261,7 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                 backlog_days.push(day_value);
             }
             Ok(false) => {
-                let scanned_records = match read_day_records(health_source, &day) {
+                let scanned_records = match day_records() {
                     Ok(value) => value,
                     Err(error) => {
                         let failed = unknown_day(&day, "terminal_states", error);
@@ -254,24 +274,17 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                 for (index, record) in scanned_records.value.iter().enumerate() {
                     record_indexer_candidate(&mut indexer_winner, &day, index, record);
                 }
-                let terminals = fold_terminal_records(
+                let terminals = fold_terminal_records_ref(
                     scanned_records
                         .value
-                        .into_iter()
-                        .map(|record| (day.clone(), record)),
+                        .iter()
+                        .map(|record| (day.as_str(), record)),
                     None,
                 );
-
-                let progress = match read_segment_progress(health_source, &day) {
-                    Ok(value) => value,
-                    Err(error) => {
-                        let failed = unknown_day(&day, "segment_completion", error);
-                        errors.push(failed.error.clone().expect("unknown day has error"));
-                        backlog_days.push(failed);
-                        continue;
-                    }
-                };
-                malformed_line_count += progress.malformed_line_count;
+                let progress = fold_segment_progress(&scanned_records.value);
+                // The historical backlog counts malformed rows in both the
+                // terminal and progress folds. Keep that report compatible.
+                malformed_line_count += scanned_records.malformed_line_count;
                 let scanned = match scan_day(segment_source, journal, &day, now) {
                     Ok((_, _, segments)) => segments,
                     Err(error) => {
@@ -286,7 +299,7 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                     .cloned()
                     .map(SegmentInput::from)
                     .collect::<Vec<_>>();
-                let completion = classify_segment_completion(&inputs, &progress.value);
+                let completion = classify_segment_completion(&inputs, &progress);
                 let not_sensed = aged_not_sensed_count(
                     &scanned,
                     &inputs,
@@ -298,7 +311,7 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                     journal,
                     &day,
                     &scanned,
-                    &progress.value,
+                    &progress,
                     &terminals,
                     stream_updated_ms,
                     repair_attempted,

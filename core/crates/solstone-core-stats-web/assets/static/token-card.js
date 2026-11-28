@@ -19,6 +19,7 @@
   if (!card) return { rollup() {} };
 
   const rollup = root.querySelector('#tokenRollup');
+  const detail = root.querySelector('.token-detail');
   const heading = root.querySelector('#tokenDayHeading');
   const summary = root.querySelector('#tokenSummary');
   const status = root.querySelector('#tokenCardStatus');
@@ -48,7 +49,6 @@
   // A metric column sorts biggest-first on its first click; only the two
   // name columns start A-to-Z (G2-B11).
   const NAME_SORT_KEYS = ['provider', 'model'];
-  let coverageFailed = false;
   let selected = initialDay();
   let scopedDateNav = null;
   let usageSequence = 0;
@@ -71,6 +71,7 @@
 
   function state(value, message) {
     card.dataset.tokenCardState = value;
+    detail.hidden = value === 'loading' || value === 'usage-error';
     status.hidden = !message;
     status.textContent = message || '';
   }
@@ -304,22 +305,6 @@
     });
   }
 
-  // Tracks whether the last-rendered day had any activity, so the state can
-  // be re-evaluated once the (much slower) index coverage check resolves,
-  // without re-fetching or re-rendering the day's own data (X-07).
-  let lastUsageEmpty = null;
-
-  function applyCardState() {
-    if (lastUsageEmpty === null) return; // usage hasn't rendered yet
-    if (coverageFailed) {
-      state('index-error', window.JournalI18n.render('journal.window.stats.tokens.index.error'));
-    } else if (lastUsageEmpty) {
-      state('empty', window.JournalI18n.render('journal.window.stats.tokens.empty'));
-    } else {
-      state('ready', '');
-    }
-  }
-
   function renderUsage(data) {
     heading.textContent = dayLabel(data.day);
     summary.textContent = [requestCount(data.total.requests), tokenCount(data.total.tokens)].join(' · ');
@@ -328,8 +313,11 @@
     renderTable('providers');
     renderTable('models');
     renderComparison(data.by_type || {});
-    lastUsageEmpty = Number(data.total.requests || 0) === 0;
-    applyCardState();
+    if (Number(data.total.requests || 0) === 0) {
+      state('empty', window.JournalI18n.render('journal.window.stats.tokens.empty'));
+    } else {
+      state('ready', '');
+    }
   }
 
   function select(day, options = {}) {
@@ -341,6 +329,10 @@
     const read = typeof AbortController === 'function' ? new AbortController() : null;
     usageRead = read;
     selected = day;
+    state('loading', window.JournalI18n.render('journal.window.stats.visible.text.loading.token.activity'));
+    root.querySelectorAll('[data-tokens-day]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.tokensDay === day));
+    });
     if (options.syncNav !== false) scopedDateNav?.setDay(day);
     // The card's own entry, on stats' own path, through the router so the
     // entry keeps its id and its scroll.
@@ -354,9 +346,6 @@
         if (sequence !== usageSequence) return;
         renderUsage(data);
         if (options.focus) heading.focus();
-        root.querySelectorAll('[data-tokens-day]').forEach(button => {
-          button.setAttribute('aria-pressed', String(button.dataset.tokensDay === day));
-        });
       })
       .catch(() => {
         if (sequence === usageSequence) {
@@ -467,21 +456,9 @@
     ['providers', 'models'].forEach(name => bindScrollFade(scrollHostFor(name)));
   }
 
-  // The selected day's own data (api/usage) is typically an order of
-  // magnitude faster than the 30-day coverage probe (api/index) — fetch them
-  // in parallel instead of gating the day's detail behind the slower one, so
-  // the card renders as soon as its own data is ready (X-07). The coverage
-  // probe only ever narrows the state afterward (to "index-error"); it can't
-  // undo a day that already rendered successfully.
-  state('loading', window.JournalI18n.render('journal.window.stats.visible.text.loading.token.activity'));
+  // The scoped previous/next control and selected-day detail need only this
+  // day. The dashboard already supplies the historical token bars.
   select(selected);
-  ctx.fetch('/app/stats/api/index')
-    .then(response => {
-      if (!response.ok) throw new Error('index');
-      return response.json();
-    })
-    .catch(() => { coverageFailed = true; })
-    .then(() => applyCardState());
 
   // A back or forward between the card's own entries. A back that leaves
   // stats is the router's, and the card draws nothing for it.

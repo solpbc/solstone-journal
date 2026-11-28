@@ -758,6 +758,9 @@ mod tests {
             assert!(v40.contains("40 hours"));
             assert!(!v40.contains("1 day is still catching up."));
 
+            // On rollback the compact observation can be absent. Verify the
+            // same clock rules on this older report format.
+            fs::remove_file(root.join(solstone_core_system_health::HEALTH_OBSERVATION_FILE)).unwrap();
             // Delete top-level generated_at and rewrite stats.json -> unknown age sentence
             let stats_path = root.join("stats.json");
             let mut stats_val: Value =

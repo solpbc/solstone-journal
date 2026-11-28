@@ -27,6 +27,9 @@ const EXTRA_PREFIXES: &[&str] = &[
 ];
 
 const OMITTED_REGULAR_FILES: &[&str] = &[
+    "stats-refresh-work.json",
+    "stats-refresh-work.json.lock",
+    "stats.json.lock",
     "backup-activity.lock",
     "mcp-endpoint/local-door-state.json",
     "mcp-endpoint/lan-door-state.json",
@@ -270,7 +273,14 @@ fn is_root_supervisor_log(member: &str) -> bool {
 }
 
 fn is_generated_leaf(member: &str) -> bool {
-    if member == "task_log.txt" || member == "stats.json" {
+    if matches!(
+        member,
+        "task_log.txt"
+            | "stats.json"
+            | "stats-dashboard.json"
+            | "stats-health.json"
+            | "stats-evidence.json"
+    ) {
         return true;
     }
     let parts: Vec<&str> = member.split('/').collect();
@@ -414,6 +424,9 @@ mod tests {
             "supervisor.12",
             "task_log.txt",
             "stats.json",
+            "stats-dashboard.json",
+            "stats-health.json",
+            "stats-evidence.json",
             "chronicle/20260101/task_log.txt",
             "chronicle/20260101/stats.json",
             &canonical_log_path,

@@ -60,6 +60,13 @@ impl SegmentSource for ArchiveFrontierSegmentSource<'_> {
 }
 
 pub trait HealthLogSource {
+    /// Whether the returned rows are exactly the journal's routing log. A
+    /// caller supplying external records still uses the journal's own routing
+    /// verdict, independently of those records' availability.
+    fn is_journal_log(&self, _journal: &std::path::Path) -> bool {
+        false
+    }
+
     fn health_log_paths(&self, day: &str) -> Result<Vec<PathBuf>, HealthError>;
 }
 
@@ -83,6 +90,10 @@ impl FilesystemHealthLogSource {
 }
 
 impl HealthLogSource for FilesystemHealthLogSource {
+    fn is_journal_log(&self, journal: &std::path::Path) -> bool {
+        self.journal_root == journal
+    }
+
     fn health_log_paths(&self, day: &str) -> Result<Vec<PathBuf>, HealthError> {
         let directory = self.health_dir(day)?;
         if !directory.is_dir() {
@@ -123,6 +134,19 @@ pub fn day_is_complete_with(
     day: &str,
     coverage: Result<&solstone_core_system::daily_coverage::DailyCoverage, &String>,
 ) -> Result<bool, HealthError> {
+    day_is_complete_with_routing(journal, day, coverage, || {
+        let routing =
+            crate::read_pending_facet_routing(&FilesystemHealthLogSource::new(journal), day)?;
+        Ok(routing.value.is_empty() && routing.malformed_line_count == 0)
+    })
+}
+
+pub(crate) fn day_is_complete_with_routing(
+    journal: &std::path::Path,
+    day: &str,
+    coverage: Result<&solstone_core_system::daily_coverage::DailyCoverage, &String>,
+    routing_clear: impl FnOnce() -> Result<bool, HealthError>,
+) -> Result<bool, HealthError> {
     let _ = solstone_core_journal_io::day_path(journal, day, false)?;
     // ⛔ The marker check comes first and returns early.  It replaces an
     // `&&` whose short-circuit was load-bearing: a day whose raw markers
@@ -143,8 +167,7 @@ pub fn day_is_complete_with(
     if !coverage.state.is_current() {
         return Ok(false);
     }
-    let routing = crate::read_pending_facet_routing(&FilesystemHealthLogSource::new(journal), day)?;
-    Ok(routing.value.is_empty() && routing.malformed_line_count == 0)
+    routing_clear()
 }
 
 #[cfg(test)]
