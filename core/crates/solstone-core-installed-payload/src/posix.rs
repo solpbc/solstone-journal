@@ -1140,8 +1140,8 @@ mod tests {
     }
 
     #[cfg(any(
-        all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"),
-        all(target_os = "linux", target_arch = "aarch64", target_env = "gnu"),
+        all(target_os = "linux", target_arch = "x86_64"),
+        all(target_os = "linux", target_arch = "aarch64"),
         all(target_os = "macos", target_arch = "aarch64")
     ))]
     #[test]
@@ -1205,6 +1205,57 @@ mod tests {
         }
     }
 
+    // The shipped Linux `solstone-core` is static musl, while the package's
+    // OCR helper and runtime are glibc. The caller's libc must not refuse the
+    // bundle, and must not loosen the member checks either.
+    #[cfg(any(
+        all(target_os = "linux", target_arch = "x86_64"),
+        all(target_os = "linux", target_arch = "aarch64")
+    ))]
+    #[test]
+    fn musl_linux_caller_resolves_installed_screen_ocr_bundle() {
+        let directory = scratch();
+        let root = directory.path();
+        let executable = screen_ocr_tree(root, true);
+        seal(root, COMPILED_VERSION, crate::compiled_target());
+
+        let musl = super::resolve_screen_ocr_bundle_from_executable(
+            &executable,
+            crate::compiled_target(),
+            false,
+        )
+        .expect("a musl caller resolves the installed glibc helper bundle");
+        let gnu = super::resolve_screen_ocr_bundle_from_executable(
+            &executable,
+            crate::compiled_target(),
+            true,
+        )
+        .unwrap();
+        assert_eq!(musl.helper.path(), gnu.helper.path());
+        assert_eq!(musl.helper.sha256(), gnu.helper.sha256());
+        assert_eq!(musl.runtime_library.sha256(), gnu.runtime_library.sha256());
+        assert_eq!(
+            musl.runtime_dependency
+                .as_ref()
+                .expect("linux runtime dependency")
+                .relative_path(),
+            "lib/solstone-screen-ocr/runtime/libonnxruntime_providers_shared.so"
+        );
+
+        write_file(
+            root,
+            "lib/solstone-screen-ocr/models/recognizer.onnx",
+            b"tampered!!",
+        );
+        let changed = super::resolve_screen_ocr_bundle_from_executable(
+            &executable,
+            crate::compiled_target(),
+            false,
+        )
+        .expect_err("a musl caller still refuses a changed member");
+        assert_eq!(changed.code, code::MEMBER_CHANGED);
+    }
+
     #[test]
     fn screen_ocr_runtime_admission_matches_qualified_targets_only() {
         for (target, target_uses_gnu, expected_helper, expected_runtime) in [
@@ -1217,6 +1268,19 @@ mod tests {
             (
                 crate::TARGET_LINUX_AARCH64,
                 true,
+                "bin/solstone-screen-ocr-helper",
+                "lib/solstone-screen-ocr/runtime/libonnxruntime.so.1.31.0",
+            ),
+            // A static musl caller still admits the package's glibc helper.
+            (
+                TARGET_LINUX_X86_64,
+                false,
+                "bin/solstone-screen-ocr-helper",
+                "lib/solstone-screen-ocr/runtime/libonnxruntime.so.1.31.0",
+            ),
+            (
+                crate::TARGET_LINUX_AARCH64,
+                false,
                 "bin/solstone-screen-ocr-helper",
                 "lib/solstone-screen-ocr/runtime/libonnxruntime.so.1.31.0",
             ),
@@ -1252,9 +1316,9 @@ mod tests {
         }
 
         for (target, target_uses_gnu) in [
-            (TARGET_LINUX_X86_64, false), // musl or another non-GNU Linux ABI
-            (crate::TARGET_LINUX_AARCH64, false),
             (crate::TARGET_MACOS_ARM64, true),
+            ("android-arm64-unshipped", false),
+            ("ios-arm64-unshipped", false),
             ("other-target", false),
             ("other-target", true),
         ] {
@@ -1275,8 +1339,8 @@ mod tests {
     #[cfg(all(
         unix,
         not(any(
-            all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"),
-            all(target_os = "linux", target_arch = "aarch64", target_env = "gnu"),
+            all(target_os = "linux", target_arch = "x86_64"),
+            all(target_os = "linux", target_arch = "aarch64"),
             all(target_os = "macos", target_arch = "aarch64")
         ))
     ))]
@@ -1297,8 +1361,8 @@ mod tests {
     }
 
     #[cfg(any(
-        all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"),
-        all(target_os = "linux", target_arch = "aarch64", target_env = "gnu")
+        all(target_os = "linux", target_arch = "x86_64"),
+        all(target_os = "linux", target_arch = "aarch64")
     ))]
     #[test]
     fn current_screen_ocr_resolver_rejects_missing_private_runtime_dependency() {
@@ -1319,8 +1383,8 @@ mod tests {
     }
 
     #[cfg(any(
-        all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"),
-        all(target_os = "linux", target_arch = "aarch64", target_env = "gnu"),
+        all(target_os = "linux", target_arch = "x86_64"),
+        all(target_os = "linux", target_arch = "aarch64"),
         all(target_os = "macos", target_arch = "aarch64")
     ))]
     #[test]
@@ -1347,8 +1411,8 @@ mod tests {
     }
 
     #[cfg(any(
-        all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"),
-        all(target_os = "linux", target_arch = "aarch64", target_env = "gnu"),
+        all(target_os = "linux", target_arch = "x86_64"),
+        all(target_os = "linux", target_arch = "aarch64"),
         all(target_os = "macos", target_arch = "aarch64")
     ))]
     #[test]

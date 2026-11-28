@@ -58,10 +58,16 @@ pub fn screen_ocr_layout(target: &str) -> Option<&'static ScreenOcrLayout> {
     }
 }
 
+/// `gnu` is the caller's own `target_env`, and it does not gate Linux. The
+/// bundle belongs to the installed Linux package (a glibc helper with its
+/// private ONNX Runtime), not to the caller: the OCR client launches the
+/// helper as a separate process, so a static musl `solstone-core` admits the
+/// same bundle a glibc caller does. Members are still manifest- and
+/// digest-checked by the resolver.
 #[must_use]
 pub fn admit_screen_ocr(target: &str, gnu: bool) -> Option<&'static ScreenOcrLayout> {
     match (target, gnu) {
-        (TARGET_LINUX_X86_64, true) | (TARGET_LINUX_AARCH64, true) => Some(&LINUX_LAYOUT),
+        (TARGET_LINUX_X86_64 | TARGET_LINUX_AARCH64, _) => Some(&LINUX_LAYOUT),
         (TARGET_MACOS_ARM64, false) => Some(&MACOS_ARM64_LAYOUT),
         (TARGET_WINDOWS_X86_64 | TARGET_WINDOWS_AARCH64, _) => Some(&WINDOWS_LAYOUT),
         _ => None,
