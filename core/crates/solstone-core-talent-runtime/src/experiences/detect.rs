@@ -25,8 +25,8 @@ use crate::{
 };
 
 use super::prefilter::{
-    DayPool, OpenPrevExperience, PoolItem, format_iso_day, humanize_stream_label,
-    load_day_multi_facet_pool, truncate_chars,
+    DayPool, OpenPrevExperience, PoolItem, format_hm, format_iso_day, humanize_stream_label,
+    is_computer_activity, load_day_multi_facet_pool, truncate_chars,
 };
 
 /// Path under `chronicle/<day>/health/experience-candidates/<facet>.json`.
@@ -121,7 +121,66 @@ pub struct Stage1BAudit {
     pub suppressed_a1_backstop: usize,
 }
 
-/// Render a single-facet Stage 1A digest generically fitted to the 32k floor budget.
+/// Find a concise summary of any substantial (`>= 25m`) non-overlapping activity
+/// in ANOTHER facet occurring strictly inside `(gap_start_abs, gap_end_abs)`.
+fn intervening_other_facet_break(
+    pool: &DayPool,
+    facet: &str,
+    gap_start_abs: i64,
+    gap_end_abs: i64,
+) -> Option<(i64, i64, String, String)> {
+    if gap_end_abs - gap_start_abs < 45 * 60 {
+        return None;
+    }
+    let mut best: Option<(i64, i64, i64, String, String)> = None;
+    let mut by_other: BTreeMap<&str, (i64, i64, i64, String)> = BTreeMap::new();
+    for it in &pool.items {
+        if it.facet == facet || it.is_prev_evening {
+            continue;
+        }
+        let (s, e) = abs_seconds(it);
+        // Must sit substantially inside the gap (allow <= 5m boundary margin).
+        if s < gap_start_abs - 300 || e > gap_end_abs + 300 {
+            continue;
+        }
+        let clipped_s = s.max(gap_start_abs);
+        let clipped_e = e.min(gap_end_abs);
+        if clipped_e <= clipped_s {
+            continue;
+        }
+        // Ignore trivial lone 1-segment computer/photo blips.
+        let dur_s = clipped_e - clipped_s;
+        if dur_s < 5 * 60 && it.segments.len() <= 1 && !it.has_story {
+            continue;
+        }
+        let entry = by_other.entry(it.facet.as_str()).or_insert_with(|| {
+            let brief = if !it.description.is_empty() {
+                truncate_chars(&it.description, 52)
+            } else {
+                truncate_chars(&it.summary, 52)
+            };
+            (clipped_s, clipped_e, 0, brief)
+        });
+        entry.0 = entry.0.min(clipped_s);
+        entry.1 = entry.1.max(clipped_e);
+        entry.2 += dur_s;
+    }
+    for (ofacet, (min_s, max_e, total_s, brief)) in by_other {
+        let span_s = max_e - min_s;
+        // Require at least 25 minutes of active other-facet time inside the gap.
+        if total_s >= 25 * 60 || span_s >= 35 * 60 {
+            let score = total_s.max(span_s);
+            if best.as_ref().is_none_or(|b| score > b.0) {
+                best = Some((score, min_s, max_e, ofacet.to_owned(), brief));
+            }
+        }
+    }
+    best.map(|(_, s, e, f, b)| (s, e, f, b))
+}
+
+/// Render a single-facet Stage 1A digest generically fitted to the 32k floor budget,
+/// with holistic cross-facet break markers and dense-day low-signal compaction
+/// before any hard truncation.
 pub fn render_stage1a_facet_digest(
     pool: &DayPool,
     facet: &str,
@@ -148,24 +207,24 @@ pub fn render_stage1a_facet_digest(
         Vec::new()
     };
 
-    const TARGET_STAGE1A_DIGEST_TOKENS: u32 = 5_500;
+    const TARGET_STAGE1A_DIGEST_TOKENS: u32 = 10_500;
     let budget = compute_input_budget(max_output_tokens, LOCAL_MIN_CONTEXT_TOKENS)
         .saturating_sub(overhead_tokens)
         .clamp(2048, TARGET_STAGE1A_DIGEST_TOKENS);
 
-    // Progressively shrink per-item summary caps until the digest fits the generic 32k floor.
-    let total_rows = prev_items.len() + cur_items.len();
-    let initial_cap = if total_rows <= 25 {
-        260
-    } else if total_rows <= 45 {
-        190
-    } else {
-        140
+    let is_low_signal_computer_exhaust = |it: &PoolItem| -> bool {
+        !it.has_story
+            && !it.has_media
+            && it.people.is_empty()
+            && !it.has_unnamed_voice_attendees
+            && it.segments.len() <= 1
+            && is_computer_activity(&it.stream, &it.activity)
     };
-    let caps = [initial_cap, 120, 85, 55, 35];
-    let mut rendered = String::new();
 
-    for &base_cap in &caps {
+    let render_pass = |shown_cur: &[&PoolItem],
+                       omitted_exhaust: usize,
+                       base_cap: usize|
+     -> String {
         let mut lines = vec![
             format!(
                 "Target day: {} | Facet: {} — {}",
@@ -207,6 +266,9 @@ pub fn render_stage1a_facet_digest(
             if it.playback == Some(true) {
                 flags.push("playback=true".to_owned());
             }
+            if it.has_unnamed_voice_attendees && it.people.is_empty() {
+                flags.push("multi-speaker".to_owned());
+            }
             if !it.cross_facet_twins.is_empty() {
                 flags.push(format!("x-facet:{}", it.cross_facet_twins.join(",")));
             }
@@ -228,6 +290,19 @@ pub fn render_stage1a_facet_digest(
                         .join(",")
                 )
             };
+            let loc = if it.location_hints.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    " | loc:{}",
+                    it.location_hints
+                        .iter()
+                        .take(2)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join(",")
+                )
+            };
             let cap = if it.segments.len() == 1 && it.duration_min <= 5 && !it.has_media {
                 base_cap.min(100)
             } else {
@@ -236,7 +311,7 @@ pub fn render_stage1a_facet_digest(
             let summ = truncate_chars(&it.summary, cap);
             let channel = humanize_stream_label(&it.stream);
             format!(
-                "{} {}-{}({}m,{}s) {}/{}{}{}: {}",
+                "{} {}-{}({}m,{}s) {}/{}{}{}{}: {}",
                 it.handle,
                 it.start_hm,
                 it.end_hm,
@@ -246,6 +321,7 @@ pub fn render_stage1a_facet_digest(
                 it.activity,
                 fl_str,
                 ppl,
+                loc,
                 summ
             )
         };
@@ -258,30 +334,92 @@ pub fn render_stage1a_facet_digest(
                 lines.push(fmt_item(it));
             }
         }
+        let omit_note = if omitted_exhaust > 0 {
+            format!(
+                "; omitted {omitted_exhaust} low-signal storyless 1-segment computer rows to preserve full-day coverage"
+            )
+        } else {
+            String::new()
+        };
         lines.push(format!(
-            "\n--- Today's activities in facet '{}' ({} rows) ---",
+            "\n--- Today's activities in facet '{}' ({} rows{}) ---",
             facet,
-            cur_items.len()
+            shown_cur.len(),
+            omit_note
         ));
-        for it in &cur_items {
+        let mut prev_end_abs: Option<i64> = None;
+        for it in shown_cur {
+            let (cur_s, cur_e) = abs_seconds(it);
+            if let Some(pe) = prev_end_abs
+                && let Some((bs, be, ofacet, brief)) =
+                    intervening_other_facet_break(pool, facet, pe, cur_s)
+            {
+                lines.push(format!(
+                    "  --- [OTHER-FACET {}-{} ({}): {} — scene break] ---",
+                    format_hm(bs - 86_400),
+                    format_hm(be - 86_400),
+                    ofacet,
+                    brief
+                ));
+            }
             lines.push(fmt_item(it));
+            prev_end_abs = Some(prev_end_abs.map_or(cur_e, |pe| pe.max(cur_e)));
         }
-        rendered = lines.join("\n");
+        lines.join("\n")
+    };
+
+    // Progressively shrink per-item summary caps until the digest fits the generic 32k floor.
+    let total_rows = prev_items.len() + cur_items.len();
+    let initial_cap = if total_rows <= 25 {
+        260
+    } else if total_rows <= 45 {
+        190
+    } else {
+        140
+    };
+    let caps = [initial_cap, 120, 85, 55, 35];
+    let mut rendered = String::new();
+    let mut fitted = false;
+
+    for &base_cap in &caps {
+        rendered = render_pass(&cur_items, 0, base_cap);
         if solstone_core_tokens::count(&rendered) <= budget {
+            fitted = true;
             break;
         }
     }
 
-    // Final hard floor safety bound if a day has hundreds of rows.
-    while solstone_core_tokens::count(&rendered) > budget && rendered.len() > 2048 {
-        let target = rendered.len() * 3 / 4;
-        let cut = rendered
-            .char_indices()
-            .take_while(|(i, _)| *i <= target)
-            .last()
-            .map_or(0, |(i, _)| i);
-        rendered.truncate(cut);
-        rendered.push_str("\n[truncated to context floor]");
+    // Before truncating the evening of a dense day, fold low-signal storyless 1-segment computer exhaust.
+    if !fitted {
+        let filtered_cur: Vec<&PoolItem> = cur_items
+            .iter()
+            .copied()
+            .filter(|it| !is_low_signal_computer_exhaust(it))
+            .collect();
+        let omitted = cur_items.len().saturating_sub(filtered_cur.len());
+        if omitted > 0 && !filtered_cur.is_empty() {
+            for &base_cap in &[110usize, 75, 50, 35] {
+                rendered = render_pass(&filtered_cur, omitted, base_cap);
+                if solstone_core_tokens::count(&rendered) <= budget {
+                    fitted = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    // Final hard floor safety bound if a day still exceeds budget.
+    if !fitted {
+        while solstone_core_tokens::count(&rendered) > budget && rendered.len() > 2048 {
+            let target = rendered.len() * 3 / 4;
+            let cut = rendered
+                .char_indices()
+                .take_while(|(i, _)| *i <= target)
+                .last()
+                .map_or(0, |(i, _)| i);
+            rendered.truncate(cut);
+            rendered.push_str("\n[truncated to context floor]");
+        }
     }
 
     let included: Vec<PoolItem> = prev_items.into_iter().chain(cur_items).cloned().collect();
@@ -307,15 +445,18 @@ fn item_participant_set(it: &PoolItem) -> BTreeSet<String> {
 fn channel_mode(it: &PoolItem) -> &'static str {
     let ch = humanize_stream_label(&it.stream);
     let act = it.activity.to_lowercase();
-    if matches!(act.as_str(), "meeting" | "call" | "conversation" | "social") || ch == "audio" {
+    if matches!(
+        act.as_str(),
+        "meeting" | "call" | "conversation" | "social" | "rehearsal" | "performance"
+    ) || ch == "audio"
+    {
         "interpersonal"
-    } else if matches!(
-        ch.as_str(),
-        "terminal" | "screen" | "browser" | "notes" | "document"
-    ) {
-        "computer"
     } else if matches!(ch.as_str(), "photo" | "screenshot") {
         "media"
+    } else if is_computer_activity(&it.stream, &it.activity)
+        || matches!(ch.as_str(), "notes" | "document")
+    {
+        "computer"
     } else {
         "other"
     }
@@ -332,9 +473,21 @@ fn extract_place_tokens(it: &PoolItem) -> BTreeSet<String> {
     out
 }
 
-/// Deterministic `D2` splitter: splits across any internal gap `> 135m` AND
-/// across any `>= 90m` gap paired with a participant, channel/mode, or location shift.
+/// Deterministic `D2` splitter (standalone entry point without cross-facet context).
 pub fn split_experience_by_d2_gap_and_shift(items: &[PoolItem]) -> Vec<Vec<PoolItem>> {
+    split_experience_by_d2_gap_and_shift_with_pool(items, None)
+}
+
+/// Deterministic `D2` holistic splitter: splits across
+/// - any internal gap `> 120m` (hard cap),
+/// - any cross-midnight boundary jumping from `< 04:00` / prev-evening into daytime `>= 05:00`,
+/// - any `>= 75m` gap when either side is computer-mode or modes differ,
+/// - any `>= 45m` gap containing a `>= 25m` non-overlapping intervening activity in another facet,
+/// - any `>= 60m` gap paired with a participant, channel/mode, activity-type, or location shift.
+pub fn split_experience_by_d2_gap_and_shift_with_pool(
+    items: &[PoolItem],
+    pool: Option<&DayPool>,
+) -> Vec<Vec<PoolItem>> {
     if items.len() <= 1 {
         return vec![items.to_vec()];
     }
@@ -354,10 +507,21 @@ pub fn split_experience_by_d2_gap_and_shift(items: &[PoolItem]) -> Vec<Vec<PoolI
         let (cur_start_abs, cur_end_abs) = abs_seconds(cur);
         let gap_min = (cur_start_abs - prev_end_abs) as f64 / 60.0;
 
-        let should_split = if gap_min > 135.0 {
+        let prev_group = groups.last().unwrap();
+        let prev_is_late_or_early = prev_group
+            .iter()
+            .all(|it| it.is_prev_evening || it.end_s < 4 * 3600);
+        let cur_is_daytime = !cur.is_prev_evening && cur.start_s >= 5 * 3600;
+
+        let should_split = if gap_min > 120.0
+            || (prev_is_late_or_early && cur_is_daytime && gap_min >= 30.0)
+            || (gap_min >= 45.0
+                && pool.is_some_and(|p| {
+                    intervening_other_facet_break(p, &cur.facet, prev_end_abs, cur_start_abs)
+                        .is_some()
+                })) {
             true
-        } else if gap_min >= 90.0 {
-            let prev_group = groups.last().unwrap();
+        } else if gap_min >= 60.0 {
             // Look ahead slightly (within 30m of `cur`) so a lone photo does not mask the next scene.
             let next_window: Vec<&PoolItem> = ordered[idx..]
                 .iter()
@@ -391,6 +555,8 @@ pub fn split_experience_by_d2_gap_and_shift(items: &[PoolItem]) -> Vec<Vec<PoolI
             let mode_shift = !prev_modes.is_empty()
                 && !next_modes.is_empty()
                 && prev_modes.is_disjoint(&next_modes);
+            let computer_gap = gap_min >= 75.0
+                && (prev_modes.contains("computer") || next_modes.contains("computer"));
 
             let prev_acts: BTreeSet<String> = prev_group
                 .iter()
@@ -415,7 +581,7 @@ pub fn split_experience_by_d2_gap_and_shift(items: &[PoolItem]) -> Vec<Vec<PoolI
                 && !next_places.is_empty()
                 && prev_places.is_disjoint(&next_places);
 
-            participant_shift || mode_shift || act_shift || place_shift
+            participant_shift || mode_shift || computer_gap || act_shift || place_shift
         } else {
             false
         };
@@ -431,50 +597,155 @@ pub fn split_experience_by_d2_gap_and_shift(items: &[PoolItem]) -> Vec<Vec<PoolI
     groups
 }
 
-const DELIVERABLE_MARKERS: &[&str] = &[
-    "submit",
+/// Bound runaway mega-blobs that have no 60m+ gap (e.g., dense 15-100 activity workdays
+/// or all-day sweeps). Pure solo computer sweeps (or computer-dominated sweeps carrying
+/// at most one uncorroborated world/meeting row) are dropped; interpersonal/world blobs
+/// over 14 non-media rows or 5.5h are recursively split using balanced gap/mode boundaries.
+fn bound_runaway_subgroup(items: Vec<PoolItem>, depth: u8) -> Vec<Vec<PoolItem>> {
+    if items.is_empty() {
+        return Vec::new();
+    }
+    let non_media: Vec<&PoolItem> = items
+        .iter()
+        .filter(|it| {
+            !matches!(
+                humanize_stream_label(&it.stream).as_str(),
+                "photo" | "screenshot"
+            )
+        })
+        .collect();
+    let non_media_n = non_media.len();
+    let computer_n = non_media
+        .iter()
+        .filter(|it| is_computer_activity(&it.stream, &it.activity))
+        .count();
+    let world_items: Vec<PoolItem> = non_media
+        .iter()
+        .filter(|it| is_world_or_social_type(&it.activity))
+        .map(|it| (*it).clone())
+        .collect();
+    let world_n = world_items.len();
+    let min_s = items.iter().map(|it| abs_seconds(it).0).min().unwrap_or(0);
+    let max_e = items.iter().map(|it| abs_seconds(it).1).max().unwrap_or(0);
+    let span_h = (max_e - min_s) as f64 / 3600.0;
+
+    let has_corroborated_humans = items.iter().any(|it| {
+        !it.corroborated_entity_ids.is_empty()
+            || it.has_unnamed_voice_attendees
+            || it.people.iter().any(|p| !p.ends_with('?'))
+    });
+    let has_human_or_world = has_corroborated_humans || world_n > 0;
+
+    // Drop runaway all-day pure computer/productivity sweeps outright.
+    if !has_human_or_world && (non_media_n > 10 || span_h > 4.0) {
+        return Vec::new();
+    }
+
+    // Trojan-horse guard: a computer-dominated sweep (>50% computer/messaging/email rows,
+    // >6 non-media rows) carrying at most 1 uncorroborated meeting/social row is a computer
+    // blob, not an interpersonal Experience. Keep only the isolated world row (if any) so
+    // D1 can judge it on its own merits.
+    if !has_corroborated_humans && non_media_n > 6 && computer_n * 2 > non_media_n && world_n <= 1 {
+        return if world_n == 1 {
+            vec![world_items]
+        } else {
+            Vec::new()
+        };
+    }
+
+    if (non_media_n <= 14 && span_h <= 5.5) || items.len() <= 2 || depth >= 5 {
+        return vec![items];
+    }
+
+    // Balanced split range prevents degenerate 1+(N-1) splits on dense days.
+    let min_idx = if items.len() >= 8 { 2 } else { 1 };
+    let max_idx = if items.len() >= 8 {
+        items.len() - 2
+    } else {
+        items.len() - 1
+    };
+
+    // Find best split index within [min_idx..=max_idx]: prefer largest internal gap >= 15m,
+    // else mode transition closest to midpoint, else midpoint.
+    let mut best_gap_idx: Option<(i64, usize)> = None;
+    let mut best_mode_idx: Option<usize> = None;
+    let mut running_end = abs_seconds(&items[0]).1;
+    let mid = items.len() / 2;
+    for idx in 1..items.len() {
+        let (cs, ce) = abs_seconds(&items[idx]);
+        let gap_s = cs - running_end;
+        if (min_idx..=max_idx).contains(&idx) {
+            if gap_s >= 15 * 60 && best_gap_idx.is_none_or(|(bg, _)| gap_s > bg) {
+                best_gap_idx = Some((gap_s, idx));
+            }
+            let pm = channel_mode(&items[idx - 1]);
+            let cm = channel_mode(&items[idx]);
+            if pm != "media"
+                && cm != "media"
+                && pm != cm
+                && best_mode_idx.is_none_or(|bi| idx.abs_diff(mid) < bi.abs_diff(mid))
+            {
+                best_mode_idx = Some(idx);
+            }
+        }
+        running_end = running_end.max(ce);
+    }
+
+    let split_at = best_gap_idx
+        .map(|(_, i)| i)
+        .or(best_mode_idx)
+        .unwrap_or(mid)
+        .clamp(min_idx, max_idx);
+
+    let mut left = items;
+    let right = left.split_off(split_at);
+    let mut out = bound_runaway_subgroup(left, depth + 1);
+    out.extend(bound_runaway_subgroup(right, depth + 1));
+    out
+}
+
+/// High-precision concrete deliverable / external submission / creative milestone markers.
+/// Deliberately excludes everyday routine tech/work vocabulary ("release", "launch",
+/// "performance", "architecture", "completed", "drafted", "wrote", "finished", "migration",
+/// "deploy", "merged", "proposal", "specification", "application") that fires on ordinary
+/// terminal, coding, and AI-chat sessions.
+const STRONG_MILESTONE_MARKERS: &[&str] = &[
     "submitted",
     "submission",
-    "proposal",
     "published",
-    "publish",
-    "shipped",
-    "shipping",
-    "release",
-    "released",
-    "merged",
-    "deploy",
-    "deployed",
-    "migration",
-    "migrated",
     "pitch deck",
     "investor deck",
     "deck review",
     "manuscript",
-    "drafted",
-    "chapter",
     "conference talk",
-    "presentation",
-    "completed",
-    "milestone",
-    "launch",
-    "launched",
-    "specification",
-    "article",
-    "essay",
     "blog post",
-    "announcement",
-    "contract",
-    "filing",
-    "application",
-    "deliverable",
-    "architecture",
-    "rehearsal",
-    "premiere",
-    "performance",
+    "grant application",
+    "permit package",
+    "watershed permit",
+    "audit dossier",
+    "confirmation receipt",
+    "board resolution",
     "scene draft",
-    "wrote",
-    "finished",
+    "finalized",
+    "premiere",
+];
+
+const PASSIVE_BROADCAST_MARKERS: &[&str] = &[
+    "commercial break",
+    "commercial breaks",
+    "sponsor ad",
+    "sponsor read",
+    "news anchor",
+    "news anchors",
+    "play-by-play",
+    "intermission analyst",
+    "intermission analysts",
+    "television broadcast",
+    "podcast host",
+    "podcast hosts",
+    "listener mailbag",
+    "sports panel",
+    "mid-roll sponsor",
 ];
 
 const ROUTINE_SOLO_MARKERS: &[&str] = &[
@@ -508,51 +779,44 @@ fn contains_phrase(haystack: &str, phrase: &str) -> bool {
         .any(|tok| tok == phrase)
 }
 
-/// Deterministic `D1` solo pre-gate: enforces a concrete deliverable/milestone bar
-/// for pure solo candidates (zero corroborated humans, zero social/meeting/outing
-/// activity signals) before Stage 1B.
+fn is_world_or_social_type(activity: &str) -> bool {
+    matches!(
+        activity.trim().to_lowercase().as_str(),
+        "social"
+            | "meeting"
+            | "call"
+            | "conversation"
+            | "outing"
+            | "errand"
+            | "meal"
+            | "dining"
+            | "travel"
+            | "rehearsal"
+            | "performance"
+    )
+}
+
+/// Deterministic `D1` quality pre-gate: enforces concrete substance bars for
+/// zero-attendee single-activity fragments, passive broadcasts, and solo computer/work
+/// milestones before Stage 1B.
 pub fn passes_d1_solo_pregate(
     items: &[PoolItem],
     category: &str,
     title_hint: &str,
     topic_anchor: &str,
 ) -> bool {
-    let has_human_participants = items.iter().any(|it| {
-        !it.corroborated_entity_ids.is_empty() || it.people.iter().any(|p| !p.ends_with('?'))
-    });
-    if has_human_participants {
-        return true;
+    if items.is_empty() {
+        return false;
     }
 
-    let has_world_or_social_activity = items.iter().any(|it| {
-        matches!(
-            it.activity.to_lowercase().as_str(),
-            "social"
-                | "meeting"
-                | "call"
-                | "conversation"
-                | "outing"
-                | "errand"
-                | "meal"
-                | "dining"
-                | "travel"
-                | "rehearsal"
-                | "performance"
-        )
-    });
-    if has_world_or_social_activity {
-        return true;
-    }
-
-    // Pure solo candidate: check duration, channel diversity, and deliverable markers.
     let total_acts = items.len();
     let total_segs: usize = items.iter().map(|it| it.segments.len()).sum();
     let total_dur: i64 = items.iter().map(|it| it.duration_min).sum();
-    let channels: BTreeSet<String> = items
-        .iter()
-        .map(|it| humanize_stream_label(&it.stream))
-        .collect();
     let has_media = items.iter().any(|it| it.has_media);
+    let has_corroborated_humans = items.iter().any(|it| {
+        !it.corroborated_entity_ids.is_empty() || it.people.iter().any(|p| !p.ends_with('?'))
+    });
+    let has_unnamed_voice = items.iter().any(|it| it.has_unnamed_voice_attendees);
 
     let mut corpus = format!("{title_hint} {topic_anchor}");
     for it in items {
@@ -567,45 +831,128 @@ pub fn passes_d1_solo_pregate(
     }
     let low = corpus.to_lowercase();
 
-    let has_deliverable = DELIVERABLE_MARKERS
+    // Reject obvious passive TV / radio / podcast broadcasts when no corroborated humans attended.
+    if !has_corroborated_humans
+        && (items.iter().all(|it| it.playback == Some(true))
+            || PASSIVE_BROADCAST_MARKERS
+                .iter()
+                .any(|marker| contains_phrase(&low, marker)))
+    {
+        return false;
+    }
+
+    // Verified corroborated/named humans: pass unless trivial 1-seg <= 3m passing remark.
+    if has_corroborated_humans {
+        if total_acts == 1 && total_segs <= 1 && total_dur <= 3 && !has_media {
+            return false;
+        }
+        return true;
+    }
+
+    // Verified multi-speaker acoustic attendance (Speaker N with role=attendee).
+    if has_unnamed_voice {
+        return total_dur >= 8 || total_acts >= 2 || total_segs >= 2;
+    }
+
+    // World/social/meeting activity types without resolved or multi-speaker attendees:
+    // enforce a real substance bar so 2-10m passing fragments and mobile blips don't pass.
+    // Never take this fast-path when Stage 1A itself classified a zero-attendee candidate as
+    // `solo_milestone` (catches solo/passive media mistyped upstream as `meeting`/`social`).
+    let world_items: Vec<&PoolItem> = items
+        .iter()
+        .filter(|it| is_world_or_social_type(&it.activity))
+        .collect();
+    if category != "solo_milestone" && !world_items.is_empty() {
+        if total_acts == 1 {
+            let only = world_items[0];
+            let ch = humanize_stream_label(&only.stream);
+            if matches!(ch.as_str(), "mobile" | "browser" | "screen" | "terminal")
+                && total_segs <= 2
+                && total_dur <= 12
+            {
+                return false;
+            }
+            if total_dur < 12 || (total_segs <= 2 && total_dur < 15 && !has_media) {
+                return false;
+            }
+            return true;
+        }
+        let non_media_n = items
+            .iter()
+            .filter(|it| {
+                !matches!(
+                    humanize_stream_label(&it.stream).as_str(),
+                    "photo" | "screenshot"
+                )
+            })
+            .count();
+        let computer_n = items
+            .iter()
+            .filter(|it| is_computer_activity(&it.stream, &it.activity))
+            .count();
+        let world_n = world_items.len();
+        let trojan_computer_blob = (computer_n >= 2 && world_n * 3 < non_media_n)
+            || (category == "solo_milestone" && computer_n > world_n);
+        if !trojan_computer_blob {
+            let world_dur: i64 = world_items.iter().map(|it| it.duration_min).sum();
+            let world_segs: usize = world_items.iter().map(|it| it.segments.len()).sum();
+            if world_dur >= 12 || world_segs >= 3 || has_media {
+                return true;
+            }
+        }
+        // Otherwise fall through to pure solo checks so a single uncorroborated social/meeting
+        // row cannot smuggle a computer/AI-chat/terminal blob past D1.
+    }
+
+    // Pure solo candidate: check duration, channel diversity, and high-precision milestone evidence.
+    let channels: BTreeSet<String> = items
+        .iter()
+        .map(|it| humanize_stream_label(&it.stream))
+        .collect();
+    let has_milestone = STRONG_MILESTONE_MARKERS
         .iter()
         .any(|marker| contains_phrase(&low, marker));
     let has_routine_only = ROUTINE_SOLO_MARKERS
         .iter()
         .any(|marker| contains_phrase(&low, marker));
 
-    // Tiny 1-segment micro-activities without a deliverable never clear the solo bar.
-    if total_acts == 1 && total_segs <= 1 && total_dur <= 5 && !has_deliverable {
+    if has_routine_only && !has_milestone {
         return false;
     }
 
-    // Pure computer/desk/terminal/browser solo work requires explicit deliverable evidence.
-    let pure_computer = items.iter().all(|it| {
-        matches!(
-            humanize_stream_label(&it.stream).as_str(),
-            "terminal" | "screen" | "browser" | "mobile"
-        )
-    });
-    if pure_computer {
-        if has_routine_only && !has_deliverable {
-            return false;
-        }
-        if has_deliverable {
-            return true;
-        }
-        return false;
+    // Pure or computer-dominated solo work:
+    // require a genuine multi-step, multi-channel sustained deliverable arc (>= 3 acts, >= 45m, >= 2 channels).
+    let computer_count = items
+        .iter()
+        .filter(|it| is_computer_activity(&it.stream, &it.activity))
+        .count();
+    let pure_or_dominated_computer =
+        computer_count == total_acts || (computer_count >= 2 && computer_count * 2 >= total_acts);
+    if pure_or_dominated_computer {
+        return total_acts >= 3 && total_dur >= 45 && channels.len() >= 2 && has_milestone;
     }
 
     // Outing/errand category with non-computer channels (e.g., audio/photo walk or errand).
-    if category == "outing_or_errand" && (total_dur >= 10 || total_acts >= 2 || has_media) {
-        return !has_routine_only || has_deliverable;
+    if category == "outing_or_errand" {
+        return total_dur >= 15 || (total_acts >= 2 && total_dur >= 10) || has_media;
     }
 
-    // Solo creative/writing/notes work: require deliverable marker OR multi-channel artifact arc.
-    if has_deliverable && !has_routine_only {
+    // Non-computer solo creative/writing/notes work (e.g., sustained writing sessions or talk submissions):
+    // block short 5-12m routine solo notes and solo-labeled passive media mistyped as meeting/social,
+    // while keeping sustained multi-activity creative arcs or >= 30m concrete milestones.
+    let has_creative_or_notes = items.iter().any(|it| {
+        matches!(
+            it.activity.to_lowercase().as_str(),
+            "writing" | "creative" | "art" | "music" | "notes" | "drafting"
+        ) || matches!(
+            humanize_stream_label(&it.stream).as_str(),
+            "notes" | "document"
+        )
+    });
+    if has_creative_or_notes && total_acts >= 2 && total_dur >= 20 {
         return true;
     }
-    if total_acts >= 2 && channels.len() >= 2 && !has_routine_only {
+    if total_dur >= 30 && has_milestone {
         return true;
     }
     false
@@ -765,8 +1112,13 @@ pub fn postprocess_stage1a_facet(
             }
         }
 
-        // Deterministic gap-and-shift splitter (>= 90m + shift, or > 135m hard cap)
-        let subgroups = split_experience_by_d2_gap_and_shift(&kept);
+        // Deterministic holistic gap-and-shift splitter (with cross-facet break awareness)
+        // followed by runaway mega-blob bounding.
+        let d2_groups = split_experience_by_d2_gap_and_shift_with_pool(&kept, Some(pool));
+        let mut subgroups: Vec<Vec<PoolItem>> = Vec::new();
+        for g in d2_groups {
+            subgroups.extend(bound_runaway_subgroup(g, 0));
+        }
         let was_split = subgroups.len() > 1;
         if was_split {
             audit.d2_splits += subgroups.len() - 1;
@@ -793,7 +1145,7 @@ pub fn postprocess_stage1a_facet(
                 derive_split_title_hint(&sg, &topic_anchor)
             };
 
-            // Deterministic solo-work milestone pre-gate
+            // Deterministic solo-work milestone & trivial-fragment pre-gate
             if !passes_d1_solo_pregate(&sg, &category, &effective_title, &topic_anchor) {
                 audit.d1_solo_dropped += 1;
                 continue;
@@ -842,6 +1194,29 @@ pub fn postprocess_stage1a_facet(
     (candidates, audit)
 }
 
+fn candidate_wall_span_abs(c: &DetectedCandidate) -> Option<(i64, i64)> {
+    if c.items.is_empty() {
+        return None;
+    }
+    let min_s = c.items.iter().map(|it| abs_seconds(it).0).min()?;
+    let max_e = c.items.iter().map(|it| abs_seconds(it).1).max()?;
+    Some((min_s, max_e.max(min_s)))
+}
+
+/// Return overlap percentage (0..100) relative to the shorter candidate when two
+/// cross-facet candidates overlap >= 10 minutes in wall-clock time.
+fn wall_time_overlap_pct(a: &DetectedCandidate, b: &DetectedCandidate) -> Option<usize> {
+    let (sa, ea) = candidate_wall_span_abs(a)?;
+    let (sb, eb) = candidate_wall_span_abs(b)?;
+    let ov_s = ea.min(eb) - sa.max(sb);
+    if ov_s < 10 * 60 {
+        return None;
+    }
+    let shorter = (ea - sa).min(eb - sb).max(60);
+    let pct = ((100 * ov_s) as f64 / shorter as f64).round() as usize;
+    (pct >= 50).then_some(pct.min(100))
+}
+
 /// Render Stage 1B cross-facet arbitration packet fitted generically to the 32k floor.
 pub fn render_stage1b_arbitration_packet(
     pool: &DayPool,
@@ -865,7 +1240,7 @@ pub fn render_stage1b_arbitration_packet(
         seg_sets.insert(cid, set);
     }
 
-    const TARGET_STAGE1B_PACKET_TOKENS: u32 = 5_500;
+    const TARGET_STAGE1B_PACKET_TOKENS: u32 = 7_500;
     let budget = compute_input_budget(max_output_tokens, LOCAL_MIN_CONTEXT_TOKENS)
         .saturating_sub(overhead_tokens)
         .clamp(2048, TARGET_STAGE1B_PACKET_TOKENS);
@@ -922,6 +1297,7 @@ pub fn render_stage1b_arbitration_packet(
             }
             let my_segs = seg_sets.get(cid).unwrap();
             let mut ov_notes = Vec::new();
+            let mut time_ov_notes = Vec::new();
             for other in candidates.iter() {
                 if other.cand_id == *cid || other.primary_facet == c.primary_facet {
                     continue;
@@ -935,13 +1311,23 @@ pub fn render_stage1b_arbitration_packet(
                         "{}({}: {} shared segs, {}%)",
                         other.cand_id, other.primary_facet, seg_ov, pct
                     ));
+                } else if let Some(tpct) = wall_time_overlap_pct(c, other) {
+                    time_ov_notes.push(format!(
+                        "{}({}: {}% time overlap)",
+                        other.cand_id, other.primary_facet, tpct
+                    ));
                 }
             }
-            let ov_str = if ov_notes.is_empty() {
-                String::new()
-            } else {
-                format!(" | SHARED_SEGS_WITH: {}", ov_notes.join(", "))
-            };
+            let mut ov_str = String::new();
+            if !ov_notes.is_empty() {
+                ov_str.push_str(&format!(" | SHARED_SEGS_WITH: {}", ov_notes.join(", ")));
+            }
+            if !time_ov_notes.is_empty() {
+                ov_str.push_str(&format!(
+                    " | TIME_OVERLAP_WITH: {}",
+                    time_ov_notes.join(", ")
+                ));
+            }
             let ppl_str = if ppl.is_empty() {
                 String::new()
             } else {
@@ -1014,16 +1400,17 @@ pub fn postprocess_stage1b_verdicts(
         })
         .collect();
 
-    let has_shared_cross_facet = |cid: &str, facet: &str| -> bool {
-        let Some(my) = seg_sets.get(cid) else {
+    let has_overlapping_cross_facet = |cand: &DetectedCandidate| -> bool {
+        let Some(my) = seg_sets.get(cand.cand_id.as_str()) else {
             return false;
         };
         candidates.iter().any(|other| {
-            other.cand_id != cid
-                && other.primary_facet != facet
-                && seg_sets
+            other.cand_id != cand.cand_id
+                && other.primary_facet != cand.primary_facet
+                && (seg_sets
                     .get(other.cand_id.as_str())
                     .is_some_and(|os| my.intersection(os).next().is_some())
+                    || wall_time_overlap_pct(cand, other).is_some())
         })
     };
 
@@ -1049,11 +1436,12 @@ pub fn postprocess_stage1b_verdicts(
         }
     }
 
-    // Safety guard #1: never drop as cross-facet duplicate when no shared segments exist.
+    // Safety guard #1: never drop as cross-facet duplicate when neither shared segments
+    // nor >= 50% (>= 10m) wall-clock overlap exists with another facet's candidate.
     for c in candidates {
         if let Some((dec, dup_of)) = decisions.get_mut(&c.cand_id)
             && dec == "drop_duplicate_cross_facet"
-            && !has_shared_cross_facet(&c.cand_id, &c.primary_facet)
+            && !has_overlapping_cross_facet(c)
         {
             *dec = "keep".to_owned();
             *dup_of = None;
@@ -1132,7 +1520,8 @@ pub fn postprocess_stage1b_verdicts(
             }
             let ov = cur.intersection(prev).count();
             let unique = cur.difference(prev).count();
-            (ov as f64 / cur.len() as f64) >= 0.60 && unique < 2
+            let ratio = ov as f64 / cur.len() as f64;
+            (ratio >= 0.60 && unique <= 2) || ratio >= 0.75
         });
         if suppressed {
             audit.suppressed_a1_backstop += 1;
@@ -1616,6 +2005,7 @@ mod tests {
             cross_facet_twins: Vec::new(),
             people: people.iter().map(|s| (*s).to_owned()).collect(),
             corroborated_entity_ids: people.iter().map(|s| (*s).to_lowercase()).collect(),
+            has_unnamed_voice_attendees: false,
             location_hints: Vec::new(),
             topics: Vec::new(),
             description: desc.to_owned(),
@@ -1712,5 +2102,187 @@ mod tests {
         );
         let groups = split_experience_by_d2_gap_and_shift(&[part1, part2]);
         assert_eq!(groups.len(), 1);
+    }
+
+    #[test]
+    fn d1_drops_generic_dev_words_and_short_zero_attendee_social_fragments() {
+        let ai_chat = vec![sample_item(
+            "WO01",
+            "work",
+            "tmux",
+            "ai_conversation",
+            10 * 3600,
+            10 * 3600 + 1800,
+            vec![],
+            "Completed architecture release performance migration checks.",
+        )];
+        assert!(!passes_d1_solo_pregate(
+            &ai_chat,
+            "solo_milestone",
+            "Architecture release check",
+            "release migration"
+        ));
+
+        let short_social = vec![sample_item(
+            "PE01",
+            "personal",
+            "watch-audio",
+            "social",
+            12 * 3600,
+            12 * 3600 + 300,
+            vec![],
+            "Quick five-minute passing remark about parking.",
+        )];
+        assert!(!passes_d1_solo_pregate(
+            &short_social,
+            "social_gathering",
+            "Parking remark",
+            "parking"
+        ));
+
+        let mut multi_spk = sample_item(
+            "PE02",
+            "personal",
+            "watch-audio",
+            "social",
+            18 * 3600,
+            18 * 3600 + 600,
+            vec![],
+            "Quartet rehearsal run-through.",
+        );
+        multi_spk.has_unnamed_voice_attendees = true;
+        assert!(passes_d1_solo_pregate(
+            &[multi_spk],
+            "social_gathering",
+            "Quartet rehearsal",
+            "rehearsal"
+        ));
+    }
+
+    #[test]
+    fn d2_splits_across_intervening_other_facet_activity() {
+        let breakfast = sample_item(
+            "HO01",
+            "household",
+            "talk",
+            "social",
+            7 * 3600 + 30 * 60,
+            8 * 3600 + 15 * 60,
+            vec!["Alice"],
+            "Morning breakfast at home.",
+        );
+        let return_home = sample_item(
+            "HO02",
+            "household",
+            "talk",
+            "social",
+            10 * 3600 + 15 * 60, // 120m gap, same person & mode
+            10 * 3600 + 45 * 60,
+            vec!["Alice"],
+            "Late morning return home.",
+        );
+        let rehearsal = sample_item(
+            "CO01",
+            "company",
+            "talk",
+            "rehearsal",
+            8 * 3600 + 30 * 60,
+            9 * 3600 + 50 * 60,
+            vec!["Burbage"],
+            "Playhouse rehearsal across town.",
+        );
+        let pool = DayPool {
+            day: "20260304".to_owned(),
+            prev_day: "20260303".to_owned(),
+            owner: super::super::prefilter::OwnerIdentity {
+                full_name: "Alex Rivera".to_owned(),
+                preferred: "Alex".to_owned(),
+                entity_id: "alex".to_owned(),
+                aliases: vec!["alex".to_owned()],
+            },
+            facets: BTreeMap::new(),
+            facet_prefixes: BTreeMap::new(),
+            items: vec![breakfast.clone(), rehearsal, return_home.clone()],
+            excluded_keys: BTreeSet::new(),
+            open_prev_experiences: Vec::new(),
+        };
+        let groups =
+            split_experience_by_d2_gap_and_shift_with_pool(&[breakfast, return_home], Some(&pool));
+        assert_eq!(groups.len(), 2);
+    }
+
+    #[test]
+    fn bound_runaway_drops_pure_computer_sweep_and_splits_dense_social() {
+        let comp_blob: Vec<PoolItem> = (0..15)
+            .map(|i| {
+                sample_item(
+                    &format!("W{i:02}"),
+                    "work",
+                    "",
+                    "terminal",
+                    8 * 3600 + i * 900,
+                    8 * 3600 + i * 900 + 600,
+                    vec![],
+                    "Terminal work",
+                )
+            })
+            .collect();
+        assert!(bound_runaway_subgroup(comp_blob, 0).is_empty());
+
+        let social_blob: Vec<PoolItem> = (0..18)
+            .map(|i| {
+                let extra_gap = if i >= 9 { 1800 } else { 0 };
+                sample_item(
+                    &format!("S{i:02}"),
+                    "family",
+                    "watch-audio",
+                    "social",
+                    10 * 3600 + i * 900 + extra_gap,
+                    10 * 3600 + i * 900 + extra_gap + 600,
+                    vec!["Maya"],
+                    "Gathering",
+                )
+            })
+            .collect();
+        let bounded = bound_runaway_subgroup(social_blob, 0);
+        assert_eq!(bounded.len(), 2);
+        assert!(bounded.iter().all(|g| g.len() <= 14));
+    }
+
+    #[test]
+    fn trojan_horse_computer_blob_with_one_uncorroborated_meeting_is_blocked() {
+        let mut items: Vec<PoolItem> = (0..10)
+            .map(|i| {
+                sample_item(
+                    &format!("W{i:02}"),
+                    "work",
+                    "",
+                    "productivity",
+                    9 * 3600 + i * 600,
+                    9 * 3600 + i * 600 + 300,
+                    vec![],
+                    "Routine productivity log",
+                )
+            })
+            .collect();
+        items.push(sample_item(
+            "W10",
+            "work",
+            "",
+            "meeting",
+            10 * 3600,
+            10 * 3600 + 600,
+            vec![],
+            "Short uncorroborated meeting row",
+        ));
+        let bounded = bound_runaway_subgroup(items.clone(), 0);
+        assert_eq!(bounded.len(), 1);
+        assert_eq!(bounded[0].len(), 1);
+        assert!(!passes_d1_solo_pregate(
+            &items,
+            "solo_milestone",
+            "Productivity sweep",
+            "work sweep"
+        ));
     }
 }

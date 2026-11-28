@@ -25,6 +25,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- daily experiences now separate distinct parts of a busy day more cleanly, leave out routine solo computer work and background TV or podcasts more often, and keep unrelated screen text out of a conversation's summary.
 - connected agents now receive updated instructions for journal links on calendar results and calendar search filters, earliest and latest day spans in grouped activity summaries and week or date-range people summaries, and checking both person notes and past-year calendar entries for birthdays and recurring dates.
 - if you erase a folder segment that brought in a PDF, an identical copy of that PDF stays out when you add another folder. a revised PDF can still come in.
 
@@ -34,6 +35,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on busy days with many activities, your journal now finishes writing experience summaries instead of stopping early on long stretches, avoids overlapping duplicate experiences in the same facet, and keeps summaries in third person with cleaner links back to their source recordings and photos.
 - changing the daily maintenance time in settings → storage now takes effect right away, so restarting your journal right after a change no longer runs daily tasks early.
 - when a connected agent without body permission searches a large journal for a common word, your journal no longer pauses for several seconds before returning results.
 - exporting your journal no longer stops when the journal folder contains symbolic links. old helper links created by earlier versions of solstone are left out automatically, any other symbolic links are skipped without being followed, and `solstone journal archive export` notes which ones were skipped.

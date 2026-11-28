@@ -166,6 +166,8 @@ pub struct PoolItem {
     pub cross_facet_twins: Vec<String>,
     pub people: Vec<String>,
     pub corroborated_entity_ids: Vec<String>,
+    #[serde(default)]
+    pub has_unnamed_voice_attendees: bool,
     pub location_hints: Vec<String>,
     pub topics: Vec<String>,
     pub description: String,
@@ -271,6 +273,33 @@ pub fn is_live_audio_or_call(stream: &str, activity_type: &str) -> bool {
         || matches!(al.as_str(), "meeting" | "call" | "conversation")
 }
 
+/// Return whether an activity is a computer/desk/AI-chat/coding/browser/email workflow,
+/// checking BOTH stream label and activity type so legacy empty-stream (`""`) or unknown
+/// desktop device slugs never bypass computer classification.
+pub fn is_computer_activity(stream: &str, activity_type: &str) -> bool {
+    let ch = humanize_stream_label(stream);
+    if matches!(ch.as_str(), "terminal" | "screen" | "browser" | "mobile") {
+        return true;
+    }
+    let al = activity_type.trim().to_lowercase();
+    if matches!(
+        al.as_str(),
+        "terminal"
+            | "coding"
+            | "ai_conversation"
+            | "productivity"
+            | "browsing"
+            | "email"
+            | "messaging"
+            | "reading"
+            | "planning"
+    ) {
+        return true;
+    }
+    // Non-audio empty/unknown stream with writing/notes is still desk work when not social/outing.
+    false
+}
+
 /// Return `day - 1` as `YYYYMMDD`.
 pub fn prev_day_key(day: &str) -> Option<String> {
     let parsed = solstone_core_time::parse_day(day)?;
@@ -305,9 +334,11 @@ pub fn parse_seg_bounds(seg: &str) -> Option<(i64, i64)> {
 }
 
 /// Compute `(min_start_secs, max_end_secs)` for an activity's segments, handling
-/// within-activity midnight wraps (e.g., `23:55` -> `00:05`).
+/// within-activity midnight wraps (e.g., `23:55` -> `00:05`) AND guarding against
+/// sparse mixed-timezone corrupted spans (e.g., two 5-minute segments 6 hours apart
+/// in one legacy row that would otherwise create fake 6h spans and negative overlaps).
 pub fn activity_segments_bounds(segments: &[String]) -> Option<(i64, i64)> {
-    let pairs: Vec<(i64, i64)> = segments
+    let mut pairs: Vec<(i64, i64)> = segments
         .iter()
         .filter_map(|s| parse_seg_bounds(s))
         .collect();
@@ -317,19 +348,45 @@ pub fn activity_segments_bounds(segments: &[String]) -> Option<(i64, i64)> {
     let has_late = pairs.iter().any(|(s, _)| *s >= 20 * 3600);
     let has_early = pairs.iter().any(|(s, _)| *s < 4 * 3600);
     if has_late && has_early {
-        let mut min_s = i64::MAX;
-        let mut max_e = i64::MIN;
-        for (s, e) in pairs {
-            let ns = if s < 4 * 3600 { s + 86_400 } else { s };
-            let ne = if s < 4 * 3600 { e + 86_400 } else { e };
-            min_s = min_s.min(ns);
-            max_e = max_e.max(ne);
+        for (s, e) in &mut pairs {
+            if *s < 4 * 3600 {
+                *s += 86_400;
+                *e += 86_400;
+            }
         }
-        return Some((min_s, max_e));
     }
-    let min_s = pairs.iter().map(|(s, _)| *s).min()?;
-    let max_e = pairs.iter().map(|(_, e)| *e).max()?;
-    Some((min_s, max_e))
+    pairs.sort_by_key(|&(s, e)| (s, e));
+    let raw_min = pairs.first()?.0;
+    let raw_max = pairs.iter().map(|(_, e)| *e).max()?;
+    let raw_span = raw_max - raw_min;
+    let total_dur: i64 = pairs.iter().map(|(s, e)| (e - s).max(60)).sum();
+
+    // Detect pathological sparse mixed-timezone spans: few segments spanning > 3h with
+    // huge internal voids (> 4x actual segment duration and at least one >= 150m void).
+    if pairs.len() <= 8 && raw_span > 3 * 3600 && raw_span > total_dur * 4 {
+        let mut clusters: Vec<Vec<(i64, i64)>> = vec![vec![pairs[0]]];
+        let mut cur_end = pairs[0].1;
+        for &(s, e) in &pairs[1..] {
+            if s - cur_end >= 150 * 60 {
+                clusters.push(vec![(s, e)]);
+                cur_end = e;
+            } else {
+                clusters.last_mut().unwrap().push((s, e));
+                cur_end = cur_end.max(e);
+            }
+        }
+        if clusters.len() > 1 {
+            // Keep the largest coherent cluster (ties broken by latest cluster, which reflects local time in UTC-offset rows).
+            let best = clusters
+                .into_iter()
+                .max_by_key(|c| (c.len(), c.first().map_or(0, |(s, _)| *s)))
+                .unwrap();
+            let min_s = best.iter().map(|(s, _)| *s).min()?;
+            let max_e = best.iter().map(|(_, e)| *e).max()?;
+            return Some((min_s, max_e));
+        }
+    }
+    Some((raw_min, raw_max))
 }
 
 /// Bounded segment-level artifacts read from a live chronicle segment directory.
@@ -1158,6 +1215,7 @@ pub fn load_day_multi_facet_pool(
             extract_row_fallback_summary(journal, &cand.row, &cand.day, &cand.facet, 260);
 
         let mut people_labels = Vec::new();
+        let mut has_unnamed_voice_attendees = false;
         if let Some(parts) = cand.row.get("participation").and_then(Value::as_array) {
             for pt in parts {
                 let Some(obj) = pt.as_object() else {
@@ -1174,11 +1232,16 @@ pub fn load_day_multi_facet_pool(
                     .and_then(Value::as_str)
                     .unwrap_or("")
                     .to_lowercase();
-                if nm.is_empty()
-                    || owner.is_owner(eid, nm)
-                    || is_speaker_or_unknown_name(nm)
-                    || !matches!(role.as_str(), "attendee" | "corresponded" | "heard")
-                {
+                if nm.is_empty() || owner.is_owner(eid, nm) {
+                    continue;
+                }
+                if is_speaker_or_unknown_name(nm) {
+                    if role == "attendee" {
+                        has_unnamed_voice_attendees = true;
+                    }
+                    continue;
+                }
+                if !matches!(role.as_str(), "attendee" | "corresponded" | "heard") {
                     continue;
                 }
                 let tag = if persons.resolve_person(journal, eid).is_some() {
@@ -1237,6 +1300,7 @@ pub fn load_day_multi_facet_pool(
             cross_facet_twins: other_facets.into_iter().collect(),
             people: people_labels,
             corroborated_entity_ids,
+            has_unnamed_voice_attendees,
             location_hints: extract_location_hints(&cand.row),
             topics: topics.into_iter().take(5).collect(),
             description,
@@ -1310,5 +1374,22 @@ mod tests {
         assert_eq!(humanize_stream_label("tmux"), "terminal");
         assert_eq!(humanize_stream_label("watch-audio"), "audio");
         assert_eq!(humanize_stream_label("ios_mobile"), "mobile");
+    }
+
+    #[test]
+    fn segments_bounds_clusters_sparse_mixed_timezone_outlier() {
+        // Two 5-minute segments separated by a 6-hour legacy UTC/local gap.
+        let segs = vec!["015400_300".to_owned(), "075000_300".to_owned()];
+        let (s, e) = activity_segments_bounds(&segs).expect("bounds");
+        assert_eq!(e - s, 300);
+        assert_eq!(s, 7 * 3600 + 50 * 60);
+    }
+
+    #[test]
+    fn computer_activity_classifies_legacy_empty_stream_by_activity_type() {
+        assert!(is_computer_activity("", "terminal"));
+        assert!(is_computer_activity("", "ai_conversation"));
+        assert!(is_computer_activity("device_2", "productivity"));
+        assert!(!is_computer_activity("watch-audio", "social"));
     }
 }

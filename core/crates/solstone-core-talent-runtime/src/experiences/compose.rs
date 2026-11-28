@@ -96,6 +96,11 @@ fn re_raw_stream_token() -> &'static Regex {
     })
 }
 
+fn re_generic_owner_label() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"(?i)\b(the\s+user|the\s+owner|this\s+person)\b").unwrap())
+}
+
 /// Remove text inside double quotes (ASCII and smart quotes) before checking pronouns.
 pub fn strip_quoted_spans(text: &str) -> String {
     let pass1 = re_quoted_ascii().replace_all(text, "\"\"");
@@ -111,6 +116,8 @@ pub struct ProseViolations {
     pub verbatim_dump: Vec<String>,
     pub sensitive_leak: Vec<String>,
     pub raw_stream_tokens: Vec<String>,
+    #[serde(default)]
+    pub generic_owner_labels: Vec<String>,
 }
 
 /// Run deterministic hard checks over third-person Experience prose.
@@ -139,6 +146,10 @@ pub fn inspect_prose_violations(text: &str) -> ProseViolations {
             .collect(),
         raw_stream_tokens: re_raw_stream_token()
             .find_iter(text)
+            .map(|m| m.as_str().to_owned())
+            .collect(),
+        generic_owner_labels: re_generic_owner_label()
+            .find_iter(&unquoted)
             .map(|m| m.as_str().to_owned())
             .collect(),
     }
@@ -392,8 +403,13 @@ pub fn build_composer_packet(
         }
         topics.truncate(8);
 
+        let seg_stream = if stream.is_empty() {
+            "audio"
+        } else {
+            stream.as_str()
+        };
         for s in &segs {
-            valid_seg_refs.insert(format!("{day}/{stream}/{s}"));
+            valid_seg_refs.insert(format!("{day}/{seg_stream}/{s}"));
         }
 
         // Uniform stride up to 16 segments preserving first and last.
@@ -413,7 +429,7 @@ pub fn build_composer_packet(
         let mut media_items = Vec::new();
         for si in inspect_indices {
             let s = &segs[si];
-            let sref = format!("{day}/{stream}/{s}");
+            let sref = format!("{day}/{seg_stream}/{s}");
             let art = read_segment_artifacts(journal, &day, &stream, s, &eff_facet);
             let Some((ss, se)) = parse_seg_bounds(s) else {
                 continue;
@@ -574,6 +590,97 @@ pub fn build_composer_packet(
     })
 }
 
+fn substantive_words(text: &str) -> BTreeSet<String> {
+    text.split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|w| w.len() >= 4)
+        .map(str::to_lowercase)
+        .filter(|w| {
+            !matches!(
+                w.as_str(),
+                "that"
+                    | "this"
+                    | "with"
+                    | "from"
+                    | "into"
+                    | "have"
+                    | "were"
+                    | "been"
+                    | "they"
+                    | "them"
+                    | "their"
+                    | "then"
+                    | "than"
+                    | "about"
+                    | "after"
+                    | "before"
+                    | "while"
+                    | "during"
+                    | "when"
+                    | "where"
+                    | "which"
+                    | "would"
+                    | "could"
+                    | "should"
+                    | "there"
+                    | "here"
+                    | "some"
+                    | "more"
+                    | "also"
+                    | "just"
+                    | "only"
+                    | "over"
+                    | "under"
+            )
+        })
+        .collect()
+}
+
+/// Filter out concurrent desktop/screen/terminal rows that share fewer than 2 substantive
+/// words with the live audio/call ground truth in the same Experience so unrelated desktop
+/// text never enters the composer prompt to bleed into the narrative.
+fn filter_unrelated_secondary_screen(
+    act_entries: &[ComposerActivityEntry],
+) -> Vec<ComposerActivityEntry> {
+    let live_audio_words: BTreeSet<String> = act_entries
+        .iter()
+        .filter(|ae| {
+            !ae.secondary_screen_context && is_live_audio_or_call(&ae.stream, &ae.activity)
+        })
+        .flat_map(|ae| {
+            let mut txt = format!("{} {}", ae.description, ae.story_or_fallback);
+            for t in &ae.topics {
+                txt.push(' ');
+                txt.push_str(t);
+            }
+            substantive_words(&txt)
+        })
+        .collect();
+    if live_audio_words.is_empty() {
+        return act_entries.to_vec();
+    }
+    let kept: Vec<ComposerActivityEntry> = act_entries
+        .iter()
+        .filter(|ae| {
+            if !ae.secondary_screen_context {
+                return true;
+            }
+            let mut txt = format!("{} {}", ae.description, ae.story_or_fallback);
+            for t in &ae.topics {
+                txt.push(' ');
+                txt.push_str(t);
+            }
+            let screen_words = substantive_words(&txt);
+            screen_words.intersection(&live_audio_words).count() >= 2
+        })
+        .cloned()
+        .collect();
+    if kept.is_empty() {
+        act_entries.to_vec()
+    } else {
+        kept
+    }
+}
+
 fn render_composer_packet_fitted(
     owner: &OwnerIdentity,
     primary_facet: &str,
@@ -581,6 +688,8 @@ fn render_composer_packet_fitted(
     act_entries: &[ComposerActivityEntry],
     budget_tokens: u32,
 ) -> String {
+    let visible_entries = filter_unrelated_secondary_screen(act_entries);
+    let act_entries = &visible_entries;
     let anchor_start = act_entries
         .first()
         .map(|a| format!("{} {}", format_iso_day(&a.day), a.start_hm))
@@ -696,11 +805,16 @@ fn render_composer_packet_fitted(
                     ));
                 }
             } else {
+                let seg_stream = if ae.stream.is_empty() {
+                    "audio"
+                } else {
+                    ae.stream.as_str()
+                };
                 let exact_srefs: Vec<String> = ae
                     .segments
                     .iter()
                     .take(16)
-                    .map(|s| format!("{}/{}/{}", ae.day, ae.stream, s))
+                    .map(|s| format!("{}/{}/{}", ae.day, seg_stream, s))
                     .collect();
                 lines.push(format!("  valid segment_refs: {}", exact_srefs.join(", ")));
             }
@@ -1010,8 +1124,13 @@ pub fn postprocess_compose_output(
                         (parts.next(), parts.next(), parts.next())
                     {
                         for ae in &packet.act_entries {
+                            let eff_stream = if ae.stream.is_empty() {
+                                "audio"
+                            } else {
+                                ae.stream.as_str()
+                            };
                             if ae.day == day
-                                && ae.stream == stream
+                                && (ae.stream == stream || eff_stream == stream)
                                 && ae.segments.iter().any(|s| s == seg)
                             {
                                 let key = (
@@ -1076,7 +1195,71 @@ pub fn postprocess_compose_output(
         }
     }
 
+    // Deterministically re-anchor mis-timed media_refs to the chronologically matching moment
+    // and deduplicate media_refs across moments.
+    if clean_moments.len() > 1 {
+        let moment_bounds: Vec<Option<(i64, i64)>> = clean_moments
+            .iter()
+            .map(|m| {
+                let s = parse_wall_minutes(&m.started_at)?;
+                let e = parse_wall_minutes(&m.ended_at).unwrap_or(s);
+                Some((s, e.max(s)))
+            })
+            .collect();
+        let mut assignments: Vec<Vec<String>> = vec![Vec::new(); clean_moments.len()];
+        let mut seen_media: BTreeSet<String> = BTreeSet::new();
+        for (m_idx, m) in clean_moments.iter().enumerate() {
+            for mr in &m.media_refs {
+                if !seen_media.insert(mr.clone()) {
+                    continue;
+                }
+                let mut target_idx = m_idx;
+                let mut parts = mr.split('/');
+                if let (Some(day), Some(_stream), Some(seg)) =
+                    (parts.next(), parts.next(), parts.next())
+                    && let Some((ss, _)) = parse_seg_bounds(seg)
+                    && let Some(mr_min) = day_secs_to_wall_minutes(day, ss)
+                {
+                    let dist = |idx: usize| -> i64 {
+                        match moment_bounds[idx] {
+                            Some((s, _)) if mr_min < s => s - mr_min,
+                            Some((_, e)) if mr_min > e => mr_min - e,
+                            Some(_) => 0,
+                            None => i64::MAX / 4,
+                        }
+                    };
+                    let cur_d = dist(m_idx);
+                    if cur_d > 10
+                        && let Some((best_i, best_d)) = (0..clean_moments.len())
+                            .map(|i| (i, dist(i)))
+                            .min_by_key(|&(_, d)| d)
+                        && (best_d == 0 || best_d + 15 <= cur_d)
+                    {
+                        target_idx = best_i;
+                    }
+                }
+                assignments[target_idx].push(mr.clone());
+            }
+        }
+        for (m, assigned) in clean_moments.iter_mut().zip(assignments) {
+            m.media_refs = assigned;
+        }
+    }
+
     let joined = all_prose.join("\n");
+
+    // Deterministically recall corroborated Person entity_ids explicitly named in composed prose
+    // (owner already excluded from packet.corroborated_people).
+    let joined_low = joined.to_lowercase();
+    for cp in &packet.corroborated_people {
+        if clean_people.iter().any(|e| e == &cp.entity_id) {
+            continue;
+        }
+        let full_low = cp.name.trim().to_lowercase();
+        if full_low.len() >= 3 && joined_low.contains(&full_low) {
+            clean_people.push(cp.entity_id.clone());
+        }
+    }
     let violations = inspect_prose_violations(&joined);
     let dup_title = title_duplicates_summary_opening(&title, &summary);
 
@@ -1122,6 +1305,23 @@ pub fn postprocess_compose_output(
             uniq.into_iter().collect::<Vec<_>>().join(", ")
         ));
     }
+    if !violations.generic_owner_labels.is_empty() {
+        let uniq: BTreeSet<&str> = violations
+            .generic_owner_labels
+            .iter()
+            .map(String::as_str)
+            .collect();
+        retry_reasons.push(format!(
+            "generic owner label instead of owner name: {}",
+            uniq.into_iter().collect::<Vec<_>>().join(", ")
+        ));
+    }
+    if clean_moments.len() > 5 {
+        retry_reasons.push(format!(
+            "too many moments ({}; maximum allowed is 5 chronological stages)",
+            clean_moments.len()
+        ));
+    }
     if dup_title {
         retry_reasons.push("title repeats summary opening sentence".to_owned());
     }
@@ -1146,28 +1346,146 @@ pub fn postprocess_compose_output(
 /// Build a concise 1-shot corrective retry instruction when post-hooks fire.
 pub fn build_corrective_retry_suffix(audit: &ComposeAudit, owner_preferred: &str) -> String {
     format!(
-        "\n\nCORRECTION REQUIRED — your previous JSON draft violated mandatory rules:\n- {}\n\nRegenerate the complete JSON object fixing every issue above. Write strictly in third person using '{}' (no unquoted you/your/I/my/we/our), no Speaker N labels, no verbatim '>' transcript dumps, no raw internal stream names (use natural words like notes/photo/terminal/screenshot), no sensitive codes/addresses/order IDs, and ensure `title` is a short heading distinct from `summary`'s opening sentence.",
+        "\n\nCORRECTION REQUIRED — your previous JSON draft violated mandatory rules:\n- {}\n\nRegenerate the complete JSON object fixing every issue above. Write strictly in third person using '{}' (no unquoted you/your/I/my/we/our and never 'the user'/'the owner'), no Speaker N labels, no verbatim '>' transcript dumps, no raw internal stream names (use natural words like notes/photo/terminal/screenshot), no sensitive codes/addresses/order IDs, keep `moments` to 1-5 chronological stages (max 6 key segment_refs per moment), and ensure `title` is a short heading distinct from `summary`'s opening sentence.",
         audit.retry_reasons.join("\n- "),
         owner_preferred
     )
 }
 
-/// Final safe deterministic repair applied ONLY if a 1-shot retry still leaves
-/// mechanical leaks (raw internal channel tokens, sensitive patterns, or
-/// literal `Speaker N`).
+fn coalesce_moments_to_max(moments: &mut Vec<ExperienceMoment>, max_moments: usize) {
+    while moments.len() > max_moments && moments.len() >= 2 {
+        // Merge the two shortest adjacent moments to preserve major chronological anchors.
+        let mut merge_idx = 0usize;
+        let mut best_len = usize::MAX;
+        for i in 0..(moments.len() - 1) {
+            let combined = moments[i].summary.len() + moments[i + 1].summary.len();
+            if combined < best_len {
+                best_len = combined;
+                merge_idx = i;
+            }
+        }
+        let next = moments.remove(merge_idx + 1);
+        let cur = &mut moments[merge_idx];
+        if next.ended_at > cur.ended_at {
+            cur.ended_at = next.ended_at;
+        }
+        if !next.summary.is_empty() && !cur.summary.contains(&next.summary) {
+            cur.summary = truncate_chars(&format!("{} {}", cur.summary, next.summary), 360);
+        }
+        for ar in next.activity_refs {
+            if !cur.activity_refs.contains(&ar) {
+                cur.activity_refs.push(ar);
+            }
+        }
+        for sr in next.segment_refs {
+            if !cur.segment_refs.contains(&sr) {
+                cur.segment_refs.push(sr);
+            }
+        }
+        for mr in next.media_refs {
+            if !cur.media_refs.contains(&mr) {
+                cur.media_refs.push(mr);
+            }
+        }
+    }
+    for (idx, m) in moments.iter_mut().enumerate() {
+        m.id = format!("m{}", idx + 1);
+    }
+}
+
+/// Replace generic owner labels and unquoted 2nd-person pronouns outside ASCII or curly double quotes.
+fn repair_unquoted_owner_voice(input: &str, owner_preferred: &str) -> String {
+    if owner_preferred.trim().is_empty() {
+        return input.to_owned();
+    }
+    static RE_YOUR: OnceLock<Regex> = OnceLock::new();
+    static RE_YOU: OnceLock<Regex> = OnceLock::new();
+    let re_your = RE_YOUR.get_or_init(|| Regex::new(r"(?i)\byour\b").unwrap());
+    let re_you = RE_YOU.get_or_init(|| Regex::new(r"(?i)\byou\b").unwrap());
+    let owner_poss = format!("{owner_preferred}'s");
+
+    let replace_chunk = |chunk: &str| -> String {
+        let p1 = re_generic_owner_label().replace_all(chunk, owner_preferred);
+        let p2 = re_your.replace_all(&p1, owner_poss.as_str());
+        re_you.replace_all(&p2, owner_preferred).into_owned()
+    };
+
+    let mut out = String::with_capacity(input.len() + 16);
+    let mut seg_start = 0usize;
+    let mut in_ascii_quote = false;
+    let mut curly_depth: usize = 0;
+
+    for (idx, ch) in input.char_indices() {
+        match ch {
+            '"' => {
+                if !in_ascii_quote && curly_depth == 0 {
+                    out.push_str(&replace_chunk(&input[seg_start..idx]));
+                } else {
+                    out.push_str(&input[seg_start..idx]);
+                }
+                out.push('"');
+                in_ascii_quote = !in_ascii_quote;
+                seg_start = idx + ch.len_utf8();
+            }
+            '\u{201c}' => {
+                if !in_ascii_quote && curly_depth == 0 {
+                    out.push_str(&replace_chunk(&input[seg_start..idx]));
+                    out.push(ch);
+                    seg_start = idx + ch.len_utf8();
+                }
+                curly_depth += 1;
+            }
+            '\u{201d}' if curly_depth > 0 => {
+                curly_depth -= 1;
+                if !in_ascii_quote && curly_depth == 0 {
+                    out.push_str(&input[seg_start..idx]);
+                    out.push(ch);
+                    seg_start = idx + ch.len_utf8();
+                }
+            }
+            _ => {}
+        }
+    }
+    if seg_start < input.len() {
+        if !in_ascii_quote && curly_depth == 0 {
+            out.push_str(&replace_chunk(&input[seg_start..]));
+        } else {
+            out.push_str(&input[seg_start..]);
+        }
+    }
+    out
+}
+
+/// Final safe deterministic repair applied ONLY if a 1-shot retry (or single-shot commit)
+/// still leaves mechanical leaks (raw internal channel tokens, sensitive patterns,
+/// literal `Speaker N`, generic owner labels, unquoted 2nd-person pronouns, or >5 moments).
 pub fn apply_deterministic_repair(composed: &mut ComposedExperienceUpdate) {
+    apply_deterministic_repair_for_owner(composed, "");
+}
+
+/// Owner-aware variant of [`apply_deterministic_repair`] that also replaces generic
+/// `"the user"` / `"the owner"` labels and unquoted 2nd-person pronouns with `owner_preferred`,
+/// and enforces the `<= 5` moments ceiling.
+pub fn apply_deterministic_repair_for_owner(
+    composed: &mut ComposedExperienceUpdate,
+    owner_preferred: &str,
+) {
     let clean_text = |input: &str| -> String {
         let s1 = re_credential_or_sensitive().replace_all(input, "[redacted]");
         let s2 = re_speaker_literal().replace_all(&s1, "an attendee");
         let s3 = re_raw_stream_token().replace_all(&s2, |caps: &regex::Captures<'_>| {
             humanize_stream_label(&caps[1])
         });
-        collapse_whitespace(&s3)
+        let s4 = repair_unquoted_owner_voice(&s3, owner_preferred);
+        collapse_whitespace(&s4)
     };
     composed.title = clean_text(&composed.title);
     composed.summary = clean_text(&composed.summary);
     for m in &mut composed.moments {
         m.summary = clean_text(&m.summary);
+    }
+    if composed.moments.len() > 5 {
+        coalesce_moments_to_max(&mut composed.moments, 5);
     }
     if title_duplicates_summary_opening(&composed.title, &composed.summary) {
         let words: Vec<&str> = composed.title.split_whitespace().take(6).collect();
@@ -1251,7 +1569,7 @@ pub fn build_compose(
         .get("max_output_tokens")
         .and_then(Value::as_u64)
         .and_then(|v| u32::try_from(v).ok())
-        .unwrap_or(2048);
+        .unwrap_or(4096);
     let overhead = estimate_prompt_overhead(&prepared.config);
     let packet = build_composer_packet(&context.journal, &experience, max_output, overhead)
         .map_err(|e| {
@@ -1341,7 +1659,7 @@ pub fn commit_compose(
     };
     let (mut composed, audit) = postprocess_compose_output(&val, &st.packet);
     if audit.needs_retry {
-        apply_deterministic_repair(&mut composed);
+        apply_deterministic_repair_for_owner(&mut composed, &st.packet.owner.preferred);
     }
     Ok(CommitPlan::Write(WriteIntent::ExperienceCompose {
         facet: st.packet.primary_facet.clone(),
@@ -1476,5 +1794,100 @@ mod tests {
         assert!(comp.summary.contains("notes"));
         assert!(!comp.summary.contains("Speaker 1"));
         assert!(!comp.summary.contains("4829"));
+    }
+
+    #[test]
+    fn owner_aware_repair_fixes_generic_labels_pronouns_and_caps_moments() {
+        let violations =
+            inspect_prose_violations("The user met Maya and you said \"you are welcome\".");
+        assert!(!violations.generic_owner_labels.is_empty());
+        assert!(!violations.second_person.is_empty());
+
+        let moments: Vec<ExperienceMoment> = (1..=8)
+            .map(|i| ExperienceMoment {
+                id: format!("m{i}"),
+                started_at: format!("2026-03-04 1{i}:00"),
+                ended_at: format!("2026-03-04 1{i}:15"),
+                summary: format!("Stage {i} happened."),
+                activity_refs: vec![],
+                segment_refs: vec![],
+                media_refs: vec![],
+            })
+            .collect();
+        let mut comp = ComposedExperienceUpdate {
+            title: "Meeting with Maya".to_owned(),
+            summary: "The user reviewed plans with Maya and you said \"you are welcome\" and \u{201c}your turn\u{201d}."
+                .to_owned(),
+            locations: vec![],
+            entity_refs: vec![],
+            moments,
+            started_at: None,
+            ended_at: None,
+        };
+        apply_deterministic_repair_for_owner(&mut comp, "Alex");
+        assert!(!comp.summary.to_lowercase().contains("the user"));
+        assert!(comp.summary.contains("Alex reviewed plans"));
+        assert!(comp.summary.contains("\"you are welcome\""));
+        assert!(comp.summary.contains("\u{201c}your turn\u{201d}"));
+        assert_eq!(comp.moments.len(), 5);
+    }
+
+    #[test]
+    fn unrelated_secondary_screen_is_filtered_from_live_audio_packet() {
+        let live = ComposerActivityEntry {
+            handle: "ACT1".to_owned(),
+            activity_ref: ActivityRef {
+                day: "20260304".to_owned(),
+                stream: "watch-audio".to_owned(),
+                id: "a1".to_owned(),
+                facet: None,
+            },
+            day: "20260304".to_owned(),
+            start_s: 14 * 3600,
+            end_s: 15 * 3600,
+            start_hm: "14:00".to_owned(),
+            end_hm: "15:00".to_owned(),
+            duration_min: 60,
+            stream: "watch-audio".to_owned(),
+            channel_label: "audio".to_owned(),
+            activity: "meeting".to_owned(),
+            segments: vec!["140000_3600".to_owned()],
+            description: "Bridge inspection review call with Hannah.".to_owned(),
+            has_story: true,
+            secondary_screen_context: false,
+            story_or_fallback: "Alex and Hannah reviewed bridge inspection photos.".to_owned(),
+            topics: vec!["bridge".to_owned(), "inspection".to_owned()],
+            segment_notes: vec![],
+            media_items: vec![],
+        };
+        let bleed = ComposerActivityEntry {
+            handle: "ACT2".to_owned(),
+            activity_ref: ActivityRef {
+                day: "20260304".to_owned(),
+                stream: "screen".to_owned(),
+                id: "a2".to_owned(),
+                facet: None,
+            },
+            day: "20260304".to_owned(),
+            start_s: 14 * 3600 + 900,
+            end_s: 14 * 3600 + 1500,
+            start_hm: "14:15".to_owned(),
+            end_hm: "14:25".to_owned(),
+            duration_min: 10,
+            stream: "screen".to_owned(),
+            channel_label: "screen".to_owned(),
+            activity: "browsing".to_owned(),
+            segments: vec!["141500_600".to_owned()],
+            description: "Expired cloud invoice billing alert.".to_owned(),
+            has_story: true,
+            secondary_screen_context: true,
+            story_or_fallback: "Docker container vacuum printed billing promo banner.".to_owned(),
+            topics: vec!["billing".to_owned(), "docker".to_owned()],
+            segment_notes: vec![],
+            media_items: vec![],
+        };
+        let kept = filter_unrelated_secondary_screen(&[live, bleed]);
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].handle, "ACT1");
     }
 }

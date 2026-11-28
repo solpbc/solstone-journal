@@ -17,8 +17,8 @@ use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 use solstone_core_talent_config::TalentConfig;
 
 use super::compose::{
-    ComposeAudit, apply_deterministic_repair, build_composer_packet, build_corrective_retry_suffix,
-    postprocess_compose_output,
+    ComposeAudit, apply_deterministic_repair_for_owner, build_composer_packet,
+    build_corrective_retry_suffix, postprocess_compose_output,
 };
 use super::detect::{
     DetectedCandidate, Stage1AAudit, Stage1ACandidateFile, Stage1BAudit,
@@ -38,6 +38,8 @@ pub struct DetectDayResult {
     pub stage1b_audit: Option<Stage1BAudit>,
     pub committed: Vec<CommittedExperienceRef>,
     pub composed: Vec<ComposeRunResult>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub compose_errors: Vec<String>,
 }
 
 /// Summary of one detected Experience persisted by `run_detect_day`.
@@ -190,13 +192,13 @@ pub fn run_detect_day(
         .get("max_output_tokens")
         .and_then(Value::as_u64)
         .and_then(|v| u32::try_from(v).ok())
-        .unwrap_or(2048);
+        .unwrap_or(3072);
     let max_out_1b = cfg_1b
         .metadata
         .get("max_output_tokens")
         .and_then(Value::as_u64)
         .and_then(|v| u32::try_from(v).ok())
-        .unwrap_or(1536);
+        .unwrap_or(2560);
 
     let overhead_1a = solstone_core_tokens::count(&cfg_1a.body)
         .saturating_add(solstone_core_tokens::count(&schema_1a.to_string()))
@@ -255,6 +257,7 @@ pub fn run_detect_day(
             stage1b_audit: None,
             committed: Vec::new(),
             composed: Vec::new(),
+            compose_errors: Vec::new(),
         });
     }
 
@@ -287,9 +290,10 @@ pub fn run_detect_day(
         .collect();
 
     let mut composed = Vec::new();
+    let mut compose_errors = Vec::new();
     if compose_after {
         for item in &committed {
-            let res = run_compose_experience(
+            match run_compose_experience(
                 journal,
                 &item.primary_facet,
                 &item.anchor_day,
@@ -297,8 +301,13 @@ pub fn run_detect_day(
                 generate,
                 talent_root,
                 apps_root,
-            )?;
-            composed.push(res);
+            ) {
+                Ok(res) => composed.push(res),
+                Err(err) => compose_errors.push(format!(
+                    "{}/{}/{}: {err}",
+                    item.primary_facet, item.anchor_day, item.id
+                )),
+            }
         }
     }
 
@@ -310,6 +319,7 @@ pub fn run_detect_day(
         stage1b_audit: Some(stage1b_audit),
         committed,
         composed,
+        compose_errors,
     })
 }
 
@@ -343,7 +353,7 @@ pub fn run_compose_experience(
         .get("max_output_tokens")
         .and_then(Value::as_u64)
         .and_then(|v| u32::try_from(v).ok())
-        .unwrap_or(3072);
+        .unwrap_or(4096);
     let overhead = solstone_core_tokens::count(&cfg.body)
         .saturating_add(solstone_core_tokens::count(&schema.to_string()))
         .saturating_add(768);
@@ -380,7 +390,7 @@ pub fn run_compose_experience(
     let mut repaired = false;
     if audit.needs_retry {
         repaired = true;
-        apply_deterministic_repair(&mut composed);
+        apply_deterministic_repair_for_owner(&mut composed, &packet.owner.preferred);
     }
 
     let now_iso =

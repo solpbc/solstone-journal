@@ -773,25 +773,115 @@ pub fn upsert_detected_experience(
                 .map(|act| owned_key(primary_facet, act))
                 .collect();
 
-            let matched_idx = rows.iter().position(|existing| {
-                existing.id == candidate_id
-                    || existing
-                        .activities
-                        .iter()
-                        .any(|act| incoming_keys.contains(&owned_key(&existing.primary_facet, act)))
-            });
+            let matched_indices: Vec<usize> = rows
+                .iter()
+                .enumerate()
+                .filter_map(|(idx, existing)| {
+                    let overlaps = existing.id == candidate_id
+                        || existing.activities.iter().any(|act| {
+                            incoming_keys.contains(&owned_key(&existing.primary_facet, act))
+                        });
+                    overlaps.then_some(idx)
+                })
+                .collect();
 
-            if let Some(idx) = matched_idx {
-                let existing = &mut rows[idx];
+            if !matched_indices.is_empty() {
                 // Muted Experience tombstones keep their activities covered so detection never resurrects them.
-                if existing.hidden {
+                if matched_indices.iter().any(|&i| rows[i].hidden) {
                     return Ok((rows, false, None));
                 }
-                if existing.owner_holds.activities {
+                // Respect owner-locked membership on any overlapping Experience.
+                if matched_indices
+                    .iter()
+                    .any(|&i| rows[i].owner_holds.activities)
+                {
                     return Ok((rows, false, None));
                 }
+
+                // Choose a single canonical target among overlapping unheld auto rows
+                // (prefer matching candidate_id, then composed, then largest activity count).
+                let primary_idx = *matched_indices
+                    .iter()
+                    .max_by_key(|&&i| {
+                        (
+                            rows[i].id == candidate_id,
+                            rows[i].composed_at.is_some(),
+                            rows[i].activities.len(),
+                            usize::MAX - i,
+                        )
+                    })
+                    .unwrap();
+
+                // Cross-day snowball guard: only absorb `act.day > anchor_day` into an existing
+                // `anchor_day` Experience when continuing a late-evening episode across midnight
+                // (never absorb daytime activities from the next day into `anchor_day`).
+                let primary_is_late_evening = {
+                    let mut parts = rows[primary_idx].ended_at.split(['T', ' ']);
+                    let date_compact: String = parts
+                        .next()
+                        .unwrap_or("")
+                        .chars()
+                        .filter(|c| c.is_ascii_digit())
+                        .collect();
+                    let time_part = parts.next().unwrap_or("");
+                    let hour: u32 = time_part
+                        .get(0..2)
+                        .and_then(|h| h.parse().ok())
+                        .unwrap_or(0);
+                    (date_compact.as_str() == anchor_day && hour >= 20)
+                        || (date_compact.as_str() > anchor_day && hour < 4)
+                };
+                let incoming_has_later_day =
+                    activities.iter().any(|act| act.day.as_str() > anchor_day);
+                let incoming_ended_after_early_morning = {
+                    let time_part = ended_at.split(['T', ' ']).nth(1).unwrap_or("");
+                    let hour: u32 = time_part
+                        .get(0..2)
+                        .and_then(|h| h.parse().ok())
+                        .unwrap_or(0);
+                    hour >= 4
+                };
+                let allow_later_day = !incoming_has_later_day
+                    || ((extends_id.is_some() || primary_is_late_evening)
+                        && !incoming_ended_after_early_morning);
+
+                // Collect activities from any other overlapping unheld auto rows so they fold
+                // cleanly into `primary_idx` without leaving ghost subset duplicates behind.
+                let mut absorbed_rows: Vec<usize> = Vec::new();
+                let mut extra_acts: Vec<ActivityRef> = Vec::new();
+                let mut extra_started: Option<String> = None;
+                let mut extra_ended: Option<String> = None;
+                for &idx in &matched_indices {
+                    if idx == primary_idx {
+                        continue;
+                    }
+                    if rows[idx].membership_source == MembershipSource::Auto
+                        && !rows[idx].owner_holds.activities
+                        && !rows[idx].hidden
+                    {
+                        extra_acts.extend(rows[idx].activities.iter().cloned());
+                        if extra_started
+                            .as_deref()
+                            .is_none_or(|s| rows[idx].started_at.as_str() < s)
+                        {
+                            extra_started = Some(rows[idx].started_at.clone());
+                        }
+                        if extra_ended
+                            .as_deref()
+                            .is_none_or(|e| rows[idx].ended_at.as_str() > e)
+                        {
+                            extra_ended = Some(rows[idx].ended_at.clone());
+                        }
+                        absorbed_rows.push(idx);
+                    }
+                }
+
+                let existing = &mut rows[primary_idx];
                 let mut added_any = false;
-                for act in &activities {
+                for act in activities.iter().chain(extra_acts.iter()) {
+                    if !allow_later_day && act.day.as_str() > anchor_day {
+                        continue;
+                    }
                     if existing
                         .owner_holds
                         .excludes_activity(&existing.primary_facet, act)
@@ -808,18 +898,36 @@ pub fn upsert_detected_experience(
                         added_any = true;
                     }
                 }
-                if !added_any {
+                if !added_any && absorbed_rows.is_empty() {
                     return Ok((rows, false, None));
                 }
                 existing.activities.sort();
-                if started_at < existing.started_at.as_str() {
-                    existing.started_at = started_at.to_owned();
+                if allow_later_day || !incoming_has_later_day {
+                    if started_at < existing.started_at.as_str() {
+                        existing.started_at = started_at.to_owned();
+                    }
+                    if ended_at > existing.ended_at.as_str() {
+                        existing.ended_at = ended_at.to_owned();
+                    }
                 }
-                if ended_at > existing.ended_at.as_str() {
-                    existing.ended_at = ended_at.to_owned();
+                if let Some(es) = extra_started
+                    && es.as_str() < existing.started_at.as_str()
+                {
+                    existing.started_at = es;
+                }
+                if let Some(ee) = extra_ended
+                    && ee.as_str() > existing.ended_at.as_str()
+                {
+                    existing.ended_at = ee;
                 }
                 existing.updated_at = Some(now_iso.to_owned());
                 let updated = existing.clone();
+
+                // Remove absorbed redundant auto-detected duplicate shells in reverse order.
+                absorbed_rows.sort_unstable();
+                for idx in absorbed_rows.into_iter().rev() {
+                    rows.remove(idx);
+                }
                 return Ok((rows, true, Some(updated)));
             }
 
@@ -1791,5 +1899,105 @@ mod tests {
         )
         .expect("upsert");
         assert!(resurrected.is_none());
+    }
+
+    #[test]
+    fn upsert_reconciles_overlapping_auto_rows_and_blocks_daytime_snowball() {
+        let dir = test_journal();
+        let a1 = ActivityRef {
+            day: "20260304".to_owned(),
+            stream: "watch".to_owned(),
+            id: "act_1".to_owned(),
+            facet: None,
+        };
+        let a2 = ActivityRef {
+            day: "20260304".to_owned(),
+            stream: "watch".to_owned(),
+            id: "act_2".to_owned(),
+            facet: None,
+        };
+        let a3 = ActivityRef {
+            day: "20260304".to_owned(),
+            stream: "watch".to_owned(),
+            id: "act_3".to_owned(),
+            facet: None,
+        };
+
+        // Two initially disjoint auto rows on the same day.
+        upsert_detected_experience(
+            dir.path(),
+            "personal",
+            "20260304",
+            None,
+            "Part 1",
+            Some("social_gathering"),
+            vec![a1.clone()],
+            "2026-03-04T18:00:00",
+            "2026-03-04T18:30:00",
+            "2026-03-04T19:00:00Z",
+        )
+        .expect("part 1");
+        upsert_detected_experience(
+            dir.path(),
+            "personal",
+            "20260304",
+            None,
+            "Part 2",
+            Some("social_gathering"),
+            vec![a2.clone()],
+            "2026-03-04T18:45:00",
+            "2026-03-04T19:15:00",
+            "2026-03-04T19:20:00Z",
+        )
+        .expect("part 2");
+        assert_eq!(
+            load_experiences(dir.path(), "personal", "20260304", false)
+                .unwrap()
+                .len(),
+            2
+        );
+
+        // Bridging detection covering a1, a2, a3 collapses into ONE canonical row with zero ghosts.
+        let bridged = upsert_detected_experience(
+            dir.path(),
+            "personal",
+            "20260304",
+            None,
+            "Combined dinner",
+            Some("social_gathering"),
+            vec![a1.clone(), a2.clone(), a3.clone()],
+            "2026-03-04T18:00:00",
+            "2026-03-04T19:45:00",
+            "2026-03-04T20:00:00Z",
+        )
+        .expect("bridge")
+        .expect("updated");
+        let after = load_experiences(dir.path(), "personal", "20260304", false).unwrap();
+        assert_eq!(after.len(), 1);
+        assert_eq!(bridged.activities.len(), 3);
+
+        // Next-day daytime activities must NOT snowball into a previous-day Experience.
+        let next_day_noon = ActivityRef {
+            day: "20260305".to_owned(),
+            stream: "watch".to_owned(),
+            id: "act_next_noon".to_owned(),
+            facet: None,
+        };
+        let blocked = upsert_detected_experience(
+            dir.path(),
+            "personal",
+            "20260304",
+            None,
+            "Runaway cross-day merge",
+            Some("social_gathering"),
+            vec![a3, next_day_noon],
+            "2026-03-04T19:30:00",
+            "2026-03-05T14:00:00",
+            "2026-03-05T20:00:00Z",
+        )
+        .expect("snowball guard");
+        assert!(blocked.is_none());
+        let final_rows = load_experiences(dir.path(), "personal", "20260304", false).unwrap();
+        assert_eq!(final_rows[0].activities.len(), 3);
     }
 }

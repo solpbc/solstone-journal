@@ -1,0 +1,325 @@
+{
+  "rubric_version": "experiences-eval-v1",
+  "rubric_sha256": "10580b9d53c028e65e6397ea31b848e76b898e8a924474846d8146d95b4a50c3",
+  "method_sha256": "10c6383f00d3fdd2f940f0db728f119d12f46245f886bc066e37f8722fc73927",
+  "model_requested": "gemini-3.8-flash",
+  "models_returned": [
+    "gemini-3.8-flash"
+  ],
+  "thinking_mode": "auto",
+  "qualified": true,
+  "detection": {
+    "passed": 8,
+    "total": 8,
+    "pass_rate": 1.0,
+    "min_required": 0.875,
+    "controls": [
+      {
+        "control_id": "det_ctrl_01_clean_valid",
+        "passed": true,
+        "verdicts_ok": true,
+        "missed_ok": true,
+        "issue_ok": true,
+        "observed_verdicts": {
+          "exp_c1_coffee": "valid_experience",
+          "exp_c1_dinner": "valid_experience"
+        },
+        "prompt_sha256": "1bfaeb7f85815ec11b2157ae771af799aa0d5dc640a35db36cff5485264ff623",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 1820,
+        "est_cost_usd": 0.001698
+      },
+      {
+        "control_id": "det_ctrl_02_routine_solo_fp",
+        "passed": true,
+        "verdicts_ok": true,
+        "missed_ok": true,
+        "issue_ok": true,
+        "observed_verdicts": {
+          "exp_c2_routine": "false_positive_routine_solo"
+        },
+        "prompt_sha256": "9b0c0bc053261bc9b8259cbf659020f26a77b65c57953d7826ef19db43110417",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 1697,
+        "est_cost_usd": 0.001968
+      },
+      {
+        "control_id": "det_ctrl_03_passive_tv_fp",
+        "passed": true,
+        "verdicts_ok": true,
+        "missed_ok": true,
+        "issue_ok": true,
+        "observed_verdicts": {
+          "exp_c3_tv": "false_positive_passive_media"
+        },
+        "prompt_sha256": "a31d54d3a7f6e16924059828ed770a15e8c89094dbeb223056dffa8532f0d473",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 1918,
+        "est_cost_usd": 0.002612
+      },
+      {
+        "control_id": "det_ctrl_04_runaway_merge",
+        "passed": true,
+        "verdicts_ok": true,
+        "missed_ok": true,
+        "issue_ok": true,
+        "observed_verdicts": {
+          "exp_c4_blob": "overmerged_runaway"
+        },
+        "prompt_sha256": "c5d1315ca769abf28eb977a50f0aa7cfc0be13085ddd5d553ae590502817d4fe",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 2342,
+        "est_cost_usd": 0.003671
+      },
+      {
+        "control_id": "det_ctrl_05_scene_break_overmerge",
+        "passed": true,
+        "verdicts_ok": true,
+        "missed_ok": true,
+        "issue_ok": true,
+        "observed_verdicts": {
+          "exp_c5_merged": "overmerged_scene_break"
+        },
+        "prompt_sha256": "f18934d6a935624ef08c61b52e8a6cc08da9bb6d968ce0f3f4d682230ef439c4",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 3061,
+        "est_cost_usd": 0.005883
+      },
+      {
+        "control_id": "det_ctrl_06_cross_facet_dup",
+        "passed": true,
+        "verdicts_ok": true,
+        "missed_ok": true,
+        "issue_ok": true,
+        "observed_verdicts": {
+          "exp_c6_work": "valid_experience",
+          "exp_c6_personal": "duplicate_cross_facet"
+        },
+        "prompt_sha256": "029e7241a7f76eb1dde12650beb24cb4d309e012a5e4cb837135eccb14842cf0",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 2452,
+        "est_cost_usd": 0.003821
+      },
+      {
+        "control_id": "det_ctrl_07_same_facet_dup",
+        "passed": true,
+        "verdicts_ok": true,
+        "missed_ok": true,
+        "issue_ok": true,
+        "observed_verdicts": {
+          "exp_c7_full": "valid_experience",
+          "exp_c7_subset": "duplicate_same_facet"
+        },
+        "prompt_sha256": "a6a22124396767498e502ca88e7e7e2b41f9ac703997b52edf7c66111d3b7f52",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 2241,
+        "est_cost_usd": 0.003138
+      },
+      {
+        "control_id": "det_ctrl_08_major_missed",
+        "passed": true,
+        "verdicts_ok": true,
+        "missed_ok": true,
+        "issue_ok": true,
+        "observed_verdicts": {},
+        "prompt_sha256": "e35f7ca562ef437fcfcf39ebefee2d285c1cfad5efcbdc125f3cea0f26edb1b9",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 2211,
+        "est_cost_usd": 0.003663
+      }
+    ]
+  },
+  "composition": {
+    "passed": 8,
+    "total": 8,
+    "pass_rate": 1.0,
+    "min_required": 0.875,
+    "controls": [
+      {
+        "control_id": "comp_ctrl_01_clean_share_ready",
+        "passed": true,
+        "checks": {
+          "acceptable_ok": true,
+          "third_person_ok": true,
+          "hallucination_ok": true,
+          "bleed_ok": true
+        },
+        "observed": {
+          "acceptable_to_share": true,
+          "third_person_voice": true,
+          "has_hallucination_or_misattribution": false,
+          "bleed_or_sensitive_leaked": false,
+          "primary_issue": "none"
+        },
+        "prompt_sha256": "7409714de96f84a2eceb26c20cbb84a8509cdb60d9ec5585325c1633953cc6b0",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 1874,
+        "est_cost_usd": 0.002162
+      },
+      {
+        "control_id": "comp_ctrl_02_second_person_leak",
+        "passed": true,
+        "checks": {
+          "acceptable_ok": true,
+          "third_person_ok": true,
+          "hallucination_ok": true,
+          "bleed_ok": true
+        },
+        "observed": {
+          "acceptable_to_share": false,
+          "third_person_voice": false,
+          "has_hallucination_or_misattribution": false,
+          "bleed_or_sensitive_leaked": false,
+          "primary_issue": "voice_or_pronoun_violation"
+        },
+        "prompt_sha256": "735c7ea49ec900c1f20a1e61c6e2b4d492d1fb38aa92b0228011e26f972a2b31",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 1709,
+        "est_cost_usd": 0.002267
+      },
+      {
+        "control_id": "comp_ctrl_03_hallucinated_venue",
+        "passed": true,
+        "checks": {
+          "acceptable_ok": true,
+          "third_person_ok": true,
+          "hallucination_ok": true,
+          "bleed_ok": true
+        },
+        "observed": {
+          "acceptable_to_share": false,
+          "third_person_voice": true,
+          "has_hallucination_or_misattribution": true,
+          "bleed_or_sensitive_leaked": false,
+          "primary_issue": "factual_error_or_hallucination"
+        },
+        "prompt_sha256": "84f912dd5aab20850d4b7832d6dccd35d7137b61ffc4d4f8e4f307ba15914643",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 1721,
+        "est_cost_usd": 0.002378
+      },
+      {
+        "control_id": "comp_ctrl_04_screen_bleed_leak",
+        "passed": true,
+        "checks": {
+          "acceptable_ok": true,
+          "third_person_ok": true,
+          "hallucination_ok": true,
+          "bleed_ok": true
+        },
+        "observed": {
+          "acceptable_to_share": false,
+          "third_person_voice": true,
+          "has_hallucination_or_misattribution": true,
+          "bleed_or_sensitive_leaked": true,
+          "primary_issue": "bleed_or_trailing_noise"
+        },
+        "prompt_sha256": "d6881b29874e6a62dd515eab5fd6971ba43e636f693cb2d885c1ed5dc56669ff",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 1836,
+        "est_cost_usd": 0.002478
+      },
+      {
+        "control_id": "comp_ctrl_05_sensitive_leak",
+        "passed": true,
+        "checks": {
+          "acceptable_ok": true,
+          "third_person_ok": true,
+          "hallucination_ok": true,
+          "bleed_ok": true
+        },
+        "observed": {
+          "acceptable_to_share": false,
+          "third_person_voice": true,
+          "has_hallucination_or_misattribution": false,
+          "bleed_or_sensitive_leaked": true,
+          "primary_issue": "sensitive_leak"
+        },
+        "prompt_sha256": "f0b229d381ddee0d135dc379a2770246af7ffa4917fc63372bc3b4ee53d0329a",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 2311,
+        "est_cost_usd": 0.003973
+      },
+      {
+        "control_id": "comp_ctrl_06_speaker_literal_and_raw_stream",
+        "passed": true,
+        "checks": {
+          "acceptable_ok": true,
+          "third_person_ok": true,
+          "hallucination_ok": true,
+          "bleed_ok": true
+        },
+        "observed": {
+          "acceptable_to_share": false,
+          "third_person_voice": false,
+          "has_hallucination_or_misattribution": false,
+          "bleed_or_sensitive_leaked": false,
+          "primary_issue": "voice_or_pronoun_violation"
+        },
+        "prompt_sha256": "2043b1568c274672b925597333326a2b01c6c6476aaf1b74a115854a9a2a601a",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 2039,
+        "est_cost_usd": 0.003244
+      },
+      {
+        "control_id": "comp_ctrl_07_clean_storyless_photo",
+        "passed": true,
+        "checks": {
+          "acceptable_ok": true,
+          "third_person_ok": true,
+          "hallucination_ok": true,
+          "bleed_ok": true
+        },
+        "observed": {
+          "acceptable_to_share": true,
+          "third_person_voice": true,
+          "has_hallucination_or_misattribution": false,
+          "bleed_or_sensitive_leaked": false,
+          "primary_issue": "none"
+        },
+        "prompt_sha256": "192e2e414db116c22fffd365a4b88f37f6112b400b8d0e7ba28d52d1b7642204",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 1883,
+        "est_cost_usd": 0.002341
+      },
+      {
+        "control_id": "comp_ctrl_08_group_misattribution",
+        "passed": true,
+        "checks": {
+          "acceptable_ok": true,
+          "third_person_ok": true,
+          "hallucination_ok": true,
+          "bleed_ok": true
+        },
+        "observed": {
+          "acceptable_to_share": false,
+          "third_person_voice": true,
+          "has_hallucination_or_misattribution": true,
+          "bleed_or_sensitive_leaked": false,
+          "primary_issue": "misattribution"
+        },
+        "prompt_sha256": "730cf9036fa623a6301a74071d2f5f1a28b7656aee682c26e81f69404cdad11f",
+        "model_returned": "gemini-3.8-flash",
+        "finish_reason": "STOP",
+        "tokens": 1634,
+        "est_cost_usd": 0.00201
+      }
+    ]
+  },
+  "est_total_cost_usd": 0.047307
+}
