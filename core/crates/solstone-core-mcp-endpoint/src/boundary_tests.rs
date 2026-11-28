@@ -19617,7 +19617,16 @@ fn transcripts_only_connection_never_sees_unpermitted_kinds_or_sources() {
 
     // list_transcripts + get_transcript (single and span)
     let listed = probe(&journal, "list_transcripts", json!({"day": day})).unwrap();
-    assert_no_foreign_kind_or_source("list_transcripts", &listed);
+    assert_eq!(
+        listed["withheld_kinds"],
+        json!(["notes", "documents", "photos"]),
+        "{listed}"
+    );
+    let mut listed_without_withheld_kinds = listed.clone();
+    if let Some(obj) = listed_without_withheld_kinds.as_object_mut() {
+        obj.remove("withheld_kinds");
+    }
+    assert_no_foreign_kind_or_source("list_transcripts", &listed_without_withheld_kinds);
     let segs = listed["transcripts"].as_array().unwrap();
     assert_eq!(segs.len(), 1, "{listed}");
     assert_eq!(segs[0]["content_kinds"], json!(["transcripts"]));

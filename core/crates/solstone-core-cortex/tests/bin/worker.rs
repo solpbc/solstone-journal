@@ -4,6 +4,7 @@
 use solstone_core_cortex as _;
 use std::env;
 use std::fs;
+use std::io;
 use std::process::Command;
 use std::thread;
 use std::time::Duration;
@@ -32,7 +33,12 @@ fn main() {
     }
 }
 
+fn drain_stdin() {
+    let _ = io::copy(&mut io::stdin(), &mut io::sink());
+}
+
 fn finish() {
+    drain_stdin();
     if let Ok(marker) = env::var("CORTEX_MARKER") {
         let _ = fs::write(marker, "x");
     }
@@ -40,6 +46,7 @@ fn finish() {
 }
 
 fn pwd() {
+    drain_stdin();
     if let Ok(path) = env::var("CORTEX_CWD") {
         let cwd = env::current_dir().expect("cwd");
         fs::write(path, cwd.to_string_lossy().as_bytes()).expect("cwd receipt");
