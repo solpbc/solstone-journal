@@ -362,6 +362,41 @@ fn endpoint_renewal_fallback_cancellation_never_opens_a_checking_lease() {
     assert!(!brain_state_path(journal.path()).exists());
 }
 
+struct BusyTimeoutProbe;
+impl OwnerProbe for BusyTimeoutProbe {
+    fn process_overrides(&self) -> bool {
+        ShortProbe.process_overrides()
+    }
+    fn bundled_runtime_fingerprint(
+        &self,
+        journal: &Path,
+        config: &Map<String, Value>,
+    ) -> Option<String> {
+        ShortProbe.bundled_runtime_fingerprint(journal, config)
+    }
+    fn assess_bundled_runtime(
+        &self,
+        journal: &Path,
+        expected: Option<&str>,
+    ) -> BundledRuntimePrerequisiteAssessment {
+        ShortProbe.assess_bundled_runtime(journal, expected)
+    }
+    fn execute_generate(
+        &self,
+        request: &GenerateRequest,
+        journal: &Path,
+        config: &Map<String, Value>,
+        cancellation: &Cancellation,
+    ) -> Result<GenerateResponse, ClientError> {
+        let mut request = request.clone();
+        request.timeout_s = Some(2.0);
+        RespondWithConfigProbe {
+            runtime: solstone_core_generate_wire::EndpointRuntime::default(),
+        }
+        .execute_generate(&request, journal, config, cancellation)
+    }
+}
+
 #[test]
 fn endpoint_active_check_returns_busy_and_real_response_timeout_stays_nonready() {
     let server = Server::new();
@@ -369,11 +404,24 @@ fn endpoint_active_check_returns_busy_and_real_response_timeout_stays_nonready()
     save_config(journal.path(), &config(&server.url));
     server.block_next.store(true, Ordering::Release);
     thread::scope(|scope| {
-        let check =
-            scope.spawn(|| refresh(journal.path(), &options(), &ShortProbe, &NoSpp, &|| false));
+        let check = scope.spawn(|| {
+            refresh(
+                journal.path(),
+                &options(),
+                &BusyTimeoutProbe,
+                &NoSpp,
+                &|| false,
+            )
+        });
         server.entered();
         assert!(matches!(
-            refresh(journal.path(), &options(), &ShortProbe, &NoSpp, &|| false),
+            refresh(
+                journal.path(),
+                &options(),
+                &BusyTimeoutProbe,
+                &NoSpp,
+                &|| false
+            ),
             OwnerRefreshOutcome::Busy { .. }
         ));
         assert!(matches!(
