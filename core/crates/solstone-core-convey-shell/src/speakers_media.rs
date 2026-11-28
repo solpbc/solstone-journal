@@ -135,6 +135,18 @@ pub async fn serve_audio(
             .into_response();
         };
         let response = (|| {
+            // Every track of a multi-track recording, mixed, so every browser hears the voice.
+            if let Ok(Some(mixed)) = solstone_core_observe_audio::playback_mix_wav(&path) {
+                let total = mixed.len() as u64;
+                return audio_response(
+                    locale,
+                    std::io::Cursor::new(mixed),
+                    total,
+                    "audio/wav",
+                    &path,
+                    &headers,
+                );
+            }
             let file = fs::File::open(&path)?;
             let total = file.metadata()?.len();
             audio_response(locale, file, total, mimetype, &path, &headers)

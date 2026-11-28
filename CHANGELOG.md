@@ -29,6 +29,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - when your journal catches up on older days, stats can refresh in the background without holding up the next day.
 - hiding an activity now updates the counts on the stats page.
+- voice clips on the speakers, transcripts and activities pages now play in Chrome and other browsers when a recording from the solstone app for mac keeps your microphone and the computer's audio apart. before, Chrome played only the computer's audio, so your voice was often silent.
 - if your voice was saved before late may, "teach my voice again" on the speakers page now updates it when what you teach matches it. before, it always said what you taught didn't match your saved voice, so the only way to update it was to remove it and start over.
 - on busy days with many activities, your journal now finishes writing experience summaries instead of stopping early on long stretches, avoids overlapping duplicate experiences in the same facet, and keeps summaries in third person with cleaner links back to their source recordings and photos.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.

@@ -100,7 +100,13 @@ pub(crate) async fn serve_file(
                     StatusCode::BAD_REQUEST,
                 );
             };
-            let total = match path.metadata().map(|metadata| metadata.len()) {
+            // Every track of a multi-track recording, mixed, so every browser hears the voice.
+            let mixed = solstone_core_observe_audio::playback_mix_wav(&path).ok().flatten();
+            let mime = if mixed.is_some() { "audio/wav" } else { mime };
+            let total = match mixed.as_ref().map_or_else(
+                || path.metadata().map(|metadata| metadata.len()),
+                |bytes| Ok(bytes.len() as u64),
+            ) {
                 Ok(total) => total,
                 Err(_) => {
                     return error(
@@ -128,7 +134,7 @@ pub(crate) async fn serve_file(
                 .map(|v| parse_range(v, total))
             {
                 Some(ParsedRange::Valid { start, end }) => {
-                    match open_interval(&path, start, end - start + 1) {
+                    match open_interval(&path, mixed, start, end - start + 1) {
                         Ok(body) => media_response(
                             StatusCode::PARTIAL_CONTENT,
                             mime,
@@ -150,7 +156,7 @@ pub(crate) async fn serve_file(
                     "",
                     StatusCode::RANGE_NOT_SATISFIABLE,
                 ),
-                _ => match open_interval(&path, 0, total) {
+                _ => match open_interval(&path, mixed, 0, total) {
                     Ok(body) => media_response(StatusCode::OK, mime, &path, body, None),
                     Err(_) => error(
                         "file_not_found",
@@ -165,8 +171,16 @@ pub(crate) async fn serve_file(
     .await
 }
 
-fn open_interval(path: &Path, start: usize, length: usize) -> std::io::Result<MediaBody> {
-    MediaBody::from_reader(fs::File::open(path)?, start, length)
+fn open_interval(
+    path: &Path,
+    mixed: Option<Vec<u8>>,
+    start: usize,
+    length: usize,
+) -> std::io::Result<MediaBody> {
+    match mixed {
+        Some(bytes) => MediaBody::from_reader(std::io::Cursor::new(bytes), start, length),
+        None => MediaBody::from_reader(fs::File::open(path)?, start, length),
+    }
 }
 
 fn error(reason: &str, message: String, detail: impl Into<String>, status: StatusCode) -> Response {

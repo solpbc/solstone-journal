@@ -278,3 +278,56 @@ async fn both_media_routes_preserve_zero_range_headers_and_refusals() {
         );
     }
 }
+
+#[tokio::test]
+async fn a_recording_with_more_than_one_audio_track_plays_as_one_mixed_track() {
+    let journal = EmptyEstablishedJournal::new();
+    let day = journal.0.join("chronicle/20260101");
+    fs::create_dir_all(&day).unwrap();
+    let fixtures =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../tests/fixtures/audio");
+    let multi = fs::read(fixtures.join("aac_multi_track.m4a")).unwrap();
+    let single = fs::read(fixtures.join("aac_single_track.m4a")).unwrap();
+    fs::write(day.join("multi_audio.m4a"), &multi).unwrap();
+    fs::write(day.join("single_audio.m4a"), &single).unwrap();
+    let app = router(journal.0.clone());
+    let no_headers = serde_json::Map::new();
+    for route in [
+        "/app/speakers/api/serve_audio",
+        "/app/transcripts/api/serve_file",
+    ] {
+        let (status, headers, body) = request(
+            app.clone(),
+            &format!("{route}/20260101/multi_audio.m4a"),
+            &no_headers,
+        )
+        .await;
+        assert_eq!(status, 200, "{route}");
+        assert_eq!(headers["content-type"], "audio/wav", "{route}");
+        assert_eq!(&body[..4], b"RIFF", "{route}");
+        assert_eq!(headers["content-length"], body.len().to_string());
+        let range = serde_json::json!({"range": "bytes=8-11"});
+        let (status, headers, part) = request(
+            app.clone(),
+            &format!("{route}/20260101/multi_audio.m4a"),
+            range.as_object().unwrap(),
+        )
+        .await;
+        assert_eq!(status, 206, "{route}");
+        assert_eq!(part, &body[8..12]);
+        assert_eq!(
+            headers["content-range"],
+            format!("bytes 8-11/{}", body.len())
+        );
+
+        let (status, headers, body) = request(
+            app.clone(),
+            &format!("{route}/20260101/single_audio.m4a"),
+            &no_headers,
+        )
+        .await;
+        assert_eq!(status, 200, "{route}");
+        assert_eq!(headers["content-type"], "audio/mp4", "{route}");
+        assert_eq!(body, single, "{route}");
+    }
+}

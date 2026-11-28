@@ -14,7 +14,7 @@ pub mod wav;
 
 pub use decode::{
     DecodedAudioClip, MAX_CLIP_DURATION_MS, MIN_CLIP_DURATION_MS, UnitDecoder,
-    decode_clip_wav_from_file, decode_f32_mono, decode_f32_mono_bounded,
+    decode_clip_wav_from_file, decode_f32_mono, decode_f32_mono_bounded, playback_mix_wav,
 };
 pub use nonspeech::{
     DEFAULT_LOUD_RMS_THRESHOLD, DEFAULT_LOUD_WINDOW_SECONDS, MIN_NONSPEECH_SEGMENT_SECONDS,

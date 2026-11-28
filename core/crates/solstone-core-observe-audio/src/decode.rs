@@ -696,6 +696,39 @@ enum DecoderKind {
     },
 }
 
+/// Longest recording mixed for playback: half an hour at [`SAMPLE_RATE`].
+const PLAYBACK_MIX_MAX_SAMPLES: usize = SAMPLE_RATE as usize * 60 * 30;
+
+/// A one-track WAV of an `.m4a` that holds more than one audio track.
+///
+/// A Mac recording keeps each source on its own track, system audio first.
+/// Browsers other than Safari play only the first track, so the owner's voice
+/// is silent there. This mixes every track the way transcription hears them.
+/// `None` means the file plays as it is: not an `.m4a`, a single track, or too
+/// long to mix.
+pub fn playback_mix_wav(path: &Path) -> Result<Option<Vec<u8>>, AudioError> {
+    if !path
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("m4a"))
+    {
+        return Ok(None);
+    }
+    ffmpeg::init().map_err(|error| ffmpeg_error(path, error))?;
+    let tracks = open_audio_input(path)?
+        .streams()
+        .filter(|stream| stream.parameters().medium() == ffmpeg::media::Type::Audio)
+        .count();
+    if tracks < 2 {
+        return Ok(None);
+    }
+    let audio = match decode_m4a(path, PLAYBACK_MIX_MAX_SAMPLES) {
+        Ok(audio) => audio,
+        Err(AudioError::DecodedSampleLimit { .. }) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    crate::wav::audio_to_wav_bytes(&audio, SAMPLE_RATE).map(Some)
+}
+
 /// Pull decoded mono f32 at [`SAMPLE_RATE`] in bounded pieces.
 ///
 /// Concatenating every [`UnitDecoder::pull`] equals [`decode_f32_mono`]. Desktop
