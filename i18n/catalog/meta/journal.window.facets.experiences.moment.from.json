@@ -1,0 +1,21 @@
+{
+  "description": "Button under a moment in an experience that jumps to the activity the moment came from; activity is that activity's heading.",
+  "context": "Journal window. Button under a moment in an experience that jumps to the activity the moment came from; activity is that activity's heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "activity",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "985ae1b401cd7aabae15cdc37e2cae6c06328c67a0974dff9b00fdc06d404f64",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

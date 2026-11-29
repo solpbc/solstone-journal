@@ -112999,6 +112999,44 @@
     {
       "bundle": "journal-window",
       "call_contract": {
+        "arguments": [
+          {
+            "name": "activity",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.moment.from\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6d6f6d656e742e66726f6d",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6d6f6d656e742e66726f6d_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.moment.from",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6d6f6d656e742e66726f6d",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "activity": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "from ⁨sample⁩",
+      "message_id": "journal.window.facets.experiences.moment.from",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.moment.from\", [[\"activity\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6d6f6d656e742e66726f6d",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
         "arguments": [],
         "bundle": "journal-window",
         "entry": "render(locale, dotted_id, named_args)",
@@ -113204,6 +113242,88 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.moment.remove\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6d6f6d656e742e72656d6f7665",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.prov.parts.hide\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e68696465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e68696465_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.prov.parts.hide",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e68696465",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "hide its segments",
+      "message_id": "journal.window.facets.experiences.prov.parts.hide",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.prov.parts.hide\", [[\"quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e68696465",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.prov.parts.show\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e73686f77",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e73686f77_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.prov.parts.show",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e73686f77",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "show its ⁨sample⁩ segments",
+      "message_id": "journal.window.facets.experiences.prov.parts.show",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.prov.parts.show\", [[\"count\", \"sample\"], [\"quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e73686f77",
       "target": "classic"
     },
     {
@@ -479549,6 +479669,44 @@
     {
       "bundle": "journal-window",
       "call_contract": {
+        "arguments": [
+          {
+            "name": "activity",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.moment.from\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6d6f6d656e742e66726f6d",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6d6f6d656e742e66726f6d_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.moment.from",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6d6f6d656e742e66726f6d",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "from ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "activity": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "from ⁨sample⁩",
+      "message_id": "journal.window.facets.experiences.moment.from",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.moment.from\", &[(\"activity\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6d6f6d656e742e66726f6d",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
         "arguments": [],
         "bundle": "journal-window",
         "entry": "render(locale, MessageId, named_args)",
@@ -479754,6 +479912,88 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.moment.remove\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6d6f6d656e742e72656d6f7665",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.prov.parts.hide\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e68696465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e68696465_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.prov.parts.hide",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e68696465",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "hide its segments",
+      "folder": null,
+      "inputs": {
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "hide its segments",
+      "message_id": "journal.window.facets.experiences.prov.parts.hide",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.prov.parts.hide\", &[(\"quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e68696465",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.prov.parts.show\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e73686f77",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e73686f77_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.prov.parts.show",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e73686f77",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "show its ⁨sample⁩ segments",
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "show its ⁨sample⁩ segments",
+      "message_id": "journal.window.facets.experiences.prov.parts.show",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.prov.parts.show\", &[(\"count\", Value::String(\"sample\")), (\"quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e70726f762e70617274732e73686f77",
       "target": "rust"
     },
     {

@@ -39,6 +39,10 @@ pub struct HydratedSegmentEvidence {
     pub transcript_url: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub photo_url: Option<String>,
+    /// What the segment says: its own one-line summary from its Sense
+    /// output, when it has one that can be read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub summary: Option<String>,
 }
 
 /// Hydrated constituent activity view resolved live from facet JSONL.
@@ -645,6 +649,19 @@ fn find_segment_image_url(
     None
 }
 
+/// A live segment's own one-line summary, from its Sense output. A segment
+/// that is gone, or whose output is missing or unreadable, has none.
+fn segment_summary(journal_root: &Path, day: &str, stream: &str, segment: &str) -> Option<String> {
+    let dir = live_segment_dir(journal_root, day, stream, segment)?;
+    let text = std::fs::read_to_string(dir.join("talents").join("sense.json")).ok()?;
+    let json: Value = serde_json::from_str(&text).ok()?;
+    json.get("activity_summary")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|summary| !summary.is_empty())
+        .map(ToOwned::to_owned)
+}
+
 fn hydrate_activity_row(
     journal_root: &Path,
     act_ref: &ActivityRef,
@@ -709,6 +726,7 @@ fn hydrate_activity_row(
             segment: seg.clone(),
             transcript_url: transcript_segment_url(&act_ref.day, &stream, seg),
             photo_url: find_segment_image_url(journal_root, &act_ref.day, &stream, seg),
+            summary: segment_summary(journal_root, &act_ref.day, &stream, seg),
         })
         .collect();
     HydratedActivity {
@@ -824,4 +842,86 @@ pub fn extract_compact_image_caption(text: &str) -> String {
         .collect::<String>()
         .trim()
         .to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{append_activity_record, create_facet};
+    use serde_json::json;
+
+    fn experience_over(activity_id: &str) -> ExperienceRecord {
+        serde_json::from_value(json!({
+            "id": "exp_20260304_summary",
+            "primary_facet": "personal",
+            "anchor_day": "20260304",
+            "started_at": "2026-03-04T18:00:00",
+            "ended_at": "2026-03-04T18:30:00",
+            "activities": [{"day": "20260304", "stream": "watch", "id": activity_id}],
+        }))
+        .expect("experience record")
+    }
+
+    fn write_segment(root: &Path, segment: &str, sense: Option<&str>) {
+        let talents = root
+            .join("chronicle")
+            .join("20260304")
+            .join("watch")
+            .join(segment)
+            .join("talents");
+        std::fs::create_dir_all(&talents).expect("segment dir");
+        if let Some(sense) = sense {
+            std::fs::write(talents.join("sense.json"), sense).expect("sense output");
+        }
+    }
+
+    #[test]
+    fn a_segment_carries_its_own_summary_only_when_it_has_one() {
+        let dir = tempfile::TempDir::new().expect("journal");
+        let root = dir.path();
+        create_facet(
+            root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+        )
+        .expect("facet");
+        let mut row = Map::new();
+        row.insert("id".to_owned(), json!("social_180000_600"));
+        row.insert("stream".to_owned(), json!("watch"));
+        row.insert("activity".to_owned(), json!("social"));
+        row.insert("description".to_owned(), json!("Dinner"));
+        row.insert(
+            "segments".to_owned(),
+            json!([
+                "180000_300",
+                "180500_300",
+                "181000_300",
+                "181500_300",
+                "182000_300"
+            ]),
+        );
+        let _ = append_activity_record(root, "personal", "20260304", row).expect("activity");
+        write_segment(
+            root,
+            "180000_300",
+            Some(r#"{"activity_summary": "  You and Maya ordered dinner.  "}"#),
+        );
+        write_segment(root, "180500_300", None);
+        write_segment(root, "181000_300", Some("not json"));
+        write_segment(root, "181500_300", Some(r#"{"activity_summary": "   "}"#));
+
+        let hydrated = hydrate_experience(root, experience_over("social_180000_600"), None);
+        let summaries: Vec<Option<&str>> = hydrated.hydrated.activities[0]
+            .segment_evidence
+            .iter()
+            .map(|evidence| evidence.summary.as_deref())
+            .collect();
+        assert_eq!(
+            summaries,
+            vec![Some("You and Maya ordered dinner."), None, None, None, None]
+        );
+
+        let wire = serde_json::to_value(&hydrated.hydrated.activities[0].segment_evidence)
+            .expect("evidence serializes");
+        assert_eq!(wire[0]["summary"], "You and Maya ordered dinner.");
+        assert!(wire[1].get("summary").is_none());
+    }
 }

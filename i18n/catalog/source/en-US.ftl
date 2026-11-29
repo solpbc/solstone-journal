@@ -24198,6 +24198,18 @@ journal.window.facets.experiences.updating.plain = updating this experience from
 
 journal.window.facets.experiences.updating.with.holds = updating unedited parts from its activities. your edits stay as long as their activities remain.
 
+journal.window.facets.experiences.moment.from = from { $activity }
+
+journal.window.facets.experiences.prov.parts.hide = { $quantity ->
+        [one] hide its segment
+       *[other] hide its segments
+    }
+
+journal.window.facets.experiences.prov.parts.show = { $quantity ->
+        [one] show its segment
+       *[other] show its { $count } segments
+    }
+
 journal.window.home.action.all.of.yesterdays.activities = all activities from yesterday
 
 journal.window.home.action.open.experiences = open experiences

@@ -1,0 +1,26 @@
+{
+  "description": "Button on an activity in an experience's provenance that hides the activity's segments again.",
+  "context": "Journal window. Button on an activity in an experience's provenance that hides the activity's segments again.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "25634cee548323d013ebddda7b99aac92d40a47c7b2ce8f93f81ee80f2c661c6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -809,10 +809,8 @@
 
 .exp-ev-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem 0.65rem;
+  flex-direction: column;
+  gap: 0.2rem;
   font-size: 0.79rem;
   color: var(--ink-soft);
   padding-top: 0.25rem;
@@ -836,6 +834,62 @@
 
 .exp-inline-link:hover {
   text-decoration: underline;
+}
+
+.exp-link-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--orange-text-aa);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min, 44px);
+  text-align: left;
+}
+
+.exp-link-btn:hover {
+  text-decoration: underline;
+}
+
+.exp-prov-card--hl {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 1px var(--orange);
+}
+
+.exp-prov-card:focus {
+  outline: none;
+}
+
+.exp-prov-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.exp-ev-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.65rem;
+}
+
+.exp-ev-summary {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.42;
+  color: var(--ink);
+}
+
+.exp-moment-from {
+  margin: 0.2rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
 }
 
 /* Forms (Level 1 edit, Level 2 activities, Manual Create) */
@@ -1286,6 +1340,9 @@
     listboxOpen: false,
     listSeq: 0,
     detailSeq: 0,
+    provOpen: false,
+    segOpen: new Set(),
+    provHighlight: null,
   };
 
   function live() {
@@ -1708,6 +1765,46 @@
     return html;
   }
 
+  function sameActivity(a, b, primaryFacet) {
+    if (!a || !b) return false;
+    const facetOf = (r) => ((r.facet && r.facet.trim()) ? r.facet : primaryFacet);
+    if (a.day !== b.day || a.id !== b.id || facetOf(a) !== facetOf(b)) return false;
+    return !a.stream || !b.stream || a.stream === b.stream;
+  }
+
+  function renderMomentFromHtml(moment, hydratedActs, actIndexFor) {
+    const refs = Array.isArray(moment.activity_refs) ? moment.activity_refs : [];
+    const seen = new Set();
+    let links = '';
+    refs.forEach((ref) => {
+      const idx = actIndexFor(ref);
+      if (idx < 0 || seen.has(idx)) return;
+      seen.add(idx);
+      const act = hydratedActs[idx];
+      const title = act.title || act.description || act.activity || '';
+      if (!title) return;
+      links += `<button type="button" class="exp-link-btn" data-exp-goto-act="${idx}">${esc(t('moment.from', [['activity', title]]))}</button>`;
+    });
+    return links ? `<p class="exp-moment-from">${links}</p>` : '';
+  }
+
+  function showProvenanceActivity(idx) {
+    state.provOpen = true;
+    state.segOpen.add(idx);
+    state.provHighlight = idx;
+    renderDetail();
+    const card = document.querySelector(`[data-exp-prov-card="${idx}"]`);
+    if (!card) return;
+    card.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    card.focus?.({ preventScroll: true });
+  }
+
+  function resetProvenance() {
+    state.provOpen = false;
+    state.segOpen = new Set();
+    state.provHighlight = null;
+  }
+
   function renderDetailReadHtml(exp) {
     const timeRange = formatTimeRange(exp.started_at, exp.ended_at);
     const metaParts = [facetTitle(exp.primary_facet), formatDayHeading(exp.anchor_day), timeRange].filter(Boolean);
@@ -1761,6 +1858,9 @@
       html += `<p class="exp-summary">${esc(exp.summary)}</p>`;
     }
 
+    const hydratedActs = Array.isArray(exp.hydrated?.activities) ? exp.hydrated.activities : [];
+    const actIndexFor = (ref) => hydratedActs.findIndex((act) => sameActivity(act.ref, ref, exp.primary_facet));
+
     // Moments
     const moments = Array.isArray(exp.moments) ? exp.moments : [];
     if (moments.length) {
@@ -1773,37 +1873,42 @@
           + (mTime ? `<span class="exp-moment-time">${esc(mTime)}</span>` : '')
           + `<p class="exp-moment-text">${esc(m.summary || '')}</p>`
           + renderMomentMediaHtml(m, mediaByRef)
+          + renderMomentFromHtml(m, hydratedActs, actIndexFor)
           + `</li>`;
       });
       html += `</ol></section>`;
     }
 
     // Grounded Provenance
-    const hydratedActs = Array.isArray(exp.hydrated?.activities) ? exp.hydrated.activities : [];
     const actCount = hydratedActs.length || (Array.isArray(exp.activities) ? exp.activities.length : 0);
-    html += `<details class="exp-provenance" data-exp-provenance>`
+    html += `<details class="exp-provenance" data-exp-provenance${state.provOpen ? ' open' : ''}>`
       + `<summary class="exp-provenance-summary">${esc(t('provenance.summary', countArgs(actCount)))}</summary>`
       + `<div class="exp-provenance-body">`
       + `<p class="exp-helper">${esc(t('provenance.helper'))}</p>`;
 
-    hydratedActs.forEach((act) => {
+    hydratedActs.forEach((act, actIdx) => {
       const actFacet = act.facet || exp.primary_facet;
       const actTime = formatTimeRange(act.started_at, act.ended_at);
       const actStream = formatStream(act.stream || act.ref?.stream);
       const actHref = `/app/activities/${encodeURIComponent(act.ref?.day || exp.anchor_day)}?facet=${encodeURIComponent(actFacet)}#${encodeURIComponent(actFacet)}/${encodeURIComponent(act.ref?.id || '')}`;
-      html += `<div class="exp-prov-card">`
+      const highlighted = state.provHighlight === actIdx;
+      html += `<div class="exp-prov-card${highlighted ? ' exp-prov-card--hl' : ''}" data-exp-prov-card="${actIdx}" tabindex="-1">`
         + `<div class="exp-prov-top">${facetMarkHtml(actFacet)}<span>${esc([facetTitle(actFacet), actTime, actStream].filter(Boolean).join(' · '))}</span></div>`
         + `<h4 class="exp-prov-title">${esc(act.title || act.description || act.activity || act.ref?.id || '')}</h4>`
         + (act.description && act.description !== act.title ? `<p class="exp-prov-desc">${esc(act.description)}</p>` : '');
       const evidence = Array.isArray(act.segment_evidence) ? act.segment_evidence : [];
       if (evidence.length) {
-        html += '<ul class="exp-ev-list">';
+        const open = state.segOpen.has(actIdx);
+        html += `<div><button type="button" class="exp-link-btn" data-exp-seg-toggle="${actIdx}" aria-expanded="${open}" aria-controls="exp-prov-segs-${actIdx}">${esc(open ? t('prov.parts.hide', [['quantity', window.JournalI18n.cardinalQuantity(evidence.length)]]) : t('prov.parts.show', countArgs(evidence.length)))}</button></div>`;
+        html += `<ul class="exp-ev-list" id="exp-prov-segs-${actIdx}"${open ? '' : ' hidden'}>`;
         evidence.forEach((ev) => {
           const evLabel = [formatSegmentTime(ev.segment), formatStream(ev.stream)].filter(Boolean).join(' · ');
-          html += `<li class="exp-ev-row"><span>${esc(evLabel)}</span><span class="exp-ev-links">`
+          html += `<li class="exp-ev-row"><div class="exp-ev-row-top"><span>${esc(evLabel)}</span><span class="exp-ev-links">`
             + (ev.transcript_url ? `<a class="exp-inline-link" href="${esc(ev.transcript_url)}">${esc(t('action.open.transcripts'))}</a>` : '')
             + (ev.photo_url ? `<a class="exp-inline-link" href="${esc(ev.photo_url)}" target="_blank" rel="noreferrer">${esc(t('action.open.photo'))}</a>` : '')
-            + `</span></li>`;
+            + `</span></div>`
+            + (ev.summary ? `<p class="exp-ev-summary">${esc(ev.summary)}</p>` : '')
+            + `</li>`;
         });
         html += '</ul>';
       }
@@ -2658,6 +2763,7 @@
         state.mode = 'read';
         state.editDraft = null;
         state.includeCrossFacet = false;
+        resetProvenance();
         state.selectedId = id;
         state.selectedFacet = facet;
         state.selectedDay = day;
@@ -2681,6 +2787,23 @@
         syncUrlHash(null);
         renderStream();
         renderDetail();
+        return;
+      }
+
+      // Provenance: an activity's segments, and a moment's activity
+      const segToggle = target.closest('[data-exp-seg-toggle]');
+      if (segToggle && state.detail) {
+        const idx = Number(segToggle.getAttribute('data-exp-seg-toggle'));
+        if (state.segOpen.has(idx)) state.segOpen.delete(idx);
+        else state.segOpen.add(idx);
+        state.provOpen = true;
+        renderDetail();
+        document.querySelector(`[data-exp-seg-toggle="${idx}"]`)?.focus();
+        return;
+      }
+      const gotoAct = target.closest('[data-exp-goto-act]');
+      if (gotoAct && state.detail) {
+        showProvenanceActivity(Number(gotoAct.getAttribute('data-exp-goto-act')));
         return;
       }
 
@@ -2873,6 +2996,10 @@
       }
     });
 
+    ctx.on(root, 'toggle', (e) => {
+      if (e.target?.matches?.('[data-exp-provenance]')) state.provOpen = e.target.open;
+    }, true);
+
     ctx.on(root, 'submit', (e) => {
       if (e.target.matches('[data-exp-edit-form]')) {
         e.preventDefault();
@@ -2929,6 +3056,7 @@
     state.createError = null;
     state.savingCreate = false;
     state.listboxOpen = false;
+    resetProvenance();
   }
 
   function loadCurrentRoute() {
