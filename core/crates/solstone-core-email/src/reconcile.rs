@@ -23,7 +23,7 @@ use serde_json::Value;
 use crate::attachment_sync;
 use crate::cache::HeaderCache;
 use crate::error::Result;
-use crate::imap::{ImapSource, MailboxInfo, TrackedMessage};
+use crate::imap::{ImapSource, MailboxInfo, RemoteMessageStatus, TrackedMessage};
 use crate::model::Location;
 use crate::select::{Decision, ParentOutcome};
 use crate::store::{self, LandedRecord, ParentLinkRecord};
@@ -300,11 +300,20 @@ pub(crate) fn reconcile_mailbox_deletions(
     }
 
     let statuses = source.verify_live_messages(mailboxes, &tracked, folder_cap_active)?;
-    let deleted_keys: HashSet<String> = statuses
-        .into_iter()
+    let mut deleted_keys: HashSet<String> = statuses
+        .iter()
         .filter(|(_, status)| status.is_deleted())
-        .map(|(k, _)| k)
+        .map(|(k, _)| k.clone())
         .collect();
+    let held_back = hold_back_vanished_folders(&tracked, mailboxes, &statuses, &mut deleted_keys);
+    if held_back.messages > 0 {
+        log::warn!(
+            "email sync: every message the journal holds from {} folder(s) is missing from the \
+             mailbox at once ({} messages); removing none of them this sync",
+            held_back.folders,
+            held_back.messages
+        );
+    }
     if deleted_keys.is_empty() {
         return Ok(ReconcileOutcome::default());
     }
@@ -617,6 +626,61 @@ pub(crate) fn reconcile_mailbox_deletions(
     })
 }
 
+/// Messages the mass-vanish guard kept in the journal during one pass.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct VanishHoldBack {
+    folders: usize,
+    messages: usize,
+}
+
+/// Mass-vanish guard: a folder whose every held message is missing from the
+/// server at once reads the same as a server that briefly answers the folder
+/// empty (`EXISTS 0`, same `UIDVALIDITY`), so nothing is removed from it this
+/// pass. It applies when the journal holds two or more messages from the
+/// folder, or when the folder answers 0 messages or is no longer listed.
+/// A message seen in provider Trash (or flagged `\Deleted`) is a positive
+/// server-side sighting and still reconciles, as does a single message missing
+/// from a folder that still holds others.
+fn hold_back_vanished_folders(
+    tracked: &[TrackedMessage],
+    mailboxes: &[MailboxInfo],
+    statuses: &HashMap<String, RemoteMessageStatus>,
+    deleted_keys: &mut HashSet<String>,
+) -> VanishHoldBack {
+    let mut held: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for item in tracked {
+        for loc in &item.locations {
+            held.entry(loc.mailbox.as_str())
+                .or_default()
+                .insert(item.key.as_str());
+        }
+    }
+    let mut keep: HashSet<&str> = HashSet::new();
+    let mut folders = 0;
+    for (folder, keys) in &held {
+        let all_missing = keys
+            .iter()
+            .all(|k| statuses.get(*k) == Some(&RemoteMessageStatus::PermanentlyDeleted));
+        if !all_missing {
+            continue;
+        }
+        let answers_empty = mailboxes
+            .iter()
+            .find(|m| m.name == *folder)
+            .is_none_or(|m| m.exists == 0);
+        if keys.len() >= 2 || answers_empty {
+            folders += 1;
+            keep.extend(keys.iter().copied());
+        }
+    }
+    let before = deleted_keys.len();
+    deleted_keys.retain(|k| !keep.contains(k.as_str()));
+    VanishHoldBack {
+        folders,
+        messages: before - deleted_keys.len(),
+    }
+}
+
 /// Determine which attachment `items/<id>/` directories in `seg_rel` (or hosted
 /// externally for a deleted parent) should be deleted when removing `remove_sent`
 /// rows and stripping `reply_to` from `strip_sent` rows.
@@ -751,4 +815,170 @@ fn segment_belongs_to_account(root: &Path, seg_rel: &str, account: &str) -> bool
         .pointer("/email/account")
         .and_then(Value::as_str)
         .is_some_and(|seg_acct| seg_acct.eq_ignore_ascii_case(account))
+}
+
+#[cfg(test)]
+mod vanish_guard_tests {
+    use super::*;
+
+    fn folder(name: &str, exists: u32) -> MailboxInfo {
+        MailboxInfo {
+            name: name.to_owned(),
+            uid_validity: 7,
+            uid_next: 100,
+            exists,
+            ..MailboxInfo::default()
+        }
+    }
+
+    fn held(key: &str, mailbox: &str, uid: u32) -> TrackedMessage {
+        TrackedMessage {
+            key: key.to_owned(),
+            locations: vec![Location {
+                mailbox: mailbox.to_owned(),
+                uid_validity: 7,
+                uid,
+            }],
+            gm_msgid: None,
+            email_id: None,
+            message_id: Some(format!("<{key}@example.test>")),
+        }
+    }
+
+    fn run(
+        tracked: &[TrackedMessage],
+        mailboxes: &[MailboxInfo],
+        statuses: &[(&str, RemoteMessageStatus)],
+    ) -> (BTreeSet<String>, VanishHoldBack) {
+        let statuses: HashMap<String, RemoteMessageStatus> = statuses
+            .iter()
+            .map(|(k, s)| ((*k).to_owned(), *s))
+            .collect();
+        let mut deleted: HashSet<String> = statuses
+            .iter()
+            .filter(|(_, s)| s.is_deleted())
+            .map(|(k, _)| k.clone())
+            .collect();
+        let held_back = hold_back_vanished_folders(tracked, mailboxes, &statuses, &mut deleted);
+        (deleted.into_iter().collect(), held_back)
+    }
+
+    #[test]
+    fn folder_answering_empty_removes_none_of_its_messages() {
+        // Shape (ii): Sent answers EXISTS 0 (OK, same UIDVALIDITY) while the
+        // journal holds K and R from it; both read as permanently deleted.
+        let mailboxes = [folder("INBOX", 3), folder("Sent", 0)];
+        let tracked = [
+            held("k", "Sent", 4),
+            held("r", "Sent", 5),
+            held("p", "INBOX", 1),
+        ];
+        let (deleted, held_back) = run(
+            &tracked,
+            &mailboxes,
+            &[
+                ("k", RemoteMessageStatus::PermanentlyDeleted),
+                ("r", RemoteMessageStatus::PermanentlyDeleted),
+                ("p", RemoteMessageStatus::Live),
+            ],
+        );
+        assert!(deleted.is_empty(), "{deleted:?}");
+        assert_eq!(
+            held_back,
+            VanishHoldBack {
+                folders: 1,
+                messages: 2
+            }
+        );
+
+        // A lone held message in a folder answering 0 is held back too.
+        let (deleted, held_back) = run(
+            &tracked[..1],
+            &mailboxes,
+            &[("k", RemoteMessageStatus::PermanentlyDeleted)],
+        );
+        assert!(deleted.is_empty(), "{deleted:?}");
+        assert_eq!(held_back.messages, 1);
+    }
+
+    #[test]
+    fn every_held_message_missing_from_a_listed_folder_removes_none() {
+        // Gmail shape: everything lives in All Mail; a listing that drops every
+        // held message at once is held back even though the folder is not empty.
+        let mailboxes = [folder("[Gmail]/All Mail", 40)];
+        let tracked = [
+            held("a", "[Gmail]/All Mail", 1),
+            held("b", "[Gmail]/All Mail", 2),
+            held("c", "[Gmail]/All Mail", 3),
+        ];
+        let (deleted, held_back) = run(
+            &tracked,
+            &mailboxes,
+            &[
+                ("a", RemoteMessageStatus::PermanentlyDeleted),
+                ("b", RemoteMessageStatus::PermanentlyDeleted),
+                ("c", RemoteMessageStatus::PermanentlyDeleted),
+            ],
+        );
+        assert!(deleted.is_empty(), "{deleted:?}");
+        assert_eq!(held_back.messages, 3);
+
+        // A folder no longer listed at all is held back the same way.
+        let (deleted, _) = run(
+            &tracked[..1],
+            &[folder("INBOX", 5)],
+            &[("a", RemoteMessageStatus::PermanentlyDeleted)],
+        );
+        assert!(deleted.is_empty(), "{deleted:?}");
+    }
+
+    #[test]
+    fn ordinary_single_deletion_still_reconciles() {
+        let mailboxes = [folder("INBOX", 3), folder("Sent", 3)];
+        let tracked = [
+            held("k", "Sent", 4),
+            held("r", "Sent", 5),
+            held("t", "Sent", 6),
+            held("p", "INBOX", 1),
+        ];
+        let (deleted, held_back) = run(
+            &tracked,
+            &mailboxes,
+            &[
+                ("k", RemoteMessageStatus::Live),
+                ("r", RemoteMessageStatus::Live),
+                ("t", RemoteMessageStatus::PermanentlyDeleted),
+                ("p", RemoteMessageStatus::Live),
+            ],
+        );
+        assert_eq!(deleted, BTreeSet::from(["t".to_owned()]));
+        assert_eq!(held_back, VanishHoldBack::default());
+
+        // The only held message of a folder that still holds others is an
+        // individual deletion, not a vanished folder.
+        let (deleted, _) = run(
+            &tracked[3..],
+            &mailboxes,
+            &[("p", RemoteMessageStatus::PermanentlyDeleted)],
+        );
+        assert_eq!(deleted, BTreeSet::from(["p".to_owned()]));
+    }
+
+    #[test]
+    fn messages_seen_in_provider_trash_still_reconcile() {
+        // The owner trashing every held message is a positive sighting in
+        // Trash, not a vanished listing.
+        let mailboxes = [folder("Sent", 0)];
+        let tracked = [held("k", "Sent", 4), held("r", "Sent", 5)];
+        let (deleted, held_back) = run(
+            &tracked,
+            &mailboxes,
+            &[
+                ("k", RemoteMessageStatus::InProviderTrash),
+                ("r", RemoteMessageStatus::PermanentlyDeleted),
+            ],
+        );
+        assert_eq!(deleted, BTreeSet::from(["k".to_owned(), "r".to_owned()]));
+        assert_eq!(held_back, VanishHoldBack::default());
+    }
 }
