@@ -511,7 +511,7 @@ mod tests {
             root.path(),
             "work",
             "owner",
-            "Jer",
+            "Jordan",
             "Person",
             r#""is_principal":true"#,
             50,

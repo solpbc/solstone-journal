@@ -1385,8 +1385,9 @@ tr:hover .entity-delete-btn {
 
 .facet-rel-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5em;
+  gap: 0.35em 0.5em;
   margin-bottom: 0.25em;
 }
 
@@ -2119,8 +2120,9 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .entity-card--picked, .entity-card--picked:hover { background: var(--orange-wash); }
 .entity-card-note { color: var(--ink-soft); font-size: .85em; }
 .facet-clues-bridge {
-  margin: -0.25rem 0 0.85rem;
-  font-size: 0.86em;
+  margin: -0.75em 0 0;
+  padding: 0 1.5em 0.9em;
+  font-size: 0.85em;
   color: var(--ink-soft);
   display: flex;
   flex-wrap: wrap;
@@ -2144,6 +2146,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .facet-rel-clue-pill {
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   padding: 0.14rem 0.5rem;
   border-radius: 999px;
   font-size: 0.78em;
@@ -2172,6 +2175,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .facet-rel-btn:hover { background: var(--cream); }
 .facet-rel-clues-link {
   font-size: 0.8em;
+  white-space: nowrap;
   color: var(--orange-text-aa);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -2439,6 +2443,18 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 @media (max-width: 640px) {
   .entity-lifecycle-grid {
     grid-template-columns: 1fr;
+  }
+  .facet-clues-bridge {
+    margin: 0;
+    padding: 0 1em 0.75em;
+  }
+  .facet-relationship-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.45rem;
+  }
+  .facet-rel-meta {
+    justify-content: flex-start;
   }
 }
 .trash-set-list { list-style: none; margin: 0 0 12px; padding: 0; font-size: 14px; }

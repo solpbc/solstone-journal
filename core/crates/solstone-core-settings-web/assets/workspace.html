@@ -2321,6 +2321,16 @@ button:focus:not(:focus-visible) {
   padding: 0.6rem 0.75rem;
 }
 
+@media (max-width: 480px) {
+  .facet-detail-tabs {
+    gap: 0;
+  }
+  .facet-detail-tab {
+    padding: 0.55rem 0.5rem;
+    font-size: 0.9em;
+  }
+}
+
 .facet-detail-tab.active {
   border-bottom-color: var(--facet-color, var(--orange));
   color: var(--ink);
