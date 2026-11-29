@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_facets::{
     ActivityRef, ComposedExperienceUpdate, ExperienceMoment, ExperienceRecord,
-    load_activity_records,
+    experience_composition_inputs,
 };
 use solstone_core_local::generate::compute_input_budget;
 use solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS;
@@ -270,46 +270,8 @@ pub fn build_composer_packet(
     let owner = OwnerIdentity::load(journal);
     let persons = PersonIndex::load(journal);
 
-    // Load live activity rows (honoring cross-facet ActivityRef::effective_facet!).
-    type DayActivityIndex = BTreeMap<(String, String), Map<String, Value>>;
-    let mut day_cache: BTreeMap<(String, String), DayActivityIndex> = BTreeMap::new();
-    let mut loaded: Vec<(String, String, Map<String, Value>)> = Vec::new();
-    for act_ref in &experience.activities {
-        let eff_facet = act_ref
-            .effective_facet(&experience.primary_facet)
-            .to_owned();
-        let ck = (eff_facet.clone(), act_ref.day.clone());
-        let map = day_cache.entry(ck).or_insert_with(|| {
-            let mut m = BTreeMap::new();
-            for row in
-                load_activity_records(journal, &eff_facet, &act_ref.day, true).unwrap_or_default()
-            {
-                let stream = row_stream(journal, &act_ref.day, &row);
-                let id = row
-                    .get("id")
-                    .and_then(Value::as_str)
-                    .unwrap_or("")
-                    .to_owned();
-                if !id.is_empty() {
-                    m.insert((stream, id.clone()), row.clone());
-                    m.insert((String::new(), id), row);
-                }
-            }
-            m
-        });
-        if let Some(row) = map
-            .get(&(act_ref.stream.clone(), act_ref.id.clone()))
-            .or_else(|| map.get(&(String::new(), act_ref.id.clone())))
-        {
-            loaded.push((act_ref.day.clone(), eff_facet, row.clone()));
-        }
-    }
-
-    // Collapse any m5 subsets defensively per (day, facet).
-    let mut by_day_facet: BTreeMap<(String, String), Vec<Map<String, Value>>> = BTreeMap::new();
-    for (d, f, row) in loaded {
-        by_day_facet.entry((d, f)).or_default().push(row);
-    }
+    let by_day_facet =
+        experience_composition_inputs(journal, experience).map_err(|error| error.to_string())?;
     let mut deduped: Vec<(String, String, Map<String, Value>)> = Vec::new();
     for ((d, f), rows) in by_day_facet {
         for row in collapse_m5_subsets(journal, &d, rows) {

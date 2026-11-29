@@ -97,6 +97,9 @@ pub struct OwnerAsk {
     extra: BTreeMap<String, serde_json::Value>,
 }
 
+/// An experience found by automatic detection, to compose on a discovery pass.
+pub const DETECT_CAUSE: &str = "detect";
+
 /// The cause prefix of an ask the trash files.
 pub use solstone_core_journal_io::trash_asks::TRASH_CAUSE;
 
@@ -517,13 +520,20 @@ pub fn ask_experience_compose(
         jiff::Timestamp::now().as_millisecond(),
     )?;
     #[cfg(not(test))]
-    wake(journal, anchor_day);
+    wake_discovery(journal, anchor_day, cause);
     Ok(ask)
 }
 
 /// Wake work discovery for `day`. Best effort: the next pass finds the ask.
 pub fn wake(journal: &Path, day: &str) {
-    let envelope = solstone_core_callosum::CallosumEnvelope::supervisor_drain(day);
+    wake_discovery(journal, day, None);
+}
+
+fn wake_discovery(journal: &Path, day: &str, cause: Option<&str>) {
+    let mut envelope = solstone_core_callosum::CallosumEnvelope::supervisor_drain(day);
+    if let Some(cause) = cause {
+        envelope.extra.insert("cause".into(), cause.into());
+    }
     let Ok(mut line) = serde_json::to_string(&envelope) else {
         return;
     };

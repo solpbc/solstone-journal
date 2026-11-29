@@ -264,7 +264,10 @@ fn an_experience_ask_is_ranked_and_started_until_its_own_story_is_current() {
             serde_json::json!({
                 "id": exp.experience_id, "primary_facet": exp.facet, "anchor_day": day,
                 "started_at": "2026-03-04 10:00", "ended_at": "2026-03-04 11:00",
-                "activities": [{"day":day, "id":"reading_100000", "stream":"notes"}],
+                "activities": [
+                    {"day":day, "id":"missing", "stream":"notes", "facet":"home"},
+                    {"day":day, "id":"reading_100000", "stream":"old_stream_name"}
+                ],
                 "composed_at": composed_at
             })
             .to_string(),
@@ -327,6 +330,43 @@ fn an_experience_ask_is_ranked_and_started_until_its_own_story_is_current() {
     assert!(!owner_ask::read(journal).unwrap().contains_key(&first.id));
     write_story(None);
     assert!(!owed(), "a stale queue entry alone cannot request a story");
+    let orphan = owner_ask::record_experiences(
+        journal,
+        day,
+        std::slice::from_ref(&exp),
+        Some("detect"),
+        asked_at + 2,
+    )
+    .unwrap();
+    assert!(!crate::owner_asks::asked_days(journal, true).contains_key(day));
+    assert!(crate::owner_asks::asked_days(journal, false).contains_key(day));
+    let manual = record(asked_at + 3);
+    assert!(crate::owner_asks::asked_days(journal, true).contains_key(day));
+    owner_ask::update(journal, &manual.id, |_| Some(None)).unwrap();
+    let sources = journal.join("facets/work/activities/20260304.jsonl");
+    std::fs::write(&sources, b"{").unwrap();
+    assert!(still_owed(journal, &task, None, &|| Ok(())).is_err());
+    let _ = offered();
+    assert!(owner_ask::read(journal).unwrap().contains_key(&orphan.id));
+    std::fs::write(
+        &sources,
+        br#"{"id":"reading_100000","segments":["invalid"]}"#,
+    )
+    .unwrap();
+    assert!(!owed(), "composition needs a segment with a usable time");
+    std::fs::remove_file(sources).unwrap();
+    assert!(
+        !owed(),
+        "a stored reference cannot compose a missing activity"
+    );
+    for _ in 0..2 {
+        assert!(
+            offered()
+                .iter()
+                .all(|t| t.request.reference != task.request.reference)
+        );
+    }
+    assert!(!owner_ask::read(journal).unwrap().contains_key(&orphan.id));
 }
 
 #[test]
@@ -367,18 +407,18 @@ fn an_asked_day_with_its_activity_work_queued_is_owner_work_until_it_leaves() {
     let asked = activity(root.path(), &day, "reading_090000_300", "090000_300");
     let queue = queue(root.path());
     plan(root.path(), &queue);
-    assert!(owner_days_in_queue(root.path(), &queue).is_empty());
+    assert!(owner_days_in_queue(root.path(), &queue, true).is_empty());
     owner_ask::record(root.path(), &day, std::slice::from_ref(&asked), true, 1).unwrap();
     plan(root.path(), &queue);
     assert!(queue.contains_reference(&activity_reference(&day, &asked)));
     assert_eq!(
-        owner_days_in_queue(root.path(), &queue)
+        owner_days_in_queue(root.path(), &queue, true)
             .keys()
             .collect::<Vec<_>>(),
         [&day]
     );
     queue.replace_discovered(Vec::new());
-    assert!(owner_days_in_queue(root.path(), &queue).is_empty());
+    assert!(owner_days_in_queue(root.path(), &queue, true).is_empty());
 }
 
 #[test]
@@ -1085,7 +1125,7 @@ fn asks_across_an_ended_week_remake_its_page_once_every_day_is_settled() {
     assert!(queue.contains_reference(WEEK_TASK));
     // The page run is the owner's work on every asked day of the week, so
     // its end starts the pass that sees the page.
-    let owner_days = owner_days_in_queue(root.path(), &queue);
+    let owner_days = owner_days_in_queue(root.path(), &queue, true);
     assert!(owner_days.contains_key("20260815"), "{owner_days:?}");
     assert!(
         owner_days

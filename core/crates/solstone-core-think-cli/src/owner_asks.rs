@@ -722,12 +722,13 @@ fn week_reference(start: &str) -> String {
     format!("supervisor-owner-week-{start}")
 }
 
-/// Each day a pending ask names, with the queue reference of the run that
+/// Days whose queued work should trigger a follow-up pass, with the reference that
 /// re-makes that day's week page. An unreadable store names no day.
-pub(crate) fn asked_days(journal: &Path) -> BTreeMap<String, String> {
+pub(crate) fn asked_days(journal: &Path, automatic: bool) -> BTreeMap<String, String> {
     read_asks(journal)
         .unwrap_or_default()
         .into_values()
+        .filter(|ask| !automatic || ask.cause.as_deref() != Some(owner_ask::DETECT_CAUSE))
         .filter_map(|ask| {
             let start = solstone_core_time::day_key(week_start(&ask.day).ok()?);
             Some((ask.day, week_reference(&start)))

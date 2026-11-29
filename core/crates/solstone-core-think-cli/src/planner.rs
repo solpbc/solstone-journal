@@ -53,7 +53,11 @@ const QUEUE_POLL: Duration = Duration::from_secs(1);
 /// Days the owner asked to redo, or asked to think again after a correction,
 /// whose discovered work is still in the queue. An asked day carries its
 /// week page run's reference, since that run is also the owner's work.
-fn owner_days_in_queue(journal: &Path, queue: &TaskQueue) -> BTreeMap<String, Option<String>> {
+fn owner_days_in_queue(
+    journal: &Path,
+    queue: &TaskQueue,
+    automatic: bool,
+) -> BTreeMap<String, Option<String>> {
     let mut days = work_intent::read(journal)
         .map(|intents| {
             intents
@@ -62,7 +66,7 @@ fn owner_days_in_queue(journal: &Path, queue: &TaskQueue) -> BTreeMap<String, Op
                 .collect::<BTreeMap<_, _>>()
         })
         .unwrap_or_default();
-    for (day, week) in crate::owner_asks::asked_days(journal) {
+    for (day, week) in crate::owner_asks::asked_days(journal, automatic) {
         days.insert(day, Some(week));
     }
     days.retain(|day, week| owner_work_in_queue(queue, day, week.as_deref()));
@@ -403,7 +407,7 @@ impl WorkDiscovery {
                         return;
                     }
                     let ended = Instant::now();
-                    let owner_days = owner_days_in_queue(&journal, &queue);
+                    let owner_days = owner_days_in_queue(&journal, &queue, automatic);
                     let owner_done = || {
                         owner_days
                             .iter()
@@ -4718,11 +4722,11 @@ mod tests {
         // Both days have queued work; only the requested one is waited on.
         assert!(queue.contains_reference("supervisor-work-19990102-notes-120000_60"));
         assert_eq!(
-            owner_days_in_queue(root.path(), &queue),
+            owner_days_in_queue(root.path(), &queue, true),
             BTreeMap::from([("19990101".to_owned(), None)])
         );
         queue.replace_discovered(Vec::new());
-        assert!(owner_days_in_queue(root.path(), &queue).is_empty());
+        assert!(owner_days_in_queue(root.path(), &queue, true).is_empty());
     }
 
     /// A requested day's next step is found only by a pass, so the end of its

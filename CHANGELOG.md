@@ -36,6 +36,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- your journal pauses between automatic checks while catching up on older days. it skips experiences that no longer have any activities.
+
 - after you import a Word, EPUB, OpenDocument or other document, the import summary now counts documents instead of calling every file a PDF. a document you import now has a transcript that counts scanned pages separately from pages that already had text.
 - when a file leaves a folder you chose as a source, its note now says "no longer in the folder" instead of "no longer in the vault."
 - notes a connected agent saves within the same second now list newest first, in the order they were saved, including a note's earlier versions.

@@ -54,6 +54,7 @@ pub enum ExperienceStoreError {
     Read(ReadError),
     Write(solstone_core_journal_io::AtomicWriteError),
     Json(serde_json::Error),
+    Activity(super::activity_records::ActivityRecordStoreError),
     Facet(FacetStoreError),
     Identity(FacetIdentityError),
     TrustLock(crate::trust_lock::FacetTrustLockError),
@@ -91,6 +92,7 @@ impl std::fmt::Display for ExperienceStoreError {
             Self::Read(error) => error.fmt(f),
             Self::Write(error) => error.fmt(f),
             Self::Json(error) => error.fmt(f),
+            Self::Activity(error) => error.fmt(f),
             Self::Facet(error) => error.fmt(f),
             Self::Identity(error) => error.fmt(f),
             Self::TrustLock(error) => error.fmt(f),
@@ -498,13 +500,51 @@ pub fn experience_needs_composition(
             Err(ExperienceStoreError::UnreadableExperienceDay(path))
         };
     };
-    Ok(!record.hidden
-        && !record.activities.is_empty()
-        && record
+    if record.hidden
+        || record
             .composed_at
             .as_deref()
             .and_then(|s| s.parse::<jiff::Timestamp>().ok())
-            .is_none_or(|ts| ts.as_millisecond() < asked_at_ms))
+            .is_some_and(|ts| ts.as_millisecond() >= asked_at_ms)
+    {
+        return Ok(false);
+    }
+    Ok(!experience_composition_inputs(root, &record)?.is_empty())
+}
+
+/// Constituent activities with usable segment times, grouped for composition.
+pub type ExperienceCompositionInputs = BTreeMap<(String, String), Vec<Map<String, Value>>>;
+
+pub fn experience_composition_inputs(
+    root: &Path,
+    record: &ExperienceRecord,
+) -> Result<ExperienceCompositionInputs, ExperienceStoreError> {
+    let mut days = BTreeMap::<_, Vec<_>>::new();
+    for member in &record.activities {
+        days.entry((
+            member.effective_facet(&record.primary_facet),
+            member.day.as_str(),
+        ))
+        .or_default()
+        .push(member);
+    }
+    let mut inputs = BTreeMap::new();
+    let mut unreadable = None;
+    for ((facet, day), members) in days {
+        match super::activity_records::composer_inputs_for_day(root, facet, day, &members) {
+            Ok(rows) if !rows.is_empty() => {
+                inputs.insert((day.to_owned(), facet.to_owned()), rows);
+            }
+            Ok(_) => {}
+            Err(error) => unreadable = Some(ExperienceStoreError::Activity(error)),
+        }
+    }
+    if inputs.is_empty()
+        && let Some(error) = unreadable
+    {
+        return Err(error);
+    }
+    Ok(inputs)
 }
 
 /// Adopt `destination_id` and `primary_facet` on Experience rows moved into `facet` by a facet merge.

@@ -1003,16 +1003,13 @@ pub fn load_activity_records(
         .into_iter()
         .map(normalize)
         .collect::<Vec<_>>();
-    let superseded = super::superseded::superseded_record_ids(root, facet, day, &rows);
-    Ok(rows
-        .into_iter()
-        .filter(|row| {
-            !is_retired_plan(row)
-                && !is_body_record(row)
-                && (include_hidden || !hidden(row))
-                && !superseded.contains(id(row))
-        })
-        .collect())
+    Ok(current_activity_rows(
+        root,
+        facet,
+        day,
+        rows,
+        include_hidden,
+    ))
 }
 
 /// [`load_activity_records`] for the owner's day view: a line that isn't text,
@@ -1028,16 +1025,93 @@ pub fn load_activity_records_readable(
     include_hidden: bool,
 ) -> Result<Vec<ActivityRecord>, ActivityRecordStoreError> {
     let rows = read_activity_records_readable(root, facet, day)?;
+    Ok(current_activity_rows(
+        root,
+        facet,
+        day,
+        rows,
+        include_hidden,
+    ))
+}
+
+fn current_activity_rows(
+    root: &Path,
+    facet: &str,
+    day: &str,
+    rows: Vec<ActivityRecord>,
+    include_hidden: bool,
+) -> Vec<ActivityRecord> {
     let superseded = super::superseded::superseded_record_ids(root, facet, day, &rows);
-    Ok(rows
-        .into_iter()
+    rows.into_iter()
         .filter(|row| {
             !is_retired_plan(row)
                 && !is_body_record(row)
                 && (include_hidden || !hidden(row))
                 && !superseded.contains(id(row))
         })
-        .collect())
+        .collect()
+}
+
+/// The composer resolves a member by stream and id, falling back to id for
+/// legacy references. It can use a row only if a segment supplies its time.
+pub(super) fn composer_inputs_for_day(
+    root: &Path,
+    facet: &str,
+    day: &str,
+    refs: &[&solstone_core_format::content::experiences::ActivityRef],
+) -> Result<Vec<ActivityRecord>, ActivityRecordStoreError> {
+    use solstone_core_format::segment::{segment_key, segment_start_and_end_seconds};
+    let path = day_path(root, facet, day)?;
+    let lines = read_day_lines(&path)?;
+    let rows = current_activity_rows(
+        root,
+        facet,
+        day,
+        lines.rows.into_iter().map(normalize).collect(),
+        true,
+    );
+    let mut by_key = BTreeMap::new();
+    for row in &rows {
+        if id(row).is_empty() {
+            continue;
+        }
+        let stream = solstone_core_segment::effective_activity_stream(root, day, row)
+            .or_else(|| row.get("stream").and_then(Value::as_str))
+            .unwrap_or("");
+        by_key.insert((stream, id(row)), row);
+        by_key.insert(("", id(row)), row);
+    }
+    let mut inputs = Vec::new();
+    for member in refs {
+        let row = by_key
+            .get(&(member.stream.as_str(), member.id.as_str()))
+            .or_else(|| by_key.get(&("", member.id.as_str())));
+        let Some(&row) = row else {
+            continue;
+        };
+        if row
+            .get("segments")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter_map(segment_key)
+            .any(|key| segment_start_and_end_seconds(&key).is_some())
+        {
+            inputs.push(row.clone());
+        }
+    }
+    if inputs.is_empty() && !lines.kept.is_empty() {
+        return Err(ReadError::Io {
+            path,
+            source: std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "unreadable activity record",
+            ),
+        }
+        .into());
+    }
+    Ok(inputs)
 }
 
 pub fn read_activity_records_strict(

@@ -1086,7 +1086,10 @@ fn service_stop_is_admitted(state: &SupervisorState, message: &CallosumEnvelope)
 
 fn handle_message(state: &mut SupervisorState, message: CallosumEnvelope) {
     handle_supervisor_request(state, &message);
-    handle_supervisor_drain(state, &message);
+    if drain_requests_discovery(&message, state.no_daily) {
+        state.discovery.request();
+        state.last_index_todo_scan = None;
+    }
     handle_segment_observed(state, &message);
     handle_sense_status(&mut state.retained_sense, &message);
     handle_think_daily_complete(state, &message);
@@ -1134,12 +1137,14 @@ fn handle_supervisor_request(state: &mut SupervisorState, message: &CallosumEnve
     }
 }
 
-fn handle_supervisor_drain(state: &mut SupervisorState, message: &CallosumEnvelope) {
-    if message.tract != "supervisor" || message.event != "drain" {
-        return;
-    }
-    state.discovery.request();
-    state.last_index_todo_scan = None;
+/// Automatic discovery picks up detector-created asks after its normal rest.
+/// A worker running on explicit wakes alone still needs their drain signal.
+fn drain_requests_discovery(message: &CallosumEnvelope, no_daily: bool) -> bool {
+    message.tract == "supervisor"
+        && message.event == "drain"
+        && (no_daily
+            || message_string(message, "cause")
+                != Some(solstone_core_system::owner_ask::DETECT_CAUSE))
 }
 
 /// Now in the journal's owner zone: the one clock every day, rollover and
@@ -1624,6 +1629,44 @@ mod tests {
             sense_child_environment: solstone_core_system::process::ChildLaunchContext::default(),
             retained_sense: None,
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn detected_experiences_respect_rest_and_owner_requests_wake_discovery() {
+        use std::io::BufRead;
+        use std::os::unix::net::UnixListener;
+
+        let journal = TempDir::new().unwrap();
+        let logical = journal.path().join("health/callosum.sock");
+        let path = solstone_core_callosum::endpoint_path(&logical).unwrap();
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let listener = UnixListener::bind(path.as_ref()).unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let ask = |cause| {
+            solstone_core_system::owner_ask::ask_experience_compose(
+                journal.path(),
+                "work",
+                "20260102",
+                "exp_walk",
+                Some(cause),
+            )
+            .unwrap();
+            let (socket, _) = listener.accept().unwrap();
+            let line = std::io::BufReader::new(socket)
+                .lines()
+                .next()
+                .unwrap()
+                .unwrap();
+            serde_json::from_str::<CallosumEnvelope>(&line).unwrap()
+        };
+
+        let detect = ask("detect");
+        assert!(!drain_requests_discovery(&detect, false));
+        assert!(drain_requests_discovery(&detect, true));
+        let owner = ask("owner_create");
+        assert!(drain_requests_discovery(&owner, false));
+        assert!(drain_requests_discovery(&owner, true));
     }
 
     #[cfg(unix)]

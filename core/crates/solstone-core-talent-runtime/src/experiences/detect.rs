@@ -1963,7 +1963,7 @@ pub fn apply_detected_experiences(
             &record.primary_facet,
             &record.anchor_day,
             &record.id,
-            Some("detect"),
+            Some(solstone_core_system::owner_ask::DETECT_CAUSE),
         );
         committed.push((record.primary_facet, record.anchor_day, record.id, path));
     }
