@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation modal body before disconnecting an OAuth email account.",
+  "context": "Journal window, /app/sources/email OAuth disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "18feecb9f86dc0ad32cd15926cf8eb59fac12841810bab29dd8861cbc1ab177f",
+  "max_length": 218,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Explanation for Comcast Xfinity vs Yahoo split-brain choice.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "00222fc45a772bf02ef2881b62a02d0a23e06827bb65476f2e564e1376709b98",
+  "max_length": 241,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

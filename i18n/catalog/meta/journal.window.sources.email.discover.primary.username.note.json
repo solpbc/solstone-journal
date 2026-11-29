@@ -1,0 +1,16 @@
+{
+  "description": "Prompt reminding iCloud+ custom domain owners to enter their primary @icloud.com login.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71194fb90fe8113a69dc2e9123aeed0e4eea8e7ea78d07c2c6c951efc71563cd",
+  "max_length": 230,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

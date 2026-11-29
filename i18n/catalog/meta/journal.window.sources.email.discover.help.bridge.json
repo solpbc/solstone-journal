@@ -1,0 +1,16 @@
+{
+  "description": "External link label opening Proton Mail Bridge documentation.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "660e444abe72909d98c3d1d83054efa361a0a6ab4b69dad561eaaab8902ce3a4",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

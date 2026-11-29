@@ -246,6 +246,7 @@ mod tests {
             token_endpoint_auth_methods_supported: vec!["none".to_owned()],
             dpop_signing_alg_values_supported: Vec::new(),
             scopes_supported: Vec::new(),
+            protected_resources: Vec::new(),
         }
     }
 

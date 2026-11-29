@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for Titan Email third-party app toggle.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "15b1ddff447be561a8ebad3dd13c404a631ccffcf5fb476e68c7d5ea8e94d762",
+  "max_length": 194,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

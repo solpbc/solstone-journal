@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for providers that accept a password or a 2FA app password.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ee401304bd60cc622431a63d25d8e36c8a888fce76abfc8cfce223df317ae974",
+  "max_length": 216,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Disclosure summary opening the manual OAuth callback URL input.",
+  "context": "Journal window, /app/sources/email OAuth waiting or remote-browser panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ccdc65793aa284e5d45c5df9b8b673198d52253a143b4be889b912f7c87c4de3",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for providers requiring per-device IMAP passwords.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "254bd7df99333c548900204224eac24662f93deb6977b58d546ac090789c2503",
+  "max_length": 202,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

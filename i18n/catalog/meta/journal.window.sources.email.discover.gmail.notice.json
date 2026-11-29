@@ -1,0 +1,21 @@
+{
+  "description": "Notice shown when discovery detects Gmail or Google Workspace in IMAP mode.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "provider",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "76d5c070574c3ef41524090f33ec078ab224de2ab1d3e2577d5a60cf27f018a2",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for Infomaniak application passwords.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "69f289234609e662f3f8eeaae8d5335b3447e807baed206166f6b84cde485dc2",
+  "max_length": 196,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

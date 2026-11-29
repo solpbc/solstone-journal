@@ -55,6 +55,10 @@ pub struct AuthorizationServerMetadata {
     pub dpop_signing_alg_values_supported: Vec<String>,
     #[serde(default)]
     pub scopes_supported: Vec<String>,
+    /// Optional `draft-ietf-mailmaint-oauth-public` permitted resource identifiers
+    /// (HTTP endpoint URLs or non-HTTP hostnames such as `imap.fastmail.com`).
+    #[serde(default)]
+    pub protected_resources: Vec<String>,
 }
 
 /// Errors from RFC 9728 / RFC 8414 discovery.

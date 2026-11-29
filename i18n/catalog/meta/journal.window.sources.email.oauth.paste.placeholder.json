@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder example for the OAuth callback link input.",
+  "context": "Journal window, /app/sources/email OAuth paste-callback form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c6918ed9ccce6cc2a24bdbdc622c1a0a96560c5179d44844b198399a89bb8b2b",
+  "max_length": 130,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

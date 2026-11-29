@@ -1,0 +1,16 @@
+{
+  "description": "Needs-attention notice when an OAuth email connection requires fresh sign-in.",
+  "context": "Journal window, /app/sources/email needs_attention screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2088eb58dfeb4be58d48006bde7572cb1757c18b4be1d447499f6abfbb76c2d7",
+  "max_length": 238,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

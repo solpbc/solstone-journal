@@ -1,0 +1,21 @@
+{
+  "description": "Primary button label to start 1-click OAuth sign-in with an open-OAuth mail provider.",
+  "context": "Journal window, /app/sources/email OAuth connect card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "provider",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "515f917f90be7f464fcd3b6d7bf1b8bf790ad62bc4d5afae4c5954daddec380a",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

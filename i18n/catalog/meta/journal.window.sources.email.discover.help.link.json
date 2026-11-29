@@ -1,0 +1,21 @@
+{
+  "description": "External link label opening the mail provider's security or app-password page.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "provider",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "33036972c6825834b81fd7e8d1e19e7f0ff9250c61db3bd9348bd9c49348fae8",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

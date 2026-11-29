@@ -6,6 +6,7 @@
 //! and regenerable cache / transient per-batch body staging under `cache/email/`.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fmt;
 use std::fs;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
@@ -80,14 +81,67 @@ impl TlsMode {
     }
 }
 
+/// Authentication mode for an IMAP connection.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum AuthMode {
+    /// Password or app-specific password (`AUTHENTICATE PLAIN`/`LOGIN` or `LOGIN`).
+    #[default]
+    Password,
+    /// Open public-client OAuth 2.1 (`AUTHENTICATE OAUTHBEARER` or `XOAUTH2`),
+    /// with rotating tokens stored in `config/email-sign-in.json`.
+    #[serde(rename = "oauth")]
+    OAuth,
+}
+
+impl AuthMode {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Password => "password",
+            Self::OAuth => "oauth",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "" | "password" | "app_password" => Some(Self::Password),
+            "oauth" | "oauth2" | "oauthbearer" => Some(Self::OAuth),
+            _ => None,
+        }
+    }
+
+    #[must_use]
+    pub const fn is_password(self) -> bool {
+        matches!(self, Self::Password)
+    }
+
+    #[must_use]
+    pub const fn is_oauth(self) -> bool {
+        matches!(self, Self::OAuth)
+    }
+}
+
+fn is_password_auth(mode: &AuthMode) -> bool {
+    mode.is_password()
+}
+
 /// Complete validated IMAP connection specification used to open a read-only
 /// session against Gmail or any standard IMAP server.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct ImapConnectionConfig {
     pub provider: String,
     pub account: String,
     pub username: String,
     pub password: String,
+    /// Authentication mode (`Password` or `OAuth`).
+    pub auth_mode: AuthMode,
+    /// Ephemeral OAuth access token injected right before dialing IMAP (never persisted in `journal.json`).
+    pub oauth_access_token: Option<String>,
+    /// Optional OAuth provider identifier (e.g. `"fastmail"`, `"soverin"`, `"stalwart"`).
+    pub oauth_provider_id: Option<String>,
+    /// Optional OAuth issuer URL for reconnect/re-auth.
+    pub oauth_issuer: Option<String>,
     pub host: String,
     pub port: u16,
     pub tls_mode: TlsMode,
@@ -101,6 +155,28 @@ pub struct ImapConnectionConfig {
     pub extra_owner_aliases: Vec<String>,
 }
 
+impl fmt::Debug for ImapConnectionConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ImapConnectionConfig")
+            .field("provider", &self.provider)
+            .field("account", &self.account)
+            .field("username", &self.username)
+            .field("auth_mode", &self.auth_mode)
+            .field("has_password", &(!self.password.is_empty()))
+            .field("has_oauth_token", &self.oauth_access_token.is_some())
+            .field("oauth_provider_id", &self.oauth_provider_id)
+            .field("oauth_issuer", &self.oauth_issuer)
+            .field("host", &self.host)
+            .field("port", &self.port)
+            .field("tls_mode", &self.tls_mode)
+            .field("has_ca_cert_pem", &self.ca_cert_pem.is_some())
+            .field("has_cert_sha256", &self.cert_sha256.is_some())
+            .field("sent_folder_override", &self.sent_folder_override)
+            .field("extra_owner_aliases", &self.extra_owner_aliases)
+            .finish()
+    }
+}
+
 impl ImapConnectionConfig {
     /// Build a validated Gmail connection config on `imap.gmail.com:993`.
     pub fn gmail(email: &str, app_password: &str) -> Result<Self> {
@@ -111,9 +187,66 @@ impl ImapConnectionConfig {
             username: account.clone(),
             account,
             password,
+            auth_mode: AuthMode::Password,
+            oauth_access_token: None,
+            oauth_provider_id: None,
+            oauth_issuer: None,
             host: GMAIL_IMAP_HOST.to_owned(),
             port: GMAIL_IMAP_PORT,
             tls_mode: TlsMode::ImplicitTls,
+            ca_cert_pem: None,
+            cert_sha256: None,
+            sent_folder_override: None,
+            extra_owner_aliases: Vec::new(),
+        })
+    }
+
+    /// Build a validated OAuth IMAP connection config (`OAUTHBEARER` / `XOAUTH2`).
+    #[allow(clippy::too_many_arguments)]
+    pub fn oauth(
+        email: &str,
+        username: Option<&str>,
+        host: &str,
+        port: u16,
+        tls_mode: TlsMode,
+        access_token: &str,
+        provider_id: Option<&str>,
+        issuer: Option<&str>,
+    ) -> Result<Self> {
+        let account = normalize_email_address(email)?;
+        let norm_user = match username {
+            Some(u) if !u.trim().is_empty() => normalize_imap_username(u, &account)?,
+            _ => account.clone(),
+        };
+        let norm_host = validate_imap_host(host)?;
+        validate_port(port)?;
+        if access_token.is_empty()
+            || access_token
+                .bytes()
+                .any(|b| b == 0 || b == b'\r' || b == b'\n')
+        {
+            return Err(EmailError::InvalidInput(
+                "OAuth access token is invalid".into(),
+            ));
+        }
+        Ok(Self {
+            provider: PROVIDER_IMAP.to_owned(),
+            account,
+            username: norm_user,
+            password: String::new(),
+            auth_mode: AuthMode::OAuth,
+            oauth_access_token: Some(access_token.to_owned()),
+            oauth_provider_id: provider_id
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned),
+            oauth_issuer: issuer
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned),
+            host: norm_host,
+            port,
+            tls_mode,
             ca_cert_pem: None,
             cert_sha256: None,
             sent_folder_override: None,
@@ -130,19 +263,25 @@ impl ImapConnectionConfig {
             Some(u) if !u.trim().is_empty() => normalize_imap_username(u, &account)?,
             _ => account.clone(),
         };
-        // Stored credentials were already normalized when written; preserve
+        let auth_mode = creds.auth_mode;
+        // Stored password credentials were already normalized when written; preserve
         // non-empty stored secrets verbatim (rejecting only empty/control bytes).
-        if creds.app_password.is_empty()
-            || creds
-                .app_password
-                .bytes()
-                .any(|b| b == 0 || b == b'\r' || b == b'\n')
-        {
-            return Err(EmailError::InvalidInput(
-                "stored password is invalid".into(),
-            ));
-        }
-        let password = creds.app_password.clone();
+        // OAuth credentials keep tokens strictly in `config/email-sign-in.json`.
+        let password = if auth_mode.is_oauth() {
+            String::new()
+        } else {
+            if creds.app_password.is_empty()
+                || creds
+                    .app_password
+                    .bytes()
+                    .any(|b| b == 0 || b == b'\r' || b == b'\n')
+            {
+                return Err(EmailError::InvalidInput(
+                    "stored password is invalid".into(),
+                ));
+            }
+            creds.app_password.clone()
+        };
         let (host, port, tls_mode) = if provider == PROVIDER_GMAIL {
             (
                 creds
@@ -192,6 +331,16 @@ impl ImapConnectionConfig {
             account,
             username,
             password,
+            auth_mode,
+            oauth_access_token: None,
+            oauth_provider_id: creds
+                .oauth_provider_id
+                .clone()
+                .or_else(|| meta.and_then(|m| m.oauth_provider_id.clone())),
+            oauth_issuer: creds
+                .oauth_issuer
+                .clone()
+                .or_else(|| meta.and_then(|m| m.oauth_issuer.clone())),
             host,
             port,
             tls_mode,
@@ -210,6 +359,7 @@ impl ImapConnectionConfig {
     }
 
     /// Convert into durable [`Credentials`] for storage under `config/journal.json`.
+    /// OAuth bearer tokens are never written into `journal.json`.
     #[must_use]
     pub fn to_credentials(&self) -> Credentials {
         let is_gmail = self.is_gmail();
@@ -218,7 +368,14 @@ impl ImapConnectionConfig {
             provider: self.provider.clone(),
             account: self.account.clone(),
             username: custom_username.then(|| self.username.clone()),
-            app_password: self.password.clone(),
+            app_password: if self.auth_mode.is_oauth() {
+                String::new()
+            } else {
+                self.password.clone()
+            },
+            auth_mode: self.auth_mode,
+            oauth_provider_id: self.oauth_provider_id.clone(),
+            oauth_issuer: self.oauth_issuer.clone(),
             host: (!is_gmail || self.host != GMAIL_IMAP_HOST).then(|| self.host.clone()),
             port: (!is_gmail || self.port != GMAIL_IMAP_PORT).then_some(self.port),
             tls_mode: (!is_gmail || self.tls_mode != TlsMode::ImplicitTls).then_some(self.tls_mode),
@@ -229,13 +386,20 @@ impl ImapConnectionConfig {
 }
 
 /// Credentials saved in `config/journal.json` under `"email"`.
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Credentials {
     pub provider: String,
     pub account: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub username: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub app_password: String,
+    #[serde(default, skip_serializing_if = "is_password_auth")]
+    pub auth_mode: AuthMode,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oauth_provider_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oauth_issuer: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -246,6 +410,25 @@ pub struct Credentials {
     pub ca_cert_pem: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cert_sha256: Option<String>,
+}
+
+impl fmt::Debug for Credentials {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Credentials")
+            .field("provider", &self.provider)
+            .field("account", &self.account)
+            .field("username", &self.username)
+            .field("auth_mode", &self.auth_mode)
+            .field("has_app_password", &(!self.app_password.is_empty()))
+            .field("oauth_provider_id", &self.oauth_provider_id)
+            .field("oauth_issuer", &self.oauth_issuer)
+            .field("host", &self.host)
+            .field("port", &self.port)
+            .field("tls_mode", &self.tls_mode)
+            .field("has_ca_cert_pem", &self.ca_cert_pem.is_some())
+            .field("has_cert_sha256", &self.cert_sha256.is_some())
+            .finish()
+    }
 }
 
 /// Durable non-secret metadata for the connected (or previously connected) account.
@@ -259,6 +442,12 @@ pub struct AccountMeta {
     pub connected_at: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub disconnected_at: Option<String>,
+    #[serde(default, skip_serializing_if = "is_password_auth")]
+    pub auth_mode: AuthMode,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub oauth_provider_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub oauth_issuer: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -620,10 +809,16 @@ pub fn read_credentials(root: &Path) -> Result<Option<Credentials>> {
     let Some(account) = sec.get("account").and_then(Value::as_str) else {
         return Ok(None);
     };
-    let Some(app_password) = sec.get("app_password").and_then(Value::as_str) else {
-        return Ok(None);
-    };
-    if account.trim().is_empty() || app_password.is_empty() {
+    let auth_mode = sec
+        .get("auth_mode")
+        .and_then(Value::as_str)
+        .and_then(AuthMode::parse)
+        .unwrap_or(AuthMode::Password);
+    let app_password = sec
+        .get("app_password")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    if account.trim().is_empty() || (!auth_mode.is_oauth() && app_password.is_empty()) {
         return Ok(None);
     }
     let provider = sec
@@ -633,6 +828,18 @@ pub fn read_credentials(root: &Path) -> Result<Option<Credentials>> {
         .to_owned();
     let username = sec
         .get("username")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let oauth_provider_id = sec
+        .get("oauth_provider_id")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let oauth_issuer = sec
+        .get("oauth_issuer")
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|s| !s.is_empty())
@@ -668,6 +875,9 @@ pub fn read_credentials(root: &Path) -> Result<Option<Credentials>> {
         account: account.trim().to_owned(),
         username,
         app_password: app_password.to_owned(),
+        auth_mode,
+        oauth_provider_id,
+        oauth_issuer,
         host,
         port,
         tls_mode,
@@ -690,10 +900,23 @@ pub fn write_credentials(root: &Path, creds: Option<&Credentials>) -> Result<()>
                     if let Some(u) = &c.username {
                         obj.insert("username".to_owned(), Value::String(u.clone()));
                     }
-                    obj.insert(
-                        "app_password".to_owned(),
-                        Value::String(c.app_password.clone()),
-                    );
+                    if c.auth_mode.is_oauth() {
+                        obj.insert(
+                            "auth_mode".to_owned(),
+                            Value::String(c.auth_mode.as_str().to_owned()),
+                        );
+                    } else {
+                        obj.insert(
+                            "app_password".to_owned(),
+                            Value::String(c.app_password.clone()),
+                        );
+                    }
+                    if let Some(id) = &c.oauth_provider_id {
+                        obj.insert("oauth_provider_id".to_owned(), Value::String(id.clone()));
+                    }
+                    if let Some(iss) = &c.oauth_issuer {
+                        obj.insert("oauth_issuer".to_owned(), Value::String(iss.clone()));
+                    }
                     if let Some(h) = &c.host {
                         obj.insert("host".to_owned(), Value::String(h.clone()));
                     }

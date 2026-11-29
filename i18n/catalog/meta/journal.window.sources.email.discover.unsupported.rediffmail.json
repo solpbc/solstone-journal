@@ -1,0 +1,16 @@
+{
+  "description": "Unsupported notice when discovery detects free Rediffmail.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4f3e244f10dab62f82d5a25a3ff4f560bdcbecbf45173f125a02ad46b2e90795",
+  "max_length": 245,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Unsupported notice when discovery detects Charter/Spectrum static-RSA TLS.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "382a09a094e3a38bb183d99675974aabe62e9e5413cdce376a68e0edf4cc8ba2",
+  "max_length": 281,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

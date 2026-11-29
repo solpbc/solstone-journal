@@ -38,7 +38,7 @@ use crate::select::{
     learn_owner_aliases,
 };
 use crate::store::{
-    self, AccountMeta, EMAIL_STREAM, ImapConnectionConfig, LandedRecord, PROVIDER_GMAIL,
+    self, AccountMeta, AuthMode, EMAIL_STREAM, ImapConnectionConfig, LandedRecord, PROVIDER_GMAIL,
     ParentLinkRecord, SourceState, SyncRunRecord, TlsMode,
 };
 
@@ -112,6 +112,12 @@ pub struct StatusSnapshot {
     pub state: &'static str,
     pub phase: String,
     pub provider: String,
+    #[serde(default)]
+    pub auth_mode: AuthMode,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oauth_provider_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oauth_issuer: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub account: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -194,9 +200,11 @@ pub fn covered_ranges_for(range: RangePreset) -> Vec<RangePreset> {
 /// exist and the last check/sync recorded an unresolved attention reason.
 #[must_use]
 pub fn needs_attention(root: &Path) -> bool {
-    let connected = matches!(store::read_credentials(root), Ok(Some(_)));
-    if !connected {
+    let Ok(Some(creds)) = store::read_credentials(root) else {
         return false;
+    };
+    if creds.auth_mode.is_oauth() && !crate::oauth::has_oauth_tokens(root) {
+        return true;
     }
     store::read_state(root)
         .ok()
@@ -300,6 +308,10 @@ pub fn connect_and_verify_config(
         let _ = std::fs::remove_file(store::config_dir(root).join("choice.json"));
     }
 
+    if !config.auth_mode.is_oauth() && crate::oauth::has_oauth_tokens(root) {
+        let _ = crate::oauth::sign_out(root);
+    }
+
     let creds = config.to_credentials();
     store::write_credentials(root, Some(&creds))?;
 
@@ -335,6 +347,9 @@ pub fn connect_and_verify_config(
         owner_aliases: aliases,
         connected_at: now.to_string(),
         disconnected_at: None,
+        auth_mode: config.auth_mode,
+        oauth_provider_id: config.oauth_provider_id.clone(),
+        oauth_issuer: config.oauth_issuer.clone(),
         host: (!config.is_gmail()).then(|| config.host.clone()),
         port: (!config.is_gmail()).then_some(config.port),
         tls_mode: (!config.is_gmail()).then_some(config.tls_mode),
@@ -397,14 +412,23 @@ pub fn update_password(
         account: account.account.clone(),
         username: account.username.clone(),
         app_password: String::new(),
+        auth_mode: AuthMode::Password,
+        oauth_provider_id: None,
+        oauth_issuer: None,
         host: account.host.clone(),
         port: account.port,
         tls_mode: account.tls_mode,
         ca_cert_pem: None,
         cert_sha256: account.cert_sha256.clone(),
     });
+    creds.auth_mode = AuthMode::Password;
+    creds.oauth_provider_id = None;
+    creds.oauth_issuer = None;
     creds.app_password = normalized;
     store::write_credentials(root, Some(&creds))?;
+    if crate::oauth::has_oauth_tokens(root) {
+        let _ = crate::oauth::sign_out(root);
+    }
 
     let mut state = store::read_state(root)?;
     state.attention_reason = None;
@@ -428,6 +452,9 @@ pub fn update_password(
 pub fn disconnect(root: &Path, now: Timestamp) -> Result<()> {
     store::request_cancel(root)?;
     store::write_credentials(root, None)?;
+    if crate::oauth::has_oauth_tokens(root) {
+        let _ = crate::oauth::sign_out(root);
+    }
     let _lock = store::hold_sync_lock(root)?;
     store::write_credentials(root, None)?;
     store::clear_transient_bodies(root);
@@ -1496,6 +1523,17 @@ pub fn status_snapshot_with_activity(
 
     let accounting = compute_accounting(&decisions, &live_map, choice.as_ref());
     let connected = creds.is_some();
+    let oauth_missing_tokens = creds
+        .as_ref()
+        .is_some_and(|c| c.auth_mode.is_oauth() && !crate::oauth::has_oauth_tokens(root));
+    let effective_attention = if connected {
+        state
+            .attention_reason
+            .clone()
+            .or_else(|| oauth_missing_tokens.then(|| "auth_oauth_required".to_owned()))
+    } else {
+        None
+    };
 
     let fetching_active = state.fetching_active && worker_active;
     let scan_paused = if !state.scan_complete {
@@ -1510,7 +1548,7 @@ pub fn status_snapshot_with_activity(
         } else {
             "not_connected".to_owned()
         }
-    } else if state.attention_reason.is_some() {
+    } else if effective_attention.is_some() {
         "needs_attention".to_owned()
     } else if fetching_active {
         "fetching".to_owned()
@@ -1595,6 +1633,19 @@ pub fn status_snapshot_with_activity(
         provider: account
             .as_ref()
             .map_or_else(|| PROVIDER_GMAIL.to_owned(), |a| a.provider.clone()),
+        auth_mode: creds
+            .as_ref()
+            .map(|c| c.auth_mode)
+            .or_else(|| account.as_ref().map(|a| a.auth_mode))
+            .unwrap_or(AuthMode::Password),
+        oauth_provider_id: creds
+            .as_ref()
+            .and_then(|c| c.oauth_provider_id.clone())
+            .or_else(|| account.as_ref().and_then(|a| a.oauth_provider_id.clone())),
+        oauth_issuer: creds
+            .as_ref()
+            .and_then(|c| c.oauth_issuer.clone())
+            .or_else(|| account.as_ref().and_then(|a| a.oauth_issuer.clone())),
         file_progress: account
             .as_ref()
             .map(|a| crate::attachment_sync::progress(root, &a.account))
@@ -1613,11 +1664,7 @@ pub fn status_snapshot_with_activity(
             .map(|a| a.scanned_mailboxes.len()),
         cert_sha256: account.as_ref().and_then(|a| a.cert_sha256.clone()),
         account: account.map(|a| a.account),
-        attention_reason: if connected {
-            state.attention_reason
-        } else {
-            None
-        },
+        attention_reason: effective_attention,
         connected,
         syncing: fetching_active || (connected && !state.scan_complete && !scan_paused),
         scan: ScanSnapshot {
@@ -2053,7 +2100,7 @@ pub fn sync_live_email_with_hooks(
     }
     let now = Timestamp::now();
     let zone = store::journal_timezone(root);
-    let initial = match crate::imap::ImapClient::connect_config(&cfg) {
+    let initial = match crate::oauth::open_live_imap(root, &cfg) {
         Ok(client) => client,
         Err(err) => {
             if let Some(reason) = err.attention_reason() {
@@ -2062,13 +2109,11 @@ pub fn sync_live_email_with_hooks(
             return Err(err);
         }
     };
+    let root_reopen = root.to_path_buf();
     let cfg_reopen = cfg;
     let mut client = ReconnectingImapSource::with_initial(
-        Box::new(initial),
-        move || {
-            let fresh = crate::imap::ImapClient::connect_config(&cfg_reopen)?;
-            Ok(Box::new(fresh))
-        },
+        initial,
+        move || crate::oauth::open_live_imap(&root_reopen, &cfg_reopen),
         DEFAULT_RECONNECT_RETRIES,
         DEFAULT_RECONNECT_BACKOFF,
     );

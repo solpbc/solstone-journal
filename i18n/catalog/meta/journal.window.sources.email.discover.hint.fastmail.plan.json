@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for Fastmail OAuth and plan eligibility.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c02d524f21be2698b8b2af6edfa100744da175dbf5d037a1f19590ce11a9e5b0",
+  "max_length": 324,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

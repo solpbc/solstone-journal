@@ -1,0 +1,16 @@
+{
+  "description": "Unsupported notice when discovery detects a Microsoft consumer or 365 mailbox.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bbf7a30d850741026a31add5f95abad1fe2773dc2fb2f53ad534734f2c51de40",
+  "max_length": 279,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

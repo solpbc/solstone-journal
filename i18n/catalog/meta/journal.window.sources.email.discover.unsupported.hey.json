@@ -1,0 +1,16 @@
+{
+  "description": "Unsupported notice when discovery detects HEY Mail.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9664f311b26503487e7ee64ffad333da8bfd34d00cd630a523a6444345a3b5a3",
+  "max_length": 178,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

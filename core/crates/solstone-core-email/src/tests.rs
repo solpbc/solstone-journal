@@ -2659,6 +2659,10 @@ fn test_imap_cfg(username: &str, password: &str) -> store::ImapConnectionConfig 
         account: "maya@example.org".to_owned(),
         username: username.to_owned(),
         password: password.to_owned(),
+        auth_mode: store::AuthMode::Password,
+        oauth_access_token: None,
+        oauth_provider_id: None,
+        oauth_issuer: None,
         host: "imap.example.org".to_owned(),
         port: 993,
         tls_mode: store::TlsMode::ImplicitTls,
@@ -3597,6 +3601,10 @@ fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_pur
         account: "maya@example.org".into(),
         username: "maya@example.org".into(),
         password: "secret".into(),
+        auth_mode: store::AuthMode::Password,
+        oauth_access_token: None,
+        oauth_provider_id: None,
+        oauth_issuer: None,
         host: "mail.example.org".into(),
         port: 993,
         tls_mode: TlsMode::ImplicitTls,
@@ -3807,4 +3815,103 @@ fn select_excludes_trashed_and_deleted_sent_messages() {
     );
     let keys: Vec<&str> = decisions.iter().map(|d| d.key.as_str()).collect();
     assert_eq!(keys, vec!["gm:1"]);
+}
+
+#[test]
+fn imap_oauthbearer_and_xoauth2_support_sasl_ir_two_step_and_error_dismissal_under_readonly_guard()
+{
+    use crate::imap::{build_oauthbearer_sasl, build_xoauth2_sasl, checked_command};
+
+    // 1. Read-only guard allowlists OAUTHBEARER and XOAUTH2 with valid base64 SASL-IR,
+    // and still refuses unknown mechanisms or extra tokens.
+    let ob_payload = build_oauthbearer_sasl("maya@fastmail.com", "imap.fastmail.com", 993, "tok-1");
+    let xo_payload = build_xoauth2_sasl("maya@soverin.net", "tok-2");
+    assert_eq!(
+        checked_command(&format!("s1 AUTHENTICATE OAUTHBEARER {ob_payload}")).unwrap(),
+        "AUTHENTICATE"
+    );
+    assert_eq!(
+        checked_command(&format!("s1 AUTHENTICATE XOAUTH2 {xo_payload}")).unwrap(),
+        "AUTHENTICATE"
+    );
+    assert!(checked_command("s1 AUTHENTICATE OAUTHBEARER not base64").is_err());
+    assert!(checked_command("s1 AUTHENTICATE CRAM-MD5").is_err());
+
+    // 2. Live SASL-IR AUTHENTICATE OAUTHBEARER (Fastmail/Stalwart style).
+    let ob_replies = concat!(
+        "* OK [CAPABILITY IMAP4rev1 SASL-IR AUTH=OAUTHBEARER AUTH=XOAUTH2 SPECIAL-USE] fastmail\r\n",
+        "s1 OK [CAPABILITY IMAP4rev1 SPECIAL-USE] Authenticated\r\n",
+        "* CAPABILITY IMAP4rev1 SPECIAL-USE\r\n",
+        "s2 OK cap\r\n",
+        "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+        "s3 OK list\r\n",
+        "* 1 EXISTS\r\n* OK [UIDVALIDITY 42] ok\r\ns4 OK [READ-ONLY] examined\r\n"
+    );
+    let ob_cfg = store::ImapConnectionConfig::oauth(
+        "maya@fastmail.com",
+        None,
+        "imap.fastmail.com",
+        993,
+        store::TlsMode::ImplicitTls,
+        "tok-1",
+        Some("fastmail"),
+        Some("https://api.fastmail.com"),
+    )
+    .unwrap();
+    let stream = ScriptedReplay::new(ob_replies);
+    let client = ImapClient::from_stream_with_config(stream, ob_cfg).unwrap();
+    let audit = client.wire_audit();
+    assert_eq!(audit.verbs.get("AUTHENTICATE"), Some(&1));
+    assert!(!audit.verbs.contains_key("LOGIN"));
+    assert_eq!(audit.verbs.get("EXAMINE"), Some(&1));
+    assert_eq!(audit.read_only_acks, 1);
+
+    // 3. Two-step AUTHENTICATE XOAUTH2 (when SASL-IR is omitted) + error dismissal (`+ <err>` -> empty line -> tagged NO).
+    let xo_fail_replies = concat!(
+        "* OK [CAPABILITY IMAP4rev1 AUTH=XOAUTH2] server\r\n",
+        "+ \r\n",
+        "+ eyJzdGF0dXMiOiI0MDEifQ==\r\n",
+        "s1 NO [AUTHENTICATIONFAILED] invalid token\r\n"
+    );
+    let xo_cfg = store::ImapConnectionConfig::oauth(
+        "maya@soverin.net",
+        None,
+        "imap.soverin.net",
+        993,
+        store::TlsMode::ImplicitTls,
+        "expired-tok",
+        Some("soverin"),
+        Some("https://soverin.net"),
+    )
+    .unwrap();
+    let fail_stream = ScriptedReplay::new(xo_fail_replies);
+    let err = match ImapClient::from_stream_with_config(fail_stream, xo_cfg) {
+        Ok(_) => panic!("expected AuthFailed on expired OAuth token"),
+        Err(err) => err,
+    };
+    assert!(matches!(err, EmailError::AuthFailed));
+
+    // 4. OAUTHBEARER SASL-IR failure challenge (`+ <json>`) sends RFC 7628 `AQ==` dismissal and receives tagged NO.
+    let ob_fail_replies = concat!(
+        "* OK [CAPABILITY IMAP4rev1 SASL-IR AUTH=OAUTHBEARER] fastmail\r\n",
+        "+ eyJzdGF0dXMiOiJpbnZhbGlkX3Rva2VuIn0=\r\n",
+        "s1 NO [AUTHENTICATIONFAILED] expired\r\n"
+    );
+    let ob_fail_cfg = store::ImapConnectionConfig::oauth(
+        "maya@fastmail.com",
+        None,
+        "imap.fastmail.com",
+        993,
+        store::TlsMode::ImplicitTls,
+        "expired-tok",
+        Some("fastmail"),
+        Some("https://api.fastmail.com"),
+    )
+    .unwrap();
+    let ob_fail_stream = ScriptedReplay::new(ob_fail_replies);
+    let err = match ImapClient::from_stream_with_config(ob_fail_stream, ob_fail_cfg) {
+        Ok(_) => panic!("expected AuthFailed on OAUTHBEARER error challenge"),
+        Err(err) => err,
+    };
+    assert!(matches!(err, EmailError::AuthFailed));
 }

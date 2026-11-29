@@ -28,7 +28,7 @@ use crate::folders::{
 };
 use crate::headers;
 use crate::model::{Header, Location, Part};
-use crate::store::{ImapConnectionConfig, TlsMode};
+use crate::store::{AuthMode, ImapConnectionConfig, TlsMode};
 use crate::tls::{self, base64_encode_standard};
 
 pub const GMAIL_IMAP_HOST: &str = "imap.gmail.com";
@@ -38,7 +38,7 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 const IO_TIMEOUT: Duration = Duration::from_secs(120);
 const MAX_COMMAND_BYTES: usize = 65_536;
 const MAX_CLIENT_LITERAL_BYTES: usize = 16_384;
-const MAX_SASL_LINE_BYTES: usize = 4_096;
+const MAX_SASL_LINE_BYTES: usize = 8_192;
 const MAX_LITERAL_BYTES: usize = 32 * 1024 * 1024;
 const MAX_UID_CMD_BYTES: usize = 960;
 const MSN_UID_BATCH: u32 = 2_000;
@@ -150,13 +150,18 @@ pub fn checked_command(line: &str) -> Result<&'static str> {
         }
         "AUTHENTICATE" => {
             let mech = words.next().unwrap_or("");
-            if !matches!(mech, "PLAIN" | "LOGIN") {
+            if !matches!(mech, "PLAIN" | "LOGIN" | "OAUTHBEARER" | "XOAUTH2") {
                 return Err(EmailError::ReadOnlyGuard(format!(
                     "refused AUTHENTICATE mechanism: {mech}"
                 )));
             }
             // Allow optional single SASL-IR token (strictly base64 or `=`), never extra args.
             if let Some(ir) = words.next() {
+                if ir.len() > MAX_SASL_LINE_BYTES {
+                    return Err(EmailError::ReadOnlyGuard(
+                        "SASL-IR argument exceeds safety bound".into(),
+                    ));
+                }
                 if ir != "=" && !is_valid_sasl_b64(ir) {
                     return Err(EmailError::ReadOnlyGuard(
                         "refused non-base64 SASL-IR argument".into(),
@@ -267,6 +272,45 @@ pub fn checked_command(line: &str) -> Result<&'static str> {
         ));
     }
     Ok(canonical)
+}
+
+fn gs2_escape_authzid(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    for ch in raw.chars() {
+        match ch {
+            '=' => out.push_str("=3D"),
+            ',' => out.push_str("=2C"),
+            other => out.push(other),
+        }
+    }
+    out
+}
+
+/// Build the base64-encoded RFC 7628 `OAUTHBEARER` initial client response
+/// including `host` and `port` per `draft-ietf-mailmaint-oauth-public`.
+pub(crate) fn build_oauthbearer_sasl(
+    username: &str,
+    host: &str,
+    port: u16,
+    access_token: &str,
+) -> String {
+    let authzid = if username.trim().is_empty() {
+        String::new()
+    } else {
+        format!("a={}", gs2_escape_authzid(username.trim()))
+    };
+    let raw =
+        format!("n,{authzid},\x01host={host}\x01port={port}\x01auth=Bearer {access_token}\x01\x01");
+    base64_encode_standard(raw.as_bytes())
+}
+
+/// Build the base64-encoded `XOAUTH2` initial client response.
+pub(crate) fn build_xoauth2_sasl(username: &str, access_token: &str) -> String {
+    let raw = format!(
+        "user={}\x01auth=Bearer {access_token}\x01\x01",
+        username.trim()
+    );
+    base64_encode_standard(raw.as_bytes())
 }
 
 fn is_valid_sasl_b64(s: &str) -> bool {
@@ -426,11 +470,12 @@ impl<S: Write> Write for AuditedStream<S> {
                                         WriteState::LiteralBytes { remaining: len }
                                     };
                                 } else if verb == "AUTHENTICATE" {
-                                    let tokens = line.split_whitespace().count();
-                                    if tokens == 3 {
-                                        // `tag AUTHENTICATE PLAIN` or `tag AUTHENTICATE LOGIN`
-                                        self.state = WriteState::SaslContinuation;
-                                    }
+                                    // Enter SASL continuation mode for both 2-step exchanges and
+                                    // SASL-IR exchanges (RFC 7628 OAUTHBEARER and XOAUTH2 may
+                                    // still emit a `+ <error>` challenge after SASL-IR that
+                                    // requires an `AQ==` or empty-line dismissal). Caller invokes
+                                    // `finish_sasl()` immediately on tagged completion.
+                                    self.state = WriteState::SaslContinuation;
                                 }
                                 self.inner.write_all(&frame)?;
                                 let upper = line.to_ascii_uppercase();
@@ -986,6 +1031,10 @@ impl<S: Read + Write> ImapClient<S> {
             account: email.trim().to_owned(),
             username: email.trim().to_owned(),
             password: app_password.to_owned(),
+            auth_mode: AuthMode::Password,
+            oauth_access_token: None,
+            oauth_provider_id: None,
+            oauth_issuer: None,
             host: GMAIL_IMAP_HOST.to_owned(),
             port: GMAIL_IMAP_PORT,
             tls_mode: TlsMode::ImplicitTls,
@@ -1141,6 +1190,17 @@ impl<S: Read + Write> ImapClient<S> {
     }
 
     fn authenticate(&mut self) -> Result<()> {
+        if self.config.auth_mode.is_oauth() || self.config.oauth_access_token.is_some() {
+            let token = self
+                .config
+                .oauth_access_token
+                .as_deref()
+                .filter(|t| !t.is_empty())
+                .ok_or(EmailError::OAuthRequired)?
+                .to_owned();
+            return self.authenticate_oauth(&token);
+        }
+
         let login_disabled = self.has_cap("LOGINDISABLED");
         let has_plain = self.has_cap("AUTH=PLAIN");
         let has_login_sasl = self.has_cap("AUTH=LOGIN");
@@ -1177,6 +1237,86 @@ impl<S: Read + Write> ImapClient<S> {
         }
 
         self.login_command()
+    }
+
+    fn authenticate_oauth(&mut self, access_token: &str) -> Result<()> {
+        if self.command_in_flight {
+            return Err(EmailError::Unreachable(
+                "IMAP connection needs to be reopened".into(),
+            ));
+        }
+        let has_oauthbearer = self.has_cap("AUTH=OAUTHBEARER");
+        let has_xoauth2 = self.has_cap("AUTH=XOAUTH2");
+        let (mech, payload_b64, error_dismissal) = if has_oauthbearer {
+            (
+                "OAUTHBEARER",
+                build_oauthbearer_sasl(
+                    &self.config.username,
+                    &self.config.host,
+                    self.config.port,
+                    access_token,
+                ),
+                "AQ==",
+            )
+        } else if has_xoauth2 {
+            (
+                "XOAUTH2",
+                build_xoauth2_sasl(&self.config.username, access_token),
+                "",
+            )
+        } else {
+            return Err(EmailError::AuthFailed);
+        };
+
+        let use_sasl_ir = self.has_cap("SASL-IR");
+        self.command_in_flight = true;
+        let tag = self.next_tag();
+        if use_sasl_ir {
+            self.write_line(&format!("{tag} AUTHENTICATE {mech} {payload_b64}"))?;
+        } else {
+            self.write_line(&format!("{tag} AUTHENTICATE {mech}"))?;
+        }
+
+        let tag_prefix = format!("{tag} ");
+        let mut remaining = usize::MAX;
+        let mut payload_sent = use_sasl_ir;
+        let mut dismissed_error = false;
+        let mut untagged: Vec<String> = Vec::new();
+        loop {
+            let frame = self.read_bounded_frame(&mut remaining, MAX_LITERAL_BYTES)?;
+            let head = frame.head_str();
+            if head.starts_with('+') {
+                if !payload_sent {
+                    self.write_line(&payload_b64)?;
+                    payload_sent = true;
+                } else if !dismissed_error {
+                    // RFC 7628 §3.2.2 (OAUTHBEARER) requires `\x01` (`AQ==`),
+                    // XOAUTH2 requires an empty line, to elicit the tagged `NO`.
+                    self.write_line(error_dismissal)?;
+                    dismissed_error = true;
+                } else {
+                    self.write_line("*")?;
+                }
+                continue;
+            }
+            if let Some(rest) = head.strip_prefix(&tag_prefix) {
+                self.reader.get_mut().finish_sasl();
+                self.command_in_flight = false;
+                if rest.to_ascii_uppercase().starts_with("OK") {
+                    parse_capabilities_from_line(rest, &mut self.caps);
+                    for u in &untagged {
+                        parse_capabilities_from_line(u, &mut self.caps);
+                    }
+                    return Ok(());
+                }
+                let classified = classify_imap_error(rest, ErrorContext::Auth);
+                return Err(match classified {
+                    EmailError::RateLimited(_) | EmailError::ImapDisabled => classified,
+                    _ => EmailError::AuthFailed,
+                });
+            }
+            untagged.push(head.to_owned());
+        }
     }
 
     fn authenticate_plain(&mut self) -> Result<()> {
@@ -4435,6 +4575,10 @@ mod attachment_tests {
             account: "alice@example.org".into(),
             username: "alice@example.org".into(),
             password: "secret".into(),
+            auth_mode: AuthMode::Password,
+            oauth_access_token: None,
+            oauth_provider_id: None,
+            oauth_issuer: None,
             host: "imap.example.org".into(),
             port: 993,
             tls_mode: TlsMode::ImplicitTls,

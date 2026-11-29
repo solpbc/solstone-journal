@@ -1,0 +1,21 @@
+{
+  "description": "Notice shown when automatic discovery finds no server for the domain.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "domain",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "afb75a7d0c46cdafd5ae2cb2fe82b9f8fe5a757293469420f78a6e19c600bb9f",
+  "max_length": 205,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

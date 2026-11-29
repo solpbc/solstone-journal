@@ -1,0 +1,16 @@
+{
+  "description": "Unsupported notice when discovery detects Tuta Mail.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a3c52d7c5895e52732c64161521e311f88483b8e3fe3b5e2291a325c91f61e57",
+  "max_length": 187,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

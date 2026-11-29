@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for providers needing an IMAP toggle and authorization code.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5a2ea476f4b306d3e96262494b4c7dbbda33be8753b1e27a7542b844823390ec",
+  "max_length": 250,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for paid ForwardEmail IMAP mailboxes.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "19f4d0910f47b493096e47d9e3597096c827fc2483706e83f13c3e6b1322abfd",
+  "max_length": 162,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Busy button label while starting OAuth sign-in.",
+  "context": "Journal window, /app/sources/email OAuth connect card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "52ea9920989099fc1b63314ef5e32b4d1962a409ec52801e3689c42c4e6b1b45",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

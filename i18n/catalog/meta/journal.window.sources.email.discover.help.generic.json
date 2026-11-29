@@ -1,0 +1,16 @@
+{
+  "description": "External link label opening provider setup documentation.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6a6ee47bd15f4820bf299a82536e789a1b902d6549e63c69f86685d79dcd0f7f",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

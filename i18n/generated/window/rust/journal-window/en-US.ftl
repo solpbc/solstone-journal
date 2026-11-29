@@ -21227,6 +21227,90 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563746
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e7265636f6e6e656374 = reconnect Gmail
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e616374696f6e = find settings
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e636865636b696e67 = checking...
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6465746563746564 = { $provider } ({ $host }:{ $port })
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6572726f72 = couldn't look up settings for that address right now. you can enter your IMAP server details below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e666f72776172646572 = { $provider } forwards mail to another mailbox and doesn't store messages over IMAP. enter the email address where your mail is delivered instead.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e676d61696c2e6e6f74696365 = { $provider } uses the guided Gmail setup.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e676d61696c2e737769746368 = use Gmail setup
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68656c702e627269646765 = open Proton Mail Bridge page
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68656c702e67656e65726963 = open provider setup help
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68656c702e6c696e6b = open { $provider } setup help
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e616f6c2e6170702e70617373776f7264 = create an app password in AOL Account Security. if AOL says app passwords aren't available, sign in on a browser you normally use for AOL and try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e6174742e7365637572652e6d61696c2e6b6579 = AT&T Mail requires a Secure Mail Key instead of your regular password. create one in your AT&T profile settings and paste it below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e636f6d636173742e73706c6974 = some comcast.net mailboxes stayed on Xfinity Mail and others moved to Yahoo Mail. choose the one you sign in to.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e636f6d636173742e7866696e697479 = turn on third-party access in Xfinity Email settings, then sign in with your full comcast.net address and Xfinity password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e666173746d61696c2e637573746f6d = sign in directly with Fastmail below. if you use an app password instead, enter your primary Fastmail account email in IMAP login name under optional server settings.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e666173746d61696c2e706c616e = sign in directly with Fastmail below, or use a Fastmail app password. third-party IMAP isn't included on Fastmail Basic.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e666f7277617264656d61696c2e70616964 = use the IMAP password generated in your ForwardEmail alias settings.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e666f7277617264656d61696c2e73706c6974 = ForwardEmail offers both free email forwarding and paid IMAP mailboxes. choose which one you use.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e67656e657269632e6170702e7077 = create an app password for IMAP in your mail provider's security settings and paste it below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e676d782e7765626465 = turn on POP3 and IMAP access in your provider's mail settings first. if you use 2FA, use an application-specific password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e69636c6f75642e6170702e70617373776f7264 = create an app-specific password in your Apple Account settings under Sign-In and Security, then paste it below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e69636c6f75642e637573746f6d2e646f6d61696e = iCloud+ custom domains sign in to IMAP with your primary @icloud.com address and an Apple app-specific password. enter your primary @icloud.com address in IMAP login name below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e696d61702e746f67676c652e6170702e7077 = turn on IMAP in your webmail settings and use an app password or authorization code instead of your regular password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e696e666f6d616e69616b = create an application password in your Infomaniak security settings and paste it below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e6d61696c2e636f6d = IMAP access on mail.com requires paid mail.com access with POP3 and IMAP turned on in settings.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e6f70656e2e6f61757468 = sign in directly below, or enter an IMAP password manually.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e6f7074696f6e616c2e74776f6661 = use your mail password, or create an app password in your provider's settings if 2FA is turned on.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e706169642e696d6170 = IMAP access on this provider requires a paid mailbox.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e7065722e646576696365 = create a per-device IMAP password in your provider's security settings and paste it below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e70726f746f6e2e627269646765 = Proton Mail connects locally through Proton Mail Bridge on this computer (127.0.0.1:1143 with STARTTLS), which requires paid Proton Mail. paste the Bridge IMAP password below and trust its local certificate. free Proton accounts can export messages with Proton Mail Export Tool.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e746974616e = if sign-in is rejected, turn on third-party email apps in your Titan webmail settings.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e7961686f6f2e6170702e70617373776f7264 = create an app password in Yahoo Account Security. if Yahoo says app passwords aren't available, sign in on a browser you normally use for Yahoo and try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e79616e646578 = turn on both IMAP options in Yandex Mail settings, then create an app password. Yandex can take 2 to 3 hours before a new app password works.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e7a6f686f = Zoho Mail IMAP requires Mail Lite or another paid Zoho mailbox with IMAP turned on in Zoho settings. turn on "Include Archived emails" there if you want older archived mail, and use a Zoho app password if 2FA is on.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d616e75616c = couldn't find automatic IMAP settings for { $domain }. enter your mail server details below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e7072696d6172792e757365726e616d652e6e6f7465 = enter your primary @icloud.com address in the IMAP login name field below, not your custom domain address.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e686579 = HEY doesn't offer IMAP access, so this mailbox can't connect directly.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f6674 = Microsoft retired IMAP passwords for Outlook, Hotmail, Live, and Microsoft 365 mailboxes. Microsoft sign-in isn't available here yet.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e7265646966666d61696c = free Rediffmail mailboxes don't include IMAP access. if you have Rediffmail Pro, enter your server settings below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e726f67657273 = Rogers discontinued app passwords for third-party IMAP apps, so this mailbox can't connect over IMAP.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e737065637472756d = Spectrum's IMAP server uses an older TLS setup that your journal refuses for security reasons, so this mailbox can't connect directly.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e74757461 = Tuta doesn't offer IMAP access. you can export messages from the Tuta desktop app.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e616374696f6e = couldn't finish that right now. try again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e6170702e70617373776f72642e7265717569726564 = this provider requires an app-specific password for IMAP instead of your regular account password. create one in your mail provider's settings and try again.
@@ -21396,6 +21480,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e696d6170 = your mail server isn't allowing IMAP access right now. nothing new is coming in.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6f61757468 = your mail sign-in needs to be renewed. nothing new is coming in.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e70617373776f7264 = your mail server stopped accepting this password. nothing new is coming in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e756e726561636861626c65 = couldn't reach your mail server right now. nothing new is coming in.
@@ -21408,6 +21494,46 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = a message already in your journal stays if you delete the email on your mail server.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = checking your mailbox for new messages.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656e74696f6e2e616c657274 = your mail sign-in needs to be renewed. sign in again to resume syncing; messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656e74696f6e2e7369676e696e = sign in again
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e63616e63656c = cancel sign-in
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved sign-in and stops syncing new email. messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e63616c6c6261636b = that address didn't match this sign-in attempt. copy the full address from your browser and try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e64656e696564 = sign-in was cancelled at your mail provider.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e65786368616e6765 = couldn't finish sign-in with your mail provider. try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e65787069726564 = that sign-in attempt expired. try signing in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e696d6170 = sign-in succeeded, but your journal couldn't connect over IMAP. check that IMAP is turned on with your mail provider and try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e756e617661696c61626c65 = couldn't start sign-in with this mail provider right now. try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6f70656e2e616761696e = open sign-in page again
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6f722e70617373776f7264 = or connect below with an app password or password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e70617374652e6c6162656c = sign-in address from your browser
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e70617374652e706c616365686f6c646572 = http://127.0.0.1:... or app.solstone:/callback?...
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e70617374652e7375626d6974 = finish sign-in
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e70617374652e73756d6d617279 = didn't redirect back? paste the sign-in address
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e73636f70652e646973636c6f73757265 = { $provider }'s sign-in permission covers reading, sending, and managing mail. your journal only reads and never sends, marks read, moves, or deletes mail. your journal connects straight to { $provider }, with no mail or sign-in tokens passing through sol pbc.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e7369676e696e = sign in with { $provider }
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e7369676e696e2e7374617274696e67 = opening sign-in...
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e77616974696e67 = finish signing in with { $provider } in your browser, then return here.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e617574682e6b696e64 = app password
 

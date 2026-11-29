@@ -4,8 +4,9 @@
 yanked = "deny"
 ignore = [
     # 2026-10-26: mobile-serving and the android and ios native runtimes reach the
-    # same bounded hostname precheck as the workspace. See deny.toml for the call-site rationale and revisit rule.
-    { id = "RUSTSEC-2026-0119", reason = "hickory-proto 0.24.4 only encodes bounded single-question stub lookups in the shared hostname precheck; revisit on resolver or query-surface changes" },
+    # same bounded hostname precheck and owner-initiated email discovery lookups as
+    # the workspace. See deny.toml for the call-site rationale and revisit rule.
+    { id = "RUSTSEC-2026-0119", reason = "hickory-proto 0.24.4 only encodes bounded single-question stub lookups (hostname precheck and owner-initiated email discovery MX/SRV/TXT); revisit on resolver or query-surface changes" },
     # 2026-11-12: the same three graphs reach hickory-proto 0.24.4's zone-file
     # parser advisories (not compiled: no text-parsing feature) and its
     # header-count decode reservation (bounded precheck). See deny.toml.

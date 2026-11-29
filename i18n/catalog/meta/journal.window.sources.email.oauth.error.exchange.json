@@ -1,0 +1,16 @@
+{
+  "description": "Error notice when OAuth code exchange fails.",
+  "context": "Journal window, /app/sources/email OAuth error banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5d73d87a0f9181930737dafd7273f07dc619ac89c1ba9bd621b6da489842e72a",
+  "max_length": 198,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

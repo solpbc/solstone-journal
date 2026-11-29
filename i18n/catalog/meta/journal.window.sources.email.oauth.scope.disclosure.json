@@ -1,0 +1,21 @@
+{
+  "description": "Read-write OAuth scope trust disclosure before starting open-OAuth IMAP sign-in.",
+  "context": "Journal window, /app/sources/email OAuth connect card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "provider",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0e1c3dcafc8a10fdf4c3ea4242f776fd8834adfb188f74c6c6adeb2dd71c463e",
+  "max_length": 508,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Error notice when OAuth discovery or registration fails.",
+  "context": "Journal window, /app/sources/email OAuth error banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a874ec9887ebfb5c0cab7f3cd6a5985f27ef9f5af8bcd7f185a616414a6ec0cf",
+  "max_length": 214,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

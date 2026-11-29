@@ -157,7 +157,7 @@ function makeDoc() {
 function flush() { return new Promise((r) => setImmediate(r)); }
 async function settle() { for (let i = 0; i < 8; i += 1) await flush(); }
 
-function harness(manifestDir, handler) {
+function harness(manifestDir, handler, opts = {}) {
   const { doc, root } = makeDoc();
   const requests = [];
   const timers = new Map();
@@ -168,6 +168,7 @@ function harness(manifestDir, handler) {
     location: { pathname: '/app/sources/email', href: 'http://journal.test/app/sources/email' },
     logError: () => {},
   };
+  if (opts.oauthBroker) win.solstoneOAuthBroker = opts.oauthBroker;
   const ctx = journalContext({
     window: win, document: doc, location: win.location,
     Map, Set, Promise, Intl, Date, Math, Number, String, Object, Array, Boolean, JSON, Error, RegExp, encodeURIComponent, decodeURIComponent,
@@ -928,6 +929,294 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.ok(certChanged.root.textContent.includes('presented a different certificate than the one you trusted'));
     assert.strictEqual(certChanged.root.querySelector('#email-new-password'), null, 'no password field for changed local certificate');
     certChanged.handle.dispose();
+  });
+
+  await test('discovery detects Fastmail OAuth with read-write scope disclosure and completes broker sign-in into scanning', async () => {
+    let brokerOpts = null;
+    const broker = {
+      async run(options) {
+        brokerOpts = options;
+        const started = await options.start({ strategy: 'native_broker', redirectUri: 'http://127.0.0.1:43210/callback' });
+        assert.strictEqual(started.available, true);
+        const finished = await options.finish({
+          strategy: 'native_broker',
+          attemptId: started.attemptId,
+          callbackUrl: 'http://127.0.0.1:43210/callback?code=auth-code-1&state=st-1&iss=https%3A%2F%2Fapi.fastmail.com',
+        });
+        return { ok: true, strategy: 'native_broker', started, result: finished };
+      },
+      cancelActive() {},
+    };
+    const seenStarts = [];
+    const seenFinishes = [];
+    const h = harness(manifestDir, async ({ url, method, body }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return { status: 200, body: { source: 'email', state: 'ready_to_set_up', phase: 'not_connected', provider: 'gmail', connected: false, syncing: false } };
+      }
+      if (url === '/app/sources/api/email/discover' && method === 'POST') {
+        assert.strictEqual(body.email, 'maya@fastmail.com');
+        return {
+          status: 200,
+          body: {
+            kind: 'oauth_and_password',
+            email: 'maya@fastmail.com',
+            domain: 'fastmail.com',
+            provider_id: 'fastmail',
+            provider_name: 'Fastmail',
+            source: 'preset',
+            imap: { host: 'imap.fastmail.com', port: 993, tls_mode: 'implicit_tls', username: 'maya@fastmail.com', username_required_override: false },
+            oauth: { issuer: 'https://api.fastmail.com', resource: 'imap.fastmail.com', scopes: ['urn:ietf:params:oauth:scope:mail', 'offline_access'], read_write_scope: true },
+            help_url: 'https://app.fastmail.com/settings/security/apps',
+            hint_code: 'fastmail_plan_and_scope',
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/oauth/start' && method === 'POST') {
+        seenStarts.push(body);
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'att-1',
+            authorize_url: 'https://api.fastmail.com/oauth/authorize?state=st-1',
+            expected_state: 'st-1',
+            redirect_uri: 'http://127.0.0.1:43210/callback',
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/oauth/finish/att-1' && method === 'POST') {
+        seenFinishes.push(body);
+        return {
+          status: 200,
+          body: {
+            success: true,
+            status: {
+              source: 'email', state: 'setting_up', phase: 'scanning', provider: 'imap', auth_mode: 'oauth',
+              oauth_provider_id: 'fastmail', oauth_issuer: 'https://api.fastmail.com',
+              account: 'maya@fastmail.com', host: 'imap.fastmail.com', port: 993, tls_mode: 'implicit_tls',
+              connected: true, syncing: true,
+              scan: { complete: false, paused: false, checked: 0, total: 120, sent_found: 0, eligible_sent: 0, bodies_read: 0 },
+              sync: { active: false, done: 0, total: 0 },
+              accounting: { sent_total: 0, in_journal: 0, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } },
+              runs: [],
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, { oauthBroker: broker });
+    await settle();
+
+    h.root.querySelector('[data-provider="imap"]').click();
+    h.root.querySelector('#email-address').input('maya@fastmail.com');
+    h.root.querySelector('[data-email-action="discover"]').click();
+    await settle();
+
+    assert.strictEqual(h.root.querySelector('#email-imap-host').value, 'imap.fastmail.com');
+    assert.strictEqual(h.root.querySelector('#email-imap-port').value, '993');
+    const disc = h.root.querySelector('[data-discovery-card="oauth_and_password"]');
+    assert.notStrictEqual(disc, null, 'oauth discovery card shown');
+    assert.notStrictEqual(disc.querySelector('[data-oauth-scope-disclosure]'), null, 'read-write scope disclosure rendered');
+    assert.ok(disc.textContent.includes('Fastmail'), 'mentions Fastmail');
+    assert.ok(disc.textContent.includes('never sends, marks read, moves, or deletes mail'), 'read-only guarantee in disclosure');
+
+    disc.querySelector('[data-email-action="oauth-start"]').click();
+    await settle();
+
+    assert.strictEqual(brokerOpts.preferences.length, 2, 'passes loopback + custom_scheme preferences');
+    assert.strictEqual(brokerOpts.preferences[0].host, '127.0.0.1');
+    assert.strictEqual(brokerOpts.preferences[1].uri, 'app.solstone:/callback');
+    assert.strictEqual(seenStarts.length, 1);
+    assert.strictEqual(seenStarts[0].issuer, 'https://api.fastmail.com');
+    assert.strictEqual(seenStarts[0].broker_redirect_uri, 'http://127.0.0.1:43210/callback');
+    assert.strictEqual(seenFinishes.length, 1);
+    assert.ok(h.root.textContent.includes('scanning your mailbox headers'), 'transitions straight to scanning');
+    h.handle.dispose();
+  });
+
+  await test('discovery handles iCloud+ primary login prompt, Comcast split choice, Proton Bridge prefill, forwarders, and unsupported notices', async () => {
+    const responses = {
+      'alex@custom.example': {
+        kind: 'app_password', email: 'alex@custom.example', domain: 'custom.example',
+        provider_id: 'icloud_custom_domain', provider_name: 'iCloud+ Custom Domain', source: 'mx',
+        imap: { host: 'imap.mail.me.com', port: 993, tls_mode: 'implicit_tls', username: '', username_required_override: true },
+        help_url: 'https://account.apple.com', hint_code: 'icloud_custom_domain',
+      },
+      'pat@comcast.net': {
+        kind: 'split_choice', email: 'pat@comcast.net', domain: 'comcast.net',
+        provider_id: 'comcast', provider_name: 'Comcast Xfinity Mail', source: 'preset',
+        hint_code: 'comcast_split',
+        choices: [
+          {
+            id: 'comcast_xfinity', kind: 'password', provider_name: 'Xfinity Mail',
+            imap: { host: 'imap.comcast.net', port: 993, tls_mode: 'implicit_tls', username: 'pat@comcast.net', username_required_override: false },
+            help_url: 'https://connect.xfinity.com', hint_code: 'comcast_xfinity',
+          },
+          {
+            id: 'comcast_yahoo', kind: 'app_password', provider_name: 'Yahoo Mail (upgraded Xfinity)',
+            imap: { host: 'imap.mail.yahoo.com', port: 993, tls_mode: 'implicit_tls', username: 'pat@comcast.net', username_required_override: false },
+            help_url: 'https://login.yahoo.com/account/security', hint_code: 'yahoo_app_password',
+          },
+        ],
+      },
+      'sam@proton.me': {
+        kind: 'proton_bridge', email: 'sam@proton.me', domain: 'proton.me',
+        provider_id: 'proton', provider_name: 'Proton Mail', source: 'preset',
+        imap: { host: '127.0.0.1', port: 1143, tls_mode: 'starttls', username: 'sam@proton.me', username_required_override: false },
+        help_url: 'https://proton.me/mail/bridge', hint_code: 'proton_bridge',
+      },
+      'lee@spectrum.net': {
+        kind: 'unsupported', email: 'lee@spectrum.net', domain: 'spectrum.net',
+        provider_id: 'spectrum', provider_name: 'Spectrum Mail', source: 'preset',
+        unsupported_reason: 'spectrum_legacy_tls',
+      },
+      'kai@tuta.com': {
+        kind: 'unsupported', email: 'kai@tuta.com', domain: 'tuta.com',
+        provider_id: 'tuta', provider_name: 'Tuta', source: 'preset',
+        unsupported_reason: 'tuta_no_imap',
+      },
+      'alias@routed.example': {
+        kind: 'forwarder', email: 'alias@routed.example', domain: 'routed.example',
+        provider_id: 'cloudflare_routing', provider_name: 'Cloudflare Email Routing', source: 'mx',
+        hint_code: 'forwarder',
+      },
+    };
+    const h = harness(manifestDir, async ({ url, method, body }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return { status: 200, body: { source: 'email', state: 'ready_to_set_up', phase: 'not_connected', provider: 'gmail', connected: false, syncing: false } };
+      }
+      if (url === '/app/sources/api/email/discover' && method === 'POST') {
+        return { status: 200, body: responses[body.email] };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    h.root.querySelector('[data-provider="imap"]').click();
+
+    // 1. iCloud+ custom domain opens advanced settings & prompts for primary @icloud.com
+    h.root.querySelector('#email-address').input('alex@custom.example');
+    h.root.querySelector('[data-email-action="discover"]').click();
+    await settle();
+    assert.strictEqual(h.root.querySelector('#email-imap-host').value, 'imap.mail.me.com');
+    assert.strictEqual(h.root.querySelector('[data-imap-advanced]').hasAttribute('open'), true, 'advanced fold auto-opened for primary @icloud.com login');
+    assert.ok(h.root.textContent.includes('primary @icloud.com address'));
+
+    // 2. Comcast split choice -> pick Yahoo upgraded option -> prefills Yahoo IMAP
+    h.root.querySelector('#email-address').input('pat@comcast.net');
+    h.root.querySelector('[data-email-action="discover"]').click();
+    await settle();
+    assert.notStrictEqual(h.root.querySelector('[data-discovery-card="split_choice"]'), null);
+    h.root.querySelector('[data-split-choice="comcast_yahoo"]').click();
+    assert.strictEqual(h.root.querySelector('#email-imap-host').value, 'imap.mail.yahoo.com');
+    assert.strictEqual(h.root.querySelector('[data-discovery-help]').getAttribute('href'), 'https://login.yahoo.com/account/security');
+
+    // 3. Proton Mail Bridge -> 127.0.0.1:1143 STARTTLS
+    h.root.querySelector('#email-address').input('sam@proton.me');
+    h.root.querySelector('[data-email-action="discover"]').click();
+    await settle();
+    assert.strictEqual(h.root.querySelector('#email-imap-host').value, '127.0.0.1');
+    assert.strictEqual(h.root.querySelector('#email-imap-port').value, '1143');
+    assert.strictEqual(h.root.querySelector('#email-imap-tls').value, 'starttls');
+    assert.ok(h.root.textContent.includes('Proton Mail Export Tool'));
+
+    // 4. Spectrum legacy TLS unsupported notice
+    h.root.querySelector('#email-address').input('lee@spectrum.net');
+    h.root.querySelector('[data-email-action="discover"]').click();
+    await settle();
+    assert.notStrictEqual(h.root.querySelector('[data-discovery-card="unsupported"]'), null);
+    assert.ok(h.root.textContent.includes('older TLS setup'));
+
+    // 5. Tuta unsupported notice
+    h.root.querySelector('#email-address').input('kai@tuta.com');
+    h.root.querySelector('[data-email-action="discover"]').click();
+    await settle();
+    assert.ok(h.root.textContent.includes('Tuta desktop app'));
+
+    // 6. Cloudflare forwarder notice
+    h.root.querySelector('#email-address').input('alias@routed.example');
+    h.root.querySelector('[data-email-action="discover"]').click();
+    await settle();
+    assert.notStrictEqual(h.root.querySelector('[data-discovery-card="forwarder"]'), null);
+    assert.ok(h.root.textContent.includes('Cloudflare Email Routing'));
+    h.handle.dispose();
+  });
+
+  await test('OAuth steady hides change password, uses sign-in disconnect copy, and OAuth needs_attention offers sign in again without password input', async () => {
+    const steady = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady', provider: 'imap', auth_mode: 'oauth',
+            oauth_provider_id: 'fastmail', oauth_issuer: 'https://api.fastmail.com',
+            account: 'maya@fastmail.com', host: 'imap.fastmail.com', port: 993, tls_mode: 'implicit_tls',
+            connected: true, syncing: false, scan: { complete: true }, sync: { active: false },
+            accounting: { sent_total: 10, in_journal: 10, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } }, runs: [],
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.strictEqual(steady.root.querySelector('[data-email-action="toggle-password"]'), null, 'change password hidden for OAuth');
+    steady.root.querySelector('[data-email-action="disconnect"]').click();
+    assert.ok(steady.root.textContent.includes('removes your saved sign-in'), 'OAuth disconnect copy mentions saved sign-in');
+    steady.handle.dispose();
+
+    let reconnected = false;
+    const broker = {
+      async run(options) {
+        const started = await options.start({ strategy: 'native_broker', redirectUri: 'http://127.0.0.1:43211/callback' });
+        const finished = await options.finish({
+          strategy: 'native_broker',
+          attemptId: started.attemptId,
+          callbackUrl: 'http://127.0.0.1:43211/callback?code=renew-1&state=st-2',
+        });
+        reconnected = true;
+        return { ok: true, strategy: 'native_broker', started, result: finished };
+      },
+      cancelActive() {},
+    };
+    const attn = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'needs_attention', phase: 'needs_attention', provider: 'imap', auth_mode: 'oauth',
+            oauth_provider_id: 'fastmail', oauth_issuer: 'https://api.fastmail.com',
+            account: 'maya@fastmail.com', host: 'imap.fastmail.com', port: 993, tls_mode: 'implicit_tls',
+            attention_reason: 'auth_oauth_required', connected: true, syncing: false,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/oauth/start' && method === 'POST') {
+        return { status: 200, body: { attempt_id: 'att-2', authorize_url: 'https://api.fastmail.com/oauth/authorize', expected_state: 'st-2', redirect_uri: 'http://127.0.0.1:43211/callback' } };
+      }
+      if (url === '/app/sources/api/email/oauth/finish/att-2' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            success: true,
+            status: {
+              source: 'email', state: 'on', phase: 'steady', provider: 'imap', auth_mode: 'oauth',
+              oauth_provider_id: 'fastmail', oauth_issuer: 'https://api.fastmail.com',
+              account: 'maya@fastmail.com', host: 'imap.fastmail.com', port: 993, tls_mode: 'implicit_tls',
+              connected: true, syncing: false, scan: { complete: true }, sync: { active: false },
+              accounting: { sent_total: 10, in_journal: 10, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } }, runs: [],
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, { oauthBroker: broker });
+    await settle();
+    assert.strictEqual(attn.root.querySelector('#email-new-password'), null, 'no password prompt for OAuth attention');
+    const signInAgain = attn.root.querySelector('[data-email-action="oauth-reconnect"]');
+    assert.notStrictEqual(signInAgain, null, 'sign in again button shown');
+    signInAgain.click();
+    await settle();
+    assert.strictEqual(reconnected, true, 'OAuth reconnect invoked broker');
+    assert.strictEqual(attn.root.querySelector('[data-email-action="toggle-password"]'), null, 'returned to OAuth steady');
+    attn.handle.dispose();
   });
 
   return cases;

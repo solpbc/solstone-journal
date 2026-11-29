@@ -1,0 +1,16 @@
+{
+  "description": "Button to switch to the guided Gmail setup tab.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5ee52c407829e2be084e3b8d40fc729a07dda81f92de8542faa9a6fd62654121",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

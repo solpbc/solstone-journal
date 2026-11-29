@@ -1,0 +1,16 @@
+{
+  "description": "Error notice when a pasted OAuth callback URL fails validation.",
+  "context": "Journal window, /app/sources/email OAuth error banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "728cd32878b7dbd981b43108d8122baff13304a65b6d91d78a075521a556f579",
+  "max_length": 234,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

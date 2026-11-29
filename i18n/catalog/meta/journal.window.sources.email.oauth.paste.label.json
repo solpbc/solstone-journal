@@ -1,0 +1,16 @@
+{
+  "description": "Field label for pasting an OAuth callback URL.",
+  "context": "Journal window, /app/sources/email OAuth paste-callback form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6646311ba5a1b2c8711d5e32affa2e163480b95f10e7d57d8d4bc95669d5ecc5",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

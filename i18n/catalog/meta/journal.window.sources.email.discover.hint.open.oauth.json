@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for open-OAuth IMAP servers such as Soverin or Stalwart.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "df5337fecc815fd3a61622260b95c5b70cf1d0bfdff42970c22f9393640088b6",
+  "max_length": 146,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

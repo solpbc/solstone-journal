@@ -1,0 +1,16 @@
+{
+  "description": "Overview row attention text when an OAuth email connection needs renewal.",
+  "context": "Journal window, /app/sources/ overview email row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "01293ac4a0dae6a64fb440df50b7b98dbe7f4650f86af54f0b90de53cc93c007",
+  "max_length": 155,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

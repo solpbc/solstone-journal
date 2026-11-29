@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for GMX and WEB.DE IMAP toggle.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7b4fcf6f64ebbc051098c2f3b40379ddc9ed87e6e4eb23494fd18faf0f807057",
+  "max_length": 259,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

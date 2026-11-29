@@ -479,12 +479,19 @@
     if (state === 'needs_attention' || phase === 'needs_attention') {
       const reason = data.attention_reason || 'password_rejected';
       const isImapProvider = String(data.provider || 'gmail').toLowerCase() === 'imap';
-      const isPasswordReason = reason === 'password_rejected'
-        || reason === 'auth_failed'
-        || reason === 'auth_app_password_required'
-        || reason === 'app_password_required'
-        || reason === 'auth_password_expired'
-        || reason === 'password_expired';
+      const isOAuthAccount = String(data.auth_mode || '').toLowerCase() === 'oauth';
+      const isOAuthReason = isOAuthAccount
+        && (reason === 'auth_oauth_required'
+          || reason === 'oauth_required'
+          || reason === 'auth_failed'
+          || reason === 'password_rejected');
+      const isPasswordReason = !isOAuthAccount
+        && (reason === 'password_rejected'
+          || reason === 'auth_failed'
+          || reason === 'auth_app_password_required'
+          || reason === 'app_password_required'
+          || reason === 'auth_password_expired'
+          || reason === 'password_expired');
       let statusText;
       if (reason === 'all_mail_hidden' || reason === 'imap_disabled') {
         statusText = isImapProvider
@@ -494,6 +501,8 @@
         statusText = isImapProvider
           ? t('journal.window.sources.email.imap.row.attention.unreachable')
           : t('journal.window.sources.email.row.attention.unreachable');
+      } else if (isOAuthReason) {
+        statusText = t('journal.window.sources.email.imap.row.attention.oauth');
       } else if (isPasswordReason) {
         statusText = isImapProvider
           ? t('journal.window.sources.email.imap.row.attention.password')

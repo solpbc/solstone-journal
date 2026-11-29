@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for Fastmail custom domains.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f80e77137db76434e61ae928bd66e11b1351b47732009b8a2758ec8e6ec272e7",
+  "max_length": 338,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

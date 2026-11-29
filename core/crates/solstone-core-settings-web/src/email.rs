@@ -5,6 +5,11 @@
 //!
 //! Aligns with the shared `/app/sources/api/<source>` contract:
 //! - `GET    /app/sources/api/email`
+//! - `POST   /app/sources/api/email/discover`
+//! - `POST   /app/sources/api/email/oauth/start`
+//! - `GET    /app/sources/api/email/oauth/status/{attempt_id}`
+//! - `POST   /app/sources/api/email/oauth/finish/{attempt_id}`
+//! - `POST   /app/sources/api/email/oauth/cancel`
 //! - `GET    /app/sources/api/email/choice-preview`
 //! - `POST   /app/sources/api/email/connect`
 //! - `POST   /app/sources/api/email/scan/resume`
@@ -33,17 +38,22 @@ use axum::{
 use jiff::Timestamp;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use solstone_core_convey_http::window_catalog::text;
 use solstone_core_email::attachment_sync;
 use solstone_core_email::choice::{AttachmentScope, Choice, range_cutoff_ms};
+use solstone_core_email::discovery::{self, DiscoveryResult};
 use solstone_core_email::error::EmailError;
 use solstone_core_email::imap::{
-    DEFAULT_RECONNECT_BACKOFF, DEFAULT_RECONNECT_RETRIES, ImapClient, ImapSource,
-    ReconnectingImapSource,
+    DEFAULT_RECONNECT_BACKOFF, DEFAULT_RECONNECT_RETRIES, ImapSource, ReconnectingImapSource,
 };
 use solstone_core_email::model::{MessageType, RangePreset};
+use solstone_core_email::oauth::{
+    self as email_oauth, BeginEmailOAuthRequest, CallbackCopy, EmailOAuthAttempt,
+    EmailOAuthAttemptState, EmailOAuthBeginError, EmailOAuthOutcome,
+};
 use solstone_core_email::reconcile::{AppliedMailboxDeletions, MailboxDeletionPlan};
 use solstone_core_email::store::{
-    self, EMAIL_STREAM, ImapConnectionConfig, PROVIDER_GMAIL, PROVIDER_IMAP, TlsMode,
+    self, AuthMode, EMAIL_STREAM, ImapConnectionConfig, PROVIDER_GMAIL, PROVIDER_IMAP, TlsMode,
 };
 use solstone_core_email::sync::{
     self, CreatedEmailSegment, SyncOptions, find_run, is_valid_run_id, run_day_bounds,
@@ -71,12 +81,18 @@ pub(crate) type ImapOpener = Arc<
         + Sync,
 >;
 
+/// Injectable discovery hook so production uses live zero-leak system DNS
+/// + SSRF-safe domain HTTPS while unit tests can stay offline.
+pub(crate) type EmailDiscoverer =
+    Arc<dyn Fn(&str) -> solstone_core_email::error::Result<DiscoveryResult> + Send + Sync>;
+
 #[derive(Clone)]
 pub(crate) struct EmailService {
     target_use: TargetUseOwner,
     root: PathBuf,
     busy: Arc<AtomicBool>,
     opener: ImapOpener,
+    discoverer: EmailDiscoverer,
     reader: solstone_core_email::attachment_prepare::SharedAttachmentReader,
     reconnect_backoff: Duration,
 }
@@ -93,16 +109,17 @@ impl EmailService {
         reader: solstone_core_email::attachment_prepare::SharedAttachmentReader,
         target_use: TargetUseOwner,
     ) -> Self {
-        let opener: ImapOpener = Arc::new(|cfg| {
-            let client = ImapClient::connect_config(cfg)?;
-            Ok(Box::new(client))
-        });
+        let opener_root = root.clone();
+        let opener: ImapOpener =
+            Arc::new(move |cfg| email_oauth::open_live_imap(&opener_root, cfg));
+        let discoverer: EmailDiscoverer = Arc::new(discovery::discover_email);
         Self {
             target_use,
             reader,
             root,
             busy: Arc::new(AtomicBool::new(false)),
             opener,
+            discoverer,
             reconnect_backoff: DEFAULT_RECONNECT_BACKOFF,
         }
     }
@@ -115,8 +132,15 @@ impl EmailService {
             root,
             busy: Arc::new(AtomicBool::new(false)),
             opener,
+            discoverer: Arc::new(discovery::discover_email),
             reconnect_backoff: Duration::ZERO,
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn with_discoverer(mut self, discoverer: EmailDiscoverer) -> Self {
+        self.discoverer = discoverer;
+        self
     }
 
     fn begin_background(&self) -> Result<Option<BusyGuard>, EmailError> {
@@ -157,6 +181,10 @@ pub fn needs_attention(root: &Path) -> bool {
 pub(crate) fn routes_with_service(svc: EmailService) -> Router {
     let s_get = svc.clone();
     let s_delete = svc.clone();
+    let s_discover = svc.clone();
+    let s_oauth_start = svc.clone();
+    let s_oauth_status = svc.clone();
+    let s_oauth_finish = svc.clone();
     let s_preview = svc.clone();
     let s_connect = svc.clone();
     let s_resume = svc.clone();
@@ -173,6 +201,26 @@ pub(crate) fn routes_with_service(svc: EmailService) -> Router {
             "/app/sources/api/email",
             get(move || get_status(s_get.clone()))
                 .delete(move || disconnect_email(s_delete.clone())),
+        )
+        .route(
+            "/app/sources/api/email/discover",
+            post(move |body| discover_email_route(s_discover.clone(), body)),
+        )
+        .route(
+            "/app/sources/api/email/oauth/start",
+            post(move |body| oauth_start_route(s_oauth_start.clone(), body)),
+        )
+        .route(
+            "/app/sources/api/email/oauth/status/{attempt_id}",
+            get(move |path| oauth_status_route(s_oauth_status.clone(), path)),
+        )
+        .route(
+            "/app/sources/api/email/oauth/finish/{attempt_id}",
+            post(move |path, body| oauth_finish_route(s_oauth_finish.clone(), path, body)),
+        )
+        .route(
+            "/app/sources/api/email/oauth/cancel",
+            post(oauth_cancel_route),
         )
         .route(
             "/app/sources/api/email/choice-preview",
@@ -820,6 +868,10 @@ fn parse_connect_config(value: &Value) -> Result<ImapConnectionConfig, EmailErro
         account: norm_email,
         username,
         password: norm_password,
+        auth_mode: AuthMode::Password,
+        oauth_access_token: None,
+        oauth_provider_id: None,
+        oauth_issuer: None,
         host,
         port,
         tls_mode,
@@ -828,6 +880,383 @@ fn parse_connect_config(value: &Value) -> Result<ImapConnectionConfig, EmailErro
         sent_folder_override,
         extra_owner_aliases,
     })
+}
+
+async fn discover_email_route(svc: EmailService, body: Bytes) -> Response {
+    let JsonBody::Value(value) = json_body(body) else {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "invalid_input",
+            "expected a JSON body",
+        );
+    };
+    let email = value
+        .get("email")
+        .or_else(|| value.get("account"))
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_owned();
+    let discoverer = Arc::clone(&svc.discoverer);
+    match tokio::task::spawn_blocking(move || (discoverer)(&email)).await {
+        Ok(Ok(res)) => match serde_json::to_value(res) {
+            Ok(val) => json_response(val),
+            Err(_) => error_response(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "storage",
+                "failed to encode email discovery result",
+            ),
+        },
+        Ok(Err(err)) => map_email_error(&err),
+        Err(_) => error_response(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "storage",
+            "failed to discover email settings",
+        ),
+    }
+}
+
+const OAUTH_LOOPBACK_TIMEOUT: Duration = Duration::from_secs(email_oauth::ATTEMPT_EXPIRATION_SECS);
+const OAUTH_PASTE_TIMEOUT: Duration = Duration::from_secs(30);
+
+fn parse_oauth_begin_request(value: &Value) -> Result<BeginEmailOAuthRequest, EmailError> {
+    let email = value
+        .get("email")
+        .or_else(|| value.get("account"))
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_owned();
+    let issuer = value
+        .get("issuer")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| EmailError::InvalidInput("missing OAuth issuer".into()))?
+        .to_owned();
+    let host = value
+        .get("host")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| EmailError::InvalidInput("missing IMAP host".into()))?
+        .to_owned();
+    let tls_mode = match value.get("tls_mode").and_then(Value::as_str).map(str::trim) {
+        None | Some("") => TlsMode::ImplicitTls,
+        Some(raw) => TlsMode::parse(raw).ok_or_else(|| {
+            EmailError::InvalidInput("tls_mode must be implicit_tls or starttls".into())
+        })?,
+    };
+    let port = match value.get("port") {
+        None | Some(Value::Null) => tls_mode.default_port(),
+        Some(Value::Number(n)) => n
+            .as_u64()
+            .and_then(|v| u16::try_from(v).ok())
+            .filter(|&p| p > 0)
+            .ok_or_else(|| EmailError::InvalidInput("port must be between 1 and 65535".into()))?,
+        Some(Value::String(s)) if !s.trim().is_empty() => s
+            .trim()
+            .parse::<u16>()
+            .ok()
+            .filter(|&p| p > 0)
+            .ok_or_else(|| EmailError::InvalidInput("port must be between 1 and 65535".into()))?,
+        _ => tls_mode.default_port(),
+    };
+    let username = value
+        .get("username")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let provider_id = value
+        .get("provider_id")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let broker_redirect_uri = value
+        .get("broker_redirect_uri")
+        .or_else(|| value.get("redirect_uri"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let sent_folder_override = value
+        .get("sent_folder_override")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let mut extra_owner_aliases = Vec::new();
+    if let Some(Value::Array(items)) = value.get("extra_owner_aliases") {
+        for item in items {
+            if let Some(raw) = item.as_str()
+                && !raw.trim().is_empty()
+            {
+                let norm = store::normalize_email_address(raw)?;
+                if !extra_owner_aliases.contains(&norm) {
+                    extra_owner_aliases.push(norm);
+                }
+            }
+        }
+    }
+    Ok(BeginEmailOAuthRequest {
+        email,
+        username,
+        provider_id,
+        issuer,
+        host,
+        port,
+        tls_mode,
+        broker_redirect_uri,
+        sent_folder_override,
+        extra_owner_aliases,
+    })
+}
+
+fn finish_oauth_attempt_and_verify(
+    svc: &EmailService,
+    attempt: &EmailOAuthAttempt,
+    callback_input: Option<&str>,
+    timeout: Duration,
+    copy: &CallbackCopy,
+) -> Result<(bool, Value), (EmailOAuthOutcome, Option<String>)> {
+    let cfg =
+        email_oauth::exchange_and_store_tokens(&svc.root, attempt, callback_input, timeout, copy)
+            .map_err(|outcome| (outcome, None))?;
+
+    let mut source = match (svc.opener)(&cfg) {
+        Ok(src) => src,
+        Err(err) => {
+            let _ = email_oauth::sign_out(&svc.root);
+            return Err((EmailOAuthOutcome::ImapFailed, Some(err.code().to_owned())));
+        }
+    };
+    if let Err(err) =
+        sync::connect_and_verify_config(&svc.root, &cfg, source.as_mut(), Timestamp::now())
+    {
+        let _ = source.logout();
+        let _ = email_oauth::sign_out(&svc.root);
+        return Err((EmailOAuthOutcome::ImapFailed, Some(err.code().to_owned())));
+    }
+    let has_choice = store::read_choice(&svc.root)
+        .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?
+        .is_some();
+    let started = if has_choice {
+        update_email_schedule(&svc.root, true)
+            .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?;
+        spawn_background_sync_with_optional_source(svc, Some(source))
+            .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?
+    } else {
+        let mut reopen_cfg = cfg;
+        reopen_cfg.oauth_access_token = None;
+        spawn_background_scan_with_source(svc, source, reopen_cfg)
+            .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?
+    };
+    let status = snapshot_value(svc)
+        .map_err(|err| (EmailOAuthOutcome::Storage, Some(err.code().to_owned())))?;
+    Ok((started, status))
+}
+
+async fn oauth_start_route(svc: EmailService, body: Bytes) -> Response {
+    let JsonBody::Value(value) = json_body(body) else {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "invalid_input",
+            "expected a JSON body",
+        );
+    };
+    if svc.is_busy() {
+        return map_email_error(&EmailError::Busy);
+    }
+    let req = match parse_oauth_begin_request(&value) {
+        Ok(req) => req,
+        Err(err) => return map_email_error(&err),
+    };
+    let attempt = match tokio::task::spawn_blocking(move || email_oauth::begin_sign_in(&req)).await
+    {
+        Ok(Ok(attempt)) => attempt,
+        Ok(Err(EmailOAuthBeginError::InvalidInput(msg))) => {
+            return error_response(StatusCode::BAD_REQUEST, "invalid_input", &msg);
+        }
+        Ok(Err(EmailOAuthBeginError::InvalidRedirectUri)) => {
+            return error_response(
+                StatusCode::BAD_REQUEST,
+                "invalid_redirect_uri",
+                "invalid OAuth callback redirect URI",
+            );
+        }
+        Ok(Err(EmailOAuthBeginError::ResourceNotPermitted)) => {
+            return error_response(
+                StatusCode::BAD_REQUEST,
+                "oauth_resource_refused",
+                "mail server hostname is not permitted by this authorization server",
+            );
+        }
+        Ok(Err(err)) => {
+            log::warn!("email OAuth sign-in begin failed: {err}");
+            return error_response(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "oauth_unavailable",
+                "could not start OAuth sign-in with this mail provider",
+            );
+        }
+        Err(_) => {
+            return error_response(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "oauth_unavailable",
+                "could not start OAuth sign-in with this mail provider",
+            );
+        }
+    };
+
+    if attempt.listener.is_some() {
+        let bg_svc = svc;
+        let bg_attempt = attempt.clone();
+        let copy = CallbackCopy {
+            success: text("en-US", "journal.window.oauth.callback.success"),
+            failure: text("en-US", "journal.window.oauth.callback.failure"),
+        };
+        let handle = tokio::runtime::Handle::current();
+        std::thread::spawn(move || {
+            let _enter = handle.enter();
+            match finish_oauth_attempt_and_verify(
+                &bg_svc,
+                &bg_attempt,
+                None,
+                OAUTH_LOOPBACK_TIMEOUT,
+                &copy,
+            ) {
+                Ok(_) => email_oauth::finish_and_clear_attempt(
+                    &bg_attempt,
+                    EmailOAuthOutcome::SignedIn,
+                    None,
+                ),
+                Err((outcome, code)) => {
+                    email_oauth::finish_and_clear_attempt(&bg_attempt, outcome, code);
+                }
+            }
+        });
+    }
+
+    json_response(json!({
+        "attempt_id": attempt.attempt_id,
+        "authorize_url": attempt.authorize_url,
+        "expected_state": attempt.expected_state,
+        "redirect_uri": attempt.redirect_uri,
+    }))
+}
+
+async fn oauth_status_route(svc: EmailService, AxumPath(attempt_id): AxumPath<String>) -> Response {
+    let st = email_oauth::attempt_status(&attempt_id);
+    let mut payload = json!({
+        "state": st.state,
+        "reason": st.reason,
+        "error_code": st.error_code,
+    });
+    if st.state == EmailOAuthAttemptState::SignedIn {
+        let svc_clone = svc.clone();
+        if let Ok(Ok(snap)) = tokio::task::spawn_blocking(move || snapshot_value(&svc_clone)).await
+            && let Some(obj) = payload.as_object_mut()
+        {
+            obj.insert("status".to_owned(), snap);
+        }
+    }
+    json_response(payload)
+}
+
+async fn oauth_finish_route(
+    svc: EmailService,
+    AxumPath(attempt_id): AxumPath<String>,
+    body: Bytes,
+) -> Response {
+    let JsonBody::Value(Value::Object(map)) = json_body(body) else {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "callback_invalid",
+            "invalid OAuth callback URL",
+        );
+    };
+    let Some(callback_url) = map
+        .get("callback_url")
+        .or_else(|| map.get("redirect_url"))
+        .or_else(|| map.get("url"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+    else {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "callback_invalid",
+            "missing OAuth callback URL",
+        );
+    };
+    let attempt = match email_oauth::active_attempt_named(&attempt_id) {
+        Ok(a) => a,
+        Err(outcome) => {
+            let status = match outcome {
+                EmailOAuthOutcome::Expired | EmailOAuthOutcome::Cancelled => StatusCode::GONE,
+                _ => StatusCode::BAD_REQUEST,
+            };
+            return error_response(
+                status,
+                outcome.as_str(),
+                "OAuth sign-in attempt is no longer active",
+            );
+        }
+    };
+    let copy = CallbackCopy::english();
+    let svc_bg = svc.clone();
+    let attempt_bg = attempt.clone();
+    match tokio::task::spawn_blocking(move || {
+        finish_oauth_attempt_and_verify(
+            &svc_bg,
+            &attempt_bg,
+            Some(&callback_url),
+            OAUTH_PASTE_TIMEOUT,
+            &copy,
+        )
+    })
+    .await
+    {
+        Ok(Ok((started, status))) => {
+            email_oauth::finish_and_clear_attempt(&attempt, EmailOAuthOutcome::SignedIn, None);
+            json_response(json!({
+                "success": true,
+                "scan_started": started,
+                "status": status,
+            }))
+        }
+        Ok(Err((outcome, code))) => {
+            // Preserve ACTIVE_ATTEMPT when a pasted callback was ignored (wrong state/URL,
+            // never claimed) so the owner can re-paste the full callback link without restarting.
+            let keep_active = outcome == EmailOAuthOutcome::CallbackInvalid
+                && !attempt
+                    .gate
+                    .cancel_flag()
+                    .load(std::sync::atomic::Ordering::Acquire);
+            if !keep_active {
+                email_oauth::finish_and_clear_attempt(&attempt, outcome, code.clone());
+            }
+            let status = match outcome {
+                EmailOAuthOutcome::Expired | EmailOAuthOutcome::Cancelled => StatusCode::GONE,
+                EmailOAuthOutcome::Busy => StatusCode::CONFLICT,
+                EmailOAuthOutcome::Storage => StatusCode::INTERNAL_SERVER_ERROR,
+                _ => StatusCode::BAD_REQUEST,
+            };
+            let err_code = code.as_deref().unwrap_or(outcome.as_str());
+            error_response(status, err_code, "could not finish email OAuth sign-in")
+        }
+        Err(_) => error_response(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "storage",
+            "failed to finish email OAuth sign-in",
+        ),
+    }
+}
+
+async fn oauth_cancel_route() -> Response {
+    email_oauth::cancel_active_attempt();
+    json_response(json!({ "success": true }))
 }
 
 async fn connect_email(svc: EmailService, body: Bytes) -> Response {
@@ -1136,6 +1565,10 @@ async fn replace_password(svc: EmailService, body: Bytes) -> Response {
                 account: m.account.clone(),
                 username: m.username.clone().unwrap_or_else(|| m.account.clone()),
                 password: String::new(),
+                auth_mode: AuthMode::Password,
+                oauth_access_token: None,
+                oauth_provider_id: None,
+                oauth_issuer: None,
                 host: m
                     .host
                     .clone()
@@ -1636,6 +2069,9 @@ mod tests {
                 account: "owner@example.invalid".into(),
                 username: None,
                 app_password: "fixture".into(),
+                auth_mode: AuthMode::Password,
+                oauth_provider_id: None,
+                oauth_issuer: None,
                 host: None,
                 port: None,
                 tls_mode: None,
@@ -2691,5 +3127,148 @@ mod tests {
             Some(expected_fp.as_str())
         );
         assert_eq!(rotated_cfg.host, "127.0.0.1");
+    }
+
+    #[tokio::test]
+    async fn discover_and_oauth_cancel_routes_handle_presets_and_validation() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let opener: ImapOpener = Arc::new(|_| Err(EmailError::NotConnected));
+        let discoverer: EmailDiscoverer = Arc::new(solstone_core_email::discovery::discover_email);
+        let svc =
+            EmailService::with_opener(dir.path().to_path_buf(), opener).with_discoverer(discoverer);
+        let router = routes_with_service(svc);
+
+        // 1. Tier 0 Fastmail -> oauth_and_password
+        let (st, body) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::post("/app/sources/api/email/discover")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({ "email": "maya@fastmail.com" }).to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(body["kind"], "oauth_and_password");
+        assert_eq!(body["provider_id"], "fastmail");
+        assert_eq!(body["oauth"]["issuer"], "https://api.fastmail.com");
+        assert_eq!(body["oauth"]["read_write_scope"], true);
+
+        // 2. Spectrum -> honest unsupported notice (rustls)
+        let (st2, body2) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::post("/app/sources/api/email/discover")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({ "email": "sam@spectrum.net" }).to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st2, StatusCode::OK);
+        assert_eq!(body2["kind"], "unsupported");
+        assert_eq!(body2["unsupported_reason"], "spectrum_legacy_tls");
+
+        // 3. Proton -> local Bridge preset on 127.0.0.1:1143 STARTTLS
+        let (st3, body3) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::post("/app/sources/api/email/discover")
+                        .header("content-type", "application/json")
+                        .body(Body::from(json!({ "email": "sam@proton.me" }).to_string()))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st3, StatusCode::OK);
+        assert_eq!(body3["kind"], "proton_bridge");
+        assert_eq!(body3["imap"]["host"], "127.0.0.1");
+        assert_eq!(body3["imap"]["port"], 1143);
+        assert_eq!(body3["imap"]["tls_mode"], "starttls");
+
+        // 4. Invalid email address -> 400 invalid_input
+        let (st4, body4) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::post("/app/sources/api/email/discover")
+                        .header("content-type", "application/json")
+                        .body(Body::from(json!({ "email": "not-an-email" }).to_string()))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st4, StatusCode::BAD_REQUEST);
+        assert_eq!(body4["code"], "invalid_input");
+
+        // 5. OAuth cancel succeeds cleanly and unknown attempt reports expired.
+        let (st5, body5) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::post("/app/sources/api/email/oauth/cancel")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st5, StatusCode::OK);
+        assert_eq!(body5["success"], true);
+
+        let (st6, body6) = read_json(
+            router
+                .oneshot(
+                    Request::get("/app/sources/api/email/oauth/status/nonexistent")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st6, StatusCode::OK);
+        assert_eq!(body6["state"], "expired");
+
+        // 6. parse_oauth_begin_request accepts both `broker_redirect_uri` and `redirect_uri`.
+        let req_broker = parse_oauth_begin_request(&json!({
+            "email": "maya@fastmail.com",
+            "issuer": "https://api.fastmail.com",
+            "host": "imap.fastmail.com",
+            "broker_redirect_uri": "app.solstone:/callback"
+        }))
+        .unwrap();
+        assert_eq!(
+            req_broker.broker_redirect_uri.as_deref(),
+            Some("app.solstone:/callback")
+        );
+        let req_alias = parse_oauth_begin_request(&json!({
+            "email": "maya@fastmail.com",
+            "issuer": "https://api.fastmail.com",
+            "host": "imap.fastmail.com",
+            "redirect_uri": "http://127.0.0.1:43210/callback"
+        }))
+        .unwrap();
+        assert_eq!(
+            req_alias.broker_redirect_uri.as_deref(),
+            Some("http://127.0.0.1:43210/callback")
+        );
     }
 }

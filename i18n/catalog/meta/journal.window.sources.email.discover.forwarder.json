@@ -1,0 +1,21 @@
+{
+  "description": "Early-stop notice for forwarding or alias-only email services.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "provider",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "57a2f884020bc382673d18124575f4a05f7a3b297deba38c20be2b0e292cdc99",
+  "max_length": 302,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

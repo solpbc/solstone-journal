@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for providers that gate IMAP on paid plans.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e58721c61673d9f614c6d6db4b47d4eca863a299b3d4a68d00d2be2030e492da",
+  "max_length": 135,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

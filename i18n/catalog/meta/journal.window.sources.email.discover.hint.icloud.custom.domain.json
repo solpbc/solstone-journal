@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for iCloud+ custom domains requiring the primary @icloud.com login.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d7b42338b5eff7a1dabed7b55dba8e4688b7dce5eadd8b8f412f5a4fb925f988",
+  "max_length": 358,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

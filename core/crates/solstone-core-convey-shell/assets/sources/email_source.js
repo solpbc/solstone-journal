@@ -10,6 +10,11 @@
   'use strict';
 
   const EMAIL_API = '/app/sources/api/email';
+  const DISCOVER_API = '/app/sources/api/email/discover';
+  const OAUTH_START_API = '/app/sources/api/email/oauth/start';
+  const OAUTH_STATUS_API = '/app/sources/api/email/oauth/status/';
+  const OAUTH_FINISH_API = '/app/sources/api/email/oauth/finish/';
+  const OAUTH_CANCEL_API = '/app/sources/api/email/oauth/cancel';
   const CHOICE_PREVIEW_API = '/app/sources/api/email/choice-preview';
   const CONNECT_API = '/app/sources/api/email/connect';
   const SCAN_RESUME_API = '/app/sources/api/email/scan/resume';
@@ -22,6 +27,11 @@
   const TRASH_HREF = '/app/settings/#trash';
   const GOOGLE_APP_PASSWORDS_URL = 'https://myaccount.google.com/apppasswords';
   const POLL_MS = 2000;
+  const OAUTH_POLL_MS = 1200;
+  const EMAIL_BROKER_PREFERENCES = Object.freeze([
+    Object.freeze({ mode: 'loopback', host: '127.0.0.1', path: '/callback', port: 0 }),
+    Object.freeze({ mode: 'custom_scheme', uri: 'app.solstone:/callback' }),
+  ]);
 
   const RANGE_ORDER = ['30d', '6m', '1y', 'all', 'none'];
   const TYPE_ORDER = ['replies', 'new_messages', 'forwards'];
@@ -172,6 +182,90 @@
     return String(provider || '').toLowerCase() === 'imap';
   }
 
+  function isSafeHttpsUrl(raw) {
+    return typeof raw === 'string' && raw.startsWith('https://');
+  }
+
+  function isOAuthStatus(snap) {
+    return Boolean(snap && String(snap.auth_mode || '').toLowerCase() === 'oauth');
+  }
+
+  function oauthProviderDisplayName(providerId, host) {
+    switch (String(providerId || '').toLowerCase()) {
+      case 'fastmail': return 'Fastmail';
+      case 'soverin': return 'Soverin';
+      case 'stalwart': return 'Stalwart';
+      default: return host || t('journal.window.sources.email.provider.imap');
+    }
+  }
+
+  function mapHintCode(code) {
+    switch (code) {
+      case 'icloud_app_password': return t('journal.window.sources.email.discover.hint.icloud.app.password');
+      case 'icloud_custom_domain': return t('journal.window.sources.email.discover.hint.icloud.custom.domain');
+      case 'yahoo_app_password': return t('journal.window.sources.email.discover.hint.yahoo.app.password');
+      case 'aol_app_password': return t('journal.window.sources.email.discover.hint.aol.app.password');
+      case 'att_secure_mail_key': return t('journal.window.sources.email.discover.hint.att.secure.mail.key');
+      case 'comcast_split': return t('journal.window.sources.email.discover.hint.comcast.split');
+      case 'comcast_xfinity': return t('journal.window.sources.email.discover.hint.comcast.xfinity');
+      case 'fastmail_plan_and_scope': return t('journal.window.sources.email.discover.hint.fastmail.plan');
+      case 'fastmail_custom_domain': return t('journal.window.sources.email.discover.hint.fastmail.custom');
+      case 'zoho_imap_and_plan': return t('journal.window.sources.email.discover.hint.zoho');
+      case 'gmx_webde_toggle': return t('journal.window.sources.email.discover.hint.gmx.webde');
+      case 'mail_com_premium': return t('journal.window.sources.email.discover.hint.mail.com');
+      case 'proton_bridge': return t('journal.window.sources.email.discover.hint.proton.bridge');
+      case 'yandex_wait': return t('journal.window.sources.email.discover.hint.yandex');
+      case 'open_oauth': return t('journal.window.sources.email.discover.hint.open.oauth');
+      case 'optional_2fa_app_password': return t('journal.window.sources.email.discover.hint.optional.twofa');
+      case 'per_device_password': return t('journal.window.sources.email.discover.hint.per.device');
+      case 'paid_imap_plan': return t('journal.window.sources.email.discover.hint.paid.imap');
+      case 'infomaniak_device_password': return t('journal.window.sources.email.discover.hint.infomaniak');
+      case 'imap_toggle_and_app_password': return t('journal.window.sources.email.discover.hint.imap.toggle.app.pw');
+      case 'generic_app_password': return t('journal.window.sources.email.discover.hint.generic.app.pw');
+      case 'titan_enable_apps': return t('journal.window.sources.email.discover.hint.titan');
+      case 'forwardemail_split': return t('journal.window.sources.email.discover.hint.forwardemail.split');
+      case 'forwardemail_paid': return t('journal.window.sources.email.discover.hint.forwardemail.paid');
+      default: return '';
+    }
+  }
+
+  function mapUnsupportedReason(reason) {
+    switch (reason) {
+      case 'microsoft_oauth_required': return t('journal.window.sources.email.discover.unsupported.microsoft');
+      case 'spectrum_legacy_tls': return t('journal.window.sources.email.discover.unsupported.spectrum');
+      case 'rogers_no_app_passwords': return t('journal.window.sources.email.discover.unsupported.rogers');
+      case 'tuta_no_imap': return t('journal.window.sources.email.discover.unsupported.tuta');
+      case 'hey_no_imap': return t('journal.window.sources.email.discover.unsupported.hey');
+      case 'rediffmail_free_no_imap': return t('journal.window.sources.email.discover.unsupported.rediffmail');
+      default: return t('journal.window.sources.email.error.action');
+    }
+  }
+
+  function mapOAuthErrorCode(code) {
+    switch (code) {
+      case 'cancelled':
+        return '';
+      case 'denied':
+        return t('journal.window.sources.email.oauth.error.denied');
+      case 'expired':
+        return t('journal.window.sources.email.oauth.error.expired');
+      case 'callback_invalid':
+        return t('journal.window.sources.email.oauth.error.callback');
+      case 'exchange_failed':
+        return t('journal.window.sources.email.oauth.error.exchange');
+      case 'imap_failed':
+        return t('journal.window.sources.email.oauth.error.imap');
+      case 'oauth_unavailable':
+      case 'unavailable':
+      case 'unsupported_provider':
+      case 'oauth_resource_refused':
+      case 'resource_not_permitted':
+        return t('journal.window.sources.email.oauth.error.unavailable');
+      default:
+        return mapErrorCode(code, true);
+    }
+  }
+
   function mapErrorCode(code, imapMode) {
     switch (code) {
       case 'auth_failed':
@@ -284,6 +378,22 @@
       aliasesInput: '',
       pendingCertFingerprint: '',
       reconnectMode: false,
+      // Discovery & open-OAuth state
+      discovering: false,
+      discovery: null,
+      discoveryError: '',
+      promptPrimaryUsername: false,
+      oauthBusy: false,
+      oauthAttemptId: '',
+      oauthAuthorizeUrl: '',
+      oauthProviderName: '',
+      oauthWaiting: false,
+      oauthPasteMode: false,
+      oauthPasteInput: '',
+      oauthPasteResolver: null,
+      oauthError: '',
+      oauthPollTimer: 0,
+      oauthAbortController: null,
       // Password replacement (steady or needs_attention)
       replacePwOpen: false,
       newPasswordInput: '',
@@ -315,6 +425,26 @@
         ctx.clearTimeout(state.pollTimer);
         state.pollTimer = 0;
       }
+    }
+
+    function clearOAuthPoll() {
+      if (state.oauthPollTimer) {
+        ctx.clearTimeout(state.oauthPollTimer);
+        state.oauthPollTimer = 0;
+      }
+    }
+
+    function resetOAuthUi(keepError) {
+      clearOAuthPoll();
+      state.oauthBusy = false;
+      state.oauthAttemptId = '';
+      state.oauthAuthorizeUrl = '';
+      state.oauthWaiting = false;
+      state.oauthPasteMode = false;
+      state.oauthPasteInput = '';
+      state.oauthPasteResolver = null;
+      state.oauthAbortController = null;
+      if (!keepError) state.oauthError = '';
     }
 
     function closeModal() {
@@ -431,6 +561,320 @@
     }
 
     // ---- Actions ----
+
+    function applyImapSuggestion(imap) {
+      if (!imap || typeof imap !== 'object') return;
+      if (imap.host) state.hostInput = imap.host;
+      state.tlsModeInput = imap.tls_mode === 'starttls' ? 'starttls' : 'implicit_tls';
+      if (imap.port) {
+        state.portInput = String(imap.port);
+        state.portTouched = true;
+      } else {
+        state.portInput = state.tlsModeInput === 'starttls' ? '143' : '993';
+      }
+      state.pendingCertFingerprint = '';
+      if (imap.username_required_override) {
+        state.promptPrimaryUsername = true;
+        state.usernameInput = '';
+      } else {
+        state.promptPrimaryUsername = false;
+        const emailLower = state.emailInput.trim().toLowerCase();
+        if (imap.username && imap.username.trim().toLowerCase() !== emailLower) {
+          state.usernameInput = imap.username;
+        } else {
+          state.usernameInput = '';
+        }
+      }
+    }
+
+    async function runDiscovery() {
+      const email = state.emailInput.trim();
+      if (!email) {
+        state.errorMsg = t('journal.window.sources.email.error.imap.missing.email');
+        state.errorFocusPw = false;
+        paint();
+        return;
+      }
+      state.discovering = true;
+      state.discoveryError = '';
+      state.errorMsg = '';
+      state.oauthError = '';
+      paint();
+      const res = await apiRequest(DISCOVER_API, 'POST', { email });
+      if (ended() || !res) return;
+      state.discovering = false;
+      if (!res.ok || !res.body || typeof res.body.kind !== 'string') {
+        state.discovery = null;
+        state.discoveryError = t('journal.window.sources.email.discover.error');
+        paint();
+        return;
+      }
+      state.discovery = res.body;
+      state.discoveryError = '';
+      if (res.body.imap) {
+        applyImapSuggestion(res.body.imap);
+      } else {
+        state.promptPrimaryUsername = false;
+      }
+      paint();
+    }
+
+    function selectSplitChoice(choice) {
+      if (!choice || !state.discovery) return;
+      state.discovery = Object.assign({}, state.discovery, {
+        kind: choice.kind,
+        provider_name: choice.provider_name || state.discovery.provider_name,
+        imap: choice.imap || null,
+        help_url: choice.help_url || null,
+        hint_code: choice.hint_code || null,
+        choices: [],
+      });
+      if (choice.imap) {
+        applyImapSuggestion(choice.imap);
+      } else {
+        state.promptPrimaryUsername = false;
+      }
+      state.errorMsg = '';
+      paint();
+    }
+
+    function cancelEmailOAuth(silent) {
+      clearOAuthPoll();
+      const ctrl = state.oauthAbortController;
+      if (ctrl && typeof ctrl.abort === 'function') {
+        try { ctrl.abort(); } catch (_) {}
+      }
+      const resolver = state.oauthPasteResolver;
+      state.oauthPasteResolver = null;
+      if (typeof resolver === 'function') {
+        resolver({ outcome: 'cancelled' });
+      }
+      const broker = global.solstoneOAuthBroker;
+      if (broker && typeof broker.cancelActive === 'function') {
+        Promise.resolve(broker.cancelActive()).catch(() => {});
+      }
+      if (state.oauthAttemptId) {
+        apiRequest(OAUTH_CANCEL_API, 'POST', {}).catch(() => {});
+      }
+      resetOAuthUi(false);
+      if (!silent) paint();
+    }
+
+    function pollEmailOAuthStatus(attemptId) {
+      return new Promise((resolve) => {
+        const tick = async () => {
+          if (ended() || !state.oauthWaiting || state.oauthAttemptId !== attemptId) {
+            resolve({ ok: false, reason: 'cancelled' });
+            return;
+          }
+          const res = await apiRequest(OAUTH_STATUS_API + encodeURIComponent(attemptId), 'GET');
+          if (ended() || !state.oauthWaiting || state.oauthAttemptId !== attemptId) {
+            resolve({ ok: false, reason: 'cancelled' });
+            return;
+          }
+          if (res && res.ok && res.body) {
+            if (res.body.state === 'signed_in') {
+              resolve({ ok: true, status: res.body.status || null });
+              return;
+            }
+            if (res.body.state === 'failed' || res.body.state === 'expired') {
+              resolve({ ok: false, reason: res.body.reason || res.body.state });
+              return;
+            }
+          }
+          state.oauthPollTimer = ctx.setTimeout(() => {
+            state.oauthPollTimer = 0;
+            tick();
+          }, OAUTH_POLL_MS);
+        };
+        tick();
+      });
+    }
+
+    async function submitOAuthPaste() {
+      const rawUrl = state.oauthPasteInput.trim();
+      if (!rawUrl || !state.oauthAttemptId) return;
+      if (typeof state.oauthPasteResolver === 'function') {
+        const resolver = state.oauthPasteResolver;
+        state.oauthPasteResolver = null;
+        state.oauthBusy = true;
+        state.oauthError = '';
+        paint();
+        resolver({ callbackUrl: rawUrl });
+        return;
+      }
+      // Loopback wait screen with manual paste fallback
+      const attemptId = state.oauthAttemptId;
+      state.oauthBusy = true;
+      state.oauthError = '';
+      paint();
+      const res = await apiRequest(OAUTH_FINISH_API + encodeURIComponent(attemptId), 'POST', {
+        callback_url: rawUrl,
+      });
+      if (ended() || !res) return;
+      if (res.ok && res.body && res.body.status) {
+        resetOAuthUi(false);
+        state.discovery = null;
+        state.reconnectMode = false;
+        applyStatus(res.body.status, false);
+        return;
+      }
+      state.oauthBusy = false;
+      const code = res.body && typeof res.body.code === 'string' ? res.body.code : 'callback_invalid';
+      if (code === 'expired' || code === 'denied' || code === 'exchange_failed' || code === 'imap_failed') {
+        resetOAuthUi(true);
+      }
+      state.oauthError = mapOAuthErrorCode(code);
+      paint();
+    }
+
+    async function startEmailOAuth(target) {
+      if (!target || !target.email || !target.issuer || !target.host) return;
+      cancelEmailOAuth(true);
+
+      const controller = typeof global.AbortController === 'function' ? new global.AbortController() : null;
+      state.oauthAbortController = controller;
+      state.oauthBusy = true;
+      state.oauthError = '';
+      state.errorMsg = '';
+      state.oauthProviderName = target.provider_name || target.host;
+      paint();
+
+      const buildPayload = (brokerRedirectUri) => {
+        const payload = {
+          email: target.email,
+          issuer: target.issuer,
+          host: target.host,
+          port: Number(target.port || 993),
+          tls_mode: target.tls_mode === 'starttls' ? 'starttls' : 'implicit_tls',
+        };
+        if (target.username) payload.username = target.username;
+        if (target.provider_id) payload.provider_id = target.provider_id;
+        if (brokerRedirectUri) payload.broker_redirect_uri = brokerRedirectUri;
+        if (target.sent_folder_override) payload.sent_folder_override = target.sent_folder_override;
+        if (Array.isArray(target.extra_owner_aliases) && target.extra_owner_aliases.length > 0) {
+          payload.extra_owner_aliases = target.extra_owner_aliases;
+        }
+        return payload;
+      };
+
+      const startAttempt = async (brokerRedirectUri) => {
+        const res = await apiRequest(OAUTH_START_API, 'POST', buildPayload(brokerRedirectUri));
+        if (ended() || !res) return { available: false, reason: 'cancelled' };
+        if (!res.ok || !res.body || !res.body.attempt_id || !res.body.authorize_url) {
+          const code = res.body && typeof res.body.code === 'string' ? res.body.code : 'oauth_unavailable';
+          state.oauthError = mapOAuthErrorCode(code);
+          return { available: false, reason: code };
+        }
+        state.oauthAttemptId = res.body.attempt_id;
+        state.oauthAuthorizeUrl = res.body.authorize_url;
+        return {
+          available: true,
+          attemptId: res.body.attempt_id,
+          authorizeUrl: res.body.authorize_url,
+          expectedState: res.body.expected_state || '',
+          redirectUri: res.body.redirect_uri || '',
+        };
+      };
+
+      const broker = global.solstoneOAuthBroker;
+      if (broker && typeof broker.run === 'function') {
+        let out;
+        try {
+          out = await broker.run({
+            preferences: EMAIL_BROKER_PREFERENCES,
+            signal: controller ? controller.signal : undefined,
+            allowDeviceCode: false,
+            start: async ({ redirectUri }) => startAttempt(redirectUri || null),
+            finish: async ({ attemptId, callbackUrl }) => apiRequest(
+              OAUTH_FINISH_API + encodeURIComponent(attemptId),
+              'POST',
+              { callback_url: callbackUrl }
+            ),
+            waitForCompletion: async ({ attemptId }) => {
+              state.oauthWaiting = true;
+              state.oauthPasteMode = false;
+              state.oauthBusy = false;
+              paint();
+              return pollEmailOAuthStatus(attemptId);
+            },
+            onPasteFallback: ({ attemptId, authorizeUrl }) => new Promise((resolve) => {
+              state.oauthAttemptId = attemptId || state.oauthAttemptId;
+              state.oauthAuthorizeUrl = authorizeUrl || state.oauthAuthorizeUrl;
+              state.oauthWaiting = true;
+              state.oauthPasteMode = true;
+              state.oauthBusy = false;
+              state.oauthPasteResolver = resolve;
+              paint();
+            }),
+          });
+        } catch (_) {
+          if (ended()) return;
+          resetOAuthUi(true);
+          state.oauthError = mapOAuthErrorCode('oauth_unavailable');
+          paint();
+          return;
+        }
+        if (ended()) return;
+        const directStatus = out && out.ok && out.result && out.result.ok && out.result.body && out.result.body.status;
+        const polledStatus = out && out.ok && out.result && out.result.ok && out.result.status;
+        if (directStatus || polledStatus) {
+          resetOAuthUi(false);
+          state.discovery = null;
+          state.reconnectMode = false;
+          applyStatus(directStatus || polledStatus, false);
+          return;
+        }
+        const errCode = (out && out.result && out.result.body && out.result.body.code)
+          || (out && out.result && out.result.reason)
+          || (out && out.reason)
+          || (out && out.outcome)
+          || (state.oauthError ? '' : 'exchange_failed');
+        if (errCode === 'cancelled') {
+          resetOAuthUi(false);
+          paint();
+          return;
+        }
+        const prevErr = state.oauthError;
+        resetOAuthUi(true);
+        state.oauthError = errCode ? mapOAuthErrorCode(errCode) : prevErr;
+        paint();
+        return;
+      }
+
+      // Direct fallback when window.solstoneOAuthBroker is absent
+      const started = await startAttempt(null);
+      if (ended()) return;
+      if (!started.available) {
+        resetOAuthUi(true);
+        paint();
+        return;
+      }
+      if (typeof global.open === 'function') {
+        try { global.open(started.authorizeUrl, '_blank', 'noopener,noreferrer'); } catch (_) {}
+      }
+      state.oauthWaiting = true;
+      state.oauthPasteMode = true;
+      state.oauthBusy = false;
+      paint();
+      const waited = await pollEmailOAuthStatus(started.attemptId);
+      if (ended() || !state.oauthWaiting || state.oauthAttemptId !== started.attemptId) return;
+      if (waited && waited.ok && waited.status) {
+        resetOAuthUi(false);
+        state.discovery = null;
+        state.reconnectMode = false;
+        applyStatus(waited.status, false);
+        return;
+      }
+      if (waited && waited.reason === 'cancelled') {
+        resetOAuthUi(false);
+        paint();
+        return;
+      }
+      resetOAuthUi(true);
+      state.oauthError = mapOAuthErrorCode((waited && waited.reason) || 'expired');
+      paint();
+    }
 
     async function submitConnect(pinnedFingerprint) {
       const imapMode = state.selectedProvider === 'imap';
@@ -651,14 +1095,18 @@
     function askDisconnect() {
       closeModal();
       const imapMode = isImapProvider(state.status && state.status.provider);
+      const oauthMode = isOAuthStatus(state.status);
+      const bodyKey = oauthMode
+        ? 'journal.window.sources.email.oauth.disconnect.modal.body'
+        : (imapMode
+          ? 'journal.window.sources.email.imap.disconnect.modal.body'
+          : 'journal.window.sources.email.disconnect.modal.body');
       state.activeModal = frame.openConfirmModal(doc, ctx, root, {
         id: 'disconnect-gmail',
         title: t(imapMode
           ? 'journal.window.sources.email.imap.disconnect.modal.title'
           : 'journal.window.sources.email.disconnect.modal.title'),
-        body: t(imapMode
-          ? 'journal.window.sources.email.imap.disconnect.modal.body'
-          : 'journal.window.sources.email.disconnect.modal.body'),
+        body: t(bodyKey),
         cancelLabel: t('journal.window.sources.selective.action.cancel'),
         confirmLabel: t('journal.window.sources.selective.action.disconnect'),
         danger: true,
@@ -1135,6 +1583,245 @@
 
     // ---- Screen renderers ----
 
+    function renderOAuthWaitingPanel(parent) {
+      if (!state.oauthWaiting) return;
+      const box = frame.el(doc, 'div', 'ss-oauth-wait', { 'data-oauth-waiting': 'true' });
+      box.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.oauth.waiting', [
+        ['provider', state.oauthProviderName || t('journal.window.sources.email.provider.imap')],
+      ])));
+
+      const row = frame.el(doc, 'div', 'ss-act-row');
+      if (isSafeHttpsUrl(state.oauthAuthorizeUrl)) {
+        row.appendChild(frame.link(
+          doc,
+          'ss-action-link accent',
+          t('journal.window.sources.email.oauth.open.again'),
+          state.oauthAuthorizeUrl,
+          { target: '_blank', rel: 'noopener noreferrer', 'data-email-action': 'oauth-open-again' }
+        ));
+      }
+      const cancelBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.email.oauth.cancel'), {
+        type: 'button',
+        'data-email-action': 'oauth-cancel',
+      });
+      cancelBtn.addEventListener('click', () => cancelEmailOAuth(false));
+      row.appendChild(cancelBtn);
+      box.appendChild(row);
+
+      const renderPasteForm = (container) => {
+        container.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t('journal.window.sources.email.oauth.paste.label'), {
+          for: 'email-oauth-callback-url',
+        }));
+        const wrap = frame.el(doc, 'div', 'ss-pw-wrap');
+        const input = frame.el(doc, 'input', 'ss-input', {
+          id: 'email-oauth-callback-url',
+          type: 'text',
+          autocomplete: 'off',
+          spellcheck: 'false',
+          placeholder: t('journal.window.sources.email.oauth.paste.placeholder'),
+        });
+        input.value = state.oauthPasteInput;
+        input.addEventListener('input', (e) => {
+          state.oauthPasteInput = e.target ? e.target.value : input.value;
+        });
+        wrap.appendChild(input);
+        const submitBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.oauth.paste.submit'), {
+          type: 'button',
+          'data-email-action': 'oauth-paste-submit',
+        });
+        if (state.oauthBusy) {
+          submitBtn.disabled = true;
+          submitBtn.setAttribute('disabled', 'disabled');
+        }
+        submitBtn.addEventListener('click', submitOAuthPaste);
+        wrap.appendChild(submitBtn);
+        container.appendChild(wrap);
+      };
+
+      if (state.oauthPasteMode) {
+        renderPasteForm(box);
+      } else {
+        const fold = frame.el(doc, 'details', 'ss-fold', { 'data-oauth-paste-fold': 'true' });
+        fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.oauth.paste.summary')));
+        const foldBody = frame.el(doc, 'div', 'ss-fold-body');
+        renderPasteForm(foldBody);
+        fold.appendChild(foldBody);
+        box.appendChild(fold);
+      }
+      parent.appendChild(box);
+    }
+
+    function renderDiscoveryCard(parent) {
+      if (state.discoveryError) {
+        parent.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.discoveryError }));
+        return;
+      }
+      const d = state.discovery;
+      if (!d) return;
+
+      const isWarn = d.kind === 'forwarder' || d.kind === 'unsupported' || d.kind === 'microsoft';
+      const card = frame.el(doc, 'section', isWarn ? 'ss-disc-card warn' : 'ss-disc-card', {
+        'data-discovery-card': d.kind,
+        'data-discovery-provider': d.provider_id || '',
+      });
+
+      if (d.kind === 'gmail') {
+        card.appendChild(frame.text(doc, 'h2', null, d.provider_name || t('journal.window.sources.email.provider.gmail')));
+        card.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.discover.gmail.notice', [
+          ['provider', d.provider_name || t('journal.window.sources.email.provider.gmail')],
+        ])));
+        const act = frame.el(doc, 'div', 'ss-act-row');
+        const switchBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.discover.gmail.switch'), {
+          type: 'button',
+          'data-email-action': 'switch-to-gmail',
+        });
+        switchBtn.addEventListener('click', () => {
+          state.selectedProvider = 'gmail';
+          state.discovery = null;
+          state.discoveryError = '';
+          state.promptPrimaryUsername = false;
+          state.errorMsg = '';
+          paint();
+        });
+        act.appendChild(switchBtn);
+        card.appendChild(act);
+        parent.appendChild(card);
+        return;
+      }
+
+      if (d.kind === 'forwarder') {
+        card.appendChild(frame.text(doc, 'h2', null, d.provider_name || d.domain));
+        card.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.discover.forwarder', [
+          ['provider', d.provider_name || d.domain],
+        ])));
+        parent.appendChild(card);
+        return;
+      }
+
+      if (d.kind === 'unsupported' || d.kind === 'microsoft') {
+        card.appendChild(frame.text(doc, 'h2', null, d.provider_name || d.domain));
+        card.appendChild(frame.text(doc, 'p', null, mapUnsupportedReason(d.unsupported_reason)));
+        parent.appendChild(card);
+        return;
+      }
+
+      if (d.kind === 'manual') {
+        card.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.discover.manual', [
+          ['domain', d.domain || ''],
+        ])));
+        parent.appendChild(card);
+        return;
+      }
+
+      if (d.kind === 'split_choice') {
+        card.appendChild(frame.text(doc, 'h2', null, d.provider_name || d.domain));
+        const hint = mapHintCode(d.hint_code);
+        if (hint) card.appendChild(frame.text(doc, 'p', null, hint));
+        const choicesWrap = frame.el(doc, 'div', 'ss-disc-choices');
+        (Array.isArray(d.choices) ? d.choices : []).forEach((ch) => {
+          const btn = frame.text(doc, 'button', 'ss-btn', ch.provider_name || ch.id, {
+            type: 'button',
+            'data-split-choice': ch.id,
+          });
+          btn.addEventListener('click', () => selectSplitChoice(ch));
+          choicesWrap.appendChild(btn);
+        });
+        card.appendChild(choicesWrap);
+        if (isSafeHttpsUrl(d.help_url)) {
+          card.appendChild(frame.link(
+            doc,
+            'ss-inline-link',
+            t('journal.window.sources.email.discover.help.generic'),
+            d.help_url,
+            { target: '_blank', rel: 'noopener noreferrer' }
+          ));
+        }
+        parent.appendChild(card);
+        return;
+      }
+
+      // Detected IMAP / Proton Bridge / OAuth-and-Password card
+      const headingText = d.imap && d.imap.host && d.imap.port
+        ? t('journal.window.sources.email.discover.detected', [
+          ['provider', d.provider_name || d.imap.host],
+          ['host', d.imap.host],
+          ['port', String(d.imap.port)],
+        ])
+        : (d.provider_name || d.domain);
+      card.appendChild(frame.text(doc, 'h2', null, headingText));
+
+      if (d.kind === 'oauth_and_password' && d.oauth && d.oauth.issuer && d.imap) {
+        if (d.oauth.read_write_scope) {
+          card.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.oauth.scope.disclosure', [
+            ['provider', d.provider_name || d.imap.host],
+          ]), { 'data-oauth-scope-disclosure': 'true' }));
+        }
+        const hint = mapHintCode(d.hint_code);
+        if (hint) card.appendChild(frame.text(doc, 'p', null, hint));
+
+        if (!state.oauthWaiting) {
+          const act = frame.el(doc, 'div', 'ss-act-row');
+          const oauthBtn = frame.text(
+            doc,
+            'button',
+            'ss-btn pri',
+            state.oauthBusy
+              ? t('journal.window.sources.email.oauth.signin.starting')
+              : t('journal.window.sources.email.oauth.signin', [['provider', d.provider_name || d.imap.host]]),
+            { type: 'button', 'data-email-action': 'oauth-start' }
+          );
+          if (state.oauthBusy || state.busy) {
+            oauthBtn.disabled = true;
+            oauthBtn.setAttribute('disabled', 'disabled');
+          }
+          oauthBtn.addEventListener('click', () => {
+            const aliases = state.aliasesInput.trim()
+              ? state.aliasesInput.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean)
+              : [];
+            startEmailOAuth({
+              email: state.emailInput.trim() || d.email,
+              username: state.usernameInput.trim() || undefined,
+              provider_id: d.provider_id || undefined,
+              provider_name: d.provider_name || d.imap.host,
+              issuer: d.oauth.issuer,
+              host: state.hostInput.trim() || d.imap.host,
+              port: Number(state.portInput || d.imap.port || 993),
+              tls_mode: state.tlsModeInput || d.imap.tls_mode || 'implicit_tls',
+              sent_folder_override: state.sentFolderInput.trim() || undefined,
+              extra_owner_aliases: aliases,
+            });
+          });
+          act.appendChild(oauthBtn);
+          card.appendChild(act);
+        }
+
+        renderOAuthWaitingPanel(card);
+        if (state.oauthError) {
+          card.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.oauthError }));
+        }
+        card.appendChild(frame.text(doc, 'p', 'ss-helper-note', t('journal.window.sources.email.oauth.or.password')));
+      } else {
+        const hint = mapHintCode(d.hint_code);
+        if (hint) card.appendChild(frame.text(doc, 'p', null, hint));
+      }
+
+      if (isSafeHttpsUrl(d.help_url)) {
+        const linkText = d.kind === 'proton_bridge'
+          ? t('journal.window.sources.email.discover.help.bridge')
+          : t('journal.window.sources.email.discover.help.link', [
+            ['provider', d.provider_name || d.domain],
+          ]);
+        card.appendChild(frame.link(
+          doc,
+          'ss-inline-link',
+          linkText,
+          d.help_url,
+          { target: '_blank', rel: 'noopener noreferrer', 'data-discovery-help': 'true' }
+        ));
+      }
+      parent.appendChild(card);
+    }
+
     function renderConnectScreen(body) {
       const imapMode = state.selectedProvider === 'imap';
 
@@ -1167,7 +1854,11 @@
         btn.appendChild(provText);
         btn.addEventListener('click', () => {
           if (state.selectedProvider === opt.id) return;
+          cancelEmailOAuth(true);
           state.selectedProvider = opt.id;
+          state.discovery = null;
+          state.discoveryError = '';
+          state.promptPrimaryUsername = false;
           state.errorMsg = '';
           state.pendingCertFingerprint = '';
           paint();
@@ -1258,7 +1949,28 @@
       emailInput.addEventListener('input', (e) => {
         state.emailInput = e.target ? e.target.value : emailInput.value;
       });
-      emailField.appendChild(emailInput);
+      if (imapMode) {
+        const emailRow = frame.el(doc, 'div', 'ss-pw-wrap');
+        emailRow.appendChild(emailInput);
+        const discoverBtn = frame.text(
+          doc,
+          'button',
+          'ss-pw-toggle',
+          state.discovering
+            ? t('journal.window.sources.email.discover.checking')
+            : t('journal.window.sources.email.discover.action'),
+          { type: 'button', 'data-email-action': 'discover' }
+        );
+        if (state.discovering || state.busy || state.oauthBusy) {
+          discoverBtn.disabled = true;
+          discoverBtn.setAttribute('disabled', 'disabled');
+        }
+        discoverBtn.addEventListener('click', runDiscovery);
+        emailRow.appendChild(discoverBtn);
+        emailField.appendChild(emailRow);
+      } else {
+        emailField.appendChild(emailInput);
+      }
       grid.appendChild(emailField);
 
       const pwField = frame.el(doc, 'div', null);
@@ -1357,12 +2069,23 @@
         portField.appendChild(portInput);
         grid.appendChild(portField);
       }
+      if (imapMode) {
+        renderDiscoveryCard(form);
+      }
       form.appendChild(grid);
 
       if (imapMode) {
-        const advFold = frame.el(doc, 'details', 'ss-fold', { 'data-imap-advanced': 'true' });
+        const advAttrs = { 'data-imap-advanced': 'true' };
+        if (state.promptPrimaryUsername) advAttrs.open = 'open';
+        const advFold = frame.el(doc, 'details', 'ss-fold', advAttrs);
         advFold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.imap.advanced.summary')));
         const advBody = frame.el(doc, 'div', 'ss-fold-body');
+        if (state.promptPrimaryUsername) {
+          advBody.appendChild(frame.renderNotice(doc, {
+            tone: 'warn',
+            text: t('journal.window.sources.email.discover.primary.username.note'),
+          }));
+        }
         const advGrid = frame.el(doc, 'div', 'ss-input-grid');
 
         const userField = frame.el(doc, 'div', null);
@@ -1844,16 +2567,18 @@
       checkBtn.addEventListener('click', triggerSync);
       actions.appendChild(checkBtn);
 
-      const pwBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.email.steady.action.password'), {
-        type: 'button',
-        'data-email-action': 'toggle-password',
-      });
-      pwBtn.addEventListener('click', () => {
-        state.replacePwOpen = !state.replacePwOpen;
-        state.errorMsg = '';
-        paint();
-      });
-      actions.appendChild(pwBtn);
+      if (!isOAuthStatus(snap)) {
+        const pwBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.email.steady.action.password'), {
+          type: 'button',
+          'data-email-action': 'toggle-password',
+        });
+        pwBtn.addEventListener('click', () => {
+          state.replacePwOpen = !state.replacePwOpen;
+          state.errorMsg = '';
+          paint();
+        });
+        actions.appendChild(pwBtn);
+      }
 
       const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
         type: 'button',
@@ -1935,13 +2660,70 @@
     function renderNeedsAttentionScreen(body) {
       const snap = state.status || {};
       const imapMode = isImapProvider(snap.provider);
+      const oauthMode = isOAuthStatus(snap);
       const reason = snap.attention_reason || 'password_rejected';
-      const isPassword = reason === 'password_rejected'
+      const isOAuthReconnect = oauthMode && Boolean(snap.oauth_issuer) && (
+        reason === 'auth_oauth_required'
+        || reason === 'oauth_required'
+        || reason === 'auth_failed'
+        || reason === 'password_rejected'
+      );
+      if (isOAuthReconnect) {
+        body.appendChild(frame.renderNotice(doc, {
+          tone: 'err',
+          text: t('journal.window.sources.email.oauth.attention.alert'),
+        }));
+        if (state.oauthError) {
+          body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.oauthError }));
+        }
+        renderOAuthWaitingPanel(body);
+        const actions = frame.el(doc, 'div', 'ss-act-row');
+        if (!state.oauthWaiting) {
+          const signInBtn = frame.text(
+            doc,
+            'button',
+            'ss-btn pri',
+            state.oauthBusy
+              ? t('journal.window.sources.email.oauth.signin.starting')
+              : t('journal.window.sources.email.oauth.attention.signin'),
+            { type: 'button', 'data-email-action': 'oauth-reconnect' }
+          );
+          if (state.oauthBusy || state.busy) {
+            signInBtn.disabled = true;
+            signInBtn.setAttribute('disabled', 'disabled');
+          }
+          signInBtn.addEventListener('click', () => {
+            startEmailOAuth({
+              email: snap.account || state.emailInput.trim(),
+              username: snap.username || undefined,
+              provider_id: snap.oauth_provider_id || undefined,
+              provider_name: oauthProviderDisplayName(snap.oauth_provider_id, snap.host),
+              issuer: snap.oauth_issuer,
+              host: snap.host || state.hostInput.trim(),
+              port: Number(snap.port || 993),
+              tls_mode: snap.tls_mode || 'implicit_tls',
+              sent_folder_override: snap.sent_folder_override || undefined,
+              extra_owner_aliases: Array.isArray(snap.extra_owner_aliases) ? snap.extra_owner_aliases : [],
+            });
+          });
+          actions.appendChild(signInBtn);
+        }
+        const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
+          type: 'button',
+          'data-email-action': 'disconnect',
+        });
+        discBtn.addEventListener('click', askDisconnect);
+        actions.appendChild(discBtn);
+        body.appendChild(actions);
+        return;
+      }
+
+      const isPassword = !oauthMode && (reason === 'password_rejected'
         || reason === 'auth_failed'
         || reason === 'auth_app_password_required'
         || reason === 'app_password_required'
         || reason === 'auth_password_expired'
-        || reason === 'password_expired';
+        || reason === 'password_expired');
 
       if (isPassword) {
         let alertText;
@@ -2134,6 +2916,7 @@
     return {
       dispose() {
         clearPoll();
+        cancelEmailOAuth(true);
         closeModal();
       },
     };

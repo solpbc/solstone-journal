@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for Yandex Mail IMAP checkboxes and app password activation delay.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a406e6d143f9d09824973b62135dc9244d65b1ffead8f721e483993f5dc4e8ea",
+  "max_length": 293,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

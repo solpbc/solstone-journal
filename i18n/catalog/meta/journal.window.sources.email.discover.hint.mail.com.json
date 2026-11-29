@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for mail.com paid IMAP requirement.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "46cf21d2262bcd3d01a9995a0ce9241ff2c96fb029b35fbc1c18e9906d9b2389",
+  "max_length": 216,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Explanation for ForwardEmail paid IMAP vs free forwarding choice.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f06c7d40e4c2b529b196aa54657f6ad5f5c7e20edb81d4bec30ff8e1287efa4c",
+  "max_length": 214,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

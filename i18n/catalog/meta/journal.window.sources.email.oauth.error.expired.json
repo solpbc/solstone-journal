@@ -1,0 +1,16 @@
+{
+  "description": "Error notice when an OAuth sign-in attempt times out or is reused.",
+  "context": "Journal window, /app/sources/email OAuth error banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b3cd72b78197d8f88b80586d909092e274df612e0fabaf957fe4d8e7e48fb669",
+  "max_length": 131,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

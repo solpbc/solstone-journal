@@ -1,0 +1,16 @@
+{
+  "description": "Button submitting a pasted OAuth callback URL.",
+  "context": "Journal window, /app/sources/email OAuth paste-callback form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "602c8b6cb5da15dee7e804f0330b9ad7a3cd40a84d6af48e13ffb9dcdc4db00d",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

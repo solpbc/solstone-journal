@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for Proton Mail Bridge local IMAP connection.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "437c9b308c79b5610c0c3bf60cf4bae298152a22d56b16069b0685deb22f41dd",
+  "max_length": 547,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

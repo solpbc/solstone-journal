@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for Zoho Mail IMAP plan, archive option, and 2FA app password.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "921123ada7bbeee593a2d32dfb4c16a0e7627398dc1a60f960cb4cb3e549c530",
+  "max_length": 427,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Generic setup guidance for app-password IMAP providers.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2ef7aff9da50265e1a6fda87e3cb9947a34baf5524a408ed4e51e532c63345d1",
+  "max_length": 207,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

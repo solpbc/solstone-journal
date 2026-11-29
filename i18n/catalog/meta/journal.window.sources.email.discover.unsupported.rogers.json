@@ -1,0 +1,16 @@
+{
+  "description": "Unsupported notice when discovery detects Rogers Mail.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "da40da0564141cbecef6f952293da932f50cdfb3fd618ff7d5116797113cc5fe",
+  "max_length": 221,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

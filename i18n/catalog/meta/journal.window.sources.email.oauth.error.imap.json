@@ -1,0 +1,16 @@
+{
+  "description": "Error notice when OAuth tokens are issued but IMAP refuses login.",
+  "context": "Journal window, /app/sources/email OAuth error banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "58b73ab0e7280f6203b975a0808417ccb28389e2ffea33c69744653cb450d566",
+  "max_length": 275,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

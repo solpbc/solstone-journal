@@ -1,0 +1,16 @@
+{
+  "description": "In-progress button label while looking up settings for an email address.",
+  "context": "Journal window, /app/sources/email IMAP connect screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e1092465fce04a732af82fb8997f437ef1a2f5fa7842af2201f4cdd14fbb53f4",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

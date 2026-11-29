@@ -1,0 +1,16 @@
+{
+  "description": "Button label to auto-detect IMAP or OAuth settings for an email address.",
+  "context": "Journal window, /app/sources/email IMAP connect screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3d0ae7505b0fd981dfe087c12334f6dfc34a44fc49540f984b85f803f36e964d",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Status message while waiting for the OAuth callback from the browser.",
+  "context": "Journal window, /app/sources/email OAuth waiting panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "provider",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "13058d8c5827459ee2e97965941c3eadf649894355130a28a832735e04cf61c3",
+  "max_length": 167,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

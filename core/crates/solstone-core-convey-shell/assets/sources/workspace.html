@@ -1235,6 +1235,51 @@
     color: var(--danger);
     line-height: 1.45;
   }
+  .ss-disc-card {
+    margin: 14px 0;
+    padding: 14px 16px;
+    background: var(--cream);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ss-disc-card.warn {
+    background: var(--warn-wash);
+    border-color: var(--warn);
+  }
+  .ss-disc-card h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .ss-disc-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .ss-disc-card .ss-trust-surface {
+    color: var(--ink);
+  }
+  .ss-disc-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ss-oauth-wait {
+    margin-top: 8px;
+    padding: 12px 14px;
+    background: var(--paper);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
   @media (max-width: 768px) {
     .sources-page { padding: 1rem; }
     .sources-devices-band, .sources-folders, .sources-syncs, .sources-detail-card { padding: 16px; }

@@ -1,0 +1,16 @@
+{
+  "description": "Setup guidance for unmigrated Xfinity Mail IMAP access.",
+  "context": "Journal window, /app/sources/email discovery result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eca2020b8b478e192eac46ea505c413e1c8e4716ed4118ce330e8d879197cf0e",
+  "max_length": 261,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

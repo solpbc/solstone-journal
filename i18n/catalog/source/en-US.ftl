@@ -25302,6 +25302,132 @@ journal.window.sources.email.imap.row.attention.unreachable = couldn't reach you
 
 journal.window.sources.email.imap.row.attention.general = email needs attention before syncing can resume. nothing new is coming in.
 
+journal.window.sources.email.discover.action = find settings
+
+journal.window.sources.email.discover.checking = checking...
+
+journal.window.sources.email.discover.error = couldn't look up settings for that address right now. you can enter your IMAP server details below.
+
+journal.window.sources.email.discover.detected = { $provider } ({ $host }:{ $port })
+
+journal.window.sources.email.discover.manual = couldn't find automatic IMAP settings for { $domain }. enter your mail server details below.
+
+journal.window.sources.email.discover.gmail.notice = { $provider } uses the guided Gmail setup.
+
+journal.window.sources.email.discover.gmail.switch = use Gmail setup
+
+journal.window.sources.email.discover.help.link = open { $provider } setup help
+
+journal.window.sources.email.discover.help.bridge = open Proton Mail Bridge page
+
+journal.window.sources.email.discover.help.generic = open provider setup help
+
+journal.window.sources.email.discover.primary.username.note = enter your primary @icloud.com address in the IMAP login name field below, not your custom domain address.
+
+journal.window.sources.email.discover.hint.icloud.app.password = create an app-specific password in your Apple Account settings under Sign-In and Security, then paste it below.
+
+journal.window.sources.email.discover.hint.icloud.custom.domain = iCloud+ custom domains sign in to IMAP with your primary @icloud.com address and an Apple app-specific password. enter your primary @icloud.com address in IMAP login name below.
+
+journal.window.sources.email.discover.hint.yahoo.app.password = create an app password in Yahoo Account Security. if Yahoo says app passwords aren't available, sign in on a browser you normally use for Yahoo and try again.
+
+journal.window.sources.email.discover.hint.aol.app.password = create an app password in AOL Account Security. if AOL says app passwords aren't available, sign in on a browser you normally use for AOL and try again.
+
+journal.window.sources.email.discover.hint.att.secure.mail.key = AT&T Mail requires a Secure Mail Key instead of your regular password. create one in your AT&T profile settings and paste it below.
+
+journal.window.sources.email.discover.hint.comcast.split = some comcast.net mailboxes stayed on Xfinity Mail and others moved to Yahoo Mail. choose the one you sign in to.
+
+journal.window.sources.email.discover.hint.comcast.xfinity = turn on third-party access in Xfinity Email settings, then sign in with your full comcast.net address and Xfinity password.
+
+journal.window.sources.email.discover.hint.fastmail.plan = sign in directly with Fastmail below, or use a Fastmail app password. third-party IMAP isn't included on Fastmail Basic.
+
+journal.window.sources.email.discover.hint.fastmail.custom = sign in directly with Fastmail below. if you use an app password instead, enter your primary Fastmail account email in IMAP login name under optional server settings.
+
+journal.window.sources.email.discover.hint.zoho = Zoho Mail IMAP requires Mail Lite or another paid Zoho mailbox with IMAP turned on in Zoho settings. turn on "Include Archived emails" there if you want older archived mail, and use a Zoho app password if 2FA is on.
+
+journal.window.sources.email.discover.hint.gmx.webde = turn on POP3 and IMAP access in your provider's mail settings first. if you use 2FA, use an application-specific password.
+
+journal.window.sources.email.discover.hint.mail.com = IMAP access on mail.com requires paid mail.com access with POP3 and IMAP turned on in settings.
+
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail connects locally through Proton Mail Bridge on this computer (127.0.0.1:1143 with STARTTLS), which requires paid Proton Mail. paste the Bridge IMAP password below and trust its local certificate. free Proton accounts can export messages with Proton Mail Export Tool.
+
+journal.window.sources.email.discover.hint.yandex = turn on both IMAP options in Yandex Mail settings, then create an app password. Yandex can take 2 to 3 hours before a new app password works.
+
+journal.window.sources.email.discover.hint.open.oauth = sign in directly below, or enter an IMAP password manually.
+
+journal.window.sources.email.discover.hint.optional.twofa = use your mail password, or create an app password in your provider's settings if 2FA is turned on.
+
+journal.window.sources.email.discover.hint.per.device = create a per-device IMAP password in your provider's security settings and paste it below.
+
+journal.window.sources.email.discover.hint.paid.imap = IMAP access on this provider requires a paid mailbox.
+
+journal.window.sources.email.discover.hint.infomaniak = create an application password in your Infomaniak security settings and paste it below.
+
+journal.window.sources.email.discover.hint.imap.toggle.app.pw = turn on IMAP in your webmail settings and use an app password or authorization code instead of your regular password.
+
+journal.window.sources.email.discover.hint.generic.app.pw = create an app password for IMAP in your mail provider's security settings and paste it below.
+
+journal.window.sources.email.discover.hint.titan = if sign-in is rejected, turn on third-party email apps in your Titan webmail settings.
+
+journal.window.sources.email.discover.hint.forwardemail.split = ForwardEmail offers both free email forwarding and paid IMAP mailboxes. choose which one you use.
+
+journal.window.sources.email.discover.hint.forwardemail.paid = use the IMAP password generated in your ForwardEmail alias settings.
+
+journal.window.sources.email.discover.forwarder = { $provider } forwards mail to another mailbox and doesn't store messages over IMAP. enter the email address where your mail is delivered instead.
+
+journal.window.sources.email.discover.unsupported.microsoft = Microsoft retired IMAP passwords for Outlook, Hotmail, Live, and Microsoft 365 mailboxes. Microsoft sign-in isn't available here yet.
+
+journal.window.sources.email.discover.unsupported.spectrum = Spectrum's IMAP server uses an older TLS setup that your journal refuses for security reasons, so this mailbox can't connect directly.
+
+journal.window.sources.email.discover.unsupported.rogers = Rogers discontinued app passwords for third-party IMAP apps, so this mailbox can't connect over IMAP.
+
+journal.window.sources.email.discover.unsupported.tuta = Tuta doesn't offer IMAP access. you can export messages from the Tuta desktop app.
+
+journal.window.sources.email.discover.unsupported.hey = HEY doesn't offer IMAP access, so this mailbox can't connect directly.
+
+journal.window.sources.email.discover.unsupported.rediffmail = free Rediffmail mailboxes don't include IMAP access. if you have Rediffmail Pro, enter your server settings below.
+
+journal.window.sources.email.oauth.scope.disclosure = { $provider }'s sign-in permission covers reading, sending, and managing mail. your journal only reads and never sends, marks read, moves, or deletes mail. your journal connects straight to { $provider }, with no mail or sign-in tokens passing through sol pbc.
+
+journal.window.sources.email.oauth.signin = sign in with { $provider }
+
+journal.window.sources.email.oauth.signin.starting = opening sign-in...
+
+journal.window.sources.email.oauth.or.password = or connect below with an app password or password.
+
+journal.window.sources.email.oauth.waiting = finish signing in with { $provider } in your browser, then return here.
+
+journal.window.sources.email.oauth.open.again = open sign-in page again
+
+journal.window.sources.email.oauth.cancel = cancel sign-in
+
+journal.window.sources.email.oauth.paste.summary = didn't redirect back? paste the sign-in address
+
+journal.window.sources.email.oauth.paste.label = sign-in address from your browser
+
+journal.window.sources.email.oauth.paste.placeholder = http://127.0.0.1:... or app.solstone:/callback?...
+
+journal.window.sources.email.oauth.paste.submit = finish sign-in
+
+journal.window.sources.email.oauth.error.denied = sign-in was cancelled at your mail provider.
+
+journal.window.sources.email.oauth.error.expired = that sign-in attempt expired. try signing in again.
+
+journal.window.sources.email.oauth.error.callback = that address didn't match this sign-in attempt. copy the full address from your browser and try again.
+
+journal.window.sources.email.oauth.error.exchange = couldn't finish sign-in with your mail provider. try again.
+
+journal.window.sources.email.oauth.error.unavailable = couldn't start sign-in with this mail provider right now. try again.
+
+journal.window.sources.email.oauth.error.imap = sign-in succeeded, but your journal couldn't connect over IMAP. check that IMAP is turned on with your mail provider and try again.
+
+journal.window.sources.email.oauth.attention.alert = your mail sign-in needs to be renewed. sign in again to resume syncing; messages already in your journal stay.
+
+journal.window.sources.email.oauth.attention.signin = sign in again
+
+journal.window.sources.email.oauth.disconnect.modal.body = this removes your saved sign-in and stops syncing new email. messages already in your journal stay.
+
+journal.window.sources.email.imap.row.attention.oauth = your mail sign-in needs to be renewed. nothing new is coming in.
+
 journal.window.sources.source.or.date.unit.label.photos = photos
 
 journal.window.sources.photos.title = photos

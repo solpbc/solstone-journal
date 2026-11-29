@@ -1,0 +1,16 @@
+{
+  "description": "Error notice when the discovery lookup request fails.",
+  "context": "Journal window, /app/sources/email IMAP connect screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ecde04c0ec23aa23690e2534cc94e8f0b1bf14fe97b76b6ccfbca984d7f9e7bf",
+  "max_length": 218,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
