@@ -58,7 +58,7 @@ impl SourceKind {
     fn of_channel(channel: &str) -> Self {
         match channel {
             "Transcript" => Self::Audio,
-            "Screen Activity" => Self::Screen,
+            "Screen Activity" | "Screen Text" => Self::Screen,
             "Browser Content" => Self::Browser,
             "context" => Self::Context,
             "unknown" => Self::Unknown,
@@ -627,5 +627,20 @@ mod tests {
                 units[0].text
             );
         }
+    }
+
+    #[test]
+    fn screen_text_channel_has_screen_source_kind() {
+        let channels = [SourceChannel {
+            channel: "Screen Text",
+            text: "## 00:00 · reading\n- Visible text\n",
+        }];
+        let units =
+            source_units_from_channels("desk", Some("2026-09-14 09:00:00 - 09:05:00"), &channels);
+        assert_eq!(units.len(), 1);
+        assert_eq!(units[0].0, 0);
+        assert_eq!(units[0].1.kind, SourceKind::Screen);
+        assert!(units[0].1.text.contains("Source channel: Screen Text\n"));
+        assert!(units[0].1.text.contains("Visible text"));
     }
 }

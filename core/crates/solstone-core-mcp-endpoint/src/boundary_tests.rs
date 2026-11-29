@@ -19694,9 +19694,14 @@ fn get_activity_sources_keeps_embedded_headings_in_one_unit_and_splits_real_kind
     let day = "20260407";
 
     fs::create_dir_all(root.join("streams")).unwrap();
-    for (idx, stream) in ["import.text", "import.chatgpt", "import.apple_health"]
-        .into_iter()
-        .enumerate()
+    for (idx, stream) in [
+        "import.text",
+        "import.chatgpt",
+        "import.apple_health",
+        "import.photos",
+    ]
+    .into_iter()
+    .enumerate()
     {
         fs::write(
             root.join(format!("streams/{stream}.json")),
@@ -19845,6 +19850,25 @@ fn get_activity_sources_keeps_embedded_headings_in_one_unit_and_splits_real_kind
     )
     .unwrap();
 
+    // 6. An imported photo segment referenced by an activity.
+    let photo_dir = root.join(format!("chronicle/{day}/import.photos/110000_300"));
+    fs::create_dir_all(photo_dir.join("talents")).unwrap();
+    fs::write(
+        photo_dir.join("image_transcript.md"),
+        "Sunny trailhead photo near the summit sign.\n",
+    )
+    .unwrap();
+    fs::write(
+        photo_dir.join("stream.json"),
+        json!({"stream": "import.photos"}).to_string(),
+    )
+    .unwrap();
+    fs::write(
+        photo_dir.join("talents/facets.json"),
+        r#"[{"facet":"alpha"}]"#,
+    )
+    .unwrap();
+
     for (idx, (id, title, kind, seg, stream)) in [
         ("act_trip", "Trip Log", "note", "090000_300", "import.text"),
         (
@@ -19875,6 +19899,13 @@ fn get_activity_sources_keeps_embedded_headings_in_one_unit_and_splits_real_kind
             "070000_3600",
             "import.apple_health",
         ),
+        (
+            "act_photo",
+            "Trailhead Photo",
+            "photo",
+            "110000_300",
+            "import.photos",
+        ),
     ]
     .into_iter()
     .enumerate()
@@ -19896,9 +19927,15 @@ fn get_activity_sources_keeps_embedded_headings_in_one_unit_and_splits_real_kind
         );
     }
 
-    // Permissions are unchanged: a connection holding only `notes` (or `facets` + `notes`)
-    // cannot invoke get_activity_sources (which requires facets + transcripts/body).
-    for categories in [vec!["notes"], vec!["facets", "notes"]] {
+    // Bare categories without `facets`, and `facets` alone without an activity
+    // source category, still cannot invoke get_activity_sources.
+    for categories in [
+        vec!["facets"],
+        vec!["notes"],
+        vec!["documents"],
+        vec!["photos"],
+        vec!["screen_text"],
+    ] {
         PermissionStore::open(root)
             .set_permission(
                 CONNECTION,
@@ -19914,14 +19951,26 @@ fn get_activity_sources_keeps_embedded_headings_in_one_unit_and_splits_real_kind
                 "get_activity_sources",
                 json!({"reference": format!("{day}/alpha/act_trip")}),
             )
-            .is_err()
+            .is_err(),
+            "unexpected admission for {categories:?}"
         );
     }
 
     // Narrowest grants that can call get_activity_sources on a note without holding
-    // photos, documents or screen_text: facets + body + notes (also excludes transcripts)
-    // and facets + transcripts + notes (also excludes body).
+    // photos, documents or screen_text: `facets + notes` alone, plus `facets + body + notes`
+    // and `facets + transcripts + notes`.
     for (categories, forbidden) in [
+        (
+            vec!["facets", "notes"],
+            vec![
+                "\"photos\"",
+                "\"documents\"",
+                "\"screen_text\"",
+                "\"transcripts\"",
+                "\"body\"",
+                "\"messages\"",
+            ],
+        ),
         (
             vec!["facets", "body", "notes"],
             vec![
@@ -19990,6 +20039,73 @@ fn get_activity_sources_keeps_embedded_headings_in_one_unit_and_splits_real_kind
             )
         );
     }
+
+    // Narrowest grants for documents and photos alone alongside facets: each reads
+    // its own source kind and isolates every ungranted kind.
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".into(), "documents".into()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let doc_only = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": format!("{day}/alpha/act_two")}),
+    )
+    .unwrap();
+    assert_no_leaked_keys(&doc_only);
+    let doc_units = doc_only["units"].as_array().unwrap();
+    assert_eq!(doc_units.len(), 1, "{doc_only}");
+    assert_eq!(doc_units[0]["content_kind"], "documents");
+    assert!(
+        doc_units[0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("Check valve pressure.")
+    );
+    assert!(!doc_only.to_string().contains("Field Notes"), "{doc_only}");
+    assert!(!doc_only.to_string().contains("\"notes\""), "{doc_only}");
+
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".into(), "photos".into()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let photo_only = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": format!("{day}/alpha/act_photo")}),
+    )
+    .unwrap();
+    assert_no_leaked_keys(&photo_only);
+    let photo_units = photo_only["units"].as_array().unwrap();
+    assert_eq!(photo_units.len(), 1, "{photo_only}");
+    assert_eq!(photo_units[0]["content_kind"], "photos");
+    assert!(
+        photo_units[0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("Sunny trailhead photo")
+    );
+    let photo_no_doc = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": format!("{day}/alpha/act_two")}),
+    )
+    .unwrap();
+    assert!(photo_no_doc["units"].as_array().unwrap().is_empty());
+    assert!(
+        !photo_no_doc.to_string().contains("\"documents\""),
+        "{photo_no_doc}"
+    );
 
     // Multiline imported chat message with embedded headings stays one untimed unit.
     PermissionStore::open(root)

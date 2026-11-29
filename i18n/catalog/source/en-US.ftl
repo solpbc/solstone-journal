@@ -20346,7 +20346,7 @@ journal.window.agents.activity.reason.index.unreadable = the search index could 
 
 journal.window.agents.activity.reason.invalid.arguments = the request's arguments were not valid for this tool
 
-journal.window.agents.activity.reason.missing.activity.source = this connection does not have the transcripts or messages or body category
+journal.window.agents.activity.reason.missing.activity.source = this connection does not have the transcripts, messages, screen text, body, notes, documents or photos category
 
 journal.window.agents.activity.reason.missing.entities = this connection does not have the entities category
 

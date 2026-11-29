@@ -208,7 +208,7 @@ pub(crate) fn check_segment_transcript_release(
     )
 }
 
-fn segment_rel_dir(day: &str, stream: &str, segment: &str) -> PathBuf {
+pub(crate) fn segment_rel_dir(day: &str, stream: &str, segment: &str) -> PathBuf {
     if stream == solstone_core_journal_io::DEFAULT_STREAM || stream.is_empty() {
         PathBuf::from(format!("chronicle/{day}/{segment}"))
     } else {

@@ -44,7 +44,10 @@ entities and facets enabled, the set is `list_facets`, `list_activities`,
 `get_activity_sources`, `search`, `fetch`, `list_transcripts`, `get_transcript`,
 `list_entities`, `get_entity`, `save_memory`, `recall_memory` and `suggest_correction`.
 `list_activities` needs facets; an entity reference on it also needs entities.
-`get_activity_sources` needs transcripts and facets. `get_week` is advertised
+`get_activity_sources` needs summaries (stored as `facets`) plus at least one
+activity source category (transcripts, messages, screen text, body, notes,
+documents or photos).
+`get_week` is advertised
 only for a whole-journal grant that also has transcripts and facets. chosen
 facets do not see it. an absent or narrower read grant exposes fewer tools.
 own-memory access is described below.

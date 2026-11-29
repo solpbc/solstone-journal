@@ -100,15 +100,21 @@ const FACETS: ToolRequirement = ToolRequirement {
     missing: Reason::MissingFacets,
     missing_alternative: Reason::OutsidePermission,
 };
+/// The kinds an activity's segments can supply verbatim source passages from.
+pub(crate) const ACTIVITY_SOURCE_KINDS: &[AdmittedCategory] = &[
+    AdmittedCategory::Transcripts,
+    AdmittedCategory::Messages,
+    AdmittedCategory::ScreenText,
+    AdmittedCategory::Body,
+    AdmittedCategory::Notes,
+    AdmittedCategory::Documents,
+    AdmittedCategory::Photos,
+];
 const FACETS_AND_SOURCE: ToolRequirement = ToolRequirement {
     read: &[AdmittedCategory::Facets],
     whole_journal: false,
     any_of: false,
-    one_of: &[
-        AdmittedCategory::Transcripts,
-        AdmittedCategory::Messages,
-        AdmittedCategory::Body,
-    ],
+    one_of: ACTIVITY_SOURCE_KINDS,
     missing: Reason::MissingFacets,
     missing_alternative: Reason::MissingActivitySource,
 };
@@ -260,7 +266,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::GetActivitySources,
         wire_name: "get_activity_sources",
         title: "read activity sources",
-        description: "read the transcript or body sources for activities. pass either reference for one activity or references for up to 12. use activity_reference from a filtered search or filtered transcript list, or reference from list_activities or get_week. each batch item carries its own result or error in input order. pass next_cursor as cursor with that single reference to read the rest. only quote from the source text. give the owner a journal link when available.",
+        description: "read the verbatim sources for activities across the source categories this connection may read (transcripts, messages, screen text, body data, notes, documents and photos). pass either reference for one activity or references for up to 12. use activity_reference from a filtered search or filtered transcript list, or reference from list_activities or get_week. each batch item carries its own result or error in input order. pass next_cursor as cursor with that single reference to read the rest. only quote from the source text. give the owner a journal link when available.",
         input_schema: get_activity_sources_input_schema,
         requires: FACETS_AND_SOURCE,
         audit_name: solstone_core_mcp_audit::ToolName::GetActivitySources,

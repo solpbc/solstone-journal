@@ -224,7 +224,9 @@ the journal MCP endpoint serves `save_memory`, `recall_memory` and
 read-only journal tools:
 `list_facets`, `list_activities`, `get_activity_sources`, `search`, `fetch`,
 `list_transcripts`, `get_transcript`, `list_entities`, `get_entity`, and `get_week`.
-`list_activities` needs facets; `get_activity_sources` needs transcripts and facets;
+`list_activities` needs facets; `get_activity_sources` needs summaries (stored as
+`facets`) plus at least one activity source category (transcripts, messages,
+screen text, body, notes, documents or photos);
 `get_week` still needs the whole journal plus transcripts and facets. the endpoint exists only in builds compiled with the
 `journal-mcp-endpoint` Cargo feature. Every released journal is built with it
 (`core/distribution/shipped-core-features.txt`); a build without it starts none

@@ -24,7 +24,8 @@ use solstone_core_indexer_query::ConnectionBoundary;
 use solstone_core_indexer_store::classification::{FacetDeclarationSet, classify_source};
 
 use crate::dispatch::{
-    available_facets, live_allows, segment_assignment_probe_path, segment_boundary,
+    activity_source_boundary, available_facets, live_allows, segment_assignment_probe_path,
+    segment_boundary,
 };
 use crate::permissions::ConnectionReadSnapshot;
 
@@ -282,6 +283,36 @@ pub(crate) fn segment_shown(
     )
 }
 
+/// What of one segment this connection may read as an activity source: `None`
+/// when nothing, else the body rows to leave out of it. Uses the activity
+/// source boundary so connections holding `facets + screen_text` (or other
+/// activity source categories) are checked identically to `segment_shown`
+/// without widening direct transcript/segment tools.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn activity_segment_shown(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    hides: &BodyHides,
+    facet: Option<&str>,
+    day: &str,
+    stream: &str,
+    name: &str,
+    segment: &Segment,
+) -> Option<BTreeSet<String>> {
+    let boundary = activity_source_boundary(snapshot, facet)?;
+    let declarations = FacetDeclarationSet::from_journal(journal_root).ok()?;
+    segment_shown_within(
+        journal_root,
+        &boundary,
+        &declarations,
+        hides,
+        day,
+        stream,
+        name,
+        segment,
+    )
+}
+
 /// Whether a segment is inside this connection's scope and categories, decided
 /// from where it is filed alone: nothing of the segment is opened. `None` when
 /// that couldn't be decided because a facet it names couldn't be read, which
@@ -296,6 +327,30 @@ pub(crate) fn segment_scope(
     let Some(boundary) = segment_boundary(snapshot, None) else {
         return Some(false);
     };
+    segment_scope_within(journal_root, &boundary, day, stream, name)
+}
+
+/// [`segment_scope`] under the activity-sources boundary.
+pub(crate) fn activity_segment_scope(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    day: &str,
+    stream: &str,
+    name: &str,
+) -> Option<bool> {
+    let Some(boundary) = activity_source_boundary(snapshot, None) else {
+        return Some(false);
+    };
+    segment_scope_within(journal_root, &boundary, day, stream, name)
+}
+
+fn segment_scope_within(
+    journal_root: &Path,
+    boundary: &ConnectionBoundary,
+    day: &str,
+    stream: &str,
+    name: &str,
+) -> Option<bool> {
     let declarations = FacetDeclarationSet::from_journal(journal_root).ok()?;
     let classification = classify_source(
         journal_root,
@@ -327,7 +382,7 @@ pub(crate) fn segments_all_out_of_scope(
     {
         return false;
     }
-    let Some(boundary) = segment_boundary(snapshot, None) else {
+    let Some(boundary) = activity_source_boundary(snapshot, None) else {
         return false;
     };
     let Ok(declarations) = FacetDeclarationSet::from_journal(journal_root) else {

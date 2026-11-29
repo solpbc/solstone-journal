@@ -568,9 +568,15 @@ fn hold_reads_to_lists(
     by_id: bool,
     tallies: &mut [Tally; 3],
 ) {
-    // `get_activity_sources` is offered only with transcripts or body beside
-    // facets: without either, no activity's sources are read.
-    let reads_sources = kinds.contains(&"transcripts") || kinds.contains(&"body");
+    // `get_activity_sources` is offered with facets plus any activity source
+    // category: without one, no activity's sources are read.
+    let reads_sources = kinds.contains(&"transcripts")
+        || kinds.contains(&"messages")
+        || kinds.contains(&"screen_text")
+        || kinds.contains(&"body")
+        || kinds.contains(&"notes")
+        || kinds.contains(&"documents")
+        || kinds.contains(&"photos");
     let shown = shown(root);
     let facet_ids = |folder: &str| {
         fs::read_to_string(root.join("facets").join(folder).join("facet.json"))
@@ -737,6 +743,16 @@ fn connections() -> Vec<Connection> {
         ("body alone", vec!["body"], ReadScope::WholeJournal),
         ("entities alone, health", vec!["entities"], health()),
         ("facets and body, health", vec!["facets", "body"], health()),
+        (
+            "facets and screen_text, work",
+            vec!["facets", "screen_text"],
+            work(),
+        ),
+        (
+            "screen_text alone",
+            vec!["screen_text"],
+            ReadScope::WholeJournal,
+        ),
     ]
 }
 

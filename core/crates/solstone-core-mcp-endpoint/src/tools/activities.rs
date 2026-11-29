@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::Path;
 
@@ -2370,12 +2371,16 @@ pub(crate) fn sources_of(
 
     let activity_kind = record.get("activity").and_then(Value::as_str).unwrap_or("");
 
-    // Each segment is read as what it is: a body window under body, any other
-    // under transcripts.
-    if crate::dispatch::segment_boundary(snapshot, None).is_none() {
+    // Each segment is read as what it holds, under the source categories this
+    // connection may read.
+    if crate::dispatch::activity_source_boundary(snapshot, None).is_none() {
         return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
     }
+    let may_read_screen_text = snapshot.categories.contains(&AdmittedCategory::ScreenText);
     let hides = crate::body_source::BodyHides::read(journal_root);
+    let owner_zone = solstone_core_journal_config::owner_zone(journal_root);
+    let mut screen_link_sources = None;
+    let mut owner_links = crate::journal_links::Recordings::default();
     let mut admitted_transcripts = Vec::new();
     let mut any_unreadable = false;
     // A segment this connection may not read stays out of reach on every
@@ -2416,7 +2421,13 @@ pub(crate) fn sources_of(
         let stream = identity.stream;
         let seg_key = identity.name;
         // Scope first, before anything of the segment is opened.
-        match crate::may_see::segment_scope(journal_root, snapshot, &place.day, stream, seg_key) {
+        match crate::may_see::activity_segment_scope(
+            journal_root,
+            snapshot,
+            &place.day,
+            stream,
+            seg_key,
+        ) {
             Some(true) => {}
             Some(false) => {
                 any_out_of_reach = true;
@@ -2434,7 +2445,7 @@ pub(crate) fn sources_of(
             continue;
         }
         // The same test a read of this segment alone makes.
-        let Some(left_out) = crate::may_see::segment_shown(
+        let Some(left_out) = crate::may_see::activity_segment_shown(
             journal_root,
             snapshot,
             &hides,
@@ -2510,12 +2521,27 @@ pub(crate) fn sources_of(
             }
         }
 
+        let mut screen_text = None;
+        if !read_failed && may_read_screen_text {
+            match read_segment_screen_text(journal_root, &place.day, stream, seg_key) {
+                Ok(found) => screen_text = found,
+                Err(()) => read_failed = true,
+            }
+        }
+
         let allowed_after = crate::source_release::check_segment_transcript_release(
             journal_root,
             &place.day,
             stream,
             seg_key,
-        );
+        ) && (screen_text.is_none()
+            || crate::source_release::check_indexed_source_release(
+                journal_root,
+                &format!(
+                    "chronicle/{}/{}/{}/talents/screen_text.md",
+                    place.day, stream, seg_key
+                ),
+            ));
         #[cfg(feature = "test-hooks")]
         crate::source_freeze_barrier::checkpoint(crate::source_freeze_barrier::FreezePoint::After);
 
@@ -2524,8 +2550,24 @@ pub(crate) fn sources_of(
             continue;
         }
 
-        if segment_lines.is_empty() {
+        if segment_lines.is_empty() && screen_text.is_none() {
             continue;
+        }
+        if segment_lines.is_empty() {
+            // Recorded screen text is always tied to its segment clock.
+            segment_untimed = false;
+        }
+        if let Some((_, st_fingerprint)) = &screen_text {
+            segment_version = Some(match segment_version {
+                Some(page_ver) => {
+                    let mut hasher = Sha256::new();
+                    hasher.update(page_ver.to_le_bytes());
+                    hasher.update(st_fingerprint.to_le_bytes());
+                    let digest = hasher.finalize();
+                    u64::from_le_bytes(digest[..8].try_into().expect("sha256 has 32 bytes"))
+                }
+                None => *st_fingerprint,
+            });
         }
 
         let timestamp = if segment_untimed {
@@ -2544,7 +2586,15 @@ pub(crate) fn sources_of(
             continue;
         };
 
-        let channels = group_segment_channels(&segment_lines);
+        let mut channels = group_segment_channels(&segment_lines);
+        if let Some((text, _)) = screen_text {
+            channels.push(AdmittedChannel {
+                channel: "Screen Text",
+                content_kind: Some(AdmittedCategory::ScreenText.as_str()),
+                text,
+                served_literal: true,
+            });
+        }
         let mut dummy_record = record.clone();
         dummy_record.insert("segments".to_string(), json!([seg_key]));
         // This candidate's identity, so a streamless record's other matches
@@ -2576,6 +2626,24 @@ pub(crate) fn sources_of(
         );
         if let Some(link) = single_subject[0].segments.first().cloned() {
             segment_link_map.insert(admitted_transcripts.len(), link);
+        } else if let Some(clock) = solstone_core_transcripts::segment_clock(seg_key) {
+            let labels = screen_link_sources
+                .get_or_insert_with(|| crate::dispatch::source_labels(journal_root));
+            let mut link_val = json!({
+                "time": clock.label,
+                "source": crate::dispatch::source_label(labels, stream),
+            });
+            owner_links.attach(journal_root, &mut link_val, &place.day, stream, seg_key);
+            if let Some(zone) = crate::dispatch::differing_capture_zone(
+                journal_root,
+                &owner_zone,
+                &place.day,
+                seg_key,
+                &segment,
+            ) {
+                link_val["capture_zone"] = zone;
+            }
+            segment_link_map.insert(admitted_transcripts.len(), link_val);
         }
         admitted_transcripts.push(AdmittedTranscript {
             version,
@@ -2609,29 +2677,39 @@ pub(crate) fn sources_of(
 
     let mut all_units = Vec::new();
     for (index, admitted) in admitted_transcripts.iter().enumerate() {
-        let channels = admitted
-            .channels
-            .iter()
-            .map(
-                |channel| solstone_core_talent_runtime::source_passages::SourceChannel {
+        for channel in &admitted.channels {
+            let channel_activity_kind = if channel.served_literal {
+                Cow::Owned(solstone_core_format::markdown::literal_markup(
+                    activity_kind,
+                ))
+            } else {
+                Cow::Borrowed(activity_kind)
+            };
+            let source_channel = [
+                solstone_core_talent_runtime::source_passages::SourceChannel {
                     channel: channel.channel,
                     text: &channel.text,
                 },
-            )
-            .collect::<Vec<_>>();
-        for (channel_index, mut unit) in
-            solstone_core_talent_runtime::source_passages::source_units_from_channels(
-                activity_kind,
-                admitted.timestamp.as_deref(),
-                &channels,
-            )
-        {
-            // The rendered text keeps the native projection, including a
-            // synthetic [00:00:00] on an untimed chat line. The page flag is
-            // the qualifier that clock is not a captured time.
-            unit.untimed = admitted.untimed;
-            let content_kind = admitted.channels[channel_index].content_kind;
-            all_units.push((index, content_kind, unit));
+            ];
+            for (_, mut unit) in
+                solstone_core_talent_runtime::source_passages::source_units_from_channels(
+                    &channel_activity_kind,
+                    admitted.timestamp.as_deref(),
+                    &source_channel,
+                )
+            {
+                // The rendered text keeps the native projection, including a
+                // synthetic [00:00:00] on an untimed chat line. The page flag is
+                // the qualifier that clock is not a captured time.
+                unit.untimed = admitted.untimed;
+                // Recorded screen text is already written literal on disk; escape
+                // all other channels once here so `served_as_is(&["text"])` never
+                // double-escapes screen text.
+                if !channel.served_literal {
+                    unit.text = solstone_core_format::markdown::literal_markup(&unit.text);
+                }
+                all_units.push((index, channel.content_kind, unit));
+            }
         }
     }
     let source_binding = admitted_source_binding(&admitted_transcripts);
@@ -2742,7 +2820,39 @@ pub(crate) fn sources_of(
         place.facet_id, address.record_identity
     );
     Ok(Prepared::new(response_val, count, vec![target])
+        .served_as_is(&["text"])
         .when_empty(crate::dispatch::ACTIVITY_SOURCES_EMPTY))
+}
+
+/// Read one segment's `talents/screen_text.md` through retained native
+/// directory handles under the activity source byte ceiling. Missing
+/// `talents/` or `screen_text.md`, or empty/whitespace content, returns
+/// `Ok(None)`; symlinks, non-regular files, invalid UTF-8, I/O errors, or
+/// oversized files fail closed with `Err(())`.
+fn read_segment_screen_text(
+    journal_root: &Path,
+    day: &str,
+    stream: &str,
+    seg_key: &str,
+) -> Result<Option<(String, u64)>, ()> {
+    let root = solstone_core_journal_io::JournalRoot::open(journal_root).map_err(|_| ())?;
+    let rel = crate::source_release::segment_rel_dir(day, stream, seg_key)
+        .join("talents")
+        .join("screen_text.md");
+    let maximum = usize::try_from(crate::activity_admit::ACTIVITY_SOURCE_BUDGET).map_err(|_| ())?;
+    let Some(observation) =
+        solstone_core_journal_io::read_relative_file_bounded(&root, &rel, maximum)
+            .map_err(|_| ())?
+    else {
+        return Ok(None);
+    };
+    let text = String::from_utf8(observation.bytes).map_err(|_| ())?;
+    if text.trim().is_empty() {
+        return Ok(None);
+    }
+    let digest = Sha256::digest(text.as_bytes());
+    let fingerprint = u64::from_le_bytes(digest[..8].try_into().expect("sha256 has 32 bytes"));
+    Ok(Some((text, fingerprint)))
 }
 
 struct SourcedLine {
@@ -2756,6 +2866,7 @@ struct AdmittedChannel {
     channel: &'static str,
     content_kind: Option<&'static str>,
     text: String,
+    served_literal: bool,
 }
 
 struct AdmittedTranscript {
@@ -2837,6 +2948,7 @@ fn group_segment_channels(lines: &[SourcedLine]) -> Vec<AdmittedChannel> {
             channel,
             content_kind,
             text,
+            served_literal: false,
         });
     }
     channels

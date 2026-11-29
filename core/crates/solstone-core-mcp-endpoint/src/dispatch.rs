@@ -106,9 +106,8 @@ const LIST_TRANSCRIPTS_WORKOUTS: &str = "This list leaves out Strava workouts, c
 const GET_TRANSCRIPT_EMPTY: &str = "This segment has no transcript text. Text shown on a \
 screen or in a terminal is not transcript: search with category screen_text finds it, when \
 this connection may read screen text.";
-pub(crate) const ACTIVITY_SOURCES_EMPTY: &str = "This activity has no transcript sources. Text \
-shown on a screen or in a terminal is not a transcript source: search with category screen_text \
-finds it, when this connection may read screen text.";
+pub(crate) const ACTIVITY_SOURCES_EMPTY: &str = "this activity has no source passages this \
+connection can read. this is a complete answer, not an error.";
 // Out of this connection's reach is permanent, so it never reads as a retry.
 pub(crate) const ACTIVITY_SOURCES_OUT_OF_REACH: &str = "This connection may not read this \
 activity's sources. This is a complete answer, not an error: asking again returns the same.";
@@ -1592,6 +1591,17 @@ pub(crate) fn segment_boundary(
     facet: Option<&str>,
 ) -> Option<ConnectionBoundary> {
     crate::registry::SEGMENT_KINDS
+        .iter()
+        .any(|category| snapshot.categories.contains(category))
+        .then(|| boundary(snapshot, None, facet))
+}
+
+/// The activity-sources route applies this scope, then checks each eligible file.
+pub(crate) fn activity_source_boundary(
+    snapshot: &ConnectionReadSnapshot,
+    facet: Option<&str>,
+) -> Option<ConnectionBoundary> {
+    crate::registry::ACTIVITY_SOURCE_KINDS
         .iter()
         .any(|category| snapshot.categories.contains(category))
         .then(|| boundary(snapshot, None, facet))

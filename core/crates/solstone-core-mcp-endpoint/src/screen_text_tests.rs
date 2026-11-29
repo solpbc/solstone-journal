@@ -704,3 +704,738 @@ fn screen_text_snippet_is_literal_once_like_its_fetch() {
     assert!(snippet.contains(stored_line), "{snippet}");
     assert!(!snippet.contains("&amp;lt"), "{snippet}");
 }
+
+#[allow(clippy::too_many_arguments)]
+fn write_activity_row(
+    journal: &tempfile::TempDir,
+    facet: &str,
+    day: &str,
+    id: &str,
+    title: &str,
+    activity: &str,
+    segments: &[&str],
+    stream: Option<&str>,
+) {
+    let dir = journal.path().join("facets").join(facet).join("activities");
+    fs::create_dir_all(&dir).unwrap();
+    let mut row = json!({
+        "id": id,
+        "title": title,
+        "story": format!("{title} story"),
+        "activity": activity,
+        "start": 1_789_376_400_i64,
+        "end": 1_789_376_700_i64,
+        "segments": segments,
+    });
+    if let Some(stream) = stream {
+        row["stream"] = json!(stream);
+    }
+    let path = dir.join(format!("{day}.jsonl"));
+    let mut existing = fs::read_to_string(&path).unwrap_or_default();
+    existing.push_str(&row.to_string());
+    existing.push('\n');
+    fs::write(path, existing).unwrap();
+}
+
+#[test]
+fn get_activity_sources_reads_screen_text_for_desk_terminal_watched_and_direct_segments() {
+    let journal = fixture();
+    let root = journal.path();
+
+    // 1. Desktop OCR screen_text.md with literal-escaped markup characters.
+    let desk_seg = root.join(format!("chronicle/{DAY}/desk/090000_300"));
+    fs::create_dir_all(desk_seg.join("talents")).unwrap();
+    fs::write(
+        desk_seg.join("talents/facets.json"),
+        r#"[{"facet":"alpha"}]"#,
+    )
+    .unwrap();
+    let mut desk_record = "## 00:00 · reading\n".to_owned();
+    solstone_core_format::content::screen_text::append_screen_text_line(
+        &mut desk_record,
+        "< Display & 10:25 desk_ocr_witness",
+    );
+    fs::write(desk_seg.join("talents/screen_text.md"), &desk_record).unwrap();
+
+    // 2. Terminal tmux screen_text.md.
+    let term_seg = root.join(format!("chronicle/{DAY}/terminal/091000_300"));
+    fs::create_dir_all(term_seg.join("talents")).unwrap();
+    fs::write(
+        term_seg.join("talents/facets.json"),
+        r#"[{"facet":"alpha"}]"#,
+    )
+    .unwrap();
+    let mut term_record = "## 00:05 · terminal\n".to_owned();
+    solstone_core_format::content::screen_text::append_screen_text_line(
+        &mut term_record,
+        "cargo test --workspace term_pane_witness",
+    );
+    fs::write(term_seg.join("talents/screen_text.md"), &term_record).unwrap();
+
+    // 3. Direct (streamless / _default) segment with watched-folder screen_text.md
+    // and markup characters in activity kind.
+    let direct_seg = root.join(format!("chronicle/{DAY}/092000_300"));
+    fs::create_dir_all(direct_seg.join("talents")).unwrap();
+    fs::write(
+        direct_seg.join("talents/facets.json"),
+        r#"[{"facet":"alpha"}]"#,
+    )
+    .unwrap();
+    fs::write(
+        direct_seg.join("talents/screen_text.md"),
+        "## 00:00 · coding\n- watched_direct_witness\n",
+    )
+    .unwrap();
+
+    write_activity_row(
+        &journal,
+        "alpha",
+        DAY,
+        "act_desk",
+        "Desk Reading",
+        "reading",
+        &["090000_300"],
+        Some("desk"),
+    );
+    write_activity_row(
+        &journal,
+        "alpha",
+        DAY,
+        "act_term",
+        "Terminal Session",
+        "coding",
+        &["091000_300"],
+        Some("terminal"),
+    );
+    write_activity_row(
+        &journal,
+        "alpha",
+        DAY,
+        "act_direct",
+        "Direct Watched",
+        "[click](https://example.test)",
+        &["092000_300"],
+        None,
+    );
+
+    // Narrowest grant: facets + screen_text only (no transcripts, messages, body).
+    grant_categories(&journal, &["facets", "screen_text"]);
+
+    let snapshot = ConnectionReadSnapshot {
+        categories: [AdmittedCategory::Facets, AdmittedCategory::ScreenText]
+            .into_iter()
+            .collect(),
+        scope: ConnectionScope::WholeJournal,
+        generation: 1,
+        places_precision: None,
+    };
+    let tools =
+        crate::registry::advertised_tools_list(root, &PermissionDecision::Snapshot(snapshot));
+    let names: Vec<&str> = tools["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| t["name"].as_str().unwrap())
+        .collect();
+    assert!(names.contains(&"get_activity_sources"), "{names:?}");
+    assert!(names.contains(&"list_activities"), "{names:?}");
+    assert!(!names.contains(&"list_transcripts"), "{names:?}");
+    assert!(!names.contains(&"get_transcript"), "{names:?}");
+
+    let desk = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": format!("{DAY}/alpha/act_desk")}),
+    )
+    .unwrap();
+    let desk_units = desk["units"].as_array().unwrap();
+    assert_eq!(desk_units.len(), 1, "{desk}");
+    assert_eq!(desk_units[0]["kind"], "screen");
+    assert_eq!(desk_units[0]["content_kind"], "screen_text");
+    assert_eq!(desk_units[0]["timestamp"], "2026-09-14 09:00:00 - 09:05:00");
+    assert_eq!(desk_units[0]["source_link"]["time"], "09:00-09:05");
+    assert!(desk_units[0]["source_link"]["source"].is_string());
+    assert!(
+        desk_units[0]["source_link"].get("reference").is_none(),
+        "screen_text-only segment must not emit a broken get_transcript reference: {desk}"
+    );
+    let desk_text = desk_units[0]["text"].as_str().unwrap();
+    let stored_desk_line = desk_record.lines().nth(1).unwrap();
+    assert!(
+        desk_text.contains("Source channel: Screen Text\n"),
+        "{desk_text}"
+    );
+    assert!(desk_text.contains(stored_desk_line), "{desk_text}");
+    assert!(
+        !desk_text.contains("&amp;lt"),
+        "screen_text must not be double-escaped: {desk_text}"
+    );
+
+    // Batch read terminal + direct watched-folder activities together.
+    let batch = probe(
+        &journal,
+        "get_activity_sources",
+        json!({
+            "references": [
+                format!("{DAY}/alpha/act_term"),
+                format!("{DAY}/alpha/act_direct"),
+            ]
+        }),
+    )
+    .unwrap();
+    let items = batch["items"].as_array().unwrap();
+    assert_eq!(items.len(), 2, "{batch}");
+    let term_unit = &items[0]["result"]["units"][0];
+    assert_eq!(term_unit["kind"], "screen");
+    assert_eq!(term_unit["content_kind"], "screen_text");
+    let stored_term_line = term_record.lines().nth(1).unwrap();
+    let term_text = term_unit["text"].as_str().unwrap();
+    assert!(term_text.contains(stored_term_line), "{term_text}");
+    assert!(
+        !term_text.contains("\\\\_"),
+        "batched screen_text must not be double-escaped: {term_text}"
+    );
+    let direct_unit = &items[1]["result"]["units"][0];
+    assert_eq!(direct_unit["kind"], "screen");
+    assert_eq!(direct_unit["content_kind"], "screen_text");
+    let direct_text = direct_unit["text"].as_str().unwrap();
+    assert!(
+        direct_text.contains("watched_direct_witness"),
+        "{direct_text}"
+    );
+    assert!(
+        !direct_text.contains("[click](https://example.test)"),
+        "activity kind markup must still be escaped on literal screen_text units: {direct_text}"
+    );
+}
+
+#[test]
+fn get_activity_sources_enforces_screen_text_permission_on_single_and_mixed_segments() {
+    let journal = fixture();
+    let root = journal.path();
+
+    // Screen-only segment + mixed audio+screen_text segment.
+    let screen_only = root.join(format!("chronicle/{DAY}/desk/090000_300"));
+    fs::create_dir_all(screen_only.join("talents")).unwrap();
+    fs::write(
+        screen_only.join("talents/facets.json"),
+        r#"[{"facet":"alpha"}]"#,
+    )
+    .unwrap();
+    fs::write(
+        screen_only.join("talents/screen_text.md"),
+        "## 00:00 · reading\n- secret_desk_only_marker\n",
+    )
+    .unwrap();
+
+    let mixed = root.join(format!("chronicle/{DAY}/desk/091000_300"));
+    fs::create_dir_all(mixed.join("talents")).unwrap();
+    fs::write(mixed.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    fs::write(
+        mixed.join("audio.jsonl"),
+        "{\"raw\":\"audio.m4a\"}\n{\"start\":\"00:00:02\",\"speaker\":1,\"text\":\"spokenmixedmarker\"}\n",
+    )
+    .unwrap();
+    fs::write(
+        mixed.join("talents/screen_text.md"),
+        "## 00:00 · terminal\n- screen_mixed_marker\n",
+    )
+    .unwrap();
+
+    write_activity_row(
+        &journal,
+        "alpha",
+        DAY,
+        "act_screen_only",
+        "Screen Only",
+        "desk",
+        &["090000_300"],
+        Some("desk"),
+    );
+    write_activity_row(
+        &journal,
+        "alpha",
+        DAY,
+        "act_mixed",
+        "Mixed Segment",
+        "meeting",
+        &["091000_300"],
+        Some("desk"),
+    );
+
+    // 1. facets + transcripts (NO screen_text): screen-only activity returns empty with
+    // zero screen_text leak; mixed segment returns ONLY audio.
+    grant_categories(&journal, &["facets", "transcripts"]);
+    let withheld_screen = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": format!("{DAY}/alpha/act_screen_only")}),
+    )
+    .unwrap();
+    assert!(withheld_screen["units"].as_array().unwrap().is_empty());
+    let serialized = withheld_screen.to_string();
+    assert!(
+        !serialized.contains("secret_desk_only_marker"),
+        "{serialized}"
+    );
+    assert!(!serialized.contains("screen_text"), "{serialized}");
+
+    let transcript_only = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": format!("{DAY}/alpha/act_mixed")}),
+    )
+    .unwrap();
+    let units = transcript_only["units"].as_array().unwrap();
+    assert_eq!(units.len(), 1, "{transcript_only}");
+    assert_eq!(units[0]["kind"], "audio");
+    assert_eq!(units[0]["content_kind"], "transcripts");
+    assert!(
+        units[0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("spokenmixedmarker"),
+        "{transcript_only}"
+    );
+    assert!(
+        !transcript_only.to_string().contains("screen_mixed_marker"),
+        "{transcript_only}"
+    );
+    assert!(
+        !transcript_only.to_string().contains("\"screen_text\""),
+        "{transcript_only}"
+    );
+
+    // 2. facets + screen_text (NO transcripts): mixed segment returns ONLY screen text,
+    // zero transcript leak.
+    grant_categories(&journal, &["facets", "screen_text"]);
+    let screen_only_mixed = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": format!("{DAY}/alpha/act_mixed")}),
+    )
+    .unwrap();
+    let units = screen_only_mixed["units"].as_array().unwrap();
+    assert_eq!(units.len(), 1, "{screen_only_mixed}");
+    assert_eq!(units[0]["kind"], "screen");
+    assert_eq!(units[0]["content_kind"], "screen_text");
+    assert!(
+        units[0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("screen_mixed_marker")
+    );
+    assert!(
+        !screen_only_mixed.to_string().contains("spokenmixedmarker"),
+        "{screen_only_mixed}"
+    );
+    assert!(
+        !screen_only_mixed.to_string().contains("\"transcripts\""),
+        "{screen_only_mixed}"
+    );
+
+    // 3. facets + transcripts + screen_text: mixed segment returns BOTH units and keeps
+    // the transcript source_link reference.
+    grant_categories(&journal, &["facets", "transcripts", "screen_text"]);
+    let both = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": format!("{DAY}/alpha/act_mixed")}),
+    )
+    .unwrap();
+    let units = both["units"].as_array().unwrap();
+    assert_eq!(units.len(), 2, "{both}");
+    assert_eq!(units[0]["kind"], "audio");
+    assert_eq!(units[0]["content_kind"], "transcripts");
+    assert!(units[0]["source_link"]["reference"].is_string());
+    assert_eq!(units[1]["kind"], "screen");
+    assert_eq!(units[1]["content_kind"], "screen_text");
+    assert!(units[1]["source_link"]["reference"].is_string());
+
+    // 4. facets alone is refused and records the updated missing.activity.source reason.
+    grant_categories(&journal, &["facets"]);
+    assert_eq!(
+        probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference": format!("{DAY}/alpha/act_screen_only")}),
+        ),
+        Err(McpProbeError::PermissionDenied)
+    );
+    let page = crate::activity::read_activity(
+        root,
+        &crate::activity::ActivityQuery {
+            limit: 10,
+            outcome: Some(crate::activity::RecordedOutcome::Refused),
+            ..crate::activity::ActivityQuery::default()
+        },
+    )
+    .unwrap();
+    assert!(page.entries.iter().any(|entry| {
+        entry.reason.as_deref()
+            == Some("this connection does not have the transcripts, messages, screen text, body, notes, documents or photos category")
+    }));
+}
+
+#[test]
+fn get_activity_sources_screen_text_respects_chosen_facets_and_flags_sources_unreadable() {
+    let journal = fixture();
+    let root = journal.path();
+
+    let in_scope = root.join(format!("chronicle/{DAY}/desk/090000_300"));
+    fs::create_dir_all(in_scope.join("talents")).unwrap();
+    fs::write(
+        in_scope.join("talents/facets.json"),
+        r#"[{"facet":"alpha"}]"#,
+    )
+    .unwrap();
+    fs::write(
+        in_scope.join("talents/screen_text.md"),
+        "## 00:00 · reading\n- alpha_screen_witness\n",
+    )
+    .unwrap();
+
+    let shared = root.join(format!("chronicle/{DAY}/desk/091000_300"));
+    fs::create_dir_all(shared.join("talents")).unwrap();
+    fs::write(
+        shared.join("talents/facets.json"),
+        r#"[{"facet":"alpha"},{"facet":"beta"}]"#,
+    )
+    .unwrap();
+    fs::write(
+        shared.join("talents/screen_text.md"),
+        "## 00:00 · reading\n- shared_beta_secret_witness\n",
+    )
+    .unwrap();
+
+    write_activity_row(
+        &journal,
+        "alpha",
+        DAY,
+        "act_alpha_only",
+        "Alpha Desk",
+        "desk",
+        &["090000_300"],
+        Some("desk"),
+    );
+    write_activity_row(
+        &journal,
+        "alpha",
+        DAY,
+        "act_shared",
+        "Shared Desk",
+        "desk",
+        &["091000_300"],
+        Some("desk"),
+    );
+
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".to_owned(), "screen_text".to_owned()],
+                scope: ReadScope::Facets {
+                    ids: vec![FACET_A.to_owned()],
+                },
+            },
+        )
+        .unwrap();
+
+    let listed = probe(&journal, "list_activities", json!({"day": DAY})).unwrap();
+    let activities = listed["activities"].as_array().unwrap();
+    let alpha_row = activities
+        .iter()
+        .find(|row| row["title"] == "Alpha Desk")
+        .unwrap();
+    let shared_row = activities
+        .iter()
+        .find(|row| row["title"] == "Shared Desk")
+        .unwrap();
+    assert!(alpha_row.get("sources_unreadable").is_none(), "{alpha_row}");
+    assert_eq!(
+        shared_row["sources_unreadable"],
+        json!(true),
+        "{shared_row}"
+    );
+
+    let ok_sources = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": alpha_row["reference"]}),
+    )
+    .unwrap();
+    assert_eq!(ok_sources["units"].as_array().unwrap().len(), 1);
+    assert!(
+        ok_sources["units"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("alpha_screen_witness")
+    );
+
+    let blocked = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": shared_row["reference"]}),
+    )
+    .unwrap();
+    assert!(blocked["units"].as_array().unwrap().is_empty());
+    assert_eq!(blocked["unreadable"], json!(true));
+    assert!(
+        !blocked.to_string().contains("shared_beta_secret_witness"),
+        "{blocked}"
+    );
+}
+
+#[test]
+fn get_activity_sources_screen_text_paginates_and_invalidates_cursor_on_edit() {
+    let journal = fixture();
+    let root = journal.path();
+
+    let seg = root.join(format!("chronicle/{DAY}/desk/090000_300"));
+    fs::create_dir_all(seg.join("talents")).unwrap();
+    fs::write(seg.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    // Large enough to split into multiple source units and multiple pages
+    // (> MAX_TRANSCRIPT_PAGE_BYTES = 64 KiB).
+    let mut big = String::from("## 00:00 · reading\n");
+    for i in 0..1_200 {
+        big.push_str(&format!(
+            "- line {i:04} screen_page_witness_payload_0123456789abcdef0123456789abcdef\n"
+        ));
+    }
+    let st_path = seg.join("talents/screen_text.md");
+    fs::write(&st_path, &big).unwrap();
+    write_activity_row(
+        &journal,
+        "alpha",
+        DAY,
+        "act_big",
+        "Long Screen Session",
+        "desk",
+        &["090000_300"],
+        Some("desk"),
+    );
+
+    grant_categories(&journal, &["facets", "screen_text"]);
+    let reference = format!("{DAY}/alpha/act_big");
+    let page1 = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": reference}),
+    )
+    .unwrap();
+    let cursor = page1["next_cursor"]
+        .as_str()
+        .expect("large screen_text should paginate")
+        .to_owned();
+    let page2 = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": reference, "cursor": cursor}),
+    )
+    .unwrap();
+    assert!(!page2["units"].as_array().unwrap().is_empty());
+
+    // Editing talents/screen_text.md must invalidate the issued cursor.
+    let mut modified = big;
+    modified.push_str("- edited_after_page_one\n");
+    fs::write(&st_path, modified).unwrap();
+    assert_eq!(
+        probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference": reference, "cursor": cursor}),
+        ),
+        Err(McpProbeError::Unavailable)
+    );
+}
+
+#[test]
+fn get_activity_sources_screen_text_fails_closed_on_tombstone_whitespace_utf8_size_and_symlinks() {
+    let journal = fixture();
+    let root = journal.path();
+
+    let seg = root.join(format!("chronicle/{DAY}/desk/090000_300"));
+    fs::create_dir_all(seg.join("talents")).unwrap();
+    fs::write(seg.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    let st_path = seg.join("talents/screen_text.md");
+    write_activity_row(
+        &journal,
+        "alpha",
+        DAY,
+        "act_desk",
+        "Desk",
+        "desk",
+        &["090000_300"],
+        Some("desk"),
+    );
+    grant_categories(&journal, &["facets", "screen_text"]);
+    let reference = format!("{DAY}/alpha/act_desk");
+
+    // 1. Whitespace-only screen_text.md returns empty cleanly, not an error.
+    fs::write(&st_path, "   \n\t\n").unwrap();
+    let empty = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"reference": reference}),
+    )
+    .unwrap();
+    assert!(empty["units"].as_array().unwrap().is_empty());
+
+    // 2. Non-UTF-8 bytes fail closed.
+    fs::write(&st_path, [0xff_u8, 0xfe, 0xfd]).unwrap();
+    assert_eq!(
+        probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference": reference})
+        ),
+        Err(McpProbeError::Unavailable)
+    );
+
+    // 3. Oversized file (> ACTIVITY_SOURCE_BUDGET) fails closed.
+    fs::write(
+        &st_path,
+        vec![b'a'; crate::activity_admit::ACTIVITY_SOURCE_BUDGET as usize + 1],
+    )
+    .unwrap();
+    assert_eq!(
+        probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference": reference})
+        ),
+        Err(McpProbeError::Unavailable)
+    );
+
+    // 4. Live valid file succeeds, then tombstone.json (file and directory) fails closed.
+    fs::write(&st_path, "## 00:00 · reading\n- live_witness\n").unwrap();
+    assert_eq!(
+        probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference": reference})
+        )
+        .unwrap()["units"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    fs::write(seg.join("tombstone.json"), "{}").unwrap();
+    assert_eq!(
+        probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference": reference})
+        ),
+        Err(McpProbeError::Unavailable)
+    );
+    fs::remove_file(seg.join("tombstone.json")).unwrap();
+    fs::create_dir(seg.join("tombstone.json")).unwrap();
+    assert_eq!(
+        probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference": reference})
+        ),
+        Err(McpProbeError::Unavailable)
+    );
+    fs::remove_dir(seg.join("tombstone.json")).unwrap();
+
+    // 5. Symlinked screen_text.md or symlinked talents/ directory fails closed on Unix.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::symlink;
+        let outside = tempfile::Builder::new()
+            .prefix("solstone-outside-screentext-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let outside_file = outside.path().join("secret.md");
+        fs::write(&outside_file, "## 00:00 · reading\n- outside_secret\n").unwrap();
+
+        fs::remove_file(&st_path).unwrap();
+        symlink(&outside_file, &st_path).unwrap();
+        assert_eq!(
+            probe(
+                &journal,
+                "get_activity_sources",
+                json!({"reference": reference})
+            ),
+            Err(McpProbeError::Unavailable)
+        );
+        fs::remove_file(&st_path).unwrap();
+
+        // Also reject symlinked talents/ directory.
+        let outside_talents = outside.path().join("talents");
+        fs::create_dir_all(&outside_talents).unwrap();
+        fs::write(
+            outside_talents.join("facets.json"),
+            r#"[{"facet":"alpha"}]"#,
+        )
+        .unwrap();
+        fs::write(
+            outside_talents.join("screen_text.md"),
+            "## 00:00 · reading\n- outside_dir_secret\n",
+        )
+        .unwrap();
+        fs::remove_dir_all(seg.join("talents")).unwrap();
+        symlink(&outside_talents, seg.join("talents")).unwrap();
+        assert_eq!(
+            probe(
+                &journal,
+                "get_activity_sources",
+                json!({"reference": reference})
+            ),
+            Err(McpProbeError::Unavailable)
+        );
+    }
+}
+
+#[cfg(feature = "test-hooks")]
+#[test]
+fn get_activity_sources_screen_text_fails_closed_on_concurrent_deletion() {
+    use crate::source_freeze_barrier::{FreezePoint, run_with_source_freeze_barrier};
+
+    let journal = fixture();
+    let root = journal.path();
+    let seg = root.join(format!("chronicle/{DAY}/desk/090000_300"));
+    fs::create_dir_all(seg.join("talents")).unwrap();
+    fs::write(seg.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    let st_path = seg.join("talents/screen_text.md");
+    fs::write(
+        &st_path,
+        "## 00:00 · reading\n- concurrent_delete_witness\n",
+    )
+    .unwrap();
+    write_activity_row(
+        &journal,
+        "alpha",
+        DAY,
+        "act_desk",
+        "Desk",
+        "desk",
+        &["090000_300"],
+        Some("desk"),
+    );
+    grant_categories(&journal, &["facets", "screen_text"]);
+    let reference = format!("{DAY}/alpha/act_desk");
+
+    // Segment tombstoned right at FreezePoint::Before fails closed.
+    let tombstone = seg.join("tombstone.json");
+    let (res, fired) = run_with_source_freeze_barrier(
+        FreezePoint::Before,
+        1,
+        move || {
+            fs::write(&tombstone, "{}").unwrap();
+        },
+        || {
+            probe(
+                &journal,
+                "get_activity_sources",
+                json!({"reference": reference}),
+            )
+        },
+    );
+    assert!(fired, "expected FreezePoint::Before to fire");
+    assert_eq!(res, Err(McpProbeError::Unavailable));
+}
