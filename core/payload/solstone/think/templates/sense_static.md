@@ -9,13 +9,13 @@ Read this historical or static segment and return ONE JSON object covering `dens
 ## Field Instructions
 
 ### density
-- `active`: Meaningful human content, correspondence, note-taking, document reading, or focused activity (>5 lines, >30 words, or clear owner/correspondent action).
-- `low_change`: Minimal content (<5 words) with no clear action.
-- `idle`: Empty or system noise only.
+- `active`: Meaningful human content, correspondence, note-taking, document reading, web browsing, focused activity (>5 lines, >30 words, or clear owner/correspondent action), OR any owner photo, imported image, or screenshot with an image description (a real photo or image the owner took or saved is ALWAYS `active`, never `low_change` or `idle`).
+- `low_change`: Minimal text content (<5 words) with no clear action and no image description.
+- `idle`: Empty or system noise only (no text and no image description).
 
 ### content_type
 Pick the single best match from the schema enum (`email`, `messaging`, `ai_conversation`, `writing`, `reading`, `browsing`, `coding`, `design`, `planning`, `productivity`, `social`, `media`, `idle`, etc.).
-- Written threads/emails -> `email` or `messaging`; AI chats (ChatGPT, Claude, Gemini) -> `ai_conversation`; markdown/vault notes -> `writing`; reference docs/PDFs/newsletters -> `reading`.
+- Written threads/emails -> `email` or `messaging`; AI chats (ChatGPT, Claude, Gemini) -> `ai_conversation`; markdown/vault notes -> `writing`; reference docs/PDFs/newsletters -> `reading`; owner photos and imported images -> `media` (or `social`/`design`/`reading`/`writing` when clearly depicting that activity, never `idle`).
 
 ### activity_summary
 - Start with a **past-tense verb**, with **no subject/name/pronoun before the verb** when the owner acted (e.g., `"Replied to Samira Patel about meeting at South Mesa trailhead at 7:30."`, `"Reviewed Dev Kapoor's pull request fixing raft lease renewal."`).
@@ -25,10 +25,11 @@ Pick the single best match from the schema enum (`email`, `messaging`, `ai_conve
 - Write `"solstone"` in lowercase if referencing the product.
 
 ### facets
-Classify into the owner's configured facets (`minItems: 1`).
+Classify into the owner's configured facets (`minItems: 1`). **List each facet slug at most once. At most ONE facet may be `level: "high"`.**
+**Default to ONE facet (`level: "high"`).** Add a second facet at `level: "medium"` ONLY when the segment contains a distinct, substantial second thread that independently belongs to that facet. Do NOT add a second facet at `level: "medium"` merely because a specific project or topic sits under a broader company, work, or personal umbrella facet (pick the more specific facet at `"high"`, and omit the umbrella facet or mark it `"low"`), or because a shared tool, contact, app, or passing reference appears.
 - `facet`: MUST be one of the configured facet slugs listed above. Never invent a slug here.
 - `activity`: 1-sentence past-tense summary for that facet (same verb-first rule as `activity_summary`).
-- `level`: `"high"` (primary focus), `"medium"` (meaningfully involved), or `"low"` (loose fallback match when no configured facet truly fits). Check each facet's stated description carefully: if the segment belongs to a distinct hobby, former company, or life area outside the facet's stated scope (e.g., sailing vs trail running, pottery vs family), mark `level: "low"` and propose that area in `speculative_facet`.
+- `level`: `"high"` (primary focus), `"medium"` (distinct, substantial second thread), or `"low"` (loose fallback match when no configured facet truly fits, or umbrella overlap). For a real photo or image the owner took or saved, file it in its closest matching configured facet (such as personal/life or the relevant work/project facet) at `level: "high"` — do NOT mark all facets `"low"` merely because a photo shows an everyday scene, meal, place, pet, or moment rather than a formal project. Reserve all-`"low"` + `speculative_facet` for genuine out-of-scope historical records (such as a distinct unconfigured hobby, former company, or separate life area outside every facet's stated scope).
 
 ### speculative_facet
 - Emit `null` whenever at least one entry in `facets[]` is `"high"` or `"medium"`.

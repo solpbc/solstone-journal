@@ -30,10 +30,12 @@ use crate::{
 
 use super::detect::estimate_prompt_overhead;
 use super::prefilter::{
-    CorroboratedPerson, OwnerIdentity, PersonIndex, activity_segments_bounds, collapse_m5_subsets,
-    collapse_whitespace, extract_corroborated_people, format_hm, format_iso_day,
-    humanize_stream_label, is_live_audio_or_call, is_secondary_screen_stream, parse_seg_bounds,
-    read_segment_artifacts, row_segments, row_story_body, row_stream, truncate_chars,
+    CorroboratedPerson, OwnerIdentity, PersonIndex, activity_segments_bounds, clamped_day_span,
+    collapse_m5_subsets, collapse_whitespace, extract_corroborated_people, extract_location_hints,
+    format_hm, format_iso_day, humanize_stream_label, is_live_audio_or_call,
+    is_secondary_screen_stream, merge_beside_location_hint, parse_seg_bounds,
+    read_segment_artifacts, row_segments, row_story_body, row_stream, strip_location_preposition,
+    truncate_chars,
 };
 
 fn re_quoted_ascii() -> &'static Regex {
@@ -213,6 +215,8 @@ pub struct ComposerActivityEntry {
     pub has_story: bool,
     pub secondary_screen_context: bool,
     pub story_or_fallback: String,
+    #[serde(default)]
+    pub locations: Vec<String>,
     pub topics: Vec<String>,
     pub segment_notes: Vec<SegmentExcerpt>,
     pub media_items: Vec<MediaExcerpt>,
@@ -347,6 +351,7 @@ pub fn build_composer_packet(
     let mut valid_seg_refs = BTreeSet::new();
     let mut valid_media_refs = BTreeSet::new();
     let mut corpus_parts: Vec<String> = Vec::new();
+    let mut day_beside_cache: BTreeMap<String, solstone_core_location::DayBeside> = BTreeMap::new();
 
     for (idx, (day, eff_facet, row)) in deduped.into_iter().enumerate() {
         let handle = format!("ACT{}", idx + 1);
@@ -435,7 +440,6 @@ pub fn build_composer_packet(
                 continue;
             };
             if art.has_media {
-                valid_media_refs.insert(sref.clone());
                 let cap = if !art.image_caption.is_empty() {
                     art.image_caption.clone()
                 } else if !art.facet_activity.is_empty() {
@@ -501,33 +505,17 @@ pub fn build_composer_packet(
                 .iter()
                 .any(|(lday, ls, le)| lday == &day && start_s <= *le + 120 && end_s >= *ls - 120);
 
-        // Collect grounding corpus strictly from included activity content
-        // (NEVER from facet.description!).
-        if !desc.is_empty() {
-            corpus_parts.push(desc.clone());
-        }
-        corpus_parts.push(story_or_fallback.clone());
-        for t in &topics {
-            corpus_parts.push(t.clone());
-        }
-        for key in ["location", "place", "venue"] {
-            if let Some(s) = row.get(key).and_then(Value::as_str) {
-                corpus_parts.push(s.to_owned());
-            }
-        }
-        if let Some(arr) = row.get("locations").and_then(Value::as_array) {
-            for v in arr {
-                if let Some(s) = v.as_str() {
-                    corpus_parts.push(s.to_owned());
-                }
-            }
-        }
-        for sn in &segment_notes {
-            corpus_parts.push(sn.text.clone());
-        }
-        for mi in &media_items {
-            corpus_parts.push(mi.caption.clone());
-        }
+        // Collect grounded physical locations from explicit row fields AND DayBeside
+        // (honoring hidden places via PlaceStore::read_strict and never emitting coordinates).
+        let mut locations = extract_location_hints(&row);
+        let beside = day_beside_cache
+            .entry(day.clone())
+            .or_insert_with(|| solstone_core_location::DayBeside::read(journal, &day))
+            .beside(
+                clamped_day_span(start_s, end_s),
+                (!stream.is_empty()).then_some(stream.as_str()),
+            );
+        merge_beside_location_hint(&mut locations, beside.as_ref());
 
         let activity = row
             .get("activity")
@@ -553,10 +541,39 @@ pub fn build_composer_packet(
             has_story: !story_body.is_empty(),
             secondary_screen_context,
             story_or_fallback,
+            locations,
             topics,
             segment_notes,
             media_items,
         });
+    }
+
+    // Build valid_media_refs and grounding_corpus strictly from the entries visible to
+    // the composer (excluding dropped unrelated secondary-screen bleed so dropped screen
+    // artifacts never leak into auto-anchored media_refs or location grounding).
+    let visible_entries = filter_unrelated_secondary_screen(&act_entries);
+    for ae in &visible_entries {
+        if !ae.description.is_empty() {
+            corpus_parts.push(ae.description.clone());
+        }
+        corpus_parts.push(ae.story_or_fallback.clone());
+        for t in &ae.topics {
+            corpus_parts.push(t.clone());
+        }
+        for loc in &ae.locations {
+            corpus_parts.push(loc.clone());
+            let base = strip_location_preposition(loc);
+            if !base.is_empty() && !base.eq_ignore_ascii_case(loc) {
+                corpus_parts.push(base.to_owned());
+            }
+        }
+        for sn in &ae.segment_notes {
+            corpus_parts.push(sn.text.clone());
+        }
+        for mi in &ae.media_items {
+            valid_media_refs.insert(mi.media_ref.clone());
+            corpus_parts.push(mi.caption.clone());
+        }
     }
 
     // Keep composer packets focused and dense (capped below 7.5k packet tokens
@@ -571,7 +588,7 @@ pub fn build_composer_packet(
         &owner,
         &experience.primary_facet,
         &corroborated_people,
-        &act_entries,
+        &visible_entries,
         budget,
     );
 
@@ -773,6 +790,12 @@ fn render_composer_packet_fitted(
                 truncate_chars(&ae.story_or_fallback, max_story_chars)
             };
             lines.push(format!("  content: {content}"));
+            if !ae.locations.is_empty() {
+                lines.push(format!(
+                    "  location (device reported): {}",
+                    ae.locations.join("; ")
+                ));
+            }
             if !ae.topics.is_empty() {
                 lines.push(format!("  topics: {}", ae.topics.join(", ")));
             }
@@ -1195,9 +1218,21 @@ pub fn postprocess_compose_output(
         }
     }
 
-    // Deterministically re-anchor mis-timed media_refs to the chronologically matching moment
-    // and deduplicate media_refs across moments.
-    if clean_moments.len() > 1 {
+    // Deterministically re-anchor mis-timed media_refs to the chronologically matching moment,
+    // deduplicate media_refs across moments, and recover any valid included media_ref that the
+    // composer omitted so co-present photos are never silently dropped.
+    if !clean_moments.is_empty() {
+        const MAX_MEDIA_REFS_PER_MOMENT: usize = 6;
+        let media_sort_key = |mr: &str| -> (String, i64, String) {
+            let mut parts = mr.split('/');
+            let day = parts.next().unwrap_or("").to_owned();
+            let _stream = parts.next();
+            let start_s = parts
+                .next()
+                .and_then(parse_seg_bounds)
+                .map_or(i64::MAX, |(ss, _)| ss);
+            (day, start_s, mr.to_owned())
+        };
         let moment_bounds: Vec<Option<(i64, i64)>> = clean_moments
             .iter()
             .map(|m| {
@@ -1206,6 +1241,47 @@ pub fn postprocess_compose_output(
                 Some((s, e.max(s)))
             })
             .collect();
+        let best_moment_for_media =
+            |mr: &str, fallback_idx: usize, move_threshold: bool, counts: &[usize]| -> usize {
+                let mut parts = mr.split('/');
+                let Some((day, _stream, seg)) = parts
+                    .next()
+                    .zip(parts.next())
+                    .and_then(|(d, st)| Some((d, st, parts.next()?)))
+                else {
+                    return fallback_idx;
+                };
+                let Some((ss, _)) = parse_seg_bounds(seg) else {
+                    return fallback_idx;
+                };
+                let Some(mr_min) = day_secs_to_wall_minutes(day, ss) else {
+                    return fallback_idx;
+                };
+                let dist = |idx: usize| -> i64 {
+                    match moment_bounds[idx] {
+                        Some((s, _)) if mr_min < s => s - mr_min,
+                        Some((_, e)) if mr_min > e => mr_min - e,
+                        Some(_) => 0,
+                        None => i64::MAX / 4,
+                    }
+                };
+                let Some((best_i, best_d)) = (0..clean_moments.len())
+                    .map(|i| (i, dist(i)))
+                    .min_by_key(|&(i, d)| (d, counts[i] >= MAX_MEDIA_REFS_PER_MOMENT, i))
+                else {
+                    return fallback_idx;
+                };
+                if !move_threshold {
+                    return best_i;
+                }
+                let cur_d = dist(fallback_idx);
+                if cur_d > 10 && (best_d == 0 || best_d + 15 <= cur_d) {
+                    best_i
+                } else {
+                    fallback_idx
+                }
+            };
+
         let mut assignments: Vec<Vec<String>> = vec![Vec::new(); clean_moments.len()];
         let mut seen_media: BTreeSet<String> = BTreeSet::new();
         for (m_idx, m) in clean_moments.iter().enumerate() {
@@ -1213,35 +1289,37 @@ pub fn postprocess_compose_output(
                 if !seen_media.insert(mr.clone()) {
                     continue;
                 }
-                let mut target_idx = m_idx;
-                let mut parts = mr.split('/');
-                if let (Some(day), Some(_stream), Some(seg)) =
-                    (parts.next(), parts.next(), parts.next())
-                    && let Some((ss, _)) = parse_seg_bounds(seg)
-                    && let Some(mr_min) = day_secs_to_wall_minutes(day, ss)
-                {
-                    let dist = |idx: usize| -> i64 {
-                        match moment_bounds[idx] {
-                            Some((s, _)) if mr_min < s => s - mr_min,
-                            Some((_, e)) if mr_min > e => mr_min - e,
-                            Some(_) => 0,
-                            None => i64::MAX / 4,
-                        }
-                    };
-                    let cur_d = dist(m_idx);
-                    if cur_d > 10
-                        && let Some((best_i, best_d)) = (0..clean_moments.len())
-                            .map(|i| (i, dist(i)))
-                            .min_by_key(|&(_, d)| d)
-                        && (best_d == 0 || best_d + 15 <= cur_d)
-                    {
-                        target_idx = best_i;
-                    }
-                }
+                let counts: Vec<usize> = assignments.iter().map(Vec::len).collect();
+                let target_idx = if clean_moments.len() > 1 {
+                    best_moment_for_media(mr, m_idx, true, &counts)
+                } else {
+                    0
+                };
                 assignments[target_idx].push(mr.clone());
             }
         }
-        for (m, assigned) in clean_moments.iter_mut().zip(assignments) {
+        // Anchor any omitted valid media_ref from included photo/media activities onto
+        // its chronologically closest moment in chronological order (capped at 6 per moment).
+        let mut omitted: Vec<&String> = packet
+            .valid_media_refs
+            .iter()
+            .filter(|mr| !seen_media.contains(*mr))
+            .collect();
+        omitted.sort_by_key(|mr| media_sort_key(mr));
+        for mr in omitted {
+            let counts: Vec<usize> = assignments.iter().map(Vec::len).collect();
+            let target_idx = if clean_moments.len() > 1 {
+                best_moment_for_media(mr, 0, false, &counts)
+            } else {
+                0
+            };
+            if assignments[target_idx].len() < MAX_MEDIA_REFS_PER_MOMENT {
+                seen_media.insert(mr.clone());
+                assignments[target_idx].push(mr.clone());
+            }
+        }
+        for (m, mut assigned) in clean_moments.iter_mut().zip(assignments) {
+            assigned.sort_by_key(|mr| media_sort_key(mr));
             m.media_refs = assigned;
         }
     }
@@ -1717,6 +1795,7 @@ mod tests {
                 has_story: true,
                 secondary_screen_context: false,
                 story_or_fallback: "Alex met Maya at Riverside Cafe.".to_owned(),
+                locations: vec!["at Riverside Cafe".to_owned()],
                 topics: vec!["dinner".to_owned()],
                 segment_notes: vec![],
                 media_items: vec![],
@@ -1856,6 +1935,7 @@ mod tests {
             has_story: true,
             secondary_screen_context: false,
             story_or_fallback: "Alex and Hannah reviewed bridge inspection photos.".to_owned(),
+            locations: vec![],
             topics: vec!["bridge".to_owned(), "inspection".to_owned()],
             segment_notes: vec![],
             media_items: vec![],
@@ -1882,6 +1962,7 @@ mod tests {
             has_story: true,
             secondary_screen_context: true,
             story_or_fallback: "Docker container vacuum printed billing promo banner.".to_owned(),
+            locations: vec![],
             topics: vec!["billing".to_owned(), "docker".to_owned()],
             segment_notes: vec![],
             media_items: vec![],
@@ -1889,5 +1970,141 @@ mod tests {
         let kept = filter_unrelated_secondary_screen(&[live, bleed]);
         assert_eq!(kept.len(), 1);
         assert_eq!(kept[0].handle, "ACT1");
+    }
+
+    #[test]
+    fn postprocess_anchors_omitted_valid_media_refs_and_renders_device_locations() {
+        let act1 = ComposerActivityEntry {
+            handle: "ACT1".to_owned(),
+            activity_ref: ActivityRef {
+                day: "20260304".to_owned(),
+                stream: "watch".to_owned(),
+                id: "social_120000_1800".to_owned(),
+                facet: None,
+            },
+            day: "20260304".to_owned(),
+            start_s: 12 * 3600,
+            end_s: 12 * 3600 + 1800,
+            start_hm: "12:00".to_owned(),
+            end_hm: "12:30".to_owned(),
+            duration_min: 30,
+            stream: "watch".to_owned(),
+            channel_label: "audio".to_owned(),
+            activity: "social".to_owned(),
+            segments: vec!["120000_1800".to_owned()],
+            description: "Lunch walk in the park.".to_owned(),
+            has_story: true,
+            secondary_screen_context: false,
+            story_or_fallback: "Alex walked through the park at noon.".to_owned(),
+            locations: vec!["near Golden, Colorado".to_owned()],
+            topics: vec!["walk".to_owned()],
+            segment_notes: vec![],
+            media_items: vec![],
+        };
+        let act2 = ComposerActivityEntry {
+            handle: "ACT2".to_owned(),
+            activity_ref: ActivityRef {
+                day: "20260304".to_owned(),
+                stream: "photos".to_owned(),
+                id: "media_124000_0".to_owned(),
+                facet: None,
+            },
+            day: "20260304".to_owned(),
+            start_s: 12 * 3600 + 2400,
+            end_s: 12 * 3600 + 2460,
+            start_hm: "12:40".to_owned(),
+            end_hm: "12:41".to_owned(),
+            duration_min: 1,
+            stream: "photos".to_owned(),
+            channel_label: "photo".to_owned(),
+            activity: "media".to_owned(),
+            segments: vec!["124000_0".to_owned()],
+            description: "Trailhead view photo.".to_owned(),
+            has_story: false,
+            secondary_screen_context: false,
+            story_or_fallback: "Image caption: Sunny trailhead overlook.".to_owned(),
+            locations: vec!["at Lookout Mountain".to_owned()],
+            topics: vec![],
+            segment_notes: vec![],
+            media_items: vec![MediaExcerpt {
+                media_ref: "20260304/photos/124000_0".to_owned(),
+                time: "12:40".to_owned(),
+                caption: "Sunny trailhead overlook.".to_owned(),
+            }],
+        };
+        let owner = OwnerIdentity {
+            full_name: "Alex Rivera".to_owned(),
+            preferred: "Alex".to_owned(),
+            entity_id: "alex".to_owned(),
+            aliases: vec!["alex".to_owned()],
+        };
+        let prompt = render_composer_packet_fitted(
+            &owner,
+            "personal",
+            &[],
+            &[act1.clone(), act2.clone()],
+            4096,
+        );
+        assert!(prompt.contains("location (device reported): near Golden, Colorado"));
+        assert!(prompt.contains("location (device reported): at Lookout Mountain"));
+
+        let packet = ComposePacket {
+            experience_id: "exp_photo".to_owned(),
+            primary_facet: "personal".to_owned(),
+            anchor_day: "20260304".to_owned(),
+            owner,
+            act_entries: vec![act1.clone(), act2.clone()],
+            valid_act_handles: BTreeMap::from([
+                ("ACT1".to_owned(), act1.activity_ref.clone()),
+                ("ACT2".to_owned(), act2.activity_ref.clone()),
+            ]),
+            valid_seg_refs: BTreeSet::from([
+                "20260304/watch/120000_1800".to_owned(),
+                "20260304/photos/124000_0".to_owned(),
+            ]),
+            valid_media_refs: BTreeSet::from(["20260304/photos/124000_0".to_owned()]),
+            corroborated_people: vec![],
+            grounding_corpus:
+                "Alex walked through the park.\nnear Golden, Colorado\nGolden, Colorado\nat Lookout Mountain\nLookout Mountain"
+                    .to_owned(),
+            prompt_text: prompt,
+        };
+        // Composer omitted media_refs from both moments; postprocess must anchor the photo onto m2.
+        let raw = json!({
+            "title": "Midday Walk to Lookout Mountain",
+            "summary": "Alex walked through the park and stopped at Lookout Mountain.",
+            "moments": [
+                {
+                    "id": "m1",
+                    "started_at": "2026-03-04 12:00",
+                    "ended_at": "2026-03-04 12:30",
+                    "summary": "Alex walked through the park.",
+                    "activity_handles": ["ACT1"],
+                    "segment_refs": ["20260304/watch/120000_1800"],
+                    "media_refs": []
+                },
+                {
+                    "id": "m2",
+                    "started_at": "2026-03-04 12:40",
+                    "ended_at": "2026-03-04 12:41",
+                    "summary": "Alex photographed the trailhead overlook.",
+                    "activity_handles": ["ACT2"],
+                    "segment_refs": ["20260304/photos/124000_0"],
+                    "media_refs": []
+                }
+            ],
+            "people_refs": [],
+            "locations": ["Golden, Colorado", "Lookout Mountain"]
+        });
+        let (composed, _audit) = postprocess_compose_output(&raw, &packet);
+        assert_eq!(
+            composed.locations,
+            vec!["Golden, Colorado", "Lookout Mountain"]
+        );
+        assert!(composed.moments[0].media_refs.is_empty());
+        assert_eq!(
+            composed.moments[1].media_refs,
+            vec!["20260304/photos/124000_0"]
+        );
     }
 }

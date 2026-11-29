@@ -23,6 +23,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- daily experiences can now draw on places from your devices when naming where an episode took place, while honoring places you have hidden and leaving out coordinates.
+- single-topic activities are less likely to split across multiple facets, and photos you bring in or import are less likely to be treated as idle and left out of your activities.
 - connected agents now receive updated instructions for saving and recalling their own notes when you ask them to remember something, so those notes stay focused on you and how to work with you rather than ongoing lists or journal entries.
 - when you move a synced email to trash or permanently delete it in your connected Gmail or IMAP mailbox, your journal removes that email on the next sync, along with its attachments and the activities, detected entities and search results built from it, without placing it in your journal's trash. if you restore a sent email in your mailbox later, the next sync brings it back normally. moving mail to another folder or to spam, or any sync that cannot reach your mailbox or confirm a deletion (under a folder limit, or when trash or spam cannot be checked), leaves what is already in your journal untouched.
 - when a connected agent lists people and projects without filtering to a single facet, the default facet chosen for a shared person or project now breaks ties after profile-pic availability by the most notes, most recent dated note or last-seen date, and whether that facet has a description, rather than picking whichever facet came first.
@@ -34,6 +36,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- people on a meeting's calendar invite or call participant list who are heard or named as speakers now stay listed as attendees instead of mentioned.
+- daily experiences now leave out background TV, videos, music, and recordings you marked as playing, while keeping your photos linked to their moments.
 - terminal activity titles and summaries now leave out internal source names and tmux session names not listed in `output_sessions`, activity stories leave out facet descriptions, and listed sessions are less likely to be mistaken for apps. unchanged terminal panes from the previous segment are no longer retold as new work, and single-topic terminal work is less likely to split into duplicate activities across overlapping facets. thanks @dvanduzer for the report (#430).
 - when your journal catches up on older days, stats can refresh in the background without holding up the next day.
 - hiding an activity now updates the counts on the stats page.

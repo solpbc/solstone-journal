@@ -314,8 +314,9 @@ pub(crate) fn apply_result_cancellable(
                 let entity_id = entry.get("entity_id").and_then(Value::as_str);
                 let corroborated = !(entity_id.is_none()
                     && is_known_non_person_name(&journal_entities, &people, &name))
-                    && spoken
-                        .corroborates(journal, &people, facet, day, record_id, &name, entity_id)?;
+                    && (spoken
+                        .corroborates(journal, &people, facet, day, record_id, &name, entity_id)?
+                        || roster.corroborates(&name, entity_id, &people));
                 if !corroborated {
                     entry.insert("role".to_owned(), Value::String("mentioned".to_owned()));
                 }
@@ -909,6 +910,7 @@ pub fn judge_again(
         owner_name: None,
     };
     let spoken = spoken_in(journal, day, &segments, stream, &voices, &people);
+    let roster = std::cell::OnceCell::new();
     // A meeting someone could attend: one was detected, and it was not a
     // recording the owner says was playing or passive media.
     let attendable = segments
@@ -998,7 +1000,7 @@ pub fn judge_again(
                     entity_id = Some(id.to_owned());
                 }
                 let borne_out = attendable
-                    && spoken.corroborates(
+                    && (spoken.corroborates(
                         journal,
                         &people,
                         facet,
@@ -1006,7 +1008,9 @@ pub fn judge_again(
                         record_id,
                         &listed_name,
                         entity_id.as_deref(),
-                    )?;
+                    )? || roster
+                        .get_or_init(|| meeting_roster(journal, day, &segments, stream, &stored))
+                        .corroborates(&listed_name, entity_id.as_deref(), &people));
                 if borne_out {
                     "attendee".to_owned()
                 } else if taken_back {
@@ -1751,16 +1755,32 @@ impl MeetingRoster {
         entity_id: Option<&str>,
         people: &[solstone_core_entity::EntityResolutionEntity],
     ) -> bool {
+        let resolved_person =
+            entity_id.and_then(|id| people.iter().find(|p| p.id.as_deref() == Some(id)));
+        // When the entry is already resolved to a known live person, match calendar
+        // invitees strictly by entity_id so a same-first-name off-roster person
+        // (e.g. Alex Rivera) cannot inherit corroboration from an invited Alex Chen.
         if self.calendar.iter().any(|invited| {
-            entity_id == Some(invited.entity_id.as_str())
-                || roster_name_matches(&invited.name, name)
+            if let Some(id) = entity_id
+                && resolved_person.is_some()
+            {
+                id == invited.entity_id.as_str()
+            } else {
+                entity_id == Some(invited.entity_id.as_str())
+                    || roster_name_matches(&invited.name, name)
+            }
         }) {
             return true;
         }
-        let mut candidates = vec![name];
-        if let Some(id) = entity_id
-            && let Some(person) = people.iter().find(|p| p.id.as_deref() == Some(id))
-        {
+        let mut candidates: Vec<&str> = Vec::new();
+        if let Some(person) = resolved_person {
+            // Avoid matching bare first-name labels against another person's full call
+            // tile when the resolved person already carries a fuller multi-word name.
+            let raw_is_single_word = name.split_whitespace().count() <= 1;
+            let person_is_multi_word = person.name.split_whitespace().count() >= 2;
+            if !(raw_is_single_word && person_is_multi_word) && !name.trim().is_empty() {
+                candidates.push(name);
+            }
             if !person.name.is_empty() {
                 candidates.push(&person.name);
             }
@@ -1774,6 +1794,8 @@ impl MeetingRoster {
                     candidates.push(email);
                 }
             }
+        } else {
+            candidates.push(name);
         }
         self.participants.iter().any(|tile| {
             let base = strip_tile_qualifier(tile);
@@ -5412,5 +5434,93 @@ mod tests {
         assert!(!same_correspondent("Dan Smith", "Dana Smith"));
         assert!(!same_correspondent("Paula Jones", "Paul Jones"));
         assert!(!same_correspondent("Chris Adams", "Chris Baker"));
+    }
+
+    #[test]
+    fn voice_and_speaker_label_attendees_corroborate_against_meeting_roster_and_reject_off_roster()
+    {
+        let root = tempfile::tempdir().expect("temporary journal");
+        write_participation_fixture(root.path(), json!({"labels":[]}), json!([]));
+        write_entity(root.path(), "grace", "Grace Hopper", "Person");
+        write_entity(root.path(), "maya", "Maya Lin", "Person");
+        write_transcript(root.path(), &["Let's review the release checklist."]);
+        fs::write(
+            root.path()
+                .join(format!("chronicle/{DAY}/{SEGMENT}/screen.jsonl")),
+            format!(
+                "{}\n",
+                json!({
+                    "timestamp": 1,
+                    "content": {
+                        "meeting": {
+                            "participants": [{"name": "Ada Lovelace"}],
+                            "screen_share": {"presenter": "Grace Hopper"}
+                        }
+                    }
+                })
+            ),
+        )
+        .unwrap();
+
+        let _ = apply_all(
+            root.path(),
+            json!([
+                {"name":"Ada Lovelace","role":"attendee","source":"voice"},
+                {"name":"Grace Hopper","role":"attendee","source":"speaker_label"},
+                {"name":"Maya Lin","role":"attendee","source":"voice"},
+            ]),
+        );
+        let rows: Vec<(String, String, String)> = stored_record(root.path())["participation"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| {
+                (
+                    e["name"].as_str().unwrap().to_owned(),
+                    e["role"].as_str().unwrap().to_owned(),
+                    e["entity_id"].as_str().unwrap_or_default().to_owned(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            rows,
+            vec![
+                ("Ada Lovelace".into(), "attendee".into(), "person".into()),
+                ("Grace Hopper".into(), "attendee".into(), "grace".into()),
+                // Off-roster voice attendee with no voiceprint or intro still demotes to mentioned.
+                ("Maya Lin".into(), "mentioned".into(), "maya".into()),
+            ]
+        );
+    }
+
+    #[test]
+    fn roster_corroborates_rejects_same_first_name_off_roster_person() {
+        let people = vec![
+            solstone_core_entity::EntityResolutionEntity {
+                id: Some("alex_chen".into()),
+                name: "Alex Chen".into(),
+                aka: vec![],
+                emails: vec![],
+                blocked: false,
+            },
+            solstone_core_entity::EntityResolutionEntity {
+                id: Some("alex_rivera".into()),
+                name: "Alex Rivera".into(),
+                aka: vec![],
+                emails: vec![],
+                blocked: false,
+            },
+        ];
+        let roster = MeetingRoster {
+            has_meeting_frames: true,
+            calendar: vec![solstone_core_facets::InvitedPerson {
+                entity_id: "alex_chen".into(),
+                name: "Alex Chen".into(),
+            }],
+            participants: vec!["Alex Chen (Host)".into()],
+        };
+        assert!(roster.corroborates("Alex", Some("alex_chen"), &people));
+        assert!(!roster.corroborates("Alex", Some("alex_rivera"), &people));
+        assert!(!roster.corroborates("Alex Rivera", Some("alex_rivera"), &people));
     }
 }

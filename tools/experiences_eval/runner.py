@@ -101,6 +101,90 @@ def _copy_contained_entities(src_entities: Path, dst_entities: Path) -> None:
                 shutil.copy2(Path(root) / fname, dst_dir / fname)
 
 
+def _is_safe_segment(name: object) -> bool:
+    """Validate a single relative path component (matching accuracy.rs)."""
+    return (
+        isinstance(name, str)
+        and bool(name)
+        and name not in (".", "..")
+        and not any(ch in name for ch in ("/", "\\", ":", "\x00"))
+    )
+
+
+def _is_contained_regular_file(path: Path, root: Path) -> bool:
+    """Return True iff `path` is a non-symlink regular file strictly inside `root`."""
+    try:
+        if path.is_symlink() or not path.is_file():
+            return False
+        return path.resolve().is_relative_to(root.resolve())
+    except OSError:
+        return False
+
+
+def _stage_location_accuracy_packs(source_journal: Path, scratch_dir: Path) -> None:
+    """Stage installed read-only location accuracy packs without touching source locks.
+
+    Copies `installed.json` and `.generation.json` as regular files into `scratch_dir`
+    and symlinks only the verified immutable `.slpk` pack files strictly contained in
+    `source_journal/cache/location/accuracy-assets/generations/<gen>/`. Copies
+    `installed.json` last so a partial or invalid stage leaves no broken install record.
+    """
+    src_acc_root = source_journal / "cache" / "location" / "accuracy"
+    src_inst = src_acc_root / "installed.json"
+    if not _is_contained_regular_file(src_inst, src_acc_root):
+        return
+    dst_gen: Path | None = None
+    try:
+        inst_data = json.loads(src_inst.read_text(encoding="utf-8"))
+        if not isinstance(inst_data, dict):
+            return
+        gen = inst_data.get("cache_generation")
+        files = inst_data.get("files")
+        if not _is_safe_segment(gen) or not isinstance(files, list) or not files:
+            return
+        src_gens_root = source_journal / "cache" / "location" / "accuracy-assets" / "generations"
+        dst_gens_root = scratch_dir / "cache" / "location" / "accuracy-assets" / "generations"
+        src_gen = src_gens_root / gen
+        if src_gen.is_symlink() or not src_gen.is_dir():
+            return
+        if not src_gen.resolve().is_relative_to(src_gens_root.resolve()):
+            return
+        validated_files: list[str] = []
+        seen_names: set[str] = set()
+        for finfo in files:
+            if not isinstance(finfo, dict):
+                return
+            fname = finfo.get("file")
+            if not _is_safe_segment(fname):
+                return
+            if fname in seen_names:
+                continue
+            if not _is_contained_regular_file(src_gen / fname, src_gen):
+                return
+            seen_names.add(fname)
+            validated_files.append(fname)
+        if not validated_files:
+            return
+        dst_gen = dst_gens_root / gen
+        dst_gen.mkdir(parents=True, exist_ok=True)
+        if not dst_gen.resolve().is_relative_to(dst_gens_root.resolve()):
+            shutil.rmtree(dst_gen, ignore_errors=True)
+            return
+        src_gmeta = src_gen / ".generation.json"
+        if _is_contained_regular_file(src_gmeta, src_gen):
+            shutil.copy2(src_gmeta, dst_gen / ".generation.json")
+        for fname in validated_files:
+            dst_file = dst_gen / fname
+            if not dst_file.exists() and not dst_file.is_symlink():
+                os.symlink((src_gen / fname).resolve(), dst_file)
+        dst_inst = scratch_dir / "cache" / "location" / "accuracy" / "installed.json"
+        dst_inst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_inst, dst_inst)
+    except (OSError, json.JSONDecodeError, ValueError):
+        if dst_gen is not None and dst_gen.exists():
+            shutil.rmtree(dst_gen, ignore_errors=True)
+
+
 def materialize_scratch_journal(
     source_journal: Path,
     scratch_dir: Path,
@@ -109,11 +193,13 @@ def materialize_scratch_journal(
     days: list[str] | None = None,
     served_context_window: int = 32768,
 ) -> Path:
-    """Create a symlink-free isolated writable scratch copy of `source_journal`.
+    """Create an isolated writable scratch copy of `source_journal`.
 
     Copies only the evaluated days (+ previous day for cross-midnight context) of
-    `chronicle/` text artifacts and `facets/*/activities/`, plus `entities/` metadata,
-    leaves `facets/*/experiences/` empty for clean detection, and points
+    `chronicle/` text artifacts and `facets/*/activities/` without symlinks, plus
+    `entities/` metadata, `places.json`, and read-only `.slpk` location accuracy
+    pack symlinks (with all lockfiles kept strictly inside `scratch_dir`). Leaves
+    `facets/*/experiences/` empty for clean detection and points
     `providers.local.endpoint_url` at the local recording proxy.
     """
     if scratch_dir.exists():
@@ -131,6 +217,17 @@ def materialize_scratch_journal(
 
     # Copy entities metadata (no symlinks so Solstone's contained_path checks succeed)
     _copy_contained_entities(source_journal / "entities", scratch_dir / "entities")
+
+    # Copy owner places metadata so DayBeside::read honors named & hidden places
+    src_map_root = source_journal / "solstone" / "apps" / "map"
+    src_places = src_map_root / "places.json"
+    if _is_contained_regular_file(src_places, src_map_root):
+        dst_places = scratch_dir / "solstone" / "apps" / "map" / "places.json"
+        dst_places.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_places, dst_places)
+
+    # Stage installed read-only location accuracy packs safely (locks stay in scratch_dir)
+    _stage_location_accuracy_packs(source_journal, scratch_dir)
 
     # Copy chronicle metadata for needed days (or all days if unspecified)
     src_chron = source_journal / "chronicle"

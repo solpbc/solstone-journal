@@ -26,7 +26,7 @@ use crate::{
 
 use super::prefilter::{
     DayPool, OpenPrevExperience, PoolItem, format_hm, format_iso_day, humanize_stream_label,
-    is_computer_activity, load_day_multi_facet_pool, truncate_chars,
+    is_computer_activity, load_day_multi_facet_pool, strip_location_preposition, truncate_chars,
 };
 
 /// Path under `chronicle/<day>/health/experience-candidates/<facet>.json`.
@@ -462,15 +462,26 @@ fn channel_mode(it: &PoolItem) -> &'static str {
     }
 }
 
-fn extract_place_tokens(it: &PoolItem) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
+fn is_coarse_area_hint(hint: &str) -> bool {
+    let low = hint.trim().to_ascii_lowercase();
+    low.starts_with("near ") || low.starts_with("in ")
+}
+
+fn extract_place_tokens(it: &PoolItem) -> (BTreeSet<String>, BTreeSet<String>) {
+    let mut specific = BTreeSet::new();
+    let mut coarse = BTreeSet::new();
     for h in &it.location_hints {
-        let low = h.trim().to_lowercase();
-        if !low.is_empty() {
-            out.insert(low);
+        let base = strip_location_preposition(h).to_lowercase();
+        if base.is_empty() {
+            continue;
+        }
+        if is_coarse_area_hint(h) {
+            coarse.insert(base);
+        } else {
+            specific.insert(base);
         }
     }
-    out
+    (specific, coarse)
 }
 
 /// Deterministic `D2` splitter (standalone entry point without cross-facet context).
@@ -571,15 +582,33 @@ pub fn split_experience_by_d2_gap_and_shift_with_pool(
             let act_shift =
                 !prev_acts.is_empty() && !next_acts.is_empty() && prev_acts.is_disjoint(&next_acts);
 
-            let prev_places: BTreeSet<String> =
-                prev_group.iter().flat_map(extract_place_tokens).collect();
-            let next_places: BTreeSet<String> = next_window
-                .iter()
-                .flat_map(|it| extract_place_tokens(it))
-                .collect();
-            let place_shift = !prev_places.is_empty()
-                && !next_places.is_empty()
-                && prev_places.is_disjoint(&next_places);
+            let mut prev_specific = BTreeSet::new();
+            let mut prev_coarse = BTreeSet::new();
+            for it in prev_group {
+                let (s, c) = extract_place_tokens(it);
+                prev_specific.extend(s);
+                prev_coarse.extend(c);
+            }
+            let mut next_specific = BTreeSet::new();
+            let mut next_coarse = BTreeSet::new();
+            for it in &next_window {
+                let (s, c) = extract_place_tokens(it);
+                next_specific.extend(s);
+                next_coarse.extend(c);
+            }
+            // Compare locations at matching granularity so a drop in GPS accuracy
+            // ("at home" -> coarse "near Denver, Colorado") never triggers a false split.
+            let place_shift = if !prev_specific.is_empty() && !next_specific.is_empty() {
+                prev_specific.is_disjoint(&next_specific)
+            } else if prev_specific.is_empty()
+                && next_specific.is_empty()
+                && !prev_coarse.is_empty()
+                && !next_coarse.is_empty()
+            {
+                prev_coarse.is_disjoint(&next_coarse)
+            } else {
+                false
+            };
 
             participant_shift || mode_shift || computer_gap || act_shift || place_shift
         } else {
@@ -1130,7 +1159,7 @@ pub fn postprocess_stage1a_facet(
             }
             if sg.len() == 1 {
                 let only = &sg[0];
-                if matches!(only.stream.as_str(), "import.image" | "ios_screenshots")
+                if super::prefilter::is_photo_stream(&only.stream)
                     || (only.activity == "media" && only.segments.len() <= 3)
                 {
                     audit.standalone_media_dropped += 1;
@@ -2284,5 +2313,72 @@ mod tests {
             "Productivity sweep",
             "work sweep"
         ));
+    }
+
+    #[test]
+    fn d2_place_shift_splits_distinct_places_without_splitting_gps_accuracy_jitter() {
+        let mut a = sample_item(
+            "P01",
+            "family",
+            "watch-audio",
+            "social",
+            10 * 3600,
+            10 * 3600 + 1800,
+            vec!["Maya"],
+            "Morning catch-up",
+        );
+        a.location_hints = vec!["at home".to_owned()];
+        let mut b = sample_item(
+            "P02",
+            "family",
+            "watch-audio",
+            "social",
+            11 * 3600 + 2100,
+            12 * 3600,
+            vec!["Maya"],
+            "Continued catch-up",
+        );
+        b.location_hints = vec!["near Denver, Colorado".to_owned()];
+        let jitter_groups = split_experience_by_d2_gap_and_shift(&[a.clone(), b]);
+        assert_eq!(jitter_groups.len(), 1);
+
+        let mut c = sample_item(
+            "P03",
+            "family",
+            "watch-audio",
+            "social",
+            11 * 3600 + 2100,
+            12 * 3600,
+            vec!["Maya"],
+            "Afternoon talk at library",
+        );
+        c.location_hints = vec!["at Civic Library".to_owned()];
+        let venue_groups = split_experience_by_d2_gap_and_shift(&[a, c]);
+        assert_eq!(venue_groups.len(), 2);
+
+        let mut d1 = sample_item(
+            "P04",
+            "family",
+            "watch-audio",
+            "social",
+            9 * 3600,
+            9 * 3600 + 1800,
+            vec!["Maya"],
+            "Morning drive prep",
+        );
+        d1.location_hints = vec!["near Denver, Colorado".to_owned()];
+        let mut d2 = sample_item(
+            "P05",
+            "family",
+            "watch-audio",
+            "social",
+            10 * 3600 + 2100,
+            11 * 3600,
+            vec!["Maya"],
+            "Mountain arrival",
+        );
+        d2.location_hints = vec!["near Breckenridge, Colorado".to_owned()];
+        let town_groups = split_experience_by_d2_gap_and_shift(&[d1, d2]);
+        assert_eq!(town_groups.len(), 2);
     }
 }

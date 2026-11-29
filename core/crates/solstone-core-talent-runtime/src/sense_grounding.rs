@@ -79,6 +79,7 @@ pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) 
             }
         }
     }
+    changed |= dedup_facets_keep_highest(&mut output);
     let meeting_detected = output
         .get("meeting_detected")
         .and_then(Value::as_bool)
@@ -257,6 +258,50 @@ pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) 
     });
     changed |= entities.len() != before;
     changed.then(|| output.to_string())
+}
+
+/// Deduplicate `facets[]` by facet slug preserving first-seen order and keeping
+/// the highest level (`high` > `medium` > `low`) when the model repeats a slug.
+fn dedup_facets_keep_highest(output: &mut Value) -> bool {
+    let Some(facets) = output.get_mut("facets").and_then(Value::as_array_mut) else {
+        return false;
+    };
+    if facets.len() <= 1 {
+        return false;
+    }
+    let level_rank = |entry: &Value| -> u8 {
+        match entry.get("level").and_then(Value::as_str) {
+            Some("high") => 3,
+            Some("medium") => 2,
+            Some("low") => 1,
+            _ => 0,
+        }
+    };
+    let mut kept: Vec<Value> = Vec::with_capacity(facets.len());
+    let mut positions: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    let mut changed = false;
+    for entry in facets.drain(..) {
+        if let Some(slug) = entry
+            .get("facet")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            if let Some(&idx) = positions.get(slug) {
+                changed = true;
+                if level_rank(&entry) > level_rank(&kept[idx]) {
+                    kept[idx] = entry;
+                }
+            } else {
+                positions.insert(slug.to_owned(), kept.len());
+                kept.push(entry);
+            }
+        } else {
+            kept.push(entry);
+        }
+    }
+    *facets = kept;
+    changed
 }
 
 /// A `mentioned` row from the screen.
@@ -1287,5 +1332,39 @@ mod tests {
             .map(|e| e["name"].as_str().unwrap())
             .collect::<Vec<_>>();
         assert_eq!(names2, vec!["Will", "Willy", "Priya Patel"]);
+    }
+
+    #[test]
+    fn dedup_facets_collapses_repeated_slug_and_keeps_highest_level() {
+        let j = tempfile::tempdir().unwrap();
+        let prepared = PreparedTalent::new(
+            "sense".into(),
+            json!({"day": "20261118", "stream": "audio", "segment": "122000_119"})
+                .as_object()
+                .unwrap()
+                .clone(),
+        );
+        let response = json!({
+            "density": "active",
+            "content_type": "social",
+            "meeting_detected": false,
+            "facets": [
+                {"facet": "personal", "activity": "Talked about pottery.", "level": "medium"},
+                {"facet": "personal", "activity": "Planned family dinner.", "level": "high"},
+                {"facet": "work", "activity": "Mentioned standup.", "level": "low"},
+                {"facet": "personal", "activity": "Repeat low.", "level": "low"},
+            ],
+            "entities": []
+        })
+        .to_string();
+        let out: Value =
+            serde_json::from_str(&ground(&prepared, j.path(), &response).unwrap()).unwrap();
+        let facets = out["facets"].as_array().unwrap();
+        assert_eq!(facets.len(), 2);
+        assert_eq!(facets[0]["facet"], "personal");
+        assert_eq!(facets[0]["level"], "high");
+        assert_eq!(facets[0]["activity"], "Planned family dinner.");
+        assert_eq!(facets[1]["facet"], "work");
+        assert_eq!(facets[1]["level"], "low");
     }
 }

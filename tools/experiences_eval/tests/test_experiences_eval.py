@@ -317,5 +317,58 @@ class RecordingProxyTests(unittest.TestCase):
             upstream.server_close()
 
 
+class LocationPackStagingTests(unittest.TestCase):
+    def test_stage_location_accuracy_packs_valid_and_rejects_traversal(self) -> None:
+        import os
+        from tools.experiences_eval.runner import _stage_location_accuracy_packs
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "src"
+            dst = root / "dst"
+            outside = root / "outside.slpk"
+            outside.write_bytes(b"secret")
+
+            # 1. Valid generation stages cleanly and copies installed.json last
+            gen_dir = src / "cache" / "location" / "accuracy-assets" / "generations" / "g-ok"
+            gen_dir.mkdir(parents=True)
+            (gen_dir / "venues.slpk").write_bytes(b"venues")
+            (gen_dir / ".generation.json").write_text("{}", encoding="utf-8")
+            acc_dir = src / "cache" / "location" / "accuracy"
+            acc_dir.mkdir(parents=True)
+            (acc_dir / "installed.json").write_text(
+                json.dumps({"cache_generation": "g-ok", "files": [{"file": "venues.slpk"}]}),
+                encoding="utf-8",
+            )
+            _stage_location_accuracy_packs(src, dst)
+            self.assertTrue((dst / "cache" / "location" / "accuracy" / "installed.json").is_file())
+            staged_pack = dst / "cache" / "location" / "accuracy-assets" / "generations" / "g-ok" / "venues.slpk"
+            self.assertTrue(staged_pack.is_symlink())
+            self.assertEqual(staged_pack.resolve(), (gen_dir / "venues.slpk").resolve())
+
+            # 2. Traversal in cache_generation or file name is rejected completely
+            for bad_payload in (
+                {"cache_generation": "../escape", "files": [{"file": "venues.slpk"}]},
+                {"cache_generation": "/tmp/abs", "files": [{"file": "venues.slpk"}]},
+                {"cache_generation": "g-ok", "files": [{"file": "../../outside.slpk"}]},
+                {"cache_generation": "g-ok", "files": [{"file": "/etc/passwd"}]},
+                ["not-a-dict"],
+            ):
+                dst_bad = root / f"dst_bad_{abs(hash(json.dumps(bad_payload)))}"
+                (acc_dir / "installed.json").write_text(json.dumps(bad_payload), encoding="utf-8")
+                _stage_location_accuracy_packs(src, dst_bad)
+                self.assertFalse((dst_bad / "cache" / "location" / "accuracy" / "installed.json").exists())
+
+            # 3. Symlinked pack file inside source_journal is refused
+            os.symlink(outside, gen_dir / "evil.slpk")
+            (acc_dir / "installed.json").write_text(
+                json.dumps({"cache_generation": "g-ok", "files": [{"file": "evil.slpk"}]}),
+                encoding="utf-8",
+            )
+            dst_sym = root / "dst_sym"
+            _stage_location_accuracy_packs(src, dst_sym)
+            self.assertFalse((dst_sym / "cache" / "location" / "accuracy" / "installed.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

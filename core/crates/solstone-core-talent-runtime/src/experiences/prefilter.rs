@@ -399,6 +399,60 @@ pub struct SegmentArtifacts {
     pub has_media: bool,
 }
 
+/// Return whether `stream` is a dedicated photo/image/screenshot stream whose
+/// `activity == "media"` rows carry real owner images rather than passive audio/video playback.
+pub fn is_photo_stream(stream: &str) -> bool {
+    let low = stream.trim().to_ascii_lowercase();
+    matches!(
+        low.as_str(),
+        "photos" | "import.image" | "ios_screenshots" | "screenshots"
+    ) || low.ends_with("_photos")
+        || low.ends_with("_screenshots")
+}
+
+/// Strip leading prepositions (`"at "`, `"near "`, `"in "`) from a `DayBeside`
+/// display phrase when checking grounding or comparing place tokens.
+pub fn strip_location_preposition(raw: &str) -> &str {
+    let trimmed = raw.trim();
+    let low = trimmed.to_ascii_lowercase();
+    for prefix in ["at ", "near ", "in "] {
+        if low.starts_with(prefix) && trimmed.len() > prefix.len() {
+            return trimmed[prefix.len()..].trim();
+        }
+    }
+    trimmed
+}
+
+/// Append a `DayBeside` display phrase onto `hints` without duplicating
+/// case-insensitively.
+pub fn merge_beside_location_hint(
+    hints: &mut Vec<String>,
+    beside: Option<&solstone_core_location::Beside>,
+) {
+    let Some(beside) = beside else {
+        return;
+    };
+    let words = beside.words.trim();
+    if words.is_empty() {
+        return;
+    }
+    if !hints.iter().any(|existing| {
+        existing.eq_ignore_ascii_case(words)
+            || strip_location_preposition(existing)
+                .eq_ignore_ascii_case(strip_location_preposition(words))
+    }) {
+        hints.push(words.to_owned());
+    }
+}
+
+/// Convert signed `(start_s, end_s)` segment bounds into clamped `(u32, u32)`
+/// seconds-of-day for `DayBeside::beside`.
+pub fn clamped_day_span(start_s: i64, end_s: i64) -> (u32, u32) {
+    let s = start_s.clamp(0, 86_400) as u32;
+    let e = end_s.clamp(i64::from(s), 86_400) as u32;
+    (s, e)
+}
+
 /// Read bounded facet-scoped segment summary, topics, and image caption from chronicle.
 pub fn read_segment_artifacts(
     journal: &Path,
@@ -409,7 +463,7 @@ pub fn read_segment_artifacts(
 ) -> SegmentArtifacts {
     let mut out = SegmentArtifacts::default();
     let Some(sdir) = live_segment_dir(journal, day, stream, seg) else {
-        if matches!(stream, "import.image" | "ios_screenshots") {
+        if is_photo_stream(stream) {
             out.has_media = true;
         }
         return out;
@@ -503,24 +557,47 @@ pub fn read_segment_artifacts(
         out.has_media = true;
     }
     if sdir.join("original.jpg").is_file()
+        || sdir.join("original.jpeg").is_file()
         || sdir.join("original.png").is_file()
-        || matches!(stream, "import.image" | "ios_screenshots")
+        || sdir.join("original.heic").is_file()
+        || sdir.join("original.webp").is_file()
+        || is_photo_stream(stream)
     {
         out.has_media = true;
     }
     out
 }
 
-/// Deterministic live-activity filter (excludes hidden, idle, gaming, body, anticipated, synthetic, empty segments).
+/// Deterministic live-activity filter (excludes hidden, idle, gaming, whole-activity
+/// playback, storyless non-photo passive media/video/music, body, anticipated,
+/// synthetic, and empty-segment rows).
 pub fn is_live_activity(row: &Map<String, Value>) -> bool {
+    let stream = row.get("stream").and_then(Value::as_str).unwrap_or("");
+    is_live_activity_for_stream(row, stream)
+}
+
+/// Stream-aware variant of [`is_live_activity`] used when effective stream resolution
+/// is available for legacy rows with empty `row["stream"]`.
+pub fn is_live_activity_for_stream(row: &Map<String, Value>, stream: &str) -> bool {
     if row
         .get("hidden")
         .is_some_and(solstone_core_facets::activity_value_truthy)
     {
         return false;
     }
+    let whole_playback = row.get("playback") == Some(&Value::Bool(true))
+        && solstone_core_facets::stretch::correction_segments(row, "playback").is_none();
+    if whole_playback {
+        return false;
+    }
     let act = row.get("activity").and_then(Value::as_str).unwrap_or("");
     if matches!(act, "idle" | "gaming") {
+        return false;
+    }
+    if matches!(act, "media" | "video" | "music")
+        && !is_photo_stream(stream)
+        && row_story_body(row).is_empty()
+    {
         return false;
     }
     let source = row.get("source").and_then(Value::as_str).unwrap_or("");
@@ -880,14 +957,19 @@ pub fn extract_row_fallback_summary(
 
     let stream = row_stream(journal, day, row);
     let segs = row_segments(row);
-    let mut has_media = matches!(stream.as_str(), "import.image" | "ios_screenshots");
+    let mut has_media = is_photo_stream(&stream);
 
     if !story_body.is_empty() {
         let collapsed = collapse_whitespace(&story_body);
         if !has_media
             && let Some(first_seg) = segs.first()
             && let Some(sdir) = live_segment_dir(journal, day, &stream, first_seg)
-            && (sdir.join("image_transcript.md").is_file() || sdir.join("original.jpg").is_file())
+            && (sdir.join("image_transcript.md").is_file()
+                || sdir.join("original.jpg").is_file()
+                || sdir.join("original.jpeg").is_file()
+                || sdir.join("original.png").is_file()
+                || sdir.join("original.heic").is_file()
+                || sdir.join("original.webp").is_file())
         {
             has_media = true;
         }
@@ -1046,7 +1128,7 @@ fn assign_facet_prefixes(facets: &BTreeMap<String, ActiveFacetInfo>) -> BTreeMap
     prefixes
 }
 
-fn extract_location_hints(row: &Map<String, Value>) -> Vec<String> {
+pub(crate) fn extract_location_hints(row: &Map<String, Value>) -> Vec<String> {
     let mut out = Vec::new();
     for key in ["location", "place", "venue"] {
         if let Some(s) = row.get(key).and_then(Value::as_str) {
@@ -1083,6 +1165,8 @@ pub fn load_day_multi_facet_pool(
     let facets = load_active_facets(journal, facets_filter)?;
     let owner = OwnerIdentity::load(journal);
     let persons = PersonIndex::load(journal);
+    let day_beside = solstone_core_location::DayBeside::read(journal, day);
+    let prev_beside = solstone_core_location::DayBeside::read(journal, &prev_day);
     let (excluded_keys, open_prev_experiences) =
         collect_existing_exclusions(journal, &facets, day, &prev_day);
 
@@ -1100,10 +1184,10 @@ pub fn load_day_multi_facet_pool(
         let live_cur: Vec<Map<String, Value>> = raw_cur
             .into_iter()
             .filter(|r| {
-                if !is_live_activity(r) {
+                let stream = row_stream(journal, day, r);
+                if !is_live_activity_for_stream(r, &stream) {
                     return false;
                 }
-                let stream = row_stream(journal, day, r);
                 let id = r.get("id").and_then(Value::as_str).unwrap_or("");
                 !excluded_keys.contains(&(day.to_owned(), fname.clone(), stream, id.to_owned()))
             })
@@ -1122,7 +1206,8 @@ pub fn load_day_multi_facet_pool(
         let live_prev: Vec<Map<String, Value>> = raw_prev
             .into_iter()
             .filter(|r| {
-                if !is_live_activity(r) {
+                let stream = row_stream(journal, &prev_day, r);
+                if !is_live_activity_for_stream(r, &stream) {
                     return false;
                 }
                 let segs = row_segments(r);
@@ -1132,7 +1217,6 @@ pub fn load_day_multi_facet_pool(
                 if end_s < 20 * 3600 {
                     return false;
                 }
-                let stream = row_stream(journal, &prev_day, r);
                 let id = r.get("id").and_then(Value::as_str).unwrap_or("");
                 !excluded_keys.contains(&(prev_day.clone(), fname.clone(), stream, id.to_owned()))
             })
@@ -1280,6 +1364,27 @@ pub fn load_day_multi_facet_pool(
             }
         }
 
+        let mut location_hints = extract_location_hints(&cand.row);
+        let beside_lookup = if cand.is_prev_evening {
+            &prev_beside
+        } else {
+            &day_beside
+        };
+        let beside = beside_lookup.beside(
+            clamped_day_span(start_s, end_s),
+            (!stream.is_empty()).then_some(stream.as_str()),
+        );
+        // In Stage 1A detection digests, emit device-reported DayBeside hints only for
+        // explicitly named specific place visits ("at <Venue>" / owner-named saved place),
+        // omitting coarse ambient city/area ("in …" / "near …") labels — including unnamed
+        // auto-clustered PlaceStore spots — that repeat across unrelated home/desk rows
+        // and bias small models toward over-merging. Stage 2 composition still merges
+        // full DayBeside (specific + area) for grounded locations[].
+        let specific_beside = beside
+            .as_ref()
+            .filter(|b| b.words.trim_start().to_ascii_lowercase().starts_with("at "));
+        merge_beside_location_hint(&mut location_hints, specific_beside);
+
         items.push(PoolItem {
             handle,
             day: cand.day,
@@ -1301,7 +1406,7 @@ pub fn load_day_multi_facet_pool(
             people: people_labels,
             corroborated_entity_ids,
             has_unnamed_voice_attendees,
-            location_hints: extract_location_hints(&cand.row),
+            location_hints,
             topics: topics.into_iter().take(5).collect(),
             description,
             summary,
@@ -1391,5 +1496,96 @@ mod tests {
         assert!(is_computer_activity("", "ai_conversation"));
         assert!(is_computer_activity("device_2", "productivity"));
         assert!(!is_computer_activity("watch-audio", "social"));
+    }
+
+    #[test]
+    fn live_activity_filters_whole_playback_and_storyless_passive_media_only() {
+        let passive_audio_media = json!({
+            "id": "m1",
+            "stream": "device_watch-audio",
+            "activity": "media",
+            "segments": ["190000_300"]
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        assert!(!is_live_activity(&passive_audio_media));
+
+        let passive_video = json!({
+            "id": "v1",
+            "stream": "ios_browser",
+            "activity": "video",
+            "segments": ["200000_300"]
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        assert!(!is_live_activity(&passive_video));
+
+        let whole_playback = json!({
+            "id": "p1",
+            "stream": "device_watch-audio",
+            "activity": "social",
+            "playback": true,
+            "segments": ["210000_300"],
+            "story": {"body": "Owner marked this recording as playback."}
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        assert!(!is_live_activity(&whole_playback));
+
+        let synced_photo = json!({
+            "id": "ph1",
+            "stream": "photos",
+            "activity": "media",
+            "segments": ["120000_0"]
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        assert!(is_live_activity(&synced_photo));
+
+        let storied_media = json!({
+            "id": "sm1",
+            "stream": "desk",
+            "activity": "media",
+            "segments": ["140000_240"],
+            "story": {"body": "Attended an afternoon performance."}
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        assert!(is_live_activity(&storied_media));
+    }
+
+    #[test]
+    fn beside_location_helpers_strip_prepositions_and_dedupe() {
+        assert_eq!(
+            strip_location_preposition("at Civic Library"),
+            "Civic Library"
+        );
+        assert_eq!(
+            strip_location_preposition("near Golden, Colorado"),
+            "Golden, Colorado"
+        );
+        assert_eq!(strip_location_preposition("Cedar Park"), "Cedar Park");
+        let mut hints = vec!["Cedar Park".to_owned()];
+        let dup = solstone_core_location::Beside {
+            device: "your iphone".to_owned(),
+            words: "at Cedar Park".to_owned(),
+            place_id: None,
+            point: None,
+        };
+        merge_beside_location_hint(&mut hints, Some(&dup));
+        assert_eq!(hints, vec!["Cedar Park"]);
+        let fresh = solstone_core_location::Beside {
+            device: "your iphone".to_owned(),
+            words: "near Golden, Colorado".to_owned(),
+            place_id: None,
+            point: None,
+        };
+        merge_beside_location_hint(&mut hints, Some(&fresh));
+        assert_eq!(hints, vec!["Cedar Park", "near Golden, Colorado"]);
     }
 }
