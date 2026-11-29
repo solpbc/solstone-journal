@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: move dest label.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "from_facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8b358e45c65a2e8e676f3ad0bdfa7d00a0e0df910bb4c7a35a638aa882237943",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

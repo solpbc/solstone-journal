@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: state single facet.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bdf6d8c5fbf4f3311921a36bedeb3d82f6d00c667bff208126babbb09287d3f7",
+  "max_length": 314,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

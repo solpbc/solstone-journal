@@ -5358,12 +5358,22 @@ async fn move_route(
             );
         }
     };
-    let Some(entity) = body.get("entity").and_then(serde_json::Value::as_str) else {
+    let entity_id = body
+        .get("entity_id")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty());
+    let entity = body
+        .get("entity")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty());
+    if entity_id.is_none() && entity.is_none() {
         return refusal(
             ReasonCode::MissingRequiredField,
             RefusalDetail::Catalog("journal.window.entities.response.detail.entity.is.required"),
         );
-    };
+    }
     let Some(from_facet) = body.get("from_facet").and_then(serde_json::Value::as_str) else {
         return refusal(
             ReasonCode::MissingRequiredField,
@@ -5382,29 +5392,59 @@ async fn move_route(
         .get("merge")
         .and_then(serde_json::Value::as_bool)
         .unwrap_or(false);
+    let leave_detached = body
+        .get("leave_detached")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(false);
+    let reactivate_destination = body
+        .get("reactivate_destination")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(leave_detached);
     let _consent = body
         .get("consent")
         .and_then(serde_json::Value::as_bool)
         .unwrap_or(false);
-    let entity = entity.to_owned();
+    let requested_by_id = entity_id.is_some();
+    let entity_id = entity_id.map(str::to_owned);
+    let entity = entity.map(str::to_owned);
     let from_facet = from_facet.to_owned();
     let to_facet = to_facet.to_owned();
-    let entity_for_response = entity.clone();
+    let entity_for_response = entity
+        .clone()
+        .or_else(|| entity_id.clone())
+        .unwrap_or_default();
     let from_facet_for_response = from_facet.clone();
     let to_facet_for_response = to_facet.clone();
     match solstone_core_serving::seam::run_blocking(move || {
-        solstone_core_facets::move_facet_entity(&root, &entity, &from_facet, &to_facet, merge)
+        solstone_core_facets::move_facet_entity_with_options(
+            &root,
+            &from_facet,
+            &to_facet,
+            solstone_core_facets::FacetEntityMoveOptions {
+                entity_id: entity_id.as_deref(),
+                entity_name: entity.as_deref(),
+                merge,
+                leave_detached,
+                reactivate_destination,
+            },
+        )
     })
     .await
     {
-        Ok(Ok(result)) => Json(json!({
-            "success":true,
-            "entity":entity_for_response,
-            "moved_from":from_facet_for_response,
-            "moved_to":to_facet_for_response,
-            "merged":result.merged,
-        }))
-        .into_response(),
+        Ok(Ok(result)) => {
+            let mut payload = json!({
+                "success":true,
+                "entity":entity_for_response,
+                "moved_from":from_facet_for_response,
+                "moved_to":to_facet_for_response,
+                "merged":result.merged,
+            });
+            if requested_by_id || result.left_detached {
+                payload["entity_id"] = json!(result.entity_dir);
+                payload["left_detached"] = json!(result.left_detached);
+            }
+            Json(payload).into_response()
+        }
         Ok(Err(solstone_core_facets::FacetEntityWriteError::EntityNotFound { .. })) => refusal(
             ReasonCode::EntityOperationFailed,
             RefusalDetail::Catalog(
@@ -5420,6 +5460,14 @@ async fn move_route(
         Ok(Err(error @ solstone_core_facets::FacetEntityWriteError::SameFacet { .. })) => {
             refusal(ReasonCode::InvalidRequestValue, error.to_string())
         }
+        Ok(Err(solstone_core_facets::FacetEntityWriteError::TrustLock(
+            solstone_core_facets::FacetTrustLockError::Lock(
+                solstone_core_entity::LockError::Timeout(_),
+            ),
+        ))) => refusal(
+            ReasonCode::EntityBusy,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.busy"),
+        ),
         // A link folder held by another entity: say where the repair is.
         Ok(Err(
             error @ solstone_core_facets::FacetEntityWriteError::LinkFolders(

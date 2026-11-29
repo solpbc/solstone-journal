@@ -1,0 +1,29 @@
+{
+  "description": "Journal window, settings view. facet clues: card meta listed waiting.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "listed",
+      "type": "string"
+    },
+    {
+      "name": "cap",
+      "type": "string"
+    },
+    {
+      "name": "waiting",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "172cd8af17392333ade4de02ba5fd71cc0d9d672cd2eff0ae613564aafcb404a",
+  "max_length": 104,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

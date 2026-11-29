@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: select all.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c03b123be9357a44621ed064e469bc937208af88bf51c790e6fccebd40e0c7f3",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

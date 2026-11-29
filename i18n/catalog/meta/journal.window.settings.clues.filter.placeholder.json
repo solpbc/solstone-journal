@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: filter placeholder.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d13ae9c11c267ba32eee58872fba81ec2fbac29832a64d98fff5e136c47df6ec",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

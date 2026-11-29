@@ -2118,6 +2118,22 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .entity-card-tick input { width: 1.1rem; height: 1.1rem; margin: 0; }
 .entity-card--picked, .entity-card--picked:hover { background: var(--orange-wash); }
 .entity-card-note { color: var(--ink-soft); font-size: .85em; }
+.facet-clues-bridge {
+  margin: -0.25rem 0 0.85rem;
+  font-size: 0.86em;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+}
+.facet-clues-bridge[hidden] { display: none; }
+.facet-clues-bridge a {
+  color: var(--orange-text-aa);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .trash-set-list { list-style: none; margin: 0 0 12px; padding: 0; font-size: 14px; }
 .trash-set-list li + li { margin-top: 2px; }
 .trash-set-more { color: var(--ink-soft); }
@@ -2341,6 +2357,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         <button type="button" class="btn btn-secondary btn-sm ent-select-btn" id="facet-select-btn" hidden></button>
       </h3>
       <p class="entities-subtitle" id="facet-entities-subtitle">{{journal.window.entities.visible.text.people.places.and.things.you.re}}</p>
+      <p class="facet-clues-bridge" id="facet-clues-bridge" hidden></p>
       <div class="trash-bar ent-pick-bar" id="facet-pick-bar" tabindex="-1" hidden>
         <div class="trash-bar-group" id="facet-pick-idle">
           <label class="trash-all"><input type="checkbox" id="facet-pick-all"> <span id="facet-pick-all-label"></span></label>
@@ -2348,7 +2365,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         </div>
         <div class="trash-bar-group" id="facet-pick-some" hidden>
           <span class="trash-count" id="facet-pick-count"></span>
-          <span class="trash-bar-actions"><button type="button" class="btn btn-secondary btn-sm" id="facet-pick-detach"></button><button type="button" class="btn btn-secondary btn-sm" id="facet-pick-done-some"></button></span>
+          <span class="trash-bar-actions"><button type="button" class="btn btn-secondary btn-sm" id="facet-pick-move" hidden></button><button type="button" class="btn btn-secondary btn-sm" id="facet-pick-detach"></button><button type="button" class="btn btn-secondary btn-sm" id="facet-pick-done-some"></button></span>
         </div>
       </div>
       <div class="entity-cards-container">
@@ -2499,6 +2516,26 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     <div class="modal-footer">
       <button class="btn btn-secondary" data-entities-action="detach-close">{{journal.window.entities.button.label.cancel}}</button>
       <button id="confirmDetachBtn" class="btn btn-primary" data-entities-action="detach-confirm">{{journal.window.entities.button.label.detach}}</button>
+    </div>
+  </div>
+</div>
+
+<div id="facetMoveModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="facetMoveModalHeading"></h3>
+      <button type="button" class="close" aria-label="{{journal.window.entities.accessible.name.close}}" id="facetMoveModalClose">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="facetMoveDestSelect" id="facetMoveDestLabel"></label>
+        <select id="facetMoveDestSelect"></select>
+      </div>
+      <p id="facetMoveEffect" style="font-size: 0.9em; color: var(--ink-soft); margin-top: 0.5em;"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="facetMoveModalCancel">{{journal.window.entities.button.label.cancel}}</button>
+      <button type="button" class="btn btn-primary" id="facetMoveModalConfirm"></button>
     </div>
   </div>
 </div>
@@ -6470,7 +6507,14 @@ function paintFacetPick() {
     byId('facet-pick-all').checked = false;
     byId('facet-pick-all').onchange = selectAllFacetCards;
     byId('facet-pick-count').textContent = C.selected({ n: count });
-    byId('facet-pick-detach').textContent = window.JournalI18n.render('journal.window.entities.button.label.detach');
+    const moveBtn = byId('facet-pick-move');
+    if (moveBtn && typeof openFacetMoveModalForItems === 'function') {
+      const otherActiveFacets = (typeof facetRoster !== 'undefined' ? facetRoster : []).filter(f => f && !f.muted && f.name !== currentFacet);
+      moveBtn.hidden = otherActiveFacets.length === 0;
+      moveBtn.textContent = window.JournalI18n.render('journal.window.settings.clues.select.move');
+      moveBtn.onclick = () => openFacetMoveModalForItems(currentFacet, [...facetPick.items.values()], moveBtn, { fromSelectBar: true });
+    }
+    byId('facet-pick-detach').textContent = window.JournalI18n.render('journal.window.settings.clues.select.keep.out');
     byId('facet-pick-detach').onclick = detachChosenFromFacet;
     for (const id of ['facet-pick-done-idle', 'facet-pick-done-some']) {
       byId(id).textContent = C.done;
@@ -6593,6 +6637,223 @@ async function detachFacetSet(items) {
   window.AppServices.notifications.show(notice);
 }
 // ========== END FACET DETACH SET ==========
+
+// ========== FACET CLUES BRIDGE & BULK MOVE ==========
+let pendingFacetMove = null;
+let facetCluesBridgeSeq = 0;
+
+async function loadFacetCluesBridge(slug) {
+  const el = document.getElementById('facet-clues-bridge');
+  if (!el) return;
+  if (!slug) {
+    el.hidden = true;
+    el.replaceChildren();
+    return;
+  }
+  const seq = ++facetCluesBridgeSeq;
+  try {
+    const resp = await fetch('/app/settings/api/facets/clues', { cache: 'no-store' });
+    if (!resp.ok) throw new Error('clues unavailable');
+    const data = await resp.json();
+    if (seq !== facetCluesBridgeSeq || currentFacet !== slug) return;
+    if (!data || (Number(data.active_facet_count) || 0) < 2 || !Array.isArray(data.facets)) {
+      el.hidden = true;
+      el.replaceChildren();
+      return;
+    }
+    const facet = data.facets.find(f => f && f.name === slug);
+    if (!facet || facet.muted) {
+      el.hidden = true;
+      el.replaceChildren();
+      return;
+    }
+    const title = facet.title || facetTitle(slug);
+    const listedCount = (facet.listed || []).length;
+    const sharedCount = (facet.shared || []).length;
+    let textKey, textArgs, linkKey;
+    if (listedCount > 0) {
+      textKey = 'journal.window.entities.curation.browse.bridge.listed';
+      textArgs = [
+        ['quantity', window.JournalI18n.cardinalQuantity(listedCount)],
+        ['count', String(listedCount)],
+        ['facet_name', String(title)],
+      ];
+      linkKey = 'journal.window.entities.curation.browse.bridge.review';
+    } else if (sharedCount > 0) {
+      textKey = 'journal.window.entities.curation.browse.bridge.shared';
+      textArgs = [['facet_name', String(title)]];
+      linkKey = 'journal.window.entities.curation.browse.bridge.why';
+    } else {
+      textKey = 'journal.window.entities.curation.browse.bridge.empty';
+      textArgs = [['facet_name', String(title)]];
+      linkKey = 'journal.window.entities.curation.browse.bridge.add';
+    }
+    el.replaceChildren();
+    const span = document.createElement('span');
+    span.textContent = window.JournalI18n.render(textKey, textArgs);
+    const link = document.createElement('a');
+    link.href = `/app/settings/facets/${encodeURIComponent(slug)}#clues`;
+    link.textContent = window.JournalI18n.render(linkKey);
+    el.append(span, link);
+    el.hidden = false;
+  } catch (_) {
+    if (seq === facetCluesBridgeSeq) {
+      el.hidden = true;
+      el.replaceChildren();
+    }
+  }
+}
+
+function closeFacetMoveModal() {
+  const modal = document.getElementById('facetMoveModal');
+  if (modal) modal.style.display = 'none';
+  const opener = pendingFacetMove?.opener || null;
+  pendingFacetMove = null;
+  if (opener) holdFocus(true, null, () => opener);
+}
+
+function openFacetMoveModalForItems(fromFacet, items, opener, options = {}) {
+  const destinations = (typeof facetRoster !== 'undefined' ? facetRoster : []).filter(f => f && !f.muted && f.name !== fromFacet);
+  if (!destinations.length || !items.length) return;
+  const modal = document.getElementById('facetMoveModal');
+  const heading = document.getElementById('facetMoveModalHeading');
+  const destLabel = document.getElementById('facetMoveDestLabel');
+  const select = document.getElementById('facetMoveDestSelect');
+  const effect = document.getElementById('facetMoveEffect');
+  const confirmBtn = document.getElementById('facetMoveModalConfirm');
+  const closeBtn = document.getElementById('facetMoveModalClose');
+  const cancelBtn = document.getElementById('facetMoveModalCancel');
+  if (!modal || !heading || !destLabel || !select || !effect || !confirmBtn) return;
+
+  const fromTitle = String(facetTitle(fromFacet));
+  pendingFacetMove = { fromFacet, fromTitle, items, opener: opener || document.activeElement, onDone: options.onDone || null, fromSelectBar: Boolean(options.fromSelectBar) };
+
+  heading.textContent = items.length === 1
+    ? window.JournalI18n.render('journal.window.settings.clues.move.heading.one', [['entity_name', String(items[0].name || '')]])
+    : window.JournalI18n.render('journal.window.settings.clues.move.heading.many', [['count', String(items.length)]]);
+  destLabel.textContent = window.JournalI18n.render('journal.window.settings.clues.move.dest.label', [['from_facet', fromTitle]]);
+
+  select.replaceChildren();
+  destinations.forEach(dest => {
+    const opt = document.createElement('option');
+    opt.value = dest.name;
+    opt.textContent = dest.title || dest.name;
+    select.appendChild(opt);
+  });
+
+  const refreshCopy = () => {
+    const toSlug = select.value;
+    const toTitle = destinations.find(d => d.name === toSlug)?.title || toSlug;
+    const totalNotes = items.reduce((sum, item) => sum + (Number(item.observation_count ?? item.notes) || 0), 0);
+    if (items.length === 1) {
+      effect.textContent = totalNotes > 0
+        ? window.JournalI18n.render('journal.window.settings.clues.move.effect.one.notes', [
+            ['quantity', window.JournalI18n.cardinalQuantity(totalNotes)],
+            ['entity_name', String(items[0].name || '')],
+            ['from_facet', fromTitle],
+            ['to_facet', String(toTitle)],
+            ['count', String(totalNotes)],
+          ])
+        : window.JournalI18n.render('journal.window.settings.clues.move.effect.one.none', [
+            ['entity_name', String(items[0].name || '')],
+            ['from_facet', fromTitle],
+            ['to_facet', String(toTitle)],
+          ]);
+    } else {
+      effect.textContent = totalNotes > 0
+        ? window.JournalI18n.render('journal.window.settings.clues.move.effect.many.notes', [
+            ['quantity', window.JournalI18n.cardinalQuantity(totalNotes)],
+            ['entities', String(items.length)],
+            ['from_facet', fromTitle],
+            ['to_facet', String(toTitle)],
+            ['notes', String(totalNotes)],
+          ])
+        : window.JournalI18n.render('journal.window.settings.clues.move.effect.many.none', [
+            ['entities', String(items.length)],
+            ['from_facet', fromTitle],
+            ['to_facet', String(toTitle)],
+          ]);
+    }
+    confirmBtn.textContent = window.JournalI18n.render('journal.window.settings.clues.move.submit', [['to_facet', String(toTitle)]]);
+  };
+
+  select.onchange = refreshCopy;
+  refreshCopy();
+  if (closeBtn) closeBtn.onclick = closeFacetMoveModal;
+  if (cancelBtn) cancelBtn.onclick = closeFacetMoveModal;
+  confirmBtn.onclick = () => {
+    const state = pendingFacetMove;
+    const toFacet = select.value;
+    if (!state || !toFacet) return;
+    closeFacetMoveModal();
+    void executeFacetMove(state, toFacet);
+  };
+  modal.style.display = 'flex';
+}
+
+async function executeFacetMove(state, toFacet) {
+  const { fromFacet, fromTitle, items, onDone, fromSelectBar } = state;
+  const toTitle = String(facetTitle(toFacet));
+  const failed = [];
+  for (const item of items) {
+    try {
+      const resp = await fetch('/app/entities/api/move', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entity_id: item.id || item.entity_id,
+          entity: item.name,
+          from_facet: fromFacet,
+          to_facet: toFacet,
+          merge: true,
+          leave_detached: true,
+        }),
+      });
+      if (!resp.ok) failed.push(item);
+    } catch (_) {
+      failed.push(item);
+    }
+  }
+  const done = items.length - failed.length;
+  if (fromSelectBar && currentFacet === fromFacet) {
+    const failNote = window.JournalI18n.render('journal.window.entities.response.detail.entity.move.failed');
+    facetPick.on = failed.length > 0;
+    facetPick.items = new Map(failed.map(entity => [entity.id, entity]));
+    facetPick.notes = new Map(failed.map(entity => [entity.id, failNote]));
+  }
+  if (typeof onDone === 'function') {
+    await onDone({ done, failed, toFacet, toTitle });
+  } else {
+    await refreshEntitiesAfterMutation();
+    void loadFacetCluesBridge(currentFacet);
+  }
+  const title = failed.length > 0
+    ? window.JournalI18n.render('journal.window.settings.clues.banner.partial', [
+        ['done', String(done)],
+        ['total', String(items.length)],
+        ['facet_name', fromTitle],
+        ['failed', String(failed.length)],
+      ])
+    : items.length === 1
+      ? window.JournalI18n.render('journal.window.settings.clues.banner.moved.one', [
+          ['entity_name', String(items[0].name || '')],
+          ['to_facet', toTitle],
+          ['from_facet', fromTitle],
+        ])
+      : window.JournalI18n.render('journal.window.settings.clues.banner.moved.many', [
+          ['count', String(items.length)],
+          ['to_facet', toTitle],
+          ['from_facet', fromTitle],
+        ]);
+  window.AppServices?.notifications?.show({
+    app: 'entities',
+    icon: failed.length ? 'triangle-alert' : 'arrow-right',
+    title,
+    dismissible: true,
+    autoDismiss: failed.length ? undefined : 8000,
+  });
+}
+// ========== END FACET CLUES BRIDGE & BULK MOVE ==========
 
 function renderDetailView(entity, observations, detailData) {
   const isDetached = entity.detached === true;
@@ -7140,6 +7401,10 @@ async function initEntities() {
       if (detachConfirmModal.style.display === 'flex') {
         closeDetachConfirmModal();
       }
+      const facetMoveModal = document.getElementById('facetMoveModal');
+      if (facetMoveModal && facetMoveModal.style.display === 'flex') {
+        closeFacetMoveModal();
+      }
     }
   });
 
@@ -7148,6 +7413,10 @@ async function initEntities() {
     const detachConfirmModal = document.getElementById('detachConfirmModal');
     if (event.target == detachConfirmModal) {
       closeDetachConfirmModal();
+    }
+    const facetMoveModal = document.getElementById('facetMoveModal');
+    if (facetMoveModal && event.target == facetMoveModal) {
+      closeFacetMoveModal();
     }
   });
   entitiesInitialized = true;
@@ -7303,6 +7572,9 @@ function renderEntities(searchTerm = '') {
   const cardInput = document.getElementById('entity-card-search');
   renderEntityCards(cardInput ? cardInput.value.trim() : '');
   renderDetectedTable(searchTerm);
+  if (currentFacet && typeof loadFacetCluesBridge === 'function') {
+    void loadFacetCluesBridge(currentFacet);
+  }
 }
 
 /// Owner-facing counts on this surface reach five digits, so they carry the

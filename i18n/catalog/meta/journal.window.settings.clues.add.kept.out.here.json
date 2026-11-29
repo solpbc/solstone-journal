@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: add kept out here.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "43b9008df3e573c76c7f8e2ae3f3b907b0a0bb34a5b6f9406bfe6803aa7dcd56",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

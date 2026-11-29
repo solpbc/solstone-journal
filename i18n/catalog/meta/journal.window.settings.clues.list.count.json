@@ -1,0 +1,25 @@
+{
+  "description": "Journal window, settings view. facet clues: list count.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "listed",
+      "type": "string"
+    },
+    {
+      "name": "cap",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "de51c3bc69784bfe77cab0bf1827f9d4aeab7f5832cf378e3abc4f637f72c91e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "description": "Journal window, settings view. facet clues: move effect one notes.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "entity_name",
+      "type": "string"
+    },
+    {
+      "name": "from_facet",
+      "type": "string"
+    },
+    {
+      "name": "to_facet",
+      "type": "string"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "cf11a75a760d23bd68a52629d173684622c13ca3448fe68683c841df81ce2160",
+  "max_length": 268,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

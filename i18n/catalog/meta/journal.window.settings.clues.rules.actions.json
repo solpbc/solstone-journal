@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: rules actions.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "df5009f7e8a6f77187317f3856ca095a8bd6ee7d1dc7304ebd3a77ff563d2daa",
+  "max_length": 560,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

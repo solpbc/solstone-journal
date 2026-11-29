@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: row only here none.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e046ec3932605843e77e74388ce2689c36a8a85895103804a4febf73e9857359",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

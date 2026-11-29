@@ -1,0 +1,29 @@
+{
+  "description": "Journal window, settings view. facet clues: move effect one none.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    },
+    {
+      "name": "to_facet",
+      "type": "string"
+    },
+    {
+      "name": "from_facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9786a0ec02052248fc0c71834722db9c087a010ef1d1550f6df94a8814c5ed94",
+  "max_length": 184,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

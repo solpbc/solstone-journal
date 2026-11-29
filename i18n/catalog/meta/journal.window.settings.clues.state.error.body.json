@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: state error body.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "87b7a759ee123195bab5898a5b6a69325bb5315265de6e63426db79db41ec0cf",
+  "max_length": 116,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

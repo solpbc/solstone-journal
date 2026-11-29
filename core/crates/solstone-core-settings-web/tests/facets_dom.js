@@ -1790,6 +1790,163 @@ async function testCase(name, fn) {
     assert.strictEqual(zeroNote.hidden, true);
   });
 
+  await testCase('facet clues sub-tab, clues workbench, ripple simulation, move and keep-out', async () => {
+    const h = createHarness();
+    const cluesPayload = {
+      cap: 20,
+      active_facet_count: 2,
+      facets: [
+        {
+          name: 'work-life',
+          title: 'Work Life',
+          description: 'Engineering and team projects',
+          color: '#3b82f6',
+          emoji: '',
+          icon: '',
+          icon_svg: null,
+          muted: false,
+          attached_count: 2,
+          has_principal: true,
+          listed: [
+            {
+              entity_id: 'alice',
+              name: 'Alice',
+              entity_type: 'Person',
+              notes: 5,
+              latest_observed_at: 2000,
+              total_notes: 7,
+              other_facets: [{ facet: 'zeta-project', title: 'Zeta Project', notes: 2 }],
+            },
+          ],
+          waiting: [],
+          shared: [
+            {
+              entity_id: 'shared-tool',
+              name: 'Shared Tool',
+              entity_type: 'Tool',
+              notes: 1,
+              latest_observed_at: 1000,
+              total_notes: 2,
+              other_facets: [{ facet: 'zeta-project', title: 'Zeta Project', notes: 1 }],
+              winner_facet: null,
+              winner_title: null,
+              winner_notes: null,
+              winner_in_top_20: false,
+            },
+          ],
+        },
+        {
+          name: 'zeta-project',
+          title: 'Zeta Project',
+          description: '',
+          color: '#22c55e',
+          emoji: '',
+          icon: '',
+          icon_svg: null,
+          muted: false,
+          attached_count: 2,
+          has_principal: false,
+          listed: [],
+          waiting: [],
+          shared: [
+            {
+              entity_id: 'alice',
+              name: 'Alice',
+              entity_type: 'Person',
+              notes: 2,
+              latest_observed_at: 2000,
+              total_notes: 7,
+              other_facets: [{ facet: 'work-life', title: 'Work Life', notes: 5 }],
+              winner_facet: 'work-life',
+              winner_title: 'Work Life',
+              winner_notes: 5,
+              winner_in_top_20: true,
+            },
+            {
+              entity_id: 'shared-tool',
+              name: 'Shared Tool',
+              entity_type: 'Tool',
+              notes: 1,
+              latest_observed_at: 1000,
+              total_notes: 2,
+              other_facets: [{ facet: 'work-life', title: 'Work Life', notes: 1 }],
+              winner_facet: null,
+              winner_title: null,
+              winner_notes: null,
+              winner_in_top_20: false,
+            },
+          ],
+        },
+      ],
+      muted_facets: [],
+    };
+    const origFetch = h.context.fetch;
+    const writes = [];
+    h.context.fetch = async (url, options = {}) => {
+      const target = String(url);
+      const method = String(options.method || 'GET').toUpperCase();
+      if (method === 'GET' && target === '/app/settings/api/facets/clues') {
+        return response(cluesPayload);
+      }
+      if (method === 'POST' && target === '/app/entities/api/move') {
+        writes.push({ method, url: target, body: JSON.parse(options.body) });
+        return response({ success: true, entity_id: 'alice', left_detached: true });
+      }
+      if (method === 'DELETE' && target.startsWith('/app/entities/api/work-life/entity/')) {
+        writes.push({ method, url: target });
+        return response({ success: true });
+      }
+      return origFetch(url, options);
+    };
+
+    // 1. Sub-tab appears on Settings > Facets with 2+ active facets and renders overview cards.
+    await run(h, 'loadFacetsList()');
+    assert.strictEqual(h.document.getElementById('facetsSubtabs').hidden, false);
+    await click(h.document.getElementById('facetsSubtabClues'));
+    assert.strictEqual(h.document.getElementById('facetsPanelClues').hidden, false);
+    assert.strictEqual(h.document.querySelectorAll('#facetsPanelClues .clues-overview-card').length, 2);
+
+    // 2. Ripple simulation predicts Alice entering Zeta Project when kept out of Work Life.
+    const sim = await run(h, `simulateCluesRosterAction(facetCluesRoster, { kind: 'keep_out', fromFacet: 'work-life', items: [{ entity_id: 'alice', name: 'Alice', notes: 5 }] })`);
+    assert.deepStrictEqual(Array.from(sim.leavesSourceTop20), ['Alice']);
+    assert.strictEqual(sim.neighborChanges.length, 1);
+    assert.strictEqual(sim.neighborChanges[0].facet, 'zeta-project');
+    assert.strictEqual(sim.neighborChanges[0].enteredTop20[0].entity_id, 'alice');
+
+    // 3. Facet detail #clues deep-link opens the clues tab and renders listed + shared rows.
+    h.window.location.pathname = '/app/settings/facets/work-life';
+    h.window.location.hash = '#clues';
+    h.window.location.href = '/app/settings/facets/work-life#clues';
+    await run(h, 'initSettingsWorkspace()');
+    await settle();
+    assert.strictEqual(h.document.getElementById('facetDetailTabClues').getAttribute('aria-selected'), 'true');
+    assert.strictEqual(h.document.getElementById('facetDetailClues').hidden, false);
+    assert.strictEqual(h.document.querySelectorAll('#facetCluesListed .clues-row').length, 1);
+    assert.strictEqual(h.document.querySelectorAll('#facetCluesShared .clues-row').length, 1);
+
+    // 4. Move modal submits leave_detached: true and merge: true via /app/entities/api/move.
+    await run(h, `openFacetCluesMoveModal('work-life', [facetCluesRoster.facets[0].listed[0]], null)`);
+    assert.strictEqual(h.document.getElementById('facetCluesMoveModal').style.display, 'block');
+    await click(h.document.getElementById('facetCluesMoveConfirm'));
+    await settle();
+    assert.strictEqual(writes.length, 1);
+    assert.strictEqual(writes[0].url, '/app/entities/api/move');
+    assert.strictEqual(writes[0].body.entity_id, 'alice');
+    assert.strictEqual(writes[0].body.from_facet, 'work-life');
+    assert.strictEqual(writes[0].body.to_facet, 'zeta-project');
+    assert.strictEqual(writes[0].body.leave_detached, true);
+    assert.strictEqual(writes[0].body.merge, true);
+
+    // 5. Keep-Out modal shows move-notes rescue when notes > 0 and submits DELETE on confirm.
+    await run(h, `openFacetCluesKeepOutModal('work-life', [facetCluesRoster.facets[0].listed[0]], null)`);
+    assert.strictEqual(h.document.getElementById('facetCluesKeepOutRescue').hidden, false);
+    await click(h.document.getElementById('facetCluesKeepOutConfirm'));
+    await settle();
+    assert.strictEqual(writes.length, 2);
+    assert.strictEqual(writes[1].method, 'DELETE');
+    assert.strictEqual(writes[1].url, '/app/entities/api/work-life/entity/alice');
+  });
+
   // Settings on the view contract, through the real contract, store and router.
   cases += await require('./settings_contract_dom.js')(crateDir);
 

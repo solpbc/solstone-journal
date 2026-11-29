@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: keepout rescue prompt.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2b97625f9fd62956dd4f96197299c9d1391f9346fb80c9a9185860e99a1f5037",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

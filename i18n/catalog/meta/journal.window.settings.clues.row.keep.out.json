@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: row keep out.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "33e0522f2f4ae4e0376b947f953e17330d80001ab71226cb1672562110bde5b0",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

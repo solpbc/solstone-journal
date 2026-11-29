@@ -1,0 +1,29 @@
+{
+  "description": "Journal window, settings view. facet clues: banner moved many.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "to_facet",
+      "type": "string"
+    },
+    {
+      "name": "from_facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dd18a3792511b411f941b9facb98732f904d451dd7e136b169ea0641f9378559",
+  "max_length": 154,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

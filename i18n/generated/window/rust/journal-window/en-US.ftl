@@ -4800,6 +4800,21 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e726574727
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e73656e74656e6365 = sentence { "{id}" }
 
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e616464 = add clues
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e656d707479 = no names in { $facet_name } yet.
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e6c6973746564 = { $i18nCategory ->
+    [one] 1 of these names is a clue that helps place moments in { $facet_name }.
+   *[other] { $count } of these names are clues that help place moments in { $facet_name }.
+}
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e726576696577 = review clues
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e736861726564 = no names from { $facet_name } are used as clues yet.
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e776879 = see why
+
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e616c6c2e6974656d732e676f6e65 = { $i18nCategory ->
     [one] it's no longer listed here.
    *[other] they're no longer listed here.
@@ -15461,6 +15476,295 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e627574746f6e2e6c6162656c2e75736
 m6a6f75726e616c2e77696e646f772e73657474696e67732e627574746f6e2e6c6162656c2e7573652e656d6f6a692e696e7374656164 = use emoji instead
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e627574746f6e2e6c6162656c2e766973696f6e = vision
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e6164642e6261636b = add back
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e616c72656164792e68657265 = already in { $facet_name }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e616c736f2e616464 = also add to { $facet_name }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e627574746f6e = + add name
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e637265617465 = add "{ $name }" to { $facet_name }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e68696e74 = a name that belongs only to { $facet_name } is eligible as a clue right away, even with no notes yet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e696e2e6f746865722e6e6f746573 = { $i18nCategory ->
+    [one] { $name } is currently in { $other_facet } (1 note).
+   *[other] { $name } is currently in { $other_facet } ({ $count } notes).
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e696e2e6f746865722e706c61696e = { $name } is currently in { $other_facet }.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e6b6570742e6f75742e68657265 = kept out of { $facet_name }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e6d6f76652e68657265 = move here
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e706c616365686f6c646572 = search existing names or type a new one
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e747970652e6c6162656c = kind
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e616464 = add clues
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e656d707479 = no names are attached to this facet yet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e6c6973746564 = { $i18nCategory ->
+    [one] your journal reads this description and 1 name from this facet as a clue when placing moments.
+   *[other] your journal reads this description and { $count } names from this facet as clues when placing moments.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e726576696577 = review clues
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e736861726564 = { $i18nCategory ->
+    [one] no names from this facet are used as clues yet because its shared name doesn't hold more than half its notes here across active facets.
+   *[other] no names from this facet are used as clues yet because its shared names don't hold more than half their notes here across active facets.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e776879 = see why
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6164646564 = added { $entity_name } to { $facet_name }.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6469736d697373 = dismiss
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6b6570742e6f75742e6d616e79 = kept { $count } names out of { $facet_name }.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6b6570742e6f75742e6f6e65 = kept { $entity_name } out of { $facet_name }.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6d6f7665642e6d616e79 = moved { $count } names to { $to_facet } and kept them out of { $from_facet }.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6d6f7665642e6f6e65 = moved { $entity_name } to { $to_facet } and kept it out of { $from_facet }.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6d6f7665642e7570 = { $i18nCategory ->
+    [one] 1 moved up into the top { $cap }.
+   *[other] { $count } moved up into the top { $cap }.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6e65696768626f72 = { $i18nCategory ->
+    [one] 1 name now appears in { $other_facet }'s clues.
+   *[other] { $count } names now appear in { $other_facet }'s clues.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e7061727469616c = updated { $done } of { $total } in { $facet_name }. { $failed } couldn't be changed and stayed selected so you can try again.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e726576696577 = review { $facet_name }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6164642e64657363 = add description
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e656469742e64657363 = edit description
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d616e616765 = review clues
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6574612e656d707479 = no names yet
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6574612e6c6973746564 = { $i18nCategory ->
+    [one] 1 of { $cap } clues
+   *[other] { $listed } of { $cap } clues
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6574612e6c69737465642e77616974696e67 = { $listed } of { $cap } clues · { $waiting } waiting
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6574612e6e6f6e652e736861726564 = 0 of { $cap } clues · { $shared } shared
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e73686966742e6164646564 = +{ $count } now listed
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e64657461696c2e646573632e65646974 = edit
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e64657461696c2e646573632e656d707479 = no description set. add one to help your journal tell "{ $facet_name }" apart from your other facets.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e64657461696c2e646573632e6c6162656c = description read with these clues
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e64657461696c2e68656164696e67 = clues
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e64657461696c2e696e74726f = when your journal places moments into facets, it reads this facet's description and up to 20 names below. add names that belong in { $facet_name }, move misplaced ones to the right facet, or keep out anything that doesn't belong here.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e66696c7465722e706c616365686f6c646572 = filter names in { $facet_name }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6d616e792e6e6f6e65 = they stay in your journal, and your journal won't add them back to { $facet_name } on its own. you can add any name back later from its entity page.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6d616e792e6e6f746573 = { $i18nCategory ->
+    [one] they stay in your journal, and your journal won't add them back to { $facet_name } on its own. their 1 { $facet_name } note won't appear in { $facet_name } or its clues, and stays saved if you add them back later.
+   *[other] they stay in your journal, and your journal won't add them back to { $facet_name } on its own. their { $notes } { $facet_name } notes won't appear in { $facet_name } or its clues, and stay saved if you add them back later.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6f6e652e6e6f6e65 = { $entity_name } stays in your journal, and your journal won't add it back to { $facet_name } on its own. you can add it back anytime from its entity page.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6f6e652e6e6f746573 = { $i18nCategory ->
+    [one] { $entity_name } stays in your journal, and your journal won't add it back to { $facet_name } on its own. its 1 { $facet_name } note won't appear in { $facet_name } or its clues, and stays saved if you add it back later.
+   *[other] { $entity_name } stays in your journal, and your journal won't add it back to { $facet_name } on its own. its { $count } { $facet_name } notes won't appear in { $facet_name } or its clues, and stay saved if you add it back later.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e68656164696e672e6d616e79 = keep { $count } names out of { $facet_name }?
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e68656164696e672e6f6e65 = keep { $entity_name } out of { $facet_name }?
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e7265736375652e627574746f6e = move notes to another facet
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e7265736375652e70726f6d7074 = want to keep those notes in another facet instead?
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e7375626d6974 = keep out of { $facet_name }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6c6973742e636f756e74 = { $listed } of { $cap }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6c6973742e68656164696e67 = names used as clues
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6c6973742e737562 = when these come up in your day, they help place moments in { $facet_name }.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e646573742e6c6162656c = move from { $from_facet } to
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e6566666563742e6d616e792e6e6f6e65 = moves { $entities } names into { $to_facet } and keeps them out of { $from_facet } going forward.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e6566666563742e6d616e792e6e6f746573 = { $i18nCategory ->
+    [one] moves { $entities } names and their 1 { $from_facet } note into { $to_facet }, and keeps them out of { $from_facet } going forward.
+   *[other] moves { $entities } names and their { $notes } { $from_facet } notes into { $to_facet }, and keeps them out of { $from_facet } going forward.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e6566666563742e6f6e652e6e6f6e65 = moves { $entity_name } into { $to_facet } and keeps it out of { $from_facet } going forward.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e6566666563742e6f6e652e6e6f746573 = { $i18nCategory ->
+    [one] moves { $entity_name } and its 1 { $from_facet } note into { $to_facet }, and keeps it out of { $from_facet } going forward.
+   *[other] moves { $entity_name } and its { $count } { $from_facet } notes into { $to_facet }, and keeps it out of { $from_facet } going forward.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e68656164696e672e6d616e79 = move { $count } names to another facet
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e68656164696e672e6f6e65 = move { $entity_name } to another facet
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e7375626d6974 = move to { $to_facet }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6f766572766965772e68656164696e67 = how your journal tells your facets apart
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6f766572766965772e696e74726f = when your journal places moments into facets, it reads each active facet's description and up to 20 names that belong mostly to that facet. names split across facets without a clear home are left out so shared tools and people don't pull moments into the wrong facet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6f776e65722e666f6f746e6f7465 = your own name is never listed here because it doesn't help tell one facet from another.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e656e746572732e6d616e79 = enters { $other_facet }'s top { $cap }: { $names }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e656e746572732e6f6e65 = enters { $other_facet }'s top { $cap }: { $name } ({ $reason })
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e68656164696e67 = what changes in your clues
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e68696e742e6d616e79 = if any of these don't belong in { $other_facet }, you can review { $other_facet } right after.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e68696e742e6f6e65 = if it doesn't belong in { $other_facet }, you can review { $other_facet } right after.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e6c6561766573 = leaves { $facet_name }'s top { $cap }: { $names }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e6d6f7665732e7570 = moves up into { $facet_name }'s top { $cap }: { $names }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e6e6f6e65 = no facet's top { $cap } clues change.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6d616a6f72697479 = { $other_facet } will hold { $other_notes } of its { $remaining_total } notes in remaining active facets
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6f6e6c792e6661636574 = { $other_facet } will be its only remaining active facet
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6f6e6c792e6e6f7465 = { $other_facet } will hold its only note in remaining active facets
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e77616974696e67 = enters { $other_facet }'s waiting list (behind #{ $cap }): { $names }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e686964652e73706c6974 = hide split
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e6b6565702e6f7574 = keep out
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e6d616a6f726974792e6e6f746573 = { $i18nCategory ->
+    [one] { $here } of 1 note here
+   *[other] { $here } of { $total } notes here
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e6d6f7665 = move
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e6f6e6c792e686572652e6e6f6e65 = only here · no notes yet
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e6f6e6c792e686572652e6e6f746573 = { $i18nCategory ->
+    [one] only here · 1 note
+   *[other] only here · { $count } notes
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e7365652e73706c6974 = see split
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e616374696f6e73 = moving or keeping a name out: moving a name brings its notes from this facet into the facet you pick and keeps it out of this one. keeping a name out removes it from this facet and its clues without deleting its history, and stops your journal from adding it back here on its own.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e6578636c75646564 = never listed: your own name, hidden names, names you kept out of a facet, and muted facets. muted facets don't count toward shared note totals either.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e6d756c7469 = in more than one active facet: listed only under a facet that holds more than half of its saved notes across your active facets. ties and shared names with no notes yet stay out of every facet's clues.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e6d757465 = done with a facet for new days? muting it keeps its history intact, stops new moments from being placed there, and stops its notes from holding back shared names in your other active facets.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e6f72646572 = order: most saved notes in that facet first, then most recent note, then name. only the first 20 are listed; the rest are only counted.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e73696e676c65 = only in one active facet: always eligible, even with no notes yet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e74726967676572 = how your journal picks these 20 clues
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656374696f6e2e64657363 = facets keep parts of your life separate. your journal places each day's moments in your active facets using each facet's description and up to 20 names used as clues.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e616c6c = select all shown
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e627574746f6e = select
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e636f756e74 = { $i18nCategory ->
+    [one] 1 selected
+   *[other] { $count } selected
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e646f6e65 = done
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e6b6565702e6f7574 = keep out
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e6d6f7665 = move to…
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e6c69737465642e696e = { $i18nCategory ->
+    [one] clue for { $other_facet } ({ $other_notes } of 1 note there · { $here } here)
+   *[other] clue for { $other_facet } ({ $other_notes } of { $total } notes there · { $here } here)
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e6e6f6e65 = shared with { $facets } · no notes yet
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e6f70656e = open { $other_facet }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e73756d6d617279 = { $i18nCategory ->
+    [one] 1 name in { $facet_name }, not used as a clue here
+   *[other] { $count } names in { $facet_name }, not used as clues here
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e74696564 = shared across { $facets } · not used as a clue anywhere
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e77616974696e672e696e = { $i18nCategory ->
+    [one] waiting behind #{ $cap } in { $other_facet } ({ $other_notes } of 1 note there · { $here } here)
+   *[other] waiting behind #{ $cap } in { $other_facet } ({ $other_notes } of { $total } notes there · { $here } here)
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e656d707479 = no names in { $facet_name } yet. add key people, projects, or tools above to guide this facet right away, or let your journal add them as they come up in your days.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e6572726f722e626f6479 = couldn't load the clues list from your journal. try again.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e6572726f722e68656164696e67 = couldn't load clues
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e6c6f6164696e67 = reading the names your journal uses as clues…
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e6d75746564 = { $facet_name } is muted. your journal doesn't place new moments in muted facets or count their notes when picking clues for other facets. unmute it above to make it active again.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e6e6f2e6d61746368 = no names match "{ $query }".
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e7265747279 = try again
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e7368617265642e6f6e6c79 = no names are used as clues here yet. the shared names in { $facet_name } don't hold more than half their notes here across active facets. add a name unique to { $facet_name }, or move misplaced ones here from other facets.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e73696e676c652e6661636574 = you only have one active facet right now. if you add another facet, your journal will read each one's description and up to 20 clue names to tell them apart.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7461622e636c756573 = clues
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7461622e74656c6c696e672e6170617274 = telling facets apart
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7461622e796f75722e666163657473 = your facets
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e77616974696e672e6e657874 = next up if you clear space above: { $names }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e77616974696e672e6e6f7465 = your journal only reads the first { $cap } names as clues. moving or keeping out misplaced names here keeps unwanted ones from moving up when you clean up the top { $cap }.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e77616974696e672e73756d6d617279 = { $i18nCategory ->
+    [one] and 1 more waiting behind #{ $cap }
+   *[other] and { $count } more waiting behind #{ $cap }
+}
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e6669672e64657461696c2e616c736f2e72656d6f76696e672e6572617365642e7468696e67732e66726f6d2e6261636b757073 = also removing erased things from backups is on or off
 

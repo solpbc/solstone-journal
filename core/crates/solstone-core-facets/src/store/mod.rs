@@ -116,7 +116,10 @@ pub use facet_entities::{
     prepare_review_promotion, publish_review_aliases, publish_review_attachment,
     review_promotion_snapshot, update_facet_entity_description, update_facet_entity_identity,
 };
-pub use facet_entity_move::{FacetEntityMoveResult, move_facet_entity};
+pub use facet_entity_move::{
+    FacetEntityMoveOptions, FacetEntityMoveResult, move_facet_entity,
+    move_facet_entity_with_options,
+};
 pub use facet_id::{
     BackfillReport, allocate_facet_id, allocate_facet_id_locked, assign_new_facet_id,
     assign_new_facet_id_locked, backfill_facet_ids, ensure_daily_facet_id, is_well_formed_facet_id,

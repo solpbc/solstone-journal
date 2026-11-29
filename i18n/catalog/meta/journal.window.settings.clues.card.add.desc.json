@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: card add desc.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "21c740c46e53e02fd96fa559458e41d33f33c97293cf978337b08766d89f966e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

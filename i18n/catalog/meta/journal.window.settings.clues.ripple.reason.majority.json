@@ -1,0 +1,29 @@
+{
+  "description": "Journal window, settings view. facet clues: ripple reason majority.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "other_facet",
+      "type": "string"
+    },
+    {
+      "name": "other_notes",
+      "type": "string"
+    },
+    {
+      "name": "remaining_total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e5c25e742f1d28b1094473a3c6556b5e2db0922ed6358d8267f359f0dec5e474",
+  "max_length": 208,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

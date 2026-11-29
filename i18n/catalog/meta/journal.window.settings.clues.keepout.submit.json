@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: keepout submit.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e26afc19728aa43d902c91434f86981217f853d0d8fac02d640e76ecd4140b14",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

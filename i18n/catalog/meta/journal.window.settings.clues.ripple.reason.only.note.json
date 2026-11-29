@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: ripple reason only note.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "other_facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3df0e3ee2279a1394933f29ad6abca4a73a34702d38fcbde3dc4f8710d1e92ee",
+  "max_length": 134,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

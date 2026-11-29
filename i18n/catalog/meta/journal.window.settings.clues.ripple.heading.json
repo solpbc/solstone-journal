@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: ripple heading.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6067371e4baa681a59c717963ffee484eba99f81de2c6041a73acaf9631fab48",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -38119,6 +38119,121 @@
       "selector": null
     },
     {
+      "id": "journal.window.entities.curation.browse.bridge.add",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e616464",
+      "namespace": "journal.window.entities.curation.browse.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.curation.browse.bridge.empty",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e656d707479",
+      "namespace": "journal.window.entities.curation.browse.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.curation.browse.bridge.listed",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e6c6973746564",
+      "namespace": "journal.window.entities.curation.browse.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.entities.curation.browse.bridge.review",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e726576696577",
+      "namespace": "journal.window.entities.curation.browse.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.curation.browse.bridge.shared",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e736861726564",
+      "namespace": "journal.window.entities.curation.browse.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.curation.browse.bridge.why",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e62726f7773652e6272696467652e776879",
+      "namespace": "journal.window.entities.curation.browse.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.entities.delete.all.items.gone",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e616c6c2e6974656d732e676f6e65",
       "namespace": "journal.window.entities.delete.all.items",
@@ -130352,6 +130467,2603 @@
       "arguments": [],
       "protected_slots": [],
       "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.add.add.back",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e6164642e6261636b",
+      "namespace": "journal.window.settings.clues.add.add",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.add.already.here",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e616c72656164792e68657265",
+      "namespace": "journal.window.settings.clues.add.already",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.add.also.add",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e616c736f2e616464",
+      "namespace": "journal.window.settings.clues.add.also",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.add.button",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e627574746f6e",
+      "namespace": "journal.window.settings.clues.add",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.add.create",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e637265617465",
+      "namespace": "journal.window.settings.clues.add",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.add.hint",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e68696e74",
+      "namespace": "journal.window.settings.clues.add",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.add.in.other.notes",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e696e2e6f746865722e6e6f746573",
+      "namespace": "journal.window.settings.clues.add.in.other",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.add.in.other.plain",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e696e2e6f746865722e706c61696e",
+      "namespace": "journal.window.settings.clues.add.in.other",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.add.kept.out.here",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e6b6570742e6f75742e68657265",
+      "namespace": "journal.window.settings.clues.add.kept.out",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.add.move.here",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e6d6f76652e68657265",
+      "namespace": "journal.window.settings.clues.add.move",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.add.placeholder",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e706c616365686f6c646572",
+      "namespace": "journal.window.settings.clues.add",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.add.type.label",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6164642e747970652e6c6162656c",
+      "namespace": "journal.window.settings.clues.add.type",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.appearance.bridge.add",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e616464",
+      "namespace": "journal.window.settings.clues.appearance.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.appearance.bridge.empty",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e656d707479",
+      "namespace": "journal.window.settings.clues.appearance.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.appearance.bridge.listed",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e6c6973746564",
+      "namespace": "journal.window.settings.clues.appearance.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.appearance.bridge.review",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e726576696577",
+      "namespace": "journal.window.settings.clues.appearance.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.appearance.bridge.shared",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e736861726564",
+      "namespace": "journal.window.settings.clues.appearance.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.appearance.bridge.why",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e617070656172616e63652e6272696467652e776879",
+      "namespace": "journal.window.settings.clues.appearance.bridge",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.banner.added",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6164646564",
+      "namespace": "journal.window.settings.clues.banner",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "entity_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.banner.dismiss",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6469736d697373",
+      "namespace": "journal.window.settings.clues.banner",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.banner.kept.out.many",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6b6570742e6f75742e6d616e79",
+      "namespace": "journal.window.settings.clues.banner.kept.out",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.banner.kept.out.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6b6570742e6f75742e6f6e65",
+      "namespace": "journal.window.settings.clues.banner.kept.out",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "entity_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.banner.moved.many",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6d6f7665642e6d616e79",
+      "namespace": "journal.window.settings.clues.banner.moved",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "to_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "from_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.banner.moved.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6d6f7665642e6f6e65",
+      "namespace": "journal.window.settings.clues.banner.moved",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "entity_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "to_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "from_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.banner.moved.up",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6d6f7665642e7570",
+      "namespace": "journal.window.settings.clues.banner.moved",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.banner.neighbor",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6e65696768626f72",
+      "namespace": "journal.window.settings.clues.banner",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.banner.partial",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e7061727469616c",
+      "namespace": "journal.window.settings.clues.banner",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "done",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "failed",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.banner.review",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e726576696577",
+      "namespace": "journal.window.settings.clues.banner",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.card.add.desc",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6164642e64657363",
+      "namespace": "journal.window.settings.clues.card.add",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.card.edit.desc",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e656469742e64657363",
+      "namespace": "journal.window.settings.clues.card.edit",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.card.manage",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d616e616765",
+      "namespace": "journal.window.settings.clues.card",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.card.meta.empty",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6574612e656d707479",
+      "namespace": "journal.window.settings.clues.card.meta",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.card.meta.listed",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6574612e6c6973746564",
+      "namespace": "journal.window.settings.clues.card.meta",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "listed",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.card.meta.listed.waiting",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6574612e6c69737465642e77616974696e67",
+      "namespace": "journal.window.settings.clues.card.meta.listed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "listed",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "waiting",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.card.meta.none.shared",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6574612e6e6f6e652e736861726564",
+      "namespace": "journal.window.settings.clues.card.meta.none",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "shared",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.card.shift.added",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e73686966742e6164646564",
+      "namespace": "journal.window.settings.clues.card.shift",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.detail.desc.edit",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e64657461696c2e646573632e65646974",
+      "namespace": "journal.window.settings.clues.detail.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.detail.desc.empty",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e64657461696c2e646573632e656d707479",
+      "namespace": "journal.window.settings.clues.detail.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.detail.desc.label",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e64657461696c2e646573632e6c6162656c",
+      "namespace": "journal.window.settings.clues.detail.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.detail.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e64657461696c2e68656164696e67",
+      "namespace": "journal.window.settings.clues.detail",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.detail.intro",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e64657461696c2e696e74726f",
+      "namespace": "journal.window.settings.clues.detail",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.filter.placeholder",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e66696c7465722e706c616365686f6c646572",
+      "namespace": "journal.window.settings.clues.filter",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.keepout.body.many.none",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6d616e792e6e6f6e65",
+      "namespace": "journal.window.settings.clues.keepout.body.many",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.keepout.body.many.notes",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6d616e792e6e6f746573",
+      "namespace": "journal.window.settings.clues.keepout.body.many",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.keepout.body.one.none",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6f6e652e6e6f6e65",
+      "namespace": "journal.window.settings.clues.keepout.body.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "entity_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.keepout.body.one.notes",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6f6e652e6e6f746573",
+      "namespace": "journal.window.settings.clues.keepout.body.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "entity_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.keepout.heading.many",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e68656164696e672e6d616e79",
+      "namespace": "journal.window.settings.clues.keepout.heading",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.keepout.heading.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e68656164696e672e6f6e65",
+      "namespace": "journal.window.settings.clues.keepout.heading",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "entity_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.keepout.rescue.button",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e7265736375652e627574746f6e",
+      "namespace": "journal.window.settings.clues.keepout.rescue",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.keepout.rescue.prompt",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e7265736375652e70726f6d7074",
+      "namespace": "journal.window.settings.clues.keepout.rescue",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.keepout.submit",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e7375626d6974",
+      "namespace": "journal.window.settings.clues.keepout",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.list.count",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6c6973742e636f756e74",
+      "namespace": "journal.window.settings.clues.list",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "listed",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.list.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6c6973742e68656164696e67",
+      "namespace": "journal.window.settings.clues.list",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.list.sub",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6c6973742e737562",
+      "namespace": "journal.window.settings.clues.list",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.move.dest.label",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e646573742e6c6162656c",
+      "namespace": "journal.window.settings.clues.move.dest",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "from_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.move.effect.many.none",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e6566666563742e6d616e792e6e6f6e65",
+      "namespace": "journal.window.settings.clues.move.effect.many",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "entities",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "to_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "from_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.move.effect.many.notes",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e6566666563742e6d616e792e6e6f746573",
+      "namespace": "journal.window.settings.clues.move.effect.many",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "entities",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "from_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "to_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.move.effect.one.none",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e6566666563742e6f6e652e6e6f6e65",
+      "namespace": "journal.window.settings.clues.move.effect.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "entity_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "to_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "from_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.move.effect.one.notes",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e6566666563742e6f6e652e6e6f746573",
+      "namespace": "journal.window.settings.clues.move.effect.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "entity_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "from_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "to_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.move.heading.many",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e68656164696e672e6d616e79",
+      "namespace": "journal.window.settings.clues.move.heading",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.move.heading.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e68656164696e672e6f6e65",
+      "namespace": "journal.window.settings.clues.move.heading",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "entity_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.move.submit",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e7375626d6974",
+      "namespace": "journal.window.settings.clues.move",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "to_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.overview.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6f766572766965772e68656164696e67",
+      "namespace": "journal.window.settings.clues.overview",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.overview.intro",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6f766572766965772e696e74726f",
+      "namespace": "journal.window.settings.clues.overview",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.owner.footnote",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6f776e65722e666f6f746e6f7465",
+      "namespace": "journal.window.settings.clues.owner",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.enters.many",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e656e746572732e6d616e79",
+      "namespace": "journal.window.settings.clues.ripple.enters",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "names",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.enters.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e656e746572732e6f6e65",
+      "namespace": "journal.window.settings.clues.ripple.enters",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e68656164696e67",
+      "namespace": "journal.window.settings.clues.ripple",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.hint.many",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e68696e742e6d616e79",
+      "namespace": "journal.window.settings.clues.ripple.hint",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.hint.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e68696e742e6f6e65",
+      "namespace": "journal.window.settings.clues.ripple.hint",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.leaves",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e6c6561766573",
+      "namespace": "journal.window.settings.clues.ripple",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "names",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.moves.up",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e6d6f7665732e7570",
+      "namespace": "journal.window.settings.clues.ripple.moves",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "names",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.none",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e6e6f6e65",
+      "namespace": "journal.window.settings.clues.ripple",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.reason.majority",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6d616a6f72697479",
+      "namespace": "journal.window.settings.clues.ripple.reason",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "other_notes",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "remaining_total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.reason.only.facet",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6f6e6c792e6661636574",
+      "namespace": "journal.window.settings.clues.ripple.reason.only",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.reason.only.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6f6e6c792e6e6f7465",
+      "namespace": "journal.window.settings.clues.ripple.reason.only",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.ripple.waiting",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e77616974696e67",
+      "namespace": "journal.window.settings.clues.ripple",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "names",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.row.hide.split",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e686964652e73706c6974",
+      "namespace": "journal.window.settings.clues.row.hide",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.row.keep.out",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e6b6565702e6f7574",
+      "namespace": "journal.window.settings.clues.row.keep",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.row.majority.notes",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e6d616a6f726974792e6e6f746573",
+      "namespace": "journal.window.settings.clues.row.majority",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "here",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.row.move",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e6d6f7665",
+      "namespace": "journal.window.settings.clues.row",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.row.only.here.none",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e6f6e6c792e686572652e6e6f6e65",
+      "namespace": "journal.window.settings.clues.row.only.here",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.row.only.here.notes",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e6f6e6c792e686572652e6e6f746573",
+      "namespace": "journal.window.settings.clues.row.only.here",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.row.see.split",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726f772e7365652e73706c6974",
+      "namespace": "journal.window.settings.clues.row.see",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.rules.actions",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e616374696f6e73",
+      "namespace": "journal.window.settings.clues.rules",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.rules.excluded",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e6578636c75646564",
+      "namespace": "journal.window.settings.clues.rules",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.rules.multi",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e6d756c7469",
+      "namespace": "journal.window.settings.clues.rules",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.rules.mute",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e6d757465",
+      "namespace": "journal.window.settings.clues.rules",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.rules.order",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e6f72646572",
+      "namespace": "journal.window.settings.clues.rules",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.rules.single",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e73696e676c65",
+      "namespace": "journal.window.settings.clues.rules",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.rules.trigger",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e72756c65732e74726967676572",
+      "namespace": "journal.window.settings.clues.rules",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.section.desc",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656374696f6e2e64657363",
+      "namespace": "journal.window.settings.clues.section",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.select.all",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e616c6c",
+      "namespace": "journal.window.settings.clues.select",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.select.button",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e627574746f6e",
+      "namespace": "journal.window.settings.clues.select",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.select.count",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e636f756e74",
+      "namespace": "journal.window.settings.clues.select",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.select.done",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e646f6e65",
+      "namespace": "journal.window.settings.clues.select",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.select.keep.out",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e6b6565702e6f7574",
+      "namespace": "journal.window.settings.clues.select.keep",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.select.move",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73656c6563742e6d6f7665",
+      "namespace": "journal.window.settings.clues.select",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.shared.listed.in",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e6c69737465642e696e",
+      "namespace": "journal.window.settings.clues.shared.listed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "other_notes",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "here",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.shared.none",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e6e6f6e65",
+      "namespace": "journal.window.settings.clues.shared",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facets",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.shared.open",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e6f70656e",
+      "namespace": "journal.window.settings.clues.shared",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.shared.summary",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e73756d6d617279",
+      "namespace": "journal.window.settings.clues.shared",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.shared.tied",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e74696564",
+      "namespace": "journal.window.settings.clues.shared",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facets",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.shared.waiting.in",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7368617265642e77616974696e672e696e",
+      "namespace": "journal.window.settings.clues.shared.waiting",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "other_facet",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "other_notes",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "here",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.clues.state.empty",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e656d707479",
+      "namespace": "journal.window.settings.clues.state",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.state.error.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e6572726f722e626f6479",
+      "namespace": "journal.window.settings.clues.state.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.state.error.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e6572726f722e68656164696e67",
+      "namespace": "journal.window.settings.clues.state.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.state.loading",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e6c6f6164696e67",
+      "namespace": "journal.window.settings.clues.state",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.state.muted",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e6d75746564",
+      "namespace": "journal.window.settings.clues.state",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.state.no.match",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e6e6f2e6d61746368",
+      "namespace": "journal.window.settings.clues.state.no",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "query",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.state.retry",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e7265747279",
+      "namespace": "journal.window.settings.clues.state",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.state.shared.only",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e7368617265642e6f6e6c79",
+      "namespace": "journal.window.settings.clues.state.shared",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "facet_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.state.single.facet",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e73746174652e73696e676c652e6661636574",
+      "namespace": "journal.window.settings.clues.state.single",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.tab.clues",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7461622e636c756573",
+      "namespace": "journal.window.settings.clues.tab",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.tab.telling.apart",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7461622e74656c6c696e672e6170617274",
+      "namespace": "journal.window.settings.clues.tab.telling",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.tab.your.facets",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e7461622e796f75722e666163657473",
+      "namespace": "journal.window.settings.clues.tab.your",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.waiting.next",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e77616974696e672e6e657874",
+      "namespace": "journal.window.settings.clues.waiting",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "names",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.waiting.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e77616974696e672e6e6f7465",
+      "namespace": "journal.window.settings.clues.waiting",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.clues.waiting.summary",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e77616974696e672e73756d6d617279",
+      "namespace": "journal.window.settings.clues.waiting",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cap",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
     },
     {
       "id": "journal.window.settings.config.detail.also.removing.erased.things.from.backups",

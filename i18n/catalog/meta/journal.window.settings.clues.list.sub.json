@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: list sub.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1873c7718434c2bd2ef5deb020fdf83438085d935c4ed0cb76c23c0b49af5fde",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -2331,6 +2331,459 @@ button:focus:not(:focus-visible) {
   display: none;
 }
 
+/* Facet clues: cross-facet overview and per-facet clues workbench */
+.facets-subtabs {
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.facets-subtabs[hidden], .facets-subpanel[hidden] { display: none; }
+.facets-subtab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  padding: 0.55rem 0.75rem;
+}
+.facets-subtab.active {
+  border-bottom-color: var(--orange);
+  color: var(--ink);
+  font-weight: 600;
+}
+.facet-desc-clues-bridge {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background: var(--cream);
+  color: var(--ink-soft);
+  font-size: 0.88em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+.facet-desc-clues-bridge[hidden] { display: none; }
+.clues-link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--orange-text-aa);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.clues-rules {
+  margin: 0.85rem 0 1.25rem;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--cream);
+  padding: 0.65rem 0.9rem;
+  font-size: 0.88em;
+}
+.clues-rules > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}
+.clues-rules-list {
+  margin: 0.65rem 0 0.2rem;
+  padding-left: 1.15rem;
+  color: var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.clues-overview-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+.clues-overview-card {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.clues-overview-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+.clues-overview-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.clues-meta-pill {
+  font-size: 0.82em;
+  color: var(--ink-soft);
+  background: var(--cream);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 0.18rem 0.65rem;
+  white-space: nowrap;
+}
+.clues-overview-desc {
+  margin: 0;
+  font-size: 0.88em;
+  color: var(--ink-soft);
+}
+.clues-overview-desc--missing {
+  color: var(--ink-faint);
+  font-style: italic;
+}
+.clues-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.clues-chip {
+  font-size: 0.82em;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+}
+.clues-overview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  padding-top: 0.2rem;
+}
+.clues-desc-box {
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0 1rem;
+}
+.clues-desc-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+.clues-desc-box-label {
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.clues-desc-box-body {
+  margin: 0;
+  font-size: 0.92em;
+  color: var(--ink);
+}
+.clues-desc-box-body--empty {
+  color: var(--ink-faint);
+}
+.clues-banner {
+  border: 1px solid var(--hairline-2);
+  border-left: 3px solid var(--facet-color, var(--orange));
+  border-radius: 8px;
+  background: var(--cream);
+  padding: 0.75rem 0.95rem;
+  margin: 0.75rem 0 1rem;
+  font-size: 0.9em;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.clues-banner[hidden] { display: none; }
+.clues-banner-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+  color: var(--ink);
+}
+.clues-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin-top: 1.1rem;
+}
+.clues-section-head h4 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.clues-section-sub {
+  margin: 0.25rem 0 0.8rem;
+  font-size: 0.88em;
+  color: var(--ink-soft);
+}
+.clues-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.clues-filter-input {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 0.48rem 0.75rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9em;
+}
+.clues-add-panel {
+  border: 1px solid var(--hairline-2);
+  border-radius: 10px;
+  background: var(--cream);
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.clues-add-panel[hidden] { display: none; }
+.clues-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.clues-add-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92em;
+}
+.clues-add-type-select {
+  padding: 0.48rem 0.65rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88em;
+}
+.clues-add-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.clues-add-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+  font-size: 0.88em;
+}
+.clues-add-match-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.clues-add-hint {
+  margin: 0;
+  font-size: 0.82em;
+  color: var(--ink-soft);
+}
+.clues-list {
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--paper);
+  overflow: hidden;
+}
+.clues-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+}
+.clues-row + .clues-row {
+  border-top: 1px solid var(--hairline);
+}
+.clues-row--picked {
+  background: color-mix(in srgb, var(--facet-color, var(--orange)) 8%, var(--paper));
+}
+.clues-row-tick {
+  margin-top: 0.25rem;
+  flex: none;
+}
+.clues-rank {
+  flex: none;
+  min-width: 2rem;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--ink-faint);
+  padding-top: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.clues-row-main {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.clues-row-name {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.clues-row-name:hover {
+  text-decoration: underline;
+}
+.clues-row-reason {
+  margin-top: 0.15rem;
+  font-size: 0.84em;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.55rem;
+}
+.clues-split-detail {
+  margin-top: 0.35rem;
+  font-size: 0.82em;
+  color: var(--ink-soft);
+  background: var(--cream);
+  border-radius: 6px;
+  padding: 0.3rem 0.55rem;
+}
+.clues-split-detail[hidden] { display: none; }
+.clues-row-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.clues-row-btn {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82em;
+  cursor: pointer;
+}
+.clues-row-btn:hover {
+  background: var(--cream);
+}
+.clues-bucket {
+  margin-top: 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 0.7rem 0.9rem;
+}
+.clues-bucket > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92em;
+  color: var(--ink);
+}
+.clues-bucket-sub {
+  margin: 0.45rem 0 0.6rem;
+  font-size: 0.84em;
+  color: var(--ink-soft);
+}
+.clues-bucket .clues-list {
+  margin-top: 0.5rem;
+}
+.clues-empty-box {
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--cream);
+  padding: 1rem 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.92em;
+}
+.clues-empty-box p { margin: 0 0 0.5rem; }
+.clues-empty-box p:last-child { margin-bottom: 0; }
+.clues-owner-footnote {
+  margin-top: 1rem;
+  font-size: 0.82em;
+  color: var(--ink-faint);
+}
+.clues-ripple-box {
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background: var(--cream);
+  font-size: 0.88em;
+}
+.clues-ripple-box h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.92em;
+  color: var(--ink);
+}
+.clues-ripple-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.clues-ripple-hint {
+  margin: 0.45rem 0 0;
+  font-size: 0.92em;
+  color: var(--ink-soft);
+}
+.clues-rescue-box {
+  margin-top: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--hairline-2);
+  background: var(--paper);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  font-size: 0.88em;
+}
+.clues-rescue-box[hidden] { display: none; }
+@media (max-width: 600px) {
+  .clues-row {
+    flex-wrap: wrap;
+  }
+  .clues-row-actions {
+    width: 100%;
+    padding-left: 2.65rem;
+  }
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .settings-wrap {
@@ -3451,10 +3904,17 @@ button:focus:not(:focus-visible) {
     <section class="settings-section" id="section-facets" role="tabpanel" aria-labelledby="tab-facets">
       <a class="facet-detail-back facet-mobile-back" href="/app/settings#guide"><span aria-hidden="true">‹</span> {{journal.window.settings.link.label.settings}}</a>
       <h2>{{journal.window.settings.section.heading.facets}}</h2>
-      <p class="settings-section-desc">{{journal.window.settings.visible.text.facets.keep.parts.of.your.life}}</p>
-      <div id="facetsList" class="facets-list" aria-live="polite">
-        <p class="text-muted">{{journal.window.settings.visible.text.loading.your.facets}}</p>
+      <p class="settings-section-desc">{{journal.window.settings.clues.section.desc}}</p>
+      <div class="facets-subtabs" id="facetsSubtabs" role="tablist" aria-label="{{journal.window.settings.section.heading.facets}}" hidden>
+        <button type="button" class="facets-subtab active" role="tab" id="facetsSubtabList" aria-selected="true" aria-controls="facetsPanelList" data-facets-subtab="list">{{journal.window.settings.clues.tab.your.facets}}</button>
+        <button type="button" class="facets-subtab" role="tab" id="facetsSubtabClues" aria-selected="false" aria-controls="facetsPanelClues" data-facets-subtab="clues" tabindex="-1">{{journal.window.settings.clues.tab.telling.apart}}</button>
       </div>
+      <div id="facetsPanelList" class="facets-subpanel" role="tabpanel" aria-labelledby="facetsSubtabList">
+        <div id="facetsList" class="facets-list" aria-live="polite">
+          <p class="text-muted">{{journal.window.settings.visible.text.loading.your.facets}}</p>
+        </div>
+      </div>
+      <div id="facetsPanelClues" class="facets-subpanel" role="tabpanel" aria-labelledby="facetsSubtabClues" hidden></div>
     </section>
   </div>
 
@@ -3495,6 +3955,7 @@ button:focus:not(:focus-visible) {
     <div class="facet-detail-tabs" role="tablist" aria-label="{{journal.window.settings.accessible.name.facet.settings}}">
       <button type="button" class="facet-detail-tab active" role="tab" id="facetDetailTabAppearance" aria-selected="true" aria-controls="facetDetailAppearance" data-facet-detail-tab="appearance">{{journal.window.settings.button.label.appearance}}</button>
       <button type="button" class="facet-detail-tab" role="tab" id="facetDetailTabActivities" aria-selected="false" aria-controls="facetDetailActivities" data-facet-detail-tab="activities" tabindex="-1">{{journal.window.settings.button.label.activities}}</button>
+      <button type="button" class="facet-detail-tab" role="tab" id="facetDetailTabClues" aria-selected="false" aria-controls="facetDetailClues" data-facet-detail-tab="clues" tabindex="-1">{{journal.window.settings.clues.tab.clues}}</button>
       <button type="button" class="facet-detail-tab" role="tab" id="facetDetailTabActivity" aria-selected="false" aria-controls="facetDetailActivity" data-facet-detail-tab="activity" tabindex="-1">{{journal.window.settings.button.label.activity.log}}</button>
     </div>
 
@@ -3528,6 +3989,7 @@ button:focus:not(:focus-visible) {
         </div>
         <small id="facetDescField-hint">{{journal.window.settings.visible.text.facet.description.appearance.hint}}</small>
         <div class="facet-desc-missing-note" id="facetDescMissingNote" hidden></div>
+        <div class="facet-desc-clues-bridge" id="facetDescCluesBridge" hidden></div>
       </div>
 
       <div class="settings-field">
@@ -3568,6 +4030,8 @@ button:focus:not(:focus-visible) {
         </div>
       </div>
     </section>
+
+    <section id="facetDetailClues" class="facet-detail-tabpanel" role="tabpanel" aria-labelledby="facetDetailTabClues" hidden></section>
 
     <section id="facetDetailActivity" class="facet-detail-tabpanel" role="tabpanel" aria-labelledby="facetDetailTabActivity" hidden>
       <h3>{{journal.window.settings.section.heading.activity.log}}</h3>
@@ -3613,6 +4077,40 @@ button:focus:not(:focus-visible) {
           <textarea id="customActivityInstructions" rows="2" placeholder="{{journal.window.settings.field.placeholder.detection.hints.and.level.guidance.for}}"></textarea>
         </div>
         <button class="save-color-btn" id="saveCustomActivityBtn">{{journal.window.settings.button.label.add.activity}}</button>
+      </div>
+    </div>
+
+    <div id="facetCluesMoveModal" class="color-modal" role="dialog" aria-modal="true" aria-labelledby="facetCluesMoveHeading">
+      <div class="color-modal-content" style="max-width: 500px;">
+        <button type="button" class="color-close" id="facetCluesMoveClose" aria-label="{{journal.window.settings.button.label.cancel}}">&times;</button>
+        <h3 id="facetCluesMoveHeading"></h3>
+        <div class="settings-field">
+          <label for="facetCluesMoveDest" id="facetCluesMoveDestLabel"></label>
+          <select id="facetCluesMoveDest"></select>
+        </div>
+        <p id="facetCluesMoveEffect" class="settings-field-note"></p>
+        <div id="facetCluesMoveRipple" class="clues-ripple-box" hidden></div>
+        <div class="facet-create-actions" style="margin-top: 1rem;">
+          <button type="button" class="btn-secondary" id="facetCluesMoveCancel">{{journal.window.settings.button.label.cancel}}</button>
+          <button type="button" class="save-color-btn" id="facetCluesMoveConfirm"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="facetCluesKeepOutModal" class="color-modal" role="dialog" aria-modal="true" aria-labelledby="facetCluesKeepOutHeading">
+      <div class="color-modal-content" style="max-width: 500px;">
+        <button type="button" class="color-close" id="facetCluesKeepOutClose" aria-label="{{journal.window.settings.button.label.cancel}}">&times;</button>
+        <h3 id="facetCluesKeepOutHeading"></h3>
+        <p id="facetCluesKeepOutBody" class="settings-field-note"></p>
+        <div id="facetCluesKeepOutRescue" class="clues-rescue-box" hidden>
+          <span id="facetCluesKeepOutRescuePrompt"></span>
+          <button type="button" class="btn-secondary" id="facetCluesKeepOutRescueBtn"></button>
+        </div>
+        <div id="facetCluesKeepOutRipple" class="clues-ripple-box" hidden></div>
+        <div class="facet-create-actions" style="margin-top: 1rem;">
+          <button type="button" class="btn-secondary" id="facetCluesKeepOutCancel">{{journal.window.settings.button.label.cancel}}</button>
+          <button type="button" class="save-color-btn" id="facetCluesKeepOutConfirm"></button>
+        </div>
       </div>
     </div>
   </section>
@@ -4125,7 +4623,7 @@ function settingsHeld(el) {
 // Every dialog settings opens, closed without putting focus back: by a back
 // between settings' own entries, and when settings goes.
 let garminPendingTrash = null;
-const SETTINGS_MODALS = ['ownerVoiceConsentModal', 'facesClearModal', 'customActivityModal', 'iconPickerModal', 'colorPickerModal', 'cleanupModal', 'trashConfirmModal', 'garminRunTrashModal', 'cleanupLogsModal', 'facetCreateModal'];
+const SETTINGS_MODALS = ['ownerVoiceConsentModal', 'facesClearModal', 'customActivityModal', 'iconPickerModal', 'colorPickerModal', 'cleanupModal', 'trashConfirmModal', 'garminRunTrashModal', 'cleanupLogsModal', 'facetCreateModal', 'facetCluesMoveModal', 'facetCluesKeepOutModal'];
 function closeSettingsDialogs() {
   let closed = false;
   SETTINGS_MODALS.forEach(id => {
@@ -4315,6 +4813,8 @@ setupModalAccessibility('trashConfirmModal');
 setupModalAccessibility('garminRunTrashModal');
 setupModalAccessibility('cleanupLogsModal');
 setupModalAccessibility('facetCreateModal');
+setupModalAccessibility('facetCluesMoveModal');
+setupModalAccessibility('facetCluesKeepOutModal');
 
 // ========== NAVIGATION ==========
 const VALID_SECTIONS = ['about', 'guide', 'profile', 'transcription', 'vision', 'sync', 'storage', 'trash', 'support', 'facets', 'localaccess'];
@@ -4476,6 +4976,7 @@ function renderFacetsList(facets) {
   container.replaceChildren();
 
   if (facets.length === 0) {
+    updateFacetsSubtabsVisibility(0);
     const empty = document.createElement('div');
     empty.className = 'facets-list-empty';
     const heading = document.createElement('h3');
@@ -4488,6 +4989,7 @@ function renderFacetsList(facets) {
   }
 
   const enabledCount = facets.filter(f => f && !f.muted).length;
+  updateFacetsSubtabsVisibility(enabledCount);
 
   facets.forEach(facet => {
     const row = document.createElement('a');
@@ -4677,7 +5179,7 @@ function setupFacetCreateModal() {
 setupFacetCreateModal();
 
 function switchFacetDetailTab(tabName) {
-  const tabs = ['appearance', 'activities', 'activity'];
+  const tabs = ['appearance', 'activities', 'clues', 'activity'];
   if (!tabs.includes(tabName)) tabName = 'appearance';
 
   document.querySelectorAll('[data-facet-detail-tab]').forEach(tab => {
@@ -4694,6 +5196,7 @@ function switchFacetDetailTab(tabName) {
   if (!facetDetailSlugState || facetDetailTabLoaded.has(tabName)) return;
   facetDetailTabLoaded.add(tabName);
   if (tabName === 'activities') loadActivities(facetDetailSlugState);
+  if (tabName === 'clues') loadFacetCluesDetail(facetDetailSlugState);
   if (tabName === 'activity') loadLogs(facetDetailSlugState);
 }
 
@@ -4773,6 +5276,14 @@ function initFromHash() {
 
 ctx.on(window, 'hashchange', () => {
   const raw = window.location.hash.slice(1);
+  if (facetDetailSlug()) {
+    closeSettingsDialogs(false);
+    const tab = raw.toLowerCase();
+    if (['appearance', 'activities', 'clues', 'activity'].includes(tab)) {
+      switchFacetDetailTab(tab);
+    }
+    return;
+  }
   if (redirectRetiredSection(raw)) return;
   // A back or forward between settings' own entries leaves no dialog open
   // over the section it shows.
@@ -5113,14 +5624,18 @@ function hydrateFacetDetail(facet) {
   facetDetailSlugState = facet.facet || facet.name || facetDetailSlugState;
   facetConfig = facet.config || {};
   facetDetailTabLoaded = new Set();
+  resetFacetCluesDetailState();
   if (!ctx.disposed) window.SettingsRender.renderFacetDetailPage(settingsPage, {
     facet: facetDetailSlugState,
     config: facetConfig
   });
   populateFacetForm(facetDetailSlugState, facetConfig);
   setupFacetEditing();
-  switchFacetDetailTab('appearance');
+  const initialHash = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
+  const initialTab = ['appearance', 'activities', 'clues', 'activity'].includes(initialHash) ? initialHash : 'appearance';
+  switchFacetDetailTab(initialTab);
   loadFacetDeleteFoot();
+  if (initialTab !== 'clues') void loadFacetCluesBridgeQuietly(facetDetailSlugState);
 }
 
 function refreshFacetDetailHeader() {
@@ -5854,6 +6369,9 @@ async function saveFacetFields(key, patch, triggerEl) {
       facetConfig = result.config;
       populateFacetForm(facetDetailSlugState, facetConfig);
       refreshFacetDetailHeader();
+      if (Object.prototype.hasOwnProperty.call(patch, 'description') || Object.prototype.hasOwnProperty.call(patch, 'title')) {
+        syncFacetCluesDeclarationFromConfig();
+      }
       if (triggerEl) {
         showFieldStatus(triggerEl, 'saved');
       }
@@ -5871,6 +6389,1439 @@ async function saveFacetFields(key, patch, triggerEl) {
 async function saveFacetField(field, value, triggerEl) {
   return saveFacetFields(field, { [field]: value }, triggerEl);
 }
+
+// ========== FACET CLUES ==========
+// Shared clues roster (telling facets apart + per-facet clues workbench).
+let facetCluesRoster = null;
+let facetCluesLoadState = 'idle'; // 'idle' | 'loading' | 'ready' | 'error'
+let facetsSubtabState = 'list';
+let facetCluesFilter = '';
+let facetCluesPickOn = false;
+let facetCluesPicked = new Map(); // entity_id -> item
+let facetCluesBanner = null;
+let facetCluesAddOpen = false;
+let facetCluesEntityTypes = null;
+let facetCluesModalState = null;
+
+function cluesCq(n) {
+  return window.JournalI18n.cardinalQuantity(Number(n) || 0);
+}
+function cluesT(key, args) {
+  return window.JournalI18n.render(key, args || []);
+}
+function cluesEl(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function resetFacetCluesDetailState() {
+  facetCluesFilter = '';
+  facetCluesPickOn = false;
+  facetCluesPicked = new Map();
+  facetCluesBanner = null;
+  facetCluesAddOpen = false;
+  facetCluesModalState = null;
+  const bridge = document.getElementById('facetDescCluesBridge');
+  if (bridge) {
+    bridge.hidden = true;
+    bridge.replaceChildren();
+  }
+}
+
+async function fetchFacetCluesRoster() {
+  const response = await settingsFetch('/app/settings/api/facets/clues', { cache: 'no-store' });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data || !Array.isArray(data.facets)) {
+    throw new Error(cluesT('journal.window.settings.clues.state.error.body'));
+  }
+  facetCluesRoster = data;
+  facetCluesLoadState = 'ready';
+  return data;
+}
+
+function findFacetInCluesRoster(roster, slug) {
+  if (!roster || !slug) return null;
+  const active = (roster.facets || []).find(f => f && f.name === slug);
+  if (active) return active;
+  return (roster.muted_facets || []).find(f => f && f.name === slug) || null;
+}
+
+function syncFacetCluesDeclarationFromConfig() {
+  if (!facetCluesRoster || !facetDetailSlugState || !facetConfig) return;
+  const target = findFacetInCluesRoster(facetCluesRoster, facetDetailSlugState);
+  if (target) {
+    if (typeof facetConfig.title === 'string' && facetConfig.title.trim()) target.title = facetConfig.title;
+    if (typeof facetConfig.description === 'string') target.description = facetConfig.description;
+  }
+  renderFacetDescCluesBridge();
+  if (document.getElementById('facetDetailTabClues')?.getAttribute('aria-selected') === 'true') {
+    renderFacetCluesDetail();
+  }
+}
+
+function updateFacetsSubtabsVisibility(enabledCount) {
+  const bar = document.getElementById('facetsSubtabs');
+  if (!bar) return;
+  const show = enabledCount >= 2;
+  bar.hidden = !show;
+  if (!show && facetsSubtabState !== 'list') {
+    switchFacetsSubtab('list');
+  }
+}
+
+function switchFacetsSubtab(tab) {
+  facetsSubtabState = tab === 'clues' ? 'clues' : 'list';
+  document.querySelectorAll('[data-facets-subtab]').forEach(btn => {
+    const active = btn.dataset.facetsSubtab === facetsSubtabState;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    btn.setAttribute('tabindex', active ? '0' : '-1');
+  });
+  const listPanel = document.getElementById('facetsPanelList');
+  const cluesPanel = document.getElementById('facetsPanelClues');
+  if (listPanel) listPanel.hidden = facetsSubtabState !== 'list';
+  if (cluesPanel) cluesPanel.hidden = facetsSubtabState !== 'clues';
+  if (facetsSubtabState === 'clues') {
+    void loadFacetsCluesOverview();
+  }
+}
+
+document.querySelectorAll('[data-facets-subtab]').forEach(btn => {
+  btn.addEventListener('click', () => switchFacetsSubtab(btn.dataset.facetsSubtab));
+  btn.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const tabs = Array.from(document.querySelectorAll('[data-facets-subtab]'));
+    const idx = tabs.indexOf(btn);
+    let next = idx;
+    if (event.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+    if (event.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = tabs.length - 1;
+    tabs[next].focus();
+    switchFacetsSubtab(tabs[next].dataset.facetsSubtab);
+  });
+});
+
+function buildCluesRulesDisclosure() {
+  const details = cluesEl('details', 'clues-rules');
+  const summary = cluesEl('summary', null, cluesT('journal.window.settings.clues.rules.trigger'));
+  const list = cluesEl('ul', 'clues-rules-list');
+  [
+    'journal.window.settings.clues.rules.single',
+    'journal.window.settings.clues.rules.multi',
+    'journal.window.settings.clues.rules.order',
+    'journal.window.settings.clues.rules.excluded',
+    'journal.window.settings.clues.rules.actions',
+    'journal.window.settings.clues.rules.mute',
+  ].forEach(key => {
+    list.appendChild(cluesEl('li', null, cluesT(key)));
+  });
+  details.append(summary, list);
+  return details;
+}
+
+async function loadFacetsCluesOverview() {
+  const host = document.getElementById('facetsPanelClues');
+  if (!host) return;
+  host.replaceChildren(cluesEl('p', 'text-muted', cluesT('journal.window.settings.clues.state.loading')));
+  try {
+    const roster = await fetchFacetCluesRoster();
+    renderFacetsCluesOverview(roster);
+  } catch (_) {
+    host.replaceChildren();
+    const box = cluesEl('div', 'clues-empty-box');
+    box.appendChild(cluesEl('p', null, cluesT('journal.window.settings.clues.state.error.body')));
+    const retry = cluesEl('button', 'btn-secondary', cluesT('journal.window.settings.clues.state.retry'));
+    retry.type = 'button';
+    retry.addEventListener('click', () => void loadFacetsCluesOverview());
+    box.appendChild(retry);
+    host.appendChild(box);
+  }
+}
+
+function renderFacetsCluesOverview(roster) {
+  const host = document.getElementById('facetsPanelClues');
+  if (!host) return;
+  host.replaceChildren();
+
+  host.appendChild(cluesEl('h3', 'settings-subsection-title', cluesT('journal.window.settings.clues.overview.heading')));
+  host.appendChild(cluesEl('p', 'settings-subsection-desc', cluesT('journal.window.settings.clues.overview.intro')));
+  host.appendChild(buildCluesRulesDisclosure());
+
+  const cap = Number(roster.cap) || 20;
+  const cards = cluesEl('div', 'clues-overview-cards');
+  (roster.facets || []).forEach(facet => {
+    const card = cluesEl('div', 'clues-overview-card');
+    const head = cluesEl('div', 'clues-overview-card-head');
+    const titleWrap = cluesEl('span', 'clues-overview-card-title');
+    if (window.ConveyFacetMark) {
+      const mark = window.ConveyFacetMark.node(facet, 'sm');
+      if (mark) titleWrap.appendChild(mark);
+    }
+    titleWrap.appendChild(cluesEl('span', null, facet.title || facet.name));
+    head.appendChild(titleWrap);
+
+    const listedCount = (facet.listed || []).length;
+    const waitingCount = (facet.waiting || []).length;
+    const sharedCount = (facet.shared || []).length;
+    let metaText;
+    if (listedCount > 0 && waitingCount > 0) {
+      metaText = cluesT('journal.window.settings.clues.card.meta.listed.waiting', [
+        ['listed', String(listedCount)],
+        ['cap', String(cap)],
+        ['waiting', String(waitingCount)],
+      ]);
+    } else if (listedCount > 0) {
+      metaText = cluesT('journal.window.settings.clues.card.meta.listed', [
+        ['quantity', cluesCq(listedCount)],
+        ['cap', String(cap)],
+        ['listed', String(listedCount)],
+      ]);
+    } else if (sharedCount > 0) {
+      metaText = cluesT('journal.window.settings.clues.card.meta.none.shared', [
+        ['cap', String(cap)],
+        ['shared', String(sharedCount)],
+      ]);
+    } else {
+      metaText = cluesT('journal.window.settings.clues.card.meta.empty');
+    }
+    head.appendChild(cluesEl('span', 'clues-meta-pill', metaText));
+    card.appendChild(head);
+
+    const descText = String(facet.description || '').trim();
+    if (descText) {
+      card.appendChild(cluesEl('p', 'clues-overview-desc', descText));
+    } else {
+      card.appendChild(cluesEl('p', 'clues-overview-desc clues-overview-desc--missing', cluesT('journal.window.settings.clues.detail.desc.empty', [['facet_name', facet.title || facet.name]])));
+    }
+
+    if (listedCount > 0) {
+      const chips = cluesEl('div', 'clues-chips');
+      (facet.listed || []).slice(0, 4).forEach(entry => {
+        chips.appendChild(cluesEl('span', 'clues-chip', entry.name));
+      });
+      card.appendChild(chips);
+    }
+
+    const actions = cluesEl('div', 'clues-overview-actions');
+    const descLink = cluesEl('a', 'clues-link-btn', cluesT(descText ? 'journal.window.settings.clues.card.edit.desc' : 'journal.window.settings.clues.card.add.desc'));
+    descLink.href = `/app/settings/facets/${encodeURIComponent(facet.name)}#appearance`;
+    const manageLink = cluesEl('a', 'clues-link-btn', cluesT('journal.window.settings.clues.card.manage'));
+    manageLink.href = `/app/settings/facets/${encodeURIComponent(facet.name)}#clues`;
+    actions.append(descLink, manageLink);
+    card.appendChild(actions);
+    cards.appendChild(card);
+  });
+  host.appendChild(cards);
+}
+
+async function loadFacetCluesBridgeQuietly(slug) {
+  if (!slug) return;
+  try {
+    await fetchFacetCluesRoster();
+    if (facetDetailSlugState === slug) renderFacetDescCluesBridge();
+  } catch (_) {
+    // Optional bridge stays hidden if the clues endpoint is unavailable.
+  }
+}
+
+function renderFacetDescCluesBridge() {
+  const bridge = document.getElementById('facetDescCluesBridge');
+  if (!bridge) return;
+  bridge.replaceChildren();
+  if (!facetCluesRoster || !facetDetailSlugState || facetConfig?.muted) {
+    bridge.hidden = true;
+    return;
+  }
+  if ((facetCluesRoster.active_facet_count || 0) < 2) {
+    bridge.hidden = true;
+    return;
+  }
+  const facet = findFacetInCluesRoster(facetCluesRoster, facetDetailSlugState);
+  if (!facet || facet.muted) {
+    bridge.hidden = true;
+    return;
+  }
+  const listedCount = (facet.listed || []).length;
+  const sharedCount = (facet.shared || []).length;
+  let text = '';
+  let linkLabel = '';
+  if (listedCount > 0) {
+    text = cluesT('journal.window.settings.clues.appearance.bridge.listed', [
+      ['quantity', cluesCq(listedCount)],
+      ['count', String(listedCount)],
+    ]);
+    linkLabel = cluesT('journal.window.settings.clues.appearance.bridge.review');
+  } else if (sharedCount > 0) {
+    text = cluesT('journal.window.settings.clues.appearance.bridge.shared', [
+      ['quantity', cluesCq(sharedCount)],
+    ]);
+    linkLabel = cluesT('journal.window.settings.clues.appearance.bridge.why');
+  } else {
+    text = cluesT('journal.window.settings.clues.appearance.bridge.empty');
+    linkLabel = cluesT('journal.window.settings.clues.appearance.bridge.add');
+  }
+  bridge.appendChild(cluesEl('span', null, text));
+  const btn = cluesEl('button', 'clues-link-btn', linkLabel);
+  btn.type = 'button';
+  btn.addEventListener('click', () => {
+    switchFacetDetailTab('clues');
+    document.getElementById('facetDetailTabClues')?.focus();
+  });
+  bridge.appendChild(btn);
+  bridge.hidden = false;
+}
+
+async function loadFacetCluesDetail(slug) {
+  const host = document.getElementById('facetDetailClues');
+  if (!host || !slug) return;
+  facetCluesLoadState = 'loading';
+  host.replaceChildren(cluesEl('p', 'text-muted', cluesT('journal.window.settings.clues.state.loading')));
+  try {
+    await fetchFacetCluesRoster();
+    if (facetDetailSlugState !== slug) return;
+    renderFacetDescCluesBridge();
+    renderFacetCluesDetail();
+  } catch (_) {
+    if (facetDetailSlugState !== slug) return;
+    facetCluesLoadState = 'error';
+    host.replaceChildren();
+    const box = cluesEl('div', 'clues-empty-box');
+    box.appendChild(cluesEl('h4', null, cluesT('journal.window.settings.clues.state.error.heading')));
+    box.appendChild(cluesEl('p', null, cluesT('journal.window.settings.clues.state.error.body')));
+    const retry = cluesEl('button', 'btn-secondary', cluesT('journal.window.settings.clues.state.retry'));
+    retry.type = 'button';
+    retry.addEventListener('click', () => void loadFacetCluesDetail(slug));
+    box.appendChild(retry);
+    host.appendChild(box);
+  }
+}
+
+// Pure simulation matching solstone-core-facets::clues_roster::compute_facet_clues_roster.
+function simulateCluesRosterAction(roster, action) {
+  const cap = Number(roster?.cap) || 20;
+  const activeFacets = (roster?.facets || []).map(f => ({
+    name: f.name,
+    title: f.title || f.name,
+  }));
+  const titleBySlug = new Map(activeFacets.map(f => [f.name, f.title]));
+  const entityMap = new Map(); // entity_id -> { name, entity_type, byFacet: Map<slug, {notes, observedAt}> }
+
+  (roster?.facets || []).forEach(facet => {
+    const all = [...(facet.listed || []), ...(facet.waiting || []), ...(facet.shared || [])];
+    all.forEach(entry => {
+      let rec = entityMap.get(entry.entity_id);
+      if (!rec) {
+        rec = { name: entry.name, entity_type: entry.entity_type || 'Person', byFacet: new Map() };
+        entityMap.set(entry.entity_id, rec);
+      }
+      rec.byFacet.set(facet.name, {
+        notes: Number(entry.notes) || 0,
+        observedAt: entry.latest_observed_at == null ? 0 : Number(entry.latest_observed_at),
+      });
+    });
+  });
+
+  const beforeTop20 = new Map();
+  const beforeWaiting = new Map();
+  (roster?.facets || []).forEach(facet => {
+    beforeTop20.set(facet.name, new Set((facet.listed || []).map(e => e.entity_id)));
+    beforeWaiting.set(facet.name, new Set((facet.waiting || []).map(e => e.entity_id)));
+  });
+
+  const targetIds = new Set((action.items || []).map(i => i.entity_id));
+  const fromFacet = action.fromFacet;
+  const toFacet = action.toFacet || null;
+
+  targetIds.forEach(id => {
+    const rec = entityMap.get(id);
+    if (!rec) return;
+    const fromData = rec.byFacet.get(fromFacet) || { notes: 0, observedAt: 0 };
+    if (action.kind === 'move' && toFacet && toFacet !== fromFacet) {
+      const destData = rec.byFacet.get(toFacet) || { notes: 0, observedAt: 0 };
+      rec.byFacet.set(toFacet, {
+        notes: destData.notes + fromData.notes,
+        observedAt: Math.max(destData.observedAt, fromData.observedAt),
+      });
+    }
+    rec.byFacet.delete(fromFacet);
+  });
+
+  const afterListed = new Map();
+  const afterWaiting = new Map();
+  activeFacets.forEach(({ name: slug }) => {
+    const distinctive = [];
+    entityMap.forEach((rec, entityId) => {
+      if (!rec.byFacet.has(slug)) return;
+      const facetsCount = rec.byFacet.size;
+      let total = 0;
+      rec.byFacet.forEach(v => { total += v.notes; });
+      const here = rec.byFacet.get(slug);
+      const isDist = facetsCount <= 1 || (total > 0 && here.notes * 2 > total);
+      if (isDist) {
+        distinctive.push({
+          entity_id: entityId,
+          name: rec.name,
+          notes: here.notes,
+          observedAt: here.observedAt,
+          facetsCount,
+          total,
+        });
+      }
+    });
+    distinctive.sort((a, b) => {
+      if (b.notes !== a.notes) return b.notes - a.notes;
+      if (b.observedAt !== a.observedAt) return b.observedAt - a.observedAt;
+      return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+    });
+    afterListed.set(slug, distinctive.slice(0, cap));
+    afterWaiting.set(slug, distinctive.slice(cap));
+  });
+
+  const beforeSource = beforeTop20.get(fromFacet) || new Set();
+  const afterSourceList = afterListed.get(fromFacet) || [];
+  const afterSourceIds = new Set(afterSourceList.map(e => e.entity_id));
+
+  const leavesSourceTop20 = [];
+  (findFacetInCluesRoster(roster, fromFacet)?.listed || []).forEach(entry => {
+    if (!afterSourceIds.has(entry.entity_id)) leavesSourceTop20.push(entry.name);
+  });
+
+  const movesUpSourceTop20 = [];
+  afterSourceList.forEach(entry => {
+    if (!beforeSource.has(entry.entity_id)) movesUpSourceTop20.push(entry.name);
+  });
+
+  const neighborChanges = [];
+  activeFacets.forEach(({ name: slug, title }) => {
+    if (slug === fromFacet) return;
+    const prevTop = beforeTop20.get(slug) || new Set();
+    const prevWait = beforeWaiting.get(slug) || new Set();
+    const enteredTop20 = [];
+    (afterListed.get(slug) || []).forEach(entry => {
+      if (!prevTop.has(entry.entity_id)) {
+        let reason;
+        if (entry.facetsCount <= 1) {
+          reason = cluesT('journal.window.settings.clues.ripple.reason.only.facet', [['other_facet', title]]);
+        } else if (entry.total === 1) {
+          reason = cluesT('journal.window.settings.clues.ripple.reason.only.note', [['other_facet', title]]);
+        } else {
+          reason = cluesT('journal.window.settings.clues.ripple.reason.majority', [
+            ['other_facet', title],
+            ['other_notes', String(entry.notes)],
+            ['remaining_total', String(entry.total)],
+          ]);
+        }
+        enteredTop20.push({ entity_id: entry.entity_id, name: entry.name, reason });
+      }
+    });
+    const enteredWaiting = [];
+    (afterWaiting.get(slug) || []).forEach(entry => {
+      if (!prevWait.has(entry.entity_id) && !prevTop.has(entry.entity_id)) {
+        enteredWaiting.push(entry.name);
+      }
+    });
+    if (enteredTop20.length || enteredWaiting.length) {
+      neighborChanges.push({ facet: slug, title, enteredTop20, enteredWaiting });
+    }
+  });
+
+  return {
+    cap,
+    sourceTitle: titleBySlug.get(fromFacet) || fromFacet,
+    leavesSourceTop20,
+    movesUpSourceTop20,
+    neighborChanges,
+  };
+}
+
+function renderCluesRippleBox(container, sim) {
+  if (!container) return;
+  container.replaceChildren();
+  container.hidden = false;
+  container.appendChild(cluesEl('h4', null, cluesT('journal.window.settings.clues.ripple.heading')));
+  const lines = [];
+  if (sim.leavesSourceTop20.length) {
+    lines.push(cluesT('journal.window.settings.clues.ripple.leaves', [
+      ['facet_name', sim.sourceTitle],
+      ['cap', String(sim.cap)],
+      ['names', sim.leavesSourceTop20.join(', ')],
+    ]));
+  }
+  if (sim.movesUpSourceTop20.length) {
+    lines.push(cluesT('journal.window.settings.clues.ripple.moves.up', [
+      ['facet_name', sim.sourceTitle],
+      ['cap', String(sim.cap)],
+      ['names', sim.movesUpSourceTop20.join(', ')],
+    ]));
+  }
+  let tipHint = '';
+  sim.neighborChanges.forEach(change => {
+    if (change.enteredTop20.length === 1) {
+      const only = change.enteredTop20[0];
+      lines.push(cluesT('journal.window.settings.clues.ripple.enters.one', [
+        ['other_facet', change.title],
+        ['cap', String(sim.cap)],
+        ['name', only.name],
+        ['reason', only.reason],
+      ]));
+      if (!tipHint) tipHint = cluesT('journal.window.settings.clues.ripple.hint.one', [['other_facet', change.title]]);
+    } else if (change.enteredTop20.length > 1) {
+      lines.push(cluesT('journal.window.settings.clues.ripple.enters.many', [
+        ['other_facet', change.title],
+        ['cap', String(sim.cap)],
+        ['names', change.enteredTop20.map(e => e.name).join(', ')],
+      ]));
+      if (!tipHint) tipHint = cluesT('journal.window.settings.clues.ripple.hint.many', [['other_facet', change.title]]);
+    }
+    if (change.enteredWaiting.length) {
+      lines.push(cluesT('journal.window.settings.clues.ripple.waiting', [
+        ['other_facet', change.title],
+        ['cap', String(sim.cap)],
+        ['names', change.enteredWaiting.join(', ')],
+      ]));
+    }
+  });
+  if (!lines.length) {
+    container.appendChild(cluesEl('p', 'clues-ripple-hint', cluesT('journal.window.settings.clues.ripple.none', [['cap', String(sim.cap)]])));
+    return;
+  }
+  const ul = cluesEl('ul', 'clues-ripple-list');
+  lines.forEach(line => ul.appendChild(cluesEl('li', null, line)));
+  container.appendChild(ul);
+  if (tipHint) container.appendChild(cluesEl('p', 'clues-ripple-hint', tipHint));
+}
+
+function renderFacetCluesDetail() {
+  const host = document.getElementById('facetDetailClues');
+  if (!host || !facetCluesRoster || !facetDetailSlugState) return;
+  host.replaceChildren();
+
+  const slug = facetDetailSlugState;
+  const facet = findFacetInCluesRoster(facetCluesRoster, slug);
+  const facetTitle = facet?.title || facetConfig?.title || slug;
+  const cap = Number(facetCluesRoster.cap) || 20;
+  const activeCount = Number(facetCluesRoster.active_facet_count) || 0;
+  const isMuted = Boolean(facet?.muted || facetConfig?.muted);
+
+  host.appendChild(cluesEl('h3', null, cluesT('journal.window.settings.clues.detail.heading')));
+
+  if (isMuted) {
+    const box = cluesEl('div', 'clues-empty-box');
+    box.appendChild(cluesEl('p', null, cluesT('journal.window.settings.clues.state.muted', [['facet_name', facetTitle]])));
+    host.appendChild(box);
+    return;
+  }
+
+  host.appendChild(cluesEl('p', 'settings-section-desc', cluesT('journal.window.settings.clues.detail.intro', [['facet_name', facetTitle]])));
+
+  if (activeCount < 2) {
+    const notice = cluesEl('div', 'clues-empty-box');
+    notice.style.marginBottom = '1rem';
+    notice.appendChild(cluesEl('p', null, cluesT('journal.window.settings.clues.state.single.facet')));
+    host.appendChild(notice);
+  }
+
+  // Description summary box
+  const descBox = cluesEl('div', 'clues-desc-box');
+  const descHead = cluesEl('div', 'clues-desc-box-head');
+  descHead.appendChild(cluesEl('span', 'clues-desc-box-label', cluesT('journal.window.settings.clues.detail.desc.label')));
+  const editDescBtn = cluesEl('button', 'clues-link-btn', cluesT('journal.window.settings.clues.detail.desc.edit'));
+  editDescBtn.type = 'button';
+  editDescBtn.addEventListener('click', () => {
+    switchFacetDetailTab('appearance');
+    const field = document.getElementById('facetDescField');
+    if (field) field.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    document.getElementById('facetDescInput')?.focus();
+  });
+  descHead.appendChild(editDescBtn);
+  descBox.appendChild(descHead);
+  const descVal = String(facet?.description ?? facetConfig?.description ?? '').trim();
+  descBox.appendChild(cluesEl(
+    'p',
+    descVal ? 'clues-desc-box-body' : 'clues-desc-box-body clues-desc-box-body--empty',
+    descVal || cluesT('journal.window.settings.clues.detail.desc.empty', [['facet_name', facetTitle]])
+  ));
+  host.appendChild(descBox);
+
+  host.appendChild(buildCluesRulesDisclosure());
+
+  // Shift banner (post-action feedback)
+  if (facetCluesBanner) {
+    const banner = cluesEl('div', 'clues-banner');
+    banner.id = 'facetCluesBanner';
+    banner.setAttribute('role', 'status');
+    banner.setAttribute('aria-live', 'polite');
+    const textWrap = cluesEl('div', 'clues-banner-text');
+    textWrap.appendChild(cluesEl('span', null, facetCluesBanner.text));
+    if (facetCluesBanner.linkSlug && facetCluesBanner.linkLabel) {
+      const link = cluesEl('a', 'clues-link-btn', facetCluesBanner.linkLabel);
+      link.href = `/app/settings/facets/${encodeURIComponent(facetCluesBanner.linkSlug)}#clues`;
+      textWrap.appendChild(link);
+    }
+    const dismiss = cluesEl('button', 'clues-row-btn', cluesT('journal.window.settings.clues.banner.dismiss'));
+    dismiss.type = 'button';
+    dismiss.addEventListener('click', () => {
+      facetCluesBanner = null;
+      renderFacetCluesDetail();
+    });
+    banner.append(textWrap, dismiss);
+    host.appendChild(banner);
+  }
+
+  const listed = facet?.listed || [];
+  const waiting = facet?.waiting || [];
+  const shared = facet?.shared || [];
+  const allRows = [...listed, ...waiting, ...shared];
+  const canMove = activeCount >= 2;
+
+  const secHead = cluesEl('div', 'clues-section-head');
+  secHead.appendChild(cluesEl('h4', null, cluesT('journal.window.settings.clues.list.heading')));
+  secHead.appendChild(cluesEl('span', 'clues-meta-pill', cluesT('journal.window.settings.clues.list.count', [
+    ['listed', String(listed.length)],
+    ['cap', String(cap)],
+  ])));
+  host.appendChild(secHead);
+  host.appendChild(cluesEl('p', 'clues-section-sub', cluesT('journal.window.settings.clues.list.sub', [['facet_name', facetTitle]])));
+
+  // Toolbar: filter + add name + select
+  const toolbar = cluesEl('div', 'clues-toolbar');
+  const filterInput = cluesEl('input', 'clues-filter-input');
+  filterInput.type = 'search';
+  filterInput.id = 'facetCluesFilterInput';
+  filterInput.value = facetCluesFilter;
+  filterInput.placeholder = cluesT('journal.window.settings.clues.filter.placeholder', [['facet_name', facetTitle]]);
+  filterInput.setAttribute('aria-label', filterInput.placeholder);
+  filterInput.addEventListener('input', () => {
+    facetCluesFilter = filterInput.value;
+    renderFacetCluesListsOnly(slug, facetTitle, cap, canMove, facet);
+  });
+  toolbar.appendChild(filterInput);
+
+  const addBtn = cluesEl('button', 'btn-secondary', cluesT('journal.window.settings.clues.add.button'));
+  addBtn.type = 'button';
+  addBtn.id = 'facetCluesAddBtn';
+  addBtn.setAttribute('aria-expanded', facetCluesAddOpen ? 'true' : 'false');
+  addBtn.addEventListener('click', () => {
+    facetCluesAddOpen = !facetCluesAddOpen;
+    renderFacetCluesDetail();
+    if (facetCluesAddOpen) document.getElementById('facetCluesAddInput')?.focus();
+  });
+  toolbar.appendChild(addBtn);
+
+  if (allRows.length > 0 && !facetCluesPickOn) {
+    const selectBtn = cluesEl('button', 'btn-secondary', cluesT('journal.window.settings.clues.select.button'));
+    selectBtn.type = 'button';
+    selectBtn.id = 'facetCluesSelectBtn';
+    selectBtn.addEventListener('click', () => {
+      facetCluesPickOn = true;
+      facetCluesPicked.clear();
+      renderFacetCluesDetail();
+    });
+    toolbar.appendChild(selectBtn);
+  }
+  host.appendChild(toolbar);
+
+  // Inline + add name panel
+  const addPanel = buildCluesAddPanel(slug, facetTitle, facet);
+  addPanel.hidden = !facetCluesAddOpen;
+  host.appendChild(addPanel);
+
+  // Select mode bar
+  if (facetCluesPickOn) {
+    const pickBar = buildCluesPickBar(slug, facetTitle, canMove, facet);
+    host.appendChild(pickBar);
+  }
+
+  // Dynamic lists container (updated smoothly while filtering)
+  const listsHost = cluesEl('div');
+  listsHost.id = 'facetCluesListsHost';
+  host.appendChild(listsHost);
+  renderFacetCluesListsOnly(slug, facetTitle, cap, canMove, facet);
+
+  if (facet?.has_principal) {
+    host.appendChild(cluesEl('p', 'clues-owner-footnote', cluesT('journal.window.settings.clues.owner.footnote')));
+  }
+}
+
+function buildCluesPickBar(slug, facetTitle, canMove, facet) {
+  const bar = cluesEl('div', 'trash-bar');
+  bar.id = 'facetCluesPickBar';
+  bar.style.borderRadius = '8px';
+  bar.style.border = '1px solid var(--hairline)';
+  bar.style.marginBottom = '0.75rem';
+  const group = cluesEl('div', 'trash-bar-group');
+  const count = facetCluesPicked.size;
+
+  if (count === 0) {
+    const allLabel = cluesEl('label', 'trash-all');
+    const allBox = document.createElement('input');
+    allBox.type = 'checkbox';
+    allBox.id = 'facetCluesPickAll';
+    allBox.addEventListener('change', () => {
+      const q = facetCluesFilter.trim().toLowerCase();
+      [...(facet?.listed || []), ...(facet?.waiting || []), ...(facet?.shared || [])]
+        .filter(e => !q || String(e.name || '').toLowerCase().includes(q))
+        .forEach(e => facetCluesPicked.set(e.entity_id, e));
+      renderFacetCluesDetail();
+    });
+    allLabel.append(allBox, cluesEl('span', null, cluesT('journal.window.settings.clues.select.all')));
+    group.appendChild(allLabel);
+  } else {
+    group.appendChild(cluesEl('span', 'trash-count', cluesT('journal.window.settings.clues.select.count', [
+      ['quantity', cluesCq(count)],
+      ['count', String(count)],
+    ])));
+  }
+
+  const actions = cluesEl('span', 'trash-bar-actions');
+  if (count > 0 && canMove) {
+    const moveBtn = cluesEl('button', 'btn-secondary', cluesT('journal.window.settings.clues.select.move'));
+    moveBtn.type = 'button';
+    moveBtn.id = 'facetCluesPickMove';
+    moveBtn.addEventListener('click', () => openFacetCluesMoveModal(slug, [...facetCluesPicked.values()], moveBtn));
+    actions.appendChild(moveBtn);
+  }
+  if (count > 0) {
+    const keepOutBtn = cluesEl('button', 'btn-secondary', cluesT('journal.window.settings.clues.select.keep.out'));
+    keepOutBtn.type = 'button';
+    keepOutBtn.id = 'facetCluesPickKeepOut';
+    keepOutBtn.addEventListener('click', () => openFacetCluesKeepOutModal(slug, [...facetCluesPicked.values()], keepOutBtn));
+    actions.appendChild(keepOutBtn);
+  }
+  const doneBtn = cluesEl('button', 'btn-secondary', cluesT('journal.window.settings.clues.select.done'));
+  doneBtn.type = 'button';
+  doneBtn.id = 'facetCluesPickDone';
+  doneBtn.addEventListener('click', () => {
+    facetCluesPickOn = false;
+    facetCluesPicked.clear();
+    renderFacetCluesDetail();
+  });
+  actions.appendChild(doneBtn);
+  group.appendChild(actions);
+  bar.appendChild(group);
+  return bar;
+}
+
+function buildCluesAddPanel(slug, facetTitle, facet) {
+  const panel = cluesEl('div', 'clues-add-panel');
+  panel.id = 'facetCluesAddPanel';
+  const row = cluesEl('div', 'clues-add-row');
+  const input = cluesEl('input', 'clues-add-input');
+  input.type = 'text';
+  input.id = 'facetCluesAddInput';
+  input.placeholder = cluesT('journal.window.settings.clues.add.placeholder');
+  input.setAttribute('aria-label', input.placeholder);
+
+  const typeSelect = cluesEl('select', 'clues-add-type-select');
+  typeSelect.id = 'facetCluesAddType';
+  typeSelect.setAttribute('aria-label', cluesT('journal.window.settings.clues.add.type.label'));
+  const populateTypes = types => {
+    typeSelect.replaceChildren();
+    types.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = t;
+      typeSelect.appendChild(opt);
+    });
+  };
+  populateTypes(facetCluesEntityTypes || ['Person', 'Company', 'Project', 'Tool']);
+  if (!facetCluesEntityTypes) {
+    settingsFetch('/app/entities/api/types')
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        const list = (data?.types || []).map(t => t?.name).filter(Boolean);
+        if (list.length) {
+          facetCluesEntityTypes = list;
+          populateTypes(list);
+        }
+      })
+      .catch(() => {});
+  }
+
+  row.append(input, typeSelect);
+  panel.appendChild(row);
+
+  const results = cluesEl('div', 'clues-add-results');
+  results.id = 'facetCluesAddResults';
+  panel.appendChild(results);
+  panel.appendChild(cluesEl('p', 'clues-add-hint', cluesT('journal.window.settings.clues.add.hint', [['facet_name', facetTitle]])));
+
+  let searchTimer = null;
+  let searchSeq = 0;
+
+  const renderMatches = (query, matches) => {
+    results.replaceChildren();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    const lowered = trimmed.toLowerCase();
+    let exactLiveHere = false;
+
+    matches.forEach(entity => {
+      const name = String(entity.name || '').trim();
+      if (!name) return;
+      const facetsArr = Array.isArray(entity.facets) ? entity.facets : [];
+      const hereLink = facetsArr.find(f => f && f.name === slug);
+      const otherActive = facetsArr.find(f => f && f.name !== slug && !f.detached && !f.muted);
+
+      const matchRow = cluesEl('div', 'clues-add-match');
+      const info = cluesEl('div');
+      if (hereLink && !hereLink.detached) {
+        if (name.toLowerCase() === lowered) exactLiveHere = true;
+        info.appendChild(cluesEl('strong', null, name));
+        info.appendChild(cluesEl('span', null, ' · ' + cluesT('journal.window.settings.clues.add.already.here', [['facet_name', facetTitle]])));
+        matchRow.appendChild(info);
+      } else if (hereLink && hereLink.detached) {
+        if (name.toLowerCase() === lowered) exactLiveHere = true;
+        info.appendChild(cluesEl('strong', null, name));
+        info.appendChild(cluesEl('span', null, ' · ' + cluesT('journal.window.settings.clues.add.kept.out.here', [['facet_name', facetTitle]])));
+        const actions = cluesEl('div', 'clues-add-match-actions');
+        const btn = cluesEl('button', 'btn-secondary', cluesT('journal.window.settings.clues.add.add.back'));
+        btn.type = 'button';
+        btn.addEventListener('click', () => void addEntityToFacetClues(slug, facetTitle, { name, type: entity.type || 'Person' }, btn));
+        actions.appendChild(btn);
+        matchRow.append(info, actions);
+      } else if (otherActive) {
+        if (name.toLowerCase() === lowered) exactLiveHere = true;
+        const notes = Number(otherActive.observation_count) || 0;
+        const otherTitle = otherActive.title || otherActive.name;
+        const prompt = notes > 0
+          ? cluesT('journal.window.settings.clues.add.in.other.notes', [
+              ['quantity', cluesCq(notes)],
+              ['name', name],
+              ['other_facet', otherTitle],
+              ['count', String(notes)],
+            ])
+          : cluesT('journal.window.settings.clues.add.in.other.plain', [
+              ['name', name],
+              ['other_facet', otherTitle],
+            ]);
+        info.appendChild(cluesEl('span', null, prompt));
+        const actions = cluesEl('div', 'clues-add-match-actions');
+        const moveBtn = cluesEl('button', 'save-color-btn', cluesT('journal.window.settings.clues.add.move.here'));
+        moveBtn.type = 'button';
+        moveBtn.style.width = 'auto';
+        moveBtn.addEventListener('click', () => void moveExistingIntoFacetClues(otherActive.name, otherTitle, slug, facetTitle, { entity_id: entity.id, name }, moveBtn));
+        const alsoBtn = cluesEl('button', 'btn-secondary', cluesT('journal.window.settings.clues.add.also.add', [['facet_name', facetTitle]]));
+        alsoBtn.type = 'button';
+        alsoBtn.addEventListener('click', () => void addEntityToFacetClues(slug, facetTitle, { name, type: entity.type || 'Person' }, alsoBtn));
+        actions.append(moveBtn, alsoBtn);
+        matchRow.append(info, actions);
+      } else {
+        if (name.toLowerCase() === lowered) exactLiveHere = true;
+        info.appendChild(cluesEl('strong', null, name));
+        const actions = cluesEl('div', 'clues-add-match-actions');
+        const btn = cluesEl('button', 'save-color-btn', cluesT('journal.window.settings.clues.add.create', [['name', name], ['facet_name', facetTitle]]));
+        btn.type = 'button';
+        btn.style.width = 'auto';
+        btn.addEventListener('click', () => void addEntityToFacetClues(slug, facetTitle, { name, type: entity.type || 'Person' }, btn));
+        actions.appendChild(btn);
+        matchRow.append(info, actions);
+      }
+      results.appendChild(matchRow);
+    });
+
+    if (!exactLiveHere) {
+      const createRow = cluesEl('div', 'clues-add-match');
+      const createBtn = cluesEl('button', 'save-color-btn', cluesT('journal.window.settings.clues.add.create', [
+        ['name', trimmed],
+        ['facet_name', facetTitle],
+      ]));
+      createBtn.type = 'button';
+      createBtn.style.width = 'auto';
+      createBtn.addEventListener('click', () => void addEntityToFacetClues(slug, facetTitle, { name: trimmed, type: typeSelect.value || 'Person' }, createBtn));
+      createRow.appendChild(createBtn);
+      results.appendChild(createRow);
+    }
+  };
+
+  input.addEventListener('input', () => {
+    const q = input.value;
+    clearTimeout(searchTimer);
+    if (!q.trim()) {
+      results.replaceChildren();
+      return;
+    }
+    renderMatches(q, []);
+    const seq = ++searchSeq;
+    searchTimer = setTimeout(async () => {
+      try {
+        const resp = await settingsFetch(`/app/entities/api/journal?q=${encodeURIComponent(q.trim())}&limit=6`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (seq !== searchSeq) return;
+        renderMatches(q, (data.entities || []).filter(e => e && !e.blocked && !e.is_principal));
+      } catch (_) {
+        // Create-new button stays ready even if journal search is unavailable.
+      }
+    }, 150);
+  });
+
+  return panel;
+}
+
+async function addEntityToFacetClues(slug, facetTitle, entity, triggerBtn) {
+  if (triggerBtn) window.SolFocus.setBusy(triggerBtn, true);
+  try {
+    const resp = await settingsFetch(`/app/entities/api/${encodeURIComponent(slug)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: entity.type || 'Person', name: entity.name, description: '' }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.detail || data.error || cluesT('journal.window.settings.settings.feedback.save.failed'));
+    facetCluesAddOpen = false;
+    facetCluesBanner = {
+      text: cluesT('journal.window.settings.clues.banner.added', [
+        ['entity_name', entity.name],
+        ['facet_name', facetTitle],
+      ]),
+    };
+    await fetchFacetCluesRoster();
+    renderFacetDescCluesBridge();
+    renderFacetCluesDetail();
+  } catch (err) {
+    notifyError(cluesT('journal.window.settings.settings.feedback.save.failed'), err.message);
+  } finally {
+    if (triggerBtn) window.SolFocus.setBusy(triggerBtn, false);
+  }
+}
+
+async function moveExistingIntoFacetClues(fromSlug, fromTitle, toSlug, toTitle, entity, triggerBtn) {
+  if (triggerBtn) window.SolFocus.setBusy(triggerBtn, true);
+  try {
+    const resp = await settingsFetch('/app/entities/api/move', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        entity_id: entity.entity_id,
+        entity: entity.name,
+        from_facet: fromSlug,
+        to_facet: toSlug,
+        merge: true,
+        leave_detached: true,
+      }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.detail || data.error || cluesT('journal.window.settings.settings.feedback.save.failed'));
+    facetCluesAddOpen = false;
+    facetCluesBanner = {
+      text: cluesT('journal.window.settings.clues.banner.moved.one', [
+        ['entity_name', entity.name],
+        ['to_facet', toTitle],
+        ['from_facet', fromTitle],
+      ]),
+    };
+    await fetchFacetCluesRoster();
+    renderFacetDescCluesBridge();
+    renderFacetCluesDetail();
+  } catch (err) {
+    notifyError(cluesT('journal.window.settings.settings.feedback.save.failed'), err.message);
+  } finally {
+    if (triggerBtn) window.SolFocus.setBusy(triggerBtn, false);
+  }
+}
+
+function renderFacetCluesListsOnly(slug, facetTitle, cap, canMove, facet) {
+  const host = document.getElementById('facetCluesListsHost');
+  if (!host) return;
+  host.replaceChildren();
+
+  const q = facetCluesFilter.trim().toLowerCase();
+  const match = entry => !q || String(entry.name || '').toLowerCase().includes(q);
+  const listed = (facet?.listed || []).filter(match);
+  const waiting = (facet?.waiting || []).filter(match);
+  const shared = (facet?.shared || []).filter(match);
+  const totalUnfiltered = (facet?.listed || []).length + (facet?.waiting || []).length + (facet?.shared || []).length;
+
+  if (q && listed.length === 0 && waiting.length === 0 && shared.length === 0) {
+    const box = cluesEl('div', 'clues-empty-box');
+    box.appendChild(cluesEl('p', null, cluesT('journal.window.settings.clues.state.no.match', [['query', facetCluesFilter.trim()]])));
+    host.appendChild(box);
+    return;
+  }
+
+  if (listed.length > 0) {
+    const listEl = cluesEl('div', 'clues-list');
+    listEl.id = 'facetCluesListed';
+    listed.forEach(entry => {
+      const realRank = (facet.listed || []).indexOf(entry) + 1;
+      listEl.appendChild(buildClueRow(slug, facetTitle, cap, canMove, entry, realRank, 'listed'));
+    });
+    host.appendChild(listEl);
+  } else if (!q) {
+    const box = cluesEl('div', 'clues-empty-box');
+    const key = totalUnfiltered === 0
+      ? 'journal.window.settings.clues.state.empty'
+      : 'journal.window.settings.clues.state.shared.only';
+    box.appendChild(cluesEl('p', null, cluesT(key, [['facet_name', facetTitle]])));
+    host.appendChild(box);
+  }
+
+  if (waiting.length > 0) {
+    const details = cluesEl('details', 'clues-bucket');
+    details.id = 'facetCluesWaiting';
+    if (q) details.open = true;
+    details.appendChild(cluesEl('summary', null, cluesT('journal.window.settings.clues.waiting.summary', [
+      ['quantity', cluesCq(waiting.length)],
+      ['cap', String(cap)],
+      ['count', String(waiting.length)],
+    ])));
+    const previewNames = waiting.slice(0, 3).map(e => e.name).join(', ');
+    details.appendChild(cluesEl('p', 'clues-bucket-sub', cluesT('journal.window.settings.clues.waiting.next', [['names', previewNames]])));
+    details.appendChild(cluesEl('p', 'clues-bucket-sub', cluesT('journal.window.settings.clues.waiting.note', [['cap', String(cap)]])));
+    const listEl = cluesEl('div', 'clues-list');
+    waiting.forEach(entry => {
+      const realRank = (facet.listed || []).length + (facet.waiting || []).indexOf(entry) + 1;
+      listEl.appendChild(buildClueRow(slug, facetTitle, cap, canMove, entry, realRank, 'waiting'));
+    });
+    details.appendChild(listEl);
+    host.appendChild(details);
+  }
+
+  if (shared.length > 0) {
+    const details = cluesEl('details', 'clues-bucket');
+    details.id = 'facetCluesShared';
+    if (q || (facet?.listed || []).length === 0) details.open = true;
+    details.appendChild(cluesEl('summary', null, cluesT('journal.window.settings.clues.shared.summary', [
+      ['quantity', cluesCq(shared.length)],
+      ['facet_name', facetTitle],
+      ['count', String(shared.length)],
+    ])));
+    const listEl = cluesEl('div', 'clues-list');
+    shared.forEach(entry => {
+      listEl.appendChild(buildClueRow(slug, facetTitle, cap, canMove, entry, null, 'shared'));
+    });
+    details.appendChild(listEl);
+    host.appendChild(details);
+  }
+}
+
+function buildClueRow(slug, facetTitle, cap, canMove, entry, rank, bucket) {
+  const row = cluesEl('div', 'clues-row');
+  row.dataset.entityId = entry.entity_id;
+  const picked = facetCluesPickOn && facetCluesPicked.has(entry.entity_id);
+  if (picked) row.classList.add('clues-row--picked');
+
+  if (facetCluesPickOn) {
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.className = 'clues-row-tick';
+    box.checked = picked;
+    box.setAttribute('aria-label', entry.name);
+    box.addEventListener('change', () => {
+      if (box.checked) facetCluesPicked.set(entry.entity_id, entry);
+      else facetCluesPicked.delete(entry.entity_id);
+      renderFacetCluesDetail();
+    });
+    row.appendChild(box);
+  }
+
+  if (rank != null) {
+    row.appendChild(cluesEl('span', 'clues-rank', `#${rank}`));
+  }
+
+  const main = cluesEl('div', 'clues-row-main');
+  const nameLink = cluesEl('a', 'clues-row-name', entry.name);
+  nameLink.href = `/app/entities/#entity=${encodeURIComponent(entry.entity_id)}`;
+  main.appendChild(nameLink);
+
+  const reasonLine = cluesEl('div', 'clues-row-reason');
+  const others = Array.isArray(entry.other_facets) ? entry.other_facets : [];
+  let splitBox = null;
+
+  if (bucket === 'shared') {
+    if (entry.winner_facet) {
+      const key = entry.winner_in_top_20
+        ? 'journal.window.settings.clues.shared.listed.in'
+        : 'journal.window.settings.clues.shared.waiting.in';
+      const args = [
+        ['quantity', cluesCq(entry.total_notes)],
+        ['other_facet', entry.winner_title || entry.winner_facet],
+        ['other_notes', String(entry.winner_notes ?? 0)],
+        ['here', String(entry.notes)],
+        ['total', String(entry.total_notes)],
+      ];
+      if (!entry.winner_in_top_20) args.push(['cap', String(cap)]);
+      reasonLine.appendChild(cluesEl('span', null, cluesT(key, args)));
+      const openLink = cluesEl('a', 'clues-link-btn', cluesT('journal.window.settings.clues.shared.open', [['other_facet', entry.winner_title || entry.winner_facet]]));
+      openLink.href = `/app/settings/facets/${encodeURIComponent(entry.winner_facet)}#clues`;
+      reasonLine.appendChild(openLink);
+    } else if ((Number(entry.total_notes) || 0) > 0) {
+      const names = [facetTitle, ...others.map(o => o.title || o.facet)].join(', ');
+      reasonLine.appendChild(cluesEl('span', null, cluesT('journal.window.settings.clues.shared.tied', [['facets', names]])));
+    } else {
+      const names = others.map(o => o.title || o.facet).join(', ');
+      reasonLine.appendChild(cluesEl('span', null, cluesT('journal.window.settings.clues.shared.none', [['facets', names]])));
+    }
+  } else if (others.length === 0) {
+    const text = (Number(entry.notes) || 0) > 0
+      ? cluesT('journal.window.settings.clues.row.only.here.notes', [
+          ['quantity', cluesCq(entry.notes)],
+          ['count', String(entry.notes)],
+        ])
+      : cluesT('journal.window.settings.clues.row.only.here.none');
+    reasonLine.appendChild(cluesEl('span', null, text));
+  } else {
+    reasonLine.appendChild(cluesEl('span', null, cluesT('journal.window.settings.clues.row.majority.notes', [
+      ['quantity', cluesCq(entry.total_notes)],
+      ['here', String(entry.notes)],
+      ['total', String(entry.total_notes)],
+    ])));
+    const splitParts = [`${facetTitle} ${entry.notes}`, ...others.map(o => `${o.title || o.facet} ${o.notes}`)].join(' · ');
+    splitBox = cluesEl('div', 'clues-split-detail', splitParts);
+    splitBox.hidden = true;
+    const toggleBtn = cluesEl('button', 'clues-link-btn', cluesT('journal.window.settings.clues.row.see.split'));
+    toggleBtn.type = 'button';
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    toggleBtn.addEventListener('click', () => {
+      const next = splitBox.hidden;
+      splitBox.hidden = !next;
+      toggleBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
+      toggleBtn.textContent = cluesT(next ? 'journal.window.settings.clues.row.hide.split' : 'journal.window.settings.clues.row.see.split');
+    });
+    reasonLine.appendChild(toggleBtn);
+  }
+
+  main.appendChild(reasonLine);
+  if (splitBox) main.appendChild(splitBox);
+  row.appendChild(main);
+
+  if (!facetCluesPickOn) {
+    const actions = cluesEl('div', 'clues-row-actions');
+    if (canMove) {
+      const moveBtn = cluesEl('button', 'clues-row-btn', cluesT('journal.window.settings.clues.row.move'));
+      moveBtn.type = 'button';
+      moveBtn.addEventListener('click', () => openFacetCluesMoveModal(slug, [entry], moveBtn));
+      actions.appendChild(moveBtn);
+    }
+    const keepOutBtn = cluesEl('button', 'clues-row-btn', cluesT('journal.window.settings.clues.row.keep.out'));
+    keepOutBtn.type = 'button';
+    keepOutBtn.addEventListener('click', () => openFacetCluesKeepOutModal(slug, [entry], keepOutBtn));
+    actions.appendChild(keepOutBtn);
+    row.appendChild(actions);
+  }
+
+  return row;
+}
+
+function openFacetCluesMoveModal(fromFacet, items, triggerEl) {
+  if (!facetCluesRoster || !items.length) return;
+  const destinations = (facetCluesRoster.facets || []).filter(f => f && f.name !== fromFacet);
+  if (!destinations.length) return;
+  const fromTitle = findFacetInCluesRoster(facetCluesRoster, fromFacet)?.title || fromFacet;
+  const modal = document.getElementById('facetCluesMoveModal');
+  const heading = document.getElementById('facetCluesMoveHeading');
+  const destLabel = document.getElementById('facetCluesMoveDestLabel');
+  const destSelect = document.getElementById('facetCluesMoveDest');
+  const effect = document.getElementById('facetCluesMoveEffect');
+  const ripple = document.getElementById('facetCluesMoveRipple');
+  const confirmBtn = document.getElementById('facetCluesMoveConfirm');
+  if (!modal || !heading || !destLabel || !destSelect || !effect || !ripple || !confirmBtn) return;
+
+  facetCluesModalState = { kind: 'move', fromFacet, fromTitle, items };
+  heading.textContent = items.length === 1
+    ? cluesT('journal.window.settings.clues.move.heading.one', [['entity_name', items[0].name]])
+    : cluesT('journal.window.settings.clues.move.heading.many', [['count', String(items.length)]]);
+  destLabel.textContent = cluesT('journal.window.settings.clues.move.dest.label', [['from_facet', fromTitle]]);
+
+  destSelect.replaceChildren();
+  destinations.forEach(dest => {
+    const opt = document.createElement('option');
+    opt.value = dest.name;
+    opt.textContent = dest.title || dest.name;
+    destSelect.appendChild(opt);
+  });
+  destSelect.value = destinations[0].name;
+
+  // Prefer the single item's other facet if it already lives there.
+  if (items.length === 1 && items[0].other_facets?.length) {
+    const preferred = items[0].other_facets[0].facet;
+    if (destinations.some(d => d.name === preferred)) destSelect.value = preferred;
+  }
+
+  const updatePreview = () => {
+    const toSlug = destSelect.value;
+    const toTitle = destinations.find(d => d.name === toSlug)?.title || toSlug;
+    const totalNotes = items.reduce((sum, item) => sum + (Number(item.notes) || 0), 0);
+    if (items.length === 1) {
+      effect.textContent = totalNotes > 0
+        ? cluesT('journal.window.settings.clues.move.effect.one.notes', [
+            ['quantity', cluesCq(totalNotes)],
+            ['entity_name', items[0].name],
+            ['from_facet', fromTitle],
+            ['to_facet', toTitle],
+            ['count', String(totalNotes)],
+          ])
+        : cluesT('journal.window.settings.clues.move.effect.one.none', [
+            ['entity_name', items[0].name],
+            ['from_facet', fromTitle],
+            ['to_facet', toTitle],
+          ]);
+    } else {
+      effect.textContent = totalNotes > 0
+        ? cluesT('journal.window.settings.clues.move.effect.many.notes', [
+            ['quantity', cluesCq(totalNotes)],
+            ['entities', String(items.length)],
+            ['from_facet', fromTitle],
+            ['to_facet', toTitle],
+            ['notes', String(totalNotes)],
+          ])
+        : cluesT('journal.window.settings.clues.move.effect.many.none', [
+            ['entities', String(items.length)],
+            ['from_facet', fromTitle],
+            ['to_facet', toTitle],
+          ]);
+    }
+    confirmBtn.textContent = cluesT('journal.window.settings.clues.move.submit', [['to_facet', toTitle]]);
+    const sim = simulateCluesRosterAction(facetCluesRoster, { kind: 'move', fromFacet, toFacet: toSlug, items });
+    renderCluesRippleBox(ripple, sim);
+  };
+
+  destSelect.onchange = updatePreview;
+  updatePreview();
+
+  modal.style.display = 'block';
+  modal._openAccessible(triggerEl);
+}
+
+function openFacetCluesKeepOutModal(fromFacet, items, triggerEl) {
+  if (!facetCluesRoster || !items.length) return;
+  const fromTitle = findFacetInCluesRoster(facetCluesRoster, fromFacet)?.title || fromFacet;
+  const modal = document.getElementById('facetCluesKeepOutModal');
+  const heading = document.getElementById('facetCluesKeepOutHeading');
+  const body = document.getElementById('facetCluesKeepOutBody');
+  const rescue = document.getElementById('facetCluesKeepOutRescue');
+  const rescuePrompt = document.getElementById('facetCluesKeepOutRescuePrompt');
+  const rescueBtn = document.getElementById('facetCluesKeepOutRescueBtn');
+  const ripple = document.getElementById('facetCluesKeepOutRipple');
+  const confirmBtn = document.getElementById('facetCluesKeepOutConfirm');
+  if (!modal || !heading || !body || !rescue || !ripple || !confirmBtn) return;
+
+  facetCluesModalState = { kind: 'keep_out', fromFacet, fromTitle, items };
+  const totalNotes = items.reduce((sum, item) => sum + (Number(item.notes) || 0), 0);
+
+  heading.textContent = items.length === 1
+    ? cluesT('journal.window.settings.clues.keepout.heading.one', [['entity_name', items[0].name], ['facet_name', fromTitle]])
+    : cluesT('journal.window.settings.clues.keepout.heading.many', [['count', String(items.length)], ['facet_name', fromTitle]]);
+
+  if (items.length === 1) {
+    body.textContent = totalNotes > 0
+      ? cluesT('journal.window.settings.clues.keepout.body.one.notes', [
+          ['quantity', cluesCq(totalNotes)],
+          ['entity_name', items[0].name],
+          ['facet_name', fromTitle],
+          ['count', String(totalNotes)],
+        ])
+      : cluesT('journal.window.settings.clues.keepout.body.one.none', [
+          ['entity_name', items[0].name],
+          ['facet_name', fromTitle],
+        ]);
+  } else {
+    body.textContent = totalNotes > 0
+      ? cluesT('journal.window.settings.clues.keepout.body.many.notes', [
+          ['quantity', cluesCq(totalNotes)],
+          ['facet_name', fromTitle],
+          ['notes', String(totalNotes)],
+        ])
+      : cluesT('journal.window.settings.clues.keepout.body.many.none', [
+          ['facet_name', fromTitle],
+        ]);
+  }
+
+  const canMove = (facetCluesRoster.active_facet_count || 0) >= 2;
+  if (canMove && totalNotes > 0) {
+    rescuePrompt.textContent = cluesT('journal.window.settings.clues.keepout.rescue.prompt');
+    rescueBtn.textContent = cluesT('journal.window.settings.clues.keepout.rescue.button');
+    rescueBtn.onclick = () => {
+      modal._closeAccessible();
+      openFacetCluesMoveModal(fromFacet, items, triggerEl);
+    };
+    rescue.hidden = false;
+  } else {
+    rescue.hidden = true;
+  }
+
+  confirmBtn.textContent = cluesT('journal.window.settings.clues.keepout.submit', [['facet_name', fromTitle]]);
+  const sim = simulateCluesRosterAction(facetCluesRoster, { kind: 'keep_out', fromFacet, items });
+  renderCluesRippleBox(ripple, sim);
+
+  modal.style.display = 'block';
+  modal._openAccessible(triggerEl);
+}
+
+async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
+  const beforeRoster = facetCluesRoster;
+  const beforeTop20 = new Map((beforeRoster?.facets || []).map(f => [f.name, new Set((f.listed || []).map(e => e.entity_id))]));
+  const failed = [];
+
+  for (const item of items) {
+    try {
+      let resp;
+      if (kind === 'move') {
+        resp = await settingsFetch('/app/entities/api/move', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            entity_id: item.entity_id,
+            entity: item.name,
+            from_facet: fromFacet,
+            to_facet: toFacet,
+            merge: true,
+            leave_detached: true,
+          }),
+        });
+      } else {
+        resp = await settingsFetch(`/app/entities/api/${encodeURIComponent(fromFacet)}/entity/${encodeURIComponent(item.entity_id)}`, {
+          method: 'DELETE',
+        });
+      }
+      if (!resp.ok) {
+        const body = await resp.json().catch(() => null);
+        if (!(kind === 'keep_out' && body?.reason_code === 'entity_not_found')) {
+          failed.push(item);
+        }
+      }
+    } catch (_) {
+      failed.push(item);
+    }
+  }
+
+  const done = items.length - failed.length;
+  if (failed.length > 0) {
+    facetCluesPickOn = true;
+    facetCluesPicked = new Map(failed.map(item => [item.entity_id, item]));
+  } else {
+    facetCluesPickOn = false;
+    facetCluesPicked.clear();
+  }
+
+  let afterRoster = null;
+  try {
+    afterRoster = await fetchFacetCluesRoster();
+  } catch (_) {
+    // Reload failed; leave previous view intact.
+  }
+
+  const cap = Number(afterRoster?.cap || beforeRoster?.cap || 20);
+  if (failed.length > 0) {
+    facetCluesBanner = {
+      text: cluesT('journal.window.settings.clues.banner.partial', [
+        ['done', String(done)],
+        ['total', String(items.length)],
+        ['facet_name', fromTitle],
+        ['failed', String(failed.length)],
+      ]),
+    };
+  } else {
+    const parts = [];
+    let linkSlug = null;
+    let linkLabel = null;
+    const toTitle = toFacet ? (findFacetInCluesRoster(afterRoster || beforeRoster, toFacet)?.title || toFacet) : '';
+    if (kind === 'move') {
+      parts.push(items.length === 1
+        ? cluesT('journal.window.settings.clues.banner.moved.one', [
+            ['entity_name', items[0].name],
+            ['to_facet', toTitle],
+            ['from_facet', fromTitle],
+          ])
+        : cluesT('journal.window.settings.clues.banner.moved.many', [
+            ['count', String(items.length)],
+            ['to_facet', toTitle],
+            ['from_facet', fromTitle],
+          ]));
+      linkSlug = toFacet;
+      linkLabel = cluesT('journal.window.settings.clues.banner.review', [['facet_name', toTitle]]);
+    } else {
+      parts.push(items.length === 1
+        ? cluesT('journal.window.settings.clues.banner.kept.out.one', [
+            ['entity_name', items[0].name],
+            ['facet_name', fromTitle],
+          ])
+        : cluesT('journal.window.settings.clues.banner.kept.out.many', [
+            ['count', String(items.length)],
+            ['facet_name', fromTitle],
+          ]));
+    }
+
+    if (afterRoster) {
+      const prevSource = beforeTop20.get(fromFacet) || new Set();
+      const afterSource = findFacetInCluesRoster(afterRoster, fromFacet);
+      const movedUp = (afterSource?.listed || []).filter(e => !prevSource.has(e.entity_id)).length;
+      if (movedUp > 0) {
+        parts.push(cluesT('journal.window.settings.clues.banner.moved.up', [
+          ['quantity', cluesCq(movedUp)],
+          ['cap', String(cap)],
+          ['count', String(movedUp)],
+        ]));
+      }
+      for (const other of (afterRoster.facets || [])) {
+        if (other.name === fromFacet) continue;
+        const prevOther = beforeTop20.get(other.name) || new Set();
+        const entered = (other.listed || []).filter(e => !prevOther.has(e.entity_id)).length;
+        if (entered > 0) {
+          const otherTitle = other.title || other.name;
+          parts.push(cluesT('journal.window.settings.clues.banner.neighbor', [
+            ['quantity', cluesCq(entered)],
+            ['other_facet', otherTitle],
+            ['count', String(entered)],
+          ]));
+          if (!linkSlug) {
+            linkSlug = other.name;
+            linkLabel = cluesT('journal.window.settings.clues.banner.review', [['facet_name', otherTitle]]);
+          }
+          break;
+        }
+      }
+    }
+    facetCluesBanner = { text: parts.join(' '), linkSlug, linkLabel };
+  }
+
+  renderFacetDescCluesBridge();
+  renderFacetCluesDetail();
+}
+
+function setupFacetCluesModals() {
+  const moveModal = document.getElementById('facetCluesMoveModal');
+  const moveClose = document.getElementById('facetCluesMoveClose');
+  const moveCancel = document.getElementById('facetCluesMoveCancel');
+  const moveConfirm = document.getElementById('facetCluesMoveConfirm');
+  if (moveModal && moveClose && moveCancel && moveConfirm) {
+    moveClose.addEventListener('click', () => moveModal._closeAccessible());
+    moveCancel.addEventListener('click', () => moveModal._closeAccessible());
+    moveModal.addEventListener('click', e => { if (e.target === moveModal) moveModal._closeAccessible(); });
+    moveConfirm.addEventListener('click', () => {
+      if (!facetCluesModalState || facetCluesModalState.kind !== 'move') return;
+      const { fromFacet, fromTitle, items } = facetCluesModalState;
+      const toFacet = document.getElementById('facetCluesMoveDest')?.value;
+      if (!toFacet) return;
+      facetCluesModalState = null;
+      closeOntoOpener(moveModal);
+      void runFacetCluesAction('move', fromFacet, fromTitle, toFacet, items);
+    });
+  }
+
+  const keepModal = document.getElementById('facetCluesKeepOutModal');
+  const keepClose = document.getElementById('facetCluesKeepOutClose');
+  const keepCancel = document.getElementById('facetCluesKeepOutCancel');
+  const keepConfirm = document.getElementById('facetCluesKeepOutConfirm');
+  if (keepModal && keepClose && keepCancel && keepConfirm) {
+    keepClose.addEventListener('click', () => keepModal._closeAccessible());
+    keepCancel.addEventListener('click', () => keepModal._closeAccessible());
+    keepModal.addEventListener('click', e => { if (e.target === keepModal) keepModal._closeAccessible(); });
+    keepConfirm.addEventListener('click', () => {
+      if (!facetCluesModalState || facetCluesModalState.kind !== 'keep_out') return;
+      const { fromFacet, fromTitle, items } = facetCluesModalState;
+      facetCluesModalState = null;
+      closeOntoOpener(keepModal);
+      void runFacetCluesAction('keep_out', fromFacet, fromTitle, null, items);
+    });
+  }
+}
+setupFacetCluesModals();
 
 // ========== FACET DELETE ==========
 // Deleting a facet from its own page. The dialog, its erase step and the
@@ -5934,6 +7885,14 @@ function noteFacetMuted(slug, muted) {
     if (facet) facet.muted = Boolean(muted);
   }
   renderFacetDeleteFoot();
+  if (facetDetailSlugState === slug) {
+    facetDetailTabLoaded.delete('clues');
+    if (document.getElementById('facetDetailTabClues')?.getAttribute('aria-selected') === 'true') {
+      void loadFacetCluesDetail(slug);
+    } else {
+      void loadFacetCluesBridgeQuietly(slug);
+    }
+  }
 }
 
 // A title as settings makes it a folder name when a facet is created.

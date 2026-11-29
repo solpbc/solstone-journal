@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: appearance bridge empty.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "41f8c8bdc2ef6790f8ea57df3d8b9198d6722c65324b2030b3da289a64d36550",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

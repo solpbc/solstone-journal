@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: browse bridge why.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6105ebe4383c0ec7f6b264641dfc179d2ef0c4ee6e903e2688b229a0aefdd6d4",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

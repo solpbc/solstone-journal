@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: card shift added.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cf3f71a35025c6883f844ac2327d03ea1a2fd37a524409462bd5ba6806b14d3e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

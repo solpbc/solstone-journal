@@ -424,3 +424,88 @@ fn a_move_into_its_own_facet_is_refused_however_the_facet_is_spelled() {
         );
     }
 }
+
+#[test]
+fn move_with_leave_detached_moves_notes_and_leaves_zero_note_guard_in_source() {
+    let temporary = TempDir::new();
+    create_test_facet(temporary.path(), "work");
+    create_test_facet(temporary.path(), "home");
+    solstone_core_entity::save_entity_identity(
+        temporary.path(),
+        "alex",
+        &json!({"id": "alex", "name": "Alex", "type": "Person"}),
+        None,
+    )
+    .unwrap();
+    write_facet_relationship(
+        temporary.path(),
+        "work",
+        "alex",
+        json!({"entity_id": "alex", "description": "from work"}),
+    );
+    fs::write(
+        temporary
+            .path()
+            .join("facets/work/entities/alex/observations.jsonl"),
+        "{\"id\":1,\"content\":\"picked up groceries\",\"observed_at\":1000}\n",
+    )
+    .unwrap();
+    // Pre-existing detached destination link should be reactivated when moving a visible entity.
+    write_facet_relationship(
+        temporary.path(),
+        "home",
+        "alex",
+        json!({"entity_id": "alex", "detached": true}),
+    );
+
+    let outcome = crate::move_facet_entity_with_options(
+        temporary.path(),
+        "work",
+        "home",
+        crate::FacetEntityMoveOptions {
+            entity_id: Some("alex"),
+            entity_name: None,
+            merge: true,
+            leave_detached: true,
+            reactivate_destination: true,
+        },
+    )
+    .unwrap();
+
+    assert_eq!(outcome.entity_dir, "alex");
+    assert!(outcome.merged);
+    assert!(outcome.left_detached);
+
+    // Source has a clean 0-note detached guard and NO observations.jsonl.
+    let source_rel = relationship_value(temporary.path(), "work", "alex");
+    assert_eq!(source_rel["entity_id"], "alex");
+    assert_eq!(source_rel["detached"], true);
+    assert!(source_rel.get("detached_by").is_none());
+    assert!(
+        !temporary
+            .path()
+            .join("facets/work/entities/alex/observations.jsonl")
+            .exists()
+    );
+
+    // Destination is live (not detached) and holds the moved observation.
+    let dest_rel = relationship_value(temporary.path(), "home", "alex");
+    assert_eq!(dest_rel["entity_id"], "alex");
+    assert!(dest_rel.get("detached").is_none());
+    let page = read_live_observations(
+        temporary.path(),
+        "home",
+        "alex",
+        crate::ObservationReadQuery::default(),
+    )
+    .unwrap();
+    assert_eq!(page.items.len(), 1);
+    assert_eq!(page.items[0].content, "picked up groceries");
+
+    // Both facets were queued for search re-indexing.
+    let queued = solstone_core_indexer_todo::inspect(temporary.path())
+        .unwrap()
+        .keys;
+    assert!(queued.iter().any(|key| key == "facets/work/entities"));
+    assert!(queued.iter().any(|key| key == "facets/home/entities"));
+}

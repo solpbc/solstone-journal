@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: add button.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1b29ba6ab830b98f184d0c45df65993fc1018fdbed16ca3f6bfa1931e6089977",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

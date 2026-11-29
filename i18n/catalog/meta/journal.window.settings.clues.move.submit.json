@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: move submit.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "to_facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9d3bbb3c12a7517530a9d72112a1d9340d06c403073d67dc798708c1c4944f80",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "description": "Journal window, settings view. facet clues: shared listed in.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "other_facet",
+      "type": "string"
+    },
+    {
+      "name": "other_notes",
+      "type": "string"
+    },
+    {
+      "name": "here",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "39cb685bb16f7d1028867cd7395168e9224671e4f5cfa48ef02e246ef6dd8997",
+  "max_length": 174,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

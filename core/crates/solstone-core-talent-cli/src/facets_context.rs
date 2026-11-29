@@ -6,17 +6,16 @@
 //! scope relative to Python's `facet_summary()` / `facet_summaries()`.
 
 use std::cmp::Reverse;
-use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde_json::Value;
 use solstone_core_facets::{
-    ScopedFacetEntity, list_scoped_facet_entities_tolerant, observation_summary,
+    ScopedFacetEntity, clues_roster, list_scoped_facet_entities_tolerant, observation_summary,
     observe_declared_facet_inventory, observe_facet_declaration,
 };
 use solstone_core_journal_config::{is_path_shaped_name, read_journal_config};
 
-const MAX_ENTITIES_PER_FACET: usize = 20;
+const MAX_ENTITIES_PER_FACET: usize = clues_roster::MAX_CLUES_PER_FACET;
 const MAX_ENTITY_LINE_CHARS: usize = 240;
 
 /// The facet names a talent is allowed to choose from, in the same sense the
@@ -144,85 +143,32 @@ fn focused_summary(locale: &str, journal_root: &Path, facet: &str) -> Result<Str
 }
 
 fn all_summaries(locale: &str, journal_root: &Path) -> Result<String, String> {
-    let inventory = observe_declared_facet_inventory(journal_root)
+    let roster = clues_roster::compute_facet_clues_roster(journal_root)
         .map_err(|error| crate::preview::facet_detail(locale, &error))?;
 
-    let mut enabled = Vec::new();
-    for facet in &inventory.enabled {
-        if let Ok(Some(declaration)) = observe_facet_declaration(journal_root, facet) {
-            enabled.push((facet.clone(), declaration));
-        }
-    }
-
-    if enabled.is_empty() {
+    if roster.facets.is_empty() {
         return Ok(String::new());
-    }
-
-    // Load each enabled facet's live non-principal attachments once so cross-facet
-    // note totals can filter out entities that do not distinguish one facet from
-    // the rest. Principals stay out of the names-only roster: prompts name the
-    // owner directly and tell the model never to list them.
-    let mut per_facet = Vec::with_capacity(enabled.len());
-    let mut notes_by_entity: BTreeMap<String, BTreeMap<String, usize>> = BTreeMap::new();
-    for (facet, _) in &enabled {
-        let live = list_scoped_facet_entities_tolerant(journal_root, facet, false, false)
-            .unwrap_or_default();
-        let mut entries = Vec::new();
-        for entity in live {
-            if is_principal_identity(&entity.identity) {
-                continue;
-            }
-            let (count, observed_at) = observation_signal(journal_root, facet, &entity);
-            let facet_counts = notes_by_entity.entry(entity.entity_id.clone()).or_default();
-            let entry = facet_counts.entry(facet.clone()).or_insert(0);
-            *entry = entry.saturating_add(count);
-            entries.push((count, observed_at, entity));
-        }
-        per_facet.push(entries);
     }
 
     let mut output = String::from(
         "## Available Facets\n_Reference definitions for choosing facets only — not part of the segment. Never quote, paraphrase, or report these descriptions as observed activity._\n",
     );
-    for ((facet, declaration), entries) in enabled.into_iter().zip(per_facet) {
-        output.push_str(&format!("\n- **{}** (`{facet}`)\n", declaration.title));
-        if !declaration.description.is_empty() {
-            output.push_str(&format!("  {}\n", declaration.description));
+    for facet in roster.facets {
+        output.push_str(&format!("\n- **{}** (`{}`)\n", facet.title, facet.facet));
+        if !facet.description.is_empty() {
+            output.push_str(&format!("  {}\n", facet.description));
         }
-        let distinctive = entries
-            .into_iter()
-            .filter(|(_, _, entity)| {
-                notes_by_entity
-                    .get(&entity.entity_id)
-                    .is_none_or(|by_facet| is_facet_distinctive(&facet, by_facet))
-            })
-            .collect();
-        let entities = render_ranked_entities(None, distinctive, false, "  ");
-        if !entities.is_empty() {
-            output.push_str(&entities);
+        for entry in &facet.listed {
+            output.push_str(&format!("  - {}\n", entry.name));
+        }
+        if !facet.waiting.is_empty() {
+            output.push_str(&format!(
+                "  - _and {} more entities_\n",
+                facet.waiting.len()
+            ));
         }
     }
     Ok(output.trim().to_owned())
-}
-
-/// In the names-only roster that Sense reads to separate facets, an entity
-/// attached to more than one active facet belongs only under a facet that holds
-/// strictly more than half of its saved notes across active facets. Single-facet
-/// attachments always pass (even with zero notes); multi-facet ties or zero-note
-/// shared attachments stay out.
-fn is_facet_distinctive(facet: &str, by_facet: &BTreeMap<String, usize>) -> bool {
-    if by_facet.len() <= 1 {
-        return true;
-    }
-    let total = by_facet
-        .values()
-        .copied()
-        .fold(0usize, usize::saturating_add);
-    if total == 0 {
-        return false;
-    }
-    let count = by_facet.get(facet).copied().unwrap_or(0);
-    count.saturating_mul(2) > total
 }
 
 fn render_focused_entities(journal_root: &Path, facet_dir: &str) -> String {

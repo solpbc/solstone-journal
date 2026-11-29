@@ -1,0 +1,29 @@
+{
+  "description": "Journal window, settings view. facet clues: ripple enters many.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "other_facet",
+      "type": "string"
+    },
+    {
+      "name": "cap",
+      "type": "string"
+    },
+    {
+      "name": "names",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5664449c5aff90e603bd4b8292ef045ef4b46c7b362bba2f1f4308b8334c95ca",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

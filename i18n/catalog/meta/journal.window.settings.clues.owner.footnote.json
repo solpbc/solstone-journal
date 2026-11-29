@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: owner footnote.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "131188bf14339c55f868ba317cde0e5667695a67d602e77140a3dc0942e38bf8",
+  "max_length": 174,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

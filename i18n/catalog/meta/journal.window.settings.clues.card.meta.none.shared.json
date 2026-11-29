@@ -1,0 +1,25 @@
+{
+  "description": "Journal window, settings view. facet clues: card meta none shared.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "cap",
+      "type": "string"
+    },
+    {
+      "name": "shared",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ab0b092728a5f253ef82c03d6c29c653dbd02dc6fd680daa6758936866657bcf",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

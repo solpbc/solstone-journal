@@ -10183,3 +10183,43 @@ async fn journal_entity_notes_count_leaves_out_muted_facets_as_its_moments_do() 
     assert_eq!(facet("quiet")["muted"], true, "the muted facet is marked");
     assert!(facet("work").get("muted").is_none());
 }
+
+#[tokio::test]
+async fn move_route_accepts_entity_id_and_leave_detached_guard() {
+    let j = Journal::new();
+    let root = j.path();
+    write(root, "facets/work/facet.json", json!({"title":"Work"}));
+    write(root, "facets/home/facet.json", json!({"title":"Home"}));
+    seed_entity(root, "alex", "Alex");
+    seed_facet_entity(root, "work", "alex");
+    seed_moments(root, "work", "alex", &[(1, "family dinner", "20260105")]);
+
+    let (status, body) = post(
+        root,
+        "/app/entities/api/move",
+        json!({
+            "entity_id": "alex",
+            "from_facet": "work",
+            "to_facet": "home",
+            "merge": true,
+            "leave_detached": true
+        }),
+    )
+    .await;
+    assert_eq!(status, 200, "{body}");
+    assert_eq!(body["success"], true);
+    assert_eq!(body["entity_id"], "alex");
+    assert_eq!(body["left_detached"], true);
+
+    let source_link: Value = serde_json::from_str(
+        &fs::read_to_string(root.join("facets/work/entities/alex/entity.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(source_link["detached"], true);
+    assert!(!root.join("facets/work/entities/alex/observations.jsonl").exists());
+
+    let (status, obs) = call(root, "/app/entities/api/journal/entity/alex/observations").await;
+    assert_eq!(status, 200, "{obs}");
+    assert_eq!(obs["total"], 1);
+    assert_eq!(obs["items"][0]["facet"], "home");
+}

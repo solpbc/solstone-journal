@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: state muted.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dcad7f2702bf0ed57f5c5de64f6db1bf3bebdcb7c9e959a61ff676d2ceb809cb",
+  "max_length": 358,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

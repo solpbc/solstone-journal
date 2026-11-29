@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: detail desc label.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ab26a6072cdf76c813bc8118b6d812f43d37c229046d93c729dd3c1e95672c14",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

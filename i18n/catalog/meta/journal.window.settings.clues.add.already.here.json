@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: add already here.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4056764eb48a1bfc39b6f049045644c6f3354f511ee9e673e54f364c766e00ed",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

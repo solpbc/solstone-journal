@@ -1,0 +1,29 @@
+{
+  "description": "Journal window, settings view. facet clues: ripple waiting.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "other_facet",
+      "type": "string"
+    },
+    {
+      "name": "cap",
+      "type": "string"
+    },
+    {
+      "name": "names",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "af32dce8bd4cb13e21c9a605199236bd825d91f054a27d922305447b6f762f89",
+  "max_length": 138,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

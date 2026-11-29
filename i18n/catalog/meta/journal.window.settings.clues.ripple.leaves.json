@@ -1,0 +1,29 @@
+{
+  "description": "Journal window, settings view. facet clues: ripple leaves.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet_name",
+      "type": "string"
+    },
+    {
+      "name": "cap",
+      "type": "string"
+    },
+    {
+      "name": "names",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2564b9182cdba2a9d69c4575638b81569a734cc6f1603e82dfb80b55a4a1acf7",
+  "max_length": 98,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

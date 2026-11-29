@@ -1,0 +1,25 @@
+{
+  "description": "Journal window, settings view. facet clues: keepout heading many.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "87b90a382ec896ea581241cf820eeae3adb08b5e0805fbd58446d0ae033e9fd9",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

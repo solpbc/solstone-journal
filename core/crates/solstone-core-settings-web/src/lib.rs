@@ -75,6 +75,7 @@ pub(crate) fn routes_with_email_service(
     let vision_put_root = journal_root.clone();
     let facets_root = journal_root.clone();
     let muted_facets_root = journal_root.clone();
+    let clues_facets_root = journal_root.clone();
     let facet_get_root = journal_root.clone();
     let facet_put_root = journal_root.clone();
     let facet_delete_root = journal_root.clone();
@@ -323,6 +324,12 @@ pub(crate) fn routes_with_email_service(
         .route(
             "/app/settings/api/facets/muted",
             get(move || facets::muted(muted_facets_root.clone())),
+        )
+        .route(
+            "/app/settings/api/facets/clues",
+            get(move |locale: Option<Extension<ResponseLocale>>| {
+                facets::clues(response_locale(locale), clues_facets_root.clone())
+            }),
         )
         .route(
             "/app/settings/api/facet/{facet_name}",

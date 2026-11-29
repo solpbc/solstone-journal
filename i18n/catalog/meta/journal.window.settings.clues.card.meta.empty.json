@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: card meta empty.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "261d572caf6b4d091d35992f3afc1afd25dad7380661505dc93cd35fe5c714cd",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

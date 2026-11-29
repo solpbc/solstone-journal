@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: row hide split.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "42577f8ecf7fbdc11ea197b17507a704d0dca8d0acb07dde06c7ff1ecb54695f",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

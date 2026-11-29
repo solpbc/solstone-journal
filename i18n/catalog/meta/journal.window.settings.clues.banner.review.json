@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: banner review.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b5e605cf5ac82d916903d2b1653c31811f281a31ab4f7b37cc71b44590d2d550",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

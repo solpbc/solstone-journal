@@ -1,0 +1,34 @@
+{
+  "description": "Journal window, settings view. facet clues: card meta listed.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "cap",
+      "type": "string"
+    },
+    {
+      "name": "listed",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "3319ea9b69ce10f9eefb5b6900858b60bd93e277635a60934c71a2cf7c68772f",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

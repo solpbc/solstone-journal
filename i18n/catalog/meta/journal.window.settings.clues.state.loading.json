@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: state loading.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2346c55e8aa2740b45c59ffadb5fbfbcf31831f680d6e5e27ed04fc552625cb7",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

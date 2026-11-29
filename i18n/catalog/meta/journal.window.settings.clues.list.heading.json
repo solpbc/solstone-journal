@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: list heading.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ab070326dc34c34469c596df42e142c57ed18e291671e68aa997dfbe2bef408b",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

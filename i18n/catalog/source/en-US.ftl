@@ -25631,3 +25631,307 @@ journal.window.transcripts.folder.delete.part = folder activity
 journal.window.transcripts.folder.delete.reassurance = nothing changes in your folder.
 
 journal.window.transcripts.folder.rail.label = folder
+
+journal.window.settings.clues.section.desc = facets keep parts of your life separate. your journal places each day's moments in your active facets using each facet's description and up to 20 names used as clues.
+
+journal.window.settings.clues.tab.your.facets = your facets
+
+journal.window.settings.clues.tab.telling.apart = telling facets apart
+
+journal.window.settings.clues.tab.clues = clues
+
+journal.window.settings.clues.overview.heading = how your journal tells your facets apart
+
+journal.window.settings.clues.overview.intro = when your journal places moments into facets, it reads each active facet's description and up to 20 names that belong mostly to that facet. names split across facets without a clear home are left out so shared tools and people don't pull moments into the wrong facet.
+
+journal.window.settings.clues.rules.trigger = how your journal picks these 20 clues
+
+journal.window.settings.clues.rules.single = only in one active facet: always eligible, even with no notes yet.
+
+journal.window.settings.clues.rules.multi = in more than one active facet: listed only under a facet that holds more than half of its saved notes across your active facets. ties and shared names with no notes yet stay out of every facet's clues.
+
+journal.window.settings.clues.rules.order = order: most saved notes in that facet first, then most recent note, then name. only the first 20 are listed; the rest are only counted.
+
+journal.window.settings.clues.rules.excluded = never listed: your own name, hidden names, names you kept out of a facet, and muted facets. muted facets don't count toward shared note totals either.
+
+journal.window.settings.clues.rules.actions = moving or keeping a name out: moving a name brings its notes from this facet into the facet you pick and keeps it out of this one. keeping a name out removes it from this facet and its clues without deleting its history, and stops your journal from adding it back here on its own.
+
+journal.window.settings.clues.rules.mute = done with a facet for new days? muting it keeps its history intact, stops new moments from being placed there, and stops its notes from holding back shared names in your other active facets.
+
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } of { $cap } clues · { $waiting } waiting
+
+journal.window.settings.clues.card.meta.listed = { $quantity ->
+        [one] 1 of { $cap } clues
+       *[other] { $listed } of { $cap } clues
+    }
+
+journal.window.settings.clues.card.meta.none.shared = 0 of { $cap } clues · { $shared } shared
+
+journal.window.settings.clues.card.meta.empty = no names yet
+
+journal.window.settings.clues.card.shift.added = +{ $count } now listed
+
+journal.window.settings.clues.card.edit.desc = edit description
+
+journal.window.settings.clues.card.add.desc = add description
+
+journal.window.settings.clues.card.manage = review clues
+
+journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
+        [one] your journal reads this description and 1 name from this facet as a clue when placing moments.
+       *[other] your journal reads this description and { $count } names from this facet as clues when placing moments.
+    }
+
+journal.window.settings.clues.appearance.bridge.review = review clues
+
+journal.window.settings.clues.appearance.bridge.shared = { $quantity ->
+        [one] no names from this facet are used as clues yet because its shared name doesn't hold more than half its notes here across active facets.
+       *[other] no names from this facet are used as clues yet because its shared names don't hold more than half their notes here across active facets.
+    }
+
+journal.window.settings.clues.appearance.bridge.why = see why
+
+journal.window.settings.clues.appearance.bridge.empty = no names are attached to this facet yet.
+
+journal.window.settings.clues.appearance.bridge.add = add clues
+
+journal.window.settings.clues.detail.heading = clues
+
+journal.window.settings.clues.detail.intro = when your journal places moments into facets, it reads this facet's description and up to 20 names below. add names that belong in { $facet_name }, move misplaced ones to the right facet, or keep out anything that doesn't belong here.
+
+journal.window.settings.clues.detail.desc.label = description read with these clues
+
+journal.window.settings.clues.detail.desc.edit = edit
+
+journal.window.settings.clues.detail.desc.empty = no description set. add one to help your journal tell "{ $facet_name }" apart from your other facets.
+
+journal.window.settings.clues.list.heading = names used as clues
+
+journal.window.settings.clues.list.sub = when these come up in your day, they help place moments in { $facet_name }.
+
+journal.window.settings.clues.list.count = { $listed } of { $cap }
+
+journal.window.settings.clues.filter.placeholder = filter names in { $facet_name }
+
+journal.window.settings.clues.add.button = + add name
+
+journal.window.settings.clues.select.button = select
+
+journal.window.settings.clues.add.placeholder = search existing names or type a new one
+
+journal.window.settings.clues.add.create = add "{ $name }" to { $facet_name }
+
+journal.window.settings.clues.add.in.other.notes = { $quantity ->
+        [one] { $name } is currently in { $other_facet } (1 note).
+       *[other] { $name } is currently in { $other_facet } ({ $count } notes).
+    }
+
+journal.window.settings.clues.add.in.other.plain = { $name } is currently in { $other_facet }.
+
+journal.window.settings.clues.add.move.here = move here
+
+journal.window.settings.clues.add.also.add = also add to { $facet_name }
+
+journal.window.settings.clues.add.already.here = already in { $facet_name }
+
+journal.window.settings.clues.add.kept.out.here = kept out of { $facet_name }
+
+journal.window.settings.clues.add.add.back = add back
+
+journal.window.settings.clues.add.hint = a name that belongs only to { $facet_name } is eligible as a clue right away, even with no notes yet.
+
+journal.window.settings.clues.add.type.label = kind
+
+journal.window.settings.clues.row.only.here.notes = { $quantity ->
+        [one] only here · 1 note
+       *[other] only here · { $count } notes
+    }
+
+journal.window.settings.clues.row.only.here.none = only here · no notes yet
+
+journal.window.settings.clues.row.majority.notes = { $quantity ->
+        [one] { $here } of 1 note here
+       *[other] { $here } of { $total } notes here
+    }
+
+journal.window.settings.clues.row.see.split = see split
+
+journal.window.settings.clues.row.hide.split = hide split
+
+journal.window.settings.clues.row.move = move
+
+journal.window.settings.clues.row.keep.out = keep out
+
+journal.window.settings.clues.waiting.summary = { $quantity ->
+        [one] and 1 more waiting behind #{ $cap }
+       *[other] and { $count } more waiting behind #{ $cap }
+    }
+
+journal.window.settings.clues.waiting.next = next up if you clear space above: { $names }
+
+journal.window.settings.clues.waiting.note = your journal only reads the first { $cap } names as clues. moving or keeping out misplaced names here keeps unwanted ones from moving up when you clean up the top { $cap }.
+
+journal.window.settings.clues.shared.summary = { $quantity ->
+        [one] 1 name in { $facet_name }, not used as a clue here
+       *[other] { $count } names in { $facet_name }, not used as clues here
+    }
+
+journal.window.settings.clues.shared.listed.in = { $quantity ->
+        [one] clue for { $other_facet } ({ $other_notes } of 1 note there · { $here } here)
+       *[other] clue for { $other_facet } ({ $other_notes } of { $total } notes there · { $here } here)
+    }
+
+journal.window.settings.clues.shared.waiting.in = { $quantity ->
+        [one] waiting behind #{ $cap } in { $other_facet } ({ $other_notes } of 1 note there · { $here } here)
+       *[other] waiting behind #{ $cap } in { $other_facet } ({ $other_notes } of { $total } notes there · { $here } here)
+    }
+
+journal.window.settings.clues.shared.tied = shared across { $facets } · not used as a clue anywhere
+
+journal.window.settings.clues.shared.none = shared with { $facets } · no notes yet
+
+journal.window.settings.clues.shared.open = open { $other_facet }
+
+journal.window.settings.clues.owner.footnote = your own name is never listed here because it doesn't help tell one facet from another.
+
+journal.window.settings.clues.select.all = select all shown
+
+journal.window.settings.clues.select.count = { $quantity ->
+        [one] 1 selected
+       *[other] { $count } selected
+    }
+
+journal.window.settings.clues.select.move = move to…
+
+journal.window.settings.clues.select.keep.out = keep out
+
+journal.window.settings.clues.select.done = done
+
+journal.window.settings.clues.move.heading.one = move { $entity_name } to another facet
+
+journal.window.settings.clues.move.heading.many = move { $count } names to another facet
+
+journal.window.settings.clues.move.dest.label = move from { $from_facet } to
+
+journal.window.settings.clues.move.effect.one.notes = { $quantity ->
+        [one] moves { $entity_name } and its 1 { $from_facet } note into { $to_facet }, and keeps it out of { $from_facet } going forward.
+       *[other] moves { $entity_name } and its { $count } { $from_facet } notes into { $to_facet }, and keeps it out of { $from_facet } going forward.
+    }
+
+journal.window.settings.clues.move.effect.one.none = moves { $entity_name } into { $to_facet } and keeps it out of { $from_facet } going forward.
+
+journal.window.settings.clues.move.effect.many.notes = { $quantity ->
+        [one] moves { $entities } names and their 1 { $from_facet } note into { $to_facet }, and keeps them out of { $from_facet } going forward.
+       *[other] moves { $entities } names and their { $notes } { $from_facet } notes into { $to_facet }, and keeps them out of { $from_facet } going forward.
+    }
+
+journal.window.settings.clues.move.effect.many.none = moves { $entities } names into { $to_facet } and keeps them out of { $from_facet } going forward.
+
+journal.window.settings.clues.move.submit = move to { $to_facet }
+
+journal.window.settings.clues.keepout.heading.one = keep { $entity_name } out of { $facet_name }?
+
+journal.window.settings.clues.keepout.heading.many = keep { $count } names out of { $facet_name }?
+
+journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
+        [one] { $entity_name } stays in your journal, and your journal won't add it back to { $facet_name } on its own. its 1 { $facet_name } note won't appear in { $facet_name } or its clues, and stays saved if you add it back later.
+       *[other] { $entity_name } stays in your journal, and your journal won't add it back to { $facet_name } on its own. its { $count } { $facet_name } notes won't appear in { $facet_name } or its clues, and stay saved if you add it back later.
+    }
+
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } stays in your journal, and your journal won't add it back to { $facet_name } on its own. you can add it back anytime from its entity page.
+
+journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
+        [one] they stay in your journal, and your journal won't add them back to { $facet_name } on its own. their 1 { $facet_name } note won't appear in { $facet_name } or its clues, and stays saved if you add them back later.
+       *[other] they stay in your journal, and your journal won't add them back to { $facet_name } on its own. their { $notes } { $facet_name } notes won't appear in { $facet_name } or its clues, and stay saved if you add them back later.
+    }
+
+journal.window.settings.clues.keepout.body.many.none = they stay in your journal, and your journal won't add them back to { $facet_name } on its own. you can add any name back later from its entity page.
+
+journal.window.settings.clues.keepout.rescue.prompt = want to keep those notes in another facet instead?
+
+journal.window.settings.clues.keepout.rescue.button = move notes to another facet
+
+journal.window.settings.clues.keepout.submit = keep out of { $facet_name }
+
+journal.window.settings.clues.ripple.heading = what changes in your clues
+
+journal.window.settings.clues.ripple.leaves = leaves { $facet_name }'s top { $cap }: { $names }
+
+journal.window.settings.clues.ripple.moves.up = moves up into { $facet_name }'s top { $cap }: { $names }
+
+journal.window.settings.clues.ripple.enters.one = enters { $other_facet }'s top { $cap }: { $name } ({ $reason })
+
+journal.window.settings.clues.ripple.enters.many = enters { $other_facet }'s top { $cap }: { $names }
+
+journal.window.settings.clues.ripple.waiting = enters { $other_facet }'s waiting list (behind #{ $cap }): { $names }
+
+journal.window.settings.clues.ripple.reason.majority = { $other_facet } will hold { $other_notes } of its { $remaining_total } notes in remaining active facets
+
+journal.window.settings.clues.ripple.reason.only.note = { $other_facet } will hold its only note in remaining active facets
+
+journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } will be its only remaining active facet
+
+journal.window.settings.clues.ripple.hint.one = if it doesn't belong in { $other_facet }, you can review { $other_facet } right after.
+
+journal.window.settings.clues.ripple.hint.many = if any of these don't belong in { $other_facet }, you can review { $other_facet } right after.
+
+journal.window.settings.clues.ripple.none = no facet's top { $cap } clues change.
+
+journal.window.settings.clues.banner.moved.one = moved { $entity_name } to { $to_facet } and kept it out of { $from_facet }.
+
+journal.window.settings.clues.banner.moved.many = moved { $count } names to { $to_facet } and kept them out of { $from_facet }.
+
+journal.window.settings.clues.banner.kept.out.one = kept { $entity_name } out of { $facet_name }.
+
+journal.window.settings.clues.banner.kept.out.many = kept { $count } names out of { $facet_name }.
+
+journal.window.settings.clues.banner.moved.up = { $quantity ->
+        [one] 1 moved up into the top { $cap }.
+       *[other] { $count } moved up into the top { $cap }.
+    }
+
+journal.window.settings.clues.banner.neighbor = { $quantity ->
+        [one] 1 name now appears in { $other_facet }'s clues.
+       *[other] { $count } names now appear in { $other_facet }'s clues.
+    }
+
+journal.window.settings.clues.banner.review = review { $facet_name }
+
+journal.window.settings.clues.banner.partial = updated { $done } of { $total } in { $facet_name }. { $failed } couldn't be changed and stayed selected so you can try again.
+
+journal.window.settings.clues.banner.added = added { $entity_name } to { $facet_name }.
+
+journal.window.settings.clues.banner.dismiss = dismiss
+
+journal.window.settings.clues.state.single.facet = you only have one active facet right now. if you add another facet, your journal will read each one's description and up to 20 clue names to tell them apart.
+
+journal.window.settings.clues.state.shared.only = no names are used as clues here yet. the shared names in { $facet_name } don't hold more than half their notes here across active facets. add a name unique to { $facet_name }, or move misplaced ones here from other facets.
+
+journal.window.settings.clues.state.empty = no names in { $facet_name } yet. add key people, projects, or tools above to guide this facet right away, or let your journal add them as they come up in your days.
+
+journal.window.settings.clues.state.muted = { $facet_name } is muted. your journal doesn't place new moments in muted facets or count their notes when picking clues for other facets. unmute it above to make it active again.
+
+journal.window.settings.clues.state.loading = reading the names your journal uses as clues…
+
+journal.window.settings.clues.state.error.heading = couldn't load clues
+
+journal.window.settings.clues.state.error.body = couldn't load the clues list from your journal. try again.
+
+journal.window.settings.clues.state.retry = try again
+
+journal.window.settings.clues.state.no.match = no names match "{ $query }".
+
+journal.window.entities.curation.browse.bridge.listed = { $quantity ->
+        [one] 1 of these names is a clue that helps place moments in { $facet_name }.
+       *[other] { $count } of these names are clues that help place moments in { $facet_name }.
+    }
+
+journal.window.entities.curation.browse.bridge.review = review clues
+
+journal.window.entities.curation.browse.bridge.shared = no names from { $facet_name } are used as clues yet.
+
+journal.window.entities.curation.browse.bridge.why = see why
+
+journal.window.entities.curation.browse.bridge.empty = no names in { $facet_name } yet.
+
+journal.window.entities.curation.browse.bridge.add = add clues

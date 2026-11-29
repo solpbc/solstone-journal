@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: state empty.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3de23a830dc17426428bb618745af30608b48db73076ed96f12a684f554ec609",
+  "max_length": 328,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

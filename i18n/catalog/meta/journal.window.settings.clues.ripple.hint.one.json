@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: ripple hint one.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "other_facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a22b11eb8c27585ade135605ef49b197b01300134392af942c4da506d4283255",
+  "max_length": 172,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: shared tied.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facets",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "394b7db41672bd44e53f2d47a9af96da11f47f1cde9d6643c98769e0cd42ef00",
+  "max_length": 110,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

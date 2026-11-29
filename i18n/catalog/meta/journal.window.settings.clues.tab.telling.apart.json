@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: tab telling apart.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "75978e921b02e112fb31774109d326f163df8bde1d359fd2eb519e5dd157b7d4",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

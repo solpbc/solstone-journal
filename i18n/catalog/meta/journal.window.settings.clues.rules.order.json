@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: rules order.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e2c7f4292ccfe381aaa1858bac3e6682dc31194c0ca0d11a312659a1d83fce06",
+  "max_length": 270,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

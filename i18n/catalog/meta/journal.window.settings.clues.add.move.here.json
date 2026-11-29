@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: add move here.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bd1b0e70d983ba242b5c3fb38672b04bfb12d9cb74376978ad54cd589d4c596b",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

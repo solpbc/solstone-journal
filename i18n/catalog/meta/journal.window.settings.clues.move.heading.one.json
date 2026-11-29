@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: move heading one.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a6ae1317a517da8dd51eb9a7b8afd631b8ba9224d9cde9c327f5355955c249b7",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -63,6 +63,84 @@ pub async fn muted(journal_root: PathBuf) -> Response {
     json_response(json!({"facets": facets}))
 }
 
+/// Lazy clues roster for Settings > Facets (`telling facets apart` and per-facet
+/// `clues` tabs) and Entities facet browse. Kept off `GET /app/settings/api/facets`
+/// so first-read facet listing stays declaration-only.
+pub async fn clues(locale: &str, journal_root: PathBuf) -> Response {
+    let outcome = tokio::task::spawn_blocking(move || {
+        solstone_core_facets::clues_roster::compute_facet_clues_roster(&journal_root)
+    })
+    .await;
+    match outcome {
+        Ok(Ok(mut roster)) => {
+            let sort_by_title =
+                |left: &solstone_core_facets::clues_roster::FacetCluesRoster,
+                 right: &solstone_core_facets::clues_roster::FacetCluesRoster| {
+                    let left_label = if left.title.is_empty() {
+                        left.facet.as_str()
+                    } else {
+                        left.title.as_str()
+                    };
+                    let right_label = if right.title.is_empty() {
+                        right.facet.as_str()
+                    } else {
+                        right.title.as_str()
+                    };
+                    left_label
+                        .to_ascii_lowercase()
+                        .cmp(&right_label.to_ascii_lowercase())
+                        .then_with(|| left.facet.cmp(&right.facet))
+                };
+            roster.facets.sort_by(sort_by_title);
+            roster.muted_facets.sort_by(sort_by_title);
+            let render_facet = |entry: solstone_core_facets::clues_roster::FacetCluesRoster| {
+                let icon_opt = if entry.icon.is_empty() {
+                    None
+                } else {
+                    Some(entry.icon.as_str())
+                };
+                let title = if entry.title.is_empty() {
+                    entry.facet.clone()
+                } else {
+                    entry.title
+                };
+                json!({
+                    "name": entry.facet,
+                    "title": title,
+                    "description": entry.description,
+                    "color": entry.color,
+                    "emoji": entry.emoji,
+                    "icon": entry.icon,
+                    "icon_svg": icons::svg(icon_opt),
+                    "muted": entry.muted,
+                    "attached_count": entry.attached_count,
+                    "has_principal": entry.has_principal,
+                    "listed": entry.listed,
+                    "waiting": entry.waiting,
+                    "shared": entry.shared,
+                })
+            };
+            let facets = roster
+                .facets
+                .into_iter()
+                .map(render_facet)
+                .collect::<Vec<_>>();
+            let muted_facets = roster
+                .muted_facets
+                .into_iter()
+                .map(render_facet)
+                .collect::<Vec<_>>();
+            json_response(json!({
+                "cap": roster.cap,
+                "active_facet_count": roster.active_facet_count,
+                "facets": facets,
+                "muted_facets": muted_facets,
+            }))
+        }
+        _ => settings_operation_failed(locale),
+    }
+}
+
 pub async fn get_one(
     locale: &str,
     journal_root: PathBuf,
@@ -888,5 +966,71 @@ mod tests {
         let line = log.lines().last().expect("facet update log");
         let action: Value = serde_json::from_str(line).expect("action JSON");
         assert!(action["params"]["changed_fields"]["icon"]["new"].is_null());
+    }
+
+    #[tokio::test]
+    async fn clues_route_returns_ranked_listed_shared_and_muted_facets() {
+        let root = populated_root();
+        let entity_dir = root.path().join("entities/alice");
+        fs::create_dir_all(&entity_dir).expect("entity dir");
+        fs::write(
+            entity_dir.join("entity.json"),
+            r#"{"id":"alice","name":"Alice","type":"Person"}"#,
+        )
+        .expect("identity");
+        for (facet, notes) in [("work-life", 3usize), ("zeta-project", 1usize)] {
+            let link_dir = root
+                .path()
+                .join("facets")
+                .join(facet)
+                .join("entities/alice");
+            fs::create_dir_all(&link_dir).expect("link dir");
+            fs::write(link_dir.join("entity.json"), r#"{"entity_id":"alice"}"#).expect("link");
+            let lines: Vec<String> = (1..=notes)
+                .map(|i| format!(r#"{{"id":{i},"content":"note-{i}","observed_at":1000}}"#))
+                .collect();
+            fs::write(link_dir.join("observations.jsonl"), lines.join("\n") + "\n")
+                .expect("observations");
+        }
+
+        let response = shell_router(root.path())
+            .oneshot(
+                Request::get("/app/settings/api/facets/clues")
+                    .body(Body::empty())
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        assert_eq!(response.status(), 200);
+        let body: Value = serde_json::from_slice(
+            &to_bytes(response.into_body(), usize::MAX)
+                .await
+                .expect("body"),
+        )
+        .expect("JSON");
+        assert_eq!(body["cap"], 20);
+        assert_eq!(body["active_facet_count"], 2);
+        let facets = body["facets"].as_array().expect("facets");
+        let work = facets
+            .iter()
+            .find(|f| f["name"] == "work-life")
+            .expect("work");
+        let zeta = facets
+            .iter()
+            .find(|f| f["name"] == "zeta-project")
+            .expect("zeta");
+        assert_eq!(work["listed"].as_array().unwrap().len(), 1);
+        assert_eq!(work["listed"][0]["entity_id"], "alice");
+        assert_eq!(work["listed"][0]["notes"], 3);
+        assert_eq!(work["listed"][0]["total_notes"], 4);
+        assert_eq!(zeta["listed"].as_array().unwrap().len(), 0);
+        assert_eq!(zeta["shared"].as_array().unwrap().len(), 1);
+        assert_eq!(zeta["shared"][0]["entity_id"], "alice");
+        assert_eq!(zeta["shared"][0]["winner_facet"], "work-life");
+        assert_eq!(zeta["shared"][0]["winner_in_top_20"], true);
+        let muted = body["muted_facets"].as_array().expect("muted_facets");
+        assert_eq!(muted.len(), 1);
+        assert_eq!(muted[0]["name"], "muted-thing");
+        assert_eq!(muted[0]["muted"], true);
     }
 }

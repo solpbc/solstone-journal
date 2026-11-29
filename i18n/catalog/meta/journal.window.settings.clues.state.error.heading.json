@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: state error heading.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "23c086941c8fadb86dbd22202d53a7d0f4e51dc12c166314a45e68a0f77d6698",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

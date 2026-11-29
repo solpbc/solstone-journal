@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, settings view. facet clues: section desc.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f6e6815cc008e9e58e081b66ebc906e55a3a63a5932136e4c9c81004c517346b",
+  "max_length": 332,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

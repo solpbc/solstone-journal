@@ -1,0 +1,25 @@
+{
+  "description": "Journal window, settings view. facet clues: keepout body one none.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    },
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "23b4d4a0dfc5ac5ea20997c5d23de9c297d6f5a63e30b267d2862c2ed3c22412",
+  "max_length": 310,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

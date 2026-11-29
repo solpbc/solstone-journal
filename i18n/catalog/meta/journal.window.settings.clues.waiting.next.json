@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: waiting next.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "names",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ef3050a593007c79f4792f69cea573b836412e0877e6203e12614a7cc19405f9",
+  "max_length": 88,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

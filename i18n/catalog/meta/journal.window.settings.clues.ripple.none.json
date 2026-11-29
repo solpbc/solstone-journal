@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, settings view. facet clues: ripple none.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "cap",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "aeba48f0b4811719566067b915175b0f5fea2723b341adc9b801a1944dd16181",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

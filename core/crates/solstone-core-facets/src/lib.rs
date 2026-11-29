@@ -10,6 +10,7 @@ mod activity_calendar;
 mod activity_placement;
 mod body_facet;
 pub mod cli_copy;
+pub mod clues_roster;
 pub mod entity_trash;
 mod experiences;
 pub mod facet_trash;
@@ -68,7 +69,8 @@ pub use store::{
     EntityHistoryReference, EntityReferenceBreakdown, EntityUnblockReport,
     EventTopicMigrationReport, FacetDeclarationSnapshot, FacetEntityAttachResult,
     FacetEntityCreateOutcome, FacetEntityLifecycleError, FacetEntityLinkSnapshot,
-    FacetEntityMoveResult, FacetEntityWriteError, FacetIdError, FacetIdResolveError,
+    FacetEntityMoveOptions, FacetEntityMoveResult, FacetEntityWriteError, FacetIdError,
+    FacetIdResolveError,
     FacetIdentityError, FacetRelationshipPlan, FacetRelationshipRecord, FacetReviewCandidateError,
     FacetStoreError, FacetWriteError, FailedEntity, HistoryEntry, IncomingObservationRow,
     OWNER_LINES_ACTOR, ObservationChange, ObservationEntityResolution, ObservationErrorSource,
@@ -162,7 +164,8 @@ pub use store::{
     iter_detected_entity_names_since_strict, list_scoped_facet_entities,
     list_scoped_facet_entities_tolerant, list_scoped_facet_entities_tolerant_with_resolved_ids,
     list_scoped_facet_entities_with_identities, list_scoped_facet_entities_with_resolved_ids,
-    move_facet_entity, update_facet_entity_description, update_facet_entity_identity,
+    move_facet_entity, move_facet_entity_with_options, update_facet_entity_description,
+    update_facet_entity_identity,
 };
 #[cfg(any(test, feature = "test-hooks"))]
 pub use store::{

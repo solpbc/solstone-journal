@@ -1,0 +1,46 @@
+{
+  "description": "Journal window, settings view. facet clues: shared waiting in.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "cap",
+      "type": "string"
+    },
+    {
+      "name": "other_facet",
+      "type": "string"
+    },
+    {
+      "name": "other_notes",
+      "type": "string"
+    },
+    {
+      "name": "here",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "873bb3dff5bb600b25807d026a2a3578e3d8b6dc75a26740ea7c3f7070e4e72a",
+  "max_length": 212,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, entities view. entity curation: browse bridge shared.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ffd1dc49ec777fb035a69276cf0a6abc1ede210babc7618c3c19c100f50c8626",
+  "max_length": 104,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Journal window, settings view. facet clues: add in other plain.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "other_facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "78d40280b46f1f23537f0f1dadb966d2ea904db09957da6b40df296757fa4723",
+  "max_length": 86,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
