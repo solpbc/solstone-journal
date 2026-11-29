@@ -2248,7 +2248,12 @@ mod tests {
 
         assert_eq!(
             run(RecallArgs::default()),
-            vec!["standing note three", "plan v3", "standing note two", "standing note one"]
+            vec![
+                "standing note three",
+                "plan v3",
+                "standing note two",
+                "standing note one"
+            ]
         );
         assert_eq!(
             run(RecallArgs {
