@@ -19,16 +19,25 @@ require OAuth.
 
 ## Protocol support
 
-The endpoint advertises `2025-03-26`. It accepts JSON-RPC over Streamable HTTP
-at `/mcp`: `initialize` returns an `Mcp-Session-Id`, then `tools/list` and
-`tools/call` use that session. `DELETE /mcp` ends it. `ping` gets an empty
-result. A notification such as `notifications/initialized` gets HTTP 202 with
-no body and changes nothing. The journal returns JSON responses; it has no MCP
-GET/SSE stream (GET returns 405) or stdio transport.
+The endpoint negotiates MCP `2025-11-25`, `2025-06-18` and `2025-03-26`.
+`initialize` answers with the `protocolVersion` the client asks for when it is
+one of those, and with `2025-11-25` otherwise. It advertises
+`"capabilities": {"tools": {}, "resources": {}}`, with no `subscribe` or
+`listChanged`. It accepts JSON-RPC over Streamable HTTP at `/mcp`: `initialize`
+returns an `Mcp-Session-Id`, then `tools/list`, `tools/call` and the `resources/*`
+methods use that session. `DELETE /mcp` ends it. `ping` gets an empty result. A
+notification such as `notifications/initialized` gets HTTP 202 with no body and
+changes nothing. The journal returns JSON responses; it has no MCP GET/SSE stream
+(GET returns 405), no prompts and no stdio transport.
 
-This is a tools-and-session subset.
-The endpoint does not implement the stateless `2026-07-28` revision, its
-per-request metadata and header validation, or `server/discover`.
+Send the negotiated version as `MCP-Protocol-Version` on later POST and DELETE
+requests. An unsupported value there gets HTTP 400, and so does a repeated
+header. A request without the header uses the session's negotiated version, or
+`2025-03-26` when it carries no session.
+
+A client that asks for the stateless `2026-07-28` revision gets `2025-11-25`. The
+endpoint does not implement that revision's per-request metadata or
+`server/discover`.
 
 tools are advertised from the connection's current grant. with transcripts,
 entities and facets enabled, the set is `list_facets`, `list_activities`,
@@ -39,6 +48,40 @@ entities and facets enabled, the set is `list_facets`, `list_activities`,
 only for a whole-journal grant that also has transcripts and facets. chosen
 facets do not see it. an absent or narrower read grant exposes fewer tools.
 own-memory access is described below.
+
+### Resources
+
+`resources/list` returns `{"resources": []}`. `resources/templates/list` returns
+the `solstone://media/` URI templates the connection's current grant admits, and
+none while the connection is paused or its read grant is denied:
+
+- `solstone://media/entry/{reference}{?size}` (`image/jpeg`): an imported photo
+  (photos) or imported screenshot (screen text and its include screenshots option).
+  `size` is `full` (default, up to 1024 px) or `thumb` (up to 320 px).
+- `solstone://media/entity/{reference}` (`image/jpeg`): a profile pic (entities
+  and its profile pics option, while the owner's photo suggestions are on).
+- `solstone://media/screen/{+reference}{?offset_ms,display}` (`image/jpeg`): one
+  moment of a screen segment (screen text and include screenshots).
+- `solstone://media/audio/{+reference}{?start_ms,duration_ms,track}` (`audio/wav`):
+  a 16 kHz mono clip of up to 60 seconds, 30 seconds by default (transcripts and
+  include audio).
+
+`resources/read` takes a `uri` and returns
+`{"contents": [{"uri", "mimeType", "blob"}]}` with the bytes in base64. A read goes
+through the same grant, pause, content-category and option, facet and source-release checks
+as `tools/call`, is audited the same fail-closed way, and shows in the owner's
+agents app activity as `read_resource`. A paused connection's read gets error
+`-32001` with `"reason": "paused"`; an address that is unknown or no longer
+available gets `-32002`. There are no public or unauthenticated media URLs.
+`resources/subscribe` is not supported.
+
+`fetch`, `get_entity` and `get_transcript` keep their inline `image` and `audio`
+content blocks, `image_content_index`, `audio_content_index` and the
+`audio_encoding: "base64"` option. An attached picture or clip also carries
+`picture.resource_uri`, `photo.resource_uri` or `audio.resource_uri`. On a session
+negotiated at `2025-06-18` or later, the result also appends a `resource_link`
+content block for it after the inline media. `2025-03-26` sessions, and audio
+returned with `audio_encoding: "base64"`, get no `resource_link`.
 
 <a id="doors"></a>
 
@@ -230,26 +273,41 @@ including when its ordinary read grant is absent, limited or unavailable. Both
 methods stay within that connection's own source. Other journal tools keep the
 owner's existing read permissions. There is no separate write permission.
 
-`save_memory` accepts only `content` and `operation_id`. Content is nonempty exact
-UTF-8, up to 32,768 decoded bytes. The operation id is 1–128 ASCII letters, digits,
-periods, underscores, colons or hyphens. Save once per intended note. The id is unique across this agent's whole history, not only the current pairing. If the response is lost or
-says `uncertain_retry`, retry with the same operation id and exact content. A
+`save_memory` accepts `content`, `operation_id` and an optional `key`. Content is
+nonempty exact UTF-8, up to 32,768 decoded bytes. The operation id is 1–128 ASCII
+letters, digits, periods, underscores, colons or hyphens. Save once per intended note. The id is unique across this agent's whole history, not only the current pairing. If the response is lost or
+says `uncertain_retry`, retry with the same operation id, exact content and the same `key`, if any. A
 successful retry returns the original coordinate, timestamp and origin rather
-than another note. Reusing an id with different bytes is refused. A `deleted`
-receipt means the owner removed that original; retry cannot recreate it.
+than another note. Reusing an id with different bytes or a different key is
+refused with `memory_operation_conflict`. A `deleted` receipt means the owner
+removed that original; retry cannot recreate it.
+
+A `key` uses the same characters and length as an operation id. It names one note
+the agent keeps current: saving a newer note with the same key supersedes earlier live
+versions with that key from the same source in default `recall_memory`, while
+superseding removes nothing from the journal's history. Write each new version
+in full rather than as a change. When present, the key is returned at the top
+level and under `origin.key`.
 
 Receipts contain no note body. `own_recall` is `ready`, `pending`, `unavailable`
 or `deleted`; it describes the original's verified index readiness.
 `ordinary_readable` reports whether the current ordinary grant also admits that
-indexed original. Notification delivery is best effort: a stored note can remain
-pending until normal indexing runs, even with thinking turned off.
+indexed original. When the stored note is not yet searchable, the save briefly
+waits for that one note's index update, so a routine save usually returns
+`ready`. If the index is busy, the save still succeeds and returns `pending`, and
+normal indexing catches up later, even with thinking turned off.
 
-`recall_memory` accepts optional `query`, `limit`, `day`, `day_from`, `day_to` and
-`continuation`. Omit `query` to browse. An explicitly empty query does not browse.
+`recall_memory` accepts optional `query`, `key`, `include_superseded`, `limit`,
+`day`, `day_from`, `day_to` and `continuation`. By default it returns only active
+notes, the latest version for each key. `key` narrows recall to one key's notes.
+`include_superseded: true` also returns earlier versions and marks every note with
+`superseded` (`true` on earlier versions, `false` on active ones); default recall
+omits that field. Ordinary `search` still finds every version the grant admits.
+Omit `query` to browse. An explicitly empty query does not browse.
 Dates use `YYYYMMDD`. Pages return whole original notes with authenticated origin,
 defaulting to five and capped at 20 notes and 65,536 content bytes. Neither
 summaries nor other connections' memories are returned. Follow `continuation`
-with the same query and date filters. Cursors can expire after an endpoint
+with the same query, `key`, `include_superseded` and date filters. Cursors can expire after an endpoint
 restart. `complete: false` with a reason means coverage or execution could not be
 confirmed; an empty incomplete page does not prove there are no memories.
 
