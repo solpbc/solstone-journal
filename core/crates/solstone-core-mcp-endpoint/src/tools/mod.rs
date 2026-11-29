@@ -70,6 +70,7 @@ pub(crate) enum ValidatedTool {
         tool: crate::jsonrpc::ToolName,
         references: Vec<String>,
         size: Option<crate::photo_picture::PictureSize>,
+        day_to: Option<String>,
     },
     ListTranscripts(ValidatedListTranscripts),
     GetTranscript(ValidatedGetTranscript),

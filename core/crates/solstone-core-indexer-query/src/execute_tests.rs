@@ -5846,3 +5846,137 @@ fn withheld_body_fast_matches_row_fallback_across_common_words_scopes_dates_and_
 
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn indexed_observation_readers_apply_day_to_before_cap_and_enforce_scope() {
+    let root = temp_root("obs-day-to-and-stats");
+    let facet_a = "10000000-0000-4000-8000-000000000001";
+    let facet_b = "10000000-0000-4000-8000-000000000002";
+    write_rel(
+        &root,
+        "facets/alpha/facet.json",
+        &format!(r#"{{"id":"{facet_a}","name":"Alpha"}}"#),
+    );
+    write_rel(
+        &root,
+        "facets/beta/facet.json",
+        &format!(r#"{{"id":"{facet_b}","name":"Beta"}}"#),
+    );
+
+    // 55 post-cutoff notes (including an oversized one) precede 3 pre-cutoff notes and 1 undated note.
+    let mut lines = Vec::new();
+    let oversized_future = "x".repeat(5_000);
+    lines.push(
+        serde_json::json!({"content": oversized_future, "source_day": "20250712"}).to_string(),
+    );
+    for idx in 0..54 {
+        lines.push(
+            serde_json::json!({
+                "content": format!("future note {idx}"),
+                "source_day": "20250710"
+            })
+            .to_string(),
+        );
+    }
+    lines.push(serde_json::json!({"content": "early a", "source_day": "20250701"}).to_string());
+    lines.push(serde_json::json!({"content": "undated fact"}).to_string());
+    lines.push(serde_json::json!({"content": "early b", "source_day": "2025-07-06"}).to_string());
+    lines.push(serde_json::json!({"content": "early c", "source_day": "20250704"}).to_string());
+    let path_a = "facets/alpha/entities/alice/observations.jsonl";
+    write_rel(&root, path_a, &(lines.join("\n") + "\n"));
+
+    let path_b = "facets/beta/entities/alice/observations.jsonl";
+    write_rel(
+        &root,
+        path_b,
+        &[
+            serde_json::json!({"content": "beta early", "source_day": "20250703"}).to_string(),
+            serde_json::json!({"content": "beta later", "source_day": "20250720"}).to_string(),
+        ]
+        .join("\n"),
+    );
+
+    scan_journal(&root, true).expect("scan");
+    let whole_entities = connection_boundary(&["Entities"], ConnectionScope::WholeJournal);
+
+    // Pre-cutoff notes must not be truncated behind >50 post-cutoff notes or an oversized post-cutoff note.
+    let cut = crate::read_indexed_observation_entries(
+        &root,
+        &whole_entities,
+        path_a,
+        Some("20250706"),
+        50,
+        4_096,
+    )
+    .expect("read cut");
+    assert!(!cut.truncated);
+    assert_eq!(cut.entries.len(), 4);
+    assert_eq!(cut.latest_day.as_deref(), Some("20250706"));
+    assert!(cut.entries.iter().any(|e| e.contains("early a")));
+    assert!(cut.entries.iter().any(|e| e.contains("undated fact")));
+    assert!(cut.entries.iter().any(|e| e.contains("early b")));
+    assert!(cut.entries.iter().any(|e| e.contains("early c")));
+    assert!(!cut.entries.iter().any(|e| e.contains("future note")));
+
+    // Latest pre-cutoff day is still tracked even when max_entries caps the returned entries.
+    let capped = crate::read_indexed_observation_entries(
+        &root,
+        &whole_entities,
+        path_a,
+        Some("20250706"),
+        1,
+        4_096,
+    )
+    .expect("read capped");
+    assert!(capped.truncated);
+    assert_eq!(capped.entries.len(), 1);
+    assert_eq!(capped.latest_day.as_deref(), Some("20250706"));
+
+    // Stats with path_lookup_ready == true.
+    let stats_cut =
+        crate::indexed_observation_stats_by_path(&root, &whole_entities, Some("20250706"))
+            .expect("stats cut");
+    assert_eq!(
+        stats_cut.get(path_a),
+        Some(&crate::IndexedObservationStats {
+            note_count: 4,
+            dated_note_count: 3,
+            latest_day: Some("20250706".to_owned()),
+        })
+    );
+    assert_eq!(
+        stats_cut.get(path_b),
+        Some(&crate::IndexedObservationStats {
+            note_count: 1,
+            dated_note_count: 1,
+            latest_day: Some("20250703".to_owned()),
+        })
+    );
+
+    // ChosenFacets boundary isolates observation stats strictly to admitted facets.
+    let only_alpha = connection_boundary(
+        &["Entities"],
+        ConnectionScope::ChosenFacets {
+            ids: [facet_a.to_owned()].into_iter().collect(),
+        },
+    );
+    let scoped_stats =
+        crate::indexed_observation_stats_by_path(&root, &only_alpha, Some("20250706"))
+            .expect("scoped stats");
+    assert!(scoped_stats.contains_key(path_a));
+    assert!(!scoped_stats.contains_key(path_b));
+
+    // Stats also work when path lookup is not ready (fallback path).
+    let writable = Connection::open(db_path(&root)).unwrap();
+    writable
+        .execute("UPDATE chunk_source_readiness SET ready = 0", [])
+        .unwrap();
+    assert!(!solstone_core_indexer_store::chunk_sources::path_lookup_ready(&writable));
+    drop(writable);
+    let fallback_stats =
+        crate::indexed_observation_stats_by_path(&root, &whole_entities, Some("20250706"))
+            .expect("fallback stats");
+    assert_eq!(fallback_stats, stats_cut);
+
+    fs::remove_dir_all(root).unwrap();
+}

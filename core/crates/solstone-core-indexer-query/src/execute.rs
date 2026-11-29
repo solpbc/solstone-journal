@@ -2362,6 +2362,213 @@ pub fn read_indexed_path_entries(
     Ok(IndexedPathEntries { entries, truncated })
 }
 
+/// The indexed observation entries of one entity notes file, in file order,
+/// inside a connection's boundary and optionally cut off at an inclusive
+/// `YYYYMMDD` day.
+pub struct IndexedObservationEntries {
+    pub entries: Vec<String>,
+    /// More qualifying entries exist than were returned, or a qualifying entry
+    /// was too large to return.
+    pub truncated: bool,
+    /// Latest parsed observation day (`YYYYMMDD`) across all admitted dated
+    /// entries on or before `day_to`, including entries beyond `max_entries` or
+    /// `max_entry_bytes`.
+    pub latest_day: Option<String>,
+}
+
+/// Per-path summary of admitted indexed entity observations, optionally cut off
+/// at an inclusive `YYYYMMDD` day.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct IndexedObservationStats {
+    /// Count of admitted entries on or before `day_to` (including undated notes).
+    pub note_count: usize,
+    /// Count of admitted entries with a parsed observation day on or before `day_to`.
+    pub dated_note_count: usize,
+    /// Latest parsed observation day (`YYYYMMDD`) on or before `day_to`.
+    pub latest_day: Option<String>,
+}
+
+/// Read up to `max_entries` indexed observation entries of `path`, optionally
+/// omitting dated notes after `day_to` (`YYYYMMDD`, inclusive) before applying
+/// `max_entries` and `max_entry_bytes`.
+///
+/// Undated observation entries are kept; `latest_day` tracks the newest parsed
+/// observation day across all admitted dated entries on or before `day_to`.
+/// An absent or empty index returns no entries.
+pub fn read_indexed_observation_entries(
+    journal: &Path,
+    boundary: &ConnectionBoundary,
+    path: &str,
+    day_to: Option<&str>,
+    max_entries: usize,
+    max_entry_bytes: u64,
+) -> Result<IndexedObservationEntries, IndexAccessError> {
+    let query_boundary = QueryBoundary::Connection(boundary.clone());
+    let reader = match open_index_reader(journal, &query_boundary) {
+        Ok(reader) => reader,
+        Err(IndexAccessError::Absent { .. } | IndexAccessError::Empty { .. }) => {
+            return Ok(IndexedObservationEntries {
+                entries: Vec::new(),
+                truncated: false,
+                latest_day: None,
+            });
+        }
+        Err(error) => return Err(error),
+    };
+    let (rows_of_path, path_values) = rows_of_path(&reader, path);
+    let mut plan = SqlPlan {
+        where_clause: visible_rows(&rows_of_path),
+        params: Vec::new(),
+        has_live_match_expression: false,
+        key: None,
+    };
+    append_connection_prefilter(&mut plan, boundary);
+    let mut values = vec![Value::Integer(
+        i64::try_from(max_entry_bytes).unwrap_or(i64::MAX),
+    )];
+    values.extend(path_values);
+    values.extend(plan.params.into_iter().map(Value::Text));
+    let mut statement = reader
+        .connection
+        .prepare(&format!(
+            "SELECT CASE WHEN length(CAST(content AS BLOB)) <= ? THEN content ELSE NULL END, \
+             substr(rtrim(content, char(9, 10, 13, 32)), -48) \
+             FROM chunks WHERE {} ORDER BY idx",
+            plan.where_clause
+        ))
+        .map_err(|error| reader.classify(error))?;
+    let rows = statement
+        .query_map(params_from_iter(values.iter()), |row| {
+            Ok((
+                row.get::<_, Option<String>>(0)?,
+                row.get::<_, Option<String>>(1)?,
+            ))
+        })
+        .map_err(|error| reader.classify(error))?;
+    let mut entries = Vec::new();
+    let mut truncated = false;
+    let mut latest_day: Option<String> = None;
+    for row in rows {
+        let (maybe_content, tail) = row.map_err(|error| reader.classify(error))?;
+        let day_source = maybe_content
+            .as_deref()
+            .or(tail.as_deref())
+            .unwrap_or_default();
+        let obs_day = solstone_core_format::content::parse_indexed_observation_day(day_source);
+        if let (Some(cutoff), Some(note_day)) = (day_to, obs_day.as_deref())
+            && note_day > cutoff
+        {
+            continue;
+        }
+        if let Some(note_day) = obs_day
+            && latest_day
+                .as_deref()
+                .is_none_or(|current| note_day.as_str() > current)
+        {
+            latest_day = Some(note_day);
+        }
+        if entries.len() == max_entries {
+            truncated = true;
+        } else if let Some(content) = maybe_content {
+            entries.push(content);
+        } else {
+            truncated = true;
+        }
+    }
+    Ok(IndexedObservationEntries {
+        entries,
+        truncated,
+        latest_day,
+    })
+}
+
+/// Summarize admitted indexed entity observation files under `boundary`,
+/// keyed by journal-relative observation file path.
+///
+/// When `day_to` (`YYYYMMDD`, inclusive) is provided, dated observation rows
+/// after `day_to` are excluded from `note_count`, `dated_note_count`, and
+/// `latest_day`. Undated rows still contribute to `note_count` (never to
+/// `dated_note_count` or `latest_day`). An absent or empty index returns an
+/// empty map.
+pub fn indexed_observation_stats_by_path(
+    journal: &Path,
+    boundary: &ConnectionBoundary,
+    day_to: Option<&str>,
+) -> Result<BTreeMap<String, IndexedObservationStats>, IndexAccessError> {
+    let query_boundary = QueryBoundary::Connection(boundary.clone());
+    let reader = match open_index_reader(journal, &query_boundary) {
+        Ok(reader) => reader,
+        Err(IndexAccessError::Absent { .. } | IndexAccessError::Empty { .. }) => {
+            return Ok(BTreeMap::new());
+        }
+        Err(error) => return Err(error),
+    };
+    let obs_glob = solstone_core_format::content::observation_path_glob();
+    let (path_filter, mut values) =
+        if solstone_core_indexer_store::chunk_sources::path_lookup_ready(&reader.connection) {
+            (
+                "chunks.rowid IN (SELECT obs_s.rowid FROM chunk_classification AS obs_cc \
+                 JOIN chunk_sources AS obs_s ON obs_s.path = obs_cc.path \
+                 WHERE obs_cc.eligible = 1 AND obs_cc.unclassified = 0 \
+                 AND obs_cc.category = 'entities' \
+                 AND obs_cc.path GLOB ?) \
+                 AND chunks.path GLOB ?",
+                vec![
+                    Value::Text(obs_glob.to_owned()),
+                    Value::Text(obs_glob.to_owned()),
+                ],
+            )
+        } else {
+            ("chunks.path GLOB ?", vec![Value::Text(obs_glob.to_owned())])
+        };
+    let mut plan = SqlPlan {
+        where_clause: visible_rows(path_filter),
+        params: Vec::new(),
+        has_live_match_expression: false,
+        key: None,
+    };
+    append_connection_prefilter(&mut plan, boundary);
+    values.extend(plan.params.into_iter().map(Value::Text));
+    let mut statement = reader
+        .connection
+        .prepare(&format!(
+            "SELECT chunks.path, substr(rtrim(chunks.content, char(9, 10, 13, 32)), -48) \
+             FROM chunks WHERE {}",
+            plan.where_clause
+        ))
+        .map_err(|error| reader.classify(error))?;
+    let rows = statement
+        .query_map(params_from_iter(values.iter()), |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
+        })
+        .map_err(|error| reader.classify(error))?;
+    let mut stats: BTreeMap<String, IndexedObservationStats> = BTreeMap::new();
+    for row in rows {
+        let (path, tail) = row.map_err(|error| reader.classify(error))?;
+        let obs_day = solstone_core_format::content::parse_indexed_observation_day(
+            tail.as_deref().unwrap_or_default(),
+        );
+        if let (Some(cutoff), Some(note_day)) = (day_to, obs_day.as_deref())
+            && note_day > cutoff
+        {
+            continue;
+        }
+        let entry = stats.entry(path).or_default();
+        entry.note_count += 1;
+        if let Some(note_day) = obs_day {
+            entry.dated_note_count += 1;
+            if entry
+                .latest_day
+                .as_deref()
+                .is_none_or(|current| note_day.as_str() > current)
+            {
+                entry.latest_day = Some(note_day);
+            }
+        }
+    }
+    Ok(stats)
+}
+
 /// Whether this connection's boundary admits a chunk of `path` after index
 /// zero. Two rows that both sit at index zero are still one indexed chunk.
 /// An absent or empty index has no later chunk.

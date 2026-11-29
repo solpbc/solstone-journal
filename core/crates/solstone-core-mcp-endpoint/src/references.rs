@@ -268,6 +268,8 @@ pub(crate) struct FacetListCursor {
 pub(crate) struct EntityListCursor {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facet: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub day_to: Option<String>,
     pub last_facet_id: String,
     pub last_entity_id: String,
 }
@@ -751,6 +753,7 @@ mod tests {
                 1,
                 ReferenceTarget::EntityList(super::EntityListCursor {
                     facet: None,
+                    day_to: None,
                     last_facet_id: "facet-1".to_owned(),
                     last_entity_id: "ent-1".to_owned(),
                 }),
@@ -760,6 +763,17 @@ mod tests {
             codec.resolve(&entity_token, ReferenceKind::FacetList, "bearer:a", 1),
             Err(ReferenceError::NotFound)
         );
+    }
+
+    #[test]
+    fn entity_list_cursor_without_day_to_decodes_as_absent() {
+        let cursor: super::EntityListCursor =
+            serde_json::from_str(r#"{"last_facet_id":"facet-1","last_entity_id":"ent-1"}"#)
+                .expect("legacy entity list cursor");
+        assert_eq!(cursor.facet, None);
+        assert_eq!(cursor.day_to, None);
+        assert_eq!(cursor.last_facet_id, "facet-1");
+        assert_eq!(cursor.last_entity_id, "ent-1");
     }
 
     #[test]

@@ -224,7 +224,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::ListEntities,
         wire_name: "list_entities",
         title: "list people and projects",
-        description: "list the people, projects and other entities this connection may see, each with its type when known. without a facet filter, an entity shared across allowed facets appears once, with facets listing all allowed facets it belongs to, reference pointing to one facet (preferring a facet with a profile pic when allowed and available), and facet_references mapping each facet id to its reference when it belongs to more than one. pass facet to list entities scoped to that single facet. when more remain, pass next_cursor as cursor with the same filter to continue. pass a reference, or references for up to 12, to get_entity to read notes and profile pics. an entity's reference stays the same from one call to the next. when a row includes link, give it to the owner when pointing to that place in their journal. it needs a solstone app version that supports journal links; older versions may not open the place. keep using reference for tool calls.",
+        description: "list the people, projects and other entities this connection may see, each with its type when known. without a facet filter, an entity shared across allowed facets appears once, with facets listing all allowed facets it belongs to, reference pointing to one facet (preferring a facet with a profile pic when allowed and available, then the most notes, latest dated note or last_seen (or fallback activity under day_to), a description, and facet id as tie-breaker), and facet_references mapping each facet id to its reference when it belongs to more than one. pass facet to list entities scoped to that single facet. pass day_to (YYYYMMDD or YYYY-MM-DD, inclusive, clamped to today) to limit the list to facets with dated notes or last_seen on or before day_to (or readable activities on or before day_to when summaries permission (kind facets) is granted), dropping non-qualifying facets from facets, facet_references, has_photo and primary facet selection, and omitting entities with no qualifying facet. when more remain, pass next_cursor as cursor with the same filters to continue. pass a reference, or references for up to 12, to get_entity to read notes and profile pics. an entity's reference stays the same from one call to the next. when a row includes link, give it to the owner when pointing to that place in their journal. it needs a solstone app version that supports journal links; older versions may not open the place. keep using reference for tool calls.",
         input_schema: list_entities_input_schema,
         requires: ENTITIES,
         audit_name: solstone_core_mcp_audit::ToolName::ListEntities,
@@ -233,7 +233,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::GetEntity,
         wire_name: "get_entity",
         title: "read about a person or project",
-        description: "read what the journal has noted about entities returned by list_entities or get_week: each entity's type and, in that facet, its description, the last day it came up, notes about it, and its profile pic when allowed and available. pass either reference for one entity or references for up to 12. each batch item carries its own result or error in input order. if an item reaches the batch size limit, read it separately or in a smaller batch. in a batch, image_content_index identifies each profile pic in content.",
+        description: "read what the journal has noted about entities returned by list_entities or get_week: each entity's type and, in that facet, its description, the last day it came up, notes about it, and its profile pic when allowed and available. pass either reference for one entity or references for up to 12. pass optional day_to (YYYYMMDD or YYYY-MM-DD, inclusive, clamped to today) on either single or batched calls to omit notes dated after day_to before the 50-note cap and keep last_seen on or before day_to (omitting last_seen if nothing dated qualifies); undated notes and the undated description field are returned unchanged, and an allowed entity with no remaining notes still returns with notes: []. each batch item carries its own result or error in input order. if an item reaches the batch size limit, read it separately or in a smaller batch. in a batch, image_content_index identifies each profile pic in content.",
         input_schema: entity_input_schema,
         requires: ENTITIES,
         audit_name: solstone_core_mcp_audit::ToolName::GetEntity,
@@ -1068,6 +1068,13 @@ fn entity_input_schema(_context: &SchemaContext<'_>) -> Value {
                 "items": reference,
                 "description": "read up to 12 entities in order, each with its own result or error.",
             },
+            "day_to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": MAX_DAY_BYTES,
+                "pattern": DAY_PATTERN,
+                "description": "inclusive upper date bound in the owner's time zone, as YYYYMMDD or YYYY-MM-DD (clamped to today). omits notes dated after day_to before the 50-note cap and keeps last_seen on or before day_to (omitting last_seen if nothing dated qualifies); undated notes and the undated description field are returned unchanged. works for both reference and references.",
+            },
         }
     })
 }
@@ -1130,6 +1137,13 @@ fn list_entities_input_schema(context: &SchemaContext<'_>) -> Value {
         "properties": {
             "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
             "cursor": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES },
+            "day_to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": MAX_DAY_BYTES,
+                "pattern": DAY_PATTERN,
+                "description": "inclusive upper date bound in the owner's time zone, as YYYYMMDD or YYYY-MM-DD (clamped to today). keeps only facets with dated notes or last_seen on or before day_to (or readable activities on or before day_to when summaries permission (kind facets) is granted), excluding non-qualifying facets from facets, facet_references, has_photo and primary facet selection, and omitting entities with no qualifying facet.",
+            },
         }
     });
     with_scoped_facet(schema, context)
@@ -1722,6 +1736,10 @@ mod tests {
                 .get("facet")
                 .is_some()
         );
+        assert_eq!(
+            list_entities_input_schema(&context)["properties"]["day_to"]["pattern"],
+            DAY_PATTERN
+        );
         let activities_schema = list_activities_input_schema(&context);
         assert_eq!(activities_schema["additionalProperties"], false);
         for key in [
@@ -1860,6 +1878,34 @@ mod tests {
         assert_eq!(
             entity_schema["properties"]["references"]["maxItems"],
             crate::tools::MAX_BATCH_REFERENCES
+        );
+        assert_eq!(
+            entity_schema["properties"]["day_to"]["pattern"],
+            DAY_PATTERN
+        );
+        assert_eq!(
+            explain_arguments(
+                "get_entity",
+                &entity_schema,
+                Some(&json!({"reference": "a", "day_to": "tuesday"}))
+            ),
+            "get_entity could not use these arguments. Check that `day_to` is YYYYMMDD or YYYY-MM-DD."
+        );
+        assert_eq!(
+            explain_arguments(
+                "get_entity",
+                &entity_schema,
+                Some(&json!({"references": ["a"], "day_to": "tuesday"}))
+            ),
+            "get_entity could not use these arguments. Check that `day_to` is YYYYMMDD or YYYY-MM-DD."
+        );
+        assert_eq!(
+            explain_arguments(
+                "list_entities",
+                &list_entities_input_schema(&context),
+                Some(&json!({"day_to": "tuesday"}))
+            ),
+            "list_entities could not use these arguments. Check that `day_to` is YYYYMMDD or YYYY-MM-DD."
         );
         assert_eq!(
             explain_arguments(

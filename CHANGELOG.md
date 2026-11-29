@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- connected agents with entities permission can now set an upper date bound when listing people and projects or reading their notes, leaving out dated notes and last-seen dates from after that day and limiting the list to facets with dated notes, a last-seen date, or (with summaries permission) readable activities on or before that day.
 - connected agents with calendar permission now get journal links on calendar results that open the event's day, or the day a calendar change was recorded, in your journal, even on quiet days with no activities yet; journal day links now also open future days that have a scheduled event. agents can also narrow calendar searches to the latest version or recorded calendar changes, and limit current calendar results to those recorded on or before a given day.
 - connected agents with summaries permission now receive the earliest day, latest day and distinct day count for each group in grouped activity summaries.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
@@ -19,6 +20,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when a connected agent lists people and projects without filtering to a single facet, the default facet chosen for a shared person or project now breaks ties after profile-pic availability by the most notes, most recent dated note or last-seen date, and whether that facet has a description, rather than picking whichever facet came first.
 - connected agents now receive guidance for answering as of an earlier date: keeping non-calendar date filters on or before that day, limiting calendar results to entries recorded by that date and using their journal links instead of opening a later day, and leaving out entity notes or descriptions from after that date.
 - daily experiences now separate distinct parts of a busy day more cleanly, leave out routine solo computer work and background TV or podcasts more often, and keep unrelated screen text out of a conversation's summary.
 - connected agents now receive updated instructions for journal links on calendar results and calendar search filters, earliest and latest day spans in grouped activity summaries and week or date-range people summaries, and checking both person notes and past-year calendar entries for birthdays and recurring dates.

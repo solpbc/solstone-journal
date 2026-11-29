@@ -38,6 +38,17 @@ pub use registry::*;
 mod morning_briefing;
 pub use morning_briefing::morning_briefing_presentations;
 mod observations;
+pub use observations::parse_indexed_observation_day;
+
+/// Return the canonical index path glob for entity observation files.
+#[must_use]
+pub fn observation_path_glob() -> &'static str {
+    INDEX_FAMILY_PATTERNS
+        .iter()
+        .find(|entry| entry.classification == ContentResolution::Indexed(Family::Observation))
+        .expect("Family::Observation has an index pattern")
+        .pattern
+}
 mod projections;
 mod protected_video;
 mod raw_screen;

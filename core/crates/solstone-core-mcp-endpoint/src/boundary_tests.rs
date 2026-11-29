@@ -24752,3 +24752,659 @@ fn email_items_follow_their_own_kinds_and_each_ends_facets() {
     let message = hits("messageneedle");
     assert!(message.is_empty());
 }
+
+#[test]
+fn get_entity_day_to_filters_notes_before_cap_guards_last_seen_and_preserves_default() {
+    let journal = tempfile::Builder::new()
+        .prefix("entity-day-to-e1-")
+        .tempdir_in(crate::test_scratch())
+        .unwrap();
+    let root = journal.path();
+    setup_facets(root);
+
+    let owner_zone = solstone_core_journal_config::owner_zone(root);
+    let tomorrow = jiff::Timestamp::now()
+        .to_zoned_datetime(owner_zone)
+        .date()
+        .tomorrow()
+        .unwrap();
+    let tomorrow_key = solstone_core_time::day_key(tomorrow);
+
+    let write_custom_entity =
+        |facet_dir: &str, entity_id: &str, name: &str, rel_json: Value, obs_lines: &[Value]| {
+            let ent_dir = root.join("entities").join(entity_id);
+            fs::create_dir_all(&ent_dir).unwrap();
+            fs::write(
+                ent_dir.join("entity.json"),
+                json!({"id": entity_id, "name": name, "type": "Person"}).to_string(),
+            )
+            .unwrap();
+            let link = root
+                .join("facets")
+                .join(facet_dir)
+                .join("entities")
+                .join(entity_id);
+            fs::create_dir_all(&link).unwrap();
+            fs::write(link.join("entity.json"), rel_json.to_string()).unwrap();
+            if !obs_lines.is_empty() {
+                let text = obs_lines
+                    .iter()
+                    .map(Value::to_string)
+                    .collect::<Vec<_>>()
+                    .join("\n")
+                    + "\n";
+                fs::write(link.join("observations.jsonl"), text).unwrap();
+            }
+        };
+
+    // 55 post-cutoff notes (including one >4 KB note) precede 2 pre-cutoff dated notes + 1 undated note.
+    let mut buried_obs = Vec::new();
+    buried_obs.push(json!({"content": "z".repeat(5_000), "source_day": "20250720"}));
+    for idx in 0..54 {
+        buried_obs.push(json!({
+            "content": format!("Later event {idx}"),
+            "source_day": "20250712"
+        }));
+    }
+    buried_obs.push(json!({"content": "Early meeting", "source_day": "20250701"}));
+    buried_obs.push(json!({"content": "Prefers green tea"}));
+    buried_obs.push(json!({"content": "Cutoff day check-in", "source_day": "2025-07-06"}));
+
+    write_custom_entity(
+        "alpha",
+        "ent_buried",
+        "Alice Buried",
+        json!({
+            "entity_id": "ent_buried",
+            "description": "Longtime collaborator",
+            "last_seen": "20250720"
+        }),
+        &buried_obs,
+    );
+    write_custom_entity(
+        "alpha",
+        "ent_post_only",
+        "Bob PostOnly",
+        json!({
+            "entity_id": "ent_post_only",
+            "description": "Met after cutoff",
+            "last_seen": "20250718"
+        }),
+        &[json!({"content": "Met at summer dinner", "source_day": "20250718"})],
+    );
+    write_custom_entity(
+        "alpha",
+        "ent_future",
+        "Clara Future",
+        json!({
+            "entity_id": "ent_future",
+            "description": "Scheduled ahead",
+            "last_seen": tomorrow_key
+        }),
+        &[
+            json!({"content": "Past coffee", "source_day": "20250705"}),
+            json!({"content": "Future note", "source_day": tomorrow_key}),
+        ],
+    );
+
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["entities".to_owned()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    let listed = probe(&journal, "list_entities", json!({})).unwrap();
+    let ref_for = |name: &str| {
+        listed["entities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["name"] == name)
+            .unwrap()["reference"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let buried_ref = ref_for("Alice Buried");
+    let post_only_ref = ref_for("Bob PostOnly");
+    let future_ref = ref_for("Clara Future");
+
+    // 1. Omitting day_to preserves existing behavior verbatim.
+    let default_buried = probe(&journal, "get_entity", json!({"reference": &buried_ref})).unwrap();
+    assert_eq!(default_buried["last_seen"], "20250720");
+    assert_eq!(default_buried["notes_truncated"], true);
+    assert!(
+        default_buried["notes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|n| n.as_str().unwrap().contains("Later event"))
+    );
+    let default_post = probe(&journal, "get_entity", json!({"reference": &post_only_ref})).unwrap();
+    assert_eq!(default_post["last_seen"], "20250718");
+    assert_eq!(default_post["notes"].as_array().unwrap().len(), 1);
+
+    // 2. Single get_entity(day_to) filters dated notes before the 50-note cap,
+    // keeps undated notes and description, and clamps/recomputes last_seen.
+    let cut_buried = probe(
+        &journal,
+        "get_entity",
+        json!({"reference": &buried_ref, "day_to": "2025-07-06"}),
+    )
+    .unwrap();
+    assert_eq!(cut_buried["description"], "Longtime collaborator");
+    assert_eq!(cut_buried["last_seen"], "20250706");
+    assert!(cut_buried.get("notes_truncated").is_none());
+    let cut_notes: Vec<&str> = cut_buried["notes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
+    assert_eq!(cut_notes.len(), 3, "{cut_notes:?}");
+    assert!(cut_notes.iter().any(|n| n.contains("Early meeting")));
+    assert!(cut_notes.iter().any(|n| n.contains("Prefers green tea")));
+    assert!(cut_notes.iter().any(|n| n.contains("Cutoff day check-in")));
+    assert!(!cut_notes.iter().any(|n| n.contains("Later event")));
+
+    // 3. Zero-pre-cutoff-notes edge still returns the entity with notes: [] and no post-cutoff last_seen.
+    let cut_post = probe(
+        &journal,
+        "get_entity",
+        json!({"reference": &post_only_ref, "day_to": "20250706"}),
+    )
+    .unwrap();
+    assert_eq!(cut_post["name"], "Bob PostOnly");
+    assert_eq!(cut_post["description"], "Met after cutoff");
+    assert_eq!(cut_post["notes"], json!([]));
+    assert!(cut_post.get("last_seen").is_none());
+    assert!(cut_post.get("notes_truncated").is_none());
+
+    // 4. Batched get_entity(references, day_to) applies the exact same cutoff per item.
+    let batch = probe(
+        &journal,
+        "get_entity",
+        json!({
+            "references": [&buried_ref, &post_only_ref, "not-a-valid-ref"],
+            "day_to": "2025-07-06"
+        }),
+    )
+    .unwrap();
+    let items = batch["items"].as_array().unwrap();
+    assert_eq!(items.len(), 3);
+    assert_eq!(items[0]["result"]["last_seen"], "20250706");
+    assert_eq!(items[0]["result"]["notes"].as_array().unwrap().len(), 3);
+    assert!(items[0]["result"].get("notes_truncated").is_none());
+    assert_eq!(items[1]["result"]["notes"], json!([]));
+    assert!(items[1]["result"].get("last_seen").is_none());
+    assert_eq!(items[2]["error"]["code"], "not_found");
+
+    // 5. Future day_to is clamped against the owner's today.
+    let cut_future = probe(
+        &journal,
+        "get_entity",
+        json!({"reference": &future_ref, "day_to": "2099-12-31"}),
+    )
+    .unwrap();
+    assert_eq!(cut_future["last_seen"], "20250705");
+    let future_notes: Vec<&str> = cut_future["notes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
+    assert_eq!(future_notes.len(), 1, "{future_notes:?}");
+    assert!(future_notes[0].contains("Past coffee"));
+
+    // 6. Invalid day_to is rejected on both single and batched calls.
+    for bad in [
+        json!({"reference": &buried_ref, "day_to": "2025-02-30"}),
+        json!({"reference": &buried_ref, "day_to": 20250706}),
+        json!({"references": [&buried_ref], "day_to": "2025-02-30"}),
+        json!({"references": [&buried_ref], "day_to": 20250706}),
+        json!({"references": [&buried_ref], "day_to": "20250706", "extra": true}),
+    ] {
+        assert_eq!(
+            probe(&journal, "get_entity", bad.clone()),
+            Err(McpProbeError::InvalidInput),
+            "{bad}"
+        );
+    }
+
+    // 7. Audit log records normalized day_to for both single and batched calls.
+    let interactions: Vec<Value> =
+        find_audit_files(root, solstone_core_mcp_audit::INTERACTION_FILE)
+            .into_iter()
+            .map(|path| serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap())
+            .collect();
+    assert!(
+        interactions.iter().any(|val| {
+            val["request"]["arguments"].get("reference").is_some()
+                && val["request"]["arguments"].get("day_to") == Some(&json!("20250706"))
+        }),
+        "single get_entity audit record missing normalized day_to: {interactions:?}"
+    );
+    assert!(
+        interactions.iter().any(|val| {
+            val["request"]["arguments"].get("references").is_some()
+                && val["request"]["arguments"].get("day_to") == Some(&json!("20250706"))
+        }),
+        "batched get_entity audit record missing normalized day_to: {interactions:?}"
+    );
+}
+
+#[test]
+fn list_entities_primary_facet_ranking_and_day_to_cutoff_enforce_boundaries() {
+    use solstone_core_entity::faceprints as fp;
+
+    let journal = tempfile::Builder::new()
+        .prefix("list-entities-e2-")
+        .tempdir_in(crate::test_scratch())
+        .unwrap();
+    let root = journal.path();
+    setup_facets(root);
+
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"faces":{"enabled":true}}"#,
+    )
+    .unwrap();
+
+    let write_identity = |entity_id: &str, name: &str| {
+        let ent_dir = root.join("entities").join(entity_id);
+        fs::create_dir_all(&ent_dir).unwrap();
+        fs::write(
+            ent_dir.join("entity.json"),
+            json!({"id": entity_id, "name": name, "type": "Person"}).to_string(),
+        )
+        .unwrap();
+    };
+    let write_link = |facet_dir: &str, entity_id: &str, rel: Value, obs: &[Value]| {
+        let link = root
+            .join("facets")
+            .join(facet_dir)
+            .join("entities")
+            .join(entity_id);
+        fs::create_dir_all(&link).unwrap();
+        fs::write(link.join("entity.json"), rel.to_string()).unwrap();
+        if !obs.is_empty() {
+            let text = obs
+                .iter()
+                .map(Value::to_string)
+                .collect::<Vec<_>>()
+                .join("\n")
+                + "\n";
+            fs::write(link.join("observations.jsonl"), text).unwrap();
+        }
+    };
+
+    // 1. ent_rich_beta: beta (higher UUID) has 4 notes vs alpha's 1 note -> beta must win primary.
+    write_identity("ent_1_rich", "Rich Beta");
+    write_link(
+        "alpha",
+        "ent_1_rich",
+        json!({"entity_id": "ent_1_rich", "last_seen": "20250701", "description": "Alpha rel"}),
+        &[json!({"content": "Alpha note", "source_day": "20250701"})],
+    );
+    write_link(
+        "beta",
+        "ent_1_rich",
+        json!({"entity_id": "ent_1_rich", "last_seen": "20250705", "description": "Beta rel"}),
+        &[
+            json!({"content": "Beta note 1", "source_day": "20250702"}),
+            json!({"content": "Beta note 2", "source_day": "20250703"}),
+            json!({"content": "Beta note 3", "source_day": "20250704"}),
+            json!({"content": "Beta note 4", "source_day": "20250705"}),
+        ],
+    );
+
+    // 2. ent_recent_beta: tied on photo (false) and note count (1); beta is more recent (20250705 > 20250701).
+    write_identity("ent_2_recent", "Recent Beta");
+    write_link(
+        "alpha",
+        "ent_2_recent",
+        json!({"entity_id": "ent_2_recent", "last_seen": "20250701", "description": "Alpha rel"}),
+        &[json!({"content": "Earlier", "source_day": "20250701"})],
+    );
+    write_link(
+        "beta",
+        "ent_2_recent",
+        json!({"entity_id": "ent_2_recent", "last_seen": "20250705", "description": "Beta rel"}),
+        &[json!({"content": "Newer", "source_day": "20250705"})],
+    );
+
+    // 3. ent_photo_shared: backfilled attached_at in 2026; alpha has pre-cutoff dated note (20250703),
+    //    beta has post-cutoff note (20250720) AND the confirmed portrait.
+    write_identity("ent_3_photo", "Photo Shared");
+    write_link(
+        "alpha",
+        "ent_3_photo",
+        json!({
+            "entity_id": "ent_3_photo",
+            "last_seen": "20250703",
+            "attached_at": "2026-11-28T00:00:00Z",
+            "description": "Backfilled in alpha"
+        }),
+        &[json!({"content": "Alpha early note", "source_day": "20250703"})],
+    );
+    write_link(
+        "beta",
+        "ent_3_photo",
+        json!({
+            "entity_id": "ent_3_photo",
+            "last_seen": "20250720",
+            "attached_at": "2026-11-28T00:00:00Z",
+            "description": "Later in beta"
+        }),
+        &[json!({"content": "Beta later note", "source_day": "20250720"})],
+    );
+
+    // Anchor a confirmed faceprint for ent_3_photo strictly in beta.
+    let mut jpeg = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new(&mut jpeg)
+        .encode_image(&image::RgbImage::from_pixel(
+            200,
+            200,
+            image::Rgb([20, 40, 80]),
+        ))
+        .unwrap();
+    let encoder = fp::Encoder {
+        id: "synthetic".into(),
+        sha256: "0".repeat(64),
+        width: 128,
+    };
+    let faces: Vec<_> = (0..5)
+        .map(|i| {
+            let mut embedding = vec![0.; 128];
+            embedding[0] = 0.8;
+            embedding[i + 1] = 0.6;
+            let key = fp::FaceKey {
+                day: DAY.into(),
+                stream: STREAM.into(),
+                stream_layout: "named".into(),
+                segment_key: format!("{i:06}_300"),
+                source_name: "screen.webm".into(),
+                frame_id: i as u64,
+                face_idx: 0,
+            };
+            let crop = format!(
+                "{}-crops/{i}-0-test.jpg",
+                fp::accumulation::source_prefix("screen.webm")
+            );
+            let path = fp::crop_path(root, &key, &crop).unwrap();
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, &jpeg).unwrap();
+            fp::Face {
+                embedding,
+                metadata: fp::Metadata {
+                    schema_version: 1,
+                    key,
+                    activities: BTreeSet::new(),
+                    source: fp::Source::Anchored,
+                    label_text: None,
+                    quality: i as f32 / 10.,
+                    det_score: 1.,
+                    face_w: 100.,
+                    category: "meeting".into(),
+                    crop: Some(crop),
+                    added_at: "now".into(),
+                    rejected: false,
+                },
+            }
+        })
+        .collect();
+    let coordinate = json!(["beta", DAY, "beta-photo"]).to_string();
+    fp::reconcile(
+        root,
+        &coordinate,
+        &encoder,
+        &std::collections::BTreeMap::from([("ent_3_photo".into(), faces.clone())]),
+    )
+    .unwrap();
+    fp::choose(root, "ent_3_photo", &faces[4].metadata.key).unwrap();
+
+    // 4. Post-cutoff-only entity -> omitted under day_to=20250706.
+    write_identity("ent_4_post", "Post Only");
+    write_link(
+        "alpha",
+        "ent_4_post",
+        json!({"entity_id": "ent_4_post", "last_seen": "20250720"}),
+        &[json!({"content": "Later note", "source_day": "20250720"})],
+    );
+
+    // 5. Undated-only entity (no last_seen, only undated note) -> omitted under day_to=20250706.
+    write_identity("ent_5_undated", "Undated Only");
+    write_link(
+        "alpha",
+        "ent_5_undated",
+        json!({"entity_id": "ent_5_undated"}),
+        &[json!({"content": "No source day"})],
+    );
+
+    // 6. Activity-only pre-cutoff entity (last_seen updated to 20250720, no pre-cutoff notes,
+    //    referenced in an admitted non-hidden activity on 20250702).
+    write_identity("ent_6_activity", "Activity Fallback");
+    write_link(
+        "alpha",
+        "ent_6_activity",
+        json!({"entity_id": "ent_6_activity", "last_seen": "20250720"}),
+        &[],
+    );
+
+    // 7. Hidden-activity-only entity -> must NEVER qualify even when facets permission is granted.
+    write_identity("ent_7_hidden", "Hidden Activity Only");
+    write_link(
+        "alpha",
+        "ent_7_hidden",
+        json!({"entity_id": "ent_7_hidden", "last_seen": "20250720"}),
+        &[],
+    );
+
+    // 8. Unindexed-note-only entity -> observation file written AFTER scan must NOT qualify.
+    write_identity("ent_8_unindexed", "Unindexed Note");
+    write_link(
+        "alpha",
+        "ent_8_unindexed",
+        json!({"entity_id": "ent_8_unindexed", "last_seen": "20250720"}),
+        &[],
+    );
+
+    fs::create_dir_all(root.join("facets/alpha/activities")).unwrap();
+    let act_lines = [
+        json!({
+            "id": "act_visible_01",
+            "title": "Coffee chat",
+            "created_at": 100,
+            "participation": [{"name": "Activity Fallback", "entity_id": "ent_6_activity", "role": "attendee"}]
+        }),
+        json!({
+            "id": "act_hidden_01",
+            "title": "Private moment",
+            "hidden": true,
+            "created_at": 200,
+            "participation": [{"name": "Hidden Activity Only", "entity_id": "ent_7_hidden", "role": "attendee"}]
+        }),
+    ]
+    .into_iter()
+    .map(|v| v.to_string())
+    .collect::<Vec<_>>()
+    .join("\n")
+        + "\n";
+    fs::write(
+        root.join("facets/alpha/activities/20250702.jsonl"),
+        act_lines,
+    )
+    .unwrap();
+
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    // Write an unindexed pre-cutoff observation after the scan: must never leak through live disk read.
+    fs::write(
+        root.join("facets/alpha/entities/ent_8_unindexed/observations.jsonl"),
+        json!({"content": "Unindexed early note", "source_day": "20250702"}).to_string() + "\n",
+    )
+    .unwrap();
+
+    let grant = |cats: &[&str]| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: cats.iter().map(|c| (*c).to_owned()).collect(),
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+    };
+
+    // A. Without day_to (entities + profile_pics + facets): verify non-UUID primary facet selection.
+    grant(&["entities", "profile_pics", "facets"]);
+    let full = probe(&journal, "list_entities", json!({})).unwrap();
+    let full_rows = full["entities"].as_array().unwrap();
+    fn by_name<'a>(rows: &'a [Value], name: &str) -> &'a Value {
+        rows.iter()
+            .find(|r| r["name"] == name)
+            .unwrap_or_else(|| panic!("missing {name} in {rows:?}"))
+    }
+
+    let rich = by_name(full_rows, "Rich Beta");
+    assert_eq!(rich["facet"], FACET_B);
+    assert_eq!(rich["facets"], json!([FACET_A, FACET_B]));
+    assert_eq!(rich["reference"], rich["facet_references"][FACET_B]);
+
+    let recent = by_name(full_rows, "Recent Beta");
+    assert_eq!(recent["facet"], FACET_B);
+    assert_eq!(recent["facets"], json!([FACET_A, FACET_B]));
+    assert_eq!(recent["reference"], recent["facet_references"][FACET_B]);
+
+    let photo_full = by_name(full_rows, "Photo Shared");
+    assert_eq!(photo_full["facet"], FACET_B);
+    assert_eq!(photo_full["has_photo"], true);
+    assert_eq!(photo_full["facets"], json!([FACET_A, FACET_B]));
+
+    // B. With day_to="2025-07-06" (entities + profile_pics + facets):
+    //    - Rich Beta & Recent Beta qualify in both facets (beta stays primary).
+    //    - Photo Shared prunes beta (post-cutoff only) -> keeps backfilled alpha, drops photo & facet_references!
+    //    - Activity Fallback qualifies via admitted 20250702 activity.
+    //    - Post Only, Undated Only, Hidden Activity Only, Unindexed Note are all omitted!
+    let cut_with_facets =
+        probe(&journal, "list_entities", json!({"day_to": "2025-07-06"})).unwrap();
+    let cut_names: Vec<&str> = cut_with_facets["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        cut_names,
+        vec![
+            "Rich Beta",
+            "Recent Beta",
+            "Photo Shared",
+            "Activity Fallback"
+        ]
+    );
+    let photo_cut = by_name(
+        cut_with_facets["entities"].as_array().unwrap(),
+        "Photo Shared",
+    );
+    assert_eq!(photo_cut["facet"], FACET_A);
+    assert_eq!(photo_cut["facets"], json!([FACET_A]));
+    assert_eq!(photo_cut["has_photo"], false);
+    assert!(photo_cut.get("facet_references").is_none());
+
+    // C. Single-facet list_entities(facet: FACET_B, day_to: "20250706") omits Photo Shared.
+    let beta_cut = probe(
+        &journal,
+        "list_entities",
+        json!({"facet": FACET_B, "day_to": "20250706"}),
+    )
+    .unwrap();
+    let beta_names: Vec<&str> = beta_cut["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(beta_names, vec!["Rich Beta", "Recent Beta"]);
+
+    // D. Paging with day_to binds day_to into the cursor and rejects mismatched/omitted day_to.
+    let page1 = probe(
+        &journal,
+        "list_entities",
+        json!({"limit": 2, "day_to": "2025-07-06"}),
+    )
+    .unwrap();
+    assert_eq!(page1["entities"].as_array().unwrap().len(), 2);
+    let cur1 = page1["next_cursor"].as_str().unwrap().to_owned();
+    let page2 = probe(
+        &journal,
+        "list_entities",
+        json!({"limit": 2, "day_to": "20250706", "cursor": &cur1}),
+    )
+    .unwrap();
+    let page2_names: Vec<&str> = page2["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(page2_names, vec!["Photo Shared", "Activity Fallback"]);
+    assert!(page2.get("next_cursor").is_none());
+
+    for mismatched in [
+        json!({"cursor": &cur1}),
+        json!({"day_to": "2025-07-07", "cursor": &cur1}),
+    ] {
+        assert_eq!(
+            probe(&journal, "list_entities", mismatched.clone()),
+            Err(McpProbeError::Unavailable),
+            "{mismatched}"
+        );
+    }
+    let plain_p1 = probe(&journal, "list_entities", json!({"limit": 2})).unwrap();
+    let plain_cur = plain_p1["next_cursor"].as_str().unwrap().to_owned();
+    assert_eq!(
+        probe(
+            &journal,
+            "list_entities",
+            json!({"day_to": "20250706", "cursor": plain_cur}),
+        ),
+        Err(McpProbeError::Unavailable)
+    );
+
+    // E. Permission boundary: Entities-only connection (WITHOUT Facets) must NOT read facet activities.
+    grant(&["entities"]);
+    let entities_only_cut =
+        probe(&journal, "list_entities", json!({"day_to": "20250706"})).unwrap();
+    let entities_only_names: Vec<&str> = entities_only_cut["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        entities_only_names,
+        vec!["Rich Beta", "Recent Beta", "Photo Shared"]
+    );
+
+    // F. Audit log records normalized day_to for list_entities.
+    let interactions: Vec<Value> =
+        find_audit_files(root, solstone_core_mcp_audit::INTERACTION_FILE)
+            .into_iter()
+            .map(|path| serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap())
+            .collect();
+    assert!(
+        interactions.iter().any(|val| {
+            val["tool_name"] == "list_entities"
+                && val["request"]["arguments"].get("day_to") == Some(&json!("20250706"))
+        }),
+        "list_entities audit record missing normalized day_to: {interactions:?}"
+    );
+}
