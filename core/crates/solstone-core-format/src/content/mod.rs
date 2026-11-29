@@ -2734,6 +2734,16 @@ pub fn produce_browser_attended_chunks(text: &str) -> ProducedChunks {
     browser::render_attended(&parse_records_for_family(Family::Browser, text))
 }
 
+/// Render desktop-activity JSONL for talents without internal journal storage
+/// coordinates (`stream`, `path`), which locate a file rather than describe
+/// what happened.
+pub fn produce_desktop_activity_for_talent(text: &str) -> ProducedChunks {
+    desktop_activity::render_for_talent(
+        &parse_records_for_family(Family::DesktopActivity, text),
+        solstone_core_window_catalog::ENGLISH,
+    )
+}
+
 /// The attended browser view fitted to `budget` tokens for a window too small for it.
 pub fn browser_attended_reading(
     text: &str,

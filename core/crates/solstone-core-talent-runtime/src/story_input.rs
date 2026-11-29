@@ -195,6 +195,8 @@ pub(crate) fn prepare_in(
     let mut parts = Vec::with_capacity(segments.len());
     let mut provenance = Vec::with_capacity(segments.len());
     let mut usable_reports = 0;
+    let raw_per_segment_budget =
+        (floor_budget(config).unwrap_or(16_384) / (segments.len() as u32).max(1)).max(1024);
     for segment in segments {
         let sense = read_report(&segment.path().join("talents/sense.json"), true, facet);
         let screen = if meeting_scoped {
@@ -216,12 +218,25 @@ pub(crate) fn prepare_in(
         {
             sources.insert("percepts".into(), Value::Bool(false));
         }
-        let native = transcript::load_transcript_in_with_meeting_scope(
+        let mut native = transcript::load_transcript_in_with_meeting_scope(
             display_locale,
             journal,
             &native_config,
             Some(meeting_scoped),
         )?;
+        if !screen.usable()
+            && native.counts.transcripts == 0
+            && native.counts.percepts > 0
+            && crate::terminal_reading::replace_segment_sources(
+                &mut native.text,
+                &native.sources,
+                segment.path(),
+                segment.key(),
+                raw_per_segment_budget,
+            )
+        {
+            native.sources.clear();
+        }
         if native.memory_incomplete {
             return Err(solstone_core_cli_copy::render_for(
                 locale,

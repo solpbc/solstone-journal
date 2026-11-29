@@ -27,6 +27,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- terminal activity titles and summaries now leave out internal source names and tmux session names not listed in `output_sessions`, activity stories leave out facet descriptions, and listed sessions are less likely to be mistaken for apps. unchanged terminal panes from the previous segment are no longer retold as new work, and single-topic terminal work is less likely to split into duplicate activities across overlapping facets. thanks @dvanduzer for the report (#430).
 - when your journal catches up on older days, stats can refresh in the background without holding up the next day.
 - hiding an activity now updates the counts on the stats page.
 - voice clips on the speakers, transcripts and activities pages now play in Chrome and other browsers when a recording from the solstone app for mac keeps your microphone and the computer's audio apart. before, Chrome played only the computer's audio, so your voice was often silent.

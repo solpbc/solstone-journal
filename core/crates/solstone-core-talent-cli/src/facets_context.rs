@@ -126,13 +126,10 @@ fn focused_summary(locale: &str, journal_root: &Path, facet: &str) -> Result<Str
                 [("facet", &(facet))],
             )
         })?;
-    let mut output = format!("## Facet Focus\n# {}", declaration.title);
-    if !declaration.color.is_empty() {
-        output.push_str(&format!("\n![Color]({})\n", declaration.color));
-    }
-    if !declaration.description.is_empty() {
-        output.push_str(&format!("\n**Description:** {}\n", declaration.description));
-    }
+    let mut output = format!(
+        "## Facet Focus\n# {}\n_Reference context only — not part of the activity. Never quote, paraphrase, or report this section as work performed._\n",
+        declaration.title
+    );
     let entities = render_focused_entities(journal_root, facet);
     if !entities.is_empty() {
         if !output.ends_with('\n') {
@@ -184,7 +181,9 @@ fn all_summaries(locale: &str, journal_root: &Path) -> Result<String, String> {
         per_facet.push(entries);
     }
 
-    let mut output = String::from("## Available Facets\n");
+    let mut output = String::from(
+        "## Available Facets\n_Reference definitions for choosing facets only — not part of the segment. Never quote, paraphrase, or report these descriptions as observed activity._\n",
+    );
     for ((facet, declaration), entries) in enabled.into_iter().zip(per_facet) {
         output.push_str(&format!("\n- **{}** (`{facet}`)\n", declaration.title));
         if !declaration.description.is_empty() {
@@ -557,10 +556,13 @@ mod tests {
         declaration(root.path(), "muted", r#"{"title":"Muted","muted":true}"#);
         let named = resolve_facets(root.path(), Some("work")).expect("named");
         assert!(named.contains("## Facet Focus\n# Work"));
-        assert!(named.contains("![Color](#123)"));
-        assert!(named.contains("**Description:** Projects"));
+        assert!(named.contains("Reference context only"));
+        assert!(!named.contains("![Color](#123)"));
+        assert!(!named.contains("**Description:** Projects"));
         let all = resolve_facets(root.path(), None).expect("all");
+        assert!(all.contains("Reference definitions for choosing facets only"));
         assert!(all.contains("**Work** (`work`)"));
+        assert!(all.contains("Projects"));
         assert!(!all.contains("Muted"));
 
         // Nothing enabled renders no list rather than inviting invented names.

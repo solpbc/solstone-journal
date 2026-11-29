@@ -39,6 +39,9 @@ const IN_PLACE_ROWS: usize = 3;
 pub(super) enum Kind {
     /// A pane's whole screen at its first capture in the segment.
     FirstSeen,
+    /// A pane whose first capture was already shown in the previous segment
+    /// and that had no new text or typed input in this segment.
+    Unchanged,
     /// Lines that appeared on a pane since its previous capture.
     NewText,
     /// Input the owner typed on a pane.
@@ -325,6 +328,7 @@ pub(super) fn read(
         ..Default::default()
     };
     let mut states: HashMap<(String, String), PaneState> = HashMap::new();
+    let mut carried_unchanged: HashSet<usize> = HashSet::new();
     for frame in frames {
         let time = frame["timestamp"].as_f64().unwrap_or(0.0);
         let tmux = &frame["content"]["tmux"];
@@ -357,14 +361,24 @@ pub(super) fn read(
                     .filter(|l| !l.trim().is_empty())
                     .cloned()
                     .collect();
+                let tidied = tidy(lines.clone());
                 if let Some(earlier) = before.get(&id) {
+                    if !earlier.is_empty()
+                        && tidied.iter().any(|l| !l.is_empty())
+                        && tidied
+                            .iter()
+                            .filter(|l| !l.is_empty())
+                            .all(|l| earlier.contains(l))
+                    {
+                        carried_unchanged.insert(index);
+                    }
                     seen.extend(earlier.iter().cloned());
                 }
                 session.items.push(Item {
                     kind: Kind::FirstSeen,
                     time,
                     pane: index,
-                    lines: tidy(lines.clone()),
+                    lines: tidied,
                 });
                 states.insert(
                     (window_id.clone(), id),
@@ -467,6 +481,23 @@ pub(super) fn read(
     session
         .items
         .retain(|item| item.kind != Kind::NewText || !item.lines.is_empty());
+    // Collapse panes whose first capture was completely shown in the previous
+    // segment and that saw neither typed input nor new output here.
+    let active_panes: HashSet<usize> = session
+        .items
+        .iter()
+        .filter(|item| matches!(item.kind, Kind::NewText | Kind::Typed))
+        .map(|item| item.pane)
+        .collect();
+    for item in &mut session.items {
+        if item.kind == Kind::FirstSeen
+            && carried_unchanged.contains(&item.pane)
+            && !active_panes.contains(&item.pane)
+        {
+            item.kind = Kind::Unchanged;
+            item.lines.clear();
+        }
+    }
     // Typed input sorts before the text that appeared at the same capture.
     session.items.sort_by(|a, b| {
         a.time

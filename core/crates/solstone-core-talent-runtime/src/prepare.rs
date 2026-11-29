@@ -512,6 +512,9 @@ pub(crate) fn prepare_in(
             prepared.story_input_fitted = true;
         }
     }
+    if prepared.name == "work" && !prepared.story_input_fitted {
+        crate::terminal_reading::prepare_for_work(&mut prepared);
+    }
     if matches!(prepared.name.as_str(), "documents" | "sense")
         && prepared.config.get("stream").and_then(Value::as_str) == Some("import.document")
     {

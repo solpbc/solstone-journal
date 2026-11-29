@@ -16,7 +16,8 @@ use solstone_core_format::content::strava_body::STRAVA_STREAM;
 use solstone_core_format::content::{
     AdmittedCategory, Family, RawPerceptFamily, iter_talent_text_projections,
     parse_raw_percept_records, produce_browser_attended_chunks, produce_chunks,
-    produce_raw_percept_chunks_by_shape, produce_screen_talent_raw_screen_chunks,
+    produce_desktop_activity_for_talent, produce_raw_percept_chunks_by_shape,
+    produce_screen_talent_raw_screen_chunks,
 };
 use solstone_core_format::segment::segment_parse;
 use solstone_core_journal_io::paths::{PathOrDay, StreamLocation, iter_segments};
@@ -1606,12 +1607,7 @@ fn process_segment(
                             .file_name()
                             .and_then(|name| name.to_str())
                             .unwrap_or_default();
-                        let rel = format!(
-                            "{day}/{}/{}/{name}",
-                            stream.as_deref().unwrap_or_default(),
-                            segment.key
-                        );
-                        let produced = produce_chunks(Family::DesktopActivity, &rel, &text);
+                        let produced = produce_desktop_activity_for_talent(&text);
                         let content = produced
                             .chunks
                             .iter()
@@ -1632,7 +1628,9 @@ fn process_segment(
                             // reading only when it can bind it to these same producer bytes.
                             if matches!(
                                 projection,
-                                PerceptProjection::TerminalSense | PerceptProjection::ScreenTalent
+                                PerceptProjection::TerminalSense
+                                    | PerceptProjection::ScreenTalent
+                                    | PerceptProjection::StoryScreenAge
                             ) && text.len() <= ENTRY_SOURCE_MAX_BYTES
                             {
                                 let (records, unparsed_lines) = parse_raw_percept_records(&text);
@@ -2097,7 +2095,10 @@ fn raw_content_from_text(
             if projection == PerceptProjection::SpeechEvidence {
                 speech_evidence = Some(numeric_speech_evidence(path, &records, &produced));
             }
-            let source_limit = if projection == PerceptProjection::TerminalSense {
+            let source_limit = if matches!(
+                projection,
+                PerceptProjection::TerminalSense | PerceptProjection::StoryScreenAge
+            ) {
                 TERMINAL_SOURCE_MAX_BYTES
             } else {
                 ENTRY_SOURCE_MAX_BYTES

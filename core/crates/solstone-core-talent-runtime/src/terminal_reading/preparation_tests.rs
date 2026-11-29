@@ -562,3 +562,297 @@ fn sense_and_screen_terminal_preparation_redacts_credentials_and_preserves_git_s
         );
     }
 }
+
+#[test]
+fn unchanged_pane_from_previous_segment_collapses_across_session_group_aliases() {
+    let capture = |session: &str, content: &str| -> String {
+        let raw = json!({
+            "timestamp": 5.0,
+            "analysis": {"primary": "tmux"},
+            "content": {
+                "tmux": {
+                    "session": session,
+                    "window": {"id": "@1", "index": 0, "name": "sync"},
+                    "windows": [
+                        {"id": "@1", "index": 0, "name": "sync", "active": true},
+                        {"id": "@2", "index": 1, "name": "unrelated-bg", "active": false}
+                    ],
+                    "panes": [{
+                        "id": "%42",
+                        "active": true,
+                        "content": content,
+                        "alternate_on": true,
+                        "pane_in_mode": false
+                    }]
+                }
+            }
+        });
+        format!("{raw}\n")
+    };
+    let (_root, paths, context, request) = setup("");
+    let stream_dir = context.journal.join("chronicle/20261021/device");
+    let prev_dir = stream_dir.join("095500_300");
+    fs::create_dir_all(&prev_dir).unwrap();
+    let stale =
+        "⏺ Checked signal connectivity and segment synchronization.\n⏺ Applied backoff patch.\n";
+    fs::write(
+        prev_dir.join("tmux_mobile-aaa111_screen.jsonl"),
+        capture("mobile-aaa111", stale),
+    )
+    .unwrap();
+    fs::write(
+        stream_dir.join("100000_300/tmux_main_screen.jsonl"),
+        capture("mobile-bbb222", stale),
+    )
+    .unwrap();
+    let prepared = crate::prepare::prepare(
+        request,
+        &paths,
+        &context,
+        crate::prepare::PrepareMode::Preview,
+    )
+    .unwrap();
+    let text = source_text(&prepared);
+    assert!(
+        text.contains("unchanged from previous segment (no new text or input)"),
+        "{text}"
+    );
+    assert!(
+        text.contains("every pane stayed unchanged from the previous segment"),
+        "{text}"
+    );
+    assert!(
+        !text.contains("signal connectivity"),
+        "stale carried-over screen should be collapsed: {text}"
+    );
+    assert!(
+        !text.contains("unrelated-bg"),
+        "inactive background windows should not flood the workspace header: {text}"
+    );
+}
+
+#[test]
+fn unlisted_session_omits_session_name_and_listed_rule_while_listed_keeps_both() {
+    let frame = |session: &str, marked: bool| -> String {
+        let pane = json!({
+            "id": "%0",
+            "active": true,
+            "content": "⏺ Running benchmarks\n",
+            "cursor_x": 0,
+            "cursor_y": 1,
+            "cursor_visible": true,
+            "alternate_on": true,
+            "pane_in_mode": false
+        });
+        let mut tmux = json!({
+            "session": session,
+            "window": {"id": "@0", "index": 0, "name": "bench"},
+            "panes": [pane]
+        });
+        if marked {
+            tmux["output_session"] = json!(true);
+        }
+        format!(
+            "{}\n",
+            json!({"timestamp": 1.0, "analysis": {"primary": "tmux"}, "content": {"tmux": tmux}})
+        )
+    };
+    let da = |session: &str| -> String {
+        format!(
+            "{}\n",
+            json!({
+                "v": 1,
+                "t": "desktop_activity",
+                "kind": "terminal",
+                "method": "tmux",
+                "ts": 1000,
+                "end_ts": 2000,
+                "cwd": "/home/alex/proj",
+                "exe": "claude",
+                "session": session,
+                "window": "bench"
+            })
+        )
+    };
+
+    // Unlisted ephemeral session: neither the hash name nor the #424 rule reaches Sense.
+    let (_root, paths, context, request) = setup("");
+    let seg_dir = context.journal.join("chronicle/20261021/device/100000_300");
+    fs::write(
+        seg_dir.join("tmux_main_screen.jsonl"),
+        frame("attach-deadbeef12345678", false),
+    )
+    .unwrap();
+    fs::write(
+        seg_dir.join("100000_desktop_activity.jsonl"),
+        da("attach-deadbeef12345678"),
+    )
+    .unwrap();
+    let unlisted = crate::prepare::prepare(
+        request.clone(),
+        &paths,
+        &context,
+        crate::prepare::PrepareMode::Preview,
+    )
+    .unwrap();
+    let unlisted_src = source_text(&unlisted);
+    let unlisted_inst = unlisted.config["user_instruction"].as_str().unwrap_or("");
+    assert!(
+        !unlisted_src.contains("attach-deadbeef12345678"),
+        "{unlisted_src}"
+    );
+    assert!(
+        !unlisted_inst.contains("Listed agent terminal sessions"),
+        "{unlisted_inst}"
+    );
+    assert!(!unlisted_inst.contains("The agent in"), "{unlisted_inst}");
+
+    // Listed output_session: keeps the session label and injects the #424 rule.
+    fs::write(
+        seg_dir.join("tmux_main_screen.jsonl"),
+        frame("worker", true),
+    )
+    .unwrap();
+    fs::write(seg_dir.join("100000_desktop_activity.jsonl"), da("worker")).unwrap();
+    let listed = crate::prepare::prepare(
+        request,
+        &paths,
+        &context,
+        crate::prepare::PrepareMode::Preview,
+    )
+    .unwrap();
+    let listed_src = source_text(&listed);
+    let listed_inst = listed.config["user_instruction"].as_str().unwrap_or("");
+    assert!(
+        listed_src.contains("Tmux workspace (session label \"worker\")"),
+        "{listed_src}"
+    );
+    assert!(listed_src.contains("session \"worker\""), "{listed_src}");
+    assert!(
+        listed_inst.contains("Listed agent terminal sessions"),
+        "{listed_inst}"
+    );
+}
+
+#[test]
+fn work_under_floor_uses_sampled_terminal_reading_without_stream_or_path() {
+    let (_root, paths, context, _) = setup("");
+    let payload = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+    for (from, to) in [
+        ("talent/work.md", paths.talent_root.join("work.md")),
+        (
+            "talent/story.schema.json",
+            paths.talent_root.join("story.schema.json"),
+        ),
+        (
+            "think/templates/activity_preamble.md",
+            paths.templates_dir.join("activity_preamble.md"),
+        ),
+    ] {
+        fs::copy(payload.join(from), to).unwrap();
+    }
+    let stream = "host_alpha_example_net_tmux";
+    let seg_dir = context
+        .journal
+        .join("chronicle/20261021")
+        .join(stream)
+        .join("100000_300");
+    fs::create_dir_all(&seg_dir).unwrap();
+    let frame = json!({
+        "timestamp": 1.0,
+        "analysis": {"primary": "tmux", "visual_description": "Terminal session 'worker'"},
+        "content": {
+            "tmux": {
+                "session": "worker",
+                "output_session": true,
+                "window": {"id": "@0", "index": 0, "name": "bench"},
+                "panes": [{
+                    "id": "%0",
+                    "active": true,
+                    "content": "⏺ Ran cargo test: 14 passed.\n",
+                    "alternate_on": true,
+                    "pane_in_mode": false
+                }]
+            }
+        }
+    });
+    fs::write(
+        seg_dir.join("tmux_worker_screen.jsonl"),
+        format!("{frame}\n"),
+    )
+    .unwrap();
+    let da = json!({
+        "v": 1,
+        "t": "desktop_activity",
+        "kind": "terminal",
+        "method": "tmux",
+        "ts": 1000,
+        "end_ts": 2000,
+        "cwd": "/home/alex/proj",
+        "exe": "claude",
+        "session": "worker",
+        "window": "bench"
+    });
+    fs::write(
+        seg_dir.join("100000_desktop_activity.jsonl"),
+        format!("{da}\n"),
+    )
+    .unwrap();
+    fs::write(
+        context.journal.join("facets/work/facet.json"),
+        r#"{"title":"Testing","description":"Testing desktop apps focusing on captures, crashes, talents, and QA desk tests."}"#,
+    )
+    .unwrap();
+
+    let request = json!({
+        "name": "work",
+        "day": "20261021",
+        "stream": stream,
+        "facet": "work",
+        "span": ["100000_300"],
+        "activity": {
+            "id": "terminal_100000_300",
+            "activity": "terminal",
+            "facet": "work",
+            "stream": stream,
+            "segments": ["100000_300"],
+            "description": "The agent in worker ran cargo test."
+        }
+    })
+    .as_object()
+    .unwrap()
+    .clone();
+    let prepared = crate::prepare::prepare(
+        request,
+        &paths,
+        &context,
+        crate::prepare::PrepareMode::Preview,
+    )
+    .unwrap();
+    let text = source_text(&prepared);
+    let inst = prepared.config["user_instruction"].as_str().unwrap_or("");
+    assert!(
+        !text.contains(stream),
+        "stream name leaked into Work: {text}"
+    );
+    assert!(
+        !text.contains("100000_desktop_activity.jsonl"),
+        "path leaked into Work: {text}"
+    );
+    assert!(
+        !text.contains("(tmux - worker)"),
+        "header leaked session: {text}"
+    );
+    assert!(
+        text.contains(sample::GUIDE),
+        "Work under-floor should use sampled terminal reading: {text}"
+    );
+    assert!(
+        text.contains(&sample::output_only_line("worker")),
+        "Work under-floor should preserve #424 output_only_line: {text}"
+    );
+    assert!(
+        !inst.contains("captures, crashes, talents"),
+        "Facet description leaked into Work instruction: {inst}"
+    );
+}

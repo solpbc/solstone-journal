@@ -98,6 +98,14 @@ pub(super) fn render(rel: &str, records: &[JsonObject]) -> ProducedChunks {
 }
 
 pub(super) fn render_for_locale(rel: &str, records: &[JsonObject], locale: &str) -> ProducedChunks {
+    render_inner(Some(rel), records, locale)
+}
+
+pub(super) fn render_for_talent(records: &[JsonObject], locale: &str) -> ProducedChunks {
+    render_inner(None, records, locale)
+}
+
+fn render_inner(rel: Option<&str>, records: &[JsonObject], locale: &str) -> ProducedChunks {
     let mut chunks = Vec::new();
     let mut unsupported_version = false;
 
@@ -274,17 +282,19 @@ pub(super) fn render_for_locale(rel: &str, records: &[JsonObject], locale: &str)
             "journal.window.content.desktop.activity.field.end",
             &end_ts.to_string(),
         ));
-        let parts: Vec<&str> = rel.split('/').collect();
-        if parts.len() == 4 && parts.iter().all(|p| !p.is_empty()) {
+        if let Some(rel) = rel {
+            let parts: Vec<&str> = rel.split('/').collect();
+            if parts.len() == 4 && parts.iter().all(|p| !p.is_empty()) {
+                lines.push(field(
+                    "journal.window.content.desktop.activity.field.stream",
+                    &serde_json::to_string(parts[1]).expect("json string"),
+                ));
+            }
             lines.push(field(
-                "journal.window.content.desktop.activity.field.stream",
-                &serde_json::to_string(parts[1]).expect("json string"),
+                "journal.window.content.desktop.activity.field.path",
+                &serde_json::to_string(rel).expect("json string"),
             ));
         }
-        lines.push(field(
-            "journal.window.content.desktop.activity.field.path",
-            &serde_json::to_string(rel).expect("json string"),
-        ));
 
         match kind {
             "foreground" => {
@@ -862,5 +872,48 @@ mod tests {
                 .unwrap()
                 .contains(first_fence)
         );
+    }
+
+    #[test]
+    fn desktop_activity_talent_rendering_omits_stream_and_path() {
+        let rel = "20261123/host_alpha_example_net_tmux/010000_300/010000_desktop_activity.jsonl";
+        let rows = vec![
+            serde_json::json!({
+                "v": 1,
+                "t": "desktop_activity",
+                "kind": "terminal",
+                "method": "tmux",
+                "ts": 1000,
+                "end_ts": 2000,
+                "cwd": "/home/alex/src/project",
+                "exe": "bash",
+                "session": "worker",
+                "window": "bench"
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        ];
+
+        let indexed = render(rel, &rows);
+        assert!(
+            indexed.chunks[0]
+                .content
+                .contains("host_alpha_example_net_tmux")
+        );
+        assert!(
+            indexed.chunks[0]
+                .content
+                .contains("010000_desktop_activity.jsonl")
+        );
+
+        let talent = render_for_talent(&rows, ENGLISH);
+        assert_eq!(talent.error, None);
+        assert_eq!(talent.chunks.len(), 1);
+        let body = &talent.chunks[0].content;
+        assert!(!body.contains("host_alpha_example_net_tmux"), "{body}");
+        assert!(!body.contains("010000_desktop_activity.jsonl"), "{body}");
+        assert!(body.contains("bench"), "{body}");
+        assert!(body.contains("/home/alex/src/project"), "{body}");
     }
 }

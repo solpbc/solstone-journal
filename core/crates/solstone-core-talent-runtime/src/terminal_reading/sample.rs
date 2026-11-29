@@ -19,12 +19,14 @@ use std::collections::HashSet;
 /// A shorter entry no longer shows enough of what it was to be read.
 const MIN_LINE_CAP: usize = 4;
 
-pub(super) const GUIDE: &str = "Terminal capture of this segment, sampled to fit. Each session first lists \
+pub(super) const GUIDE: &str = "Terminal capture of this segment, sampled to fit. Each workspace first lists \
 what was typed at the keyboard, in order, then its entries in time order, each with its time, window and pane. \
+Session and window names are tmux workspace labels, not applications, tools, projects, or networks. \
 \"typed\" is keyboard input at the cursor: a shell command or a message written to an assistant. \"new text\" is \
 what appeared on that pane since its previous capture: program output, or an assistant's or agent's replies, plans \
 and reports, which are that program's work. \"already on screen\" is a pane at its first capture here: earlier \
-work, from before what this segment shows. Each line appears once, at its first appearance; a line rewritten in \
+work, from before what this segment shows. \"unchanged from previous segment\" means that pane showed the same \
+screen as before with no new output or input. Each line appears once, at its first appearance; a line rewritten in \
 place shows its latest version. Long entries show their start and end with the number of lines left out, and \
 entries left out are named with their time span.\n";
 
@@ -105,6 +107,12 @@ fn capped(item: &Item, cap: Option<usize>) -> (Vec<String>, usize) {
 fn render(sessions: &[Session], base_ms: i64, choice: &Choice) -> (Vec<String>, usize) {
     let mut shown = 0;
     let mut texts = Vec::with_capacity(sessions.len());
+    let any_session_active = sessions.iter().any(|session| {
+        session
+            .items
+            .iter()
+            .any(|item| matches!(item.kind, Kind::Typed | Kind::NewText))
+    });
     for (s, session) in sessions.iter().enumerate() {
         let mut text = String::new();
         if s == 0 {
@@ -119,18 +127,48 @@ fn render(sessions: &[Session], base_ms: i64, choice: &Choice) -> (Vec<String>, 
             ),
             _ => String::new(),
         };
-        text.push_str(&format!(
-            "Terminal session \"{}\", {span}, {} captures. Windows: {}.\n",
-            session.name,
-            session.captures,
+        let mut captured_windows: Vec<&str> = Vec::new();
+        for pane in &session.panes {
+            if !captured_windows.contains(&pane.window.as_str()) {
+                captured_windows.push(&pane.window);
+            }
+        }
+        let windows_str = if captured_windows.is_empty() {
             session.windows.join(", ")
-        ));
+        } else {
+            captured_windows.join(", ")
+        };
         if session.listed {
+            text.push_str(&format!(
+                "Tmux workspace (session label \"{}\"), {span}, {} captures. Captured windows: {windows_str}.\n",
+                session.name,
+                session.captures,
+            ));
             text.push_str(&if session.typed {
                 typed_line(&session.name)
             } else {
                 output_only_line(&session.name)
             });
+        } else {
+            text.push_str(&format!(
+                "Tmux workspace, {span}, {} captures. Captured windows: {windows_str}.\n",
+                session.captures,
+            ));
+        }
+        if !any_session_active && !session.items.is_empty() {
+            if session
+                .items
+                .iter()
+                .all(|item| item.kind == Kind::Unchanged)
+            {
+                text.push_str(
+                    "No keyboard input and no new output appeared in this segment; every pane stayed unchanged from the previous segment.\n",
+                );
+            } else {
+                text.push_str(
+                    "No keyboard input and no new output appeared during this segment; everything shown below was already on screen before this segment began.\n",
+                );
+            }
         }
         let typed: Vec<&Item> = session
             .items
@@ -182,9 +220,18 @@ fn render(sessions: &[Session], base_ms: i64, choice: &Choice) -> (Vec<String>, 
                     text.push('\n');
                     shown += item.lines.len();
                 }
+                Kind::Unchanged => {
+                    text.push_str(&format!(
+                        "\n### {at} · {label} · unchanged from previous segment (no new text or input)\n"
+                    ));
+                }
                 Kind::FirstSeen | Kind::NewText => {
                     let what = if item.kind == Kind::FirstSeen {
-                        "already on screen at its first capture (earlier work)".to_owned()
+                        if any_session_active {
+                            "already on screen at its first capture (earlier work)".to_owned()
+                        } else {
+                            "already on screen before this segment (earlier work; nothing typed or newly printed here)".to_owned()
+                        }
                     } else if session.listed {
                         format!("new text from the agent in {}", session.name)
                     } else {

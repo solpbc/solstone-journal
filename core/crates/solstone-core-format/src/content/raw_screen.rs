@@ -958,6 +958,9 @@ fn parse_screen_filename(filename: &str) -> (&str, &str) {
     let Some(prefix) = filename.strip_suffix("_screen") else {
         return ("unknown", "unknown");
     };
+    if prefix.starts_with("tmux_") {
+        return ("unknown", "unknown");
+    }
     let Some((position, connector)) = prefix.rsplit_once('_') else {
         return ("unknown", "unknown");
     };
@@ -1227,6 +1230,24 @@ mod tests {
 
         let (_, desktop) = header(json!({"raw":"screen.mp4","platform":"macos"}));
         assert_eq!(desktop, "# Frame Analyses");
+
+        let tmux_records = vec![
+            json!({
+                "timestamp": 1.0,
+                "analysis": {"primary": "tmux"},
+                "content": {"tmux": {"session": "worker", "window": {"id": "@0", "index": 0, "name": "bench"}, "panes": [{"id": "%0", "index": 0, "left": 0, "top": 0, "width": 80, "height": 24, "active": true, "content": "$ ls\n"}]}}
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        ];
+        let tmux_header = render(
+            "20261123/host_alpha_example_net_tmux/010000_300/tmux_worker_screen.jsonl",
+            &tmux_records,
+        )
+        .header
+        .unwrap();
+        assert_eq!(tmux_header, "# Frame Analyses");
     }
 
     #[test]

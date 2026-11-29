@@ -651,10 +651,11 @@ fn test_case_6_facet_leaves_room() {
     let day = "20261029";
     let (_root, paths, context) = setup_env(day);
 
-    let large_desc = "Architecture and design planning ".repeat(300);
+    // Focused facet headers render the title (not the classification description).
+    let large_title = "Architecture and design planning ".repeat(300);
     fs::write(
         context.journal.join("facets/work/facet.json"),
-        json!({"title":"Work","description": large_desc}).to_string(),
+        json!({"title": large_title, "description": "Daily engineering work"}).to_string(),
     )
     .unwrap();
 
@@ -696,16 +697,16 @@ fn test_case_6_facet_leaves_room() {
     assert!(prepared.config.get("input_budget").is_none());
 }
 
-// Case 7: Facet description alone over the floor
+// Case 7: Facet metadata alone over the floor
 #[test]
 fn test_case_7_facet_alone_over_floor() {
     let day = "20261029";
     let (_root, paths, context) = setup_env(day);
 
-    let huge_desc = "Massive context expansion description word ".repeat(6000);
+    let huge_title = "Massive context expansion title word ".repeat(6000);
     fs::write(
         context.journal.join("facets/work/facet.json"),
-        json!({"title":"Work","description": huge_desc}).to_string(),
+        json!({"title": huge_title, "description": "Daily engineering work"}).to_string(),
     )
     .unwrap();
 
