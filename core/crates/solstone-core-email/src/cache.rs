@@ -191,6 +191,20 @@ impl HeaderCache {
         Ok(())
     }
 
+    /// Remove specific deleted message keys from both `messages` and `folder_locations`.
+    pub fn delete_keys(&mut self, keys: &[String]) -> Result<()> {
+        if keys.is_empty() {
+            return Ok(());
+        }
+        let tx = self.conn.transaction()?;
+        for key in keys {
+            tx.execute("DELETE FROM folder_locations WHERE key = ?1", params![key])?;
+            tx.execute("DELETE FROM messages WHERE key = ?1", params![key])?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
     /// Store one scanned UID batch and advance the folder's scan cursor atomically.
     pub fn put_page(
         &mut self,
@@ -420,11 +434,6 @@ fn merge_header_copies(mut first: Header, incoming: &Header) -> Header {
         return merged;
     }
 
-    for label in &incoming.labels {
-        if !first.labels.contains(label) {
-            first.labels.push(label.clone());
-        }
-    }
     for alt_id in &incoming.alternate_message_ids {
         if !first.alternate_message_ids.contains(alt_id)
             && first.message_id.as_deref() != Some(alt_id.as_str())
@@ -444,9 +453,16 @@ fn merge_header_copies(mut first: Header, incoming: &Header) -> Header {
     }
     if first.location.mailbox == incoming.location.mailbox {
         first.location = incoming.location.clone();
-        // Refresh flags (e.g. if \Deleted was added or cleared in the primary folder).
+        // Refresh labels and flags with the fresh server view so removed labels
+        // and newly added \Trash / \Deleted flags are never masked.
+        first.labels = incoming.labels.clone();
         first.flags = incoming.flags.clone();
     } else if incoming.location != first.location {
+        for label in &incoming.labels {
+            if !first.labels.contains(label) {
+                first.labels.push(label.clone());
+            }
+        }
         first
             .alternate_locations
             .retain(|l| l.mailbox != incoming.location.mailbox);

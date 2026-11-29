@@ -106,9 +106,14 @@ struct MockServerConfig {
     expected_pass: String,
     imap_disabled: bool,
     hide_all_mail: bool,
+    hide_trash: bool,
+    hide_spam: bool,
     uid_validity: u32,
     exists_override: Option<u32>,
+    trash_exists_override: Option<u32>,
     messages: Vec<MockMessage>,
+    trash_messages: Vec<MockMessage>,
+    spam_messages: Vec<MockMessage>,
 }
 
 impl MockServerConfig {
@@ -131,6 +136,7 @@ fn serve_mock_imap(stream: ChannelStream, cfg: MockServerConfig) -> Vec<String> 
         b"* OK [CAPABILITY IMAP4rev1 X-GM-EXT-1] Gimap ready for requests\r\n",
     );
 
+    let mut selected_mailbox = "[Gmail]/All Mail".to_owned();
     let mut line = String::new();
     loop {
         line.clear();
@@ -176,11 +182,38 @@ fn serve_mock_imap(stream: ChannelStream, cfg: MockServerConfig) -> Vec<String> 
                     b"* LIST (\\All \\HasNoChildren) \"/\" \"[Gmail]/All Mail\"\r\n",
                 );
             }
+            if !cfg.hide_trash {
+                send(
+                    &mut reader,
+                    b"* LIST (\\Trash \\HasNoChildren) \"/\" \"[Gmail]/Trash\"\r\n",
+                );
+            }
+            if !cfg.hide_spam {
+                send(
+                    &mut reader,
+                    b"* LIST (\\Junk \\HasNoChildren) \"/\" \"[Gmail]/Spam\"\r\n",
+                );
+            }
             send(&mut reader, format!("{tag} OK Success\r\n").as_bytes());
         } else if upper.starts_with("EXAMINE ") {
-            let exists = cfg.exists_override.unwrap_or(cfg.messages.len() as u32);
-            let uid_next = cfg
-                .messages
+            let target = rest["EXAMINE ".len()..].trim().trim_matches('"');
+            selected_mailbox = target.to_owned();
+            let active_msgs: &[MockMessage] = if selected_mailbox == "[Gmail]/Trash" {
+                &cfg.trash_messages
+            } else if selected_mailbox == "[Gmail]/Spam" {
+                &cfg.spam_messages
+            } else {
+                &cfg.messages
+            };
+            let exists = if selected_mailbox == "[Gmail]/All Mail" {
+                cfg.exists_override.unwrap_or(active_msgs.len() as u32)
+            } else if selected_mailbox == "[Gmail]/Trash" {
+                cfg.trash_exists_override
+                    .unwrap_or(active_msgs.len() as u32)
+            } else {
+                active_msgs.len() as u32
+            };
+            let uid_next = active_msgs
                 .iter()
                 .map(|m| m.uid)
                 .max()
@@ -197,33 +230,75 @@ fn serve_mock_imap(stream: ChannelStream, cfg: MockServerConfig) -> Vec<String> 
             );
             send(
                 &mut reader,
-                format!("{tag} OK [READ-ONLY] [Gmail]/All Mail selected. (Success)\r\n").as_bytes(),
+                format!("{tag} OK [READ-ONLY] {selected_mailbox} selected. (Success)\r\n")
+                    .as_bytes(),
+            );
+        } else if upper.starts_with("UID SEARCH ") {
+            let active_msgs: &[MockMessage] = if selected_mailbox == "[Gmail]/Trash" {
+                &cfg.trash_messages
+            } else if selected_mailbox == "[Gmail]/Spam" {
+                &cfg.spam_messages
+            } else {
+                &cfg.messages
+            };
+            let after = rest["UID SEARCH ".len()..].trim();
+            let mut matched: Vec<String> = Vec::new();
+            if let Some(id) = after
+                .strip_prefix("X-GM-MSGID ")
+                .or_else(|| after.strip_prefix("x-gm-msgid "))
+            {
+                let wanted = id.trim().trim_matches('"');
+                for msg in active_msgs {
+                    if msg.gm_msgid == wanted {
+                        matched.push(msg.uid.to_string());
+                    }
+                }
+            }
+            if matched.is_empty() {
+                send(&mut reader, b"* SEARCH\r\n");
+            } else {
+                send(
+                    &mut reader,
+                    format!("* SEARCH {}\r\n", matched.join(" ")).as_bytes(),
+                );
+            }
+            send(
+                &mut reader,
+                format!("{tag} OK SEARCH completed\r\n").as_bytes(),
             );
         } else if upper.starts_with("UID FETCH ") {
+            let active_msgs: &[MockMessage] = if selected_mailbox == "[Gmail]/Trash" {
+                &cfg.trash_messages
+            } else if selected_mailbox == "[Gmail]/Spam" {
+                &cfg.spam_messages
+            } else {
+                &cfg.messages
+            };
             let after = &rest["UID FETCH ".len()..];
             let (uid_spec, attrs_spec) = after.split_once(' ').unwrap_or((after, ""));
             let matched_uids = parse_mock_uid_spec(uid_spec);
             let attrs_upper = attrs_spec.to_ascii_uppercase();
             let wants_headers = attrs_upper.contains("BODY.PEEK[HEADER.FIELDS");
-            for (idx, msg) in cfg.messages.iter().enumerate() {
+            let wants_body = attrs_upper.contains("BODY.PEEK[");
+            for (idx, msg) in active_msgs.iter().enumerate() {
                 if !uid_matches(msg.uid, &matched_uids) {
                     continue;
                 }
                 let seq = idx + 1;
+                let labels = msg
+                    .labels
+                    .iter()
+                    .map(|l| {
+                        if l.contains(' ') {
+                            format!("\"{l}\"")
+                        } else {
+                            l.clone()
+                        }
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                let flags = msg.flags.join(" ");
                 if wants_headers {
-                    let labels = msg
-                        .labels
-                        .iter()
-                        .map(|l| {
-                            if l.contains(' ') {
-                                format!("\"{l}\"")
-                            } else {
-                                l.clone()
-                            }
-                        })
-                        .collect::<Vec<_>>()
-                        .join(" ");
-                    let flags = msg.flags.join(" ");
                     let hdr_bytes = msg.raw_headers.as_bytes();
                     let prefix = format!(
                         "* {seq} FETCH (UID {} FLAGS ({flags}) INTERNALDATE \"{}\" RFC822.SIZE 1024 X-GM-MSGID {} X-GM-THRID {} X-GM-LABELS ({labels}) BODYSTRUCTURE {} BODY[HEADER.FIELDS (MESSAGE-ID IN-REPLY-TO REFERENCES FROM TO CC DATE SUBJECT AUTO-SUBMITTED LIST-ID)] {{{}}}\r\n",
@@ -237,6 +312,12 @@ fn serve_mock_imap(stream: ChannelStream, cfg: MockServerConfig) -> Vec<String> 
                     send(&mut reader, prefix.as_bytes());
                     send(&mut reader, hdr_bytes);
                     send(&mut reader, b")\r\n");
+                } else if !wants_body {
+                    let line = format!(
+                        "* {seq} FETCH (UID {} FLAGS ({flags}) X-GM-MSGID {} X-GM-LABELS ({labels}))\r\n",
+                        msg.uid, msg.gm_msgid
+                    );
+                    send(&mut reader, line.as_bytes());
                 } else {
                     // Body part fetch: look up requested part number.
                     let mut resp_buf = Vec::new();
@@ -443,9 +524,28 @@ fn mock_server(messages: Vec<MockMessage>) -> MockServerConfig {
         expected_pass: "abcd1234efgh5678".into(),
         imap_disabled: false,
         hide_all_mail: false,
+        hide_trash: true,
+        hide_spam: true,
         uid_validity: 777,
         exists_override: None,
+        trash_exists_override: None,
         messages,
+        trash_messages: Vec::new(),
+        spam_messages: Vec::new(),
+    }
+}
+
+fn mock_server_with_folders(
+    messages: Vec<MockMessage>,
+    trash_messages: Vec<MockMessage>,
+    spam_messages: Vec<MockMessage>,
+) -> MockServerConfig {
+    MockServerConfig {
+        hide_trash: false,
+        hide_spam: false,
+        trash_messages,
+        spam_messages,
+        ..mock_server(messages)
     }
 }
 
@@ -3150,4 +3250,561 @@ fn general_imap_accepts_icloud_read_write_examine_status_while_staying_read_only
     assert_eq!(audit.verbs.get("EXAMINE").copied().unwrap_or(0), 1);
     assert_eq!(audit.verbs.get("SELECT").copied().unwrap_or(0), 0);
     assert_eq!(audit.verbs.get("STORE").copied().unwrap_or(0), 0);
+}
+
+fn simple_mock_msg(uid: u32, gm_msgid: &str, labels: &[&str], flags: &[&str]) -> MockMessage {
+    let body = format!("Body for {gm_msgid}\r\n");
+    MockMessage {
+        uid,
+        gm_msgid: gm_msgid.to_owned(),
+        gm_thrid: format!("t-{gm_msgid}"),
+        labels: labels.iter().map(|s| (*s).to_owned()).collect(),
+        flags: flags.iter().map(|s| (*s).to_owned()).collect(),
+        internal_date: "20-Nov-2026 10:00:00 -0700".into(),
+        bodystructure: plain_bodystructure(body.len()),
+        raw_headers: format!(
+            "Message-ID: <m-{gm_msgid}@example.com>\r\nFrom: Maya Chen <maya@example.com>\r\nTo: Casey <casey@example.com>\r\nDate: Fri, 20 Nov 2026 10:00:00 -0700\r\nSubject: Note {gm_msgid}\r\n\r\n"
+        ),
+        parts: vec![(
+            "1".into(),
+            "Content-Type: text/plain; charset=utf-8\r\n".into(),
+            body,
+        )],
+    }
+}
+
+#[test]
+fn gmail_imap_verify_live_messages_classifies_live_trash_spam_and_permanent_delete() {
+    use crate::imap::{ImapClient, RemoteMessageStatus, TrackedMessage};
+    use crate::model::Location;
+
+    let all_mail = vec![
+        simple_mock_msg(1, "2001", &["\\Sent"], &["\\Seen"]),
+        simple_mock_msg(2, "2002", &["\\Sent", "Archive/Projects"], &["\\Seen"]),
+        simple_mock_msg(3, "2003", &["\\Sent", "\\Trash"], &["\\Seen"]),
+        simple_mock_msg(4, "2004", &["\\Sent"], &["\\Seen", "\\Deleted"]),
+        simple_mock_msg(9, "2007", &["\\Sent"], &["\\Seen"]),
+    ];
+    let trash_mail = vec![simple_mock_msg(50, "2005", &["\\Trash"], &["\\Seen"])];
+    let spam_mail = vec![simple_mock_msg(60, "2006", &["\\Junk"], &["\\Seen"])];
+
+    let (stream, handle) = mock_server_with_folders(all_mail, trash_mail, spam_mail).spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    let mbs = client.list_mailboxes().unwrap();
+    let mb = &mbs[0];
+
+    let tracked_item = |id: &str, uid: u32, uv: u32| TrackedMessage {
+        key: format!("gm:{id}"),
+        locations: vec![Location {
+            mailbox: mb.name.clone(),
+            uid_validity: uv,
+            uid,
+        }],
+        gm_msgid: Some(id.to_owned()),
+        email_id: None,
+        message_id: None,
+    };
+    let tracked = vec![
+        tracked_item("2001", 1, mb.uid_validity),
+        tracked_item("2002", 2, mb.uid_validity),
+        tracked_item("2003", 3, mb.uid_validity),
+        tracked_item("2004", 4, mb.uid_validity),
+        tracked_item("2005", 5, mb.uid_validity),
+        tracked_item("2006", 6, mb.uid_validity),
+        // Stale UIDVALIDITY forces UID SEARCH X-GM-MSGID fallback.
+        tracked_item("2007", 7, mb.uid_validity + 1),
+        tracked_item("2008", 8, mb.uid_validity),
+    ];
+
+    let statuses = client.verify_live_messages(&mbs, &tracked, false).unwrap();
+    assert_eq!(statuses.get("gm:2001"), Some(&RemoteMessageStatus::Live));
+    assert_eq!(statuses.get("gm:2002"), Some(&RemoteMessageStatus::Live));
+    assert_eq!(
+        statuses.get("gm:2003"),
+        Some(&RemoteMessageStatus::InProviderTrash)
+    );
+    assert_eq!(
+        statuses.get("gm:2004"),
+        Some(&RemoteMessageStatus::InProviderTrash)
+    );
+    assert_eq!(
+        statuses.get("gm:2005"),
+        Some(&RemoteMessageStatus::InProviderTrash)
+    );
+    assert_eq!(statuses.get("gm:2006"), Some(&RemoteMessageStatus::Live));
+    assert_eq!(statuses.get("gm:2007"), Some(&RemoteMessageStatus::Live));
+    assert_eq!(
+        statuses.get("gm:2008"),
+        Some(&RemoteMessageStatus::PermanentlyDeleted)
+    );
+
+    let wire = client.wire_audit();
+    assert_eq!(wire.body_section_requests, 0);
+    assert!(wire.read_only_acks >= 3);
+    assert!(wire.verbs.contains_key("UID SEARCH"));
+    for verb in wire.verbs.keys() {
+        assert!(
+            matches!(
+                verb.as_str(),
+                "CAPABILITY"
+                    | "LOGIN"
+                    | "LIST"
+                    | "EXAMINE"
+                    | "UID FETCH"
+                    | "UID SEARCH"
+                    | "LOGOUT"
+                    | "NOOP"
+            ),
+            "unexpected verb in wire audit: {verb}"
+        );
+    }
+    client.logout().unwrap();
+    let cmds = handle.join().unwrap();
+    assert!(
+        cmds.iter().any(|c| c.contains("UID SEARCH X-GM-MSGID")),
+        "expected read-only X-GM-MSGID search on wire: {cmds:?}"
+    );
+}
+
+#[test]
+fn gmail_imap_verify_live_messages_fails_closed_on_hidden_folders_and_folder_cap() {
+    use crate::imap::{ImapClient, RemoteMessageStatus, TrackedMessage};
+    use crate::model::Location;
+
+    let tracked_missing = |mb: &crate::imap::MailboxInfo| {
+        vec![TrackedMessage {
+            key: "gm:9999".into(),
+            locations: vec![Location {
+                mailbox: mb.name.clone(),
+                uid_validity: mb.uid_validity,
+                uid: 99,
+            }],
+            gm_msgid: Some("9999".into()),
+            email_id: None,
+            message_id: None,
+        }]
+    };
+
+    // 1. Hidden [Gmail]/Trash fails closed to Unknown.
+    let mut cfg_no_trash = mock_server_with_folders(vec![], vec![], vec![]);
+    cfg_no_trash.hide_trash = true;
+    let (stream, handle) = cfg_no_trash.spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    let mbs = client.list_mailboxes().unwrap();
+    let statuses = client
+        .verify_live_messages(&mbs, &tracked_missing(&mbs[0]), false)
+        .unwrap();
+    assert_eq!(statuses.get("gm:9999"), Some(&RemoteMessageStatus::Unknown));
+    client.logout().unwrap();
+    let _ = handle.join();
+
+    // 2. Hidden [Gmail]/Spam fails closed to Unknown.
+    let mut cfg_no_spam = mock_server_with_folders(vec![], vec![], vec![]);
+    cfg_no_spam.hide_spam = true;
+    let (stream, handle) = cfg_no_spam.spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    let mbs = client.list_mailboxes().unwrap();
+    let statuses = client
+        .verify_live_messages(&mbs, &tracked_missing(&mbs[0]), false)
+        .unwrap();
+    assert_eq!(statuses.get("gm:9999"), Some(&RemoteMessageStatus::Unknown));
+    client.logout().unwrap();
+    let _ = handle.join();
+
+    // 3. Gmail All Mail folder cap active fails closed (empty map = preserve all).
+    let mut cfg_capped = mock_server_with_folders(vec![], vec![], vec![]);
+    cfg_capped.exists_override = Some(1000);
+    let (stream, handle) = cfg_capped.spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    let mbs = client.list_mailboxes().unwrap();
+    let statuses = client
+        .verify_live_messages(&mbs, &tracked_missing(&mbs[0]), true)
+        .unwrap();
+    assert!(statuses.is_empty());
+    client.logout().unwrap();
+    let _ = handle.join();
+
+    // 4. Capped [Gmail]/Trash (exists == 1000): positive sighting in Trash STILL classifies
+    //    as InProviderTrash, while absence stays Unknown (never PermanentlyDeleted).
+    let mut cfg_capped_trash = mock_server_with_folders(
+        vec![],
+        vec![simple_mock_msg(55, "8888", &["\\Trash"], &["\\Seen"])],
+        vec![],
+    );
+    cfg_capped_trash.trash_exists_override = Some(1000);
+    let (stream, handle) = cfg_capped_trash.spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    let mbs = client.list_mailboxes().unwrap();
+    let tracked_both = vec![
+        TrackedMessage {
+            key: "gm:8888".into(),
+            locations: vec![Location {
+                mailbox: mbs[0].name.clone(),
+                uid_validity: mbs[0].uid_validity,
+                uid: 88,
+            }],
+            gm_msgid: Some("8888".into()),
+            email_id: None,
+            message_id: None,
+        },
+        TrackedMessage {
+            key: "gm:9999".into(),
+            locations: vec![Location {
+                mailbox: mbs[0].name.clone(),
+                uid_validity: mbs[0].uid_validity,
+                uid: 99,
+            }],
+            gm_msgid: Some("9999".into()),
+            email_id: None,
+            message_id: None,
+        },
+    ];
+    let statuses = client
+        .verify_live_messages(&mbs, &tracked_both, false)
+        .unwrap();
+    assert_eq!(
+        statuses.get("gm:8888"),
+        Some(&RemoteMessageStatus::InProviderTrash)
+    );
+    assert_eq!(statuses.get("gm:9999"), Some(&RemoteMessageStatus::Unknown));
+    client.logout().unwrap();
+    let _ = handle.join();
+}
+
+#[test]
+fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_purge() {
+    use crate::imap::{ImapClient, RemoteMessageStatus, TrackedMessage};
+    use crate::model::Location;
+    use crate::store::{ImapConnectionConfig, PROVIDER_IMAP, TlsMode};
+
+    // Minimal multi-folder generic IMAP server (Sent, Archive, Trash, Junk).
+    let (client_stream, server_stream) = duplex_streams();
+    let handle = thread::spawn(move || {
+        let mut reader = BufReader::new(server_stream);
+        let send = |r: &mut BufReader<ChannelStream>, s: &[u8]| {
+            let _ = r.get_mut().write_all(s);
+            let _ = r.get_mut().flush();
+        };
+        send(
+            &mut reader,
+            b"* OK [CAPABILITY IMAP4rev1 SPECIAL-USE] Dovecot ready\r\n",
+        );
+        let mut selected = String::new();
+        let mut line = String::new();
+        loop {
+            line.clear();
+            let Ok(n) = reader.read_line(&mut line) else {
+                break;
+            };
+            if n == 0 {
+                break;
+            }
+            let trimmed = line.trim_end_matches(['\r', '\n']).to_owned();
+            let Some((tag, rest)) = trimmed.split_once(' ') else {
+                break;
+            };
+            let upper = rest.to_ascii_uppercase();
+            if upper == "CAPABILITY" {
+                send(&mut reader, b"* CAPABILITY IMAP4rev1 SPECIAL-USE\r\n");
+                send(&mut reader, format!("{tag} OK done\r\n").as_bytes());
+            } else if upper.starts_with("LOGIN ") {
+                send(&mut reader, format!("{tag} OK logged in\r\n").as_bytes());
+            } else if upper.starts_with("LIST ") {
+                send(&mut reader, b"* LIST (\\Sent) \"/\" \"Sent\"\r\n");
+                send(&mut reader, b"* LIST (\\Archive) \"/\" \"Archive\"\r\n");
+                send(&mut reader, b"* LIST (\\Trash) \"/\" \"Trash\"\r\n");
+                send(&mut reader, b"* LIST (\\Junk) \"/\" \"Junk\"\r\n");
+                send(&mut reader, format!("{tag} OK list done\r\n").as_bytes());
+            } else if upper.starts_with("EXAMINE ") {
+                selected = rest["EXAMINE ".len()..].trim().trim_matches('"').to_owned();
+                let (exists, uv, unext) = match selected.as_str() {
+                    "Sent" => (2, 10, 5),
+                    "Archive" => (1, 20, 5),
+                    "Trash" => (1, 30, 5),
+                    "Junk" => (1, 40, 5),
+                    _ => (0, 50, 1),
+                };
+                send(&mut reader, format!("* {exists} EXISTS\r\n").as_bytes());
+                send(
+                    &mut reader,
+                    format!("* OK [UIDVALIDITY {uv}] ok\r\n").as_bytes(),
+                );
+                send(
+                    &mut reader,
+                    format!("* OK [UIDNEXT {unext}] ok\r\n").as_bytes(),
+                );
+                send(
+                    &mut reader,
+                    format!("{tag} OK [READ-ONLY] examined {selected}\r\n").as_bytes(),
+                );
+            } else if upper.starts_with("UID FETCH ") {
+                let spec = rest["UID FETCH ".len()..]
+                    .split_whitespace()
+                    .next()
+                    .unwrap_or("");
+                let uids = parse_mock_uid_spec(spec);
+                match selected.as_str() {
+                    "Sent" => {
+                        if uid_matches(1, &uids) {
+                            send(&mut reader, b"* 1 FETCH (UID 1 FLAGS (\\Seen))\r\n");
+                        }
+                        if uid_matches(2, &uids) {
+                            send(
+                                &mut reader,
+                                b"* 2 FETCH (UID 2 FLAGS (\\Seen \\Deleted))\r\n",
+                            );
+                        }
+                    }
+                    "Archive" if uid_matches(10, &uids) => {
+                        send(&mut reader, b"* 1 FETCH (UID 10 FLAGS (\\Seen))\r\n");
+                    }
+                    _ => {}
+                }
+                send(&mut reader, format!("{tag} OK fetch done\r\n").as_bytes());
+            } else if upper.starts_with("UID SEARCH HEADER MESSAGE-ID ") {
+                let wanted = rest["UID SEARCH HEADER MESSAGE-ID ".len()..]
+                    .trim()
+                    .trim_matches('"');
+                let hit = match (selected.as_str(), wanted) {
+                    ("Archive", "moved@example.org") => Some("10"),
+                    ("Trash", "trashed@example.org") => Some("20"),
+                    ("Junk", "spam@example.org") => Some("30"),
+                    _ => None,
+                };
+                if let Some(u) = hit {
+                    send(&mut reader, format!("* SEARCH {u}\r\n").as_bytes());
+                } else {
+                    send(&mut reader, b"* SEARCH\r\n");
+                }
+                send(&mut reader, format!("{tag} OK search done\r\n").as_bytes());
+            } else if upper.starts_with("LOGOUT") {
+                send(&mut reader, b"* BYE\r\n");
+                send(&mut reader, format!("{tag} OK bye\r\n").as_bytes());
+                break;
+            } else {
+                send(&mut reader, format!("{tag} BAD unsupported\r\n").as_bytes());
+            }
+        }
+    });
+
+    let cfg = ImapConnectionConfig {
+        provider: PROVIDER_IMAP.into(),
+        account: "maya@example.org".into(),
+        username: "maya@example.org".into(),
+        password: "secret".into(),
+        host: "mail.example.org".into(),
+        port: 993,
+        tls_mode: TlsMode::ImplicitTls,
+        ca_cert_pem: None,
+        cert_sha256: None,
+        sent_folder_override: None,
+        extra_owner_aliases: vec![],
+    };
+    let mut client = ImapClient::from_stream_with_config(client_stream, cfg).unwrap();
+    let mbs = client.list_mailboxes().unwrap();
+    let sent_loc = |uid: u32| Location {
+        mailbox: "Sent".into(),
+        uid_validity: 10,
+        uid,
+    };
+    let tracked = vec![
+        // Still live in Sent (UID 1)
+        TrackedMessage {
+            key: "mid:live".into(),
+            locations: vec![sent_loc(1)],
+            gm_msgid: None,
+            email_id: None,
+            message_id: Some("live@example.org".into()),
+        },
+        // Still in Sent (UID 2) but marked \Deleted -> InProviderTrash
+        TrackedMessage {
+            key: "mid:flagged-del".into(),
+            locations: vec![sent_loc(2)],
+            gm_msgid: None,
+            email_id: None,
+            message_id: Some("flagged@example.org".into()),
+        },
+        // Moved from Sent to Archive -> Live (preserved!)
+        TrackedMessage {
+            key: "mid:moved".into(),
+            locations: vec![sent_loc(3)],
+            gm_msgid: None,
+            email_id: None,
+            message_id: Some("moved@example.org".into()),
+        },
+        // Moved from Sent to Trash -> InProviderTrash
+        TrackedMessage {
+            key: "mid:trashed".into(),
+            locations: vec![sent_loc(4)],
+            gm_msgid: None,
+            email_id: None,
+            message_id: Some("trashed@example.org".into()),
+        },
+        // Moved from Sent to Junk -> Live (preserved!)
+        TrackedMessage {
+            key: "mid:spam".into(),
+            locations: vec![sent_loc(5)],
+            gm_msgid: None,
+            email_id: None,
+            message_id: Some("spam@example.org".into()),
+        },
+        // Absent from Sent, Archive, Trash, and Junk -> PermanentlyDeleted
+        TrackedMessage {
+            key: "mid:purged".into(),
+            locations: vec![sent_loc(6)],
+            gm_msgid: None,
+            email_id: None,
+            message_id: Some("purged@example.org".into()),
+        },
+        // Missing message_id / email_id -> Unknown (fail closed!)
+        TrackedMessage {
+            key: "fp:no-id".into(),
+            locations: vec![sent_loc(7)],
+            gm_msgid: None,
+            email_id: None,
+            message_id: None,
+        },
+    ];
+
+    let statuses = client.verify_live_messages(&mbs, &tracked, false).unwrap();
+    assert_eq!(statuses.get("mid:live"), Some(&RemoteMessageStatus::Live));
+    assert_eq!(
+        statuses.get("mid:flagged-del"),
+        Some(&RemoteMessageStatus::InProviderTrash)
+    );
+    assert_eq!(statuses.get("mid:moved"), Some(&RemoteMessageStatus::Live));
+    assert_eq!(
+        statuses.get("mid:trashed"),
+        Some(&RemoteMessageStatus::InProviderTrash)
+    );
+    assert_eq!(statuses.get("mid:spam"), Some(&RemoteMessageStatus::Live));
+    assert_eq!(
+        statuses.get("mid:purged"),
+        Some(&RemoteMessageStatus::PermanentlyDeleted)
+    );
+    assert_eq!(
+        statuses.get("fp:no-id"),
+        Some(&RemoteMessageStatus::Unknown)
+    );
+    client.logout().unwrap();
+    handle.join().unwrap();
+}
+
+#[test]
+fn header_cache_put_page_replaces_labels_and_flags_instead_of_unioning() {
+    let dir = TempDir::new().unwrap();
+    let cache_path = dir.path().join("headers.sqlite");
+    let mut cache = crate::cache::HeaderCache::open(&cache_path).unwrap();
+
+    let mut hdr = crate::model::Header {
+        key: "gm:42".into(),
+        gm_msgid: Some("42".into()),
+        gm_thrid: Some("t42".into()),
+        message_id: Some("42@example.com".into()),
+        from: vec![crate::model::Addr {
+            name: Some("Maya".into()),
+            address: Some("maya@example.com".into()),
+        }],
+        date_ms: Some(1_763_650_000_000),
+        internal_date_ms: Some(1_763_650_000_000),
+        subject: Some("Hello".into()),
+        labels: vec!["\\Sent".into(), "Work".into()],
+        flags: vec!["\\Seen".into()],
+        size: 128,
+        attachment_names_checked: true,
+        location: crate::model::Location {
+            mailbox: "[Gmail]/All Mail".into(),
+            uid_validity: 7,
+            uid: 10,
+        },
+        ..crate::model::Header::default()
+    };
+    cache
+        .put_page("[Gmail]/All Mail", 7, 10, 1, true, &[hdr.clone()])
+        .unwrap();
+
+    hdr.labels = vec!["\\Trash".into()];
+    hdr.flags = vec!["\\Seen".into(), "\\Deleted".into()];
+    cache
+        .put_page("[Gmail]/All Mail", 7, 10, 1, true, &[hdr])
+        .unwrap();
+
+    let fetched = cache.get("gm:42").unwrap().unwrap();
+    assert_eq!(fetched.labels, vec!["\\Trash".to_owned()]);
+    assert_eq!(
+        fetched.flags,
+        vec!["\\Seen".to_owned(), "\\Deleted".to_owned()]
+    );
+
+    cache.delete_keys(&["gm:42".to_owned()]).unwrap();
+    assert!(cache.get("gm:42").unwrap().is_none());
+}
+
+#[test]
+fn select_excludes_trashed_and_deleted_sent_messages() {
+    use std::collections::HashMap;
+
+    let make_sent = |id: &str, labels: Vec<String>, flags: Vec<String>| crate::model::Header {
+        key: format!("gm:{id}"),
+        gm_msgid: Some(id.to_owned()),
+        gm_thrid: Some(format!("t{id}")),
+        message_id: Some(format!("{id}@example.com")),
+        from: vec![crate::model::Addr {
+            name: Some("Maya".into()),
+            address: Some("maya@example.com".into()),
+        }],
+        to: vec![crate::model::Addr {
+            name: Some("Sam".into()),
+            address: Some("sam@example.com".into()),
+        }],
+        date_ms: Some(1_763_650_000_000),
+        internal_date_ms: Some(1_763_650_000_000),
+        subject: Some("Hi".into()),
+        labels,
+        flags,
+        size: 128,
+        attachment_names_checked: true,
+        location: crate::model::Location {
+            mailbox: "[Gmail]/All Mail".into(),
+            uid_validity: 1,
+            uid: 1,
+        },
+        ..crate::model::Header::default()
+    };
+
+    let headers = vec![
+        make_sent("1", vec!["\\Sent".into()], vec!["\\Seen".into()]),
+        make_sent(
+            "2",
+            vec!["\\Sent".into(), "\\Trash".into()],
+            vec!["\\Seen".into()],
+        ),
+        make_sent(
+            "3",
+            vec!["\\Sent".into()],
+            vec!["\\Seen".into(), "\\Deleted".into()],
+        ),
+        make_sent(
+            "4",
+            vec!["\\Sent".into(), "\\Junk".into()],
+            vec!["\\Seen".into()],
+        ),
+    ];
+
+    let decisions = crate::select::evaluate_decisions(
+        "maya@example.com",
+        &["maya@example.com".into()],
+        &headers,
+        &HashMap::new(),
+        &BTreeSet::new(),
+        crate::select::RULES_VERSION,
+        crate::select::STALE_SKIP_BEFORE_VERSION,
+    );
+    let keys: Vec<&str> = decisions.iter().map(|d| d.key.as_str()).collect();
+    assert_eq!(keys, vec!["gm:1"]);
 }

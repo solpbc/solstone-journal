@@ -154,6 +154,9 @@ pub enum Action {
     BackupErasePartly,
     /// Moved a quarantined failed-ingest file to the trash.
     QuarantinedIngestDiscard,
+    /// Removed local email content immediately during sync after the connected
+    /// mailbox authoritatively reported it deleted or moved to provider Trash.
+    MailboxDelete,
 }
 
 /// A page of the journal's web app.
@@ -180,6 +183,8 @@ pub enum Policy {
     VoiceOnly,
     /// The trash erases what has waited in it for the days the owner set.
     Trash,
+    /// Email sync removes local copies of messages deleted in the connected mailbox.
+    EmailSync,
 }
 
 /// Where a removal came from. Never "agents": a request that arrives from the

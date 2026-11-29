@@ -34,6 +34,7 @@ const CHOICE_REL: &str = "config/email/choice.json";
 const STATE_REL: &str = "config/email/state.json";
 const DECISIONS_REL: &str = "config/email/decisions.jsonl";
 const LANDED_REL: &str = "config/email/landed.jsonl";
+const PARENT_LINKS_REL: &str = "config/email/parent_links.jsonl";
 const RUNS_REL: &str = "config/email/runs.json";
 const LOCK_REL: &str = "config/email/sync.lock";
 
@@ -326,6 +327,32 @@ pub struct LandedRecord {
     pub segment_rel: String,
     pub landed_at: String,
     pub sha256: String,
+}
+
+/// Durable link from an answered parent message (`reply_to`) to the landed
+/// owner-sent exchange that embedded it (`config/email/parent_links.jsonl`).
+///
+/// Survives `cache/email/headers.sqlite` rebuilds so mailbox-deletion
+/// reconciliation can still verify and strip deleted answered parents.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ParentLinkRecord {
+    pub parent_key: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_gm_msgid: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_email_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_message_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_mailbox: Option<String>,
+    #[serde(default)]
+    pub parent_uid_validity: u32,
+    #[serde(default)]
+    pub parent_uid: u32,
+    pub sent_key: String,
+    pub day: String,
+    pub segment: String,
+    pub segment_rel: String,
 }
 
 /// One sync run summary in `config/email/runs.json` for `past syncs` per-run Trash.
@@ -814,6 +841,38 @@ pub fn write_landed(root: &Path, records: &[LandedRecord]) -> Result<()> {
     atomic_replace(&path, &buf, AtomicWriteOptions { mode: Some(0o600) }).map_err(storage)
 }
 
+pub fn read_parent_links(root: &Path) -> Result<Vec<ParentLinkRecord>> {
+    let path = root.join(PARENT_LINKS_REL);
+    let raw = match fs::read_to_string(&path) {
+        Ok(s) => s,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(storage(e)),
+    };
+    let mut out = Vec::new();
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        out.push(serde_json::from_str(trimmed).map_err(storage)?);
+    }
+    Ok(out)
+}
+
+pub fn write_parent_links(root: &Path, records: &[ParentLinkRecord]) -> Result<()> {
+    let path = root.join(PARENT_LINKS_REL);
+    if let Some(parent) = path.parent() {
+        ensure_private_dir(parent)?;
+    }
+    let mut buf = Vec::new();
+    for r in records {
+        let line = serde_json::to_string(r).map_err(storage)?;
+        buf.extend_from_slice(line.as_bytes());
+        buf.push(b'\n');
+    }
+    atomic_replace(&path, &buf, AtomicWriteOptions { mode: Some(0o600) }).map_err(storage)
+}
+
 pub fn read_runs(root: &Path) -> Result<Vec<SyncRunRecord>> {
     Ok(read_json_optional(root, RUNS_REL)?.unwrap_or_default())
 }
@@ -830,15 +889,47 @@ pub fn clear_transient_bodies(root: &Path) {
     }
 }
 
-/// Map every landed `email_key` to whether its journal segment is currently
-/// live (transcript file exists and is not tombstoned in Trash).
+/// Map every landed `email_key` to whether its exchange is currently live in
+/// the journal (transcript file exists, segment is not tombstoned, and when a
+/// segment carries multiple landed records, the exchange row itself is present).
 #[must_use]
 pub fn live_landed_map(root: &Path, landed: &[LandedRecord]) -> BTreeMap<String, bool> {
+    let mut counts_by_seg: HashMap<&str, usize> = HashMap::new();
+    for rec in landed {
+        *counts_by_seg.entry(rec.segment_rel.as_str()).or_insert(0) += 1;
+    }
+    let mut segment_keys: HashMap<&str, Option<BTreeSet<String>>> = HashMap::new();
     let mut out = BTreeMap::new();
     for rec in landed {
         let seg_dir = root.join("chronicle").join(&rec.segment_rel);
-        let live = seg_dir.join("conversation_transcript.jsonl").is_file()
-            && !seg_dir.join("tombstone.json").is_file();
+        let transcript = seg_dir.join("conversation_transcript.jsonl");
+        let seg_live = transcript.is_file() && !seg_dir.join("tombstone.json").is_file();
+        let live = if !seg_live {
+            false
+        } else if counts_by_seg
+            .get(rec.segment_rel.as_str())
+            .copied()
+            .unwrap_or(0)
+            > 1
+        {
+            let present = segment_keys
+                .entry(rec.segment_rel.as_str())
+                .or_insert_with(|| {
+                    let raw = fs::read_to_string(&transcript).ok()?;
+                    let mut keys = BTreeSet::new();
+                    for line in raw.lines().skip(1) {
+                        if let Ok(val) = serde_json::from_str::<Value>(line)
+                            && let Some(k) = val.pointer("/email/key").and_then(Value::as_str)
+                        {
+                            keys.insert(k.to_owned());
+                        }
+                    }
+                    Some(keys)
+                });
+            present.as_ref().is_some_and(|keys| keys.contains(&rec.key))
+        } else {
+            true
+        };
         out.insert(rec.key.clone(), live);
     }
     out

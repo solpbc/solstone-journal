@@ -179,12 +179,24 @@ impl Header {
     }
 
     #[must_use]
+    pub fn is_trash(&self) -> bool {
+        self.labels
+            .iter()
+            .any(|l| l.eq_ignore_ascii_case("\\Trash"))
+            || self.mailbox_role == FolderRole::Trash
+    }
+
+    #[must_use]
+    pub fn is_junk(&self) -> bool {
+        self.labels
+            .iter()
+            .any(|l| l.eq_ignore_ascii_case("\\Junk") || l.eq_ignore_ascii_case("\\Spam"))
+            || self.mailbox_role == FolderRole::Junk
+    }
+
+    #[must_use]
     pub fn is_trash_or_junk(&self) -> bool {
-        self.labels.iter().any(|l| {
-            l.eq_ignore_ascii_case("\\Trash")
-                || l.eq_ignore_ascii_case("\\Junk")
-                || l.eq_ignore_ascii_case("\\Spam")
-        }) || matches!(self.mailbox_role, FolderRole::Trash | FolderRole::Junk)
+        self.is_trash() || self.is_junk()
     }
 
     /// All known physical locations for this logical message (primary first).

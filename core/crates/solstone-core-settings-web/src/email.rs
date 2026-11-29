@@ -16,7 +16,7 @@
 //! - `GET    /app/sources/api/email/runs/{id}/delete`
 //! - `DELETE /app/sources/api/email/runs/{id}`
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -41,6 +41,7 @@ use solstone_core_email::imap::{
     ReconnectingImapSource,
 };
 use solstone_core_email::model::{MessageType, RangePreset};
+use solstone_core_email::reconcile::{AppliedMailboxDeletions, MailboxDeletionPlan};
 use solstone_core_email::store::{
     self, EMAIL_STREAM, ImapConnectionConfig, PROVIDER_GMAIL, PROVIDER_IMAP, TlsMode,
 };
@@ -48,9 +49,15 @@ use solstone_core_email::sync::{
     self, CreatedEmailSegment, SyncOptions, find_run, is_valid_run_id, run_day_bounds,
     run_live_message_count, run_live_segments,
 };
+use solstone_core_import::email_delete::{
+    EditedSegmentUpdate, EmailDeletionBatch, StripReplyToEdit, WholeSegmentDelete,
+    apply_email_deletions,
+};
 use solstone_core_import::publish::{CreatedSegment, PublicationInput, PublicationStatus, publish};
+use solstone_core_indexer_store::RetentionIndex;
 use solstone_core_journal_io::whole_journal_restore::{TargetUse, TargetUseOwner};
 use solstone_core_removals::{Action, Page, Surface, Unit};
+use solstone_core_retention::notify::IndexNotify;
 use solstone_core_segment::{ImportSource, Kind as SegmentKind, StreamHints};
 
 use crate::http::json_response;
@@ -301,6 +308,52 @@ fn publish_email_batch(root: &Path, run_id: &str, created: &[CreatedEmailSegment
     }
 }
 
+fn apply_mailbox_deletions(
+    root: &Path,
+    plan: &MailboxDeletionPlan,
+) -> solstone_core_email::error::Result<AppliedMailboxDeletions> {
+    let batch = EmailDeletionBatch {
+        whole_segments: plan
+            .whole_segments
+            .iter()
+            .map(|w| WholeSegmentDelete {
+                day: w.day.clone(),
+                segment: w.segment.clone(),
+                segment_rel: w.segment_rel.clone(),
+                sent_keys: w.sent_keys.clone(),
+                item_ids: w.item_ids.clone(),
+            })
+            .collect(),
+        edited_segments: plan
+            .edited_segments
+            .iter()
+            .map(|e| EditedSegmentUpdate {
+                day: e.day.clone(),
+                segment: e.segment.clone(),
+                segment_rel: e.segment_rel.clone(),
+                remove_sent_keys: e.remove_sent_keys.clone(),
+                strip_reply_to: e
+                    .strip_reply_to
+                    .iter()
+                    .map(|s| StripReplyToEdit {
+                        sent_key: s.sent_key.clone(),
+                        parent_key: s.parent_key.clone(),
+                    })
+                    .collect(),
+                remove_item_ids: e.remove_item_ids.clone(),
+            })
+            .collect(),
+        reindex_paths: plan.reindex_paths.clone(),
+    };
+    let applied = apply_email_deletions(root, &batch).map_err(EmailError::Storage)?;
+    Ok(AppliedMailboxDeletions {
+        deleted_sent_keys: applied.deleted_sent_keys,
+        deleted_segments: applied.deleted_segments,
+        stripped_parent_links: applied.stripped_parent_links,
+        deleted_item_ids: applied.deleted_item_ids,
+    })
+}
+
 fn update_email_schedule(root: &Path, install: bool) -> Result<(), EmailError> {
     solstone_core_system::schedule::mutate_schedule_entries(
         &root.join("config/schedules.json"),
@@ -464,7 +517,9 @@ fn spawn_background_sync_with_optional_source(
                 let publisher = |run_id: &str, batch: &[CreatedEmailSegment]| {
                     publish_email_batch(&root, run_id, batch);
                 };
-                if let Err(err) = sync::run_sync_with_attachments(
+                let reconciler =
+                    |root: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(root, plan);
+                if let Err(err) = sync::run_sync_with_hooks(
                     &root,
                     &mut reconnecting,
                     now,
@@ -475,6 +530,7 @@ fn spawn_background_sync_with_optional_source(
                     },
                     Some(&publisher),
                     Some(reader.read.as_ref()),
+                    Some(&reconciler),
                 ) && !matches!(err, EmailError::Cancelled)
                 {
                     log::warn!("email sync stopped: {err}");
@@ -1239,11 +1295,15 @@ async fn run_delete_execute(
         }
         let live_msgs_before = run_live_message_count(&root, &id)?;
         let mut chosen = Vec::with_capacity(live_segs.len());
+        let mut removing_coords = Vec::with_capacity(live_segs.len());
+        let mut live_seg_set = HashSet::with_capacity(live_segs.len());
         for seg_rel in &live_segs {
             let parts: Vec<&str> = seg_rel.split('/').collect();
             if parts.len() != 3 || parts[1] != EMAIL_STREAM {
                 continue;
             }
+            live_seg_set.insert(seg_rel.as_str());
+            removing_coords.push((parts[0].to_owned(), parts[2].to_owned()));
             chosen.push(solstone_core_trash::Chosen {
                 unit: Unit::Segment {
                     day: parts[0].to_owned(),
@@ -1257,6 +1317,34 @@ async fn run_delete_execute(
         if chosen.is_empty() {
             return Ok(None);
         }
+        // Relocate any shared parent attachments hosted inside the run's segments
+        // that are still referenced by surviving replies outside this run.
+        let removing_sent_keys: HashSet<String> = store::read_landed(&root)?
+            .into_iter()
+            .filter(|rec| live_seg_set.contains(rec.segment_rel.as_str()))
+            .map(|rec| rec.key)
+            .collect();
+        let relocated_rel_paths: Vec<String> =
+            attachment_sync::relocate_shared_items_before_removal(
+                &root,
+                &removing_coords,
+                &removing_sent_keys,
+                &HashSet::new(),
+            )?
+            .reindex_paths
+            .into_iter()
+            .filter_map(|p| {
+                let rel = p.strip_prefix(&root).ok()?;
+                let parts: Vec<&str> = rel
+                    .components()
+                    .filter_map(|c| c.as_os_str().to_str())
+                    .collect();
+                (!parts.is_empty()).then(|| parts.join("/"))
+            })
+            .collect();
+        if !relocated_rel_paths.is_empty() {
+            let _ = RetentionIndex::new(&root).paths_returned(&relocated_rel_paths);
+        }
         let results = solstone_core_import::trash_kinds::with_kinds(&root, |kinds| {
             solstone_core_trash::detach_set_with(
                 &root,
@@ -1269,6 +1357,9 @@ async fn run_delete_execute(
             )
         })
         .map_err(|e| EmailError::Storage(e.to_string()))?;
+        for rel in &relocated_rel_paths {
+            let _ = solstone_core_indexer_store::todo::enqueue_path(&root, &root.join(rel));
+        }
 
         let mut moved_segments = 0usize;
         let mut failed_segments = 0usize;
@@ -1330,7 +1421,9 @@ mod tests {
     use serde_json::{Value, json};
     use solstone_core_email::error::{EmailError, Result as EmailResult};
     use solstone_core_email::folders::FolderRole;
-    use solstone_core_email::imap::{ImapSource, MailboxInfo, WireAudit};
+    use solstone_core_email::imap::{
+        ImapSource, MailboxInfo, RemoteMessageStatus, TrackedMessage, WireAudit,
+    };
     use solstone_core_email::model::{Addr, Header, Location, Part};
     use tower::ServiceExt;
 
@@ -1347,6 +1440,7 @@ mod tests {
         expected_password: String,
         all_mail_hidden: bool,
         messages: Vec<MockMessage>,
+        deleted_keys: Vec<String>,
         bodies_fetched: usize,
     }
 
@@ -1417,6 +1511,30 @@ mod tests {
                 .iter()
                 .map(|(h, _)| by_uid.get(&h.location.uid).cloned())
                 .collect())
+        }
+
+        fn verify_live_messages(
+            &mut self,
+            _mailboxes: &[MailboxInfo],
+            tracked: &[TrackedMessage],
+            folder_cap_active: bool,
+        ) -> EmailResult<HashMap<String, RemoteMessageStatus>> {
+            if folder_cap_active {
+                return Ok(HashMap::new());
+            }
+            let st = self.state.lock().expect("lock");
+            if st.all_mail_hidden {
+                return Err(EmailError::AllMailHidden);
+            }
+            let mut out = HashMap::new();
+            for item in tracked {
+                if st.deleted_keys.contains(&item.key) {
+                    out.insert(item.key.clone(), RemoteMessageStatus::InProviderTrash);
+                } else {
+                    out.insert(item.key.clone(), RemoteMessageStatus::Live);
+                }
+            }
+            Ok(out)
         }
 
         fn wire_audit(&self) -> WireAudit {
@@ -1575,6 +1693,7 @@ mod tests {
         let shared = Arc::new(Mutex::new(MockMailboxState {
             expected_password: "abcd efgh ijkl mnop".to_owned(),
             all_mail_hidden: false,
+            deleted_keys: Vec::new(),
             bodies_fetched: 0,
             messages: vec![
                 MockMessage {
@@ -2035,6 +2154,7 @@ mod tests {
         let shared = Arc::new(Mutex::new(MockMailboxState {
             expected_password: "abcd efgh ijkl mnop".to_owned(),
             all_mail_hidden: true,
+            deleted_keys: Vec::new(),
             bodies_fetched: 0,
             messages: vec![
                 MockMessage {
@@ -2273,6 +2393,42 @@ mod tests {
         assert_eq!(reconciled["phase"], "steady");
         assert_eq!(reconciled["syncing"], false);
         assert_eq!(reconciled["sync"]["active"], false);
+
+        // Moving one landed message to provider Trash and triggering POST /sync
+        // removes it immediately (no journal Trash item) and updates accounting.
+        {
+            let mut st = shared.lock().unwrap();
+            st.messages.retain(|m| m.header.key != "gmail:m-recent-new");
+            st.deleted_keys.push("gmail:m-recent-new".to_owned());
+        }
+        let (sync_st, _) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::post("/app/sources/api/email/sync")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(sync_st, StatusCode::OK);
+        wait_until_idle(&svc).await;
+        let (_, after_del) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::get("/app/sources/api/email")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(after_del["accounting"]["in_journal"], 1);
+        assert!(solstone_core_trash::list(root.path()).unwrap().is_empty());
     }
 
     #[tokio::test]

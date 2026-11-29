@@ -32,13 +32,14 @@ use crate::imap::{
     ReconnectingImapSource, WireAudit,
 };
 use crate::model::{BodyChoice, Header, MessageType, Part, RangePreset, choose_body};
+use crate::reconcile::{self, DeletionReconcileHook};
 use crate::select::{
     Decision, RULES_VERSION, STALE_SKIP_BEFORE_VERSION, evaluate_decisions, is_owner,
     learn_owner_aliases,
 };
 use crate::store::{
     self, AccountMeta, EMAIL_STREAM, ImapConnectionConfig, LandedRecord, PROVIDER_GMAIL,
-    SourceState, SyncRunRecord, TlsMode,
+    ParentLinkRecord, SourceState, SyncRunRecord, TlsMode,
 };
 
 const SCAN_PAGE_SIZE: u32 = 250;
@@ -79,6 +80,10 @@ pub struct SyncReport {
     pub landed_segments: usize,
     pub skipped_already_landed: usize,
     pub missing_in_mailbox: usize,
+    #[serde(default)]
+    pub deleted_in_mailbox: usize,
+    #[serde(default)]
+    pub stripped_parents_in_mailbox: usize,
     pub wire: WireAudit,
     #[serde(default)]
     pub created_segments: Vec<CreatedEmailSegment>,
@@ -472,7 +477,7 @@ pub fn run_header_scan_with_versions(
     rules_version: u32,
     stale_before_version: u32,
 ) -> Result<ScanReport> {
-    let (report, _) = run_header_scan_inner(
+    let (report, _, _) = run_header_scan_inner(
         root,
         source,
         now,
@@ -492,7 +497,7 @@ fn run_header_scan_inner(
     lock_held: bool,
     rules_version: u32,
     stale_before_version: u32,
-) -> Result<(ScanReport, Option<Vec<Header>>)> {
+) -> Result<(ScanReport, Option<Vec<Header>>, Vec<MailboxInfo>)> {
     let _lock = if lock_held {
         None
     } else {
@@ -639,8 +644,8 @@ fn run_header_scan_inner(
             state.scan_total = total_exists.max(checked);
             for h in &rows {
                 if !h.is_deleted()
-                    && (h.is_sent()
-                        || (is_owner(h, &account.owner_aliases) && !h.is_trash_or_junk()))
+                    && !h.is_trash_or_junk()
+                    && (h.is_sent() || is_owner(h, &account.owner_aliases))
                     && !h.is_draft()
                 {
                     state.scan_sent_found += 1;
@@ -690,6 +695,7 @@ fn run_header_scan_inner(
                 wire: source.wire_audit(),
             },
             None,
+            mailboxes,
         ));
     }
 
@@ -768,6 +774,7 @@ fn run_header_scan_inner(
             wire: source.wire_audit(),
         },
         Some(all_headers),
+        mailboxes,
     ))
 }
 
@@ -953,6 +960,20 @@ pub fn run_sync_with_attachments(
     on_batch: Option<BatchPublishHook<'_>>,
     prepare: Option<&AttachmentPreparer<'_>>,
 ) -> Result<SyncReport> {
+    run_sync_with_hooks(root, source, now, zone, opts, on_batch, prepare, None)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn run_sync_with_hooks(
+    root: &Path,
+    source: &mut dyn ImapSource,
+    now: Timestamp,
+    zone: &TimeZone,
+    opts: SyncOptions,
+    on_batch: Option<BatchPublishHook<'_>>,
+    prepare: Option<&AttachmentPreparer<'_>>,
+    on_delete: Option<DeletionReconcileHook<'_>>,
+) -> Result<SyncReport> {
     let _lock = if opts.lock_held {
         None
     } else {
@@ -965,7 +986,7 @@ pub fn run_sync_with_attachments(
         .unwrap_or(STALE_SKIP_BEFORE_VERSION);
 
     // Step 1: catch up headers + run re-reach over stale skips.
-    let (scan, cached_headers) =
+    let (scan, mut cached_headers, mailboxes) =
         run_header_scan_inner(root, source, now, zone, true, rules_version, stale_before)?;
     let Some(choice) = store::read_choice(root)? else {
         return Ok(SyncReport {
@@ -975,13 +996,39 @@ pub fn run_sync_with_attachments(
             landed_segments: 0,
             skipped_already_landed: 0,
             missing_in_mailbox: 0,
+            deleted_in_mailbox: 0,
+            stripped_parents_in_mailbox: 0,
             wire: source.wire_audit(),
             created_segments: Vec::new(),
         });
     };
     let account = store::read_account(root)?.ok_or(EmailError::NotConnected)?;
-    let decisions = store::read_decisions(root)?;
+    let mut decisions = store::read_decisions(root)?;
     let mut landed = store::read_landed(root)?;
+
+    // Step 2: reconcile authoritative mailbox deletions (provider Trash or
+    // permanent deletion) on a healthy, uncapped, completely scanned mailbox set.
+    let reconcile_outcome = if let Some(on_delete) = on_delete
+        && scan.complete
+        && scan.folder_cap_warning.is_none()
+    {
+        reconcile::reconcile_mailbox_deletions(
+            root,
+            source,
+            &mailboxes,
+            &account.account,
+            false,
+            &mut decisions,
+            &mut landed,
+            on_delete,
+        )?
+    } else {
+        reconcile::ReconcileOutcome::default()
+    };
+    if reconcile_outcome.deleted_sent_messages > 0 || reconcile_outcome.stripped_parents > 0 {
+        cached_headers = None;
+    }
+
     let mut landed_keys = store::landed_key_set(&landed);
 
     let mut skipped_already_landed = 0usize;
@@ -1030,6 +1077,8 @@ pub fn run_sync_with_attachments(
             landed_segments: 0,
             skipped_already_landed,
             missing_in_mailbox: 0,
+            deleted_in_mailbox: reconcile_outcome.deleted_sent_messages,
+            stripped_parents_in_mailbox: reconcile_outcome.stripped_parents,
             wire: source.wire_audit(),
             created_segments: Vec::new(),
         });
@@ -1053,6 +1102,7 @@ pub fn run_sync_with_attachments(
     let total_to_fetch = pending.len();
     let run_id = make_run_id(&account.account, now, total_to_fetch);
     let mut runs = store::read_runs(root)?;
+    let mut parent_links = store::read_parent_links(root)?;
     let mut run_record = SyncRunRecord {
         id: run_id.clone(),
         synced_at: now.to_string(),
@@ -1279,6 +1329,7 @@ pub fn run_sync_with_attachments(
             jsonl.push('\n');
 
             let mut batch_landed = Vec::new();
+            let mut batch_parent_links = Vec::new();
             for ex in &exchanges {
                 let mut row = build_turn_row(ex, start_ts, &account.provider);
                 if prepare.is_some() {
@@ -1312,6 +1363,30 @@ pub fn run_sync_with_attachments(
                     landed_at: now.to_string(),
                     sha256: digest,
                 });
+                if ex.reply_to.is_some()
+                    && let Some(pk) = ex.decision.parent.parent_key.as_deref()
+                {
+                    let ph = by_key.get(pk).copied();
+                    let parent_gm_msgid = ph
+                        .and_then(|h| h.gm_msgid.clone())
+                        .or_else(|| pk.strip_prefix("gm:").map(str::to_owned));
+                    let parent_email_id = ph
+                        .and_then(|h| h.email_id.clone())
+                        .or_else(|| pk.strip_prefix("oid:").map(str::to_owned));
+                    batch_parent_links.push(ParentLinkRecord {
+                        parent_key: pk.to_owned(),
+                        parent_gm_msgid,
+                        parent_email_id,
+                        parent_message_id: ph.and_then(|h| h.message_id.clone()),
+                        parent_mailbox: ph.map(|h| h.location.mailbox.clone()),
+                        parent_uid_validity: ph.map_or(0, |h| h.location.uid_validity),
+                        parent_uid: ph.map_or(0, |h| h.location.uid),
+                        sent_key: ex.decision.key.clone(),
+                        day: day.clone(),
+                        segment: seg_key.clone(),
+                        segment_rel: seg_rel.clone(),
+                    });
+                }
             }
 
             let transcript_path = seg_dir.join("conversation_transcript.jsonl");
@@ -1328,6 +1403,14 @@ pub fn run_sync_with_attachments(
                 total_landed += 1;
                 run_record.messages += 1;
             }
+            for link in batch_parent_links {
+                if !parent_links
+                    .iter()
+                    .any(|l| l.parent_key == link.parent_key && l.sent_key == link.sent_key)
+                {
+                    parent_links.push(link);
+                }
+            }
             run_record.segments.push(seg_rel);
             batch_created_segments.push(CreatedEmailSegment {
                 day,
@@ -1338,9 +1421,10 @@ pub fn run_sync_with_attachments(
             total_segments += 1;
         }
 
-        // Persist durable landed ledger + run record + progress after every batch,
-        // and immediately discard transient fetched bodies.
+        // Persist durable landed ledger + parent links + run record + progress
+        // after every batch, and immediately discard transient fetched bodies.
         store::write_landed(root, &landed)?;
+        store::write_parent_links(root, &parent_links)?;
         upsert_run_record(&mut runs, &run_record);
         store::write_runs(root, &runs)?;
         state.fetch_done = total_landed;
@@ -1382,6 +1466,8 @@ pub fn run_sync_with_attachments(
         landed_segments: total_segments,
         skipped_already_landed,
         missing_in_mailbox,
+        deleted_in_mailbox: reconcile_outcome.deleted_sent_messages,
+        stripped_parents_in_mailbox: reconcile_outcome.stripped_parents,
         wire: source.wire_audit(),
         created_segments: all_created_segments,
     })
@@ -1620,6 +1706,10 @@ fn build_reply_to(ph: &Header, pex: &Extracted) -> Value {
         cap_text(raw_text, CAP_CHARS)
     };
     let mut obj = Map::new();
+    obj.insert("key".into(), Value::String(ph.key.clone()));
+    if let Some(mid) = &ph.message_id {
+        obj.insert("message_id".into(), Value::String(mid.clone()));
+    }
     obj.insert("author".into(), Value::String(author));
     if let Some(addr) = from_addr {
         obj.insert("from".into(), Value::String(addr));
@@ -1921,6 +2011,26 @@ pub fn sync_live_email_with_attachments(
     prepare: Option<&AttachmentPreparer<'_>>,
     attachment_pdf_unavailable: bool,
 ) -> Result<SyncReport> {
+    sync_live_email_with_hooks(
+        root,
+        scheduled,
+        scan_only,
+        on_batch,
+        prepare,
+        attachment_pdf_unavailable,
+        None,
+    )
+}
+
+pub fn sync_live_email_with_hooks(
+    root: &Path,
+    scheduled: bool,
+    scan_only: bool,
+    on_batch: Option<BatchPublishHook<'_>>,
+    prepare: Option<&AttachmentPreparer<'_>>,
+    attachment_pdf_unavailable: bool,
+    on_delete: Option<DeletionReconcileHook<'_>>,
+) -> Result<SyncReport> {
     let Some(creds) = store::read_credentials(root)? else {
         return Err(EmailError::NotConnected);
     };
@@ -1935,6 +2045,8 @@ pub fn sync_live_email_with_attachments(
             landed_segments: 0,
             skipped_already_landed: 0,
             missing_in_mailbox: 0,
+            deleted_in_mailbox: 0,
+            stripped_parents_in_mailbox: 0,
             wire: WireAudit::default(),
             created_segments: Vec::new(),
         });
@@ -1969,11 +2081,13 @@ pub fn sync_live_email_with_attachments(
             landed_segments: 0,
             skipped_already_landed: 0,
             missing_in_mailbox: 0,
+            deleted_in_mailbox: 0,
+            stripped_parents_in_mailbox: 0,
             wire: scan.wire,
             created_segments: Vec::new(),
         })
     } else {
-        run_sync_with_attachments(
+        run_sync_with_hooks(
             root,
             &mut client,
             now,
@@ -1984,6 +2098,7 @@ pub fn sync_live_email_with_attachments(
             },
             on_batch,
             prepare,
+            on_delete,
         )
     };
     let _ = client.logout();

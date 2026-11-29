@@ -21,6 +21,7 @@ pub mod headers;
 pub mod html;
 pub mod imap;
 pub mod model;
+pub mod reconcile;
 pub mod select;
 pub mod store;
 pub mod sync;

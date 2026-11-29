@@ -20,6 +20,7 @@ pub mod contract;
 pub mod creation;
 pub mod dedupe;
 pub mod detect;
+pub mod email_delete;
 pub mod events;
 pub mod folder_admit;
 pub mod folder_erasure;

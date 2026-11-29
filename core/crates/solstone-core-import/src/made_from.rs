@@ -571,6 +571,305 @@ impl MadeFromIt {
         owner_ask::wake(journal, day);
         Ok(())
     }
+
+    /// Immediately clean up everything derived from email segments deleted or
+    /// edited in place during mailbox-deletion sync (no trash snapshots).
+    ///
+    /// - `removed_whole`: email segments whose entire directory was removed.
+    /// - `edited_live`: surviving email segments whose transcript was edited
+    ///   (a shared 5-minute segment lost a turn, or a surviving reply lost its
+    ///   deleted `reply_to` parent) and whose `talents/sense.json` was removed.
+    ///
+    /// Call after releasing all segment holds so [`Self::refresh_search`] can
+    /// synchronously update the search index without deadlocking.
+    pub fn purge_email_segments(
+        &self,
+        journal: &Path,
+        operation: &str,
+        removed_whole: &[Target],
+        edited_live: &[Target],
+        extra_reindex_rel: &[String],
+    ) -> Result<SearchNow, String> {
+        for rel in extra_reindex_rel {
+            self.touch(journal, rel.clone());
+        }
+        let all_segments: Vec<Target> = removed_whole
+            .iter()
+            .chain(edited_live.iter())
+            .cloned()
+            .collect();
+        if all_segments.is_empty() {
+            return Ok(self.refresh_search(journal));
+        }
+
+        let all_days = by_day(&all_segments);
+        let edited_days = by_day(edited_live);
+        let all_origins = origins_by_day(&all_segments);
+        let now = jiff::Timestamp::now();
+        let now_iso = solstone_core_time::utc_z(now, solstone_core_time::Precision::Secs);
+
+        for target in &all_segments {
+            let seg_rel = solstone_core_retention::layout::segment_rel(
+                &target.day,
+                &target.stream,
+                &target.dir,
+            );
+            self.touch(journal, seg_rel);
+        }
+
+        // Narrow entity detections across every facet for both removed and edited segments.
+        let facet_dirs = solstone_core_facets::list_facet_directories(journal)
+            .map_err(|error| error.to_string())?;
+        for (day, origins) in &all_origins {
+            for facet in &facet_dirs {
+                match solstone_core_facets::narrow_detections(journal, facet, day, origins) {
+                    Ok(before) if !before.is_empty() => {
+                        self.touch(journal, format!("facets/{facet}/entities/{day}.jsonl"));
+                    }
+                    Ok(_) => {}
+                    Err(error) => {
+                        log::warn!(
+                            "email delete: detections of {facet} on {day} not narrowed: {error}"
+                        );
+                        self.skipped.borrow_mut().insert(format!("{day}/{facet}"));
+                    }
+                }
+            }
+        }
+
+        // Re-derive or retire activities over removed/edited segments.
+        let mut by_place = BTreeMap::<(String, String), BTreeSet<String>>::new();
+        for record in self.records_over(journal, &all_days)? {
+            by_place
+                .entry((record.day, record.facet))
+                .or_default()
+                .insert(record_id(&record.record).to_owned());
+        }
+
+        let mut asked = BTreeMap::<String, Vec<AskedActivity>>::new();
+        let mut removed_activities: Vec<(String, String, String, String)> = Vec::new();
+        for ((day, facet), ids) in &by_place {
+            let empty_edited = BTreeSet::new();
+            let edited_for_day = edited_days.get(day).unwrap_or(&empty_edited);
+            let (kept, gone) =
+                self.remake_for_email_purge(journal, day, facet, ids, edited_for_day, now);
+            for (stream, id) in gone {
+                removed_activities.push((day.clone(), facet.clone(), stream, id));
+            }
+            for activity in kept {
+                asked.entry(day.clone()).or_default().push(AskedActivity {
+                    facet: facet.clone(),
+                    activity,
+                });
+            }
+        }
+
+        for day in all_days.keys() {
+            let activities = asked.remove(day).unwrap_or_default();
+            if let Err(error) = self.ask(journal, day, operation, operation, &activities) {
+                log::warn!("email delete: {day}: {error}");
+                self.skipped.borrow_mut().insert(format!("{day}/ask"));
+            }
+            self.touch_day(journal, day);
+        }
+
+        let seg_triples: Vec<(String, String, String)> = all_segments
+            .iter()
+            .map(|target| {
+                let seg_key = solstone_core_format::segment::segment_key(&target.dir)
+                    .unwrap_or_else(|| target.dir.clone());
+                (target.day.clone(), target.stream.clone(), seg_key)
+            })
+            .collect();
+        match solstone_core_facets::cascade_experiences_for_removed_segments(
+            journal,
+            &seg_triples,
+            &removed_activities,
+            &now_iso,
+        ) {
+            Ok(cascade) => {
+                if !cascade.snapshots.is_empty()
+                    && let Ok(changed) = solstone_core_facets::scrub_experience_edit_befores(
+                        journal,
+                        &cascade.snapshots,
+                        &now_iso,
+                    )
+                {
+                    for path in changed {
+                        self.touch(journal, path);
+                    }
+                }
+                for path in cascade.changed_files {
+                    self.touch(journal, path);
+                }
+                let mut by_day = BTreeMap::<String, Vec<AskedExperience>>::new();
+                for (facet, anchor_day, experience_id) in cascade.recompose {
+                    by_day
+                        .entry(anchor_day.clone())
+                        .or_default()
+                        .push(AskedExperience {
+                            facet,
+                            anchor_day,
+                            experience_id,
+                        });
+                }
+                let cause = format!("{}{operation}", owner_ask::TRASH_CAUSE);
+                let now_ms = now.as_millisecond();
+                for (day, exps) in by_day {
+                    if let Err(error) =
+                        owner_ask::record_experiences(journal, &day, &exps, Some(&cause), now_ms)
+                    {
+                        log::warn!("email delete: experience ask failed for {day}: {error}");
+                    }
+                }
+            }
+            Err(error) => {
+                log::warn!("email delete: experiences cascade failed: {error}");
+                self.skipped.borrow_mut().insert("experiences".to_owned());
+            }
+        }
+
+        Ok(self.refresh_search(journal))
+    }
+
+    /// Re-derive activities on `(day, facet)` for immediate email deletion,
+    /// handling both completely removed segments and edited-in-place segments
+    /// whose `sense.json` was invalidated.
+    ///
+    /// Returns `(kept_activity_ids, removed_(stream, activity_id))`.
+    fn remake_for_email_purge(
+        &self,
+        journal: &Path,
+        day: &str,
+        facet: &str,
+        ids: &BTreeSet<String>,
+        edited_for_day: &BTreeSet<(String, String)>,
+        now: jiff::Timestamp,
+    ) -> (Vec<String>, Vec<(String, String)>) {
+        let mut gone: Vec<(String, String)> = Vec::new();
+        let remade = solstone_core_facets::remake_activity_day(journal, facet, day, |rows| {
+            let mut next = Vec::with_capacity(rows.len());
+            let mut kept = Vec::new();
+            let mut changed = false;
+
+            for row in rows {
+                let id = record_id(row).to_owned();
+                if !ids.contains(&id) {
+                    next.push(row.clone());
+                    continue;
+                }
+                let stream = solstone_core_segment::effective_activity_stream(journal, day, row)
+                    .unwrap_or("import.email")
+                    .to_owned();
+                let segs = segments_of(row);
+                let touches_edited = segs
+                    .iter()
+                    .any(|key| edited_for_day.contains(&(stream.clone(), key.clone())));
+
+                if !touches_edited || row.get("source").and_then(Value::as_str) == Some("user") {
+                    match rederive_with(journal, day, row, false) {
+                        Rederived::Unchanged => {
+                            let mut updated = row.clone();
+                            if drop_old_words(&mut updated, now) {
+                                changed = true;
+                            }
+                            next.push(updated);
+                            kept.push(id);
+                        }
+                        Rederived::Changed(mut record) => {
+                            let _ = drop_old_words(&mut record, now);
+                            changed = true;
+                            next.push(record);
+                            kept.push(id);
+                        }
+                        Rederived::Removed => {
+                            changed = true;
+                            gone.push((stream, id));
+                        }
+                    }
+                    continue;
+                }
+
+                // System activity spanning one or more edited live segments whose
+                // `sense.json` was invalidated: probe only the untouched live
+                // segments so stale `description`/`active_entities` from deleted
+                // email text can never linger.
+                let surviving_live: Vec<String> = segs
+                    .iter()
+                    .filter(|key| solstone_core_segment::segment_live(journal, day, &stream, key))
+                    .cloned()
+                    .collect();
+                let untouched_live: Vec<String> = surviving_live
+                    .iter()
+                    .filter(|key| !edited_for_day.contains(&(stream.clone(), (*key).clone())))
+                    .cloned()
+                    .collect();
+
+                if untouched_live.is_empty() {
+                    changed = true;
+                    gone.push((stream, id));
+                    continue;
+                }
+
+                let mut probe = row.clone();
+                probe.insert("segments".into(), Value::from(untouched_live));
+                match rederive_with(journal, day, &probe, true) {
+                    Rederived::Changed(mut rebuilt) => {
+                        rebuilt.insert("segments".into(), Value::from(surviving_live));
+                        let _ = drop_old_words(&mut rebuilt, now);
+                        changed = true;
+                        next.push(rebuilt);
+                        kept.push(id);
+                    }
+                    Rederived::Unchanged => {
+                        let mut updated = row.clone();
+                        updated.insert("segments".into(), Value::from(surviving_live));
+                        let _ = drop_old_words(&mut updated, now);
+                        changed = true;
+                        next.push(updated);
+                        kept.push(id);
+                    }
+                    Rederived::Removed => {
+                        changed = true;
+                        gone.push((stream, id));
+                    }
+                }
+            }
+            (changed.then_some(next), kept)
+        });
+
+        let kept = match remade {
+            Ok(Some(kept)) => kept,
+            Ok(None) => Vec::new(),
+            Err(error) => {
+                log::warn!("email delete: activities of {facet} on {day} not re-made: {error}");
+                self.skipped.borrow_mut().insert(format!("{day}/{facet}"));
+                return (Vec::new(), Vec::new());
+            }
+        };
+
+        let folder = format!("facets/{facet}/activities/{day}");
+        for (_, id) in &gone {
+            let outputs = journal.join(&folder).join(id);
+            if let Err(error) = std::fs::remove_dir_all(&outputs)
+                && error.kind() != std::io::ErrorKind::NotFound
+            {
+                log::warn!("email delete: outputs of {id} not removed: {error}");
+            }
+            self.touch(journal, format!("{folder}/{id}"));
+        }
+        for id in &kept {
+            let outputs = journal.join(&folder).join(id);
+            if outputs.is_dir()
+                && let Err(error) = std::fs::remove_dir_all(&outputs)
+            {
+                log::warn!("email delete: outputs of {id} not removed: {error}");
+            }
+            self.touch(journal, format!("{folder}/{id}"));
+        }
+        self.touch(journal, format!("{folder}.jsonl"));
+        (kept, gone)
+    }
 }
 
 /// Drop, from every edit made before `before`, the values it records the

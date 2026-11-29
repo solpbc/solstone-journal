@@ -494,3 +494,369 @@ pub(crate) fn enrich(
     }
     Ok(())
 }
+
+fn db_path(root: &Path) -> PathBuf {
+    store::config_dir(root).join("attachment-state.sqlite")
+}
+
+/// Return every attachment `occurrence_id` currently hosted inside `(day, segment)`.
+pub(crate) fn hosted_item_ids_in_segment(
+    root: &Path,
+    day: &str,
+    segment: &str,
+) -> Result<Vec<String>> {
+    if !db_path(root).is_file() {
+        return Ok(Vec::new());
+    }
+    let db = open_db(root)?;
+    let mut stmt = db.prepare("SELECT id FROM items WHERE day=?1 AND segment=?2")?;
+    let ids = stmt
+        .query_map(params![day, segment], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(ids)
+}
+
+/// Map every hosted attachment `occurrence_id` in `attachment-state.sqlite` to its `(day, segment)`.
+pub(crate) fn hosted_item_locations(root: &Path) -> Result<HashMap<String, (String, String)>> {
+    if !db_path(root).is_file() {
+        return Ok(HashMap::new());
+    }
+    let db = open_db(root)?;
+    let mut stmt = db.prepare("SELECT id, day, segment FROM items")?;
+    let rows = stmt
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                (r.get::<_, String>(1)?, r.get::<_, String>(2)?),
+            ))
+        })?
+        .collect::<rusqlite::Result<HashMap<_, _>>>()?;
+    Ok(rows)
+}
+
+/// Remove `attachment-state.sqlite` bookkeeping for mailbox-deleted messages
+/// and deleted attachment items so un-trashing on the provider re-extracts them cleanly.
+pub(crate) fn forget_deleted_state(
+    root: &Path,
+    account: &str,
+    deleted_sent_keys: &[String],
+    deleted_parent_keys: &[String],
+    deleted_item_ids: &[String],
+) -> Result<()> {
+    if !db_path(root).is_file() {
+        return Ok(());
+    }
+    if deleted_sent_keys.is_empty() && deleted_parent_keys.is_empty() && deleted_item_ids.is_empty()
+    {
+        return Ok(());
+    }
+    let mut db = open_db(root)?;
+    let tx = db.transaction()?;
+    for key in deleted_sent_keys {
+        tx.execute(
+            "DELETE FROM checked WHERE account=?1 AND key=?2",
+            params![account, key],
+        )?;
+        tx.execute("DELETE FROM requests WHERE source_key=?1", params![key])?;
+    }
+    for key in deleted_parent_keys {
+        tx.execute("DELETE FROM requests WHERE source_key=?1", params![key])?;
+    }
+    for id in deleted_item_ids {
+        tx.execute("DELETE FROM items WHERE id=?1", params![id])?;
+        tx.execute("DELETE FROM requests WHERE id=?1", params![id])?;
+    }
+    tx.commit()?;
+    Ok(())
+}
+
+/// Copy a hosted `items/<id>/` directory atomically into a surviving segment.
+fn copy_item_dir_atomic(src_item: &Path, dst_seg: &Path, id: &str) -> Result<Vec<PathBuf>> {
+    let dst_items = dst_seg.join("items");
+    fs::create_dir_all(&dst_items).map_err(storage)?;
+    let dst_final = dst_items.join(id);
+    if dst_final.is_dir() {
+        return Ok(published_transcript_files(&dst_final));
+    }
+    let stage = dst_items.join(format!(".{id}.reloc.tmp"));
+    if stage.exists() {
+        let _ = fs::remove_dir_all(&stage);
+    }
+    fs::create_dir_all(&stage).map_err(storage)?;
+    copy_tree_files(src_item, &stage)?;
+    fs::rename(&stage, &dst_final).map_err(storage)?;
+    Ok(published_transcript_files(&dst_final))
+}
+
+fn copy_tree_files(src: &Path, dst: &Path) -> Result<()> {
+    for entry in fs::read_dir(src).map_err(storage)? {
+        let entry = entry.map_err(storage)?;
+        let ft = entry.file_type().map_err(storage)?;
+        let name = entry.file_name();
+        let target = dst.join(&name);
+        if ft.is_dir() {
+            fs::create_dir_all(&target).map_err(storage)?;
+            copy_tree_files(&entry.path(), &target)?;
+        } else if ft.is_file() {
+            fs::copy(entry.path(), &target).map_err(storage)?;
+        }
+    }
+    Ok(())
+}
+
+fn published_transcript_files(item_dir: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let Ok(entries) = fs::read_dir(item_dir) else {
+        return out;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_file()
+            && path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.ends_with("_transcript.md"))
+        {
+            out.push(path);
+        }
+    }
+    out
+}
+
+/// Outcome of relocating shared parent attachments out of segments losing turns.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct RelocationOutcome {
+    /// Newly copied attachment files and rewritten surviving transcripts to index.
+    pub reindex_paths: Vec<PathBuf>,
+    /// Old host locations `(src_day, src_seg, item_id)` whose copy was relocated
+    /// elsewhere and should be removed from a surviving partially-edited source segment.
+    pub vacated_host_items: Vec<(String, String, String)>,
+}
+
+/// Relocate any shared parent `items/<id>/` hosted inside `removing_segments`
+/// that are still referenced by surviving live exchanges in other segments
+/// (for parents not in `deleting_parent_keys`).
+///
+/// Updates `attachment-state.sqlite` (`items`) and rewrites surviving segments'
+/// `conversation_transcript.jsonl` pointers (`item_day`, `item_segment`),
+/// returning all newly installed attachment transcript paths, updated segment
+/// transcript paths, and vacated old host locations.
+pub fn relocate_shared_items_before_removal(
+    root: &Path,
+    removing_segments: &[(String, String)],
+    removing_sent_keys: &HashSet<String>,
+    deleting_parent_keys: &HashSet<String>,
+) -> Result<RelocationOutcome> {
+    if removing_segments.is_empty() || !db_path(root).is_file() {
+        return Ok(RelocationOutcome::default());
+    }
+    let removing_set: HashSet<(&str, &str)> = removing_segments
+        .iter()
+        .map(|(d, s)| (d.as_str(), s.as_str()))
+        .collect();
+    let db = open_db(root)?;
+    let mut hosted: HashMap<String, (String, String)> = HashMap::new();
+    {
+        let mut stmt = db.prepare("SELECT id, day, segment FROM items")?;
+        let rows = stmt
+            .query_map([], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, String>(2)?,
+                ))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        for (id, day, seg) in rows {
+            if removing_set.contains(&(day.as_str(), seg.as_str())) {
+                hosted.insert(id, (day, seg));
+            }
+        }
+    }
+    if hosted.is_empty() {
+        return Ok(RelocationOutcome::default());
+    }
+
+    // Build parent-key lookup by sent_key from both parent_links and decisions.
+    let mut parent_by_sent: HashMap<String, String> = HashMap::new();
+    if let Ok(decisions) = store::read_decisions(root) {
+        for d in decisions {
+            if let Some(pk) = d.parent.parent_key {
+                parent_by_sent.insert(d.key, pk);
+            }
+        }
+    }
+    if let Ok(links) = store::read_parent_links(root) {
+        for link in links {
+            parent_by_sent.insert(link.sent_key, link.parent_key);
+        }
+    }
+
+    // Scan surviving live segments to discover which hosted items are still referenced.
+    // Also check surviving rows inside partially edited host segments (when a shared
+    // 5-minute segment keeps some turns, any item still referenced by a surviving turn
+    // inside its own host segment stays right where it is).
+    let landed = store::read_landed(root)?;
+    let mut surviving_segs: BTreeMap<(String, String), ()> = BTreeMap::new();
+    let mut kept_in_own_host: HashSet<String> = HashSet::new();
+    for rec in &landed {
+        if segment_dir(root, &rec.day, &rec.segment).is_some_and(|d| live(&d)) {
+            surviving_segs.insert((rec.day.clone(), rec.segment.clone()), ());
+        }
+    }
+    if surviving_segs.is_empty() {
+        return Ok(RelocationOutcome::default());
+    }
+
+    // Map hosted item_id -> ordered list of surviving (day, segment) referencing it.
+    let mut refs_by_item: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    for (day, seg) in surviving_segs.keys() {
+        let Some(dir) = segment_dir(root, day, seg) else {
+            continue;
+        };
+        let file = dir.join("conversation_transcript.jsonl");
+        let Ok(raw) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let Ok(rows) = parse_rows(&raw) else {
+            continue;
+        };
+        for row in rows.iter().skip(1) {
+            let Some(sent_key) = row.pointer("/email/key").and_then(Value::as_str) else {
+                continue;
+            };
+            if removing_sent_keys.contains(sent_key) {
+                continue;
+            }
+            let parent_key = row
+                .pointer("/reply_to/key")
+                .and_then(Value::as_str)
+                .or_else(|| parent_by_sent.get(sent_key).map(String::as_str));
+            let parent_deleted = parent_key.is_some_and(|pk| deleting_parent_keys.contains(pk));
+            if parent_deleted {
+                continue;
+            }
+            if let Some(atts) = row
+                .pointer("/reply_to/attachments")
+                .and_then(Value::as_array)
+            {
+                for att in atts {
+                    if let Some(item_ref) = att.get("item_ref").and_then(Value::as_str)
+                        && let Some((h_day, h_seg)) = hosted.get(item_ref)
+                    {
+                        if h_day == day && h_seg == seg {
+                            kept_in_own_host.insert(item_ref.to_owned());
+                        } else {
+                            let list = refs_by_item.entry(item_ref.to_owned()).or_default();
+                            let coord = (day.clone(), seg.clone());
+                            if !list.contains(&coord) {
+                                list.push(coord);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    refs_by_item.retain(|id, _| !kept_in_own_host.contains(id));
+
+    if refs_by_item.is_empty() {
+        return Ok(RelocationOutcome::default());
+    }
+
+    // Relocate each shared item to its first surviving referencing segment and
+    // update all referencing segments' pointers.
+    let mut reindex_paths = Vec::new();
+    let mut vacated_host_items = Vec::new();
+    let mut relocated_dest: HashMap<String, (String, String)> = HashMap::new();
+    let mut segments_to_rewrite: BTreeMap<(String, String), ()> = BTreeMap::new();
+
+    for (id, targets) in &refs_by_item {
+        let Some((src_day, src_seg)) = hosted.get(id) else {
+            continue;
+        };
+        let Some(src_dir) = segment_dir(root, src_day, src_seg) else {
+            continue;
+        };
+        let src_item = src_dir.join("items").join(id);
+        if !src_item.is_dir() {
+            continue;
+        }
+        let Some((dst_day, dst_seg)) = targets.first() else {
+            continue;
+        };
+        let Some(dst_dir) = segment_dir(root, dst_day, dst_seg).filter(|d| live(d)) else {
+            continue;
+        };
+        let installed_files = {
+            let _lock = hold_lock(&dst_dir, LockOptions::default()).map_err(storage)?;
+            if !live(&dst_dir) {
+                continue;
+            }
+            copy_item_dir_atomic(&src_item, &dst_dir, id)?
+        };
+        db.execute(
+            "UPDATE items SET day=?1, segment=?2, installing=0 WHERE id=?3",
+            params![dst_day, dst_seg, id],
+        )?;
+        relocated_dest.insert(id.clone(), (dst_day.clone(), dst_seg.clone()));
+        vacated_host_items.push((src_day.clone(), src_seg.clone(), id.clone()));
+        reindex_paths.extend(installed_files);
+        for target in targets {
+            segments_to_rewrite.insert(target.clone(), ());
+        }
+    }
+
+    if relocated_dest.is_empty() {
+        return Ok(RelocationOutcome::default());
+    }
+
+    for (day, seg) in segments_to_rewrite.keys() {
+        let Some(dir) = segment_dir(root, day, seg).filter(|d| live(d)) else {
+            continue;
+        };
+        let file = dir.join("conversation_transcript.jsonl");
+        let _lock = hold_lock(&dir, LockOptions::default()).map_err(storage)?;
+        if !live(&dir) {
+            continue;
+        }
+        let Ok(raw) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let Ok(mut rows) = parse_rows(&raw) else {
+            continue;
+        };
+        let mut changed = false;
+        for row in rows.iter_mut().skip(1) {
+            if let Some(atts) = row
+                .pointer_mut("/reply_to/attachments")
+                .and_then(Value::as_array_mut)
+            {
+                for att in atts {
+                    if let Some(item_ref) = att.get("item_ref").and_then(Value::as_str)
+                        && let Some((new_day, new_seg)) = relocated_dest.get(item_ref)
+                    {
+                        att["item_day"] = Value::String(new_day.clone());
+                        att["item_segment"] = Value::String(new_seg.clone());
+                        changed = true;
+                    }
+                }
+            }
+        }
+        if changed {
+            let mut out = String::new();
+            for row in rows {
+                out.push_str(&row.to_string());
+                out.push('\n');
+            }
+            atomic_replace(&file, out.as_bytes(), AtomicWriteOptions::default())
+                .map_err(storage)?;
+            reindex_paths.push(file);
+        }
+    }
+
+    Ok(RelocationOutcome {
+        reindex_paths,
+        vacated_host_items,
+    })
+}

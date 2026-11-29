@@ -410,8 +410,8 @@ pub fn evaluate_decisions(
             continue;
         }
 
-        // Unexpunged \Deleted messages on IMAP are excluded unless already landed above.
-        if h.is_deleted() {
+        // Unexpunged \Deleted or Trash/Junk messages on IMAP are excluded unless already landed above.
+        if h.is_deleted() || h.is_trash_or_junk() {
             continue;
         }
 
