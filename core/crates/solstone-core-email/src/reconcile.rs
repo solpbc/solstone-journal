@@ -638,6 +638,9 @@ struct VanishHoldBack {
 /// empty (`EXISTS 0`, same `UIDVALIDITY`), so nothing is removed from it this
 /// pass. It applies when the journal holds two or more messages from the
 /// folder, or when the folder answers 0 messages or is no longer listed.
+/// A folder answering 0 messages holds none of them, so a message the journal
+/// last saw there that still reads live elsewhere was moved out (the header
+/// cache keeps a moved message's old folder) and does not stop the guard.
 /// A message seen in provider Trash (or flagged `\Deleted`) is a positive
 /// server-side sighting and still reconciles, as does a single message missing
 /// from a folder that still holds others.
@@ -655,22 +658,32 @@ fn hold_back_vanished_folders(
                 .insert(item.key.as_str());
         }
     }
+    let status_is = |k: &str, s: RemoteMessageStatus| statuses.get(k) == Some(&s);
     let mut keep: HashSet<&str> = HashSet::new();
     let mut folders = 0;
     for (folder, keys) in &held {
-        let all_missing = keys
+        let missing: Vec<&str> = keys
             .iter()
-            .all(|k| statuses.get(*k) == Some(&RemoteMessageStatus::PermanentlyDeleted));
-        if !all_missing {
+            .copied()
+            .filter(|k| status_is(k, RemoteMessageStatus::PermanentlyDeleted))
+            .collect();
+        if missing.is_empty() {
             continue;
         }
         let answers_empty = mailboxes
             .iter()
             .find(|m| m.name == *folder)
             .is_none_or(|m| m.exists == 0);
-        if keys.len() >= 2 || answers_empty {
+        let vanished = if answers_empty {
+            !keys
+                .iter()
+                .any(|k| status_is(k, RemoteMessageStatus::InProviderTrash))
+        } else {
+            keys.len() >= 2 && missing.len() == keys.len()
+        };
+        if vanished {
             folders += 1;
-            keep.extend(keys.iter().copied());
+            keep.extend(missing);
         }
     }
     let before = deleted_keys.len();
@@ -899,6 +912,59 @@ mod vanish_guard_tests {
         );
         assert!(deleted.is_empty(), "{deleted:?}");
         assert_eq!(held_back.messages, 1);
+    }
+
+    #[test]
+    fn folder_answering_empty_after_earlier_moves_removes_none_of_its_messages() {
+        // Shape (ii) after the owner moved A to Archive and U to Junk: the
+        // header cache still places them in Sent and both read live, while K
+        // and R, still in Sent on the server, read as permanently deleted.
+        let mailboxes = [
+            folder("INBOX", 3),
+            folder("Sent", 0),
+            folder("Archive", 1),
+            folder("Junk", 1),
+        ];
+        let tracked = [
+            held("k", "Sent", 1),
+            held("r", "Sent", 6),
+            held("a", "Sent", 4),
+            held("u", "Sent", 5),
+            held("p", "INBOX", 1),
+        ];
+        let statuses = [
+            ("k", RemoteMessageStatus::PermanentlyDeleted),
+            ("r", RemoteMessageStatus::PermanentlyDeleted),
+            ("a", RemoteMessageStatus::Live),
+            ("u", RemoteMessageStatus::Live),
+            ("p", RemoteMessageStatus::Live),
+        ];
+        let (deleted, held_back) = run(&tracked, &mailboxes, &statuses);
+        assert!(deleted.is_empty(), "{deleted:?}");
+        assert_eq!(
+            held_back,
+            VanishHoldBack {
+                folders: 1,
+                messages: 2
+            }
+        );
+
+        // The same moves with Sent still listing messages: one missing message
+        // is an ordinary deletion and still reconciles.
+        let listed = [folder("INBOX", 3), folder("Sent", 2)];
+        let (deleted, held_back) = run(
+            &tracked,
+            &listed,
+            &[
+                ("k", RemoteMessageStatus::PermanentlyDeleted),
+                ("r", RemoteMessageStatus::Live),
+                ("a", RemoteMessageStatus::Live),
+                ("u", RemoteMessageStatus::Live),
+                ("p", RemoteMessageStatus::Live),
+            ],
+        );
+        assert_eq!(deleted, BTreeSet::from(["k".to_owned()]));
+        assert_eq!(held_back, VanishHoldBack::default());
     }
 
     #[test]
