@@ -36,6 +36,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- after you import a Word, EPUB, OpenDocument or other document, the import summary now counts documents instead of calling every file a PDF. a document you import now has a transcript that counts scanned pages separately from pages that already had text.
+- when a file leaves a folder you chose as a source, its note now says "no longer in the folder" instead of "no longer in the vault."
+- notes a connected agent saves within the same second now list newest first, in the order they were saved, including a note's earlier versions.
 - people on a meeting's calendar invite or call participant list who are heard or named as speakers now stay listed as attendees instead of mentioned.
 - daily experiences now leave out background TV, videos, music, and recordings you marked as playing, while keeping your photos linked to their moments.
 - terminal activity titles and summaries now leave out internal source names and tmux session names not listed in `output_sessions`, activity stories leave out facet descriptions, and listed sessions are less likely to be mistaken for apps. unchanged terminal panes from the previous segment are no longer retold as new work, and single-topic terminal work is less likely to split into duplicate activities across overlapping facets. thanks @dvanduzer for the report (#430).
