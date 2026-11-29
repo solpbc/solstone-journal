@@ -930,6 +930,16 @@ mod tests {
     }
 
     fn observer_fixture(root: &Path) -> (ExecutionContext, PreparedTalent, DailyUnitIdentity) {
+        observer_fixture_noted_by(root, "owner")
+    }
+
+    /// The observer fixture with Ada's one note written by `actor`. A daily model
+    /// update never overwrites an owner-written note, so a test that needs the
+    /// observer's replace to land seeds a model-written note.
+    fn observer_fixture_noted_by(
+        root: &Path,
+        actor: &'static str,
+    ) -> (ExecutionContext, PreparedTalent, DailyUnitIdentity) {
         let context = ExecutionContext {
             journal: root.join("journal"),
         };
@@ -952,15 +962,30 @@ mod tests {
             "Discussed preferences",
         )
         .unwrap();
-        solstone_core_facets::add_observation(
-            &context.journal,
-            "work",
-            "ada",
-            "Prefers concise updates",
-            Some("20260909"),
-            None,
-        )
-        .unwrap();
+        if actor == "owner" {
+            solstone_core_facets::add_observation(
+                &context.journal,
+                "work",
+                "ada",
+                "Prefers concise updates",
+                Some("20260909"),
+                None,
+            )
+            .unwrap();
+        } else {
+            solstone_core_facets::apply_observation_change(
+                &context.journal,
+                "work",
+                "ada",
+                solstone_core_facets::ObservationChange::Append {
+                    content: "Prefers concise updates".to_owned(),
+                    source_day: Some("20260909".to_owned()),
+                    relation: None,
+                    actor,
+                },
+            )
+            .unwrap();
+        }
         let sugg_dir = context.journal.join("facets/work/entities");
         std::fs::create_dir_all(&sugg_dir).unwrap();
         std::fs::write(
@@ -997,7 +1022,7 @@ mod tests {
     #[test]
     fn invalid_frozen_observer_reference_regenerates_and_preserves_prior_acceptance() {
         let root = tempfile::tempdir().unwrap();
-        let (context, prepared, identity) = observer_fixture(root.path());
+        let (context, prepared, identity) = observer_fixture_noted_by(root.path(), "model");
         let keep = observer_output(1, "Prefers concise updates", "Prefers concise updates");
         let good = observer_output(
             1,
