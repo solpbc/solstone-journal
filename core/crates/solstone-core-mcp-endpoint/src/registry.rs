@@ -161,7 +161,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::SaveMemory,
         wire_name: "save_memory",
         title: "save to the journal",
-        description: "save a note in the owner's journal when they ask you to remember something. content is exact UTF-8, up to 32,768 bytes. pass a reusable key (such as open-promises) for a living note or list: saving a newer self-contained note with the same key supersedes earlier versions in recall_memory while keeping the journal's history intact. retry with the same operation_id, content, and key if the outcome is uncertain.",
+        description: "save a note in the owner's journal when they ask you to remember something. use this for your own notes about the owner and how to work with them, such as preferences or interaction style, not for journal entries or records of their day. content is exact UTF-8, up to 32,768 bytes. pass an optional reusable key for a note you may update later (saving a newer note with the same key supersedes earlier versions in recall_memory while keeping history intact). retry with the same operation_id, content, and key if the outcome is uncertain.",
         input_schema: save_memory_input_schema,
         requires: NOTHING,
         audit_name: solstone_core_mcp_audit::ToolName::SaveMemory,
@@ -933,7 +933,7 @@ fn save_memory_input_schema(_context: &SchemaContext<'_>) -> Value {
         "properties": {
             "content": {"type": "string", "minLength": 1, "maxLength": 32768, "description": "exact UTF-8 content, limited to 32,768 decoded bytes"},
             "operation_id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "an id you choose for this save, made of letters, digits, '.', '_', ':' or '-'; reuse it only to retry the same note. the id is unique across this agent's whole history, not only the current pairing."},
-            "key": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "optional reusable key for a living note or list, made of letters, digits, '.', '_', ':' or '-'. saving a newer note with the same key supersedes earlier versions in recall_memory; write the full current state rather than a delta."}
+            "key": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "optional reusable key for a note you may update later, made of letters, digits, '.', '_', ':' or '-'. saving a newer note with the same key supersedes earlier versions in recall_memory; write the full current note rather than a delta."}
         }
     })
 }
