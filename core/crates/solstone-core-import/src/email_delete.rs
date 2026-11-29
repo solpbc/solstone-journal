@@ -11,6 +11,11 @@
 //! [`solstone_core_removals::Removal`] (`Action::MailboxDelete`,
 //! `Surface::Policy { policy: Policy::EmailSync }`), invalidate stale
 //! `talents/sense.json`, refresh search, and clean derived outputs.
+//!
+//! The deletion record names what left in the owner's terms: one
+//! [`Unit::Email`] per message whose text left and one
+//! [`Unit::EmailAttachment`] per attached file that left, never the segment
+//! when it stays, and nothing for an attachment copy that only moved.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
@@ -55,6 +60,9 @@ pub struct EditedSegmentUpdate {
     pub remove_sent_keys: Vec<String>,
     pub strip_reply_to: Vec<StripReplyToEdit>,
     pub remove_item_ids: Vec<String>,
+    /// Old host copies of attachments already relocated to a surviving
+    /// segment: removed here, but nothing leaves the journal with them.
+    pub vacated_item_ids: Vec<String>,
 }
 
 /// Complete batch of immediate local email deletions for one sync pass.
@@ -141,14 +149,13 @@ pub fn apply_email_deletions(
             log::warn!("email delete: faceprint cleanup skipped for {seg_rel}: {err}");
         }
 
-        if let Err(err) = removal.commit(
-            Unit::Segment {
-                day: whole.day.clone(),
-                stream: EMAIL_STREAM.to_owned(),
-                segment: whole.segment.clone(),
-            },
-            |io| io.remove_tree(&seg_rel),
-        ) {
+        let units = left_units(
+            &whole.day,
+            &whole.segment,
+            whole.sent_keys.len(),
+            whole.item_ids.len(),
+        );
+        if let Err(err) = removal.commit_units(units, |io| io.remove_tree(&seg_rel)) {
             log::warn!("email delete: could not remove {seg_rel}: {err}");
             continue;
         }
@@ -209,6 +216,10 @@ pub fn apply_email_deletions(
         let mut surviving_rows: Vec<Map<String, Value>> = Vec::new();
         let mut transcript_changed = false;
         let mut confirmed_strips: Vec<(String, String)> = Vec::new();
+        // Messages whose text leaves: removed exchanges, and answered parents
+        // taken off a surviving reply (once each, however many replies held one).
+        let mut removed_rows = 0_usize;
+        let mut stripped_parents: BTreeSet<String> = BTreeSet::new();
 
         for line in lines {
             let Ok(mut row) = serde_json::from_str::<Map<String, Value>>(line) else {
@@ -224,6 +235,7 @@ pub fn apply_email_deletions(
                 && remove_set.contains(key)
             {
                 transcript_changed = true;
+                removed_rows += 1;
                 continue;
             }
 
@@ -232,6 +244,7 @@ pub fn apply_email_deletions(
             {
                 if row.remove("reply_to").is_some() {
                     transcript_changed = true;
+                    stripped_parents.insert(parent_key.to_owned());
                 }
                 if let Some(email_meta) = row.get_mut("email").and_then(Value::as_object_mut) {
                     if email_meta.get("parent_match_rule").and_then(Value::as_str) != Some("none") {
@@ -268,14 +281,16 @@ pub fn apply_email_deletions(
             {
                 log::warn!("email delete: faceprint cleanup skipped for {seg_rel}: {err}");
             }
-            if let Err(err) = removal.commit(
-                Unit::Segment {
-                    day: edit.day.clone(),
-                    stream: EMAIL_STREAM.to_owned(),
-                    segment: edit.segment.clone(),
-                },
-                |io| io.remove_tree(&seg_rel),
-            ) {
+            let units = left_units(
+                &edit.day,
+                &edit.segment,
+                removed_rows,
+                edit.remove_item_ids
+                    .iter()
+                    .filter(|id| seg_abs.join("items").join(id).exists())
+                    .count(),
+            );
+            if let Err(err) = removal.commit_units(units, |io| io.remove_tree(&seg_rel)) {
                 log::warn!("email delete: could not remove promoted {seg_rel}: {err}");
                 continue;
             }
@@ -289,6 +304,9 @@ pub fn apply_email_deletions(
             applied
                 .deleted_item_ids
                 .extend(edit.remove_item_ids.clone());
+            applied
+                .deleted_item_ids
+                .extend(edit.vacated_item_ids.clone());
             removed_whole.push(target);
             touched_days.insert(edit.day.clone());
             continue;
@@ -316,7 +334,8 @@ pub fn apply_email_deletions(
         }
 
         let mut removed_any_item = false;
-        for item_id in &edit.remove_item_ids {
+        let vacated: HashSet<&str> = edit.vacated_item_ids.iter().map(String::as_str).collect();
+        for item_id in edit.remove_item_ids.iter().chain(&edit.vacated_item_ids) {
             if item_id.is_empty()
                 || item_id == "."
                 || item_id == ".."
@@ -329,15 +348,13 @@ pub fn apply_email_deletions(
             let item_abs = journal.join(&item_rel);
             let files = collect_rel_files(journal, &item_abs);
             if item_abs.exists() {
-                match removal.commit(
-                    Unit::Original {
-                        day: edit.day.clone(),
-                        stream: EMAIL_STREAM.to_owned(),
-                        segment: edit.segment.clone(),
-                        file: format!("items/{item_id}"),
-                    },
-                    |io| io.remove_tree(&item_rel),
-                ) {
+                // A relocated copy lives on in another segment: nothing to record.
+                let units = if vacated.contains(item_id.as_str()) {
+                    Vec::new()
+                } else {
+                    left_units(&edit.day, &edit.segment, 0, 1)
+                };
+                match removal.commit_units(units, |io| io.remove_tree(&item_rel)) {
                     Ok(()) => {
                         removed_any_item = true;
                         for file in files {
@@ -355,12 +372,17 @@ pub fn apply_email_deletions(
             }
         }
 
-        if transcript_changed && !removed_any_item {
-            removal.record(Unit::Segment {
-                day: edit.day.clone(),
-                stream: EMAIL_STREAM.to_owned(),
-                segment: edit.segment.clone(),
-            });
+        // The segment stays: record the messages whose text left it. Its
+        // attachments were recorded as each one went.
+        if transcript_changed {
+            for unit in left_units(
+                &edit.day,
+                &edit.segment,
+                removed_rows + stripped_parents.len(),
+                0,
+            ) {
+                removal.record(unit);
+            }
         }
 
         if transcript_changed || removed_any_item {
@@ -413,6 +435,23 @@ pub fn apply_email_deletions(
     )?;
 
     Ok(applied)
+}
+
+/// What left the journal from one segment, in the deletion record's terms:
+/// `emails` messages whose text left and `attachments` attached files.
+fn left_units(day: &str, segment: &str, emails: usize, attachments: usize) -> Vec<Unit> {
+    let email = || Unit::Email {
+        day: day.to_owned(),
+        segment: segment.to_owned(),
+    };
+    let attachment = || Unit::EmailAttachment {
+        day: day.to_owned(),
+        segment: segment.to_owned(),
+    };
+    std::iter::repeat_with(email)
+        .take(emails)
+        .chain(std::iter::repeat_with(attachment).take(attachments))
+        .collect()
 }
 
 fn recompute_header_bounds(header: &mut Map<String, Value>, rows: &[Map<String, Value>]) {

@@ -23797,6 +23797,36 @@ journal.window.settings.removal.history.group.quarantined.ingest.count = { $quan
        *[other] { $count } set-aside incoming files
     }
 
+journal.window.settings.removal.kind.email = email
+
+journal.window.settings.removal.kind.email.attachment = attached file
+
+journal.window.settings.removal.history.group.email.count = { $quantity ->
+        [one] { $count } email
+       *[other] { $count } emails
+    }
+
+journal.window.settings.removal.history.group.email.attachment.count = { $quantity ->
+        [one] { $count } attached file
+       *[other] { $count } attached files
+    }
+
+journal.window.settings.removal.history.group.email.with.attachments.count = { $quantity ->
+    [one] { $files_quantity ->
+        [one] { $count } email and { $files } attached file
+       *[other] { $count } email and { $files } attached files
+    }
+   *[other] { $files_quantity ->
+        [one] { $count } emails and { $files } attached file
+       *[other] { $count } emails and { $files } attached files
+    }
+}
+
+journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
+        [one] removed because it was deleted in your mailbox
+       *[other] removed because they were deleted in your mailbox
+    }
+
 journal.window.home.integrity.not.checked.yet = no integrity check has run yet.
 
 journal.window.home.integrity.incomplete.days = { $quantity ->

@@ -202567,6 +202567,13 @@
       ]
     },
     {
+      "id": "journal.window.settings.removal.history.action.mailbox.delete",
+      "source": "434f3c98d6659341f6f304381b51b56ea600be37ef24fc510344bf92494b2d99",
+      "contract": "b13a7cfe977efb192ccf75fd0753b985200c118e7b9ae49a9c3cf357de42b4c3",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.settings.removal.history.action.originals.release",
       "source": "dcecf447a9cbf3a65ba7f4deae4cabfce853d081030ea1a9c414430afd1ec397",
       "contract": "a85f5514d275509662b76917e99fa42440bfa69ec668e043f228c857fdf00212",
@@ -202917,6 +202924,27 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.settings.removal.history.group.email.attachment.count",
+      "source": "9ac98ad86449491dc44251718ff5505bc90690ad518d0d21e78d7724f831d4f7",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.settings.removal.history.group.email.count",
+      "source": "fce488771c69620766379350008256d3f4c51a9ceac0088c0761a94401461938",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.settings.removal.history.group.email.with.attachments.count",
+      "source": "3f3bfa45535c4fdc55bc552953aeffccb38dd2b41be5b86526c3c3ef34b4b948",
+      "contract": "a8529a5a92db8893135e0cddc050db8166290caf1e6107a77272de93c10c8ddf",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.settings.removal.history.group.entity.count",
@@ -203436,6 +203464,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.settings.removal.kind.email",
+      "source": "b4f4592103c1c0a280db303c513193d776a8a133f2312b29c0d02551979ef377",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.settings.removal.kind.email.attachment",
+      "source": "84d84dfcdfa4dffdd4c6e98e4459b9645969bad14a20307780dd1bb3c01d9867",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.settings.removal.kind.entity.entity",

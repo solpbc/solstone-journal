@@ -1,0 +1,16 @@
+{
+  "description": "Removal History kind label for one file that was attached to an email the connected mailbox reported deleted. Its name is never shown.",
+  "context": "Journal window. Settings window. Removal History kind label for one file that was attached to an email the connected mailbox reported deleted. Its name is never shown.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "84d84dfcdfa4dffdd4c6e98e4459b9645969bad14a20307780dd1bb3c01d9867",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

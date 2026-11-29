@@ -146123,6 +146123,31 @@
       }
     },
     {
+      "id": "journal.window.settings.removal.history.action.mailbox.delete",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6d61696c626f782e64656c657465",
+      "namespace": "journal.window.settings.removal.history.action.mailbox",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.settings.removal.history.action.originals.release",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6f726967696e616c732e72656c65617365",
       "namespace": "journal.window.settings.removal.history.action.originals",
@@ -146853,6 +146878,116 @@
       }
     },
     {
+      "id": "journal.window.settings.removal.history.group.email.attachment.count",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e67726f75702e656d61696c2e6174746163686d656e742e636f756e74",
+      "namespace": "journal.window.settings.removal.history.group.email.attachment",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.removal.history.group.email.count",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e67726f75702e656d61696c2e636f756e74",
+      "namespace": "journal.window.settings.removal.history.group.email",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.settings.removal.history.group.email.with.attachments.count",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e67726f75702e656d61696c2e776974682e6174746163686d656e74732e636f756e74",
+      "namespace": "journal.window.settings.removal.history.group.email.with.attachments",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "files_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "files",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.settings.removal.history.group.entity.count",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e67726f75702e656e746974792e636f756e74",
       "namespace": "journal.window.settings.removal.history.group.entity",
@@ -147361,6 +147496,30 @@
       "id": "journal.window.settings.removal.kind.detected.entities.detected.entity",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6b696e642e64657465637465642e656e7469746965732e64657465637465642e656e74697479",
       "namespace": "journal.window.settings.removal.kind.detected.entities.detected",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.removal.kind.email",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6b696e642e656d61696c",
+      "namespace": "journal.window.settings.removal.kind",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.removal.kind.email.attachment",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6b696e642e656d61696c2e6174746163686d656e74",
+      "namespace": "journal.window.settings.removal.kind.email",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

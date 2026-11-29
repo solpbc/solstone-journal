@@ -12540,6 +12540,8 @@ const REMOVAL_KIND_LABEL = {
   speakers: 'journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices',
   backup: 'journal.window.settings.removal.kind.backup.backup.copies',
   quarantined_ingest: 'journal.window.settings.removal.kind.quarantined.ingest',
+  email: 'journal.window.settings.removal.kind.email',
+  email_attachment: 'journal.window.settings.removal.kind.email.attachment',
   unknown: 'journal.window.settings.removal.kind.fallback.label.something.else',
 };
 const REMOVAL_KIND_COUNT = {
@@ -12556,6 +12558,8 @@ const REMOVAL_KIND_COUNT = {
   speakers: 'journal.window.settings.removal.history.group.speakers.count',
   backup: 'journal.window.settings.removal.history.group.backup.count',
   quarantined_ingest: 'journal.window.settings.removal.history.group.quarantined.ingest.count',
+  email: 'journal.window.settings.removal.history.group.email.count',
+  email_attachment: 'journal.window.settings.removal.history.group.email.attachment.count',
   unknown: 'journal.window.settings.removal.history.group.unknown.count',
 };
 const REMOVAL_NAMELESS = new Set(['entity', 'facet', 'detected_entities']);
@@ -12690,6 +12694,9 @@ function removalQualifiers(unit) {
     case 'workout': return [unit.day && removalDay(unit.day), removalSourceName(unit.source)].filter(Boolean);
     case 'backup': return [REMOVAL_BACKUP[unit.storage]].filter(Boolean);
     case 'quarantined_ingest': return [unit.file, unit.day && removalDay(unit.day), removalSegmentTime(unit.segment)].filter(Boolean);
+    // Only the day: a message deleted in the mailbox should read as if it was never there.
+    case 'email':
+    case 'email_attachment': return [unit.day && removalDay(unit.day)].filter(Boolean);
     default: return REMOVAL_NAMELESS.has(unit.kind) ? [REMOVAL_COPY.nameNotKept] : [];
   }
 }
@@ -12702,7 +12709,13 @@ function removalWhat(unit) {
   return line;
 }
 
-function removalHow(entry, fold) {
+function removalHow(entry, fold, count = 1) {
+  // The mailbox, not the owner in the journal, removed these: say so, by how many.
+  if (entry.action === 'mailbox_delete' && !Object.hasOwn(REMOVAL_EVENT_MESSAGE, entry.event)) {
+    return window.JournalI18n.render('journal.window.settings.removal.history.action.mailbox.delete', [
+      ['quantity', window.JournalI18n.cardinalQuantity(count)],
+    ]);
+  }
   const event = Object.hasOwn(REMOVAL_EVENT_MESSAGE, entry.event) ? REMOVAL_EVENT_MESSAGE[entry.event] : null;
   const dated = entry.event === 'erased' && entry.surface === 'policy' && entry.policy === 'trash';
   const id = dated ? 'journal.window.settings.removal.history.event.erased.on.date'
@@ -12757,7 +12770,7 @@ function removalFold(group) {
 }
 
 function removalGroupHow(group) {
-  return removalHow(group.units[0], group.fold);
+  return removalHow(group.units[0], group.fold, group.units.length);
 }
 
 function removalGroupWhat(group) {
@@ -12770,13 +12783,21 @@ function removalGroupWhat(group) {
   const count = group.units.length;
   const line = removalEl('span', 'removal-line');
   line.style.display = 'inline-flex';
+  const days = new Set(group.units.map(entry => entry.unit.day).filter(Boolean));
+  const emails = group.units.filter(entry => entry.unit.kind === 'email').length;
   if (kinds.size === 1) {
     const unit = group.units[0].unit;
     const id = Object.hasOwn(REMOVAL_KIND_COUNT, unit.kind) ? REMOVAL_KIND_COUNT[unit.kind] : REMOVAL_KIND_COUNT.unknown;
     line.append(removalEl('span', 'removal-what', window.JournalI18n.render(id, [
       ['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)]
     ])));
-    const days = new Set(group.units.map(entry => entry.unit.day).filter(Boolean));
+    if (days.size === 1) line.append(removalEl('span', 'removal-qual', removalDay([...days][0])));
+  } else if (kinds.size === 2 && kinds.has('email') && kinds.has('email_attachment')) {
+    const files = count - emails;
+    line.append(removalEl('span', 'removal-what', window.JournalI18n.render('journal.window.settings.removal.history.group.email.with.attachments.count', [
+      ['quantity', window.JournalI18n.cardinalQuantity(emails)], ['count', String(emails)],
+      ['files_quantity', window.JournalI18n.cardinalQuantity(files)], ['files', String(files)],
+    ])));
     if (days.size === 1) line.append(removalEl('span', 'removal-qual', removalDay([...days][0])));
   } else {
     line.append(removalEl('span', 'removal-what', window.JournalI18n.render('journal.window.settings.removal.history.group.mixed.count', [

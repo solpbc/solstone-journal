@@ -1,0 +1,39 @@
+{
+  "description": "Removal History summary for a row holding email messages and files attached to them, removed because the connected mailbox reported them deleted. count is the number of messages and files the number of files; each noun follows its own number.",
+  "context": "Journal window. Settings window. Removal History summary for a row holding email messages and files attached to them, removed because the connected mailbox reported them deleted. count is the number of messages and files the number of files; each noun follows its own number.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "files_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "files",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "3f3bfa45535c4fdc55bc552953aeffccb38dd2b41be5b86526c3c3ef34b4b948",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

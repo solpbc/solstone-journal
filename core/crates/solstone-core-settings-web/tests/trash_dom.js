@@ -632,6 +632,34 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
   assert.deepStrictEqual(mergeLine.quals, [], "it isn't one of the nameless kinds");
   assert.deepStrictEqual(historyLine({ kind: 'entity' }).quals.length, 1, 'an entity keeps its name-not-kept qualifier');
 
+  // Mail deleted in the mailbox reads as email and attached files with only
+  // the day, says the mailbox removed it, and never reads as a segment.
+  {
+    const i18n = vm.runInContext('window.JournalI18n', rows);
+    const key = (id) => `journal.window.settings.removal.${id}`;
+    const email = { kind: 'email', day: '20261128', segment: '140500_300' };
+    const file = { kind: 'email_attachment', day: '20261128', segment: '140500_300' };
+    const one = historyLine(email);
+    assert.deepStrictEqual(one.what, [i18n.render(key('kind.email'))]);
+    assert.deepStrictEqual(one.quals, ['d20261128'], 'only the day, no time of the message');
+    assert.deepStrictEqual(historyLine(file).what, [i18n.render(key('kind.email.attachment'))]);
+    assert.deepStrictEqual(historyLine(file).quals, ['d20261128']);
+    const mailbox = { action: 'mailbox_delete', event: 'removed', surface: 'policy', policy: 'email_sync' };
+    const how = (count) => i18n.render(key('history.action.mailbox.delete'), [['quantity', i18n.cardinalQuantity(count)]]);
+    assert.strictEqual(rows.removalHow(mailbox), how(1));
+    assert.strictEqual(rows.removalHow(mailbox, undefined, 3), how(3));
+    assert.notStrictEqual(how(1), rows.removalHow({ ...mailbox, action: 'unknown_action' }), 'not the bare fallback');
+    const both = rows.removalGroupWhat({ units: [{ unit: email }, { unit: email }, { unit: file }] });
+    assert.deepStrictEqual(both.all('removal-what').map((n) => n.textContent), [i18n.render(key('history.group.email.with.attachments.count'), [
+      ['quantity', i18n.cardinalQuantity(2)], ['count', '2'], ['files_quantity', i18n.cardinalQuantity(1)], ['files', '1'],
+    ])]);
+    assert.deepStrictEqual(both.all('removal-qual').map((n) => n.textContent), ['d20261128']);
+    const emails = rows.removalGroupWhat({ units: [{ unit: email }, { unit: email }] });
+    assert.deepStrictEqual(emails.all('removal-what').map((n) => n.textContent), [i18n.render(key('history.group.email.count'), [
+      ['quantity', i18n.cardinalQuantity(2)], ['count', '2'],
+    ])]);
+  }
+
   // What a recover erased in its way folds into the recover's how-line and
   // leaves the group's count.
   const fold = journalContext({});

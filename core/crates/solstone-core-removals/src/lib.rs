@@ -265,6 +265,14 @@ pub enum Unit {
     Memory { day: String, segment: String },
     /// The copies held in a backup destination.
     Backup { storage: String },
+    /// One email message taken out of the journal because the connected
+    /// mailbox reported it deleted, by the day and segment key it was kept
+    /// in. Its people, subject and words are not kept. The segment may stay
+    /// with other messages in it.
+    Email { day: String, segment: String },
+    /// One file attached to such a message, by the day and segment key it was
+    /// kept in. Its name is not kept.
+    EmailAttachment { day: String, segment: String },
     /// One quarantined failed-ingest file under `chronicle/<day>/observer/failed/`.
     QuarantinedIngest {
         day: String,
@@ -463,6 +471,22 @@ impl Removal {
         let io = RemovalIo { removal: self };
         let value = remove(&io)?;
         self.record(unit);
+        Ok(value)
+    }
+
+    /// As [`Removal::commit`], for one removal that takes several units at
+    /// once (a segment holding several messages): each unit is recorded when
+    /// `remove` returns `Ok`.
+    pub fn commit_units<T, E>(
+        &self,
+        units: Vec<Unit>,
+        remove: impl FnOnce(&RemovalIo<'_>) -> Result<T, E>,
+    ) -> Result<T, E> {
+        let io = RemovalIo { removal: self };
+        let value = remove(&io)?;
+        for unit in units {
+            self.record(unit);
+        }
         Ok(value)
     }
 

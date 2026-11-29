@@ -58,6 +58,9 @@ pub struct SharedSegmentEdit {
     pub strip_reply_to: Vec<StripReplyTo>,
     /// Hosted `items/<id>/` directories in this segment to remove immediately.
     pub remove_item_ids: Vec<String>,
+    /// Old host copies of `items/<id>/` already relocated to a surviving
+    /// segment: removing them takes nothing out of the journal.
+    pub vacated_item_ids: Vec<String>,
 }
 
 /// Deterministic local mutations computed from authoritative remote deletions.
@@ -460,6 +463,7 @@ pub(crate) fn reconcile_mailbox_deletions(
                 remove_sent_keys: remove_sent,
                 strip_reply_to,
                 remove_item_ids: local_remove_items,
+                vacated_item_ids: Vec::new(),
             },
         );
     }
@@ -479,8 +483,8 @@ pub(crate) fn reconcile_mailbox_deletions(
                 segment_rel: host_rel,
                 ..SharedSegmentEdit::default()
             });
-        if !edit.remove_item_ids.contains(&id) {
-            edit.remove_item_ids.push(id);
+        if !edit.vacated_item_ids.contains(&id) {
+            edit.vacated_item_ids.push(id);
         }
     }
     for ((host_day, host_seg), ids) in parent_items_to_remove {

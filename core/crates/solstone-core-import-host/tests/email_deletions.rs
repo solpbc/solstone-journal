@@ -29,7 +29,7 @@ use solstone_core_format::content::segment_items;
 use solstone_core_import_host::email_sync::{apply_mailbox_deletions, publish_email_batch};
 use solstone_core_indexer_query::{Order, OwnerBoundary, SearchRequest, search};
 use solstone_core_indexer_store::scan::scan_journal;
-use solstone_core_removals::{Action, Event, Policy, Surface};
+use solstone_core_removals::{Action, Event, Policy, Surface, Unit};
 use solstone_core_retention::door::SegmentHold;
 use solstone_core_retention::receipt::Target;
 use solstone_core_system::work_inventory::WorkInventory;
@@ -304,6 +304,26 @@ impl ImapSource for FakeMailbox {
     }
 }
 
+/// What the mailbox deletions recorded: (emails, attached files, anything else).
+fn mailbox_units(root: &Path) -> (usize, usize, Vec<Unit>) {
+    let history = solstone_core_removals::history(root, 50).unwrap();
+    let mut emails = 0;
+    let mut attachments = 0;
+    let mut other = Vec::new();
+    for entry in history
+        .entries
+        .into_iter()
+        .filter(|e| e.action == Action::MailboxDelete)
+    {
+        match entry.unit {
+            Unit::Email { .. } => emails += 1,
+            Unit::EmailAttachment { .. } => attachments += 1,
+            unit => other.push(unit),
+        }
+    }
+    (emails, attachments, other)
+}
+
 fn stub_preparer() -> Box<AttachmentPreparer<'static>> {
     Box::new(|name, _mime, bytes| {
         let body = String::from_utf8_lossy(bytes).into_owned();
@@ -573,6 +593,8 @@ fn whole_segment_mailbox_delete_purges_immediately_and_untrash_resyncs() {
         "expected MailboxDelete / EmailSync removal record: {:?}",
         history.entries
     );
+    // One message and its one attached file left, recorded as such.
+    assert_eq!(mailbox_units(root), (1, 1, Vec::new()));
 
     // Search immediately drops deleted transcript, PDF, activity story, entity detections,
     // and hides the stale morning briefing & weekly reflection.
@@ -707,6 +729,9 @@ fn shared_five_minute_segment_drops_only_deleted_turn_and_cleans_derived_outputs
     assert!(query_hits(root, "obsidian_derived_summary").is_empty());
     assert!(!query_hits(root, "amber_turn_two").is_empty());
     assert!(!query_hits(root, "amber_pdf_two").is_empty());
+
+    // The segment stays, so the record names the one message and its file, never the segment.
+    assert_eq!(mailbox_units(root), (1, 1, Vec::new()));
 }
 
 #[test]
@@ -806,6 +831,9 @@ fn deleted_answered_parent_strips_reply_to_and_parent_attachment_while_keeping_o
 
     // parent_links.jsonl no longer retains P.
     assert!(store::read_parent_links(root).unwrap().is_empty());
+
+    // The answered message and its file left; the owner's reply stays.
+    assert_eq!(mailbox_units(root), (1, 1, Vec::new()));
 }
 
 #[test]
@@ -939,6 +967,129 @@ fn reused_parent_attachment_relocates_before_host_segment_deletion() {
         !query_hits(root, "sapphire_shared_pdf").is_empty(),
         "relocated shared PDF must remain searchable"
     );
+
+    // Only the reply left: the shared file moved, so nothing records it as gone.
+    assert_eq!(mailbox_units(root), (1, 0, Vec::new()));
+}
+
+#[test]
+fn relocated_attachment_leaving_a_surviving_segment_is_not_recorded_as_removed() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+
+    let mut mb = FakeMailbox::new();
+    let at = |s: &str| s.parse::<Timestamp>().unwrap().as_millisecond();
+    mb.push_msg(
+        "501",
+        "alex@example.test",
+        "maya@example.test",
+        "Lease",
+        at("2026-11-24T08:00:00-07:00"),
+        &["\\Inbox"],
+        None,
+        "Please sign the attached lease.",
+        &[(
+            "2",
+            "application/pdf",
+            "lease.pdf",
+            b"Lease text garnet_shared_pdf.",
+        )],
+    );
+    // Each reply shares its five-minute segment with an unrelated message, so
+    // whichever segment hosts the lease keeps a message after its reply goes.
+    let k_a = mb.push_msg(
+        "502",
+        "maya@example.test",
+        "alex@example.test",
+        "Re: Lease",
+        at("2026-11-24T09:00:00-07:00"),
+        &["\\Sent"],
+        Some("501"),
+        "First reply onyx_reply_a.",
+        &[],
+    );
+    mb.push_msg(
+        "503",
+        "maya@example.test",
+        "sam@example.test",
+        "Lunch",
+        at("2026-11-24T09:01:00-07:00"),
+        &["\\Sent"],
+        None,
+        "Lunch at noon pearl_other_a.",
+        &[],
+    );
+    let k_c = mb.push_msg(
+        "504",
+        "maya@example.test",
+        "alex@example.test",
+        "Re: Lease",
+        at("2026-11-24T09:15:00-07:00"),
+        &["\\Sent"],
+        Some("501"),
+        "Second reply jade_reply_c.",
+        &[],
+    );
+    mb.push_msg(
+        "505",
+        "maya@example.test",
+        "sam@example.test",
+        "Dinner",
+        at("2026-11-24T09:16:00-07:00"),
+        &["\\Sent"],
+        None,
+        "Dinner at six coral_other_c.",
+        &[],
+    );
+
+    setup_connected(root, "maya@example.test", &mut mb, now, &tz);
+    let r1 = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r1.landed_messages, 4);
+    assert_eq!(r1.landed_segments, 2);
+    scan_journal(root, true).unwrap();
+
+    let landed = store::read_landed(root).unwrap();
+    let rec_a = landed.iter().find(|r| r.key == k_a).unwrap().clone();
+    let rec_c = landed.iter().find(|r| r.key == k_c).unwrap().clone();
+    let a_raw = fs::read_to_string(
+        root.join("chronicle")
+            .join(&rec_a.segment_rel)
+            .join("conversation_transcript.jsonl"),
+    )
+    .unwrap();
+    let a_row: Value = a_raw
+        .lines()
+        .skip(1)
+        .map(|l| serde_json::from_str::<Value>(l).unwrap())
+        .find(|row| row["email"]["key"] == k_a)
+        .unwrap();
+    let host_seg = a_row["reply_to"]["attachments"][0]["item_segment"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let (delete_key, host_rec) = if host_seg == rec_a.segment {
+        (k_a.clone(), rec_a)
+    } else {
+        (k_c.clone(), rec_c)
+    };
+
+    mb.move_to_trash(&delete_key);
+    let r2 = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r2.deleted_in_mailbox, 1);
+
+    assert!(
+        root.join("chronicle").join(&host_rec.segment_rel).is_dir(),
+        "the host segment keeps its unrelated message"
+    );
+    assert!(
+        !query_hits(root, "garnet_shared_pdf").is_empty(),
+        "the lease moved to the surviving reply and stays searchable"
+    );
+    // One reply left. The lease only moved, so no attached file is recorded as gone.
+    assert_eq!(mailbox_units(root), (1, 0, Vec::new()));
 }
 
 #[test]

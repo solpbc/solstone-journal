@@ -1,0 +1,26 @@
+{
+  "description": "Removal History line saying why a row's email and attached files left the journal: the connected mailbox reported them deleted, and sync removed them. quantity is how many things the row holds. The journal itself never deletes mail.",
+  "context": "Journal window. Settings window. Removal History line saying why a row's email and attached files left the journal: the connected mailbox reported them deleted, and sync removed them. quantity is how many things the row holds. The journal itself never deletes mail.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "434f3c98d6659341f6f304381b51b56ea600be37ef24fc510344bf92494b2d99",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

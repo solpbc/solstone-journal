@@ -100,6 +100,7 @@ pub fn apply_mailbox_deletions(
                     })
                     .collect(),
                 remove_item_ids: e.remove_item_ids.clone(),
+                vacated_item_ids: e.vacated_item_ids.clone(),
             })
             .collect(),
         reindex_paths: plan.reindex_paths.clone(),
