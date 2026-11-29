@@ -26,6 +26,8 @@ use crate::{list_declared_facet_names, load_activity_records, read_facet_declara
 pub struct HydratedPerson {
     pub entity_id: String,
     pub name: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub aliases: Vec<String>,
     #[serde(rename = "type")]
     pub entity_type: String,
 }
@@ -185,7 +187,7 @@ pub fn hydrate_experience(
 /// reads every entity, so a caller hydrating many Experiences loads it once.
 pub struct ExperienceHydrationContext {
     hidden_ids: BTreeSet<String>,
-    entities_by_id: BTreeMap<String, (String, String)>,
+    entities_by_id: BTreeMap<String, HydratedPerson>,
     identity_map: Option<EntityIdentityMap>,
 }
 
@@ -206,7 +208,26 @@ impl ExperienceHydrationContext {
                     .trim()
                     .to_owned();
                 let etype = e.entity_type().unwrap_or("Person").to_owned();
-                (e.id, (name, etype))
+                let aliases = e
+                    .value
+                    .get("aka")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .map(str::trim)
+                    .filter(|alias| !alias.is_empty())
+                    .map(str::to_owned)
+                    .collect();
+                (
+                    e.id.clone(),
+                    HydratedPerson {
+                        name,
+                        aliases,
+                        entity_type: etype,
+                        entity_id: e.id,
+                    },
+                )
             })
             .collect();
         Self {
@@ -264,25 +285,22 @@ pub fn hydrate_experience_with(
         if !seen_people.insert(resolved_id.clone()) {
             continue;
         }
-        let (name, entity_type) = match entities_by_id.get(&resolved_id) {
-            Some((name, etype)) => {
-                if !etype.eq_ignore_ascii_case("Person") {
-                    continue;
-                }
-                let display = if name.is_empty() {
-                    resolved_id.clone()
-                } else {
-                    name.clone()
-                };
-                (display, etype.clone())
-            }
-            None => (resolved_id.clone(), "Person".to_owned()),
-        };
-        people.push(HydratedPerson {
-            entity_id: resolved_id,
-            name,
-            entity_type,
-        });
+        let mut person = entities_by_id
+            .get(&resolved_id)
+            .cloned()
+            .unwrap_or_else(|| HydratedPerson {
+                entity_id: resolved_id.clone(),
+                name: String::new(),
+                aliases: Vec::new(),
+                entity_type: "Person".to_owned(),
+            });
+        if !person.entity_type.eq_ignore_ascii_case("Person") {
+            continue;
+        }
+        if person.name.is_empty() {
+            person.name = resolved_id;
+        }
+        people.push(person);
     }
 
     let mut day_cache: BTreeMap<(String, String), Vec<Map<String, Value>>> = BTreeMap::new();
@@ -671,7 +689,16 @@ fn hydrate_activity_row(
     let (started_at, ended_at, duration_min) = match activity_row_bounds_secs(row) {
         Some((s, e)) => (
             format!("{}T{}:00", format_iso_day(&act_ref.day), format_hm(s)),
-            format!("{}T{}:00", format_iso_day(&act_ref.day), format_hm(e)),
+            format!(
+                "{}T{}:00",
+                format_iso_day(&if e >= 86_400 {
+                    crate::store::experiences::next_day_key(&act_ref.day)
+                        .unwrap_or_else(|| act_ref.day.clone())
+                } else {
+                    act_ref.day.clone()
+                }),
+                format_hm(e)
+            ),
             e.saturating_sub(s) / 60,
         ),
         None => (String::new(), String::new(), 0),

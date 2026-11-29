@@ -197,7 +197,11 @@ fn segment_summary(directory: &Path) -> Option<String> {
 
 /// A segment key `HHMMSS_LEN` read as wall time in the owner's zone on `day`,
 /// with its length in seconds.
-fn segment_bounds(zone: &TimeZone, day: &str, key: &str) -> Option<(Timestamp, Timestamp)> {
+pub(crate) fn segment_bounds(
+    zone: &TimeZone,
+    day: &str,
+    key: &str,
+) -> Option<(Timestamp, Timestamp)> {
     let (clock, length) = key.split_once('_')?;
     let digits = clock.as_bytes();
     if digits.len() != 6 || !digits.iter().all(u8::is_ascii_digit) {
@@ -207,8 +211,10 @@ fn segment_bounds(zone: &TimeZone, day: &str, key: &str) -> Option<(Timestamp, T
     let field = |at: usize| (digits[at] - b'0') as i8 * 10 + (digits[at + 1] - b'0') as i8;
     let time = Time::new(field(0), field(2), field(4), 0).ok()?;
     let date = solstone_core_time::parse_day(day)?;
-    let start = solstone_core_time::from_local(zone, date.to_datetime(time))
-        .earliest()?
+    let start = zone
+        .to_ambiguous_zoned_datetime(date.to_datetime(time))
+        .compatible()
+        .ok()?
         .timestamp();
     let end = start
         .checked_add(jiff::SignedDuration::from_secs(length))

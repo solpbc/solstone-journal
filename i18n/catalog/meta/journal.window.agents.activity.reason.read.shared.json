@@ -1,0 +1,16 @@
+{
+  "description": "Reason shown in the owner\u2019s record of an agent request.",
+  "context": "The Agents activity log shows this reason after the journal records the request outcome.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "73951ccb9fc4823de6b0445b6f7f40cf8b186f6eb9c1874394f156386ec85bc2",
+  "max_length": 165,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

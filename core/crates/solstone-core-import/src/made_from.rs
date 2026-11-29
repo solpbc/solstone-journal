@@ -699,6 +699,7 @@ impl MadeFromIt {
                         self.touch(journal, path);
                     }
                 }
+                let experiences_changed = !cascade.changed_files.is_empty();
                 for path in cascade.changed_files {
                     self.touch(journal, path);
                 }
@@ -721,6 +722,9 @@ impl MadeFromIt {
                     {
                         log::warn!("email delete: experience ask failed for {day}: {error}");
                     }
+                }
+                if experiences_changed {
+                    solstone_core_facets::wake_experience_shares(journal);
                 }
             }
             Err(error) => {
@@ -1142,6 +1146,7 @@ impl MadeFrom for MadeFromIt {
                         {
                             log::warn!("trash: experiences snapshot wasn't kept: {error}");
                         }
+                        let experiences_changed = !cascade.changed_files.is_empty();
                         for path in cascade.changed_files {
                             self.touch(journal, path);
                         }
@@ -1168,6 +1173,9 @@ impl MadeFrom for MadeFromIt {
                             ) {
                                 log::warn!("trash: experience ask failed for {day}: {error}");
                             }
+                        }
+                        if experiences_changed {
+                            solstone_core_facets::wake_experience_shares(journal);
                         }
                     }
                     Err(error) => {

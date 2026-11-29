@@ -24435,7 +24435,7 @@ journal.window.facets.experiences.shared.state.ok = up to date
 
 journal.window.facets.experiences.shared.state.signin = sign in again
 
-journal.window.facets.experiences.shared.state.signin.body = your Atmosphere sign-in ended, so changes aren't going out. what you already shared is still there.
+journal.window.facets.experiences.shared.state.signin.body = sign in to the Atmosphere account you used for this link to finish sharing.
 
 journal.window.facets.experiences.shared.state.updating = updating
 
@@ -24443,7 +24443,7 @@ journal.window.facets.experiences.shared.state.updating.body = your journal is r
 
 journal.window.facets.experiences.shared.state.waiting = waiting to send
 
-journal.window.facets.experiences.shared.state.waiting.body = your journal sends the latest version the next time it reaches your Atmosphere account.
+journal.window.facets.experiences.shared.state.waiting.body = your choices are saved. your journal will try again.
 
 journal.window.facets.experiences.shared.tier.full = overview, moments, photos, and activities
 
@@ -24482,7 +24482,7 @@ journal.window.facets.experiences.sheet.custody.unshare = when you unshare, the 
 
 journal.window.facets.experiences.sheet.edit.words = want different words? { $edit_start }edit the experience{ $edit_end }. changes reach everyone it's shared with.
 
-journal.window.facets.experiences.sheet.error.send = couldn't reach your Atmosphere account, so nothing was shared. your choices are still here. try again in a moment.
+journal.window.facets.experiences.sheet.error.send = couldn't confirm whether the change reached your Atmosphere account. your choices are still here. try again.
 
 journal.window.facets.experiences.sheet.group.activities = activities
 
@@ -26687,3 +26687,150 @@ journal.window.entities.curation.lifecycle.delete.desc = moves { $entity_name } 
 journal.window.entities.curation.lifecycle.delete.button = delete
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = hide instead
+
+journal.window.agents.permission.kind.shared.label = shared memories
+
+journal.window.agents.permission.kind.shared.description = experiences others have shared with you in any space, even if this agent can read only certain facets.
+
+journal.window.agents.activity.reason.read.shared = this connection does not have permission to read shared memories
+
+journal.window.facets.experiences.receipt.photos.omitted = { $count ->
+    [one] shared with { $name } without one of the photos you chose.
+   *[other] shared with { $name } without { $count } of the photos you chose.
+    }
+
+journal.window.facets.experiences.error.invalid.experience.time.range = invalid experience time range.
+
+journal.window.facets.experiences.error.invalid.experience.time = invalid experience time.
+
+journal.window.facets.experiences.error.another.sharing.change.still.progress = another sharing change is still in progress.
+
+journal.window.facets.experiences.error.choose.group.name.characters.or.fewer = choose a group name with 120 characters or fewer.
+
+journal.window.facets.experiences.error.choose.between.one.people = choose between one and 100 people.
+
+journal.window.facets.experiences.error.choose.one.person.or.give.group.name = choose one person or give the group a name.
+
+journal.window.facets.experiences.error.choose.someone.other.than.own.account = choose someone other than your own account.
+
+journal.window.facets.experiences.error.choose.someone.remove = choose someone to remove.
+
+journal.window.facets.experiences.error.only.person.started.group.change.members = only the person who started this group can change its members.
+
+journal.window.facets.experiences.error.space.exists.confirm.group.name = the space exists. your journal couldn't confirm its group name. try again with the same name and people to finish setting up the group.
+
+journal.window.facets.experiences.error.space.exists.confirm.access = the space exists. your journal couldn't confirm who has access. try again with the same people to finish linking.
+
+journal.window.facets.experiences.error.space.host.different.access.settings = the space on your host has different access settings.
+
+journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = their access was removed. your journal couldn't confirm that their shared memories came out of the group. choose remove again to finish.
+
+journal.window.facets.experiences.error.account.cant.make.change.space = this account can't make that change to this space.
+
+journal.window.facets.experiences.error.confirm.shared.memories.were.removed.link.still.here = your journal couldn't confirm that your shared memories were removed. the link is still here.
+
+journal.window.facets.experiences.error.confirm.change.account.host = your journal couldn't confirm the change with your account host.
+
+journal.window.facets.experiences.error.confirm.space.created.try.again.finish.linking = your journal couldn't confirm whether the space was created. try again to finish linking.
+
+journal.window.facets.experiences.error.confirm.access.space = your journal couldn't confirm who has access to this space.
+
+journal.window.facets.experiences.error.find.account = your journal couldn't find that account.
+
+journal.window.facets.experiences.error.find.group.member = your journal couldn't find that group member.
+
+journal.window.facets.experiences.error.find.link = your journal couldn't find that link.
+
+journal.window.facets.experiences.error.open.connection = your journal couldn't open its connection.
+
+journal.window.facets.experiences.error.open.sharing.settings = your journal couldn't open its sharing settings.
+
+journal.window.facets.experiences.error.read.or.save.sharing.settings = your journal couldn't read or save your sharing settings.
+
+journal.window.facets.experiences.error.verify.account = your journal couldn't verify that account.
+
+journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again = an item in this experience has changed. open the share sheet again.
+
+journal.window.facets.experiences.error.choose.much.experience.share = choose how much of the experience to share.
+
+journal.window.facets.experiences.error.sign.atmosphere.account.you.used.link.so.finish.removing.shared.copy = sign in to the Atmosphere account you used for this link so your journal can finish removing the shared copy.
+
+journal.window.facets.experiences.error.sign.account.you.used.link = sign in to the account you used for this link.
+
+journal.window.facets.experiences.error.experience.changed.being.shared = the experience changed while it was being shared.
+
+journal.window.facets.experiences.error.experience.no.visible.activities.share = this experience has no visible activities to share.
+
+journal.window.facets.experiences.error.link.sharing.access = this link doesn't have sharing access.
+
+journal.window.facets.experiences.error.check.experience.being.updated = your journal couldn't check whether the experience is being updated.
+
+journal.window.facets.experiences.error.find.experience = your journal couldn't find that experience.
+
+journal.window.facets.experiences.error.read.experience = your journal couldn't read that experience.
+
+journal.window.facets.experiences.error.read.share.date = your journal couldn't read the share date.
+
+journal.window.facets.experiences.error.read.share.settings = your journal couldn't read the share settings.
+
+journal.window.facets.experiences.error.will.retry.confirm.shared.copy.removed = your journal couldn't confirm removal. it will try again.
+
+journal.window.facets.experiences.error.received.photo.match.shared.memory = a received photo didn't match the shared memory.
+
+journal.window.facets.experiences.error.invite.valid.space.address = this invite doesn't have a valid space address.
+
+journal.window.facets.experiences.error.invite.name.shared.memory.space = this invite doesn't name a shared memory space.
+
+journal.window.facets.experiences.error.space.publish.access.settings = this space doesn't publish its access settings.
+
+journal.window.facets.experiences.error.account.member.space = your account isn't a member of this space.
+
+journal.window.facets.experiences.error.read.received.memories = your journal couldn't read its received memories.
+
+journal.window.facets.experiences.error.remove.received.copy = your journal couldn't remove its received copy.
+
+journal.window.facets.experiences.error.save.received.memory = your journal couldn't save a received memory.
+
+journal.window.facets.experiences.error.save.received.photo = your journal couldn't save a received photo.
+
+journal.window.facets.experiences.error.verify.member.space = your journal couldn't verify a member of this space.
+
+journal.window.facets.experiences.error.verify.person.started.space = your journal couldn't verify the person who started this space.
+
+journal.window.facets.experiences.error.verify.senders.account.name = your journal couldn't verify the sender's account name.
+
+journal.window.facets.experiences.error.verify.read.space = your journal couldn't verify who can read this space.
+
+journal.window.facets.experiences.error.verify.shared.memory = your journal couldn't verify who shared this memory.
+
+journal.window.facets.experiences.error.account.host.returned.different.photo = your journal couldn't verify the photo with your Atmosphere account host.
+
+journal.window.facets.experiences.error.confirm.photo.reached.account.host = your journal couldn't confirm that the photo reached your account host.
+
+journal.window.facets.experiences.error.prepare.photo.sharing = your journal couldn't prepare this photo for sharing.
+
+journal.window.facets.experiences.error.read.selected.photo = your journal couldn't read the selected photo.
+
+journal.window.facets.experiences.error.sign.atmosphere.account.make.change = sign in to your Atmosphere account to make this change.
+
+journal.window.facets.experiences.error.finish.signing.out = your journal couldn't finish signing out.
+
+journal.window.facets.experiences.error.forget.sign = your journal couldn't forget your sign-in.
+
+journal.window.facets.experiences.error.open.sign.callback = couldn't start sign-in. try signing in again.
+
+journal.window.facets.experiences.error.read.sign = your journal couldn't read your sign-in.
+
+journal.window.facets.experiences.error.renew.sign.account.host = your journal couldn't renew your sign-in with your account host.
+
+journal.window.facets.experiences.error.start.sign.account.host = your journal couldn't start sign-in with that account host.
+
+journal.window.facets.experiences.error.start.sign = your journal couldn't start sign-in.
+
+journal.window.facets.experiences.error.page.shared.memories.no.longer.available = this page of shared memories is no longer available.
+
+journal.window.facets.experiences.error.photo.available = this photo isn't available in your journal.
+
+journal.window.facets.experiences.error.find.shared.memory = your journal couldn't find that shared memory.
+
+journal.window.facets.experiences.error.finish.request = your journal couldn't finish the request.

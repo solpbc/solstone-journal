@@ -1,0 +1,16 @@
+{
+  "description": "Shown when a sharing operation cannot be confirmed. Links operation.",
+  "context": "Journal window. Shown when a sharing operation cannot be confirmed. Links operation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bceb941e9f13308e6f09d3926ca5562b7a59f725771c22e2db6b7f9a05188e18",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

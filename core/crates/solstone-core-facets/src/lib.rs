@@ -220,3 +220,27 @@ mod speculative_facets_tests;
 mod store_tests;
 #[cfg(all(test, not(feature = "full-tests")))]
 mod unit_tests;
+
+#[cfg(feature = "social-memory-dev")]
+pub fn wake_experience_shares(root: &std::path::Path) {
+    if !root.join("social/sent/experience-shares.json").is_file() {
+        return;
+    }
+    let envelope = solstone_core_callosum::CallosumEnvelope {
+        tract: "social".into(),
+        event: "experience_changed".into(),
+        ts: None,
+        extra: Default::default(),
+    };
+    if let Ok(mut line) = serde_json::to_string(&envelope) {
+        line.push('\n');
+        let sender = solstone_core_callosum::CallosumOneShotSender::new(
+            root.join("health/callosum.sock"),
+            std::time::Duration::from_millis(250),
+        );
+        let _ = sender.send_line(&line);
+    }
+}
+
+#[cfg(not(feature = "social-memory-dev"))]
+pub fn wake_experience_shares(_root: &std::path::Path) {}

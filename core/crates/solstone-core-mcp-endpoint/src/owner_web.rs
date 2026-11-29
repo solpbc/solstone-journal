@@ -170,6 +170,29 @@ pub(crate) fn refusal(code: &'static str, detail: impl ToString, status: StatusC
         .into_response()
 }
 
+fn sanitize_permission_for_ui(
+    mut permission: crate::permissions::ConnectionPermissionRecord,
+) -> crate::permissions::ConnectionPermissionRecord {
+    use solstone_core_format::content::kinds::{
+        NO_PROFILE_PICS, PLACES_PRECISION_APPROX, PLACES_PRECISION_FULL, PLACES_PRECISION_NAMES,
+        permission_words,
+    };
+    let allowed: BTreeSet<&str> = permission_words().collect();
+    if let Some(read) = &mut permission.read {
+        read.categories.retain(|word| {
+            allowed.contains(word.as_str())
+                || matches!(
+                    word.as_str(),
+                    NO_PROFILE_PICS
+                        | PLACES_PRECISION_FULL
+                        | PLACES_PRECISION_APPROX
+                        | PLACES_PRECISION_NAMES
+                )
+        });
+    }
+    permission
+}
+
 async fn state(Extension(journal): Extension<Arc<PathBuf>>) -> Response {
     let locale = owner_response_locale();
     match state_value_with_iface(
@@ -228,7 +251,10 @@ pub(crate) fn state_value_with_iface(
     let by_key: BTreeMap<_, _> = permissions
         .permissions
         .into_iter()
-        .map(|permission| (permission.connection.clone(), permission))
+        .map(|permission| {
+            let permission = sanitize_permission_for_ui(permission);
+            (permission.connection.clone(), permission)
+        })
         .collect();
     let (activity_by_connection, activity_complete) = activity_this_week(root)?;
     let side_store_fault = crate::agent_state::read_store(root).is_err();
@@ -1453,7 +1479,10 @@ pub(crate) fn pairing_watch_value(root: &std::path::Path) -> Result<Value, Strin
     let by_key: BTreeMap<_, _> = permissions
         .permissions
         .into_iter()
-        .map(|permission| (permission.connection.clone(), permission))
+        .map(|permission| {
+            let permission = sanitize_permission_for_ui(permission);
+            (permission.connection.clone(), permission)
+        })
         .collect();
     let side_store_fault = crate::agent_state::read_store(root).is_err();
     let now = crate::oauth::current_time();
@@ -6118,6 +6147,16 @@ mod tests {
         let root = Arc::new(dir.path().to_path_buf());
 
         let initial = read_state_json(&root).await;
+        let shared = initial["permission_kinds"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|kind| kind["word"] == "shared");
+        assert_eq!(shared.is_some(), cfg!(feature = "social-memory-dev"));
+        if let Some(shared) = shared {
+            assert_eq!(shared["label"], "shared memories");
+            assert_eq!(shared["checked_by_default"], false);
+        }
         assert_eq!(
             initial["journal_kinds"],
             json!({

@@ -35,6 +35,10 @@ pub(crate) enum ReferenceKind {
     LocationDay,
     Experience,
     TranscriptRange,
+    #[cfg(feature = "social-memory-dev")]
+    SharedExperience,
+    #[cfg(feature = "social-memory-dev")]
+    SharedSearch,
 }
 
 impl ReferenceKind {
@@ -56,6 +60,10 @@ impl ReferenceKind {
             Self::LocationDay => 14,
             Self::Experience => 15,
             Self::TranscriptRange => 16,
+            #[cfg(feature = "social-memory-dev")]
+            Self::SharedExperience => 17,
+            #[cfg(feature = "social-memory-dev")]
+            Self::SharedSearch => 18,
         }
     }
 
@@ -77,6 +85,10 @@ impl ReferenceKind {
             14 => Some(Self::LocationDay),
             15 => Some(Self::Experience),
             16 => Some(Self::TranscriptRange),
+            #[cfg(feature = "social-memory-dev")]
+            17 => Some(Self::SharedExperience),
+            #[cfg(feature = "social-memory-dev")]
+            18 => Some(Self::SharedSearch),
             _ => None,
         }
     }
@@ -441,6 +453,18 @@ pub(crate) enum ReferenceTarget {
     WeekRange(WeekRangeCursor),
     LocationDay(LocationDayReference),
     Experience(ExperienceReference),
+    #[cfg(feature = "social-memory-dev")]
+    SharedExperience {
+        id: String,
+    },
+    #[cfg(feature = "social-memory-dev")]
+    SharedSearch {
+        query_hash: String,
+        from: Option<String>,
+        to: Option<String>,
+        day: String,
+        id: String,
+    },
     TranscriptRange(TranscriptRangeCursor),
 }
 
@@ -462,6 +486,10 @@ impl ReferenceTarget {
             Self::WeekRange(_) => ReferenceKind::WeekRange,
             Self::LocationDay(_) => ReferenceKind::LocationDay,
             Self::Experience(_) => ReferenceKind::Experience,
+            #[cfg(feature = "social-memory-dev")]
+            Self::SharedExperience { .. } => ReferenceKind::SharedExperience,
+            #[cfg(feature = "social-memory-dev")]
+            Self::SharedSearch { .. } => ReferenceKind::SharedSearch,
             Self::TranscriptRange(_) => ReferenceKind::TranscriptRange,
         }
     }
@@ -792,6 +820,10 @@ impl ReferenceCodec {
         let Some(kind) = ReferenceKind::from_tag(token[1]) else {
             return Err(ReferenceError::NotFound);
         };
+        #[cfg(feature = "social-memory-dev")]
+        if kind == ReferenceKind::SharedExperience {
+            return self.resolve(value, kind, connection, generation);
+        }
         if kind != ReferenceKind::Entry
             && kind != ReferenceKind::Activity
             && kind != ReferenceKind::LocationDay
@@ -874,11 +906,19 @@ mod tests {
             (ReferenceKind::LocationDay, 14),
             (ReferenceKind::Experience, 15),
             (ReferenceKind::TranscriptRange, 16),
+            #[cfg(feature = "social-memory-dev")]
+            (ReferenceKind::SharedExperience, 17),
+            #[cfg(feature = "social-memory-dev")]
+            (ReferenceKind::SharedSearch, 18),
         ] {
             assert_eq!(kind.tag(), expected_tag);
             assert_eq!(ReferenceKind::from_tag(expected_tag), Some(kind));
         }
-        for unknown in [0, 17, 255] {
+        #[cfg(feature = "social-memory-dev")]
+        let unknowns = [0, 19, 255];
+        #[cfg(not(feature = "social-memory-dev"))]
+        let unknowns = [0, 17, 255];
+        for unknown in unknowns {
             assert_eq!(ReferenceKind::from_tag(unknown), None);
         }
     }

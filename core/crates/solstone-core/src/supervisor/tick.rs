@@ -1085,6 +1085,19 @@ fn service_stop_is_admitted(state: &SupervisorState, message: &CallosumEnvelope)
 }
 
 fn handle_message(state: &mut SupervisorState, message: CallosumEnvelope) {
+    #[cfg(feature = "social-memory-dev")]
+    if message.tract == "social" && message.event == "experience_changed" {
+        submit_task(
+            &state.queue,
+            solstone_core_system::partition::canonical_journal_command([
+                "__social",
+                "experience-sync",
+            ]),
+            "experience-sharing".into(),
+            None,
+            None,
+        );
+    }
     handle_supervisor_request(state, &message);
     if drain_requests_discovery(&message, state.no_daily) {
         state.discovery.request();

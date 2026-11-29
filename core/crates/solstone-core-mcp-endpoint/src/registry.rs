@@ -41,6 +41,7 @@ pub(crate) struct SchemaContext<'a> {
     /// The facet identifiers this connection can already reach through
     /// `list_facets`. Empty means the `facet` argument is not offered at all.
     pub(crate) facet_ids: &'a [String],
+    pub(crate) whole_journal: bool,
 }
 
 /// The complete, closed MCP tool vocabulary.
@@ -128,6 +129,8 @@ const WEEK: ToolRequirement = ToolRequirement {
 };
 const SEARCH: ToolRequirement = ToolRequirement {
     read: &[
+        #[cfg(feature = "social-memory-dev")]
+        AdmittedCategory::Shared,
         AdmittedCategory::Transcripts,
         AdmittedCategory::Messages,
         AdmittedCategory::Transactions,
@@ -375,6 +378,13 @@ pub(crate) fn requirement_refusal(
     snapshot: &ConnectionReadSnapshot,
     entry: &ToolEntry,
 ) -> Option<Reason> {
+    #[cfg(feature = "social-memory-dev")]
+    if entry.tool_name == crate::jsonrpc::ToolName::GetWeek
+        && snapshot.categories.contains(&AdmittedCategory::Shared)
+    {
+        // read_week returns only received memories unless the ordinary week is admitted.
+        return None;
+    }
     if entry.requires.any_of {
         let admitted = entry
             .requires
@@ -446,6 +456,8 @@ pub(crate) fn advertised_tools_list_with_facet_ids(
             .map(|snapshot| &snapshot.categories)
             .unwrap_or(&empty_categories),
         facet_ids,
+        whole_journal: snapshot
+            .is_some_and(|snapshot| matches!(snapshot.scope, ConnectionScope::WholeJournal)),
     };
     let tools = TOOLS
         .iter()
@@ -464,6 +476,17 @@ pub(crate) fn advertised_tools_list_with_facet_ids(
                 && crate::suggestions::same_person_ready()
             {
                 description.push_str(" if two people in the journal are the same person, use same_person with both references.");
+            }
+            #[cfg(feature = "social-memory-dev")]
+            if context.categories.contains(&AdmittedCategory::Shared)
+                && matches!(
+                    entry.tool_name,
+                    crate::jsonrpc::ToolName::Search
+                        | crate::jsonrpc::ToolName::Fetch
+                        | crate::jsonrpc::ToolName::GetWeek
+                )
+            {
+                description.push_str(crate::shared::TOOL_DESCRIPTION_NOTE);
             }
             json!({
                 "name": entry.wire_name,
@@ -527,6 +550,11 @@ pub(crate) fn invalid_arguments_message(
             PermissionDecision::Denied { .. } => &empty_categories,
         },
         facet_ids: &facet_ids,
+        whole_journal: matches!(
+            permission,
+            PermissionDecision::Snapshot(snapshot)
+                if matches!(snapshot.scope, ConnectionScope::WholeJournal)
+        ),
     };
     explain_arguments(entry.wire_name, &(entry.input_schema)(&context), arguments)
 }
@@ -541,6 +569,7 @@ pub(crate) fn invalid_memory_arguments_message(
     let context = SchemaContext {
         categories: &BTreeSet::new(),
         facet_ids: &[],
+        whole_journal: false,
     };
     explain_arguments(entry.wire_name, &(entry.input_schema)(&context), arguments)
 }
@@ -1131,7 +1160,26 @@ fn list_transcripts_input_schema(context: &SchemaContext<'_>) -> Value {
             "summary": { "type": "boolean", "default": false, "description": "return counts by permitted kind and source (with body windows and Strava workouts both counted under body, calendar occurrences requiring whole-journal scope without a facet filter and counted in the month of their first matching day, and imported conversations whose spoken-or-written medium is unresolved requiring both messages and transcripts and reported separately with conversation_state: \"unresolved\" rather than under kind: \"transcripts\"), days with a match, monthly counts by kind, summed segment durations in seconds for transcripts and screen_text when positive, and word counts for transcripts, messages, notes, documents and unresolved conversations when positive, across the requested day or date range in one call, without paging individual segments. cannot be combined with limit, cursor, time_from, time_to, source, entry_kind, speaker, kind, person, place or activity." },
         }
     });
-    let mut schema = with_find_filters(schema, context);
+    #[cfg(feature = "social-memory-dev")]
+    let filtered_categories: BTreeSet<AdmittedCategory> = context
+        .categories
+        .iter()
+        .copied()
+        .filter(|category| *category != AdmittedCategory::Shared)
+        .collect();
+    #[cfg(feature = "social-memory-dev")]
+    let find_context = SchemaContext {
+        categories: &filtered_categories,
+        facet_ids: context.facet_ids,
+        whole_journal: context.whole_journal,
+    };
+    #[cfg(not(feature = "social-memory-dev"))]
+    let find_context = SchemaContext {
+        categories: context.categories,
+        facet_ids: context.facet_ids,
+        whole_journal: context.whole_journal,
+    };
+    let mut schema = with_find_filters(schema, &find_context);
     let legacy_kind = json!({"type": "string", "minLength": 1, "maxLength": 256});
     let kind = &mut schema["properties"]["kind"];
     if let Some(choices) = kind["anyOf"].as_array_mut() {
@@ -1191,8 +1239,8 @@ fn transcript_input_schema(context: &SchemaContext<'_>) -> Value {
     with_scoped_facet(schema, context)
 }
 
-fn week_input_schema(_context: &SchemaContext<'_>) -> Value {
-    json!({
+fn week_input_schema(context: &SchemaContext<'_>) -> Value {
+    let schema = json!({
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -1229,7 +1277,24 @@ fn week_input_schema(_context: &SchemaContext<'_>) -> Value {
                 "description": "opaque cursor from next_cursor in a previous get_week date-range call. pass with the same day_from, day_to and include.",
             }
         }
-    })
+    });
+    #[cfg(feature = "social-memory-dev")]
+    let schema = {
+        let mut schema = schema;
+        let owner_week = context.whole_journal
+            && context.categories.contains(&AdmittedCategory::Transcripts)
+            && context.categories.contains(&AdmittedCategory::Facets);
+        if !owner_week
+            && context.categories.contains(&AdmittedCategory::Shared)
+            && let Some(props) = schema.get_mut("properties").and_then(Value::as_object_mut)
+        {
+            props.remove("include");
+            props.remove("cursor");
+        }
+        schema
+    };
+    let _ = context;
+    schema
 }
 
 fn list_activities_input_schema(context: &SchemaContext<'_>) -> Value {
@@ -1339,6 +1404,7 @@ mod tests {
         SchemaContext {
             categories,
             facet_ids,
+            whole_journal: true,
         }
     }
 

@@ -725,11 +725,18 @@ fn post_json_rpc(
         Ok(McpMethod::Initialize) => {
             let negotiated = negotiate_protocol_version(&json_request);
             match sessions.create_with_protocol(&verified.id, negotiated) {
-                Ok(session_id) => json_rpc_response(JsonRpcResponse::success(
-                    json_request.id.as_ref(),
-                    initialize_result_for(negotiated),
-                ))
-                .with_session_id(session_id),
+                Ok(session_id) => {
+                    json_rpc_response(JsonRpcResponse::success(json_request.id.as_ref(), {
+                        let result = initialize_result_for(negotiated);
+                        #[cfg(feature = "social-memory-dev")]
+                        let result = crate::shared::initialize(
+                            result,
+                            permissions::evaluate_connection_read(journal_root, &verified.id),
+                        );
+                        result
+                    }))
+                    .with_session_id(session_id)
+                }
                 Err(error) => {
                     json_rpc_response(session_error_response(json_request.id.as_ref(), error))
                 }

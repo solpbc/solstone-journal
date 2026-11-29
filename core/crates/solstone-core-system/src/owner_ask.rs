@@ -707,13 +707,19 @@ pub fn update(
     id: &str,
     change: impl FnOnce(&OwnerAsk) -> Option<Option<OwnerAsk>>,
 ) -> Result<bool, String> {
-    mutate(journal, |asks| {
+    #[cfg(feature = "social-memory-dev")]
+    let mut compose_finished = false;
+    let result = mutate(journal, |asks| {
         let Some(current) = asks.get(id) else {
             return Ok((false, false));
         };
         match change(current) {
             None => Ok((false, false)),
             Some(None) => {
+                #[cfg(feature = "social-memory-dev")]
+                {
+                    compose_finished = !current.experiences.is_empty();
+                }
                 asks.remove(id);
                 Ok((true, true))
             }
@@ -721,13 +727,22 @@ pub fn update(
                 if next.id != id || next.day != current.day {
                     return Err("an ask keeps its id and day".into());
                 }
+                #[cfg(feature = "social-memory-dev")]
+                {
+                    compose_finished = !current.experiences.is_subset(&next.experiences);
+                }
                 let changed = next != *current;
                 asks.insert(id.to_owned(), next);
                 Ok((changed, changed))
             }
         }
     })
-    .map_err(|error| error.to_string())
+    .map_err(|error| error.to_string());
+    #[cfg(feature = "social-memory-dev")]
+    if compose_finished && result == Ok(true) {
+        solstone_core_facets::wake_experience_shares(journal);
+    }
+    result
 }
 
 /// The shared correction authority's optional ask implementation.

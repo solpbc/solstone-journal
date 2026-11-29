@@ -11,18 +11,18 @@
 
 use std::ffi::OsString;
 use std::io::Write;
-use std::path::Path;
-use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use jiff::Timestamp;
 use solstone_core_cli_copy::{Value, render_for};
 use solstone_core_oauth::atproto::DpopKeyPair;
 use solstone_core_oauth::atproto_client::{
-    AuthorizationStart, DEFAULT_PLC_DIRECTORY, HandleDns, begin_authorization,
-    complete_authorization, discover_auth_server, is_atproto_did, loopback_client_id,
-    resolve_identity,
+    AtprotoAuthServer, AuthorizationStart, DEFAULT_PLC_DIRECTORY, HandleDns, PendingAuthorization,
+    begin_authorization, complete_authorization, discover_auth_server, is_atproto_did,
+    loopback_client_id, resolve_identity,
 };
 use solstone_core_oauth::callback::{
     CallbackError, CallbackOutcome, CallbackPolicy, LoopbackBindSpec, LoopbackHost,
@@ -32,7 +32,8 @@ use solstone_core_oauth::registration::RegistrationMode;
 use solstone_core_oauth::ssrf::{OAuthHttpClient, SsrfHttpsClient};
 use solstone_core_oauth::store::{
     ClientRegistration, CredentialError, LoadResult, OAuthCredentialDoc, OAuthCredentialManager,
-    OAuthTokens, ServiceId, load_credential_file, now_unix_secs, save_credential_file,
+    OAuthTokens, ServiceId, acquire_credential_lock, load_credential_file, now_unix_secs,
+    save_credential_file,
 };
 
 use crate::dns::SystemHandleDns;
@@ -61,28 +62,46 @@ pub fn is_help(args: &[OsString]) -> bool {
 }
 
 /// Where requests go: the owner's real hosts, or a rehearsal rig.
-struct Net {
-    http: Arc<dyn OAuthHttpClient>,
-    dns: Box<dyn HandleDns>,
-    plc: String,
+pub(crate) struct Net {
+    pub(crate) http: Arc<dyn OAuthHttpClient>,
+    pub(crate) dns: Box<dyn HandleDns>,
+    pub(crate) plc: String,
+    entryway: String,
 }
 
 impl Net {
-    fn from_env() -> Result<Self, String> {
+    #[cfg(test)]
+    pub(crate) fn for_test(http: Arc<dyn OAuthHttpClient>) -> Self {
+        Self {
+            http,
+            dns: Box::new(RigDns),
+            plc: "https://plc.test".into(),
+            entryway: "https://auth.test".into(),
+        }
+    }
+
+    pub(crate) fn from_env() -> Result<Self, String> {
         match std::env::var_os(RIG_ENV) {
             Some(path) => {
-                let rig = RigHttp::new(RigConfig::load(Path::new(&path))?)?;
+                let config = RigConfig::load(Path::new(&path))?;
+                let entryway = config
+                    .entryway
+                    .clone()
+                    .unwrap_or_else(|| format!("https://pds.{}", config.domain));
+                let rig = RigHttp::new(config)?;
                 let plc = rig.plc().to_owned();
                 Ok(Self {
                     http: Arc::new(rig),
                     dns: Box::new(RigDns),
                     plc,
+                    entryway,
                 })
             }
             None => Ok(Self {
                 http: Arc::new(SsrfHttpsClient::new()),
                 dns: Box::new(SystemHandleDns),
                 plc: DEFAULT_PLC_DIRECTORY.to_owned(),
+                entryway: "https://bsky.social".to_owned(),
             }),
         }
     }
@@ -180,6 +199,22 @@ pub fn run(args: &[OsString], journal: &Path, locale: &str) -> i32 {
 fn dispatch(out: &Output<'_>, net: &Net, journal: &Path, args: &[String]) -> Result<(), Failure> {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
+        ["experience-sync"] => {
+            let account = DashboardAccount::new(journal.to_owned());
+            if account
+                .status()
+                .map_err(|e| Failure::Detail(solstone_core_window_catalog::text(out.locale, e.1)))?
+                ["signed_in"]
+                != true
+            {
+                return Ok(());
+            }
+            let sent = crate::shares::sync(journal);
+            let received = crate::sync::sync(journal);
+            sent.and(received).map_err(|err| {
+                Failure::Detail(solstone_core_window_catalog::text(out.locale, err.1))
+            })
+        }
         ["resolve", who] => resolve(out, net, who),
         ["sign-in", who] => sign_in(out, net, journal, who),
         ["status"] => status(out, journal),
@@ -241,39 +276,134 @@ fn resolve(out: &Output<'_>, net: &Net, who: &str) -> Result<(), Failure> {
 // ---- sign-in -------------------------------------------------------------
 
 fn sign_in(out: &Output<'_>, net: &Net, journal: &Path, who: &str) -> Result<(), Failure> {
+    let attempt = start(net, Some(who), &sign_in_scope())?;
+    out.line(
+        "journal.cli.social.signin.open",
+        &[("address", Value::String(&attempt.pending.authorize_url))],
+    );
+    let account = finish(net, journal, &service(), attempt, &AtomicBool::new(false))?;
+    out.line(
+        "journal.cli.social.signin.done",
+        &[("account", Value::String(&account))],
+    );
+    Ok(())
+}
+
+struct Attempt {
+    pending: PendingAuthorization,
+    listener: LoopbackListener,
+    key: DpopKeyPair,
+    revocation_endpoint: Option<String>,
+    handle: Option<String>,
+}
+
+enum StartError {
+    AccountNotFound(String),
+    Loopback(String),
+    Upstream(String),
+}
+
+impl From<StartError> for Failure {
+    fn from(err: StartError) -> Self {
+        match err {
+            StartError::AccountNotFound(detail)
+            | StartError::Loopback(detail)
+            | StartError::Upstream(detail) => Self::Detail(detail),
+        }
+    }
+}
+
+fn start(net: &Net, who: Option<&str>, scope: &str) -> Result<Attempt, StartError> {
     let http = net.http.as_ref();
-    let identity = resolve_identity(http, net.dns.as_ref(), who, &net.plc)?;
-    let server = discover_auth_server(http, &identity.pds)?;
+    let (server, identity) = match who {
+        None => (
+            AtprotoAuthServer::from_issuer(http, &net.entryway)
+                .map_err(|e| StartError::Upstream(e.to_string()))?,
+            None,
+        ),
+        Some(url) if url.starts_with("https://") => (
+            discover_auth_server(http, url).map_err(|e| StartError::Upstream(e.to_string()))?,
+            None,
+        ),
+        Some(account) => {
+            let identity =
+                resolve_identity(http, net.dns.as_ref(), account, &net.plc).map_err(|err| {
+                    match err {
+                        solstone_core_oauth::atproto_client::AtprotoClientError::HandleNotResolved
+                        | solstone_core_oauth::atproto_client::AtprotoClientError::InvalidIdentifier => {
+                            StartError::AccountNotFound(err.to_string())
+                        }
+                        other => StartError::Upstream(other.to_string()),
+                    }
+                })?;
+            (
+                discover_auth_server(http, &identity.pds)
+                    .map_err(|e| StartError::Upstream(e.to_string()))?,
+                Some(identity),
+            )
+        }
+    };
     let listener = LoopbackListener::bind(&LoopbackBindSpec::ephemeral(
         LoopbackHost::Ipv4Loopback,
         CALLBACK_PATH,
-    ))?;
+    ))
+    .map_err(|e| StartError::Loopback(e.to_string()))?;
     let redirect_uri = listener.redirect_uri().to_owned();
-    let scope = sign_in_scope();
-    let client_id = loopback_client_id(&redirect_uri, &scope);
-    let key = DpopKeyPair::generate()?;
-    let pending = begin_authorization(
-        http,
-        &AuthorizationStart {
-            server: &server,
-            client_id: &client_id,
-            redirect_uri: &redirect_uri,
-            scope: &scope,
-            login_hint: Some(who),
-            expected_did: Some(&identity.did),
-            dpop_key: &key,
-            now_unix: now_unix_secs(),
-        },
-    )?;
-    out.line(
-        "journal.cli.social.signin.open",
-        &[("address", Value::String(&pending.authorize_url))],
-    );
+    let key = DpopKeyPair::generate().map_err(|e| StartError::Loopback(e.to_string()))?;
+    let authorize = |scope: &str| {
+        let client_id = loopback_client_id(&redirect_uri, scope);
+        begin_authorization(
+            http,
+            &AuthorizationStart {
+                server: &server,
+                client_id: &client_id,
+                redirect_uri: &redirect_uri,
+                scope,
+                login_hint: who,
+                expected_did: identity.as_ref().map(|i| i.did.as_str()),
+                dpop_key: &key,
+                now_unix: now_unix_secs(),
+            },
+        )
+    };
+    let pending = match authorize(scope) {
+        Err(solstone_core_oauth::atproto_client::AtprotoClientError::Par(
+            solstone_core_oauth::atproto::ParError::Rejected {
+                error: Some(code), ..
+            },
+        )) if code == "invalid_scope" && scope.ends_with(" blob:image/*") => {
+            authorize(scope.trim_end_matches(" blob:image/*"))
+                .map_err(|e| StartError::Upstream(e.to_string()))?
+        }
+        result => result.map_err(|e| StartError::Upstream(e.to_string()))?,
+    };
+    Ok(Attempt {
+        pending,
+        listener,
+        key,
+        handle: identity.and_then(|i| i.handle),
+        revocation_endpoint: server.metadata.revocation_endpoint,
+    })
+}
 
-    let policy = CallbackPolicy::new(&pending.state, &redirect_uri)
+fn finish(
+    net: &Net,
+    journal: &Path,
+    service: &ServiceId,
+    attempt: Attempt,
+    cancel: &AtomicBool,
+) -> Result<String, Failure> {
+    let Attempt {
+        pending,
+        listener,
+        key,
+        revocation_endpoint,
+        handle,
+    } = attempt;
+    let http = net.http.as_ref();
+    let policy = CallbackPolicy::new(&pending.state, &pending.redirect_uri)
         .with_expected_issuer(&pending.issuer, true);
-    let cancel = AtomicBool::new(false);
-    let mut delivery = match receive_loopback_callback(&listener, &policy, SIGN_IN_WAIT, &cancel) {
+    let mut delivery = match receive_loopback_callback(&listener, &policy, SIGN_IN_WAIT, cancel) {
         Ok(delivery) => delivery,
         Err(CallbackError::Timeout) => {
             return Err(Failure::Message(
@@ -319,15 +449,26 @@ fn sign_in(out: &Output<'_>, net: &Net, journal: &Path, who: &str) -> Result<(),
         }
     };
 
-    let service = service();
-    let epoch = match load_credential_file(journal, &service) {
+    let handle = handle.or_else(|| verified_handle(net, &session.did));
+    let _lock = acquire_credential_lock(journal, service, Duration::from_secs(5))?;
+    if cancel.load(Ordering::Acquire) {
+        respond_to_callback_stream(Some(&mut delivery.stream), false);
+        return Err(Failure::SignedOut);
+    }
+    let epoch = match load_credential_file(journal, service) {
         LoadResult::Present(existing) => existing.epoch.saturating_add(1),
         LoadResult::Absent | LoadResult::Unreadable => 1,
     };
-    let mut doc = OAuthCredentialDoc::new(&service, &session.token_endpoint);
+    let mut doc = OAuthCredentialDoc::new(service, &session.token_endpoint);
     doc.epoch = epoch;
     doc.issuer = Some(session.issuer.clone());
-    doc.resource = Some(session.pds.clone());
+    doc.revocation_endpoint = revocation_endpoint;
+    let started = now_unix_secs();
+    doc.extra.insert("pds".into(), session.pds.into());
+    doc.extra
+        .insert("session_started_at".into(), started.into());
+    doc.extra
+        .insert("renew_by".into(), started.saturating_add(14 * 86400).into());
     doc.registration = Some(ClientRegistration {
         client_id: session.client_id.clone(),
         client_secret: None,
@@ -337,7 +478,7 @@ fn sign_in(out: &Output<'_>, net: &Net, journal: &Path, who: &str) -> Result<(),
     doc.dpop_key_pkcs8_b64 = Some(key.to_pkcs8_b64());
     doc.dpop_nonce = session.tokens.dpop_nonce.clone();
     doc.subject = Some(session.did.clone());
-    doc.account_label = identity.handle.clone();
+    doc.account_label = handle;
     doc.tokens = Some(OAuthTokens {
         access_token: session.tokens.access_token.clone(),
         refresh_token: session.tokens.refresh_token.clone(),
@@ -348,17 +489,153 @@ fn sign_in(out: &Output<'_>, net: &Net, journal: &Path, who: &str) -> Result<(),
             .map(|secs| now_unix_secs().saturating_add(secs)),
         scopes: session.tokens.scopes.clone(),
     });
-    if let Err(err) = save_credential_file(journal, &service, &doc) {
+    if let Err(err) = save_credential_file(journal, service, &doc) {
         respond_to_callback_stream(Some(&mut delivery.stream), false);
         return Err(err.into());
     }
     respond_to_callback_stream(Some(&mut delivery.stream), true);
-    let account = account_label(identity.handle.as_deref(), &session.did);
-    out.line(
-        "journal.cli.social.signin.done",
-        &[("account", Value::String(&account))],
-    );
-    Ok(())
+    Ok(account_label(doc.account_label.as_deref(), &session.did))
+}
+
+fn stored_pds(doc: &OAuthCredentialDoc) -> Option<&str> {
+    doc.extra
+        .get("pds")
+        .and_then(serde_json::Value::as_str)
+        .or(doc.resource.as_deref())
+}
+
+fn expired(doc: &OAuthCredentialDoc) -> bool {
+    doc.extra
+        .get("renew_by")
+        .and_then(serde_json::Value::as_u64)
+        .is_some_and(|end| end <= now_unix_secs())
+}
+
+/// Owns the current dashboard callback attempt. The command-line grant uses
+/// a different scope and credential file, and can be renewed independently.
+#[derive(Clone)]
+pub struct DashboardAccount {
+    journal: PathBuf,
+    pending: Arc<Mutex<Option<Arc<AtomicBool>>>>,
+}
+
+fn dashboard_service() -> ServiceId {
+    ServiceId::new("atproto-experiences").expect("constant service id")
+}
+
+pub(crate) fn photo_grant(journal: &Path, did: &str) -> bool {
+    let LoadResult::Present(doc) = load_credential_file(journal, &dashboard_service()) else {
+        return false;
+    };
+    doc.subject.as_deref() == Some(did)
+        && !expired(&doc)
+        && doc.tokens.is_some_and(|t| {
+            t.scopes.iter().any(|scope| {
+                matches!(
+                    scope.as_str(),
+                    "blob:image/*" | "blob:image/jpeg" | "blob:*/*"
+                )
+            })
+        })
+}
+
+impl DashboardAccount {
+    pub fn new(journal: PathBuf) -> Self {
+        Self {
+            journal,
+            pending: Default::default(),
+        }
+    }
+
+    pub fn status(&self) -> Result<serde_json::Value, crate::links::Error> {
+        match load_credential_file(&self.journal, &dashboard_service()) {
+            LoadResult::Present(doc) if doc.tokens.is_some() && !expired(&doc) => {
+                let renew_by = doc
+                    .extra
+                    .get("renew_by")
+                    .and_then(serde_json::Value::as_i64)
+                    .and_then(|s| Timestamp::from_second(s).ok())
+                    .map(|t| t.to_string());
+                Ok(serde_json::json!({"built":true, "signed_in":true,
+                    "handle":doc.account_label.or(doc.subject), "renew_by":renew_by}))
+            }
+            LoadResult::Unreadable => Err(crate::links::Error(
+                500,
+                "journal.window.facets.experiences.error.read.sign",
+            )),
+            _ => Ok(serde_json::json!({"built":true, "signed_in":false})),
+        }
+    }
+
+    pub fn begin(&self, handle: Option<&str>) -> Result<String, crate::links::Error> {
+        let handle = handle.map(str::trim).filter(|s| !s.is_empty());
+        let net = Net::from_env().map_err(|_| {
+            crate::links::Error(500, "journal.window.facets.experiences.error.start.sign")
+        })?;
+        let attempt =
+            start(&net, handle, &crate::experience_sign_in_scope()).map_err(|err| match err {
+                StartError::AccountNotFound(_) => {
+                    crate::links::Error(404, "journal.window.facets.experiences.error.find.account")
+                }
+                StartError::Loopback(_) => crate::links::Error(
+                    500,
+                    "journal.window.facets.experiences.error.open.sign.callback",
+                ),
+                StartError::Upstream(_) => crate::links::Error(
+                    502,
+                    "journal.window.facets.experiences.error.start.sign.account.host",
+                ),
+            })?;
+        let url = attempt.pending.authorize_url.clone();
+        let cancel = Arc::new(AtomicBool::new(false));
+        {
+            let mut pending = self.pending.lock().map_err(|_| {
+                crate::links::Error(500, "journal.window.facets.experiences.error.start.sign")
+            })?;
+            if let Some(previous) = pending.replace(Arc::clone(&cancel)) {
+                previous.store(true, Ordering::Release);
+            }
+        }
+        let journal = self.journal.clone();
+        std::thread::Builder::new()
+            .name("account-sign-in".into())
+            .spawn(move || {
+                let _ = finish(&net, &journal, &dashboard_service(), attempt, &cancel);
+            })
+            .map_err(|_| {
+                crate::links::Error(
+                    500,
+                    "journal.window.facets.experiences.error.open.sign.callback",
+                )
+            })?;
+        Ok(url)
+    }
+
+    pub fn sign_out(&self) -> Result<(), crate::links::Error> {
+        {
+            let mut pending = self.pending.lock().map_err(|_| {
+                crate::links::Error(
+                    500,
+                    "journal.window.facets.experiences.error.finish.signing.out",
+                )
+            })?;
+            if let Some(cancel) = pending.take() {
+                cancel.store(true, Ordering::Release);
+            }
+        }
+        let net = Net::from_env().map_err(|_| {
+            crate::links::Error(
+                500,
+                "journal.window.facets.experiences.error.finish.signing.out",
+            )
+        })?;
+        let manager =
+            OAuthCredentialManager::new(self.journal.clone(), dashboard_service(), net.http);
+        manager.sign_out(true).map_err(|_| {
+            crate::links::Error(500, "journal.window.facets.experiences.error.forget.sign")
+        })?;
+        Ok(())
+    }
 }
 
 fn account_label(handle: Option<&str>, did: &str) -> String {
@@ -366,28 +643,64 @@ fn account_label(handle: Option<&str>, did: &str) -> String {
 }
 
 /// The stored sign-in, refreshed if its access token is about to expire.
-struct Signed {
+pub(crate) struct Signed {
     did: String,
     pds: String,
     access_token: String,
+    nonce: Option<String>,
     dpop_key: DpopKeyPair,
 }
 
 fn signed_in(net: &Net, journal: &Path) -> Result<Signed, Failure> {
-    let service = service();
-    let LoadResult::Present(doc) = load_credential_file(journal, &service) else {
-        return Err(Failure::SignedOut);
+    signed_for(net, journal, service())
+}
+
+pub(crate) fn dashboard_signed(net: &Net, journal: &Path) -> Result<Signed, crate::links::Error> {
+    signed_for(net, journal, dashboard_service()).map_err(|err| match err {
+        Failure::SignedOut => crate::links::Error(
+            401,
+            "journal.window.facets.experiences.error.sign.atmosphere.account.make.change",
+        ),
+        _ => crate::links::Error(
+            502,
+            "journal.window.facets.experiences.error.renew.sign.account.host",
+        ),
+    })
+}
+
+fn signed_for(net: &Net, journal: &Path, service: ServiceId) -> Result<Signed, Failure> {
+    let epoch = {
+        let _lock = acquire_credential_lock(journal, &service, Duration::from_secs(5))?;
+        let LoadResult::Present(mut doc) = load_credential_file(journal, &service) else {
+            return Err(Failure::SignedOut);
+        };
+        if expired(&doc) || doc.tokens.is_none() {
+            return Err(Failure::SignedOut);
+        }
+        if let Some(legacy) = doc.resource.take() {
+            doc.extra.entry("pds".to_owned()).or_insert(legacy.into());
+            save_credential_file(journal, &service, &doc)?;
+        }
+        doc.epoch
     };
-    let (Some(did), Some(pds)) = (doc.subject.clone(), doc.resource.clone()) else {
-        return Err(Failure::SignedOut);
-    };
-    let manager =
-        OAuthCredentialManager::new(journal.to_path_buf(), service, Arc::clone(&net.http));
+    let manager = OAuthCredentialManager::new(
+        journal.to_path_buf(),
+        service.clone(),
+        Arc::clone(&net.http),
+    );
     let view = match manager.access_token() {
         Ok(view) => view,
         Err(CredentialError::SignInRequired) => return Err(Failure::SignedOut),
         Err(err) => return Err(err.into()),
     };
+    let LoadResult::Present(current) = load_credential_file(journal, &service) else {
+        return Err(Failure::SignedOut);
+    };
+    if current.epoch != epoch || current.tokens.is_none() {
+        return Err(Failure::SignedOut);
+    }
+    let pds = stored_pds(&current).ok_or(Failure::SignedOut)?.to_owned();
+    let did = current.subject.ok_or(Failure::SignedOut)?;
     let dpop_key = view
         .dpop_key_pkcs8_b64
         .as_deref()
@@ -397,12 +710,13 @@ fn signed_in(net: &Net, journal: &Path) -> Result<Signed, Failure> {
         did,
         pds,
         access_token: view.access_token,
+        nonce: view.dpop_nonce,
         dpop_key,
     })
 }
 
 impl Signed {
-    fn session<'a>(&'a self, net: &'a Net) -> Session<'a> {
+    pub(crate) fn session<'a>(&'a self, net: &'a Net) -> Session<'a> {
         Session {
             http: net.http.as_ref(),
             did: &self.did,
@@ -410,7 +724,7 @@ impl Signed {
             access_token: &self.access_token,
             dpop_key: &self.dpop_key,
             now_unix: now_unix_secs(),
-            nonce: Default::default(),
+            nonce: std::sync::Mutex::new(self.nonce.clone()),
         }
     }
 }
@@ -419,15 +733,15 @@ impl Signed {
 
 fn status(out: &Output<'_>, journal: &Path) -> Result<(), Failure> {
     match load_credential_file(journal, &service()) {
-        LoadResult::Present(doc) if doc.tokens.is_some() => {
+        LoadResult::Present(doc) if doc.tokens.is_some() && !expired(&doc) => {
             let did = doc.subject.clone().unwrap_or_default();
             let account = account_label(doc.account_label.as_deref(), &did);
-            let host = doc.resource.clone().unwrap_or_default();
+            let host = stored_pds(&doc).unwrap_or_default();
             out.line(
                 "journal.cli.social.status.account",
                 &[
                     ("account", Value::String(&account)),
-                    ("host", Value::String(&host)),
+                    ("host", Value::String(host)),
                 ],
             );
         }
@@ -673,6 +987,60 @@ mod tests {
 
     fn words(items: &[&str]) -> Vec<OsString> {
         items.iter().map(OsString::from).collect()
+    }
+
+    #[test]
+    fn a_legacy_grant_refreshes_without_resource_and_keeps_its_pds() {
+        use crate::space::tests::Routes;
+        let dir = tempfile::tempdir().unwrap();
+        let http = Arc::new(Routes::new(vec![(
+            "https://auth.test/token",
+            200,
+            serde_json::json!({
+                "access_token":"fresh","refresh_token":"rotated","token_type":"DPoP","scope":"atproto","expires_in":3600
+            }),
+        )]));
+        let net = Net::for_test(http.clone());
+        let service = service();
+        let mut doc = OAuthCredentialDoc::new(&service, "https://auth.test/token");
+        doc.resource = Some("https://owner.test".into());
+        doc.subject = Some("did:plc:owner".into());
+        doc.registration = Some(ClientRegistration {
+            client_id: "http://localhost?x".into(),
+            client_secret: None,
+            mode: RegistrationMode::Static,
+            client_refused: false,
+        });
+        doc.dpop_key_pkcs8_b64 = Some(DpopKeyPair::generate().unwrap().to_pkcs8_b64());
+        doc.dpop_nonce = Some("stored".into());
+        doc.tokens = Some(OAuthTokens {
+            access_token: "old".into(),
+            refresh_token: Some("refresh".into()),
+            token_type: "DPoP".into(),
+            expires_at: Some(1),
+            scopes: vec!["atproto".into()],
+        });
+        save_credential_file(dir.path(), &service, &doc).unwrap();
+        let signed = signed_for(&net, dir.path(), service.clone())
+            .ok()
+            .expect("refresh existing grant");
+        assert_eq!(signed.pds, "https://owner.test");
+        assert_eq!(signed.access_token, "fresh");
+        let requests = http.requests.lock().unwrap();
+        assert_eq!(requests.len(), 1);
+        let body = std::str::from_utf8(requests[0].body.as_ref().unwrap()).unwrap();
+        assert!(body.contains("grant_type=refresh_token") && !body.contains("resource="));
+        let LoadResult::Present(mut current) = load_credential_file(dir.path(), &service) else {
+            panic!("stored grant");
+        };
+        assert!(current.resource.is_none());
+        assert_eq!(stored_pds(&current), Some("https://owner.test"));
+        current.extra.insert("renew_by".into(), 1.into());
+        save_credential_file(dir.path(), &service, &current).unwrap();
+        assert!(matches!(
+            signed_for(&net, dir.path(), service),
+            Err(Failure::SignedOut)
+        ));
     }
 
     #[test]

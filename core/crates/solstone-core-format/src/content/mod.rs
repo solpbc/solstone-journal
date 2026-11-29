@@ -354,6 +354,7 @@ pub enum AdmittedCategory {
     /// The picture shown for an entity. An option of entities, never content.
     ProfilePics,
     Screenshots,
+    Shared,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1761,10 +1762,11 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         segment: None,
     },
     FilePattern {
-        // Social memory: activities other people shared with this journal,
-        // and the bookkeeping for activities it shared. A received memory is
-        // someone else's account, so no talent, agent, search or dashboard
-        // reader is offered it.
+        // Social memory: experiences and activities other people shared with
+        // this journal, plus the bookkeeping for shares it sent. Excluded from
+        // the journal's own index, talents, and default readers; received
+        // records are surfaced only through explicit social-memory readers when
+        // separately admitted.
         pattern: "social/**",
         root: PatternRoot::Structural,
         format: FileFormat::NotContent,

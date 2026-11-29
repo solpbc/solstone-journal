@@ -1,0 +1,16 @@
+{
+  "description": "Shown when a sharing operation cannot be confirmed. Cli operation.",
+  "context": "Journal window. Shown when a sharing operation cannot be confirmed. Cli operation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "32345c7f86f0082584a9fcf3ef309db29240fb3642c99f96cc91788fd0442346",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

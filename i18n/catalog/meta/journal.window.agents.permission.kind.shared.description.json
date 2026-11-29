@@ -1,0 +1,16 @@
+{
+  "description": "Consent description for shared memories in the journal's agents view.",
+  "context": "Journal window, agents view. Consent description for shared memories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bec8508c18c274ee168bd059f6a3171157fd65d6b2982cf4997b193e5accc9c1",
+  "max_length": 107,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

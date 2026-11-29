@@ -76,11 +76,13 @@ pub fn experience_years(
 pub use facet_name::valid_facet;
 
 pub fn routes(journal_root: PathBuf, clock: Clock) -> Router {
+    #[cfg(feature = "social-memory-dev")]
+    let sharing = sharing::routes(journal_root.clone());
     let router = activities::routes(journal_root.clone(), clock.clone())
         .merge(curation::routes(journal_root.clone()))
         .merge(awareness::routes(journal_root, clock));
     #[cfg(feature = "social-memory-dev")]
-    let router = router.merge(sharing::routes());
+    let router = router.merge(sharing);
     router.layer(axum::middleware::from_fn(http::localize))
 }
 

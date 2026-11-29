@@ -53,7 +53,20 @@ impl From<SpaceError> for StoreError {
     }
 }
 
-fn write(path: &Path, value: &impl Serialize) -> Result<(), StoreError> {
+pub(crate) fn write(path: &Path, value: &impl Serialize) -> Result<(), StoreError> {
+    write_with_indent(path, value, Some(2))
+}
+
+#[cfg(feature = "dev-command")]
+pub(crate) fn write_compact(path: &Path, value: &impl Serialize) -> Result<(), StoreError> {
+    write_with_indent(path, value, None)
+}
+
+fn write_with_indent(
+    path: &Path,
+    value: &impl Serialize,
+    indent: Option<usize>,
+) -> Result<(), StoreError> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
             .map_err(|err| StoreError::Io(parent.to_path_buf(), err.to_string()))?;
@@ -63,14 +76,14 @@ fn write(path: &Path, value: &impl Serialize) -> Result<(), StoreError> {
         value,
         JsonWriteOptions {
             mode: Some(0o600),
-            indent: Some(2),
+            indent,
             sort_keys: true,
         },
     )
     .map_err(|err| StoreError::Io(path.to_path_buf(), err.to_string()))
 }
 
-fn read<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Option<T>, StoreError> {
+pub(crate) fn read<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Option<T>, StoreError> {
     match fs::read(path) {
         Ok(bytes) => serde_json::from_slice(&bytes)
             .map(Some)
@@ -117,7 +130,7 @@ fn save_shares(journal: &Path, shares: Vec<Share>) -> Result<(), StoreError> {
 
 /// A record key for a new share: a TID, the usual key for records written
 /// over time. It says nothing about the activity it names.
-fn new_rkey(now: Timestamp) -> String {
+pub(crate) fn new_rkey(now: Timestamp) -> String {
     const ALPHABET: &[u8] = b"234567abcdefghijklmnopqrstuvwxyz";
     let micros = now.as_microsecond().max(0) as u64;
     let mut random = [0u8; 2];

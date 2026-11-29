@@ -41,6 +41,8 @@ pub struct RigConfig {
     pub ca: PathBuf,
     /// The rig's identity directory, such as `https://plc.sm-rig.test`.
     pub plc: String,
+    #[serde(default)]
+    pub entryway: Option<String>,
     /// Where each request is logged, one line per hop.
     pub hop_log: PathBuf,
 }
@@ -179,6 +181,7 @@ mod tests {
             connect: "127.0.0.1:8443".parse().unwrap(),
             ca: PathBuf::from("/nonexistent"),
             plc: "https://plc.sm-rig.test".to_owned(),
+            entryway: None,
             hop_log: PathBuf::from("/nonexistent"),
         }
     }

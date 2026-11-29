@@ -221,6 +221,24 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
     {
         return Err(ToolError::InvalidInput);
     }
+    #[cfg(feature = "social-memory-dev")]
+    {
+        let shared_only = category == Some(AdmittedCategory::Shared)
+            || content_kinds
+                .as_ref()
+                .is_some_and(|kinds| kinds.len() == 1 && kinds.contains(&AdmittedCategory::Shared));
+        if shared_only
+            && (params.facet.is_some()
+                || params.person.is_some()
+                || params.place.is_some()
+                || params.activity.is_some()
+                || params.speaker.is_some()
+                || has_calendar_filter
+                || params.summary)
+        {
+            return Err(ToolError::InvalidInput);
+        }
+    }
     let day = normalize_day(params.day)?;
     let day_from = normalize_day(params.day_from)?;
     let day_to = normalize_day(params.day_to)?;

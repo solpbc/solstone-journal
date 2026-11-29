@@ -15,14 +15,29 @@
 //! published.
 
 #[cfg(feature = "dev-command")]
+mod archive;
+#[cfg(feature = "dev-command")]
 pub mod cli;
 pub mod credential;
 pub mod dns;
+pub mod experience;
+#[cfg(feature = "dev-command")]
+pub mod links;
+#[cfg(feature = "dev-command")]
+mod mac;
+#[cfg(feature = "dev-command")]
+mod photo;
+pub mod received;
 pub mod record;
+mod record_content;
 #[cfg(feature = "dev-command")]
 pub mod rig;
+#[cfg(feature = "dev-command")]
+pub mod shares;
 pub mod space;
 pub mod store;
+#[cfg(feature = "dev-command")]
+pub mod sync;
 
 /// The activity record's collection.
 pub const ACTIVITY_COLLECTION: &str = "app.solstone.memory.activity";
@@ -40,6 +55,18 @@ pub const SPACE_TYPE: &str = "app.solstone.memory.space";
 pub fn sign_in_scope() -> String {
     format!(
         "atproto space:*?collection={ACTIVITY_COLLECTION}&manage=create&manage=update&manage=delete space:*?authority=*&action=read"
+    )
+}
+
+/// The collections and space type used for sharing experiences.
+pub const EXPERIENCE_COLLECTION: &str = "app.solstone.memory.experience";
+pub const ABOUT_COLLECTION: &str = "app.solstone.memory.about";
+pub const EXPERIENCE_SPACE_TYPE: &str = "app.solstone.memory.shared";
+
+/// Permissions requested by the dashboard loopback client.
+pub fn experience_sign_in_scope() -> String {
+    format!(
+        "atproto space:*?collection={EXPERIENCE_COLLECTION}&collection={ABOUT_COLLECTION}&manage=create&manage=update&manage=delete space:*?authority=*&action=read space:*?authority=*&collection={EXPERIENCE_COLLECTION} blob:image/*"
     )
 }
 
@@ -62,6 +89,7 @@ mod tests {
         for path in [
             "social/received/0123abcd/3lb2abcdefg22.json",
             "social/received/0123abcd/space.json",
+            "social/received/0123abcd/writers/abcdef0123/3n2wamhgx6k2n.json",
             "social/sent/shares.json",
         ] {
             let spec = file_spec(path).expect("social paths are registered");

@@ -566,6 +566,7 @@ pub(crate) fn kind_reason(kind: AdmittedCategory) -> Reason {
         AdmittedCategory::Calendar => Reason::ReadCalendar,
         AdmittedCategory::Places => Reason::ReadPlaces,
         AdmittedCategory::Photos => Reason::ReadPhotos,
+        AdmittedCategory::Shared => Reason::ReadShared,
     }
 }
 
@@ -614,6 +615,12 @@ fn fetch_target_missing_kind(
                 .into_iter()
                 .flatten()
                 .find(|kind| !snapshot.categories.contains(kind))?
+        }
+        #[cfg(feature = "social-memory-dev")]
+        ReferenceTarget::SharedExperience { .. }
+            if !snapshot.categories.contains(&AdmittedCategory::Shared) =>
+        {
+            AdmittedCategory::Shared
         }
         ReferenceTarget::Activity(_) | ReferenceTarget::Experience(_)
             if !snapshot.categories.contains(&AdmittedCategory::Facets) =>
@@ -1188,6 +1195,47 @@ fn get_week(
 ) -> Result<Prepared, DispatchError> {
     let read = crate::tools::week::read_week(journal_root, &request, principal, snapshot)
         .map_err(DispatchError::Tool)?;
+    #[cfg(feature = "social-memory-dev")]
+    let read = {
+        let mut read = read;
+        let continued = matches!(
+            &request.query,
+            crate::tools::week::WeekQuery::Range {
+                cursor: Some(_),
+                ..
+            }
+        );
+        if snapshot.categories.contains(&AdmittedCategory::Shared)
+            && !continued
+            && read.value.get("shared_experiences").is_none()
+        {
+            let bounds = read.value.get("week").or_else(|| read.value.get("range"));
+            if let Some((start, end)) = bounds.and_then(|v| {
+                Some((
+                    v["start"].as_str()?.to_owned(),
+                    v["end"].as_str()?.to_owned(),
+                ))
+            }) {
+                let owner_week_present =
+                    read.value.get("days").is_some() || read.value.get("memories").is_some();
+                match crate::shared::add_week(
+                    journal_root,
+                    principal,
+                    snapshot,
+                    &mut read,
+                    &start,
+                    &end,
+                ) {
+                    Ok(()) => {}
+                    Err(_) if owner_week_present => {
+                        read.value["shared_experiences_unavailable"] = json!(true);
+                    }
+                    Err(err) => return Err(DispatchError::Tool(err)),
+                }
+            }
+        }
+        read
+    };
     // A said entry's uri and the already-literal preview snippets keep their bytes.
     Ok(Prepared::new(read.value, read.count, read.targets).served_as_is(&["uri", "snippet"]))
 }
@@ -1571,8 +1619,59 @@ fn execute_validated(
                 request,
             )
         }
-        ValidatedTool::Search(request) => search(journal_root, principal, snapshot, request),
+        ValidatedTool::Search(request) => {
+            #[cfg(feature = "social-memory-dev")]
+            match crate::shared::search(journal_root, principal, snapshot, &request) {
+                Ok(Some(page)) => {
+                    if page.exclusive {
+                        return Ok(Prepared::new(
+                            json!({"results": page.items, "next_cursor": page.next}),
+                            page.targets.len(),
+                            page.targets,
+                        ));
+                    }
+                    let mut result = match search(journal_root, principal, snapshot, request) {
+                        Ok(result) => result,
+                        Err(DispatchError::Tool(
+                            ToolError::IndexAbsent | ToolError::EmptyIndex,
+                        )) if !page.items.is_empty() => Prepared::new(
+                            json!({"results": [], "next_cursor": null, "degraded": true}),
+                            0,
+                            vec![],
+                        ),
+                        Err(err) => return Err(err),
+                    };
+                    if !page.items.is_empty() {
+                        result.value["shared_experiences"] = Value::Array(page.items);
+                        result.value["shared_next_cursor"] = json!(page.next);
+                        result.count += page.targets.len();
+                        result.targets.extend(page.targets);
+                        result.empty_note = None;
+                    }
+                    return Ok(result);
+                }
+                Ok(None) => {}
+                Err(err) => {
+                    if crate::shared::is_exclusive_search(snapshot, &request) {
+                        return Err(DispatchError::Tool(err));
+                    }
+                    let mut result = search(journal_root, principal, snapshot, request)?;
+                    result.value["shared_experiences_unavailable"] = json!(true);
+                    return Ok(result);
+                }
+            }
+            search(journal_root, principal, snapshot, request)
+        }
         ValidatedTool::Find(tool, request) => {
+            #[cfg(feature = "social-memory-dev")]
+            if request.category == Some(AdmittedCategory::Shared)
+                || request
+                    .content_kinds
+                    .as_ref()
+                    .is_some_and(|set| set.contains(&AdmittedCategory::Shared))
+            {
+                return Err(DispatchError::Tool(ToolError::InvalidInput));
+            }
             let mut found = search(journal_root, principal, snapshot, request)?;
             let rows_key = match tool {
                 crate::jsonrpc::ToolName::ListTranscripts => "transcripts",
@@ -4737,6 +4836,11 @@ fn fetch(
         ReferenceTarget::Activity(act_ref) => {
             fetch_activity(journal_root, principal, snapshot, &act_ref.into())
         }
+        #[cfg(feature = "social-memory-dev")]
+        ReferenceTarget::SharedExperience { id } => {
+            crate::shared::fetch(journal_root, snapshot, &id, &request.reference)
+                .map_err(DispatchError::Tool)
+        }
         ReferenceTarget::Experience(exp_ref) => {
             let Some((record, facet_title, admitted_dirs)) =
                 crate::experiences::live_experience_for_ref(journal_root, snapshot, &exp_ref)
@@ -7210,7 +7314,7 @@ fn snippet(value: &str) -> String {
     )
 }
 
-fn digest(value: &str) -> String {
+pub(crate) fn digest(value: &str) -> String {
     format!("{:x}", Sha256::digest(value.as_bytes()))
 }
 

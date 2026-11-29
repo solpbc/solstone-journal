@@ -152,6 +152,7 @@ pub struct ResolvedIdentity {
 pub struct DidDocument {
     pub id: String,
     pub also_known_as: Vec<String>,
+    pub kem: Option<String>,
     pub pds: Option<String>,
 }
 
@@ -176,6 +177,7 @@ impl DidDocument {
                     .collect()
             })
             .unwrap_or_default();
+        let pds_id = format!("{id}#atproto_pds");
         let pds = json
             .get("service")
             .and_then(Value::as_array)
@@ -183,13 +185,28 @@ impl DidDocument {
                 services.iter().find(|service| {
                     let id = service.get("id").and_then(Value::as_str).unwrap_or("");
                     let kind = service.get("type").and_then(Value::as_str).unwrap_or("");
-                    id.ends_with("#atproto_pds") && kind == "AtprotoPersonalDataServer"
+                    (id == "#atproto_pds" || id == pds_id) && kind == "AtprotoPersonalDataServer"
                 })
             })
             .and_then(|service| service.get("serviceEndpoint").and_then(Value::as_str))
             .filter(|endpoint| validate_https_url(endpoint).is_ok())
             .map(|endpoint| endpoint.trim_end_matches('/').to_owned());
+        let kem_id = format!("{id}#atproto_kem");
+        let mut keys = json
+            .get("verificationMethod")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|v| matches!(v["id"].as_str(), Some("#atproto_kem")) || v["id"] == kem_id);
+        let kem = keys
+            .next()
+            .filter(|key| {
+                key["controller"] == id && key["type"] == "Multikey" && keys.next().is_none()
+            })
+            .and_then(|key| key["publicKeyMultibase"].as_str())
+            .map(|key| format!("did:key:{key}"));
         Ok(Self {
+            kem,
             id,
             also_known_as,
             pds,
@@ -383,29 +400,48 @@ pub fn discover_auth_server(
 ) -> Result<AtprotoAuthServer, AtprotoClientError> {
     let (_, metadata) =
         discover_resource_and_auth_server(http, pds).map_err(AtprotoClientError::Discovery)?;
-    let par_endpoint = metadata
-        .pushed_authorization_request_endpoint
-        .clone()
-        .ok_or(AtprotoClientError::ServerUnsupported("PAR"))?;
-    if !metadata
-        .code_challenge_methods_supported
-        .iter()
-        .any(|m| m == "S256")
-    {
-        return Err(AtprotoClientError::ServerUnsupported("PKCE S256"));
+    AtprotoAuthServer::from_metadata(pds, metadata)
+}
+
+impl AtprotoAuthServer {
+    /// Discover the entryway directly when the account will be chosen there.
+    pub fn from_issuer(
+        http: &dyn OAuthHttpClient,
+        issuer: &str,
+    ) -> Result<Self, AtprotoClientError> {
+        let metadata = crate::discovery::discover_authorization_server(http, issuer)
+            .map_err(AtprotoClientError::Discovery)?;
+        Self::from_metadata(issuer, metadata)
     }
-    if !metadata
-        .dpop_signing_alg_values_supported
-        .iter()
-        .any(|alg| alg == "ES256")
-    {
-        return Err(AtprotoClientError::ServerUnsupported("ES256 DPoP"));
+
+    fn from_metadata(
+        pds: &str,
+        metadata: AuthorizationServerMetadata,
+    ) -> Result<Self, AtprotoClientError> {
+        let par_endpoint = metadata
+            .pushed_authorization_request_endpoint
+            .clone()
+            .ok_or(AtprotoClientError::ServerUnsupported("PAR"))?;
+        if !metadata
+            .code_challenge_methods_supported
+            .iter()
+            .any(|m| m == "S256")
+        {
+            return Err(AtprotoClientError::ServerUnsupported("PKCE S256"));
+        }
+        if !metadata
+            .dpop_signing_alg_values_supported
+            .iter()
+            .any(|alg| alg == "ES256")
+        {
+            return Err(AtprotoClientError::ServerUnsupported("ES256 DPoP"));
+        }
+        Ok(AtprotoAuthServer {
+            pds: pds.trim_end_matches('/').to_owned(),
+            metadata,
+            par_endpoint,
+        })
     }
-    Ok(AtprotoAuthServer {
-        pds: pds.trim_end_matches('/').to_owned(),
-        metadata,
-        par_endpoint,
-    })
 }
 
 /// One sign-in in flight, between the PAR and the callback.
@@ -574,8 +610,9 @@ pub fn complete_authorization(
     }
     let document = resolve_did_document(http, &did, plc_directory)?;
     let pds = document.pds.ok_or(AtprotoClientError::NoPds)?;
-    let server = discover_auth_server(http, &pds)?;
-    if server.metadata.issuer != pending.issuer {
+    let resource = crate::discovery::discover_protected_resource(http, &pds)
+        .map_err(AtprotoClientError::Discovery)?;
+    if !resource.authorization_servers.contains(&pending.issuer) {
         return Err(AtprotoClientError::SubjectServerMismatch);
     }
     Ok(AtprotoSession {
@@ -603,6 +640,8 @@ pub enum XrpcBody<'a> {
     Query(&'a [(&'a str, &'a str)]),
     /// A procedure: `POST` with this JSON input.
     Procedure(&'a Value),
+    /// A binary procedure such as uploading an image.
+    Bytes(&'a str, &'a [u8]),
 }
 
 /// Build `<pds>/xrpc/<nsid>` with query parameters in the given order.
@@ -636,6 +675,12 @@ pub fn xrpc_call(
             xrpc_url(service, nsid, params),
             None,
             Vec::new(),
+        ),
+        XrpcBody::Bytes(mime, bytes) => (
+            HttpMethod::Post,
+            xrpc_url(service, nsid, &[]),
+            Some(bytes.to_vec()),
+            vec![("Content-Type".to_owned(), mime.to_owned())],
         ),
         XrpcBody::Procedure(input) => (
             HttpMethod::Post,
@@ -989,6 +1034,59 @@ mod tests {
         assert!(form.contains("login_hint=alice.example.org"));
         assert!(form.contains("code_challenge_method=S256"));
         assert!(par.headers.iter().any(|(k, _)| k == "DPoP"));
+    }
+
+    #[test]
+    fn issuer_first_discovers_the_selected_accounts_host_and_checks_its_issuers() {
+        let issuer = "https://auth.example.com";
+        for trusted in [true, false] {
+            let mut routes = server_routes();
+            routes.remove(0);
+            routes.extend([
+                ("https://auth.example.com/oauth/par",201,json!({"request_uri":"urn:r","expires_in":60})),
+                ("https://auth.example.com/oauth/token",200,json!({"access_token":"a","token_type":"DPoP","scope":"atproto","sub":DID})),
+                ("https://plc.directory/did:plc:",200,did_doc("alice.example.org")),
+                ("https://pds.example.com/.well-known/oauth-protected-resource",200,json!({"resource":PDS,"authorization_servers":[if trusted {issuer} else {"https://other.test"}]})),
+            ]);
+            let http = RoutedHttp::new(routes);
+            let key = DpopKeyPair::generate().unwrap();
+            let server = AtprotoAuthServer::from_issuer(&http, issuer).unwrap();
+            let pending = begin_authorization(
+                &http,
+                &AuthorizationStart {
+                    server: &server,
+                    client_id: "http://localhost?x",
+                    redirect_uri: "http://127.0.0.1:61234/callback",
+                    scope: "atproto",
+                    login_hint: None,
+                    expected_did: None,
+                    dpop_key: &key,
+                    now_unix: 1_790_000_000,
+                },
+            )
+            .unwrap();
+            let result = complete_authorization(
+                &http,
+                &pending,
+                "code",
+                Some(issuer),
+                &key,
+                1_790_000_001,
+                DEFAULT_PLC_DIRECTORY,
+            );
+            if trusted {
+                assert_eq!(result.unwrap().pds, PDS);
+            } else {
+                assert_eq!(result, Err(AtprotoClientError::SubjectServerMismatch));
+            }
+            let requests = http.requests.lock().unwrap();
+            let par = requests.iter().find(|r| r.url.ends_with("/par")).unwrap();
+            assert!(
+                !std::str::from_utf8(par.body.as_ref().unwrap())
+                    .unwrap()
+                    .contains("login_hint")
+            );
+        }
     }
 
     #[test]

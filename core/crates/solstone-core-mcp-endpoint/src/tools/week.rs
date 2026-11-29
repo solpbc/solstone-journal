@@ -204,6 +204,51 @@ pub(crate) fn read_week(
     principal: DispatchPrincipal<'_>,
     snapshot: &ConnectionReadSnapshot,
 ) -> Result<WeekRead, ToolError> {
+    #[cfg(feature = "social-memory-dev")]
+    if snapshot.categories.contains(&AdmittedCategory::Shared) {
+        let owner_week_allowed = matches!(
+            snapshot.scope,
+            solstone_core_indexer_query::ConnectionScope::WholeJournal
+        ) && snapshot.categories.contains(&AdmittedCategory::Facets)
+            && snapshot.categories.contains(&AdmittedCategory::Transcripts);
+        if !owner_week_allowed {
+            if !request.include.is_empty() {
+                return Err(ToolError::InvalidInput);
+            }
+            let today = jiff::Timestamp::now()
+                .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
+                .date();
+            let (key, from, to) = match &request.query {
+                WeekQuery::Single(day) => {
+                    let sunday = sunday_of(match day.as_deref() {
+                        Some(day) => week_day(day).ok_or(ToolError::InvalidInput)?,
+                        None => today,
+                    });
+                    let end = sunday
+                        .checked_add(Span::new().days(6))
+                        .map_err(|_| ToolError::InvalidInput)?;
+                    (
+                        "week",
+                        solstone_core_time::day_key(sunday),
+                        solstone_core_time::day_key(end),
+                    )
+                }
+                WeekQuery::Range {
+                    day_from,
+                    day_to,
+                    cursor: None,
+                } => ("range", day_from.clone(), day_to.clone()),
+                WeekQuery::Range { .. } => return Err(ToolError::InvalidInput),
+            };
+            let mut read = WeekRead {
+                value: json!({key: {"start": from, "end": to}, "next_cursor": null}),
+                count: 0,
+                targets: vec![],
+            };
+            crate::shared::add_week(journal, principal, snapshot, &mut read, &from, &to)?;
+            return Ok(read);
+        }
+    }
     match &request.query {
         WeekQuery::Single(week) => {
             let sunday_date = if let Some(day) = week.as_deref() {

@@ -296,6 +296,29 @@ fn locked_modify_experiences<T>(
         &str,
     ) -> Result<(Vec<ExperienceRecord>, bool, T), ExperienceStoreError>,
 ) -> Result<T, ExperienceStoreError> {
+    locked_modify_experiences_inner(
+        root,
+        facet,
+        anchor_day,
+        create_if_missing,
+        allow_muted,
+        true,
+        modify,
+    )
+}
+
+fn locked_modify_experiences_inner<T>(
+    root: &Path,
+    facet: &str,
+    anchor_day: &str,
+    create_if_missing: bool,
+    allow_muted: bool,
+    wake_shares: bool,
+    modify: impl FnOnce(
+        Vec<ExperienceRecord>,
+        &str,
+    ) -> Result<(Vec<ExperienceRecord>, bool, T), ExperienceStoreError>,
+) -> Result<T, ExperienceStoreError> {
     let _facet_lock = crate::hold_facet_trust_lock(root)?;
     let expected_facet_id = observe_facet_write_identity(root, facet)?;
     if !allow_muted
@@ -338,6 +361,9 @@ fn locked_modify_experiences<T>(
     };
     if let Some(path) = written_path {
         publication::publish_saved(root, &path);
+        if wake_shares {
+            crate::wake_experience_shares(root);
+        }
     }
     Ok(result)
 }
@@ -404,6 +430,8 @@ pub fn write_experience_file(
     )
     .map_err(super::error::FacetWriteError::ContentWrite)?;
     publication::publish_saved(root, &path);
+    #[cfg(feature = "social-memory-dev")]
+    crate::wake_experience_shares(root);
     Ok(())
 }
 
@@ -1106,119 +1134,128 @@ pub fn update_experience_direct(
     now_iso: &str,
 ) -> Result<ExperienceRecord, ExperienceStoreError> {
     validate_exp_id(exp_id)?;
-    locked_modify_experiences(root, facet, anchor_day, false, true, |mut rows, _| {
-        let Some(existing) = rows.iter_mut().find(|row| row.id == exp_id) else {
-            return Err(ExperienceStoreError::MissingExperience {
-                facet: facet.to_owned(),
-                anchor_day: anchor_day.to_owned(),
-                id: exp_id.to_owned(),
-            });
-        };
-        let mut fields = Vec::new();
-        let mut before = Map::new();
-        let mut set = Map::new();
+    let wake_shares = patch.release_holds.is_empty();
+    locked_modify_experiences_inner(
+        root,
+        facet,
+        anchor_day,
+        false,
+        true,
+        wake_shares,
+        |mut rows, _| {
+            let Some(existing) = rows.iter_mut().find(|row| row.id == exp_id) else {
+                return Err(ExperienceStoreError::MissingExperience {
+                    facet: facet.to_owned(),
+                    anchor_day: anchor_day.to_owned(),
+                    id: exp_id.to_owned(),
+                });
+            };
+            let mut fields = Vec::new();
+            let mut before = Map::new();
+            let mut set = Map::new();
 
-        if let Some(title) = patch.title {
-            let trimmed = title.trim().to_owned();
-            before.insert("title".to_owned(), Value::String(existing.title.clone()));
-            set.insert("title".to_owned(), Value::String(trimmed.clone()));
-            existing.title = trimmed;
-            existing.owner_holds.title = true;
-            fields.push("title".to_owned());
-        }
-        if let Some(summary) = patch.summary {
-            let trimmed = summary.trim().to_owned();
-            before.insert(
-                "summary".to_owned(),
-                Value::String(existing.summary.clone()),
-            );
-            set.insert("summary".to_owned(), Value::String(trimmed.clone()));
-            existing.summary = trimmed;
-            existing.owner_holds.summary = true;
-            fields.push("summary".to_owned());
-        }
-        if let Some(locations) = patch.locations {
-            before.insert("locations".to_owned(), json!(existing.locations));
-            let clean: Vec<String> = locations
-                .into_iter()
-                .map(|v| v.trim().to_owned())
-                .filter(|v| !v.is_empty())
-                .collect();
-            set.insert("locations".to_owned(), json!(clean));
-            existing.locations = clean;
-            fields.push("locations".to_owned());
-        }
-        if let Some(new_moments) = patch.moments {
-            before.insert("moments".to_owned(), json!(existing.moments));
-            let prev_by_id: BTreeMap<String, ExperienceMoment> = existing
-                .moments
-                .iter()
-                .map(|m| (m.id.clone(), m.clone()))
-                .collect();
-            let new_ids: BTreeSet<String> = new_moments.iter().map(|m| m.id.clone()).collect();
-            // Drop holds for moments the owner deleted; stamp holds for added or edited moments.
-            existing
-                .owner_holds
-                .moment_ids
-                .retain(|mid| new_ids.contains(mid));
-            for moment in &new_moments {
-                let changed = prev_by_id.get(&moment.id).is_none_or(|prev| prev != moment);
-                if changed {
-                    existing.owner_holds.moment_ids.insert(moment.id.clone());
+            if let Some(title) = patch.title {
+                let trimmed = title.trim().to_owned();
+                before.insert("title".to_owned(), Value::String(existing.title.clone()));
+                set.insert("title".to_owned(), Value::String(trimmed.clone()));
+                existing.title = trimmed;
+                existing.owner_holds.title = true;
+                fields.push("title".to_owned());
+            }
+            if let Some(summary) = patch.summary {
+                let trimmed = summary.trim().to_owned();
+                before.insert(
+                    "summary".to_owned(),
+                    Value::String(existing.summary.clone()),
+                );
+                set.insert("summary".to_owned(), Value::String(trimmed.clone()));
+                existing.summary = trimmed;
+                existing.owner_holds.summary = true;
+                fields.push("summary".to_owned());
+            }
+            if let Some(locations) = patch.locations {
+                before.insert("locations".to_owned(), json!(existing.locations));
+                let clean: Vec<String> = locations
+                    .into_iter()
+                    .map(|v| v.trim().to_owned())
+                    .filter(|v| !v.is_empty())
+                    .collect();
+                set.insert("locations".to_owned(), json!(clean));
+                existing.locations = clean;
+                fields.push("locations".to_owned());
+            }
+            if let Some(new_moments) = patch.moments {
+                before.insert("moments".to_owned(), json!(existing.moments));
+                let prev_by_id: BTreeMap<String, ExperienceMoment> = existing
+                    .moments
+                    .iter()
+                    .map(|m| (m.id.clone(), m.clone()))
+                    .collect();
+                let new_ids: BTreeSet<String> = new_moments.iter().map(|m| m.id.clone()).collect();
+                // Drop holds for moments the owner deleted; stamp holds for added or edited moments.
+                existing
+                    .owner_holds
+                    .moment_ids
+                    .retain(|mid| new_ids.contains(mid));
+                for moment in &new_moments {
+                    let changed = prev_by_id.get(&moment.id).is_none_or(|prev| prev != moment);
+                    if changed {
+                        existing.owner_holds.moment_ids.insert(moment.id.clone());
+                    }
+                }
+                set.insert("moments".to_owned(), json!(new_moments));
+                existing.moments = new_moments;
+                fields.push("moments".to_owned());
+            }
+            for hold in &patch.release_holds {
+                match hold.as_str() {
+                    "title" => {
+                        existing.owner_holds.title = false;
+                        fields.push("release_hold:title".to_owned());
+                    }
+                    "summary" => {
+                        existing.owner_holds.summary = false;
+                        fields.push("release_hold:summary".to_owned());
+                    }
+                    "activities" => {
+                        existing.owner_holds.activities = false;
+                        fields.push("release_hold:activities".to_owned());
+                    }
+                    "moments" => {
+                        existing.owner_holds.moment_ids.clear();
+                        fields.push("release_hold:moments".to_owned());
+                    }
+                    other if other.starts_with("moment:") => {
+                        let mid = &other["moment:".len()..];
+                        existing.owner_holds.moment_ids.remove(mid);
+                        fields.push(format!("release_hold:{other}"));
+                    }
+                    _ => {}
                 }
             }
-            set.insert("moments".to_owned(), json!(new_moments));
-            existing.moments = new_moments;
-            fields.push("moments".to_owned());
-        }
-        for hold in &patch.release_holds {
-            match hold.as_str() {
-                "title" => {
-                    existing.owner_holds.title = false;
-                    fields.push("release_hold:title".to_owned());
-                }
-                "summary" => {
-                    existing.owner_holds.summary = false;
-                    fields.push("release_hold:summary".to_owned());
-                }
-                "activities" => {
-                    existing.owner_holds.activities = false;
-                    fields.push("release_hold:activities".to_owned());
-                }
-                "moments" => {
-                    existing.owner_holds.moment_ids.clear();
-                    fields.push("release_hold:moments".to_owned());
-                }
-                other if other.starts_with("moment:") => {
-                    let mid = &other["moment:".len()..];
-                    existing.owner_holds.moment_ids.remove(mid);
-                    fields.push(format!("release_hold:{other}"));
-                }
-                _ => {}
+            if fields.is_empty() {
+                let unchanged = existing.clone();
+                return Ok((rows, false, unchanged));
             }
-        }
-        if fields.is_empty() {
-            let unchanged = existing.clone();
-            return Ok((rows, false, unchanged));
-        }
-        let mut edit = Map::new();
-        edit.insert("timestamp".to_owned(), Value::String(now_iso.to_owned()));
-        edit.insert("actor".to_owned(), Value::String(actor.to_owned()));
-        edit.insert("fields".to_owned(), json!(fields));
-        if !before.is_empty() {
-            edit.insert(EDIT_BEFORE.to_owned(), Value::Object(before));
-        }
-        if !set.is_empty() {
-            edit.insert(EDIT_SET.to_owned(), Value::Object(set));
-        }
-        if let Some(note) = patch.note.filter(|v| !v.trim().is_empty()) {
-            edit.insert("note".to_owned(), Value::String(note));
-        }
-        existing.edits.push(Value::Object(edit));
-        existing.updated_at = Some(now_iso.to_owned());
-        let out = existing.clone();
-        Ok((rows, true, out))
-    })
+            let mut edit = Map::new();
+            edit.insert("timestamp".to_owned(), Value::String(now_iso.to_owned()));
+            edit.insert("actor".to_owned(), Value::String(actor.to_owned()));
+            edit.insert("fields".to_owned(), json!(fields));
+            if !before.is_empty() {
+                edit.insert(EDIT_BEFORE.to_owned(), Value::Object(before));
+            }
+            if !set.is_empty() {
+                edit.insert(EDIT_SET.to_owned(), Value::Object(set));
+            }
+            if let Some(note) = patch.note.filter(|v| !v.trim().is_empty()) {
+                edit.insert("note".to_owned(), Value::String(note));
+            }
+            existing.edits.push(Value::Object(edit));
+            existing.updated_at = Some(now_iso.to_owned());
+            let out = existing.clone();
+            Ok((rows, true, out))
+        },
+    )
 }
 
 /// Structural owner edit adding and/or removing constituent activities (supports cross-facet add).
@@ -1237,83 +1274,94 @@ pub fn mutate_experience_activities(
     normalize_activity_refs(facet, &mut mutation.add)?;
     normalize_activity_refs(facet, &mut mutation.remove)?;
 
-    locked_modify_experiences(root, facet, anchor_day, false, true, |mut rows, _| {
-        let Some(existing) = rows.iter_mut().find(|row| row.id == exp_id) else {
-            return Err(ExperienceStoreError::MissingExperience {
-                facet: facet.to_owned(),
-                anchor_day: anchor_day.to_owned(),
-                id: exp_id.to_owned(),
+    locked_modify_experiences_inner(
+        root,
+        facet,
+        anchor_day,
+        false,
+        true,
+        false,
+        |mut rows, _| {
+            let Some(existing) = rows.iter_mut().find(|row| row.id == exp_id) else {
+                return Err(ExperienceStoreError::MissingExperience {
+                    facet: facet.to_owned(),
+                    anchor_day: anchor_day.to_owned(),
+                    id: exp_id.to_owned(),
+                });
+            };
+            let pfacet = existing.primary_facet.clone();
+            let before_acts = existing.activities.clone();
+
+            let remove_keys: BTreeSet<(String, String, String, String)> = mutation
+                .remove
+                .iter()
+                .map(|act| owned_key(&pfacet, act))
+                .collect();
+            let mut next_acts = existing.activities.clone();
+            next_acts.retain(|act| !remove_keys.contains(&owned_key(&pfacet, act)));
+            for removed in &mutation.remove {
+                existing.owner_holds.add_excluded(&pfacet, removed.clone());
+            }
+            for added in &mutation.add {
+                existing.owner_holds.clear_excluded(&pfacet, added);
+                let key = owned_key(&pfacet, added);
+                if !next_acts.iter().any(|cur| owned_key(&pfacet, cur) == key) {
+                    next_acts.push(added.clone());
+                }
+            }
+            if next_acts.is_empty() {
+                return Err(ExperienceStoreError::EmptyActivities);
+            }
+            next_acts.sort();
+
+            let live_keys: BTreeSet<(String, String, String, String)> = next_acts
+                .iter()
+                .map(|act| owned_key(&pfacet, act))
+                .collect();
+
+            // Drop unheld moments whose backing activity_refs were ALL removed; prune removed refs.
+            let held_moment_ids = existing.owner_holds.moment_ids.clone();
+            existing.moments.retain_mut(|moment| {
+                let had_refs = !moment.activity_refs.is_empty();
+                moment
+                    .activity_refs
+                    .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
+                if had_refs
+                    && moment.activity_refs.is_empty()
+                    && !held_moment_ids.contains(&moment.id)
+                {
+                    return false;
+                }
+                true
             });
-        };
-        let pfacet = existing.primary_facet.clone();
-        let before_acts = existing.activities.clone();
 
-        let remove_keys: BTreeSet<(String, String, String, String)> = mutation
-            .remove
-            .iter()
-            .map(|act| owned_key(&pfacet, act))
-            .collect();
-        let mut next_acts = existing.activities.clone();
-        next_acts.retain(|act| !remove_keys.contains(&owned_key(&pfacet, act)));
-        for removed in &mutation.remove {
-            existing.owner_holds.add_excluded(&pfacet, removed.clone());
-        }
-        for added in &mutation.add {
-            existing.owner_holds.clear_excluded(&pfacet, added);
-            let key = owned_key(&pfacet, added);
-            if !next_acts.iter().any(|cur| owned_key(&pfacet, cur) == key) {
-                next_acts.push(added.clone());
+            existing.activities = next_acts;
+            existing.membership_source = MembershipSource::Owner;
+            existing.owner_holds.activities = true;
+            let (started_at, ended_at) =
+                compute_activities_span(root, &pfacet, &existing.activities);
+            existing.started_at = started_at;
+            existing.ended_at = ended_at;
+            existing.updated_at = Some(now_iso.to_owned());
+
+            let mut edit = Map::new();
+            edit.insert("timestamp".to_owned(), Value::String(now_iso.to_owned()));
+            edit.insert("actor".to_owned(), Value::String(actor.to_owned()));
+            edit.insert("fields".to_owned(), json!(["activities"]));
+            edit.insert(EDIT_BEFORE.to_owned(), json!({"activities": before_acts}));
+            edit.insert(
+                EDIT_SET.to_owned(),
+                json!({"activities": existing.activities}),
+            );
+            if let Some(note) = mutation.note.filter(|v| !v.trim().is_empty()) {
+                edit.insert("note".to_owned(), Value::String(note));
             }
-        }
-        if next_acts.is_empty() {
-            return Err(ExperienceStoreError::EmptyActivities);
-        }
-        next_acts.sort();
+            existing.edits.push(Value::Object(edit));
 
-        let live_keys: BTreeSet<(String, String, String, String)> = next_acts
-            .iter()
-            .map(|act| owned_key(&pfacet, act))
-            .collect();
-
-        // Drop unheld moments whose backing activity_refs were ALL removed; prune removed refs.
-        let held_moment_ids = existing.owner_holds.moment_ids.clone();
-        existing.moments.retain_mut(|moment| {
-            let had_refs = !moment.activity_refs.is_empty();
-            moment
-                .activity_refs
-                .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
-            if had_refs && moment.activity_refs.is_empty() && !held_moment_ids.contains(&moment.id)
-            {
-                return false;
-            }
-            true
-        });
-
-        existing.activities = next_acts;
-        existing.membership_source = MembershipSource::Owner;
-        existing.owner_holds.activities = true;
-        let (started_at, ended_at) = compute_activities_span(root, &pfacet, &existing.activities);
-        existing.started_at = started_at;
-        existing.ended_at = ended_at;
-        existing.updated_at = Some(now_iso.to_owned());
-
-        let mut edit = Map::new();
-        edit.insert("timestamp".to_owned(), Value::String(now_iso.to_owned()));
-        edit.insert("actor".to_owned(), Value::String(actor.to_owned()));
-        edit.insert("fields".to_owned(), json!(["activities"]));
-        edit.insert(EDIT_BEFORE.to_owned(), json!({"activities": before_acts}));
-        edit.insert(
-            EDIT_SET.to_owned(),
-            json!({"activities": existing.activities}),
-        );
-        if let Some(note) = mutation.note.filter(|v| !v.trim().is_empty()) {
-            edit.insert("note".to_owned(), Value::String(note));
-        }
-        existing.edits.push(Value::Object(edit));
-
-        let out = existing.clone();
-        Ok((rows, true, out))
-    })
+            let out = existing.clone();
+            Ok((rows, true, out))
+        },
+    )
 }
 
 /// Mute (`hidden = true`) or unmute (`hidden = false`) an Experience without hard-deleting it.
@@ -1409,8 +1457,14 @@ pub fn cascade_experiences_for_removed_segments(
                 continue;
             }
 
-            let (snaps, recomposes, retired, changed) =
-                locked_modify_experiences(root, &facet, &anchor_day, false, true, |rows, _| {
+            let (snaps, recomposes, retired, changed) = locked_modify_experiences_inner(
+                root,
+                &facet,
+                &anchor_day,
+                false,
+                true,
+                false,
+                |rows, _| {
                     let mut next = Vec::with_capacity(rows.len());
                     let mut snaps = Vec::new();
                     let mut recomposes = Vec::new();
@@ -1481,7 +1535,8 @@ pub fn cascade_experiences_for_removed_segments(
                         next.push(exp);
                     }
                     Ok((next, any_changed, (snaps, recomposes, retired, any_changed)))
-                })?;
+                },
+            )?;
             if changed {
                 result.snapshots.extend(snaps);
                 result.recompose.extend(recomposes);

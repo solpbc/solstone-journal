@@ -11,6 +11,7 @@ publish = false
 
 [dependencies]
 solstone-core-cli-copy.workspace = true
+solstone-core-callosum = { workspace = true, optional = true }
 solstone-core-removals.workspace = true
 caseless = "0.2.2"
 jiff.workspace = true
@@ -30,6 +31,7 @@ solstone-core-time.workspace = true
 solstone-core-trash.workspace = true
 
 [features]
+social-memory-dev = ["dep:solstone-core-callosum"]
 full-tests = []
 test-hooks = ["solstone-core-entity/test-hooks"]
 

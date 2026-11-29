@@ -697,14 +697,18 @@ pub(super) async fn update(
     match update_experience_direct(&root, &facet, &anchor_day, &exp_id, patch, &actor, &now_iso) {
         Ok(record) => {
             let asked = if released_any {
-                solstone_core_system::owner_ask::ask_experience_compose(
+                let ok = solstone_core_system::owner_ask::ask_experience_compose(
                     &root,
                     &record.primary_facet,
                     &record.anchor_day,
                     &record.id,
                     Some("owner_release_hold"),
                 )
-                .is_ok()
+                .is_ok();
+                if !ok {
+                    solstone_core_facets::wake_experience_shares(&root);
+                }
+                ok
             } else {
                 false
             };
@@ -773,6 +777,9 @@ pub(super) async fn mutate_activities(
                 Some("owner_activities"),
             )
             .is_ok();
+            if !asked {
+                solstone_core_facets::wake_experience_shares(&root);
+            }
             let hydrated = hydrate_experience(&root, record, Some(false));
             Json(json!({
                 "experience": hydrated,

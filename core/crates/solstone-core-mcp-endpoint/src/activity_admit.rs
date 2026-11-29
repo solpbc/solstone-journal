@@ -297,7 +297,7 @@ pub(crate) fn hex_encode(bytes: &[u8]) -> String {
     encoded
 }
 
-#[cfg(all(test, any(feature = "full-tests", feature = "test-hooks")))]
+#[cfg(all(test, feature = "full-tests"))]
 mod seam {
     use std::sync::{Condvar, Mutex};
     use std::thread::ThreadId;
@@ -396,15 +396,15 @@ mod seam {
     }
 }
 
-#[cfg(all(test, any(feature = "full-tests", feature = "test-hooks")))]
+#[cfg(all(test, feature = "full-tests"))]
 fn pause_activity_read_seam() {
     seam::pause();
 }
 
-#[cfg(not(all(test, any(feature = "full-tests", feature = "test-hooks"))))]
+#[cfg(not(all(test, feature = "full-tests")))]
 fn pause_activity_read_seam() {}
 
-#[cfg(all(test, any(feature = "full-tests", feature = "test-hooks")))]
+#[cfg(all(test, feature = "full-tests"))]
 pub(crate) use seam::{
     arm as arm_activity_read_seam, release as release_activity_read_seam,
     wait_until_entered as wait_until_activity_read_seamed,

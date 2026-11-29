@@ -14,15 +14,37 @@ workspace = true
 
 [features]
 # The development-build command and rehearsal rig. No shipped build enables it.
-dev-command = ["dep:rustls", "dep:solstone-core-cli-copy"]
+dev-command = [
+    "dep:blake3",
+    "dep:bs58",
+    "dep:hkdf",
+    "dep:hmac",
+    "dep:image",
+    "dep:p256",
+    "dep:rustls",
+    "dep:solstone-core-cli-copy",
+    "dep:solstone-core-system",
+    "dep:solstone-core-window-catalog",
+]
 
 [dependencies]
+image = { workspace = true, optional = true }
 jiff.workspace = true
+base64 = "0.22"
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"], optional = true }
+bs58 = { version = "0.5", optional = true }
+cid = "0.11"
+hkdf = { version = "0.12", optional = true }
+hmac = { workspace = true, optional = true }
+ipld-core = "0.4"
+p256 = { version = "0.14", default-features = false, features = ["arithmetic", "ecdh"], optional = true }
+serde_ipld_dagcbor = "0.6"
 ring.workspace = true
 rustls = { workspace = true, optional = true }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+solstone-core-window-catalog = { workspace = true, optional = true }
 solstone-core-cli-copy = { workspace = true, optional = true }
 solstone-core-dns.workspace = true
 solstone-core-facets.workspace = true
@@ -31,6 +53,8 @@ solstone-core-journal-config.workspace = true
 solstone-core-journal-io.workspace = true
 solstone-core-oauth.workspace = true
 solstone-core-time.workspace = true
+solstone-core-segment.workspace = true
+solstone-core-system = { workspace = true, optional = true }
 
 [dev-dependencies]
 tempfile = "3.24.0"

@@ -254,13 +254,14 @@
   }
 
   function stateRowHtml(share) {
-    const state = ['up_to_date', 'updating', 'waiting', 'signin'].includes(share.state) ? share.state : 'up_to_date';
+    const state = ['up_to_date', 'updating', 'waiting', 'signin'].includes(share.state) ? share.state : 'waiting';
     const label = { up_to_date: 'shared.state.ok', updating: 'shared.state.updating', waiting: 'shared.state.waiting', signin: 'shared.state.signin' }[state];
     const name = linkName(share.link_id);
     let body = '';
     if (state === 'updating') body = t('shared.state.updating.body', [['name', name]]);
     else if (state === 'waiting') body = t('shared.state.waiting.body');
     else if (state === 'signin') body = t('shared.state.signin.body');
+    else if (state === 'up_to_date' && share.omitted_photos > 0) body = t('receipt.photos.omitted', [['name', name], ['count', window.JournalI18n.cardinalQuantity(share.omitted_photos)]]);
     const tier = TIERS.includes(share.tier) ? share.tier : 'overview';
     const leftOut = Number(share.left_out) || 0;
     const meta = [t(`shared.tier.${tier}`)];
@@ -572,7 +573,7 @@
         const kept = !sheet.mask.people.has(p.entity_id);
         const first = String(p.name || '').split(/\s+/)[0];
         let note = '';
-        if (!kept) note = namedNoteHtml(sheet, first, [p.name, first]);
+        if (!kept) note = namedNoteHtml(sheet, first, [p.name, first, ...(p.aliases || [])]);
         else if (linkedPerson(p.name)) note = te('sheet.person.linked');
         return checkRow('people', p.entity_id, app.esc(p.name), note, kept);
       }).join('')}</div>`);
@@ -744,7 +745,15 @@
     } else {
       S.shares.delete(key);
     }
-    showToast(t(sheet.editing ? 'receipt.saved' : 'receipt.shared', [['name', name]]));
+    if (share && share.state === 'up_to_date' && share.omitted_photos > 0) {
+      showToast(t('receipt.photos.omitted', [['name', name], ['count', window.JournalI18n.cardinalQuantity(share.omitted_photos)]]));
+    } else if (share && share.state === 'up_to_date') {
+      showToast(t(sheet.editing ? 'receipt.saved' : 'receipt.shared', [['name', name]]));
+    } else if (share && share.state === 'updating') {
+      showToast(t('shared.state.updating.body', [['name', name]]));
+    } else {
+      showToast(t(share && share.state === 'signin' ? 'shared.state.signin.body' : 'shared.state.waiting.body'));
+    }
     S.sheet = null;
     renderOverlay();
     app.renderDetail();
@@ -989,7 +998,7 @@
     if (moments.length) {
       html += `<section class="exp-section"><h3 class="exp-section-heading">${te('heading.moments')}</h3><ol class="exp-moments-list">${moments.map((m) => `<li class="exp-moment">`
         + `<span class="exp-moment-time">${app.esc(timeOf(m.started_at))}</span><p class="exp-moment-text">${app.esc(m.summary || '')}</p>`
-        + ((m.media || []).length ? `<div class="exp-media-grid">${m.media.map((p) => `<div class="exp-media-card"><img class="exp-media-thumb" src="${app.esc(p.url)}" alt="${app.esc(p.alt || t('media.photo.alt'))}" loading="lazy"></div>`).join('')}</div>` : '')
+        + ((m.media || []).length ? `<div class="exp-media-grid">${m.media.map((p) => p.url ? `<div class="exp-media-card"><img class="exp-media-thumb" src="${app.esc(p.url)}" alt="${app.esc(p.alt || t('media.photo.alt'))}" loading="lazy"></div>` : `<span>${app.esc(p.alt || t('media.photo.alt'))}</span>`).join('')}</div>` : '')
         + `</li>`).join('')}</ol></section>`;
     }
     if (made.length) {

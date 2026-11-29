@@ -1373,6 +1373,11 @@ mod tests {
         assert_eq!(response.status, 200);
         assert_eq!(response.content_type, Some("text/html; charset=utf-8"));
         let body = body_text(&response);
+        assert_eq!(
+            body.contains(r#"name="category" value="shared">"#),
+            cfg!(feature = "social-memory-dev")
+        );
+        assert!(!body.contains(r#"value="shared" checked"#));
         assert_eq!(body.matches("name=\"pairing_code\"").count(), 1);
         assert!(body.contains("/authorize/assets/design.css"));
         assert!(body.contains("<meta name=\"viewport\""));

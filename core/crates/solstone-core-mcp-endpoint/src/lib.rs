@@ -93,6 +93,8 @@ mod segment_span;
 mod server;
 mod service_process;
 mod session;
+#[cfg(feature = "social-memory-dev")]
+mod shared;
 mod signals;
 mod sme_account;
 mod sme_account_replace;

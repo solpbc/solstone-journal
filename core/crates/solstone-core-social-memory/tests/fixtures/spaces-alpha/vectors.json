@@ -1,0 +1,127 @@
+{
+  "generatorVersion": "0.0.0-spaces-alpha-20261124235736",
+  "writerKem": {
+    "scalarHex": "0000000000000000000000000000000000000000000000000000000000000001",
+    "didKey": "did:key:zDnaepsL7AXenJkVYdkh5KuKsSU7Ykh7kyXaLLU7auN9FWSiZ"
+  },
+  "collection": "app.solstone.memory.experience",
+  "rkey": "3n2wb4k7m2c2a",
+  "repo": "did:plc:bbbbbbbbbbbbbbbbbbbbbbbb",
+  "space": "at:space/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.solstone.memory.shared/3n2wamhgx6k2n",
+  "listRepoOps": {
+    "response": {
+      "ops": [
+        {
+          "rev": "3n2wb4k7m2c2c",
+          "collection": "app.solstone.memory.experience",
+          "rkey": "3n2wb4k7m2c2a",
+          "cid": "bafyreibd2uvic2kdgzdkca7cgrfchv3sjgqcftrs54tog4o2neqc5dio7a",
+          "prev": null
+        },
+        {
+          "rev": "3n2wb4k7m2c2d",
+          "collection": "app.solstone.memory.experience",
+          "rkey": "3n2wb4k7m2c2b",
+          "cid": "bafyreibd2uvic2kdgzdkca7cgrfchv3sjgqcftrs54tog4o2neqc5dio7a",
+          "prev": null
+        },
+        {
+          "rev": "3n2wb4k7m2c2e",
+          "collection": "app.solstone.memory.experience",
+          "rkey": "3n2wb4k7m2c2a",
+          "cid": "bafyreidksm3vk26qa4dnsbnp6436u7wsb6tctnzsoewj5dvqiwwqtur5iu",
+          "prev": "bafyreibd2uvic2kdgzdkca7cgrfchv3sjgqcftrs54tog4o2neqc5dio7a",
+          "value": {
+            "$type": "app.solstone.memory.experience",
+            "startedAt": "2026-01-01T10:00:00Z",
+            "createdAt": "2026-01-01T11:00:00Z",
+            "title": "Winter garden walk"
+          }
+        },
+        {
+          "rev": "3n2wb4k7m2c2f",
+          "collection": "app.solstone.memory.experience",
+          "rkey": "3n2wb4k7m2c2b",
+          "cid": null,
+          "prev": "bafyreibd2uvic2kdgzdkca7cgrfchv3sjgqcftrs54tog4o2neqc5dio7a"
+        }
+      ],
+      "commit": {
+        "ver": 1,
+        "repo": "did:plc:bbbbbbbbbbbbbbbbbbbbbbbb",
+        "space": "at:space/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.solstone.memory.shared/3n2wamhgx6k2n",
+        "rev": "3n2wb4k7m2c2f",
+        "data": {
+          "$bytes": "0KSnmI8aiZicMTXn1+ie+Obn2nJ4Qoeh1UcucUpReNk"
+        }
+      }
+    },
+    "mac": {
+      "ephemeralScalarHex": "0000000000000000000000000000000000000000000000000000000000000002",
+      "ephemeralDidKey": "did:key:zDnaer52RTwabaBeMkKYYwZmEFqPabLW78cRK62iovMUQhFif",
+      "exporterHex": "185e6582a748f93f67723edc4d2dabe617bc5421a3363a17b25f3b32306fdd80",
+      "acceptSignature": "mac=(\"atproto-space-commit\";sf);keyid=\"did:key:zDnaer52RTwabaBeMkKYYwZmEFqPabLW78cRK62iovMUQhFif\";tag=\"atproto-space-commit\"",
+      "responseHeaders": {
+        "atproto-space-commit": "ver=1, repo=\"did:plc:bbbbbbbbbbbbbbbbbbbbbbbb\", space=\"at:space/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.solstone.memory.shared/3n2wamhgx6k2n\", rev=\"3n2wb4k7m2c2f\", data=:0KSnmI8aiZicMTXn1+ie+Obn2nJ4Qoeh1UcucUpReNk=:",
+        "signature-input": "mac=(\"atproto-space-commit\";sf);keyid=\"did:key:zDnaer52RTwabaBeMkKYYwZmEFqPabLW78cRK62iovMUQhFif\";tag=\"atproto-space-commit\"",
+        "signature": "mac=:8ZV8zQFEt68Vcn5sJWOx0MBBJWSRgUL9b4SZO2mPviU=:"
+      },
+      "equivalentHeaders": {
+        "atproto-space-commit": "ver=1,   repo=\"did:plc:bbbbbbbbbbbbbbbbbbbbbbbb\",   space=\"at:space/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.solstone.memory.shared/3n2wamhgx6k2n\",   rev=\"3n2wb4k7m2c2f\",   data=:0KSnmI8aiZicMTXn1+ie+Obn2nJ4Qoeh1UcucUpReNk=:",
+        "signature-input": "mac=(\"atproto-space-commit\";sf);keyid=\"did:key:zDnaer52RTwabaBeMkKYYwZmEFqPabLW78cRK62iovMUQhFif\";tag=\"atproto-space-commit\"",
+        "signature": "mac=:8ZV8zQFEt68Vcn5sJWOx0MBBJWSRgUL9b4SZO2mPviU=:"
+      }
+    },
+    "initialDigestHex": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+    "finalStateBase64": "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",
+    "finalDigestHex": "d0a4a7988f1a89989c3135e7d7e89ef8e6e7da72784287a1d5472e714a5178d9"
+  },
+  "getRecord": {
+    "response": {
+      "uri": "at:space/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.solstone.memory.shared/3n2wamhgx6k2n/did:plc:bbbbbbbbbbbbbbbbbbbbbbbb/app.solstone.memory.experience/3n2wb4k7m2c2a",
+      "cid": "bafyreidksm3vk26qa4dnsbnp6436u7wsb6tctnzsoewj5dvqiwwqtur5iu",
+      "value": {
+        "$type": "app.solstone.memory.experience",
+        "startedAt": "2026-01-01T10:00:00Z",
+        "createdAt": "2026-01-01T11:00:00Z",
+        "title": "Winter garden walk"
+      }
+    },
+    "recordCborHex": "a4652474797065781e6170702e736f6c73746f6e652e6d656d6f72792e657870657269656e6365657469746c657257696e7465722067617264656e2077616c6b6963726561746564417474323032362d30312d30315431313a30303a30305a6973746172746564417474323032362d30312d30315431303a30303a30305a",
+    "mac": {
+      "ephemeralScalarHex": "0000000000000000000000000000000000000000000000000000000000000003",
+      "ephemeralDidKey": "did:key:zDnaeWp1hEZZ97SCZmeqok6kPDWfzHWcvaE5zredZ6Qj1mzzX",
+      "exporterHex": "22a6027d8bc982326d9e316002f2fcf586d6e289ab72129fd5e0f21be9549336",
+      "acceptSignature": "mac=(\"atproto-space-record\";sf);keyid=\"did:key:zDnaeWp1hEZZ97SCZmeqok6kPDWfzHWcvaE5zredZ6Qj1mzzX\";tag=\"atproto-space-record\"",
+      "responseHeaders": {
+        "atproto-space-record": "uri=\"at:space/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.solstone.memory.shared/3n2wamhgx6k2n/did:plc:bbbbbbbbbbbbbbbbbbbbbbbb/app.solstone.memory.experience/3n2wb4k7m2c2a\", cid=\"bafyreidksm3vk26qa4dnsbnp6436u7wsb6tctnzsoewj5dvqiwwqtur5iu\"",
+        "signature-input": "mac=(\"atproto-space-record\";sf);keyid=\"did:key:zDnaeWp1hEZZ97SCZmeqok6kPDWfzHWcvaE5zredZ6Qj1mzzX\";tag=\"atproto-space-record\"",
+        "signature": "mac=:PMQoC8WhzrS4PhbLZwjeNqSRvWWFzaVArzVCR4qcmgo=:"
+      },
+      "equivalentHeaders": {
+        "atproto-space-record": "uri=\"at:space/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.solstone.memory.shared/3n2wamhgx6k2n/did:plc:bbbbbbbbbbbbbbbbbbbbbbbb/app.solstone.memory.experience/3n2wb4k7m2c2a\",   cid=\"bafyreidksm3vk26qa4dnsbnp6436u7wsb6tctnzsoewj5dvqiwwqtur5iu\"",
+        "signature-input": "mac=(\"atproto-space-record\";sf);keyid=\"did:key:zDnaeWp1hEZZ97SCZmeqok6kPDWfzHWcvaE5zredZ6Qj1mzzX\";tag=\"atproto-space-record\"",
+        "signature": "mac=:PMQoC8WhzrS4PhbLZwjeNqSRvWWFzaVArzVCR4qcmgo=:"
+      }
+    }
+  },
+  "getRepo": {
+    "starBase64": "KmwBANkBpmNyZXZtM24yd2I0azdtMmMyZmN2ZXIBZGRhdGFYINCkp5iPGomYnDE159fonvjm59pyeEKHodVHLnFKUXjZZHJlcG94IGRpZDpwbGM6YmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiZSR0eXBlcmF0cHJvdG8tc3BhY2UtcmVwb2VzcGFjZXhSYXQ6c3BhY2UvZGlkOnBsYzphYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEvYXBwLnNvbHN0b25lLm1lbW9yeS5zaGFyZWQvM24yd2FtaGd4NmsybgEsYXBwLnNvbHN0b25lLm1lbW9yeS5leHBlcmllbmNlLzNuMndiNGs3bTJjMmF+pGUkdHlwZXgeYXBwLnNvbHN0b25lLm1lbW9yeS5leHBlcmllbmNlZXRpdGxlcldpbnRlciBnYXJkZW4gd2Fsa2ljcmVhdGVkQXR0MjAyNi0wMS0wMVQxMTowMDowMFppc3RhcnRlZEF0dDIwMjYtMDEtMDFUMTA6MDA6MDBaAA==",
+    "mac": {
+      "ephemeralScalarHex": "0000000000000000000000000000000000000000000000000000000000000004",
+      "ephemeralDidKey": "did:key:zDnaeffSr8TvHcLYJk4ikoSvLmGx2FaCgXnHJaxiVYabCn2R7",
+      "exporterHex": "69ecd021cd165d8dc1a7877e37d2911fd9703fb62e6c5d17f883e5c3837c0584",
+      "acceptSignature": "mac=(\"atproto-space-commit\";sf);keyid=\"did:key:zDnaeffSr8TvHcLYJk4ikoSvLmGx2FaCgXnHJaxiVYabCn2R7\";tag=\"atproto-space-commit\"",
+      "responseHeaders": {
+        "atproto-space-commit": "ver=1, repo=\"did:plc:bbbbbbbbbbbbbbbbbbbbbbbb\", space=\"at:space/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.solstone.memory.shared/3n2wamhgx6k2n\", rev=\"3n2wb4k7m2c2f\", data=:0KSnmI8aiZicMTXn1+ie+Obn2nJ4Qoeh1UcucUpReNk=:",
+        "signature-input": "mac=(\"atproto-space-commit\";sf);keyid=\"did:key:zDnaeffSr8TvHcLYJk4ikoSvLmGx2FaCgXnHJaxiVYabCn2R7\";tag=\"atproto-space-commit\"",
+        "signature": "mac=:CIel9KJVatBQE6HP5/Ct43H+QDCSD+BaIaed/mmLFj8=:"
+      },
+      "equivalentHeaders": {
+        "atproto-space-commit": "ver=1,   repo=\"did:plc:bbbbbbbbbbbbbbbbbbbbbbbb\",   space=\"at:space/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.solstone.memory.shared/3n2wamhgx6k2n\",   rev=\"3n2wb4k7m2c2f\",   data=:0KSnmI8aiZicMTXn1+ie+Obn2nJ4Qoeh1UcucUpReNk=:",
+        "signature-input": "mac=(\"atproto-space-commit\";sf);keyid=\"did:key:zDnaeffSr8TvHcLYJk4ikoSvLmGx2FaCgXnHJaxiVYabCn2R7\";tag=\"atproto-space-commit\"",
+        "signature": "mac=:CIel9KJVatBQE6HP5/Ct43H+QDCSD+BaIaed/mmLFj8=:"
+      }
+    }
+  }
+}

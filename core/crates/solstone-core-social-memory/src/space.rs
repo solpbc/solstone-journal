@@ -34,6 +34,7 @@ const MAX_PAGES: usize = 50;
 pub enum SpaceError {
     Client(AtprotoClientError),
     Rejected { status: u16, error: Option<String> },
+    DelegationRejected { status: u16, error: Option<String> },
     Malformed(&'static str),
     BadSpaceRef,
     Key(CredentialKeyError),
@@ -47,6 +48,13 @@ impl fmt::Display for SpaceError {
             Self::Rejected { status, error } => match error {
                 Some(code) => write!(formatter, "host refused the call ({status}: {code})"),
                 None => write!(formatter, "host refused the call ({status})"),
+            },
+            Self::DelegationRejected { status, error } => match error {
+                Some(code) => write!(
+                    formatter,
+                    "account host refused delegation ({status}: {code})"
+                ),
+                None => write!(formatter, "account host refused delegation ({status})"),
             },
             Self::Malformed(what) => write!(formatter, "host returned a malformed {what}"),
             Self::BadSpaceRef => formatter.write_str("not a space reference"),
@@ -76,9 +84,8 @@ pub fn space_authority(space: &str) -> Result<&str, SpaceError> {
     match (parts.next(), parts.next(), parts.next(), parts.next()) {
         (Some(did), Some(space_type), Some(key), None)
             if solstone_core_oauth::atproto_client::is_atproto_did(did)
-                && space_type.contains('.')
-                && is_ref_part(space_type)
-                && is_ref_part(key) =>
+                && valid_nsid(space_type)
+                && valid_rkey(key) =>
         {
             Ok(did)
         }
@@ -86,10 +93,35 @@ pub fn space_authority(space: &str) -> Result<&str, SpaceError> {
     }
 }
 
-/// A space type or key: non-empty, in the characters NSIDs and record keys use.
-fn is_ref_part(part: &str) -> bool {
-    !part.is_empty()
-        && part
+pub(crate) fn valid_nsid(ns: &str) -> bool {
+    if ns.is_empty() || ns.len() > 317 {
+        return false;
+    }
+    let segments: Vec<&str> = ns.split('.').collect();
+    if segments.len() < 3 {
+        return false;
+    }
+    let Some((name, authority)) = segments.split_last() else {
+        return false;
+    };
+    authority.iter().enumerate().all(|(idx, seg)| {
+        !seg.is_empty()
+            && seg.len() <= 63
+            && !seg.starts_with('-')
+            && !seg.ends_with('-')
+            && (idx > 0 || !seg.as_bytes()[0].is_ascii_digit())
+            && seg.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+    }) && !name.is_empty()
+        && name.len() <= 63
+        && name.as_bytes()[0].is_ascii_alphabetic()
+        && name.bytes().all(|b| b.is_ascii_alphanumeric())
+}
+
+pub(crate) fn valid_rkey(key: &str) -> bool {
+    !key.is_empty()
+        && key.len() <= 512
+        && !matches!(key, "." | "..")
+        && key
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_' | b':' | b'~'))
 }
@@ -108,7 +140,7 @@ pub struct Session<'a> {
 }
 
 impl Session<'_> {
-    fn call(&self, nsid: &str, body: XrpcBody<'_>) -> Result<Value, SpaceError> {
+    pub(crate) fn call(&self, nsid: &str, body: XrpcBody<'_>) -> Result<Value, SpaceError> {
         let nonce = self.nonce.lock().ok().and_then(|held| held.clone());
         let (response, latest) = xrpc_call(
             self.http,
@@ -133,7 +165,10 @@ impl Session<'_> {
     }
 }
 
-fn json_body(response: &HttpResponse) -> Result<Value, SpaceError> {
+pub(crate) fn json_body(response: &HttpResponse) -> Result<Value, SpaceError> {
+    if response.status == 204 && response.body.is_empty() {
+        return Ok(Value::Null);
+    }
     if response.status != 200 {
         return Err(SpaceError::Rejected {
             status: response.status,
@@ -196,10 +231,20 @@ pub fn put_activity(
     rkey: &str,
     record: &Value,
 ) -> Result<WrittenRecord, SpaceError> {
+    put_record(session, space, ACTIVITY_COLLECTION, rkey, record)
+}
+
+pub(crate) fn put_record(
+    session: &Session<'_>,
+    space: &str,
+    collection: &str,
+    rkey: &str,
+    record: &Value,
+) -> Result<WrittenRecord, SpaceError> {
     let input = json!({
         "space": space,
         "repo": session.did,
-        "collection": ACTIVITY_COLLECTION,
+        "collection": collection,
         "rkey": rkey,
         "record": record,
     });
@@ -212,10 +257,19 @@ pub fn put_activity(
 
 /// Delete the activity record `rkey` from `space`.
 pub fn delete_activity(session: &Session<'_>, space: &str, rkey: &str) -> Result<(), SpaceError> {
+    delete_record(session, space, ACTIVITY_COLLECTION, rkey)
+}
+
+pub(crate) fn delete_record(
+    session: &Session<'_>,
+    space: &str,
+    collection: &str,
+    rkey: &str,
+) -> Result<(), SpaceError> {
     let input = json!({
         "space": space,
         "repo": session.did,
-        "collection": ACTIVITY_COLLECTION,
+        "collection": collection,
         "rkey": rkey,
     });
     session.call(
@@ -235,17 +289,28 @@ pub struct RemoteRecord {
     pub value: Value,
 }
 
-/// Read every activity record the space's authority has written in it, as a
-/// member of the space.
-pub fn list_shared_activities(
+pub(crate) struct SpaceAccess {
+    pub key: CredentialKey,
+    pub credential: String,
+    pub authority_pds: String,
+}
+
+pub(crate) fn authorize(
     session: &Session<'_>,
     space: &str,
     plc_directory: &str,
-) -> Result<Vec<RemoteRecord>, SpaceError> {
-    let token_output = session.call(
-        "com.atproto.space.getDelegationToken",
-        XrpcBody::Query(&[("space", space)]),
-    )?;
+) -> Result<SpaceAccess, SpaceError> {
+    let token_output = session
+        .call(
+            "com.atproto.space.getDelegationToken",
+            XrpcBody::Query(&[("space", space)]),
+        )
+        .map_err(|e| match e {
+            SpaceError::Rejected { status, error } => {
+                SpaceError::DelegationRejected { status, error }
+            }
+            other => other,
+        })?;
     let delegation_token = string_field(&token_output, "token")?;
 
     let authority = space_authority(space)?;
@@ -269,10 +334,27 @@ pub fn list_shared_activities(
         .send(&request)
         .map_err(|err| SpaceError::Client(AtprotoClientError::Fetch(err)))?;
     let credential = string_field(&json_body(&response)?, "credential")?;
-    let headers = key
-        .signed_headers(&credential, authority)
-        .map_err(SpaceError::Key)?;
+    Ok(SpaceAccess {
+        key,
+        credential,
+        authority_pds,
+    })
+}
 
+/// Read every activity record the space's authority has written in it, as a
+/// member of the space.
+pub fn list_shared_activities(
+    session: &Session<'_>,
+    space: &str,
+    plc_directory: &str,
+) -> Result<Vec<RemoteRecord>, SpaceError> {
+    let authority = space_authority(space)?;
+    let access = authorize(session, space, plc_directory)?;
+    let authority_pds = access.authority_pds;
+    let headers = access
+        .key
+        .signed_headers(&access.credential, authority)
+        .map_err(SpaceError::Key)?;
     let mut records = Vec::new();
     let mut cursor: Option<String> = None;
     for _ in 0..MAX_PAGES {

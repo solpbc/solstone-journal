@@ -31,6 +31,7 @@ pub enum Kind {
     Entities,
     ProfilePics,
     Screenshots,
+    Shared,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -90,6 +91,18 @@ impl PermissionCopy {
         }
     }
 }
+
+const SHARED_KIND: KindSpec = KindSpec {
+    kind: Kind::Shared,
+    stored_word: "shared",
+    permission: Some(AdmittedCategory::Shared),
+    query_alias: Some("Shared"),
+    permission_copy: Some(PermissionCopy::catalog(
+        "journal.window.agents.permission.kind.shared.label",
+        "journal.window.agents.permission.kind.shared.description",
+    )),
+    checked_by_default: false,
+};
 
 // Permission order is also the existing consent/default order.
 pub const KINDS: &[KindSpec] = &[
@@ -273,6 +286,8 @@ pub const KINDS: &[KindSpec] = &[
         )),
         checked_by_default: false,
     },
+    #[cfg(feature = "social-memory-dev")]
+    SHARED_KIND,
     KindSpec {
         kind: Kind::Video,
         stored_word: "video",
@@ -437,6 +452,9 @@ impl AdmittedCategory {
     }
 
     pub fn kind_spec(self) -> &'static KindSpec {
+        if self == Self::Shared {
+            return &SHARED_KIND;
+        }
         permission_kinds()
             .find(|spec| spec.permission == Some(self))
             .expect("every permission has a kind")
@@ -669,6 +687,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn shared_memories_are_opt_in_only_in_development_builds() {
+        let enabled = cfg!(feature = "social-memory-dev");
+        assert_eq!(permission_words().any(|word| word == "shared"), enabled);
+        assert_eq!(
+            AdmittedCategory::from_stored_word("shared").is_some(),
+            enabled
+        );
+        assert!(!default_permission_words().any(|word| word == "shared"));
+    }
+
+    #[test]
     fn dashboard_imports_use_the_registered_kind_and_only_the_selected_sources() {
         for (stream, name, permission, source) in [
             (
@@ -869,6 +898,8 @@ mod tests {
                 (Kind::Calendar, Some("calendar")),
                 (Kind::Places, Some("places")),
                 (Kind::Photos, Some("photos")),
+                #[cfg(feature = "social-memory-dev")]
+                (Kind::Shared, Some("shared")),
                 (Kind::Video, None),
             ]
         );

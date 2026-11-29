@@ -63,9 +63,9 @@ pub(crate) fn load_runtime(path: &Path) -> Result<ConfigLoad, ScheduleError> {
             Err("schedules config must be a JSON object".to_owned())
         }
     }) {
-        Ok(DurableRead::Present(Value::Object(raw))) => Ok(validate(raw)),
+        Ok(DurableRead::Present(Value::Object(raw))) => Ok(validate_runtime(path, Some(raw))),
         Ok(DurableRead::Present(_)) => unreachable!(),
-        Ok(DurableRead::Absent) => Ok(ConfigLoad::default()),
+        Ok(DurableRead::Absent) => Ok(validate_runtime(path, None)),
         Ok(DurableRead::SetAside(_)) => Ok(ConfigLoad {
             config: ScheduleConfig::default(),
             diagnostics: vec![diagnostic("malformed schedules config")],
@@ -75,6 +75,41 @@ pub(crate) fn load_runtime(path: &Path) -> Result<ConfigLoad, ScheduleError> {
             diagnostics: vec![diagnostic("unreadable schedules config")],
         }),
         Err(error) => Err(ScheduleError::Io(error.to_string())),
+    }
+}
+
+fn validate_runtime(_path: &Path, raw: Option<Map<String, Value>>) -> ConfigLoad {
+    #[cfg(feature = "social-memory-dev")]
+    let add_sharing = _path
+        .parent()
+        .and_then(Path::parent)
+        .is_some_and(|root| root.join("social/links.json").is_file())
+        && !raw
+            .as_ref()
+            .is_some_and(|map| map.contains_key("experience-sharing"));
+    let config = raw.map(validate).unwrap_or_default();
+    #[cfg(feature = "social-memory-dev")]
+    {
+        let mut config = config;
+        if add_sharing {
+            config.config.entries.insert(
+                "experience-sharing".into(),
+                ScheduleEntry {
+                    cmd: crate::partition::canonical_journal_command([
+                        "__social",
+                        "experience-sync",
+                    ]),
+                    every: "10m".into(),
+                    max_runtime: Some(Duration::from_secs(600)),
+                    registered_at_ms: None,
+                },
+            );
+        }
+        config
+    }
+    #[cfg(not(feature = "social-memory-dev"))]
+    {
+        config
     }
 }
 
@@ -581,6 +616,40 @@ pub fn configured_weekly_day_name(journal: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_schedule_preserves_defaults_without_links() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config/schedules.json");
+        std::fs::create_dir(dir.path().join("config")).unwrap();
+        assert_eq!(load_runtime(&path).unwrap(), ConfigLoad::default());
+    }
+
+    #[cfg(feature = "social-memory-dev")]
+    #[test]
+    fn sharing_schedule_follows_links_and_respects_an_explicit_disable() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config/schedules.json");
+        std::fs::create_dir(dir.path().join("config")).unwrap();
+        std::fs::create_dir(dir.path().join("social")).unwrap();
+        std::fs::write(dir.path().join("social/links.json"), "[]").unwrap();
+        let config = load_runtime(&path).unwrap().config;
+        let entry = &config.entries["experience-sharing"];
+        assert_eq!(entry.every, "10m");
+        assert_eq!(
+            entry.cmd,
+            crate::partition::canonical_journal_command(["__social", "experience-sync"])
+        );
+        assert_eq!(config.daily_time, None);
+        std::fs::write(&path, r#"{"experience-sharing":{"enabled":false}}"#).unwrap();
+        assert!(
+            !load_runtime(&path)
+                .unwrap()
+                .config
+                .entries
+                .contains_key("experience-sharing")
+        );
+    }
 
     #[test]
     fn set_metadata_updates_only_reserved_values_through_the_locked_door() {

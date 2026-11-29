@@ -9,6 +9,9 @@ publish = false
 [lints]
 workspace = true
 
+[features]
+social-memory-dev = []
+
 [dependencies]
 solstone-core-cli-copy.workspace = true
 solstone-core-window-catalog.workspace = true

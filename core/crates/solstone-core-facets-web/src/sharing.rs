@@ -2,69 +2,498 @@
 // Copyright (c) 2026 sol pbc
 
 //! The experiences sharing screens' routes, in development builds only.
-//!
-//! The screens' script, and every endpoint they call. Nothing behind sharing
-//! is built yet, so each endpoint answers `501` with `{"built": false}` and
-//! the screens say so plainly. The real handlers replace these, keeping each
-//! path and shape.
-
+use axum::extract::{Path, Query};
+use axum::routing::{delete, post, put};
 use axum::{
     Json, Router,
     http::StatusCode,
     response::{IntoResponse, Response},
-    routing::{MethodRouter, get},
+    routing::get,
 };
-use serde_json::json;
+use serde::Deserialize;
+use serde_json::{Value, json};
+use solstone_core_social_memory::{
+    experience::Mask,
+    links::{self, Error, Link},
+    shares::{self, Address},
+};
+use std::path::{Path as FsPath, PathBuf};
 
 const API: &str = "/app/experiences/api/social";
 
-/// Every path the sharing screens call, with the methods each one answers.
-pub(crate) const ENDPOINTS: &[(&str, &[&str])] = &[
-    ("/status", &["GET"]),
-    ("/signin", &["POST"]),
-    ("/signout", &["POST"]),
-    ("/links", &["GET"]),
-    ("/links/person", &["POST"]),
-    ("/links/group", &["POST"]),
-    ("/links/{id}", &["DELETE"]),
-    ("/links/{id}/members", &["POST"]),
-    ("/links/{id}/members/{handle}", &["DELETE"]),
-    ("/links/{id}/leave", &["POST"]),
-    ("/experience/{anchor_day}/{exp_id}/shares", &["GET"]),
-    (
-        "/experience/{anchor_day}/{exp_id}/shares/{link_id}",
-        &["PUT", "DELETE"],
-    ),
-    ("/received", &["GET"]),
-    ("/received/{id}/hide", &["POST"]),
-    ("/received/{id}/unhide", &["POST"]),
-];
+use axum::extract::State;
+use solstone_core_social_memory::cli::DashboardAccount;
 
-pub(crate) fn routes() -> Router {
-    let mut router = Router::new().route(
+#[derive(serde::Deserialize)]
+struct SignIn {
+    handle: Option<String>,
+}
+
+#[derive(Clone, Copy)]
+struct SharingError(&'static str);
+
+fn error_response(status: StatusCode, message: &'static str) -> Response {
+    use solstone_core_convey_http::window_catalog::{ENGLISH, text};
+    let mut response = (status, Json(json!({"error":text(ENGLISH,message)}))).into_response();
+    response.extensions_mut().insert(SharingError(message));
+    response
+}
+
+async fn localize(request: axum::extract::Request, next: axum::middleware::Next) -> Response {
+    use solstone_core_convey_http::{
+        coalesce::ResponseLocale,
+        window_catalog::{ENGLISH, text},
+    };
+    let locale = request
+        .extensions()
+        .get::<ResponseLocale>()
+        .map_or(ENGLISH, |l| l.0);
+    if matches!(
+        *request.method(),
+        axum::http::Method::POST | axum::http::Method::PUT | axum::http::Method::DELETE
+    ) && request
+        .headers()
+        .get(crate::activities::ACTOR_HEADER)
+        .and_then(|v| v.to_str().ok())
+        != Some(crate::activities::ACTOR_OWNER)
+    {
+        return (
+            StatusCode::FORBIDDEN,
+            Json(json!({"error": text(locale, "journal.window.facets.experiences.error.finish.request")})),
+        )
+            .into_response();
+    }
+    let mut response = next.run(request).await;
+    if let Some(message) = response.extensions_mut().remove::<SharingError>() {
+        if locale != ENGLISH {
+            return (
+                response.status(),
+                Json(json!({"error":text(locale,message.0)})),
+            )
+                .into_response();
+        }
+    } else if matches!(
+        response.status(),
+        StatusCode::BAD_REQUEST
+            | StatusCode::UNPROCESSABLE_ENTITY
+            | StatusCode::UNSUPPORTED_MEDIA_TYPE
+    ) {
+        return (response.status(),Json(json!({"error":text(locale,"journal.window.facets.experiences.error.finish.request")}))).into_response();
+    }
+    response
+}
+
+async fn status(State(account): State<DashboardAccount>) -> Response {
+    run(move || account.status()).await
+}
+
+async fn signin(State(account): State<DashboardAccount>, Json(body): Json<SignIn>) -> Response {
+    run(move || {
+        account
+            .begin(body.handle.as_deref())
+            .map(|url| json!({"authorize_url": url}))
+    })
+    .await
+}
+
+async fn signout(State(account): State<DashboardAccount>) -> Response {
+    run(move || account.sign_out().map(|()| json!({"ok": true}))).await
+}
+
+pub(crate) fn routes(journal: std::path::PathBuf) -> Router {
+    let router = Router::new().route(
         "/app/experiences/static/sharing.js",
         get(|| async { crate::assets::experiences_sharing_js() }),
     );
-    for (path, methods) in ENDPOINTS {
-        router = router.route(&format!("{API}{path}"), not_built_for(methods));
+    let accounts = Router::new()
+        .route("/status", get(status))
+        .route("/signin", axum::routing::post(signin))
+        .route("/signout", axum::routing::post(signout))
+        .with_state(DashboardAccount::new(journal.clone()));
+    let sharing = Router::new()
+        .route("/links", get(all_links))
+        .route("/links/join", post(join))
+        .route("/received", get(received_items))
+        .route("/received/{id}/hide", post(hide))
+        .route("/received/{id}/unhide", post(unhide))
+        .route("/received/{id}/media/{cid}", get(media))
+        .route("/links/person", post(person))
+        .route("/links/group", post(group))
+        .route("/links/{id}", delete(close))
+        .route("/links/{id}/leave", post(leave))
+        .route("/links/{id}/members", post(add_members))
+        .route("/links/{id}/members/{handle}", delete(remove_member))
+        .route("/experience/{day}/{exp}/shares", get(all_shares))
+        .route(
+            "/experience/{day}/{exp}/shares/{link}",
+            put(put_share).delete(delete_share),
+        )
+        .with_state(journal);
+    router.nest(
+        API,
+        accounts
+            .merge(sharing)
+            .layer(axum::middleware::from_fn(localize)),
+    )
+}
+
+async fn run(f: impl FnOnce() -> Result<Value, Error> + Send + 'static) -> Response {
+    match tokio::task::spawn_blocking(f).await {
+        Ok(Ok(body)) => Json(body).into_response(),
+        Ok(Err(Error(code, message))) => error_response(
+            StatusCode::from_u16(code).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR),
+            message,
+        ),
+        Err(_) => error_response(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "journal.window.facets.experiences.error.finish.request",
+        ),
     }
-    router
 }
 
-fn not_built_for(methods: &[&str]) -> MethodRouter {
-    methods
-        .iter()
-        .fold(MethodRouter::new(), |route, method| match *method {
-            "GET" => route.get(not_built),
-            "POST" => route.post(not_built),
-            "PUT" => route.put(not_built),
-            "DELETE" => route.delete(not_built),
-            other => unreachable!("sharing endpoint method {other}"),
-        })
+#[derive(Deserialize)]
+struct Person {
+    handle: String,
+    share_back: bool,
+}
+#[derive(Deserialize)]
+struct Group {
+    name: String,
+    handles: Vec<String>,
+}
+#[derive(Deserialize)]
+struct Handles {
+    handles: Vec<String>,
+}
+#[derive(Deserialize)]
+struct Selection {
+    tier: String,
+    mask: Mask,
+}
+#[derive(Deserialize)]
+struct Facet {
+    facet: String,
 }
 
-async fn not_built() -> Response {
-    (StatusCode::NOT_IMPLEMENTED, Json(json!({ "built": false }))).into_response()
+#[derive(Default)]
+struct Counts {
+    sent: std::collections::BTreeMap<String, usize>,
+    received: std::collections::BTreeMap<String, usize>,
+}
+
+impl Counts {
+    fn load(root: &FsPath) -> Result<Self, Error> {
+        let mut counts = Self::default();
+        for s in shares::list(root)? {
+            if s.is_live_sent() {
+                *counts.sent.entry(s.link_id).or_default() += 1;
+            }
+        }
+        let visibility = received::Visibility::load(root).map_err(receive_error)?;
+        for i in received::list(root).map_err(receive_error)? {
+            if !i.hidden && visibility.allows(&i) {
+                *counts.received.entry(i.link_id).or_default() += 1;
+            }
+        }
+        Ok(counts)
+    }
+
+    fn view(&self, link: &Link) -> Value {
+        json!({"id":link.id,"kind":link.kind,"name":link.name,"handle":link.handle,"role":link.role,
+            "members":link.members,"invited_at":link.invited_at,
+            "sent":self.sent.get(&link.id).copied().unwrap_or_default(),
+            "received":self.received.get(&link.id).copied().unwrap_or_default()})
+    }
+}
+
+fn view(root: &FsPath, l: &Link) -> Result<Value, Error> {
+    Ok(Counts::load(root)?.view(l))
+}
+fn created(root: &FsPath, l: Link) -> Result<Value, Error> {
+    Ok(
+        json!({"link":view(root,&l)?,"invite":{"space_ref":l.space,"url":format!("https://solstone.app/join#{}",l.space)}}),
+    )
+}
+
+async fn all_links(State(root): State<PathBuf>) -> Response {
+    run(move || {
+        let counts = Counts::load(&root)?;
+        let links = links::list(&root)?
+            .iter()
+            .filter(|l| !l.pending)
+            .map(|l| counts.view(l))
+            .collect::<Vec<_>>();
+        Ok(json!({"links":links}))
+    })
+    .await
+}
+async fn person(State(root): State<PathBuf>, Json(p): Json<Person>) -> Response {
+    run(move || {
+        created(
+            &root,
+            links::create(&root, None, &[p.handle], p.share_back)?,
+        )
+    })
+    .await
+}
+async fn group(State(root): State<PathBuf>, Json(g): Json<Group>) -> Response {
+    run(move || {
+        created(
+            &root,
+            links::create(&root, Some(&g.name), &g.handles, true)?,
+        )
+    })
+    .await
+}
+async fn add_members(
+    State(root): State<PathBuf>,
+    Path(id): Path<String>,
+    Json(p): Json<Handles>,
+) -> Response {
+    run(move || Ok(json!({"link":view(&root,&links::edit_members(&root,&id,&p.handles,false)?)?})))
+        .await
+}
+async fn remove_member(
+    State(root): State<PathBuf>,
+    Path((id, handle)): Path<(String, String)>,
+) -> Response {
+    run(move || Ok(json!({"link":view(&root,&links::edit_members(&root,&id,&[handle],true)?)?})))
+        .await
+}
+async fn close(State(root): State<PathBuf>, Path(id): Path<String>) -> Response {
+    run(move || links::close(&root, &id, false).map(|()| json!({"ok":true}))).await
+}
+async fn leave(State(root): State<PathBuf>, Path(id): Path<String>) -> Response {
+    run(move || links::close(&root, &id, true).map(|()| json!({"ok":true}))).await
+}
+async fn all_shares(
+    State(root): State<PathBuf>,
+    Path((anchor_day, exp_id)): Path<(String, String)>,
+    Query(q): Query<Facet>,
+) -> Response {
+    run(move || {
+        let address = Address {
+            facet: q.facet,
+            anchor_day,
+            exp_id,
+        };
+        Ok(json!({"shares":shares::views(&root,&address)?}))
+    })
+    .await
+}
+async fn put_share(
+    State(root): State<PathBuf>,
+    Path((anchor_day, exp_id, id)): Path<(String, String, String)>,
+    Query(q): Query<Facet>,
+    Json(choice): Json<Selection>,
+) -> Response {
+    run(move||Ok(json!({"share":shares::put(&root,Address{facet:q.facet,anchor_day,exp_id},&id,&choice.tier,choice.mask)?}))).await
+}
+async fn delete_share(
+    State(root): State<PathBuf>,
+    Path((anchor_day, exp_id, id)): Path<(String, String, String)>,
+    Query(q): Query<Facet>,
+) -> Response {
+    run(move || {
+        shares::delete(
+            &root,
+            &Address {
+                facet: q.facet,
+                anchor_day,
+                exp_id,
+            },
+            &id,
+        )
+        .map(|()| json!({"ok":true}))
+    })
+    .await
+}
+
+#[derive(Deserialize)]
+struct Join {
+    space_ref: String,
+}
+#[derive(Deserialize)]
+struct Page {
+    limit: Option<usize>,
+    before: Option<String>,
+}
+
+use solstone_core_social_memory::{
+    received::{self, ReceivedExperience},
+    sync,
+};
+
+async fn join(State(root): State<PathBuf>, Json(body): Json<Join>) -> Response {
+    run(move || Ok(json!({"link":view(&root,&sync::join(&root,&body.space_ref)?)?}))).await
+}
+
+fn receive_error(_: std::io::Error) -> Error {
+    Error(
+        500,
+        "journal.window.facets.experiences.error.read.received.memories",
+    )
+}
+
+fn clock_fields(record: &Value) -> Value {
+    json!({"started_at":record["startedAt"],"ended_at":record["endedAt"],"summary":record["summary"],"title":record["title"]})
+}
+
+fn received_view(root: &FsPath, item: &ReceivedExperience, link: &Link) -> Value {
+    let v = &item.record;
+    let mut out = clock_fields(v);
+    let id = item.id();
+    out["id"] = id.clone().into();
+    out["link_id"] = item.link_id.clone().into();
+    out["by"] = json!({"name":item.author.name.as_deref().unwrap_or(&item.author.handle),"handle":item.author.handle});
+    if link.kind == "group" {
+        out["group"] = link.name.clone().into();
+    }
+    out["timezone"] = v["timezone"].clone();
+    out["moments"] = json!(
+        v["moments"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|m| {
+                let mut moment = clock_fields(m);
+                moment["media"] = json!(
+                    m["media"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter(|m| m["$type"] == "app.solstone.memory.defs#image")
+                        .map(|image| {
+                            let url = image["blob"]["ref"]["$link"].as_str().and_then(|cid| {
+                                sync::blob_path(&item.space, cid)
+                                    .filter(|p| root.join(p).is_file())
+                                    .map(|_| format!("{API}/received/{id}/media/{cid}"))
+                            });
+                            json!({"alt":image["alt"],"url":url})
+                        })
+                        .collect::<Vec<_>>()
+                );
+                moment
+            })
+            .collect::<Vec<_>>()
+    );
+    out["made_from"] = json!(
+        v["activities"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|a| {
+                let mut activity = clock_fields(a);
+                activity["segments"] = json!(
+                    a["segments"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .map(clock_fields)
+                        .collect::<Vec<_>>()
+                );
+                activity
+            })
+            .collect::<Vec<_>>()
+    );
+    out
+}
+
+async fn received_items(State(root): State<PathBuf>, Query(page): Query<Page>) -> Response {
+    run(move||{
+        let links=links::list(&root)?;
+        let mut items=received::list(&root).map_err(receive_error)?;
+        let visibility=received::Visibility::load(&root).map_err(receive_error)?;
+        items.retain(|i|!i.hidden && visibility.allows(i));
+        items.sort_by_cached_key(|i|std::cmp::Reverse((i.record["startedAt"].as_str().and_then(|s|s.parse::<jiff::Timestamp>().ok()),i.id())));
+        let start = match page.before.as_deref().filter(|s| !s.is_empty()) {
+            Some(id) => items
+                .iter()
+                .position(|i| i.id() == id)
+                .map(|n| n + 1)
+                .ok_or(Error(
+                    400,
+                    "journal.window.facets.experiences.error.page.shared.memories.no.longer.available",
+                ))?,
+            None => 0,
+        };
+        let rows=items.iter().skip(start).take(page.limit.unwrap_or(30).clamp(1,100)).filter_map(|i|links.iter().find(|l|l.id==i.link_id)
+            .map(|link|received_view(&root,i,link))).collect::<Vec<_>>();
+        Ok(json!({"items":rows,"access_lost":links.iter().filter(|l|l.access_lost).map(|l|&l.id).collect::<Vec<_>>()}))
+    }).await
+}
+
+async fn hide(State(root): State<PathBuf>, Path(id): Path<String>) -> Response {
+    visibility(root, id, true).await
+}
+async fn unhide(State(root): State<PathBuf>, Path(id): Path<String>) -> Response {
+    visibility(root, id, false).await
+}
+async fn visibility(root: PathBuf, id: String, hidden: bool) -> Response {
+    run(move || {
+        let found = match received::load(&root, &id) {
+            Ok(Some(_)) => true,
+            Ok(None) => false,
+            Err(err) if err.kind() == std::io::ErrorKind::InvalidData => false,
+            Err(err) => return Err(receive_error(err)),
+        };
+        if !found {
+            return Err(Error(
+                404,
+                "journal.window.facets.experiences.error.find.shared.memory",
+            ));
+        }
+        received::set_hidden(&root, &id, hidden).map_err(receive_error)?;
+        Ok(json!({"ok":true}))
+    })
+    .await
+}
+async fn media(State(root): State<PathBuf>, Path((id, cid)): Path<(String, String)>) -> Response {
+    let result = tokio::task::spawn_blocking(move || {
+        let item = received::load(&root, &id).ok()??;
+        if item.hidden
+            || !received::Visibility::load(&root).ok()?.allows(&item)
+            || !sync::images(&item.record).any(|m| m["blob"]["ref"]["$link"] == cid)
+        {
+            return None;
+        }
+        let path = sync::blob_path(&item.space, &cid)?;
+        let handle = solstone_core_journal_io::JournalRoot::open(&root).ok()?;
+        let bytes = solstone_core_journal_io::read_relative_file_bounded(&handle, &path, 5_000_000)
+            .ok()??
+            .bytes;
+        if !sync::matches_blob(&cid, &bytes) {
+            return None;
+        }
+        let mime = if bytes.starts_with(&[0xff, 0xd8, 0xff]) {
+            "image/jpeg"
+        } else if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+            "image/png"
+        } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
+            "image/webp"
+        } else {
+            return None;
+        };
+        Some(
+            (
+                [
+                    ("content-type", mime),
+                    ("content-security-policy", "default-src 'none'; sandbox"),
+                    ("x-content-type-options", "nosniff"),
+                    ("cache-control", "private, no-store"),
+                ],
+                bytes,
+            )
+                .into_response(),
+        )
+    })
+    .await;
+    result.ok().flatten().unwrap_or_else(|| {
+        error_response(
+            StatusCode::NOT_FOUND,
+            "journal.window.facets.experiences.error.photo.available",
+        )
+    })
 }
 
 #[cfg(test)]
@@ -110,29 +539,94 @@ mod tests {
         (status, content_type, body)
     }
 
-    fn concrete(path: &str) -> String {
-        path.replace("{anchor_day}", "20260304")
-            .replace("{exp_id}", "exp_20260304_a1b2c3d4")
-            .replace("{link_id}", "link1")
-            .replace("{handle}", "someone.example")
-            .replace("{id}", "item1")
+    #[tokio::test]
+    async fn fresh_journal_is_signed_out_with_empty_links_and_received_memories() {
+        let (_dir, router) = app();
+        for (path, expected) in [
+            ("status", json!({"built":true,"signed_in":false})),
+            ("links", json!({"links":[]})),
+            ("received", json!({"items":[],"access_lost":[]})),
+        ] {
+            let (status, _, body) = call(&router, "GET", &format!("{API}/{path}")).await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(serde_json::from_slice::<Value>(&body).unwrap(), expected);
+        }
     }
 
     #[tokio::test]
-    async fn every_sharing_endpoint_answers_that_it_is_not_built() {
-        let (_dir, router) = app();
-        let mut called = 0;
-        for (path, methods) in ENDPOINTS {
-            for method in *methods {
-                let uri = format!("{API}{}?facet=personal", concrete(path));
-                let (status, _, body) = call(&router, method, &uri).await;
-                assert_eq!(status, StatusCode::NOT_IMPLEMENTED, "{method} {uri}");
-                let value: serde_json::Value = serde_json::from_slice(&body).expect("JSON answer");
-                assert_eq!(value, json!({ "built": false }), "{method} {uri}");
-                called += 1;
-            }
+    async fn local_hide_and_restore_are_visible_on_the_received_route() {
+        let (dir, router) = app();
+        let item:ReceivedExperience=serde_json::from_value(json!({
+            "author":{"did":"did:plc:sender","handle":"sender.test"},
+            "space":"at:space/did:plc:authority/app.solstone.memory.shared/3n2wamhgx6k2n",
+            "link_id":"link-one","cid":"bafyreigzgrhazmmij5kv2t4g5mbs3z2dpuufjvbf3ix7e4liphntcntog4",
+            "rkey":"3n2wamhgx6k2o","hidden":false,
+            "record":{"$type":"app.solstone.memory.experience","startedAt":"2026-11-20T12:00:00Z","createdAt":"2026-11-20T12:00:00Z","futureField":{"foo":"bar"}}
+        })).unwrap();
+        received::store_verified(dir.path(), &item).unwrap();
+        let visible = || async {
+            let (status, _, body) = call(&router, "GET", &format!("{API}/received")).await;
+            assert_eq!(status, StatusCode::OK);
+            serde_json::from_slice::<Value>(&body).unwrap()["items"]
+                .as_array()
+                .unwrap()
+                .len()
+        };
+        assert_eq!(visible().await, 0);
+        let link = json!({"id":item.link_id,"account":"did:plc:owner","space":item.space,"kind":"group","name":"Garden","role":"writer","members":[],"pending":false});
+        std::fs::write(
+            dir.path().join("social/links.json"),
+            serde_json::to_vec(&json!([link])).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(visible().await, 1);
+        for (action, count) in [("hide", 0), ("unhide", 1)] {
+            let (status, _, _) = call(
+                &router,
+                "POST",
+                &format!("{API}/received/{}/{action}", item.id()),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(visible().await, count);
         }
-        assert_eq!(called, 16);
+        let (status, _, body) = call(&router, "POST", &format!("{API}/links/join")).await;
+        assert!(status.is_client_error());
+        let body: Value = serde_json::from_slice(&body).unwrap();
+        assert!(
+            !body["error"]
+                .as_str()
+                .unwrap()
+                .starts_with("journal.window.")
+        );
+        let (status, _, _) = call(
+            &router,
+            "GET",
+            &format!("{API}/received/{}/media/absent", item.id()),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        // Malformed received ID returns 404, not 500; empty before cursor returns 200.
+        let (status, _, _) = call(&router, "POST", &format!("{API}/received/bad-id/hide")).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        let (status, _, _) = call(&router, "GET", &format!("{API}/received?before=")).await;
+        assert_eq!(status, StatusCode::OK);
+
+        // Mutations without x-solstone-actor: owner are refused with 403.
+        let forbidden = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri(format!("{API}/received/{}/hide", item.id()))
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from("{}"))
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        assert_eq!(forbidden.status(), StatusCode::FORBIDDEN);
     }
 
     #[tokio::test]
