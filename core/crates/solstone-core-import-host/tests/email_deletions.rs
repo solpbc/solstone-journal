@@ -1306,3 +1306,69 @@ fn mailbox_answering_empty_removes_nothing_while_a_single_deletion_still_reconci
     assert!(query_hits(root, "vanish_token_tamarack").is_empty());
     assert!(!query_hits(root, "vanish_token_rookery").is_empty());
 }
+
+#[test]
+fn mailbox_answering_empty_after_a_move_to_spam_removes_nothing() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+
+    let mut mb = FakeMailbox::new();
+    let mut keys = Vec::new();
+    for (idx, (gm_id, token)) in [
+        ("701", "moved_token_heron"),
+        ("702", "moved_token_alder"),
+        ("703", "moved_token_wren"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let day: Timestamp = format!("2026-11-{:02}T10:00:00-07:00", 18 + idx)
+            .parse()
+            .unwrap();
+        keys.push(mb.push_msg(
+            gm_id,
+            "maya@example.test",
+            "sam@example.test",
+            "Moved case",
+            day.as_millisecond(),
+            &["\\Sent"],
+            None,
+            &format!("Body with {token}."),
+            &[],
+        ));
+    }
+
+    setup_connected(root, "maya@example.test", &mut mb, now, &tz);
+    let r1 = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r1.landed_messages, 3);
+    scan_journal(root, true).unwrap();
+    let landed = store::read_landed(root).unwrap();
+    let seg_dirs: Vec<_> = keys
+        .iter()
+        .map(|k| {
+            let rec = landed.iter().find(|r| &r.key == k).unwrap();
+            root.join("chronicle").join(&rec.segment_rel)
+        })
+        .collect();
+
+    // The owner moves one message to Spam: it stays in the journal.
+    mb.move_to_spam(&keys[0]);
+    let r_moved = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r_moved.deleted_in_mailbox, 0);
+
+    // The folder the journal last saw them in then answers empty: the moved
+    // message still reads live in Spam, and the other two must not be removed.
+    mb.all_mail.clear();
+    let r_empty = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r_empty.deleted_in_mailbox, 0);
+    for seg in &seg_dirs {
+        assert!(seg.is_dir(), "a vanished listing removed {seg:?}");
+    }
+    assert_eq!(store::read_landed(root).unwrap().len(), 3);
+    assert_eq!(mailbox_units(root), (0, 0, Vec::new()));
+    assert!(!query_hits(root, "moved_token_alder").is_empty());
+    assert!(!query_hits(root, "moved_token_wren").is_empty());
+}
