@@ -1,0 +1,16 @@
+{
+  "description": "Option label for STARTTLS over IMAP (default port 143).",
+  "context": "Journal window, /app/sources/email IMAP connection security selector.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ac5e5c3d1009c79c92fcb1c494da11fb334cb1a4fbc543583bbe1b4270f10d58",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

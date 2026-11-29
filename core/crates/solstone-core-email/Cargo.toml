@@ -27,7 +27,9 @@ solstone-core-journal-config-write.workspace = true
 solstone-core-journal-io.workspace = true
 solstone-core-system.workspace = true
 thiserror.workspace = true
+unicode-normalization.workspace = true
 webpki-roots.workspace = true
 
 [dev-dependencies]
+rcgen.workspace = true
 tempfile = "3.27.0"

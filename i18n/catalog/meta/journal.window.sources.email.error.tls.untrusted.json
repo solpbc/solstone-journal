@@ -1,0 +1,16 @@
+{
+  "description": "Error shown when a pinned local IMAP server presents a changed certificate.",
+  "context": "Journal window, /app/sources/email needs-attention screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dd2cb3e8afbd02999942f3b708a171f3e33306130ee2a78bc2df007c9067a782",
+  "max_length": 276,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

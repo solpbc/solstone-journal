@@ -1,0 +1,16 @@
+{
+  "description": "Primary surface trust disclosure shown before connecting an IMAP server.",
+  "context": "Journal window, /app/sources/email IMAP connect screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "67c1c79afa339dce9118c182c257b966bd004d54b6190be257aa26c0a67372d9",
+  "max_length": 492,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

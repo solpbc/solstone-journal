@@ -1,0 +1,16 @@
+{
+  "description": "Field label for choosing TLS vs STARTTLS on the IMAP connect form.",
+  "context": "Journal window, /app/sources/email IMAP connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "36341b4b130f50cc51502d6cd7fc0bd38b6aa69853c1e9dce8b79b15ff1f66b4",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

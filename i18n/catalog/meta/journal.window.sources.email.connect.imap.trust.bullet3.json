@@ -1,0 +1,16 @@
+{
+  "description": "Third mechanic bullet inside the IMAP trust disclosure fold.",
+  "context": "Journal window, /app/sources/email IMAP connect screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d4f128cf0e851a3ca2ae9b77f1999c2d8cd874beba6f22e9659794c2519b8051",
+  "max_length": 294,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

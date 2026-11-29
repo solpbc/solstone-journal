@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder for optional IMAP login username.",
+  "context": "Journal window, /app/sources/email optional IMAP settings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a0e4221423016ffbd6a3bc5591b258fdfcfa6732f6513d0fd6f27eb675d7e430",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

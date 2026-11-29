@@ -148,6 +148,7 @@
   .ss-inline-link:focus-visible,
   .ss-action-link:focus-visible,
   .ss-btn:focus-visible,
+  .ss-prov-opt:focus-visible,
   .ss-pw-toggle:focus-visible,
   .ss-fold > summary:focus-visible {
     outline: 2px solid var(--focus);
@@ -471,10 +472,18 @@
     border: 1.5px solid var(--hairline-2);
     background: var(--paper);
     min-width: 170px;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
   .ss-prov-opt.sel {
     border-color: var(--orange-ink);
     background: var(--orange-wash);
+  }
+  .ss-mono {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    word-break: break-all;
   }
   .ss-prov-name {
     font-weight: 700;

@@ -1,0 +1,16 @@
+{
+  "description": "Needs-attention status line on /app/sources/ when an IMAP server is unreachable.",
+  "context": "Journal window, /app/sources/ overview email row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2ee63b869d703bd698807274e743b7eb3f83a71229fa22d2bf4306c03d62c834",
+  "max_length": 148,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

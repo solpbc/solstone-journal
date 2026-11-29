@@ -1,0 +1,16 @@
+{
+  "description": "Summary toggle label for collapsed optional IMAP server settings.",
+  "context": "Journal window, /app/sources/email IMAP connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "381c0663e28711343da192236defdf84d09bc1b64b28767905458b1f81c89625",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

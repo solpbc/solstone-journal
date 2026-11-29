@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder example hostname for the IMAP server input.",
+  "context": "Journal window, /app/sources/email IMAP connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dd94a6276aef670451e0256e6e5e4a884fb394aa2262d7972cfcc7cfe27d7f89",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

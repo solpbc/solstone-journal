@@ -1,0 +1,16 @@
+{
+  "description": "Fallback needs-attention status line on /app/sources/ for Gmail.",
+  "context": "Journal window, /app/sources/ overview email row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e031995430f349784ac422fd48bf414e73737d0cdc0f17e774a067cce163b75d",
+  "max_length": 158,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

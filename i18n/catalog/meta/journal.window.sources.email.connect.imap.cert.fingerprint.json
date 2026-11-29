@@ -1,0 +1,21 @@
+{
+  "description": "Displays the SHA-256 hex fingerprint of an untrusted local IMAP server certificate.",
+  "context": "Journal window, /app/sources/email loopback certificate trust prompt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "fingerprint",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "af2e2b2975accaa57265249d46da5c34d58e0a2ca39e9510b49ea331cb3098d5",
+  "max_length": 125,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

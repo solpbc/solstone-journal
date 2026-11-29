@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when a generic IMAP mailbox has IMAP disabled.",
+  "context": "Journal window, /app/sources/email connect and needs-attention screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "28ab6f468fbd1d29a279b7bce775f3e5ccb6881bf12437c269f3378c5268393a",
+  "max_length": 214,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

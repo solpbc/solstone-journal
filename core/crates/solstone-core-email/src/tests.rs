@@ -18,7 +18,7 @@ use tempfile::TempDir;
 use crate::choice::{compute_accounting, detect_folder_cap};
 use crate::error::EmailError;
 use crate::extract::{self, CAP_CHARS, Evidence, cap_text, owner_fallback_text};
-use crate::imap::{GmailImap, ImapSource};
+use crate::imap::{ImapClient, ImapSource};
 use crate::model::{MessageType, RangePreset};
 use crate::select::{LeftOutBucket, ParentMatchRule};
 use crate::store;
@@ -126,7 +126,10 @@ fn serve_mock_imap(stream: ChannelStream, cfg: MockServerConfig) -> Vec<String> 
         let _ = r.get_mut().write_all(s);
         let _ = r.get_mut().flush();
     };
-    send(&mut reader, b"* OK Gimap ready for requests\r\n");
+    send(
+        &mut reader,
+        b"* OK [CAPABILITY IMAP4rev1 X-GM-EXT-1] Gimap ready for requests\r\n",
+    );
 
     let mut line = String::new();
     loop {
@@ -143,7 +146,10 @@ fn serve_mock_imap(stream: ChannelStream, cfg: MockServerConfig) -> Vec<String> 
             break;
         };
         let upper = rest.to_ascii_uppercase();
-        if upper.starts_with("LOGIN ") {
+        if upper == "CAPABILITY" {
+            send(&mut reader, b"* CAPABILITY IMAP4rev1 X-GM-EXT-1\r\n");
+            send(&mut reader, format!("{tag} OK Success\r\n").as_bytes());
+        } else if upper.starts_with("LOGIN ") {
             if cfg.imap_disabled {
                 send(
                     &mut reader,
@@ -455,7 +461,7 @@ fn denver_tz() -> TimeZone {
 fn typed_imap_errors_classify_auth_all_mail_and_disabled() {
     // Wrong password -> AuthFailed
     let (stream, handle) = mock_server(vec![]).spawn();
-    let err = GmailImap::from_stream(stream, "maya@example.com", "wrongpassword9999").err();
+    let err = ImapClient::from_stream(stream, "maya@example.com", "wrongpassword9999").err();
     assert!(matches!(err, Some(EmailError::AuthFailed)), "{err:?}");
     let _ = handle.join();
 
@@ -463,7 +469,7 @@ fn typed_imap_errors_classify_auth_all_mail_and_disabled() {
     let mut cfg = mock_server(vec![]);
     cfg.hide_all_mail = true;
     let (stream, handle) = cfg.spawn();
-    let err = GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").err();
+    let err = ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").err();
     assert!(matches!(err, Some(EmailError::AllMailHidden)), "{err:?}");
     let _ = handle.join();
 
@@ -471,7 +477,7 @@ fn typed_imap_errors_classify_auth_all_mail_and_disabled() {
     let mut cfg = mock_server(vec![]);
     cfg.imap_disabled = true;
     let (stream, handle) = cfg.spawn();
-    let err = GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").err();
+    let err = ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").err();
     assert!(matches!(err, Some(EmailError::ImapDisabled)), "{err:?}");
     let _ = handle.join();
 }
@@ -487,7 +493,7 @@ fn end_to_end_read_only_scan_choice_sync_widen_tombstone_delete_and_rebuild() {
     // 1. Connect & header scan: 0 body reads, strictly read-only wire log.
     let (stream, handle) = mock_server(msgs.clone()).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     sync::connect_and_verify(
         root,
         "maya@example.com",
@@ -552,7 +558,7 @@ fn end_to_end_read_only_scan_choice_sync_widen_tombstone_delete_and_rebuild() {
     .unwrap();
     let (stream, handle) = mock_server(msgs.clone()).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     let part1 = sync::run_sync(
         root,
         &mut client,
@@ -575,7 +581,7 @@ fn end_to_end_read_only_scan_choice_sync_widen_tombstone_delete_and_rebuild() {
     // Resume sync -> lands remaining 2 without duplicating the first 2.
     let (stream, handle) = mock_server(msgs.clone()).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     let part2 = sync::run_sync(root, &mut client, now, &tz, SyncOptions::default()).unwrap();
     assert_eq!(part2.landed_messages, 2);
     assert_eq!(part2.skipped_already_landed, 2);
@@ -721,7 +727,7 @@ fn end_to_end_read_only_scan_choice_sync_widen_tombstone_delete_and_rebuild() {
     });
     let (stream, handle) = mock_server(reduced_msgs.clone()).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     let widened = sync::run_sync(root, &mut client, now, &tz, SyncOptions::default()).unwrap();
     // Should land ONLY gm:1010 (older) + gm:1011 (new), NOT gm:1003 (deleted by owner) or already-landed ones!
     assert_eq!(widened.landed_messages, 2);
@@ -742,7 +748,7 @@ fn end_to_end_read_only_scan_choice_sync_widen_tombstone_delete_and_rebuild() {
     std::fs::remove_file(store::header_cache_path(root)).unwrap();
     let (stream, handle) = mock_server(reduced_msgs).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     sync::run_header_scan(root, &mut client, now, &tz, false).unwrap();
     client.logout().unwrap();
     let _ = handle.join();
@@ -769,7 +775,7 @@ fn versioned_rereach_adds_newly_qualified_skipped_mail_without_touching_landed()
     // Initial connect, scan, choose all, sync.
     let (stream, handle) = mock_server(msgs.clone()).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     sync::connect_and_verify(
         root,
         "maya@example.com",
@@ -807,7 +813,7 @@ fn versioned_rereach_adds_newly_qualified_skipped_mail_without_touching_landed()
     // At current stale_before (no upgrade), gm:1010 remains skipped.
     let (stream, handle) = mock_server(msgs.clone()).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     let no_upgrade = sync::run_sync(root, &mut client, now, &tz, SyncOptions::default()).unwrap();
     assert_eq!(no_upgrade.landed_messages, 0);
     client.logout().unwrap();
@@ -817,7 +823,7 @@ fn versioned_rereach_adds_newly_qualified_skipped_mail_without_touching_landed()
     // while gm:1002 is untouched.
     let (stream, handle) = mock_server(msgs).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     let upgraded = sync::run_sync(
         root,
         &mut client,
@@ -1366,21 +1372,57 @@ fn reconnecting_imap_source_recovers_transient_drops_and_stops_on_auth_error() {
     }
 
     impl ImapSource for FlakySource {
-        fn mailbox_info(&mut self) -> crate::error::Result<MailboxInfo> {
+        fn list_mailboxes(&mut self) -> crate::error::Result<Vec<MailboxInfo>> {
             if self.fail_auth {
                 return Err(EmailError::AuthFailed);
             }
             let mut mb = match self.inner.as_mut() {
-                Some(inner) => inner.mailbox_info()?,
+                Some(inner) => inner.list_mailboxes()?.into_iter().next().unwrap(),
                 None => MailboxInfo {
                     name: "[Gmail]/All Mail".to_owned(),
                     uid_validity: self.uid_validity,
                     uid_next: 10,
                     exists: 1,
+                    role: crate::folders::FolderRole::All,
+                    is_gmail_all_mail: true,
+                },
+            };
+            mb.uid_validity = self.uid_validity;
+            Ok(vec![mb])
+        }
+
+        fn examine_mailbox(
+            &mut self,
+            name: &str,
+            role: crate::folders::FolderRole,
+        ) -> crate::error::Result<MailboxInfo> {
+            if self.fail_auth {
+                return Err(EmailError::AuthFailed);
+            }
+            let mut mb = match self.inner.as_mut() {
+                Some(inner) => inner.examine_mailbox(name, role)?,
+                None => MailboxInfo {
+                    name: name.to_owned(),
+                    uid_validity: self.uid_validity,
+                    uid_next: 10,
+                    exists: 1,
+                    role,
+                    is_gmail_all_mail: true,
                 },
             };
             mb.uid_validity = self.uid_validity;
             Ok(mb)
+        }
+
+        fn discover_uids(
+            &mut self,
+            mailbox: &MailboxInfo,
+            min_uid: u32,
+        ) -> crate::error::Result<Vec<u32>> {
+            match self.inner.as_mut() {
+                Some(inner) => inner.discover_uids(mailbox, min_uid),
+                None => Ok((min_uid..mailbox.uid_next).collect()),
+            }
         }
 
         fn scan_page(
@@ -1446,8 +1488,8 @@ fn reconnecting_imap_source_recovers_transient_drops_and_stops_on_auth_error() {
             *opens.lock().unwrap() += 1;
             let (stream, handle) = mock_server(msgs.clone()).spawn();
             handles.lock().unwrap().push(handle);
-            let client = GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678")?;
-            let uid_validity = 4242;
+            let client = ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678")?;
+            let uid_validity = 777;
             Ok(Box::new(FlakySource {
                 fail_scan: Arc::clone(&fail_scan),
                 fail_fetch: Arc::clone(&fail_fetch),
@@ -1496,7 +1538,7 @@ fn reconnecting_imap_source_recovers_transient_drops_and_stops_on_auth_error() {
         3,
         Duration::ZERO,
     );
-    let err = auth_src.mailbox_info().unwrap_err();
+    let err = auth_src.list_mailboxes().unwrap_err();
     assert!(matches!(err, EmailError::AuthFailed));
     assert_eq!(*auth_opens.lock().unwrap(), 1);
 
@@ -1524,6 +1566,8 @@ fn reconnecting_imap_source_recovers_transient_drops_and_stops_on_auth_error() {
         uid_validity: 4242,
         uid_next: 10,
         exists: 1,
+        role: crate::folders::FolderRole::All,
+        is_gmail_all_mail: true,
     };
     let uv_err = uv_src.scan_page(&mb, 1, 10).unwrap_err();
     assert!(matches!(uv_err, EmailError::Protocol(ref m) if m.contains("UIDVALIDITY")));
@@ -1541,8 +1585,22 @@ fn fetch_error_clears_fetching_phase_and_stale_worker_state_reconciles() {
 
     struct FailOnFetch(Box<dyn ImapSource + Send>);
     impl ImapSource for FailOnFetch {
-        fn mailbox_info(&mut self) -> crate::error::Result<MailboxInfo> {
-            self.0.mailbox_info()
+        fn list_mailboxes(&mut self) -> crate::error::Result<Vec<MailboxInfo>> {
+            self.0.list_mailboxes()
+        }
+        fn examine_mailbox(
+            &mut self,
+            name: &str,
+            role: crate::folders::FolderRole,
+        ) -> crate::error::Result<MailboxInfo> {
+            self.0.examine_mailbox(name, role)
+        }
+        fn discover_uids(
+            &mut self,
+            mailbox: &MailboxInfo,
+            min_uid: u32,
+        ) -> crate::error::Result<Vec<u32>> {
+            self.0.discover_uids(mailbox, min_uid)
         }
         fn scan_page(
             &mut self,
@@ -1573,7 +1631,7 @@ fn fetch_error_clears_fetching_phase_and_stale_worker_state_reconciles() {
     let now = now_ts();
 
     let (stream, handle) = mock_server(msgs).spawn();
-    let client = GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    let client = ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     let mut failing = FailOnFetch(Box::new(client));
     sync::connect_and_verify(
         root,
@@ -1639,7 +1697,7 @@ fn steady_noop_scan_skips_decision_rewrite_until_rules_or_uid_changes() {
 
     let (stream, handle) = mock_server(msgs.clone()).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     sync::connect_and_verify(
         root,
         "maya@example.com",
@@ -1660,7 +1718,7 @@ fn steady_noop_scan_skips_decision_rewrite_until_rules_or_uid_changes() {
 
     let (stream, handle) = mock_server(msgs.clone()).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     let later = Timestamp::from_second(now.as_second() + 3600).unwrap();
     let noop = sync::run_header_scan(root, &mut client, later, &tz, false).unwrap();
     assert!(noop.complete);
@@ -1679,7 +1737,7 @@ fn steady_noop_scan_skips_decision_rewrite_until_rules_or_uid_changes() {
     store::write_state(root, &st).unwrap();
     let (stream, handle) = mock_server(msgs).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     sync::run_header_scan(root, &mut client, later, &tz, false).unwrap();
     client.logout().unwrap();
     let _ = handle.join();
@@ -1709,7 +1767,7 @@ fn upgrading_recovers_selected_mixed_calendar_mail_and_legacy_opaque_filenames_w
     mail.iter_mut().find(|m| m.uid == 6).unwrap().bodystructure = mixed.into();
     let (stream, handle) = mock_server(mail).spawn();
     let mut client =
-        GmailImap::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
     sync::connect_and_verify(
         root,
         "maya@example.com",
@@ -1782,12 +1840,28 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         damaged: bool,
     }
     impl ImapSource for Mail {
-        fn mailbox_info(&mut self) -> Result<MailboxInfo> {
-            Ok(MailboxInfo {
+        fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>> {
+            Ok(vec![MailboxInfo {
                 name: "All Mail".into(),
                 uid_validity: 1,
                 uid_next: self.headers.len() as u32 + 1,
                 exists: self.headers.len() as u32,
+                role: crate::folders::FolderRole::All,
+                is_gmail_all_mail: true,
+            }])
+        }
+        fn examine_mailbox(
+            &mut self,
+            name: &str,
+            role: crate::folders::FolderRole,
+        ) -> Result<MailboxInfo> {
+            Ok(MailboxInfo {
+                name: name.to_owned(),
+                uid_validity: 1,
+                uid_next: self.headers.len() as u32 + 1,
+                exists: self.headers.len() as u32,
+                role,
+                is_gmail_all_mail: true,
             })
         }
         fn scan_page(&mut self, _: &MailboxInfo, lo: u32, hi: u32) -> Result<Vec<Header>> {
@@ -2170,12 +2244,28 @@ fn document_attachments_publish_on_mobile_without_pdf_and_upgrade_cleanly_from_v
         downloads: Vec<(String, Vec<u32>)>,
     }
     impl ImapSource for DocMail {
-        fn mailbox_info(&mut self) -> Result<MailboxInfo> {
-            Ok(MailboxInfo {
+        fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>> {
+            Ok(vec![MailboxInfo {
                 name: "All Mail".into(),
                 uid_validity: 1,
                 uid_next: self.headers.len() as u32 + 1,
                 exists: self.headers.len() as u32,
+                role: crate::folders::FolderRole::All,
+                is_gmail_all_mail: true,
+            }])
+        }
+        fn examine_mailbox(
+            &mut self,
+            name: &str,
+            role: crate::folders::FolderRole,
+        ) -> Result<MailboxInfo> {
+            Ok(MailboxInfo {
+                name: name.to_owned(),
+                uid_validity: 1,
+                uid_next: self.headers.len() as u32 + 1,
+                exists: self.headers.len() as u32,
+                role,
+                is_gmail_all_mail: true,
             })
         }
         fn scan_page(&mut self, _: &MailboxInfo, lo: u32, hi: u32) -> Result<Vec<Header>> {
@@ -2427,4 +2517,637 @@ fn document_attachments_publish_on_mobile_without_pdf_and_upgrade_cleanly_from_v
             .is_file()
     );
     assert!(!segment.join("items").join(&deleted_id).exists());
+}
+
+// ---------------------------------------------------------------------------
+// General IMAP (Slices 1-3): multi-folder scan, cross-folder pairing, spoof
+// guards, UIDVALIDITY reset, sparse UIDs, Yahoo/OBJECTID, and auth ladder
+// ---------------------------------------------------------------------------
+
+struct ScriptedReplay {
+    input: io::Cursor<Vec<u8>>,
+    output: Vec<u8>,
+}
+
+impl ScriptedReplay {
+    fn new(replies: &str) -> Self {
+        Self {
+            input: io::Cursor::new(replies.as_bytes().to_vec()),
+            output: Vec::new(),
+        }
+    }
+}
+
+impl Read for ScriptedReplay {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.input.read(buf)
+    }
+}
+
+impl Write for ScriptedReplay {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.output.write(buf)
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+fn test_imap_cfg(username: &str, password: &str) -> store::ImapConnectionConfig {
+    store::ImapConnectionConfig {
+        provider: store::PROVIDER_IMAP.to_owned(),
+        account: "maya@example.org".to_owned(),
+        username: username.to_owned(),
+        password: password.to_owned(),
+        host: "imap.example.org".to_owned(),
+        port: 993,
+        tls_mode: store::TlsMode::ImplicitTls,
+        ca_cert_pem: None,
+        cert_sha256: None,
+        sent_folder_override: None,
+        extra_owner_aliases: vec!["maya@work.org".to_owned()],
+    }
+}
+
+#[test]
+fn general_imap_auth_ladder_supports_plain_login_literal_id_and_oauth_detection() {
+    // 1. 2-step AUTHENTICATE PLAIN with hyphenated password, quotes, UTF-8, and non-email username + ID.
+    let plain_replies = concat!(
+        "* OK [CAPABILITY IMAP4rev1 AUTH=PLAIN ID] dovecot\r\n",
+        "+ \r\n",
+        "s1 OK [CAPABILITY IMAP4rev1 ID] Logged in\r\n",
+        "* CAPABILITY IMAP4rev1 ID\r\n",
+        "s2 OK cap\r\n",
+        "* ID (\"name\" \"Dovecot\")\r\n",
+        "s3 OK ID completed\r\n",
+        "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+        "s4 OK list\r\n",
+        "* 0 EXISTS\r\n* OK [UIDVALIDITY 1] ok\r\ns5 OK [READ-ONLY] examined\r\n",
+    );
+    let cfg = test_imap_cfg("jdoe", "ab-cd \"café\"");
+    let client = ImapClient::from_stream_with_config(ScriptedReplay::new(plain_replies), cfg)
+        .expect("AUTHENTICATE PLAIN succeeds");
+    assert_eq!(client.wire_audit().commands, 5);
+
+    // 2. AUTHENTICATE LOGIN fallback when AUTH=PLAIN is absent.
+    let login_sasl_replies = concat!(
+        "* OK [CAPABILITY IMAP4rev1 AUTH=LOGIN] legacy\r\n",
+        "+ VXNlcm5hbWU6\r\n",
+        "+ UGFzc3dvcmQ6\r\n",
+        "s1 OK Logged in\r\n",
+        "* CAPABILITY IMAP4rev1\r\n",
+        "s2 OK cap\r\n",
+        "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+        "s3 OK list\r\n",
+        "* 0 EXISTS\r\n* OK [UIDVALIDITY 1] ok\r\ns4 OK [READ-ONLY] examined\r\n",
+    );
+    let cfg = test_imap_cfg("jdoe", "pass-with-hyphens");
+    ImapClient::from_stream_with_config(ScriptedReplay::new(login_sasl_replies), cfg)
+        .expect("AUTHENTICATE LOGIN succeeds");
+
+    // 3. Synchronizing literal LOGIN fallback for non-ASCII passwords without SASL.
+    let literal_login_replies = concat!(
+        "* OK [CAPABILITY IMAP4rev1] old\r\n",
+        "+ ready for user\r\n",
+        "+ ready for pass\r\n",
+        "s1 OK Logged in\r\n",
+        "* CAPABILITY IMAP4rev1\r\n",
+        "s2 OK cap\r\n",
+        "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+        "s3 OK list\r\n",
+        "* 0 EXISTS\r\n* OK [UIDVALIDITY 1] ok\r\ns4 OK [READ-ONLY] examined\r\n",
+    );
+    let cfg = test_imap_cfg("jdoe", "café-pass");
+    ImapClient::from_stream_with_config(ScriptedReplay::new(literal_login_replies), cfg)
+        .expect("literal LOGIN succeeds");
+
+    // 4. LOGINDISABLED + AUTH=XOAUTH2 -> typed OAuthRequired without sending password.
+    let oauth_replies = "* OK [CAPABILITY IMAP4rev1 LOGINDISABLED AUTH=XOAUTH2] outlook\r\n";
+    let cfg = test_imap_cfg("maya@outlook.com", "secret");
+    let err = ImapClient::from_stream_with_config(ScriptedReplay::new(oauth_replies), cfg)
+        .err()
+        .expect("must return OAuthRequired");
+    assert!(matches!(err, EmailError::OAuthRequired), "got {err:?}");
+}
+
+#[test]
+fn sparse_uid_discovery_uses_esearch_or_dense_seq_fetch_and_handles_yahoo_uidonly_partial() {
+    // 1. ESEARCH discovers 2 sparse UIDs out of UIDNEXT=50000 in 1 command.
+    let esearch_replies = concat!(
+        "* OK [CAPABILITY IMAP4rev1 ESEARCH] fastmail\r\n",
+        "s1 OK login\r\n",
+        "* CAPABILITY IMAP4rev1 ESEARCH\r\n",
+        "s2 OK cap\r\n",
+        "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+        "s3 OK list\r\n",
+        "* 2 EXISTS\r\n* OK [UIDVALIDITY 10] ok\r\n* OK [UIDNEXT 50000] ok\r\ns4 OK [READ-ONLY] done\r\n",
+        "* ESEARCH (TAG \"s5\") UID ALL 12,49999\r\n",
+        "s5 OK search\r\n",
+    );
+    let mut c = ImapClient::from_stream_with_config(
+        ScriptedReplay::new(esearch_replies),
+        test_imap_cfg("maya@example.org", "secret"),
+    )
+    .unwrap();
+    let mb = c.list_mailboxes().unwrap().remove(0);
+    let uids = c.discover_uids(&mb, 1).unwrap();
+    assert_eq!(uids, vec![12, 49999]);
+
+    // 2. Dense FETCH 1:EXISTS (UID) when ESEARCH absent AND UIDNEXT == 0.
+    let dense_replies = concat!(
+        "* OK [CAPABILITY IMAP4rev1] minimal\r\n",
+        "s1 OK login\r\n",
+        "* CAPABILITY IMAP4rev1\r\n",
+        "s2 OK cap\r\n",
+        "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+        "s3 OK list\r\n",
+        "* 3 EXISTS\r\n* OK [UIDVALIDITY 11] ok\r\ns4 OK [READ-ONLY] done\r\n",
+        "* 1 FETCH (UID 5)\r\n* 2 FETCH (UID 100)\r\n* 3 FETCH (UID 9000)\r\n",
+        "s5 OK fetch\r\n",
+    );
+    let mut c = ImapClient::from_stream_with_config(
+        ScriptedReplay::new(dense_replies),
+        test_imap_cfg("maya@example.org", "secret"),
+    )
+    .unwrap();
+    let mb = c.list_mailboxes().unwrap().remove(0);
+    assert_eq!(mb.uid_next, 0);
+    assert_eq!(c.discover_uids(&mb, 50).unwrap(), vec![100, 9000]);
+
+    // 3. Yahoo UIDONLY + PARTIAL + descending UID FETCH + single-part 1.MIME skip.
+    let yahoo_replies = concat!(
+        "* OK [CAPABILITY IMAP4rev1 UIDONLY PARTIAL ENABLE] yahoo\r\n",
+        "s1 OK login\r\n",
+        "* CAPABILITY IMAP4rev1 UIDONLY PARTIAL ENABLE\r\n",
+        "s2 OK cap\r\n",
+        "* ENABLED UIDONLY\r\ns3 OK enable\r\n",
+        "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+        "s4 OK list\r\n",
+        "* 2 EXISTS\r\n* OK [UIDVALIDITY 20] ok\r\ns5 OK [READ-ONLY] done\r\n",
+        "* 50 UIDFETCH (UID 50)\r\n* 10 UIDFETCH (UID 10)\r\n",
+        "s6 OK fetch\r\n",
+        "* 50 UIDFETCH (UID 50 INTERNALDATE \"18-Nov-2026 10:00:00 +0000\" RFC822.SIZE 100 FLAGS (\\Seen) BODYSTRUCTURE (\"TEXT\" \"PLAIN\" (\"CHARSET\" \"UTF-8\") NIL NIL \"7BIT\" 20 1) BODY[HEADER.FIELDS (MESSAGE-ID IN-REPLY-TO REFERENCES SUBJECT FROM TO CC DATE LIST-ID AUTO-SUBMITTED SENDER RETURN-PATH PRECEDENCE AUTHENTICATION-RESULTS ARC-AUTHENTICATION-RESULTS X-MICROSOFT-ORIGINAL-MESSAGE-ID X-GOOGLE-ORIGINAL-MESSAGE-ID X-PM-INTERNAL-ID)] {64}\r\nMessage-ID: <m50@y.test>\r\nFrom: maya@example.org\r\nSubject: Hi\r\n\r\n)\r\n",
+        "* 10 UIDFETCH (UID 10 INTERNALDATE \"17-Nov-2026 10:00:00 +0000\" RFC822.SIZE 100 FLAGS (\\Seen) BODYSTRUCTURE (\"TEXT\" \"PLAIN\" (\"CHARSET\" \"UTF-8\") NIL NIL \"7BIT\" 20 1) BODY[HEADER.FIELDS (MESSAGE-ID IN-REPLY-TO REFERENCES SUBJECT FROM TO CC DATE LIST-ID AUTO-SUBMITTED SENDER RETURN-PATH PRECEDENCE AUTHENTICATION-RESULTS ARC-AUTHENTICATION-RESULTS X-MICROSOFT-ORIGINAL-MESSAGE-ID X-GOOGLE-ORIGINAL-MESSAGE-ID X-PM-INTERNAL-ID)] {64}\r\nMessage-ID: <m10@y.test>\r\nFrom: maya@example.org\r\nSubject: Yo\r\n\r\n)\r\n",
+        "s7 OK fetch\r\n",
+        "* 10 UIDFETCH (UID 10 BODY[1] \"Hello from Yahoo\")\r\n",
+        "s8 OK body\r\n",
+    );
+    let mut c = ImapClient::from_stream_with_config(
+        ScriptedReplay::new(yahoo_replies),
+        test_imap_cfg("maya@example.org", "secret"),
+    )
+    .unwrap();
+    let mb = c.list_mailboxes().unwrap().remove(0);
+    let uids = c.discover_uids(&mb, 1).unwrap();
+    assert_eq!(
+        uids,
+        vec![10, 50],
+        "descending PARTIAL UIDs normalized ascending"
+    );
+    let headers = c.scan_uids(&mb, &uids).unwrap();
+    assert_eq!(headers.len(), 2);
+    assert_eq!(headers[0].location.uid, 10);
+    assert_eq!(headers[1].location.uid, 50);
+    // Single-part fetch_texts on non-Gmail must NOT request 1.MIME.
+    let texts = c.fetch_texts(&[(&headers[0], &headers[0].tree)]).unwrap();
+    assert_eq!(texts, vec![Some("Hello from Yahoo".to_owned())]);
+}
+
+#[test]
+fn objectid_and_stalwart_objectid_plus_populate_immutable_oid_keys() {
+    let replies = concat!(
+        "* OK [CAPABILITY IMAP4rev1 OBJECTID] stalwart\r\n",
+        "s1 OK login\r\n",
+        "* CAPABILITY IMAP4rev1 OBJECTID\r\n",
+        "s2 OK cap\r\n",
+        "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+        "s3 OK list\r\n",
+        "* 1 EXISTS\r\n* OK [UIDVALIDITY 30] ok\r\ns4 OK [READ-ONLY] done\r\n",
+        "* 1 FETCH (UID 1 EMAILID (M-abc123) THREADID (T-xyz789) INTERNALDATE \"18-Nov-2026 10:00:00 +0000\" RFC822.SIZE 100 FLAGS (\\Seen) BODYSTRUCTURE (\"TEXT\" \"PLAIN\" (\"CHARSET\" \"UTF-8\") NIL NIL \"7BIT\" 20 1) BODY[HEADER.FIELDS (MESSAGE-ID IN-REPLY-TO REFERENCES SUBJECT FROM TO CC DATE LIST-ID AUTO-SUBMITTED SENDER RETURN-PATH PRECEDENCE AUTHENTICATION-RESULTS ARC-AUTHENTICATION-RESULTS X-MICROSOFT-ORIGINAL-MESSAGE-ID X-GOOGLE-ORIGINAL-MESSAGE-ID X-PM-INTERNAL-ID)] {66}\r\nMessage-ID: <oid1@ex.test>\r\nFrom: maya@example.org\r\nSubject: Hi\r\n\r\n)\r\n",
+        "s5 OK fetch\r\n",
+    );
+    let mut c = ImapClient::from_stream_with_config(
+        ScriptedReplay::new(replies),
+        test_imap_cfg("maya@example.org", "secret"),
+    )
+    .unwrap();
+    let mb = c.list_mailboxes().unwrap().remove(0);
+    let hdrs = c.scan_uids(&mb, &[1]).unwrap();
+    assert_eq!(hdrs.len(), 1);
+    assert_eq!(hdrs[0].email_id.as_deref(), Some("M-abc123"));
+    assert_eq!(hdrs[0].thread_id.as_deref(), Some("T-xyz789"));
+    assert_eq!(hdrs[0].key, "oid:M-abc123");
+}
+
+#[test]
+fn multi_folder_general_imap_skips_drafts_pairs_cross_folder_collapses_dupes_and_survives_uidvalidity_move()
+ {
+    use crate::folders::{
+        FolderRole, Namespaces, RawListedFolder, classify_folders, plan_scan_folders,
+    };
+    use crate::imap::{MailboxInfo, WireAudit};
+    use crate::model::{Addr, Header, Location, Part};
+    use std::collections::HashMap;
+
+    struct MultiFolderMock {
+        mailboxes: Vec<RawListedFolder>,
+        uid_validities: HashMap<String, u32>,
+        headers_by_mb: HashMap<String, Vec<Header>>,
+        bodies_by_key: HashMap<String, String>,
+        examined: Vec<String>,
+    }
+
+    impl ImapSource for MultiFolderMock {
+        fn list_mailboxes(&mut self) -> crate::error::Result<Vec<MailboxInfo>> {
+            let classified = classify_folders(
+                self.mailboxes.clone(),
+                &Namespaces::default(),
+                false,
+                Some("imap.example.org"),
+                None,
+            );
+            let plan = plan_scan_folders(&classified, false)?;
+            let mut out = Vec::new();
+            for folder in plan {
+                out.push(self.examine_mailbox(&folder.wire_name, folder.role)?);
+            }
+            Ok(out)
+        }
+
+        fn examine_mailbox(
+            &mut self,
+            name: &str,
+            role: FolderRole,
+        ) -> crate::error::Result<MailboxInfo> {
+            self.examined.push(name.to_owned());
+            let uv = *self.uid_validities.get(name).unwrap_or(&1);
+            let rows = self.headers_by_mb.get(name).cloned().unwrap_or_default();
+            let max_uid = rows.iter().map(|h| h.location.uid).max().unwrap_or(0);
+            Ok(MailboxInfo {
+                name: name.to_owned(),
+                uid_validity: uv,
+                uid_next: max_uid + 1,
+                exists: rows.len() as u32,
+                role,
+                is_gmail_all_mail: false,
+            })
+        }
+
+        fn scan_page(
+            &mut self,
+            mb: &MailboxInfo,
+            lo_uid: u32,
+            hi_uid: u32,
+        ) -> crate::error::Result<Vec<Header>> {
+            Ok(self
+                .headers_by_mb
+                .get(&mb.name)
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|h| h.location.uid >= lo_uid && h.location.uid <= hi_uid)
+                .collect())
+        }
+
+        fn fetch_texts(
+            &mut self,
+            requests: &[(&Header, &Part)],
+        ) -> crate::error::Result<Vec<Option<String>>> {
+            Ok(requests
+                .iter()
+                .map(|(h, _)| self.bodies_by_key.get(&h.key).cloned())
+                .collect())
+        }
+
+        fn wire_audit(&self) -> WireAudit {
+            WireAudit::default()
+        }
+
+        fn logout(&mut self) -> crate::error::Result<()> {
+            Ok(())
+        }
+    }
+
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    let base = Timestamp::from_second(1_795_000_000).unwrap();
+    let zone = TimeZone::UTC;
+
+    let make_hdr = |mb: &str,
+                    uv: u32,
+                    uid: u32,
+                    role: FolderRole,
+                    msgid: &str,
+                    from: &str,
+                    to: &str,
+                    subject: &str,
+                    in_reply_to: Option<&str>,
+                    offset_s: i64| {
+        let mut h = Header {
+            location: Location {
+                mailbox: mb.to_owned(),
+                uid_validity: uv,
+                uid,
+            },
+            mailbox_role: role,
+            message_id: Some(msgid.to_owned()),
+            in_reply_to: in_reply_to.into_iter().map(str::to_owned).collect(),
+            subject: Some(subject.to_owned()),
+            from: vec![Addr {
+                name: None,
+                address: Some(from.to_owned()),
+            }],
+            to: vec![Addr {
+                name: None,
+                address: Some(to.to_owned()),
+            }],
+            date_ms: Some((base.as_second() + offset_s) * 1000),
+            internal_date_ms: Some((base.as_second() + offset_s) * 1000),
+            flags: vec!["\\Seen".to_owned()],
+            labels: if role == FolderRole::Sent {
+                vec!["\\Sent".to_owned()]
+            } else {
+                Vec::new()
+            },
+            tree: Part {
+                path: vec![1],
+                mime: "text/plain".to_owned(),
+                size: 64,
+                charset: Some("utf-8".to_owned()),
+                encoding: Some("7bit".to_owned()),
+                ..Default::default()
+            },
+            size: 128,
+            attachment_names_checked: true,
+            ..Default::default()
+        };
+        h.key = h.compute_stable_key();
+        h
+    };
+
+    // Parent exists in BOTH INBOX and Archive (duplicate folder copy -> must collapse, not fail!).
+    let parent_inbox = make_hdr(
+        "INBOX",
+        100,
+        10,
+        FolderRole::Inbox,
+        "parent1@ex.test",
+        "sam@ex.test",
+        "maya@example.org",
+        "Trail plan",
+        None,
+        -3600,
+    );
+    let parent_archive = make_hdr(
+        "Archive",
+        200,
+        5,
+        FolderRole::Archive,
+        "parent1@ex.test",
+        "sam@ex.test",
+        "maya@example.org",
+        "Trail plan",
+        None,
+        -3600,
+    );
+    // Reply in Sent -> pairs across folders with parent1@ex.test.
+    let reply_sent = make_hdr(
+        "Sent",
+        300,
+        1,
+        FolderRole::Sent,
+        "reply1@ex.test",
+        "maya@example.org",
+        "sam@ex.test",
+        "Re: Trail plan",
+        Some("parent1@ex.test"),
+        -1800,
+    );
+    // Unexpunged \Deleted message in Sent -> must be excluded.
+    let mut deleted_sent = make_hdr(
+        "Sent",
+        300,
+        2,
+        FolderRole::Sent,
+        "del1@ex.test",
+        "maya@example.org",
+        "sam@ex.test",
+        "Deleted note",
+        None,
+        -1700,
+    );
+    deleted_sent.flags.push("\\Deleted".to_owned());
+
+    // Archived sent mail with + subaddress -> recovered via alias_sent.
+    let archived_subaddr = make_hdr(
+        "Archive",
+        200,
+        6,
+        FolderRole::Archive,
+        "sub1@ex.test",
+        "maya+trips@example.org",
+        "sam@ex.test",
+        "Gear list",
+        None,
+        -1200,
+    );
+    // Spoofed mail in INBOX with dmarc=fail -> MUST NOT be recovered via alias_sent.
+    let mut spoofed = make_hdr(
+        "INBOX",
+        100,
+        11,
+        FolderRole::Inbox,
+        "spoof1@ex.test",
+        "maya@example.org",
+        "maya@example.org",
+        "Fake bank alert",
+        None,
+        -900,
+    );
+    spoofed.auth_spoof_fail = true;
+    // Delegated send in INBOX with third-party Sender -> MUST NOT be recovered via alias_sent.
+    let mut delegated = make_hdr(
+        "INBOX",
+        100,
+        12,
+        FolderRole::Inbox,
+        "deleg1@ex.test",
+        "maya@example.org",
+        "sam@ex.test",
+        "Admin notice",
+        None,
+        -800,
+    );
+    delegated.sender = Some(Addr {
+        name: None,
+        address: Some("assistant@other.org".to_owned()),
+    });
+    // Bounce in INBOX with null Return-Path -> MUST NOT be recovered via alias_sent.
+    let mut bounce = make_hdr(
+        "INBOX",
+        100,
+        13,
+        FolderRole::Inbox,
+        "bounce1@ex.test",
+        "maya@example.org",
+        "sam@ex.test",
+        "Undelivered",
+        None,
+        -700,
+    );
+    bounce.return_path = Some(String::new());
+
+    let mut bodies = HashMap::new();
+    bodies.insert(parent_inbox.key.clone(), "Meet at 7am?".to_owned());
+    bodies.insert(reply_sent.key.clone(), "Yes, 7am works!".to_owned());
+    bodies.insert(
+        archived_subaddr.key.clone(),
+        "Bringing poles and stove.".to_owned(),
+    );
+
+    let raw_mb = |name: &str, attrs: &[&str]| RawListedFolder {
+        wire_name: name.to_owned(),
+        delimiter: Some('/'),
+        attrs: attrs.iter().map(|s| (*s).to_owned()).collect(),
+        status: Default::default(),
+    };
+
+    let mut mock = MultiFolderMock {
+        mailboxes: vec![
+            raw_mb("Sent", &["\\Sent"]),
+            raw_mb("INBOX", &[]),
+            raw_mb("Archive", &["\\Archive"]),
+            raw_mb("Drafts", &["\\Drafts"]),
+            raw_mb("Trash", &["\\Trash"]),
+            raw_mb("Junk", &["\\Junk"]),
+            raw_mb("All Mail", &["\\All"]),
+        ],
+        uid_validities: HashMap::from([
+            ("Sent".into(), 300),
+            ("INBOX".into(), 100),
+            ("Archive".into(), 200),
+        ]),
+        headers_by_mb: HashMap::from([
+            ("Sent".into(), vec![reply_sent.clone(), deleted_sent]),
+            (
+                "INBOX".into(),
+                vec![parent_inbox.clone(), spoofed, delegated, bounce],
+            ),
+            (
+                "Archive".into(),
+                vec![parent_archive, archived_subaddr.clone()],
+            ),
+        ]),
+        bodies_by_key: bodies,
+        examined: Vec::new(),
+    };
+
+    let cfg = test_imap_cfg("maya@example.org", "secret");
+    sync::connect_and_verify_config(root, &cfg, &mut mock, base).unwrap();
+    mock.examined.clear();
+
+    let scan = sync::run_header_scan(root, &mut mock, base, &zone, false).unwrap();
+    // Drafts, Trash, Junk, and non-Gmail All Mail must NEVER be examined.
+    assert!(
+        !mock.examined.iter().any(|m| m == "Drafts"),
+        "Drafts must be skipped"
+    );
+    assert!(!mock.examined.iter().any(|m| m == "Trash"));
+    assert!(!mock.examined.iter().any(|m| m == "Junk"));
+    assert!(!mock.examined.iter().any(|m| m == "All Mail"));
+    assert!(scan.complete);
+    assert!(scan.folder_cap_warning.is_none());
+
+    // Only reply_sent + archived_subaddr are selected (spoofed, delegated, bounce, deleted excluded!).
+    let decisions = store::read_decisions(root).unwrap();
+    let find_dec = |key: &str| decisions.iter().find(|d| d.key == key);
+    let reply_dec = find_dec(&reply_sent.key).expect("reply decision");
+    assert_eq!(reply_dec.outcome, "selected");
+    assert_eq!(
+        reply_dec.parent.parent_key.as_deref(),
+        Some(parent_inbox.key.as_str())
+    );
+    let sub_dec = find_dec(&archived_subaddr.key).expect("archived subaddress decision");
+    assert_eq!(sub_dec.outcome, "selected");
+    assert_eq!(sub_dec.message_type, Some(MessageType::NewMessages));
+    assert_eq!(
+        decisions.len(),
+        2,
+        "spoofed/delegated/bounce/deleted must not be selected: {decisions:?}"
+    );
+
+    sync::save_choice(
+        root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        base,
+        &zone,
+    )
+    .unwrap();
+    let sync1 = sync::run_sync(root, &mut mock, base, &zone, SyncOptions::default()).unwrap();
+    assert_eq!(sync1.landed_messages, 2);
+
+    // Simulate INBOX UIDVALIDITY reset + parent moved out of INBOX into Archive with new UID.
+    mock.uid_validities.insert("INBOX".into(), 101);
+    mock.headers_by_mb.insert("INBOX".into(), Vec::new());
+    let moved_parent = make_hdr(
+        "Archive",
+        200,
+        99,
+        FolderRole::Archive,
+        "parent1@ex.test",
+        "sam@ex.test",
+        "maya@example.org",
+        "Trail plan",
+        None,
+        -3600,
+    );
+    mock.headers_by_mb.insert(
+        "Archive".into(),
+        vec![moved_parent, archived_subaddr.clone()],
+    );
+
+    let sync2 = sync::run_sync(root, &mut mock, base, &zone, SyncOptions::default()).unwrap();
+    assert_eq!(
+        sync2.landed_messages, 0,
+        "UIDVALIDITY reset and folder move must not duplicate landed exchanges"
+    );
+    assert_eq!(store::read_landed(root).unwrap().len(), 2);
+}
+
+#[test]
+fn general_imap_accepts_icloud_read_write_examine_status_while_staying_read_only() {
+    let icloud_replies = concat!(
+        "* OK [CAPABILITY XAPPLEPUSHSERVICE IMAP4 IMAP4rev1 SASL-IR AUTH=PLAIN] iscream\r\n",
+        "+ \r\n",
+        "s1 OK login\r\n",
+        "* CAPABILITY XAPPLEPUSHSERVICE IMAP4 IMAP4rev1 NAMESPACE UIDPLUS UNSELECT ESEARCH ID LIST-STATUS\r\n",
+        "s2 OK cap\r\n",
+        "* ID NIL\r\n",
+        "s3 OK id\r\n",
+        "* NAMESPACE ((\"\" \"/\")) NIL NIL\r\n",
+        "s4 OK ns\r\n",
+        "* LIST (\\Noinferiors) \"/\" \"INBOX\"\r\n",
+        "s5 OK list\r\n",
+        "* 1 EXISTS\r\n",
+        "* 0 RECENT\r\n",
+        "* OK [UNSEEN 1]\r\n",
+        "* OK [UIDVALIDITY 1]\r\n",
+        "* OK [UIDNEXT 2]\r\n",
+        "s6 OK [READ-WRITE] EXAMINE completed\r\n",
+    );
+    let mut c = ImapClient::from_stream_with_config(
+        ScriptedReplay::new(icloud_replies),
+        test_imap_cfg("maya@icloud.com", "abcd-efgh-ijkl-mnop"),
+    )
+    .unwrap();
+    let mailboxes = c.list_mailboxes().unwrap();
+    assert_eq!(mailboxes.len(), 1);
+    assert_eq!(mailboxes[0].name, "INBOX");
+    assert_eq!(mailboxes[0].uid_validity, 1);
+    assert_eq!(mailboxes[0].exists, 1);
+    let audit = c.wire_audit();
+    assert_eq!(audit.verbs.get("EXAMINE").copied().unwrap_or(0), 1);
+    assert_eq!(audit.verbs.get("SELECT").copied().unwrap_or(0), 0);
+    assert_eq!(audit.verbs.get("STORE").copied().unwrap_or(0), 0);
 }

@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation notice when the owner clicks check now on a generic IMAP account.",
+  "context": "Journal window, /app/sources/email IMAP steady screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bf65fc65d2409981d03dd1f2a21852023643c5a2b53bfa2eb52dc17eb469ec8a",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

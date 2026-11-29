@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when a generic IMAP server cannot be reached.",
+  "context": "Journal window, /app/sources/email connect and needs-attention screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d48f324ed4c7e7b4e1567fa02a518c736e2f764445c0498fa4238c494a7c6c49",
+  "max_length": 224,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

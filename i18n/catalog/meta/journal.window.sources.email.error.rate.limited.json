@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when an IMAP server throttles connections or requests.",
+  "context": "Journal window, /app/sources/email connect and needs-attention screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d698335b76526866ca2c500ac343b14c3690f5215f7b839bf1fbefb36c45e613",
+  "max_length": 172,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

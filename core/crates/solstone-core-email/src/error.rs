@@ -1,23 +1,49 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Typed errors for the email source.
+//! Typed errors for the email source, aligned with RFC 5530 IMAP response codes.
 
 use thiserror::Error;
 
 /// Failure modes surfaced by the email source and its read-only IMAP client.
 #[derive(Debug, Error)]
 pub enum EmailError {
-    /// Gmail rejected the email address or 16-character app password.
-    #[error("Gmail rejected the email address or app password")]
+    /// The mail server rejected the username or password.
+    #[error("the mail server rejected the username or password")]
     AuthFailed,
+    /// The account requires an application-specific password instead of its main password.
+    #[error("this account requires an app password instead of its regular password")]
+    AppPasswordRequired,
+    /// The provider requires a web sign-in before allowing IMAP access.
+    #[error("sign in to your email provider on the web to approve this connection")]
+    WebLoginRequired,
+    /// The password or app password has expired.
+    #[error("the email password or app password has expired")]
+    PasswordExpired,
+    /// The server disabled password login and advertises only OAuth mechanisms.
+    #[error("this mail server requires OAuth sign-in rather than password sign-in over IMAP")]
+    OAuthRequired,
     /// Gmail authenticated, but no `\All` (All Mail) folder is exposed over IMAP.
     #[error("All Mail is not exposed over IMAP")]
     AllMailHidden,
-    /// IMAP access is disabled for the account (for example, Workspace admin policy).
+    /// IMAP access is disabled for the account (provider setting or admin policy).
     #[error("IMAP access is disabled for this account")]
     ImapDisabled,
-    /// Could not establish or maintain a TLS connection to the mail server.
+    /// Server temporarily limited connections or throttled requests.
+    #[error("the mail server is temporarily limiting connections: {0}")]
+    RateLimited(String),
+    /// Loopback server presented an untrusted or self-signed TLS certificate.
+    #[error("the local mail server certificate is not trusted yet: {detail}")]
+    TlsUntrustedCert {
+        /// Lowercase hex SHA-256 fingerprint of the presented leaf certificate.
+        fingerprint: String,
+        /// Human-readable TLS verification detail.
+        detail: String,
+    },
+    /// TLS handshake or STARTTLS security contract failed.
+    #[error("could not establish a secure TLS connection: {0}")]
+    TlsFailed(String),
+    /// Could not reach or maintain a connection to the mail server.
     #[error("could not reach the mail server: {0}")]
     Unreachable(String),
     /// Server response violated the expected read-only IMAP protocol contract.
@@ -26,7 +52,7 @@ pub enum EmailError {
     /// The read-only wire guard refused a command that could mutate the mailbox.
     #[error("read-only IMAP guard refused command: {0}")]
     ReadOnlyGuard(String),
-    /// Invalid owner input (email address, app password, range, or message types).
+    /// Invalid owner input (email address, host, port, password, range, or message types).
     #[error("invalid input: {0}")]
     InvalidInput(String),
     /// Email source is not connected.
@@ -52,8 +78,15 @@ impl EmailError {
     pub fn code(&self) -> &'static str {
         match self {
             Self::AuthFailed => "auth_failed",
+            Self::AppPasswordRequired => "auth_app_password_required",
+            Self::WebLoginRequired => "auth_web_login_required",
+            Self::PasswordExpired => "auth_password_expired",
+            Self::OAuthRequired => "auth_oauth_required",
             Self::AllMailHidden => "all_mail_hidden",
             Self::ImapDisabled => "imap_disabled",
+            Self::RateLimited(_) => "rate_limited",
+            Self::TlsUntrustedCert { .. } => "tls_untrusted_cert",
+            Self::TlsFailed(_) => "tls_failed",
             Self::Unreachable(_) => "unreachable",
             Self::Protocol(_) => "protocol",
             Self::ReadOnlyGuard(_) => "read_only_guard",
@@ -71,10 +104,25 @@ impl EmailError {
     pub fn attention_reason(&self) -> Option<&'static str> {
         match self {
             Self::AuthFailed => Some("password_rejected"),
+            Self::AppPasswordRequired => Some("auth_app_password_required"),
+            Self::PasswordExpired => Some("auth_password_expired"),
+            Self::WebLoginRequired => Some("auth_web_login_required"),
+            Self::OAuthRequired => Some("auth_oauth_required"),
             Self::AllMailHidden => Some("all_mail_hidden"),
             Self::ImapDisabled => Some("imap_disabled"),
+            Self::TlsUntrustedCert { .. } => Some("tls_untrusted_cert"),
+            Self::TlsFailed(_) => Some("tls_failed"),
             _ => None,
         }
+    }
+
+    /// Whether retrying with a fresh connection is safe and expected to recover.
+    #[must_use]
+    pub fn is_transient(&self) -> bool {
+        matches!(
+            self,
+            Self::Unreachable(_) | Self::Protocol(_) | Self::RateLimited(_)
+        )
     }
 }
 

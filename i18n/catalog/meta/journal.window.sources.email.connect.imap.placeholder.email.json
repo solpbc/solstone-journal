@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder example email address on the IMAP connect form.",
+  "context": "Journal window, /app/sources/email IMAP connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b290e3056768a76fb4251229f7719511175f4d36348b9cd8108a12a56ae56af",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

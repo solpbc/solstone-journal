@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when TLS or STARTTLS handshake fails.",
+  "context": "Journal window, /app/sources/email connect and needs-attention screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71d2f22c39f04c69a780c01b9dcf02c7381c6ae5304dda1897f5c81c9e365c2d",
+  "max_length": 257,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

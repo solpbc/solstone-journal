@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when a generic IMAP server rejects credentials.",
+  "context": "Journal window, /app/sources/email IMAP connect and password update forms.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "012a7a10a322042bad9ce8e550620af28168c8546b5810d1f76a93ad920423ac",
+  "max_length": 235,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

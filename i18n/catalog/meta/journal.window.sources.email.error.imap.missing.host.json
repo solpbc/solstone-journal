@@ -1,0 +1,16 @@
+{
+  "description": "Validation error when the IMAP server hostname field is blank.",
+  "context": "Journal window, /app/sources/email IMAP connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c8bc48ebd1122ea3437dfef6b5bf950636638ba4cb23f6af186451c38d87a116",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

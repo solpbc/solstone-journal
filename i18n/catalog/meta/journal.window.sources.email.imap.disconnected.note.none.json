@@ -1,0 +1,16 @@
+{
+  "description": "Note on /app/sources/email when generic IMAP is disconnected and no messages were brought in.",
+  "context": "Journal window, /app/sources/email IMAP disconnected screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2189d851ab08824edab1a885fc47acf6af2437e531f33c7a6c46ad99e174c5e5",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

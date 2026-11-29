@@ -1,0 +1,16 @@
+{
+  "description": "Generic validation error for invalid email connection or password inputs.",
+  "context": "Journal window, /app/sources/email connect and password forms.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ccb10f1da523774140aa3e2483d2d265427543a8942c00c8417bf5fbd53e40b9",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

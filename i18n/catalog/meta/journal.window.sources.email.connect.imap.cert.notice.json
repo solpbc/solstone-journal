@@ -1,0 +1,16 @@
+{
+  "description": "Warning notice shown when a loopback IMAP server presents a self-signed certificate.",
+  "context": "Journal window, /app/sources/email IMAP connect screen on loopback certificate confirmation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c10e4e8ef06f1279ea1a97d9398ae3c43a59df2adf0b8f57e8270fbf78cab40e",
+  "max_length": 318,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

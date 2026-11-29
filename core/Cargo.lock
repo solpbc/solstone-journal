@@ -5321,6 +5321,7 @@ dependencies = [
  "jiff 1.0.0",
  "log",
  "mail-parser",
+ "rcgen 0.13.2",
  "rusqlite",
  "rustls",
  "serde",
@@ -5334,6 +5335,7 @@ dependencies = [
  "solstone-core-system",
  "tempfile",
  "thiserror 2.0.20",
+ "unicode-normalization",
  "webpki-roots 1.0.10",
 ]
 

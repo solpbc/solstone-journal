@@ -1,0 +1,16 @@
+{
+  "description": "Field label for the IMAP TCP port input.",
+  "context": "Journal window, /app/sources/email IMAP connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3452842043259db42afc595ebf19745049ff0f233d85ccf1fd89a2498e2aa59a",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

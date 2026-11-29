@@ -7,20 +7,26 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
+use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{Map, Value};
 use solstone_core_journal_io::atomic::{AtomicWriteOptions, atomic_replace};
 use solstone_core_journal_io::locking::{FileLock, LockOptions, hold_lock, lock_is_held};
 
 use crate::choice::Choice;
 use crate::error::{EmailError, Result};
+use crate::imap::{GMAIL_IMAP_HOST, GMAIL_IMAP_PORT};
 use crate::model::RangePreset;
 use crate::select::Decision;
 
 pub const EMAIL_STREAM: &str = "import.email";
 pub const PROVIDER_GMAIL: &str = "gmail";
+pub const PROVIDER_IMAP: &str = "imap";
+
+pub const DEFAULT_IMPLICIT_TLS_PORT: u16 = 993;
+pub const DEFAULT_STARTTLS_PORT: u16 = 143;
 
 const CONFIG_DIR_REL: &str = "config/email";
 const ACCOUNT_REL: &str = "config/email/account.json";
@@ -36,16 +42,214 @@ const HEADER_CACHE_REL: &str = "cache/email/headers.sqlite";
 const BODIES_DIR_REL: &str = "cache/email/bodies";
 const CANCEL_REL: &str = "cache/email/cancel";
 
+/// TLS transport negotiation mode for an IMAP connection.
+/// Plaintext authentication without TLS is never allowed.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub enum TlsMode {
+    #[default]
+    #[serde(rename = "implicit_tls")]
+    ImplicitTls,
+    #[serde(rename = "starttls", alias = "start_tls")]
+    StartTls,
+}
+
+impl TlsMode {
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::ImplicitTls => "implicit_tls",
+            Self::StartTls => "starttls",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "" | "implicit_tls" | "tls" | "ssl" | "imaps" => Some(Self::ImplicitTls),
+            "starttls" | "start_tls" => Some(Self::StartTls),
+            _ => None,
+        }
+    }
+
+    #[must_use]
+    pub fn default_port(self) -> u16 {
+        match self {
+            Self::ImplicitTls => DEFAULT_IMPLICIT_TLS_PORT,
+            Self::StartTls => DEFAULT_STARTTLS_PORT,
+        }
+    }
+}
+
+/// Complete validated IMAP connection specification used to open a read-only
+/// session against Gmail or any standard IMAP server.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ImapConnectionConfig {
+    pub provider: String,
+    pub account: String,
+    pub username: String,
+    pub password: String,
+    pub host: String,
+    pub port: u16,
+    pub tls_mode: TlsMode,
+    /// Optional custom CA PEM certificate (loopback hosts only).
+    pub ca_cert_pem: Option<String>,
+    /// Optional pinned leaf certificate SHA-256 hex digest (loopback hosts only).
+    pub cert_sha256: Option<String>,
+    /// Optional owner-selected Sent mailbox override (wire or display name).
+    pub sent_folder_override: Option<String>,
+    /// Optional owner-declared send-as email addresses.
+    pub extra_owner_aliases: Vec<String>,
+}
+
+impl ImapConnectionConfig {
+    /// Build a validated Gmail connection config on `imap.gmail.com:993`.
+    pub fn gmail(email: &str, app_password: &str) -> Result<Self> {
+        let account = normalize_email_address(email)?;
+        let password = normalize_password_for_provider(PROVIDER_GMAIL, app_password)?;
+        Ok(Self {
+            provider: PROVIDER_GMAIL.to_owned(),
+            username: account.clone(),
+            account,
+            password,
+            host: GMAIL_IMAP_HOST.to_owned(),
+            port: GMAIL_IMAP_PORT,
+            tls_mode: TlsMode::ImplicitTls,
+            ca_cert_pem: None,
+            cert_sha256: None,
+            sent_folder_override: None,
+            extra_owner_aliases: Vec::new(),
+        })
+    }
+
+    /// Reconstruct a validated connection config from stored credentials and
+    /// optional account metadata.
+    pub fn from_credentials(creds: &Credentials, meta: Option<&AccountMeta>) -> Result<Self> {
+        let provider = normalize_provider(&creds.provider)?;
+        let account = normalize_email_address(&creds.account)?;
+        let username = match creds.username.as_deref() {
+            Some(u) if !u.trim().is_empty() => normalize_imap_username(u, &account)?,
+            _ => account.clone(),
+        };
+        // Stored credentials were already normalized when written; preserve
+        // non-empty stored secrets verbatim (rejecting only empty/control bytes).
+        if creds.app_password.is_empty()
+            || creds
+                .app_password
+                .bytes()
+                .any(|b| b == 0 || b == b'\r' || b == b'\n')
+        {
+            return Err(EmailError::InvalidInput(
+                "stored password is invalid".into(),
+            ));
+        }
+        let password = creds.app_password.clone();
+        let (host, port, tls_mode) = if provider == PROVIDER_GMAIL {
+            (
+                creds
+                    .host
+                    .as_deref()
+                    .filter(|h| !h.trim().is_empty())
+                    .map(validate_imap_host)
+                    .transpose()?
+                    .unwrap_or_else(|| GMAIL_IMAP_HOST.to_owned()),
+                creds.port.unwrap_or(GMAIL_IMAP_PORT),
+                creds.tls_mode.unwrap_or(TlsMode::ImplicitTls),
+            )
+        } else {
+            let raw_host = creds
+                .host
+                .as_deref()
+                .or_else(|| meta.and_then(|m| m.host.as_deref()))
+                .ok_or_else(|| EmailError::InvalidInput("enter an IMAP server host".into()))?;
+            let host = validate_imap_host(raw_host)?;
+            let tls_mode = creds
+                .tls_mode
+                .or_else(|| meta.and_then(|m| m.tls_mode))
+                .unwrap_or(TlsMode::ImplicitTls);
+            let port = creds
+                .port
+                .or_else(|| meta.and_then(|m| m.port))
+                .unwrap_or_else(|| tls_mode.default_port());
+            (host, port, tls_mode)
+        };
+        validate_port(port)?;
+        let ca_cert_pem = creds
+            .ca_cert_pem
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned);
+        let cert_sha256 = creds
+            .cert_sha256
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(normalize_cert_sha256)
+            .transpose()?;
+        validate_loopback_trust(&host, ca_cert_pem.as_deref(), cert_sha256.as_deref())?;
+        Ok(Self {
+            provider,
+            account,
+            username,
+            password,
+            host,
+            port,
+            tls_mode,
+            ca_cert_pem,
+            cert_sha256,
+            sent_folder_override: meta.and_then(|m| m.sent_folder_override.clone()),
+            extra_owner_aliases: meta
+                .map(|m| m.extra_owner_aliases.clone())
+                .unwrap_or_default(),
+        })
+    }
+
+    #[must_use]
+    pub fn is_gmail(&self) -> bool {
+        self.provider.eq_ignore_ascii_case(PROVIDER_GMAIL)
+    }
+
+    /// Convert into durable [`Credentials`] for storage under `config/journal.json`.
+    #[must_use]
+    pub fn to_credentials(&self) -> Credentials {
+        let is_gmail = self.is_gmail();
+        let custom_username = !self.username.eq_ignore_ascii_case(&self.account);
+        Credentials {
+            provider: self.provider.clone(),
+            account: self.account.clone(),
+            username: custom_username.then(|| self.username.clone()),
+            app_password: self.password.clone(),
+            host: (!is_gmail || self.host != GMAIL_IMAP_HOST).then(|| self.host.clone()),
+            port: (!is_gmail || self.port != GMAIL_IMAP_PORT).then_some(self.port),
+            tls_mode: (!is_gmail || self.tls_mode != TlsMode::ImplicitTls).then_some(self.tls_mode),
+            ca_cert_pem: self.ca_cert_pem.clone(),
+            cert_sha256: self.cert_sha256.clone(),
+        }
+    }
+}
+
 /// Credentials saved in `config/journal.json` under `"email"`.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Credentials {
     pub provider: String,
     pub account: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub username: Option<String>,
     pub app_password: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub port: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tls_mode: Option<TlsMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ca_cert_pem: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cert_sha256: Option<String>,
 }
 
 /// Durable non-secret metadata for the connected (or previously connected) account.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
 pub struct AccountMeta {
     pub provider: String,
     pub account: String,
@@ -54,6 +258,22 @@ pub struct AccountMeta {
     pub connected_at: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub disconnected_at: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub host: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub port: Option<u16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tls_mode: Option<TlsMode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub username: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sent_folder_override: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub extra_owner_aliases: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub scanned_mailboxes: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cert_sha256: Option<String>,
 }
 
 /// Durable scan/sync progress and attention state (`config/email/state.json`).
@@ -197,18 +417,55 @@ pub fn is_sync_locked(root: &Path) -> bool {
     lock_is_held(root.join(LOCK_REL)).unwrap_or(false)
 }
 
-/// Normalize a Gmail app password (strip spaces/hyphens) and validate basic shape.
-pub fn normalize_app_password(raw: &str) -> Result<String> {
-    let cleaned: String = raw
-        .chars()
-        .filter(|c| !c.is_whitespace() && *c != '-')
-        .collect();
-    if cleaned.len() < 8 || cleaned.len() > 128 || !cleaned.bytes().all(|b| b.is_ascii_graphic()) {
+/// Normalize a provider token (`"gmail"` or `"imap"`).
+pub fn normalize_provider(raw: &str) -> Result<String> {
+    let trimmed = raw.trim().to_ascii_lowercase();
+    if trimmed.is_empty() || trimmed == PROVIDER_GMAIL {
+        Ok(PROVIDER_GMAIL.to_owned())
+    } else if trimmed == PROVIDER_IMAP {
+        Ok(PROVIDER_IMAP.to_owned())
+    } else {
+        Err(EmailError::InvalidInput(format!(
+            "unsupported email provider: {trimmed}"
+        )))
+    }
+}
+
+/// Normalize and validate a password using provider-appropriate rules:
+/// - `gmail`: Google's 16-char app passwords are displayed in 4x4 groups with
+///   spaces; strip whitespace/hyphens and require ASCII graphic characters.
+/// - `imap` (any non-Gmail server): preserve hyphens, internal spaces, and
+///   UTF-8 characters verbatim (RFC 7613), rejecting only empty values,
+///   oversized values (> 512 bytes), and NUL/CR/LF control characters.
+pub fn normalize_password_for_provider(provider: &str, raw: &str) -> Result<String> {
+    if provider.eq_ignore_ascii_case(PROVIDER_GMAIL) {
+        let cleaned: String = raw
+            .chars()
+            .filter(|c| !c.is_whitespace() && *c != '-')
+            .collect();
+        if cleaned.len() < 8
+            || cleaned.len() > 128
+            || !cleaned.bytes().all(|b| b.is_ascii_graphic())
+        {
+            return Err(EmailError::InvalidInput(
+                "app password must be a valid ASCII password".into(),
+            ));
+        }
+        return Ok(cleaned);
+    }
+
+    if raw.is_empty() || raw.len() > 512 || raw.bytes().any(|b| b == 0 || b == b'\r' || b == b'\n')
+    {
         return Err(EmailError::InvalidInput(
-            "app password must be a valid ASCII password".into(),
+            "password must be 1 to 512 bytes without line breaks or NUL bytes".into(),
         ));
     }
-    Ok(cleaned)
+    Ok(raw.to_owned())
+}
+
+/// Normalize a Gmail app password (strip spaces/hyphens) and validate basic shape.
+pub fn normalize_app_password(raw: &str) -> Result<String> {
+    normalize_password_for_provider(PROVIDER_GMAIL, raw)
 }
 
 /// Validate a basic email address string.
@@ -229,6 +486,99 @@ pub fn normalize_email_address(raw: &str) -> Result<String> {
         ));
     }
     Ok(trimmed)
+}
+
+/// Validate an optional separate IMAP login username (falls back to `account`).
+pub fn normalize_imap_username(raw: &str, account: &str) -> Result<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Ok(account.to_owned());
+    }
+    if trimmed.len() > 256 || trimmed.bytes().any(|b| b == 0 || b == b'\r' || b == b'\n') {
+        return Err(EmailError::InvalidInput(
+            "enter a valid IMAP username".into(),
+        ));
+    }
+    Ok(trimmed.to_owned())
+}
+
+/// Validate an IMAP server hostname or IP literal (no scheme, path, port, or spaces).
+pub fn validate_imap_host(raw: &str) -> Result<String> {
+    let trimmed = raw.trim();
+    let stripped = trimmed
+        .strip_prefix('[')
+        .and_then(|s| s.strip_suffix(']'))
+        .unwrap_or(trimmed);
+    if stripped.is_empty()
+        || stripped.len() > 253
+        || stripped.contains("://")
+        || stripped.contains('/')
+        || stripped
+            .chars()
+            .any(|c| c.is_whitespace() || c.is_control())
+    {
+        return Err(EmailError::InvalidInput(
+            "enter a valid IMAP server hostname or IP address".into(),
+        ));
+    }
+    if stripped.parse::<IpAddr>().is_ok() {
+        return Ok(stripped.to_owned());
+    }
+    if stripped.contains(':') {
+        return Err(EmailError::InvalidInput(
+            "enter the IMAP hostname without a port number".into(),
+        ));
+    }
+    Ok(stripped.to_ascii_lowercase())
+}
+
+pub fn validate_port(port: u16) -> Result<u16> {
+    if port == 0 {
+        return Err(EmailError::InvalidInput(
+            "IMAP port must be between 1 and 65535".into(),
+        ));
+    }
+    Ok(port)
+}
+
+/// Returns true iff `host` is strictly loopback (`localhost`, `127.0.0.0/8`, `::1`).
+#[must_use]
+pub fn is_loopback_host(host: &str) -> bool {
+    let h = host.trim().trim_start_matches('[').trim_end_matches(']');
+    if h.eq_ignore_ascii_case("localhost") {
+        return true;
+    }
+    h.parse::<IpAddr>().is_ok_and(|ip| ip.is_loopback())
+}
+
+/// Normalize a SHA-256 certificate fingerprint (accepts optional `:` or spaces).
+pub fn normalize_cert_sha256(raw: &str) -> Result<String> {
+    let cleaned: String = raw
+        .chars()
+        .filter(|c| !c.is_whitespace() && *c != ':')
+        .map(|c| c.to_ascii_lowercase())
+        .collect();
+    if cleaned.len() != 64 || !cleaned.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(EmailError::InvalidInput(
+            "certificate fingerprint must be a 64-character SHA-256 hex digest".into(),
+        ));
+    }
+    Ok(cleaned)
+}
+
+/// Enforce that custom CA PEM or leaf SHA-256 pinning is permitted strictly on
+/// loopback hosts (such as a local mail bridge) and never on remote servers.
+pub fn validate_loopback_trust(
+    host: &str,
+    ca_cert_pem: Option<&str>,
+    cert_sha256: Option<&str>,
+) -> Result<()> {
+    if (ca_cert_pem.is_some() || cert_sha256.is_some()) && !is_loopback_host(host) {
+        return Err(EmailError::InvalidInput(
+            "custom certificate trust is allowed for loopback servers only".into(),
+        ));
+    }
+    Ok(())
 }
 
 /// Read saved email credentials from `config/journal.json`.
@@ -254,10 +604,48 @@ pub fn read_credentials(root: &Path) -> Result<Option<Credentials>> {
         .and_then(Value::as_str)
         .unwrap_or(PROVIDER_GMAIL)
         .to_owned();
+    let username = sec
+        .get("username")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let host = sec
+        .get("host")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let port = sec
+        .get("port")
+        .and_then(Value::as_u64)
+        .and_then(|v| u16::try_from(v).ok());
+    let tls_mode = sec
+        .get("tls_mode")
+        .and_then(Value::as_str)
+        .and_then(TlsMode::parse);
+    let ca_cert_pem = sec
+        .get("ca_cert_pem")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let cert_sha256 = sec
+        .get("cert_sha256")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
     Ok(Some(Credentials {
         provider,
         account: account.trim().to_owned(),
+        username,
         app_password: app_password.to_owned(),
+        host,
+        port,
+        tls_mode,
+        ca_cert_pem,
+        cert_sha256,
     }))
 }
 
@@ -269,14 +657,32 @@ pub fn write_credentials(root: &Path, creds: Option<&Credentials>) -> Result<()>
         |config| {
             match creds {
                 Some(c) => {
-                    config.insert(
-                        "email".to_owned(),
-                        json!({
-                            "provider": c.provider,
-                            "account": c.account,
-                            "app_password": c.app_password,
-                        }),
+                    let mut obj = Map::new();
+                    obj.insert("provider".to_owned(), Value::String(c.provider.clone()));
+                    obj.insert("account".to_owned(), Value::String(c.account.clone()));
+                    if let Some(u) = &c.username {
+                        obj.insert("username".to_owned(), Value::String(u.clone()));
+                    }
+                    obj.insert(
+                        "app_password".to_owned(),
+                        Value::String(c.app_password.clone()),
                     );
+                    if let Some(h) = &c.host {
+                        obj.insert("host".to_owned(), Value::String(h.clone()));
+                    }
+                    if let Some(p) = c.port {
+                        obj.insert("port".to_owned(), Value::from(p));
+                    }
+                    if let Some(t) = c.tls_mode {
+                        obj.insert("tls_mode".to_owned(), Value::String(t.as_str().to_owned()));
+                    }
+                    if let Some(pem) = &c.ca_cert_pem {
+                        obj.insert("ca_cert_pem".to_owned(), Value::String(pem.clone()));
+                    }
+                    if let Some(fp) = &c.cert_sha256 {
+                        obj.insert("cert_sha256".to_owned(), Value::String(fp.clone()));
+                    }
+                    config.insert("email".to_owned(), Value::Object(obj));
                 }
                 None => {
                     config.remove("email");

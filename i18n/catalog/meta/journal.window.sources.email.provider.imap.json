@@ -1,0 +1,16 @@
+{
+  "description": "Provider label for generic IMAP servers.",
+  "context": "Journal window, /app/sources/email connect provider picker and account subtitle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "33d020e8ac615a40efe1611e4c081d01372a7e617f1107dc85bd4735ad183011",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder for optional comma-separated send-as email addresses.",
+  "context": "Journal window, /app/sources/email optional IMAP settings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bc1252364829ce393c423c4f6e6ab8690347665f12243c48c3143cb9933ad81b",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

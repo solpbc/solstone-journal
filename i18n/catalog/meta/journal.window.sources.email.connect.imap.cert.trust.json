@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation button label to pin a local loopback IMAP certificate and connect.",
+  "context": "Journal window, /app/sources/email loopback certificate trust prompt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2ebb2a30430c9bd3967654660bae0f44ec5b43e209b9bcfda1a9577e692eb986",
+  "max_length": 125,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

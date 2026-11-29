@@ -1,0 +1,16 @@
+{
+  "description": "Short subtitle under the IMAP option in the mail provider picker.",
+  "context": "Journal window, /app/sources/email connect provider picker.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ef76c184754831d3f8c9cb2da1ccf4efcf2b97bcb326d03cc0569b5c8f8e6de3",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

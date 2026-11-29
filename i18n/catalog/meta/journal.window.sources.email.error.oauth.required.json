@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when an IMAP server disables password login and requires OAuth.",
+  "context": "Journal window, /app/sources/email connect and needs-attention screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "41eecd192f2051fa21af1fc0a1f9eef5b981b88c165162570e645e450c54f814",
+  "max_length": 164,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

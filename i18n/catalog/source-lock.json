@@ -229114,6 +229114,181 @@
       "locales": []
     },
     {
+      "id": "journal.window.sources.email.connect.imap.advanced.summary",
+      "source": "381c0663e28711343da192236defdf84d09bc1b64b28767905458b1f81c89625",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.cert.fingerprint",
+      "source": "af2e2b2975accaa57265249d46da5c34d58e0a2ca39e9510b49ea331cb3098d5",
+      "contract": "0a15b82f836f5e78ed33ba628d559ea11301514ee4b5353e2bca0aa879c353c2",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.cert.notice",
+      "source": "c10e4e8ef06f1279ea1a97d9398ae3c43a59df2adf0b8f57e8270fbf78cab40e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.cert.trust",
+      "source": "2ebb2a30430c9bd3967654660bae0f44ec5b43e209b9bcfda1a9577e692eb986",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.field.aliases",
+      "source": "c08be7d8d226f9f98e8c7bf32c4cd2363727afcf641c8244fdfdb37b853ea50a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.field.email",
+      "source": "08c0372fb07c2eb8157c7904b31f8f92b552c7a93188c0294a0eff99d70ecea2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.field.host",
+      "source": "e03371c009f662197588fc627fabed7ed781ba73d1f083598db825208de9bf26",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.field.password",
+      "source": "0481d1b913f6ccc9a15094c669a0f4f66c805e0a426fdf1676e2ba459780ca87",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.field.port",
+      "source": "3452842043259db42afc595ebf19745049ff0f233d85ccf1fd89a2498e2aa59a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.field.sent",
+      "source": "942b11b093edd7009a2d936c5edc22af1b37ef937e04453dcc84fef2a34f75e6",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.field.tls",
+      "source": "36341b4b130f50cc51502d6cd7fc0bd38b6aa69853c1e9dce8b79b15ff1f66b4",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.field.username",
+      "source": "66ca7a958dc23fc51271adb7348e327deddd59f451ec908d872171dee77b7a59",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.placeholder.aliases",
+      "source": "bc1252364829ce393c423c4f6e6ab8690347665f12243c48c3143cb9933ad81b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.placeholder.email",
+      "source": "0b290e3056768a76fb4251229f7719511175f4d36348b9cd8108a12a56ae56af",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.placeholder.host",
+      "source": "dd94a6276aef670451e0256e6e5e4a884fb394aa2262d7972cfcc7cfe27d7f89",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.placeholder.password",
+      "source": "664c47b63e95b5464442f578864198b376d7737650d307c038c347e4c4a4cd58",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.placeholder.sent",
+      "source": "916bd95d09a1ffeb53bdbca56d3f50a2890cdb25daeb4d742d50aa53047bbc49",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.placeholder.username",
+      "source": "a0e4221423016ffbd6a3bc5591b258fdfcfa6732f6513d0fd6f27eb675d7e430",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.tls.implicit",
+      "source": "cfe1d1cee65af7a87aa820bf357dbabed15b4aa8cb6d160785eee06609681467",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.tls.starttls",
+      "source": "ac5e5c3d1009c79c92fcb1c494da11fb334cb1a4fbc543583bbe1b4270f10d58",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.trust.bullet1",
+      "source": "0cc0c4fc2997794b9997b07307f269e0a2326631817ee14d15802eaff72014d2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.trust.bullet2",
+      "source": "0b894334c3a9769dbec5e59fa6ce33cd6bf943395fd550e83029c035e0918f43",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.trust.bullet3",
+      "source": "d4f128cf0e851a3ca2ae9b77f1999c2d8cd874beba6f22e9659794c2519b8051",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.trust.bullet4",
+      "source": "8bfc5a9b47c7348614a1bf97e1b3b54c2546416eaac7480c59b2d1bbdd25fd0d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.connect.imap.trust.surface",
+      "source": "67c1c79afa339dce9118c182c257b966bd004d54b6190be257aa26c0a67372d9",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.connect.lede",
       "source": "2ffdf0f43b87a05f56dd12cd96fa85f5e6f7d0bd8e3a7509075bcedc5271d60a",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -229143,7 +229318,7 @@
     },
     {
       "id": "journal.window.sources.email.connect.provider.note",
-      "source": "b7440e731f066a8c8a245c853be6764bc96325d1e41aed31cf2fc889b197fe14",
+      "source": "d2ce8f73ff26644547cabc371f54b21f61ae4179b04a99a8b7fbc931be353681",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -229178,7 +229353,7 @@
     },
     {
       "id": "journal.window.sources.email.connect.trust.bullet2",
-      "source": "38656a0247b2b41956990963c6dc71809bc017550b23d945b2448744e77ad284",
+      "source": "25ad04e9c4296ea8a4dde43207e3798123cbf1471c7dc25729855a8ae7be6182",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -229254,6 +229429,13 @@
       "locales": []
     },
     {
+      "id": "journal.window.sources.email.error.app.password.required",
+      "source": "80783e42cdeea0a009a78ffe72a9bfeba189da07ad233a6f739a526d83a31641",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.error.auth",
       "source": "d2778beaf6c6864d482cfc1de949742e7b025f8af3867496ca0ba4c9b8626b79",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -229270,6 +229452,55 @@
     {
       "id": "journal.window.sources.email.error.imap",
       "source": "9f30eb44223f1b6c1e6f49da3e0ec4f8411346c46249fcc5059ceed09961584b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.error.imap.auth",
+      "source": "012a7a10a322042bad9ce8e550620af28168c8546b5810d1f76a93ad920423ac",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.error.imap.disabled",
+      "source": "28ab6f468fbd1d29a279b7bce775f3e5ccb6881bf12437c269f3378c5268393a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.error.imap.missing.email",
+      "source": "3332dfde9857a4fdf65de42b93794e3d896dba898ef840a7ed20dca9a4aa47f4",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.error.imap.missing.host",
+      "source": "c8bc48ebd1122ea3437dfef6b5bf950636638ba4cb23f6af186451c38d87a116",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.error.imap.missing.password",
+      "source": "2d8c3ccda570d27575a99872ae0acb4b280df80d7ff9991f54c138317adbe778",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.error.imap.unreachable",
+      "source": "d48f324ed4c7e7b4e1567fa02a518c736e2f764445c0498fa4238c494a7c6c49",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.error.invalid.input",
+      "source": "ccb10f1da523774140aa3e2483d2d265427543a8942c00c8417bf5fbd53e40b9",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -229296,6 +229527,20 @@
       "locales": []
     },
     {
+      "id": "journal.window.sources.email.error.oauth.required",
+      "source": "41eecd192f2051fa21af1fc0a1f9eef5b981b88c165162570e645e450c54f814",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.error.password.expired",
+      "source": "0a24e6c1ed685f4d47ff860ec6d5662e9c8d5202cf58c215330da1424dd5d74d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.error.preview",
       "source": "fe5eab9cd6a17367f66bd0190c3e5c727227136cec6e500fc9dbe4e3be609f44",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -229303,8 +229548,36 @@
       "locales": []
     },
     {
+      "id": "journal.window.sources.email.error.rate.limited",
+      "source": "d698335b76526866ca2c500ac343b14c3690f5215f7b839bf1fbefb36c45e613",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.error.tls.failed",
+      "source": "71d2f22c39f04c69a780c01b9dcf02c7381c6ae5304dda1897f5c81c9e365c2d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.error.tls.untrusted",
+      "source": "dd2cb3e8afbd02999942f3b708a171f3e33306130ee2a78bc2df007c9067a782",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.error.unreachable",
       "source": "6769d164eb1a1c8d419b22a1f4d9dbccbc1841e70d42abb1bf9ed162baae6de3",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.error.web.login.required",
+      "source": "01daa51b486780472c25405f464821a83c83848056c965107183c63d55e2ebab",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -229618,6 +229891,111 @@
       "locales": []
     },
     {
+      "id": "journal.window.sources.email.imap.attention.password.alert",
+      "source": "56cb3547153db85a1210f59b79e9839056835ec3598164f064c998d95de45369",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.attention.password.field",
+      "source": "d9aa4d12805d207765d2f2a6e201f43118316dedda85d66100359a37d57fba3a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.attention.password.saved",
+      "source": "b0ac394a91a3671a291fe54a6342dd8735ea5b68f5974639aa87e90fb0c9ccf2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.disconnect.modal.body",
+      "source": "1770b51a402342654fb2d941d5b70df4ec621093f359cad2ad01aba1227196eb",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.disconnect.modal.title",
+      "source": "88e1c72752eb4f73382ef2b48f722cb043c90ff00c0e0056acdd4418e4e742f9",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.disconnected.note",
+      "source": "2bef54e6a6f44ea1fba3192de799533d5093c6a2f0ef30e1742cef7ede0c0e55",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.disconnected.note.none",
+      "source": "2189d851ab08824edab1a885fc47acf6af2437e531f33c7a6c46ad99e174c5e5",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.disconnected.reconnect",
+      "source": "d5c29e02777d0e1efe5e51399824c8805e17c90d8997ef10a8a628d11a0d6eb4",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.row.attention.general",
+      "source": "7fe23fa3da134d0d45ee6e2b0b22b287280eae1c647cbaa80d87db0ff8aa9155",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.row.attention.imap",
+      "source": "787142a436dec558c42f4451f1dbd99f6f502b11c9c62c1fbdcee312f62cf215",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.row.attention.password",
+      "source": "8071283a070014c8b3a499d20c56196924d1d6dec0ea83cdf9c1845579fdd6a8",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.row.attention.unreachable",
+      "source": "2ee63b869d703bd698807274e743b7eb3f83a71229fa22d2bf4306c03d62c834",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.runs.modal.body",
+      "source": "1447500a75e152fe7b8d5b4547466e5e1fd16532fa12209b6b3edd0c758be3ae",
+      "contract": "df11b22e1dd276325a0fb111eb2877b47f358e85bc74d13fd69d951afaf45a0e",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.steady.boundary1",
+      "source": "31d7a0d882b6e37c69b87b3ccd9f0a31d6b69254df94face93ad941731b951ec",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.imap.steady.check.started",
+      "source": "bf65fc65d2409981d03dd1f2a21852023643c5a2b53bfa2eb52dc17eb469ec8a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.provider.auth.kind",
       "source": "ccfce1e51c6c093d636c225726845a95ee003c7aecffe863d9d4d4f88b08c13f",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -229627,6 +230005,20 @@
     {
       "id": "journal.window.sources.email.provider.gmail",
       "source": "81919db3a3fd9a16faebb6dadada67b9d92b99ba97885bff5fbce748942e9664",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.provider.imap",
+      "source": "33d020e8ac615a40efe1611e4c081d01372a7e617f1107dc85bd4735ad183011",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.provider.imap.kind",
+      "source": "ef76c184754831d3f8c9cb2da1ccf4efcf2b97bcb326d03cc0569b5c8f8e6de3",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -229655,6 +230047,13 @@
     {
       "id": "journal.window.sources.email.reason.drafts",
       "source": "fdc72e0fc1e0c90bd4e1eae00ae82929c5659e3e8e75b15d5cceb7b724d144a1",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.row.attention.general",
+      "source": "e031995430f349784ac422fd48bf414e73737d0cdc0f17e774a067cce163b75d",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []

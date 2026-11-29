@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder for optional Sent folder name.",
+  "context": "Journal window, /app/sources/email optional IMAP settings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "916bd95d09a1ffeb53bdbca56d3f50a2890cdb25daeb4d742d50aa53047bbc49",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

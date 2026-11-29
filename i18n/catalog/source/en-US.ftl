@@ -24406,7 +24406,7 @@ journal.window.sources.email.connect.lede = bring in email you wrote and the mes
 
 journal.window.sources.email.connect.provider.label = mail provider
 
-journal.window.sources.email.connect.provider.note = Gmail is supported first. other providers that offer app passwords will appear here as they're added.
+journal.window.sources.email.connect.provider.note = choose Gmail for guided Google setup, or IMAP for any provider that supports IMAP with a password or app password.
 
 journal.window.sources.email.connect.trust.surface = a Google app password gives full access to your Google account, including sending and deleting mail. your journal only reads and never sends, marks read, labels, moves, or deletes mail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
 
@@ -24414,7 +24414,7 @@ journal.window.sources.email.connect.trust.summary = how this works and how to r
 
 journal.window.sources.email.connect.trust.bullet1 = your journal uses read-only IMAP commands to scan headers first, then read only the messages you choose.
 
-journal.window.sources.email.connect.trust.bullet2 = it keeps the words you wrote, the message a reply answered, the text of a message you forwarded (each up to a size limit), and attachment names. it does not keep raw messages, full headers, HTML, or attachment files.
+journal.window.sources.email.connect.trust.bullet2 = it keeps the words you wrote, the message a reply answered, the text of a message you forwarded (each up to a size limit), and attachment names, plus what it reads from attached files you choose to bring in (and the original files only if you turn that on). it does not keep raw messages, full headers, or HTML.
 
 journal.window.sources.email.connect.trust.bullet3 = your journal keeps a local header index so scans stay fast. disconnecting removes your app password and stops syncing; messages already in your journal stay.
 
@@ -24777,6 +24777,126 @@ journal.window.sources.email.disconnected.note = { $quantity ->
 journal.window.sources.email.disconnected.note.none = Gmail is disconnected.
 
 journal.window.sources.email.disconnected.reconnect = reconnect Gmail
+
+journal.window.sources.email.provider.imap = IMAP
+
+journal.window.sources.email.provider.imap.kind = any IMAP server
+
+journal.window.sources.email.connect.imap.trust.surface = an IMAP password or app password usually gives full access to your mailbox, including sending and deleting mail. your journal only reads and never sends, marks read, moves, or deletes mail. your journal connects straight to your mail server, with sol pbc out of the sign-in and sync.
+
+journal.window.sources.email.connect.imap.trust.bullet1 = your journal uses read-only IMAP commands to scan headers across your mail folders first, then reads only the messages you choose.
+
+journal.window.sources.email.connect.imap.trust.bullet2 = it skips drafts, trash, and junk folders automatically. it keeps the words you wrote, the message a reply answered, the text of a message you forwarded (each up to a size limit), and attachment names, plus what it reads from attached files you choose to bring in (and the original files only if you turn that on).
+
+journal.window.sources.email.connect.imap.trust.bullet3 = your journal keeps a local header index so scans stay fast. disconnecting removes your saved password and stops syncing; messages already in your journal stay.
+
+journal.window.sources.email.connect.imap.trust.bullet4 = if your provider supports app passwords, create one dedicated to your journal so you can revoke it any time in your mail provider's account settings.
+
+journal.window.sources.email.connect.imap.field.email = email address
+
+journal.window.sources.email.connect.imap.placeholder.email = you@example.com
+
+journal.window.sources.email.connect.imap.field.password = password or app password
+
+journal.window.sources.email.connect.imap.placeholder.password = enter your IMAP password
+
+journal.window.sources.email.connect.imap.field.host = IMAP server
+
+journal.window.sources.email.connect.imap.placeholder.host = imap.example.com
+
+journal.window.sources.email.connect.imap.field.port = port
+
+journal.window.sources.email.connect.imap.field.tls = connection security
+
+journal.window.sources.email.connect.imap.tls.implicit = TLS (port 993)
+
+journal.window.sources.email.connect.imap.tls.starttls = STARTTLS (port 143)
+
+journal.window.sources.email.connect.imap.advanced.summary = optional server settings
+
+journal.window.sources.email.connect.imap.field.username = IMAP login name (if different from email)
+
+journal.window.sources.email.connect.imap.placeholder.username = leave blank to use your email address
+
+journal.window.sources.email.connect.imap.field.sent = sent folder name (if not detected)
+
+journal.window.sources.email.connect.imap.placeholder.sent = leave blank to detect automatically
+
+journal.window.sources.email.connect.imap.field.aliases = other addresses you send from
+
+journal.window.sources.email.connect.imap.placeholder.aliases = comma-separated email addresses
+
+journal.window.sources.email.connect.imap.cert.notice = this local IMAP server presented a certificate that isn't trusted by default. check the SHA-256 fingerprint below against your local bridge or mail server before trusting it.
+
+journal.window.sources.email.connect.imap.cert.fingerprint = certificate SHA-256: { $fingerprint }
+
+journal.window.sources.email.connect.imap.cert.trust = trust this local certificate and connect
+
+journal.window.sources.email.error.imap.missing.email = enter your email address.
+
+journal.window.sources.email.error.imap.missing.password = enter your IMAP password or app password.
+
+journal.window.sources.email.error.imap.missing.host = enter your IMAP server address.
+
+journal.window.sources.email.error.imap.auth = your mail server didn't accept this sign-in. check your address, login name, and password or app password, then try again.
+
+journal.window.sources.email.error.app.password.required = this provider requires an app-specific password for IMAP instead of your regular account password. create one in your mail provider's settings and try again.
+
+journal.window.sources.email.error.web.login.required = your mail provider asked you to sign in on the web before allowing IMAP access. sign in there, then try again.
+
+journal.window.sources.email.error.password.expired = your mail password has expired. update it with your mail provider, then enter the new password here.
+
+journal.window.sources.email.error.oauth.required = this mail server only accepts OAuth sign-in and does not allow IMAP passwords.
+
+journal.window.sources.email.error.imap.disabled = IMAP access looks turned off for this mailbox. turn on IMAP in your mail provider's settings, then try again.
+
+journal.window.sources.email.error.rate.limited = your mail server asked your journal to slow down. wait a few minutes and try again.
+
+journal.window.sources.email.error.tls.untrusted = your local mail server presented a different certificate than the one you trusted. disconnect and reconnect to review and trust the new fingerprint.
+
+journal.window.sources.email.error.tls.failed = couldn't establish a secure TLS connection to this mail server. check the server address, port, and connection security, then try again.
+
+journal.window.sources.email.error.imap.unreachable = couldn't reach your mail server right now. check the server address, port, and internet connection, then try again.
+
+journal.window.sources.email.error.invalid.input = check what you entered and try again.
+
+journal.window.sources.email.imap.steady.boundary1 = a message already in your journal stays if you delete the email on your mail server.
+
+journal.window.sources.email.imap.steady.check.started = checking your mailbox for new messages.
+
+journal.window.sources.email.imap.runs.modal.body = { $quantity ->
+        [one] this moves 1 email message from the { $date } sync into your journal's trash. nothing on your mail server changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
+       *[other] this moves { $count } email messages from the { $date } sync into your journal's trash. nothing on your mail server changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
+    }
+
+journal.window.sources.email.imap.attention.password.alert = your mail server stopped accepting this password. update or create a new password in your mail provider's settings and save it here to resume syncing; messages already in your journal stay.
+
+journal.window.sources.email.imap.attention.password.field = new password
+
+journal.window.sources.email.imap.attention.password.saved = new password saved.
+
+journal.window.sources.email.imap.disconnect.modal.title = disconnect email?
+
+journal.window.sources.email.imap.disconnect.modal.body = this removes your saved password and stops syncing new email. messages already in your journal stay.
+
+journal.window.sources.email.imap.disconnected.note = { $quantity ->
+        [one] email is disconnected. 1 message already in your journal stays.
+       *[other] email is disconnected. { $count } messages already in your journal stay.
+    }
+
+journal.window.sources.email.imap.disconnected.note.none = email is disconnected.
+
+journal.window.sources.email.imap.disconnected.reconnect = reconnect email
+
+journal.window.sources.email.row.attention.general = Gmail needs attention before syncing can resume. nothing new is coming in.
+
+journal.window.sources.email.imap.row.attention.password = your mail server stopped accepting this password. nothing new is coming in.
+
+journal.window.sources.email.imap.row.attention.imap = your mail server isn't allowing IMAP access right now. nothing new is coming in.
+
+journal.window.sources.email.imap.row.attention.unreachable = couldn't reach your mail server right now. nothing new is coming in.
+
+journal.window.sources.email.imap.row.attention.general = email needs attention before syncing can resume. nothing new is coming in.
 
 journal.window.sources.source.or.date.unit.label.photos = photos
 

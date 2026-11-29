@@ -168,16 +168,47 @@
     }
   }
 
-  function mapErrorCode(code) {
+  function isImapProvider(provider) {
+    return String(provider || '').toLowerCase() === 'imap';
+  }
+
+  function mapErrorCode(code, imapMode) {
     switch (code) {
       case 'auth_failed':
       case 'password_rejected':
-        return t('journal.window.sources.email.error.auth');
+        return imapMode
+          ? t('journal.window.sources.email.error.imap.auth')
+          : t('journal.window.sources.email.error.auth');
+      case 'auth_app_password_required':
+      case 'app_password_required':
+        return t('journal.window.sources.email.error.app.password.required');
+      case 'auth_web_login_required':
+      case 'web_login_required':
+        return t('journal.window.sources.email.error.web.login.required');
+      case 'auth_password_expired':
+      case 'password_expired':
+        return t('journal.window.sources.email.error.password.expired');
+      case 'auth_oauth_required':
+      case 'oauth_required':
+        return t('journal.window.sources.email.error.oauth.required');
       case 'all_mail_hidden':
-      case 'imap_disabled':
         return t('journal.window.sources.email.error.imap');
+      case 'imap_disabled':
+        return imapMode
+          ? t('journal.window.sources.email.error.imap.disabled')
+          : t('journal.window.sources.email.error.imap');
+      case 'rate_limited':
+        return t('journal.window.sources.email.error.rate.limited');
+      case 'tls_untrusted_cert':
+        return t('journal.window.sources.email.error.tls.untrusted');
+      case 'tls_failed':
+        return t('journal.window.sources.email.error.tls.failed');
       case 'unreachable':
-        return t('journal.window.sources.email.error.unreachable');
+        return imapMode
+          ? t('journal.window.sources.email.error.imap.unreachable')
+          : t('journal.window.sources.email.error.unreachable');
+      case 'invalid_input':
+        return t('journal.window.sources.email.error.invalid.input');
       case 'busy':
         return t('journal.window.sources.email.error.busy');
       default:
@@ -205,13 +236,18 @@
     if (!provider || String(provider).toLowerCase() === 'gmail') {
       return t('journal.window.sources.email.provider.gmail');
     }
+    if (isImapProvider(provider)) {
+      return t('journal.window.sources.email.provider.imap');
+    }
     return String(provider);
   }
 
   function accountSubtitle(snap) {
-    const prov = providerLabel(snap && snap.provider);
-    if (snap && snap.account) return snap.account + ' \u00b7 ' + prov;
-    return '';
+    if (!snap || !snap.account) return '';
+    if (isImapProvider(snap.provider) && snap.host) {
+      return snap.account + ' \u00b7 ' + snap.host;
+    }
+    return snap.account + ' \u00b7 ' + providerLabel(snap.provider);
   }
 
   function parseJsonSafe(response) {
@@ -235,9 +271,18 @@
       noticeTone: '',
       noticeText: '',
       // Connect form inputs (preserved across redraws)
+      selectedProvider: 'gmail',
       emailInput: '',
       passwordInput: '',
       showPassword: false,
+      hostInput: '',
+      portInput: '993',
+      portTouched: false,
+      tlsModeInput: 'implicit_tls',
+      usernameInput: '',
+      sentFolderInput: '',
+      aliasesInput: '',
+      pendingCertFingerprint: '',
       reconnectMode: false,
       // Password replacement (steady or needs_attention)
       replacePwOpen: false,
@@ -335,6 +380,19 @@
       if (snap && snap.account && !state.emailInput) {
         state.emailInput = snap.account;
       }
+      if (snap && snap.provider && !prevPhase) {
+        state.selectedProvider = isImapProvider(snap.provider) ? 'imap' : 'gmail';
+      }
+      if (snap && isImapProvider(snap.provider) && !state.hostInput) {
+        if (snap.host) state.hostInput = snap.host;
+        if (snap.tls_mode) state.tlsModeInput = snap.tls_mode;
+        if (snap.port) state.portInput = String(snap.port);
+        if (snap.username && snap.username !== snap.account) state.usernameInput = snap.username;
+        if (snap.sent_folder_override) state.sentFolderInput = snap.sent_folder_override;
+        if (Array.isArray(snap.extra_owner_aliases) && snap.extra_owner_aliases.length > 0) {
+          state.aliasesInput = snap.extra_owner_aliases.join(', ');
+        }
+      }
       if (snap && snap.phase === 'awaiting_choice' && prevPhase !== 'awaiting_choice') {
         state.selectedRange = '30d';
         state.selectedTypes = ['replies', 'new_messages', 'forwards'];
@@ -374,43 +432,102 @@
 
     // ---- Actions ----
 
-    async function submitConnect() {
+    async function submitConnect(pinnedFingerprint) {
+      const imapMode = state.selectedProvider === 'imap';
       const email = state.emailInput.trim();
-      const pw = state.passwordInput.trim();
+      const pw = imapMode ? state.passwordInput : state.passwordInput.trim();
       if (!email) {
-        state.errorMsg = t('journal.window.sources.email.error.missing.email');
+        state.errorMsg = t(imapMode
+          ? 'journal.window.sources.email.error.imap.missing.email'
+          : 'journal.window.sources.email.error.missing.email');
         state.errorFocusPw = false;
         paint();
         return;
       }
-      if (!pw) {
-        state.errorMsg = t('journal.window.sources.email.error.missing.password');
+      if (!pw || (imapMode && !pw.trim())) {
+        state.errorMsg = t(imapMode
+          ? 'journal.window.sources.email.error.imap.missing.password'
+          : 'journal.window.sources.email.error.missing.password');
         state.errorFocusPw = true;
         paint();
         return;
       }
+      const payload = imapMode
+        ? {
+          provider: 'imap',
+          email: email,
+          password: pw,
+          host: state.hostInput.trim(),
+          tls_mode: state.tlsModeInput,
+        }
+        : {
+          provider: 'gmail',
+          email: email,
+          app_password: pw,
+        };
+      if (imapMode) {
+        if (!payload.host) {
+          state.errorMsg = t('journal.window.sources.email.error.imap.missing.host');
+          state.errorFocusPw = false;
+          paint();
+          return;
+        }
+        const portTrim = String(state.portInput || '').trim();
+        if (portTrim) {
+          const parsedPort = Number(portTrim);
+          if (Number.isInteger(parsedPort) && parsedPort > 0 && parsedPort <= 65535) {
+            payload.port = parsedPort;
+          } else {
+            state.errorMsg = t('journal.window.sources.email.error.invalid.input');
+            state.errorFocusPw = false;
+            paint();
+            return;
+          }
+        }
+        if (state.usernameInput.trim()) payload.username = state.usernameInput.trim();
+        if (state.sentFolderInput.trim()) payload.sent_folder_override = state.sentFolderInput.trim();
+        if (state.aliasesInput.trim()) {
+          payload.extra_owner_aliases = state.aliasesInput
+            .split(/[,;\n]+/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+        }
+        if (pinnedFingerprint) payload.cert_sha256 = pinnedFingerprint;
+      }
       state.busy = true;
       state.errorMsg = '';
       state.errorFocusPw = false;
+      if (!pinnedFingerprint) state.pendingCertFingerprint = '';
       paint();
-      const res = await apiRequest(CONNECT_API, 'POST', {
-        provider: 'gmail',
-        email: email,
-        app_password: pw,
-      });
+      const res = await apiRequest(CONNECT_API, 'POST', payload);
       if (ended() || !res) return;
       state.busy = false;
       if (res.ok && res.body && res.body.status) {
         state.passwordInput = '';
         state.showPassword = false;
+        state.pendingCertFingerprint = '';
         state.reconnectMode = false;
         state.errorMsg = '';
         applyStatus(res.body.status, false);
         return;
       }
       const code = res.body && typeof res.body.code === 'string' ? res.body.code : '';
-      state.errorMsg = mapErrorCode(code);
-      state.errorFocusPw = code === 'auth_failed' || code === 'password_rejected' || code === 'invalid_input';
+      if (code === 'tls_untrusted_cert' && res.body && typeof res.body.fingerprint === 'string' && res.body.loopback) {
+        state.pendingCertFingerprint = res.body.fingerprint;
+        state.errorMsg = '';
+        state.errorFocusPw = false;
+        paint();
+        return;
+      }
+      state.pendingCertFingerprint = '';
+      state.errorMsg = mapErrorCode(code, imapMode);
+      state.errorFocusPw = code === 'auth_failed'
+        || code === 'password_rejected'
+        || code === 'auth_app_password_required'
+        || code === 'app_password_required'
+        || code === 'auth_password_expired'
+        || code === 'password_expired'
+        || (!imapMode && code === 'invalid_input');
       paint();
       if (state.errorFocusPw) {
         const pwInput = root.querySelector('#email-app-password');
@@ -419,6 +536,7 @@
     }
 
     async function cancelScan() {
+      const imapMode = isImapProvider(state.status && state.status.provider);
       state.busy = true;
       state.errorMsg = '';
       paint();
@@ -428,12 +546,13 @@
       if (res.ok && res.body && res.body.status) {
         applyStatus(res.body.status, false);
       } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code);
+        state.errorMsg = mapErrorCode(res.body && res.body.code, imapMode);
         paint();
       }
     }
 
     async function resumeScan() {
+      const imapMode = isImapProvider(state.status && state.status.provider);
       state.busy = true;
       state.errorMsg = '';
       paint();
@@ -443,13 +562,14 @@
       if (res.ok && res.body && res.body.status) {
         applyStatus(res.body.status, false);
       } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code);
+        state.errorMsg = mapErrorCode(res.body && res.body.code, imapMode);
         paint();
       }
     }
 
     async function submitChoice() {
       if (state.selectedTypes.length === 0) return;
+      const imapMode = isImapProvider(state.status && state.status.provider);
       state.busy = true;
       state.errorMsg = '';
       paint();
@@ -467,12 +587,13 @@
         state.noticeText = '';
         applyStatus(res.body.status, false);
       } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code);
+        state.errorMsg = mapErrorCode(res.body && res.body.code, imapMode);
         paint();
       }
     }
 
     async function triggerSync() {
+      const imapMode = isImapProvider(state.status && state.status.provider);
       state.busy = true;
       state.errorMsg = '';
       state.noticeText = '';
@@ -482,25 +603,31 @@
       state.busy = false;
       if (res.ok && res.body && res.body.status) {
         state.noticeTone = 'ok';
-        state.noticeText = t('journal.window.sources.email.steady.check.started');
+        state.noticeText = t(imapMode
+          ? 'journal.window.sources.email.imap.steady.check.started'
+          : 'journal.window.sources.email.steady.check.started');
         applyStatus(res.body.status, false);
       } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code);
+        state.errorMsg = mapErrorCode(res.body && res.body.code, imapMode);
         paint();
       }
     }
 
     async function submitNewPassword() {
-      const pw = state.newPasswordInput.trim();
-      if (!pw) {
-        state.errorMsg = t('journal.window.sources.email.error.missing.password');
+      const imapMode = isImapProvider(state.status && state.status.provider);
+      const pw = imapMode ? state.newPasswordInput : state.newPasswordInput.trim();
+      if (!pw || (imapMode && !pw.trim())) {
+        state.errorMsg = t(imapMode
+          ? 'journal.window.sources.email.error.imap.missing.password'
+          : 'journal.window.sources.email.error.missing.password');
         paint();
         return;
       }
       state.busy = true;
       state.errorMsg = '';
       paint();
-      const res = await apiRequest(PASSWORD_API, 'PUT', { app_password: pw });
+      const payload = imapMode ? { password: pw } : { app_password: pw };
+      const res = await apiRequest(PASSWORD_API, 'PUT', payload);
       if (ended() || !res) return;
       state.busy = false;
       if (res.ok && res.body && res.body.status) {
@@ -508,11 +635,13 @@
         state.showNewPassword = false;
         state.replacePwOpen = false;
         state.noticeTone = 'ok';
-        state.noticeText = t('journal.window.sources.email.attention.password.saved');
+        state.noticeText = t(imapMode
+          ? 'journal.window.sources.email.imap.attention.password.saved'
+          : 'journal.window.sources.email.attention.password.saved');
         applyStatus(res.body.status, false);
       } else {
         const code = res.body && typeof res.body.code === 'string' ? res.body.code : '';
-        state.errorMsg = mapErrorCode(code);
+        state.errorMsg = mapErrorCode(code, imapMode);
         paint();
         const input = root.querySelector('#email-new-password');
         if (input && typeof input.focus === 'function') input.focus();
@@ -521,10 +650,15 @@
 
     function askDisconnect() {
       closeModal();
+      const imapMode = isImapProvider(state.status && state.status.provider);
       state.activeModal = frame.openConfirmModal(doc, ctx, root, {
         id: 'disconnect-gmail',
-        title: t('journal.window.sources.email.disconnect.modal.title'),
-        body: t('journal.window.sources.email.disconnect.modal.body'),
+        title: t(imapMode
+          ? 'journal.window.sources.email.imap.disconnect.modal.title'
+          : 'journal.window.sources.email.disconnect.modal.title'),
+        body: t(imapMode
+          ? 'journal.window.sources.email.imap.disconnect.modal.body'
+          : 'journal.window.sources.email.disconnect.modal.body'),
         cancelLabel: t('journal.window.sources.selective.action.cancel'),
         confirmLabel: t('journal.window.sources.selective.action.disconnect'),
         danger: true,
@@ -542,7 +676,7 @@
             state.noticeText = '';
             applyStatus(res.body.status, false);
           } else {
-            state.errorMsg = mapErrorCode(res.body && res.body.code);
+            state.errorMsg = mapErrorCode(res.body && res.body.code, imapMode);
             paint();
           }
         },
@@ -550,6 +684,7 @@
     }
 
     async function askTrashRun(run) {
+      const imapMode = isImapProvider(state.status && state.status.provider);
       state.errorMsg = '';
       const previewRes = await apiRequest(EMAIL_API + '/runs/' + encodeURIComponent(run.id) + '/delete', 'GET');
       if (ended() || !previewRes) return;
@@ -567,7 +702,9 @@
       state.activeModal = frame.openConfirmModal(doc, ctx, root, {
         id: 'trash-run',
         title: t('journal.window.sources.email.runs.modal.title'),
-        body: t('journal.window.sources.email.runs.modal.body', [
+        body: t(imapMode
+          ? 'journal.window.sources.email.imap.runs.modal.body'
+          : 'journal.window.sources.email.runs.modal.body', [
           ['quantity', msgCount],
           ['count', countStr],
           ['date', dateStr],
@@ -645,7 +782,7 @@
         type: opts.shown ? 'text' : 'password',
         autocomplete: 'off',
         spellcheck: 'false',
-        placeholder: t('journal.window.sources.email.connect.placeholder.password'),
+        placeholder: opts.placeholder || t('journal.window.sources.email.connect.placeholder.password'),
       });
       input.value = opts.value;
       input.addEventListener('input', (e) => opts.onInput(e.target ? e.target.value : input.value));
@@ -999,63 +1136,102 @@
     // ---- Screen renderers ----
 
     function renderConnectScreen(body) {
-      // Provider picker (v1 Gmail; multi-provider list layout)
+      const imapMode = state.selectedProvider === 'imap';
+
+      // Provider picker: Gmail (guided) + IMAP (any IMAP server)
       const provGrp = frame.el(doc, 'div', 'ss-field-grp');
       provGrp.appendChild(frame.text(doc, 'span', 'ss-field-lbl', t('journal.window.sources.email.connect.provider.label')));
       const provRow = frame.el(doc, 'div', 'ss-prov-row');
-      const gmailOpt = frame.el(doc, 'div', 'ss-prov-opt sel', { 'data-provider': 'gmail' });
-      const provText = frame.el(doc, 'div', null);
-      provText.appendChild(frame.text(doc, 'span', 'ss-prov-name', t('journal.window.sources.email.provider.gmail')));
-      provText.appendChild(frame.text(doc, 'span', 'ss-prov-sub', t('journal.window.sources.email.provider.auth.kind')));
-      gmailOpt.appendChild(provText);
-      provRow.appendChild(gmailOpt);
+
+      [
+        {
+          id: 'gmail',
+          name: t('journal.window.sources.email.provider.gmail'),
+          sub: t('journal.window.sources.email.provider.auth.kind'),
+        },
+        {
+          id: 'imap',
+          name: t('journal.window.sources.email.provider.imap'),
+          sub: t('journal.window.sources.email.provider.imap.kind'),
+        },
+      ].forEach((opt) => {
+        const selected = state.selectedProvider === opt.id;
+        const btn = frame.el(doc, 'button', selected ? 'ss-prov-opt sel' : 'ss-prov-opt', {
+          type: 'button',
+          'data-provider': opt.id,
+          'aria-pressed': selected ? 'true' : 'false',
+        });
+        const provText = frame.el(doc, 'span', null);
+        provText.appendChild(frame.text(doc, 'span', 'ss-prov-name', opt.name));
+        provText.appendChild(frame.text(doc, 'span', 'ss-prov-sub', opt.sub));
+        btn.appendChild(provText);
+        btn.addEventListener('click', () => {
+          if (state.selectedProvider === opt.id) return;
+          state.selectedProvider = opt.id;
+          state.errorMsg = '';
+          state.pendingCertFingerprint = '';
+          paint();
+        });
+        provRow.appendChild(btn);
+      });
       provGrp.appendChild(provRow);
       provGrp.appendChild(frame.text(doc, 'p', 'ss-prov-note', t('journal.window.sources.email.connect.provider.note')));
       body.appendChild(provGrp);
 
       // Two-tier Trust Claim Disclosure
       const trust = frame.el(doc, 'section', 'ss-trust-block');
-      trust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.connect.trust.surface')));
+      trust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t(imapMode
+        ? 'journal.window.sources.email.connect.imap.trust.surface'
+        : 'journal.window.sources.email.connect.trust.surface')));
       const trustFold = frame.el(doc, 'details', 'ss-fold');
       trustFold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.trust.summary')));
       const trustBody = frame.el(doc, 'div', 'ss-fold-body');
       const bullets = frame.el(doc, 'ul', 'ss-trust-bullets');
-      [
-        'journal.window.sources.email.connect.trust.bullet1',
-        'journal.window.sources.email.connect.trust.bullet2',
-        'journal.window.sources.email.connect.trust.bullet3',
-        'journal.window.sources.email.connect.trust.bullet4',
-      ].forEach((k) => bullets.appendChild(frame.text(doc, 'li', null, t(k))));
+      (imapMode
+        ? [
+          'journal.window.sources.email.connect.imap.trust.bullet1',
+          'journal.window.sources.email.connect.imap.trust.bullet2',
+          'journal.window.sources.email.connect.imap.trust.bullet3',
+          'journal.window.sources.email.connect.imap.trust.bullet4',
+        ]
+        : [
+          'journal.window.sources.email.connect.trust.bullet1',
+          'journal.window.sources.email.connect.trust.bullet2',
+          'journal.window.sources.email.connect.trust.bullet3',
+          'journal.window.sources.email.connect.trust.bullet4',
+        ]).forEach((k) => bullets.appendChild(frame.text(doc, 'li', null, t(k))));
       trustBody.appendChild(bullets);
       trustFold.appendChild(trustBody);
       trust.appendChild(trustFold);
       body.appendChild(trust);
 
-      // 3-step Google app password guide
-      const guide = frame.el(doc, 'section', 'ss-guide-box');
-      guide.appendChild(frame.text(doc, 'h2', null, t('journal.window.sources.email.connect.guide.heading')));
-      const steps = frame.el(doc, 'ol', 'ss-guide-steps');
-      const step1 = frame.el(doc, 'li', null);
-      step1.appendChild(frame.link(
-        doc,
-        'ss-inline-link',
-        t('journal.window.sources.email.connect.guide.step1.link'),
-        GOOGLE_APP_PASSWORDS_URL,
-        { target: '_blank', rel: 'noopener noreferrer' }
-      ));
-      step1.appendChild(frame.text(doc, 'span', null, ' ' + t('journal.window.sources.email.connect.guide.step1.after')));
-      steps.appendChild(step1);
-      steps.appendChild(frame.text(doc, 'li', null, t('journal.window.sources.email.connect.guide.step2')));
-      steps.appendChild(frame.text(doc, 'li', null, t('journal.window.sources.email.connect.guide.step3')));
-      guide.appendChild(steps);
+      if (!imapMode) {
+        // 3-step Google app password guide
+        const guide = frame.el(doc, 'section', 'ss-guide-box');
+        guide.appendChild(frame.text(doc, 'h2', null, t('journal.window.sources.email.connect.guide.heading')));
+        const steps = frame.el(doc, 'ol', 'ss-guide-steps');
+        const step1 = frame.el(doc, 'li', null);
+        step1.appendChild(frame.link(
+          doc,
+          'ss-inline-link',
+          t('journal.window.sources.email.connect.guide.step1.link'),
+          GOOGLE_APP_PASSWORDS_URL,
+          { target: '_blank', rel: 'noopener noreferrer' }
+        ));
+        step1.appendChild(frame.text(doc, 'span', null, ' ' + t('journal.window.sources.email.connect.guide.step1.after')));
+        steps.appendChild(step1);
+        steps.appendChild(frame.text(doc, 'li', null, t('journal.window.sources.email.connect.guide.step2')));
+        steps.appendChild(frame.text(doc, 'li', null, t('journal.window.sources.email.connect.guide.step3')));
+        guide.appendChild(steps);
 
-      const helpFold = frame.el(doc, 'details', 'ss-fold');
-      helpFold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.help.summary')));
-      const helpBody = frame.el(doc, 'div', 'ss-fold-body');
-      helpBody.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.connect.help.body')));
-      helpFold.appendChild(helpBody);
-      guide.appendChild(helpFold);
-      body.appendChild(guide);
+        const helpFold = frame.el(doc, 'details', 'ss-fold');
+        helpFold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.help.summary')));
+        const helpBody = frame.el(doc, 'div', 'ss-fold-body');
+        helpBody.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.connect.help.body')));
+        helpFold.appendChild(helpBody);
+        guide.appendChild(helpFold);
+        body.appendChild(guide);
+      }
 
       // Credentials form
       const form = frame.el(doc, 'form', null, { 'data-email-form': 'connect' });
@@ -1066,13 +1242,17 @@
 
       const grid = frame.el(doc, 'div', 'ss-input-grid');
       const emailField = frame.el(doc, 'div', null);
-      emailField.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t('journal.window.sources.email.connect.field.email'), { for: 'email-address' }));
+      emailField.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t(imapMode
+        ? 'journal.window.sources.email.connect.imap.field.email'
+        : 'journal.window.sources.email.connect.field.email'), { for: 'email-address' }));
       const emailInput = frame.el(doc, 'input', 'ss-input', {
         id: 'email-address',
         type: 'email',
         autocomplete: 'email',
         spellcheck: 'false',
-        placeholder: t('journal.window.sources.email.connect.placeholder.email'),
+        placeholder: t(imapMode
+          ? 'journal.window.sources.email.connect.imap.placeholder.email'
+          : 'journal.window.sources.email.connect.placeholder.email'),
       });
       emailInput.value = state.emailInput;
       emailInput.addEventListener('input', (e) => {
@@ -1082,14 +1262,18 @@
       grid.appendChild(emailField);
 
       const pwField = frame.el(doc, 'div', null);
-      pwField.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t('journal.window.sources.email.connect.field.password'), { for: 'email-app-password' }));
+      pwField.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t(imapMode
+        ? 'journal.window.sources.email.connect.imap.field.password'
+        : 'journal.window.sources.email.connect.field.password'), { for: 'email-app-password' }));
       const pwWrap = frame.el(doc, 'div', 'ss-pw-wrap');
       const pwInput = frame.el(doc, 'input', 'ss-input', {
         id: 'email-app-password',
         type: state.showPassword ? 'text' : 'password',
         autocomplete: 'off',
         spellcheck: 'false',
-        placeholder: t('journal.window.sources.email.connect.placeholder.password'),
+        placeholder: t(imapMode
+          ? 'journal.window.sources.email.connect.imap.placeholder.password'
+          : 'journal.window.sources.email.connect.placeholder.password'),
       });
       pwInput.value = state.passwordInput;
       pwInput.addEventListener('input', (e) => {
@@ -1112,17 +1296,167 @@
       pwWrap.appendChild(pwToggle);
       pwField.appendChild(pwWrap);
       grid.appendChild(pwField);
+
+      if (imapMode) {
+        const hostField = frame.el(doc, 'div', null);
+        hostField.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t('journal.window.sources.email.connect.imap.field.host'), { for: 'email-imap-host' }));
+        const hostInput = frame.el(doc, 'input', 'ss-input', {
+          id: 'email-imap-host',
+          type: 'text',
+          autocomplete: 'off',
+          spellcheck: 'false',
+          placeholder: t('journal.window.sources.email.connect.imap.placeholder.host'),
+        });
+        hostInput.value = state.hostInput;
+        hostInput.addEventListener('input', (e) => {
+          state.hostInput = e.target ? e.target.value : hostInput.value;
+          state.pendingCertFingerprint = '';
+        });
+        hostField.appendChild(hostInput);
+        grid.appendChild(hostField);
+
+        const tlsField = frame.el(doc, 'div', null);
+        tlsField.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t('journal.window.sources.email.connect.imap.field.tls'), { for: 'email-imap-tls' }));
+        const tlsSelect = frame.el(doc, 'select', 'ss-input', { id: 'email-imap-tls' });
+        [
+          ['implicit_tls', t('journal.window.sources.email.connect.imap.tls.implicit')],
+          ['starttls', t('journal.window.sources.email.connect.imap.tls.starttls')],
+        ].forEach((pair) => {
+          const opt = frame.text(doc, 'option', null, pair[1], { value: pair[0] });
+          if (state.tlsModeInput === pair[0]) opt.setAttribute('selected', 'selected');
+          tlsSelect.appendChild(opt);
+        });
+        tlsSelect.value = state.tlsModeInput;
+        tlsSelect.addEventListener('change', (e) => {
+          const nextMode = e.target ? e.target.value : tlsSelect.value;
+          state.tlsModeInput = nextMode === 'starttls' ? 'starttls' : 'implicit_tls';
+          if (!state.portTouched || state.portInput === '993' || state.portInput === '143') {
+            state.portInput = state.tlsModeInput === 'starttls' ? '143' : '993';
+          }
+          state.pendingCertFingerprint = '';
+          paint();
+        });
+        tlsField.appendChild(tlsSelect);
+        grid.appendChild(tlsField);
+
+        const portField = frame.el(doc, 'div', null);
+        portField.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t('journal.window.sources.email.connect.imap.field.port'), { for: 'email-imap-port' }));
+        const portInput = frame.el(doc, 'input', 'ss-input', {
+          id: 'email-imap-port',
+          type: 'text',
+          inputmode: 'numeric',
+          autocomplete: 'off',
+          spellcheck: 'false',
+        });
+        portInput.value = state.portInput;
+        portInput.addEventListener('input', (e) => {
+          state.portInput = e.target ? e.target.value : portInput.value;
+          state.portTouched = true;
+          state.pendingCertFingerprint = '';
+        });
+        portField.appendChild(portInput);
+        grid.appendChild(portField);
+      }
       form.appendChild(grid);
+
+      if (imapMode) {
+        const advFold = frame.el(doc, 'details', 'ss-fold', { 'data-imap-advanced': 'true' });
+        advFold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.imap.advanced.summary')));
+        const advBody = frame.el(doc, 'div', 'ss-fold-body');
+        const advGrid = frame.el(doc, 'div', 'ss-input-grid');
+
+        const userField = frame.el(doc, 'div', null);
+        userField.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t('journal.window.sources.email.connect.imap.field.username'), { for: 'email-imap-username' }));
+        const userInput = frame.el(doc, 'input', 'ss-input', {
+          id: 'email-imap-username',
+          type: 'text',
+          autocomplete: 'username',
+          spellcheck: 'false',
+          placeholder: t('journal.window.sources.email.connect.imap.placeholder.username'),
+        });
+        userInput.value = state.usernameInput;
+        userInput.addEventListener('input', (e) => {
+          state.usernameInput = e.target ? e.target.value : userInput.value;
+        });
+        userField.appendChild(userInput);
+        advGrid.appendChild(userField);
+
+        const sentField = frame.el(doc, 'div', null);
+        sentField.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t('journal.window.sources.email.connect.imap.field.sent'), { for: 'email-imap-sent' }));
+        const sentInput = frame.el(doc, 'input', 'ss-input', {
+          id: 'email-imap-sent',
+          type: 'text',
+          autocomplete: 'off',
+          spellcheck: 'false',
+          placeholder: t('journal.window.sources.email.connect.imap.placeholder.sent'),
+        });
+        sentInput.value = state.sentFolderInput;
+        sentInput.addEventListener('input', (e) => {
+          state.sentFolderInput = e.target ? e.target.value : sentInput.value;
+        });
+        sentField.appendChild(sentInput);
+        advGrid.appendChild(sentField);
+
+        const aliasField = frame.el(doc, 'div', null);
+        aliasField.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t('journal.window.sources.email.connect.imap.field.aliases'), { for: 'email-imap-aliases' }));
+        const aliasInput = frame.el(doc, 'input', 'ss-input', {
+          id: 'email-imap-aliases',
+          type: 'text',
+          autocomplete: 'off',
+          spellcheck: 'false',
+          placeholder: t('journal.window.sources.email.connect.imap.placeholder.aliases'),
+        });
+        aliasInput.value = state.aliasesInput;
+        aliasInput.addEventListener('input', (e) => {
+          state.aliasesInput = e.target ? e.target.value : aliasInput.value;
+        });
+        aliasField.appendChild(aliasInput);
+        advGrid.appendChild(aliasField);
+
+        advBody.appendChild(advGrid);
+        advFold.appendChild(advBody);
+        form.appendChild(advFold);
+      }
+
+      if (imapMode && state.pendingCertFingerprint) {
+        const fpNotice = frame.renderNotice(doc, {
+          tone: 'warn',
+          children: [
+            frame.text(doc, 'p', null, t('journal.window.sources.email.connect.imap.cert.notice')),
+            frame.text(doc, 'p', 'ss-mono', t('journal.window.sources.email.connect.imap.cert.fingerprint', [
+              ['fingerprint', state.pendingCertFingerprint],
+            ]), { 'data-cert-fingerprint': state.pendingCertFingerprint }),
+          ],
+        });
+        form.appendChild(fpNotice);
+      }
 
       if (state.errorMsg) {
         form.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
       }
 
       const actions = frame.el(doc, 'div', 'ss-act-row');
+      if (imapMode && state.pendingCertFingerprint) {
+        const trustBtn = frame.text(
+          doc,
+          'button',
+          'ss-btn pri',
+          state.busy
+            ? t('journal.window.sources.email.connect.submitting')
+            : t('journal.window.sources.email.connect.imap.cert.trust'),
+          { type: 'button', 'data-email-action': 'trust-cert' }
+        );
+        if (state.busy) {
+          trustBtn.disabled = true;
+          trustBtn.setAttribute('disabled', 'disabled');
+        }
+        trustBtn.addEventListener('click', () => submitConnect(state.pendingCertFingerprint));
+        actions.appendChild(trustBtn);
+      }
       const submitBtn = frame.text(
         doc,
         'button',
-        'ss-btn pri',
+        imapMode && state.pendingCertFingerprint ? 'ss-btn' : 'ss-btn pri',
         state.busy
           ? t('journal.window.sources.email.connect.submitting')
           : t('journal.window.sources.email.connect.submit'),
@@ -1137,6 +1471,7 @@
         const cancelBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.selective.action.cancel'), { type: 'button' });
         cancelBtn.addEventListener('click', () => {
           state.reconnectMode = false;
+          state.pendingCertFingerprint = '';
           state.errorMsg = '';
           paint();
         });
@@ -1471,8 +1806,11 @@
       body.appendChild(frame.renderFactsList(doc, facts));
 
       // Quiet boundary notes
+      const imapMode = isImapProvider(snap.provider);
       const notes = frame.el(doc, 'div', 'ss-boundary-notes');
-      notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.steady.boundary1')));
+      notes.appendChild(frame.text(doc, 'span', null, t(imapMode
+        ? 'journal.window.sources.email.imap.steady.boundary1'
+        : 'journal.window.sources.email.steady.boundary1')));
       notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.steady.boundary2')));
       notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.steady.boundary3')));
       body.appendChild(notes);
@@ -1530,10 +1868,15 @@
         const pwSec = frame.el(doc, 'div', 'ss-choice-sec', { 'data-password-panel': 'steady' });
         pwSec.appendChild(renderPasswordBox({
           id: 'email-new-password',
-          label: t('journal.window.sources.email.attention.password.field'),
+          label: t(imapMode
+            ? 'journal.window.sources.email.imap.attention.password.field'
+            : 'journal.window.sources.email.attention.password.field'),
+          placeholder: t(imapMode
+            ? 'journal.window.sources.email.connect.imap.placeholder.password'
+            : 'journal.window.sources.email.connect.placeholder.password'),
           value: state.newPasswordInput,
           shown: state.showNewPassword,
-          showGoogleLink: true,
+          showGoogleLink: !imapMode,
           onInput: (v) => { state.newPasswordInput = v; },
           onToggle: () => { state.showNewPassword = !state.showNewPassword; paint(); },
         }));
@@ -1591,21 +1934,41 @@
 
     function renderNeedsAttentionScreen(body) {
       const snap = state.status || {};
+      const imapMode = isImapProvider(snap.provider);
       const reason = snap.attention_reason || 'password_rejected';
-      const isPassword = reason === 'password_rejected' || reason === 'auth_failed';
-      const isImap = reason === 'all_mail_hidden' || reason === 'imap_disabled';
+      const isPassword = reason === 'password_rejected'
+        || reason === 'auth_failed'
+        || reason === 'auth_app_password_required'
+        || reason === 'app_password_required'
+        || reason === 'auth_password_expired'
+        || reason === 'password_expired';
 
       if (isPassword) {
+        let alertText;
+        if (reason === 'auth_app_password_required' || reason === 'app_password_required') {
+          alertText = t('journal.window.sources.email.error.app.password.required');
+        } else if (reason === 'auth_password_expired' || reason === 'password_expired') {
+          alertText = t('journal.window.sources.email.error.password.expired');
+        } else {
+          alertText = t(imapMode
+            ? 'journal.window.sources.email.imap.attention.password.alert'
+            : 'journal.window.sources.email.attention.password.alert');
+        }
         body.appendChild(frame.renderNotice(doc, {
           tone: 'err',
-          text: t('journal.window.sources.email.attention.password.alert'),
+          text: alertText,
         }));
         body.appendChild(renderPasswordBox({
           id: 'email-new-password',
-          label: t('journal.window.sources.email.attention.password.field'),
+          label: t(imapMode
+            ? 'journal.window.sources.email.imap.attention.password.field'
+            : 'journal.window.sources.email.attention.password.field'),
+          placeholder: t(imapMode
+            ? 'journal.window.sources.email.connect.imap.placeholder.password'
+            : 'journal.window.sources.email.connect.placeholder.password'),
           value: state.newPasswordInput,
           shown: state.showNewPassword,
-          showGoogleLink: true,
+          showGoogleLink: !imapMode,
           onInput: (v) => { state.newPasswordInput = v; },
           onToggle: () => { state.showNewPassword = !state.showNewPassword; paint(); },
         }));
@@ -1631,12 +1994,11 @@
         return;
       }
 
-      // IMAP blocked or unreachable: distinct recovery notice + try again (NO password prompt)
+      // Non-password attention (IMAP blocked, web login, OAuth, TLS, rate limit, unreachable):
+      // distinct recovery notice + try again (NO password prompt)
       body.appendChild(frame.renderNotice(doc, {
         tone: 'err',
-        text: isImap
-          ? t('journal.window.sources.email.error.imap')
-          : t('journal.window.sources.email.error.unreachable'),
+        text: mapErrorCode(reason, imapMode),
       }));
       if (state.errorMsg) {
         body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
@@ -1660,22 +2022,40 @@
     }
 
     function renderDisconnectedScreen(body) {
-      const acc = (state.status && state.status.accounting) || {};
+      const snap = state.status || {};
+      const imapMode = isImapProvider(snap.provider);
+      const acc = snap.accounting || {};
       const inJournal = Number(acc.in_journal || 0);
       const note = inJournal > 0
-        ? t('journal.window.sources.email.disconnected.note', [
+        ? t(imapMode
+          ? 'journal.window.sources.email.imap.disconnected.note'
+          : 'journal.window.sources.email.disconnected.note', [
           ['quantity', inJournal],
           ['count', frame.formatCount(inJournal)],
         ])
-        : t('journal.window.sources.email.disconnected.note.none');
+        : t(imapMode
+          ? 'journal.window.sources.email.imap.disconnected.note.none'
+          : 'journal.window.sources.email.disconnected.note.none');
       body.appendChild(frame.text(doc, 'p', 'ss-detail-lede', note));
       const actions = frame.el(doc, 'div', 'ss-act-row');
-      const reconnectBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.disconnected.reconnect'), {
+      const reconnectBtn = frame.text(doc, 'button', 'ss-btn pri', t(imapMode
+        ? 'journal.window.sources.email.imap.disconnected.reconnect'
+        : 'journal.window.sources.email.disconnected.reconnect'), {
         type: 'button',
         'data-email-action': 'reconnect',
       });
       reconnectBtn.addEventListener('click', () => {
+        state.selectedProvider = imapMode ? 'imap' : 'gmail';
+        if (imapMode) {
+          if (snap.host) state.hostInput = snap.host;
+          if (snap.tls_mode) state.tlsModeInput = snap.tls_mode;
+          if (snap.port) state.portInput = String(snap.port);
+          if (snap.username && snap.username !== snap.account) state.usernameInput = snap.username;
+          if (snap.sent_folder_override) state.sentFolderInput = snap.sent_folder_override;
+          if (Array.isArray(snap.extra_owner_aliases)) state.aliasesInput = snap.extra_owner_aliases.join(', ');
+        }
         state.reconnectMode = true;
+        state.pendingCertFingerprint = '';
         state.errorMsg = '';
         paint();
       });

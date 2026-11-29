@@ -1,0 +1,16 @@
+{
+  "description": "Field label for an optional IMAP login username that differs from the email address.",
+  "context": "Journal window, /app/sources/email optional IMAP settings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "66ca7a958dc23fc51271adb7348e327deddd59f451ec908d872171dee77b7a59",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -37,8 +37,8 @@ use crate::select::{
     learn_owner_aliases,
 };
 use crate::store::{
-    self, AccountMeta, Credentials, EMAIL_STREAM, LandedRecord, PROVIDER_GMAIL, SourceState,
-    SyncRunRecord,
+    self, AccountMeta, EMAIL_STREAM, ImapConnectionConfig, LandedRecord, PROVIDER_GMAIL,
+    SourceState, SyncRunRecord, TlsMode,
 };
 
 const SCAN_PAGE_SIZE: u32 = 250;
@@ -109,6 +109,20 @@ pub struct StatusSnapshot {
     pub provider: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub account: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub port: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tls_mode: Option<TlsMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub username: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sent_folder_override: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scanned_folders: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cert_sha256: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attention_reason: Option<String>,
     pub connected: bool,
@@ -223,8 +237,8 @@ pub fn record_attention(root: &Path, reason: &str) -> Result<()> {
     store::write_state(root, &state)
 }
 
-/// Verify credentials against a read-only IMAP source, persist them, and
-/// prepare the account for its header-only scan (0 bodies read).
+/// Verify Gmail credentials against a read-only IMAP source and prepare the
+/// account for its header-only scan (0 bodies read).
 pub fn connect_and_verify(
     root: &Path,
     email: &str,
@@ -232,16 +246,43 @@ pub fn connect_and_verify(
     source: &mut dyn ImapSource,
     now: Timestamp,
 ) -> Result<MailboxInfo> {
+    let cfg = ImapConnectionConfig::gmail(email, app_password)?;
+    let mailboxes = connect_and_verify_config(root, &cfg, source, now)?;
+    mailboxes
+        .into_iter()
+        .next()
+        .ok_or(EmailError::AllMailHidden)
+}
+
+/// Verify any Gmail or general IMAP [`ImapConnectionConfig`] against a read-only
+/// IMAP source, persist credentials and non-secret metadata, and prepare the
+/// account for its multi-folder header-only scan (0 bodies read).
+pub fn connect_and_verify_config(
+    root: &Path,
+    config: &ImapConnectionConfig,
+    source: &mut dyn ImapSource,
+    now: Timestamp,
+) -> Result<Vec<MailboxInfo>> {
     let _lock = store::hold_sync_lock(root)?;
-    let normalized_email = store::normalize_email_address(email)?;
-    let normalized_password = store::normalize_app_password(app_password)?;
-    let mb = source.mailbox_info()?;
+    let mailboxes = source.list_mailboxes()?;
+    if mailboxes.is_empty() {
+        return Err(if config.is_gmail() {
+            EmailError::AllMailHidden
+        } else {
+            EmailError::Protocol("no selectable personal mail folders were found".into())
+        });
+    }
     store::clear_cancel(root);
 
     let prev_account = store::read_account(root)?;
-    let same_account = prev_account
-        .as_ref()
-        .is_some_and(|a| a.account.eq_ignore_ascii_case(&normalized_email));
+    let same_account = prev_account.as_ref().is_some_and(|a| {
+        a.account.eq_ignore_ascii_case(&config.account)
+            && a.provider.eq_ignore_ascii_case(&config.provider)
+            && (config.is_gmail()
+                || a.host
+                    .as_deref()
+                    .is_some_and(|h| h.eq_ignore_ascii_case(&config.host)))
+    });
 
     if !same_account {
         // Switching accounts resets the rebuildable header cache, pending
@@ -254,32 +295,60 @@ pub fn connect_and_verify(
         let _ = std::fs::remove_file(store::config_dir(root).join("choice.json"));
     }
 
-    let creds = Credentials {
-        provider: PROVIDER_GMAIL.to_owned(),
-        account: normalized_email.clone(),
-        app_password: normalized_password,
-    };
+    let creds = config.to_credentials();
     store::write_credentials(root, Some(&creds))?;
 
     let mut aliases = prev_account
+        .as_ref()
         .filter(|_| same_account)
-        .map(|a| a.owner_aliases)
+        .map(|a| a.owner_aliases.clone())
         .unwrap_or_default();
     if !aliases
         .iter()
-        .any(|a| a.eq_ignore_ascii_case(&normalized_email))
+        .any(|a| a.eq_ignore_ascii_case(&config.account))
     {
-        aliases.push(normalized_email.clone());
+        aliases.push(config.account.clone());
     }
+    for extra in &config.extra_owner_aliases {
+        if let Ok(norm) = store::normalize_email_address(extra)
+            && !aliases.iter().any(|a| a.eq_ignore_ascii_case(&norm))
+        {
+            aliases.push(norm);
+        }
+    }
+    let primary_mailbox = mailboxes
+        .first()
+        .map(|m| m.name.clone())
+        .unwrap_or_default();
+    let scanned_mailboxes: Vec<String> = mailboxes.iter().map(|m| m.name.clone()).collect();
+    let custom_username = !config.username.eq_ignore_ascii_case(&config.account);
+
     let meta = AccountMeta {
-        provider: PROVIDER_GMAIL.to_owned(),
-        account: normalized_email,
-        mailbox: mb.name.clone(),
+        provider: config.provider.clone(),
+        account: config.account.clone(),
+        mailbox: primary_mailbox,
         owner_aliases: aliases,
         connected_at: now.to_string(),
         disconnected_at: None,
+        host: (!config.is_gmail()).then(|| config.host.clone()),
+        port: (!config.is_gmail()).then_some(config.port),
+        tls_mode: (!config.is_gmail()).then_some(config.tls_mode),
+        username: custom_username.then(|| config.username.clone()),
+        sent_folder_override: config.sent_folder_override.clone(),
+        extra_owner_aliases: config.extra_owner_aliases.clone(),
+        scanned_mailboxes,
+        cert_sha256: config.cert_sha256.clone(),
     };
     store::write_account(root, &meta)?;
+
+    let total_exists: u64 = mailboxes.iter().map(|m| u64::from(m.exists)).sum();
+    let folder_cap_warning = if config.is_gmail() {
+        mailboxes
+            .first()
+            .and_then(|mb| detect_folder_cap(u64::from(mb.exists)))
+    } else {
+        None
+    };
 
     let mut state = if same_account {
         store::read_state(root)?
@@ -288,8 +357,8 @@ pub fn connect_and_verify(
     };
     state.attention_reason = None;
     state.scan_paused = false;
-    state.scan_total = u64::from(mb.exists);
-    state.folder_cap_warning = detect_folder_cap(u64::from(mb.exists));
+    state.scan_total = total_exists;
+    state.folder_cap_warning = folder_cap_warning;
     state.phase = if same_account && state.scan_complete {
         if store::read_choice(root)?.is_some() {
             "steady".to_owned()
@@ -300,10 +369,10 @@ pub fn connect_and_verify(
         "scanning".to_owned()
     };
     store::write_state(root, &state)?;
-    Ok(mb)
+    Ok(mailboxes)
 }
 
-/// Replace the stored app password after verifying it against a read-only IMAP
+/// Replace the stored password after verifying it against a read-only IMAP
 /// session, clearing `needs_attention` without losing scan state or choices.
 pub fn update_password(
     root: &Path,
@@ -311,14 +380,25 @@ pub fn update_password(
     source: &mut dyn ImapSource,
 ) -> Result<MailboxInfo> {
     let _lock = store::hold_sync_lock(root)?;
-    let normalized = store::normalize_app_password(new_password)?;
     let account = store::read_account(root)?.ok_or(EmailError::NotConnected)?;
-    let mb = source.mailbox_info()?;
-    let creds = Credentials {
-        provider: account.provider,
-        account: account.account,
-        app_password: normalized,
-    };
+    let normalized = store::normalize_password_for_provider(&account.provider, new_password)?;
+    let mailboxes = source.list_mailboxes()?;
+    let mb = mailboxes
+        .into_iter()
+        .next()
+        .ok_or_else(|| EmailError::Protocol("no selectable mail folders were found".into()))?;
+    let mut creds = store::read_credentials(root)?.unwrap_or(store::Credentials {
+        provider: account.provider.clone(),
+        account: account.account.clone(),
+        username: account.username.clone(),
+        app_password: String::new(),
+        host: account.host.clone(),
+        port: account.port,
+        tls_mode: account.tls_mode,
+        ca_cert_pem: None,
+        cert_sha256: account.cert_sha256.clone(),
+    });
+    creds.app_password = normalized;
     store::write_credentials(root, Some(&creds))?;
 
     let mut state = store::read_state(root)?;
@@ -421,8 +501,15 @@ fn run_header_scan_inner(
     let mut account = store::read_account(root)?.ok_or(EmailError::NotConnected)?;
     store::clear_cancel(root);
 
-    let mb = match source.mailbox_info() {
-        Ok(mb) => mb,
+    let mailboxes = match source.list_mailboxes() {
+        Ok(mbs) if !mbs.is_empty() => mbs,
+        Ok(_) => {
+            return Err(if account.provider.eq_ignore_ascii_case(PROVIDER_GMAIL) {
+                EmailError::AllMailHidden
+            } else {
+                EmailError::Protocol("no selectable personal mail folders were found".into())
+            });
+        }
         Err(err) => {
             if let Some(reason) = err.attention_reason() {
                 let _ = record_attention(root, reason);
@@ -430,22 +517,21 @@ fn run_header_scan_inner(
             return Err(err);
         }
     };
-    let folder_cap_warning = detect_folder_cap(u64::from(mb.exists));
-
-    let mut cache = HeaderCache::open(&store::header_cache_path(root))?;
-    let cursor = cache.cursor(&mb.name)?;
-    let mut cache_reset = false;
-    let start_uid = match cursor {
-        Some(c) if c.uid_validity == mb.uid_validity => c.last_uid.saturating_add(1),
-        Some(_) => {
-            cache.clear_all()?;
-            cache_reset = true;
-            1
-        }
-        None => 1,
+    let is_gmail = account.provider.eq_ignore_ascii_case(PROVIDER_GMAIL);
+    let primary_mailbox_name = mailboxes
+        .first()
+        .map(|m| m.name.clone())
+        .unwrap_or_default();
+    let total_exists: u64 = mailboxes.iter().map(|m| u64::from(m.exists)).sum();
+    let folder_cap_warning = if is_gmail {
+        mailboxes
+            .first()
+            .and_then(|mb| detect_folder_cap(u64::from(mb.exists)))
+    } else {
+        None
     };
 
-    let highest_uid = mb.uid_next.saturating_sub(1);
+    let mut cache = HeaderCache::open(&store::header_cache_path(root))?;
     let mut state = store::read_state(root)?;
     let initial_scan = !state.scan_complete;
     if initial_scan {
@@ -453,17 +539,52 @@ fn run_header_scan_inner(
     }
     state.scan_paused = false;
     state.attention_reason = None;
-    state.scan_total = u64::from(mb.exists).max(cache.count()?);
+    state.scan_total = total_exists.max(cache.count()?);
     state.folder_cap_warning = folder_cap_warning;
     store::write_state(root, &state)?;
 
+    let mut cache_reset = false;
     let mut fetched_new_rows = false;
-    if highest_uid == 0 || start_uid > highest_uid {
-        let last_uid = highest_uid.max(start_uid.saturating_sub(1));
-        cache.put_page(&mb.name, mb.uid_validity, last_uid, mb.exists, true, &[])?;
-    } else {
-        let mut lo = start_uid;
-        while lo <= highest_uid {
+
+    for mb in &mailboxes {
+        let cursor = cache.cursor(&mb.name)?;
+        let start_uid = match cursor {
+            Some(c) if c.uid_validity == mb.uid_validity => c.last_uid.saturating_add(1),
+            Some(_) => {
+                cache.clear_mailbox(&mb.name)?;
+                cache_reset = true;
+                1
+            }
+            None => 1,
+        };
+
+        let pending_uids = match source.discover_uids(mb, start_uid) {
+            Ok(uids) => uids,
+            Err(err) => {
+                if let Some(reason) = err.attention_reason() {
+                    let _ = record_attention(root, reason);
+                } else if initial_scan {
+                    state.scan_paused = true;
+                    state.phase = "scan_paused".to_owned();
+                    state.scan_checked = cache.count()?;
+                    let _ = store::write_state(root, &state);
+                }
+                return Err(err);
+            }
+        };
+
+        if pending_uids.is_empty() {
+            let last_uid = mb
+                .uid_next
+                .saturating_sub(1)
+                .max(start_uid.saturating_sub(1));
+            cache.put_page(&mb.name, mb.uid_validity, last_uid, mb.exists, true, &[])?;
+            continue;
+        }
+
+        let chunks: Vec<&[u32]> = pending_uids.chunks(SCAN_PAGE_SIZE as usize).collect();
+        let total_chunks = chunks.len();
+        for (chunk_idx, chunk) in chunks.into_iter().enumerate() {
             if store::is_cancel_requested(root) {
                 state.scan_paused = true;
                 if initial_scan {
@@ -473,8 +594,17 @@ fn run_header_scan_inner(
                 store::write_state(root, &state)?;
                 return Err(EmailError::Cancelled);
             }
-            let hi = lo.saturating_add(SCAN_PAGE_SIZE - 1).min(highest_uid);
-            let rows = match source.scan_page(&mb, lo, hi) {
+            let is_last = chunk_idx + 1 == total_chunks;
+            let lo = chunk[0];
+            let hi = *chunk.last().unwrap_or(&lo);
+            let is_contiguous = usize::try_from(hi.saturating_sub(lo).saturating_add(1))
+                .is_ok_and(|span| span == chunk.len());
+            let fetch_res = if is_contiguous && is_gmail {
+                source.scan_page(mb, lo, hi)
+            } else {
+                source.scan_uids(mb, chunk)
+            };
+            let rows = match fetch_res {
                 Ok(rows) => rows,
                 Err(err) => {
                     if let Some(reason) = err.attention_reason() {
@@ -491,20 +621,32 @@ fn run_header_scan_inner(
             if !rows.is_empty() {
                 fetched_new_rows = true;
             }
-            let is_last = hi >= highest_uid;
-            cache.put_page(&mb.name, mb.uid_validity, hi, mb.exists, is_last, &rows)?;
+            let page_last_uid = if is_last {
+                hi.max(mb.uid_next.saturating_sub(1))
+            } else {
+                hi
+            };
+            cache.put_page(
+                &mb.name,
+                mb.uid_validity,
+                page_last_uid,
+                mb.exists,
+                is_last,
+                &rows,
+            )?;
             let checked = cache.count()?;
             state.scan_checked = checked;
-            state.scan_total = u64::from(mb.exists).max(checked);
+            state.scan_total = total_exists.max(checked);
             for h in &rows {
-                if (h.is_sent() || (is_owner(h, &account.owner_aliases) && !h.is_trash_or_junk()))
+                if !h.is_deleted()
+                    && (h.is_sent()
+                        || (is_owner(h, &account.owner_aliases) && !h.is_trash_or_junk()))
                     && !h.is_draft()
                 {
                     state.scan_sent_found += 1;
                 }
             }
             store::write_state(root, &state)?;
-            lo = hi.saturating_add(1);
         }
     }
 
@@ -520,7 +662,7 @@ fn run_header_scan_inner(
     {
         let checked = cache.count()?;
         state.scan_checked = checked;
-        state.scan_total = u64::from(mb.exists).max(checked);
+        state.scan_total = total_exists.max(checked);
         state.folder_cap_warning = folder_cap_warning;
         state.last_checked_at = Some(now.to_string());
         if !state.fetching_active {
@@ -536,7 +678,7 @@ fn run_header_scan_inner(
             .saturating_sub(state.scan_eligible_sent);
         return Ok((
             ScanReport {
-                mailbox: mb.name,
+                mailbox: primary_mailbox_name,
                 checked: state.scan_checked,
                 total: state.scan_total,
                 sent_found: state.scan_sent_found,
@@ -554,14 +696,19 @@ fn run_header_scan_inner(
     // Recompute owner aliases and selection decisions across the full header index.
     let mut all_headers = cache.all()?;
     let mut aliases = learn_owner_aliases(&account.account, &all_headers);
-    for prev in &account.owner_aliases {
+    for prev in account
+        .owner_aliases
+        .iter()
+        .chain(account.extra_owner_aliases.iter())
+    {
         if !aliases.iter().any(|a| a.eq_ignore_ascii_case(prev)) {
             aliases.push(prev.clone());
         }
     }
     aliases.sort();
     account.owner_aliases = aliases;
-    account.mailbox = mb.name.clone();
+    account.mailbox = primary_mailbox_name.clone();
+    account.scanned_mailboxes = mailboxes.iter().map(|m| m.name.clone()).collect();
     store::write_account(root, &account)?;
 
     let existing_decisions = store::read_decisions(root)?;
@@ -578,7 +725,7 @@ fn run_header_scan_inner(
         rules_version,
         stale_before_version,
     );
-    cache.refresh_attachment_names(source, &mb, &mut all_headers, &decisions, || {
+    cache.refresh_attachment_names(source, &mailboxes, &mut all_headers, &decisions, || {
         store::is_cancel_requested(root)
     })?;
     store::write_decisions(root, &decisions)?;
@@ -591,7 +738,7 @@ fn run_header_scan_inner(
     state.scan_complete = true;
     state.scan_paused = false;
     state.scan_checked = all_headers.len() as u64;
-    state.scan_total = u64::from(mb.exists).max(all_headers.len() as u64);
+    state.scan_total = total_exists.max(all_headers.len() as u64);
     state.scan_sent_found = sent_found;
     state.scan_eligible_sent = eligible_sent;
     state.scan_earliest_month = earliest.clone();
@@ -609,7 +756,7 @@ fn run_header_scan_inner(
 
     Ok((
         ScanReport {
-            mailbox: mb.name,
+            mailbox: primary_mailbox_name,
             checked: state.scan_checked,
             total: state.scan_total,
             sent_found,
@@ -898,7 +1045,7 @@ pub fn run_sync_with_attachments(
     let by_key: HashMap<&str, &Header> = all_headers.iter().map(|h| (h.key.as_str(), h)).collect();
     let mut by_msg_id: HashMap<&str, Vec<&Header>> = HashMap::new();
     for h in &all_headers {
-        if let Some(id) = h.message_id.as_deref() {
+        for id in h.all_message_ids() {
             by_msg_id.entry(id).or_default().push(h);
         }
     }
@@ -1367,6 +1514,18 @@ pub fn status_snapshot_with_activity(
             .map(|a| crate::attachment_sync::progress(root, &a.account))
             .transpose()?
             .flatten(),
+        host: account.as_ref().and_then(|a| a.host.clone()),
+        port: account.as_ref().and_then(|a| a.port),
+        tls_mode: account.as_ref().and_then(|a| a.tls_mode),
+        username: account.as_ref().and_then(|a| a.username.clone()),
+        sent_folder_override: account
+            .as_ref()
+            .and_then(|a| a.sent_folder_override.clone()),
+        scanned_folders: account
+            .as_ref()
+            .filter(|a| !a.scanned_mailboxes.is_empty())
+            .map(|a| a.scanned_mailboxes.len()),
+        cert_sha256: account.as_ref().and_then(|a| a.cert_sha256.clone()),
         account: account.map(|a| a.account),
         attention_reason: if connected {
             state.attention_reason
@@ -1739,22 +1898,22 @@ pub fn run_live_segments(root: &Path, run: &SyncRunRecord) -> Vec<String> {
         .collect()
 }
 
-/// Convenience helper for CLI `--sync email --save [--scheduled]` execution over live Gmail.
-pub fn sync_live_gmail(root: &Path, scheduled: bool, scan_only: bool) -> Result<SyncReport> {
-    sync_live_gmail_with_publisher(root, scheduled, scan_only, None)
+/// Convenience helper for CLI `--sync email --save [--scheduled]` execution over live IMAP.
+pub fn sync_live_email(root: &Path, scheduled: bool, scan_only: bool) -> Result<SyncReport> {
+    sync_live_email_with_publisher(root, scheduled, scan_only, None)
 }
 
-/// Same as [`sync_live_gmail`], invoking `on_batch` after each landed batch.
-pub fn sync_live_gmail_with_publisher(
+/// Same as [`sync_live_email`], invoking `on_batch` after each landed batch.
+pub fn sync_live_email_with_publisher(
     root: &Path,
     scheduled: bool,
     scan_only: bool,
     on_batch: Option<BatchPublishHook<'_>>,
 ) -> Result<SyncReport> {
-    sync_live_gmail_with_attachments(root, scheduled, scan_only, on_batch, None, false)
+    sync_live_email_with_attachments(root, scheduled, scan_only, on_batch, None, false)
 }
 
-pub fn sync_live_gmail_with_attachments(
+pub fn sync_live_email_with_attachments(
     root: &Path,
     scheduled: bool,
     scan_only: bool,
@@ -1765,6 +1924,8 @@ pub fn sync_live_gmail_with_attachments(
     let Some(creds) = store::read_credentials(root)? else {
         return Err(EmailError::NotConnected);
     };
+    let meta = store::read_account(root)?;
+    let cfg = ImapConnectionConfig::from_credentials(&creds, meta.as_ref())?;
     let state = store::read_state(root)?;
     if scheduled && state.attention_reason.is_some() {
         return Ok(SyncReport {
@@ -1780,7 +1941,7 @@ pub fn sync_live_gmail_with_attachments(
     }
     let now = Timestamp::now();
     let zone = store::journal_timezone(root);
-    let initial = match crate::imap::GmailImap::connect_gmail(&creds.account, &creds.app_password) {
+    let initial = match crate::imap::ImapClient::connect_config(&cfg) {
         Ok(client) => client,
         Err(err) => {
             if let Some(reason) = err.attention_reason() {
@@ -1789,12 +1950,11 @@ pub fn sync_live_gmail_with_attachments(
             return Err(err);
         }
     };
-    let account_reopen = creds.account.clone();
-    let password_reopen = creds.app_password.clone();
+    let cfg_reopen = cfg;
     let mut client = ReconnectingImapSource::with_initial(
         Box::new(initial),
         move || {
-            let fresh = crate::imap::GmailImap::connect_gmail(&account_reopen, &password_reopen)?;
+            let fresh = crate::imap::ImapClient::connect_config(&cfg_reopen)?;
             Ok(Box::new(fresh))
         },
         DEFAULT_RECONNECT_RETRIES,

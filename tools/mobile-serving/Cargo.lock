@@ -6018,6 +6018,7 @@ dependencies = [
  "solstone-core-journal-io",
  "solstone-core-system",
  "thiserror 2.0.21",
+ "unicode-normalization",
  "webpki-roots 1.0.10",
 ]
 

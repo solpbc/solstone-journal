@@ -20734,6 +20734,56 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e68656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e68656c702e73756d6d617279 = don't see app passwords in Google?
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e616476616e6365642e73756d6d617279 = optional server settings
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e636572742e66696e6765727072696e74 = certificate SHA-256: { $fingerprint }
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e636572742e6e6f74696365 = this local IMAP server presented a certificate that isn't trusted by default. check the SHA-256 fingerprint below against your local bridge or mail server before trusting it.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e636572742e7472757374 = trust this local certificate and connect
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e6669656c642e616c6961736573 = other addresses you send from
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e6669656c642e656d61696c = email address
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e6669656c642e686f7374 = IMAP server
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e6669656c642e70617373776f7264 = password or app password
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e6669656c642e706f7274 = port
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e6669656c642e73656e74 = sent folder name (if not detected)
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e6669656c642e746c73 = connection security
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e6669656c642e757365726e616d65 = IMAP login name (if different from email)
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e706c616365686f6c6465722e616c6961736573 = comma-separated email addresses
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e706c616365686f6c6465722e656d61696c = you@example.com
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e706c616365686f6c6465722e686f7374 = imap.example.com
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e706c616365686f6c6465722e70617373776f7264 = enter your IMAP password
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e706c616365686f6c6465722e73656e74 = leave blank to detect automatically
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e706c616365686f6c6465722e757365726e616d65 = leave blank to use your email address
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e746c732e696d706c69636974 = TLS (port 993)
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e746c732e7374617274746c73 = STARTTLS (port 143)
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657431 = your journal uses read-only IMAP commands to scan headers across your mail folders first, then reads only the messages you choose.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657432 = it skips drafts, trash, and junk folders automatically. it keeps the words you wrote, the message a reply answered, the text of a message you forwarded (each up to a size limit), and attachment names, plus what it reads from attached files you choose to bring in (and the original files only if you turn that on).
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = your journal keeps a local header index so scans stay fast. disconnecting removes your saved password and stops syncing; messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657434 = if your provider supports app passwords, create one dedicated to your journal so you can revoke it any time in your mail provider's account settings.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e73757266616365 = an IMAP password or app password usually gives full access to your mailbox, including sending and deleting mail. your journal only reads and never sends, marks read, moves, or deletes mail. your journal connects straight to your mail server, with sol pbc out of the sign-in and sync.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e6c656465 = bring in email you wrote and the message each reply answered. your journal scans headers first, then lets you choose what comes in before anything syncs.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e706c616365686f6c6465722e656d61696c = you@gmail.com
@@ -20742,7 +20792,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e706c6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6c6162656c = mail provider
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f7465 = Gmail is supported first. other providers that offer app passwords will appear here as they're added.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f7465 = choose Gmail for guided Google setup, or IMAP for any provider that supports IMAP with a password or app password.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e72656173737572616e6365 = nothing syncs during the scan. you'll review what was found before any message comes in.
 
@@ -20752,7 +20802,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e73756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657431 = your journal uses read-only IMAP commands to scan headers first, then read only the messages you choose.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657432 = it keeps the words you wrote, the message a reply answered, the text of a message you forwarded (each up to a size limit), and attachment names. it does not keep raw messages, full headers, HTML, or attachment files.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657432 = it keeps the words you wrote, the message a reply answered, the text of a message you forwarded (each up to a size limit), and attachment names, plus what it reads from attached files you choose to bring in (and the original files only if you turn that on). it does not keep raw messages, full headers, or HTML.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = your journal keeps a local header index so scans stay fast. disconnecting removes your app password and stops syncing; messages already in your journal stay.
 
@@ -20777,11 +20827,27 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563746
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e616374696f6e = couldn't finish that right now. try again.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e6170702e70617373776f72642e7265717569726564 = this provider requires an app-specific password for IMAP instead of your regular account password. create one in your mail provider's settings and try again.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e61757468 = Gmail didn't accept this email and app password. check that you used a 16-character app password rather than your regular Google password, and try again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e62757379 = an email scan or sync is already running. wait a moment and try again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d6170 = couldn't read All Mail over IMAP. in Gmail settings under Labels, turn on "Show in IMAP" for All Mail, or check with your Google Workspace admin if IMAP is off, then try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d61702e61757468 = your mail server didn't accept this sign-in. check your address, login name, and password or app password, then try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d61702e64697361626c6564 = IMAP access looks turned off for this mailbox. turn on IMAP in your mail provider's settings, then try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d61702e6d697373696e672e656d61696c = enter your email address.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d61702e6d697373696e672e686f7374 = enter your IMAP server address.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d61702e6d697373696e672e70617373776f7264 = enter your IMAP password or app password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696d61702e756e726561636861626c65 = couldn't reach your mail server right now. check the server address, port, and internet connection, then try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e696e76616c69642e696e707574 = check what you entered and try again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e6c6f6164 = couldn't load email status. try again.
 
@@ -20789,9 +20855,21 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e6d6973736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e6d697373696e672e70617373776f7264 = enter your 16-character Google app password.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e6f617574682e7265717569726564 = this mail server only accepts OAuth sign-in and does not allow IMAP passwords.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e70617373776f72642e65787069726564 = your mail password has expired. update it with your mail provider, then enter the new password here.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e70726576696577 = couldn't update message counts. try again.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e726174652e6c696d69746564 = your mail server asked your journal to slow down. wait a few minutes and try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e746c732e6661696c6564 = couldn't establish a secure TLS connection to this mail server. check the server address, port, and connection security, then try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e746c732e756e74727573746564 = your local mail server presented a different certificate than the one you trusted. disconnect and reconnect to review and trust the new fingerprint.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e756e726561636861626c65 = couldn't reach Gmail right now. check your journal's internet connection and try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e7765622e6c6f67696e2e7265717569726564 = your mail provider asked you to sign in on the web before allowing IMAP access. sign in there, then try again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66657463682e6578706c616e6174696f6e = your journal fetches chosen messages newest first, then processes older days behind today's activity.
 
@@ -20893,9 +20971,49 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e706466732e6465666572726564 = name only: PDFs, until your journal can read them
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e616c657274 = your mail server stopped accepting this password. update or create a new password in your mail provider's settings and save it here to resume syncing; messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e6669656c64 = new password
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e7361766564 = new password saved.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved password and stops syncing new email. messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e7469746c65 = disconnect email?
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e65637465642e6e6f7465 = { $i18nCategory ->
+    [one] email is disconnected. 1 message already in your journal stays.
+   *[other] email is disconnected. { $count } messages already in your journal stay.
+}
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = email is disconnected.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e65637465642e7265636f6e6e656374 = reconnect email
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e67656e6572616c = email needs attention before syncing can resume. nothing new is coming in.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e696d6170 = your mail server isn't allowing IMAP access right now. nothing new is coming in.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e70617373776f7264 = your mail server stopped accepting this password. nothing new is coming in.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e756e726561636861626c65 = couldn't reach your mail server right now. nothing new is coming in.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6d6f64616c2e626f6479 = { $i18nCategory ->
+    [one] this moves 1 email message from the { $date } sync into your journal's trash. nothing on your mail server changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
+   *[other] this moves { $count } email messages from the { $date } sync into your journal's trash. nothing on your mail server changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
+}
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = a message already in your journal stays if you delete the email on your mail server.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = checking your mailbox for new messages.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e617574682e6b696e64 = app password
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e676d61696c = Gmail
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e696d6170 = IMAP
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e696d61702e6b696e64 = any IMAP server
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726561736f6e2e6175746f = automatic replies
 
@@ -20904,6 +21022,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726561736f6e2e626f756
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726561736f6e2e63616c656e646172 = calendar responses
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726561736f6e2e647261667473 = drafts
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e617474656e74696f6e2e67656e6572616c = Gmail needs attention before syncing can resume. nothing new is coming in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e617474656e74696f6e2e696d6170 = Gmail isn't letting your journal read All Mail over IMAP. nothing new is coming in.
 

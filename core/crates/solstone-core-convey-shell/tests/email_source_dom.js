@@ -781,5 +781,154 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.handle.dispose();
   });
 
+  await test('generic IMAP provider switcher, STARTTLS port default, loopback certificate fingerprint pin, steady/attention/disconnect copy, and reconnect prefill', async () => {
+    const fp = 'ab'.repeat(32);
+    const postedConnects = [];
+    const h = harness(manifestDir, async ({ url, method, body }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return { status: 200, body: { source: 'email', state: 'ready_to_set_up', phase: 'not_connected', provider: 'gmail', connected: false, syncing: false } };
+      }
+      if (url === '/app/sources/api/email/connect' && method === 'POST') {
+        postedConnects.push(body);
+        if (postedConnects.length === 1) {
+          return { status: 400, body: { code: 'tls_untrusted_cert', error: 'untrusted', fingerprint: fp, loopback: true } };
+        }
+        return {
+          status: 200,
+          body: {
+            success: true,
+            status: {
+              source: 'email', state: 'on', phase: 'steady', provider: 'imap', account: 'maya@example.org',
+              host: '127.0.0.1', port: 1143, tls_mode: 'starttls', username: 'jdoe', sent_folder_override: 'Sent', extra_owner_aliases: ['maya@work.org'],
+              connected: true, syncing: false,
+              scan: { complete: true, paused: false, checked: 40, total: 40, sent_found: 5, eligible_sent: 5, earliest_month: 'january 2026', bodies_read: 0 },
+              choice: { range: '30d', types: ['replies', 'new_messages', 'forwards'], covered_ranges: ['30d'], updated_at: iso(NOW) },
+              sync: { active: false, done: 5, total: 5, last_added_at: iso(NOW - 5 * MIN) },
+              accounting: { sent_total: 5, in_journal: 5, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } },
+              runs: [],
+            },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/password' && method === 'PUT') {
+        assert.strictEqual(body.password, 'my-hyphenated-pass');
+        return {
+          status: 200,
+          body: {
+            success: true,
+            status: {
+              source: 'email', state: 'on', phase: 'steady', provider: 'imap', account: 'maya@example.org', host: '127.0.0.1', port: 1143, tls_mode: 'starttls',
+              connected: true, syncing: false, scan: { complete: true }, sync: { active: false }, accounting: { sent_total: 5, in_journal: 5, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } }, runs: [],
+            },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email' && method === 'DELETE') {
+        return {
+          status: 200,
+          body: {
+            success: true,
+            status: {
+              source: 'email', state: 'off', phase: 'disconnected', provider: 'imap', account: 'maya@example.org',
+              host: '127.0.0.1', port: 1143, tls_mode: 'starttls', username: 'jdoe', sent_folder_override: 'Sent', extra_owner_aliases: ['maya@work.org'],
+              connected: false, syncing: false, accounting: { in_journal: 5 }, runs: [],
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+
+    // Switch provider to IMAP -> Google guide hidden, IMAP trust & server fields shown
+    h.root.querySelector('[data-provider="imap"]').click();
+    assert.strictEqual(h.root.querySelectorAll('a').some((a) => a.getAttribute('href') === 'https://myaccount.google.com/apppasswords'), false, 'no Google link in IMAP mode');
+    assert.ok(h.root.textContent.includes('an IMAP password or app password usually gives full access'), 'IMAP trust disclosure shown');
+    assert.strictEqual(h.root.querySelector('#email-imap-port').value, '993', 'implicit TLS default port');
+
+    // Switch TLS mode to STARTTLS -> default port updates to 143 automatically
+    const tlsSelect = h.root.querySelector('#email-imap-tls');
+    tlsSelect.value = 'starttls';
+    tlsSelect.change();
+    assert.strictEqual(h.root.querySelector('#email-imap-port').value, '143', 'STARTTLS default port');
+
+    // Fill IMAP fields including custom bridge port and optional server settings
+    h.root.querySelector('#email-address').input('maya@example.org');
+    h.root.querySelector('#email-app-password').input('ab-cd-ef');
+    h.root.querySelector('#email-imap-host').input('127.0.0.1');
+    h.root.querySelector('#email-imap-port').input('1143');
+    h.root.querySelector('#email-imap-username').input('jdoe');
+    h.root.querySelector('#email-imap-sent').input('Sent');
+    h.root.querySelector('#email-imap-aliases').input('maya@work.org');
+    h.root.querySelector('[data-email-action="connect"]').click();
+    await settle();
+
+    // Loopback untrusted cert surfaces exact SHA-256 fingerprint & trust button
+    const fpEl = h.root.querySelector('[data-cert-fingerprint]');
+    assert.notStrictEqual(fpEl, null, 'loopback fingerprint shown');
+    assert.strictEqual(fpEl.getAttribute('data-cert-fingerprint'), fp);
+    h.root.querySelector('[data-email-action="trust-cert"]').click();
+    await settle();
+
+    assert.strictEqual(postedConnects.length, 2);
+    assert.strictEqual(postedConnects[1].provider, 'imap');
+    assert.strictEqual(postedConnects[1].cert_sha256, fp);
+    assert.strictEqual(postedConnects[1].username, 'jdoe');
+    assert.strictEqual(postedConnects[1].password, 'ab-cd-ef');
+    assert.strictEqual(postedConnects[1].port, 1143);
+    assert.strictEqual(postedConnects[1].tls_mode, 'starttls');
+    assert.deepStrictEqual(postedConnects[1].extra_owner_aliases, ['maya@work.org']);
+
+    // Steady state uses server-neutral copy (never says Gmail)
+    assert.ok(h.root.textContent.includes('maya@example.org · 127.0.0.1'), 'host shown in subtitle');
+    assert.ok(h.root.textContent.includes('delete the email on your mail server.'), 'de-Gmailed boundary note');
+    assert.strictEqual(h.root.textContent.includes('Gmail'), false, 'steady IMAP view never mentions Gmail');
+
+    // Inline password rotation on IMAP uses { password } and omits Google link
+    h.root.querySelector('[data-email-action="toggle-password"]').click();
+    assert.strictEqual(h.root.querySelectorAll('a').some((a) => a.getAttribute('href') === 'https://myaccount.google.com/apppasswords'), false);
+    h.root.querySelector('#email-new-password').input('my-hyphenated-pass');
+    h.root.querySelector('[data-email-action="save-password"]').click();
+    await settle();
+    assert.ok(h.root.textContent.includes('new password saved.'));
+
+    // Disconnect modal & disconnected screen are de-Gmailed; reconnect prefills IMAP settings
+    h.root.querySelector('[data-email-action="disconnect"]').click();
+    assert.ok(h.root.textContent.includes('disconnect email?'));
+    h.root.querySelector('[data-modal-confirm]').click();
+    await settle();
+    assert.ok(h.root.textContent.includes('email is disconnected. 5 messages already in your journal stay.'));
+    h.root.querySelector('[data-email-action="reconnect"]').click();
+    assert.strictEqual(h.root.querySelector('#email-imap-host').value, '127.0.0.1');
+    assert.strictEqual(h.root.querySelector('#email-imap-port').value, '1143');
+    assert.strictEqual(h.root.querySelector('#email-imap-username').value, 'jdoe');
+    h.handle.dispose();
+  });
+
+  await test('generic IMAP needs_attention handles auth_app_password_required, auth_oauth_required, and tls_untrusted_cert cleanly', async () => {
+    const appPw = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return { status: 200, body: { source: 'email', state: 'needs_attention', phase: 'needs_attention', provider: 'imap', account: 'maya@icloud.com', host: 'imap.mail.me.com', attention_reason: 'auth_app_password_required', connected: true, syncing: false } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.ok(appPw.root.textContent.includes('requires an app-specific password for IMAP'));
+    assert.notStrictEqual(appPw.root.querySelector('#email-new-password'), null, 'password field shown for app_password_required');
+    assert.strictEqual(appPw.root.querySelectorAll('a').some((a) => a.getAttribute('href') === 'https://myaccount.google.com/apppasswords'), false, 'no Google link on IMAP');
+    appPw.handle.dispose();
+
+    const certChanged = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return { status: 200, body: { source: 'email', state: 'needs_attention', phase: 'needs_attention', provider: 'imap', account: 'maya@example.org', host: '127.0.0.1', attention_reason: 'tls_untrusted_cert', connected: true, syncing: false } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.ok(certChanged.root.textContent.includes('presented a different certificate than the one you trusted'));
+    assert.strictEqual(certChanged.root.querySelector('#email-new-password'), null, 'no password field for changed local certificate');
+    certChanged.handle.dispose();
+  });
+
   return cases;
 };

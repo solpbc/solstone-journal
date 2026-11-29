@@ -8,11 +8,12 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 
+use crate::folders::FolderRole;
 use crate::model::{Header, MessageType, Reference};
 use crate::text::is_forward_subject;
 
 /// Current selection rules version stamped onto every persisted decision.
-pub const RULES_VERSION: u32 = 3;
+pub const RULES_VERSION: u32 = 4;
 
 /// Releases can bump this threshold to trigger re-evaluation of previously
 /// skipped decisions with `rules_version < STALE_SKIP_BEFORE_VERSION`.
@@ -114,21 +115,40 @@ impl LeftOutCounts {
     }
 }
 
+/// Normalize an email address for alias comparison:
+/// lowercase, strip `+subaddress` tag, and unify known equivalent provider domains.
+#[must_use]
+fn canonical_alias_form(addr: &str) -> String {
+    let lower = addr.trim().to_ascii_lowercase();
+    let Some((local, domain)) = lower.split_once('@') else {
+        return lower;
+    };
+    let base_local = local.split('+').next().unwrap_or(local);
+    let canon_domain = match domain {
+        "googlemail.com" => "gmail.com",
+        "me.com" | "mac.com" => "icloud.com",
+        other => other,
+    };
+    format!("{base_local}@{canon_domain}")
+}
+
 /// Learn owner email aliases from the account address plus `From:` addresses
-/// observed on `\Sent` messages (excluding obvious automated daemon addresses).
+/// observed on `\Sent` messages (excluding obvious automated daemon addresses
+/// and non-email login usernames).
 #[must_use]
 pub fn learn_owner_aliases(account: &str, all: &[Header]) -> Vec<String> {
     let mut aliases = BTreeSet::new();
     let acct = account.trim().to_ascii_lowercase();
-    if !acct.is_empty() {
+    if acct.contains('@') {
         aliases.insert(acct);
     }
     let mut sent_counts: BTreeMap<String, usize> = BTreeMap::new();
     for h in all {
-        if !h.is_sent() || h.is_draft() {
+        if !h.is_sent() || h.is_draft() || h.is_deleted() {
             continue;
         }
         if let Some(addr) = h.from.first().and_then(crate::model::Addr::lower)
+            && addr.contains('@')
             && !is_daemon_address(&addr)
         {
             *sent_counts.entry(addr).or_default() += 1;
@@ -151,11 +171,50 @@ fn is_daemon_address(addr: &str) -> bool {
 }
 
 #[must_use]
+fn address_matches_aliases(addr: &str, aliases: &[String]) -> bool {
+    let canon = canonical_alias_form(addr);
+    aliases
+        .iter()
+        .any(|x| x.eq_ignore_ascii_case(addr) || canonical_alias_form(x) == canon)
+}
+
+#[must_use]
 pub fn is_owner(h: &Header, aliases: &[String]) -> bool {
     h.from
         .first()
         .and_then(crate::model::Addr::lower)
-        .is_some_and(|a| aliases.iter().any(|x| x.eq_ignore_ascii_case(&a)))
+        .is_some_and(|a| address_matches_aliases(&a, aliases))
+}
+
+/// Guard applied to `alias_sent` candidates discovered outside `\Sent` (for
+/// example in `INBOX`, `Archive`, or custom folders) to reject spoofed `From:`
+/// phishing, delegated sends, bounces, auto-replies, and mailing-list echoes.
+#[must_use]
+fn reject_outside_sent_candidate(h: &Header, aliases: &[String]) -> bool {
+    if h.auth_spoof_fail {
+        return true;
+    }
+    if matches!(h.return_path.as_deref(), Some("" | "<>")) {
+        return true;
+    }
+    if h.list_id.is_some() {
+        return true;
+    }
+    if h.precedence
+        .as_deref()
+        .is_some_and(|p| matches!(p, "list" | "bulk" | "junk"))
+    {
+        return true;
+    }
+    if h.auto_submitted.as_deref().is_some_and(|v| v != "no") {
+        return true;
+    }
+    if let Some(sender_addr) = h.sender.as_ref().and_then(crate::model::Addr::lower)
+        && !address_matches_aliases(&sender_addr, aliases)
+    {
+        return true;
+    }
+    false
 }
 
 /// Classify an eligible sent message into one of the three phase-1 message types
@@ -171,11 +230,70 @@ pub fn classify_message_type(h: &Header) -> MessageType {
     }
 }
 
+fn same_logical_parent(a: &Header, b: &Header) -> bool {
+    if a.key == b.key {
+        return true;
+    }
+    let from_a = a.from.first().and_then(crate::model::Addr::lower);
+    let from_b = b.from.first().and_then(crate::model::Addr::lower);
+    let subj_a = a.subject.as_deref().map(str::trim).unwrap_or("");
+    let subj_b = b.subject.as_deref().map(str::trim).unwrap_or("");
+    let time_close = match (a.when_ms(), b.when_ms()) {
+        (Some(ta), Some(tb)) => (ta - tb).abs() <= 60_000,
+        _ => true,
+    };
+    from_a == from_b && subj_a.eq_ignore_ascii_case(subj_b) && time_close
+}
+
+fn pick_unique_parent<'a>(
+    self_header: &Header,
+    candidates: &[&'a Header],
+) -> Result<&'a Header, &'static str> {
+    let mut active: Vec<&'a Header> = candidates
+        .iter()
+        .copied()
+        .filter(|c| c.key != self_header.key && !c.is_deleted())
+        .collect();
+    if active.is_empty() {
+        return Err("missing_target");
+    }
+    // Prefer non-trash/non-junk copies when multiple folder copies exist.
+    let clean: Vec<&'a Header> = active
+        .iter()
+        .copied()
+        .filter(|c| !c.is_trash_or_junk())
+        .collect();
+    if !clean.is_empty() {
+        active = clean;
+    }
+    // Collapse duplicates referring to the same logical message (same key, or
+    // identical sender + subject + timestamp across folders).
+    let mut distinct: Vec<&'a Header> = Vec::new();
+    for cand in active {
+        if let Some(existing) = distinct.iter_mut().find(|d| same_logical_parent(d, cand)) {
+            let prefer_new = (cand.mailbox_role == FolderRole::Sent
+                && existing.mailbox_role != FolderRole::Sent)
+                || (cand.mailbox_role == FolderRole::Inbox
+                    && existing.mailbox_role == FolderRole::Other);
+            if prefer_new {
+                *existing = cand;
+            }
+        } else {
+            distinct.push(cand);
+        }
+    }
+    match distinct.as_slice() {
+        [] => Err("missing_target"),
+        [one] => Ok(one),
+        _ => Err("duplicate_target"),
+    }
+}
+
 /// Resolve the single message a reply answered using the two-tier rule:
-/// 1. `In-Reply-To` (single non-self Message-ID uniquely matching one header,
-///    not conflicting with `References`'s tail) -> `certain`, `in_reply_to`.
+/// 1. `In-Reply-To` (single non-self Message-ID uniquely matching one logical
+///    message, not conflicting with `References`'s tail) -> `certain`, `in_reply_to`.
 /// 2. `References` tail when `In-Reply-To` is absent (uniquely matching one
-///    non-self header) -> `certain`, `references_only`.
+///    non-self logical message) -> `certain`, `references_only`.
 #[must_use]
 pub fn resolve_parent(h: &Header, by_id: &HashMap<&str, Vec<&Header>>) -> ParentOutcome {
     let unresolved = |reason: &str, target: Option<&String>| ParentOutcome {
@@ -197,31 +315,29 @@ pub fn resolve_parent(h: &Header, by_id: &HashMap<&str, Vec<&Header>>) -> Parent
                     ..ParentOutcome::default()
                 };
             };
-            if h.message_id.as_deref() == Some(id.as_str()) {
+            if h.all_message_ids().any(|mid| mid == id.as_str()) {
                 return unresolved("self_reference", Some(id));
             }
             let targets = by_id.get(id.as_str()).map_or(&[][..], Vec::as_slice);
-            match targets {
-                [] => unresolved("missing_target", Some(id)),
-                [one] => ParentOutcome {
+            match pick_unique_parent(h, targets) {
+                Ok(one) => ParentOutcome {
                     outcome: "certain".into(),
                     reason: None,
                     parent_key: Some(one.key.clone()),
                     parent_match_rule: Some(ParentMatchRule::ReferencesOnly),
                     target_message_id: Some(id.clone()),
                 },
-                _ => unresolved("duplicate_target", Some(id)),
+                Err(reason) => unresolved(reason, Some(id)),
             }
         }
         [_, _, ..] => unresolved("multiple_ids", h.in_reply_to.first()),
         [id] => {
-            if h.message_id.as_deref() == Some(id.as_str()) {
+            if h.all_message_ids().any(|mid| mid == id.as_str()) {
                 return unresolved("self_reference", Some(id));
             }
             let targets = by_id.get(id.as_str()).map_or(&[][..], Vec::as_slice);
-            match targets {
-                [] => unresolved("missing_target", Some(id)),
-                [one] => {
+            match pick_unique_parent(h, targets) {
+                Ok(one) => {
                     if h.references.last().is_some_and(|last| last != id) {
                         unresolved("conflict", Some(id))
                     } else {
@@ -234,7 +350,7 @@ pub fn resolve_parent(h: &Header, by_id: &HashMap<&str, Vec<&Header>>) -> Parent
                         }
                     }
                 }
-                _ => unresolved("duplicate_target", Some(id)),
+                Err(reason) => unresolved(reason, Some(id)),
             }
         }
     }
@@ -260,7 +376,10 @@ pub fn evaluate_decisions(
     let mut by_id: HashMap<&str, Vec<&Header>> = HashMap::new();
     let mut seen_sent_msg_ids: HashSet<&str> = HashSet::new();
     for h in all {
-        if let Some(id) = h.message_id.as_deref() {
+        if h.is_deleted() {
+            continue;
+        }
+        for id in h.all_message_ids() {
             by_id.entry(id).or_default().push(h);
             if (h.is_sent() && !h.is_draft())
                 || (landed_keys.contains(&h.key)
@@ -281,13 +400,18 @@ pub fn evaluate_decisions(
         if landed_keys.contains(&h.key)
             && let Some(prev) = existing.get(&h.key)
         {
-            if prev.outcome == "selected"
-                && let Some(id) = h.message_id.as_deref()
-            {
-                seen_sent_msg_ids.insert(id);
+            if prev.outcome == "selected" {
+                for id in h.all_message_ids() {
+                    seen_sent_msg_ids.insert(id);
+                }
             }
             seen_keys.insert(h.key.clone());
             out.push(prev.clone());
+            continue;
+        }
+
+        // Unexpunged \Deleted messages on IMAP are excluded unless already landed above.
+        if h.is_deleted() {
             continue;
         }
 
@@ -303,24 +427,25 @@ pub fn evaluate_decisions(
         }
 
         let owner = is_owner(h, owner_aliases);
-        // Gmail All Mail can hold owner-authored mail without a `\Sent` label
-        // (for example, migrated mail, secondary send-as aliases, or archived
-        // sent threads). Recover those when not draft/trash/junk and not a
-        // duplicate Message-ID echo of an already-seen sent copy.
+        // Non-Sent folders (Gmail All Mail, Archive, INBOX, custom folders) can
+        // hold owner-authored mail without a `\Sent` flag/folder role (migrated
+        // mail, secondary send-as aliases, inbox-threaded replies, archived sent
+        // threads). Recover those only after passing spoof/delegation/list/bounce
+        // guards and deduplicating against any already-seen Sent copy.
         let alias_sent = !h.is_sent()
             && owner
             && !h.is_draft()
             && !h.is_trash_or_junk()
-            && !h
-                .message_id
-                .as_deref()
-                .is_some_and(|id| seen_sent_msg_ids.contains(id));
+            && !reject_outside_sent_candidate(h, owner_aliases)
+            && !h.all_message_ids().any(|id| seen_sent_msg_ids.contains(id));
         let sent = h.is_sent() || alias_sent;
         if !sent && !h.is_draft() {
             continue;
         }
-        if alias_sent && let Some(id) = h.message_id.as_deref() {
-            seen_sent_msg_ids.insert(id);
+        if alias_sent {
+            for id in h.all_message_ids() {
+                seen_sent_msg_ids.insert(id);
+            }
         }
         // Only owner-authored drafts count in owner-side draft totals.
         if h.is_draft() && !sent && !owner && !h.from.is_empty() {

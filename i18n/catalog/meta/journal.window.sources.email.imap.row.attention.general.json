@@ -1,0 +1,16 @@
+{
+  "description": "Fallback needs-attention status line on /app/sources/ for non-password IMAP attention reasons.",
+  "context": "Journal window, /app/sources/ overview email row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7fe23fa3da134d0d45ee6e2b0b22b287280eae1c647cbaa80d87db0ff8aa9155",
+  "max_length": 158,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -15,12 +15,20 @@ pub const SCAN_FIELDS: &[&str] = &[
     "IN-REPLY-TO",
     "REFERENCES",
     "FROM",
+    "SENDER",
     "TO",
     "CC",
     "DATE",
     "SUBJECT",
     "AUTO-SUBMITTED",
     "LIST-ID",
+    "RETURN-PATH",
+    "PRECEDENCE",
+    "AUTHENTICATION-RESULTS",
+    "ARC-AUTHENTICATION-RESULTS",
+    "X-MICROSOFT-ORIGINAL-MESSAGE-ID",
+    "X-GOOGLE-ORIGINAL-MESSAGE-ID",
+    "X-PM-INTERNAL-ID",
 ];
 
 fn ids(value: &HeaderValue<'_>) -> Vec<String> {
@@ -60,6 +68,7 @@ pub fn fill(h: &mut Header, m: &Message<'_>) {
     h.in_reply_to = ids(m.in_reply_to());
     h.references = ids(m.references());
     h.from = addrs(m.from());
+    h.sender = addrs(m.sender()).into_iter().next();
     h.to = addrs(m.to());
     h.cc = addrs(m.cc());
     h.date_ms = m.date().map(|d| d.to_timestamp() * 1000);
@@ -68,6 +77,104 @@ pub fn fill(h: &mut Header, m: &Message<'_>) {
         .header_raw("Auto-Submitted")
         .map(|s| s.trim().to_ascii_lowercase());
     h.list_id = m.header_raw("List-Id").map(|s| s.trim().to_owned());
+    h.return_path = m
+        .header_raw("Return-Path")
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty());
+    h.precedence = m
+        .header_raw("Precedence")
+        .map(|s| s.trim().to_ascii_lowercase())
+        .filter(|s| !s.is_empty());
+
+    let mut alt_ids = Vec::new();
+    for hdr_name in [
+        "X-Microsoft-Original-Message-ID",
+        "X-Google-Original-Message-ID",
+        "X-Pm-Internal-Id",
+    ] {
+        if let Some(raw) = m.header_raw(hdr_name) {
+            for id in split_ids(raw) {
+                if h.message_id.as_deref() != Some(id.as_str()) && !alt_ids.contains(&id) {
+                    alt_ids.push(id);
+                }
+            }
+        }
+    }
+    h.alternate_message_ids = alt_ids;
+    h.auth_spoof_fail = detect_auth_spoof_fail(m);
+}
+
+fn contains_auth_token(lower: &str, token: &str) -> bool {
+    let bytes = lower.as_bytes();
+    let tbytes = token.as_bytes();
+    let mut pos = 0usize;
+    while let Some(rel) = lower[pos..].find(token) {
+        let idx = pos + rel;
+        let left_ok = idx == 0 || !bytes[idx - 1].is_ascii_alphanumeric();
+        let right = idx + tbytes.len();
+        let right_ok = right >= bytes.len() || !bytes[right].is_ascii_alphanumeric();
+        if left_ok && right_ok {
+            return true;
+        }
+        pos = idx + 1;
+    }
+    false
+}
+
+/// Detect explicit inbound authentication failure (`dmarc=fail` or both
+/// `spf=fail` and `dkim=fail` without an authoritative pass) from
+/// `Authentication-Results` and `ARC-Authentication-Results` headers.
+fn detect_auth_spoof_fail(m: &Message<'_>) -> bool {
+    let mut dmarc_fail = false;
+    let mut dmarc_pass = false;
+    let mut spf_fail = false;
+    let mut dkim_fail = false;
+    let mut dkim_pass = false;
+
+    for hdr in m.headers() {
+        let name = hdr.name.as_str();
+        if !name.eq_ignore_ascii_case("Authentication-Results")
+            && !name.eq_ignore_ascii_case("ARC-Authentication-Results")
+        {
+            continue;
+        }
+        let Some(raw) = hdr.value.as_text() else {
+            continue;
+        };
+        let lower = raw.to_ascii_lowercase();
+        if contains_auth_token(&lower, "dmarc=fail") {
+            dmarc_fail = true;
+        }
+        if contains_auth_token(&lower, "dmarc=pass") {
+            dmarc_pass = true;
+        }
+        if contains_auth_token(&lower, "spf=fail") || contains_auth_token(&lower, "spf=softfail") {
+            spf_fail = true;
+        }
+        if contains_auth_token(&lower, "dkim=fail") {
+            dkim_fail = true;
+        }
+        if contains_auth_token(&lower, "dkim=pass") {
+            dkim_pass = true;
+        }
+    }
+
+    if dmarc_pass {
+        return false;
+    }
+    dmarc_fail || (spf_fail && dkim_fail && !dkim_pass)
+}
+
+/// Decode RFC 2047 encoded-words (`=?UTF-8?B?...?=` / `=?UTF-8?Q?...?=`) inside
+/// a `BODYSTRUCTURE` filename parameter using `mail-parser`.
+pub(crate) fn decode_rfc2047_word(raw: &str) -> Option<String> {
+    if !raw.contains("=?") || !raw.contains("?=") {
+        return None;
+    }
+    let synthetic = format!("Subject: {raw}\r\n\r\n");
+    let parsed = MessageParser::default().parse_headers(synthetic.as_bytes())?;
+    let decoded = parsed.subject()?.trim().to_owned();
+    (!decoded.is_empty() && !decoded.chars().any(char::is_control)).then_some(decoded)
 }
 
 /// Parse a raw RFC 5322 header block (as returned by `BODY.PEEK[HEADER.FIELDS ...]`).

@@ -1,0 +1,34 @@
+{
+  "description": "Confirmation modal body explaining per-run recoverable Trash for a generic IMAP sync.",
+  "context": "Journal window, /app/sources/email IMAP past sync trash modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "1447500a75e152fe7b8d5b4547466e5e1fd16532fa12209b6b3edd0c758be3ae",
+  "max_length": 465,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

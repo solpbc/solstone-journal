@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation modal title before disconnecting a generic IMAP account.",
+  "context": "Journal window, /app/sources/email IMAP disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "88e1c72752eb4f73382ef2b48f722cb043c90ff00c0e0056acdd4418e4e742f9",
+  "max_length": 125,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

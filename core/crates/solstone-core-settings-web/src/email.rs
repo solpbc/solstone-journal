@@ -37,11 +37,13 @@ use solstone_core_email::attachment_sync;
 use solstone_core_email::choice::{AttachmentScope, Choice, range_cutoff_ms};
 use solstone_core_email::error::EmailError;
 use solstone_core_email::imap::{
-    DEFAULT_RECONNECT_BACKOFF, DEFAULT_RECONNECT_RETRIES, GmailImap, ImapSource,
+    DEFAULT_RECONNECT_BACKOFF, DEFAULT_RECONNECT_RETRIES, ImapClient, ImapSource,
     ReconnectingImapSource,
 };
 use solstone_core_email::model::{MessageType, RangePreset};
-use solstone_core_email::store::{self, EMAIL_STREAM, PROVIDER_GMAIL};
+use solstone_core_email::store::{
+    self, EMAIL_STREAM, ImapConnectionConfig, PROVIDER_GMAIL, PROVIDER_IMAP, TlsMode,
+};
 use solstone_core_email::sync::{
     self, CreatedEmailSegment, SyncOptions, find_run, is_valid_run_id, run_day_bounds,
     run_live_message_count, run_live_segments,
@@ -54,10 +56,10 @@ use solstone_core_segment::{ImportSource, Kind as SegmentKind, StreamHints};
 use crate::http::json_response;
 use crate::request_body::{JsonBody, json_body};
 
-/// Injectable IMAP connection factory so production uses live read-only Gmail
+/// Injectable IMAP connection factory so production uses live read-only
 /// TLS/IMAP while tests inject an in-memory mock IMAP server.
 pub(crate) type ImapOpener = Arc<
-    dyn Fn(&str, &str) -> solstone_core_email::error::Result<Box<dyn ImapSource + Send>>
+    dyn Fn(&ImapConnectionConfig) -> solstone_core_email::error::Result<Box<dyn ImapSource + Send>>
         + Send
         + Sync,
 >;
@@ -84,8 +86,8 @@ impl EmailService {
         reader: solstone_core_email::attachment_prepare::SharedAttachmentReader,
         target_use: TargetUseOwner,
     ) -> Self {
-        let opener: ImapOpener = Arc::new(|account, app_password| {
-            let client = GmailImap::connect_gmail(account, app_password)?;
+        let opener: ImapOpener = Arc::new(|cfg| {
+            let client = ImapClient::connect_config(cfg)?;
             Ok(Box::new(client))
         });
         Self {
@@ -221,13 +223,32 @@ fn error_response(status: StatusCode, code: &str, message: &str) -> Response {
 }
 
 fn map_email_error(err: &EmailError) -> Response {
+    if let EmailError::TlsUntrustedCert { fingerprint, .. } = err {
+        return (
+            StatusCode::BAD_REQUEST,
+            axum::Json(json!({
+                "error": err.to_string(),
+                "code": err.code(),
+                "fingerprint": fingerprint,
+                "loopback": true,
+            })),
+        )
+            .into_response();
+    }
     let status = match err {
         EmailError::AuthFailed
+        | EmailError::AppPasswordRequired
+        | EmailError::WebLoginRequired
+        | EmailError::PasswordExpired
+        | EmailError::OAuthRequired
         | EmailError::AllMailHidden
         | EmailError::ImapDisabled
+        | EmailError::TlsFailed(_)
+        | EmailError::TlsUntrustedCert { .. }
         | EmailError::InvalidInput(_)
         | EmailError::NotConnected => StatusCode::BAD_REQUEST,
         EmailError::Busy => StatusCode::CONFLICT,
+        EmailError::RateLimited(_) => StatusCode::TOO_MANY_REQUESTS,
         EmailError::Unreachable(_) | EmailError::Protocol(_) => StatusCode::SERVICE_UNAVAILABLE,
         EmailError::Cancelled => StatusCode::OK,
         EmailError::ReadOnlyGuard(_) | EmailError::Sqlite(_) | EmailError::Storage(_) => {
@@ -326,8 +347,7 @@ fn snapshot_value(svc: &EmailService) -> Result<Value, EmailError> {
 fn spawn_background_scan_with_source(
     svc: &EmailService,
     source: Box<dyn ImapSource + Send>,
-    account: String,
-    app_password: String,
+    cfg: ImapConnectionConfig,
 ) -> Result<bool, EmailError> {
     let Some(guard) = svc.begin_background()? else {
         let mut src = source;
@@ -343,7 +363,7 @@ fn spawn_background_scan_with_source(
         let now = Timestamp::now();
         let mut reconnecting = ReconnectingImapSource::with_initial(
             source,
-            move || (opener)(&account, &app_password),
+            move || (opener)(&cfg),
             DEFAULT_RECONNECT_RETRIES,
             backoff,
         );
@@ -361,6 +381,8 @@ fn spawn_background_scan(svc: &EmailService) -> Result<bool, EmailError> {
     let Some(creds) = store::read_credentials(&svc.root)? else {
         return Err(EmailError::NotConnected);
     };
+    let meta = store::read_account(&svc.root)?;
+    let cfg = ImapConnectionConfig::from_credentials(&creds, meta.as_ref())?;
     let Some(guard) = svc.begin_background()? else {
         return Ok(false);
     };
@@ -371,14 +393,13 @@ fn spawn_background_scan(svc: &EmailService) -> Result<bool, EmailError> {
         let _guard = guard;
         let zone = store::journal_timezone(&root);
         let now = Timestamp::now();
-        match (opener)(&creds.account, &creds.app_password) {
+        match (opener)(&cfg) {
             Ok(source) => {
                 let reopen = Arc::clone(&opener);
-                let account = creds.account.clone();
-                let password = creds.app_password.clone();
+                let reopen_cfg = cfg.clone();
                 let mut reconnecting = ReconnectingImapSource::with_initial(
                     source,
-                    move || (reopen)(&account, &password),
+                    move || (reopen)(&reopen_cfg),
                     DEFAULT_RECONNECT_RETRIES,
                     backoff,
                 );
@@ -410,6 +431,8 @@ fn spawn_background_sync_with_optional_source(
         }
         return Err(EmailError::NotConnected);
     };
+    let meta = store::read_account(&svc.root)?;
+    let cfg = ImapConnectionConfig::from_credentials(&creds, meta.as_ref())?;
     let Some(guard) = svc.begin_background()? else {
         if let Some(mut s) = preopened {
             let _ = s.logout();
@@ -426,16 +449,15 @@ fn spawn_background_sync_with_optional_source(
         let now = Timestamp::now();
         let opened = match preopened {
             Some(source) => Ok(source),
-            None => (opener)(&creds.account, &creds.app_password),
+            None => (opener)(&cfg),
         };
         match opened {
             Ok(source) => {
                 let reopen = Arc::clone(&opener);
-                let account = creds.account.clone();
-                let password = creds.app_password.clone();
+                let reopen_cfg = cfg.clone();
                 let mut reconnecting = ReconnectingImapSource::with_initial(
                     source,
-                    move || (reopen)(&account, &password),
+                    move || (reopen)(&reopen_cfg),
                     DEFAULT_RECONNECT_RETRIES,
                     backoff,
                 );
@@ -587,6 +609,170 @@ async fn get_choice_preview(
     }
 }
 
+fn parse_connect_config(value: &Value) -> Result<ImapConnectionConfig, EmailError> {
+    let raw_provider = value
+        .get("provider")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(PROVIDER_GMAIL);
+
+    let provider = if raw_provider.eq_ignore_ascii_case(PROVIDER_GMAIL) {
+        PROVIDER_GMAIL
+    } else if raw_provider.eq_ignore_ascii_case(PROVIDER_IMAP) {
+        PROVIDER_IMAP
+    } else {
+        return Err(EmailError::InvalidInput(
+            "provider must be gmail or imap".into(),
+        ));
+    };
+
+    let email = value
+        .get("email")
+        .or_else(|| value.get("account"))
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let norm_email = store::normalize_email_address(email)?;
+
+    let raw_password = value
+        .get("password")
+        .or_else(|| value.get("app_password"))
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let norm_password = store::normalize_password_for_provider(provider, raw_password)?;
+
+    if provider == PROVIDER_GMAIL {
+        return ImapConnectionConfig::gmail(&norm_email, &norm_password);
+    }
+
+    let raw_host = value.get("host").and_then(Value::as_str).unwrap_or("");
+    let host = store::validate_imap_host(raw_host)?;
+
+    let tls_mode = match value.get("tls_mode").and_then(Value::as_str).map(str::trim) {
+        None | Some("") => TlsMode::ImplicitTls,
+        Some(raw) => TlsMode::parse(raw).ok_or_else(|| {
+            EmailError::InvalidInput("tls_mode must be implicit_tls or starttls".into())
+        })?,
+    };
+
+    let port = match value.get("port") {
+        None | Some(Value::Null) => tls_mode.default_port(),
+        Some(Value::Number(n)) => n
+            .as_u64()
+            .and_then(|v| u16::try_from(v).ok())
+            .filter(|&p| p > 0)
+            .ok_or_else(|| EmailError::InvalidInput("port must be between 1 and 65535".into()))?,
+        Some(Value::String(s)) if !s.trim().is_empty() => s
+            .trim()
+            .parse::<u16>()
+            .ok()
+            .filter(|&p| p > 0)
+            .ok_or_else(|| EmailError::InvalidInput("port must be between 1 and 65535".into()))?,
+        Some(Value::String(_)) => tls_mode.default_port(),
+        Some(_) => {
+            return Err(EmailError::InvalidInput(
+                "port must be between 1 and 65535".into(),
+            ));
+        }
+    };
+
+    let username = match value.get("username").and_then(Value::as_str).map(str::trim) {
+        None | Some("") => norm_email.clone(),
+        Some(u) => {
+            if u.chars().any(|c| c == '\r' || c == '\n' || c == '\0') {
+                return Err(EmailError::InvalidInput(
+                    "username contains invalid characters".into(),
+                ));
+            }
+            u.to_owned()
+        }
+    };
+
+    let ca_cert_pem = value
+        .get("ca_cert_pem")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let cert_sha256 = match value
+        .get("cert_sha256")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        None => None,
+        Some(raw) => Some(store::normalize_cert_sha256(raw)?),
+    };
+    store::validate_loopback_trust(&host, ca_cert_pem.as_deref(), cert_sha256.as_deref())?;
+
+    let sent_folder_override = match value
+        .get("sent_folder_override")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        None => None,
+        Some(name) => {
+            if name.chars().any(|c| c == '\r' || c == '\n' || c == '\0') {
+                return Err(EmailError::InvalidInput(
+                    "sent folder name contains invalid characters".into(),
+                ));
+            }
+            Some(name.to_owned())
+        }
+    };
+
+    let mut extra_owner_aliases = Vec::new();
+    match value.get("extra_owner_aliases") {
+        None | Some(Value::Null) => {}
+        Some(Value::Array(items)) => {
+            for item in items {
+                let raw = item.as_str().ok_or_else(|| {
+                    EmailError::InvalidInput("extra_owner_aliases must be strings".into())
+                })?;
+                if raw.trim().is_empty() {
+                    continue;
+                }
+                let norm = store::normalize_email_address(raw)?;
+                if !extra_owner_aliases.contains(&norm) {
+                    extra_owner_aliases.push(norm);
+                }
+            }
+        }
+        Some(Value::String(raw)) => {
+            for token in raw
+                .split([',', ';', '\n'])
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                let norm = store::normalize_email_address(token)?;
+                if !extra_owner_aliases.contains(&norm) {
+                    extra_owner_aliases.push(norm);
+                }
+            }
+        }
+        Some(_) => {
+            return Err(EmailError::InvalidInput(
+                "extra_owner_aliases must be a list of email addresses".into(),
+            ));
+        }
+    }
+
+    Ok(ImapConnectionConfig {
+        provider: PROVIDER_IMAP.to_owned(),
+        account: norm_email,
+        username,
+        password: norm_password,
+        host,
+        port,
+        tls_mode,
+        ca_cert_pem,
+        cert_sha256,
+        sent_folder_override,
+        extra_owner_aliases,
+    })
+}
+
 async fn connect_email(svc: EmailService, body: Bytes) -> Response {
     let JsonBody::Value(value) = json_body(body) else {
         return error_response(
@@ -598,31 +784,17 @@ async fn connect_email(svc: EmailService, body: Bytes) -> Response {
     if let Some(provider) = value.get("provider").and_then(Value::as_str)
         && !provider.trim().is_empty()
         && !provider.trim().eq_ignore_ascii_case(PROVIDER_GMAIL)
+        && !provider.trim().eq_ignore_ascii_case(PROVIDER_IMAP)
     {
         return error_response(
             StatusCode::BAD_REQUEST,
             "unsupported_provider",
-            "only Gmail is supported right now",
+            "unsupported mail provider",
         );
     }
-    let email = value
-        .get("email")
-        .or_else(|| value.get("account"))
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .to_owned();
-    let app_password = value
-        .get("app_password")
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .to_owned();
 
-    let norm_email = match store::normalize_email_address(&email) {
-        Ok(v) => v,
-        Err(err) => return map_email_error(&err),
-    };
-    let norm_password = match store::normalize_app_password(&app_password) {
-        Ok(v) => v,
+    let cfg = match parse_connect_config(&value) {
+        Ok(c) => c,
         Err(err) => return map_email_error(&err),
     };
 
@@ -632,19 +804,14 @@ async fn connect_email(svc: EmailService, body: Bytes) -> Response {
 
     let svc_bg = svc.clone();
     let result = tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
-        let mut source = (svc_bg.opener)(&norm_email, &norm_password)?;
-        if let Err(err) = sync::connect_and_verify(
-            &svc_bg.root,
-            &norm_email,
-            &norm_password,
-            source.as_mut(),
-            Timestamp::now(),
-        ) {
+        let mut source = (svc_bg.opener)(&cfg)?;
+        if let Err(err) =
+            sync::connect_and_verify_config(&svc_bg.root, &cfg, source.as_mut(), Timestamp::now())
+        {
             let _ = source.logout();
             return Err(err);
         }
-        let started =
-            spawn_background_scan_with_source(&svc_bg, source, norm_email, norm_password)?;
+        let started = spawn_background_scan_with_source(&svc_bg, source, cfg)?;
         let status = snapshot_value(&svc_bg)?;
         Ok(json!({
             "success": true,
@@ -889,15 +1056,12 @@ async fn replace_password(svc: EmailService, body: Bytes) -> Response {
             "expected a JSON body",
         );
     };
-    let app_password = value
-        .get("app_password")
+    let raw_password = value
+        .get("password")
+        .or_else(|| value.get("app_password"))
         .and_then(Value::as_str)
         .unwrap_or("")
         .to_owned();
-    let norm_password = match store::normalize_app_password(&app_password) {
-        Ok(v) => v,
-        Err(err) => return map_email_error(&err),
-    };
 
     if svc.is_busy() {
         return map_email_error(&EmailError::Busy);
@@ -905,16 +1069,34 @@ async fn replace_password(svc: EmailService, body: Bytes) -> Response {
 
     let svc_bg = svc.clone();
     match tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
-        let account = store::read_account(&svc_bg.root)?
-            .map(|a| a.account)
-            .or_else(|| {
-                store::read_credentials(&svc_bg.root)
-                    .ok()
-                    .flatten()
-                    .map(|c| c.account)
-            })
-            .ok_or(EmailError::NotConnected)?;
-        let mut source = (svc_bg.opener)(&account, &norm_password)?;
+        let meta = store::read_account(&svc_bg.root)?;
+        let creds = store::read_credentials(&svc_bg.root)?;
+        let mut cfg = if let Some(ref c) = creds {
+            ImapConnectionConfig::from_credentials(c, meta.as_ref())?
+        } else if let Some(ref m) = meta {
+            ImapConnectionConfig {
+                provider: m.provider.clone(),
+                account: m.account.clone(),
+                username: m.username.clone().unwrap_or_else(|| m.account.clone()),
+                password: String::new(),
+                host: m
+                    .host
+                    .clone()
+                    .unwrap_or_else(|| solstone_core_email::imap::GMAIL_IMAP_HOST.to_owned()),
+                port: m.port.unwrap_or(solstone_core_email::imap::GMAIL_IMAP_PORT),
+                tls_mode: m.tls_mode.unwrap_or(TlsMode::ImplicitTls),
+                ca_cert_pem: None,
+                cert_sha256: m.cert_sha256.clone(),
+                sent_folder_override: m.sent_folder_override.clone(),
+                extra_owner_aliases: m.extra_owner_aliases.clone(),
+            }
+        } else {
+            return Err(EmailError::NotConnected);
+        };
+        let norm_password = store::normalize_password_for_provider(&cfg.provider, &raw_password)?;
+        cfg.password = norm_password.clone();
+
+        let mut source = (svc_bg.opener)(&cfg)?;
         if let Err(err) = sync::update_password(&svc_bg.root, &norm_password, source.as_mut()) {
             let _ = source.logout();
             return Err(err);
@@ -924,7 +1106,7 @@ async fn replace_password(svc: EmailService, body: Bytes) -> Response {
             update_email_schedule(&svc_bg.root, true)?;
             let _ = spawn_background_sync_with_optional_source(&svc_bg, Some(source))?;
         } else {
-            let _ = spawn_background_scan_with_source(&svc_bg, source, account, norm_password)?;
+            let _ = spawn_background_scan_with_source(&svc_bg, source, cfg)?;
         }
         let status = snapshot_value(&svc_bg)?;
         Ok(json!({
@@ -1147,6 +1329,7 @@ mod tests {
     use axum::http::{Request, StatusCode};
     use serde_json::{Value, json};
     use solstone_core_email::error::{EmailError, Result as EmailResult};
+    use solstone_core_email::folders::FolderRole;
     use solstone_core_email::imap::{ImapSource, MailboxInfo, WireAudit};
     use solstone_core_email::model::{Addr, Header, Location, Part};
     use tower::ServiceExt;
@@ -1172,7 +1355,12 @@ mod tests {
     }
 
     impl ImapSource for MockImapSource {
-        fn mailbox_info(&mut self) -> EmailResult<MailboxInfo> {
+        fn list_mailboxes(&mut self) -> EmailResult<Vec<MailboxInfo>> {
+            let mb = self.examine_mailbox("[Gmail]/All Mail", FolderRole::All)?;
+            Ok(vec![mb])
+        }
+
+        fn examine_mailbox(&mut self, name: &str, role: FolderRole) -> EmailResult<MailboxInfo> {
             let st = self.state.lock().expect("lock");
             if st.all_mail_hidden {
                 return Err(EmailError::AllMailHidden);
@@ -1184,10 +1372,12 @@ mod tests {
                 .max()
                 .unwrap_or(0);
             Ok(MailboxInfo {
-                name: "[Gmail]/All Mail".to_owned(),
+                name: name.to_owned(),
                 uid_validity: 7001,
                 uid_next: max_uid + 1,
                 exists: st.messages.len() as u32,
+                role,
+                is_gmail_all_mail: true,
             })
         }
 
@@ -1287,6 +1477,7 @@ mod tests {
                 ..Default::default()
             },
             size: 128,
+            ..Default::default()
         }
     }
 
@@ -1324,7 +1515,13 @@ mod tests {
             Some(&store::Credentials {
                 provider: "gmail".into(),
                 account: "owner@example.invalid".into(),
+                username: None,
                 app_password: "fixture".into(),
+                host: None,
+                port: None,
+                tls_mode: None,
+                ca_cert_pem: None,
+                cert_sha256: None,
             }),
         )
         .unwrap();
@@ -1333,7 +1530,7 @@ mod tests {
         let blocked = Mutex::new(blocked);
         let svc = EmailService::with_opener(
             journal.clone(),
-            Arc::new(move |_, _| {
+            Arc::new(move |_| {
                 entered.send(()).unwrap();
                 blocked
                     .lock()
@@ -1436,14 +1633,18 @@ mod tests {
         }));
 
         let opener_state = Arc::clone(&shared);
-        let opener: ImapOpener = Arc::new(move |_acct, pw| {
+        let opener: ImapOpener = Arc::new(move |cfg| {
             let st = opener_state.lock().expect("lock");
             let clean_expected: String = st
                 .expected_password
                 .chars()
                 .filter(|c| !c.is_whitespace())
                 .collect();
-            let clean_got: String = pw.chars().filter(|c| !c.is_whitespace()).collect();
+            let clean_got: String = cfg
+                .password
+                .chars()
+                .filter(|c| !c.is_whitespace())
+                .collect();
             if clean_got != clean_expected {
                 return Err(EmailError::AuthFailed);
             }
@@ -1866,7 +2067,7 @@ mod tests {
         }));
 
         let opener_state = Arc::clone(&shared);
-        let opener: ImapOpener = Arc::new(move |_acct, _pw| {
+        let opener: ImapOpener = Arc::new(move |_cfg| {
             let st = opener_state.lock().expect("lock");
             if st.all_mail_hidden {
                 return Err(EmailError::AllMailHidden);
@@ -2072,5 +2273,266 @@ mod tests {
         assert_eq!(reconciled["phase"], "steady");
         assert_eq!(reconciled["syncing"], false);
         assert_eq!(reconciled["sync"]["active"], false);
+    }
+
+    #[tokio::test]
+    async fn generic_imap_connect_loopback_pin_redaction_and_password_rotation() {
+        let root = crate::test_support::established_root();
+        let now_ms = Timestamp::now().as_millisecond();
+        let seen_cfgs: Arc<Mutex<Vec<ImapConnectionConfig>>> = Arc::new(Mutex::new(Vec::new()));
+        let expected_fp = "a1".repeat(32);
+
+        let sent_hdr = Header {
+            attachment_names_checked: true,
+            key: "mid:imap-1".to_owned(),
+            location: Location {
+                mailbox: "Sent".to_owned(),
+                uid_validity: 55,
+                uid: 1,
+            },
+            mailbox_role: solstone_core_email::folders::FolderRole::Sent,
+            message_id: Some("imap-1@example.org".to_owned()),
+            subject: Some("Bridge check".to_owned()),
+            from: vec![Addr {
+                name: None,
+                address: Some("maya@example.org".to_owned()),
+            }],
+            to: vec![Addr {
+                name: None,
+                address: Some("sam@example.org".to_owned()),
+            }],
+            date_ms: Some(now_ms - 60_000),
+            internal_date_ms: Some(now_ms - 60_000),
+            flags: vec!["\\Seen".to_owned()],
+            labels: vec!["\\Sent".to_owned()],
+            tree: Part {
+                path: vec![1],
+                mime: "text/plain".to_owned(),
+                size: 32,
+                charset: Some("utf-8".to_owned()),
+                encoding: Some("7bit".to_owned()),
+                ..Default::default()
+            },
+            size: 64,
+            ..Default::default()
+        };
+
+        struct GenericImapMock {
+            sent: Header,
+        }
+        impl ImapSource for GenericImapMock {
+            fn list_mailboxes(&mut self) -> EmailResult<Vec<MailboxInfo>> {
+                Ok(vec![self.examine_mailbox("Sent", FolderRole::Sent)?])
+            }
+            fn examine_mailbox(
+                &mut self,
+                name: &str,
+                role: FolderRole,
+            ) -> EmailResult<MailboxInfo> {
+                Ok(MailboxInfo {
+                    name: name.to_owned(),
+                    uid_validity: 55,
+                    uid_next: 2,
+                    exists: 1,
+                    role,
+                    is_gmail_all_mail: false,
+                })
+            }
+            fn scan_page(
+                &mut self,
+                _mb: &MailboxInfo,
+                lo_uid: u32,
+                hi_uid: u32,
+            ) -> EmailResult<Vec<Header>> {
+                if self.sent.location.uid >= lo_uid && self.sent.location.uid <= hi_uid {
+                    Ok(vec![self.sent.clone()])
+                } else {
+                    Ok(Vec::new())
+                }
+            }
+            fn fetch_texts(
+                &mut self,
+                requests: &[(&Header, &Part)],
+            ) -> EmailResult<Vec<Option<String>>> {
+                Ok(requests
+                    .iter()
+                    .map(|_| Some("Bridge body".to_owned()))
+                    .collect())
+            }
+            fn wire_audit(&self) -> WireAudit {
+                WireAudit::default()
+            }
+            fn logout(&mut self) -> EmailResult<()> {
+                Ok(())
+            }
+        }
+
+        let seen_clone = Arc::clone(&seen_cfgs);
+        let fp_clone = expected_fp.clone();
+        let opener: ImapOpener = Arc::new(move |cfg| {
+            seen_clone.lock().unwrap().push(cfg.clone());
+            if cfg.host == "127.0.0.1" && cfg.cert_sha256.as_deref() != Some(fp_clone.as_str()) {
+                return Err(EmailError::TlsUntrustedCert {
+                    fingerprint: fp_clone.clone(),
+                    detail: "self-signed".into(),
+                });
+            }
+            Ok(Box::new(GenericImapMock {
+                sent: sent_hdr.clone(),
+            }))
+        });
+
+        let svc = EmailService::with_opener(root.path().to_path_buf(), opener);
+        let router = crate::routes_with_email_service(
+            root.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            svc.clone(),
+        );
+
+        // 1. Remote host with cert_sha256 is refused upfront.
+        let (st, body) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::post("/app/sources/api/email/connect")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({
+                                "provider": "imap",
+                                "email": "maya@example.org",
+                                "password": "ab-cd \"café\"",
+                                "host": "imap.example.org",
+                                "port": 993,
+                                "tls_mode": "implicit_tls",
+                                "cert_sha256": expected_fp
+                            })
+                            .to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
+        assert_eq!(body["code"], "invalid_input");
+
+        // 2. Loopback without pin returns tls_untrusted_cert + fingerprint.
+        let (st, body) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::post("/app/sources/api/email/connect")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({
+                                "provider": "imap",
+                                "email": "maya@example.org",
+                                "username": "jdoe",
+                                "password": "ab-cd \"café\"",
+                                "host": "127.0.0.1",
+                                "port": 1143,
+                                "tls_mode": "starttls",
+                                "sent_folder_override": "Sent",
+                                "extra_owner_aliases": ["maya@work.org"]
+                            })
+                            .to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
+        assert_eq!(body["code"], "tls_untrusted_cert");
+        assert_eq!(body["fingerprint"], expected_fp);
+        assert_eq!(body["loopback"], true);
+
+        // 3. Retry with cert_sha256 connects, preserves hyphenated/UTF-8 password & non-email username.
+        let (st, body) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::post("/app/sources/api/email/connect")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({
+                                "provider": "imap",
+                                "email": "maya@example.org",
+                                "username": "jdoe",
+                                "password": "ab-cd \"café\"",
+                                "host": "127.0.0.1",
+                                "port": 1143,
+                                "tls_mode": "starttls",
+                                "cert_sha256": expected_fp,
+                                "sent_folder_override": "Sent",
+                                "extra_owner_aliases": ["maya@work.org"]
+                            })
+                            .to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(body["status"]["provider"], "imap");
+        assert_eq!(body["status"]["host"], "127.0.0.1");
+        assert_eq!(body["status"]["port"], 1143);
+        assert_eq!(body["status"]["tls_mode"], "starttls");
+        wait_until_idle(&svc).await;
+
+        let last_cfg = seen_cfgs.lock().unwrap().last().unwrap().clone();
+        assert_eq!(last_cfg.username, "jdoe");
+        assert_eq!(last_cfg.password, "ab-cd \"café\"");
+
+        // 4. /app/settings/api/config redacts password and cert_sha256 completely.
+        let (cfg_st, cfg_body) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::get("/app/settings/api/config")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(cfg_st, StatusCode::OK);
+        assert!(cfg_body.get("email").is_none());
+        let cfg_text = cfg_body.to_string();
+        assert!(!cfg_text.contains("ab-cd"));
+        assert!(!cfg_text.contains(&expected_fp));
+
+        // 5. PUT /password on imap preserves hyphens/spaces/UTF-8 and keeps pinned cert.
+        let (pw_st, pw_body) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::put("/app/sources/api/email/password")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({ "password": "new-pass-with-hyphens café" }).to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(pw_st, StatusCode::OK);
+        assert_eq!(pw_body["success"], true);
+        wait_until_idle(&svc).await;
+
+        let rotated_cfg = seen_cfgs.lock().unwrap().last().unwrap().clone();
+        assert_eq!(rotated_cfg.password, "new-pass-with-hyphens café");
+        assert_eq!(
+            rotated_cfg.cert_sha256.as_deref(),
+            Some(expected_fp.as_str())
+        );
+        assert_eq!(rotated_cfg.host, "127.0.0.1");
     }
 }

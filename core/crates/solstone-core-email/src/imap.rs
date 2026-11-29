@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Structurally read-only narrow IMAP4rev1 + Gmail client over workspace `rustls`.
+//! Structurally read-only narrow IMAP4rev1/IMAP4rev2 client over workspace `rustls`.
 //!
-//! Every outgoing wire line passes through [`checked_command`], which permits
-//! only `CAPABILITY`, `LOGIN`, `LIST`, `EXAMINE`, `UID FETCH` (with `BODY.PEEK`
-//! only), `NOOP`, and `LOGOUT`. Nothing that can mark mail read, move, label,
-//! append, expunge, delete, or send is expressible or allowed on the wire.
+//! Every outgoing wire frame passes through [`AuditedStream`], which enforces a
+//! 4-state framing guard (`CommandLine`, `LiteralBytes`, `CommandTail`,
+//! `SaslContinuation`) and permits only strictly read-only verbs via
+//! [`checked_command`]. Nothing that can mark mail read, move, label, append,
+//! expunge, delete, or send is expressible or allowed on the wire.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::{Arc, Mutex};
@@ -16,13 +17,19 @@ use std::time::Duration;
 
 use jiff::Timestamp;
 use rustls::pki_types::ServerName;
-use rustls::{ClientConfig, ClientConnection, RootCertStore, StreamOwned};
+use rustls::{ClientConnection, StreamOwned};
 use serde::{Deserialize, Serialize};
 
 use crate::attachment_parts::HARD_LIMIT;
 use crate::error::{EmailError, Result};
+use crate::folders::{
+    FolderRole, FolderStatus, ListedFolder, NamespaceEntry, Namespaces, RawListedFolder,
+    classify_folders, plan_scan_folders,
+};
 use crate::headers;
 use crate::model::{Header, Location, Part};
+use crate::store::{ImapConnectionConfig, TlsMode};
+use crate::tls::{self, base64_encode_standard};
 
 pub const GMAIL_IMAP_HOST: &str = "imap.gmail.com";
 pub const GMAIL_IMAP_PORT: u16 = 993;
@@ -30,7 +37,12 @@ pub const GMAIL_IMAP_PORT: u16 = 993;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 const IO_TIMEOUT: Duration = Duration::from_secs(120);
 const MAX_COMMAND_BYTES: usize = 65_536;
+const MAX_CLIENT_LITERAL_BYTES: usize = 16_384;
+const MAX_SASL_LINE_BYTES: usize = 4_096;
 const MAX_LITERAL_BYTES: usize = 32 * 1024 * 1024;
+const MAX_UID_CMD_BYTES: usize = 960;
+const MSN_UID_BATCH: u32 = 2_000;
+const PARTIAL_PAGE_SIZE: u32 = 500;
 
 /// Content-free wire audit recorded for every IMAP session.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -58,35 +70,133 @@ impl WireAudit {
     }
 }
 
-/// Mailbox metadata returned by `EXAMINE`.
+/// Mailbox metadata returned by `EXAMINE` or `LIST-STATUS`.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MailboxInfo {
     pub name: String,
     pub uid_validity: u32,
+    /// Predicted next UID (`0` if the server omitted `UIDNEXT`).
     pub uid_next: u32,
     pub exists: u32,
+    #[serde(default)]
+    pub role: FolderRole,
+    #[serde(default)]
+    pub is_gmail_all_mail: bool,
 }
 
-/// Structurally read-only command allowlist enforced at the transport write seam.
+/// Validate a single tagged IMAP command line against the strict read-only allowlist.
 pub fn checked_command(line: &str) -> Result<&'static str> {
     if line.contains(['\r', '\n']) {
         return Err(EmailError::ReadOnlyGuard(
             "command must be a single line".into(),
         ));
     }
-    let (_, command) = line
+    let (tag, command) = line
         .split_once(' ')
         .ok_or_else(|| EmailError::ReadOnlyGuard("command has no tag".into()))?;
+    if tag.is_empty()
+        || !tag
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    {
+        return Err(EmailError::ReadOnlyGuard("invalid IMAP command tag".into()));
+    }
     let upper = command.to_ascii_uppercase();
-    let verb = upper.split_whitespace().next().unwrap_or("");
+    let mut words = upper.split_whitespace();
+    let verb = words.next().unwrap_or("");
     let canonical: &'static str = match verb {
         "CAPABILITY" => "CAPABILITY",
+        "STARTTLS" => {
+            if words.next().is_some() {
+                return Err(EmailError::ReadOnlyGuard(
+                    "STARTTLS must not take arguments".into(),
+                ));
+            }
+            "STARTTLS"
+        }
+        "AUTHENTICATE" => {
+            let mech = words.next().unwrap_or("");
+            if !matches!(mech, "PLAIN" | "LOGIN") {
+                return Err(EmailError::ReadOnlyGuard(format!(
+                    "refused AUTHENTICATE mechanism: {mech}"
+                )));
+            }
+            // Allow optional single SASL-IR token (strictly base64 or `=`), never extra args.
+            if let Some(ir) = words.next() {
+                if ir != "=" && !is_valid_sasl_b64(ir) {
+                    return Err(EmailError::ReadOnlyGuard(
+                        "refused non-base64 SASL-IR argument".into(),
+                    ));
+                }
+                if words.next().is_some() {
+                    return Err(EmailError::ReadOnlyGuard(
+                        "AUTHENTICATE must not carry extra tokens".into(),
+                    ));
+                }
+            }
+            "AUTHENTICATE"
+        }
         "LOGIN" => "LOGIN",
-        "EXAMINE" => "EXAMINE",
+        "ID" => "ID",
+        "ENABLE" => {
+            let mut any = false;
+            for cap in words {
+                any = true;
+                if !matches!(cap, "UTF8=ACCEPT" | "UIDONLY" | "IMAP4REV2") {
+                    return Err(EmailError::ReadOnlyGuard(format!(
+                        "refused ENABLE capability: {cap}"
+                    )));
+                }
+            }
+            if !any {
+                return Err(EmailError::ReadOnlyGuard(
+                    "ENABLE requires at least one allowlisted capability".into(),
+                ));
+            }
+            "ENABLE"
+        }
+        "NAMESPACE" => {
+            if words.next().is_some() {
+                return Err(EmailError::ReadOnlyGuard(
+                    "NAMESPACE must not take arguments".into(),
+                ));
+            }
+            "NAMESPACE"
+        }
         "LIST" => "LIST",
+        "XLIST" => "XLIST",
+        "STATUS" => "STATUS",
+        "EXAMINE" => "EXAMINE",
+        "UNSELECT" => {
+            if words.next().is_some() {
+                return Err(EmailError::ReadOnlyGuard(
+                    "UNSELECT must not take arguments".into(),
+                ));
+            }
+            "UNSELECT"
+        }
         "LOGOUT" => "LOGOUT",
         "NOOP" => "NOOP",
+        "FETCH" => {
+            // Dense sequence-number `FETCH <seqset> (UID)` is strictly read-only
+            // and never touches flags or body parts. Refuse every other FETCH form.
+            let seq = words.next().unwrap_or("");
+            let items = words.next().unwrap_or("");
+            if seq.is_empty()
+                || !seq
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || matches!(b, b':' | b',' | b'*'))
+                || items != "(UID)"
+                || words.next().is_some()
+            {
+                return Err(EmailError::ReadOnlyGuard(
+                    "refused non-UID sequence FETCH".into(),
+                ));
+            }
+            "FETCH"
+        }
         "UID" if upper.starts_with("UID FETCH ") => "UID FETCH",
+        "UID" if upper.starts_with("UID SEARCH RETURN (") => "UID SEARCH",
         _ => {
             return Err(EmailError::ReadOnlyGuard(format!(
                 "refused non-read-only verb: {verb}"
@@ -95,8 +205,10 @@ pub fn checked_command(line: &str) -> Result<&'static str> {
     };
     if canonical == "UID FETCH"
         && (upper.contains("BODY[")
+            || upper.contains("BINARY[")
             || upper.contains("RFC822 ")
             || upper.contains("RFC822)")
+            || upper.ends_with("RFC822")
             || upper.contains("RFC822.TEXT")
             || upper.contains("RFC822.HEADER"))
     {
@@ -107,12 +219,26 @@ pub fn checked_command(line: &str) -> Result<&'static str> {
     Ok(canonical)
 }
 
-/// Transport wrapper that enforces [`checked_command`] on every outgoing line
-/// and counts wire verbs, bytes, and `[READ-ONLY]` acknowledgments.
+fn is_valid_sasl_b64(s: &str) -> bool {
+    s.bytes()
+        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'='))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum WriteState {
+    CommandLine,
+    LiteralBytes { remaining: usize },
+    CommandTail,
+    SaslContinuation,
+}
+
+/// Transport wrapper that enforces the 4-state read-only framing guard on every
+/// outgoing byte and counts wire verbs, bytes, and `[READ-ONLY]` acknowledgments.
 pub struct AuditedStream<S> {
     inner: S,
     pending: Vec<u8>,
     tail: Vec<u8>,
+    state: WriteState,
     audit: Arc<Mutex<WireAudit>>,
 }
 
@@ -124,10 +250,33 @@ impl<S> AuditedStream<S> {
                 inner,
                 pending: Vec::new(),
                 tail: Vec::new(),
+                state: WriteState::CommandLine,
                 audit: Arc::clone(&audit),
             },
             audit,
         )
+    }
+
+    fn with_audit(inner: S, audit: Arc<Mutex<WireAudit>>) -> Self {
+        Self {
+            inner,
+            pending: Vec::new(),
+            tail: Vec::new(),
+            state: WriteState::CommandLine,
+            audit,
+        }
+    }
+
+    /// Exit SASL continuation mode after the server sends a tagged completion
+    /// for an `AUTHENTICATE` exchange.
+    pub(crate) fn finish_sasl(&mut self) {
+        if self.state == WriteState::SaslContinuation {
+            self.state = WriteState::CommandLine;
+        }
+    }
+
+    fn into_inner(self) -> S {
+        self.inner
     }
 }
 
@@ -157,25 +306,156 @@ impl<S: Read> Read for AuditedStream<S> {
 
 impl<S: Write> Write for AuditedStream<S> {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-        self.pending.extend_from_slice(buf);
-        if self.pending.len() > MAX_COMMAND_BYTES {
-            self.pending.clear();
-            return Err(io::Error::other("IMAP command exceeds safety bound"));
-        }
-        while let Some(pos) = self.pending.windows(2).position(|w| w == b"\r\n") {
-            let frame: Vec<u8> = self.pending.drain(..pos + 2).collect();
-            let line = std::str::from_utf8(&frame[..pos]).map_err(io::Error::other)?;
-            let verb = checked_command(line).map_err(|e| io::Error::other(e.to_string()))?;
-            self.inner.write_all(&frame)?;
-            let upper = line.to_ascii_uppercase();
-            let mut w = self.audit.lock().unwrap_or_else(|e| e.into_inner());
-            w.commands += 1;
-            *w.verbs.entry(verb.to_owned()).or_default() += 1;
-            if upper.contains("BODY.PEEK[HEADER") {
-                w.header_requests += 1;
-            }
-            if upper.contains("BODY.PEEK[") && !upper.contains("BODY.PEEK[HEADER") {
-                w.body_section_requests += 1;
+        let mut offset = 0usize;
+        while offset < buf.len() {
+            match self.state {
+                WriteState::LiteralBytes { remaining } => {
+                    let take = remaining.min(buf.len() - offset);
+                    self.inner.write_all(&buf[offset..offset + take])?;
+                    offset += take;
+                    let left = remaining - take;
+                    self.state = if left == 0 {
+                        WriteState::CommandTail
+                    } else {
+                        WriteState::LiteralBytes { remaining: left }
+                    };
+                }
+                WriteState::CommandLine
+                | WriteState::CommandTail
+                | WriteState::SaslContinuation => {
+                    self.pending.push(buf[offset]);
+                    offset += 1;
+                    let limit = if self.state == WriteState::SaslContinuation {
+                        MAX_SASL_LINE_BYTES
+                    } else {
+                        MAX_COMMAND_BYTES
+                    };
+                    if self.pending.len() > limit {
+                        self.pending.clear();
+                        return Err(io::Error::other(
+                            "read-only IMAP guard: outgoing line exceeds safety bound",
+                        ));
+                    }
+                    if self.pending.ends_with(b"\r\n") {
+                        let frame = std::mem::take(&mut self.pending);
+                        let line_bytes = &frame[..frame.len() - 2];
+                        let line = std::str::from_utf8(line_bytes).map_err(|_| {
+                            io::Error::other("read-only IMAP guard: non-UTF-8 command line")
+                        })?;
+                        match self.state {
+                            WriteState::CommandLine => {
+                                let trailing_lit = parse_trailing_literal_len(line_bytes);
+                                let check_str = match trailing_lit {
+                                    Some((prefix_end, len)) => {
+                                        if len > MAX_CLIENT_LITERAL_BYTES {
+                                            return Err(io::Error::other(
+                                                "read-only IMAP guard: client literal exceeds bound",
+                                            ));
+                                        }
+                                        std::str::from_utf8(&line_bytes[..prefix_end])
+                                            .map_err(io::Error::other)?
+                                            .trim_end()
+                                    }
+                                    None => line,
+                                };
+                                let verb = checked_command(check_str)
+                                    .map_err(|e| io::Error::other(e.to_string()))?;
+                                // Client literals are only permitted on safe metadata/auth verbs.
+                                if let Some((_, len)) = trailing_lit {
+                                    if !matches!(
+                                        verb,
+                                        "LOGIN" | "EXAMINE" | "LIST" | "XLIST" | "STATUS"
+                                    ) {
+                                        return Err(io::Error::other(format!(
+                                            "read-only IMAP guard: client literal refused for {verb}"
+                                        )));
+                                    }
+                                    self.state = if len == 0 {
+                                        WriteState::CommandTail
+                                    } else {
+                                        WriteState::LiteralBytes { remaining: len }
+                                    };
+                                } else if verb == "AUTHENTICATE" {
+                                    let tokens = line.split_whitespace().count();
+                                    if tokens == 3 {
+                                        // `tag AUTHENTICATE PLAIN` or `tag AUTHENTICATE LOGIN`
+                                        self.state = WriteState::SaslContinuation;
+                                    }
+                                }
+                                self.inner.write_all(&frame)?;
+                                let upper = line.to_ascii_uppercase();
+                                let mut w = self.audit.lock().unwrap_or_else(|e| e.into_inner());
+                                w.commands += 1;
+                                *w.verbs.entry(verb.to_owned()).or_default() += 1;
+                                if upper.contains("BODY.PEEK[HEADER") {
+                                    w.header_requests += 1;
+                                }
+                                if upper.contains("BODY.PEEK[")
+                                    && !upper.contains("BODY.PEEK[HEADER")
+                                {
+                                    w.body_section_requests += 1;
+                                }
+                            }
+                            WriteState::CommandTail => {
+                                if line.contains(['\r', '\n']) {
+                                    return Err(io::Error::other(
+                                        "read-only IMAP guard: newline in literal tail",
+                                    ));
+                                }
+                                if let Some((_, len)) = parse_trailing_literal_len(line_bytes) {
+                                    if len > MAX_CLIENT_LITERAL_BYTES {
+                                        return Err(io::Error::other(
+                                            "read-only IMAP guard: client literal exceeds bound",
+                                        ));
+                                    }
+                                    // Tail before next literal must be empty or whitespace + literal marker only.
+                                    let prefix = &line_bytes
+                                        [..parse_trailing_literal_len(line_bytes).unwrap().0];
+                                    if !prefix.iter().all(|b| *b == b' ') {
+                                        return Err(io::Error::other(
+                                            "read-only IMAP guard: unexpected tokens before literal",
+                                        ));
+                                    }
+                                    self.state = if len == 0 {
+                                        WriteState::CommandTail
+                                    } else {
+                                        WriteState::LiteralBytes { remaining: len }
+                                    };
+                                } else {
+                                    // Command tail after the final literal of LOGIN/EXAMINE/LIST/STATUS:
+                                    // permit empty tail or strictly non-mutating parameter continuation
+                                    // (e.g. ` (MESSAGES UIDVALIDITY UIDNEXT)`), never a new tagged verb.
+                                    let trimmed = line.trim();
+                                    if !trimmed.is_empty()
+                                        && !trimmed.starts_with('(')
+                                        && !trimmed.starts_with('"')
+                                        && !trimmed.to_ascii_uppercase().starts_with("RETURN (")
+                                    {
+                                        return Err(io::Error::other(
+                                            "read-only IMAP guard: unexpected literal command tail",
+                                        ));
+                                    }
+                                    self.state = WriteState::CommandLine;
+                                }
+                                self.inner.write_all(&frame)?;
+                            }
+                            WriteState::SaslContinuation => {
+                                // Strict RFC 4616/4959 wire check: pure base64 or `*` cancel,
+                                // zero whitespace, so no tagged IMAP verb can ever be smuggled.
+                                if line != "*" && !is_valid_sasl_b64(line) {
+                                    return Err(io::Error::other(
+                                        "read-only IMAP guard: invalid SASL continuation line",
+                                    ));
+                                }
+                                if line == "*" {
+                                    self.state = WriteState::CommandLine;
+                                }
+                                self.inner.write_all(&frame)?;
+                            }
+                            WriteState::LiteralBytes { .. } => unreachable!(),
+                        }
+                    }
+                }
             }
         }
         Ok(buf.len())
@@ -187,11 +467,38 @@ impl<S: Write> Write for AuditedStream<S> {
 }
 
 /// Abstract read-only mail source used by scan and sync engines (backed by
-/// [`GmailImap`] in production and an in-memory IMAP server in tests).
+/// [`ImapClient`] in production and an in-memory IMAP server in tests).
 pub trait ImapSource {
-    fn mailbox_info(&mut self) -> Result<MailboxInfo>;
+    /// Discover and return the ordered list of selectable mailboxes to scan.
+    fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>>;
+
+    /// `EXAMINE` a specific mailbox read-only and return its current metadata.
+    fn examine_mailbox(&mut self, name: &str, role: FolderRole) -> Result<MailboxInfo>;
+
+    /// Return all sorted ascending UIDs `>= min_uid` present in `mailbox`.
+    /// Uses capability-tiered discovery (`UIDONLY`+`PARTIAL` -> `ESEARCH` -> dense
+    /// `FETCH seq (UID)`) so sparse UIDs and omitted `UIDNEXT` never stall scans.
+    fn discover_uids(&mut self, mailbox: &MailboxInfo, min_uid: u32) -> Result<Vec<u32>> {
+        if mailbox.exists == 0 {
+            return Ok(Vec::new());
+        }
+        if mailbox.uid_next <= 1 {
+            return Ok(Vec::new());
+        }
+        let hi = mailbox.uid_next.saturating_sub(1);
+        if min_uid > hi {
+            return Ok(Vec::new());
+        }
+        let rows = self.scan_page(mailbox, min_uid, hi)?;
+        let mut uids: Vec<u32> = rows.into_iter().map(|h| h.location.uid).collect();
+        uids.sort_unstable();
+        uids.dedup();
+        Ok(uids)
+    }
+
     fn scan_page(&mut self, mailbox: &MailboxInfo, lo: u32, hi: u32) -> Result<Vec<Header>>;
-    /// Read only the requested existing header rows on a metadata upgrade.
+
+    /// Read only the requested UIDs in `mailbox`.
     fn scan_uids(&mut self, mailbox: &MailboxInfo, uids: &[u32]) -> Result<Vec<Header>> {
         let mut rows = Vec::new();
         for &uid in uids {
@@ -199,9 +506,11 @@ pub trait ImapSource {
         }
         Ok(rows)
     }
+
     fn fetch_texts(&mut self, reqs: &[(&Header, &Part)]) -> Result<Vec<Option<String>>>;
-    /// Fetch one selected leaf from the same mailbox identity. None means the
-    /// message is gone or its durable identity no longer matches.
+
+    /// Fetch one selected leaf from the message's mailbox (or alternate copies).
+    /// `Ok(None)` means the message is gone or its durable identity no longer matches.
     fn fetch_attachment(
         &mut self,
         _header: &Header,
@@ -213,6 +522,7 @@ pub trait ImapSource {
             "attachment fetch is unavailable".into(),
         ))
     }
+
     fn wire_audit(&self) -> WireAudit;
     fn logout(&mut self) -> Result<()>;
 }
@@ -222,18 +532,12 @@ pub const DEFAULT_RECONNECT_RETRIES: usize = 3;
 /// Default base backoff between reconnect attempts on live connections.
 pub const DEFAULT_RECONNECT_BACKOFF: Duration = Duration::from_secs(2);
 
-fn is_transient_imap_error(err: &EmailError) -> bool {
-    matches!(err, EmailError::Unreachable(_) | EmailError::Protocol(_))
-}
-
 /// Reconnecting wrapper around any read-only [`ImapSource`] opener.
 ///
-/// Long scans and large body fetches can encounter idle TCP/TLS resets or
-/// transient IMAP drops. On a transient [`EmailError::Unreachable`] or
-/// [`EmailError::Protocol`] error, this wrapper opens a fresh read-only IMAP
-/// session and retries the exact failed page or batch up to `max_retries`
-/// times, preserving the cumulative [`WireAudit`] across sessions. Permanent,
-/// authentication, and read-only guard errors are never retried.
+/// On a transient [`EmailError::Unreachable`], [`EmailError::Protocol`], or
+/// [`EmailError::RateLimited`] error, opens a fresh read-only IMAP session,
+/// verifies the target mailbox's `UIDVALIDITY` if pinned, and retries up to
+/// `max_retries` times while preserving cumulative [`WireAudit`].
 pub struct ReconnectingImapSource<F>
 where
     F: FnMut() -> Result<Box<dyn ImapSource + Send>>,
@@ -293,7 +597,7 @@ where
     fn reconnect(
         &mut self,
         attempt: usize,
-        expected_uid_validity: Option<u32>,
+        expected_mailbox: Option<(&str, FolderRole, u32)>,
     ) -> std::result::Result<(), (EmailError, bool)> {
         self.drop_inner();
         if !self.backoff.is_zero() {
@@ -301,23 +605,23 @@ where
             std::thread::sleep(self.backoff.saturating_mul(factor));
         }
         let mut fresh = (self.open)().map_err(|e| {
-            let retryable = is_transient_imap_error(&e);
+            let retryable = e.is_transient();
             (e, retryable)
         })?;
-        if let Some(expected) = expected_uid_validity {
-            let mb = match fresh.mailbox_info() {
+        if let Some((name, role, expected_uv)) = expected_mailbox {
+            let mb = match fresh.examine_mailbox(name, role) {
                 Ok(mb) => mb,
                 Err(e) => {
                     self.prior_audit.merge_from(&fresh.wire_audit());
-                    let retryable = is_transient_imap_error(&e);
+                    let retryable = e.is_transient();
                     return Err((e, retryable));
                 }
             };
-            if mb.uid_validity != expected {
+            if mb.uid_validity != expected_uv {
                 self.prior_audit.merge_from(&fresh.wire_audit());
                 return Err((
                     EmailError::Protocol(format!(
-                        "mailbox UIDVALIDITY changed across reconnect ({expected} -> {})",
+                        "mailbox UIDVALIDITY changed across reconnect ({expected_uv} -> {})",
                         mb.uid_validity
                     )),
                     false,
@@ -330,7 +634,7 @@ where
 
     fn call_with_reconnect<T, Op>(
         &mut self,
-        expected_uid_validity: Option<u32>,
+        expected_mailbox: Option<(&str, FolderRole, u32)>,
         mut op: Op,
     ) -> Result<T>
     where
@@ -345,13 +649,13 @@ where
                 },
                 Err(err) => err,
             };
-            if !is_transient_imap_error(&err) || retries >= self.max_retries {
+            if !err.is_transient() || retries >= self.max_retries {
                 return Err(err);
             }
             retries += 1;
             let mut reopen_err: Option<EmailError> = None;
             while retries <= self.max_retries {
-                match self.reconnect(retries, expected_uid_validity) {
+                match self.reconnect(retries, expected_mailbox) {
                     Ok(()) => {
                         reopen_err = None;
                         break;
@@ -376,25 +680,44 @@ impl<F> ImapSource for ReconnectingImapSource<F>
 where
     F: FnMut() -> Result<Box<dyn ImapSource + Send>>,
 {
-    fn mailbox_info(&mut self) -> Result<MailboxInfo> {
-        self.call_with_reconnect(None, |src| src.mailbox_info())
+    fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>> {
+        self.call_with_reconnect(None, |src| src.list_mailboxes())
+    }
+
+    fn examine_mailbox(&mut self, name: &str, role: FolderRole) -> Result<MailboxInfo> {
+        self.call_with_reconnect(None, |src| src.examine_mailbox(name, role))
+    }
+
+    fn discover_uids(&mut self, mailbox: &MailboxInfo, min_uid: u32) -> Result<Vec<u32>> {
+        let pin = (mailbox.name.as_str(), mailbox.role, mailbox.uid_validity);
+        self.call_with_reconnect(Some(pin), |src| src.discover_uids(mailbox, min_uid))
     }
 
     fn scan_page(&mut self, mailbox: &MailboxInfo, lo: u32, hi: u32) -> Result<Vec<Header>> {
-        self.call_with_reconnect(Some(mailbox.uid_validity), |src| {
-            src.scan_page(mailbox, lo, hi)
-        })
+        let pin = (mailbox.name.as_str(), mailbox.role, mailbox.uid_validity);
+        self.call_with_reconnect(Some(pin), |src| src.scan_page(mailbox, lo, hi))
     }
 
     fn scan_uids(&mut self, mailbox: &MailboxInfo, uids: &[u32]) -> Result<Vec<Header>> {
-        self.call_with_reconnect(Some(mailbox.uid_validity), |src| {
-            src.scan_uids(mailbox, uids)
-        })
+        let pin = (mailbox.name.as_str(), mailbox.role, mailbox.uid_validity);
+        self.call_with_reconnect(Some(pin), |src| src.scan_uids(mailbox, uids))
     }
 
     fn fetch_texts(&mut self, reqs: &[(&Header, &Part)]) -> Result<Vec<Option<String>>> {
-        let expected_uid_validity = reqs.first().map(|(h, _)| h.location.uid_validity);
-        self.call_with_reconnect(expected_uid_validity, |src| src.fetch_texts(reqs))
+        let pin = reqs
+            .first()
+            .filter(|(first, _)| {
+                reqs.iter()
+                    .all(|(h, _)| h.location.mailbox == first.location.mailbox)
+            })
+            .map(|(h, _)| {
+                (
+                    h.location.mailbox.as_str(),
+                    h.mailbox_role,
+                    h.location.uid_validity,
+                )
+            });
+        self.call_with_reconnect(pin, |src| src.fetch_texts(reqs))
     }
 
     fn fetch_attachment(
@@ -404,7 +727,12 @@ where
         max_encoded: usize,
         max_decoded: usize,
     ) -> Result<Option<Vec<u8>>> {
-        self.call_with_reconnect(Some(header.location.uid_validity), |src| {
+        let pin = (
+            header.location.mailbox.as_str(),
+            header.mailbox_role,
+            header.location.uid_validity,
+        );
+        self.call_with_reconnect(Some(pin), |src| {
             src.fetch_attachment(header, part, max_encoded, max_decoded)
         })
     }
@@ -428,103 +756,662 @@ where
     }
 }
 
-/// Narrow, structurally read-only IMAP4rev1 + Gmail client over any `Read + Write` stream.
-pub struct GmailImap<S: Read + Write> {
+/// Narrow, structurally read-only IMAP4rev1/rev2 client over any `Read + Write` stream.
+pub struct ImapClient<S: Read + Write> {
     reader: BufReader<AuditedStream<S>>,
     audit: Arc<Mutex<WireAudit>>,
     tag_seq: u64,
     command_in_flight: bool,
-    all_mail_name: Option<String>,
+    config: ImapConnectionConfig,
+    caps: BTreeSet<String>,
+    utf8_enabled: bool,
+    uidonly_enabled: bool,
+    namespaces: Namespaces,
+    planned_folders: Vec<ListedFolder>,
     examined: Option<MailboxInfo>,
 }
 
 pub type TlsImapStream = StreamOwned<ClientConnection, TcpStream>;
 
-impl GmailImap<TlsImapStream> {
-    /// Connect over TLS to `imap.gmail.com:993`, authenticate with an app
-    /// password, locate `\All`, and `EXAMINE` it read-only.
+impl ImapClient<TlsImapStream> {
+    /// Connect over implicit TLS to `imap.gmail.com:993` with a Gmail app password.
     pub fn connect_gmail(email: &str, app_password: &str) -> Result<Self> {
-        Self::connect_tls(GMAIL_IMAP_HOST, GMAIL_IMAP_PORT, email, app_password)
+        let cfg = ImapConnectionConfig::gmail(email, app_password)?;
+        Self::connect_config(&cfg)
     }
 
-    /// Connect over TLS to a given IMAP host/port using `rustls` + `webpki-roots`.
-    pub fn connect_tls(host: &str, port: u16, email: &str, app_password: &str) -> Result<Self> {
-        let mut addrs = (host, port)
-            .to_socket_addrs()
-            .map_err(|e| EmailError::Unreachable(e.to_string()))?;
-        let mut last_err = None;
-        let mut connected = None;
-        for addr in addrs.by_ref() {
-            match TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT) {
-                Ok(stream) => {
-                    connected = Some(stream);
-                    break;
-                }
-                Err(e) => last_err = Some(e),
+    /// Connect to any Gmail or general IMAP server using a validated [`ImapConnectionConfig`].
+    /// Supports implicit TLS (port 993) and `STARTTLS` (port 143 / 1143) with
+    /// plaintext-injection defense and loopback-only custom CA / SHA-256 cert pinning.
+    pub fn connect_config(cfg: &ImapConnectionConfig) -> Result<Self> {
+        let tcp = dial_tcp(&cfg.host, cfg.port)?;
+        let (tls_config, fp_slot) = tls::build_tls_config(cfg)?;
+        let server_name = ServerName::try_from(cfg.host.clone())
+            .map_err(|e| EmailError::TlsFailed(e.to_string()))?;
+
+        match cfg.tls_mode {
+            TlsMode::ImplicitTls => {
+                let conn = ClientConnection::new(tls_config, server_name)
+                    .map_err(|e| EmailError::TlsFailed(e.to_string()))?;
+                let mut tls = StreamOwned::new(conn, tcp);
+                tls.conn
+                    .complete_io(&mut tls.sock)
+                    .map_err(|e| tls::map_tls_io_error(e, &cfg.host, &fp_slot))?;
+                Self::from_stream_with_config(tls, cfg.clone())
+            }
+            TlsMode::StartTls => {
+                let (tcp_stream, pre_audit, tag_seq) = perform_starttls_negotiation(tcp)?;
+                let conn = ClientConnection::new(tls_config, server_name)
+                    .map_err(|e| EmailError::TlsFailed(e.to_string()))?;
+                let mut tls = StreamOwned::new(conn, tcp_stream);
+                tls.conn
+                    .complete_io(&mut tls.sock)
+                    .map_err(|e| tls::map_tls_io_error(e, &cfg.host, &fp_slot))?;
+                Self::from_post_starttls_stream(tls, cfg.clone(), pre_audit, tag_seq)
             }
         }
-        let tcp = connected.ok_or_else(|| {
-            EmailError::Unreachable(
-                last_err
-                    .map(|e| e.to_string())
-                    .unwrap_or_else(|| format!("no addresses resolved for {host}:{port}")),
-            )
-        })?;
-        tcp.set_read_timeout(Some(IO_TIMEOUT))
-            .map_err(|e| EmailError::Unreachable(e.to_string()))?;
-        tcp.set_write_timeout(Some(IO_TIMEOUT))
-            .map_err(|e| EmailError::Unreachable(e.to_string()))?;
-
-        let roots = RootCertStore {
-            roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
-        };
-        let config =
-            ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-                .with_safe_default_protocol_versions()
-                .map_err(|e| EmailError::Unreachable(e.to_string()))?
-                .with_root_certificates(roots)
-                .with_no_client_auth();
-        let server_name = ServerName::try_from(host.to_owned())
-            .map_err(|e| EmailError::Unreachable(e.to_string()))?;
-        let conn = ClientConnection::new(Arc::new(config), server_name)
-            .map_err(|e| EmailError::Unreachable(e.to_string()))?;
-        let tls = StreamOwned::new(conn, tcp);
-        Self::from_stream(tls, email, app_password)
     }
 }
 
-impl<S: Read + Write> GmailImap<S> {
-    /// Authenticate and prepare a read-only session over an already-connected stream.
+fn dial_tcp(host: &str, port: u16) -> Result<TcpStream> {
+    let mut addrs = (host, port)
+        .to_socket_addrs()
+        .map_err(|e| EmailError::Unreachable(e.to_string()))?;
+    let mut last_err = None;
+    let mut connected = None;
+    for addr in addrs.by_ref() {
+        match TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT) {
+            Ok(stream) => {
+                connected = Some(stream);
+                break;
+            }
+            Err(e) => last_err = Some(e),
+        }
+    }
+    let tcp = connected.ok_or_else(|| {
+        EmailError::Unreachable(
+            last_err
+                .map(|e| e.to_string())
+                .unwrap_or_else(|| format!("no addresses resolved for {host}:{port}")),
+        )
+    })?;
+    tcp.set_read_timeout(Some(IO_TIMEOUT))
+        .map_err(|e| EmailError::Unreachable(e.to_string()))?;
+    tcp.set_write_timeout(Some(IO_TIMEOUT))
+        .map_err(|e| EmailError::Unreachable(e.to_string()))?;
+    Ok(tcp)
+}
+
+/// Run the pre-TLS greeting, `CAPABILITY`, and `STARTTLS` upgrade over a
+/// temporary [`AuditedStream`], enforcing CVE-2021-33560 zero trailing buffered
+/// plaintext bytes before returning the raw stream for `rustls` handshake.
+fn perform_starttls_negotiation<S: Read + Write>(
+    stream: S,
+) -> Result<(S, Arc<Mutex<WireAudit>>, u64)> {
+    let (audited, audit) = AuditedStream::new(stream);
+    let mut reader = BufReader::new(audited);
+    let mut tag_seq = 0u64;
+
+    let mut remaining = usize::MAX;
+    let greeting = read_frame_from(&mut reader, &mut remaining, MAX_LITERAL_BYTES)?;
+    let greeting_text = greeting.head_str();
+    if !greeting_text.to_ascii_uppercase().starts_with("* OK") {
+        return Err(classify_imap_error(&greeting_text, ErrorContext::Greeting));
+    }
+    let mut caps = BTreeSet::new();
+    parse_capabilities_from_line(&greeting_text, &mut caps);
+    if !caps.contains("STARTTLS") {
+        tag_seq += 1;
+        let tag = format!("s{tag_seq}");
+        write_raw_line(reader.get_mut(), &format!("{tag} CAPABILITY"))?;
+        let resp = read_command_response(&mut reader, &tag, usize::MAX, MAX_LITERAL_BYTES)?;
+        if resp.ok {
+            for frame in &resp.untagged {
+                parse_capabilities_from_line(&frame.head_str(), &mut caps);
+            }
+            parse_capabilities_from_line(&resp.status_line, &mut caps);
+        }
+    }
+    if !caps.contains("STARTTLS") {
+        return Err(EmailError::TlsFailed(
+            "mail server does not advertise STARTTLS".into(),
+        ));
+    }
+
+    tag_seq += 1;
+    let tag = format!("s{tag_seq}");
+    write_raw_line(reader.get_mut(), &format!("{tag} STARTTLS"))?;
+    let resp = read_command_response(&mut reader, &tag, usize::MAX, MAX_LITERAL_BYTES)?;
+    if !resp.ok {
+        return Err(EmailError::TlsFailed(format!(
+            "STARTTLS rejected by server: {}",
+            resp.status_line
+        )));
+    }
+    // CVE-2021-33560 defense: refuse any pre-TLS pipelined plaintext trailing
+    // bytes buffered immediately after `STARTTLS OK\r\n`.
+    if !reader.buffer().is_empty() {
+        return Err(EmailError::TlsFailed(
+            "STARTTLS plaintext injection detected (trailing bytes before TLS handshake)".into(),
+        ));
+    }
+
+    let inner = reader.into_inner().into_inner();
+    Ok((inner, audit, tag_seq))
+}
+
+impl<S: Read + Write> ImapClient<S> {
+    /// Authenticate and prepare a read-only Gmail session over an already-connected
+    /// stream (primarily used by unit tests and mock servers).
     pub fn from_stream(stream: S, email: &str, app_password: &str) -> Result<Self> {
+        let cfg = ImapConnectionConfig {
+            provider: crate::store::PROVIDER_GMAIL.to_owned(),
+            account: email.trim().to_owned(),
+            username: email.trim().to_owned(),
+            password: app_password.to_owned(),
+            host: GMAIL_IMAP_HOST.to_owned(),
+            port: GMAIL_IMAP_PORT,
+            tls_mode: TlsMode::ImplicitTls,
+            ca_cert_pem: None,
+            cert_sha256: None,
+            sent_folder_override: None,
+            extra_owner_aliases: Vec::new(),
+        };
+        Self::from_stream_with_config(stream, cfg)
+    }
+
+    /// Authenticate and prepare a read-only session over an already-TLS stream.
+    pub fn from_stream_with_config(stream: S, config: ImapConnectionConfig) -> Result<Self> {
         let (audited, audit) = AuditedStream::new(stream);
         let mut client = Self {
             reader: BufReader::new(audited),
             audit,
             tag_seq: 0,
             command_in_flight: false,
-            all_mail_name: None,
+            config,
+            caps: BTreeSet::new(),
+            utf8_enabled: false,
+            uidonly_enabled: false,
+            namespaces: Namespaces::default(),
+            planned_folders: Vec::new(),
             examined: None,
         };
         let greeting = client.read_response_frame()?;
         let greeting_text = greeting.head_str();
         if !greeting_text.to_ascii_uppercase().starts_with("* OK") {
-            return Err(classify_server_rejection(&greeting_text));
+            return Err(classify_imap_error(&greeting_text, ErrorContext::Greeting));
         }
-
-        let login_cmd = format!(
-            "LOGIN {} {}",
-            imap_quote(email.trim()),
-            imap_quote(app_password)
-        );
-        let login_resp = client.run_command(&login_cmd)?;
-        if !login_resp.ok {
-            return Err(classify_login_error(&login_resp.status_line));
-        }
-
-        let all_mail = client.find_all_mail()?;
-        client.all_mail_name = Some(all_mail);
-        client.examine_all_mail()?;
+        parse_capabilities_from_line(&greeting_text, &mut client.caps);
+        client.bootstrap_authenticated_session()?;
         Ok(client)
+    }
+
+    /// Continue a session right after a verified `STARTTLS` upgrade: discards all
+    /// pre-TLS capabilities and queries fresh post-TLS `CAPABILITY` before auth.
+    fn from_post_starttls_stream(
+        stream: S,
+        config: ImapConnectionConfig,
+        audit: Arc<Mutex<WireAudit>>,
+        tag_seq: u64,
+    ) -> Result<Self> {
+        let audited = AuditedStream::with_audit(stream, Arc::clone(&audit));
+        let mut client = Self {
+            reader: BufReader::new(audited),
+            audit,
+            tag_seq,
+            command_in_flight: false,
+            config,
+            caps: BTreeSet::new(),
+            utf8_enabled: false,
+            uidonly_enabled: false,
+            namespaces: Namespaces::default(),
+            planned_folders: Vec::new(),
+            examined: None,
+        };
+        client.bootstrap_authenticated_session()?;
+        Ok(client)
+    }
+
+    fn bootstrap_authenticated_session(&mut self) -> Result<()> {
+        // Always ensure we have fresh pre-auth capabilities (especially after STARTTLS).
+        if self.caps.is_empty() {
+            self.refresh_capabilities_best_effort()?;
+        }
+
+        // Authenticate using the capability-appropriate SASL or LOGIN ladder.
+        self.authenticate()?;
+
+        // Always refresh post-auth capabilities: servers hide extensions before login
+        // (e.g. Comcast Dovecot, Cyrus) and load-balanced nodes can differ.
+        self.refresh_capabilities_best_effort()?;
+
+        // RFC 2971 ID: required by NetEase (163.com/126.com) before EXAMINE/SELECT.
+        if self.has_cap("ID") && !self.config.is_gmail() {
+            let _ = self.run_command("ID (\"name\" \"solstone\" \"version\" \"2\")");
+        }
+
+        // RFC 5161 ENABLE: negotiate UTF8=ACCEPT (avoids mUTF-7) and Yahoo's
+        // UIDONLY (only when PARTIAL is also advertised so paged UID discovery works).
+        let mut to_enable = Vec::new();
+        if self.has_cap("ENABLE") {
+            if self.has_cap("UTF8=ACCEPT") && !self.config.is_gmail() {
+                to_enable.push("UTF8=ACCEPT");
+            }
+            if self.has_cap("UIDONLY") && self.has_cap("PARTIAL") && !self.config.is_gmail() {
+                to_enable.push("UIDONLY");
+            }
+        }
+        if !to_enable.is_empty()
+            && let Ok(resp) = self.run_command(&format!("ENABLE {}", to_enable.join(" ")))
+            && resp.ok
+        {
+            for frame in &resp.untagged {
+                let upper = frame.head_str().to_ascii_uppercase();
+                if let Some(rest) = upper.strip_prefix("* ENABLED") {
+                    for tok in rest.split_whitespace() {
+                        if tok == "UTF8=ACCEPT" {
+                            self.utf8_enabled = true;
+                        } else if tok == "UIDONLY" {
+                            self.uidonly_enabled = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        // RFC 2342 NAMESPACE: isolate personal folders from shared/team mailboxes.
+        if self.has_cap("NAMESPACE") && !self.config.is_gmail() {
+            self.query_namespace_best_effort()?;
+        }
+
+        // Discover and plan mailboxes immediately so connect verifies mailbox reachability.
+        let plan = self.discover_planned_folders()?;
+        self.planned_folders = plan;
+
+        // On Gmail, immediately EXAMINE `\All` so connect verifies read-only access upfront.
+        if let Some(first) = self.planned_folders.first().cloned() {
+            self.examine_mailbox(&first.wire_name, first.role)?;
+        }
+        Ok(())
+    }
+
+    #[must_use]
+    fn has_cap(&self, name: &str) -> bool {
+        self.caps.contains(&name.to_ascii_uppercase())
+    }
+
+    fn is_gmail_ext(&self) -> bool {
+        self.has_cap("X-GM-EXT-1") || self.config.is_gmail()
+    }
+
+    fn refresh_capabilities_best_effort(&mut self) -> Result<()> {
+        let resp = self.run_command("CAPABILITY")?;
+        if resp.ok {
+            let mut fresh = BTreeSet::new();
+            for frame in &resp.untagged {
+                parse_capabilities_from_line(&frame.head_str(), &mut fresh);
+            }
+            parse_capabilities_from_line(&resp.status_line, &mut fresh);
+            if !fresh.is_empty() {
+                self.caps = fresh;
+            }
+        }
+        Ok(())
+    }
+
+    fn authenticate(&mut self) -> Result<()> {
+        let login_disabled = self.has_cap("LOGINDISABLED");
+        let has_plain = self.has_cap("AUTH=PLAIN");
+        let has_login_sasl = self.has_cap("AUTH=LOGIN");
+        let has_oauth = self.has_cap("AUTH=XOAUTH2") || self.has_cap("AUTH=OAUTHBEARER");
+
+        if login_disabled && !has_plain && !has_login_sasl {
+            if has_oauth {
+                return Err(EmailError::OAuthRequired);
+            }
+            return Err(EmailError::TlsFailed(
+                "server disabled LOGIN and advertises no supported password mechanism".into(),
+            ));
+        }
+
+        // Prefer two-step AUTHENTICATE PLAIN when advertised (works universally
+        // without SASL-IR on Dovecot, Cyrus/Fastmail, GMX, WEB.DE, Yandex, and
+        // cleanly carries UTF-8, hyphens, quotes, and spaces).
+        if has_plain {
+            match self.authenticate_plain() {
+                Ok(()) => return Ok(()),
+                Err(EmailError::Protocol(_)) if !login_disabled => {
+                    // Fall through to LOGIN if server answered BAD to AUTHENTICATE PLAIN.
+                }
+                Err(err) => return Err(err),
+            }
+        }
+
+        if has_login_sasl && (login_disabled || !is_plain_ascii_quotable(&self.config.password)) {
+            return self.authenticate_login_sasl();
+        }
+
+        if login_disabled {
+            return Err(EmailError::AuthFailed);
+        }
+
+        self.login_command()
+    }
+
+    fn authenticate_plain(&mut self) -> Result<()> {
+        if self.command_in_flight {
+            return Err(EmailError::Unreachable(
+                "IMAP connection needs to be reopened".into(),
+            ));
+        }
+        self.command_in_flight = true;
+        let tag = self.next_tag();
+        self.write_line(&format!("{tag} AUTHENTICATE PLAIN"))?;
+
+        let mut remaining = usize::MAX;
+        let tag_prefix = format!("{tag} ");
+        loop {
+            let frame = self.read_bounded_frame(&mut remaining, MAX_LITERAL_BYTES)?;
+            let head = frame.head_str();
+            if head.starts_with('+') {
+                break;
+            }
+            if let Some(rest) = head.strip_prefix(&tag_prefix) {
+                self.reader.get_mut().finish_sasl();
+                self.command_in_flight = false;
+                if rest.to_ascii_uppercase().starts_with("OK") {
+                    parse_capabilities_from_line(rest, &mut self.caps);
+                    return Ok(());
+                }
+                return Err(classify_imap_error(rest, ErrorContext::Auth));
+            }
+        }
+
+        let mut sasl_raw =
+            Vec::with_capacity(self.config.username.len() + self.config.password.len() + 2);
+        sasl_raw.push(0);
+        sasl_raw.extend_from_slice(self.config.username.as_bytes());
+        sasl_raw.push(0);
+        sasl_raw.extend_from_slice(self.config.password.as_bytes());
+        let encoded = base64_encode_standard(&sasl_raw);
+        self.write_line(&encoded)?;
+
+        let resp = read_command_response(&mut self.reader, &tag, usize::MAX, MAX_LITERAL_BYTES)?;
+        self.reader.get_mut().finish_sasl();
+        self.command_in_flight = false;
+        if !resp.ok {
+            return Err(classify_imap_error(&resp.status_line, ErrorContext::Auth));
+        }
+        parse_capabilities_from_line(&resp.status_line, &mut self.caps);
+        for frame in &resp.untagged {
+            parse_capabilities_from_line(&frame.head_str(), &mut self.caps);
+        }
+        Ok(())
+    }
+
+    fn authenticate_login_sasl(&mut self) -> Result<()> {
+        if self.command_in_flight {
+            return Err(EmailError::Unreachable(
+                "IMAP connection needs to be reopened".into(),
+            ));
+        }
+        self.command_in_flight = true;
+        let tag = self.next_tag();
+        self.write_line(&format!("{tag} AUTHENTICATE LOGIN"))?;
+
+        let steps = [
+            base64_encode_standard(self.config.username.as_bytes()),
+            base64_encode_standard(self.config.password.as_bytes()),
+        ];
+        let tag_prefix = format!("{tag} ");
+        for payload in steps {
+            let mut remaining = usize::MAX;
+            loop {
+                let frame = self.read_bounded_frame(&mut remaining, MAX_LITERAL_BYTES)?;
+                let head = frame.head_str();
+                if head.starts_with('+') {
+                    self.write_line(&payload)?;
+                    break;
+                }
+                if let Some(rest) = head.strip_prefix(&tag_prefix) {
+                    self.reader.get_mut().finish_sasl();
+                    self.command_in_flight = false;
+                    if rest.to_ascii_uppercase().starts_with("OK") {
+                        parse_capabilities_from_line(rest, &mut self.caps);
+                        return Ok(());
+                    }
+                    return Err(classify_imap_error(rest, ErrorContext::Auth));
+                }
+            }
+        }
+
+        let resp = read_command_response(&mut self.reader, &tag, usize::MAX, MAX_LITERAL_BYTES)?;
+        self.reader.get_mut().finish_sasl();
+        self.command_in_flight = false;
+        if !resp.ok {
+            return Err(classify_imap_error(&resp.status_line, ErrorContext::Auth));
+        }
+        parse_capabilities_from_line(&resp.status_line, &mut self.caps);
+        Ok(())
+    }
+
+    fn login_command(&mut self) -> Result<()> {
+        let user = self.config.username.clone();
+        let pass = self.config.password.clone();
+        if is_plain_ascii_quotable(&user) && is_plain_ascii_quotable(&pass) {
+            let cmd = format!("LOGIN {} {}", imap_quote(&user), imap_quote(&pass));
+            let resp = self.run_command(&cmd)?;
+            if !resp.ok {
+                return Err(classify_imap_error(&resp.status_line, ErrorContext::Auth));
+            }
+            parse_capabilities_from_line(&resp.status_line, &mut self.caps);
+            for frame in &resp.untagged {
+                parse_capabilities_from_line(&frame.head_str(), &mut self.caps);
+            }
+            return Ok(());
+        }
+
+        // Non-ASCII or literal-requiring LOGIN using RFC 3501 synchronizing
+        // literals (or non-synchronizing `{N+}` when LITERAL+/LITERAL- is advertised).
+        if self.command_in_flight {
+            return Err(EmailError::Unreachable(
+                "IMAP connection needs to be reopened".into(),
+            ));
+        }
+        self.command_in_flight = true;
+        let tag = self.next_tag();
+        let non_sync = self.has_cap("LITERAL+")
+            || (self.has_cap("LITERAL-") && user.len() <= 4096 && pass.len() <= 4096);
+        let plus = if non_sync { "+" } else { "" };
+
+        self.write_line(&format!("{tag} LOGIN {{{}{plus}}}", user.len()))?;
+        if !non_sync {
+            self.wait_for_continuation(&tag)?;
+        }
+        {
+            let inner = self.reader.get_mut();
+            inner
+                .write_all(user.as_bytes())
+                .map_err(map_transport_error)?;
+            inner
+                .write_all(format!(" {{{}{plus}}}\r\n", pass.len()).as_bytes())
+                .map_err(map_transport_error)?;
+            inner.flush().map_err(map_transport_error)?;
+        }
+        if !non_sync {
+            self.wait_for_continuation(&tag)?;
+        }
+        {
+            let inner = self.reader.get_mut();
+            inner
+                .write_all(pass.as_bytes())
+                .map_err(map_transport_error)?;
+            inner.write_all(b"\r\n").map_err(map_transport_error)?;
+            inner.flush().map_err(map_transport_error)?;
+        }
+
+        let resp = read_command_response(&mut self.reader, &tag, usize::MAX, MAX_LITERAL_BYTES)?;
+        self.command_in_flight = false;
+        if !resp.ok {
+            return Err(classify_imap_error(&resp.status_line, ErrorContext::Auth));
+        }
+        parse_capabilities_from_line(&resp.status_line, &mut self.caps);
+        Ok(())
+    }
+
+    fn wait_for_continuation(&mut self, tag: &str) -> Result<()> {
+        let tag_prefix = format!("{tag} ");
+        let mut remaining = usize::MAX;
+        loop {
+            let frame = self.read_bounded_frame(&mut remaining, MAX_LITERAL_BYTES)?;
+            let head = frame.head_str();
+            if head.starts_with('+') {
+                return Ok(());
+            }
+            if let Some(rest) = head.strip_prefix(&tag_prefix) {
+                self.command_in_flight = false;
+                return Err(classify_imap_error(rest, ErrorContext::Auth));
+            }
+        }
+    }
+
+    fn query_namespace_best_effort(&mut self) -> Result<()> {
+        let resp = self.run_command("NAMESPACE")?;
+        if !resp.ok {
+            return Ok(());
+        }
+        for frame in &resp.untagged {
+            if let Some(ns) = parse_namespace_frame(frame) {
+                self.namespaces = ns;
+                break;
+            }
+        }
+        Ok(())
+    }
+
+    fn discover_planned_folders(&mut self) -> Result<Vec<ListedFolder>> {
+        let mut raw_by_name: BTreeMap<String, RawListedFolder> = BTreeMap::new();
+
+        if self.config.is_gmail() {
+            let resp = self.run_command("LIST \"\" \"*\"")?;
+            if !resp.ok {
+                return Err(classify_imap_error(
+                    &resp.status_line,
+                    ErrorContext::General,
+                ));
+            }
+            collect_list_and_status_frames(&resp.untagged, &mut raw_by_name);
+            let mut classified = classify_folders(
+                raw_by_name.values().cloned().collect(),
+                &Namespaces::default(),
+                self.utf8_enabled,
+                Some(&self.config.host),
+                self.config.sent_folder_override.as_deref(),
+            );
+            if plan_scan_folders(&classified, true).is_err()
+                && self.has_cap("XLIST")
+                && let Ok(xresp) = self.run_command("XLIST \"\" \"*\"")
+                && xresp.ok
+            {
+                collect_list_and_status_frames(&xresp.untagged, &mut raw_by_name);
+                classified = classify_folders(
+                    raw_by_name.into_values().collect(),
+                    &Namespaces::default(),
+                    self.utf8_enabled,
+                    Some(&self.config.host),
+                    self.config.sent_folder_override.as_deref(),
+                );
+            }
+            return plan_scan_folders(&classified, true);
+        }
+
+        // General IMAP: enumerate personal namespace(s), explicitly including
+        // INBOX when personal prefixes are non-empty (e.g. `INBOX.`).
+        let mut refs: Vec<String> = self
+            .namespaces
+            .personal
+            .iter()
+            .map(|n| n.prefix.clone())
+            .collect();
+        if refs.is_empty() {
+            refs.push(String::new());
+        }
+        let need_explicit_inbox = refs.iter().all(|r| !r.is_empty());
+
+        for prefix in &refs {
+            self.run_list_with_fallback(prefix, "*", &mut raw_by_name)?;
+        }
+        if need_explicit_inbox && !raw_by_name.keys().any(|k| k.eq_ignore_ascii_case("INBOX")) {
+            self.run_list_with_fallback("", "INBOX", &mut raw_by_name)?;
+        }
+
+        // If no `\Sent` attribute appeared and server advertises XLIST (Zoho, Yandex),
+        // also query XLIST and merge its special-use flags.
+        let has_sent_attr = raw_by_name
+            .values()
+            .any(|f| f.attrs.iter().any(|a| a.eq_ignore_ascii_case("\\Sent")));
+        if !has_sent_attr && self.has_cap("XLIST") {
+            for prefix in &refs {
+                let cmd = format!("XLIST {} \"*\"", imap_quote(prefix));
+                if let Ok(xresp) = self.run_command(&cmd)
+                    && xresp.ok
+                {
+                    collect_list_and_status_frames(&xresp.untagged, &mut raw_by_name);
+                }
+            }
+        }
+
+        let classified = classify_folders(
+            raw_by_name.into_values().collect(),
+            &self.namespaces,
+            self.utf8_enabled,
+            Some(&self.config.host),
+            self.config.sent_folder_override.as_deref(),
+        );
+        plan_scan_folders(&classified, false)
+    }
+
+    /// Issue `LIST` with ImapFlow's staged fallback ladder, ALWAYS requesting
+    /// `SPECIAL-USE` inside `RETURN (...)` so servers like Dovecot 2.4 never
+    /// strip `\Sent`/`\Drafts`/`\Trash`/`\Junk` when `LIST-STATUS` is active.
+    fn run_list_with_fallback(
+        &mut self,
+        prefix: &str,
+        pattern: &str,
+        out: &mut BTreeMap<String, RawListedFolder>,
+    ) -> Result<()> {
+        let q_prefix = imap_quote(prefix);
+        let q_pattern = imap_quote(pattern);
+        let use_extended = self.has_cap("LIST-EXTENDED") || self.has_cap("IMAP4REV2");
+        let use_special_use = self.has_cap("SPECIAL-USE") || self.has_cap("IMAP4REV2");
+        let use_list_status = self.has_cap("LIST-STATUS") || self.has_cap("IMAP4REV2");
+
+        let mut candidates = Vec::new();
+        if use_extended && use_special_use && use_list_status {
+            candidates.push(format!(
+                "LIST {q_prefix} {q_pattern} RETURN (SPECIAL-USE STATUS (MESSAGES UIDVALIDITY UIDNEXT))"
+            ));
+        }
+        if use_extended && use_special_use {
+            candidates.push(format!("LIST {q_prefix} {q_pattern} RETURN (SPECIAL-USE)"));
+        }
+        candidates.push(format!("LIST {q_prefix} {q_pattern}"));
+
+        for (idx, cmd) in candidates.iter().enumerate() {
+            let resp = self.run_command(cmd)?;
+            if resp.ok {
+                collect_list_and_status_frames(&resp.untagged, out);
+                return Ok(());
+            }
+            let is_bad = resp.status_line.to_ascii_uppercase().starts_with("BAD");
+            if !is_bad || idx + 1 == candidates.len() {
+                return Err(classify_imap_error(
+                    &resp.status_line,
+                    ErrorContext::General,
+                ));
+            }
+        }
+        Ok(())
     }
 
     fn next_tag(&mut self) -> String {
@@ -533,17 +1420,9 @@ impl<S: Read + Write> GmailImap<S> {
     }
 
     fn write_line(&mut self, line: &str) -> Result<()> {
-        let inner = self.reader.get_mut();
-        inner
-            .write_all(line.as_bytes())
-            .map_err(map_transport_error)?;
-        inner.write_all(b"\r\n").map_err(map_transport_error)?;
-        inner.flush().map_err(map_transport_error)?;
-        Ok(())
+        write_raw_line(self.reader.get_mut(), line)
     }
 
-    /// Read one complete IMAP response frame (one CRLF line plus any trailing
-    /// `{N}\r\n<N bytes>` literal continuations belonging to that response).
     fn read_response_frame(&mut self) -> Result<ResponseFrame> {
         let mut remaining = usize::MAX;
         self.read_bounded_frame(&mut remaining, MAX_LITERAL_BYTES)
@@ -554,50 +1433,7 @@ impl<S: Read + Write> GmailImap<S> {
         remaining: &mut usize,
         max_literal: usize,
     ) -> Result<ResponseFrame> {
-        let mut segments: Vec<Segment> = Vec::new();
-        loop {
-            let mut line = Vec::new();
-            let n = self
-                .reader
-                .by_ref()
-                .take(remaining.saturating_add(1) as u64)
-                .read_until(b'\n', &mut line)
-                .map_err(map_transport_error)?;
-            if n == 0 {
-                return Err(EmailError::Unreachable(
-                    "connection closed by server".into(),
-                ));
-            }
-            *remaining = remaining
-                .checked_sub(n)
-                .ok_or_else(|| EmailError::Protocol("IMAP response exceeds byte budget".into()))?;
-            if line.ends_with(b"\n") {
-                line.pop();
-            }
-            if line.ends_with(b"\r") {
-                line.pop();
-            }
-            let literal_len = parse_trailing_literal_len(&line);
-            if let Some((prefix_end, len)) = literal_len {
-                if len > max_literal || len > *remaining {
-                    return Err(EmailError::Protocol(format!(
-                        "IMAP literal {len} exceeds maximum bound"
-                    )));
-                }
-                line.truncate(prefix_end);
-                segments.push(Segment::Line(line));
-                *remaining -= len;
-                let mut lit = vec![0u8; len];
-                self.reader
-                    .read_exact(&mut lit)
-                    .map_err(map_transport_error)?;
-                segments.push(Segment::Literal(lit));
-            } else {
-                segments.push(Segment::Line(line));
-                break;
-            }
-        }
-        Ok(ResponseFrame { segments })
+        read_frame_from(&mut self.reader, remaining, max_literal)
     }
 
     fn run_command(&mut self, command: &str) -> Result<CommandResponse> {
@@ -607,11 +1443,9 @@ impl<S: Read + Write> GmailImap<S> {
     fn run_bounded_command(
         &mut self,
         command: &str,
-        mut remaining: usize,
+        remaining: usize,
         max_literal: usize,
     ) -> Result<CommandResponse> {
-        // A framing/budget failure may leave a literal unread. Only a fresh
-        // connection may issue the next command after such a failure.
         if self.command_in_flight {
             return Err(EmailError::Unreachable(
                 "IMAP connection needs to be reopened".into(),
@@ -620,45 +1454,54 @@ impl<S: Read + Write> GmailImap<S> {
         self.command_in_flight = true;
         let tag = self.next_tag();
         self.write_line(&format!("{tag} {command}"))?;
-        let mut untagged = Vec::new();
-        let tag_prefix = format!("{tag} ");
-        loop {
-            let frame = self.read_bounded_frame(&mut remaining, max_literal)?;
-            let head = frame.head_str();
-            if let Some(rest) = head.strip_prefix(&tag_prefix) {
-                let upper = rest.to_ascii_uppercase();
-                let ok = upper.starts_with("OK");
-                self.command_in_flight = false;
-                return Ok(CommandResponse {
-                    ok,
-                    status_line: rest.to_owned(),
-                    untagged,
-                });
-            }
-            untagged.push(frame);
-        }
+        let resp = read_command_response(&mut self.reader, &tag, remaining, max_literal)?;
+        self.command_in_flight = false;
+        Ok(resp)
     }
 
-    fn scan_uid_set(
+    fn ensure_examined(&mut self, mailbox: &MailboxInfo) -> Result<MailboxInfo> {
+        if let Some(cur) = &self.examined
+            && cur.name == mailbox.name
+        {
+            return Ok(cur.clone());
+        }
+        self.examine_mailbox(&mailbox.name, mailbox.role)
+    }
+
+    fn scan_uid_set_raw(
         &mut self,
         mb: &MailboxInfo,
         uids: &str,
         requested: impl Fn(u32) -> bool,
     ) -> Result<Vec<Header>> {
+        self.ensure_examined(mb)?;
         let fields = headers::SCAN_FIELDS.join(" ");
-        let cmd = format!(
-            "UID FETCH {uids} (UID FLAGS INTERNALDATE RFC822.SIZE X-GM-MSGID X-GM-THRID X-GM-LABELS BODYSTRUCTURE BODY.PEEK[HEADER.FIELDS ({fields})])"
-        );
+        let mut fetch_attrs = String::from("UID FLAGS INTERNALDATE RFC822.SIZE");
+        if self.is_gmail_ext() {
+            fetch_attrs.push_str(" X-GM-MSGID X-GM-THRID X-GM-LABELS");
+        } else if self.has_cap("OBJECTID") {
+            fetch_attrs.push_str(" EMAILID THREADID");
+        } else if self.has_cap("OBJECTID+") {
+            fetch_attrs.push_str(" OBJECTID");
+        }
+        fetch_attrs.push_str(&format!(
+            " BODYSTRUCTURE BODY.PEEK[HEADER.FIELDS ({fields})]"
+        ));
+
+        let cmd = format!("UID FETCH {uids} ({fetch_attrs})");
         let resp = self.run_command(&cmd)?;
         if !resp.ok {
-            return Err(classify_server_rejection(&resp.status_line));
+            return Err(classify_imap_error(
+                &resp.status_line,
+                ErrorContext::General,
+            ));
         }
         let mut out = Vec::new();
         for frame in &resp.untagged {
-            let Some(items) = parse_fetch_items(frame) else {
+            let Some((uid_hint, items)) = parse_fetch_items(frame) else {
                 continue;
             };
-            let Some(uid) = find_u32(&items, "UID") else {
+            let Some(uid) = find_u32(&items, "UID").or(uid_hint) else {
                 continue;
             };
             if !requested(uid) {
@@ -670,6 +1513,7 @@ impl<S: Read + Write> GmailImap<S> {
                     uid_validity: mb.uid_validity,
                     uid,
                 },
+                mailbox_role: mb.role,
                 ..Header::default()
             };
             if let Some(flags) = find_list(&items, "FLAGS") {
@@ -690,6 +1534,14 @@ impl<S: Read + Write> GmailImap<S> {
             if let Some(labels) = find_list(&items, "X-GM-LABELS") {
                 h.labels = labels.iter().filter_map(ImapVal::as_string_lossy).collect();
             }
+            if let Some(eid) =
+                find_object_id(&items, "EMAILID").or_else(|| find_object_id(&items, "OBJECTID"))
+            {
+                h.email_id = Some(eid);
+            }
+            if let Some(thrid) = find_object_id(&items, "THREADID") {
+                h.thread_id = Some(thrid);
+            }
             if let Some(bs) = find_value(&items, "BODYSTRUCTURE") {
                 h.tree = parse_bodystructure(bs, Vec::new());
                 h.attachment_names_checked = true;
@@ -697,44 +1549,404 @@ impl<S: Read + Write> GmailImap<S> {
             if let Some(raw_hdr) = find_body_header_bytes(&items) {
                 headers::fill_from_raw_headers(&mut h, raw_hdr);
             }
-            h.key = h
-                .gm_msgid
-                .as_deref()
-                .map(|m| format!("gm:{m}"))
-                .unwrap_or_else(|| format!("{}-{}-{}", mb.name, mb.uid_validity, uid));
+            h.key = h.compute_stable_key();
             out.push(h);
         }
+        // Always sort ascending (handles Yahoo/AOL descending UID response order).
         out.sort_by_key(|h| h.location.uid);
         Ok(out)
     }
 
-    fn find_all_mail(&mut self) -> Result<String> {
-        let resp = self.run_command("LIST \"\" \"*\"")?;
-        if !resp.ok {
-            return Err(classify_server_rejection(&resp.status_line));
+    fn verify_attachment_identity(
+        &mut self,
+        header: &Header,
+        uid: u32,
+        overhead: usize,
+    ) -> Result<Option<AttachmentVerifyMode>> {
+        if self.is_gmail_ext()
+            && let Some(gm_id) = header.gm_msgid.as_deref()
+        {
+            let resp = self.run_bounded_command(
+                &format!("UID FETCH {uid} (UID X-GM-MSGID)"),
+                overhead,
+                overhead,
+            )?;
+            if !resp.ok {
+                return Err(classify_imap_error(
+                    &resp.status_line,
+                    ErrorContext::General,
+                ));
+            }
+            let ok = resp
+                .untagged
+                .iter()
+                .filter_map(parse_fetch_items)
+                .any(|(hint, items)| {
+                    find_u32(&items, "UID").or(hint) == Some(uid)
+                        && find_str(&items, "X-GM-MSGID").as_deref() == Some(gm_id)
+                });
+            return Ok(ok.then(|| AttachmentVerifyMode::Gmail(gm_id.to_owned())));
         }
-        for frame in &resp.untagged {
-            if let Some((attrs, name)) = parse_list_frame(frame)
-                && attrs.iter().any(|a| a.eq_ignore_ascii_case("\\All"))
-            {
-                return Ok(name);
+
+        if let Some(oid) = header.email_id.as_deref() {
+            let item_name = if self.has_cap("OBJECTID") {
+                Some("EMAILID")
+            } else if self.has_cap("OBJECTID+") {
+                Some("OBJECTID")
+            } else {
+                None
+            };
+            if let Some(item_name) = item_name {
+                let resp = self.run_bounded_command(
+                    &format!("UID FETCH {uid} (UID {item_name})"),
+                    overhead,
+                    overhead,
+                )?;
+                if !resp.ok {
+                    return Err(classify_imap_error(
+                        &resp.status_line,
+                        ErrorContext::General,
+                    ));
+                }
+                let ok = resp
+                    .untagged
+                    .iter()
+                    .filter_map(parse_fetch_items)
+                    .any(|(hint, items)| {
+                        find_u32(&items, "UID").or(hint) == Some(uid)
+                            && find_object_id(&items, item_name).as_deref() == Some(oid)
+                    });
+                return Ok(ok.then(|| AttachmentVerifyMode::ObjectId(item_name, oid.to_owned())));
             }
         }
-        Err(EmailError::AllMailHidden)
+
+        // Standard IMAP fallback: verify UID + RFC822.SIZE + Message-ID header.
+        let resp = self.run_bounded_command(
+            &format!("UID FETCH {uid} (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])"),
+            overhead,
+            overhead,
+        )?;
+        if !resp.ok {
+            return Err(classify_imap_error(
+                &resp.status_line,
+                ErrorContext::General,
+            ));
+        }
+        let ok = resp
+            .untagged
+            .iter()
+            .filter_map(parse_fetch_items)
+            .any(|(hint, items)| {
+                if find_u32(&items, "UID").or(hint) != Some(uid) {
+                    return false;
+                }
+                if header.size > 0
+                    && let Some(sz) = find_u64(&items, "RFC822.SIZE")
+                    && sz != header.size
+                {
+                    return false;
+                }
+                if let Some(expected_mid) = header.message_id.as_deref() {
+                    let Some(raw) = find_body_header_bytes(&items) else {
+                        return false;
+                    };
+                    let mut tmp = Header::default();
+                    headers::fill_from_raw_headers(&mut tmp, raw);
+                    return tmp
+                        .message_id
+                        .as_deref()
+                        .is_some_and(|m| m.eq_ignore_ascii_case(expected_mid));
+                }
+                true
+            });
+        Ok(ok.then_some(AttachmentVerifyMode::Standard))
     }
 
-    fn examine_all_mail(&mut self) -> Result<MailboxInfo> {
-        let mailbox = self
-            .all_mail_name
-            .clone()
-            .ok_or(EmailError::AllMailHidden)?;
+    fn fetch_attachment_at_location(
+        &mut self,
+        header: &Header,
+        loc: &Location,
+        part: &Part,
+        max_encoded: usize,
+        max_decoded: usize,
+    ) -> Result<Option<Vec<u8>>> {
+        const BLOCK: usize = 256 * 1024;
+        const OVERHEAD: usize = 64 * 1024;
+
+        let effective_max = max_encoded.min(HARD_LIMIT);
+        let max_decoded = max_decoded.min(HARD_LIMIT);
+        if effective_max == 0
+            || max_decoded == 0
+            || part.path.is_empty()
+            || part.path.contains(&0)
+            || part.is_multipart()
+        {
+            return Err(EmailError::InvalidInput(
+                "invalid attachment section or decoded budget".into(),
+            ));
+        }
+        if part.size > effective_max as u64 {
+            return Err(EmailError::InvalidInput(
+                "attachment exceeds encoded budget".into(),
+            ));
+        }
+        if loc.uid == 0 {
+            return Ok(None);
+        }
+
+        let target_mb = MailboxInfo {
+            name: loc.mailbox.clone(),
+            uid_validity: loc.uid_validity,
+            uid_next: 0,
+            exists: 0,
+            role: header.mailbox_role,
+            is_gmail_all_mail: self.config.is_gmail(),
+        };
+        let examined = match self.ensure_examined(&target_mb) {
+            Ok(mb) => mb,
+            Err(EmailError::Protocol(_)) => return Ok(None),
+            Err(err) => return Err(err),
+        };
+        if examined.uid_validity != loc.uid_validity {
+            return Ok(None);
+        }
+
+        let Some(verify_mode) = self.verify_attachment_identity(header, loc.uid, OVERHEAD)? else {
+            return Ok(None);
+        };
+
+        let section = part
+            .path
+            .iter()
+            .map(u32::to_string)
+            .collect::<Vec<_>>()
+            .join(".");
+
+        // Gmail X-GM-EXT-1 exact-size boundary verification (preserves strict Gmail guarantees).
+        if let AttachmentVerifyMode::Gmail(ref gm_id) = verify_mode
+            && part.size > 0
+        {
+            let length = usize::try_from(part.size).map_err(|_| {
+                EmailError::InvalidInput("attachment exceeds encoded budget".into())
+            })?;
+            let mut bytes = Vec::with_capacity(length);
+            while bytes.len() < length {
+                let offset = bytes.len();
+                let expected = BLOCK.min(length - offset);
+                let count = expected + usize::from(offset + expected == length);
+                let key = format!("BODY[{section}]<{offset}>");
+                let cmd = format!(
+                    "UID FETCH {} (UID X-GM-MSGID BODY.PEEK[{section}]<{offset}.{count}>)",
+                    loc.uid
+                );
+                let reply = self.run_bounded_command(&cmd, count + OVERHEAD, count)?;
+                if !reply.ok {
+                    return Err(classify_imap_error(
+                        &reply.status_line,
+                        ErrorContext::General,
+                    ));
+                }
+                let mut matched = false;
+                for (hint, items) in reply.untagged.iter().filter_map(parse_fetch_items) {
+                    if find_u32(&items, "UID").or(hint) != Some(loc.uid) {
+                        continue;
+                    }
+                    if find_str(&items, "X-GM-MSGID").as_deref() != Some(gm_id.as_str()) {
+                        continue;
+                    }
+                    let Some(value) = find_bytes(&items, &key) else {
+                        continue;
+                    };
+                    if matched || value.len() != expected {
+                        return Err(EmailError::Protocol(
+                            "attachment range did not match its requested length".into(),
+                        ));
+                    }
+                    bytes.extend_from_slice(value);
+                    matched = true;
+                }
+                if !matched {
+                    return Ok(None);
+                }
+            }
+            return headers::decode_attachment_bytes(part.encoding.as_deref(), bytes, max_decoded)
+                .map(Some);
+        }
+
+        // General IMAP resilient chunked/unchunked fetch:
+        // tolerates +/-N BODYSTRUCTURE byte-size drift (Cyrus/Exchange) and
+        // unchunked full-part replies (Exchange partial fetch bug) under a strict
+        // independent `effective_max` byte cap.
+        let mut bytes =
+            Vec::with_capacity(usize::try_from(part.size).unwrap_or(0).min(effective_max));
+        loop {
+            let offset = bytes.len();
+            if offset > effective_max {
+                return Err(EmailError::InvalidInput(
+                    "attachment exceeds encoded budget".into(),
+                ));
+            }
+            let remaining_cap = effective_max - offset;
+            // Request up to BLOCK bytes, or `remaining_cap + 1` at the cap boundary
+            // so an oversized part is caught and refused without reading past the cap.
+            let count = BLOCK.min(remaining_cap.saturating_add(1));
+            if count == 0 {
+                break;
+            }
+            let range_key = format!("BODY[{section}]<{offset}>");
+            let unchunked_key = format!("BODY[{section}]");
+            let extra_id_item = match &verify_mode {
+                AttachmentVerifyMode::Gmail(_) => " X-GM-MSGID",
+                AttachmentVerifyMode::ObjectId(item, _) => {
+                    if *item == "EMAILID" {
+                        " EMAILID"
+                    } else {
+                        " OBJECTID"
+                    }
+                }
+                AttachmentVerifyMode::Standard => "",
+            };
+            let cmd = format!(
+                "UID FETCH {} (UID{extra_id_item} BODY.PEEK[{section}]<{offset}.{count}>)",
+                loc.uid
+            );
+            let max_lit = effective_max.max(count);
+            let reply = self.run_bounded_command(&cmd, max_lit + OVERHEAD, max_lit)?;
+            if !reply.ok {
+                return Err(classify_imap_error(
+                    &reply.status_line,
+                    ErrorContext::General,
+                ));
+            }
+
+            let mut chunk_val: Option<(Vec<u8>, bool)> = None;
+            for (hint, items) in reply.untagged.iter().filter_map(parse_fetch_items) {
+                if find_u32(&items, "UID").or(hint) != Some(loc.uid) {
+                    continue;
+                }
+                match &verify_mode {
+                    AttachmentVerifyMode::Gmail(gm)
+                        if find_str(&items, "X-GM-MSGID").as_deref() != Some(gm.as_str()) =>
+                    {
+                        continue;
+                    }
+                    AttachmentVerifyMode::ObjectId(item, oid)
+                        if find_object_id(&items, item).as_deref() != Some(oid.as_str()) =>
+                    {
+                        continue;
+                    }
+                    _ => {}
+                }
+                if let Some(v) = find_bytes(&items, &range_key) {
+                    chunk_val = Some((v.to_vec(), false));
+                    break;
+                }
+                if offset == 0
+                    && let Some(v) = find_bytes(&items, &unchunked_key)
+                {
+                    chunk_val = Some((v.to_vec(), true));
+                    break;
+                }
+            }
+
+            let Some((chunk, unchunked)) = chunk_val else {
+                if offset == 0 {
+                    return Ok(None);
+                }
+                break;
+            };
+            if bytes.len().saturating_add(chunk.len()) > effective_max {
+                return Err(EmailError::InvalidInput(
+                    "attachment exceeds encoded budget".into(),
+                ));
+            }
+            if chunk.is_empty() {
+                if offset == 0 {
+                    return Ok(None);
+                }
+                break;
+            }
+            bytes.extend_from_slice(&chunk);
+            if unchunked || chunk.len() < count {
+                break;
+            }
+        }
+
+        if bytes.is_empty() {
+            return Ok(None);
+        }
+        headers::decode_attachment_bytes(part.encoding.as_deref(), bytes, max_decoded).map(Some)
+    }
+}
+
+enum AttachmentVerifyMode {
+    Gmail(String),
+    ObjectId(&'static str, String),
+    Standard,
+}
+
+impl<S: Read + Write> ImapSource for ImapClient<S> {
+    fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>> {
+        if self.planned_folders.is_empty() {
+            self.planned_folders = self.discover_planned_folders()?;
+        }
+        let mut out = Vec::with_capacity(self.planned_folders.len());
+        let folders = self.planned_folders.clone();
+        for f in folders {
+            if let Some(ex) = &self.examined
+                && ex.name == f.wire_name
+            {
+                out.push(ex.clone());
+                continue;
+            }
+            if let Some(st) = f.status
+                && let (Some(uv), Some(ex)) = (st.uid_validity, st.exists)
+            {
+                out.push(MailboxInfo {
+                    name: f.wire_name,
+                    uid_validity: uv,
+                    uid_next: st.uid_next.unwrap_or(0),
+                    exists: ex,
+                    role: f.role,
+                    is_gmail_all_mail: self.config.is_gmail() && f.role == FolderRole::All,
+                });
+                continue;
+            }
+            let mb = self.examine_mailbox(&f.wire_name, f.role)?;
+            out.push(mb);
+        }
+        Ok(out)
+    }
+
+    fn examine_mailbox(&mut self, name: &str, role: FolderRole) -> Result<MailboxInfo> {
+        if let Some(cur) = &self.examined
+            && cur.name != name
+            && self.has_cap("UNSELECT")
+        {
+            let _ = self.run_command("UNSELECT");
+            self.examined = None;
+        }
         let acks_before = self.wire_audit().read_only_acks;
-        let resp = self.run_command(&format!("EXAMINE {}", imap_quote(&mailbox)))?;
+        let resp = self.run_command(&format!("EXAMINE {}", imap_quote(name)))?;
         if !resp.ok {
-            return Err(classify_examine_error(&resp.status_line));
+            return Err(classify_imap_error(
+                &resp.status_line,
+                if self.config.is_gmail() {
+                    ErrorContext::GmailExamine
+                } else {
+                    ErrorContext::General
+                },
+            ));
         }
         let acks_after = self.wire_audit().read_only_acks;
-        if acks_after <= acks_before
+        // Gmail reliably acknowledges `[READ-ONLY]` on `EXAMINE`; keep that
+        // check strict for Gmail. Some general IMAP servers (notably Apple
+        // iCloud Mail) reply `OK [READ-WRITE] EXAMINE completed` even though
+        // the command was `EXAMINE`. Read-only safety on the wire is still
+        // enforced unconditionally by `AuditedStream` (`EXAMINE`-only and
+        // `BODY.PEEK`-only; no mutating verbs can ever be written).
+        if self.config.is_gmail()
+            && acks_after <= acks_before
             && !resp
                 .status_line
                 .to_ascii_uppercase()
@@ -767,56 +1979,216 @@ impl<S: Read + Write> GmailImap<S> {
             }
         }
         let info = MailboxInfo {
-            name: mailbox,
+            name: name.to_owned(),
             uid_validity: uid_validity
                 .ok_or_else(|| EmailError::Protocol("EXAMINE omitted UIDVALIDITY".into()))?,
-            uid_next: uid_next.unwrap_or(1),
+            uid_next: uid_next.unwrap_or(0),
             exists,
+            role,
+            is_gmail_all_mail: self.config.is_gmail() && role == FolderRole::All,
         };
         self.examined = Some(info.clone());
         Ok(info)
     }
-}
 
-impl<S: Read + Write> ImapSource for GmailImap<S> {
-    fn mailbox_info(&mut self) -> Result<MailboxInfo> {
-        if let Some(info) = &self.examined {
-            return Ok(info.clone());
+    fn discover_uids(&mut self, mailbox: &MailboxInfo, min_uid: u32) -> Result<Vec<u32>> {
+        let mb = self.ensure_examined(mailbox)?;
+        if mb.exists == 0 {
+            return Ok(Vec::new());
         }
-        self.examine_all_mail()
+        let min_uid = min_uid.max(1);
+        if mb.uid_next > 1 && min_uid >= mb.uid_next {
+            return Ok(Vec::new());
+        }
+
+        // Tier 1: RFC 9586 UIDONLY + RFC 9394 PARTIAL (Yahoo 1k/10k cap bypass).
+        if self.uidonly_enabled && self.has_cap("PARTIAL") {
+            let mut uids = Vec::new();
+            let mut start = 1u32;
+            loop {
+                let end = start.saturating_add(PARTIAL_PAGE_SIZE - 1);
+                let cmd = format!("UID FETCH {min_uid}:* (UID) (PARTIAL {start}:{end})");
+                let resp = self.run_command(&cmd)?;
+                if !resp.ok {
+                    return Err(classify_imap_error(
+                        &resp.status_line,
+                        ErrorContext::General,
+                    ));
+                }
+                let mut page_count = 0u32;
+                for frame in &resp.untagged {
+                    if let Some((hint, items)) = parse_fetch_items(frame)
+                        && let Some(uid) = find_u32(&items, "UID").or(hint)
+                        && uid >= min_uid
+                    {
+                        uids.push(uid);
+                        page_count += 1;
+                    }
+                }
+                if page_count < PARTIAL_PAGE_SIZE {
+                    break;
+                }
+                start = end.saturating_add(1);
+            }
+            uids.sort_unstable();
+            uids.dedup();
+            return Ok(uids);
+        }
+
+        // Tier 2: RFC 4731 ESEARCH / IMAP4rev2 (`UID SEARCH RETURN (ALL) UID <min>:*`).
+        if (self.has_cap("ESEARCH") || self.has_cap("IMAP4REV2")) && !self.config.is_gmail() {
+            let cmd = format!("UID SEARCH RETURN (ALL) UID {min_uid}:*");
+            if let Ok(resp) = self.run_command(&cmd)
+                && resp.ok
+            {
+                let mut uids = Vec::new();
+                let mut saw_esearch = false;
+                for frame in &resp.untagged {
+                    if let Some(parsed) = parse_esearch_all(&frame.head_str()) {
+                        saw_esearch = true;
+                        uids.extend(parsed.into_iter().filter(|&u| u >= min_uid));
+                    }
+                }
+                if saw_esearch {
+                    uids.sort_unstable();
+                    uids.dedup();
+                    return Ok(uids);
+                }
+            }
+        }
+
+        // Tier 3: Standard RFC 3501 dense sequence-number `FETCH 1:N (UID)`.
+        // Works on every server, never wastes pages on sparse UIDs, and works
+        // even when `UIDNEXT` was omitted (e.g. NetEase).
+        if !self.config.is_gmail() {
+            let mut uids = Vec::new();
+            let mut seq_lo = 1u32;
+            while seq_lo <= mb.exists {
+                let seq_hi = seq_lo.saturating_add(MSN_UID_BATCH - 1).min(mb.exists);
+                let cmd = format!("FETCH {seq_lo}:{seq_hi} (UID)");
+                let resp = self.run_command(&cmd)?;
+                if !resp.ok {
+                    // If a server refuses MSN FETCH (rare), fall back cleanly below.
+                    uids.clear();
+                    break;
+                }
+                for frame in &resp.untagged {
+                    if let Some((hint, items)) = parse_fetch_items(frame)
+                        && let Some(uid) = find_u32(&items, "UID").or(hint)
+                        && uid >= min_uid
+                    {
+                        uids.push(uid);
+                    }
+                }
+                seq_lo = seq_hi.saturating_add(1);
+            }
+            if !uids.is_empty() || mb.uid_next == 0 {
+                uids.sort_unstable();
+                uids.dedup();
+                return Ok(uids);
+            }
+        }
+
+        // Gmail fast path: direct UID range paging (compact contiguous Gmail UIDs).
+        if mb.uid_next > 1 {
+            let hi = mb.uid_next.saturating_sub(1);
+            if min_uid <= hi {
+                return Ok((min_uid..=hi).collect());
+            }
+        }
+        Ok(Vec::new())
     }
 
     fn scan_page(&mut self, mb: &MailboxInfo, lo: u32, hi: u32) -> Result<Vec<Header>> {
         if lo == 0 || lo > hi {
             return Ok(Vec::new());
         }
-        self.scan_uid_set(mb, &format!("{lo}:{hi}"), |uid| (lo..=hi).contains(&uid))
+        self.scan_uid_set_raw(mb, &format!("{lo}:{hi}"), |uid| (lo..=hi).contains(&uid))
     }
 
     fn scan_uids(&mut self, mailbox: &MailboxInfo, uids: &[u32]) -> Result<Vec<Header>> {
         if uids.is_empty() {
             return Ok(Vec::new());
         }
-        let set = uids
-            .iter()
-            .map(u32::to_string)
-            .collect::<Vec<_>>()
-            .join(",");
-        self.scan_uid_set(mailbox, &set, |uid| uids.contains(&uid))
+        let mut sorted = uids.to_vec();
+        sorted.sort_unstable();
+        sorted.dedup();
+
+        let mut out = Vec::new();
+        for batch in chunk_uid_sets(&sorted, MAX_UID_CMD_BYTES) {
+            let set_str = compress_uid_set(&batch);
+            match self.scan_uid_set_raw(mailbox, &set_str, |uid| batch.binary_search(&uid).is_ok())
+            {
+                Ok(rows) => out.extend(rows),
+                Err(EmailError::Unreachable(_)) if batch.len() > 1 => {
+                    // Yahoo intermittent `NO [UNAVAILABLE]` on multi-UID fetch:
+                    // retry in smaller slices so one bad UID doesn't abort the batch.
+                    for sub in batch.chunks((batch.len() / 2).max(1)) {
+                        let sub_str = compress_uid_set(sub);
+                        match self.scan_uid_set_raw(mailbox, &sub_str, |uid| {
+                            sub.binary_search(&uid).is_ok()
+                        }) {
+                            Ok(rows) => out.extend(rows),
+                            Err(EmailError::Unreachable(_)) if sub.len() > 1 => {
+                                for &single in sub {
+                                    if let Ok(rows) =
+                                        self.scan_uid_set_raw(mailbox, &single.to_string(), |uid| {
+                                            uid == single
+                                        })
+                                    {
+                                        out.extend(rows);
+                                    }
+                                }
+                            }
+                            Err(err) => return Err(err),
+                        }
+                    }
+                }
+                Err(err) => return Err(err),
+            }
+        }
+        out.sort_by_key(|h| h.location.uid);
+        Ok(out)
     }
 
     fn fetch_texts(&mut self, reqs: &[(&Header, &Part)]) -> Result<Vec<Option<String>>> {
-        let mut groups: BTreeMap<Vec<u32>, Vec<usize>> = BTreeMap::new();
-        for (idx, (_, part)) in reqs.iter().enumerate() {
+        // Group strictly by (mailbox, uid_validity, part_path, is_multipart) so
+        // UIDs from different folders are NEVER mixed in one `UID FETCH` command,
+        // and single-part messages never request `1.MIME` (UW-IMAP quirk).
+        type GroupKey = (String, u32, Vec<u32>, bool);
+        let mut groups: BTreeMap<GroupKey, Vec<usize>> = BTreeMap::new();
+        for (idx, (header, part)) in reqs.iter().enumerate() {
             let path = if part.path.is_empty() {
                 vec![1]
             } else {
                 part.path.clone()
             };
-            groups.entry(path).or_default().push(idx);
+            groups
+                .entry((
+                    header.location.mailbox.clone(),
+                    header.location.uid_validity,
+                    path,
+                    header.tree.is_multipart(),
+                ))
+                .or_default()
+                .push(idx);
         }
+
         let mut out: Vec<Option<String>> = vec![None; reqs.len()];
-        for (path, idxs) in groups {
+        for ((mailbox, uid_validity, path, is_multipart), idxs) in groups {
+            let role = reqs[idxs[0]].0.mailbox_role;
+            let mb = MailboxInfo {
+                name: mailbox,
+                uid_validity,
+                uid_next: 0,
+                exists: 0,
+                role,
+                is_gmail_all_mail: self.config.is_gmail(),
+            };
+            let examined = self.ensure_examined(&mb)?;
+            if uid_validity != 0 && examined.uid_validity != uid_validity {
+                continue;
+            }
             let part_str = path
                 .iter()
                 .map(u32::to_string)
@@ -824,26 +2196,34 @@ impl<S: Read + Write> ImapSource for GmailImap<S> {
                 .join(".");
             let mime_key = format!("BODY[{part_str}.MIME]");
             let body_key = format!("BODY[{part_str}]");
+            let request_mime = is_multipart || self.is_gmail_ext();
+
             for chunk in idxs.chunks(50) {
-                let uid_set = chunk
-                    .iter()
-                    .map(|&i| reqs[i].0.location.uid.to_string())
-                    .collect::<Vec<_>>()
-                    .join(",");
-                let cmd = format!(
-                    "UID FETCH {uid_set} (UID BODY.PEEK[{part_str}.MIME] BODY.PEEK[{part_str}])"
-                );
+                let mut uids: Vec<u32> = chunk.iter().map(|&i| reqs[i].0.location.uid).collect();
+                uids.sort_unstable();
+                uids.dedup();
+                let uid_set = compress_uid_set(&uids);
+                let cmd = if request_mime {
+                    format!(
+                        "UID FETCH {uid_set} (UID BODY.PEEK[{part_str}.MIME] BODY.PEEK[{part_str}])"
+                    )
+                } else {
+                    format!("UID FETCH {uid_set} (UID BODY.PEEK[{part_str}])")
+                };
                 let resp = self.run_command(&cmd)?;
                 if !resp.ok {
-                    return Err(classify_server_rejection(&resp.status_line));
+                    return Err(classify_imap_error(
+                        &resp.status_line,
+                        ErrorContext::General,
+                    ));
                 }
                 type FetchedPartPair = (Option<Vec<u8>>, Option<Vec<u8>>);
                 let mut by_uid: HashMap<u32, FetchedPartPair> = HashMap::new();
                 for frame in &resp.untagged {
-                    let Some(items) = parse_fetch_items(frame) else {
+                    let Some((hint, items)) = parse_fetch_items(frame) else {
                         continue;
                     };
-                    let Some(uid) = find_u32(&items, "UID") else {
+                    let Some(uid) = find_u32(&items, "UID").or(hint) else {
                         continue;
                     };
                     let mime_bytes = find_bytes(&items, &mime_key).map(ToOwned::to_owned);
@@ -874,96 +2254,28 @@ impl<S: Read + Write> ImapSource for GmailImap<S> {
         max_encoded: usize,
         max_decoded: usize,
     ) -> Result<Option<Vec<u8>>> {
-        const BLOCK: usize = 256 * 1024;
-        const OVERHEAD: usize = 64 * 1024;
-        let length = usize::try_from(part.size)
-            .ok()
-            .filter(|n| *n > 0 && *n <= max_encoded.min(HARD_LIMIT))
-            .ok_or_else(|| {
-                EmailError::InvalidInput("attachment exceeds encoded budget or has no size".into())
-            })?;
-        let max_decoded = max_decoded.min(HARD_LIMIT);
-        if max_decoded == 0 || part.path.is_empty() || part.path.contains(&0) || part.is_multipart()
-        {
-            return Err(EmailError::InvalidInput(
-                "invalid attachment section or decoded budget".into(),
-            ));
-        }
-        let mb = self.mailbox_info()?;
-        let uid = header.location.uid;
-        let Some(provider_id) = header.gm_msgid.as_deref() else {
-            return Ok(None);
-        };
-        if uid == 0
-            || mb.name != header.location.mailbox
-            || mb.uid_validity != header.location.uid_validity
-        {
-            return Ok(None);
-        }
-        // Confirm the cached UID still names the intended message before asking for bytes.
-        let identity = self.run_bounded_command(
-            &format!("UID FETCH {uid} (UID X-GM-MSGID)"),
-            OVERHEAD,
-            OVERHEAD,
-        )?;
-        if !identity.ok {
-            return Err(classify_server_rejection(&identity.status_line));
-        }
-        if !identity
-            .untagged
-            .iter()
-            .filter_map(parse_fetch_items)
-            .any(|items| {
-                find_u32(&items, "UID") == Some(uid)
-                    && find_str(&items, "X-GM-MSGID").as_deref() == Some(provider_id)
-            })
-        {
-            return Ok(None);
-        }
-
-        let section = part
-            .path
-            .iter()
-            .map(u32::to_string)
-            .collect::<Vec<_>>()
-            .join(".");
-        let mut bytes = Vec::with_capacity(length);
-        while bytes.len() < length {
-            let offset = bytes.len();
-            let expected = BLOCK.min(length - offset);
-            // On the last request, one extra octet proves the announced end of the leaf.
-            let count = expected + usize::from(offset + expected == length);
-            let key = format!("BODY[{section}]<{offset}>");
-            let cmd =
-                format!("UID FETCH {uid} (UID X-GM-MSGID BODY.PEEK[{section}]<{offset}.{count}>)");
-            let reply = self.run_bounded_command(&cmd, count + OVERHEAD, count)?;
-            if !reply.ok {
-                return Err(classify_server_rejection(&reply.status_line));
-            }
-            let mut matched = false;
-            for items in reply.untagged.iter().filter_map(parse_fetch_items) {
-                if find_u32(&items, "UID") != Some(uid) {
-                    continue;
+        let mut last_err = None;
+        for loc in header.all_locations() {
+            match self.fetch_attachment_at_location(header, loc, part, max_encoded, max_decoded) {
+                Ok(Some(bytes)) => return Ok(Some(bytes)),
+                Ok(None) => continue,
+                Err(err) => {
+                    last_err = Some(err);
+                    // Validation / budget errors are fatal; don't hide them across locations.
+                    if matches!(
+                        last_err,
+                        Some(EmailError::InvalidInput(_) | EmailError::ReadOnlyGuard(_))
+                    ) {
+                        return Err(last_err.unwrap());
+                    }
                 }
-                if find_str(&items, "X-GM-MSGID").as_deref() != Some(provider_id) {
-                    continue;
-                }
-                let Some(value) = find_bytes(&items, &key) else {
-                    continue;
-                };
-                if matched || value.len() != expected {
-                    return Err(EmailError::Protocol(
-                        "attachment range did not match its requested length".into(),
-                    ));
-                }
-                bytes.extend_from_slice(value);
-                matched = true;
-            }
-            if !matched {
-                return Ok(None);
             }
         }
-        headers::decode_attachment_bytes(part.encoding.as_deref(), bytes, max_decoded).map(Some)
+        if let Some(err) = last_err {
+            Err(err)
+        } else {
+            Ok(None)
+        }
     }
 
     fn wire_audit(&self) -> WireAudit {
@@ -971,14 +2283,169 @@ impl<S: Read + Write> ImapSource for GmailImap<S> {
     }
 
     fn logout(&mut self) -> Result<()> {
+        // Tolerate abrupt TLS EOF without `close_notify` after sending LOGOUT
+        // (Yandex, Charter/Spectrum quirk).
         let _ = self.run_command("LOGOUT");
         Ok(())
     }
 }
 
 // ---------------------------------------------------------------------------
-// Wire encoding & error classification
+// Low-level frame I/O, UID set compression, wire encoding & RFC 5530 errors
 // ---------------------------------------------------------------------------
+
+fn write_raw_line<W: Write>(writer: &mut W, line: &str) -> Result<()> {
+    writer
+        .write_all(line.as_bytes())
+        .map_err(map_transport_error)?;
+    writer.write_all(b"\r\n").map_err(map_transport_error)?;
+    writer.flush().map_err(map_transport_error)?;
+    Ok(())
+}
+
+fn read_frame_from<R: BufRead>(
+    reader: &mut R,
+    remaining: &mut usize,
+    max_literal: usize,
+) -> Result<ResponseFrame> {
+    let mut segments: Vec<Segment> = Vec::new();
+    loop {
+        let mut line = Vec::new();
+        let n = reader
+            .by_ref()
+            .take(remaining.saturating_add(1) as u64)
+            .read_until(b'\n', &mut line)
+            .map_err(map_transport_error)?;
+        if n == 0 {
+            return Err(EmailError::Unreachable(
+                "connection closed by server".into(),
+            ));
+        }
+        *remaining = remaining
+            .checked_sub(n)
+            .ok_or_else(|| EmailError::Protocol("IMAP response exceeds byte budget".into()))?;
+        if line.ends_with(b"\n") {
+            line.pop();
+        }
+        if line.ends_with(b"\r") {
+            line.pop();
+        }
+        let literal_len = parse_trailing_literal_len(&line);
+        if let Some((prefix_end, len)) = literal_len {
+            if len > max_literal || len > *remaining {
+                return Err(EmailError::Protocol(format!(
+                    "IMAP literal {len} exceeds maximum bound"
+                )));
+            }
+            line.truncate(prefix_end);
+            segments.push(Segment::Line(line));
+            *remaining -= len;
+            let mut lit = vec![0u8; len];
+            reader.read_exact(&mut lit).map_err(map_transport_error)?;
+            segments.push(Segment::Literal(lit));
+        } else {
+            segments.push(Segment::Line(line));
+            break;
+        }
+    }
+    Ok(ResponseFrame { segments })
+}
+
+fn read_command_response<R: BufRead>(
+    reader: &mut R,
+    tag: &str,
+    mut remaining: usize,
+    max_literal: usize,
+) -> Result<CommandResponse> {
+    let mut untagged = Vec::new();
+    let tag_prefix = format!("{tag} ");
+    loop {
+        let frame = read_frame_from(reader, &mut remaining, max_literal)?;
+        let head = frame.head_str();
+        if let Some(rest) = head.strip_prefix(&tag_prefix) {
+            let upper = rest.to_ascii_uppercase();
+            let ok = upper.starts_with("OK");
+            return Ok(CommandResponse {
+                ok,
+                status_line: rest.to_owned(),
+                untagged,
+            });
+        }
+        // Gracefully handle server-initiated `* BYE` before tagged response.
+        if head.to_ascii_uppercase().starts_with("* BYE") {
+            untagged.push(frame);
+            continue;
+        }
+        untagged.push(frame);
+    }
+}
+
+/// Compress a sorted slice of UIDs into compact RFC 3501 sequence ranges (`1:4,9,12:15`).
+#[must_use]
+pub(crate) fn compress_uid_set(sorted_uids: &[u32]) -> String {
+    if sorted_uids.is_empty() {
+        return String::new();
+    }
+    let mut out = String::new();
+    let mut start = sorted_uids[0];
+    let mut prev = start;
+    for &uid in &sorted_uids[1..] {
+        if uid == prev {
+            continue;
+        }
+        if uid == prev.saturating_add(1) {
+            prev = uid;
+            continue;
+        }
+        if !out.is_empty() {
+            out.push(',');
+        }
+        if start == prev {
+            out.push_str(&start.to_string());
+        } else {
+            out.push_str(&format!("{start}:{prev}"));
+        }
+        start = uid;
+        prev = uid;
+    }
+    if !out.is_empty() {
+        out.push(',');
+    }
+    if start == prev {
+        out.push_str(&start.to_string());
+    } else {
+        out.push_str(&format!("{start}:{prev}"));
+    }
+    out
+}
+
+/// Split sorted UIDs into slices whose compressed sequence-set wire length stays
+/// within `max_bytes` (RFC 2683 §3.2.1.5 recommends keeping commands under 1 KB).
+#[must_use]
+fn chunk_uid_sets(sorted_uids: &[u32], max_bytes: usize) -> Vec<Vec<u32>> {
+    let mut batches = Vec::new();
+    let mut cur = Vec::new();
+    for &uid in sorted_uids {
+        cur.push(uid);
+        if cur.len() >= 250 || compress_uid_set(&cur).len() > max_bytes {
+            if cur.len() == 1 {
+                batches.push(std::mem::take(&mut cur));
+            } else {
+                let last = cur.pop().unwrap();
+                batches.push(std::mem::take(&mut cur));
+                cur.push(last);
+            }
+        }
+    }
+    if !cur.is_empty() {
+        batches.push(cur);
+    }
+    batches
+}
+
+fn is_plain_ascii_quotable(s: &str) -> bool {
+    s.bytes().all(|b| (0x20..=0x7E).contains(&b))
+}
 
 fn imap_quote(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 2);
@@ -1004,44 +2471,136 @@ fn map_transport_error(err: io::Error) -> EmailError {
     }
 }
 
-fn classify_login_error(status: &str) -> EmailError {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ErrorContext {
+    Greeting,
+    Auth,
+    GmailExamine,
+    General,
+}
+
+/// Extract the RFC 5530 `[RESPONSE-CODE ...]` token name from a status line.
+fn extract_response_code(status: &str) -> Option<String> {
+    let open = status.find('[')?;
+    let rest = &status[open + 1..];
+    let close = rest.find(']')?;
+    let inside = rest[..close].trim();
+    let code = inside.split_whitespace().next()?;
+    Some(code.to_ascii_uppercase())
+}
+
+/// RFC 5530 `[CODE]`-first error classifier with conservative scrubbed text fallbacks.
+fn classify_imap_error(status: &str, ctx: ErrorContext) -> EmailError {
     let lower = status.to_ascii_lowercase();
+    let code = extract_response_code(status);
+
+    // 1. Authoritative RFC 5530 response codes first.
+    if let Some(ref c) = code {
+        match c.as_str() {
+            "AUTHENTICATIONFAILED" | "AUTHORIZATIONFAILED" => {
+                if lower.contains("application-specific password")
+                    || lower.contains("app-specific password")
+                    || lower.contains("app password")
+                {
+                    return EmailError::AppPasswordRequired;
+                }
+                return EmailError::AuthFailed;
+            }
+            "WEBALERT" => return EmailError::WebLoginRequired,
+            "EXPIRED" => return EmailError::PasswordExpired,
+            "PRIVACYREQUIRED" => {
+                return EmailError::TlsFailed("server requires TLS encryption".into());
+            }
+            "LIMIT" => return EmailError::RateLimited("server connection or rate limit".into()),
+            "UNAVAILABLE" | "INUSE" | "SERVERBUG" => {
+                return EmailError::Unreachable(format!("server temporarily unavailable ({c})"));
+            }
+            "CONTACTADMIN" => {
+                if ctx == ErrorContext::Auth || lower.contains("imap") {
+                    return EmailError::ImapDisabled;
+                }
+            }
+            "NONEXISTENT" if ctx == ErrorContext::GmailExamine => {
+                return EmailError::AllMailHidden;
+            }
+            _ => {}
+        }
+    }
+
+    // 2. Conservative scrubbed text fallbacks for well-known provider diagnostics.
     if lower.contains("imap access is disabled")
         || lower.contains("not enabled for imap")
         || lower.contains("imap is disabled")
+        || lower.contains("authenticated but not connected")
     {
-        EmailError::ImapDisabled
-    } else if lower.contains("authenticationfailed")
-        || lower.contains("invalid credentials")
-        || lower.contains("application-specific password")
-        || lower.contains("bad")
-        || lower.contains("no")
-    {
-        EmailError::AuthFailed
-    } else {
-        EmailError::Protocol(status.to_owned())
+        return EmailError::ImapDisabled;
     }
+    if lower.contains("application-specific password")
+        || lower.contains("app-specific password required")
+    {
+        return EmailError::AppPasswordRequired;
+    }
+    if lower.contains("please log in via your web browser")
+        || lower.contains("#mbr1240")
+        || lower.contains("web login required")
+    {
+        return EmailError::WebLoginRequired;
+    }
+    if lower.contains("too many simultaneous connections")
+        || lower.contains("request is throttled")
+        || lower.contains("rate limit")
+        || lower.contains("maximum number of connections")
+    {
+        return EmailError::RateLimited("mail server connection limit reached".into());
+    }
+    if ctx == ErrorContext::GmailExamine
+        && (lower.contains("nonexistent") || lower.contains("unknown mailbox"))
+    {
+        return EmailError::AllMailHidden;
+    }
+    if ctx == ErrorContext::Auth {
+        if lower.contains("invalid credentials")
+            || lower.contains("authentication failed")
+            || lower.contains("login failed")
+            || lower.starts_with("no")
+        {
+            return EmailError::AuthFailed;
+        }
+        return EmailError::Protocol(status.to_owned());
+    }
+    if lower.contains("authenticationfailed") || lower.contains("invalid credentials") {
+        return EmailError::AuthFailed;
+    }
+    if ctx == ErrorContext::Greeting && lower.starts_with("* bye") {
+        return EmailError::Unreachable("server closed connection at greeting".into());
+    }
+    EmailError::Protocol(status.to_owned())
 }
 
-fn classify_examine_error(status: &str) -> EmailError {
-    let lower = status.to_ascii_lowercase();
-    if lower.contains("imap access is disabled") || lower.contains("not enabled for imap") {
-        EmailError::ImapDisabled
-    } else if lower.contains("nonexistent") || lower.contains("unknown mailbox") {
-        EmailError::AllMailHidden
+fn parse_capabilities_from_line(line: &str, out: &mut BTreeSet<String>) {
+    let upper = line.to_ascii_uppercase();
+    let cap_slice = if let Some(pos) = upper.find("[CAPABILITY ") {
+        let rest = &upper[pos + "[CAPABILITY ".len()..];
+        rest.split(']').next().unwrap_or(rest)
+    } else if let Some(rest) = upper.strip_prefix("* CAPABILITY ") {
+        rest
     } else {
-        EmailError::Protocol(status.to_owned())
-    }
-}
-
-fn classify_server_rejection(status: &str) -> EmailError {
-    let lower = status.to_ascii_lowercase();
-    if lower.contains("imap access is disabled") || lower.contains("not enabled for imap") {
-        EmailError::ImapDisabled
-    } else if lower.contains("authenticationfailed") || lower.contains("invalid credentials") {
-        EmailError::AuthFailed
-    } else {
-        EmailError::Protocol(status.to_owned())
+        return;
+    };
+    let tokens: Vec<&str> = cap_slice.split_whitespace().collect();
+    let mut i = 0;
+    while i < tokens.len() {
+        let tok = tokens[i];
+        // Tolerate malformed space-split `LITERAL +` (observed live on Infomaniak).
+        if tok == "LITERAL" && tokens.get(i + 1) == Some(&"+") {
+            out.insert("LITERAL+".to_owned());
+            i += 2;
+            continue;
+        }
+        if !tok.is_empty() && tok != "+" {
+            out.insert(tok.to_owned());
+        }
+        i += 1;
     }
 }
 
@@ -1052,6 +2611,34 @@ fn extract_bracket_u32(upper_line: &str, key: &str) -> Option<u32> {
         .take_while(char::is_ascii_digit)
         .collect();
     num.parse().ok()
+}
+
+/// Parse `* ESEARCH (TAG "s5") UID ALL 1:4,10,20:22` into a vector of UIDs.
+fn parse_esearch_all(line: &str) -> Option<Vec<u32>> {
+    let upper = line.to_ascii_uppercase();
+    if !upper.starts_with("* ESEARCH") {
+        return None;
+    }
+    let tokens: Vec<&str> = upper.split_whitespace().collect();
+    let all_idx = tokens.iter().position(|&t| t == "ALL")?;
+    let seq = tokens.get(all_idx + 1)?;
+    let mut out = Vec::new();
+    for part in seq.split(',') {
+        if let Some((a, b)) = part.split_once(':') {
+            let (Ok(lo), Ok(hi)) = (a.parse::<u32>(), b.parse::<u32>()) else {
+                continue;
+            };
+            let (lo, hi) = if lo <= hi { (lo, hi) } else { (hi, lo) };
+            // Guard against malformed huge ranges from a hostile server.
+            if hi.saturating_sub(lo) > 5_000_000 {
+                return None;
+            }
+            out.extend(lo..=hi);
+        } else if let Ok(v) = part.parse::<u32>() {
+            out.push(v);
+        }
+    }
+    Some(out)
 }
 
 // ---------------------------------------------------------------------------
@@ -1084,6 +2671,7 @@ struct CommandResponse {
     untagged: Vec<ResponseFrame>,
 }
 
+/// Parse trailing `{N}`, `{N+}`, or RFC 3516 `literal8` `~{N}` / `~{N+}`.
 fn parse_trailing_literal_len(line: &[u8]) -> Option<(usize, usize)> {
     if !line.ends_with(b"}") {
         return None;
@@ -1095,7 +2683,12 @@ fn parse_trailing_literal_len(line: &[u8]) -> Option<(usize, usize)> {
         return None;
     }
     let len = inner.parse::<usize>().ok()?;
-    Some((open, len))
+    let prefix_end = if open > 0 && line[open - 1] == b'~' {
+        open - 1
+    } else {
+        open
+    };
+    Some((prefix_end, len))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1187,8 +2780,6 @@ fn tokenize_line_bytes(bytes: &[u8], out: &mut Vec<Tok>) {
             out.push(Tok::Bytes(val));
             continue;
         }
-        // Atom — special-case `BODY[...]` (which can contain spaces and `(...)`,
-        // e.g. `BODY[HEADER.FIELDS (FROM TO)]`) so it stays a single key atom.
         let start = i;
         let mut bracket_depth = 0usize;
         while i < n {
@@ -1252,11 +2843,33 @@ fn parse_one(toks: &[Tok], pos: &mut usize) -> Option<ImapVal> {
     }
 }
 
-fn parse_list_frame(frame: &ResponseFrame) -> Option<(Vec<String>, String)> {
+fn parse_namespace_list(val: &ImapVal) -> Vec<NamespaceEntry> {
+    let Some(list) = val.as_list() else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for entry in list {
+        if let Some(pair) = entry.as_list()
+            && let Some(prefix) = pair.first().and_then(ImapVal::as_string_lossy)
+        {
+            let delim = pair
+                .get(1)
+                .and_then(ImapVal::as_string_lossy)
+                .and_then(|s| s.chars().next());
+            out.push(NamespaceEntry {
+                prefix,
+                delimiter: delim,
+            });
+        }
+    }
+    out
+}
+
+fn parse_namespace_frame(frame: &ResponseFrame) -> Option<Namespaces> {
     let toks = tokenize_frame(frame);
     let mut pos = 0;
     let vals = parse_values(&toks, &mut pos);
-    // Expected: * LIST (<attrs>) "<delim>" <mailbox-name>
+    // Expected: * NAMESPACE <personal> <other_users> <shared>
     if vals.len() < 5 {
         return None;
     }
@@ -1265,7 +2878,31 @@ fn parse_list_frame(frame: &ResponseFrame) -> Option<(Vec<String>, String)> {
     }
     if !vals[1]
         .as_string_lossy()
-        .is_some_and(|s| s.eq_ignore_ascii_case("LIST"))
+        .is_some_and(|s| s.eq_ignore_ascii_case("NAMESPACE"))
+    {
+        return None;
+    }
+    Some(Namespaces {
+        personal: parse_namespace_list(&vals[2]),
+        other_users: parse_namespace_list(&vals[3]),
+        shared: parse_namespace_list(&vals[4]),
+    })
+}
+
+fn parse_list_frame(frame: &ResponseFrame) -> Option<RawListedFolder> {
+    let toks = tokenize_frame(frame);
+    let mut pos = 0;
+    let vals = parse_values(&toks, &mut pos);
+    // Expected: * LIST|XLIST (<attrs>) "<delim>"|NIL <mailbox-name>
+    if vals.len() < 5 {
+        return None;
+    }
+    if vals[0].as_string_lossy().as_deref() != Some("*") {
+        return None;
+    }
+    if !vals[1]
+        .as_string_lossy()
+        .is_some_and(|s| s.eq_ignore_ascii_case("LIST") || s.eq_ignore_ascii_case("XLIST"))
     {
         return None;
     }
@@ -1274,27 +2911,112 @@ fn parse_list_frame(frame: &ResponseFrame) -> Option<(Vec<String>, String)> {
         .iter()
         .filter_map(ImapVal::as_string_lossy)
         .collect();
-    let name = vals[4].as_string_lossy()?;
-    Some((attrs, name))
+    let delimiter = vals[3].as_string_lossy().and_then(|s| s.chars().next());
+    let wire_name = vals[4].as_string_lossy()?;
+    Some(RawListedFolder {
+        wire_name,
+        delimiter,
+        attrs,
+        status: None,
+    })
 }
 
-fn parse_fetch_items(frame: &ResponseFrame) -> Option<Vec<(String, ImapVal)>> {
+fn parse_status_frame(frame: &ResponseFrame) -> Option<(String, FolderStatus)> {
     let toks = tokenize_frame(frame);
     let mut pos = 0;
     let vals = parse_values(&toks, &mut pos);
-    // Expected: * <seq> FETCH (<key> <val> ...)
+    // Expected: * STATUS <mailbox> (MESSAGES n UIDNEXT n UIDVALIDITY n)
     if vals.len() < 4 {
         return None;
     }
     if vals[0].as_string_lossy().as_deref() != Some("*") {
         return None;
     }
-    if !vals[2]
+    if !vals[1]
         .as_string_lossy()
-        .is_some_and(|s| s.eq_ignore_ascii_case("FETCH"))
+        .is_some_and(|s| s.eq_ignore_ascii_case("STATUS"))
     {
         return None;
     }
+    let name = vals[2].as_string_lossy()?;
+    let list = vals[3].as_list()?;
+    let mut st = FolderStatus::default();
+    let mut i = 0;
+    while i + 1 < list.len() {
+        if let (Some(k), Some(v)) = (
+            list[i].as_string_lossy(),
+            list[i + 1]
+                .as_string_lossy()
+                .and_then(|s| s.parse::<u32>().ok()),
+        ) {
+            match k.to_ascii_uppercase().as_str() {
+                "MESSAGES" => st.exists = Some(v),
+                "UIDVALIDITY" => st.uid_validity = Some(v),
+                "UIDNEXT" => st.uid_next = Some(v),
+                _ => {}
+            }
+        }
+        i += 2;
+    }
+    Some((name, st))
+}
+
+fn collect_list_and_status_frames(
+    frames: &[ResponseFrame],
+    out: &mut BTreeMap<String, RawListedFolder>,
+) {
+    let mut statuses: HashMap<String, FolderStatus> = HashMap::new();
+    for frame in frames {
+        if let Some(listed) = parse_list_frame(frame) {
+            out.entry(listed.wire_name.clone())
+                .and_modify(|existing| {
+                    for attr in &listed.attrs {
+                        if !existing.attrs.iter().any(|a| a.eq_ignore_ascii_case(attr)) {
+                            existing.attrs.push(attr.clone());
+                        }
+                    }
+                    if existing.delimiter.is_none() {
+                        existing.delimiter = listed.delimiter;
+                    }
+                })
+                .or_insert(listed);
+        } else if let Some((name, st)) = parse_status_frame(frame) {
+            statuses.insert(name, st);
+        }
+    }
+    for (name, st) in statuses {
+        if let Some(entry) = out.get_mut(&name) {
+            entry.status = Some(st);
+        }
+    }
+}
+
+type ParsedFetchItems = (Option<u32>, Vec<(String, ImapVal)>);
+
+/// Parse `* <seq> FETCH (...)` OR RFC 9586 `* <uid> UIDFETCH (...)`.
+/// Returns `(uid_hint_if_uidfetch, key_val_pairs)`.
+fn parse_fetch_items(frame: &ResponseFrame) -> Option<ParsedFetchItems> {
+    let toks = tokenize_frame(frame);
+    let mut pos = 0;
+    let vals = parse_values(&toks, &mut pos);
+    if vals.len() < 4 {
+        return None;
+    }
+    if vals[0].as_string_lossy().as_deref() != Some("*") {
+        return None;
+    }
+    let verb = vals[2].as_string_lossy()?;
+    let is_uidfetch = verb.eq_ignore_ascii_case("UIDFETCH");
+    if !verb.eq_ignore_ascii_case("FETCH") && !is_uidfetch {
+        return None;
+    }
+    let uid_hint = if is_uidfetch {
+        vals[1]
+            .as_string_lossy()
+            .and_then(|s| s.parse::<u32>().ok())
+    } else {
+        None
+    };
     let list = vals[3].as_list()?;
     let mut pairs = Vec::with_capacity(list.len() / 2);
     let mut idx = 0;
@@ -1304,7 +3026,7 @@ fn parse_fetch_items(frame: &ResponseFrame) -> Option<Vec<(String, ImapVal)>> {
         }
         idx += 2;
     }
-    Some(pairs)
+    Some((uid_hint, pairs))
 }
 
 fn find_value<'a>(items: &'a [(String, ImapVal)], key: &str) -> Option<&'a ImapVal> {
@@ -1316,6 +3038,18 @@ fn find_value<'a>(items: &'a [(String, ImapVal)], key: &str) -> Option<&'a ImapV
 
 fn find_str(items: &[(String, ImapVal)], key: &str) -> Option<String> {
     find_value(items, key).and_then(ImapVal::as_string_lossy)
+}
+
+/// Parse RFC 8474 `EMAILID (id)` / `THREADID (id)` or Stalwart `OBJECTID (id)` / bare atom.
+fn find_object_id(items: &[(String, ImapVal)], key: &str) -> Option<String> {
+    let val = find_value(items, key)?;
+    if let Some(list) = val.as_list() {
+        list.first()
+            .and_then(ImapVal::as_string_lossy)
+            .filter(|s| !s.is_empty())
+    } else {
+        val.as_string_lossy().filter(|s| !s.is_empty())
+    }
 }
 
 fn find_u32(items: &[(String, ImapVal)], key: &str) -> Option<u32> {
@@ -1367,9 +3101,6 @@ fn lookup_param(params: &[(String, String)], key: &str) -> Option<String> {
         .map(|(_, v)| v.clone())
 }
 
-// RFC 2231 continuations may split a multibyte character. Join their octets
-// before translating the declared charset, even when the server lists them
-// out of order (the single-part MessageParser decodes each piece separately).
 fn extended_filename(params: &[(String, String)], name: &str) -> Option<String> {
     let prefix = format!("{name}*");
     let mut pieces = BTreeMap::new();
@@ -1420,8 +3151,46 @@ fn extended_filename(params: &[(String, String)], name: &str) -> Option<String> 
     (!decoded.is_empty() && !decoded.chars().any(char::is_control)).then_some(decoded)
 }
 
+/// Dovecot 2.4 folds RFC 2231 `filename*0*=utf-8''caf%C3; filename*1*=%A9.pdf`
+/// into a plain `"filename"` parameter containing raw percent-escapes
+/// (`"caf%C3%A9.pdf"`). Decode those cleanly while leaving literal ASCII `%`
+/// filenames (e.g. `"100% done.pdf"`) untouched.
+fn decode_dovecot_percent_filename(raw: &str) -> Option<String> {
+    if !raw.contains('%') {
+        return None;
+    }
+    // Strip optional RFC 2231 `charset'lang'` prefix if present.
+    let value = if let Some((charset, tail)) = raw.split_once('\'')
+        && let Some((_, rest)) = tail.split_once('\'')
+        && (charset.eq_ignore_ascii_case("utf-8") || charset.is_empty())
+    {
+        rest
+    } else {
+        raw
+    };
+    let bytes = headers::percent_decoded(value)?;
+    let decoded = String::from_utf8(bytes).ok()?;
+    // Only substitute when percent-decoding actually produced non-ASCII UTF-8
+    // without control characters (protects ordinary `"50%off.pdf"` filenames).
+    if decoded != raw && !decoded.is_ascii() && !decoded.chars().any(char::is_control) {
+        Some(decoded)
+    } else {
+        None
+    }
+}
+
 fn filename_param(params: &[(String, String)], name: &str) -> Option<String> {
-    extended_filename(params, name).or_else(|| lookup_param(params, name))
+    if let Some(ext) = extended_filename(params, name) {
+        return Some(ext);
+    }
+    let plain = lookup_param(params, name)?;
+    if let Some(rfc2047) = headers::decode_rfc2047_word(&plain) {
+        return Some(rfc2047);
+    }
+    if let Some(folded) = decode_dovecot_percent_filename(&plain) {
+        return Some(folded);
+    }
+    Some(plain)
 }
 
 fn parse_disposition(val: Option<&ImapVal>) -> (Option<String>, Option<String>) {
@@ -1444,7 +3213,6 @@ fn parse_bodystructure(val: &ImapVal, path: Vec<u32>) -> Part {
     if list.is_empty() {
         return Part::default();
     }
-    // Multipart: starts with one or more sub-part lists, followed by subtype string.
     if list[0].as_list().is_some() {
         let mut child_vals = Vec::new();
         let mut idx = 0;
@@ -1475,12 +3243,6 @@ fn parse_bodystructure(val: &ImapVal, path: Vec<u32>) -> Part {
         return out;
     }
 
-    // Single-part body:
-    // [0] type, [1] subtype, [2] params, [3] content-id, [4] desc, [5] encoding, [6] size
-    // Optional specific fields:
-    // - text/*: [7] lines, [8] md5, [9] disposition
-    // - message/rfc822: [7] envelope, [8] body, [9] lines, [10] md5, [11] disposition
-    // - other: [7] md5, [8] disposition
     let ctype = list
         .first()
         .and_then(ImapVal::as_string_lossy)
@@ -1552,15 +3314,24 @@ mod tests {
             "s1 STORE 1 +FLAGS (\\Deleted)",
             "s1 CLOSE",
             "s1 EXPUNGE",
+            "s1 UID EXPUNGE 1:2",
             "s1 APPEND INBOX {5}",
             "s1 DELETE Trash",
             "s1 COPY 1:2 Archive",
             "s1 MOVE 1:2 Archive",
+            "s1 CREATE Hack",
+            "s1 RENAME INBOX Other",
             "s1 UID SEARCH ALL",
+            "s1 FETCH 1:5 (FLAGS)",
+            "s1 FETCH 1:5 (BODY[1])",
             "s1 UID FETCH 1 BODY[]",
             "s1 UID FETCH 1 (BODY[1])",
+            "s1 UID FETCH 1 (BINARY[1])",
             "s1 UID FETCH 1 (RFC822)",
             "s1 UID FETCH 1 (RFC822.TEXT)",
+            "s1 AUTHENTICATE EXTERNAL =",
+            "s1 ENABLE CONDSTORE",
+            "s1 STARTTLS extra",
             "s1 NOOP\r\ns2 EXPUNGE",
         ] {
             assert!(checked_command(bad).is_err(), "expected refusal for: {bad}");
@@ -1573,10 +3344,83 @@ mod tests {
             "UID FETCH"
         );
         assert_eq!(checked_command("s2 LIST \"\" \"*\"").unwrap(), "LIST");
+        assert_eq!(checked_command("s2 XLIST \"\" \"*\"").unwrap(), "XLIST");
+        assert_eq!(checked_command("s2 NAMESPACE").unwrap(), "NAMESPACE");
+        assert_eq!(checked_command("s2 STARTTLS").unwrap(), "STARTTLS");
+        assert_eq!(
+            checked_command("s2 AUTHENTICATE PLAIN").unwrap(),
+            "AUTHENTICATE"
+        );
+        assert_eq!(
+            checked_command("s2 ENABLE UTF8=ACCEPT UIDONLY").unwrap(),
+            "ENABLE"
+        );
+        assert_eq!(checked_command("s2 FETCH 1:2000 (UID)").unwrap(), "FETCH");
+        assert_eq!(
+            checked_command("s2 UID SEARCH RETURN (ALL) UID 1:*").unwrap(),
+            "UID SEARCH"
+        );
         assert_eq!(
             checked_command("s3 EXAMINE \"[Gmail]/All Mail\"").unwrap(),
             "EXAMINE"
         );
+        assert_eq!(checked_command("s4 UNSELECT").unwrap(), "UNSELECT");
+    }
+
+    #[test]
+    fn audited_stream_blocks_smuggling_in_sasl_and_literal_tails() {
+        let (mut stream, _) = AuditedStream::new(Vec::<u8>::new());
+        stream.write_all(b"s1 AUTHENTICATE PLAIN\r\n").unwrap();
+        // Valid pure base64 SASL continuation passes.
+        stream.write_all(b"AGFsaWNlAHNlY3JldA==\r\n").unwrap();
+        // Any command smuggling inside SASL continuation is rejected.
+        assert!(stream.write_all(b"s2 EXPUNGE\r\n").is_err());
+        assert!(
+            stream
+                .write_all(b"s2 STORE 1 +FLAGS (\\Deleted)\r\n")
+                .is_err()
+        );
+        stream.finish_sasl();
+
+        // Synchronizing literal LOGIN passes exact payload bytes safely.
+        let (mut lit_stream, _) = AuditedStream::new(Vec::<u8>::new());
+        lit_stream.write_all(b"s1 LOGIN {5}\r\n").unwrap();
+        lit_stream.write_all(b"alice").unwrap();
+        lit_stream.write_all(b" {6}\r\n").unwrap();
+        lit_stream.write_all(b"s-ecrt").unwrap();
+        lit_stream.write_all(b"\r\n").unwrap();
+        // Smuggled verb in literal tail is refused.
+        let (mut bad_tail, _) = AuditedStream::new(Vec::<u8>::new());
+        bad_tail.write_all(b"s1 LOGIN {5}\r\n").unwrap();
+        bad_tail.write_all(b"alice").unwrap();
+        assert!(bad_tail.write_all(b" EXPUNGE\r\n").is_err());
+    }
+
+    #[test]
+    fn starttls_rejects_trailing_plaintext_injection() {
+        let injected =
+            b"* OK [CAPABILITY IMAP4rev1 STARTTLS] ready\r\ns1 OK Begin TLS\r\n* OK injected\r\n";
+        #[derive(Debug)]
+        struct BufSock<'a>(&'a [u8], usize);
+        impl Read for BufSock<'_> {
+            fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+                let avail = &self.0[self.1..];
+                let n = avail.len().min(buf.len());
+                buf[..n].copy_from_slice(&avail[..n]);
+                self.1 += n;
+                Ok(n)
+            }
+        }
+        impl Write for BufSock<'_> {
+            fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+                Ok(buf.len())
+            }
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+        let err = perform_starttls_negotiation(BufSock(injected, 0)).unwrap_err();
+        assert!(matches!(err, EmailError::TlsFailed(_)), "got {err:?}");
     }
 
     #[test]
@@ -1585,7 +3429,7 @@ mod tests {
         let frame = ResponseFrame {
             segments: vec![Segment::Line(line.to_vec())],
         };
-        let items = parse_fetch_items(&frame).expect("fetch items");
+        let (_, items) = parse_fetch_items(&frame).expect("fetch items");
         assert_eq!(find_u32(&items, "UID"), Some(42));
         let tree = parse_bodystructure(find_value(&items, "BODYSTRUCTURE").unwrap(), Vec::new());
         assert_eq!(tree.mime, "multipart/mixed");
@@ -1604,6 +3448,84 @@ mod tests {
         };
         assert_eq!(h.attachment_names(), vec!["agenda.pdf"]);
         assert_eq!(h.embedded_names(), vec!["chart.png"]);
+    }
+
+    #[test]
+    fn classifies_rfc5530_and_provider_errors() {
+        assert!(matches!(
+            classify_imap_error(
+                "NO [AUTHENTICATIONFAILED] Invalid credentials",
+                ErrorContext::Auth
+            ),
+            EmailError::AuthFailed
+        ));
+        assert!(matches!(
+            classify_imap_error(
+                "NO [AUTHENTICATIONFAILED] Application-specific password required",
+                ErrorContext::Auth
+            ),
+            EmailError::AppPasswordRequired
+        ));
+        assert!(matches!(
+            classify_imap_error(
+                "NO [WEBALERT https://example.com] Please log in via your web browser",
+                ErrorContext::Auth
+            ),
+            EmailError::WebLoginRequired
+        ));
+        assert!(matches!(
+            classify_imap_error("NO [EXPIRED] password expired", ErrorContext::Auth),
+            EmailError::PasswordExpired
+        ));
+        assert!(matches!(
+            classify_imap_error("NO [LIMIT] Too many connections", ErrorContext::General),
+            EmailError::RateLimited(_)
+        ));
+        assert!(matches!(
+            classify_imap_error("BAD Request is throttled.", ErrorContext::General),
+            EmailError::RateLimited(_)
+        ));
+        assert!(matches!(
+            classify_imap_error("NO [PRIVACYREQUIRED] TLS required", ErrorContext::Auth),
+            EmailError::TlsFailed(_)
+        ));
+        assert!(matches!(
+            classify_imap_error("NO [UNAVAILABLE] Temporary failure", ErrorContext::General),
+            EmailError::Unreachable(_)
+        ));
+        assert!(matches!(
+            classify_imap_error(
+                "NO User is authenticated but not connected.",
+                ErrorContext::General
+            ),
+            EmailError::ImapDisabled
+        ));
+    }
+
+    #[test]
+    fn parses_literal8_quoted_body_and_uidfetch() {
+        assert_eq!(parse_trailing_literal_len(b"BODY[1] ~{12}"), Some((8, 12)));
+        assert_eq!(parse_trailing_literal_len(b"BODY[1] {12+}"), Some((8, 12)));
+        let frame = ResponseFrame {
+            segments: vec![Segment::Line(
+                b"* 77 UIDFETCH (BODY[1] \"Hello quoted Yahoo\")".to_vec(),
+            )],
+        };
+        let (hint, items) = parse_fetch_items(&frame).unwrap();
+        assert_eq!(hint, Some(77));
+        assert_eq!(
+            find_bytes(&items, "BODY[1]"),
+            Some(b"Hello quoted Yahoo".as_slice())
+        );
+    }
+
+    #[test]
+    fn compresses_uid_sets_and_parses_esearch() {
+        assert_eq!(compress_uid_set(&[1, 2, 3, 5, 7, 8, 9]), "1:3,5,7:9");
+        assert_eq!(
+            parse_esearch_all("* ESEARCH (TAG \"s4\") UID ALL 1:3,10,500:501"),
+            Some(vec![1, 2, 3, 10, 500, 501])
+        );
     }
 
     #[test]
@@ -1637,10 +3559,10 @@ mod attachment_tests {
         }
     }
 
-    fn connected(replies: &[u8]) -> (GmailImap<Replay>, Header, Part) {
-        let mut input = b"* OK synthetic\r\ns1 OK login\r\n* LIST (\\All) \"/\" \"All Mail\"\r\ns2 OK list\r\n* 3 EXISTS\r\n* OK [UIDVALIDITY 42] fixture\r\ns3 OK [READ-ONLY] done\r\n".to_vec();
+    fn connected(replies: &[u8]) -> (ImapClient<Replay>, Header, Part) {
+        let mut input = b"* OK [CAPABILITY IMAP4rev1 X-GM-EXT-1] synthetic\r\ns1 OK [CAPABILITY IMAP4rev1 X-GM-EXT-1] login\r\n* CAPABILITY IMAP4rev1 X-GM-EXT-1\r\ns2 OK caps\r\n* LIST (\\All) \"/\" \"All Mail\"\r\ns3 OK list\r\n* 3 EXISTS\r\n* OK [UIDVALIDITY 42] fixture\r\ns4 OK [READ-ONLY] done\r\n".to_vec();
         input.extend_from_slice(replies);
-        let client = GmailImap::from_stream(
+        let client = ImapClient::from_stream(
             Replay {
                 input: Cursor::new(input),
                 output: vec![],
@@ -1657,6 +3579,7 @@ mod attachment_tests {
             ..Part::default()
         };
         let header = Header {
+            key: "gm:123".into(),
             gm_msgid: Some("123".into()),
             location: Location {
                 uid: 17,
@@ -1669,9 +3592,9 @@ mod attachment_tests {
         (client, header, part)
     }
 
-    const IDENT: &str = "* 2 FETCH (UID 17 X-GM-MSGID 123)\r\ns4 OK checked\r\n";
+    const IDENT: &str = "* 2 FETCH (UID 17 X-GM-MSGID 123)\r\ns5 OK checked\r\n";
     fn fetch_reply(item: &str) -> Vec<u8> {
-        format!("{IDENT}* 2 FETCH (UID 17 X-GM-MSGID 123 {item})\r\ns5 OK read\r\n").into_bytes()
+        format!("{IDENT}* 2 FETCH (UID 17 X-GM-MSGID 123 {item})\r\ns6 OK read\r\n").into_bytes()
     }
 
     #[test]
@@ -1684,7 +3607,9 @@ mod attachment_tests {
         );
         assert_eq!(client.wire_audit().body_section_requests, 1);
         let sent = String::from_utf8(client.reader.get_ref().inner.output.clone()).unwrap();
-        assert!(sent.ends_with("s4 UID FETCH 17 (UID X-GM-MSGID)\r\ns5 UID FETCH 17 (UID X-GM-MSGID BODY.PEEK[2.1]<0.9>)\r\n"));
+        assert!(sent.ends_with(
+            "s5 UID FETCH 17 (UID X-GM-MSGID)\r\ns6 UID FETCH 17 (UID X-GM-MSGID BODY.PEEK[2.1]<0.9>)\r\n"
+        ));
     }
 
     #[test]
@@ -1694,7 +3619,12 @@ mod attachment_tests {
             format!("{IDENT}* 2 FETCH (UID 17 X-GM-MSGID 123 BODY[2.1]<0> {{{block}}}\r\n")
                 .into_bytes();
         input.resize(input.len() + block, b'a');
-        input.extend_from_slice(format!(")\r\ns5 OK block\r\n* 2 FETCH (UID 17 X-GM-MSGID 123 BODY[2.1]<{block}> {{3}}\r\nend)\r\ns6 OK tail\r\n").as_bytes());
+        input.extend_from_slice(
+            format!(
+                ")\r\ns6 OK block\r\n* 2 FETCH (UID 17 X-GM-MSGID 123 BODY[2.1]<{block}> {{3}}\r\nend)\r\ns7 OK tail\r\n"
+            )
+            .as_bytes(),
+        );
         let (mut client, h, mut p) = connected(&input);
         p.size = (block + 3) as u64;
         p.encoding = Some("binary".into());
@@ -1712,12 +3642,12 @@ mod attachment_tests {
     #[test]
     fn verifies_identity_and_budgets_before_requesting_bytes() {
         let (mut client, mut h, p) =
-            connected(b"* 2 FETCH (UID 17 X-GM-MSGID 999)\r\ns4 OK checked\r\n");
+            connected(b"* 2 FETCH (UID 17 X-GM-MSGID 999)\r\ns5 OK checked\r\n");
+        let cmds_before = client.wire_audit().commands;
         assert!(client.fetch_attachment(&h, &p, 7, 8).is_err());
-        assert_eq!(client.wire_audit().commands, 3);
+        assert_eq!(client.wire_audit().commands, cmds_before);
         h.location.uid_validity = 43;
         assert!(client.fetch_attachment(&h, &p, 8, 8).unwrap().is_none());
-        assert_eq!(client.wire_audit().commands, 3);
         h.location.uid_validity = 42;
         assert!(client.fetch_attachment(&h, &p, 8, 8).unwrap().is_none());
         assert_eq!(client.wire_audit().body_section_requests, 0);
@@ -1744,10 +3674,86 @@ mod attachment_tests {
     }
 
     #[test]
-    fn extended_names_and_continuations_round_trip_from_bodystructure() {
-        for params in [
-            r#""FILENAME*" "utf-8''caf%C3%A9.pdf""#,
-            r#""FILENAME*1*" "%A9.pdf" "FILENAME*0*" "utf-8''caf%C3""#,
+    fn general_imap_fetches_attachment_without_gm_msgid_tolerating_size_drift_and_unchunked() {
+        // Non-Gmail IMAP server: no X-GM-EXT-1, no OBJECTID, verifies via Message-ID + size,
+        // and returns 8 wire bytes when BODYSTRUCTURE announced 6 (size drift), plus unchunked reply.
+        let cfg = ImapConnectionConfig {
+            provider: crate::store::PROVIDER_IMAP.to_owned(),
+            account: "alice@example.org".into(),
+            username: "alice@example.org".into(),
+            password: "secret".into(),
+            host: "imap.example.org".into(),
+            port: 993,
+            tls_mode: TlsMode::ImplicitTls,
+            ca_cert_pem: None,
+            cert_sha256: None,
+            sent_folder_override: None,
+            extra_owner_aliases: Vec::new(),
+        };
+        let replies = concat!(
+            "* OK [CAPABILITY IMAP4rev1] dovecot\r\n",
+            "s1 OK login\r\n",
+            "* CAPABILITY IMAP4rev1\r\n",
+            "s2 OK caps\r\n",
+            "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+            "s3 OK list\r\n",
+            "* 1 EXISTS\r\n* OK [UIDVALIDITY 77] ok\r\ns4 OK [READ-ONLY] examined\r\n",
+            "* 1 FETCH (UID 9 RFC822.SIZE 512 BODY[HEADER.FIELDS (MESSAGE-ID)] {31}\r\nMessage-ID: <m1@example.org>\r\n\r\n)\r\n",
+            "s5 OK ident\r\n",
+            "* 1 FETCH (UID 9 BODY[2] {8}\r\nAP8QgA==)\r\n",
+            "s6 OK body\r\n"
+        );
+        let mut client = ImapClient::from_stream_with_config(
+            Replay {
+                input: Cursor::new(replies.as_bytes().to_vec()),
+                output: vec![],
+            },
+            cfg,
+        )
+        .unwrap();
+        let part = Part {
+            mime: "application/pdf".into(),
+            path: vec![2],
+            encoding: Some("base64".into()),
+            size: 6, // intentionally drifted from actual 8 wire bytes
+            ..Part::default()
+        };
+        let header = Header {
+            key: "mid:abc".into(),
+            message_id: Some("m1@example.org".into()),
+            size: 512,
+            mailbox_role: FolderRole::Sent,
+            location: Location {
+                uid: 9,
+                uid_validity: 77,
+                mailbox: "Sent".into(),
+            },
+            tree: part.clone(),
+            ..Header::default()
+        };
+        assert_eq!(
+            client
+                .fetch_attachment(&header, &part, 64, 64)
+                .unwrap()
+                .unwrap(),
+            [0, 255, 16, 128]
+        );
+    }
+
+    #[test]
+    fn extended_names_dovecot_folded_percent_and_rfc2047_decode_from_bodystructure() {
+        for (params, expected) in [
+            (r#""FILENAME*" "utf-8''caf%C3%A9.pdf""#, "café.pdf"),
+            (
+                r#""FILENAME*1*" "%A9.pdf" "FILENAME*0*" "utf-8''caf%C3""#,
+                "café.pdf",
+            ),
+            // Dovecot 2.4 folded RFC 2231 continuation inside plain "FILENAME"
+            (r#""FILENAME" "caf%C3%A9.pdf""#, "café.pdf"),
+            // RFC 2047 encoded-word inside plain "FILENAME"
+            (r#""FILENAME" "=?UTF-8?B?Y2Fmw6kucGRm?=""#, "café.pdf"),
+            // Literal ASCII `%` must NOT be corrupted.
+            (r#""FILENAME" "100% done.pdf""#, "100% done.pdf"),
         ] {
             let line = format!(
                 r#"* 1 FETCH (UID 42 BODYSTRUCTURE ("APPLICATION" "OCTET-STREAM" NIL NIL NIL "BASE64" 8192 NIL ("ATTACHMENT" ({params})) NIL))"#
@@ -1755,9 +3761,9 @@ mod attachment_tests {
             let frame = ResponseFrame {
                 segments: vec![Segment::Line(line.into_bytes())],
             };
-            let items = parse_fetch_items(&frame).unwrap();
+            let (_, items) = parse_fetch_items(&frame).unwrap();
             let part = parse_bodystructure(find_value(&items, "BODYSTRUCTURE").unwrap(), vec![]);
-            assert_eq!(part.filename.as_deref(), Some("café.pdf"));
+            assert_eq!(part.filename.as_deref(), Some(expected), "params={params}");
         }
     }
 }

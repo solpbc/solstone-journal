@@ -1,0 +1,16 @@
+{
+  "description": "Field label for optional extra send-as email addresses.",
+  "context": "Journal window, /app/sources/email optional IMAP settings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c08be7d8d226f9f98e8c7bf32c4cd2363727afcf641c8244fdfdb37b853ea50a",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

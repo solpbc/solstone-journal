@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when an IMAP server returns WEBALERT or requires a web sign-in.",
+  "context": "Journal window, /app/sources/email connect and needs-attention screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "01daa51b486780472c25405f464821a83c83848056c965107183c63d55e2ebab",
+  "max_length": 216,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

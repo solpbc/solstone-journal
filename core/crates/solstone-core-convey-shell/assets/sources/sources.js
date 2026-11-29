@@ -478,13 +478,30 @@
 
     if (state === 'needs_attention' || phase === 'needs_attention') {
       const reason = data.attention_reason || 'password_rejected';
+      const isImapProvider = String(data.provider || 'gmail').toLowerCase() === 'imap';
+      const isPasswordReason = reason === 'password_rejected'
+        || reason === 'auth_failed'
+        || reason === 'auth_app_password_required'
+        || reason === 'app_password_required'
+        || reason === 'auth_password_expired'
+        || reason === 'password_expired';
       let statusText;
       if (reason === 'all_mail_hidden' || reason === 'imap_disabled') {
-        statusText = t('journal.window.sources.email.row.attention.imap');
+        statusText = isImapProvider
+          ? t('journal.window.sources.email.imap.row.attention.imap')
+          : t('journal.window.sources.email.row.attention.imap');
       } else if (reason === 'unreachable') {
-        statusText = t('journal.window.sources.email.row.attention.unreachable');
+        statusText = isImapProvider
+          ? t('journal.window.sources.email.imap.row.attention.unreachable')
+          : t('journal.window.sources.email.row.attention.unreachable');
+      } else if (isPasswordReason) {
+        statusText = isImapProvider
+          ? t('journal.window.sources.email.imap.row.attention.password')
+          : t('journal.window.sources.email.row.attention.password');
       } else {
-        statusText = t('journal.window.sources.email.row.attention.password');
+        statusText = isImapProvider
+          ? t('journal.window.sources.email.imap.row.attention.general')
+          : t('journal.window.sources.email.row.attention.general');
       }
       return f.renderSyncRow(doc, {
         id: 'email',

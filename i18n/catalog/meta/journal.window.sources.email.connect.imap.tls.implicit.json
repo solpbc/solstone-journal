@@ -1,0 +1,16 @@
+{
+  "description": "Option label for implicit TLS over IMAP (default port 993).",
+  "context": "Journal window, /app/sources/email IMAP connection security selector.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cfe1d1cee65af7a87aa820bf357dbabed15b4aa8cb6d160785eee06609681467",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

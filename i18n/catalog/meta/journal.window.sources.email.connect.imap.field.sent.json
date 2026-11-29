@@ -1,0 +1,16 @@
+{
+  "description": "Field label for an optional Sent folder name when the server does not advertise it.",
+  "context": "Journal window, /app/sources/email optional IMAP settings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "942b11b093edd7009a2d936c5edc22af1b37ef937e04453dcc84fef2a34f75e6",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

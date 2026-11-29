@@ -1,0 +1,16 @@
+{
+  "description": "Validation error when the IMAP email address field is blank.",
+  "context": "Journal window, /app/sources/email IMAP connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3332dfde9857a4fdf65de42b93794e3d896dba898ef840a7ed20dca9a4aa47f4",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Quiet boundary note on IMAP steady screen explaining deletion independence.",
+  "context": "Journal window, /app/sources/email IMAP steady screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "31d7a0d882b6e37c69b87b3ccd9f0a31d6b69254df94face93ad941731b951ec",
+  "max_length": 174,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

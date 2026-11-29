@@ -976,6 +976,27 @@ test('email selective-sync row covers all 8 states, inline left-out counts-only 
   });
   assert.ok(imapAttn.querySelector('[data-sync="email"]').textContent.includes("Gmail isn't letting your journal read All Mail over IMAP. nothing new is coming in."));
 
+  // Generic IMAP provider needs_attention rows never mention Gmail and split password vs non-password reasons
+  const imapPwAttn = render({
+    clients: ok([]),
+    email: {
+      status: 200,
+      body: { source: 'email', provider: 'imap', state: 'needs_attention', phase: 'needs_attention', account: 'maya@example.org', attention_reason: 'password_rejected', connected: true, syncing: false },
+    },
+  });
+  assert.ok(imapPwAttn.querySelector('[data-sync="email"]').textContent.includes('your mail server stopped accepting this password. nothing new is coming in.'));
+  assert.strictEqual(imapPwAttn.querySelector('[data-sync="email"]').textContent.includes('Gmail'), false);
+
+  const imapCertAttn = render({
+    clients: ok([]),
+    email: {
+      status: 200,
+      body: { source: 'email', provider: 'imap', state: 'needs_attention', phase: 'needs_attention', account: 'maya@example.org', attention_reason: 'tls_untrusted_cert', connected: true, syncing: false },
+    },
+  });
+  assert.ok(imapCertAttn.querySelector('[data-sync="email"]').textContent.includes('email needs attention before syncing can resume. nothing new is coming in.'));
+  assert.strictEqual(imapCertAttn.querySelector('[data-sync="email"]').textContent.includes('password'), false);
+
   // 8. disconnected (off) & isolated API failure
   const off = render({
     clients: ok([]),

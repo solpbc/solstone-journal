@@ -229,6 +229,9 @@ fn is_signature(e: &El) -> bool {
     e.class_contains("gmail_signature")
         || e.attr("data-smartmail") == Some("gmail_signature")
         || e.has_class("moz-signature")
+        || e.has_class("AppleMailSignature")
+        || e.has_class("protonmail_signature_block")
+        || e.attr("id") == Some("Signature")
 }
 
 fn is_outlook_tail(e: &El) -> bool {
