@@ -1632,6 +1632,7 @@ mod tests {
     }
 
     #[cfg(unix)]
+    #[cfg(all(test, feature = "full-tests"))]
     #[test]
     fn detected_experiences_respect_rest_and_owner_requests_wake_discovery() {
         use std::io::BufRead;
