@@ -1,0 +1,25 @@
+{
+  "description": "Journal window, entities view. entity curation: facets add back tip none.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    },
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "824d703a2596e9878a9429fe8b2e504c19154bbfbdd6f641542d65cc1d6e4831",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

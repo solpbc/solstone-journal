@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: notes menu label.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dac722a35f7af351d09eecf959447f05af5f561c2be78e24cf2cddd50ca786c1",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

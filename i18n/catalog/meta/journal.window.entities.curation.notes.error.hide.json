@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: notes error hide.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8e59d18709f6bca4dad4d0e0ae651b0b76a2473005f757b31191b63c7fcf087b",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

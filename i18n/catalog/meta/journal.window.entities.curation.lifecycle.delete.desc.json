@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, entities view. entity curation: lifecycle delete desc.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e533b6416c5afbcbe16643c53b68332441267a12b9121bf3112bd4274dca1887",
+  "max_length": 448,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

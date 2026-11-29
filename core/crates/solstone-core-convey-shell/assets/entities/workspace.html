@@ -2134,6 +2134,313 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Entity Page live facets, curatable notes, and side-by-side hide vs delete */
+.entity-section-sub {
+  margin: -0.25rem 0 0.75rem;
+  font-size: 0.85em;
+  color: var(--ink-soft);
+}
+.facet-rel-clue-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78em;
+  font-weight: 600;
+  background: var(--orange-wash);
+  color: var(--orange-text-aa);
+  border: 1px solid color-mix(in srgb, var(--orange) 35%, transparent);
+}
+.facet-rel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+.facet-rel-btn {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8em;
+  cursor: pointer;
+}
+.facet-rel-btn:hover { background: var(--cream); }
+.facet-rel-clues-link {
+  font-size: 0.8em;
+  color: var(--orange-text-aa);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin-left: 0.2rem;
+}
+.facet-rel-inline-edit {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.facet-rel-inline-edit textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88em;
+}
+.facet-rel-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.facet-add-bar {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.facet-add-composer {
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--cream);
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.facet-add-composer[hidden] { display: none; }
+.facet-add-composer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.facet-add-composer select,
+.facet-add-composer input {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88em;
+}
+.facet-add-composer input { flex: 1 1 200px; min-width: 0; }
+.facet-kept-out-strip {
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.84em;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
+}
+.facet-kept-out-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 1px solid var(--hairline);
+}
+.notes-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.notes-header-row h4 { margin: 0; }
+.notes-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+}
+.notes-filter-pills[hidden] { display: none; }
+.notes-filter-pill {
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-2);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.82em;
+  cursor: pointer;
+}
+.notes-filter-pill.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.notes-composer {
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--cream);
+  padding: 0.75rem 0.85rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.notes-composer[hidden] { display: none; }
+.notes-composer-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.86em;
+  color: var(--ink-soft);
+}
+.notes-composer select,
+.notes-composer textarea {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9em;
+}
+.notes-composer textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+.observation-item--curatable {
+  position: relative;
+}
+.observation-row-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.observation-row-top .observation-content { flex: 1 1 0; min-width: 0; }
+.note-menu-btn {
+  flex: none;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-faint);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.note-menu-btn:hover, .note-menu-btn[aria-expanded="true"] {
+  border-color: var(--hairline-2);
+  background: var(--cream);
+  color: var(--ink);
+}
+.note-action-tray {
+  margin-top: 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.note-action-tray[hidden] { display: none; }
+.note-edited-tag {
+  font-size: 0.85em;
+  color: var(--ink-faint);
+  font-style: italic;
+}
+.note-edit-helper {
+  margin: 0;
+  font-size: 0.8em;
+  color: var(--ink-soft);
+}
+.note-move-panel {
+  margin-top: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.86em;
+}
+.note-move-panel select {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.notes-hidden-disclosure {
+  margin-top: 0.85rem;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--cream);
+  padding: 0.55rem 0.8rem;
+  font-size: 0.88em;
+}
+.notes-hidden-disclosure > summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.notes-hidden-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--hairline);
+  margin-top: 0.4rem;
+}
+.entity-lifecycle-heading {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.entity-lifecycle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.entity-lifecycle-card {
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.entity-lifecycle-card[hidden] { display: none; }
+.entity-lifecycle-card h5 {
+  margin: 0;
+  font-size: 0.94em;
+  color: var(--ink);
+}
+.entity-lifecycle-card p {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--ink-soft);
+  flex: 1 1 auto;
+}
+.entity-lifecycle-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+.lifecycle-legacy-help { display: none; }
+@media (max-width: 640px) {
+  .entity-lifecycle-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .trash-set-list { list-style: none; margin: 0 0 12px; padding: 0; font-size: 14px; }
 .trash-set-list li + li { margin-top: 2px; }
 .trash-set-more { color: var(--ink-soft); }
@@ -2267,6 +2574,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 
     <div class="entity-detail-section">
       <h4>{{journal.window.entities.visible.text.facets}}</h4>
+      <p class="entity-section-sub" id="journal-detail-facets-sub" hidden></p>
       <div id="journal-detail-facets"></div>
     </div>
 
@@ -2276,8 +2584,14 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     </div>
 
     <div class="entity-detail-section" id="journal-detail-moments-section" hidden>
-      <h4 id="journal-detail-moments-heading"></h4>
+      <div class="notes-header-row">
+        <h4 id="journal-detail-moments-heading"></h4>
+        <button type="button" class="btn btn-secondary btn-sm" id="journal-add-note-btn" hidden></button>
+      </div>
+      <div id="journal-notes-composer" class="notes-composer" hidden></div>
+      <div id="journal-notes-filters" class="notes-filter-pills" hidden></div>
       <div id="journal-detail-moments"></div>
+      <div id="journal-hidden-notes"></div>
     </div>
 
     <div class="entity-detail-section" id="journal-detail-trust-section">
@@ -2333,12 +2647,25 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     </div>
 
     <div class="entity-action-section entity-detach-section">
-      <div style="display: flex; gap: 0.5em; flex-wrap: wrap;">
-        <button class="btn btn-secondary" id="journal-detail-block-btn" disabled>{{journal.window.entities.button.label.hide}}</button>
-        <button type="button" class="btn btn-secondary" id="journal-detail-delete-btn" hidden></button>
-      </div>
+      <h4 class="entity-lifecycle-heading" id="journal-lifecycle-heading">{{journal.window.entities.curation.lifecycle.heading}}</h4>
       <div id="block-action-error" class="error-message" style="display: none;"></div>
-      <p style="margin-top: 0.75em; font-size: 0.85em; color: var(--ink-faint);">
+      <div class="entity-lifecycle-grid" id="journal-lifecycle-grid">
+        <div class="entity-lifecycle-card" id="journal-lifecycle-hide-card">
+          <h5 id="journal-lifecycle-hide-title">{{journal.window.entities.curation.lifecycle.hide.title}}</h5>
+          <p id="journal-lifecycle-hide-desc"></p>
+          <div class="entity-lifecycle-card-actions">
+            <button class="btn btn-secondary" id="journal-detail-block-btn" disabled>{{journal.window.entities.button.label.hide}}</button>
+          </div>
+        </div>
+        <div class="entity-lifecycle-card" id="journal-lifecycle-delete-card" hidden>
+          <h5 id="journal-lifecycle-delete-title">{{journal.window.entities.curation.lifecycle.delete.title}}</h5>
+          <p id="journal-lifecycle-delete-desc"></p>
+          <div class="entity-lifecycle-card-actions">
+            <button type="button" class="btn btn-secondary" id="journal-detail-delete-btn" hidden></button>
+          </div>
+        </div>
+      </div>
+      <p class="lifecycle-legacy-help" aria-hidden="true">
         <span id="journal-detail-hide-help"><strong>{{journal.window.entities.visible.text.hide}}</strong></span>
         <span id="journal-detail-delete-help" hidden></span>
       </p>
@@ -2467,11 +2794,11 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     <div class="entity-attach-section" id="detail-attach-section" style="display: none;">
       <h4>{{journal.window.entities.visible.text.attach.to}} <span id="attach-facet-name"></span></h4>
       <label class="attach-description-label">
-        {{journal.window.entities.field.label.description}} <span class="required">*</span>
+        {{journal.window.entities.field.label.description}}
         <small style="font-weight: normal; color: var(--ink-faint);">{{journal.window.entities.visible.text.how.does.this.entity.relate.to}}</small>
       </label>
       <textarea id="attach-description" placeholder="{{journal.window.entities.field.placeholder.e.g.lead.engineer.on.the}}"></textarea>
-      <button class="btn-attach" id="attach-entity-btn" disabled>{{journal.window.entities.button.label.attach.to.facet}}</button>
+      <button class="btn-attach" id="attach-entity-btn">{{journal.window.entities.button.label.attach.to.facet}}</button>
       <div id="attach-error" style="color: var(--danger); margin-top: 0.5em; display: none;"></div>
     </div>
   </div>
@@ -2490,6 +2817,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     <div class="modal-footer trash-dlg-foot" id="entityDeleteModalMoveFoot">
       <button type="button" id="entityDeleteModalErase" class="trash-danger-outline"></button>
       <span class="trash-dlg-right">
+        <button type="button" id="entityDeleteModalHideInstead" class="btn-secondary" hidden>{{journal.window.entities.curation.lifecycle.delete.hide.instead}}</button>
         <button type="button" id="entityDeleteModalCancel" class="btn-secondary"></button>
         <button type="button" id="entityDeleteModalConfirm" class="trash-primary"></button>
       </span>
@@ -3479,14 +3807,37 @@ function observationsForDetailState() {
 
 /// One moment. With `facet`, the facet it was noted in leads its line, as on
 /// the journal-wide page, where moments from every facet sit together.
-function renderObservationItem(obs, { facet = false } = {}) {
+/// With `curatable`, renders an inline action menu (edit, move to another facet,
+/// hide note) without altering `.observation-meta`'s trailing day link.
+function renderObservationItem(obs, { facet = false, curatable = false, entity = null, onMutated = null } = {}) {
   const row = obs && typeof obs === 'object' ? obs : {};
+  const canCurate = Boolean(curatable && row.id != null && row.facet && entity?.id);
   const item = document.createElement('div');
-  item.className = 'observation-item';
+  item.className = canCurate ? 'observation-item observation-item--curatable' : 'observation-item';
+  if (row.id != null) item.dataset.observationId = String(row.id);
+  if (row.facet) item.dataset.observationFacet = String(row.facet);
 
   const content = document.createElement('div');
   content.className = 'observation-content';
   content.textContent = row.content || '';
+
+  let menuBtn = null;
+  if (canCurate) {
+    const topRow = document.createElement('div');
+    topRow.className = 'observation-row-top';
+    topRow.appendChild(content);
+
+    menuBtn = document.createElement('button');
+    menuBtn.type = 'button';
+    menuBtn.className = 'note-menu-btn';
+    menuBtn.setAttribute('aria-label', window.JournalI18n.render('journal.window.entities.curation.notes.menu.label'));
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.textContent = '⋮';
+    topRow.appendChild(menuBtn);
+    item.appendChild(topRow);
+  } else {
+    item.appendChild(content);
+  }
 
   const meta = document.createElement('div');
   meta.className = 'observation-meta';
@@ -3500,6 +3851,15 @@ function renderObservationItem(obs, { facet = false } = {}) {
     dot.style.backgroundColor = row.facet_color || 'var(--ink-faint)';
     where.append(dot, document.createTextNode(row.facet_title || row.facet));
     meta.appendChild(where);
+  }
+  if (row.edited === true) {
+    if (meta.childNodes.length > 0) {
+      meta.appendChild(document.createTextNode(' · '));
+    }
+    const edited = document.createElement('span');
+    edited.className = 'note-edited-tag';
+    edited.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edited.tag');
+    meta.appendChild(edited);
   }
   if (row.source_day) {
     if (meta.childNodes.length > 0) {
@@ -3520,8 +3880,209 @@ function renderObservationItem(obs, { facet = false } = {}) {
   // beside its day would read as when it came up. A moment keeps no time of
   // its own.
 
-  item.appendChild(content);
   item.appendChild(meta);
+
+  if (canCurate && menuBtn) {
+    const tray = document.createElement('div');
+    tray.className = 'note-action-tray';
+    tray.hidden = true;
+    const editorSlot = document.createElement('div');
+    const notifyMutated = async (info) => {
+      if (typeof onMutated === 'function') await onMutated(info);
+    };
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'facet-rel-btn';
+    editBtn.dataset.noteAction = 'edit';
+    editBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.edit');
+    editBtn.onclick = () => {
+      editorSlot.replaceChildren();
+      const wrap = document.createElement('div');
+      wrap.className = 'facet-rel-inline-edit';
+      const textarea = document.createElement('textarea');
+      textarea.rows = 3;
+      textarea.value = row.content || '';
+      const helper = document.createElement('p');
+      helper.className = 'note-edit-helper';
+      helper.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edit.helper');
+      const errBox = document.createElement('div');
+      errBox.className = 'error-message';
+      errBox.hidden = true;
+      const actions = document.createElement('div');
+      actions.className = 'facet-rel-inline-actions';
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'btn btn-primary btn-sm';
+      saveBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edit.save');
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn btn-secondary btn-sm';
+      cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edit.cancel');
+      cancelBtn.onclick = () => editorSlot.replaceChildren();
+      saveBtn.onclick = async () => {
+        const nextText = textarea.value.trim();
+        if (!nextText) return;
+        saveBtn.disabled = true;
+        errBox.hidden = true;
+        try {
+          const resp = await fetch(`/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content: nextText }),
+          });
+          if (!resp.ok) throw new Error('save failed');
+          editorSlot.replaceChildren();
+          await notifyMutated({ kind: 'edit', row });
+        } catch (_) {
+          errBox.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.error.save');
+          errBox.hidden = false;
+          saveBtn.disabled = false;
+        }
+      };
+      actions.append(saveBtn, cancelBtn);
+      wrap.append(textarea, helper, errBox, actions);
+      editorSlot.appendChild(wrap);
+      textarea.focus();
+    };
+    tray.appendChild(editBtn);
+
+    const otherActiveFacets = (typeof facetRoster !== 'undefined' ? facetRoster : []).filter((f) => f && !f.muted && f.name !== row.facet);
+    if (otherActiveFacets.length > 0) {
+      const moveBtn = document.createElement('button');
+      moveBtn.type = 'button';
+      moveBtn.className = 'facet-rel-btn';
+      moveBtn.dataset.noteAction = 'move';
+      moveBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.move');
+      moveBtn.onclick = () => {
+        editorSlot.replaceChildren();
+        const panel = document.createElement('div');
+        panel.className = 'note-move-panel';
+        const label = document.createElement('label');
+        label.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.move.heading');
+        const select = document.createElement('select');
+        otherActiveFacets.forEach((dest) => {
+          const opt = document.createElement('option');
+          opt.value = dest.name;
+          opt.textContent = dest.title || dest.name;
+          select.appendChild(opt);
+        });
+        select.value = otherActiveFacets[0].name;
+        const effect = document.createElement('p');
+        effect.className = 'note-edit-helper';
+        const errBox = document.createElement('div');
+        errBox.className = 'error-message';
+        errBox.hidden = true;
+        const actions = document.createElement('div');
+        actions.className = 'facet-rel-inline-actions';
+        const submitBtn = document.createElement('button');
+        submitBtn.type = 'button';
+        submitBtn.className = 'btn btn-primary btn-sm';
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn btn-secondary btn-sm';
+        cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edit.cancel');
+        cancelBtn.onclick = () => editorSlot.replaceChildren();
+        const syncMoveCopy = () => {
+          const toSlug = select.value;
+          const toTitle = otherActiveFacets.find((d) => d.name === toSlug)?.title || toSlug;
+          effect.textContent = entityWindowText('journal.window.entities.curation.notes.move.effect', {
+            to_facet: toTitle,
+            entity_name: entity.name || '',
+          });
+          submitBtn.textContent = window.JournalI18n.render('journal.window.settings.clues.move.submit', [['to_facet', String(toTitle)]]);
+        };
+        select.onchange = syncMoveCopy;
+        syncMoveCopy();
+        submitBtn.onclick = async () => {
+          const toFacet = select.value;
+          if (!toFacet) return;
+          submitBtn.disabled = true;
+          errBox.hidden = true;
+          try {
+            const resp = await fetch(`/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/move`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ to_facet: toFacet }),
+            });
+            if (!resp.ok) throw new Error('move failed');
+            editorSlot.replaceChildren();
+            await notifyMutated({ kind: 'move', row, toFacet });
+          } catch (_) {
+            errBox.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.error.move');
+            errBox.hidden = false;
+            submitBtn.disabled = false;
+          }
+        };
+        actions.append(submitBtn, cancelBtn);
+        panel.append(label, select, effect, errBox, actions);
+        editorSlot.appendChild(panel);
+      };
+      tray.appendChild(moveBtn);
+    }
+
+    const hideBtn = document.createElement('button');
+    hideBtn.type = 'button';
+    hideBtn.className = 'facet-rel-btn';
+    hideBtn.dataset.noteAction = 'hide';
+    hideBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.hide');
+    hideBtn.onclick = async () => {
+      hideBtn.disabled = true;
+      try {
+        const resp = await fetch(`/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/hide`, {
+          method: 'POST',
+        });
+        if (!resp.ok) throw new Error('hide failed');
+        await notifyMutated({ kind: 'hide', row });
+        window.AppServices?.notifications?.show({
+          app: 'entities',
+          icon: 'eye-off',
+          title: window.JournalI18n.render('journal.window.entities.curation.notes.hide.toast'),
+          dismissible: true,
+          autoDismiss: 8000,
+          buttons: [{
+            label: window.JournalI18n.render('journal.window.entities.curation.notes.hide.undo'),
+            dismiss: true,
+            onClick: async () => {
+              try {
+                const undoResp = await fetch(`/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/unhide`, {
+                  method: 'POST',
+                });
+                if (!undoResp.ok) throw new Error('restore failed');
+                await notifyMutated({ kind: 'restore', row });
+              } catch (_) {
+                window.AppServices?.notifications?.show({
+                  app: 'entities',
+                  icon: 'triangle-alert',
+                  title: window.JournalI18n.render('journal.window.entities.curation.notes.error.restore'),
+                  dismissible: true,
+                });
+              }
+            },
+          }],
+        });
+      } catch (_) {
+        hideBtn.disabled = false;
+        window.AppServices?.notifications?.show({
+          app: 'entities',
+          icon: 'triangle-alert',
+          title: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
+          dismissible: true,
+        });
+      }
+    };
+    tray.appendChild(hideBtn);
+
+    menuBtn.onclick = () => {
+      const opening = tray.hidden;
+      tray.hidden = !opening;
+      menuBtn.setAttribute('aria-expanded', String(opening));
+      if (!opening) editorSlot.replaceChildren();
+    };
+
+    item.append(tray, editorSlot);
+  }
+
   return item;
 }
 
@@ -3601,23 +4162,128 @@ function renderDetailObservationsForState() {
 }
 
 // The journal-wide page: an entity's moments from every facet it is in,
-// newest day first, a page at a time.
+// newest day first, a page at a time, plus owner curation (add, filter, edit,
+// move, hide, restore hidden).
 const JOURNAL_MOMENTS_PAGE_SIZE = 50;
-let journalMoments = { token: 0, items: [], total: 0, loading: false };
+let journalMoments = { token: 0, items: [], hiddenItems: [], total: 0, loading: false, filterFacet: 'all' };
+
+function reloadCurrentJournalEntity() {
+  const id = currentDetailEntity?.id;
+  if (!id) return;
+  showJournalDetailView(id);
+  if (typeof refreshEntitiesAfterMutation === 'function') {
+    refreshEntitiesAfterMutation();
+  }
+}
 
 function journalMomentKey(row) {
   return `${row?.facet}\u0000${row?.id}`;
 }
 
+function setupJournalNoteComposer(entity) {
+  const addBtn = document.getElementById('journal-add-note-btn');
+  const composer = document.getElementById('journal-notes-composer');
+  if (!addBtn || !composer) return;
+  composer.hidden = true;
+  composer.replaceChildren();
+  const liveFacets = (entity?.facets || []).filter((f) => f && f.muted !== true && f.detached !== true);
+  if (entity?.blocked === true || liveFacets.length === 0) {
+    addBtn.hidden = true;
+    addBtn.onclick = null;
+    return;
+  }
+  addBtn.hidden = false;
+  addBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.add.trigger');
+  addBtn.onclick = () => {
+    if (!composer.hidden) {
+      composer.hidden = true;
+      composer.replaceChildren();
+      return;
+    }
+    composer.replaceChildren();
+    const head = document.createElement('div');
+    head.className = 'notes-composer-head';
+    const label = document.createElement('label');
+    label.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.add.facet.label');
+    const select = document.createElement('select');
+    liveFacets.forEach((f) => {
+      const opt = document.createElement('option');
+      opt.value = f.name;
+      opt.textContent = f.title || f.name;
+      select.appendChild(opt);
+    });
+    const preferredFacet =
+      (journalMoments.filterFacet !== 'all' && liveFacets.some((f) => f.name === journalMoments.filterFacet) && journalMoments.filterFacet)
+      || (entity.clue_facet && liveFacets.some((f) => f.name === entity.clue_facet) && entity.clue_facet)
+      || liveFacets[0].name;
+    select.value = preferredFacet;
+    head.append(label, select);
+
+    const textarea = document.createElement('textarea');
+    textarea.rows = 3;
+    textarea.placeholder = entityWindowText('journal.window.entities.curation.notes.add.placeholder', { entity_name: entity.name || '' });
+
+    const errBox = document.createElement('div');
+    errBox.className = 'error-message';
+    errBox.hidden = true;
+
+    const actions = document.createElement('div');
+    actions.className = 'facet-rel-inline-actions';
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'btn btn-primary btn-sm';
+    saveBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.add.submit');
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'btn btn-secondary btn-sm';
+    cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edit.cancel');
+    cancelBtn.onclick = () => {
+      composer.hidden = true;
+      composer.replaceChildren();
+    };
+    saveBtn.onclick = async () => {
+      const text = textarea.value.trim();
+      const chosenFacet = select.value;
+      if (!text || !chosenFacet) return;
+      saveBtn.disabled = true;
+      errBox.hidden = true;
+      try {
+        const resp = await fetch(`/app/entities/api/${encodeURIComponent(chosenFacet)}/observe`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: entity.name, content: text }),
+        });
+        if (!resp.ok) throw new Error('save failed');
+        composer.hidden = true;
+        composer.replaceChildren();
+        reloadCurrentJournalEntity();
+      } catch (_) {
+        errBox.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.error.save');
+        errBox.hidden = false;
+        saveBtn.disabled = false;
+      }
+    };
+    actions.append(saveBtn, cancelBtn);
+    composer.append(head, textarea, errBox, actions);
+    composer.hidden = false;
+    textarea.focus();
+  };
+}
+
 function loadJournalMoments(entity, token, { more = false } = {}) {
   const section = document.getElementById('journal-detail-moments-section');
   const container = document.getElementById('journal-detail-moments');
+  const filtersEl = document.getElementById('journal-notes-filters');
+  const hiddenEl = document.getElementById('journal-hidden-notes');
   if (!section || !container || !entity?.id) return Promise.resolve();
   if (!more) {
-    journalMoments = { token, items: [], total: 0, loading: false };
+    journalMoments = { token, items: [], hiddenItems: [], total: 0, loading: false, filterFacet: 'all' };
     document.getElementById('journal-detail-moments-heading').textContent = ENT_COPY.ENT_OBS_HEADING || '';
+    if (filtersEl) { filtersEl.hidden = true; filtersEl.replaceChildren(); }
+    if (hiddenEl) hiddenEl.replaceChildren();
     // A hidden entity's facets open nothing, and its moments stay with them.
     section.hidden = entity.blocked === true;
+    setupJournalNoteComposer(entity);
     if (section.hidden) {
       container.replaceChildren();
       return Promise.resolve();
@@ -3628,7 +4294,7 @@ function loadJournalMoments(entity, token, { more = false } = {}) {
   const state = journalMoments;
   state.loading = true;
   const offset = state.items.length;
-  const url = `/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/observations?offset=${offset}&limit=${JOURNAL_MOMENTS_PAGE_SIZE}`;
+  const url = `/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/observations?offset=${offset}&limit=${JOURNAL_MOMENTS_PAGE_SIZE}&include_hidden=true`;
   const current = () => journalMoments === state && detailObservationTokenCurrent(token);
   return apiJson(url).then((page) => {
     if (!current()) return;
@@ -3641,6 +4307,9 @@ function loadJournalMoments(entity, token, { more = false } = {}) {
       seen.add(key);
       state.items.push(row);
       added += 1;
+    }
+    if (Array.isArray(page?.hidden_items)) {
+      state.hiddenItems = page.hidden_items;
     }
     // A page that brings nothing new ends the list, whatever its total says.
     state.total = added ? Math.max(Number(page?.total) || 0, state.items.length) : state.items.length;
@@ -3667,28 +4336,130 @@ function journalMomentsMore(entity, token) {
 
 function renderJournalMoments(entity, token) {
   const container = document.getElementById('journal-detail-moments');
+  const filtersEl = document.getElementById('journal-notes-filters');
+  const hiddenEl = document.getElementById('journal-hidden-notes');
   if (!container) return;
-  const { items, total } = journalMoments;
+  const { items, hiddenItems, total } = journalMoments;
+
+  if (filtersEl) {
+    const byFacet = new Map();
+    items.forEach((row) => {
+      if (!row?.facet) return;
+      const entry = byFacet.get(row.facet) || { slug: row.facet, title: row.facet_title || row.facet, count: 0 };
+      entry.count += 1;
+      byFacet.set(row.facet, entry);
+    });
+    if (byFacet.size >= 2) {
+      if (journalMoments.filterFacet !== 'all' && !byFacet.has(journalMoments.filterFacet)) {
+        journalMoments.filterFacet = 'all';
+      }
+      filtersEl.replaceChildren();
+      const addPill = (slug, label) => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = journalMoments.filterFacet === slug ? 'notes-filter-pill active' : 'notes-filter-pill';
+        pill.dataset.filterFacet = slug;
+        pill.textContent = label;
+        pill.onclick = () => {
+          journalMoments.filterFacet = slug;
+          renderJournalMoments(entity, token);
+        };
+        filtersEl.appendChild(pill);
+      };
+      addPill('all', window.JournalI18n.render('journal.window.entities.curation.notes.filter.all', [['count', String(items.length)]]));
+      byFacet.forEach((entry) => addPill(entry.slug, `${entry.title} (${entry.count})`));
+      filtersEl.hidden = false;
+    } else {
+      journalMoments.filterFacet = 'all';
+      filtersEl.hidden = true;
+      filtersEl.replaceChildren();
+    }
+  }
+
+  const visibleItems = journalMoments.filterFacet === 'all'
+    ? items
+    : items.filter((row) => row.facet === journalMoments.filterFacet);
+
   if (!items.length) {
     container.innerHTML = '<span class="observations-empty"></span>';
     container.querySelector('.observations-empty').textContent = entityWindowText('journal.window.entities.observation.none.with.entity', { entity_name: entity.name });
-    return;
+  } else {
+    container.replaceChildren();
+    const list = document.createElement('div');
+    list.className = 'observations-list';
+    visibleItems.forEach((row) => list.appendChild(renderObservationItem(row, {
+      facet: true,
+      curatable: entity.blocked !== true,
+      entity,
+      onMutated: () => reloadCurrentJournalEntity(),
+    })));
+    container.appendChild(list);
+    if (journalMoments.filterFacet === 'all' && items.length < total) {
+      const footer = document.createElement('div');
+      footer.className = 'entity-observation-footer';
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'entity-observation-show-all';
+      more.textContent = window.JournalI18n.render('journal.window.entities.connections.evidence.show.more', [...entityCountArgs('shown', items.length, groupedCount(items.length)), ...entityCountArgs('total', total, groupedCount(total))]);
+      more.onclick = () => journalMomentsMore(entity, token);
+      footer.appendChild(more);
+      container.appendChild(footer);
+    }
   }
-  container.replaceChildren();
-  const list = document.createElement('div');
-  list.className = 'observations-list';
-  items.forEach((row) => list.appendChild(renderObservationItem(row, { facet: true })));
-  container.appendChild(list);
-  if (items.length < total) {
-    const footer = document.createElement('div');
-    footer.className = 'entity-observation-footer';
-    const more = document.createElement('button');
-    more.type = 'button';
-    more.className = 'entity-observation-show-all';
-    more.textContent = window.JournalI18n.render('journal.window.entities.connections.evidence.show.more', [...entityCountArgs('shown', items.length, groupedCount(items.length)), ...entityCountArgs('total', total, groupedCount(total))]);
-    more.onclick = () => journalMomentsMore(entity, token);
-    footer.appendChild(more);
-    container.appendChild(footer);
+
+  if (hiddenEl) {
+    hiddenEl.replaceChildren();
+    if (Array.isArray(hiddenItems) && hiddenItems.length > 0 && entity.blocked !== true) {
+      const details = document.createElement('details');
+      details.className = 'notes-hidden-disclosure';
+      const summary = document.createElement('summary');
+      summary.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.hidden.summary', [
+        ['quantity', window.JournalI18n.cardinalQuantity(hiddenItems.length)],
+        ['count', String(hiddenItems.length)],
+      ]);
+      details.appendChild(summary);
+      hiddenItems.forEach((hiddenRow) => {
+        const line = document.createElement('div');
+        line.className = 'notes-hidden-item';
+        const body = document.createElement('div');
+        const text = document.createElement('div');
+        text.textContent = hiddenRow.content || '';
+        const metaLine = document.createElement('div');
+        metaLine.className = 'observation-meta';
+        const parts = [];
+        if (hiddenRow.facet_title || hiddenRow.facet) parts.push(hiddenRow.facet_title || hiddenRow.facet);
+        if (hiddenRow.source_day) parts.push(formatDateShort(hiddenRow.source_day) || hiddenRow.source_day);
+        metaLine.textContent = parts.join(' · ');
+        body.append(text, metaLine);
+
+        const restoreBtn = document.createElement('button');
+        restoreBtn.type = 'button';
+        restoreBtn.className = 'facet-rel-btn';
+        restoreBtn.dataset.noteAction = 'restore';
+        restoreBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.hidden.restore');
+        restoreBtn.onclick = async () => {
+          restoreBtn.disabled = true;
+          try {
+            const resp = await fetch(`/app/entities/api/${encodeURIComponent(hiddenRow.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(hiddenRow.id)}/unhide`, {
+              method: 'POST',
+            });
+            if (!resp.ok) throw new Error('restore failed');
+            reloadCurrentJournalEntity();
+          } catch (_) {
+            restoreBtn.disabled = false;
+            window.AppServices?.notifications?.show({
+              app: 'entities',
+              icon: 'triangle-alert',
+              title: window.JournalI18n.render('journal.window.entities.curation.notes.error.restore'),
+              dismissible: true,
+            });
+          }
+        };
+        line.append(body, restoreBtn);
+        details.appendChild(line);
+      });
+      hiddenEl.appendChild(details);
+    }
   }
 }
 
@@ -4832,9 +5603,21 @@ function showJournalDetailView(entityId) {
   document.getElementById('journal-detail-facets').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
   document.getElementById('journal-detail-connections').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
   // The last entity's moments go; this one's come with its record.
-  journalMoments = { token: openToken, items: [], total: 0, loading: false };
+  journalMoments = { token: openToken, items: [], hiddenItems: [], total: 0, loading: false, filterFacet: 'all' };
   document.getElementById('journal-detail-moments-section').hidden = true;
   document.getElementById('journal-detail-moments').replaceChildren();
+  const facetsSub = document.getElementById('journal-detail-facets-sub');
+  if (facetsSub) { facetsSub.hidden = true; facetsSub.textContent = ''; }
+  const addNoteBtn = document.getElementById('journal-add-note-btn');
+  if (addNoteBtn) addNoteBtn.hidden = true;
+  const noteComposer = document.getElementById('journal-notes-composer');
+  if (noteComposer) { noteComposer.hidden = true; noteComposer.replaceChildren(); }
+  const noteFilters = document.getElementById('journal-notes-filters');
+  if (noteFilters) { noteFilters.hidden = true; noteFilters.replaceChildren(); }
+  const hiddenNotes = document.getElementById('journal-hidden-notes');
+  if (hiddenNotes) hiddenNotes.replaceChildren();
+  const deleteCard = document.getElementById('journal-lifecycle-delete-card');
+  if (deleteCard) deleteCard.hidden = true;
   renderEntityDeleteAction(null);
   resetJournalTrustSurface();
   resetFacesPanel();
@@ -4921,29 +5704,48 @@ function renderJournalDetailView(entity) {
     blockedBadge.remove();
   }
 
-  // Update action buttons based on state
+  // Update action buttons and side-by-side Hide vs Delete lifecycle cards
   const blockBtn = document.getElementById('journal-detail-block-btn');
   const hideHelp = document.getElementById('journal-detail-hide-help');
   if (hideHelp) renderEntityActionHelp(hideHelp, 'journal.window.entities.hide.detail.action.help');
+  const hideCardDesc = document.getElementById('journal-lifecycle-hide-desc');
+  const deleteCard = document.getElementById('journal-lifecycle-delete-card');
+  const deleteCardDesc = document.getElementById('journal-lifecycle-delete-desc');
 
   if (isPrincipal) {
     // Principal cannot be hidden; it has no delete at all.
     blockBtn.disabled = true;
-    blockBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.hide');
+    blockBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.lifecycle.hide.button');
     blockBtn.title = window.JournalI18n.render('journal.window.entities.tooltip.cannot.hide.yourself');
     blockBtn.onclick = null;
   } else if (isBlocked) {
     // Show unblock option
     blockBtn.disabled = false;
-    blockBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.unhide');
+    blockBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.lifecycle.unhide.button');
     blockBtn.title = window.JournalI18n.render('journal.window.entities.tooltip.unhide.this.entity');
     blockBtn.onclick = unblockJournalEntity;
   } else {
     // Normal state
     blockBtn.disabled = false;
-    blockBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.hide');
+    blockBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.lifecycle.hide.button');
     blockBtn.title = '';
     blockBtn.onclick = blockJournalEntity;
+  }
+  if (hideCardDesc) {
+    hideCardDesc.textContent = entityWindowText(
+      isBlocked
+        ? 'journal.window.entities.curation.lifecycle.hidden.banner'
+        : 'journal.window.entities.curation.lifecycle.hide.desc',
+      { entity_name: entity.name || '' }
+    );
+  }
+  if (deleteCard) {
+    deleteCard.hidden = isPrincipal;
+  }
+  if (deleteCardDesc) {
+    deleteCardDesc.textContent = entityWindowText('journal.window.entities.curation.lifecycle.delete.desc', {
+      entity_name: entity.name || '',
+    });
   }
   renderEntityDeleteAction(entity);
 
@@ -4958,6 +5760,8 @@ function renderJournalDetailView(entity) {
   // A muted facet is left out here as in the facet menu and the moments:
   // its row would open nothing, and its notes aren't in the count.
   const facets = (entity.facets || []).filter((facet) => facet?.muted !== true);
+  const liveFacets = facets.filter((facet) => facet?.detached !== true);
+  const detachedFacets = facets.filter((facet) => facet?.detached === true);
 
   // Indicators (total observations, facet count)
   const indicators = [];
@@ -4968,15 +5772,31 @@ function renderJournalDetailView(entity) {
   if (entity.total_observation_count > 0) {
     indicators.push(journalNotesLabel(entity.total_observation_count));
   }
-  if (facets.length > 0) {
-    indicators.push(window.JournalI18n.renderHtml('journal.window.entities.detail.facets.count', [...entityCountArgs('facets', facets.length, String(facets.length))]));
+  if (liveFacets.length > 0) {
+    indicators.push(window.JournalI18n.renderHtml('journal.window.entities.detail.facets.count', [...entityCountArgs('facets', liveFacets.length, String(liveFacets.length))]));
   }
   document.getElementById('journal-detail-indicators').innerHTML = indicators.join(' · ');
   renderEntityCadence(entity, 'journal-detail-indicators');
   renderJournalDetailIdNote(entity);
 
-  // Facet relationships
+  // Facet relationships — live facets, clue pill, inline curation, + add to a facet, and kept-out strip
+  const facetsSub = document.getElementById('journal-detail-facets-sub');
+  if (facetsSub) {
+    if (isBlocked) {
+      facetsSub.hidden = true;
+      facetsSub.textContent = '';
+    } else {
+      facetsSub.hidden = false;
+      facetsSub.textContent = entityWindowText('journal.window.entities.curation.facets.subtitle', {
+        entity_name: entity.name || '',
+      });
+    }
+  }
   const facetsContainer = document.getElementById('journal-detail-facets');
+  facetsContainer.replaceChildren();
+
+  const activeRoster = (typeof facetRoster !== 'undefined' ? facetRoster : []).filter((f) => f && !f.muted);
+  const showCluePill = !isBlocked && (Number(entity.active_facet_count) || activeRoster.length) >= 2;
 
   if (facets.length === 0) {
     // Muted facets are left out above; an entity only in those is still attached.
@@ -4984,33 +5804,37 @@ function renderJournalDetailView(entity) {
     const emptyKey = onlyMuted
       ? 'journal.window.entities.visible.text.only.in.facets.you.muted'
       : 'journal.window.entities.visible.text.not.attached.to.any.facets.yet';
-    facetsContainer.innerHTML = `<div class="no-facet-relationships">${window.JournalI18n.renderHtml(emptyKey)}</div>`;
+    const emptyDiv = document.createElement('div');
+    emptyDiv.className = 'no-facet-relationships';
+    emptyDiv.textContent = window.JournalI18n.render(emptyKey);
+    facetsContainer.appendChild(emptyDiv);
+  } else if (liveFacets.length === 0) {
+    const emptyDiv = document.createElement('div');
+    emptyDiv.className = 'no-facet-relationships';
+    emptyDiv.textContent = window.JournalI18n.render('journal.window.entities.curation.facets.none.active');
+    facetsContainer.appendChild(emptyDiv);
   } else {
-    facetsContainer.innerHTML = '<div class="facet-relationships-list"></div>';
-    const list = facetsContainer.querySelector('.facet-relationships-list');
+    const list = document.createElement('div');
+    list.className = 'facet-relationships-list';
 
-    facets.forEach(facet => {
-      const isDetachedFacet = facet.detached === true;
+    liveFacets.forEach((facet) => {
       const row = document.createElement('div');
       row.className = 'facet-relationship-row';
-      if (isDetachedFacet) {
-        row.classList.add('detached');
-      }
+      row.dataset.facetName = facet.name;
       row.style.borderLeftColor = facet.color || 'var(--ink-faint)';
 
       if (isBlocked) {
-        // Blocked dominates: non-navigable (covers blocked, and blocked+detached).
         row.title = window.JournalI18n.render('journal.window.entities.tooltip.entity.is.hidden.and.detached.from');
       } else {
-        // Navigable — now includes detached-but-not-blocked rows (re-attach lives in the facet detail).
         row.title = window.JournalI18n.render('journal.window.entities.tooltip.view.in.facet', [['facet_name', String(facet.title)]]);
-        row.onclick = () => {
-          // Switch this page to the facet while preserving the entity detail hash.
+        row.onclick = (e) => {
+          if (e.target && e.target.closest && e.target.closest('button, a, textarea, input, select, .facet-rel-inline-edit')) return;
           selectEntityScope(facet.name);
         };
         row.setAttribute('role', 'button');
         row.setAttribute('tabindex', '0');
         row.addEventListener('keydown', (e) => {
+          if (e.target !== row) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             selectEntityScope(facet.name);
@@ -5039,12 +5863,20 @@ function renderJournalDetailView(entity) {
       title.textContent = facet.title;
       header.appendChild(title);
 
-      // Add detached badge if applicable
-      if (isDetachedFacet) {
-        const detachedBadge = document.createElement('span');
-        detachedBadge.className = 'facet-rel-detached-badge';
-        detachedBadge.textContent = window.JournalI18n.render('journal.window.entities.visible.text.detached');
-        header.appendChild(detachedBadge);
+      if (showCluePill && entity.clue_facet === facet.name) {
+        const cluePill = document.createElement('span');
+        cluePill.className = 'facet-rel-clue-pill';
+        cluePill.textContent = entityWindowText('journal.window.entities.curation.facets.clue.pill', {
+          facet_name: facet.title || facet.name,
+        });
+        header.appendChild(cluePill);
+
+        const cluesLink = document.createElement('a');
+        cluesLink.className = 'facet-rel-clues-link';
+        cluesLink.href = `/app/settings/facets/${encodeURIComponent(facet.name)}#clues`;
+        cluesLink.textContent = window.JournalI18n.render('journal.window.entities.curation.facets.clues.link');
+        cluesLink.onclick = (e) => e.stopPropagation();
+        header.appendChild(cluesLink);
       }
 
       info.appendChild(header);
@@ -5054,6 +5886,150 @@ function renderJournalDetailView(entity) {
         desc.className = 'facet-rel-description';
         desc.textContent = facet.description;
         info.appendChild(desc);
+      }
+
+      const inlineSlot = document.createElement('div');
+
+      if (!isBlocked && !isPrincipal) {
+        const actionsBar = document.createElement('div');
+        actionsBar.className = 'facet-rel-actions';
+
+        const contextBtn = document.createElement('button');
+        contextBtn.type = 'button';
+        contextBtn.className = 'facet-rel-btn';
+        contextBtn.dataset.facetAction = 'context';
+        contextBtn.textContent = window.JournalI18n.render(
+          facet.description
+            ? 'journal.window.entities.curation.facets.edit.context'
+            : 'journal.window.entities.curation.facets.add.context'
+        );
+        contextBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (inlineSlot.childNodes.length > 0) {
+            inlineSlot.replaceChildren();
+            return;
+          }
+          const editBox = document.createElement('div');
+          editBox.className = 'facet-rel-inline-edit';
+          editBox.onclick = (ev) => ev.stopPropagation();
+          const textarea = document.createElement('textarea');
+          textarea.rows = 2;
+          textarea.value = facet.description || '';
+          textarea.placeholder = entityWindowText('journal.window.entities.curation.facets.context.placeholder', {
+            entity_name: entity.name || '',
+          });
+          const errBox = document.createElement('div');
+          errBox.className = 'error-message';
+          errBox.hidden = true;
+          const btnRow = document.createElement('div');
+          btnRow.className = 'facet-rel-inline-actions';
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn btn-primary btn-sm';
+          saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.save');
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'btn btn-secondary btn-sm';
+          cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.cancel');
+          cancelBtn.onclick = () => inlineSlot.replaceChildren();
+          saveBtn.onclick = async () => {
+            saveBtn.disabled = true;
+            errBox.hidden = true;
+            try {
+              const resp = await fetch(`/app/entities/api/${encodeURIComponent(facet.name)}/entity/${encodeURIComponent(entity.id)}/description`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ description: textarea.value.trim() }),
+              });
+              if (!resp.ok) throw new Error('save failed');
+              inlineSlot.replaceChildren();
+              reloadCurrentJournalEntity();
+            } catch (_) {
+              errBox.textContent = window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed');
+              errBox.hidden = false;
+              saveBtn.disabled = false;
+            }
+          };
+          btnRow.append(saveBtn, cancelBtn);
+          editBox.append(textarea, errBox, btnRow);
+          inlineSlot.appendChild(editBox);
+          textarea.focus();
+        };
+        actionsBar.appendChild(contextBtn);
+
+        const otherDestinations = activeRoster.filter((f) => f.name !== facet.name);
+        if (otherDestinations.length > 0 && typeof openFacetMoveModalForItems === 'function') {
+          const moveBtn = document.createElement('button');
+          moveBtn.type = 'button';
+          moveBtn.className = 'facet-rel-btn';
+          moveBtn.dataset.facetAction = 'move';
+          moveBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.facets.move');
+          moveBtn.onclick = (e) => {
+            e.stopPropagation();
+            openFacetMoveModalForItems(
+              facet.name,
+              [{ id: entity.id, name: entity.name, observation_count: Number(facet.observation_count) || 0 }],
+              moveBtn,
+              { onDone: () => reloadCurrentJournalEntity() }
+            );
+          };
+          actionsBar.appendChild(moveBtn);
+        }
+
+        const keepOutBtn = document.createElement('button');
+        keepOutBtn.type = 'button';
+        keepOutBtn.className = 'facet-rel-btn';
+        keepOutBtn.dataset.facetAction = 'keep-out';
+        keepOutBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.facets.keep.out');
+        keepOutBtn.onclick = async (e) => {
+          e.stopPropagation();
+          keepOutBtn.disabled = true;
+          try {
+            const resp = await fetch(`/app/entities/api/${encodeURIComponent(facet.name)}/entity/${encodeURIComponent(entity.id)}`, {
+              method: 'DELETE',
+            });
+            if (!resp.ok) throw new Error('keep out failed');
+            reloadCurrentJournalEntity();
+            window.AppServices?.notifications?.show({
+              app: 'entities',
+              icon: 'undo-2',
+              title: entityWindowText('journal.window.entities.facet.detach.done', {
+                facet_name: facet.title || facet.name,
+                entity_name: entity.name || '',
+              }),
+              dismissible: true,
+              autoDismiss: 8000,
+              buttons: [{
+                label: window.JournalI18n.render('journal.window.entities.curation.facets.add.back'),
+                dismiss: true,
+                onClick: async () => {
+                  const undoResp = await fetch(`/app/entities/api/${encodeURIComponent(facet.name)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      type: entity.type || 'Person',
+                      name: entity.name,
+                      description: facet.description || '',
+                    }),
+                  });
+                  if (undoResp.ok) reloadCurrentJournalEntity();
+                },
+              }],
+            });
+          } catch (_) {
+            keepOutBtn.disabled = false;
+            window.AppServices?.notifications?.show({
+              app: 'entities',
+              icon: 'triangle-alert',
+              title: window.JournalI18n.render('journal.window.entities.response.detail.entity.detach.failed'),
+              dismissible: true,
+            });
+          }
+        };
+        actionsBar.appendChild(keepOutBtn);
+
+        info.appendChild(actionsBar);
+        info.appendChild(inlineSlot);
       }
 
       row.appendChild(info);
@@ -5091,6 +6067,157 @@ function renderJournalDetailView(entity) {
 
       list.appendChild(row);
     });
+    facetsContainer.appendChild(list);
+  }
+
+  if (!isBlocked) {
+    const attachedNames = new Set(facets.map((f) => f.name));
+    const unattachedActiveFacets = activeRoster.filter((f) => !attachedNames.has(f.name));
+    if (unattachedActiveFacets.length > 0) {
+      const addBar = document.createElement('div');
+      addBar.className = 'facet-add-bar';
+
+      const toggleRow = document.createElement('div');
+      const addToggleBtn = document.createElement('button');
+      addToggleBtn.type = 'button';
+      addToggleBtn.className = 'btn btn-secondary btn-sm';
+      addToggleBtn.dataset.facetAction = 'add-toggle';
+      addToggleBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.facets.add.trigger');
+      toggleRow.appendChild(addToggleBtn);
+      addBar.appendChild(toggleRow);
+
+      const composer = document.createElement('div');
+      composer.className = 'facet-add-composer';
+      composer.hidden = true;
+
+      const composerRow = document.createElement('div');
+      composerRow.className = 'facet-add-composer-row';
+      const select = document.createElement('select');
+      unattachedActiveFacets.forEach((f) => {
+        const opt = document.createElement('option');
+        opt.value = f.name;
+        opt.textContent = f.title || f.name;
+        select.appendChild(opt);
+      });
+      select.value = unattachedActiveFacets[0].name;
+
+      const contextInput = document.createElement('input');
+      contextInput.type = 'text';
+      contextInput.placeholder = entityWindowText('journal.window.entities.curation.facets.context.placeholder', {
+        entity_name: entity.name || '',
+      });
+
+      const errBox = document.createElement('div');
+      errBox.className = 'error-message';
+      errBox.hidden = true;
+
+      const submitBtn = document.createElement('button');
+      submitBtn.type = 'button';
+      submitBtn.className = 'btn btn-primary btn-sm';
+      submitBtn.dataset.facetAction = 'add-submit';
+      submitBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.facets.add.submit');
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn btn-secondary btn-sm';
+      cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.cancel');
+      cancelBtn.onclick = () => { composer.hidden = true; };
+
+      submitBtn.onclick = async () => {
+        const targetFacet = select.value;
+        if (!targetFacet) return;
+        submitBtn.disabled = true;
+        errBox.hidden = true;
+        try {
+          const resp = await fetch(`/app/entities/api/${encodeURIComponent(targetFacet)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              type: entity.type || 'Person',
+              name: entity.name,
+              description: contextInput.value.trim(),
+            }),
+          });
+          if (!resp.ok) throw new Error('attach failed');
+          reloadCurrentJournalEntity();
+        } catch (_) {
+          errBox.textContent = window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed');
+          errBox.hidden = false;
+          submitBtn.disabled = false;
+        }
+      };
+
+      composerRow.append(select, contextInput, submitBtn, cancelBtn);
+      composer.append(composerRow, errBox);
+      addBar.appendChild(composer);
+
+      addToggleBtn.onclick = () => {
+        composer.hidden = !composer.hidden;
+        if (!composer.hidden) select.focus();
+      };
+
+      facetsContainer.appendChild(addBar);
+    }
+
+    if (detachedFacets.length > 0) {
+      const strip = document.createElement('div');
+      strip.className = 'facet-kept-out-strip';
+      const label = document.createElement('span');
+      label.textContent = window.JournalI18n.render('journal.window.entities.curation.facets.kept.out.label');
+      strip.appendChild(label);
+
+      detachedFacets.forEach((facet) => {
+        const chip = document.createElement('span');
+        chip.className = 'facet-kept-out-chip';
+        chip.dataset.facetName = facet.name;
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = facet.title || facet.name;
+        const addBackBtn = document.createElement('button');
+        addBackBtn.type = 'button';
+        addBackBtn.className = 'facet-rel-btn';
+        addBackBtn.dataset.facetAction = 'add-back';
+        addBackBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.facets.add.back');
+        const noteCount = Number(facet.observation_count) || 0;
+        addBackBtn.title = noteCount > 0
+          ? window.JournalI18n.render('journal.window.entities.curation.facets.add.back.tip.notes', [
+              ['quantity', window.JournalI18n.cardinalQuantity(noteCount)],
+              ['count', String(noteCount)],
+              ['facet_name', String(facet.title || facet.name)],
+            ])
+          : entityWindowText('journal.window.entities.curation.facets.add.back.tip.none', {
+              entity_name: entity.name || '',
+              facet_name: facet.title || facet.name,
+            });
+        addBackBtn.onclick = async () => {
+          addBackBtn.disabled = true;
+          try {
+            const resp = await fetch(`/app/entities/api/${encodeURIComponent(facet.name)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                type: entity.type || 'Person',
+                name: entity.name,
+                description: facet.description || '',
+              }),
+            });
+            if (!resp.ok) throw new Error('add back failed');
+            reloadCurrentJournalEntity();
+          } catch (_) {
+            addBackBtn.disabled = false;
+            window.AppServices?.notifications?.show({
+              app: 'entities',
+              icon: 'triangle-alert',
+              title: window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed'),
+              dismissible: true,
+            });
+          }
+        };
+        chip.append(nameSpan, addBackBtn);
+        strip.appendChild(chip);
+      });
+
+      facetsContainer.appendChild(strip);
+    }
   }
 
   openFacesPanel(entity);
@@ -5951,6 +7078,15 @@ function openEntityDeleteDialog(spec) {
   wireEntityDeleteDialog(nodes);
   if (entityDialog) closeEntityDeleteDialog(false);
   entityDialog = { spec, step: 'move', returnFocus: document.activeElement, overflow: document.body.style.overflow };
+  const hideInsteadBtn = document.getElementById('entityDeleteModalHideInstead');
+  if (hideInsteadBtn) {
+    const canHide = typeof spec.onHideInstead === 'function';
+    hideInsteadBtn.hidden = !canHide;
+    hideInsteadBtn.onclick = canHide ? () => {
+      closeEntityDeleteDialog(false);
+      spec.onHideInstead();
+    } : null;
+  }
   renderEntityDeleteStep('move');
   nodes.modal.style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -6225,7 +7361,7 @@ async function reloadEntityList() {
 // From the detail pane: after a move or an erase the page goes back to the
 // list, which reloads and shows the receipt.
 function deleteEntityFromPane(item) {
-  openEntityDeleteDialog(entityOneSpec(item, async erase => {
+  const spec = entityOneSpec(item, async erase => {
     const outcome = await deleteOneEntity(item, erase);
     if (['moved', 'erased', 'eraseFailed'].includes(outcome.kind)) {
       entityPick.items.delete(item.id);
@@ -6234,7 +7370,11 @@ function deleteEntityFromPane(item) {
       await reloadEntityList();
     }
     showEntityOneReceipt(outcome, erase, reloadEntityList);
-  }));
+  });
+  if (typeof currentDetailEntity !== 'undefined' && currentDetailEntity && currentDetailEntity.id === item.id && currentDetailEntity.blocked !== true && currentDetailEntity.is_principal !== true && typeof blockJournalEntity === 'function') {
+    spec.onHideInstead = () => blockJournalEntity();
+  }
+  openEntityDeleteDialog(spec);
 }
 
 function entityListRows() {
@@ -6740,6 +7880,7 @@ function openFacetMoveModalForItems(fromFacet, items, opener, options = {}) {
     opt.textContent = dest.title || dest.name;
     select.appendChild(opt);
   });
+  select.value = destinations[0].name;
 
   const refreshCopy = () => {
     const toSlug = select.value;
@@ -6963,15 +8104,11 @@ function renderDetailView(entity, observations, detailData) {
     const attachBtn = document.getElementById('attach-entity-btn');
     const attachError = document.getElementById('attach-error');
 
-    // Reset state
+    // Reset state (context description is optional)
     attachDescInput.value = '';
-    attachBtn.disabled = true;
+    attachBtn.disabled = false;
     attachError.style.display = 'none';
-
-    // Enable button when description is entered
-    attachDescInput.oninput = () => {
-      attachBtn.disabled = !attachDescInput.value.trim();
-    };
+    attachDescInput.oninput = null;
 
     // Handle attach
     attachBtn.onclick = () => attachEntityToFacet(entity, attachDescInput.value.trim());

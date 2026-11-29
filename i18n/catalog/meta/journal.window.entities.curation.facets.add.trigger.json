@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: facets add trigger.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f79550ea7d73d2f91435fcfbf4cd4b5aad7fff7fb71e6505f236f673763d7fb8",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

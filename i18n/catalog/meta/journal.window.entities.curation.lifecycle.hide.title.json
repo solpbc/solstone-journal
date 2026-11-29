@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: lifecycle hide title.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "18035b736eb8d5be192ebcc634902bea298678fe8651800c89e17c7a715ea1ea",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

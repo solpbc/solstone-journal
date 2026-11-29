@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: notes edit save.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4c110576f877906f733b76924b6c9fb509b31b1410f49ef052b670bdd9e598cb",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

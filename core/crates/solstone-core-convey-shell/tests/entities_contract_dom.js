@@ -1485,5 +1485,214 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.deepStrictEqual(summaryReads(q), ['name']);
   });
 
+  await test('entity page shows live facet clues pill, inline context edit, add-to-facet, and kept-out add-back', async () => {
+    const serve = journal(copy);
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/settings/api/facets') {
+        return {
+          facets: [
+            { name: 'work', title: 'Work', color: '#2f6fdd' },
+            { name: 'home', title: 'Home', color: '#3a7a42' },
+            { name: 'club', title: 'Club', color: '#9a5a20' },
+          ],
+        };
+      }
+      if (u.pathname === '/app/entities/api/journal/entity/p3') {
+        const body = detail('p3');
+        body.entity.clue_facet = 'work';
+        body.entity.active_facet_count = 3;
+        body.entity.facets = [
+          { name: 'work', title: 'Work', color: '#2f6fdd', description: 'lead designer', observation_count: 3, detached: false },
+          { name: 'home', title: 'Home', color: '#3a7a42', observation_count: 2, detached: true },
+        ];
+        return body;
+      }
+      if (opts?.method === 'PUT' || opts?.method === 'POST' || opts?.method === 'DELETE') {
+        return { success: true };
+      }
+      return serve(url, opts);
+    };
+    const p = await boot(env, '/app/entities/#p3', { answers });
+    const facetsBox = p.byId('journal-detail-facets');
+    const pill = facetsBox.querySelector('.facet-rel-clue-pill');
+    assert.ok(pill, 'clue pill renders on the active clue facet');
+    const cluesLink = facetsBox.querySelector('.facet-rel-clues-link');
+    assert.strictEqual(cluesLink.getAttribute('href'), '/app/settings/facets/work#clues', 'links directly to that facet clues tab');
+
+    // Inline context edit sends PUT /description
+    facetsBox.querySelector('[data-facet-action="context"]').click();
+    const editArea = facetsBox.querySelector('.facet-rel-inline-edit textarea');
+    assert.ok(editArea, 'inline context editor opens');
+    editArea.value = 'principal designer';
+    facetsBox.querySelector('.facet-rel-inline-edit .btn-primary').click();
+    await settle();
+    assert.ok(
+      p.writes().some((w) => w.method === 'PUT' && w.url === '/app/entities/api/work/entity/p3/description' && w.body?.description === 'principal designer'),
+      'inline context edit updates the facet description'
+    );
+
+    // + add to a facet attaches to unattached active facet (club)
+    facetsBox.querySelector('[data-facet-action="add-toggle"]').click();
+    const addSubmit = facetsBox.querySelector('[data-facet-action="add-submit"]');
+    addSubmit.click();
+    await settle();
+    assert.ok(
+      p.writes().some((w) => w.method === 'POST' && w.url === '/app/entities/api/club' && w.body?.name === 'Person p3'),
+      'add to a facet posts to the selected unattached facet'
+    );
+
+    // kept out strip offers add back for detached facet (home)
+    const keptOutChip = facetsBox.querySelector('.facet-kept-out-chip');
+    assert.strictEqual(keptOutChip.getAttribute('data-facet-name'), 'home', 'detached facet appears in kept out strip');
+    keptOutChip.querySelector('[data-facet-action="add-back"]').click();
+    await settle();
+    assert.ok(
+      p.writes().some((w) => w.method === 'POST' && w.url === '/app/entities/api/home' && w.body?.name === 'Person p3'),
+      'add back posts to re-attach the detached facet'
+    );
+  });
+
+  await test('entity page supports adding, filtering, editing, moving, hiding, and restoring notes', async () => {
+    const serve = journal(copy);
+    let movedToHome = false;
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/settings/api/facets') {
+        return {
+          facets: [
+            { name: 'work', title: 'Work', color: '#2f6fdd' },
+            { name: 'home', title: 'Home', color: '#3a7a42' },
+          ],
+        };
+      }
+      if (u.pathname === '/app/entities/api/journal/entity/p3') {
+        const body = detail('p3');
+        body.entity.clue_facet = movedToHome ? 'home' : 'work';
+        body.entity.active_facet_count = 2;
+        body.entity.facets = [
+          { name: 'work', title: 'Work', color: '#2f6fdd', observation_count: 1, detached: false },
+          { name: 'home', title: 'Home', color: '#3a7a42', observation_count: 1, detached: false },
+        ];
+        return body;
+      }
+      if (u.pathname === '/app/entities/api/journal/entity/p3/observations') {
+        return {
+          total: 2,
+          offset: 0,
+          limit: 50,
+          has_more: false,
+          items: [
+            { id: 10, facet: 'work', facet_title: 'Work', facet_color: '#2f6fdd', content: 'runs sprint planning', source_day: '20261101', edited: true },
+            { id: 11, facet: 'home', facet_title: 'Home', facet_color: '#3a7a42', content: 'loves baking sourdough', source_day: '20261102', edited: false },
+          ],
+          hidden_count: 1,
+          hidden_items: [
+            { id: 12, facet: 'work', facet_title: 'Work', content: 'stale old note', source_day: '20261015' },
+          ],
+        };
+      }
+      if (opts?.method === 'POST' && u.pathname.endsWith('/move')) {
+        movedToHome = true;
+        return { success: true, new_id: 20, moved_from: 'work', moved_to: 'home', attached_to_destination: false };
+      }
+      if (opts?.method === 'PATCH' || opts?.method === 'POST') {
+        return { success: true };
+      }
+      return serve(url, opts);
+    };
+    const p = await boot(env, '/app/entities/#p3', { answers });
+
+    // Facet filter pills appear for 2+ facets
+    const filterPills = p.byId('journal-notes-filters').querySelectorAll('.notes-filter-pill');
+    assert.strictEqual(filterPills.length, 3, 'all + 2 facet filter pills');
+    filterPills[1].click();
+    assert.strictEqual(p.byId('journal-detail-moments').querySelectorAll('.observation-item').length, 1, 'filtering narrows notes to chosen facet');
+    filterPills[0].click();
+
+    // + add note calls /observe
+    p.byId('journal-add-note-btn').click();
+    const composer = p.byId('journal-notes-composer');
+    composer.querySelector('textarea').value = 'met at quarterly review';
+    composer.querySelector('.btn-primary').click();
+    await settle();
+    assert.ok(
+      p.writes().some((w) => w.method === 'POST' && w.url === '/app/entities/api/work/observe' && w.body?.content === 'met at quarterly review'),
+      'add note posts to facet observe route'
+    );
+
+    // Edit note sends PATCH
+    const firstItem = p.byId('journal-detail-moments').querySelector('.observation-item');
+    assert.ok(firstItem.querySelector('.note-edited-tag'), 'edited flag renders edited marker');
+    firstItem.querySelector('.note-menu-btn').click();
+    firstItem.querySelector('[data-note-action="edit"]').click();
+    firstItem.querySelector('textarea').value = 'leads weekly design review';
+    firstItem.querySelector('.btn-primary').click();
+    await settle();
+    assert.ok(
+      p.writes().some((w) => w.method === 'PATCH' && w.url === '/app/entities/api/work/entity/p3/observations/10' && w.body?.content === 'leads weekly design review'),
+      'edit sends PATCH to observation route'
+    );
+
+    // Move note sends POST /move and refreshes clue pill
+    const refreshedFirst = p.byId('journal-detail-moments').querySelector('.observation-item');
+    refreshedFirst.querySelector('.note-menu-btn').click();
+    refreshedFirst.querySelector('[data-note-action="move"]').click();
+    refreshedFirst.querySelector('.note-move-panel .btn-primary').click();
+    await settle();
+    assert.ok(
+      p.writes().some((w) => w.method === 'POST' && w.url === '/app/entities/api/work/entity/p3/observations/10/move' && w.body?.to_facet === 'home'),
+      'move sends POST to observation move route'
+    );
+    assert.strictEqual(
+      p.byId('journal-detail-facets').querySelector('.facet-rel-clues-link').getAttribute('href'),
+      '/app/settings/facets/home#clues',
+      'reloading after note move updates live clue facet pill'
+    );
+
+    // Hide note sends POST /hide and hidden disclosure restores via POST /unhide
+    const afterMoveFirst = p.byId('journal-detail-moments').querySelector('.observation-item');
+    afterMoveFirst.querySelector('.note-menu-btn').click();
+    afterMoveFirst.querySelector('[data-note-action="hide"]').click();
+    await settle();
+    assert.ok(
+      p.writes().some((w) => w.method === 'POST' && w.url === '/app/entities/api/work/entity/p3/observations/10/hide'),
+      'hide sends POST to observation hide route'
+    );
+
+    const restoreBtn = p.byId('journal-hidden-notes').querySelector('[data-note-action="restore"]');
+    assert.ok(restoreBtn, 'hidden note appears in hidden notes disclosure');
+    restoreBtn.click();
+    await settle();
+    assert.ok(
+      p.writes().some((w) => w.method === 'POST' && w.url === '/app/entities/api/work/entity/p3/observations/12/unhide'),
+      'restore sends POST to observation unhide route'
+    );
+  });
+
+  await test('entity page shows side-by-side hide vs delete cards and omits delete for principal', async () => {
+    const serve = journal(copy);
+    const open = (overrides) => boot(env, '/app/entities/#p3', {
+      answers: (url, opts) => {
+        if (new URL(url, ORIGIN).pathname === '/app/entities/api/journal/entity/p3') {
+          const body = detail('p3');
+          Object.assign(body.entity, overrides);
+          return body;
+        }
+        return serve(url, opts);
+      },
+    });
+    const normal = await open({ is_principal: false, blocked: false });
+    assert.ok(normal.visible('journal-lifecycle-hide-card'), 'hide card is shown');
+    assert.ok(normal.visible('journal-lifecycle-delete-card'), 'delete card is shown beside hide for non-principal');
+    normal.byId('journal-detail-delete-btn').click();
+    await settle();
+    assert.strictEqual(normal.byId('entityDeleteModalHideInstead').hidden, false, 'delete modal offers hide instead for active non-principal entity');
+
+    const principal = await open({ is_principal: true, blocked: false });
+    assert.ok(!principal.visible('journal-lifecycle-delete-card'), 'principal omits delete card');
+    assert.strictEqual(principal.byId('journal-detail-block-btn').disabled, true, 'principal cannot be hidden');
+  });
+
   return cases;
 };

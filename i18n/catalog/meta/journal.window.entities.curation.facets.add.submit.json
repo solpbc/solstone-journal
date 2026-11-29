@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: facets add submit.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "719486b47950597897ae38e2be369ba7411603aad3e9197652e2873c81ba65e6",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

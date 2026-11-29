@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: facets kept out label.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0659c9f91534e6cc448d3fdffa4bf34c171f34684f48a26cbfbc0a5b55c87a26",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

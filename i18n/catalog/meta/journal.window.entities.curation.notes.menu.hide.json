@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: notes menu hide.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ef4a5697cf7951575d0ef9fd6546b0a8f70eb7ee05b3b0a8dbcf97a6c86f5bc5",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

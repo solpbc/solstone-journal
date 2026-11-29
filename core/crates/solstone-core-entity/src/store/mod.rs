@@ -87,13 +87,14 @@ pub use observations::{
     ObservationPage, ObservationPageItem, ObservationParseSource, ObservationReadOrder,
     ObservationReadQuery, ObservationRow, ObservationStoreError, ObservationSummary,
     ObservationWriteError, ObservationWriteOutcome, ParsedObservations, PreparedObservationBatch,
-    Retired, add_observation, add_observation_for_entity, apply_observation_change,
-    apply_ops_to_parsed, count_observations, facet_entity_observations_path,
-    list_facet_entity_directories, load_observations_for_query, normalize_observation_content,
-    observation_day_counts, observation_summary, parse_observation_content, parse_observation_file,
-    read_live_observations, record_observation_ops_strict, resolve_observation_entity_dir,
+    Retired, add_observation, add_observation_for_entity, append_moved_observation_locked,
+    apply_observation_change, apply_ops_to_parsed, count_observations, edit_observation_by_owner,
+    facet_entity_observations_path, list_facet_entity_directories, load_observations_for_query,
+    normalize_observation_content, observation_day_counts, observation_summary,
+    parse_observation_content, parse_observation_file, read_live_observations,
+    read_parsed_observations, record_observation_ops_strict, resolve_observation_entity_dir,
     resolve_observation_entity_dir_with_resolved_ids, retry_add_for_test, retry_record_for_test,
-    serialize_observation_rows,
+    serialize_observation_rows, set_observation_hidden_by_owner,
 };
 pub use reconcile::{PreparedHistoryOutcome, classify_prepared_history};
 pub use repair::{

@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: facets add back.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fb33d3b9a28549006bfed0220930e61c4d965a02159b0a8a78f40b965309c131",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

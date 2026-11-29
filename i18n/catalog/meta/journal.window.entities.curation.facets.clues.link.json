@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: facets clues link.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b4d5acef766c355bae94a446b70acb5a41b050b6997969999d75edd04cf7fab6",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

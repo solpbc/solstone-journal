@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: lifecycle delete hide instead.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f193475d9590d4246f9897f5483b7c7117e1f15d7d04ef24cc5dfa44438785ea",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

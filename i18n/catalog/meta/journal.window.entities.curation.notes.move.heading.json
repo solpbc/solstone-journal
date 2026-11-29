@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: notes move heading.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "caa9a73abd7ec184b8b6fe4156dcbd5c9be6351faa5390d72695619fc0b0140e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

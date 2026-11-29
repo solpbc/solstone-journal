@@ -971,6 +971,156 @@ pub fn apply_observation_change(
     }
 }
 
+/// Read parsed live and retired observations for a single facet link directory.
+pub fn read_parsed_observations(
+    journal_root: &Path,
+    facet: &str,
+    entity_dir: &str,
+) -> Result<ParsedObservations, ObservationStoreError> {
+    let path = facet_entity_observations_path(journal_root, facet, entity_dir)?;
+    if !path_lexists(&path)? {
+        return Ok(ParsedObservations {
+            full_rows: Vec::new(),
+        });
+    }
+    let text = read_text(&path, String::new())?;
+    parse_observation_file(&text, ObservationParseSource::Path(&path))
+}
+
+/// Edit one live observation row's text as the owner, recording its earlier
+/// wording in `history` and tagging the row `by: "owner"` so daily model
+/// updates preserve it. Returns `None` if the entity or observation is absent.
+pub fn edit_observation_by_owner(
+    journal_root: &Path,
+    facet_dir: &str,
+    entity_id: &str,
+    obs_id: u64,
+    new_content: &str,
+) -> Result<Option<ObservationRow>, ObservationWriteError> {
+    let trimmed = new_content.trim();
+    if trimmed.is_empty() {
+        return Err(ObservationWriteError::EmptyContent);
+    }
+    let _trust = hold_facet_trust_lock(journal_root)?;
+    let Some(link) = LinkDirs::for_facet(journal_root, facet_dir)
+        .find(entity_id)
+        .map_err(|error| ObservationWriteError::Resolve(error.to_string()))?
+    else {
+        return Ok(None);
+    };
+    let mut parsed = read_parsed_observations(journal_root, facet_dir, &link.dir)?;
+    let Some(row) = parsed
+        .full_rows
+        .iter_mut()
+        .find(|row| row.id == obs_id && row.retired.is_none())
+    else {
+        return Ok(None);
+    };
+    if row.content != trimmed {
+        let prior = HistoryEntry {
+            content: row.content.clone(),
+            observed_at: row.observed_at,
+            source_day: row.source_day.clone(),
+            relation: row.relation.clone(),
+            by: row.by.clone(),
+        };
+        row.history.push(prior);
+        row.content = trimmed.to_owned();
+    }
+    row.by = Some("owner".to_owned());
+    let updated = row.clone();
+    let serialized = serialize_observation_rows(&parsed.full_rows);
+    write_facet_entity_observations(journal_root, facet_dir, &link.dir, &serialized)?;
+    Ok(Some(updated))
+}
+
+/// Hide (`hide = true`) or restore (`hide = false`) one observation row as the
+/// owner. Only owner-hidden rows are restored by `hide = false`. Returns `None`
+/// if the entity or row is absent.
+pub fn set_observation_hidden_by_owner(
+    journal_root: &Path,
+    facet_dir: &str,
+    entity_id: &str,
+    obs_id: u64,
+    hide: bool,
+) -> Result<Option<ObservationRow>, ObservationWriteError> {
+    let _trust = hold_facet_trust_lock(journal_root)?;
+    let Some(link) = LinkDirs::for_facet(journal_root, facet_dir)
+        .find(entity_id)
+        .map_err(|error| ObservationWriteError::Resolve(error.to_string()))?
+    else {
+        return Ok(None);
+    };
+    let mut parsed = read_parsed_observations(journal_root, facet_dir, &link.dir)?;
+    let Some(row) = parsed.full_rows.iter_mut().find(|row| row.id == obs_id) else {
+        return Ok(None);
+    };
+    let mut changed = false;
+    if hide {
+        if row.retired.is_none() {
+            row.retired = Some(Retired {
+                at: Timestamp::now().as_millisecond(),
+                by: "owner".to_owned(),
+            });
+            changed = true;
+        }
+    } else if row
+        .retired
+        .as_ref()
+        .is_some_and(|retired| retired.by == "owner")
+    {
+        row.retired = None;
+        changed = true;
+    } else if row.retired.is_some() {
+        return Ok(None);
+    }
+    let updated = row.clone();
+    if changed {
+        let serialized = serialize_observation_rows(&parsed.full_rows);
+        write_facet_entity_observations(journal_root, facet_dir, &link.dir, &serialized)?;
+    }
+    Ok(Some(updated))
+}
+
+/// Append a note moved from another facet into `relationship_dir` under an
+/// active facet trust lock, preserving its timestamps, `source_day`, `relation`,
+/// and `history` while tagging `by: "owner"`. Idempotent on live matching
+/// content + `source_day`.
+pub fn append_moved_observation_locked(
+    journal_root: &Path,
+    facet_dir: &str,
+    relationship_dir: &str,
+    source: &ObservationRow,
+) -> Result<u64, ObservationWriteError> {
+    let _trust = hold_facet_trust_lock(journal_root)?;
+    let mut parsed = read_parsed_observations(journal_root, facet_dir, relationship_dir)?;
+    let norm = normalize_observation_content(&source.content);
+    let src_day = source.source_day.as_deref().and_then(normalize_day);
+    if let Some(existing) = parsed.full_rows.iter().find(|row| {
+        row.retired.is_none()
+            && normalize_observation_content(&row.content) == norm
+            && row.source_day.as_deref().and_then(normalize_day) == src_day
+            && row.relation == source.relation
+    }) {
+        return Ok(existing.id);
+    }
+    let next_id = parsed.full_rows.iter().map(|r| r.id).max().unwrap_or(0) + 1;
+    parsed.full_rows.push(ObservationRow {
+        id: next_id,
+        content: source.content.clone(),
+        observed_at: source.observed_at,
+        source_day: source.source_day.clone(),
+        relation: source.relation.clone(),
+        by: Some("owner".to_owned()),
+        history: source.history.clone(),
+        retired: None,
+        raw_json: None,
+    });
+    let serialized = serialize_observation_rows(&parsed.full_rows);
+    write_facet_entity_observations(journal_root, facet_dir, relationship_dir, &serialized)?;
+    Ok(next_id)
+}
+
 /// Read live observations for owner surfaces with sorting and pagination.
 pub fn read_live_observations(
     journal_root: &Path,
@@ -1538,6 +1688,31 @@ pub fn apply_ops_to_parsed(
     apply_ops_to_parsed_in_zone(parsed, operations, source_day, &TimeZone::UTC)
 }
 
+fn superseded_by_owner_or_history(
+    rows: &[ObservationRow],
+    candidate_norm: &str,
+    source_day: Option<&str>,
+) -> bool {
+    let op_day = source_day.and_then(normalize_day);
+    let same_day = |row_day: Option<&str>| match op_day {
+        Some(day) => row_day.and_then(normalize_day) == Some(day),
+        None => true,
+    };
+    rows.iter().any(|row| {
+        let owner_retired = row
+            .retired
+            .as_ref()
+            .is_some_and(|retired| retired.by == "owner")
+            && normalize_observation_content(&row.content) == candidate_norm
+            && same_day(row.source_day.as_deref());
+        let in_history = row.history.iter().any(|prior| {
+            normalize_observation_content(&prior.content) == candidate_norm
+                && same_day(prior.source_day.as_deref())
+        });
+        owner_retired || in_history
+    })
+}
+
 fn apply_ops_to_parsed_in_zone(
     parsed: &ParsedObservations,
     operations: &[Value],
@@ -1589,7 +1764,8 @@ fn apply_ops_to_parsed_in_zone(
                         && r.relation.as_ref() == rel_val
                 });
 
-            if already_present {
+            if already_present || superseded_by_owner_or_history(&rows, &candidate_norm, source_day)
+            {
                 counts.keep += 1;
                 continue;
             }
@@ -1687,7 +1863,9 @@ fn apply_ops_to_parsed_in_zone(
                             && r.source_day.as_deref().and_then(normalize_day) == op_date_opt
                             && r.relation.as_ref() == rel_val
                     });
-                    if already_present {
+                    if already_present
+                        || superseded_by_owner_or_history(&rows, &candidate_norm, source_day)
+                    {
                         counts.keep += 1;
                         continue;
                     }
@@ -1708,6 +1886,12 @@ fn apply_ops_to_parsed_in_zone(
                     continue;
                 }
                 let target_row = &mut rows[full_idx];
+                // Daily model updates never overwrite notes written or edited by the owner.
+                if target_row.by.as_deref() == Some("owner") {
+                    counts.refused += 1;
+                    counts.skipped += 1;
+                    continue;
+                }
                 let old_history = HistoryEntry {
                     content: target_row.content.clone(),
                     observed_at: target_row.observed_at,
@@ -1728,7 +1912,7 @@ fn apply_ops_to_parsed_in_zone(
                 changed = true;
             }
             "drop" => {
-                if older_than_target {
+                if older_than_target || rows[full_idx].by.as_deref() == Some("owner") {
                     counts.refused += 1;
                     counts.skipped += 1;
                     continue;
@@ -2095,5 +2279,89 @@ mod tests {
             c2.add, 1,
             "2015 replacement converts into dated historical addition"
         );
+    }
+
+    #[test]
+    #[allow(clippy::disallowed_methods)]
+    fn apply_ops_preserves_owner_edits_and_skips_readding_history_or_owner_hidden() {
+        let root = tempfile::tempdir().unwrap();
+        let link_dir = root.path().join("facets/work/entities/alice");
+        std::fs::create_dir_all(&link_dir).unwrap();
+        std::fs::write(link_dir.join("entity.json"), r#"{"entity_id":"alice"}"#).unwrap();
+
+        // Seed a model-written note, then edit it as the owner.
+        apply_observation_change(
+            root.path(),
+            "work",
+            "alice",
+            ObservationChange::AppendMany {
+                rows: vec![IncomingObservationRow {
+                    content: "Works at OldCo".to_owned(),
+                    observed_at: 1_700_000_000_000,
+                    source_day: Some("20260901".to_owned()),
+                    relation: None,
+                }],
+                actor: "model",
+            },
+        )
+        .unwrap();
+
+        let edited = edit_observation_by_owner(root.path(), "work", "alice", 1, "Works at NewCo")
+            .unwrap()
+            .expect("edited row");
+        assert_eq!(edited.content, "Works at NewCo");
+        assert_eq!(edited.by.as_deref(), Some("owner"));
+        assert_eq!(edited.history.len(), 1);
+        assert_eq!(edited.history[0].content, "Works at OldCo");
+
+        // Daily model update trying to overwrite, drop, or re-add the earlier wording is blocked.
+        let outcome = apply_observation_change(
+            root.path(),
+            "work",
+            "alice",
+            ObservationChange::ApplyOps {
+                ops: vec![
+                    json!({"op": "replace", "target_id": 1, "target_quote": "Works at NewCo", "content": "Model overwrite"}),
+                    json!({"op": "drop", "target_id": 1, "target_quote": "Works at NewCo"}),
+                    json!({"op": "add", "content": "Works at OldCo"}),
+                ],
+                source_day: Some("20260901".to_owned()),
+            },
+        )
+        .unwrap();
+        let ObservationWriteOutcome::OpsApplied { counts } = outcome else {
+            panic!("expected OpsApplied");
+        };
+        assert_eq!(counts.replace, 0);
+        assert_eq!(counts.drop, 0);
+        assert_eq!(counts.add, 0);
+        assert_eq!(counts.refused, 2);
+        assert_eq!(counts.keep, 1);
+
+        // Hide the note as owner; re-running the day must not re-add it.
+        set_observation_hidden_by_owner(root.path(), "work", "alice", 1, true)
+            .unwrap()
+            .expect("hidden");
+        let after_hide = apply_observation_change(
+            root.path(),
+            "work",
+            "alice",
+            ObservationChange::ApplyOps {
+                ops: vec![json!({"op": "add", "content": "Works at NewCo"})],
+                source_day: Some("20260901".to_owned()),
+            },
+        )
+        .unwrap();
+        let ObservationWriteOutcome::OpsApplied { counts: c_hide } = after_hide else {
+            panic!("expected OpsApplied");
+        };
+        assert_eq!(c_hide.add, 0);
+        assert_eq!(c_hide.keep, 1);
+
+        // Restore as owner makes it live again.
+        let restored = set_observation_hidden_by_owner(root.path(), "work", "alice", 1, false)
+            .unwrap()
+            .expect("restored");
+        assert!(restored.retired.is_none());
     }
 }

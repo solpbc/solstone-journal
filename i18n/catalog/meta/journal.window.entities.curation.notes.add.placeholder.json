@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, entities view. entity curation: notes add placeholder.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d9c00c9c9062eceb939751c51854d3fbff04dffda21e76a29722fcbe3db56932",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: notes hide toast.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a77954709d2e96e573199a59ba34e253a6742832fb265816d74045bc0b3df40c",
+  "max_length": 84,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

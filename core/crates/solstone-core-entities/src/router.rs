@@ -12,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use axum::extract::{Extension, Path as RoutePath, Query, RawQuery, Request, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post, put};
+use axum::routing::{get, patch, post, put};
 use axum::{Json, Router};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -332,6 +332,22 @@ fn api_router_from_state(state: Arc<RouterState>) -> Router {
         .route(
             "/app/entities/api/{facet_name}/entity/{entity_id}/description",
             put(update_path_description_route),
+        )
+        .route(
+            "/app/entities/api/{facet_name}/entity/{entity_id}/observations/{obs_id}",
+            patch(edit_observation_route),
+        )
+        .route(
+            "/app/entities/api/{facet_name}/entity/{entity_id}/observations/{obs_id}/hide",
+            post(hide_observation_route),
+        )
+        .route(
+            "/app/entities/api/{facet_name}/entity/{entity_id}/observations/{obs_id}/unhide",
+            post(unhide_observation_route),
+        )
+        .route(
+            "/app/entities/api/{facet_name}/entity/{entity_id}/observations/{obs_id}/move",
+            post(move_observation_route),
         )
         .route(
             "/app/curation/api/facet/candidates",
@@ -3140,6 +3156,21 @@ async fn journal_entity_route(
                 if let Some(entity) = entity.as_mut() {
                     let panel = crate::photos::panel(&root, &id).map_err(|e| format!("{e:?}"))?;
                     entity["photo_state"] = json!(panel.state);
+                    if let Ok(roster) =
+                        solstone_core_facets::clues_roster::compute_facet_clues_roster(&root)
+                    {
+                        let lookup_id = entity
+                            .get("entity_id")
+                            .and_then(Value::as_str)
+                            .unwrap_or(&id);
+                        let clue_facet = if roster.active_facet_count >= 2 {
+                            roster.clue_facet_by_entity.get(lookup_id).cloned()
+                        } else {
+                            None
+                        };
+                        entity["clue_facet"] = json!(clue_facet);
+                        entity["active_facet_count"] = json!(roster.active_facet_count);
+                    }
                 }
                 Ok(entity)
             }
@@ -3171,22 +3202,27 @@ struct JournalMoment {
     facet: String,
     facet_title: String,
     facet_color: String,
-    item: solstone_core_facets::ObservationPageItem,
+    id: u64,
+    content: String,
+    observed_at: i64,
+    source_day: Option<String>,
+    by: Option<String>,
+    edited: bool,
 }
 
 /// The day a moment is about: its source day, else the day it was written
 /// in the owner's zone.
 fn journal_moment_day(
-    item: &solstone_core_facets::ObservationPageItem,
+    source_day: Option<&str>,
+    observed_at: i64,
     zone: &solstone_core_journal_config::TimeZone,
 ) -> Option<String> {
-    item.source_day
-        .as_deref()
+    source_day
         .filter(|day| solstone_core_time::parse_day(day).is_some())
         .map(str::to_owned)
         .or_else(|| {
-            (item.observed_at > 0)
-                .then(|| solstone_core_entity::last_active_day_for_ts(item.observed_at, zone))
+            (observed_at > 0)
+                .then(|| solstone_core_entity::last_active_day_for_ts(observed_at, zone))
                 .flatten()
         })
 }
@@ -3203,6 +3239,7 @@ fn journal_entity_moments(
     entity_dir: &str,
     offset: usize,
     limit: usize,
+    include_hidden: bool,
 ) -> Result<Option<Value>, String> {
     let Some(identity) =
         solstone_core_entity::read_entity_identity(root, entity_dir).map_err(|e| e.to_string())?
@@ -3210,6 +3247,7 @@ fn journal_entity_moments(
         return Ok(None);
     };
     let mut moments = Vec::new();
+    let mut hidden_moments = Vec::new();
     if !solstone_core_entity::entity_is_hidden(identity.value()) {
         let groups =
             solstone_core_entity::read_identity_group_map(root).map_err(|e| e.to_string())?;
@@ -3242,64 +3280,87 @@ fn journal_entity_moments(
                 if !read.insert(link.relationship_dir.clone()) {
                     continue;
                 }
-                let page = solstone_core_facets::read_live_observations(
+                let parsed = solstone_core_facets::read_parsed_observations(
                     root,
                     &facet_dir,
                     &link.relationship_dir,
-                    solstone_core_facets::ObservationReadQuery {
-                        limit: usize::MAX,
-                        ..Default::default()
-                    },
                 )
                 .map_err(|e| e.to_string())?;
-                for item in page.items {
-                    moments.push(JournalMoment {
-                        day: journal_moment_day(&item, &zone),
+                let facet_title = if declaration.title.is_empty() {
+                    facet_dir.clone()
+                } else {
+                    declaration.title.clone()
+                };
+                for row in parsed.full_rows {
+                    let moment = JournalMoment {
+                        day: journal_moment_day(row.source_day.as_deref(), row.observed_at, &zone),
                         facet: facet_dir.clone(),
-                        facet_title: if declaration.title.is_empty() {
-                            facet_dir.clone()
-                        } else {
-                            declaration.title.clone()
-                        },
+                        facet_title: facet_title.clone(),
                         facet_color: declaration.color.clone(),
-                        item,
-                    });
+                        id: row.id,
+                        content: row.content,
+                        observed_at: row.observed_at,
+                        source_day: row.source_day,
+                        by: row.by,
+                        edited: !row.history.is_empty(),
+                    };
+                    if row.retired.is_none() {
+                        moments.push(moment);
+                    } else if include_hidden
+                        && row
+                            .retired
+                            .as_ref()
+                            .is_some_and(|retired| retired.by == "owner")
+                    {
+                        hidden_moments.push(moment);
+                    }
                 }
             }
         }
     }
-    moments.sort_by(|left, right| {
+    let sort_moments = |left: &JournalMoment, right: &JournalMoment| {
         right
             .day
             .cmp(&left.day)
-            .then_with(|| right.item.observed_at.cmp(&left.item.observed_at))
+            .then_with(|| right.observed_at.cmp(&left.observed_at))
             .then_with(|| left.facet.cmp(&right.facet))
-            .then_with(|| right.item.id.cmp(&left.item.id))
-    });
+            .then_with(|| right.id.cmp(&left.id))
+    };
+    moments.sort_by(sort_moments);
+    hidden_moments.sort_by(sort_moments);
+    let serialize_moment = |moment: JournalMoment| {
+        json!({
+            "id": moment.id,
+            "facet": moment.facet,
+            "facet_title": moment.facet_title,
+            "facet_color": moment.facet_color,
+            "content": moment.content,
+            "observed_at": moment.observed_at,
+            "source_day": moment.source_day,
+            "by": moment.by,
+            "edited": moment.edited,
+        })
+    };
     let total = moments.len();
     let items: Vec<Value> = moments
         .into_iter()
         .skip(offset)
         .take(limit)
-        .map(|moment| {
-            json!({
-                "id": moment.item.id,
-                "facet": moment.facet,
-                "facet_title": moment.facet_title,
-                "facet_color": moment.facet_color,
-                "content": moment.item.content,
-                "observed_at": moment.item.observed_at,
-                "source_day": moment.item.source_day,
-            })
-        })
+        .map(serialize_moment)
         .collect();
-    Ok(Some(json!({
+    let mut payload = json!({
         "total": total,
         "offset": offset,
         "limit": limit,
         "has_more": offset.saturating_add(items.len()) < total,
         "items": items,
-    })))
+    });
+    if include_hidden {
+        let hidden_items: Vec<Value> = hidden_moments.into_iter().map(serialize_moment).collect();
+        payload["hidden_count"] = json!(hidden_items.len());
+        payload["hidden_items"] = json!(hidden_items);
+    }
+    Ok(Some(payload))
 }
 
 async fn journal_observations_route(
@@ -3311,6 +3372,10 @@ async fn journal_observations_route(
     if let Some(r) = admitted(&b) {
         return r;
     }
+    let include_hidden = matches!(
+        q.get("include_hidden").map(String::as_str),
+        Some("true" | "1")
+    );
     let limit = match q.get("limit") {
         Some(s) => match s.parse::<usize>() {
             Ok(n) if n <= JOURNAL_MOMENTS_MAX_LIMIT => n,
@@ -3340,7 +3405,7 @@ async fn journal_observations_route(
         None => 0,
     };
     match solstone_core_serving::seam::run_blocking(move || {
-        journal_entity_moments(&root, &id, offset, limit)
+        journal_entity_moments(&root, &id, offset, limit, include_hidden)
     })
     .await
     {
@@ -3352,6 +3417,231 @@ async fn journal_observations_route(
         _ => refusal(
             ReasonCode::EntityOperationFailed,
             RefusalDetail::Catalog("journal.window.entities.response.detail.entity.read.failed"),
+        ),
+    }
+}
+
+async fn edit_observation_route(
+    Extension(b): Extension<AccessBasis>,
+    State(root): State<Arc<RouterState>>,
+    RoutePath((facet, entity_id, obs_id)): RoutePath<(String, String, u64)>,
+    request: Request,
+) -> Response {
+    if let Some(r) = admitted(&b) {
+        return r;
+    }
+    let bytes = match axum::body::to_bytes(request.into_body(), usize::MAX).await {
+        Ok(bytes) if !bytes.is_empty() => bytes,
+        _ => {
+            return refusal(
+                ReasonCode::MissingRequestBody,
+                RefusalDetail::Catalog("journal.window.entities.response.detail.no.data.provided"),
+            );
+        }
+    };
+    let body: Value = match serde_json::from_slice(&bytes) {
+        Ok(body) => body,
+        Err(_) => {
+            return refusal(
+                ReasonCode::MissingRequestBody,
+                RefusalDetail::Catalog("journal.window.entities.response.detail.no.data.provided"),
+            );
+        }
+    };
+    let Some(content) = body
+        .get("content")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    else {
+        return refusal(
+            ReasonCode::MissingRequiredField,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.content.is.required"),
+        );
+    };
+    let content = content.to_owned();
+    match run_observation_write(move || {
+        solstone_core_facets::edit_observation_by_owner(&root, &facet, &entity_id, obs_id, &content)
+    })
+    .await
+    {
+        Ok(Ok(Some(row))) => Json(json!({
+            "success": true,
+            "observation": {
+                "id": row.id,
+                "content": row.content,
+                "observed_at": row.observed_at,
+                "source_day": row.source_day,
+                "by": row.by,
+                "edited": !row.history.is_empty(),
+            }
+        }))
+        .into_response(),
+        Ok(Ok(None)) => refusal(
+            ReasonCode::EntityNotFound,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.not.found"),
+        ),
+        Ok(Err(solstone_core_facets::ObservationWriteError::TrustLock(
+            solstone_core_facets::FacetTrustLockError::Lock(
+                solstone_core_entity::LockError::Timeout(_),
+            ),
+        ))) => refusal(
+            ReasonCode::EntityBusy,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.busy"),
+        ),
+        _ => refusal(
+            ReasonCode::EntityOperationFailed,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.update.failed"),
+        ),
+    }
+}
+
+async fn hide_observation_route(
+    Extension(b): Extension<AccessBasis>,
+    State(root): State<Arc<RouterState>>,
+    RoutePath((facet, entity_id, obs_id)): RoutePath<(String, String, u64)>,
+) -> Response {
+    toggle_observation_hidden_route(b, root, facet, entity_id, obs_id, true).await
+}
+
+async fn unhide_observation_route(
+    Extension(b): Extension<AccessBasis>,
+    State(root): State<Arc<RouterState>>,
+    RoutePath((facet, entity_id, obs_id)): RoutePath<(String, String, u64)>,
+) -> Response {
+    toggle_observation_hidden_route(b, root, facet, entity_id, obs_id, false).await
+}
+
+async fn toggle_observation_hidden_route(
+    b: AccessBasis,
+    root: Arc<RouterState>,
+    facet: String,
+    entity_id: String,
+    obs_id: u64,
+    hide: bool,
+) -> Response {
+    if let Some(r) = admitted(&b) {
+        return r;
+    }
+    match run_observation_write(move || {
+        solstone_core_facets::set_observation_hidden_by_owner(
+            &root, &facet, &entity_id, obs_id, hide,
+        )
+    })
+    .await
+    {
+        Ok(Ok(Some(row))) => Json(json!({
+            "success": true,
+            "hidden": row.retired.is_some(),
+            "observation": {
+                "id": row.id,
+                "content": row.content,
+                "observed_at": row.observed_at,
+                "source_day": row.source_day,
+                "by": row.by,
+                "edited": !row.history.is_empty(),
+            }
+        }))
+        .into_response(),
+        Ok(Ok(None)) => refusal(
+            ReasonCode::EntityNotFound,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.not.found"),
+        ),
+        Ok(Err(solstone_core_facets::ObservationWriteError::TrustLock(
+            solstone_core_facets::FacetTrustLockError::Lock(
+                solstone_core_entity::LockError::Timeout(_),
+            ),
+        ))) => refusal(
+            ReasonCode::EntityBusy,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.busy"),
+        ),
+        _ => refusal(
+            ReasonCode::EntityOperationFailed,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.update.failed"),
+        ),
+    }
+}
+
+async fn move_observation_route(
+    Extension(b): Extension<AccessBasis>,
+    State(root): State<Arc<RouterState>>,
+    RoutePath((from_facet, entity_id, obs_id)): RoutePath<(String, String, u64)>,
+    request: Request,
+) -> Response {
+    if let Some(r) = admitted(&b) {
+        return r;
+    }
+    let bytes = match axum::body::to_bytes(request.into_body(), usize::MAX).await {
+        Ok(bytes) if !bytes.is_empty() => bytes,
+        _ => {
+            return refusal(
+                ReasonCode::MissingRequestBody,
+                RefusalDetail::Catalog("journal.window.entities.response.detail.no.data.provided"),
+            );
+        }
+    };
+    let body: Value = match serde_json::from_slice(&bytes) {
+        Ok(body) => body,
+        Err(_) => {
+            return refusal(
+                ReasonCode::MissingRequestBody,
+                RefusalDetail::Catalog("journal.window.entities.response.detail.no.data.provided"),
+            );
+        }
+    };
+    let Some(to_facet) = body
+        .get("to_facet")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    else {
+        return refusal(
+            ReasonCode::MissingRequiredField,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.to.facet.is.required"),
+        );
+    };
+    let to_facet = to_facet.to_owned();
+    match solstone_core_serving::seam::run_blocking(move || {
+        solstone_core_facets::move_observation_by_owner(
+            &root,
+            &from_facet,
+            &to_facet,
+            &entity_id,
+            obs_id,
+        )
+    })
+    .await
+    {
+        Ok(Ok(result)) => Json(json!({
+            "success": true,
+            "new_id": result.new_id,
+            "moved_from": result.from_facet,
+            "moved_to": result.to_facet,
+            "attached_to_destination": result.attached_to_destination,
+        }))
+        .into_response(),
+        Ok(Err(solstone_core_facets::FacetEntityWriteError::EntityNotFound { .. })) => refusal(
+            ReasonCode::EntityNotFound,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.not.found"),
+        ),
+        Ok(Err(solstone_core_facets::FacetEntityWriteError::EntityBlocked { .. })) => refusal(
+            ReasonCode::EntityBlocked,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.hidden"),
+        ),
+        Ok(Err(error @ solstone_core_facets::FacetEntityWriteError::SameFacet { .. })) => {
+            refusal(ReasonCode::InvalidRequestValue, error.to_string())
+        }
+        Ok(Err(solstone_core_facets::FacetEntityWriteError::TrustLock(
+            solstone_core_facets::FacetTrustLockError::Lock(
+                solstone_core_entity::LockError::Timeout(_),
+            ),
+        ))) => refusal(
+            ReasonCode::EntityBusy,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.busy"),
+        ),
+        _ => refusal(
+            ReasonCode::EntityOperationFailed,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.move.failed"),
         ),
     }
 }

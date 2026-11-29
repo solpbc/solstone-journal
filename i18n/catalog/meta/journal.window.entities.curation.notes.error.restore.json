@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: notes error restore.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9d4b7b84e7f352c9ab4a6528110fbd874f265e05f4ba9437c4f9760638d8295f",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

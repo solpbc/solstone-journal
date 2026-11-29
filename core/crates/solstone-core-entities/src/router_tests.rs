@@ -2994,6 +2994,8 @@ async fn journal_entity_detail_uses_the_shared_assembled_record() {
     assert!(detail.get("entity").is_some());
     let mut expected = journal_record(records, "ada_lovelace").clone();
     expected["photo_state"] = json!("none");
+    expected["clue_facet"] = json!("work");
+    expected["active_facet_count"] = json!(3);
     assert_eq!(detail["entity"], expected);
     for entity_dir in ["dir_alpha", "dup_a", "dup_b"] {
         assert_eq!(
@@ -10216,10 +10218,97 @@ async fn move_route_accepts_entity_id_and_leave_detached_guard() {
     )
     .unwrap();
     assert_eq!(source_link["detached"], true);
-    assert!(!root.join("facets/work/entities/alex/observations.jsonl").exists());
+    assert!(
+        !root
+            .join("facets/work/entities/alex/observations.jsonl")
+            .exists()
+    );
 
     let (status, obs) = call(root, "/app/entities/api/journal/entity/alex/observations").await;
     assert_eq!(status, 200, "{obs}");
     assert_eq!(obs["total"], 1);
     assert_eq!(obs["items"][0]["facet"], "home");
+}
+
+#[tokio::test]
+async fn owner_observation_curation_routes_edit_hide_unhide_move_and_update_clue_facet() {
+    let j = Journal::new();
+    let root = j.path();
+    write(root, "facets/work/facet.json", json!({"title":"Work"}));
+    write(root, "facets/home/facet.json", json!({"title":"Home"}));
+    seed_entity(root, "ada", "Ada");
+    seed_facet_entity(root, "work", "ada");
+    seed_moments(root, "work", "ada", &[(1, "original note", "20260105")]);
+
+    // 1. Journal entity route reports clue_facet = "work" and active_facet_count = 2.
+    let (status, entity_resp) = call(root, "/app/entities/api/journal/entity/ada").await;
+    assert_eq!(status, 200, "{entity_resp}");
+    assert_eq!(entity_resp["entity"]["clue_facet"], "work");
+    assert_eq!(entity_resp["entity"]["active_facet_count"], 2);
+
+    // 2. PATCH edits the note as owner and records prior wording in history.
+    let mut patch_req = Request::patch("/app/entities/api/work/entity/ada/observations/1")
+        .header("content-type", "application/json")
+        .body(Body::from(json!({"content": "updated note"}).to_string()))
+        .unwrap();
+    patch_req.extensions_mut().insert(AccessBasis::Localhost);
+    let patch_resp = crate::router(root).oneshot(patch_req).await.unwrap();
+    assert_eq!(patch_resp.status().as_u16(), 200);
+    let patch_body: Value =
+        serde_json::from_slice(&to_bytes(patch_resp.into_body(), usize::MAX).await.unwrap())
+            .unwrap();
+    assert_eq!(patch_body["observation"]["content"], "updated note");
+    assert_eq!(patch_body["observation"]["by"], "owner");
+    assert_eq!(patch_body["observation"]["edited"], true);
+
+    // 3. POST /hide hides the note; ?include_hidden=true returns it; /unhide restores it.
+    let (status, hide_body) = post(
+        root,
+        "/app/entities/api/work/entity/ada/observations/1/hide",
+        json!({}),
+    )
+    .await;
+    assert_eq!(status, 200, "{hide_body}");
+    assert_eq!(hide_body["hidden"], true);
+
+    let (status, with_hidden) = call(
+        root,
+        "/app/entities/api/journal/entity/ada/observations?include_hidden=true",
+    )
+    .await;
+    assert_eq!(status, 200, "{with_hidden}");
+    assert_eq!(with_hidden["total"], 0);
+    assert_eq!(with_hidden["hidden_count"], 1);
+    assert_eq!(with_hidden["hidden_items"][0]["content"], "updated note");
+
+    let (status, unhide_body) = post(
+        root,
+        "/app/entities/api/work/entity/ada/observations/1/unhide",
+        json!({}),
+    )
+    .await;
+    assert_eq!(status, 200, "{unhide_body}");
+    assert_eq!(unhide_body["hidden"], false);
+
+    // 4. POST /move moves the note to home, attaching ada there and flipping clue_facet to "home".
+    let (status, move_body) = post(
+        root,
+        "/app/entities/api/work/entity/ada/observations/1/move",
+        json!({"to_facet": "home"}),
+    )
+    .await;
+    assert_eq!(status, 200, "{move_body}");
+    assert_eq!(move_body["moved_from"], "work");
+    assert_eq!(move_body["moved_to"], "home");
+    assert_eq!(move_body["attached_to_destination"], true);
+
+    let (status, after_obs) = call(root, "/app/entities/api/journal/entity/ada/observations").await;
+    assert_eq!(status, 200, "{after_obs}");
+    assert_eq!(after_obs["total"], 1);
+    assert_eq!(after_obs["items"][0]["facet"], "home");
+    assert_eq!(after_obs["items"][0]["content"], "updated note");
+
+    let (status, after_entity) = call(root, "/app/entities/api/journal/entity/ada").await;
+    assert_eq!(status, 200, "{after_entity}");
+    assert_eq!(after_entity["entity"]["clue_facet"], "home");
 }

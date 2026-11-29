@@ -151,18 +151,20 @@ pub use map::{list_declared_facet_names, list_facet_directories, list_facet_enti
 pub use name_days::{DetectedNameDays, detected_name_days};
 pub use news::read_news_file;
 pub use observations::{
-    HistoryEntry, IncomingObservationRow, ObservationChange, ObservationEntityResolution,
-    ObservationErrorSource, ObservationLookup, ObservationLookupError, ObservationOperationCounts,
-    ObservationPage, ObservationPageItem, ObservationParseSource, ObservationReadOrder,
-    ObservationReadQuery, ObservationRow, ObservationStoreError, ObservationSummary,
-    ObservationWriteError, ObservationWriteOutcome, ParsedObservations, PreparedObservationBatch,
-    Retired, add_observation, add_observation_for_entity, apply_observation_change,
-    count_observations, load_observations_for_query, normalize_observation_content,
+    HistoryEntry, IncomingObservationRow, MovedObservationResult, ObservationChange,
+    ObservationEntityResolution, ObservationErrorSource, ObservationLookup, ObservationLookupError,
+    ObservationOperationCounts, ObservationPage, ObservationPageItem, ObservationParseSource,
+    ObservationReadOrder, ObservationReadQuery, ObservationRow, ObservationStoreError,
+    ObservationSummary, ObservationWriteError, ObservationWriteOutcome, ParsedObservations,
+    PreparedObservationBatch, Retired, add_observation, add_observation_for_entity,
+    apply_observation_change, count_observations, edit_observation_by_owner,
+    load_observations_for_query, move_observation_by_owner, normalize_observation_content,
     observation_day_counts, observation_summary, parse_observation_file, prepare_observation_batch,
     publish_observation_batch, publish_observation_batch_checked, read_facet_entity_observations,
-    read_live_observations, record_observation_ops_strict, resolve_observation_entity_dir,
-    resolve_observation_entity_dir_with_resolved_ids, serialize_observation_rows,
-    validate_observation_operations, write_facet_entity_observations,
+    read_live_observations, read_parsed_observations, record_observation_ops_strict,
+    resolve_observation_entity_dir, resolve_observation_entity_dir_with_resolved_ids,
+    serialize_observation_rows, set_observation_hidden_by_owner, validate_observation_operations,
+    write_facet_entity_observations,
 };
 pub use recent_names::{
     extract_spoken_names, is_speakable, load_all_attached_entities, load_recent_entity_names,

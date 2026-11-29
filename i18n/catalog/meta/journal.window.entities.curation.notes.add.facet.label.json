@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: notes add facet label.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5a07adac2e0a0eb0acc43d547d6efe58d3554e4419208088a61b5654e9e682d0",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

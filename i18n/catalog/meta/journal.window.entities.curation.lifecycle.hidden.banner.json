@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, entities view. entity curation: lifecycle hidden banner.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6824608107bd1040a018e3f3a84b194be2bb2e1f8f0e712bcb704e417ccb1bd6",
+  "max_length": 278,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

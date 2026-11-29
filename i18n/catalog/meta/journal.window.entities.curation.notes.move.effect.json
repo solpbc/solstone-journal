@@ -1,0 +1,25 @@
+{
+  "description": "Journal window, entities view. entity curation: notes move effect.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "to_facet",
+      "type": "string"
+    },
+    {
+      "name": "entity_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "616be94d4cb2a49a61894fcea23fd7920d07376a13bf338fa090ded8c32bb626",
+  "max_length": 222,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

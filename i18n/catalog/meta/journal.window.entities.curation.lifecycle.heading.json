@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: lifecycle heading.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bbfae07d3d37cef7197c62b9f1f98063f83116ce61532c95c3eeb0f4437f86ee",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

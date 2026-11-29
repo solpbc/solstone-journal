@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: notes add trigger.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6658392a63ecfb16fb6d2e8b4cd16ff356ccd683d60d0f72dcc2adcd18beb865",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

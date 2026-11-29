@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, entities view. entity curation: notes filter all.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e3ef17d1bad396e7ddcaacfb0af1c32d819dd6be0d28cbf89839943772e3f209",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

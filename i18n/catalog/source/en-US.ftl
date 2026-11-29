@@ -25935,3 +25935,105 @@ journal.window.entities.curation.browse.bridge.why = see why
 journal.window.entities.curation.browse.bridge.empty = no names in { $facet_name } yet.
 
 journal.window.entities.curation.browse.bridge.add = add clues
+
+journal.window.entities.curation.facets.subtitle = where { $entity_name } belongs in your journal. if a facet uses { $entity_name } as one of its top 20 clues, it's marked below.
+
+journal.window.entities.curation.facets.clue.pill = clue for { $facet_name }
+
+journal.window.entities.curation.facets.clues.link = clues list
+
+journal.window.entities.curation.facets.edit.context = edit context
+
+journal.window.entities.curation.facets.add.context = add context
+
+journal.window.entities.curation.facets.move = move to…
+
+journal.window.entities.curation.facets.keep.out = keep out
+
+journal.window.entities.curation.facets.add.trigger = + add to a facet
+
+journal.window.entities.curation.facets.context.placeholder = optional note on how { $entity_name } relates to this facet
+
+journal.window.entities.curation.facets.add.submit = add
+
+journal.window.entities.curation.facets.kept.out.label = kept out of:
+
+journal.window.entities.curation.facets.add.back = add back
+
+journal.window.entities.curation.facets.add.back.tip.notes = { $quantity ->
+        [one] restores 1 saved note from { $facet_name }
+       *[other] restores { $count } saved notes from { $facet_name }
+    }
+
+journal.window.entities.curation.facets.add.back.tip.none = adds { $entity_name } back to { $facet_name }
+
+journal.window.entities.curation.facets.none.active = not currently in any facet.
+
+journal.window.entities.curation.notes.filter.all = all ({ $count })
+
+journal.window.entities.curation.notes.add.trigger = + add note
+
+journal.window.entities.curation.notes.add.facet.label = in
+
+journal.window.entities.curation.notes.add.placeholder = write a note for your journal to remember about { $entity_name }
+
+journal.window.entities.curation.notes.add.submit = save note
+
+journal.window.entities.curation.notes.menu.label = note actions
+
+journal.window.entities.curation.notes.menu.edit = edit
+
+journal.window.entities.curation.notes.menu.move = move to…
+
+journal.window.entities.curation.notes.menu.hide = hide note
+
+journal.window.entities.curation.notes.edited.tag = edited
+
+journal.window.entities.curation.notes.edit.save = save
+
+journal.window.entities.curation.notes.edit.cancel = cancel
+
+journal.window.entities.curation.notes.edit.helper = daily updates won't overwrite a note you edited, and re-reading older days won't bring the earlier wording back.
+
+journal.window.entities.curation.notes.move.heading = move this note to
+
+journal.window.entities.curation.notes.move.effect = moves this note into { $to_facet }. if { $entity_name } isn't in { $to_facet } yet, it will be added there too.
+
+journal.window.entities.curation.notes.hide.toast = note hidden from notes, search, and clues.
+
+journal.window.entities.curation.notes.hide.undo = undo
+
+journal.window.entities.curation.notes.hidden.summary = { $quantity ->
+        [one] 1 hidden note
+       *[other] { $count } hidden notes
+    }
+
+journal.window.entities.curation.notes.hidden.restore = restore
+
+journal.window.entities.curation.notes.error.save = couldn't save note. try again.
+
+journal.window.entities.curation.notes.error.move = couldn't move note. try again.
+
+journal.window.entities.curation.notes.error.hide = couldn't hide note. try again.
+
+journal.window.entities.curation.notes.error.restore = couldn't restore note. try again.
+
+journal.window.entities.curation.lifecycle.heading = hide or delete
+
+journal.window.entities.curation.lifecycle.hide.title = hide from your journal
+
+journal.window.entities.curation.lifecycle.hide.desc = takes { $entity_name } out of all facets and clues. its notes and its detections in its facets leave search and connected agents, and your journal won't bring it back or surface it in those facets. you can unhide it anytime in hidden.
+
+journal.window.entities.curation.lifecycle.hide.button = hide
+
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } is hidden. its notes and its detections in its facets stay out of search, clues, and connected agents until you unhide it.
+
+journal.window.entities.curation.lifecycle.unhide.button = unhide
+
+journal.window.entities.curation.lifecycle.delete.title = delete to trash
+
+journal.window.entities.curation.lifecycle.delete.desc = moves { $entity_name } and its saved notes to trash, where you can recover it until it's erased. if { $entity_name } comes up in future days, your journal can detect it again. use hide to keep it out of your journal instead.
+
+journal.window.entities.curation.lifecycle.delete.button = delete
+
+journal.window.entities.curation.lifecycle.delete.hide.instead = hide instead
