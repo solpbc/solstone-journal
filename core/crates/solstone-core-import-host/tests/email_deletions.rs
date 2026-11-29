@@ -1233,3 +1233,76 @@ fn preservation_under_uncertainty_account_switch_spam_owner_trash_and_busy_hold_
         "previous account's landed segment must be preserved after switching accounts"
     );
 }
+
+#[test]
+fn mailbox_answering_empty_removes_nothing_while_a_single_deletion_still_reconciles() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+
+    let mut mb = FakeMailbox::new();
+    let mut keys = Vec::new();
+    for (idx, (gm_id, token)) in [
+        ("601", "vanish_token_kestrel"),
+        ("602", "vanish_token_rookery"),
+        ("603", "vanish_token_tamarack"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let day: Timestamp = format!("2026-11-{:02}T10:00:00-07:00", 18 + idx)
+            .parse()
+            .unwrap();
+        keys.push(mb.push_msg(
+            gm_id,
+            "maya@example.test",
+            "sam@example.test",
+            "Vanish case",
+            day.as_millisecond(),
+            &["\\Sent"],
+            None,
+            &format!("Body with {token}."),
+            &[],
+        ));
+    }
+
+    setup_connected(root, "maya@example.test", &mut mb, now, &tz);
+    let r1 = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r1.landed_messages, 3);
+    scan_journal(root, true).unwrap();
+    let landed = store::read_landed(root).unwrap();
+    let seg_dirs: Vec<_> = keys
+        .iter()
+        .map(|k| {
+            let rec = landed.iter().find(|r| &r.key == k).unwrap();
+            root.join("chronicle").join(&rec.segment_rel)
+        })
+        .collect();
+
+    // The mailbox answers its folder empty (EXISTS 0, same UIDVALIDITY), with
+    // Trash and Spam visible and empty: every held message reads as gone.
+    let snapshot = mb.all_mail.clone();
+    mb.all_mail.clear();
+    let r_empty = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r_empty.deleted_in_mailbox, 0);
+    assert_eq!(r_empty.stripped_parents_in_mailbox, 0);
+    for seg in &seg_dirs {
+        assert!(seg.is_dir(), "a vanished listing removed {seg:?}");
+    }
+    assert_eq!(store::read_landed(root).unwrap().len(), 3);
+    assert_eq!(mailbox_units(root), (0, 0, Vec::new()));
+    assert!(!query_hits(root, "vanish_token_kestrel").is_empty());
+
+    // The folder lists its messages again; one is then deleted on the server.
+    mb.all_mail = snapshot;
+    mb.permanent_delete(&keys[2]);
+    let r_single = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r_single.deleted_in_mailbox, 1);
+    assert!(!seg_dirs[2].exists());
+    assert!(seg_dirs[0].is_dir() && seg_dirs[1].is_dir());
+    assert_eq!(mailbox_units(root), (1, 0, Vec::new()));
+    assert!(query_hits(root, "vanish_token_tamarack").is_empty());
+    assert!(!query_hits(root, "vanish_token_rookery").is_empty());
+}
