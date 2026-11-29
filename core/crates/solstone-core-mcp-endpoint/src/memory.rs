@@ -1055,14 +1055,38 @@ impl AppendStore for JournalStore<'_> {
         let candidate = format!("{}_1", owner_now.strftime("%H%M%S"));
         let parent = self.journal.join("chronicle").join(&day).join(stream);
         let occupied = self.occupied_coordinates(stream, &day)?;
-        let segment = find_available_segment_with_occupied(
-            &parent,
-            &candidate,
-            MAX_SEGMENT_ATTEMPTS,
-            &occupied,
-        )
-        .map_err(|_| StoreFailure("memory coordinate allocation failed"))?
-        .ok_or(StoreFailure("memory coordinate allocation exhausted"))?;
+        // Recall lists newest first by segment key, so a save whose second is
+        // taken moves forward to the next free second rather than walking
+        // randomly, keeping saves in one second in the order they were made.
+        let start = owner_now.hour() as u32 * 3600
+            + owner_now.minute() as u32 * 60
+            + owner_now.second() as u32;
+        let mut forward = None;
+        for second in (start..86_400).take(MAX_SEGMENT_ATTEMPTS) {
+            let key = format!(
+                "{:02}{:02}{:02}_1",
+                second / 3600,
+                (second % 3600) / 60,
+                second % 60
+            );
+            if let Some(free) = find_available_segment_with_occupied(&parent, &key, 0, &occupied)
+                .map_err(|_| StoreFailure("memory coordinate allocation failed"))?
+            {
+                forward = Some(free);
+                break;
+            }
+        }
+        let segment = match forward {
+            Some(segment) => segment,
+            None => find_available_segment_with_occupied(
+                &parent,
+                &candidate,
+                MAX_SEGMENT_ATTEMPTS,
+                &occupied,
+            )
+            .map_err(|_| StoreFailure("memory coordinate allocation failed"))?
+            .ok_or(StoreFailure("memory coordinate allocation exhausted"))?,
+        };
         Ok(Coordinate {
             day,
             stream: stream.to_owned(),

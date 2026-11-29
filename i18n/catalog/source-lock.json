@@ -177934,6 +177934,13 @@
       ]
     },
     {
+      "id": "journal.window.notes.transcript.removed.folder",
+      "source": "383e08a8e3ff65db9a59249a923ee60fbc4a3817429aa6d0ff9bf51c51c05f43",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.notes.transcript.removed.words",
       "source": "2daa83ab42c35cfbf1bb56aa237e0b31e74b9ea0db282256d5ba7d4b050222af",
       "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
@@ -256199,6 +256206,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.stored.document.extraction.recognized",
+      "source": "3f1bf42d5df9eca54d8657b091a638aabc79cec52f267bba02d7dd3f7f6a3bed",
+      "contract": "80baa87e3b62f60aba14aca3b5c1cb59183e467b1bd23027f2ef69aecb2cd019",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.stored.document.marker.image.description",

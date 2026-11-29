@@ -128977,6 +128977,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.notes.transcript.removed.folder",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f7465732e7472616e7363726970742e72656d6f7665642e666f6c646572",
+      "namespace": "journal.window.notes.transcript.removed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.notes.transcript.removed.words",
       "resource": "m6a6f75726e616c2e77696e646f772e6e6f7465732e7472616e7363726970742e72656d6f7665642e776f726473",
       "namespace": "journal.window.notes.transcript.removed",
@@ -185794,6 +185806,75 @@
         },
         {
           "name": "text_layer",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "model_extracted",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "unavailable",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "pages",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "image_described",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "model_calls",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.stored.document.extraction.recognized",
+      "resource": "m6a6f75726e616c2e77696e646f772e73746f7265642e646f63756d656e742e65787472616374696f6e2e7265636f676e697a6564",
+      "namespace": "journal.window.stored.document.extraction",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "engine",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "text_layer",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "recognized",
           "type": "string",
           "numeric_style": null,
           "min": null,

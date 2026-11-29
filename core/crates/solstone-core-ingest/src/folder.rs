@@ -2054,7 +2054,7 @@ fn note_entry_for(slot: &NoteSlot, renames: &[KnownRename]) -> Option<NoteEntry<
         }
         return Some(NoteEntry {
             path: slot.start_path.clone(),
-            status: Some(note_status(Message::NoteRemoved)),
+            status: Some(note_status(Message::NoteRemovedFromFolder)),
             body: Document::default(),
         });
     }

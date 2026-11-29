@@ -15277,6 +15277,8 @@ m6a6f75726e616c2e77696e646f772e6e6f7465732e7472616e7363726970742e656469746564 = 
 
 m6a6f75726e616c2e77696e646f772e6e6f7465732e7472616e7363726970742e72656d6f766564 = no longer in the vault
 
+m6a6f75726e616c2e77696e646f772e6e6f7465732e7472616e7363726970742e72656d6f7665642e666f6c646572 = no longer in the folder
+
 m6a6f75726e616c2e77696e646f772e6e6f7465732e7472616e7363726970742e72656d6f7665642e776f726473 = { $i18nCategory ->
     [one] removed { $count } word.
    *[other] removed { $count } words.
@@ -23921,6 +23923,8 @@ m6a6f75726e616c2e77696e646f772e73746f7265642e646f63756d656e742e64617465 = **Date
 m6a6f75726e616c2e77696e646f772e73746f7265642e646f63756d656e742e656e67696e652e756e6b6e6f776e = unknown
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e646f63756d656e742e65787472616374696f6e = **Extraction:** { $engine } — { $text_layer } text-layer, { $model_extracted } model-extracted, { $unavailable } unavailable of { $pages }; { $image_described } image-described; { $model_calls }
+
+m6a6f75726e616c2e77696e646f772e73746f7265642e646f63756d656e742e65787472616374696f6e2e7265636f676e697a6564 = **Extraction:** { $engine } — { $text_layer } text-layer, { $recognized } text-recognized, { $model_extracted } model-extracted, { $unavailable } unavailable of { $pages }; { $image_described } image-described; { $model_calls }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e646f63756d656e742e6d61726b65722e696d6167652e6465736372697074696f6e = > [image description — model-generated]
 

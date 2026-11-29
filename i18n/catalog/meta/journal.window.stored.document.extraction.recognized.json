@@ -1,0 +1,49 @@
+{
+  "description": "Extraction summary line in an imported document transcript header, counting pages whose text was recognized locally from the page image separately from pages with a text layer.",
+  "context": "Extraction summary line in an imported document transcript header, counting pages whose text was recognized locally from the page image separately from pages with a text layer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "engine",
+      "type": "string"
+    },
+    {
+      "name": "text_layer",
+      "type": "string"
+    },
+    {
+      "name": "recognized",
+      "type": "string"
+    },
+    {
+      "name": "model_extracted",
+      "type": "string"
+    },
+    {
+      "name": "unavailable",
+      "type": "string"
+    },
+    {
+      "name": "pages",
+      "type": "string"
+    },
+    {
+      "name": "image_described",
+      "type": "string"
+    },
+    {
+      "name": "model_calls",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3f1bf42d5df9eca54d8657b091a638aabc79cec52f267bba02d7dd3f7f6a3bed",
+  "max_length": 662,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -2020,7 +2020,8 @@ fn scanned_pdf_import_defaults_to_local_ocr_with_zero_model_calls() {
     assert_eq!(prepared.items.len(), 1);
     let item = &prepared.items[0];
     assert!(item.prepared.extraction_complete());
-    assert_eq!(item.prepared.stats.text_layer_pages, 1);
+    assert_eq!(item.prepared.stats.text_layer_pages, 0);
+    assert_eq!(item.prepared.stats.recognized_pages, 1);
     assert_eq!(item.prepared.stats.model_calls, 0);
     assert!(
         item.prepared

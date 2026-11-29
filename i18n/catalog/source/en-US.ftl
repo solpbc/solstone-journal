@@ -20629,6 +20629,8 @@ journal.window.notes.transcript.edited = edited
 
 journal.window.notes.transcript.removed = no longer in the vault
 
+journal.window.notes.transcript.removed.folder = no longer in the folder
+
 journal.window.notes.transcript.removed.words = { $quantity ->
     [one] removed { $count } word.
    *[other] removed { $count } words.
@@ -21996,6 +21998,8 @@ journal.window.stored.document.calls.count = { $quantity ->
 }
 
 journal.window.stored.document.extraction = **Extraction:** { $engine } — { $text_layer } text-layer, { $model_extracted } model-extracted, { $unavailable } unavailable of { $pages }; { $image_described } image-described; { $model_calls }
+
+journal.window.stored.document.extraction.recognized = **Extraction:** { $engine } — { $text_layer } text-layer, { $recognized } text-recognized, { $model_extracted } model-extracted, { $unavailable } unavailable of { $pages }; { $image_described } image-described; { $model_calls }
 
 journal.window.stored.document.worker.warnings = **Worker warnings:**
 

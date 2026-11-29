@@ -118,6 +118,7 @@ pub enum Message<T = String> {
         path: T,
     },
     NoteRemoved,
+    NoteRemovedFromFolder,
     NoteRemovedWords {
         count: usize,
     },
@@ -184,6 +185,7 @@ impl<T> Message<T> {
             Self::NoteEdited => Message::NoteEdited,
             Self::NoteRenamed { path } => Message::NoteRenamed { path: f(path)? },
             Self::NoteRemoved => Message::NoteRemoved,
+            Self::NoteRemovedFromFolder => Message::NoteRemovedFromFolder,
             Self::NoteRemovedWords { count } => Message::NoteRemovedWords { count: *count },
             Self::Topics => Message::Topics,
             Self::Quotes => Message::Quotes,
@@ -350,6 +352,10 @@ impl Message {
             Self::NoteRemoved => solstone_core_window_catalog::text(
                 locale,
                 "journal.window.notes.transcript.removed",
+            ),
+            Self::NoteRemovedFromFolder => solstone_core_window_catalog::text(
+                locale,
+                "journal.window.notes.transcript.removed.folder",
             ),
             Self::NoteRemovedWords { count } => solstone_core_window_catalog::render(
                 locale,
@@ -1714,6 +1720,7 @@ mod tests {
         pdf.push_imported(Copy::DocumentExtraction {
             engine: Some("pdfium".into()),
             text_layer: 0,
+            recognized: None,
             model_extracted: 1,
             unavailable: 0,
             pages: 1,

@@ -2181,4 +2181,82 @@ mod tests {
             other_key.origin.segment
         );
     }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn notes_saved_in_one_second_list_newest_first_in_save_order() {
+        use crate::memory::{
+            AppendResult, AuthenticatedMemorySource, append_connection_memory_with_key,
+        };
+        use solstone_core_indexer_store::scan::scan_journal;
+
+        let outer = tempfile::Builder::new()
+            .prefix("memory-same-second-")
+            .tempdir_in(test_scratch_root())
+            .unwrap();
+        let journal = outer.path().join("journal");
+        fs::create_dir(&journal).unwrap();
+        let source = SourceKey::from_verified_id("same-second-source");
+        let auth = || AuthenticatedMemorySource {
+            verified_id: "same-second-source",
+            agent_identity: "https://client.example/cimd.json",
+            creation_label: "same-second fixture",
+            source: &source,
+        };
+        let now = "2026-09-01T10:00:00Z".parse::<jiff::Timestamp>().unwrap();
+        let saved = [
+            ("standing note one", None),
+            ("plan v1", Some("plan")),
+            ("standing note two", None),
+            ("plan v2", Some("plan")),
+            ("plan v3", Some("plan")),
+            ("standing note three", None),
+        ];
+        for (index, (text, key)) in saved.iter().enumerate() {
+            let AppendResult::Stored(_) = append_connection_memory_with_key(
+                &journal,
+                auth(),
+                text,
+                &format!("op-{index}"),
+                *key,
+                now,
+            )
+            .unwrap() else {
+                panic!("store {text}");
+            };
+        }
+        scan_journal(&journal, true).unwrap();
+
+        let codec = ReferenceCodec::new().unwrap();
+        let run = |args: RecallArgs| {
+            let result = recall(
+                &journal,
+                &codec,
+                "same-second-connection",
+                "same-second-source",
+                "same-second-credential",
+                args,
+                jiff::civil::date(2026, 9, 1),
+            );
+            assert!(result.complete, "{:?}", result.reason);
+            result
+                .notes
+                .iter()
+                .map(|note| String::from_utf8(note.bytes.clone()).unwrap())
+                .collect::<Vec<_>>()
+        };
+
+        assert_eq!(
+            run(RecallArgs::default()),
+            vec!["standing note three", "plan v3", "standing note two", "standing note one"]
+        );
+        assert_eq!(
+            run(RecallArgs {
+                key: Some("plan".into()),
+                include_superseded: true,
+                ..RecallArgs::default()
+            }),
+            vec!["plan v3", "plan v2", "plan v1"]
+        );
+    }
 }

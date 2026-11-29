@@ -1,6 +1,6 @@
 {
-  "description": "Count phrase for PDF documents.",
-  "context": "Count phrase for PDF documents.",
+  "description": "Count phrase for imported documents of any kind (PDF, Word, EPUB, OpenDocument and others).",
+  "context": "Count phrase for imported documents of any kind (PDF, Word, EPUB, OpenDocument and others).",
   "bundles": [
     "journal-cli"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "abc37d3f4ecd4a21d448b8f33352a5323006076de125eb33d675e708e88531c6",
+  "source_revision": "548f174cb881b8a60ec6434e9a0c8f2c88b80b5e50abbc390bcb28f7e983eda2",
   "max_length": 234,
   "risk": "routine",
   "auto_merge": true,

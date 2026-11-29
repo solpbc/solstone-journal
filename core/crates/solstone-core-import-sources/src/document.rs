@@ -1954,6 +1954,7 @@ pub fn install_and_publish_document(
                 "engine": item.engine,
                 "timestamp_source": item.timestamp_source,
                 "text_layer_pages": item.prepared.stats.text_layer_pages,
+                "recognized_pages": item.prepared.stats.recognized_pages,
                 "model_extracted_pages": item.prepared.stats.model_extracted_pages,
                 "unavailable_pages": item.prepared.stats.unavailable_pages,
                 "image_described_pages": item.prepared.stats.image_described_pages,
@@ -2909,6 +2910,7 @@ fn merge_warnings(first: &[String], second: &[String]) -> Vec<String> {
 #[derive(Clone, Default)]
 pub struct RenderStats {
     pub text_layer_pages: u64,
+    pub recognized_pages: u64,
     pub model_extracted_pages: u64,
     pub unavailable_pages: u64,
     pub unavailable_descriptions: u64,
@@ -2988,6 +2990,7 @@ impl DocumentTranscriptModel {
                 doc.push_imported(Copy::DocumentExtraction {
                     engine: engine.clone(),
                     text_layer: stats.text_layer_pages,
+                    recognized: Some(stats.recognized_pages),
                     model_extracted: stats.model_extracted_pages,
                     unavailable: stats.unavailable_pages,
                     pages: *page_count,
@@ -3307,7 +3310,7 @@ fn render_page(
         {
             let trimmed = text.trim();
             if !trimmed.is_empty() {
-                stats.text_layer_pages += 1;
+                stats.recognized_pages += 1;
                 return RenderedPage {
                     index: page.index,
                     body: RenderedPageBody::TextLayer {

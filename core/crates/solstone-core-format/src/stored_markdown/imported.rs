@@ -301,6 +301,10 @@ pub enum Copy<T = String> {
         #[serde(skip_serializing_if = "Option::is_none")]
         engine: Option<T>,
         text_layer: u64,
+        /// Pages read by local text recognition. Absent on transcripts written
+        /// before the journal counted them apart from text-layer pages.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        recognized: Option<u64>,
         model_extracted: u64,
         unavailable: u64,
         pages: usize,
@@ -397,6 +401,7 @@ impl<T> Copy<T> {
             Self::DocumentExtraction {
                 engine,
                 text_layer,
+                recognized,
                 model_extracted,
                 unavailable,
                 pages,
@@ -405,6 +410,7 @@ impl<T> Copy<T> {
             } => Copy::DocumentExtraction {
                 engine: map_opt(engine, &mut f)?,
                 text_layer: *text_layer,
+                recognized: *recognized,
                 model_extracted: *model_extracted,
                 unavailable: *unavailable,
                 pages: *pages,
@@ -503,6 +509,7 @@ impl Copy {
             Self::DocumentExtraction {
                 engine,
                 text_layer,
+                recognized,
                 model_extracted,
                 unavailable,
                 pages,
@@ -541,19 +548,38 @@ impl Copy {
                         ),
                     ],
                 );
-                strings(
-                    locale,
-                    "journal.window.stored.document.extraction",
-                    [
-                        ("engine", &engine_str),
-                        ("text_layer", &text_layer_str),
-                        ("model_extracted", &model_extracted_str),
-                        ("unavailable", &unavailable_str),
-                        ("pages", &pages_phrase),
-                        ("image_described", &image_described_str),
-                        ("model_calls", &calls_phrase),
-                    ],
-                )
+                match recognized {
+                    Some(recognized) => {
+                        let recognized_str = recognized.to_string();
+                        strings(
+                            locale,
+                            "journal.window.stored.document.extraction.recognized",
+                            [
+                                ("engine", &engine_str),
+                                ("text_layer", &text_layer_str),
+                                ("recognized", &recognized_str),
+                                ("model_extracted", &model_extracted_str),
+                                ("unavailable", &unavailable_str),
+                                ("pages", &pages_phrase),
+                                ("image_described", &image_described_str),
+                                ("model_calls", &calls_phrase),
+                            ],
+                        )
+                    }
+                    None => strings(
+                        locale,
+                        "journal.window.stored.document.extraction",
+                        [
+                            ("engine", &engine_str),
+                            ("text_layer", &text_layer_str),
+                            ("model_extracted", &model_extracted_str),
+                            ("unavailable", &unavailable_str),
+                            ("pages", &pages_phrase),
+                            ("image_described", &image_described_str),
+                            ("model_calls", &calls_phrase),
+                        ],
+                    ),
+                }
             }
             Self::DocumentWorkerWarnings => {
                 text(locale, "journal.window.stored.document.worker.warnings")

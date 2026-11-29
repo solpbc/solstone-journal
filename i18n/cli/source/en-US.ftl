@@ -13086,8 +13086,8 @@ journal.cli.importer.count.calendar.event = { $quantity ->
 }
 
 journal.cli.importer.count.pdf.document = { $quantity ->
-    [one] 1 PDF document
-   *[other] { $count } PDF documents
+    [one] 1 document
+   *[other] { $count } documents
 }
 
 journal.cli.importer.count.total.page = { $quantity ->
@@ -13259,7 +13259,7 @@ journal.cli.importer.list.desc.chatgpt = Import conversations from a ChatGPT exp
 
 journal.cli.importer.list.desc.gemini = Import conversations from a Google Takeout Gemini or Bard export
 
-journal.cli.importer.list.desc.document = Import PDF documents with worker-backed text and raster extraction
+journal.cli.importer.list.desc.document = Import documents with worker-backed text and raster extraction
 
 journal.cli.importer.list.desc.image = Import a single image and describe its contents with vision
 
@@ -13648,7 +13648,7 @@ journal.cli.importer.summary.ics.unexpandable.series = { $quantity ->
 
 journal.cli.importer.summary.ics.over.limit = ; { $count } not listed by the day they happen, past the { $limit } dates one import lists
 
-journal.cli.importer.preview.document.none = No PDF documents found
+journal.cli.importer.preview.document.none = No documents found
 
 journal.cli.importer.preview.document.counts = { $documents }, { $pages }
 
