@@ -1,0 +1,16 @@
+{
+  "description": "Tab on the experiences page (development builds with sharing) (tab.received).",
+  "context": "Journal window. Tab on the experiences page (development builds with sharing) (tab.received).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5c7dd9fa49e6b5bc9b6aac5271999f72826f615773a93dc3a0a400ff2a329de6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

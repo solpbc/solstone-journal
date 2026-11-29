@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet for an experience (sheet.custody.signed).",
+  "context": "Journal window. Share sheet for an experience (sheet.custody.signed).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "30d21b15151da1758c90003c46a9dc2b14b31d623fc675b99144d3a829ee5f8d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

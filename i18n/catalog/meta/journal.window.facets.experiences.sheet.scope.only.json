@@ -1,0 +1,21 @@
+{
+  "description": "Share sheet scope line above the share button (sheet.scope.only).",
+  "context": "Journal window. Share sheet scope line above the share button (sheet.scope.only).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1af10dca953c5fc25ec154995029f50fbe9d204ad008c853dcce636d45567886",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

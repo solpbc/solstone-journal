@@ -1,0 +1,16 @@
+{
+  "description": "People and groups tab (people.detail.placeholder).",
+  "context": "Journal window. People and groups tab (people.detail.placeholder).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "766e6f82e7d59773f7641ed7ac856447062e60929f39426ff3d95fc54b3771a2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

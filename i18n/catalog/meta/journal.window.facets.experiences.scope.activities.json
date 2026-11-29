@@ -1,0 +1,30 @@
+{
+  "description": "Share sheet scope line, one count (inserted into a list) (scope.activities).",
+  "context": "Journal window. Share sheet scope line, one count (inserted into a list) (scope.activities).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "cf3d8c79aba22041af97811a3399ecb0ec9c4aed1413949ffdad83dd43e1772f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

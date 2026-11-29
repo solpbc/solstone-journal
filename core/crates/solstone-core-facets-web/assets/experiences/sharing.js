@@ -1,0 +1,1775 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// The experiences sharing screens, in development builds only. The
+// experiences page calls these hooks when this script is present; a build
+// without it has none of these screens or the routes they call.
+//
+// Every call goes to the social endpoints. One that answers 501 with
+// {"built": false} isn't built yet in this build, and the screen it feeds
+// says so in one plain line instead of showing a control that can't work.
+
+(() => {
+  'use strict';
+
+  const API = '/app/experiences/api/social';
+  const ACTOR_HEADER = 'x-solstone-actor';
+  const ACTOR_OWNER = 'owner';
+  const TIERS = ['overview', 'moments', 'full'];
+
+  let app = null;
+  let root = null;
+  let panel = null;
+  let overlay = null;
+  let tabBar = null;
+
+  const S = {
+    tab: 'yours',
+    status: null, // { notBuilt } | { data }
+    links: null, // { notBuilt } | { data: [Link] }
+    shares: new Map(), // expKey -> { loading } | { notBuilt } | { data: [Share] }
+    received: null, // { notBuilt } | { data: { items, access_lost } }
+    recvSel: null,
+    peopleSel: null,
+    flow: null,
+    invites: new Map(), // link id -> Invite, kept from when the link was made
+    sheet: null,
+    confirm: null,
+    toast: null,
+    signinStarted: false,
+  };
+
+  // ── helpers ────────────────────────────────────────────────────────────
+
+  function t(suffix, args) {
+    return window.JournalI18n.render(`journal.window.facets.experiences.${suffix}`, args);
+  }
+
+  function te(suffix, args) {
+    return app.esc(t(suffix, args));
+  }
+
+  function count(n) {
+    return app.countArgs(n);
+  }
+
+  function list(items) {
+    if (items.length <= 1) return items.join('');
+    try {
+      return new Intl.ListFormat(window.JournalI18n.formatLocale, { type: 'conjunction' }).format(items);
+    } catch (_) {
+      return items.join(', ');
+    }
+  }
+
+  function expKeyOf(exp) {
+    return `${exp.anchor_day}/${exp.primary_facet}/${exp.id}`;
+  }
+
+  function refKey(ref, primaryFacet) {
+    const facet = (ref.facet && ref.facet.trim()) ? ref.facet : primaryFacet;
+    return `${ref.day}|${facet}|${ref.stream || ''}|${ref.id}`;
+  }
+
+  function sharesPath(exp, linkId) {
+    const base = `/experience/${encodeURIComponent(exp.anchor_day)}/${encodeURIComponent(exp.id)}/shares`;
+    const tail = linkId ? `/${encodeURIComponent(linkId)}` : '';
+    return `${base}${tail}?facet=${encodeURIComponent(exp.primary_facet)}`;
+  }
+
+  async function call(method, path, body) {
+    const opts = {
+      method,
+      headers: { [ACTOR_HEADER]: ACTOR_OWNER },
+      signal: app.ctx.signal,
+    };
+    if (body !== undefined) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    try {
+      const res = await fetch(`${API}${path}`, opts);
+      const data = await res.json().catch(() => null);
+      const notBuilt = res.status === 501 && data && data.built === false;
+      return { ok: res.ok, status: res.status, notBuilt, data };
+    } catch (_) {
+      // A page that has moved on hears nothing more from its calls.
+      if (!app || app.ctx.disposed) return window.SolStore.never();
+      return { ok: false, status: 0, notBuilt: false, data: null };
+    }
+  }
+
+  function timeOf(iso) {
+    const text = String(iso || '');
+    if (/(?:Z|[+-]\d{2}:\d{2})$/.test(text)) {
+      const at = new Date(text);
+      if (!Number.isNaN(at.getTime())) {
+        return at.toLocaleTimeString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+      }
+    }
+    return app.formatTimeRange(text, text);
+  }
+
+  function rangeOf(startedAt, endedAt) {
+    const zoned = /(?:Z|[+-]\d{2}:\d{2})$/;
+    if (zoned.test(String(startedAt || '')) || zoned.test(String(endedAt || ''))) {
+      const s = timeOf(startedAt);
+      const e = timeOf(endedAt);
+      if (s && e && s !== e) return `${s} - ${e}`;
+      return s || e || '';
+    }
+    return app.formatTimeRange(startedAt, endedAt);
+  }
+
+  function dayOf(iso) {
+    const at = new Date(String(iso || ''));
+    if (Number.isNaN(at.getTime())) return '';
+    const day = `${at.getFullYear()}${String(at.getMonth() + 1).padStart(2, '0')}${String(at.getDate()).padStart(2, '0')}`;
+    return app.formatDayHeading(day);
+  }
+
+  function dateOf(iso) {
+    const at = new Date(String(iso || ''));
+    if (Number.isNaN(at.getTime())) return String(iso || '');
+    return at.toLocaleDateString(window.JournalI18n.formatLocale, { month: 'long', day: 'numeric' }).toLowerCase();
+  }
+
+  // A segment key `HHMMSS_LEN`: when it started and ended, as clock times.
+  function segmentBounds(key) {
+    const m = /^(\d{2})(\d{2})(\d{2})_(\d+)/.exec(String(key || ''));
+    if (!m) return null;
+    const start = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+    const end = start + Number(m[4]);
+    const hm = (secs) => {
+      const s = secs % 86400;
+      return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    };
+    return { start: hm(start), end: hm(end) };
+  }
+
+  function segmentRange(key) {
+    const b = segmentBounds(key);
+    return b ? app.formatTimeRange(`T${b.start}`, `T${b.end}`) : app.formatSegmentTime(key);
+  }
+
+  function isoDay(day) {
+    return /^\d{8}$/.test(String(day || '')) ? `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}` : '';
+  }
+
+  function initial(name) {
+    return app.esc(String(name || '?').trim().charAt(0).toUpperCase() || '?');
+  }
+
+  function avatar(name, cls) {
+    return `<span class="exp-share-av${cls ? ` ${cls}` : ''}" aria-hidden="true">${initial(name)}</span>`;
+  }
+
+  const ICONS = {
+    up_to_date: '<path d="m5 12 5 5L20 7"/>',
+    updating: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/>',
+    waiting: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    signin: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><circle cx="12" cy="16.5" r=".6"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    share: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/>',
+  };
+
+  function icon(name) {
+    return `<svg class="exp-share-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
+  }
+
+  function linkById(id) {
+    const links = S.links && S.links.data;
+    return Array.isArray(links) ? links.find((l) => l.id === id) || null : null;
+  }
+
+  function linkName(id) {
+    const l = linkById(id);
+    return l ? (l.name || l.handle || id) : id;
+  }
+
+  function linkedPerson(name) {
+    const links = S.links && S.links.data;
+    if (!Array.isArray(links) || !name) return false;
+    const wanted = String(name).trim().toLowerCase();
+    return links.some((l) => (l.members || []).some((m) => String(m.name || '').trim().toLowerCase() === wanted && m.handle));
+  }
+
+  // ── loading ────────────────────────────────────────────────────────────
+
+  // What a failed change says: the server's own sentence when its answer
+  // carries one, so a partial or uncertain change is told as it is; the
+  // plain can't-reach line only when no answer came back.
+  function serverSentence(r) {
+    const said = r && r.data && typeof r.data.error === 'string' ? r.data.error.trim() : '';
+    return said || null;
+  }
+
+  function failText(r, fallback) {
+    return serverSentence(r) || fallback || t('social.error');
+  }
+
+  function settle(result) {
+    if (result.notBuilt) return { notBuilt: true };
+    if (!result.ok) return { failed: true };
+    return { data: result.data };
+  }
+
+  async function loadStatus(force) {
+    if (S.status && !force) return S.status;
+    S.status = settle(await call('GET', '/status'));
+    return S.status;
+  }
+
+  async function loadLinks(force) {
+    if (S.links && !force && !S.links.failed) return S.links;
+    const r = settle(await call('GET', '/links'));
+    S.links = r.data ? { data: Array.isArray(r.data.links) ? r.data.links : [] } : r;
+    return S.links;
+  }
+
+  async function loadShares(exp, force) {
+    const key = expKeyOf(exp);
+    const known = S.shares.get(key);
+    if (known && !force && !known.failed) return known;
+    S.shares.set(key, { loading: true });
+    const r = settle(await call('GET', sharesPath(exp)));
+    const entry = r.data ? { data: Array.isArray(r.data.shares) ? r.data.shares : [] } : r;
+    S.shares.set(key, entry);
+    return entry;
+  }
+
+  async function loadReceived() {
+    const r = settle(await call('GET', '/received?limit=30'));
+    S.received = r.data
+      ? { data: { items: Array.isArray(r.data.items) ? r.data.items : [], access_lost: Array.isArray(r.data.access_lost) ? r.data.access_lost : [] } }
+      : r;
+    return S.received;
+  }
+
+  // ── the detail pane: share action and shared-with block ────────────────
+
+  function detailActionsHtml(exp) {
+    if (!exp || exp.hidden) return '';
+    return `<button type="button" class="exp-btn exp-btn--sm exp-btn--primary exp-share-target" data-share-open>${icon('share')}${te('action.share')}</button>`;
+  }
+
+  function stateRowHtml(share) {
+    const state = ['up_to_date', 'updating', 'waiting', 'signin'].includes(share.state) ? share.state : 'up_to_date';
+    const label = { up_to_date: 'shared.state.ok', updating: 'shared.state.updating', waiting: 'shared.state.waiting', signin: 'shared.state.signin' }[state];
+    const name = linkName(share.link_id);
+    let body = '';
+    if (state === 'updating') body = t('shared.state.updating.body', [['name', name]]);
+    else if (state === 'waiting') body = t('shared.state.waiting.body');
+    else if (state === 'signin') body = t('shared.state.signin.body');
+    const tier = TIERS.includes(share.tier) ? share.tier : 'overview';
+    const leftOut = Number(share.left_out) || 0;
+    const meta = [t(`shared.tier.${tier}`)];
+    if (leftOut) meta.push(t('shared.left.out', count(leftOut)));
+    return `<li class="exp-share-srow exp-share-srow--${state}">`
+      + avatar(name)
+      + `<div class="exp-share-srow-main">`
+      + `<button type="button" class="exp-link-btn exp-share-srow-name" data-share-goto-link="${app.esc(share.link_id)}">${app.esc(name)}</button>`
+      + `<span class="exp-share-muted">${app.esc(meta.join(' · '))}</span>`
+      + `<span class="exp-share-srow-state">${icon(state)}<span>${te(label)}</span></span>`
+      + (body ? `<p class="exp-share-srow-body">${app.esc(body)}</p>` : '')
+      + (state === 'signin' ? `<div><button type="button" class="exp-btn exp-btn--sm exp-btn--primary" data-share-signin>${te('people.account.signin')}</button></div>` : '')
+      + `</div>`
+      + `<div class="exp-share-srow-actions">`
+      + `<button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-change="${app.esc(share.link_id)}">${te('shared.action.change')}</button>`
+      + `<button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-unshare="${app.esc(share.link_id)}">${te('shared.action.unshare')}</button>`
+      + `</div></li>`;
+  }
+
+  function detailSharedHtml(exp) {
+    if (!exp) return '';
+    const key = expKeyOf(exp);
+    const entry = S.shares.get(key);
+    if (!entry) {
+      Promise.all([loadShares(exp), loadLinks()]).then(() => {
+        const current = app && app.detail();
+        if (current && expKeyOf(current) === key) app.renderDetail();
+      });
+      return '';
+    }
+    if (entry.failed) return `<p class="exp-error" role="alert">${te('load.error')}</p>`;
+    if (!entry.data || !entry.data.length) return '';
+    return `<section class="exp-section exp-share-shared" aria-labelledby="exp-share-shared-h">`
+      + `<h3 class="exp-section-heading" id="exp-share-shared-h">${te('shared.heading')}</h3>`
+      + `<ul class="exp-share-srows">${entry.data.map(stateRowHtml).join('')}</ul>`
+      + `<div><button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-open>${te('shared.action.another')}</button></div>`
+      + `</section>`;
+  }
+
+  // ── the share sheet ────────────────────────────────────────────────────
+
+  function emptyMask() {
+    return { people: new Set(), places: new Set(), moments: new Set(), media: new Set(), activities: new Set() };
+  }
+
+  function maskFromShare(share, exp) {
+    const mask = emptyMask();
+    const m = share && share.mask ? share.mask : {};
+    (m.people || []).forEach((v) => mask.people.add(v));
+    (m.places || []).forEach((v) => mask.places.add(v));
+    (m.moments || []).forEach((v) => mask.moments.add(v));
+    (m.media || []).forEach((v) => mask.media.add(v));
+    (m.activities || []).forEach((ref) => mask.activities.add(refKey(ref, exp.primary_facet)));
+    return mask;
+  }
+
+  function maskForWire(sheet) {
+    const exp = sheet.exp;
+    const acts = liveActivities(exp);
+    return {
+      people: [...sheet.mask.people],
+      places: [...sheet.mask.places],
+      moments: [...sheet.mask.moments],
+      media: [...sheet.mask.media],
+      activities: acts.filter((a) => sheet.mask.activities.has(refKey(a.ref, exp.primary_facet))).map((a) => a.ref),
+      activity_text: [],
+      segment_text: [],
+    };
+  }
+
+  function leftOutCount(mask) {
+    return mask.people.size + mask.places.size + mask.moments.size + mask.media.size + mask.activities.size;
+  }
+
+  function liveActivities(exp) {
+    return (exp.hydrated?.activities || []).filter((a) => a && !a.missing && !a.hidden);
+  }
+
+  function sharesFor(exp) {
+    const entry = S.shares.get(expKeyOf(exp));
+    return entry && Array.isArray(entry.data) ? entry.data : [];
+  }
+
+  async function openSheet(linkId, opener) {
+    const exp = app.detail();
+    if (!exp) return;
+    const existing = linkId ? sharesFor(exp).find((s) => s.link_id === linkId) : null;
+    S.sheet = {
+      exp,
+      link: linkId || null,
+      editing: Boolean(existing),
+      tier: existing && TIERS.includes(existing.tier) ? existing.tier : 'moments',
+      mask: existing ? maskFromShare(existing, exp) : emptyMask(),
+      actOpen: new Set(),
+      pane: 'choose',
+      error: null,
+      validation: false,
+      sending: false,
+      previews: {},
+      opener: opener || null,
+      loading: true,
+    };
+    renderOverlay();
+    await Promise.all([loadStatus(), loadLinks(), loadShares(exp)]);
+    if (!S.sheet || S.sheet.exp !== exp) return;
+    S.sheet.loading = false;
+    renderOverlay(true);
+    loadPreview(S.sheet.tier);
+  }
+
+  async function loadPreview(tier) {
+    const sheet = S.sheet;
+    if (!sheet || sheet.previews[tier]) return;
+    sheet.previews[tier] = { loading: true };
+    const exp = sheet.exp;
+    const url = `/app/activities/api/day/${encodeURIComponent(exp.anchor_day)}/experience/${encodeURIComponent(exp.id)}/share-preview?facet=${encodeURIComponent(exp.primary_facet)}&tier=${encodeURIComponent(tier)}`;
+    let entry;
+    try {
+      const data = await app.readJson(url, { fresh: true });
+      entry = { data: data && data.preview ? data.preview : null };
+    } catch (_) {
+      entry = { failed: true };
+    }
+    if (S.sheet !== sheet) return;
+    sheet.previews[tier] = entry;
+    renderOverlay();
+  }
+
+  function closeSheet() {
+    const opener = S.sheet && S.sheet.opener;
+    S.sheet = null;
+    renderOverlay();
+    if (opener && opener.isConnected) opener.focus();
+    else root?.querySelector('[data-share-open]')?.focus();
+  }
+
+  // What the recipient gets: the share preview for the tier, with this
+  // sheet's leave-outs applied, and activities as headings and times only.
+  function maskedRecord(sheet) {
+    const entry = sheet.previews[sheet.tier];
+    const preview = entry && entry.data;
+    if (!preview) return null;
+    const exp = sheet.exp;
+    const leftOutNames = new Set((exp.hydrated?.people || [])
+      .filter((p) => sheet.mask.people.has(p.entity_id))
+      .map((p) => p.name));
+    const record = {
+      title: preview.title,
+      summary: preview.summary,
+      started_at: preview.started_at,
+      ended_at: preview.ended_at,
+    };
+    const people = (preview.people || []).filter((name) => !leftOutNames.has(name));
+    if (people.length) record.people = people;
+    const places = (preview.locations || []).filter((name) => !sheet.mask.places.has(name));
+    if (places.length) record.locations = places;
+    const mediaByRef = new Map((preview.media || []).map((m) => [m.media_ref, m]));
+    const keptActs = new Set();
+    if (Array.isArray(preview.activities)) {
+      preview.activities.forEach((a) => {
+        if (!sheet.mask.activities.has(refKey(a.ref, exp.primary_facet))) keptActs.add(refKey(a.ref, exp.primary_facet));
+      });
+    }
+    if (Array.isArray(preview.moments)) {
+      const moments = preview.moments
+        .filter((m) => !sheet.mask.moments.has(m.id))
+        .map((m) => {
+          const out = { started_at: m.started_at, ended_at: m.ended_at, summary: m.summary };
+          const photos = (m.media_refs || [])
+            .filter((ref) => !sheet.mask.media.has(ref) && mediaByRef.has(ref))
+            .map((ref) => ({ ref, alt: mediaByRef.get(ref).caption || '' }));
+          if (photos.length) out.photos = photos;
+          return out;
+        });
+      if (moments.length) record.moments = moments;
+    }
+    if (Array.isArray(preview.activities)) {
+      const acts = preview.activities
+        .filter((a) => keptActs.has(refKey(a.ref, exp.primary_facet)))
+        .map((a) => ({
+          title: a.title,
+          started_at: a.started_at,
+          ended_at: a.ended_at,
+          segments: (a.segment_evidence || []).map((ev) => {
+            const b = segmentBounds(ev.segment);
+            const day = isoDay(ev.day);
+            return b && day ? { started_at: `${day}T${b.start}`, ended_at: `${day}T${b.end}` } : { segment: ev.segment };
+          }),
+        }));
+      if (acts.length) record.activities = acts;
+    }
+    return { record, mediaByRef };
+  }
+
+  function wireRecord(record) {
+    const copy = JSON.parse(JSON.stringify(record));
+    (copy.moments || []).forEach((m) => {
+      if (m.photos) m.photos = m.photos.map((p) => ({ alt: p.alt }));
+    });
+    return copy;
+  }
+
+  function namedIn(sheet, words) {
+    const exp = sheet.exp;
+    const patterns = words.filter(Boolean).map((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'iu'));
+    const has = (text) => Boolean(text) && patterns.some((p) => p.test(text));
+    const where = [];
+    let inActivity = false;
+    if (has(exp.title)) where.push(t('where.title'));
+    if (has(exp.summary)) where.push(t('where.summary'));
+    if (sheet.tier !== 'overview' && (exp.moments || []).some((m) => !sheet.mask.moments.has(m.id) && has(m.summary))) where.push(t('where.moment'));
+    if (sheet.tier === 'full' && liveActivities(exp).some((a) => !sheet.mask.activities.has(refKey(a.ref, exp.primary_facet)) && has(a.title))) {
+      where.push(t('where.activity'));
+      inActivity = true;
+    }
+    return { where, inActivity };
+  }
+
+  function namedNoteHtml(sheet, label, words) {
+    const { where, inActivity } = namedIn(sheet, words);
+    if (!where.length) return '';
+    const sentences = [t('sheet.named', [['first', label], ['where', list(where)]])];
+    if (where.length > (inActivity ? 1 : 0)) sentences.push(t('sheet.named.fix.words'));
+    if (inActivity) sentences.push(t('sheet.named.fix.activity'));
+    return `<span class="exp-share-warn">${icon('signin')}<span>${app.esc(sentences.join(' '))}</span></span>`;
+  }
+
+  function checkRow(group, value, labelHtml, noteHtml, kept, extraCls) {
+    return `<label class="exp-share-inc${kept ? '' : ' exp-share-inc--out'}${extraCls ? ` ${extraCls}` : ''}">`
+      + `<input type="checkbox" data-share-mask="${group}" value="${app.esc(value)}"${kept ? ' checked' : ''}>`
+      + `<span class="exp-share-inc-main"><span>${labelHtml}</span>${noteHtml ? `<span class="exp-share-inc-note">${noteHtml}</span>` : ''}</span>`
+      + `</label>`;
+  }
+
+  function sheetActivityHtml(sheet, act, who) {
+    const exp = sheet.exp;
+    const key = refKey(act.ref, exp.primary_facet);
+    const kept = !sheet.mask.activities.has(key);
+    const open = sheet.actOpen.has(key);
+    const time = app.formatTimeRange(act.started_at, act.ended_at);
+    const source = app.formatStream(act.stream || act.ref?.stream);
+    const title = act.title || act.description || act.activity || '';
+    const segs = Array.isArray(act.segment_evidence) ? act.segment_evidence : [];
+    const href = `/app/activities/${encodeURIComponent(act.ref?.day || exp.anchor_day)}?facet=${encodeURIComponent(act.facet || exp.primary_facet)}#${encodeURIComponent(act.facet || exp.primary_facet)}/${encodeURIComponent(act.ref?.id || '')}`;
+    let html = `<div class="exp-share-act${kept ? '' : ' exp-share-inc--out'}">`
+      + `<label class="exp-share-act-head"><input type="checkbox" data-share-mask="activities" value="${app.esc(key)}"${kept ? ' checked' : ''}>`
+      + `<span class="exp-share-inc-main"><span class="exp-share-act-title">${app.esc(title)}</span><span class="exp-share-muted">${app.esc([time, source].filter(Boolean).join(' · '))}</span></span></label>`;
+    if (kept) {
+      const panelId = `exp-share-act-${encodeURIComponent(key).replace(/%/g, '_')}`;
+      html += `<div class="exp-share-act-links">`
+        + `<button type="button" class="exp-link-btn" data-share-act-toggle="${app.esc(key)}" aria-expanded="${open}" aria-controls="${panelId}" data-share-focus="act-${app.esc(key)}">${te(open ? 'sheet.act.hide' : 'sheet.act.show')}</button>`
+        + `<a class="exp-inline-link exp-share-target" href="${app.esc(href)}" target="_blank" rel="noreferrer">${te('action.open.in.activities')}</a>`
+        + `</div>`;
+      if (open) {
+        const goes = [
+          t('sheet.act.goes.heading', [['title', title]]),
+          t('sheet.act.goes.times', [['time', time]]),
+          t('sheet.act.goes.parts', count(segs.length)),
+        ];
+        // Only show what stays when there is something beyond the heading to show.
+        const stays = (act.description && act.description !== title ? `<p class="exp-share-stays">${app.esc(act.description)}</p>` : '')
+          + segs.filter((ev) => ev.summary).map((ev) => `<p class="exp-share-stays"><span class="exp-share-muted">${app.esc(segmentRange(ev.segment))}</span> ${app.esc(ev.summary)}</p>`).join('');
+        html += `<div class="exp-share-act-split${stays ? '' : ' exp-share-act-split--one'}" id="${panelId}">`
+          + `<div class="exp-share-act-goes"><span class="exp-share-inc-h">${app.esc(t('sheet.act.goes', [['name', who]]))}</span><ul>${goes.map((g) => `<li>${app.esc(g)}</li>`).join('')}</ul></div>`
+          + (stays ? `<div class="exp-share-act-stays"><span class="exp-share-inc-h">${te('sheet.act.stays')}</span>${stays}</div>` : '')
+          + `</div>`;
+      }
+    }
+    return `${html}</div>`;
+  }
+
+  function sheetWithHtml(sheet) {
+    const links = S.links;
+    if (!links || (!links.data && !links.notBuilt && !links.failed)) {
+      return `<p class="exp-share-muted">${te('loading')}</p>`;
+    }
+    if (links.notBuilt) return `<p class="exp-share-note">${te('sheet.with.unbuilt')}</p>`;
+    if (links.failed) return `<p class="exp-error" role="alert">${te('load.error')}</p>`;
+    if (!links.data.length) {
+      return `<p class="exp-share-muted">${te('sheet.with.empty')}</p>`
+        + `<div><button type="button" class="exp-btn" data-share-flow="person" data-share-return="1">${te('sheet.with.link')}</button></div>`;
+    }
+    const shared = sharesFor(sheet.exp);
+    return `<div class="exp-share-picks">${links.data.map((l) => {
+      const already = shared.some((s) => s.link_id === l.id) && !(sheet.editing && sheet.link === l.id);
+      const isGroup = l.kind === 'group';
+      const meta = [isGroup ? t('sheet.group.members', count((l.members || []).length + 1)) : (l.handle || '')];
+      if (already) meta.push(t('sheet.with.already'));
+      return `<label class="exp-share-pick${sheet.link === l.id ? ' exp-share-pick--on' : ''}${already ? ' exp-share-pick--dis' : ''}">`
+        + `<input type="radio" name="exp-share-with" value="${app.esc(l.id)}" data-share-pick${sheet.link === l.id ? ' checked' : ''}${already ? ' disabled' : ''}>`
+        + avatar(l.name || l.handle)
+        + `<span class="exp-share-pick-main"><span class="exp-share-pick-name">${app.esc(l.name || l.handle || '')}</span><span class="exp-share-muted">${app.esc(meta.filter(Boolean).join(' · '))}</span></span>`
+        + `</label>`;
+    }).join('')}</div>`;
+  }
+
+  function sheetControlsHtml(sheet, who) {
+    const exp = sheet.exp;
+    const tierOpt = (id) => {
+      const help = id === 'full' ? 'sheet.tier.full.help.times' : `sheet.tier.${id}.help`;
+      return `<label class="exp-share-tier${sheet.tier === id ? ' exp-share-tier--on' : ''}">`
+        + `<input type="radio" name="exp-share-tier" value="${id}" data-share-tier${sheet.tier === id ? ' checked' : ''}>`
+        + `<span class="exp-share-inc-main"><span class="exp-share-tier-name">${te(`sheet.tier.${id}`)}</span><span class="exp-share-muted">${te(help)}</span></span></label>`;
+    };
+    const groups = [];
+    const people = exp.hydrated?.people || [];
+    if (people.length) {
+      groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.people')}</span>${people.map((p) => {
+        const kept = !sheet.mask.people.has(p.entity_id);
+        const first = String(p.name || '').split(/\s+/)[0];
+        let note = '';
+        if (!kept) note = namedNoteHtml(sheet, first, [p.name, first]);
+        else if (linkedPerson(p.name)) note = te('sheet.person.linked');
+        return checkRow('people', p.entity_id, app.esc(p.name), note, kept);
+      }).join('')}</div>`);
+    }
+    const places = Array.isArray(exp.locations) ? exp.locations.filter(Boolean) : [];
+    if (places.length) {
+      groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.places')}</span>${places.map((name) => {
+        const kept = !sheet.mask.places.has(name);
+        const note = kept ? te('sheet.place.help') : (namedNoteHtml(sheet, name, [name]) || te('sheet.place.help'));
+        return checkRow('places', name, app.esc(name), note, kept);
+      }).join('')}</div>`);
+    }
+    if (sheet.tier !== 'overview') {
+      const moments = Array.isArray(exp.moments) ? exp.moments : [];
+      if (moments.length) {
+        groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.moments')}</span>${moments.map((m) => {
+          const time = app.formatTimeRange(m.started_at, m.ended_at);
+          const label = `${time ? `<span class="exp-share-muted">${app.esc(time)}</span> ` : ''}${app.esc(m.summary || '')}`;
+          return checkRow('moments', m.id, label, '', !sheet.mask.moments.has(m.id));
+        }).join('')}</div>`);
+      }
+      const mediaByRef = new Map((exp.hydrated?.media || []).filter((m) => m && m.live && m.image_url).map((m) => [m.media_ref, m]));
+      const photos = [];
+      moments.filter((m) => !sheet.mask.moments.has(m.id)).forEach((m) => {
+        (m.media_refs || []).forEach((ref) => {
+          if (mediaByRef.has(ref) && !photos.includes(ref)) photos.push(ref);
+        });
+      });
+      if (photos.length) {
+        groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.photos')}</span><div class="exp-share-photos">${photos.map((ref) => {
+          const m = mediaByRef.get(ref);
+          const kept = !sheet.mask.media.has(ref);
+          const alt = m.caption || t('media.photo.alt');
+          return `<label class="exp-share-photo${kept ? '' : ' exp-share-inc--out'}"><input type="checkbox" data-share-mask="media" value="${app.esc(ref)}"${kept ? ' checked' : ''} aria-label="${app.esc(alt)}"><img src="${app.esc(m.image_url)}" alt="" loading="lazy"></label>`;
+        }).join('')}</div><p class="exp-share-muted">${te('sheet.photo.help')}</p></div>`);
+      }
+    }
+    if (sheet.tier === 'full') {
+      const acts = liveActivities(exp);
+      if (acts.length) {
+        groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.activities')}</span>${acts.map((a) => sheetActivityHtml(sheet, a, who || t('sheet.them'))).join('')}</div>`);
+      }
+    }
+    return `<fieldset class="exp-share-fs"><legend>${te('sheet.with')}</legend>${sheetWithHtml(sheet)}`
+      + (sheet.validation ? `<p class="exp-error" role="alert">${te('sheet.validation.pick')}</p>` : '')
+      + `</fieldset>`
+      + `<fieldset class="exp-share-fs"><legend>${te('sheet.tier')}</legend>${TIERS.map(tierOpt).join('')}</fieldset>`
+      + `<fieldset class="exp-share-fs"><legend>${te('sheet.whats.in')}</legend><p class="exp-share-muted">${te('sheet.whats.in.help')}</p>${groups.join('')}`
+      + `<p class="exp-share-muted" data-share-markup="edit-words"></p></fieldset>`;
+  }
+
+  function recipientCardHtml(sheet, masked) {
+    if (!masked) {
+      const entry = sheet.previews[sheet.tier];
+      if (entry && entry.failed) return `<p class="exp-error" role="alert">${te('load.error')}</p>`;
+      return `<p class="exp-share-muted">${te('loading')}</p>`;
+    }
+    const { record, mediaByRef } = masked;
+    const exp = sheet.exp;
+    const firsts = (record.people || []).map((n) => String(n).split(/\s+/)[0]);
+    const meta = [app.formatDayHeading(exp.anchor_day), app.formatTimeRange(record.started_at, record.ended_at)];
+    if (firsts.length) meta.push(t('preview.with', [['names', firsts.join(', ')]]));
+    if (record.locations) meta.push(record.locations.join(', '));
+    let html = `<div class="exp-share-rcard">`
+      + `<h4 class="exp-share-rcard-title">${app.esc(record.title || '')}</h4>`
+      + `<p class="exp-share-muted">${app.esc(meta.filter(Boolean).join(' · '))}</p>`
+      + (record.summary ? `<p class="exp-share-rcard-sum">${app.esc(record.summary)}</p>` : '');
+    if (record.moments) {
+      html += `<ol class="exp-share-rcard-moments">${record.moments.map((m) => `<li><p>${app.esc(m.summary || '')}</p>${(m.photos || []).length
+        ? `<div class="exp-share-photos">${m.photos.map((p) => {
+          const media = mediaByRef.get(p.ref);
+          return media && media.image_url ? `<img class="exp-share-rcard-photo" src="${app.esc(media.image_url)}" alt="${app.esc(p.alt || t('media.photo.alt'))}" loading="lazy">` : '';
+        }).join('')}</div>`
+        : ''}</li>`).join('')}</ol>`;
+    }
+    if (record.activities) {
+      html += `<div class="exp-share-rcard-acts"><span class="exp-share-inc-h">${te('preview.made.from')}</span><ul>${record.activities.map((a) => `<li><details class="exp-share-disclosure"><summary>${app.esc(a.title || '')} <span class="exp-share-muted">· ${app.esc([app.formatTimeRange(a.started_at, a.ended_at), t('preview.parts', count(a.segments.length))].filter(Boolean).join(' · '))}</span></summary>`
+        + `<ol class="exp-share-rparts">${a.segments.map((s) => `<li class="exp-share-muted">${app.esc(s.started_at ? app.formatTimeRange(s.started_at, s.ended_at) : app.formatSegmentTime(s.segment))}</li>`).join('')}</ol></details></li>`).join('')}</ul></div>`;
+    }
+    return `${html}</div>`;
+  }
+
+  function scopeLineHtml(sheet, masked, who) {
+    if (!masked) return '';
+    const r = masked.record;
+    const parts = [];
+    if (r.people) parts.push(t('scope.people', count(r.people.length)));
+    if (r.locations) parts.push(t('scope.places', count(r.locations.length)));
+    if (r.moments) parts.push(t('scope.moments', count(r.moments.length)));
+    const photos = (r.moments || []).reduce((n, m) => n + (m.photos || []).length, 0);
+    if (photos) parts.push(t('scope.photos', count(photos)));
+    if (r.activities) parts.push(t('scope.activities', count(r.activities.length)));
+    const sentences = [parts.length
+      ? t('sheet.scope', [['name', who], ['parts', list(parts)]])
+      : t('sheet.scope.only', [['name', who]])];
+    const leftOut = leftOutCount(sheet.mask);
+    if (leftOut) sentences.push(t('sheet.scope.left', count(leftOut)));
+    return `<p class="exp-share-scope">${app.esc(sentences.join(' '))}</p>`;
+  }
+
+  function sheetHtml() {
+    const sheet = S.sheet;
+    const head = `<header class="exp-share-sheet-head"><h2 id="exp-share-sheet-h">${te('sheet.title')}</h2>`
+      + `<button type="button" class="exp-btn exp-btn--icon exp-share-target" data-share-close aria-label="${app.esc(t('action.cancel'))}" data-share-focus="close">${icon('close')}</button></header>`;
+    const frame = (body, foot) => `<div class="exp-share-scrim" data-share-close></div>`
+      + `<div class="exp-share-sheet" role="dialog" aria-modal="true" aria-labelledby="exp-share-sheet-h" tabindex="-1" data-share-dialog>`
+      + `${head}<div class="exp-share-sheet-body" data-share-scroll>${body}</div>${foot || ''}</div>`;
+    if (sheet.loading) return frame(`<p class="exp-share-muted">${te('loading')}</p>`);
+    const status = S.status && S.status.data;
+    if (status && status.signed_in === false) {
+      return frame(`<div class="exp-share-signin"><h3>${te('sheet.signin.heading')}</h3><p>${te('sheet.signin.body')}</p>`
+        + `<button type="button" class="exp-btn exp-btn--primary" data-share-signin data-share-focus="signin">${te('sheet.signin.action')}</button></div>`);
+    }
+    const l = sheet.link ? linkById(sheet.link) : null;
+    const who = l ? (l.name || l.handle) : null;
+    const whoOr = who || t('sheet.them');
+    const masked = maskedRecord(sheet);
+    const preview = `<aside class="exp-share-preview" aria-labelledby="exp-share-preview-h">`
+      + `<h3 class="exp-share-preview-h" id="exp-share-preview-h">${who ? app.esc(t('sheet.preview', [['name', who]])) : te('sheet.preview.none')}</h3>`
+      + `<p class="exp-share-muted">${app.esc(t('sheet.preview.help', [['name', whoOr]]))}</p>`
+      + recipientCardHtml(sheet, masked)
+      + (masked ? `<details class="exp-share-raw exp-share-disclosure"><summary>${te('sheet.preview.record')}</summary><pre>${app.esc(JSON.stringify(wireRecord(masked.record), null, 2))}</pre></details>` : '')
+      + `<div class="exp-share-custody"><p>${te('sheet.custody')}</p><details class="exp-share-disclosure"><summary>${te('sheet.custody.more')}</summary>`
+      + `<p>${te('sheet.custody.hosts')}</p><p>${te('sheet.custody.signed')}</p><p>${te('sheet.custody.unshare')}</p></details></div>`
+      + `</aside>`;
+    const pane = sheet.pane === 'preview' ? 'preview' : 'choose';
+    const body = `<div class="exp-share-pane-switch" role="tablist" aria-label="${app.esc(t('sheet.title'))}">`
+      + `<button type="button" role="tab" class="exp-share-pane-tab" aria-selected="${pane === 'choose'}" data-share-pane="choose" data-share-focus="pane-choose">${te('sheet.pane.choose')}</button>`
+      + `<button type="button" role="tab" class="exp-share-pane-tab" aria-selected="${pane === 'preview'}" data-share-pane="preview" data-share-focus="pane-preview">${te('sheet.pane.preview')}</button></div>`
+      + `<div class="exp-share-cols exp-share-cols--${pane}"><form class="exp-share-controls" data-share-form novalidate>${sheetControlsHtml(sheet, who)}</form>${preview}</div>`;
+    const submit = sheet.error
+      ? t('sheet.action.retry')
+      : (who ? t(sheet.editing ? 'sheet.submit.update' : 'sheet.submit', [['name', who]]) : t('sheet.submit.none'));
+    const foot = `<footer class="exp-share-sheet-foot">`
+      + (who ? scopeLineHtml(sheet, masked, who) : '')
+      + (sheet.error ? `<p class="exp-error" role="alert">${app.esc(sheet.error)}</p>` : '')
+      + `<div class="exp-share-row-actions"><button type="button" class="exp-btn exp-btn--primary" data-share-send data-share-focus="send"${sheet.sending ? ' disabled' : ''}>${app.esc(submit)}</button>`
+      + `<button type="button" class="exp-btn" data-share-close>${te('action.cancel')}</button></div></footer>`;
+    return frame(body, foot);
+  }
+
+  async function sendShare() {
+    const sheet = S.sheet;
+    if (!sheet || sheet.sending) return;
+    if (!sheet.link) {
+      sheet.validation = true;
+      renderOverlay();
+      return;
+    }
+    sheet.sending = true;
+    sheet.error = null;
+    renderOverlay();
+    const r = await call('PUT', sharesPath(sheet.exp, sheet.link), { tier: sheet.tier, mask: maskForWire(sheet) });
+    if (S.sheet !== sheet) return;
+    sheet.sending = false;
+    if (!r.ok) {
+      sheet.error = r.notBuilt ? t('sheet.error.send') : failText(r, t('sheet.error.send'));
+      renderOverlay();
+      return;
+    }
+    const name = linkName(sheet.link);
+    const key = expKeyOf(sheet.exp);
+    const entry = S.shares.get(key);
+    const share = r.data && r.data.share;
+    if (share && entry && Array.isArray(entry.data)) {
+      const at = entry.data.findIndex((s) => s.link_id === share.link_id);
+      if (at >= 0) entry.data[at] = share;
+      else entry.data.push(share);
+    } else {
+      S.shares.delete(key);
+    }
+    showToast(t(sheet.editing ? 'receipt.saved' : 'receipt.shared', [['name', name]]));
+    S.sheet = null;
+    renderOverlay();
+    app.renderDetail();
+  }
+
+  // ── unshare and other confirms ─────────────────────────────────────────
+
+  function confirmHtml() {
+    const c = S.confirm;
+    const name = c.name;
+    let title = '';
+    let body = '';
+    let confirm = '';
+    let keep = t('action.cancel');
+    if (c.kind === 'unshare') {
+      title = t('unshare.title', [['name', name]]);
+      body = t('unshare.body');
+      confirm = t('unshare.confirm');
+      keep = t('unshare.keep');
+    } else if (c.kind === 'member') {
+      title = t('member.remove.title', [['name', name], ['group', c.group]]);
+      body = t('member.remove.body');
+      confirm = t('member.remove');
+    }
+    return `<div class="exp-share-scrim"></div>`
+      + `<div class="exp-share-dialog" role="alertdialog" aria-modal="true" aria-labelledby="exp-share-cf-h" aria-describedby="exp-share-cf-b" tabindex="-1" data-share-dialog>`
+      + `<h2 id="exp-share-cf-h">${app.esc(title)}</h2><p id="exp-share-cf-b">${app.esc(body)}</p>`
+      + (c.error ? `<p class="exp-error" role="alert">${app.esc(c.error)}</p>` : '')
+      + `<div class="exp-share-row-actions"><button type="button" class="exp-btn exp-share-danger" data-share-confirm data-share-focus="confirm">${app.esc(confirm)}</button>`
+      + `<button type="button" class="exp-btn" data-share-confirm-cancel data-share-focus="keep">${app.esc(keep)}</button></div></div>`;
+  }
+
+  async function runConfirm() {
+    const c = S.confirm;
+    if (!c || c.busy) return;
+    c.busy = true;
+    let r;
+    if (c.kind === 'unshare') r = await call('DELETE', sharesPath(c.exp, c.linkId));
+    else r = await call('DELETE', `/links/${encodeURIComponent(c.linkId)}/members/${encodeURIComponent(c.handle)}`);
+    c.busy = false;
+    if (S.confirm !== c) return;
+    if (!r.ok) {
+      c.error = failText(r);
+      renderOverlay();
+      return;
+    }
+    S.confirm = null;
+    if (c.kind === 'unshare') {
+      const entry = S.shares.get(expKeyOf(c.exp));
+      if (entry && Array.isArray(entry.data)) entry.data = entry.data.filter((s) => s.link_id !== c.linkId);
+      showToast(t('receipt.unshared', [['name', c.name]]));
+      renderOverlay();
+      app.renderDetail();
+    } else {
+      if (r.data && r.data.link) replaceLink(r.data.link);
+      renderOverlay();
+      renderPanel();
+    }
+  }
+
+  // ── toast ──────────────────────────────────────────────────────────────
+
+  function showToast(text) {
+    S.toast = text;
+    renderToast();
+  }
+
+  function renderToast() {
+    let el = root && root.querySelector('[data-share-toast]');
+    if (!root) return;
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'exp-share-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('data-share-toast', '');
+      root.appendChild(el);
+    }
+    el.hidden = !S.toast;
+    el.innerHTML = S.toast
+      ? `<span>${app.esc(S.toast)}</span><button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-toast-done>${te('action.done')}</button>`
+      : '';
+  }
+
+  // ── overlay rendering ──────────────────────────────────────────────────
+
+  function fillMarkup(scope) {
+    scope.querySelectorAll('[data-share-markup="edit-words"]').forEach((el) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'exp-link-btn';
+      button.setAttribute('data-exp-edit', '');
+      button.setAttribute('data-share-close', '');
+      el.replaceChildren(...window.JournalI18n.renderMarkup(
+        'journal.window.facets.experiences.sheet.edit.words', [], { elements: { edit: button } },
+      ));
+    });
+  }
+
+  function renderOverlay(focusFirst) {
+    if (!overlay) return;
+    const active = document.activeElement;
+    const focusKey = active && overlay.contains(active) ? active.getAttribute('data-share-focus') : null;
+    const scroller = overlay.querySelector('[data-share-scroll]');
+    const scrollTop = scroller ? scroller.scrollTop : 0;
+    let html = '';
+    if (S.sheet) html += sheetHtml();
+    if (S.confirm) html += confirmHtml();
+    overlay.innerHTML = html;
+    overlay.hidden = !html;
+    if (!html) return;
+    placeOverlay();
+    fillMarkup(overlay);
+    const nextScroller = overlay.querySelector('[data-share-scroll]');
+    if (nextScroller) nextScroller.scrollTop = scrollTop;
+    const dialogs = overlay.querySelectorAll('[data-share-dialog]');
+    const top = dialogs[dialogs.length - 1];
+    const keep = focusKey && top && top.querySelector(`[data-share-focus="${CSS.escape(focusKey)}"]`);
+    if (keep) keep.focus();
+    else if (focusFirst || !top?.contains(document.activeElement)) {
+      (top?.querySelector('[data-share-focus="keep"], [data-share-focus="signin"], [data-share-focus="close"]') || top)?.focus();
+    }
+  }
+
+  // The sheet covers the workspace's own box, never the shell's rail or dock:
+  // the visible part of the main area, down to the top of the dock when one
+  // is showing.
+  function placeOverlay() {
+    if (!overlay || overlay.hidden || !root) return;
+    const main = document.getElementById('main-content') || root;
+    const box = main.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = window.innerHeight;
+    let bottom = vh;
+    const dock = document.getElementById('app-dock');
+    if (dock) {
+      const d = dock.getBoundingClientRect();
+      if (d.height > 0 && d.width > 0 && d.top < vh && d.bottom >= vh - 1) bottom = Math.min(bottom, d.top);
+    }
+    const left = Math.max(box.left, 0);
+    const right = Math.min(box.right, vw);
+    const top = Math.max(box.top, 0);
+    overlay.style.setProperty('--exp-share-left', `${left}px`);
+    overlay.style.setProperty('--exp-share-top', `${top}px`);
+    overlay.style.setProperty('--exp-share-width', `${Math.max(right - left, 0)}px`);
+    overlay.style.setProperty('--exp-share-height', `${Math.max(bottom - top, 0)}px`);
+  }
+
+  function trapFocus(e) {
+    const dialogs = overlay ? overlay.querySelectorAll('[data-share-dialog]') : [];
+    const top = dialogs[dialogs.length - 1];
+    if (!top) return;
+    const focusable = [...top.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.offsetParent !== null || el === document.activeElement);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  // ── tabs: yours, shared with you, people and groups ────────────────────
+
+  function renderTabs() {
+    if (!tabBar) return;
+    const tabs = [['yours', 'tab.yours'], ['received', 'tab.received'], ['people', 'tab.people']];
+    tabBar.innerHTML = tabs.map(([id, key]) => `<button type="button" role="tab" class="exp-share-tab" id="exp-share-tab-${id}" aria-selected="${S.tab === id}" aria-controls="${id === 'yours' ? 'exp-share-yours' : 'exp-share-panel'}" tabindex="${S.tab === id ? '0' : '-1'}" data-share-tab="${id}">${te(key)}</button>`).join('');
+  }
+
+  function selectTab(id, focus) {
+    if (S.sheet || S.confirm) {
+      S.sheet = null;
+      S.confirm = null;
+      renderOverlay();
+    }
+    S.tab = id;
+    root.classList.toggle('exp-shell--share-tab', id !== 'yours');
+    renderTabs();
+    panel.hidden = id === 'yours';
+    if (id !== 'yours') {
+      panel.setAttribute('aria-labelledby', `exp-share-tab-${id}`);
+      renderPanel();
+      if (id === 'received' && !S.received) loadReceived().then(renderPanel);
+      if (id === 'people') Promise.all([loadStatus(), loadLinks()]).then(renderPanel);
+    }
+    if (focus) tabBar.querySelector(`[data-share-tab="${id}"]`)?.focus();
+  }
+
+  function renderPanel() {
+    if (!panel || S.tab === 'yours') return;
+    const active = document.activeElement;
+    const focusKey = active && panel.contains(active) ? active.getAttribute('data-share-focus') : null;
+    panel.innerHTML = S.tab === 'received' ? receivedHtml() : peopleHtml();
+    if (focusKey) panel.querySelector(`[data-share-focus="${CSS.escape(focusKey)}"]`)?.focus();
+  }
+
+  // ── shared with you ────────────────────────────────────────────────────
+
+  function receivedHtml() {
+    const r = S.received;
+    if (!r) return `<p class="exp-share-muted exp-share-pad">${te('loading')}</p>`;
+    if (r.notBuilt) return `<p class="exp-share-note exp-share-pad">${te('received.unbuilt')}</p>`;
+    if (r.failed) return `<p class="exp-error exp-share-pad" role="alert">${te('load.error')}</p>`;
+    const items = r.data.items;
+    if (!items.length) {
+      return `<div class="exp-empty-card exp-share-pad"><h2 class="exp-empty-heading">${te('received.empty.heading')}</h2><p class="exp-empty-body">${te('received.empty.body')}</p></div>`;
+    }
+    const sel = items.find((it) => it.id === S.recvSel) || null;
+    const cards = items.map((it) => {
+      const by = [t('cue.shared.by', [['name', it.by?.name || it.by?.handle || '']])];
+      if (it.group) by.push(t('received.from.group', [['group', it.group]]));
+      const meta = [rangeOf(it.started_at, it.ended_at), t('meta.moments.count', count((it.moments || []).length))].filter(Boolean);
+      return `<button type="button" class="exp-card${sel === it ? ' exp-card--selected' : ''}" aria-pressed="${sel === it}" data-share-recv="${app.esc(it.id)}" data-share-focus="recv-${app.esc(it.id)}">`
+        + `<span class="exp-card-top">${avatar(it.by?.name)}<span>${app.esc(by.join(' · '))}</span></span>`
+        + `<span class="exp-card-title">${app.esc(it.title || '')}</span>`
+        + `<span class="exp-card-summary">${app.esc(it.summary || '')}</span>`
+        + `<span class="exp-card-foot">${app.esc(meta.join(' · '))}</span></button>`;
+    }).join('');
+    return `<div class="exp-share-split${sel ? ' exp-share-split--open' : ''}"><div class="exp-share-list">${cards}</div>`
+      + `<div class="exp-share-detail">${sel ? receivedDetailHtml(sel, r.data.access_lost) : `<div class="exp-detail-placeholder">${te('detail.placeholder')}</div>`}</div></div>`;
+  }
+
+  function receivedDetailHtml(it, accessLost) {
+    const name = it.by?.name || it.by?.handle || '';
+    const lost = accessLost.includes(it.link_id);
+    const moments = Array.isArray(it.moments) ? it.moments : [];
+    const made = Array.isArray(it.made_from) ? it.made_from : [];
+    const saysAnything = made.some((a) => a.summary || (a.segments || []).some((s) => s.summary));
+    let html = `<article class="exp-share-recv" aria-labelledby="exp-share-recv-h">`
+      + `<button type="button" class="exp-btn exp-btn--sm exp-back-btn exp-share-target" data-share-recv-back>← ${te('action.back.to.list')}</button>`
+      + `<div class="exp-share-by">${avatar(name)}<div><strong>${app.esc(t('cue.shared.by', [['name', name]]))}</strong>`
+      + (it.group ? `<span class="exp-share-muted"> · ${app.esc(t('received.from.group', [['group', it.group]]))}</span>` : '')
+      + `</div></div>`
+      + (lost ? `<div class="exp-status-banner exp-status-banner--hidden" role="status">${app.esc(t('received.lost', [['name', name]]))}</div>` : '')
+      + `<p class="exp-detail-meta">${app.esc([dayOf(it.started_at), rangeOf(it.started_at, it.ended_at)].filter(Boolean).join(' · '))}</p>`
+      + `<h2 class="exp-detail-title" id="exp-share-recv-h">${app.esc(it.title || '')}</h2>`
+      + (it.summary ? `<p class="exp-summary">${app.esc(it.summary)}</p>` : '');
+    if (moments.length) {
+      html += `<section class="exp-section"><h3 class="exp-section-heading">${te('heading.moments')}</h3><ol class="exp-moments-list">${moments.map((m) => `<li class="exp-moment">`
+        + `<span class="exp-moment-time">${app.esc(timeOf(m.started_at))}</span><p class="exp-moment-text">${app.esc(m.summary || '')}</p>`
+        + ((m.media || []).length ? `<div class="exp-media-grid">${m.media.map((p) => `<div class="exp-media-card"><img class="exp-media-thumb" src="${app.esc(p.url)}" alt="${app.esc(p.alt || t('media.photo.alt'))}" loading="lazy"></div>`).join('')}</div>` : '')
+        + `</li>`).join('')}</ol></section>`;
+    }
+    if (made.length) {
+      html += `<details class="exp-provenance"><summary class="exp-provenance-summary">${te('provenance.summary', count(made.length))}</summary><div class="exp-provenance-body">`
+        + made.map((a) => `<div class="exp-prov-card"><h4 class="exp-prov-title">${app.esc(a.title || '')}</h4>`
+          + (a.summary ? `<p class="exp-prov-desc">${app.esc(a.summary)}</p>` : '')
+          + `<p class="exp-share-muted">${app.esc([rangeOf(a.started_at, a.ended_at), t('preview.parts', count((a.segments || []).length))].filter(Boolean).join(' · '))}</p>`
+          + `<ul class="exp-ev-list">${(a.segments || []).map((s) => `<li class="exp-ev-row"><span>${app.esc(rangeOf(s.started_at, s.ended_at))}</span>${s.summary ? `<p class="exp-ev-summary">${app.esc(s.summary)}</p>` : ''}</li>`).join('')}</ul></div>`).join('')
+        + (saysAnything ? '' : `<p class="exp-helper">${app.esc(t('received.made.from.help', [['name', name]]))}</p>`)
+        + `</div></details>`;
+    }
+    html += `<div class="exp-share-recv-foot"><p>${app.esc(t('received.footer', [['name', name]]))}</p><p>${te('received.private')}</p>`
+      + `<p class="exp-share-muted">${te('received.no.reshare')}</p>`
+      + `<div><button type="button" class="exp-btn" data-share-recv-hide="${app.esc(it.id)}">${te('action.hide')}</button></div></div>`;
+    return `${html}</article>`;
+  }
+
+  async function hideReceived(id) {
+    const r = await call('POST', `/received/${encodeURIComponent(id)}/hide`, {});
+    if (!r.ok) {
+      showToast(failText(r));
+      return;
+    }
+    if (S.received && S.received.data) {
+      S.received.data.items = S.received.data.items.filter((it) => it.id !== id);
+    }
+    S.recvSel = null;
+    renderPanel();
+  }
+
+  // ── people and groups ──────────────────────────────────────────────────
+
+  function accountHtml() {
+    const st = S.status.data;
+    if (!st.signed_in) {
+      return `<section class="exp-share-acct"><h2 class="exp-share-sec-h">${te('people.account')}</h2><p>${te('people.account.none')}</p>`
+        + `<button type="button" class="exp-btn exp-btn--primary" data-share-signin>${te('people.account.signin')}</button></section>`;
+    }
+    return `<section class="exp-share-acct"><h2 class="exp-share-sec-h">${te('people.account')}</h2>`
+      + `<p><strong>${app.esc(t('people.account.signed', [['handle', st.handle || '']]))}</strong></p>`
+      + (st.renew_by ? `<p class="exp-share-muted">${app.esc(t('people.account.renew', [['date', dateOf(st.renew_by)]]))}</p>` : '')
+      + `<div class="exp-share-row-actions"><button type="button" class="exp-btn" data-share-signin>${te('people.account.signin')}</button>`
+      + `<button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-signout>${te('people.account.signout')}</button></div></section>`;
+  }
+
+  function linkRowHtml(l) {
+    const on = S.peopleSel === l.id && !S.flow;
+    const sent = Number(l.sent) || 0;
+    const got = Number(l.received) || 0;
+    let meta;
+    if (l.kind === 'group') meta = t('people.row.counts.group', [['count', String((l.members || []).length + 1)], ['sent', String(sent)]]);
+    else if (l.invited_at && !sent && !got) meta = t('people.row.invited', [['date', dateOf(l.invited_at)]]);
+    else meta = t('people.row.counts', [['sent', String(sent)], ['got', String(got)]]);
+    const parts = l.kind === 'person' && l.handle ? [l.handle, meta] : [meta];
+    return `<li><button type="button" class="exp-share-lrow${on ? ' exp-share-lrow--on' : ''}" aria-pressed="${on}" data-share-link="${app.esc(l.id)}" data-share-focus="link-${app.esc(l.id)}">`
+      + avatar(l.name || l.handle)
+      + `<span class="exp-share-pick-main"><span class="exp-share-pick-name">${app.esc(l.name || l.handle || '')}</span><span class="exp-share-muted">${app.esc(parts.join(' · '))}</span></span></button></li>`;
+  }
+
+  function peopleHtml() {
+    if (!S.status || !S.links) return `<p class="exp-share-muted exp-share-pad">${te('loading')}</p>`;
+    if (S.status.notBuilt || S.links.notBuilt) return `<p class="exp-share-note exp-share-pad">${te('people.unbuilt')}</p>`;
+    if (S.status.failed || S.links.failed) return `<p class="exp-error exp-share-pad" role="alert">${te('load.error')}</p>`;
+    const links = S.links.data;
+    const people = links.filter((l) => l.kind !== 'group');
+    const groups = links.filter((l) => l.kind === 'group');
+    const listHtml = accountHtml()
+      + `<section><div class="exp-share-sec-row"><h2 class="exp-share-sec-h">${te('people.people')}</h2><button type="button" class="exp-btn exp-btn--sm exp-share-target" data-share-flow="person">${te('people.link.person')}</button></div>`
+      + (people.length ? `<ul class="exp-share-lrows">${people.map(linkRowHtml).join('')}</ul>` : `<p class="exp-share-muted">${te('people.empty.people')}</p>`)
+      + `</section><section><div class="exp-share-sec-row"><h2 class="exp-share-sec-h">${te('people.groups')}</h2><button type="button" class="exp-btn exp-btn--sm exp-share-target" data-share-flow="group">${te('people.start.group')}</button></div>`
+      + (groups.length ? `<ul class="exp-share-lrows">${groups.map(linkRowHtml).join('')}</ul>` : `<p class="exp-share-muted">${te('people.empty.groups')}</p>`)
+      + `</section>`;
+    const open = Boolean(S.flow || linkById(S.peopleSel));
+    return `<div class="exp-share-split${open ? ' exp-share-split--open' : ''}"><div class="exp-share-list">${listHtml}</div><div class="exp-share-detail">${linkDetailHtml()}</div></div>`;
+  }
+
+  function inviteHtml(l, invite) {
+    return `<section class="exp-share-invite" aria-labelledby="exp-share-invite-h">`
+      + `<h3 class="exp-share-sec-h" id="exp-share-invite-h">${app.esc(t('invite.heading', [['name', l.name || l.handle || '']]))}</h3>`
+      + `<p>${te('invite.body')}</p>`
+      + `<div class="exp-share-invite-link"><code>${app.esc(invite.url || '')}</code><button type="button" class="exp-btn exp-btn--sm exp-share-target" data-share-copy="${app.esc(invite.url || '')}">${te('invite.copy')}</button></div>`
+      + `<p class="exp-share-muted">${te('invite.privacy')}</p>`
+      + (invite.space_ref ? `<details class="exp-share-disclosure"><summary>${te('invite.more')}</summary><p>${te('invite.more.body')}</p><code class="exp-share-raw-ref">${app.esc(invite.space_ref)}</code></details>` : '')
+      + `</section>`;
+  }
+
+  function linkDetailHtml() {
+    if (S.flow) return flowHtml();
+    const l = linkById(S.peopleSel);
+    if (!l) return `<div class="exp-detail-placeholder">${te('people.detail.placeholder')}</div>`;
+    const isGroup = l.kind === 'group';
+    const owner = S.status && S.status.data;
+    const canManage = isGroup && l.role === 'authority';
+    const members = Array.isArray(l.members) ? l.members : [];
+    let roster = '';
+    if (isGroup && owner && owner.handle) {
+      roster += `<li class="exp-share-mrow">${avatar(owner.handle)}<span class="exp-share-pick-main"><span>${app.esc(owner.handle)} <span class="exp-share-muted">(${te('member.you')})</span></span></span><span class="exp-share-muted">${te('member.can.share')}</span></li>`;
+    }
+    roster += members.map((m) => `<li class="exp-share-mrow">${avatar(m.name || m.handle)}<span class="exp-share-pick-main"><span>${app.esc(m.name || m.handle || '')}</span><span class="exp-share-muted">${app.esc(m.handle || '')}</span></span>`
+      + `<span class="exp-share-muted">${te(m.can_share ? 'member.can.share' : 'member.can.see')}</span>`
+      + (canManage ? `<button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-member-remove="${app.esc(m.handle || '')}" data-share-member-name="${app.esc(String(m.name || m.handle || '').split(/\s+/)[0])}">${te('member.remove')}</button>` : '')
+      + `</li>`).join('');
+    const sent = Number(l.sent) || 0;
+    const got = Number(l.received) || 0;
+    const invite = S.invites.get(l.id);
+    let html = `<article class="exp-share-link" aria-labelledby="exp-share-link-h">`
+      + `<button type="button" class="exp-btn exp-btn--sm exp-back-btn exp-share-target" data-share-link-back>← ${te('action.back.to.list')}</button>`
+      + `<div class="exp-share-by">${avatar(l.name || l.handle, 'exp-share-av--lg')}<div><h2 class="exp-detail-title" id="exp-share-link-h">${app.esc(l.name || l.handle || '')}</h2>`
+      + (!isGroup && l.handle ? `<p class="exp-share-muted">${app.esc(l.handle)}</p>` : '')
+      + `</div></div>`
+      + `<h3 class="exp-section-heading">${te('member.heading')}</h3><ul class="exp-share-mrows">${roster}</ul>`;
+    if (canManage) {
+      html += `<form class="exp-share-form" data-share-member-form>`
+        + `<label class="exp-label" for="exp-share-member-add">${te('group.add')}</label>`
+        + `<div class="exp-share-input-row"><input id="exp-share-member-add" class="exp-input" name="handle" autocomplete="off" placeholder="${app.esc(t('link.handle.placeholder'))}">`
+        + `<button type="submit" class="exp-btn">${te('member.add')}</button></div>`
+        + `<p class="exp-share-muted">${te('member.add.help')}</p></form>`;
+    }
+    if (l.invited_at && !sent && !got && invite) html += inviteHtml(l, invite);
+    if (!sent) {
+      html += `<h3 class="exp-section-heading">${te('link.shared.list')}</h3><p class="exp-share-muted">${te('link.shared.none')}</p>`;
+    }
+    let danger;
+    let dangerBody;
+    let action;
+    if (!isGroup) {
+      danger = t('link.unlink', [['name', l.name || l.handle || '']]);
+      dangerBody = t('link.unlink.body', [['name', l.name || l.handle || '']]);
+      action = 'unlink';
+    } else if (l.role === 'authority') {
+      danger = t('link.close.group');
+      dangerBody = t('link.close.group.body');
+      action = 'close';
+    } else {
+      danger = t('link.leave.group');
+      dangerBody = t('link.leave.group.body');
+      action = 'leave';
+    }
+    html += `<details class="exp-share-danger-zone exp-share-disclosure"><summary>${app.esc(danger)}</summary><p>${app.esc(dangerBody)}</p>`
+      + `<button type="button" class="exp-btn exp-share-danger" data-share-link-end="${action}">${app.esc(danger)}</button></details>`;
+    return `${html}</article>`;
+  }
+
+  function flowHtml() {
+    const f = S.flow;
+    if (f.done) {
+      const l = linkById(f.done) || f.link;
+      const invite = S.invites.get(f.done);
+      return `<article class="exp-share-link">`
+        + `<div class="exp-share-by">${avatar(l.name || l.handle, 'exp-share-av--lg')}<div><h2 class="exp-detail-title">${app.esc(l.name || l.handle || '')}</h2>`
+        + (l.handle ? `<p class="exp-share-muted">${app.esc(l.handle)}</p>` : '') + `</div></div>`
+        + (invite ? inviteHtml(l, invite) : '')
+        + `<div class="exp-share-row-actions">`
+        + (f.returnTo ? `<button type="button" class="exp-btn exp-btn--primary" data-share-return-to-sheet>${app.esc(t('invite.back', [['title', f.returnTo.title || '']]))}</button>` : '')
+        + `<button type="button" class="exp-btn" data-share-flow-close>${te('action.done')}</button></div></article>`;
+    }
+    if (f.kind === 'group') {
+      return `<article class="exp-share-link"><h2 class="exp-detail-title">${te('group.title')}</h2>`
+        + `<form class="exp-share-form" data-share-group-form>`
+        + `<label class="exp-label" for="exp-share-gname">${te('group.name')}</label>`
+        + `<input id="exp-share-gname" class="exp-input" name="name" required value="${app.esc(f.name || '')}" data-share-focus="gname">`
+        + `<p class="exp-share-muted">${te('group.name.help')}</p>`
+        + `<label class="exp-label" for="exp-share-gadd">${te('group.add')}</label>`
+        + `<div class="exp-share-input-row"><input id="exp-share-gadd" class="exp-input" name="handle" autocomplete="off" placeholder="${app.esc(t('link.handle.placeholder'))}" data-share-focus="gadd">`
+        + `<button type="button" class="exp-btn" data-share-group-add data-share-focus="gadd-btn">${te('member.add')}</button></div>`
+        + `<p class="exp-share-muted">${te('member.add.help')}</p>`
+        + (f.handles.length ? `<ul class="exp-share-mrows">${f.handles.map((h, i) => `<li class="exp-share-mrow">${avatar(h)}<span class="exp-share-pick-main"><span>${app.esc(h)}</span></span><button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-group-drop="${i}">${te('member.remove')}</button></li>`).join('')}</ul>` : '')
+        + `<p class="exp-share-muted">${te('group.roster.note')}</p>`
+        + (f.error ? `<p class="exp-error" role="alert">${app.esc(f.error)}</p>` : '')
+        + `<div class="exp-share-row-actions"><button type="submit" class="exp-btn exp-btn--primary"${f.busy ? ' disabled' : ''}>${te('group.submit')}</button>`
+        + `<button type="button" class="exp-btn" data-share-flow-close>${te('action.cancel')}</button></div></form></article>`;
+    }
+    return `<article class="exp-share-link"><h2 class="exp-detail-title">${te('link.title')}</h2>`
+      + `<form class="exp-share-form" data-share-person-form>`
+      + `<label class="exp-label" for="exp-share-handle">${te('link.handle')}</label>`
+      + `<input id="exp-share-handle" class="exp-input" name="handle" required autocomplete="off" value="${app.esc(f.handle || '')}" placeholder="${app.esc(t('link.handle.placeholder'))}" aria-describedby="exp-share-handle-help" data-share-focus="handle">`
+      + `<p class="exp-share-muted" id="exp-share-handle-help">${te('link.handle.help')}</p>`
+      + (f.error ? `<p class="exp-error" role="alert">${app.esc(f.error)}</p>` : '')
+      + `<label class="exp-check-row"><input type="checkbox" name="share_back"${f.shareBack ? ' checked' : ''}><span><span>${te('link.shareback')}</span><span class="exp-share-muted exp-share-block">${te('link.shareback.help')}</span></span></label>`
+      + `<div class="exp-share-row-actions"><button type="submit" class="exp-btn exp-btn--primary"${f.busy ? ' disabled' : ''}>${te('link.title')}</button>`
+      + `<button type="button" class="exp-btn" data-share-flow-close>${te('action.cancel')}</button></div></form></article>`;
+  }
+
+  function replaceLink(link) {
+    if (!S.links || !Array.isArray(S.links.data) || !link) return;
+    const at = S.links.data.findIndex((l) => l.id === link.id);
+    if (at >= 0) S.links.data[at] = link;
+    else S.links.data.push(link);
+  }
+
+  function startFlow(kind, returnTo) {
+    S.flow = { kind, handle: '', shareBack: true, name: '', handles: [], error: null, busy: false, returnTo: returnTo || null };
+    if (S.tab !== 'people') selectTab('people');
+    else renderPanel();
+    panel.querySelector(kind === 'group' ? '#exp-share-gname' : '#exp-share-handle')?.focus();
+  }
+
+  async function submitPerson(form) {
+    const f = S.flow;
+    const handle = String(form.elements.handle.value || '').trim().replace(/^@/, '');
+    f.handle = handle;
+    f.shareBack = Boolean(form.elements.share_back.checked);
+    if (!handle) {
+      form.elements.handle.focus();
+      return;
+    }
+    f.busy = true;
+    f.error = null;
+    renderPanel();
+    const r = await call('POST', '/links/person', { handle, share_back: f.shareBack });
+    if (S.flow !== f) return;
+    f.busy = false;
+    if (!r.ok) {
+      f.error = failText(r, r.status === 404 ? t('link.notfound', [['handle', handle]]) : null);
+      renderPanel();
+      return;
+    }
+    finishFlow(f, r.data);
+  }
+
+  async function submitGroup(form) {
+    const f = S.flow;
+    f.name = String(form.elements.name.value || '').trim();
+    if (!f.name) {
+      form.elements.name.focus();
+      return;
+    }
+    f.busy = true;
+    f.error = null;
+    renderPanel();
+    const r = await call('POST', '/links/group', { name: f.name, handles: f.handles });
+    if (S.flow !== f) return;
+    f.busy = false;
+    if (!r.ok) {
+      f.error = failText(r);
+      renderPanel();
+      return;
+    }
+    finishFlow(f, r.data);
+  }
+
+  async function finishFlow(f, data) {
+    const link = data && data.link;
+    if (!link) {
+      // The link was made but its answer didn't say what it is: read the
+      // links again rather than say nothing changed.
+      S.flow = null;
+      await loadLinks(true);
+      renderPanel();
+      return;
+    }
+    replaceLink(link);
+    if (data.invite) S.invites.set(link.id, data.invite);
+    f.done = link.id;
+    f.link = link;
+    S.peopleSel = link.id;
+    showToast(t('receipt.linked', [['name', link.name || link.handle || '']]));
+    renderPanel();
+  }
+
+  async function addMembers(form) {
+    const l = linkById(S.peopleSel);
+    const handle = String(form.elements.handle.value || '').trim().replace(/^@/, '');
+    if (!l || !handle) return;
+    const r = await call('POST', `/links/${encodeURIComponent(l.id)}/members`, { handles: [handle] });
+    if (!r.ok) {
+      showToast(failText(r, r.status === 404 ? t('link.notfound', [['handle', handle]]) : null));
+      return;
+    }
+    if (r.data && r.data.link) replaceLink(r.data.link);
+    renderPanel();
+  }
+
+  async function endLink(action) {
+    const l = linkById(S.peopleSel);
+    if (!l) return;
+    const r = action === 'leave'
+      ? await call('POST', `/links/${encodeURIComponent(l.id)}/leave`, {})
+      : await call('DELETE', `/links/${encodeURIComponent(l.id)}`);
+    if (!r.ok) {
+      showToast(failText(r));
+      return;
+    }
+    S.links.data = S.links.data.filter((x) => x.id !== l.id);
+    S.peopleSel = null;
+    S.shares.clear();
+    renderPanel();
+  }
+
+  async function signIn() {
+    const r = await call('POST', '/signin', {});
+    if (!r.ok || !r.data || !r.data.authorize_url) {
+      showToast(failText(r));
+      return;
+    }
+    S.signinStarted = true;
+    window.open(r.data.authorize_url, '_blank', 'noopener');
+  }
+
+  async function signOut() {
+    const r = await call('POST', '/signout', {});
+    if (!r.ok) {
+      showToast(failText(r));
+      return;
+    }
+    await loadStatus(true);
+    renderPanel();
+  }
+
+  // ── events ─────────────────────────────────────────────────────────────
+
+  function onClick(e) {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+    const tab = target.closest('[data-share-tab]');
+    if (tab) {
+      selectTab(tab.getAttribute('data-share-tab'));
+      return;
+    }
+    if (target.closest('[data-share-toast-done]')) {
+      S.toast = null;
+      renderToast();
+      return;
+    }
+    if (target.closest('[data-share-open]')) {
+      openSheet(null, target.closest('[data-share-open]'));
+      return;
+    }
+    const change = target.closest('[data-share-change]');
+    if (change) {
+      openSheet(change.getAttribute('data-share-change'), change);
+      return;
+    }
+    const unshare = target.closest('[data-share-unshare]');
+    if (unshare && app.detail()) {
+      const linkId = unshare.getAttribute('data-share-unshare');
+      S.confirm = { kind: 'unshare', exp: app.detail(), linkId, name: linkName(linkId), opener: unshare };
+      renderOverlay(true);
+      return;
+    }
+    const gotoLink = target.closest('[data-share-goto-link]');
+    if (gotoLink) {
+      S.peopleSel = gotoLink.getAttribute('data-share-goto-link');
+      S.flow = null;
+      selectTab('people', true);
+      return;
+    }
+    if (target.closest('[data-share-signin]')) {
+      signIn();
+      return;
+    }
+    if (target.closest('[data-share-signout]')) {
+      signOut();
+      return;
+    }
+    if (target.closest('[data-share-confirm]')) {
+      runConfirm();
+      return;
+    }
+    if (target.closest('[data-share-confirm-cancel]')) {
+      const opener = S.confirm && S.confirm.opener;
+      S.confirm = null;
+      renderOverlay();
+      if (opener && opener.isConnected) opener.focus();
+      return;
+    }
+    if (target.closest('[data-share-close]') && S.sheet && !S.confirm) {
+      closeSheet();
+      return;
+    }
+    const pane = target.closest('[data-share-pane]');
+    if (pane && S.sheet) {
+      S.sheet.pane = pane.getAttribute('data-share-pane');
+      renderOverlay();
+      return;
+    }
+    const actToggle = target.closest('[data-share-act-toggle]');
+    if (actToggle && S.sheet) {
+      const key = actToggle.getAttribute('data-share-act-toggle');
+      if (S.sheet.actOpen.has(key)) S.sheet.actOpen.delete(key);
+      else S.sheet.actOpen.add(key);
+      renderOverlay();
+      return;
+    }
+    if (target.closest('[data-share-send]')) {
+      sendShare();
+      return;
+    }
+    const flow = target.closest('[data-share-flow]');
+    if (flow) {
+      const returning = flow.hasAttribute('data-share-return') && S.sheet
+        ? { exp: S.sheet.exp, title: S.sheet.exp.title || '' }
+        : null;
+      if (S.sheet) {
+        S.sheet = null;
+        renderOverlay();
+      }
+      startFlow(flow.getAttribute('data-share-flow'), returning);
+      return;
+    }
+    if (target.closest('[data-share-flow-close]')) {
+      S.flow = null;
+      renderPanel();
+      return;
+    }
+    if (target.closest('[data-share-return-to-sheet]') && S.flow && S.flow.returnTo) {
+      const linkId = S.flow.done;
+      S.flow = null;
+      selectTab('yours');
+      if (app.detail()) openSheet(linkId);
+      return;
+    }
+    const linkRow = target.closest('[data-share-link]');
+    if (linkRow) {
+      S.peopleSel = linkRow.getAttribute('data-share-link');
+      S.flow = null;
+      renderPanel();
+      return;
+    }
+    if (target.closest('[data-share-link-back]')) {
+      S.peopleSel = null;
+      renderPanel();
+      return;
+    }
+    const end = target.closest('[data-share-link-end]');
+    if (end) {
+      endLink(end.getAttribute('data-share-link-end'));
+      return;
+    }
+    const removeMember = target.closest('[data-share-member-remove]');
+    if (removeMember) {
+      const l = linkById(S.peopleSel);
+      if (!l) return;
+      S.confirm = {
+        kind: 'member',
+        linkId: l.id,
+        handle: removeMember.getAttribute('data-share-member-remove'),
+        name: removeMember.getAttribute('data-share-member-name'),
+        group: l.name || '',
+        opener: removeMember,
+      };
+      renderOverlay(true);
+      return;
+    }
+    if (target.closest('[data-share-group-add]') && S.flow) {
+      const input = panel.querySelector('#exp-share-gadd');
+      const nameInput = panel.querySelector('#exp-share-gname');
+      const handle = String(input?.value || '').trim().replace(/^@/, '');
+      if (nameInput) S.flow.name = nameInput.value;
+      if (handle && !S.flow.handles.includes(handle)) S.flow.handles.push(handle);
+      renderPanel();
+      panel.querySelector('#exp-share-gadd')?.focus();
+      return;
+    }
+    const drop = target.closest('[data-share-group-drop]');
+    if (drop && S.flow) {
+      const nameInput = panel.querySelector('#exp-share-gname');
+      if (nameInput) S.flow.name = nameInput.value;
+      S.flow.handles.splice(Number(drop.getAttribute('data-share-group-drop')), 1);
+      renderPanel();
+      return;
+    }
+    const copy = target.closest('[data-share-copy]');
+    if (copy) {
+      const text = copy.getAttribute('data-share-copy');
+      Promise.resolve(navigator.clipboard?.writeText(text)).then(() => showToast(t('receipt.copied')), () => {});
+      return;
+    }
+    const recv = target.closest('[data-share-recv]');
+    if (recv) {
+      S.recvSel = recv.getAttribute('data-share-recv');
+      renderPanel();
+      return;
+    }
+    if (target.closest('[data-share-recv-back]')) {
+      S.recvSel = null;
+      renderPanel();
+      return;
+    }
+    const recvHide = target.closest('[data-share-recv-hide]');
+    if (recvHide) hideReceived(recvHide.getAttribute('data-share-recv-hide'));
+  }
+
+  function onChange(e) {
+    const target = e.target;
+    const sheet = S.sheet;
+    if (!sheet || !(target instanceof Element)) return;
+    if (target.hasAttribute('data-share-pick')) {
+      sheet.link = target.value;
+      sheet.validation = false;
+      sheet.error = null;
+      const existing = sharesFor(sheet.exp).find((s) => s.link_id === target.value);
+      sheet.editing = Boolean(existing);
+      if (existing) {
+        sheet.tier = TIERS.includes(existing.tier) ? existing.tier : sheet.tier;
+        sheet.mask = maskFromShare(existing, sheet.exp);
+      }
+      renderOverlay();
+      overlay.querySelector(`[data-share-pick][value="${CSS.escape(target.value)}"]`)?.focus();
+      loadPreview(sheet.tier);
+      return;
+    }
+    if (target.hasAttribute('data-share-tier')) {
+      sheet.tier = target.value;
+      renderOverlay();
+      overlay.querySelector(`[data-share-tier][value="${CSS.escape(target.value)}"]`)?.focus();
+      loadPreview(sheet.tier);
+      return;
+    }
+    const group = target.getAttribute('data-share-mask');
+    if (group && sheet.mask[group]) {
+      if (target.checked) sheet.mask[group].delete(target.value);
+      else sheet.mask[group].add(target.value);
+      renderOverlay();
+      overlay.querySelector(`[data-share-mask="${group}"][value="${CSS.escape(target.value)}"]`)?.focus();
+    }
+  }
+
+  function onSubmit(e) {
+    const form = e.target;
+    if (!(form instanceof Element)) return;
+    if (form.matches('[data-share-form]')) {
+      e.preventDefault();
+      sendShare();
+    } else if (form.matches('[data-share-person-form]')) {
+      e.preventDefault();
+      submitPerson(form);
+    } else if (form.matches('[data-share-group-form]')) {
+      e.preventDefault();
+      submitGroup(form);
+    } else if (form.matches('[data-share-member-form]')) {
+      e.preventDefault();
+      addMembers(form);
+    }
+  }
+
+  function onKeydown(e) {
+    if (e.key === 'Escape') {
+      if (S.confirm) {
+        e.preventDefault();
+        const opener = S.confirm.opener;
+        S.confirm = null;
+        renderOverlay();
+        if (opener && opener.isConnected) opener.focus();
+      } else if (S.sheet) {
+        e.preventDefault();
+        closeSheet();
+      }
+      return;
+    }
+    if (e.key === 'Tab' && (S.sheet || S.confirm)) {
+      trapFocus(e);
+      return;
+    }
+    const tab = e.target instanceof Element ? e.target.closest('[data-share-tab]') : null;
+    if (tab && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End')) {
+      e.preventDefault();
+      const ids = ['yours', 'received', 'people'];
+      const at = ids.indexOf(S.tab);
+      let next = at;
+      if (e.key === 'ArrowRight') next = (at + 1) % ids.length;
+      else if (e.key === 'ArrowLeft') next = (at + ids.length - 1) % ids.length;
+      else if (e.key === 'Home') next = 0;
+      else next = ids.length - 1;
+      selectTab(ids[next], true);
+    }
+  }
+
+  function onFocus() {
+    if (!S.signinStarted) return;
+    S.signinStarted = false;
+    S.shares.clear();
+    loadStatus(true).then(() => {
+      if (S.sheet) renderOverlay();
+      renderPanel();
+      if (app.detail()) app.renderDetail();
+    });
+  }
+
+  // ── mount ──────────────────────────────────────────────────────────────
+
+  // A page load or a route change closes the sheet and any confirm: they
+  // only ever open from the owner's click.
+  function reset() {
+    S.sheet = null;
+    S.confirm = null;
+    renderOverlay();
+  }
+
+  function mount(api) {
+    app = api;
+    root = api.root;
+    root?.querySelectorAll('.exp-share-tabs, .exp-share-panel, .exp-share-overlay, [data-share-toast]').forEach((el) => el.remove());
+    Object.assign(S, {
+      tab: 'yours', status: null, links: null, shares: new Map(), received: null, recvSel: null,
+      peopleSel: null, flow: null, invites: new Map(), sheet: null, confirm: null, toast: null, signinStarted: false,
+    });
+    if (!root) return;
+    const header = root.querySelector('.exp-header');
+    tabBar = document.createElement('div');
+    tabBar.className = 'exp-share-tabs';
+    tabBar.setAttribute('role', 'tablist');
+    tabBar.setAttribute('aria-label', t('heading'));
+    header?.appendChild(tabBar);
+    const body = root.querySelector('[data-exp-body]');
+    if (body && !body.id) body.id = 'exp-share-yours';
+    panel = document.createElement('section');
+    panel.className = 'exp-share-panel';
+    panel.id = 'exp-share-panel';
+    panel.setAttribute('role', 'tabpanel');
+    panel.hidden = true;
+    (body?.parentNode || root).insertBefore(panel, body ? body.nextSibling : null);
+    overlay = document.createElement('div');
+    overlay.className = 'exp-share-overlay';
+    overlay.hidden = true;
+    root.appendChild(overlay);
+    if (!document.getElementById('exp-share-style')) {
+      const style = document.createElement('style');
+      style.id = 'exp-share-style';
+      style.textContent = STYLE;
+      document.head.appendChild(style);
+    }
+    renderTabs();
+    api.ctx.on(root, 'click', onClick);
+    api.ctx.on(root, 'change', onChange);
+    api.ctx.on(root, 'submit', onSubmit);
+    api.ctx.on(document, 'keydown', onKeydown);
+    api.ctx.on(window, 'focus', onFocus);
+    api.ctx.on(window, 'resize', placeOverlay);
+    api.ctx.on(window, 'scroll', placeOverlay, { passive: true });
+    api.ctx.onDispose?.(() => {
+      S.sheet = null;
+      S.confirm = null;
+      overlay?.remove();
+      app = null;
+      root = null;
+      panel = null;
+      overlay = null;
+      tabBar = null;
+    });
+  }
+
+  const STYLE = `
+.exp-share-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: -0.9rem; }
+.exp-share-tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: 0.4rem 0.75rem; min-height: var(--touch-min, 44px); font: inherit; font-size: 0.9rem; font-weight: 500; color: var(--ink-soft); cursor: pointer; }
+.exp-share-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--orange); font-weight: 600; }
+.exp-share-tab:focus-visible, .exp-share-pane-tab:focus-visible, .exp-share-sheet:focus-visible, .exp-share-dialog:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.exp-shell--share-tab .exp-body, .exp-shell--share-tab .exp-tip, .exp-shell--share-tab [data-exp-state-area], .exp-shell--share-tab [data-exp-new], .exp-shell--share-tab [data-exp-day-pill], .exp-shell--share-tab .exp-scope-wrap { display: none !important; }
+.exp-share-panel { padding: 0; }
+.exp-share-pad { margin: 1.25rem 1.5rem; }
+.exp-share-note { margin: 0; padding: 0.65rem 0.85rem; border: 1px solid var(--hairline); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 0.88rem; line-height: 1.45; }
+.exp-share-muted { color: var(--ink-soft); font-size: 0.82rem; line-height: 1.42; margin: 0; }
+.exp-share-block { display: block; }
+.exp-share-ico { width: 16px; height: 16px; flex: none; }
+.exp-share-target { min-height: var(--touch-min, 44px); }
+.exp-share-av { width: 32px; height: 32px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--orange-wash); color: var(--orange-text-aa); font-weight: 600; font-size: 0.85rem; }
+.exp-share-av--lg { width: 44px; height: 44px; font-size: 1.05rem; }
+.exp-share-shared { gap: 0.5rem; }
+.exp-share-srows, .exp-share-lrows, .exp-share-mrows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.exp-share-srow { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.6rem 0.75rem; border: 1px solid var(--hairline); border-radius: 8px; background: var(--cream-bright); }
+.exp-share-srow-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.exp-share-srow-name { font-weight: 600; font-size: 0.9rem; color: var(--ink); }
+.exp-share-srow-state { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; color: var(--ink); }
+.exp-share-srow--signin .exp-share-srow-state { color: var(--danger); }
+.exp-share-srow-body { margin: 0; font-size: 0.82rem; line-height: 1.42; color: var(--ink-soft); }
+.exp-share-srow-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.exp-share-overlay { position: fixed; left: var(--exp-share-left, 0); top: var(--exp-share-top, 0); width: var(--exp-share-width, 100vw); height: var(--exp-share-height, 100vh); z-index: 60; }
+.exp-share-overlay[hidden] { display: none; }
+.exp-share-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 35%, transparent); }
+.exp-share-sheet { position: absolute; inset: 24px; margin: auto; max-width: 1080px; max-height: calc(100% - 48px); z-index: 1; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 48px color-mix(in srgb, var(--ink) 25%, transparent); }
+.exp-share-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem 0.75rem 1.25rem; border-bottom: 1px solid var(--hairline); }
+.exp-share-sheet-head h2 { margin: 0; font-size: 1.1rem; }
+.exp-share-sheet-body { flex: 1; overflow: auto; padding: 1rem 1.25rem; }
+.exp-share-sheet-foot { border-top: 1px solid var(--hairline); padding: 0.75rem 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; background: var(--paper); }
+.exp-share-scope { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--ink); }
+.exp-share-row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.exp-share-row-actions .exp-btn, .exp-share-act-links .exp-inline-link, .exp-share-invite .exp-btn { min-height: var(--touch-min, 44px); }
+.exp-share-cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.exp-share-pane-switch { display: none; gap: 0.25rem; margin-bottom: 0.75rem; }
+.exp-share-pane-tab { appearance: none; flex: 1; min-height: var(--touch-min, 44px); border: 1px solid var(--hairline-2); background: var(--paper); color: var(--ink); font: inherit; font-size: 0.88rem; border-radius: 8px; cursor: pointer; }
+.exp-share-pane-tab[aria-selected="true"] { background: var(--panel); border-color: var(--ink-faint); font-weight: 600; }
+.exp-share-controls { display: flex; flex-direction: column; gap: 1rem; }
+.exp-share-fs { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.exp-share-fs legend { font-weight: 600; font-size: 0.95rem; padding: 0; margin-bottom: 0.35rem; }
+.exp-share-picks { display: flex; flex-direction: column; gap: 0.35rem; }
+.exp-share-pick, .exp-share-tier, .exp-share-inc, .exp-share-act-head { font-size: 0.88rem; line-height: 1.45; display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.5rem 0.65rem; min-height: var(--touch-min, 44px); border: 1px solid var(--hairline); border-radius: 8px; cursor: pointer; background: var(--paper); }
+.exp-share-pick input, .exp-share-tier input, .exp-share-inc input, .exp-share-act-head input, .exp-share-photo input { margin: 0.13rem 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--orange); }
+.exp-share-pick--on, .exp-share-tier--on { border-color: var(--orange); background: var(--orange-wash); }
+.exp-share-pick--dis { opacity: 0.6; cursor: default; }
+.exp-share-pick-main, .exp-share-inc-main { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; flex: 1; }
+.exp-share-pick-name, .exp-share-tier-name { font-weight: 600; font-size: 0.9rem; }
+.exp-share-inc--out { opacity: 0.7; }
+.exp-share-inc--out .exp-share-inc-main > span:first-child { text-decoration: line-through; }
+.exp-share-inc-note { font-size: 0.8rem; color: var(--ink-soft); }
+.exp-share-warn { display: inline-flex; gap: 0.35rem; align-items: flex-start; color: var(--ink); }
+.exp-share-group { display: flex; flex-direction: column; gap: 0.35rem; }
+.exp-share-inc-h { font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); text-transform: lowercase; }
+.exp-share-photos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.exp-share-photo { position: relative; display: inline-flex; flex-direction: column; gap: 0.25rem; cursor: pointer; }
+.exp-share-photo img, .exp-share-rcard-photo { width: 96px; height: 72px; object-fit: cover; border-radius: 6px; border: 1px solid var(--hairline); }
+.exp-share-photo input { position: absolute; top: 6px; left: 6px; }
+.exp-share-act { display: flex; flex-direction: column; gap: 0.25rem; padding: 0 0.65rem 0.5rem; border: 1px solid var(--hairline); border-radius: 8px; background: var(--paper); }
+.exp-share-act-head { padding: 0.5rem 0 0; border: 0; min-height: var(--touch-min, 44px); cursor: pointer; }
+.exp-share-act-title { font-weight: 600; overflow-wrap: anywhere; }
+.exp-share-act-links, .exp-share-act-split { margin-left: calc(18px + 0.6rem); }
+.exp-share-act-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; font-size: 0.82rem; }
+.exp-share-act-links .exp-inline-link { font-size: inherit; }
+.exp-share-act-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 0.6rem 0.75rem; border: 1px solid var(--hairline); border-radius: 8px; background: var(--cream-bright); }
+.exp-share-act-split--one { grid-template-columns: 1fr; }
+.exp-share-act-goes ul { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.82rem; line-height: 1.45; }
+.exp-share-stays { margin: 0.25rem 0 0; font-size: 0.82rem; line-height: 1.45; color: var(--ink); }
+.exp-share-preview { display: flex; flex-direction: column; gap: 0.65rem; position: sticky; top: 0; }
+.exp-share-preview-h { margin: 0; font-size: 0.95rem; }
+.exp-share-rcard { border: 1px solid var(--hairline); border-radius: 10px; padding: 0.85rem 1rem; background: var(--cream-bright); display: flex; flex-direction: column; gap: 0.45rem; }
+.exp-share-rcard-title { margin: 0; font-size: 1rem; }
+.exp-share-rcard-sum { margin: 0; font-size: 0.88rem; line-height: 1.5; }
+.exp-share-rcard-moments { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.85rem; }
+.exp-share-rcard-moments p { margin: 0; }
+.exp-share-rcard-acts ul, .exp-share-rparts { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.84rem; }
+.exp-share-disclosure > summary { display: block; list-style: none; min-height: var(--touch-min, 44px); padding: 0.6rem 0 0.6rem 1.15rem; position: relative; cursor: pointer; font-size: 0.88rem; font-weight: 600; line-height: 1.45; color: var(--ink); }
+.exp-share-disclosure > summary::-webkit-details-marker { display: none; }
+.exp-share-disclosure > summary::before { content: ''; position: absolute; left: 0.2rem; top: calc(0.6rem + 0.42em); border-style: solid; border-width: 0.3em 0 0.3em 0.45em; border-color: transparent transparent transparent currentColor; transition: transform 0.15s ease; }
+.exp-share-disclosure[open] > summary::before { transform: rotate(90deg); }
+.exp-share-rcard-acts .exp-share-disclosure > summary { font-weight: 400; font-size: 0.84rem; padding-top: 0.35rem; padding-bottom: 0.35rem; }
+.exp-share-rcard-acts .exp-share-disclosure > summary::before { top: calc(0.35rem + 0.42em); }
+.exp-share-rcard-acts ul { list-style: none; padding-left: 0; }
+.exp-share-raw pre { margin: 0; padding: 0.6rem; max-height: 280px; overflow: auto; font-size: 0.75rem; background: var(--panel); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.exp-share-custody { font-size: 0.84rem; line-height: 1.45; display: flex; flex-direction: column; gap: 0.25rem; }
+.exp-share-custody p { margin: 0 0 0.35rem; }
+.exp-share-signin { display: flex; flex-direction: column; gap: 0.6rem; align-items: flex-start; max-width: 520px; }
+.exp-share-signin h3 { margin: 0; }
+.exp-share-signin p { margin: 0; line-height: 1.45; }
+.exp-share-dialog { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow: auto; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; box-shadow: 0 18px 48px color-mix(in srgb, var(--ink) 25%, transparent); }
+.exp-share-dialog h2 { margin: 0; font-size: 1.05rem; }
+.exp-share-dialog p { margin: 0; line-height: 1.45; font-size: 0.9rem; }
+.exp-share-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--hairline)); }
+.exp-share-toast { position: fixed; z-index: 63; left: 50%; bottom: 1.25rem; transform: translateX(-50%); display: flex; align-items: center; gap: 0.75rem; padding: 0.35rem 0.5rem 0.35rem 1rem; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 0.88rem; max-width: calc(100vw - 2rem); }
+.exp-share-toast[hidden] { display: none; }
+.exp-share-toast .exp-btn--quiet { color: var(--paper); }
+.exp-share-split { display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); min-height: 60vh; }
+.exp-share-list { padding: 1rem 1.25rem 3rem; display: flex; flex-direction: column; gap: 1rem; border-right: 1px solid var(--hairline); }
+.exp-share-detail { padding: 1rem 1.5rem 3rem; display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
+.exp-share-sec-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.4rem; }
+.exp-share-sec-h { margin: 0; font-size: 0.95rem; font-weight: 600; }
+.exp-share-acct { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem 0.85rem; border: 1px solid var(--hairline); border-radius: 8px; background: var(--cream-bright); }
+.exp-share-acct p { margin: 0; }
+.exp-share-lrow { appearance: none; width: 100%; text-align: left; display: flex; gap: 0.6rem; align-items: center; padding: 0.55rem 0.65rem; min-height: var(--touch-min, 44px); border: 1px solid var(--hairline); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+.exp-share-lrow--on { border-color: var(--orange); background: var(--orange-wash); }
+.exp-share-mrow { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; padding: 0.4rem 0; border-bottom: 1px solid var(--hairline); }
+.exp-share-by { display: flex; gap: 0.75rem; align-items: center; }
+.exp-share-by p, .exp-share-by h2 { margin: 0; }
+.exp-share-form { display: flex; flex-direction: column; gap: 0.45rem; max-width: 560px; }
+.exp-share-input-row { display: flex; gap: 0.5rem; }
+.exp-share-input-row .exp-input { flex: 1; min-height: var(--touch-min, 44px); }
+.exp-share-invite { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.85rem 1rem; border: 1px solid var(--hairline); border-radius: 10px; background: var(--cream-bright); }
+.exp-share-invite p { margin: 0; line-height: 1.45; font-size: 0.86rem; }
+.exp-share-invite-link { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.exp-share-invite-link code, .exp-share-raw-ref { font-size: 0.78rem; overflow-wrap: anywhere; background: var(--panel); padding: 0.3rem 0.45rem; border-radius: 6px; }
+.exp-share-danger-zone p { margin: 0.25rem 0 0.5rem; font-size: 0.86rem; line-height: 1.45; }
+.exp-share-recv, .exp-share-link { display: flex; flex-direction: column; gap: 0.75rem; }
+.exp-share-recv-foot { display: flex; flex-direction: column; gap: 0.35rem; border-top: 1px solid var(--hairline); padding-top: 0.75rem; }
+.exp-share-recv-foot p { margin: 0; font-size: 0.86rem; line-height: 1.45; }
+.exp-share-link .exp-back-btn, .exp-share-recv .exp-back-btn { display: none; align-self: flex-start; }
+@media (max-width: 560px) {
+  .exp-share-act-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 960px) {
+  .exp-share-pane-switch { display: flex; }
+  .exp-share-cols { grid-template-columns: 1fr; }
+  .exp-share-cols--choose .exp-share-preview, .exp-share-cols--preview .exp-share-controls { display: none; }
+  .exp-share-preview { position: static; }
+  .exp-share-sheet { inset: 0; max-height: none; border-radius: 0; }
+  .exp-share-split { grid-template-columns: 1fr; }
+  .exp-share-list { border-right: 0; }
+  .exp-share-split--open .exp-share-list { display: none; }
+  .exp-share-split:not(.exp-share-split--open) .exp-share-detail { display: none; }
+  .exp-share-link .exp-back-btn, .exp-share-recv .exp-back-btn { display: inline-flex; }
+  .exp-share-pad { margin: 1rem; }
+}
+`;
+
+  window.ExperiencesSharing = Object.freeze({ mount, reset, detailActionsHtml, detailSharedHtml });
+})();

@@ -1,0 +1,16 @@
+{
+  "description": "People and groups tab: who is in a space (member.can.share).",
+  "context": "Journal window. People and groups tab: who is in a space (member.can.share).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0d6dc8de2b2e7aee4e93cf729afc867db448fd90f2168430748e08cfee1a9ca8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

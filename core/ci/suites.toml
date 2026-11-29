@@ -705,7 +705,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "social-memory-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-ffmpeg-build-support"

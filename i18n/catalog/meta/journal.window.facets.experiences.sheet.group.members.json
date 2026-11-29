@@ -1,0 +1,30 @@
+{
+  "description": "Share sheet for an experience (sheet.group.members).",
+  "context": "Journal window. Share sheet for an experience (sheet.group.members).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "4cc6dd55e0bdce98d8331594586eaee3d9f1225bc079da3f2aa7e623cb0eb02b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

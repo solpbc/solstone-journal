@@ -1,0 +1,16 @@
+{
+  "description": "Error after a sharing request could not be completed (social.error).",
+  "context": "Journal window. Error after a sharing request could not be completed (social.error).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "365edb5b0e59c47fa347289906a6d084eb489e86a4b8e2b7eca59368f5c2e394",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

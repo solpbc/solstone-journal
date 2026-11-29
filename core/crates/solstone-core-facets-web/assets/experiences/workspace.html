@@ -1765,6 +1765,12 @@
     return html;
   }
 
+  // The sharing screens' hooks, present only in builds that carry them.
+  function sharingHtml(hook, exp) {
+    const sharing = window.ExperiencesSharing;
+    return sharing && typeof sharing[hook] === 'function' ? sharing[hook](exp) : '';
+  }
+
   function sameActivity(a, b, primaryFacet) {
     if (!a || !b) return false;
     const facetOf = (r) => ((r.facet && r.facet.trim()) ? r.facet : primaryFacet);
@@ -1829,6 +1835,7 @@
     }
 
     html += `<div class="exp-detail-actions">`
+      + sharingHtml('detailActionsHtml', exp)
       + `<button type="button" class="exp-btn exp-btn--sm" data-exp-edit>${esc(t('action.edit'))}</button>`
       + (exp.hidden
         ? `<button type="button" class="exp-btn exp-btn--sm" data-exp-unhide>${esc(t('action.unhide'))}</button>`
@@ -1857,6 +1864,7 @@
     if (exp.summary) {
       html += `<p class="exp-summary">${esc(exp.summary)}</p>`;
     }
+    html += sharingHtml('detailSharedHtml', exp);
 
     const hydratedActs = Array.isArray(exp.hydrated?.activities) ? exp.hydrated.activities : [];
     const actIndexFor = (ref) => hydratedActs.findIndex((act) => sameActivity(act.ref, ref, exp.primary_facet));
@@ -3060,6 +3068,7 @@
   }
 
   function loadCurrentRoute() {
+    window.ExperiencesSharing?.reset?.();
     routeEpoch += 1;
     if (routeScope) routeScope.abort();
     routeScope = window.SolStore.createAbort();
@@ -3096,6 +3105,19 @@
       if (ctx === mine) ctx = null;
     });
     setupEvents();
+    window.ExperiencesSharing?.mount?.({
+      ctx: mountCtx,
+      root: document.querySelector('[data-experiences-root]'),
+      esc,
+      countArgs,
+      readJson,
+      renderDetail,
+      detail: () => state.detail,
+      formatTimeRange,
+      formatDayHeading,
+      formatStream,
+      formatSegmentTime,
+    });
     loadCurrentRoute();
     return {
       update() { loadCurrentRoute(); },

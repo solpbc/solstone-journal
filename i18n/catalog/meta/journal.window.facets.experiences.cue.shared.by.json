@@ -1,0 +1,21 @@
+{
+  "description": "Shared with you tab: who shared an experience (cue.shared.by).",
+  "context": "Journal window. Shared with you tab: who shared an experience (cue.shared.by).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "920f7f1e8c7507bd6a8cafa3fe1de7b5d24043f9b2c528a4a610ee2d3ffc508c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

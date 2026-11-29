@@ -1,0 +1,16 @@
+{
+  "description": "People and groups tab: starting a group (group.roster.note).",
+  "context": "Journal window. People and groups tab: starting a group (group.roster.note).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3fcaea365d10953c52ac11b3632fe9b8cdc08bae6421b22e3fd562559938a941",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

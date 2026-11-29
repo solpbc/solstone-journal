@@ -1,0 +1,16 @@
+{
+  "description": "Shared-with section of an experience's detail (shared.tier.moments).",
+  "context": "Journal window. Shared-with section of an experience's detail (shared.tier.moments).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d8ff7c9126653caa2f52038e1d6a0c4afb41730ce60926d3f99d9e3cd9ec65cb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "People and groups tab: linking someone, or a link's page (link.shareback).",
+  "context": "Journal window. People and groups tab: linking someone, or a link's page (link.shareback).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d76839ca62b721beb5419f34910811f5b9648555bd02211de6aadf8783c27a0c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

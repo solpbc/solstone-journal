@@ -1,0 +1,16 @@
+{
+  "description": "Confirm dialog for unsharing an experience (unshare.body).",
+  "context": "Journal window. Confirm dialog for unsharing an experience (unshare.body).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9ada9434ef9697d3d2321e9e4748d8f99e722a0234da0aefb1e23ed952ecf8b3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

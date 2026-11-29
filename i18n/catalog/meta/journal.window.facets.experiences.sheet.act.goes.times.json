@@ -1,0 +1,21 @@
+{
+  "description": "Share sheet, one activity: what goes to the recipient and what stays in the journal (sheet.act.goes.times).",
+  "context": "Journal window. Share sheet, one activity: what goes to the recipient and what stays in the journal (sheet.act.goes.times).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b4b5b77a70420954e8943a310eb52a82c268f2a77f4aeb4fee3eea88bd399564",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

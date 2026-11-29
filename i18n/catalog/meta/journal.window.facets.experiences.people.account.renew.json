@@ -1,0 +1,21 @@
+{
+  "description": "People and groups tab (people.account.renew).",
+  "context": "Journal window. People and groups tab (people.account.renew).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6a880c88c67ddc2f5aa59ddf867495865c341ad5e1d5edff587ef087b3228180",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

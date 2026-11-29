@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet for an experience (sheet.person.linked).",
+  "context": "Journal window. Share sheet for an experience (sheet.person.linked).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f9b524c6f705098a8bb670d0f2f0a602c97e30044af374a1a201aba8ff4c59b6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

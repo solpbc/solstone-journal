@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet for an experience (sheet.validation.pick).",
+  "context": "Journal window. Share sheet for an experience (sheet.validation.pick).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "25c556d0182b818c24c47f69399777e6f4bacb34500e7196e8f52c2e1df3fc59",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

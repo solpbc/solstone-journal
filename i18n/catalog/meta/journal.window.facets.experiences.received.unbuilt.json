@@ -1,0 +1,16 @@
+{
+  "description": "Shared with you tab (received.unbuilt).",
+  "context": "Journal window. Shared with you tab (received.unbuilt).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fb9c6dccfd66a1d9e6f04e7b8517a946dc7540c940a2256fdfce47166fabdd5c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

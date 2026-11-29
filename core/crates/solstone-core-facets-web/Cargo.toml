@@ -14,6 +14,9 @@ workspace = true
 [features]
 # Tests that wait on the wall clock; the package suite in core/ci/suites.toml enables it.
 full-tests = []
+# The experiences sharing screens and their placeholder routes, for
+# development builds only. No shipped feature list names it.
+social-memory-dev = []
 
 [dependencies]
 axum = { workspace = true, features = ["tokio"] }

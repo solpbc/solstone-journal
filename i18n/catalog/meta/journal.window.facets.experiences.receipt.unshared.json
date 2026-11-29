@@ -1,0 +1,21 @@
+{
+  "description": "Receipt shown after a sharing action (receipt.unshared).",
+  "context": "Journal window. Receipt shown after a sharing action (receipt.unshared).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4426323a797a5ef3cbdfadc5e6b648b1587c567dc8f617a3daa1778bab691b75",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Share sheet for an experience (sheet.edit.words). The edit_start and edit_end marks wrap the inline button that opens the experience for editing.",
+  "context": "Journal window. Share sheet for an experience (sheet.edit.words). The edit_start and edit_end marks wrap the inline button that opens the experience for editing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "edit_start",
+      "type": "string"
+    },
+    {
+      "name": "edit_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b5047c66d31dfd3fb3fe7fe6c295d3d1075f0162e95ed5688759cf03fd134108",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

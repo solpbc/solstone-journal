@@ -1,0 +1,16 @@
+{
+  "description": "Button that opens the share sheet for an experience (action.share).",
+  "context": "Journal window. Button that opens the share sheet for an experience (action.share).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "07c9b614936ac8c1eb2fcf10e04c5b4f8a19af741c3dbfee6c2fdbb3ede6d33f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

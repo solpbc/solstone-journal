@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet for an experience (sheet.tier).",
+  "context": "Journal window. Share sheet for an experience (sheet.tier).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b5da749914867423f4f8a9e50aa855802b377587611843e9fb7e3dbdc7fc0fab",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

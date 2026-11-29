@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet for an experience (sheet.custody.unshare).",
+  "context": "Journal window. Share sheet for an experience (sheet.custody.unshare).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ef8e2f068c3f207304238f4351bc7e00bcd5dfb6f4b84c18c3d193fd837c9011",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

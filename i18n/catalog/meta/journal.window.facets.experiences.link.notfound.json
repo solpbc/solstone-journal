@@ -1,0 +1,21 @@
+{
+  "description": "People and groups tab: linking someone, or a link's page (link.notfound).",
+  "context": "Journal window. People and groups tab: linking someone, or a link's page (link.notfound).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0520a58fc344a449413059132d49a51ca859fac4042c0ef294ffe6c04217a682",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

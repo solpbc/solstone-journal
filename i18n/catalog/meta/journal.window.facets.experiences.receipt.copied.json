@@ -1,0 +1,16 @@
+{
+  "description": "Receipt shown after a sharing action (receipt.copied).",
+  "context": "Journal window. Receipt shown after a sharing action (receipt.copied).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f6412314ad284f88794c58e6848d625b196294a48922eefe84b9583ae59aa8c4",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

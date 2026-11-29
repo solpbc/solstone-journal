@@ -1,0 +1,16 @@
+{
+  "description": "People and groups tab: who is in a space (member.remove.body).",
+  "context": "Journal window. People and groups tab: who is in a space (member.remove.body).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "689deb1696ee74aa4f2d9d99f458f8494c7eb0220001ca02b47a23a359053548",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

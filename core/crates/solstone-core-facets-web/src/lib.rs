@@ -16,6 +16,8 @@ mod date_nav;
 mod facet_name;
 mod http;
 pub mod segments;
+#[cfg(feature = "social-memory-dev")]
+mod sharing;
 
 pub use clock::Clock;
 pub use curation::to_review_count;
@@ -74,13 +76,17 @@ pub fn experience_years(
 pub use facet_name::valid_facet;
 
 pub fn routes(journal_root: PathBuf, clock: Clock) -> Router {
-    activities::routes(journal_root.clone(), clock.clone())
+    let router = activities::routes(journal_root.clone(), clock.clone())
         .merge(curation::routes(journal_root.clone()))
-        .merge(awareness::routes(journal_root, clock))
-        .layer(axum::middleware::from_fn(http::localize))
+        .merge(awareness::routes(journal_root, clock));
+    #[cfg(feature = "social-memory-dev")]
+    let router = router.merge(sharing::routes());
+    router.layer(axum::middleware::from_fn(http::localize))
 }
 
 #[cfg(test)]
 mod corpus;
+#[cfg(all(test, not(feature = "social-memory-dev")))]
+mod sharing_absent_tests;
 #[cfg(test)]
 mod test_support;

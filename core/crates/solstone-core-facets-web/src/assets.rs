@@ -14,7 +14,14 @@ const CURATION_EVIDENCE_JS: &[u8] = include_bytes!("../assets/curation/curation_
 const CURATION_AGENT_SUGGESTIONS_JS: &[u8] =
     include_bytes!("../assets/curation/agent_suggestions.js");
 const ACTIVITIES_WORKSPACE: &[u8] = include_bytes!("../assets/activities/workspace.html");
+#[cfg(not(feature = "social-memory-dev"))]
 const EXPERIENCES_WORKSPACE: &[u8] = include_bytes!("../assets/experiences/workspace.html");
+// The same page with the sharing script's tag, as this crate's build script wrote it.
+#[cfg(feature = "social-memory-dev")]
+const EXPERIENCES_WORKSPACE: &[u8] =
+    include_bytes!(concat!(env!("OUT_DIR"), "/experiences-workspace.html"));
+#[cfg(feature = "social-memory-dev")]
+const EXPERIENCES_SHARING_JS: &[u8] = include_bytes!("../assets/experiences/sharing.js");
 
 pub fn shell() -> axum::response::Response {
     asset(SHELL, "text/html; charset=utf-8")
@@ -26,6 +33,11 @@ pub fn activities_workspace() -> axum::response::Response {
 
 pub fn experiences_workspace() -> axum::response::Response {
     asset(EXPERIENCES_WORKSPACE, "text/html; charset=utf-8")
+}
+
+#[cfg(feature = "social-memory-dev")]
+pub fn experiences_sharing_js() -> axum::response::Response {
+    asset(EXPERIENCES_SHARING_JS, "text/javascript; charset=utf-8")
 }
 
 pub fn curation_workspace() -> axum::response::Response {

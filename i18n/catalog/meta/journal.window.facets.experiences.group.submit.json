@@ -1,0 +1,16 @@
+{
+  "description": "People and groups tab: starting a group (group.submit).",
+  "context": "Journal window. People and groups tab: starting a group (group.submit).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dc482352a985ab9ea4e4045916519ae7c218b8729ce9a62c75a07757222d221b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

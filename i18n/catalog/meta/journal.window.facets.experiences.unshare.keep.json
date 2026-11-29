@@ -1,0 +1,16 @@
+{
+  "description": "Confirm dialog for unsharing an experience (unshare.keep).",
+  "context": "Journal window. Confirm dialog for unsharing an experience (unshare.keep).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bf0ae2ed92a28e519cd0bdf4e6f134934f912f741b99a369fe2e4890ab5fa8fb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

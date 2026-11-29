@@ -1,0 +1,30 @@
+{
+  "description": "Share sheet, one activity: what goes to the recipient and what stays in the journal (sheet.act.goes.parts).",
+  "context": "Journal window. Share sheet, one activity: what goes to the recipient and what stays in the journal (sheet.act.goes.parts).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "9003ec8df681fcc95363b8ed68f7d9f93d49cad331949b2a2422789cd2cd2f68",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

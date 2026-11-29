@@ -1,0 +1,25 @@
+{
+  "description": "Share sheet note when a left-out person or place is still named in the words that go (sheet.named).",
+  "context": "Journal window. Share sheet note when a left-out person or place is still named in the words that go (sheet.named).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "first",
+      "type": "string"
+    },
+    {
+      "name": "where",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ca91c0cd497b7eaf9ffc32c1506020af46728d4eb4d5a90bbb4e0a808adada1c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

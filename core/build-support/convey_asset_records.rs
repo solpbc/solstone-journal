@@ -57,6 +57,22 @@ impl AssetRecords {
         self
     }
 
+    /// A file this build script wrote into its own output, served exactly as
+    /// written. It is not watched: the build script watches what it made it
+    /// from, and watching its own output would build the crate twice.
+    pub fn built_file(&mut self, route: &str, path: &std::path::Path) -> &mut Self {
+        assert!(path.is_file(), "asset record {route} has no file {}", path.display());
+        let path = path.to_string_lossy().replace('\\', "/");
+        assert!(
+            !route.contains('\t') && !path.contains('\t'),
+            "asset record {route} has a tab"
+        );
+        let content_type = asset_content_type(&path);
+        self.lines
+            .push(format!("asset\t{route}\t{content_type}\t{path}"));
+        self
+    }
+
     /// A file the crate fills in at response time with values fixed for this build.
     pub fn template(&mut self, route: &str, relative: &str) -> &mut Self {
         self.push("template", route, relative);

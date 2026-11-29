@@ -24210,6 +24210,364 @@ journal.window.facets.experiences.prov.parts.show = { $quantity ->
        *[other] show its { $count } segments
     }
 
+journal.window.facets.experiences.action.share = share
+
+journal.window.facets.experiences.cue.shared.by = shared by { $name }
+
+journal.window.facets.experiences.group.add = add people by Atmosphere handle
+
+journal.window.facets.experiences.group.name = group name
+
+journal.window.facets.experiences.group.name.help = everyone in the group sees this name.
+
+journal.window.facets.experiences.group.roster.note = everyone in the group can see who else is in it, and can share their own experiences here.
+
+journal.window.facets.experiences.group.submit = start the group
+
+journal.window.facets.experiences.group.title = start a group
+
+journal.window.facets.experiences.invite.back = back to sharing { $title }
+
+journal.window.facets.experiences.invite.body = send it however you two usually talk. it opens in their journal, or in any app that reads shared memories.
+
+journal.window.facets.experiences.invite.copy = copy link
+
+journal.window.facets.experiences.invite.heading = send { $name } this link
+
+journal.window.facets.experiences.invite.more = other ways to open it
+
+journal.window.facets.experiences.invite.more.body = this is the space's own address. any journal or app that reads shared memories can open it from here.
+
+journal.window.facets.experiences.invite.privacy = the link opens a page on solstone.app, but the part that names your space stays in their browser, so sol pbc never learns it.
+
+journal.window.facets.experiences.link.close.group = close this group
+
+journal.window.facets.experiences.link.close.group.body = everything you shared comes out of it, and nobody can add to it again. copies people already have stay with them.
+
+journal.window.facets.experiences.link.handle = their Atmosphere handle
+
+journal.window.facets.experiences.link.handle.help = ask them for it. it looks like a web address.
+
+journal.window.facets.experiences.link.handle.placeholder = for example, rosaline.verona.example
+
+journal.window.facets.experiences.link.leave.group = leave this group
+
+journal.window.facets.experiences.link.leave.group.body = your experiences come out of it, and you stop getting theirs. copies people already have stay with them.
+
+journal.window.facets.experiences.link.notfound = couldn't find { $handle }. check the spelling with them.
+
+journal.window.facets.experiences.link.shareback = let them share their experiences here too
+
+journal.window.facets.experiences.link.shareback.help = their journal or app can add to this space, so you see what they share.
+
+journal.window.facets.experiences.link.shared.list = what you've shared here
+
+journal.window.facets.experiences.link.shared.none = nothing yet.
+
+journal.window.facets.experiences.link.title = link someone
+
+journal.window.facets.experiences.link.unlink = unlink { $name }
+
+journal.window.facets.experiences.link.unlink.body = everything you shared with { $name } comes out of your space. copies they already have stay with them.
+
+journal.window.facets.experiences.member.add = add someone
+
+journal.window.facets.experiences.member.add.help = someone you add can see everything already shared here.
+
+journal.window.facets.experiences.member.can.see = can see
+
+journal.window.facets.experiences.member.can.share = can see and share
+
+journal.window.facets.experiences.member.heading = in this space
+
+journal.window.facets.experiences.member.remove = remove
+
+journal.window.facets.experiences.member.remove.body = they stop getting new and updated experiences from this group. what they already have stays with them.
+
+journal.window.facets.experiences.member.remove.title = remove { $name } from { $group }?
+
+journal.window.facets.experiences.member.you = you
+
+journal.window.facets.experiences.people.account = your Atmosphere account
+
+journal.window.facets.experiences.people.account.none = sharing uses your Atmosphere account. sign in from here and your journal keeps the sign-in.
+
+journal.window.facets.experiences.people.account.renew = sign in again by { $date } to keep sharing.
+
+journal.window.facets.experiences.people.account.signed = signed in as { $handle }
+
+journal.window.facets.experiences.people.account.signin = sign in with Atmosphere
+
+journal.window.facets.experiences.people.account.signout = sign out
+
+journal.window.facets.experiences.people.detail.placeholder = choose a person or group to see what you share with them.
+
+journal.window.facets.experiences.people.empty.groups = no groups yet.
+
+journal.window.facets.experiences.people.empty.people = nobody linked yet.
+
+journal.window.facets.experiences.people.groups = groups
+
+journal.window.facets.experiences.people.link.person = link someone
+
+journal.window.facets.experiences.people.people = people
+
+journal.window.facets.experiences.people.row.counts = { $sent } shared · { $got } from them
+
+journal.window.facets.experiences.people.row.counts.group = { $count } people · { $sent } shared
+
+journal.window.facets.experiences.people.row.invited = invited { $date }
+
+journal.window.facets.experiences.people.start.group = start a group
+
+journal.window.facets.experiences.people.unbuilt = people and groups aren't in this build yet.
+
+journal.window.facets.experiences.preview.made.from = made from
+
+journal.window.facets.experiences.preview.parts = { $quantity ->
+        [one] 1 segment
+       *[other] { $count } segments
+    }
+
+journal.window.facets.experiences.preview.with = with { $names }
+
+journal.window.facets.experiences.receipt.copied = link copied.
+
+journal.window.facets.experiences.receipt.linked = linked with { $name }. send them the link so they can find what you share.
+
+journal.window.facets.experiences.receipt.saved = saved. { $name } gets the new version.
+
+journal.window.facets.experiences.receipt.shared = shared with { $name }. when this experience changes, their copy updates too.
+
+journal.window.facets.experiences.receipt.unshared = unshared with { $name }.
+
+journal.window.facets.experiences.received.empty.body = when someone you've linked with shares an experience, it shows up here, marked with who shared it.
+
+journal.window.facets.experiences.received.empty.heading = nothing shared with you yet
+
+journal.window.facets.experiences.received.footer = { $name } shared this. it updates when they change it.
+
+journal.window.facets.experiences.received.from.group = in { $group }
+
+journal.window.facets.experiences.received.lost = you're no longer in { $name }'s space. what you already had is still here.
+
+journal.window.facets.experiences.received.made.from.help = { $name } shared when these happened, not what they say.
+
+journal.window.facets.experiences.received.no.reshare = experiences shared with you can't be shared on from your journal.
+
+journal.window.facets.experiences.received.private = it stays out of your own experiences.
+
+journal.window.facets.experiences.received.unbuilt = experiences shared with you aren't in this build yet.
+
+journal.window.facets.experiences.scope.activities = { $quantity ->
+        [one] 1 activity heading with its times
+       *[other] { $count } activity headings with their times
+    }
+
+journal.window.facets.experiences.scope.moments = { $quantity ->
+        [one] 1 moment
+       *[other] { $count } moments
+    }
+
+journal.window.facets.experiences.scope.people = { $quantity ->
+        [one] 1 person
+       *[other] { $count } people
+    }
+
+journal.window.facets.experiences.scope.photos = { $quantity ->
+        [one] 1 photo
+       *[other] { $count } photos
+    }
+
+journal.window.facets.experiences.scope.places = { $quantity ->
+        [one] 1 place
+       *[other] { $count } places
+    }
+
+journal.window.facets.experiences.shared.action.another = share with someone else
+
+journal.window.facets.experiences.shared.action.change = change
+
+journal.window.facets.experiences.shared.action.unshare = unshare
+
+journal.window.facets.experiences.shared.heading = shared with
+
+journal.window.facets.experiences.shared.left.out = { $quantity ->
+        [one] 1 left out
+       *[other] { $count } left out
+    }
+
+journal.window.facets.experiences.shared.state.ok = up to date
+
+journal.window.facets.experiences.shared.state.signin = sign in again
+
+journal.window.facets.experiences.shared.state.signin.body = your Atmosphere sign-in ended, so changes aren't going out. what you already shared is still there.
+
+journal.window.facets.experiences.shared.state.updating = updating
+
+journal.window.facets.experiences.shared.state.updating.body = your journal is rewriting parts of this experience. { $name } gets the new version when it finishes.
+
+journal.window.facets.experiences.shared.state.waiting = waiting to send
+
+journal.window.facets.experiences.shared.state.waiting.body = your journal sends the latest version the next time it reaches your Atmosphere account.
+
+journal.window.facets.experiences.shared.tier.full = overview, moments, photos, and activities
+
+journal.window.facets.experiences.shared.tier.moments = overview, moments, and photos
+
+journal.window.facets.experiences.shared.tier.overview = overview only
+
+journal.window.facets.experiences.sheet.act.goes = goes to { $name }
+
+journal.window.facets.experiences.sheet.act.goes.heading = its heading, "{ $title }"
+
+journal.window.facets.experiences.sheet.act.goes.parts = { $quantity ->
+        [one] when its segment started and ended
+       *[other] when each of its { $count } segments started and ended
+    }
+
+journal.window.facets.experiences.sheet.act.goes.times = when it ran, { $time }
+
+journal.window.facets.experiences.sheet.act.hide = hide what goes
+
+journal.window.facets.experiences.sheet.act.show = show what goes
+
+journal.window.facets.experiences.sheet.act.stays = stays in your journal
+
+journal.window.facets.experiences.sheet.action.retry = try again
+
+journal.window.facets.experiences.sheet.custody = it goes from your journal to your Atmosphere account, into a space for the people you let in. sol pbc never sees it.
+
+journal.window.facets.experiences.sheet.custody.hosts = spaces aren't end-to-end encrypted. whoever runs your Atmosphere account's host, and the hosts of the people you share with, can read what's stored there, the way they can read your posts.
+
+journal.window.facets.experiences.sheet.custody.more = how this works
+
+journal.window.facets.experiences.sheet.custody.signed = your journal writes the record itself, signed in as you. nothing passes through sol pbc on the way.
+
+journal.window.facets.experiences.sheet.custody.unshare = when you unshare, the record comes out of the space and their apps drop it the next time they check. a copy someone already has can stay with them.
+
+journal.window.facets.experiences.sheet.edit.words = want different words? { $edit_start }edit the experience{ $edit_end }. changes reach everyone it's shared with.
+
+journal.window.facets.experiences.sheet.error.send = couldn't reach your Atmosphere account, so nothing was shared. your choices are still here. try again in a moment.
+
+journal.window.facets.experiences.sheet.group.activities = activities
+
+journal.window.facets.experiences.sheet.group.members = { $quantity ->
+        [one] 1 person
+       *[other] { $count } people
+    }
+
+journal.window.facets.experiences.sheet.group.moments = moments
+
+journal.window.facets.experiences.sheet.group.people = people
+
+journal.window.facets.experiences.sheet.group.photos = photos
+
+journal.window.facets.experiences.sheet.group.places = places
+
+journal.window.facets.experiences.sheet.named = { $first } is still named in { $where }.
+
+journal.window.facets.experiences.sheet.named.fix.activity = to keep the name out of the activities, leave out that activity.
+
+journal.window.facets.experiences.sheet.named.fix.words = to change the words, edit the experience.
+
+journal.window.facets.experiences.sheet.pane.choose = choose
+
+journal.window.facets.experiences.sheet.pane.preview = preview
+
+journal.window.facets.experiences.sheet.person.linked = goes with their Atmosphere handle.
+
+journal.window.facets.experiences.sheet.photo.help = photos go without their location or camera details.
+
+journal.window.facets.experiences.sheet.place.help = goes as its name, not a spot on a map.
+
+journal.window.facets.experiences.sheet.preview = what { $name } will see
+
+journal.window.facets.experiences.sheet.preview.help = this is everything that goes to { $name }. their app decides how it looks.
+
+journal.window.facets.experiences.sheet.preview.none = what they'll see
+
+journal.window.facets.experiences.sheet.preview.record = see the record itself
+
+journal.window.facets.experiences.sheet.scope = going to { $name }: the title, summary, and when it happened, plus { $parts }.
+
+journal.window.facets.experiences.sheet.scope.left = { $quantity ->
+        [one] 1 left out.
+       *[other] { $count } left out.
+    }
+
+journal.window.facets.experiences.sheet.scope.only = going to { $name }: the title, summary, and when it happened.
+
+journal.window.facets.experiences.sheet.signin.action = sign in with Atmosphere
+
+journal.window.facets.experiences.sheet.signin.body = sharing uses your Atmosphere account. your journal signs in to it directly and keeps the sign-in.
+
+journal.window.facets.experiences.sheet.signin.heading = sign in to share
+
+journal.window.facets.experiences.sheet.submit = share with { $name }
+
+journal.window.facets.experiences.sheet.submit.none = share
+
+journal.window.facets.experiences.sheet.submit.update = save for { $name }
+
+journal.window.facets.experiences.sheet.them = them
+
+journal.window.facets.experiences.sheet.tier = how much
+
+journal.window.facets.experiences.sheet.tier.full = overview, moments, photos, and activities
+
+journal.window.facets.experiences.sheet.tier.full.help.times = adds the activities it was made from: each one's heading, and when it and its segments started and ended. what they say stays in your journal.
+
+journal.window.facets.experiences.sheet.tier.moments = overview, moments, and photos
+
+journal.window.facets.experiences.sheet.tier.moments.help = adds each moment and the photos you picked for it.
+
+journal.window.facets.experiences.sheet.tier.overview = overview only
+
+journal.window.facets.experiences.sheet.tier.overview.help = the title, summary, and when it happened, plus any people and places you keep in.
+
+journal.window.facets.experiences.sheet.title = share this experience
+
+journal.window.facets.experiences.sheet.validation.pick = choose who to share with first.
+
+journal.window.facets.experiences.sheet.whats.in = what's in it
+
+journal.window.facets.experiences.sheet.whats.in.help = anything you leave out stays out, even when this experience updates.
+
+journal.window.facets.experiences.sheet.with = with
+
+journal.window.facets.experiences.sheet.with.already = already shared
+
+journal.window.facets.experiences.sheet.with.empty = you haven't linked anyone yet. link a person or start a group, then share with them here.
+
+journal.window.facets.experiences.sheet.with.link = link someone
+
+journal.window.facets.experiences.sheet.with.unbuilt = linking people and groups isn't in this build yet. you can still choose what goes and preview it.
+
+journal.window.facets.experiences.social.error = couldn't reach your Atmosphere account. try again in a moment.
+
+journal.window.facets.experiences.tab.people = people and groups
+
+journal.window.facets.experiences.tab.received = shared with you
+
+journal.window.facets.experiences.tab.yours = yours
+
+journal.window.facets.experiences.unshare.body = it comes out of your space, and their app drops it the next time it checks. a copy they already have can stay with them.
+
+journal.window.facets.experiences.unshare.confirm = unshare
+
+journal.window.facets.experiences.unshare.keep = keep sharing
+
+journal.window.facets.experiences.unshare.title = unshare with { $name }?
+
+journal.window.facets.experiences.where.activity = an activity
+
+journal.window.facets.experiences.where.moment = a moment
+
+journal.window.facets.experiences.where.summary = the summary
+
+journal.window.facets.experiences.where.title = the title
+
 journal.window.home.action.all.of.yesterdays.activities = all activities from yesterday
 
 journal.window.home.action.open.experiences = open experiences

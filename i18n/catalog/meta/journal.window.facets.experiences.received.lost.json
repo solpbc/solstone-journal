@@ -1,0 +1,21 @@
+{
+  "description": "Shared with you tab (received.lost).",
+  "context": "Journal window. Shared with you tab (received.lost).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fe30171a08d5a941730a7b18530f3eeae3f2ec95e8c481d0d9584e742b88a5f9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

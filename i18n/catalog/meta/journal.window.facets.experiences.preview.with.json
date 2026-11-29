@@ -1,0 +1,21 @@
+{
+  "description": "Share sheet preview of the recipient's card (preview.with).",
+  "context": "Journal window. Share sheet preview of the recipient's card (preview.with).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "names",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b939a44c2882731f71cb9e933403e85f5865feab4a355fcfde4bbec486953348",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Invite link card after linking someone (invite.body).",
+  "context": "Journal window. Invite link card after linking someone (invite.body).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "049c890fe2bbc90831a567d929dc5f518e8834297e7c47a26c454eef6e93615e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

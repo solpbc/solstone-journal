@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet, a place a left-out name still appears (inserted into a list) (where.title).",
+  "context": "Journal window. Share sheet, a place a left-out name still appears (inserted into a list) (where.title).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e821088b32ec2ea6c4f3d1d7591e8dc7798d22880dbe01496026f7f16996c853",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

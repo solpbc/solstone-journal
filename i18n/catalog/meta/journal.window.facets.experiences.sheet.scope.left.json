@@ -1,0 +1,30 @@
+{
+  "description": "Share sheet scope line above the share button (sheet.scope.left).",
+  "context": "Journal window. Share sheet scope line above the share button (sheet.scope.left).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "cadfff064ee184203d281557725a7d8b7179951388891d3f9907cc7546cc584d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

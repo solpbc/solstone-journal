@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet for an experience (sheet.with.empty).",
+  "context": "Journal window. Share sheet for an experience (sheet.with.empty).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9094bf00b943f8509eaec3a3f9966dfab9aa2bca2aa2634f9ed5dda1fe9f68da",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

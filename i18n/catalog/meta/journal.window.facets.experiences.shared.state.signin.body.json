@@ -1,0 +1,16 @@
+{
+  "description": "Shared-with section of an experience's detail (shared.state.signin.body).",
+  "context": "Journal window. Shared-with section of an experience's detail (shared.state.signin.body).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3475db42378e165f7ddb49cc629676b4ed69456b799ba7bdafb02c5c6146b36f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

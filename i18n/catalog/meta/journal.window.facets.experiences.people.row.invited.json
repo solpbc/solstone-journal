@@ -1,0 +1,21 @@
+{
+  "description": "People and groups tab (people.row.invited).",
+  "context": "Journal window. People and groups tab (people.row.invited).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "28cd685e05618558c6cadc4e74caab97e813d36be83eb6d9fc48e23bbfb2dbcd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

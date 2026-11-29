@@ -1,0 +1,25 @@
+{
+  "description": "People and groups tab (people.row.counts).",
+  "context": "Journal window. People and groups tab (people.row.counts).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sent",
+      "type": "string"
+    },
+    {
+      "name": "got",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a0b4ecb747da16cc09d027b87ce5846310b41d677b3d127230b48cea10f4beaf",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

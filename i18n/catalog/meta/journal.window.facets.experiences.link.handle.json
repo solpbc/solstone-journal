@@ -1,0 +1,16 @@
+{
+  "description": "People and groups tab: linking someone, or a link's page (link.handle).",
+  "context": "Journal window. People and groups tab: linking someone, or a link's page (link.handle).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a0bb4e3a37393c6379ff0813546a78ea91ddef68561e0360f1b5f0e2a1e402f2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

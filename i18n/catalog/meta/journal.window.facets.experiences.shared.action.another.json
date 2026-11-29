@@ -1,0 +1,16 @@
+{
+  "description": "Shared-with section of an experience's detail (shared.action.another).",
+  "context": "Journal window. Shared-with section of an experience's detail (shared.action.another).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e1d4338d0447048a7592c6bc38ae372865b7f12e75e911bf6835573a43e80f90",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
