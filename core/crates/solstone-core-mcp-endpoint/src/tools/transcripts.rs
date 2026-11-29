@@ -14,7 +14,9 @@ use solstone_core_indexer_store::classification::{FacetDeclarationSet, classify_
 use solstone_core_journal_io::paths::{
     PathOrDay, day_dirs, iter_segments_skipping_unreadable_streams,
 };
-use solstone_core_transcripts::{permitted_segment_files_for_summary, segment_clock};
+use solstone_core_transcripts::{
+    SummaryFileKind, permitted_segment_files_for_summary, segment_clock,
+};
 
 use super::{
     MAX_DAY_BYTES, MAX_FACET_BYTES, MAX_OPAQUE_REFERENCE_BYTES, ToolError,
@@ -559,8 +561,8 @@ pub(crate) fn execute_summary(
     };
     days.sort_unstable();
 
-    let mut by_kind: BTreeMap<AdmittedCategory, CountBucket> = BTreeMap::new();
-    let mut by_source: BTreeMap<(String, AdmittedCategory), CountBucket> = BTreeMap::new();
+    let mut by_kind: BTreeMap<SummaryFileKind, CountBucket> = BTreeMap::new();
+    let mut by_source: BTreeMap<(String, SummaryFileKind), CountBucket> = BTreeMap::new();
     let mut all_days: BTreeSet<String> = BTreeSet::new();
     let mut targets: Vec<String> = Vec::new();
     let mut unreadable = 0_usize;
@@ -619,11 +621,11 @@ pub(crate) fn execute_summary(
                 if counted {
                     let src_label = source_label(&sources, stream);
                     by_kind
-                        .entry(AdmittedCategory::Body)
+                        .entry(SummaryFileKind::Kind(AdmittedCategory::Body))
                         .or_default()
                         .add_entry(day, 0, 0);
                     by_source
-                        .entry((src_label, AdmittedCategory::Body))
+                        .entry((src_label, SummaryFileKind::Kind(AdmittedCategory::Body)))
                         .or_default()
                         .add_entry(day, 0, 0);
                     all_days.insert(day.clone());
@@ -669,15 +671,17 @@ pub(crate) fn execute_summary(
                 continue;
             }
 
-            let mut kinds_words: BTreeMap<AdmittedCategory, u64> = BTreeMap::new();
+            let mut kinds_words: BTreeMap<SummaryFileKind, u64> = BTreeMap::new();
             let mut failed_file = false;
             for file in &permitted_files {
                 let words = if matches!(
                     file.kind,
-                    AdmittedCategory::Transcripts
-                        | AdmittedCategory::Messages
-                        | AdmittedCategory::Notes
-                        | AdmittedCategory::Documents
+                    SummaryFileKind::Kind(
+                        AdmittedCategory::Transcripts
+                            | AdmittedCategory::Messages
+                            | AdmittedCategory::Notes
+                            | AdmittedCategory::Documents
+                    ) | SummaryFileKind::UnresolvedConversation
                 ) {
                     match count_file_words(&file.path) {
                         Ok(w) => w,
@@ -696,7 +700,9 @@ pub(crate) fn execute_summary(
                 unreadable += 1;
             }
             if has_screen {
-                kinds_words.entry(AdmittedCategory::ScreenText).or_insert(0);
+                kinds_words
+                    .entry(SummaryFileKind::Kind(AdmittedCategory::ScreenText))
+                    .or_insert(0);
             }
             if kinds_words.is_empty() {
                 continue;
@@ -723,7 +729,9 @@ pub(crate) fn execute_summary(
             for (kind, words) in kinds_words {
                 let duration_sec = if matches!(
                     kind,
-                    AdmittedCategory::Transcripts | AdmittedCategory::ScreenText
+                    SummaryFileKind::Kind(
+                        AdmittedCategory::Transcripts | AdmittedCategory::ScreenText
+                    )
                 ) {
                     seg_duration_sec
                 } else {
@@ -803,7 +811,9 @@ pub(crate) fn execute_summary(
         }
 
         if !unique_events.is_empty() {
-            let cal_bucket = by_kind.entry(AdmittedCategory::Calendar).or_default();
+            let cal_bucket = by_kind
+                .entry(SummaryFileKind::Kind(AdmittedCategory::Calendar))
+                .or_default();
             cal_bucket.count = unique_events.len() as u64;
             cal_bucket.days = cal_days;
             for (earliest_day, src_label) in unique_events.values() {
@@ -812,7 +822,10 @@ pub(crate) fn execute_summary(
                     .entry(month_key(earliest_day))
                     .or_insert(0) += 1;
                 let src_bucket = by_source
-                    .entry((src_label.clone(), AdmittedCategory::Calendar))
+                    .entry((
+                        src_label.clone(),
+                        SummaryFileKind::Kind(AdmittedCategory::Calendar),
+                    ))
                     .or_default();
                 *src_bucket
                     .by_month
@@ -821,7 +834,10 @@ pub(crate) fn execute_summary(
             }
             for (src_label, events) in source_events {
                 let src_bucket = by_source
-                    .entry((src_label.clone(), AdmittedCategory::Calendar))
+                    .entry((
+                        src_label.clone(),
+                        SummaryFileKind::Kind(AdmittedCategory::Calendar),
+                    ))
                     .or_default();
                 src_bucket.count = events.len() as u64;
                 if let Some(days) = source_days.remove(&src_label) {
@@ -832,11 +848,26 @@ pub(crate) fn execute_summary(
         }
     }
 
-    let mut kind_rows: Vec<(AdmittedCategory, CountBucket)> = by_kind.into_iter().collect();
+    let summary_kind_sort_key = |kind: SummaryFileKind| -> (u8, &'static str) {
+        match kind {
+            SummaryFileKind::Kind(cat) => (0, cat.as_str()),
+            SummaryFileKind::UnresolvedConversation => (1, "unresolved"),
+        }
+    };
+    let insert_summary_kind = |obj: &mut Map<String, Value>, kind: SummaryFileKind| match kind {
+        SummaryFileKind::Kind(cat) => {
+            obj.insert("kind".to_owned(), json!(cat.as_str()));
+        }
+        SummaryFileKind::UnresolvedConversation => {
+            obj.insert("conversation_state".to_owned(), json!("unresolved"));
+        }
+    };
+
+    let mut kind_rows: Vec<(SummaryFileKind, CountBucket)> = by_kind.into_iter().collect();
     kind_rows.sort_by(|(a_kind, a), (b_kind, b)| {
         Reverse(a.count)
             .cmp(&Reverse(b.count))
-            .then_with(|| a_kind.as_str().cmp(b_kind.as_str()))
+            .then_with(|| summary_kind_sort_key(*a_kind).cmp(&summary_kind_sort_key(*b_kind)))
     });
     let total_items: usize = kind_rows
         .iter()
@@ -846,7 +877,7 @@ pub(crate) fn execute_summary(
         .into_iter()
         .map(|(kind, bucket)| {
             let mut obj = Map::new();
-            obj.insert("kind".to_owned(), json!(kind.as_str()));
+            insert_summary_kind(&mut obj, kind);
             bucket.insert_common(&mut obj);
             if !bucket.by_month.is_empty() {
                 obj.insert("by_month".to_owned(), json!(bucket.by_month));
@@ -855,20 +886,20 @@ pub(crate) fn execute_summary(
         })
         .collect();
 
-    let mut source_rows: Vec<((String, AdmittedCategory), CountBucket)> =
+    let mut source_rows: Vec<((String, SummaryFileKind), CountBucket)> =
         by_source.into_iter().collect();
     source_rows.sort_by(|((a_src, a_kind), a), ((b_src, b_kind), b)| {
         Reverse(a.count)
             .cmp(&Reverse(b.count))
             .then_with(|| a_src.cmp(b_src))
-            .then_with(|| a_kind.as_str().cmp(b_kind.as_str()))
+            .then_with(|| summary_kind_sort_key(*a_kind).cmp(&summary_kind_sort_key(*b_kind)))
     });
     let by_source_json: Vec<Value> = source_rows
         .into_iter()
         .map(|((source, kind), bucket)| {
             let mut obj = Map::new();
             obj.insert("source".to_owned(), json!(source));
-            obj.insert("kind".to_owned(), json!(kind.as_str()));
+            insert_summary_kind(&mut obj, kind);
             bucket.insert_common(&mut obj);
             Value::Object(obj)
         })
@@ -1313,5 +1344,174 @@ mod tests {
             !scoped_sources.contains("field memos"),
             "beta stream must not leak"
         );
+    }
+
+    #[test]
+    fn summary_separates_unresolved_conversations_and_preserves_dual_grant_gate() {
+        let dir = tempfile::Builder::new()
+            .prefix("solstone-mcp-summary-unresolved-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let root = dir.path();
+
+        write_file(
+            root,
+            "config/journal.json",
+            &json!({"identity": {"timezone": "UTC"}}).to_string(),
+        );
+        write_file(
+            root,
+            "facets/alpha/facet.json",
+            &json!({"id": FACET_A, "title": "Alpha", "description": "Alpha"}).to_string(),
+        );
+        for (name, kind, cid, source) in [
+            ("talk", "observer", Some("sha256:t"), Some("microphone")),
+            ("import.text", "import", None, None),
+            ("import.claude", "import", None, None),
+        ] {
+            let mut rec = json!({
+                "name": name, "kind": kind, "host": null, "platform": null,
+                "created_at": 1, "last_day": null, "last_segment": null, "seq": 1
+            });
+            if let Some(cid) = cid {
+                rec["cid"] = json!(cid);
+            }
+            if let Some(source) = source {
+                rec["source"] = json!(source);
+            }
+            write_file(root, &format!("streams/{name}.json"), &rec.to_string());
+        }
+
+        // 1. Spoken audio recording (120s, 5 words).
+        let spoken_dir = "chronicle/20250110/talk/090000_120";
+        write_file(
+            root,
+            &format!("{spoken_dir}/audio_transcript.jsonl"),
+            &format!(
+                "{}\n{}\n",
+                json!({"schema": 1}),
+                json!({"text": "one two three four five"})
+            ),
+        );
+        write_file(
+            root,
+            &format!("{spoken_dir}/assignments.jsonl"),
+            &format!("{}\n", json!({"facet": "alpha"})),
+        );
+
+        // 2. Written AI chat import (3 words, requires messages).
+        let chat_dir = "chronicle/20250111/import.claude/100000_60";
+        write_file(
+            root,
+            &format!("{chat_dir}/conversation_transcript.jsonl"),
+            &format!(
+                "{}\n{}\n",
+                json!({"imported": {"id": "chat-1"}}),
+                json!({"start": "00:00:00", "speaker": "Owner", "text": "alpha beta gamma"})
+            ),
+        );
+        write_file(
+            root,
+            &format!("{chat_dir}/assignments.jsonl"),
+            &format!("{}\n", json!({"facet": "alpha"})),
+        );
+
+        // 3. Unresolved imported conversation (existing_timed_layout on import.text,
+        //    4 words; requires BOTH messages and transcripts and must NOT merge into
+        //    kind: "transcripts" or carry spoken duration_sec).
+        let unresolved_dir = "chronicle/20250112/import.text/110000_300";
+        write_file(
+            root,
+            &format!("{unresolved_dir}/conversation_transcript.jsonl"),
+            &format!(
+                "{}\n{}\n",
+                json!({"imported": {"id": "text-1", "triage": {"kind": "transcripts", "ruleset_version": 7, "reasons": ["existing_timed_layout"]}}}),
+                json!({"start": "00:00:00", "speaker": "Rae", "text": "delta epsilon zeta eta"})
+            ),
+        );
+        write_file(
+            root,
+            &format!("{unresolved_dir}/assignments.jsonl"),
+            &format!("{}\n", json!({"facet": "alpha"})),
+        );
+
+        let run_summary = || {
+            run_mcp_probe(
+                root,
+                CONN,
+                "list_transcripts",
+                &json!({"day_from": "20250101", "day_to": "20250131", "summary": true}),
+            )
+            .unwrap()
+        };
+
+        // Transcripts only -> sees spoken only; unresolved stays withheld.
+        grant(root, &["transcripts"], ReadScope::WholeJournal);
+        let t_only = run_summary();
+        assert_eq!(t_only["total_days"], json!(1));
+        let t_kinds = t_only["by_kind"].as_array().unwrap();
+        assert_eq!(t_kinds.len(), 1);
+        assert_eq!(t_kinds[0]["kind"], json!("transcripts"));
+        assert_eq!(t_kinds[0]["count"], json!(1));
+        assert_eq!(t_kinds[0]["duration_sec"], json!(120));
+        assert_eq!(t_kinds[0]["words"], json!(5));
+
+        // Messages only -> sees written only; unresolved stays withheld.
+        grant(root, &["messages"], ReadScope::WholeJournal);
+        let m_only = run_summary();
+        assert_eq!(m_only["total_days"], json!(1));
+        let m_kinds = m_only["by_kind"].as_array().unwrap();
+        assert_eq!(m_kinds.len(), 1);
+        assert_eq!(m_kinds[0]["kind"], json!("messages"));
+        assert_eq!(m_kinds[0]["count"], json!(1));
+        assert_eq!(m_kinds[0]["words"], json!(3));
+
+        // Neither -> empty summary.
+        grant(root, &["notes"], ReadScope::WholeJournal);
+        let neither = run_summary();
+        assert_eq!(neither["total_days"], json!(0));
+        assert_eq!(neither["by_kind"], json!([]));
+
+        // Both transcripts + messages -> unresolved admitted in its own bucket,
+        // NOT folded into kind: "transcripts" or kind: "messages", with words and no duration_sec.
+        grant(root, &["transcripts", "messages"], ReadScope::WholeJournal);
+        let both = run_summary();
+        assert_eq!(both["total_days"], json!(3));
+        let kinds = both["by_kind"].as_array().unwrap();
+        assert_eq!(kinds.len(), 3, "{kinds:?}");
+        let spoken = kinds
+            .iter()
+            .find(|r| r.get("kind").and_then(Value::as_str) == Some("transcripts"))
+            .expect("spoken transcripts row");
+        assert_eq!(spoken["count"], json!(1));
+        assert_eq!(spoken["duration_sec"], json!(120));
+        assert_eq!(spoken["words"], json!(5));
+        let written = kinds
+            .iter()
+            .find(|r| r.get("kind").and_then(Value::as_str) == Some("messages"))
+            .expect("written messages row");
+        assert_eq!(written["count"], json!(1));
+        assert_eq!(written["words"], json!(3));
+        assert!(written.get("duration_sec").is_none());
+        let unresolved = kinds
+            .iter()
+            .find(|r| r.get("conversation_state").and_then(Value::as_str) == Some("unresolved"))
+            .expect("separate unresolved conversation bucket");
+        assert!(unresolved.get("kind").is_none());
+        assert_eq!(unresolved["count"], json!(1));
+        assert_eq!(unresolved["days"], json!(1));
+        assert_eq!(unresolved["words"], json!(4));
+        assert!(unresolved.get("duration_sec").is_none());
+        assert_eq!(unresolved["by_month"]["2025-01"], json!(1));
+
+        let by_source = both["by_source"].as_array().unwrap();
+        let unresolved_src = by_source
+            .iter()
+            .find(|r| r.get("conversation_state").and_then(Value::as_str) == Some("unresolved"))
+            .expect("separate unresolved by_source row");
+        assert!(unresolved_src.get("kind").is_none());
+        assert_eq!(unresolved_src["count"], json!(1));
+        assert_eq!(unresolved_src["words"], json!(4));
+        assert!(unresolved_src.get("duration_sec").is_none());
     }
 }

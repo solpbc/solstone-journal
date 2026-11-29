@@ -477,11 +477,158 @@ pub(crate) fn is_framed_entity_token(value: &str) -> bool {
     }
 }
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
-struct BoundReference {
-    connection: String,
-    generation: u64,
-    target: ReferenceTarget,
+fn is_zero_i64(value: &i64) -> bool {
+    *value == 0
+}
+
+fn split_day_stream_prefix(path: &str) -> Option<(&str, &str)> {
+    let mut parts = path.splitn(3, '/');
+    let day = parts.next()?;
+    let stream = parts.next()?;
+    let rest = parts.next()?;
+    (!day.is_empty() && !stream.is_empty() && !rest.is_empty()).then_some((day, stream))
+}
+
+fn hex_nibble(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        _ => None,
+    }
+}
+
+fn decode_hex_sha256(hex: &str) -> Option<[u8; 32]> {
+    if hex.len() != 64 {
+        return None;
+    }
+    let bytes = hex.as_bytes();
+    let mut out = [0_u8; 32];
+    for (slot, pair) in out.iter_mut().zip(bytes.chunks_exact(2)) {
+        let hi = hex_nibble(pair[0])?;
+        let lo = hex_nibble(pair[1])?;
+        *slot = (hi << 4) | lo;
+    }
+    Some(out)
+}
+
+fn encode_hex_sha256(bytes: &[u8; 32]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(64);
+    for &byte in bytes {
+        out.push(HEX[(byte >> 4) as usize] as char);
+        out.push(HEX[(byte & 0x0f) as usize] as char);
+    }
+    out
+}
+
+/// Compact internal wire encoding for `EntryReference` inside the encrypted
+/// token payload, keeping large photo/search rosters well within page budgets
+/// while preserving exact `EntryReference` field fidelity.
+#[derive(Deserialize, Serialize)]
+struct CompactEntryWire {
+    p: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    d: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    s: Option<String>,
+    #[serde(default, skip_serializing_if = "is_zero_i64")]
+    i: i64,
+    r: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    a: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    k: Option<String>,
+    /// Base64url-encoded 32-byte SHA-256 `markdown_fingerprint`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    m: Option<String>,
+    /// Verbatim fallback when `markdown_fingerprint` is not 64-char lowercase hex.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    mf: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    g: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    o: Option<u64>,
+}
+
+impl CompactEntryWire {
+    fn from_entry(entry: EntryReference) -> Self {
+        let prefix_matches = split_day_stream_prefix(&entry.path)
+            == Some((entry.day.as_str(), entry.stream.as_str()));
+        let (d, s) = if prefix_matches {
+            (None, None)
+        } else {
+            (Some(entry.day), Some(entry.stream))
+        };
+        let (m, mf) = match entry.markdown_fingerprint {
+            Some(fp) => match decode_hex_sha256(&fp) {
+                Some(raw) => (
+                    Some(base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(raw)),
+                    None,
+                ),
+                None => (None, Some(fp)),
+            },
+            None => (None, None),
+        };
+        Self {
+            p: entry.path,
+            d,
+            s,
+            i: entry.idx,
+            r: entry.row_id,
+            a: entry.activity_proof,
+            k: entry.record_identity,
+            m,
+            mf,
+            g: entry.source_digest,
+            o: entry.byte_offset,
+        }
+    }
+
+    fn into_entry(self) -> Result<EntryReference, ReferenceError> {
+        let (day, stream) = match (self.d, self.s) {
+            (Some(day), Some(stream)) => (day, stream),
+            (None, None) => {
+                let (day, stream) =
+                    split_day_stream_prefix(&self.p).ok_or(ReferenceError::NotFound)?;
+                (day.to_owned(), stream.to_owned())
+            }
+            _ => return Err(ReferenceError::NotFound),
+        };
+        let markdown_fingerprint = match (self.m, self.mf) {
+            (Some(b64), None) => {
+                let raw = base64::engine::general_purpose::URL_SAFE_NO_PAD
+                    .decode(b64)
+                    .map_err(|_| ReferenceError::NotFound)?;
+                let raw: [u8; 32] = raw.try_into().map_err(|_| ReferenceError::NotFound)?;
+                Some(encode_hex_sha256(&raw))
+            }
+            (None, mf) => mf,
+            (Some(_), Some(_)) => return Err(ReferenceError::NotFound),
+        };
+        Ok(EntryReference {
+            day,
+            stream,
+            path: self.p,
+            idx: self.i,
+            row_id: self.r,
+            activity_proof: self.a,
+            record_identity: self.k,
+            markdown_fingerprint,
+            source_digest: self.g,
+            byte_offset: self.o,
+        })
+    }
+}
+
+/// Fixed-prefix injective AEAD AAD binding version, kind, permission
+/// generation and connection identity into every minted token.
+fn reference_aad(kind: ReferenceKind, connection: &str, generation: u64) -> Vec<u8> {
+    let mut aad = Vec::with_capacity(2 + 8 + connection.len());
+    aad.push(TOKEN_VERSION);
+    aad.push(kind.tag());
+    aad.extend_from_slice(&generation.to_le_bytes());
+    aad.extend_from_slice(connection.as_bytes());
+    aad
 }
 
 /// A self-contained reference codec. Its random keys are intentionally never
@@ -532,20 +679,22 @@ impl ReferenceCodec {
         target: ReferenceTarget,
     ) -> Result<String, ReferenceError> {
         let kind = target.kind();
-        let bound = BoundReference {
-            connection: connection.to_owned(),
-            generation,
-            target,
-        };
-        let mut ciphertext = serde_json::to_vec(&bound).map_err(|_| ReferenceError::NotFound)?;
+        let mut ciphertext = match target {
+            ReferenceTarget::Entry(entry) => {
+                serde_json::to_vec(&CompactEntryWire::from_entry(entry))
+            }
+            other => serde_json::to_vec(&other),
+        }
+        .map_err(|_| ReferenceError::NotFound)?;
         let mut nonce = [0_u8; NONCE_BYTES];
         self.random
             .fill(&mut nonce)
             .map_err(|_| ReferenceError::NotFound)?;
+        let aad = reference_aad(kind, connection, generation);
         self.encryption
             .seal_in_place_append_tag(
                 aead::Nonce::assume_unique_for_key(nonce),
-                aead::Aad::from(&[TOKEN_VERSION, kind.tag()]),
+                aead::Aad::from(aad.as_slice()),
                 &mut ciphertext,
             )
             .map_err(|_| ReferenceError::NotFound)?;
@@ -584,23 +733,26 @@ impl ReferenceCodec {
             .try_into()
             .map_err(|_| ReferenceError::NotFound)?;
         let mut ciphertext = token[2 + NONCE_BYTES..signed_len].to_vec();
+        let aad = reference_aad(kind, connection, generation);
         let plaintext = self
             .encryption
             .open_in_place(
                 aead::Nonce::assume_unique_for_key(nonce),
-                aead::Aad::from(&[TOKEN_VERSION, kind.tag()]),
+                aead::Aad::from(aad.as_slice()),
                 &mut ciphertext,
             )
             .map_err(|_| ReferenceError::NotFound)?;
-        let bound: BoundReference =
-            serde_json::from_slice(plaintext).map_err(|_| ReferenceError::NotFound)?;
-        if bound.connection != connection
-            || bound.generation != generation
-            || bound.target.kind() != expected_kind
-        {
+        let target = if expected_kind == ReferenceKind::Entry {
+            let wire: CompactEntryWire =
+                serde_json::from_slice(plaintext).map_err(|_| ReferenceError::NotFound)?;
+            ReferenceTarget::Entry(wire.into_entry()?)
+        } else {
+            serde_json::from_slice(plaintext).map_err(|_| ReferenceError::NotFound)?
+        };
+        if target.kind() != expected_kind {
             return Err(ReferenceError::NotFound);
         }
-        Ok(bound.target)
+        Ok(target)
     }
 
     /// A reference `get_transcript` takes: one segment, a body source's span,
@@ -788,5 +940,71 @@ mod tests {
         )
         .expect("legacy cursor");
         assert!(cursor.activity_proof.is_none());
+    }
+
+    #[test]
+    fn compact_entry_reference_roundtrips_and_stays_short() {
+        let codec = ReferenceCodec::new().unwrap();
+        let sha256_hex = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        let photo_entry = EntryReference {
+            day: "20250412".to_owned(),
+            stream: "import.photo".to_owned(),
+            path: "20250412/import.photo/123456_0/description.md".to_owned(),
+            idx: 0,
+            row_id: 12_345,
+            activity_proof: None,
+            record_identity: None,
+            markdown_fingerprint: Some(sha256_hex.to_owned()),
+            source_digest: None,
+            byte_offset: None,
+        };
+        let token = codec
+            .mint(
+                "bearer:photo",
+                42,
+                ReferenceTarget::Entry(photo_entry.clone()),
+            )
+            .unwrap();
+        assert!(
+            token.len() <= 260,
+            "photo entry reference should stay compact (got {} chars)",
+            token.len()
+        );
+        assert_eq!(
+            codec.resolve(&token, ReferenceKind::Entry, "bearer:photo", 42),
+            Ok(ReferenceTarget::Entry(photo_entry))
+        );
+        assert_eq!(
+            codec.resolve(&token, ReferenceKind::Entry, "bearer:photo", 43),
+            Err(ReferenceError::NotFound)
+        );
+        assert_eq!(
+            codec.resolve(&token, ReferenceKind::Entry, "bearer:other", 42),
+            Err(ReferenceError::NotFound)
+        );
+
+        let non_prefix_entry = EntryReference {
+            day: "20250412".to_owned(),
+            stream: "facets".to_owned(),
+            path: "facets/work/activities/20250412.jsonl".to_owned(),
+            idx: 3,
+            row_id: 99,
+            activity_proof: Some("proof-digest".to_owned()),
+            record_identity: Some("rec-1".to_owned()),
+            markdown_fingerprint: Some("non-hex-fingerprint".to_owned()),
+            source_digest: Some("src-digest".to_owned()),
+            byte_offset: Some(128),
+        };
+        let token2 = codec
+            .mint(
+                "bearer:photo",
+                42,
+                ReferenceTarget::Entry(non_prefix_entry.clone()),
+            )
+            .unwrap();
+        assert_eq!(
+            codec.resolve(&token2, ReferenceKind::Entry, "bearer:photo", 42),
+            Ok(ReferenceTarget::Entry(non_prefix_entry))
+        );
     }
 }

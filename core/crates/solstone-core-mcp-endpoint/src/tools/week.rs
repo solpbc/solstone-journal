@@ -746,6 +746,7 @@ fn project_sunday(
         }
     }
 
+    let mut photos_roster: Option<crate::dispatch::WeekPhotoRoster> = None;
     if !include.is_empty() {
         let today = solstone_core_time::day_key(now.date());
         let served_days: Vec<_> = week_dates
@@ -783,6 +784,34 @@ fn project_sunday(
         }
         let mut kind_summaries =
             prefetch_kind_summaries(journal, principal, snapshot, &served_days, include);
+        if include.contains(&AdmittedCategory::Photos)
+            && snapshot.categories.contains(&AdmittedCategory::Photos)
+        {
+            let clamped_end = if end_day < today { &end_day } else { &today };
+            photos_roster = Some(
+                kind_summaries
+                    .get(&AdmittedCategory::Photos)
+                    .map(|summary| {
+                        summary.build_photos_roster(
+                            journal,
+                            principal,
+                            snapshot,
+                            None,
+                            clamped_end,
+                            crate::dispatch::MAX_ROSTER_PHOTOS,
+                            crate::dispatch::MAX_ROSTER_PHOTOS_BYTES,
+                        )
+                    })
+                    .unwrap_or_else(|| crate::dispatch::WeekPhotoRoster {
+                        items: Vec::new(),
+                        total: 0,
+                        truncated: false,
+                        count_is_lower_bound: false,
+                        targets: Vec::new(),
+                        error_note: None,
+                    }),
+            );
+        }
         let mut cells: BTreeMap<_, _> = days
             .into_iter()
             .filter_map(|cell| Some((cell["day"].as_str()?.to_owned(), cell)))
@@ -931,6 +960,9 @@ fn project_sunday(
             value["co_occurrence_truncated"] = Value::Bool(true);
         }
     }
+    if let Some(roster) = photos_roster {
+        attach_photos_roster(&mut value, roster);
+    }
 
     Ok(WeekRead {
         value,
@@ -1076,6 +1108,21 @@ fn parse_said_uri(uri: &str) -> Option<(&str, &str, &str)> {
         .and_then(|uri| uri.split_once("/activities/"))?;
     let (day, id) = rest.split_once('#')?;
     Some((facet, day, id))
+}
+
+fn attach_photos_roster(value: &mut Value, roster: crate::dispatch::WeekPhotoRoster) {
+    if let Some(note) = roster.error_note {
+        value["photos_note"] = json!(note);
+        return;
+    }
+    value["photos"] = Value::Array(roster.items);
+    value["photos_total"] = json!(roster.total);
+    if roster.truncated {
+        value["photos_truncated"] = Value::Bool(true);
+    }
+    if roster.count_is_lower_bound {
+        value["photos_count_is_lower_bound"] = Value::Bool(true);
+    }
 }
 
 fn prefetch_kind_summaries(
@@ -1579,7 +1626,7 @@ pub(crate) fn project_range_with_limits(
     let mut days = Vec::new();
     let mut served_weeks = BTreeSet::new();
     let mut extra_targets = Vec::new();
-    let mut page_bytes: usize = places_roster
+    let existing_roster_bytes: usize = places_roster
         .as_ref()
         .and_then(|roster| serde_json::to_string(&roster.items).ok())
         .map_or(0, |s| s.len())
@@ -1594,6 +1641,55 @@ pub(crate) fn project_range_with_limits(
                 .and_then(|totals| serde_json::to_string(totals).ok())
                 .map_or(0, |s| s.len()),
         );
+    let photos_roster = if cursor.is_none()
+        && include.contains(&AdmittedCategory::Photos)
+        && snapshot.categories.contains(&AdmittedCategory::Photos)
+    {
+        const MIN_DAYS_HEADROOM: usize = 8 * 1024;
+        let days_headroom = MIN_DAYS_HEADROOM.min(max_bytes / 4);
+        let photo_byte_budget = crate::dispatch::MAX_ROSTER_PHOTOS_BYTES.min(
+            max_bytes
+                .saturating_sub(existing_roster_bytes)
+                .saturating_sub(days_headroom),
+        );
+        let remainder_from = candidate_dates
+            .last()
+            .copied()
+            .filter(|&last| last < effective_end)
+            .and_then(|last| last.tomorrow().ok())
+            .map(solstone_core_time::day_key);
+        Some(
+            kind_summaries
+                .get(&AdmittedCategory::Photos)
+                .map(|summary| {
+                    summary.build_photos_roster(
+                        journal,
+                        principal,
+                        snapshot,
+                        remainder_from.as_deref(),
+                        &effective_end_day,
+                        crate::dispatch::MAX_ROSTER_PHOTOS,
+                        photo_byte_budget,
+                    )
+                })
+                .unwrap_or_else(|| crate::dispatch::WeekPhotoRoster {
+                    items: Vec::new(),
+                    total: 0,
+                    truncated: false,
+                    count_is_lower_bound: false,
+                    targets: Vec::new(),
+                    error_note: None,
+                }),
+        )
+    } else {
+        None
+    };
+    let mut page_bytes: usize = existing_roster_bytes.saturating_add(
+        photos_roster
+            .as_ref()
+            .and_then(|roster| serde_json::to_string(&roster.items).ok())
+            .map_or(0, |s| s.len()),
+    );
     let mut last_served_day: Option<String> = None;
     let mut resume_date: Option<Date> = None;
 
@@ -1710,6 +1806,14 @@ pub(crate) fn project_range_with_limits(
     if let Some(ref summary) = people_summary {
         people_targets.extend(summary.targets.iter().cloned());
     }
+    if let Some(ref roster) = photos_roster {
+        let existing: BTreeSet<String> = extra_targets.iter().cloned().collect();
+        for target in &roster.targets {
+            if !existing.contains(target) {
+                extra_targets.push(target.clone());
+            }
+        }
+    }
     let targets = served_weeks
         .into_iter()
         .map(|stem| format!("week:{stem}"))
@@ -1764,6 +1868,9 @@ pub(crate) fn project_range_with_limits(
         if summary.co_occurrence_truncated {
             value["co_occurrence_truncated"] = Value::Bool(true);
         }
+    }
+    if let Some(roster) = photos_roster {
+        attach_photos_roster(&mut value, roster);
     }
 
     Ok(WeekRead {

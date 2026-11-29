@@ -5,6 +5,7 @@
 
 use crate::audit::Reason;
 use solstone_core_convey_http::window_catalog::ENGLISH;
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
@@ -30,7 +31,7 @@ use solstone_core_journal_io::paths::{
 };
 use solstone_core_memory_original::{OriginalRead, read_original};
 use solstone_core_possible_names::is_possible_names_path;
-use solstone_core_transcripts::segment_clock;
+use solstone_core_transcripts::{SummaryFileKind, segment_clock};
 
 use solstone_core_mcp_audit::{Admission, AuditCoordinates, Outcome, result_shape};
 
@@ -56,6 +57,13 @@ use crate::tools::{
 
 /// Upper bound on indexed rows examined to fill one search page after live drops.
 pub(crate) const MAX_SEARCH_EXAMINED_ROWS: usize = 1_000;
+/// Upper bound on indexed rows examined to aggregate `search(..., summary: true)`.
+pub(crate) const MAX_SEARCH_SUMMARY_EXAMINED_ROWS: usize = 10_000;
+const SEARCH_SUMMARY_BATCH_SIZE: usize = 2_000;
+/// Maximum photos in the top-level compact `get_week` `photos` roster.
+pub(crate) const MAX_ROSTER_PHOTOS: usize = 200;
+/// Maximum serialized bytes for the top-level compact `get_week` `photos` roster.
+pub(crate) const MAX_ROSTER_PHOTOS_BYTES: usize = 88 * 1024;
 const MAX_INDEXED_ENTRY_BYTES: u64 = 64 * 1024;
 const MAX_SNIPPET_CHARS: usize = 800;
 const MAX_IMPORT_PREVIEW_ENTRIES: usize = 8;
@@ -697,7 +705,14 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
         }
         ValidatedTool::Search(request) | ValidatedTool::Find(_, request) => {
             arguments.insert("query".to_owned(), request.query.clone().into());
-            arguments.insert("limit".to_owned(), request.limit.into());
+            if request.summary {
+                arguments.insert("summary".to_owned(), Value::Bool(true));
+            } else {
+                arguments.insert("limit".to_owned(), request.limit.into());
+                if request.compact {
+                    arguments.insert("compact".to_owned(), Value::Bool(true));
+                }
+            }
             insert_present(&mut arguments, "day", request.day.as_deref());
             insert_present(&mut arguments, "day_from", request.day_from.as_deref());
             insert_present(&mut arguments, "day_to", request.day_to.as_deref());
@@ -766,7 +781,11 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
             }
         }
         ValidatedTool::ListTranscripts(request) => {
-            arguments.insert("limit".to_owned(), request.limit.into());
+            if request.summary {
+                arguments.insert("summary".to_owned(), Value::Bool(true));
+            } else {
+                arguments.insert("limit".to_owned(), request.limit.into());
+            }
             insert_present(&mut arguments, "day", request.day.as_deref());
             insert_present(&mut arguments, "day_from", request.day_from.as_deref());
             insert_present(&mut arguments, "day_to", request.day_to.as_deref());
@@ -1191,11 +1210,35 @@ fn photo_chronological_key<'a>(row: &'a Value, target: &'a str) -> (bool, &'a st
     (time.is_none(), time.unwrap_or(""), target)
 }
 
+fn compact_photo_roster_item(day: &str, row: &Value) -> Value {
+    let mut item = json!({
+        "day": day,
+        "title": row["title"],
+    });
+    for field in ["time", "time_source", "reference", "link"] {
+        if let Some(value) = row.get(field) {
+            item[field] = value.clone();
+        }
+    }
+    item
+}
+
+/// Chronological compact photo roster across the full requested `get_week` span.
+pub(crate) struct WeekPhotoRoster {
+    pub(crate) items: Vec<Value>,
+    pub(crate) total: usize,
+    pub(crate) truncated: bool,
+    pub(crate) count_is_lower_bound: bool,
+    pub(crate) targets: Vec<String>,
+    pub(crate) error_note: Option<String>,
+}
+
 /// Pre-fetched index-backed daily summaries (`photos` or `notes`) for one
 /// `get_week` page span, keyed by day so audit targets are attributed strictly
 /// to days the page actually serves.
 pub(crate) struct WeekKindSummaries {
     by_day: BTreeMap<String, (Value, Vec<String>)>,
+    photo_roster_entries: Vec<(String, Value, String)>,
     cutoff_day: Option<String>,
     range_incomplete: bool,
     error_note: Option<String>,
@@ -1214,6 +1257,135 @@ impl WeekKindSummaries {
             summary["count_is_lower_bound"] = json!(true);
         }
         (summary, Vec::new())
+    }
+
+    /// Build the top-level chronological compact `photos` roster across the full
+    /// requested span. Uses the already-fetched first-page span entries and only
+    /// fetches compact rows for any trailing days beyond `candidate_day_keys`.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn build_photos_roster(
+        &self,
+        journal: &Path,
+        principal: DispatchPrincipal<'_>,
+        snapshot: &ConnectionReadSnapshot,
+        remainder_from: Option<&str>,
+        range_end: &str,
+        max_items: usize,
+        max_bytes: usize,
+    ) -> WeekPhotoRoster {
+        if let Some(note) = &self.error_note {
+            return WeekPhotoRoster {
+                items: Vec::new(),
+                total: 0,
+                truncated: false,
+                count_is_lower_bound: false,
+                targets: Vec::new(),
+                error_note: Some(note.clone()),
+            };
+        }
+        let mut entries = self.photo_roster_entries.clone();
+        let mut incomplete = self.range_incomplete || self.cutoff_day.is_some();
+
+        if let Some(rem_from) = remainder_from
+            && rem_from <= range_end
+        {
+            let mut rem_grouped: BTreeMap<String, Vec<(Value, String)>> = BTreeMap::new();
+            let mut cursor: Option<String> = None;
+            for page_idx in 0..MAX_WEEK_KIND_PAGES {
+                let request = ValidatedSearch {
+                    query: String::new(),
+                    limit: 100,
+                    cursor: cursor.clone(),
+                    day: None,
+                    day_from: Some(rem_from.to_owned()),
+                    day_to: Some(range_end.to_owned()),
+                    category: None,
+                    content_kinds: Some(BTreeSet::from([AdmittedCategory::Photos])),
+                    facet_id: None,
+                    person: None,
+                    place: None,
+                    activity: None,
+                    speaker: None,
+                    calendar_version: None,
+                    calendar_changed_to: None,
+                    dedup: SearchDedup::Segment,
+                    summary: false,
+                    compact: true,
+                };
+                let mut result = match search(journal, principal, snapshot, request) {
+                    Ok(result) => result,
+                    Err(_) => {
+                        incomplete = true;
+                        break;
+                    }
+                };
+                if result.value["coverage"]["live_examination_complete"] != true
+                    || result.value["coverage"]["index_classification_complete"] != true
+                    || result.value["degraded"] == true
+                {
+                    incomplete = true;
+                }
+                let next = result.value["next_cursor"].as_str().map(str::to_owned);
+                let rows = result
+                    .value
+                    .get_mut("results")
+                    .and_then(Value::as_array_mut)
+                    .map(std::mem::take)
+                    .unwrap_or_default();
+                for (row, target) in rows.into_iter().zip(result.targets) {
+                    let day = row["date"].as_str().unwrap_or_default().to_owned();
+                    rem_grouped.entry(day).or_default().push((row, target));
+                }
+                if next.is_none() {
+                    break;
+                }
+                if page_idx + 1 == MAX_WEEK_KIND_PAGES {
+                    incomplete = true;
+                    break;
+                }
+                cursor = next;
+            }
+            for (day, mut day_entries) in rem_grouped {
+                day_entries.sort_by(|(a_row, a_target), (b_row, b_target)| {
+                    photo_chronological_key(a_row, a_target)
+                        .cmp(&photo_chronological_key(b_row, b_target))
+                });
+                for (row, target) in day_entries {
+                    let item = compact_photo_roster_item(&day, &row);
+                    entries.push((day.clone(), item, target));
+                }
+            }
+        }
+
+        let total = entries.len();
+        let targets: Vec<String> = entries
+            .iter()
+            .map(|(_, _, target)| target.clone())
+            .collect();
+        let mut items = Vec::with_capacity(total.min(max_items));
+        let mut used_bytes = 2_usize;
+        let mut truncated = false;
+        for (_, item, _) in entries {
+            if items.len() >= max_items {
+                truncated = true;
+                break;
+            }
+            let item_bytes = serde_json::to_string(&item).map_or(0, |s| s.len()) + 1;
+            if used_bytes.saturating_add(item_bytes) > max_bytes {
+                truncated = true;
+                break;
+            }
+            used_bytes = used_bytes.saturating_add(item_bytes);
+            items.push(item);
+        }
+        WeekPhotoRoster {
+            items,
+            total,
+            truncated,
+            count_is_lower_bound: incomplete,
+            targets,
+            error_note: None,
+        }
     }
 }
 
@@ -1253,6 +1425,8 @@ pub(crate) fn week_kind_summaries_range(
             calendar_version: None,
             calendar_changed_to: None,
             dedup: SearchDedup::Segment,
+            summary: false,
+            compact: false,
         };
         let mut result = match search(journal, principal, snapshot, request) {
             Ok(result) => result,
@@ -1260,6 +1434,7 @@ pub(crate) fn week_kind_summaries_range(
                 if page_idx == 0 {
                     return WeekKindSummaries {
                         by_day: BTreeMap::new(),
+                        photo_roster_entries: Vec::new(),
                         cutoff_day: None,
                         range_incomplete: false,
                         error_note: Some(error.agent_message().to_owned()),
@@ -1272,6 +1447,7 @@ pub(crate) fn week_kind_summaries_range(
                 if page_idx == 0 {
                     return WeekKindSummaries {
                         by_day: BTreeMap::new(),
+                        photo_roster_entries: Vec::new(),
                         cutoff_day: None,
                         range_incomplete: false,
                         error_note: Some("this day's entries could not be read".to_owned()),
@@ -1321,12 +1497,20 @@ pub(crate) fn week_kind_summaries_range(
         _ => 3,
     };
     let mut by_day = BTreeMap::new();
+    let mut photo_roster_entries = Vec::new();
     for (day, mut entries) in grouped {
         if kind == AdmittedCategory::Photos {
             entries.sort_by(|(a_row, a_target), (b_row, b_target)| {
                 photo_chronological_key(a_row, a_target)
                     .cmp(&photo_chronological_key(b_row, b_target))
             });
+            for (row, target) in &entries {
+                photo_roster_entries.push((
+                    day.clone(),
+                    compact_photo_roster_item(&day, row),
+                    target.clone(),
+                ));
+            }
         }
         let total = entries.len();
         let mut items = Vec::with_capacity(total.min(limit));
@@ -1359,6 +1543,7 @@ pub(crate) fn week_kind_summaries_range(
 
     WeekKindSummaries {
         by_day,
+        photo_roster_entries,
         cutoff_day,
         range_incomplete,
         error_note: None,
@@ -2193,6 +2378,9 @@ fn search(
     if request.dedup != SearchDedup::Segment {
         query_identity["dedup"] = json!(request.dedup.as_str());
     }
+    if request.compact {
+        query_identity["compact"] = json!(true);
+    }
     let query_hash = digest_json(&query_identity);
     let resolved_cursor = request
         .cursor
@@ -2289,18 +2477,43 @@ fn search(
         .person
         .as_ref()
         .map(|_| crate::people_view::OwnerIdentity::load(journal_root));
-    while results.len() < request.limit && examined < MAX_SEARCH_EXAMINED_ROWS {
+    #[derive(Default)]
+    struct SearchSummaryBucket {
+        count: usize,
+        days: BTreeSet<String>,
+        by_month: BTreeMap<String, usize>,
+    }
+    let mut summary_total: usize = 0;
+    let mut summary_undated: usize = 0;
+    let mut summary_days: BTreeSet<String> = BTreeSet::new();
+    let mut summary_by_month: BTreeMap<String, usize> = BTreeMap::new();
+    let mut summary_by_kind: BTreeMap<SummaryFileKind, SearchSummaryBucket> = BTreeMap::new();
+    let max_examined = if request.summary {
+        MAX_SEARCH_SUMMARY_EXAMINED_ROWS
+    } else {
+        MAX_SEARCH_EXAMINED_ROWS
+    };
+    while (request.summary || results.len() < request.limit) && examined < max_examined {
         // One query reads each activity day file once.
         let day_files = crate::body_source::ActivityDayFiles::default();
         // For a short first page, one lookahead distinguishes a real next
         // cursor from exhaustion. If live checks drop rows, finish the same
-        // 100-row window before resuming normal batches.
-        let remaining = (MAX_SEARCH_EXAMINED_ROWS - examined).min(100 - examined % 100);
-        let short = start_after.is_none()
-            && examined == 0
-            && !request.query.trim().is_empty()
-            && request.limit + 1 < remaining;
-        let batch = if short { request.limit + 1 } else { remaining };
+        // 100-row window before resuming normal batches. Summary mode scans in
+        // larger batches with a single lookahead row so exact boundary counts
+        // are not misreported as lower bounds.
+        let (short, batch, process_limit) = if request.summary {
+            let process_limit = (max_examined - examined).min(SEARCH_SUMMARY_BATCH_SIZE);
+            (false, process_limit + 1, process_limit)
+        } else {
+            let remaining = (max_examined - examined).min(100 - examined % 100);
+            let short = start_after.is_none()
+                && examined == 0
+                && !request.query.trim().is_empty()
+                && request.limit + 1 < remaining;
+            let batch = if short { request.limit + 1 } else { remaining };
+            let process_limit = if short { request.limit } else { batch };
+            (short, batch, process_limit)
+        };
         let response = search_connection_with_admissions(
             journal_root,
             &boundary,
@@ -2343,7 +2556,6 @@ fn search(
         let batch_relaxed = response.relaxed;
         let facet_declarations = FacetDeclarationSet::from_journal(journal_root).ok();
         let mut processed = 0;
-        let process_limit = if short { request.limit } else { batch };
         for hit in response.results.into_iter().take(process_limit) {
             processed += 1;
             examined += 1;
@@ -2614,19 +2826,21 @@ fn search(
                     live_dropped = true;
                     continue;
                 }
-                activity_source = Some(activity_reference(
-                    principal,
-                    snapshot,
-                    ActivityReference {
-                        facet_id: seen.place.facet_id,
-                        facet_dir: seen.place.facet_dir,
-                        day,
-                        record_identity: id.to_owned(),
-                        file_digest: seen.file_digest,
-                        unit_index: None,
-                        source_binding: None,
-                    },
-                )?);
+                if !request.summary && !request.compact {
+                    activity_source = Some(activity_reference(
+                        principal,
+                        snapshot,
+                        ActivityReference {
+                            facet_id: seen.place.facet_id,
+                            facet_dir: seen.place.facet_dir,
+                            day,
+                            record_identity: id.to_owned(),
+                            file_digest: seen.file_digest,
+                            unit_index: None,
+                            source_binding: None,
+                        },
+                    )?);
+                }
             }
             let mut location_full_text = None;
             if category == AdmittedCategory::Places
@@ -2709,7 +2923,7 @@ fn search(
             };
 
             let imported = photo || is_document;
-            let preview = if imported {
+            let preview = if imported && !request.summary && !request.compact {
                 let content = import_preview_content(&served_text);
                 if !photo && !content.is_empty() {
                     Some(content.chars().take(MAX_SNIPPET_CHARS).collect::<String>())
@@ -2784,7 +2998,7 @@ fn search(
                 more_segments: false,
                 activity_record: record.as_ref(),
             }];
-            if allowed && !is_screen_text {
+            if allowed && !is_screen_text && !request.summary && !request.compact {
                 issue_segment_links(
                     journal_root,
                     principal,
@@ -2841,6 +3055,50 @@ fn search(
                 };
 
             targets.push(format!("{}#{}", hit.metadata.path, hit.metadata.idx));
+            let hit_kind = if record.as_ref().is_some_and(|record| {
+                solstone_core_facets::is_body_record(record)
+                    || solstone_core_format::content::is_strava_reading(record)
+            }) {
+                AdmittedCategory::Body
+            } else {
+                category
+            };
+            if is_document {
+                seen_document_paths.insert(hit.metadata.path.clone());
+            }
+            if location_file_day(&hit.metadata.path).is_some() {
+                seen_location_paths.insert(hit.metadata.path.clone());
+            }
+            if !may_read_womens_health && body_file_day(&hit.metadata.path).is_some() {
+                seen_filtered_body_paths.insert(hit.metadata.path.clone());
+            }
+            if request.summary {
+                let summary_kind = if topic.is_none()
+                    && solstone_core_format::content::conversation::unresolved_markdown(
+                        &hit.metadata.path,
+                    ) {
+                    SummaryFileKind::UnresolvedConversation
+                } else {
+                    SummaryFileKind::Kind(hit_kind)
+                };
+                let hit_day = live_experience
+                    .as_ref()
+                    .map(|(exp_rec, ..)| exp_rec.anchor_day.as_str())
+                    .unwrap_or(hit.metadata.day.as_str());
+                summary_total += 1;
+                let bucket = summary_by_kind.entry(summary_kind).or_default();
+                bucket.count += 1;
+                if solstone_core_journal_io::is_day_key(hit_day) {
+                    let month = format!("{}-{}", &hit_day[0..4], &hit_day[4..6]);
+                    summary_days.insert(hit_day.to_owned());
+                    *summary_by_month.entry(month.clone()).or_insert(0) += 1;
+                    bucket.days.insert(hit_day.to_owned());
+                    *bucket.by_month.entry(month).or_insert(0) += 1;
+                } else {
+                    summary_undated += 1;
+                }
+                continue;
+            }
             let hit_activity_id = record_identity.clone();
             let reference =
                 if let Some((ref exp_rec, ref facet_id, ref facet_dir, _)) = live_experience {
@@ -2879,19 +3137,35 @@ fn search(
                         .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?
                 };
             let mut value = if let Some((ref exp_rec, _, _, ref facet_title)) = live_experience {
-                let summary_text = if !exp_rec.summary.trim().is_empty() {
-                    exp_rec.summary.as_str()
+                if request.compact {
+                    json!({
+                        "title": exp_rec.title,
+                        "date": exp_rec.anchor_day,
+                        "reference": reference,
+                        "experience_id": exp_rec.id,
+                        "facet": facet_title,
+                    })
                 } else {
-                    exp_rec.title.as_str()
-                };
+                    let summary_text = if !exp_rec.summary.trim().is_empty() {
+                        exp_rec.summary.as_str()
+                    } else {
+                        exp_rec.title.as_str()
+                    };
+                    json!({
+                        "title": exp_rec.title,
+                        "date": exp_rec.anchor_day,
+                        "snippet": snippet(summary_text),
+                        "reference": reference,
+                        "experience_id": exp_rec.id,
+                        "facet": facet_title,
+                        "derived": true,
+                    })
+                }
+            } else if request.compact {
                 json!({
-                    "title": exp_rec.title,
-                    "date": exp_rec.anchor_day,
-                    "snippet": snippet(summary_text),
+                    "title": entry_title(&hit.metadata.day),
+                    "date": hit.metadata.day,
                     "reference": reference,
-                    "experience_id": exp_rec.id,
-                    "facet": facet_title,
-                    "derived": true,
                 })
             } else {
                 json!({
@@ -2935,21 +3209,14 @@ fn search(
                     },
                 );
             }
-            let hit_kind = if record.as_ref().is_some_and(|record| {
-                solstone_core_facets::is_body_record(record)
-                    || solstone_core_format::content::is_strava_reading(record)
-            }) {
-                AdmittedCategory::Body
-            } else {
-                category
-            };
             if let Some(doc) = &topic {
                 insert_topic_kinds(&mut value, doc);
             } else {
                 insert_indexed_kind(&mut value, &hit.metadata.path, hit_kind);
             }
-            if let Some(stream) =
-                indexed_hit_stream(&hit.metadata.stream, &hit.metadata.path, record.as_ref())
+            if !request.compact
+                && let Some(stream) =
+                    indexed_hit_stream(&hit.metadata.stream, &hit.metadata.path, record.as_ref())
             {
                 let labels = sources.get_or_insert_with(|| source_labels(journal_root));
                 value["source"] = json!(source_label(labels, stream));
@@ -3030,22 +3297,24 @@ fn search(
                     value["time"] = Value::String(time);
                 }
             }
-            let is_story_activity = record
-                .as_ref()
-                .and_then(|r| r.get("story"))
-                .and_then(|s| s.get("body"))
-                .and_then(Value::as_str)
-                .is_some_and(|b| !b.trim().is_empty());
-            let is_weekly_reflection = hit.metadata.path.starts_with("reflections/weekly/")
-                && hit.metadata.path.ends_with(".md");
-            if is_story_activity || is_weekly_reflection {
-                value["derived"] = Value::Bool(true);
-            }
-            if let Some(hidden) = hidden {
-                value["hidden"] = Value::Bool(hidden);
-            }
-            if let Some(origin) = memory_origin {
-                value["origin"] = public_memory_origin(&origin);
+            if !request.compact {
+                let is_story_activity = record
+                    .as_ref()
+                    .and_then(|r| r.get("story"))
+                    .and_then(|s| s.get("body"))
+                    .and_then(Value::as_str)
+                    .is_some_and(|b| !b.trim().is_empty());
+                let is_weekly_reflection = hit.metadata.path.starts_with("reflections/weekly/")
+                    && hit.metadata.path.ends_with(".md");
+                if is_story_activity || is_weekly_reflection {
+                    value["derived"] = Value::Bool(true);
+                }
+                if let Some(hidden) = hidden {
+                    value["hidden"] = Value::Bool(hidden);
+                }
+                if let Some(origin) = memory_origin {
+                    value["origin"] = public_memory_origin(&origin);
+                }
             }
             // A calendar result says whether it is the latest version of the
             // event or a change recorded on its date, and when it was recorded.
@@ -3058,24 +3327,115 @@ fn search(
             if single_subject[0].more_segments {
                 value["more_segments"] = Value::Bool(true);
             }
-            if is_document {
-                seen_document_paths.insert(hit.metadata.path.clone());
-            }
-            if location_file_day(&hit.metadata.path).is_some() {
-                seen_location_paths.insert(hit.metadata.path.clone());
-            }
-            if !may_read_womens_health && body_file_day(&hit.metadata.path).is_some() {
-                seen_filtered_body_paths.insert(hit.metadata.path.clone());
-            }
             results.push(value);
             if results.len() == request.limit {
                 break;
             }
         }
-        has_more = processed < batch_len || (!short && batch_len == batch);
-        if !has_more || results.len() == request.limit {
+        has_more = processed < batch_len || (!short && !request.summary && batch_len == batch);
+        if !has_more || (!request.summary && results.len() == request.limit) {
             break;
         }
+    }
+    let transcript_index_note = if speech_transcripts_indexed {
+        "search reads spoken transcript lines when transcripts are allowed. use get_transcript on a result's segment for surrounding context before quoting anyone."
+    } else {
+        "spoken transcripts aren't indexed yet. when transcripts are allowed, use get_transcript on a result's segment to read conversations word for word."
+    };
+    if request.summary {
+        let hit_examination_cap = examined >= max_examined && has_more;
+        let live_examination_complete = !hit_examination_cap && !live_dropped;
+        let complete = index_coverage_complete && live_examination_complete && !degraded;
+        let summary_kind_sort_key = |kind: SummaryFileKind| -> (u8, &'static str) {
+            match kind {
+                SummaryFileKind::Kind(cat) => (0, cat.as_str()),
+                SummaryFileKind::UnresolvedConversation => (1, "unresolved"),
+            }
+        };
+        let mut kind_rows: Vec<(SummaryFileKind, SearchSummaryBucket)> =
+            summary_by_kind.into_iter().collect();
+        kind_rows.sort_by(|(a_kind, a), (b_kind, b)| {
+            Reverse(a.count)
+                .cmp(&Reverse(b.count))
+                .then_with(|| summary_kind_sort_key(*a_kind).cmp(&summary_kind_sort_key(*b_kind)))
+        });
+        let by_kind_json: Vec<Value> = kind_rows
+            .into_iter()
+            .map(|(kind, bucket)| {
+                let mut obj = Map::new();
+                match kind {
+                    SummaryFileKind::Kind(cat) => {
+                        obj.insert("kind".to_owned(), json!(cat.as_str()));
+                    }
+                    SummaryFileKind::UnresolvedConversation => {
+                        obj.insert("conversation_state".to_owned(), json!("unresolved"));
+                    }
+                }
+                obj.insert("count".to_owned(), json!(bucket.count));
+                obj.insert("days".to_owned(), json!(bucket.days.len()));
+                if let Some(first_day) = bucket.days.first() {
+                    obj.insert("first_day".to_owned(), json!(first_day));
+                }
+                if let Some(last_day) = bucket.days.last() {
+                    obj.insert("last_day".to_owned(), json!(last_day));
+                }
+                if !bucket.by_month.is_empty() {
+                    obj.insert("by_month".to_owned(), json!(bucket.by_month));
+                }
+                Value::Object(obj)
+            })
+            .collect();
+        let mut response_val = json!({
+            "summary": true,
+            "total_matches": summary_total,
+            "total_days": summary_days.len(),
+            "by_month": summary_by_month,
+            "by_kind": by_kind_json,
+            "coverage": {
+                "index_classification_complete": index_coverage_complete,
+                "live_examination_complete": live_examination_complete,
+                "transcript_index": transcript_index_note,
+            },
+            "degraded": degraded,
+            "relaxed": relaxed,
+        });
+        if let Some(first_day) = summary_days.first() {
+            response_val["first_day"] = json!(first_day);
+        }
+        if let Some(last_day) = summary_days.last() {
+            response_val["last_day"] = json!(last_day);
+        }
+        if summary_undated > 0 {
+            response_val["undated_count"] = json!(summary_undated);
+        }
+        if !complete {
+            response_val["count_is_lower_bound"] = Value::Bool(true);
+        }
+        if !matches!(boundary.scope(), ConnectionScope::WholeJournal) {
+            response_val["coverage"]["outside_facets"] = json!(SEARCH_OUTSIDE_FACETS);
+        }
+        if resolution.status == EntityResolutionStatus::Incomplete {
+            response_val["entity_context_incomplete"] = Value::Bool(true);
+        }
+        let body_withheld = request.content_kinds.is_none()
+            && search_withheld_body(journal_root, snapshot, &boundary, &resolution, &request)?;
+        if body_withheld {
+            response_val["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
+        }
+        let mut prepared =
+            Prepared::new(response_val, summary_total, targets).served_as_is(&["query"]);
+        if summary_total == 0 && body_withheld {
+            prepared = prepared.when_empty(crate::body_source::BODY_NOT_GRANTED);
+        } else if summary_total == 0 && resolution.status != EntityResolutionStatus::Incomplete {
+            prepared = prepared.when_empty(if !complete {
+                SEARCH_EMPTY_INCOMPLETE
+            } else if speech_transcripts_indexed {
+                SEARCH_EMPTY
+            } else {
+                SEARCH_EMPTY_UNINDEXED_SPEECH
+            });
+        }
+        return Ok(prepared);
     }
     let anchor_day = anchor.as_ref().map(|a| a.day.clone());
     let next_cursor = anchor
@@ -3154,19 +3514,21 @@ fn search(
         }
         (results, targets) = paired.into_iter().unzip();
     }
-    let count = results.len() + resolution.cards.len();
-    for card in &resolution.cards {
-        targets.push(format!("facet:{}/entity:{}", card.facet_id, card.entity_id));
-        if let Some(obs_path) = &card.observations_path {
-            targets.push(obs_path.clone());
+    let card_count = if request.compact {
+        0
+    } else {
+        resolution.cards.len()
+    };
+    let count = results.len() + card_count;
+    if !request.compact {
+        for card in &resolution.cards {
+            targets.push(format!("facet:{}/entity:{}", card.facet_id, card.entity_id));
+            if let Some(obs_path) = &card.observations_path {
+                targets.push(obs_path.clone());
+            }
         }
     }
     let complete = index_coverage_complete && live_examination_complete && !degraded;
-    let transcript_index_note = if speech_transcripts_indexed {
-        "search reads spoken transcript lines when transcripts are allowed. use get_transcript on a result's segment for surrounding context before quoting anyone."
-    } else {
-        "spoken transcripts aren't indexed yet. when transcripts are allowed, use get_transcript on a result's segment to read conversations word for word."
-    };
     let mut response_val = json!({
         "results": results,
         "next_cursor": next_cursor,
@@ -3184,7 +3546,7 @@ fn search(
     if !matches!(boundary.scope(), ConnectionScope::WholeJournal) {
         response_val["coverage"]["outside_facets"] = json!(SEARCH_OUTSIDE_FACETS);
     }
-    if !resolution.cards.is_empty() {
+    if !request.compact && !resolution.cards.is_empty() {
         let card_vals = resolution
             .cards
             .iter()
@@ -3192,7 +3554,7 @@ fn search(
             .collect::<Vec<_>>();
         response_val["entity_matches"] = Value::Array(card_vals);
     }
-    if resolution.matches_truncated {
+    if !request.compact && resolution.matches_truncated {
         response_val["entity_matches_truncated"] = Value::Bool(true);
     }
     if resolution.status == EntityResolutionStatus::Incomplete {
@@ -3211,7 +3573,8 @@ fn search(
             .content_kinds
             .as_ref()
             .is_some_and(|kinds| kinds.contains(&AdmittedCategory::Places));
-    if request.cursor.is_none()
+    if !request.compact
+        && request.cursor.is_none()
         && places_requested
         && let Some(precision) = snapshot.places_precision()
     {

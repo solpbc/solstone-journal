@@ -1507,6 +1507,33 @@ fn search_speaker_pre_dedup_uncollapsed_dedup_and_stale_timestamp_recovery() {
     times.sort_unstable();
     assert_eq!(times, vec!["10:00:12", "19:30:20", "19:30:40"]);
 
+    // 2b. summary=true matches dedup="segment" (2) and dedup="none" (3) exactly.
+    let sum_seg = probe(
+        journal.path(),
+        "search",
+        json!({"query": "lantern", "speaker": "owner", "kind": ["transcripts"], "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(sum_seg["summary"], true);
+    assert_eq!(sum_seg["total_matches"], 2, "{sum_seg}");
+    assert_eq!(sum_seg["total_days"], 2, "{sum_seg}");
+    assert_eq!(sum_seg["first_day"], "20251001");
+    assert_eq!(sum_seg["last_day"], "20251002");
+    assert_eq!(sum_seg["by_month"], json!({"2025-10": 2}));
+    assert!(sum_seg.get("count_is_lower_bound").is_none());
+
+    let sum_none = probe(
+        journal.path(),
+        "search",
+        json!({"query": "lantern", "speaker": "owner", "dedup": "none", "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(sum_none["total_matches"], 3, "{sum_none}");
+    assert_eq!(sum_none["total_days"], 2, "{sum_none}");
+    assert_eq!(sum_none["by_month"], json!({"2025-10": 3}));
+    assert_eq!(sum_none["by_kind"][0]["kind"], "transcripts");
+    assert_eq!(sum_none["by_kind"][0]["count"], 3);
+
     // 3. Invalid filter combinations rejected cleanly.
     for invalid in [
         json!({"query": "lantern", "speaker": "owner", "kind": ["notes"]}),
@@ -1519,14 +1546,15 @@ fn search_speaker_pre_dedup_uncollapsed_dedup_and_stale_timestamp_recovery() {
         );
     }
 
-    // 4. Without transcripts permission, speaker search is refused.
+    // 4. Without transcripts permission, speaker search (including summary) is refused.
     grant(journal.path(), &["facets"], ReadScope::WholeJournal);
-    assert!(
-        probe(
-            journal.path(),
-            "search",
-            json!({"query": "lantern", "speaker": "owner"})
-        )
-        .is_err()
-    );
+    for refused in [
+        json!({"query": "lantern", "speaker": "owner"}),
+        json!({"query": "lantern", "speaker": "owner", "summary": true}),
+    ] {
+        assert!(
+            probe(journal.path(), "search", refused.clone()).is_err(),
+            "{refused}"
+        );
+    }
 }

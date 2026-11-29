@@ -56,6 +56,8 @@ pub(crate) struct ValidatedSearch {
     pub(crate) calendar_changed_to: Option<String>,
     pub(crate) dedup: SearchDedup,
     pub(crate) facet_id: Option<String>,
+    pub(crate) summary: bool,
+    pub(crate) compact: bool,
 }
 
 #[derive(Deserialize)]
@@ -63,8 +65,8 @@ pub(crate) struct ValidatedSearch {
 struct SearchParams {
     #[serde(default)]
     query: String,
-    #[serde(default = "default_limit")]
-    limit: usize,
+    #[serde(default)]
+    limit: Option<usize>,
     #[serde(default)]
     cursor: Option<String>,
     #[serde(default)]
@@ -93,6 +95,10 @@ struct SearchParams {
     dedup: Option<String>,
     #[serde(default)]
     facet: Option<String>,
+    #[serde(default)]
+    summary: bool,
+    #[serde(default)]
+    compact: bool,
 }
 
 #[derive(Deserialize)]
@@ -134,6 +140,10 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
     let day_bounded = params.day.is_some() || params.day_from.is_some() || params.day_to.is_some();
     let has_calendar_filter =
         params.calendar_version.is_some() || params.calendar_changed_to.is_some();
+    if params.summary && (params.limit.is_some() || params.cursor.is_some() || params.compact) {
+        return Err(ToolError::InvalidInput);
+    }
+    let limit = params.limit.unwrap_or_else(default_limit);
     if (params.query.trim().is_empty()
         && !day_bounded
         && params.kind.is_none()
@@ -144,7 +154,7 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
         && params.speaker.is_none()
         && !has_calendar_filter)
         || params.query.len() > MAX_QUERY_BYTES
-        || !(1..=MAX_LIMIT).contains(&params.limit)
+        || !(1..=MAX_LIMIT).contains(&limit)
         || params
             .cursor
             .as_ref()
@@ -216,7 +226,7 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
     let day_to = normalize_day(params.day_to)?;
     Ok(ValidatedSearch {
         query: params.query,
-        limit: params.limit,
+        limit,
         cursor: params.cursor,
         day,
         day_from,
@@ -231,6 +241,8 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
         calendar_changed_to,
         dedup,
         facet_id: params.facet,
+        summary: params.summary,
+        compact: params.compact,
     })
 }
 
@@ -302,6 +314,35 @@ mod tests {
             json!({"calendar_version": "latest", "activity": "meeting"}),
             json!({"calendar_version": "latest", "speaker": "owner"}),
             json!({"calendar_changed_to": "20261019", "speaker": "owner"}),
+        ] {
+            assert!(validate(Some(&refused)).is_err(), "{refused}");
+        }
+    }
+
+    #[test]
+    fn summary_and_compact_validation() {
+        let sum = validate(Some(&json!({"query": "coffee", "summary": true})))
+            .expect("summary with query");
+        assert!(sum.summary);
+        assert!(!sum.compact);
+
+        let sum_browse = validate(Some(&json!({"kind": ["photos"], "summary": true})))
+            .expect("summary with kind filter");
+        assert!(sum_browse.summary);
+
+        let compact = validate(Some(
+            &json!({"kind": ["photos"], "compact": true, "limit": 50}),
+        ))
+        .expect("compact with limit");
+        assert!(compact.compact);
+        assert!(!compact.summary);
+        assert_eq!(compact.limit, 50);
+
+        for refused in [
+            json!({"summary": true}),
+            json!({"query": "coffee", "summary": true, "limit": 10}),
+            json!({"query": "coffee", "summary": true, "cursor": "tok"}),
+            json!({"query": "coffee", "summary": true, "compact": true}),
         ] {
             assert!(validate(Some(&refused)).is_err(), "{refused}");
         }

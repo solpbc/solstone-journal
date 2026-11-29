@@ -571,12 +571,23 @@ fn is_left_out(
     )
 }
 
-/// One permitted file inside a segment, paired with its admitted content kind,
+/// Which summary bucket an admitted segment file belongs to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum SummaryFileKind {
+    /// A file whose admitted content kind is settled.
+    Kind(solstone_core_format::content::AdmittedCategory),
+    /// A legacy/imported conversation whose medium (spoken vs. written) is
+    /// unresolved; admitted only when both `messages` and `transcripts` are
+    /// granted and never attributed to either kind alone.
+    UnresolvedConversation,
+}
+
+/// One permitted file inside a segment, paired with its summary bucket,
 /// for lightweight cross-source summaries without paginating transcript rows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PermittedSummaryFile {
     pub path: PathBuf,
-    pub kind: solstone_core_format::content::AdmittedCategory,
+    pub kind: SummaryFileKind,
 }
 
 /// List every transcript/import file in `segment` that `permissions` admits,
@@ -587,7 +598,9 @@ pub fn permitted_segment_files_for_summary(
     segment: &Segment,
     permissions: &BTreeSet<solstone_core_format::content::AdmittedCategory>,
 ) -> Result<(Vec<PermittedSummaryFile>, bool), SegmentTranscriptReadError> {
-    use solstone_core_format::content::{AdmittedCategory, kinds::segment_file_permission};
+    use solstone_core_format::content::{
+        AdmittedCategory, conversation::ConversationMedium, kinds::segment_file_permission,
+    };
 
     let files = transcript_files(segment.path())?;
     let origin = segment_origin(segment.path());
@@ -603,15 +616,18 @@ pub fn permitted_segment_files_for_summary(
         if !required.iter().all(|kind| permissions.contains(kind)) {
             continue;
         }
-        let kind = match required {
-            [single] => *single,
-            _ => ordinary,
+        let kind = match medium {
+            Some(ConversationMedium::Unresolved) => SummaryFileKind::UnresolvedConversation,
+            _ => match required {
+                [single] => SummaryFileKind::Kind(*single),
+                _ => SummaryFileKind::Kind(ordinary),
+            },
         };
         permitted.push(PermittedSummaryFile { path, kind });
     }
     let already_screen = permitted
         .iter()
-        .any(|file| file.kind == AdmittedCategory::ScreenText);
+        .any(|file| file.kind == SummaryFileKind::Kind(AdmittedCategory::ScreenText));
     let has_screen = !already_screen
         && permissions.contains(&AdmittedCategory::ScreenText)
         && (has_screen_description(segment.path())

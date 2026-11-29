@@ -8,6 +8,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- connected agents with summaries permission can now group activities by local start hour (0 to 23 in your journal's time zone, with untimed activities kept separate rather than placed at hour 0) alongside month, day, facet, activity or person.
+- connected agents can now ask for a search summary (match total, active days, monthly counts and counts by kind) without stepping through individual results, or ask for shorter search results without previews and descriptions.
+- when a connected agent can read your weekly view and photos, the first page of a week or date-range read now includes a chronological photos list across the requested range alongside the per-day photo summaries.
 - under IMAP in sources, enter your email address and choose find settings to detect server settings and show provider setup guidance across consumer, custom-domain, and self-hosted mail providers without querying a third-party directory. you can now sign in directly in your browser with Fastmail, Soverin, and self-hosted servers that support public browser sign-in (such as Stalwart), with no mail or sign-in tokens passing through sol pbc. for Proton Mail, setup prefills local Proton Mail Bridge settings; it also tells you up front for recognized forwarding services and providers that cannot connect over IMAP.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
 - connected agents now have a separate transactions permission (off by default) on the agents page and when connecting an agent, for receipts, orders, bookings, payments and transfers. transaction entries stay out of activities, entities, places and model runs.
@@ -18,10 +21,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- in transcript summaries for connected agents, imported conversations that could be either spoken or written (which already require both transcripts and messages permissions) are now counted separately as unresolved with word counts instead of being folded into spoken transcripts.
 - the import page on android and iphone development journals no longer has a Plaud row.
 
 ### Fixed
 
+- when an agent requests a transcript summary, the activity trail in agents now records that it asked for a summary instead of a default page limit.
 - connected agents that have permission for summaries and screen text can now read the screen and terminal text behind desktop and terminal activities straight through activity sources, instead of getting an empty result. connections with summaries plus notes, documents, photos or screen text can now read activity sources for those kinds directly without also needing transcripts, messages or body data.
 - your journal pauses between automatic checks while catching up on older days. it skips experiences that no longer have any activities.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.

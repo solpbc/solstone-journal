@@ -635,6 +635,43 @@ fn calendar_links_and_version_changed_to_filters_on_search_and_fetch() {
         "cursor minted without calendar_changed_to must fail when calendar_changed_to is added"
     );
 
+    // 3b. search(summary=true) matches calendar_version and calendar_changed_to counts exactly.
+    let sum_latest = run_mcp_probe(
+        root,
+        CONNECTION,
+        "search",
+        &json!({"calendar_version": "latest", "day_from": "20261001", "day_to": "20261130", "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(sum_latest["summary"], true);
+    assert_eq!(
+        sum_latest["total_matches"],
+        json!(latest_hits.len()),
+        "{sum_latest}"
+    );
+    assert_eq!(sum_latest["by_kind"][0]["kind"], "calendar");
+    assert_eq!(sum_latest["by_kind"][0]["count"], json!(latest_hits.len()));
+    assert!(sum_latest.get("count_is_lower_bound").is_none());
+
+    let sum_as_of = run_mcp_probe(
+        root,
+        CONNECTION,
+        "search",
+        &json!({
+            "calendar_version": "latest",
+            "calendar_changed_to": "2026-10-19",
+            "day_from": "20261001",
+            "day_to": "20261130",
+            "summary": true
+        }),
+    )
+    .unwrap();
+    assert_eq!(
+        sum_as_of["total_matches"],
+        json!(cutoff_hits.len()),
+        "{sum_as_of}"
+    );
+
     // 4. Audit log records calendar_version and calendar_changed_to.
     let audit = crate::activity::read_activity(
         root,

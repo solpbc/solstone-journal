@@ -89,6 +89,7 @@ impl ActivityRole {
 pub(crate) enum GroupByDimension {
     Month,
     Day,
+    Hour,
     Facet,
     Activity,
     Person,
@@ -98,6 +99,7 @@ impl GroupByDimension {
     pub(crate) const ALL: &'static [Self] = &[
         Self::Month,
         Self::Day,
+        Self::Hour,
         Self::Facet,
         Self::Activity,
         Self::Person,
@@ -107,6 +109,7 @@ impl GroupByDimension {
         match self {
             Self::Month => "month",
             Self::Day => "day",
+            Self::Hour => "hour",
             Self::Facet => "facet",
             Self::Activity => "activity",
             Self::Person => "person",
@@ -1272,10 +1275,49 @@ fn empty_activities_response(request: &ValidatedListActivities) -> Prepared {
     }
 }
 
+/// Local start hour (`0..=23`) for `group_by: ["hour"]`, sorting timed hours
+/// `0..=23` before untimed (`None`, serialized as `null`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct HourKey(Option<u8>);
+
+impl Ord for HourKey {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        match (self.0, other.0) {
+            (Some(a), Some(b)) => a.cmp(&b),
+            (Some(_), None) => std::cmp::Ordering::Less,
+            (None, Some(_)) => std::cmp::Ordering::Greater,
+            (None, None) => std::cmp::Ordering::Equal,
+        }
+    }
+}
+
+impl PartialOrd for HourKey {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+fn start_hour_from_str(
+    raw: &str,
+    owner_zone: &solstone_core_journal_config::TimeZone,
+) -> Option<u8> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    if let Some(secs) = parse_time_string_to_seconds(trimmed) {
+        return u8::try_from(secs / 3600).ok().filter(|&h| h < 24);
+    }
+    let parsed = solstone_core_format::content::body_records::parse_source_time(trimmed)?;
+    let local = parsed.timestamp().to_zoned_datetime(owner_zone.clone());
+    u8::try_from(local.hour()).ok().filter(|&h| h < 24)
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum GroupKeyPart {
     Month(String),
     Day(String),
+    Hour(HourKey),
     Facet {
         title_folded: String,
         id: String,
@@ -1706,13 +1748,16 @@ pub(crate) fn execute_list(
         let person_roles = effective_rollup_roles(&request);
         let group_roles = person_roles.unwrap_or(ActivityRole::DEFAULT_PERSON_GROUP);
         let groups_by_person = dims.contains(&GroupByDimension::Person);
+        let owner_zone = dims
+            .contains(&GroupByDimension::Hour)
+            .then(|| solstone_core_journal_config::owner_zone(journal_root));
         let mut buckets: BTreeMap<Vec<GroupKeyPart>, GroupBucket> = BTreeMap::new();
         let mut total_count = 0usize;
         let mut total_timed_count = 0usize;
         let mut total_duration_sec = 0u64;
 
         for item in &mut collected {
-            let (duration_opt, kind_opt) = if let Some((stretch, group)) = &item.group {
+            let (duration_opt, kind_opt, hour_opt) = if let Some((stretch, group)) = &item.group {
                 let face = body[*stretch].1.compose(journal_root, group);
                 crate::body_source::name_windows(
                     &mut targets,
@@ -1727,10 +1772,23 @@ pub(crate) fn execute_list(
                     .and_then(Value::as_str)
                     .map(|k| k.trim().replace('_', " "))
                     .filter(|k| !k.is_empty());
-                (dur, kind)
+                let hour = owner_zone.as_ref().and_then(|zone| {
+                    face_val
+                        .get("accounts")
+                        .and_then(|accounts| accounts.get(0))
+                        .and_then(|first| first.get("start"))
+                        .and_then(Value::as_str)
+                        .and_then(|start| start_hour_from_str(start, zone))
+                });
+                (dur, kind, hour)
             } else {
-                let (_, _, dur) = activity_times_and_duration(&item.record);
-                (dur, activity_kind(&item.record))
+                let (start_opt, _, dur) = activity_times_and_duration(&item.record);
+                let hour = owner_zone.as_ref().and_then(|zone| {
+                    start_opt
+                        .as_deref()
+                        .and_then(|start| start_hour_from_str(start, zone))
+                });
+                (dur, activity_kind(&item.record), hour)
             };
             let is_timed = duration_opt.is_some_and(|d| d > 0);
             let dur_sec = duration_opt.unwrap_or(0);
@@ -1789,6 +1847,7 @@ pub(crate) fn execute_list(
                     .map(|dim| match dim {
                         GroupByDimension::Month => GroupKeyPart::Month(day_to_month(&item.day)),
                         GroupByDimension::Day => GroupKeyPart::Day(item.day.clone()),
+                        GroupByDimension::Hour => GroupKeyPart::Hour(HourKey(hour_opt)),
                         GroupByDimension::Facet => GroupKeyPart::Facet {
                             title_folded: fold_literal(&item.facet_title),
                             id: item.facet_id.clone(),
@@ -1825,6 +1884,9 @@ pub(crate) fn execute_list(
                         }
                         GroupKeyPart::Day(day) => {
                             row.insert("day".to_owned(), json!(day));
+                        }
+                        GroupKeyPart::Hour(hour) => {
+                            row.insert("hour".to_owned(), json!(hour.0));
                         }
                         GroupKeyPart::Facet { id, title, .. } => {
                             row.insert("facet".to_owned(), json!(title));
@@ -3253,7 +3315,9 @@ mod tests {
             json!({"day": "20250101", "activity": []}),
             json!({"day": "20250101", "group_by": []}),
             json!({"day": "20250101", "group_by": ["month", "month"]}),
+            json!({"day": "20250101", "group_by": ["hour", "hour"]}),
             json!({"day": "20250101", "group_by": ["month"], "limit": 10}),
+            json!({"day": "20250101", "group_by": ["hour"], "limit": 10}),
             json!({"day": "20250101", "group_by": ["month"], "cursor": "abc"}),
             json!({"day": "20250101", "group_by": ["month"], "compact": true}),
             json!({"day": "20250101", "group_by": ["month"], "roles": ["attendee"]}),
@@ -3396,5 +3460,217 @@ mod tests {
         assert_eq!(truncated["truncated"], json!(true));
         assert_eq!(truncated["groups_total"], json!(508));
         assert_eq!(truncated["total"]["count"], json!(507));
+    }
+
+    #[test]
+    fn group_by_hour_buckets_local_start_hours_and_untimed_honestly() {
+        use crate::dispatch::run_mcp_probe;
+        use crate::permissions::{PermissionStore, ReadPermission, ReadScope};
+        use std::fs;
+
+        let dir = tempfile::Builder::new()
+            .prefix("solstone-mcp-group-hour-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let root = dir.path();
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            json!({"identity": {"timezone": "America/Los_Angeles"}}).to_string(),
+        )
+        .unwrap();
+
+        let facet_a = "123e4567-e89b-42d3-a456-426614174000";
+        let facet_b = "123e4567-e89b-42d3-a456-426614174001";
+        for (folder, id, title) in [("work", facet_a, "Work"), ("personal", facet_b, "Personal")] {
+            let fdir = root.join("facets").join(folder);
+            fs::create_dir_all(fdir.join("activities")).unwrap();
+            fs::write(
+                fdir.join("facet.json"),
+                json!({"id": id, "title": title, "description": title}).to_string(),
+            )
+            .unwrap();
+        }
+
+        // Day 20250704 (PDT = UTC-7):
+        // - a1: segment 00:15:00 (midnight hour 0, distinct from untimed null!)
+        // - a2: segment 06:30:00 (hour 6, 1800s)
+        // - a3: RFC 3339 UTC 13:45:00Z -> 06:45:00 PDT (hour 6)
+        // - a4: untimed (no segments, no start -> hour null, NOT hour 0)
+        // - a5: hidden activity at hour 14 (must be excluded)
+        let work_lines = [
+            json!({
+                "id": "a1",
+                "title": "Late night reading",
+                "activity": "reading",
+                "segments": ["001500_600"],
+                "created_at": 1,
+                "participation": [{"entity_id": "p1", "name": "Alice", "role": "attendee"}]
+            }),
+            json!({
+                "id": "a2",
+                "title": "Early standup",
+                "activity": "meeting",
+                "segments": ["063000_1800"],
+                "created_at": 2,
+                "participation": [{"entity_id": "p1", "name": "Alice", "role": "attendee"}]
+            }),
+            json!({
+                "id": "a3",
+                "title": "Coffee chat",
+                "activity": "meeting",
+                "start": "2025-07-04T13:45:00Z",
+                "created_at": 3
+            }),
+            json!({
+                "id": "a4",
+                "title": "Untimed reflection",
+                "activity": "writing",
+                "created_at": 4
+            }),
+            json!({
+                "id": "a5",
+                "title": "Hidden afternoon task",
+                "activity": "writing",
+                "start": "14:00:00",
+                "end": "14:30:00",
+                "hidden": true,
+                "created_at": 5
+            }),
+        ]
+        .iter()
+        .map(Value::to_string)
+        .collect::<Vec<_>>()
+        .join("\n");
+        fs::write(
+            root.join("facets/work/activities/20250704.jsonl"),
+            format!("{work_lines}\n"),
+        )
+        .unwrap();
+
+        let personal_lines = [json!({
+            "id": "b1",
+            "title": "Evening walk",
+            "activity": "walking",
+            "start": "21:10:00",
+            "end": "21:40:00",
+            "created_at": 6
+        })]
+        .iter()
+        .map(Value::to_string)
+        .collect::<Vec<_>>()
+        .join("\n");
+        fs::write(
+            root.join("facets/personal/activities/20250704.jsonl"),
+            format!("{personal_lines}\n"),
+        )
+        .unwrap();
+
+        let conn = "bearer:hour-rollup";
+        PermissionStore::open(root)
+            .set_permission(
+                conn,
+                ReadPermission {
+                    categories: vec!["facets".to_owned(), "entities".to_owned()],
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+
+        // 1. Single dimension: group_by: ["hour"] -> sorted 0, 6, 21, null (last).
+        let by_hour = run_mcp_probe(
+            root,
+            conn,
+            "list_activities",
+            &json!({"day": "20250704", "group_by": ["hour"]}),
+        )
+        .unwrap();
+        assert_eq!(by_hour["group_by"], json!(["hour"]));
+        let groups = by_hour["groups"].as_array().unwrap();
+        let hours: Vec<Value> = groups.iter().map(|g| g["hour"].clone()).collect();
+        assert_eq!(hours, vec![json!(0), json!(6), json!(21), Value::Null]);
+        assert_eq!(groups[0]["count"], json!(1));
+        assert_eq!(groups[0]["duration_sec"], json!(600));
+        assert_eq!(groups[1]["count"], json!(2));
+        assert_eq!(groups[1]["timed_count"], json!(1));
+        assert_eq!(groups[1]["duration_sec"], json!(1800));
+        assert_eq!(groups[2]["count"], json!(1));
+        assert_eq!(groups[2]["duration_sec"], json!(1800));
+        assert_eq!(groups[3]["count"], json!(1));
+        assert_eq!(groups[3]["timed_count"], json!(0));
+        assert_eq!(by_hour["total"]["count"], json!(5));
+
+        // 2. Composable multi-axis: ["activity", "hour"] and ["person", "hour"].
+        let act_hour = run_mcp_probe(
+            root,
+            conn,
+            "list_activities",
+            &json!({"day": "20250704", "group_by": ["activity", "hour"]}),
+        )
+        .unwrap();
+        let act_groups = act_hour["groups"].as_array().unwrap();
+        assert!(
+            act_groups
+                .iter()
+                .any(|g| { g["activity"] == "meeting" && g["hour"] == 6 && g["count"] == 2 })
+        );
+        assert!(
+            act_groups
+                .iter()
+                .any(|g| { g["activity"] == "writing" && g["hour"].is_null() && g["count"] == 1 })
+        );
+
+        let person_hour = run_mcp_probe(
+            root,
+            conn,
+            "list_activities",
+            &json!({"day": "20250704", "group_by": ["person", "hour"]}),
+        )
+        .unwrap();
+        let p_groups = person_hour["groups"].as_array().unwrap();
+        assert_eq!(p_groups.len(), 2);
+        assert_eq!(p_groups[0]["person"], json!("Alice"));
+        assert_eq!(p_groups[0]["hour"], json!(0));
+        assert_eq!(p_groups[1]["person"], json!("Alice"));
+        assert_eq!(p_groups[1]["hour"], json!(6));
+
+        // 3. Omitting "hour" stays unchanged (no "hour" key in groups).
+        let no_hour = run_mcp_probe(
+            root,
+            conn,
+            "list_activities",
+            &json!({"day": "20250704", "group_by": ["facet"]}),
+        )
+        .unwrap();
+        for g in no_hour["groups"].as_array().unwrap() {
+            assert!(g.get("hour").is_none(), "unexpected hour key: {g}");
+        }
+
+        // 4. Facet-scoped connection excludes Personal facet's hour 21 activity.
+        PermissionStore::open(root)
+            .set_permission(
+                conn,
+                ReadPermission {
+                    categories: vec!["facets".to_owned(), "entities".to_owned()],
+                    scope: ReadScope::Facets {
+                        ids: vec![facet_a.to_owned()],
+                    },
+                },
+            )
+            .unwrap();
+        let scoped = run_mcp_probe(
+            root,
+            conn,
+            "list_activities",
+            &json!({"day": "20250704", "group_by": ["hour"]}),
+        )
+        .unwrap();
+        let scoped_hours: Vec<Value> = scoped["groups"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|g| g["hour"].clone())
+            .collect();
+        assert_eq!(scoped_hours, vec![json!(0), json!(6), Value::Null]);
     }
 }

@@ -25524,3 +25524,699 @@ fn list_entities_primary_facet_ranking_and_day_to_cutoff_enforce_boundaries() {
         "list_entities audit record missing normalized day_to: {interactions:?}"
     );
 }
+
+#[test]
+fn search_summary_matches_paged_search_and_enforces_boundaries_and_audit() {
+    let journal = fixture();
+    let root = journal.path();
+
+    // Multi-month, multi-kind corpus sharing keyword "cedarneedle":
+    // - 20250110 (alpha): note_transcript.md
+    // - 20250115 (alpha): image_transcript.md (photo)
+    // - 20250305 (alpha): note_transcript.md
+    // - 20250305 (beta): note_transcript.md (tests facet scope boundary)
+    // - 20250612 (alpha): import.text/imported.md (unresolved markdown -> requires messages + transcripts)
+    // - 20250612 (alpha): hidden activity (must never be counted)
+    write_segment_file(
+        root,
+        "20250110",
+        "import.text",
+        "090000_0",
+        "alpha",
+        "note_transcript.md",
+        "# January Note\n\nSaw cedarneedle by the trail.\n",
+    );
+    write_segment_file(
+        root,
+        "20250115",
+        "import.image",
+        "100000_0",
+        "alpha",
+        "image_transcript.md",
+        "# Winter Grove\n\n> [image description — model-derived]\n> Tall cedarneedle in snow\\.\n",
+    );
+    write_segment_file(
+        root,
+        "20250305",
+        "import.text",
+        "110000_0",
+        "alpha",
+        "note_transcript.md",
+        "# Spring Note\n\nFresh cedarneedle clippings.\n",
+    );
+    write_segment_file(
+        root,
+        "20250305",
+        "import.text",
+        "120000_0",
+        "beta",
+        "note_transcript.md",
+        "# Beta Note\n\nAnother cedarneedle log.\n",
+    );
+    write_segment_file(
+        root,
+        "20250612",
+        "import.text",
+        "140000_300",
+        "alpha",
+        "imported.md",
+        "Unresolved cedarneedle exchange.\n",
+    );
+    fs::create_dir_all(root.join("facets/alpha/activities")).unwrap();
+    fs::write(
+        root.join("facets/alpha/activities/20250612.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "id": "hidden-cedar",
+                "title": "Hidden cedarneedle work",
+                "activity": "writing",
+                "start": "15:00:00",
+                "end": "15:30:00",
+                "hidden": true,
+                "created_at": 1
+            })
+        ),
+    )
+    .unwrap();
+
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    let grant = |cats: &[&str], scope: ReadScope| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: cats.iter().map(|c| String::from(*c)).collect(),
+                    scope,
+                },
+            )
+            .unwrap();
+    };
+
+    let collect_all_paged = |base_args: Value| -> Vec<Value> {
+        let mut out = Vec::new();
+        let mut cursor: Option<String> = None;
+        loop {
+            let mut args = base_args.clone();
+            args["limit"] = json!(2);
+            if let Some(ref c) = cursor {
+                args["cursor"] = json!(c);
+            }
+            let page = probe(&journal, "search", args).unwrap();
+            out.extend(page["results"].as_array().unwrap().iter().cloned());
+            cursor = page["next_cursor"].as_str().map(str::to_owned);
+            if cursor.is_none() {
+                break;
+            }
+        }
+        out
+    };
+
+    // 1. Full whole-journal grant (including messages + transcripts): exact parity with paged search.
+    grant(
+        &["notes", "photos", "facets", "transcripts", "messages"],
+        ReadScope::WholeJournal,
+    );
+    let paged = collect_all_paged(json!({"query": "cedarneedle"}));
+    assert_eq!(paged.len(), 5, "hidden activity excluded: {paged:?}");
+    let summary = probe(
+        &journal,
+        "search",
+        json!({"query": "cedarneedle", "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(summary["summary"], true);
+    assert_eq!(summary["total_matches"], 5, "{summary}");
+    assert_eq!(summary["total_days"], 4, "{summary}");
+    assert_eq!(summary["first_day"], "20250110");
+    assert_eq!(summary["last_day"], "20250612");
+    assert_eq!(
+        summary["by_month"],
+        json!({"2025-01": 2, "2025-03": 2, "2025-06": 1})
+    );
+    assert!(summary.get("count_is_lower_bound").is_none());
+    assert_eq!(summary["coverage"]["live_examination_complete"], true);
+
+    let by_kind = summary["by_kind"].as_array().unwrap();
+    let kind_sum: u64 = by_kind
+        .iter()
+        .map(|row| row["count"].as_u64().unwrap())
+        .sum();
+    assert_eq!(kind_sum, 5);
+    assert!(
+        by_kind.iter().any(
+            |row| row.get("kind").and_then(Value::as_str) == Some("notes")
+                && row["count"] == 3
+                && row["days"] == 2
+        ),
+        "{by_kind:?}"
+    );
+    assert!(
+        by_kind.iter().any(
+            |row| row.get("kind").and_then(Value::as_str) == Some("photos") && row["count"] == 1
+        ),
+        "{by_kind:?}"
+    );
+    let unresolved = by_kind
+        .iter()
+        .find(|row| row.get("conversation_state").and_then(Value::as_str) == Some("unresolved"))
+        .expect("unresolved markdown bucketed separately from transcripts");
+    assert!(unresolved.get("kind").is_none());
+    assert_eq!(unresolved["count"], 1);
+    assert!(
+        !by_kind
+            .iter()
+            .any(|row| row.get("kind").and_then(Value::as_str) == Some("transcripts")),
+        "unresolved markdown must not inflate kind=transcripts: {by_kind:?}"
+    );
+
+    // 2. Date-range and kind filters match paged search identically.
+    let q_range = json!({
+        "query": "cedarneedle",
+        "kind": ["notes"],
+        "day_from": "20250101",
+        "day_to": "20250331",
+        "summary": true
+    });
+    let sum_notes = probe(&journal, "search", q_range).unwrap();
+    assert_eq!(sum_notes["total_matches"], 3);
+    assert_eq!(sum_notes["by_month"], json!({"2025-01": 1, "2025-03": 2}));
+
+    // 3. Permission boundary: transcripts-only without messages excludes unresolved markdown.
+    grant(
+        &["notes", "photos", "facets", "transcripts"],
+        ReadScope::WholeJournal,
+    );
+    let no_msg = probe(
+        &journal,
+        "search",
+        json!({"query": "cedarneedle", "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(no_msg["total_matches"], 4, "{no_msg}");
+    assert!(
+        !no_msg["by_kind"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r.get("conversation_state").is_some()),
+        "{no_msg}"
+    );
+
+    // 4. Facet-scoped connection: excludes beta note and sets coverage.outside_facets.
+    grant(
+        &["notes", "photos", "facets", "transcripts", "messages"],
+        ReadScope::Facets {
+            ids: vec![FACET_A.to_owned()],
+        },
+    );
+    let scoped = probe(
+        &journal,
+        "search",
+        json!({"query": "cedarneedle", "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(scoped["total_matches"], 4, "{scoped}");
+    assert_eq!(
+        scoped["by_month"],
+        json!({"2025-01": 2, "2025-03": 1, "2025-06": 1})
+    );
+    assert!(scoped["coverage"].get("outside_facets").is_some());
+
+    // 5. Removing an indexed file causes live_drop -> live_examination_complete: false + count_is_lower_bound: true.
+    fs::remove_file(root.join("chronicle/20250110/import.text/090000_0/note_transcript.md"))
+        .unwrap();
+    let stale = probe(
+        &journal,
+        "search",
+        json!({"query": "cedarneedle", "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(stale["total_matches"], 3, "{stale}");
+    assert_eq!(stale["coverage"]["live_examination_complete"], false);
+    assert_eq!(stale["count_is_lower_bound"], true);
+
+    // 6. Audit log records summary: true and omits limit for search(summary=true).
+    let interactions: Vec<Value> =
+        find_audit_files(root, solstone_core_mcp_audit::INTERACTION_FILE)
+            .into_iter()
+            .map(|path| serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap())
+            .collect();
+    assert!(
+        interactions.iter().any(|val| {
+            val["tool_name"] == "search"
+                && val["request"]["arguments"].get("summary") == Some(&json!(true))
+                && val["request"]["arguments"].get("limit").is_none()
+        }),
+        "expected search(summary=true) audit record without limit: {interactions:?}"
+    );
+}
+
+#[test]
+fn search_summary_sets_lower_bound_at_examination_cap() {
+    use rusqlite::params;
+
+    let journal = fixture();
+    let root = journal.path();
+    write_segment_file(
+        root,
+        "20250401",
+        "default",
+        "090000_300",
+        "alpha",
+        "note_transcript.md",
+        "# Seed\n\nsummarycapneedle seed row.\n",
+    );
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["notes".into(), "transcripts".into()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    // Inject MAX_SEARCH_SUMMARY_EXAMINED_ROWS + 2 indexed rows across distinct segments
+    // so summary scan hits the 10,000 examination cap even with default segment dedup.
+    let total_rows = crate::dispatch::MAX_SEARCH_SUMMARY_EXAMINED_ROWS + 2;
+    let mut conn = solstone_core_indexer_store::db::open_index(root).unwrap();
+    let tx = conn.transaction().unwrap();
+    for i in 0..total_rows {
+        let path = format!("20250401/default/100000_{i:05}/note_transcript.md");
+        tx.execute(
+            "INSERT INTO chunks(content, path, day, facet, agent, stream, idx, time_bucket) \
+             VALUES (?1, ?2, '20250401', '', 'fixture-stream', 'default', 0, '')",
+            params![format!("summarycapneedle row {i}"), path],
+        )
+        .unwrap();
+        tx.execute(
+            "INSERT OR REPLACE INTO chunk_classification(path, category, basis, eligible, unclassified) \
+             VALUES (?1, 'transcripts', 'segment_assigned', 1, 0)",
+            params![path],
+        )
+        .unwrap();
+        tx.execute(
+            "INSERT OR REPLACE INTO chunk_classification_facets(path, facet_id) VALUES (?1, ?2)",
+            params![path, FACET_A],
+        )
+        .unwrap();
+    }
+    tx.execute(
+        "REPLACE INTO chunk_classification_backfill(id, cursor, completed, stalled, stalled_path, resume_count) \
+         VALUES (1, '', 1, 0, NULL, 0)",
+        [],
+    )
+    .unwrap();
+    tx.execute(
+        "REPLACE INTO index_build_state(id, schema_version, state, files_count, chunks_count) \
+         VALUES (1, 1, 'complete', ?1, ?1)",
+        params![(total_rows + 1) as i64],
+    )
+    .unwrap();
+    tx.commit().unwrap();
+
+    let capped = probe(
+        &journal,
+        "search",
+        json!({"query": "summarycapneedle", "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(capped["summary"], true);
+    assert_eq!(capped["coverage"]["live_examination_complete"], false);
+    assert_eq!(capped["count_is_lower_bound"], true);
+}
+
+#[test]
+fn get_week_year_photo_roster_compact_search_and_transcript_summary_audit_log() {
+    let journal = fixture();
+    let root = journal.path();
+
+    let tiny_png = |shade: u8| {
+        let img = image::RgbImage::from_pixel(32, 24, image::Rgb([shade, 120, 200]));
+        let mut bytes = Vec::new();
+        image::DynamicImage::ImageRgb8(img)
+            .write_to(
+                &mut std::io::Cursor::new(&mut bytes),
+                image::ImageFormat::Png,
+            )
+            .unwrap();
+        bytes
+    };
+
+    let write_photo = |day: &str, seg: &str, title: &str, desc: &str, meta: &str, shade: u8| {
+        let dir = root.join(format!("chronicle/{day}/import.image/{seg}"));
+        fs::create_dir_all(&dir).unwrap();
+        let date = format!("{}-{}-{}", &day[0..4], &day[4..6], &day[6..8]);
+        let doc = format!(
+            "# {title}\n\n**Type:** Image\n**Format:** PNG\n**Date:** {date}\n\n---\n\n> [image description — model-derived]\n> {desc}\n"
+        );
+        fs::write(dir.join("image_transcript.md"), doc).unwrap();
+        fs::write(dir.join("image_meta.json"), meta).unwrap();
+        fs::write(dir.join("original.png"), tiny_png(shade)).unwrap();
+    };
+
+    // Five photos spanning the full year 2025 (both inside the first 100 days and beyond day 100):
+    // - 20250115: two timed photos (out of segment order to verify chronological sort) + one upload_fallback
+    // - 20250520: one timed photo (beyond day 100 of 2025)
+    // - 20251205: one timed photo (December)
+    // Plus 1 imported screenshot and 1 deleted/hidden photo that must stay excluded.
+    write_photo(
+        "20250115",
+        "180000_0",
+        "Winter evening porch",
+        "Warm lantern light on snowy steps, long prose description that must stay out of top-level roster.",
+        r#"{"schema":1,"time_source":"capture","utc_offset_seconds":0}"#,
+        20,
+    );
+    write_photo(
+        "20250115",
+        "081500_0",
+        "Morning coffee mug",
+        "Steam rising above a ceramic mug on the kitchen counter.",
+        r#"{"schema":1,"time_source":"capture","utc_offset_seconds":0}"#,
+        40,
+    );
+    write_photo(
+        "20250115",
+        "120000_0",
+        "Scanned postcard",
+        "An undated scan placed at import time.",
+        r#"{"schema":1,"time_source":"upload_fallback"}"#,
+        60,
+    );
+    write_photo(
+        "20250520",
+        "143000_0",
+        "Spring garden beds",
+        "Cedar raised beds planted with tomatoes and basil.",
+        r#"{"schema":1,"time_source":"capture","utc_offset_seconds":0}"#,
+        80,
+    );
+    write_photo(
+        "20251205",
+        "164500_0",
+        "December sunset ridge",
+        "Alpenglow over the western ridge in early winter.",
+        r#"{"schema":1,"time_source":"capture","utc_offset_seconds":0}"#,
+        100,
+    );
+    // Excluded screenshot:
+    let shot_dir = root.join("chronicle/20250520/import.image/150000_0");
+    fs::create_dir_all(&shot_dir).unwrap();
+    fs::write(
+        shot_dir.join("screenshot_transcript.md"),
+        "# Desktop terminal\n\n> [image description — model-derived]\n> Code window\\.\n",
+    )
+    .unwrap();
+    fs::write(shot_dir.join("original.screenshot.png"), tiny_png(140)).unwrap();
+
+    // Spoken transcript so list_transcripts(summary=true) also has an entry.
+    write_segment_file(
+        root,
+        "20250115",
+        "default",
+        "090000_120",
+        "alpha",
+        "audio_transcript.jsonl",
+        "{\"schema\":1}\n{\"text\":\"hello winter morning\"}\n",
+    );
+
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec![
+                    "facets".into(),
+                    "transcripts".into(),
+                    "photos".into(),
+                    "screenshots".into(),
+                ],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    // 1. Full-year get_week(include=["photos"]) returns compact top-level chronological roster across all 12 months.
+    let year_week = probe(
+        &journal,
+        "get_week",
+        json!({"day_from": "20250101", "day_to": "20251231", "include": ["photos"]}),
+    )
+    .unwrap();
+    assert_eq!(year_week["photos_total"], 5, "{year_week}");
+    assert!(year_week.get("photos_truncated").is_none());
+    assert!(year_week.get("photos_count_is_lower_bound").is_none());
+    let roster = year_week["photos"].as_array().unwrap();
+    assert_eq!(roster.len(), 5, "{roster:?}");
+    let titles: Vec<&str> = roster
+        .iter()
+        .map(|p| p["title"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        titles,
+        vec![
+            "Morning coffee mug",
+            "Winter evening porch",
+            "Scanned postcard",
+            "Spring garden beds",
+            "December sunset ridge",
+        ]
+    );
+    // Timed photos carry time + time_source; upload_fallback omits time; none carry prose description.
+    assert_eq!(roster[0]["day"], "20250115");
+    assert_eq!(roster[0]["time"], "08:15:00");
+    assert_eq!(roster[0]["time_source"], "capture");
+    assert_eq!(roster[2]["day"], "20250115");
+    assert!(roster[2].get("time").is_none());
+    assert_eq!(roster[2]["time_source"], "upload_fallback");
+    assert_eq!(roster[3]["day"], "20250520");
+    assert_eq!(roster[4]["day"], "20251205");
+    for item in roster {
+        assert!(item.get("description").is_none(), "no prose bloat: {item}");
+        assert!(item["reference"].is_string(), "missing fetch ref: {item}");
+        assert!(item["link"].is_string(), "missing journal link: {item}");
+    }
+    // Page 1 response stays comfortably inside MAX_SPAN_PAGE_BYTES.
+    let serialized = serde_json::to_string(&year_week).unwrap();
+    assert!(
+        serialized.len() <= crate::tools::week::MAX_SPAN_PAGE_BYTES,
+        "year photo roster page exceeded 96 KiB: {} bytes",
+        serialized.len()
+    );
+    // Per-day summary.photos on Jan 15 remains backward-compatible (still includes description).
+    let jan15 = year_week["days"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["day"] == "20250115")
+        .expect("jan 15 row on page 1");
+    assert_eq!(jan15["summary"]["photos"]["count"], 3);
+    assert!(jan15["summary"]["photos"]["items"][0]["description"].is_string());
+
+    // 2. Every roster reference round-trips through fetch (single + batched thumb).
+    let dec_ref = roster[4]["reference"].as_str().unwrap().to_owned();
+    let fetched_single = probe(&journal, "fetch", json!({"reference": &dec_ref})).unwrap();
+    assert!(
+        fetched_single["text"]
+            .as_str()
+            .unwrap()
+            .contains("December sunset ridge")
+    );
+    let refs: Vec<Value> = roster.iter().map(|p| p["reference"].clone()).collect();
+    let fetched_batch = probe(
+        &journal,
+        "fetch",
+        json!({"references": refs, "size": "thumb"}),
+    )
+    .unwrap();
+    let batch_items = fetched_batch["items"].as_array().unwrap();
+    assert_eq!(batch_items.len(), 5);
+    for item in batch_items {
+        assert!(item.get("error").is_none(), "batch fetch error: {item}");
+        assert!(item["result"]["picture"]["resource_uri"].is_string());
+    }
+
+    // 3. Single-week get_week(include=["photos"]) also emits top-level compact photos roster.
+    let single_week = probe(
+        &journal,
+        "get_week",
+        json!({"week": "2025-01-15", "include": ["photos"]}),
+    )
+    .unwrap();
+    assert_eq!(single_week["photos_total"], 3);
+    assert_eq!(single_week["photos"].as_array().unwrap().len(), 3);
+
+    // 4. Tight page byte budget truncates top-level photos cleanly with photos_truncated: true.
+    let decision = crate::permissions::evaluate_connection_read(root, CONNECTION);
+    let crate::permissions::PermissionDecision::Snapshot(snapshot) = decision else {
+        panic!("expected snapshot");
+    };
+    let principal = crate::dispatch::DispatchPrincipal {
+        connection: CONNECTION,
+        agent_identity: CONNECTION,
+    };
+    let tight = crate::tools::week::project_range_with_limits(
+        root,
+        "20250101",
+        "20251231",
+        None,
+        principal,
+        &snapshot,
+        &BTreeSet::from([AdmittedCategory::Photos]),
+        100,
+        1_200,
+    )
+    .unwrap();
+    assert_eq!(tight.value["photos_total"], 5);
+    assert_eq!(tight.value["photos_truncated"], true);
+    assert!(tight.value["photos"].as_array().unwrap().len() < 5);
+
+    // 5. search(..., compact: true) returns compact photo rows, paginates cleanly, and binds cursor.
+    let cp1 = probe(
+        &journal,
+        "search",
+        json!({
+            "query": "",
+            "kind": ["photos"],
+            "day_from": "20250101",
+            "day_to": "20251231",
+            "compact": true,
+            "limit": 2
+        }),
+    )
+    .unwrap();
+    let cp1_rows = cp1["results"].as_array().unwrap();
+    assert_eq!(cp1_rows.len(), 2, "{cp1}");
+    for row in cp1_rows {
+        assert!(
+            row.get("snippet").is_none(),
+            "compact must omit snippet: {row}"
+        );
+        assert!(
+            row.get("description").is_none(),
+            "compact must omit description: {row}"
+        );
+        assert!(
+            row.get("source").is_none(),
+            "compact must omit source: {row}"
+        );
+        assert!(row["reference"].is_string());
+        assert!(row["link"].is_string());
+        assert_eq!(row["content_kind"], "photos");
+    }
+    let c_cursor = cp1["next_cursor"]
+        .as_str()
+        .expect("compact next_cursor")
+        .to_owned();
+    // Replaying compact cursor with compact: false must fail closed.
+    assert_eq!(
+        probe(
+            &journal,
+            "search",
+            json!({
+                "query": "",
+                "kind": ["photos"],
+                "day_from": "20250101",
+                "day_to": "20251231",
+                "limit": 2,
+                "cursor": &c_cursor
+            }),
+        ),
+        Err(McpProbeError::Unavailable)
+    );
+    let cp2 = probe(
+        &journal,
+        "search",
+        json!({
+            "query": "",
+            "kind": ["photos"],
+            "day_from": "20250101",
+            "day_to": "20251231",
+            "compact": true,
+            "limit": 2,
+            "cursor": &c_cursor
+        }),
+    )
+    .unwrap();
+    assert_eq!(cp2["results"].as_array().unwrap().len(), 2);
+
+    // 5b. Live removal of an indexed photo drops it from the roster and sets photos_count_is_lower_bound.
+    fs::remove_dir_all(root.join("chronicle/20251205/import.image/164500_0")).unwrap();
+    let after_delete = probe(
+        &journal,
+        "get_week",
+        json!({"day_from": "20250101", "day_to": "20251231", "include": ["photos"]}),
+    )
+    .unwrap();
+    assert_eq!(after_delete["photos_total"], 4, "{after_delete}");
+    assert_eq!(after_delete["photos_count_is_lower_bound"], true);
+    assert!(
+        !after_delete["photos"]
+            .to_string()
+            .contains("December sunset ridge"),
+        "deleted photo must never appear in roster"
+    );
+
+    // 6. Permission boundary: without photos permission, get_week omits top-level photos roster.
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".into(), "transcripts".into()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let no_photos = probe(
+        &journal,
+        "get_week",
+        json!({"day_from": "20250101", "day_to": "20251231", "include": ["photos"]}),
+    )
+    .unwrap();
+    assert!(no_photos.get("photos").is_none(), "{no_photos}");
+    assert!(no_photos.get("photos_total").is_none(), "{no_photos}");
+
+    // 7. Y3(b) audit log: list_transcripts(summary=true) records summary: true and omits limit,
+    //    while ordinary list_transcripts records limit and omits summary.
+    let _sum = probe(
+        &journal,
+        "list_transcripts",
+        json!({"day_from": "20250101", "day_to": "20251231", "summary": true}),
+    )
+    .unwrap();
+    let _list = probe(&journal, "list_transcripts", json!({"day": "20250115"})).unwrap();
+
+    let interactions: Vec<Value> =
+        find_audit_files(root, solstone_core_mcp_audit::INTERACTION_FILE)
+            .into_iter()
+            .map(|path| serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap())
+            .collect();
+    assert!(
+        interactions.iter().any(|val| {
+            val["tool_name"] == "list_transcripts"
+                && val["request"]["arguments"].get("summary") == Some(&json!(true))
+                && val["request"]["arguments"].get("limit").is_none()
+        }),
+        "list_transcripts(summary=true) audit record must record summary: true without limit: {interactions:?}"
+    );
+    assert!(
+        interactions.iter().any(|val| {
+            val["tool_name"] == "list_transcripts"
+                && val["request"]["arguments"].get("limit") == Some(&json!(10))
+                && val["request"]["arguments"].get("summary").is_none()
+        }),
+        "ordinary list_transcripts audit record must record limit: 10 without summary: {interactions:?}"
+    );
+    assert!(
+        interactions.iter().any(|val| {
+            val["tool_name"] == "search"
+                && val["request"]["arguments"].get("compact") == Some(&json!(true))
+        }),
+        "compact search audit record must record compact: true: {interactions:?}"
+    );
+}

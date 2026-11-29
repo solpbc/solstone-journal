@@ -4186,3 +4186,59 @@ fn garmin_workout_gps_coordinates_follow_places_precision_in_transcript_and_span
         assert!(!text.contains("startLocationCell"), "{text}");
     }
 }
+
+#[test]
+fn group_by_hour_includes_body_activities_and_enforces_body_permission() {
+    let journal = journal();
+    let root = journal.path();
+    fix_zone(root, "America/Denver");
+    let run = run_row(
+        "w_hour",
+        "Synthetic Watch",
+        "2026-10-10 06:30:00 -0600",
+        "2026-10-10 07:05:00 -0600",
+    );
+    window(root, DAY, "063000_300", std::slice::from_ref(&run), None);
+    run_record(root, DAY, &run);
+    // Add a regular capture activity at hour 14 alongside the 06:30 body workout.
+    let act_path = root.join(format!("facets/health/activities/{DAY}.jsonl"));
+    let existing = fs::read_to_string(&act_path).unwrap_or_default();
+    let capture = json!({
+        "id": "meeting_afternoon",
+        "activity": "meeting",
+        "title": "Afternoon check-in",
+        "segments": ["141500_900"],
+        "created_at": 10
+    });
+    fs::write(&act_path, format!("{existing}{capture}\n")).unwrap();
+
+    // With body permission granted: both body workout (hour 6) and capture (hour 14) appear.
+    grant_kinds(
+        root,
+        &["transcripts", "facets", "body"],
+        ReadScope::WholeJournal,
+    );
+    let with_body = call(
+        root,
+        "list_activities",
+        json!({"day": DAY, "group_by": ["hour"]}),
+    );
+    let groups = with_body["groups"].as_array().unwrap();
+    let hours: Vec<Value> = groups.iter().map(|g| g["hour"].clone()).collect();
+    assert_eq!(hours, vec![json!(6), json!(14)], "{with_body}");
+    assert_eq!(with_body["total"]["count"], json!(2));
+    assert!(with_body.get("body_note").is_none());
+
+    // Without body permission: body workout is withheld and body_note is emitted.
+    grant_kinds(root, &["transcripts", "facets"], ReadScope::WholeJournal);
+    let without_body = call(
+        root,
+        "list_activities",
+        json!({"day": DAY, "group_by": ["hour"]}),
+    );
+    let groups_no_body = without_body["groups"].as_array().unwrap();
+    let hours_no_body: Vec<Value> = groups_no_body.iter().map(|g| g["hour"].clone()).collect();
+    assert_eq!(hours_no_body, vec![json!(14)], "{without_body}");
+    assert_eq!(without_body["total"]["count"], json!(1));
+    assert_eq!(without_body["body_note"], BODY_WORDS, "{without_body}");
+}
