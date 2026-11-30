@@ -41,6 +41,7 @@ members = [
     "crates/solstone-core-auth-flow",
     "crates/solstone-core-oauth",
     "crates/solstone-core-chatgpt-auth",
+    "crates/solstone-core-sign-in-custody",
     "crates/solstone-core-ffmpeg-build-support",
     "crates/solstone-core-backup-runtime",
     "crates/solstone-core-offload",
@@ -209,6 +210,7 @@ solstone-core-artifact-download = { path = "crates/solstone-core-artifact-downlo
 solstone-core-auth-flow = { path = "crates/solstone-core-auth-flow" }
 solstone-core-oauth = { path = "crates/solstone-core-oauth" }
 solstone-core-chatgpt-auth = { path = "crates/solstone-core-chatgpt-auth" }
+solstone-core-sign-in-custody = { path = "crates/solstone-core-sign-in-custody" }
 solstone-core-ffmpeg-build-support = { path = "crates/solstone-core-ffmpeg-build-support" }
 solstone-core-backup-runtime = { path = "crates/solstone-core-backup-runtime" }
 solstone-core-offload = { path = "crates/solstone-core-offload" }

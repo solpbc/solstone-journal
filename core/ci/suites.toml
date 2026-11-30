@@ -465,6 +465,18 @@ runtime = "none"
 features = ["full-tests"]
 
 [[package_suites]]
+id = "package::solstone-core-sign-in-custody"
+package = "solstone-core-sign-in-custody"
+set = "component"
+areas = ["core"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+runtime = "none"
+features = ["full-tests"]
+
+[[package_suites]]
 id = "package::solstone-core-check"
 package = "solstone-core-check"
 set = "component"
