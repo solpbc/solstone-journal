@@ -1346,6 +1346,7 @@ dependencies = [
  "getrandom 0.3.4",
  "log",
  "ring",
+ "rustix",
  "serde",
  "serde_json",
  "solstone-core-journal-io",
