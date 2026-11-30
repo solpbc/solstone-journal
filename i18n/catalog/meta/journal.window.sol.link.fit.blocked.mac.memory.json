@@ -1,0 +1,21 @@
+{
+  "description": "First-run setup note when a Mac is below the 16 GB local thinking minimum.",
+  "context": "Journal window, first-run setup thinking step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "gb",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5e7ea8505d624e08f71bfba42add3341ae760dae2c137ad7c0d152a025eb479a",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

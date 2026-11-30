@@ -30,8 +30,164 @@ use solstone_core_system::provider_runtime::parakeet_placement_for_devices;
 const GIB: u64 = 1024 * 1024 * 1024;
 const DISK_MIN: u64 = 20 * GIB;
 const MAC_AVAILABLE_MIN: u64 = 13 * GIB;
+/// 16 GB Apple Silicon Macs are admitted for local thinking but run tightly once
+/// macOS, browser tabs, and the bundled local model share unified memory.
+const MAC_COMFORTABLE_TOTAL_MIN: u64 = 18 * GIB;
+/// Below 10 GiB VRAM (6–9.9 GB GPUs), bundled local thinking plus speech run
+/// tightly or force Parakeet onto CPU.
+const GPU_COMFORTABLE_MIN: u64 = 10 * GIB;
 const LINUX_RAM_WARN: u64 = 8 * GIB;
 const FEEDBACK_URL: &str = "https://github.com/solpbc/solstone-journal";
+
+/// How comfortably this computer fits bundled local thinking, derived from the
+/// same check inputs and report `journal check` already produces.
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum LocalFitBand {
+    Comfortable,
+    Tight,
+    Blocked,
+    Unknown,
+}
+
+impl LocalFitBand {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Comfortable => "comfortable",
+            Self::Tight => "tight",
+            Self::Blocked => "blocked",
+            Self::Unknown => "unknown",
+        }
+    }
+}
+
+/// Primary hardware reason a computer falls into `LocalFitBand::Tight`.
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TightReason {
+    Mac16Gb,
+    MacLowAvailableMemory,
+    GpuMidVram,
+    CpuTranscription,
+    LowSystemRam,
+}
+
+impl TightReason {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Mac16Gb => "mac_16gb",
+            Self::MacLowAvailableMemory => "mac_low_available_memory",
+            Self::GpuMidVram => "gpu_mid_vram",
+            Self::CpuTranscription => "cpu_transcription",
+            Self::LowSystemRam => "low_system_ram",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct HostHardwareFacts {
+    pub os: String,
+    pub fit_band: LocalFitBand,
+    pub tight_reason: Option<TightReason>,
+    pub total_memory_bytes: Option<u64>,
+    pub available_memory_bytes: Option<u64>,
+    pub gpu_name: Option<String>,
+    pub gpu_memory_bytes: Option<u64>,
+    pub cpu_transcription: bool,
+}
+
+/// Derive measured hardware fit facts from existing check inputs and report,
+/// assuming bundled local thinking would be used if selected (so first-run
+/// `/init` evaluates Parakeet placement accurately even before `providers.active`
+/// is written).
+#[must_use]
+pub fn extract_hardware_facts(inputs: &CheckInputs, report: &CheckReport) -> HostHardwareFacts {
+    let local_rows = || {
+        report
+            .checks
+            .iter()
+            .filter(|item| matches!(item.name, "platform" | "gpu" | "memory"))
+    };
+    let selected = inputs
+        .vulkan
+        .probe_ok
+        .then(|| select_device(&inputs.vulkan.devices, inputs.vulkan_device_index))
+        .flatten();
+    let (gpu_name, gpu_memory_bytes, cpu_transcription) = if inputs.platform.os == "Darwin" {
+        (None, None, false)
+    } else if !inputs.nvidia.detected
+        || inputs.local_backend == Some(solstone_core_local::Backend::Vulkan)
+    {
+        let gpu_name = selected.as_ref().map(|device| device.name.clone());
+        let gpu_memory_bytes = selected
+            .as_ref()
+            .map(|device| device.vram_mib.saturating_mul(1024 * 1024));
+        let cpu = uses_cpu_transcription(&inputs.vulkan.devices, selected.as_ref(), false, true);
+        (gpu_name, gpu_memory_bytes, cpu)
+    } else {
+        let effective_mib = inputs.nvidia.vram_mib.or(inputs.nvidia.tiering_memory_mib);
+        let gpu_memory_bytes = effective_mib.map(|mib| mib.saturating_mul(1024 * 1024));
+        let unified = inputs.nvidia.memory_source == "system_available";
+        let cpu = uses_cpu_transcription(&inputs.vulkan.devices, selected.as_ref(), unified, true);
+        let gpu_name = selected
+            .as_ref()
+            .map(|device| device.name.clone())
+            .or_else(|| Some("NVIDIA GPU".to_owned()));
+        (gpu_name, gpu_memory_bytes, cpu)
+    };
+
+    let (fit_band, tight_reason) = if local_rows().any(|item| item.severity == Severity::Blocked) {
+        (LocalFitBand::Blocked, None)
+    } else if local_rows().any(|item| item.severity == Severity::Unknown) {
+        (LocalFitBand::Unknown, None)
+    } else if inputs.platform.os == "Darwin" {
+        let memory_warning =
+            local_rows().any(|item| item.name == "memory" && item.severity == Severity::Warning);
+        if inputs
+            .memory
+            .total_bytes
+            .is_some_and(|total| total <= MAC_COMFORTABLE_TOTAL_MIN)
+        {
+            (LocalFitBand::Tight, Some(TightReason::Mac16Gb))
+        } else if memory_warning {
+            (
+                LocalFitBand::Tight,
+                Some(TightReason::MacLowAvailableMemory),
+            )
+        } else {
+            (LocalFitBand::Comfortable, None)
+        }
+    } else if gpu_memory_bytes.is_some_and(|bytes| bytes < GPU_COMFORTABLE_MIN) {
+        (LocalFitBand::Tight, Some(TightReason::GpuMidVram))
+    } else if cpu_transcription {
+        (LocalFitBand::Tight, Some(TightReason::CpuTranscription))
+    } else if inputs
+        .memory
+        .total_bytes
+        .is_some_and(|total| total < LINUX_RAM_WARN)
+    {
+        (LocalFitBand::Tight, Some(TightReason::LowSystemRam))
+    } else {
+        (LocalFitBand::Comfortable, None)
+    };
+
+    HostHardwareFacts {
+        os: inputs.platform.os.clone(),
+        fit_band,
+        tight_reason,
+        total_memory_bytes: inputs.memory.total_bytes,
+        available_memory_bytes: inputs.memory.available_bytes,
+        gpu_name,
+        gpu_memory_bytes,
+        cpu_transcription,
+    }
+}
+
+/// Format bytes as a rounded gigabyte label matching `journal check` output.
+#[must_use]
+pub fn format_gb_label(bytes: u64) -> String {
+    label(bytes)
+}
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CheckInputs {
@@ -2164,5 +2320,154 @@ mod tests {
             g.detail
                 .contains("the NVIDIA GPU has 4 GB — the bundled local models need at least 6 GB")
         );
+    }
+
+    #[test]
+    fn extract_hardware_facts_classifies_comfortable_tight_blocked_and_unknown_cleanly() {
+        let base_mac = |total_gib: u64, avail_gib: u64| CheckInputs {
+            platform: PlatformInput {
+                os: "Darwin".into(),
+                os_version: "15.0".into(),
+                arch: "arm64".into(),
+            },
+            memory: MemoryInput {
+                total_bytes: Some(total_gib * GIB),
+                available_bytes: Some(avail_gib * GIB),
+            },
+            disk: DiskInput::Ok {
+                free_bytes: 100 * GIB,
+            },
+            journal_path: "/tmp/j".into(),
+            nvidia: NvidiaInput {
+                detected: false,
+                vram_mib: None,
+                tiering_memory_mib: None,
+                memory_source: "unavailable".into(),
+            },
+            vulkan: VulkanInput {
+                probe_ok: false,
+                devices: Vec::new(),
+            },
+            render_nodes_present_but_inaccessible: false,
+            gpu_evaluation_error: None,
+            version: "0.1.0".into(),
+            ced: None,
+            rfdetr: RfdetrCheckInput::Omit,
+            vulkan_device_index: None,
+            local_backend: None,
+            bundled_local_selected_or_planned: false,
+        };
+
+        // 8 GB Mac -> Blocked
+        let inputs = base_mac(8, 6);
+        let facts = extract_hardware_facts(&inputs, &build_check_report(&inputs));
+        assert_eq!(facts.fit_band, LocalFitBand::Blocked);
+        assert_eq!(facts.tight_reason, None);
+
+        // 16 GB Mac -> Tight (Mac16Gb) even with 14 GiB free
+        let inputs = base_mac(16, 14);
+        let facts = extract_hardware_facts(&inputs, &build_check_report(&inputs));
+        assert_eq!(facts.fit_band, LocalFitBand::Tight);
+        assert_eq!(facts.tight_reason, Some(TightReason::Mac16Gb));
+
+        // 24 GB Mac with 10 GiB free -> Tight (MacLowAvailableMemory)
+        let inputs = base_mac(24, 10);
+        let facts = extract_hardware_facts(&inputs, &build_check_report(&inputs));
+        assert_eq!(facts.fit_band, LocalFitBand::Tight);
+        assert_eq!(facts.tight_reason, Some(TightReason::MacLowAvailableMemory));
+
+        // 24 GB Mac with 18 GiB free -> Comfortable
+        let inputs = base_mac(24, 18);
+        let facts = extract_hardware_facts(&inputs, &build_check_report(&inputs));
+        assert_eq!(facts.fit_band, LocalFitBand::Comfortable);
+        assert_eq!(facts.tight_reason, None);
+
+        let base_linux = |vram_mib: u64, ram_bytes: Option<u64>| CheckInputs {
+            platform: PlatformInput {
+                os: "Linux".into(),
+                os_version: "6.8".into(),
+                arch: "x86_64".into(),
+            },
+            memory: MemoryInput {
+                total_bytes: ram_bytes,
+                available_bytes: ram_bytes,
+            },
+            disk: DiskInput::Ok {
+                free_bytes: 100 * GIB,
+            },
+            journal_path: "/tmp/j".into(),
+            nvidia: NvidiaInput {
+                detected: false,
+                vram_mib: None,
+                tiering_memory_mib: None,
+                memory_source: "unavailable".into(),
+            },
+            vulkan: VulkanInput {
+                probe_ok: true,
+                devices: vec![VulkanDevice {
+                    index: 0,
+                    name: "Test GPU".into(),
+                    device_type: Some(2),
+                    vram_mib,
+                }],
+            },
+            render_nodes_present_but_inaccessible: false,
+            gpu_evaluation_error: None,
+            version: "0.1.0".into(),
+            ced: None,
+            rfdetr: RfdetrCheckInput::Omit,
+            vulkan_device_index: None,
+            local_backend: None,
+            // Mirrors /init where config/journal.json exists with no providers.active yet.
+            bundled_local_selected_or_planned: false,
+        };
+
+        // 4 GB GPU -> Blocked
+        let inputs = base_linux(4096, Some(16 * GIB));
+        let facts = extract_hardware_facts(&inputs, &build_check_report(&inputs));
+        assert_eq!(facts.fit_band, LocalFitBand::Blocked);
+
+        // 8 GB GPU -> Tight (GpuMidVram) AND cpu_transcription evaluated as planned=true!
+        let inputs = base_linux(8192, Some(16 * GIB));
+        let facts = extract_hardware_facts(&inputs, &build_check_report(&inputs));
+        assert_eq!(facts.fit_band, LocalFitBand::Tight);
+        assert_eq!(facts.tight_reason, Some(TightReason::GpuMidVram));
+        assert!(
+            facts.cpu_transcription,
+            "8 GB discrete GPU must report cpu_transcription even when /init has not chosen local yet"
+        );
+
+        // 12 GB GPU with 16 GB RAM -> Comfortable
+        let inputs = base_linux(12288, Some(16 * GIB));
+        let facts = extract_hardware_facts(&inputs, &build_check_report(&inputs));
+        assert_eq!(facts.fit_band, LocalFitBand::Comfortable);
+        assert_eq!(facts.tight_reason, None);
+        assert!(!facts.cpu_transcription);
+
+        // 12 GB GPU with 6 GB RAM -> Tight (LowSystemRam)
+        let inputs = base_linux(12288, Some(6 * GIB));
+        let facts = extract_hardware_facts(&inputs, &build_check_report(&inputs));
+        assert_eq!(facts.fit_band, LocalFitBand::Tight);
+        assert_eq!(facts.tight_reason, Some(TightReason::LowSystemRam));
+
+        // 12 GB GPU with unreadable RAM (None) -> NOT misclassified as LowSystemRam
+        let inputs = base_linux(12288, None);
+        let facts = extract_hardware_facts(&inputs, &build_check_report(&inputs));
+        assert_eq!(facts.fit_band, LocalFitBand::Comfortable);
+        assert_eq!(facts.tight_reason, None);
+
+        // 24 GB unified-memory NVIDIA (vram_mib: None, tiering_memory_mib: Some(24576)) -> Comfortable
+        let mut unified_nvidia = base_linux(0, Some(32 * GIB));
+        unified_nvidia.vulkan.devices.clear();
+        unified_nvidia.nvidia = NvidiaInput {
+            detected: true,
+            vram_mib: None,
+            tiering_memory_mib: Some(24576),
+            memory_source: "system_available".into(),
+        };
+        let facts = extract_hardware_facts(&unified_nvidia, &build_check_report(&unified_nvidia));
+        assert_eq!(facts.fit_band, LocalFitBand::Comfortable);
+        assert_eq!(facts.tight_reason, None);
+        assert_eq!(facts.gpu_memory_bytes, Some(24576 * 1024 * 1024));
     }
 }

@@ -56,6 +56,14 @@ fn processing_validation_detail(
             locale,
             "journal.window.settings.config.detail.processing.mode.invalid",
         ),
+        ProcessingValidationError::UnloadWhenIdleNotBoolean => text(
+            locale,
+            "journal.window.settings.config.detail.processing.unload.when.idle.boolean",
+        ),
+        ProcessingValidationError::PauseOnBatteryNotBoolean => text(
+            locale,
+            "journal.window.settings.config.detail.processing.pause.on.battery.boolean",
+        ),
         ProcessingValidationError::GateNotObject => text(
             locale,
             "journal.window.settings.config.detail.processing.gate.not.object",
@@ -80,7 +88,12 @@ fn processing_validation_detail(
 
 /// A partial update keeps the other condition and its unspecified fields.
 fn merge_processing(target: &mut Map<String, Value>, patch: &Map<String, Value>) {
-    for key in ["mode", "history_confirmed"] {
+    for key in [
+        "mode",
+        "history_confirmed",
+        "unload_when_idle",
+        "pause_on_battery",
+    ] {
         if let Some(value) = patch.get(key) {
             target.insert(key.into(), value.clone());
         }

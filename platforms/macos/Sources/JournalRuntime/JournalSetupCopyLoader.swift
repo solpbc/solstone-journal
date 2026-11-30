@@ -67,6 +67,32 @@ public struct JournalSetupCopy: Equatable, Sendable {
         public var change: String
         public var continueLabel: String
         public var chooseLater: String
+        public var spareComputerSummary: String?
+        public var spareComputerBody: String?
+
+        public init(
+            title: String,
+            choices: [Choice],
+            defaultLine: String,
+            sizeUnknown: String,
+            later: String,
+            change: String,
+            continueLabel: String,
+            chooseLater: String,
+            spareComputerSummary: String? = nil,
+            spareComputerBody: String? = nil
+        ) {
+            self.title = title
+            self.choices = choices
+            self.defaultLine = defaultLine
+            self.sizeUnknown = sizeUnknown
+            self.later = later
+            self.change = change
+            self.continueLabel = continueLabel
+            self.chooseLater = chooseLater
+            self.spareComputerSummary = spareComputerSummary
+            self.spareComputerBody = spareComputerBody
+        }
     }
 
     public struct Downloads: Equatable, Sendable {
@@ -388,6 +414,8 @@ private struct ThinkingDocument: Decodable {
         case later, change
         case continueLabel = "continue"
         case chooseLater = "choose_later"
+        case spareComputerSummary = "spare_computer_summary"
+        case spareComputerBody = "spare_computer_body"
     }
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -400,7 +428,9 @@ private struct ThinkingDocument: Decodable {
             later: try container.decode(String.self, forKey: .later),
             change: try container.decode(String.self, forKey: .change),
             continueLabel: try container.decode(String.self, forKey: .continueLabel),
-            chooseLater: try container.decode(String.self, forKey: .chooseLater)
+            chooseLater: try container.decode(String.self, forKey: .chooseLater),
+            spareComputerSummary: try container.decodeIfPresent(String.self, forKey: .spareComputerSummary),
+            spareComputerBody: try container.decodeIfPresent(String.self, forKey: .spareComputerBody)
         )
     }
 }

@@ -1,0 +1,16 @@
+{
+  "description": "Step 2 action link in the spare-computer guide.",
+  "context": "Journal window, thinking view spare-computer guide.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2bd7832849ef6f169556006d4a92ba4359aae7a78b1966290f37215e9406f0c1",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

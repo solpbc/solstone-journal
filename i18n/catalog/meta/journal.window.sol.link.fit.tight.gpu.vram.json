@@ -1,0 +1,21 @@
+{
+  "description": "First-run setup hardware fit note for a 6 to 9 GB VRAM GPU.",
+  "context": "Journal window, first-run setup thinking step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "gb",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "737a0700b57f816c121b815bd9416252041dbb20193ca4bf75ac423ac06251dd",
+  "max_length": 524,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -9,6 +9,7 @@ mod events;
 mod gate;
 mod launch;
 mod local_follow;
+mod local_standby;
 mod mlx_recycle;
 mod model;
 mod parakeet;
@@ -35,6 +36,7 @@ pub use launch::{
     LocalTruthConfig, LocalTruthSeam, ReservedPort,
 };
 pub use local_follow::LocalInstallerLauncher;
+pub use local_standby::{IDLE_UNLOAD_SECONDS, LocalStandbyHandle};
 pub use model::*;
 pub use parakeet::{
     PARAKEET_SERVER_PROCESS_NAME, ParakeetLaunchConfig, ParakeetLifecycleSeam, ParakeetPlacement,

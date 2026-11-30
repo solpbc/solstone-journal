@@ -1321,6 +1321,40 @@ extension JournalFirstRunModelTests {
         #expect(world.peer.launched.count == 1)
     }
 
+    @Test(arguments: [("tight", "ok"), ("blocked", "blocked")])
+    func thinkingTightOrBlockedFitBandRecommendsByo(fitBand: String, capability: String) async throws {
+        let world = try makeSetupWorld(
+            configureRoot: true,
+            markState: "locked",
+            saved: false,
+            capabilityName: capability,
+            fitBand: fitBand,
+            recommendedChoice: "byo",
+            fitSummary: "this mac has 16 GB of memory."
+        )
+        defer { world.refresh.release() }
+        try seedContinuation(world.fixture.continuation, root: world.root)
+        await world.fixture.model.reconcileActivation()
+        #expect(world.fixture.model.displayedThinkingChoice == .byo)
+        #expect(world.fixture.model.showsThinkingSpareComputerHint)
+        #expect(world.fixture.model.thinkingFitSummary == "this mac has 16 GB of memory.")
+        #expect(world.fixture.model.canContinueThinking)
+        let saved = setupState(
+            root: world.root, markState: "locked", saved: true, choice: "byo",
+            capability: capability, fitBand: fitBand, recommendedChoice: "byo"
+        )
+        let done = setupState(
+            root: world.root, done: true, markState: "locked", saved: true, choice: "byo",
+            capability: capability, fitBand: fitBand, recommendedChoice: "byo"
+        )
+        world.client.setPerforms([saved, done])
+        await world.fixture.model.continueThinking()
+        #expect(world.client.actions == [
+            .saveThinking(choice: "byo"),
+            .finalize(timezone: TimeZone.autoupdatingCurrent.identifier),
+        ])
+    }
+
     @Test func saveThinkingLocalIsTheLocalSave() async throws {
         let world = try makeSetupWorld(configureRoot: true, markState: "locked", saved: false, capabilityName: "ok")
         defer { world.refresh.release() }
@@ -1979,6 +2013,9 @@ private func makeSetupWorld(
     config suppliedConfig: JournalAppConfig? = nil,
     copy suppliedCopy: JournalSetupCopy? = nil,
     downloadBytes: UInt64? = nil,
+    fitBand: String? = nil,
+    recommendedChoice: String? = nil,
+    fitSummary: String? = nil,
     continuationReplace: (@Sendable (Data, URL) throws -> Void)? = nil,
     continuationRead: (@Sendable (URL) throws -> Data)? = nil,
     continuationRemove: (@Sendable (URL) throws -> Void)? = nil,
@@ -2012,7 +2049,10 @@ private func makeSetupWorld(
             speech: speech,
             thinkingDownload: thinkingDownload,
             thinkingAttempt: thinkingAttempt,
-            downloadBytes: downloadBytes
+            downloadBytes: downloadBytes,
+            fitBand: fitBand,
+            recommendedChoice: recommendedChoice,
+            fitSummary: fitSummary
         )
     ])
     let identity = ScriptedIdentity()
@@ -2094,7 +2134,10 @@ private func setupState(
     thinkingAttempt: String? = nil,
     downloadBytes: UInt64? = nil,
     speechTotal: UInt64? = nil,
-    thinkingTotal: UInt64? = nil
+    thinkingTotal: UInt64? = nil,
+    fitBand: String? = nil,
+    recommendedChoice: String? = nil,
+    fitSummary: String? = nil
 ) -> JournalSetupState {
     JournalSetupState(
         journalPath: root.standardizedFileURL.path,
@@ -2108,7 +2151,10 @@ private func setupState(
             choice: choice.flatMap(JournalThinkingChoice.init(rawValue:)),
             saved: saved,
             capability: JournalThinkingCapability(rawValue: capability) ?? .unknown,
-            downloadBytes: downloadBytes
+            downloadBytes: downloadBytes,
+            fitBand: fitBand,
+            recommendedChoice: recommendedChoice,
+            fitSummary: fitSummary
         ),
         downloads: .init(
             speech: .init(

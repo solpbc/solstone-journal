@@ -1241,12 +1241,22 @@ function renderFlow(view) {
     const saved = Boolean(view.thinking_saved) && ['local', 'spp', 'byo', 'later'].includes(view.thinking_choice);
     const localCapable = view.thinking_capability === 'ok';
     const showLocal = localCapable || (Boolean(view.thinking_saved) && view.thinking_choice === 'local');
+    const fitBand = typeof view.thinking_fit_band === 'string' ? view.thinking_fit_band : null;
+    const isTightOrBlocked = fitBand === 'tight' || fitBand === 'blocked';
+    const recommendedChoice = typeof view.thinking_recommended_choice === 'string'
+      && ['local', 'spp', 'byo', 'later'].includes(view.thinking_recommended_choice)
+      ? view.thinking_recommended_choice
+      : null;
 
     let selectedChoice = null;
     if (Boolean(view.thinking_saved) && ['local', 'spp', 'byo'].includes(view.thinking_choice)) {
       selectedChoice = view.thinking_choice;
-    } else if (!view.thinking_saved && localCapable) {
-      selectedChoice = 'local';
+    } else if (!view.thinking_saved) {
+      if (recommendedChoice && (recommendedChoice !== 'local' || localCapable)) {
+        selectedChoice = recommendedChoice;
+      } else if (localCapable) {
+        selectedChoice = 'local';
+      }
     }
 
     put(lead,
@@ -1254,7 +1264,9 @@ function renderFlow(view) {
       el('p', {}, document.createTextNode(COPY.setup.thinkingLead))
     );
 
-    if (!saved && !localCapable && typeof thinkingCopy.choose_later === 'string' && thinkingCopy.choose_later.length > 0) {
+    if (isTightOrBlocked && typeof view.thinking_fit_summary === 'string' && view.thinking_fit_summary.length > 0) {
+      card.append(el('p', { class: 'setup-fit-note' }, document.createTextNode(view.thinking_fit_summary)));
+    } else if (!saved && !localCapable && !selectedChoice && typeof thinkingCopy.choose_later === 'string' && thinkingCopy.choose_later.length > 0) {
       card.append(el('p', {}, document.createTextNode(thinkingCopy.choose_later)));
     }
 
@@ -1301,6 +1313,15 @@ function renderFlow(view) {
       ));
     }
 
+    if (isTightOrBlocked
+      && typeof thinkingCopy.spare_computer_summary === 'string' && thinkingCopy.spare_computer_summary.length > 0
+      && typeof thinkingCopy.spare_computer_body === 'string' && thinkingCopy.spare_computer_body.length > 0) {
+      card.append(el('details', { class: 'setup-spare-disclosure' },
+        el('summary', {}, document.createTextNode(thinkingCopy.spare_computer_summary)),
+        el('p', {}, document.createTextNode(thinkingCopy.spare_computer_body))
+      ));
+    }
+
     if (typeof thinkingCopy.later === 'string' && thinkingCopy.later.length > 0) {
       const laterSaved = Boolean(view.thinking_saved) && view.thinking_choice === 'later';
       card.append(el('button', {
@@ -1333,7 +1354,7 @@ function renderFlow(view) {
 
     footerDownloads = renderFooterDownloads(view);
 
-    if (!view.thinking_saved && localCapable) {
+    if (!view.thinking_saved && selectedChoice && (selectedChoice !== 'local' || localCapable)) {
       footerPrimary = el('button', {
         type: 'button',
         class: 'primary',
@@ -1342,7 +1363,7 @@ function renderFlow(view) {
         on: {
           click: () => {
             if (view.authoritative === false || Boolean(view.busy)) return;
-            continueThinking('local');
+            continueThinking(selectedChoice);
           }
         }
       }, document.createTextNode(thinkingCopy.continue || COPY.continueButton));

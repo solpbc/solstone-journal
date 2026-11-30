@@ -1,0 +1,16 @@
+{
+  "description": "Compact schedule chip on the local lane card when processing runs right away.",
+  "context": "Journal window, thinking view local lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "002db52555239c617f0c514bcaf157b44765673dbc577fc266c146f6bd78d442",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

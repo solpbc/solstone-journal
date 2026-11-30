@@ -1,0 +1,16 @@
+{
+  "description": "Headline when local model is unloaded while idle.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3e578b0fad8bd34392f5ff4d52bcf20c264f015b7c2e278e396313d17384e6cb",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

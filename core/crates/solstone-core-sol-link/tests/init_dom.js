@@ -307,7 +307,9 @@ const stubCopy = {
     change: "stub-thinking-change",
     later: "stub-later-choice",
     continue: "stub-thinking-continue",
-    check_unknown: "stub-check-unknown"
+    check_unknown: "stub-check-unknown",
+    spare_computer_summary: "stub-spare-summary",
+    spare_computer_body: "stub-spare-body"
   },
   downloads: {
     speech: "stub-speech-name",
@@ -2500,6 +2502,73 @@ async function runTests(manifestDir) {
     assert.strictEqual(typeof lastDiagnostic.summary, 'string');
     assert.ok(lastDiagnostic.summary.length > 0);
   }
+
+  // CASE: Tight & blocked hardware fit bands expand options immediately, preselect byo,
+  // render fit_summary + spare-computer disclosure, and untouched Continue submits choice: "byo".
+  for (const band of ['tight', 'blocked']) {
+    executedCases += 1;
+    const env = createPageEnvironment(markup, scriptCode);
+    env.doc.getElementById('setup-copy-bootstrap').textContent = JSON.stringify(stubCopy);
+    env.boot();
+    await settle();
+
+    const stReq = env.nextPending('/init/api/state');
+    assert.ok(stReq);
+    stReq.resolve({
+      ...defaultState(),
+      mark: { state: 'locked', proposal_id: 'P_fit', render: makeMark(['a', 'b']) },
+      thinking: {
+        choice: null,
+        saved: false,
+        capability: band === 'tight' ? 'ok' : 'blocked',
+        download_bytes: band === 'tight' ? 3200000000 : null,
+        fit_band: band,
+        recommended_choice: 'byo',
+        fit_summary: band === 'tight' ? 'this mac has 16 GB of memory.' : 'this mac has 8 GB of memory.',
+      },
+    });
+    await settle();
+
+    const capReq = env.nextPending('/init/api/local-capability');
+    if (capReq) {
+      capReq.resolve({
+        overall: band === 'tight' ? 'ok' : 'blocked',
+        local_admitted: band === 'tight',
+        fit_band: band,
+        recommended_choice: 'byo',
+        fit_summary: band === 'tight' ? 'this mac has 16 GB of memory.' : 'this mac has 8 GB of memory.',
+        checks: [],
+      });
+      await settle();
+    }
+
+    assert.strictEqual(env.doc.getElementById('thinking-summary-row').hidden, true, `${band}: collapsed row hidden`);
+    assert.strictEqual(env.doc.getElementById('thinking-options').hidden, false, `${band}: options expanded immediately`);
+    assert.strictEqual(env.doc.getElementById('thinking-fit-note').hidden, false, `${band}: fit note shown`);
+    assert.ok(env.doc.getElementById('thinking-fit-note').textContent.includes('GB'), `${band}: fit note has GB`);
+    assert.strictEqual(env.doc.getElementById('thinking-spare-disclosure').hidden, false, `${band}: spare disclosure shown`);
+
+    const byoRadio = env.doc.querySelector('input[value="byo"]');
+    assert.ok(byoRadio && byoRadio.checked, `${band}: byo radio preselected`);
+    const localRadio = env.doc.querySelector('input[value="local"]');
+    assert.ok(localRadio, `${band}: local radio exists`);
+    if (band === 'tight') {
+      assert.strictEqual(localRadio.disabled, false, 'tight: local option remains selectable');
+    } else {
+      assert.strictEqual(localRadio.disabled, true, 'blocked: local option disabled');
+    }
+
+    // Untouched Continue submits save_thinking with choice: "byo"
+    env.doc.getElementById('thinking-continue').click();
+    await settle();
+    const saveReq = env.nextPending('/init/api/action');
+    assert.ok(saveReq, `${band}: submit fires /init/api/action`);
+    const body = JSON.parse(saveReq.opts.body);
+    assert.strictEqual(body.action, 'save_thinking');
+    assert.strictEqual(body.choice, 'byo');
+    passedCases += 1;
+  }
+
   console.log(`DOM ASSERTIONS: ${passedCases}/${executedCases} passed`);
 }
 

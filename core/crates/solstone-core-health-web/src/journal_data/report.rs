@@ -2371,6 +2371,8 @@ mod tests {
                 },
                 display_powersave: DisplayPowersaveSettings { enabled: true },
             },
+            unload_when_idle: true,
+            pause_on_battery: false,
         };
         let gate = evaluate_drain_gate(
             settings,

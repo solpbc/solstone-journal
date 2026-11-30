@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the spare-computer guide view in thinking.",
+  "context": "Journal window, thinking view spare-computer guide.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1e3b01de194152b02942768f38ae9a20697c87b84da664ce5fcbb2cb10206bd7",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

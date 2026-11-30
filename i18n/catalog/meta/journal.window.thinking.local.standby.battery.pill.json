@@ -1,0 +1,16 @@
+{
+  "description": "Status pill when processing is paused while on battery.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dbd5f969c57bd2435140d689314e2e93900fb6802521770b2f51414b6264e206",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

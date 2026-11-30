@@ -1,0 +1,16 @@
+{
+  "description": "Footer prompt below thinking lane cards leading to the spare-computer guide.",
+  "context": "Journal window, thinking view main screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a3bd7e5bcb2a160bd44507897eb6f2e2c43b6e4f1a60dda91f7c2a23dabdeea8",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

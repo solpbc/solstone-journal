@@ -1,0 +1,16 @@
+{
+  "description": "Local resource impact fact on the local thinking lane card.",
+  "context": "Journal window, thinking view lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "782ffcfbbe226ed4b110ce63f4a278f1015ed82976e58940819a14a59dcdab63",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

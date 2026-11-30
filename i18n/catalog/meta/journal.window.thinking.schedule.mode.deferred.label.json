@@ -1,0 +1,16 @@
+{
+  "description": "Radio option label for deferred off-hours processing.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d8b8582a53cef31928bb6a07e73e67b26fc494f984df4315c7e65093496288d3",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

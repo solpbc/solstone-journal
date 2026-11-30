@@ -1,0 +1,16 @@
+{
+  "description": "Secondary action button on the speech memory-hold banner.",
+  "context": "Journal window, thinking view passive recovery banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6284ec365a1ea21850339b35b6a8214be199d1039516c15340db649a161ea126",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

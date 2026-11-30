@@ -24,6 +24,8 @@ pub struct GateSettings {
 pub struct ProcessingSettings {
     pub deferred: bool,
     pub gate: GateSettings,
+    pub unload_when_idle: bool,
+    pub pause_on_battery: bool,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DisplayPowersaveReading {
@@ -161,6 +163,14 @@ pub fn processing_settings(config: &Map<String, Value>) -> Result<ProcessingSett
                     .unwrap_or(false),
             },
         },
+        unload_when_idle: processing
+            .and_then(|value| value.get("unload_when_idle"))
+            .and_then(Value::as_bool)
+            .unwrap_or(true),
+        pause_on_battery: processing
+            .and_then(|value| value.get("pause_on_battery"))
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
     })
 }
 
@@ -174,6 +184,8 @@ pub enum ProcessingValidationError {
     NotObject,
     HistoryConfirmedNotBoolean,
     InvalidMode,
+    UnloadWhenIdleNotBoolean,
+    PauseOnBatteryNotBoolean,
     GateNotObject,
     ConditionNotObject(&'static str),
     ConditionEnabledNotBoolean(&'static str),
@@ -188,6 +200,12 @@ impl std::fmt::Display for ProcessingValidationError {
                 f.write_str("processing history_confirmed must be a boolean")
             }
             Self::InvalidMode => f.write_str("processing mode must be realtime or deferred"),
+            Self::UnloadWhenIdleNotBoolean => {
+                f.write_str("processing unload_when_idle must be a boolean")
+            }
+            Self::PauseOnBatteryNotBoolean => {
+                f.write_str("processing pause_on_battery must be a boolean")
+            }
             Self::GateNotObject => f.write_str("processing gate must be an object"),
             Self::ConditionNotObject(name) => write!(f, "{name} must be an object"),
             Self::ConditionEnabledNotBoolean(name) => {
@@ -211,6 +229,18 @@ pub fn validate_processing_typed(value: Option<&Value>) -> Result<(), Processing
         .is_some_and(|value| !value.is_boolean())
     {
         return Err(ProcessingValidationError::HistoryConfirmedNotBoolean);
+    }
+    if obj
+        .get("unload_when_idle")
+        .is_some_and(|value| !value.is_boolean())
+    {
+        return Err(ProcessingValidationError::UnloadWhenIdleNotBoolean);
+    }
+    if obj
+        .get("pause_on_battery")
+        .is_some_and(|value| !value.is_boolean())
+    {
+        return Err(ProcessingValidationError::PauseOnBatteryNotBoolean);
     }
     if let Some(mode) = obj.get("mode")
         && !matches!(mode.as_str(), Some("realtime" | "deferred"))
@@ -366,6 +396,8 @@ mod tests {
         for value in [
             json!({"mode":"later"}),
             json!({"mode":true}),
+            json!({"unload_when_idle":"yes"}),
+            json!({"pause_on_battery":1}),
             json!({"gate":null}),
             json!({"gate":{"time_window":{"enabled":1}}}),
             json!({"gate":{"time_window":{"start":"25:00"}}}),
@@ -380,6 +412,8 @@ mod tests {
             json!({"processing":{"mode":"deferred","gate":{"time_window":{"start":"23:00"}}}});
         let settings = processing_settings(config.as_object().unwrap()).unwrap();
         assert!(settings.deferred);
+        assert!(settings.unload_when_idle);
+        assert!(!settings.pause_on_battery);
         assert_eq!(
             settings.gate.time_window.start,
             parse_time(Some("23:00")).unwrap()
@@ -388,5 +422,9 @@ mod tests {
             settings.gate.time_window.end,
             parse_time(Some("06:00")).unwrap()
         );
+        let custom = json!({"processing":{"unload_when_idle":false,"pause_on_battery":true}});
+        let custom_settings = processing_settings(custom.as_object().unwrap()).unwrap();
+        assert!(!custom_settings.unload_when_idle);
+        assert!(custom_settings.pause_on_battery);
     }
 }

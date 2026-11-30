@@ -1,0 +1,16 @@
+{
+  "description": "Fact row label showing local resource impact on each thinking lane card.",
+  "context": "Journal window, thinking view lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "103f618ffd971dd094dfb678f00710d9cfaf429446fbe5625e8468445e2ee03b",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

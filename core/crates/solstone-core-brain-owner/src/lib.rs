@@ -319,6 +319,21 @@ fn refresh_inner(
     {
         return OwnerRefreshOutcome::PersistedReady { view: before };
     }
+    // When bundled local is intentionally unloaded for off-hours or battery
+    // pause and the brain record is already ready for the same runtime, keep
+    // that ready state instead of probing a stopped server or opening a lease.
+    if initial_resolution.lane.as_deref() == Some("bundled") && before.aggregate_state == "ready" {
+        let runtime = probe.assess_bundled_runtime(journal, bundled_runtime_fingerprint.as_deref());
+        if runtime.reason_code.is_none()
+            && runtime.phase.as_deref() == Some("not-desired")
+            && matches!(
+                runtime.runtime_reason.as_deref(),
+                Some("deferred-window-closed" | "paused-on-battery")
+            )
+        {
+            return OwnerRefreshOutcome::PersistedReady { view: before };
+        }
+    }
     // Reconcile a genuine correction from another process before the refresh
     // captures its generation. A refusal remains eligible for this owner's
     // ordinary correction probe; unreadable authority remains a real failure.

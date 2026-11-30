@@ -638,6 +638,21 @@ pub fn view(session: &Session) -> Value {
         .as_ref()
         .and_then(|s| s.pointer("/thinking/capability"))
         .and_then(Value::as_str);
+    let thinking_fit_band = session
+        .snapshot
+        .as_ref()
+        .and_then(|s| s.pointer("/thinking/fit_band"))
+        .and_then(Value::as_str);
+    let thinking_recommended_choice = session
+        .snapshot
+        .as_ref()
+        .and_then(|s| s.pointer("/thinking/recommended_choice"))
+        .and_then(Value::as_str);
+    let thinking_fit_summary = session
+        .snapshot
+        .as_ref()
+        .and_then(|s| s.pointer("/thinking/fit_summary"))
+        .and_then(Value::as_str);
 
     let default_line = match (
         session
@@ -764,6 +779,9 @@ pub fn view(session: &Session) -> Value {
         "destination_rejected": destination_rejected,
         "authoritative": session.authoritative,
         "thinking_capability": thinking_capability,
+        "thinking_fit_band": thinking_fit_band,
+        "thinking_recommended_choice": thinking_recommended_choice,
+        "thinking_fit_summary": thinking_fit_summary,
         "continuation_pending": session.continuation_pending,
         "solstone_download": session.solstone_download,
     })

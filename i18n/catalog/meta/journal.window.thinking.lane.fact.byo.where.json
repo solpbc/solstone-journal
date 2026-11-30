@@ -1,0 +1,16 @@
+{
+  "description": "Execution location fact on the your own model lane card.",
+  "context": "Journal window, thinking view lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8a22818c6fbf74bc1eb5bfec9d8492fd8195894354ad62c744589c9b9bd60040",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

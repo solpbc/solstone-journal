@@ -1,0 +1,16 @@
+{
+  "description": "Compact schedule chip on the local lane card when only display sleep off-hours is enabled.",
+  "context": "Journal window, thinking view local lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "beb29393230c31c38f018f931b5a34649c21f805640aa7a0c103f4bc4d7e0cc9",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

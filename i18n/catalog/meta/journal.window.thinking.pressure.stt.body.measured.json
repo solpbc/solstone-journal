@@ -1,0 +1,25 @@
+{
+  "description": "Banner body when local speech-to-text paused with measured free and floor GB.",
+  "context": "Journal window, thinking view passive recovery banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "floor",
+      "type": "string"
+    },
+    {
+      "name": "available",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "162bba73db98bf7c73df8b5790d314bd9cea94dcabf709ea4c39c2e90ae75f2c",
+  "max_length": 472,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

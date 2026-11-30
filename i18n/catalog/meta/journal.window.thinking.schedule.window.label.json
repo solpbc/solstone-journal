@@ -1,0 +1,16 @@
+{
+  "description": "Checkbox label for daily off-hours time window.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "96306bc28697b08063f13d669518bf8fa19f5c37bbb2160861e3ccdbc0cbc952",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

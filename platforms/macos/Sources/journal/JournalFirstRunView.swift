@@ -454,7 +454,18 @@ struct JournalFirstRunView: View {
                 explanations: [JournalFirstRunCopy.whereDoesThinkingHappenDescription]
             ) {
                 SetupCard {
-                    VStack(alignment: .leading, spacing: 14) {
+                    let hasHardwareNote = model.thinkingFitSummary != nil
+                        || (model.showsThinkingSpareComputerHint
+                            && copy.thinking.spareComputerSummary != nil
+                            && copy.thinking.spareComputerBody != nil)
+                    let cardContent = VStack(alignment: .leading, spacing: hasHardwareNote ? 10 : 14) {
+                        if let fitSummary = model.thinkingFitSummary {
+                            Text(fitSummary)
+                                .font(.system(size: 13))
+                                .foregroundStyle(SetupChromeColor.softInk(for: colorScheme))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
                         ForEach(choices, id: \.id) { choice in
                             let selected = model.displayedThinkingChoice?.rawValue == choice.id
                             let rowData: (label: String, subLabel: String?, description: String) = {
@@ -479,6 +490,22 @@ struct JournalFirstRunView: View {
                             .modifier(ThinkingChoiceIdentifier(choiceID: choice.id))
                             .accessibilityAddTraits(selected ? .isSelected : [])
                             .disabled(locked)
+                        }
+
+                        if model.showsThinkingSpareComputerHint,
+                           let spareSummary = copy.thinking.spareComputerSummary, !spareSummary.isEmpty,
+                           let spareBody = copy.thinking.spareComputerBody, !spareBody.isEmpty {
+                            DisclosureGroup {
+                                Text(spareBody)
+                                    .font(.system(size: 12.5))
+                                    .foregroundStyle(SetupChromeColor.softInk(for: colorScheme))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.top, 4)
+                            } label: {
+                                Text(spareSummary)
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(SetupChromeColor.softInk(for: colorScheme))
+                            }
                         }
 
                         if JournalSetupChrome.shouldShowChooseLater(
@@ -517,6 +544,17 @@ struct JournalFirstRunView: View {
                                 value: model.thinkingFailure ?? ""
                             )
                         }
+                    }
+
+                    if hasHardwareNote {
+                        ScrollView(.vertical) {
+                            cardContent
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .frame(maxHeight: 280)
+                    } else {
+                        cardContent
                     }
                 }
                 .accessibilityElement(children: .contain)

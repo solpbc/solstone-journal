@@ -166,6 +166,269 @@
 
     .thinking-workspace .lane {
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .thinking-workspace .lane .activetag,
+    .thinking-workspace .lane .lane-schedule-chip,
+    .thinking-workspace .lane .trail {
+      align-self: flex-start;
+    }
+
+    .thinking-workspace .lane .trail {
+      margin-top: auto;
+    }
+
+    .thinking-workspace .lane-facts {
+      border-top: 1px solid var(--hairline);
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding-top: 10px;
+    }
+
+    .thinking-workspace .lane-facts-row {
+      display: grid;
+      gap: 1px;
+    }
+
+    .thinking-workspace .lane-facts dt {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin: 0;
+    }
+
+    .thinking-workspace .lane-facts dd {
+      color: var(--ink);
+      font-size: 0.86rem;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .thinking-workspace .lane-schedule-chip {
+      background: var(--cream);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      padding: 2px 9px;
+    }
+
+    .thinking-workspace .lane-chatgpt-quickstart {
+      display: grid;
+      gap: 6px;
+      justify-items: start;
+    }
+
+    .thinking-workspace .lane-chatgpt-quickstart .chatgpt-signin {
+      border-radius: 10px;
+      gap: 10px;
+      height: 40px;
+      padding: 0 15px;
+    }
+
+    .thinking-workspace .lane-chatgpt-quickstart .chatgpt-signin span {
+      font-size: 14px;
+    }
+
+    .thinking-workspace .lane-chatgpt-quickstart .chatgpt-signin img {
+      height: 18px;
+      width: 18px;
+    }
+
+    .thinking-workspace .thinking-pressure-banner {
+      background: var(--orange-wash);
+      border: 1px solid color-mix(in srgb, var(--orange) 45%, var(--hairline));
+      border-radius: 14px;
+      display: grid;
+      gap: 10px;
+      padding: 16px 18px;
+    }
+
+    .thinking-workspace .thinking-pressure-head {
+      align-items: flex-start;
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    .thinking-workspace .thinking-pressure-banner h3 {
+      color: var(--ink);
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .thinking-workspace .thinking-pressure-banner p {
+      color: var(--ink-soft);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .thinking-workspace .thinking-pressure-actions {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .thinking-workspace .thinking-spare-footer {
+      align-items: baseline;
+      border-top: 1px dashed var(--hairline);
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      gap: 6px 10px;
+      padding-top: 14px;
+    }
+
+    .thinking-workspace .local-schedule-card {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .thinking-workspace .schedule-modes {
+      display: grid;
+      gap: 10px;
+    }
+
+    .thinking-workspace .schedule-mode-option {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      cursor: pointer;
+      display: grid;
+      gap: 4px;
+      padding: 12px 14px;
+    }
+
+    .thinking-workspace .schedule-mode-option:has(input:checked) {
+      background: var(--orange-wash);
+      border-color: var(--orange);
+    }
+
+    .thinking-workspace .schedule-mode-head {
+      align-items: center;
+      color: var(--ink);
+      display: flex;
+      font-weight: 650;
+      gap: 10px;
+    }
+
+    .thinking-workspace .schedule-mode-head input {
+      accent-color: var(--orange);
+      height: 1.05rem;
+      margin: 0;
+      width: 1.05rem;
+    }
+
+    .thinking-workspace .schedule-mode-sub {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      padding-left: calc(1.05rem + 10px);
+    }
+
+    .thinking-workspace .schedule-rules {
+      border-left: 2px solid var(--hairline);
+      display: grid;
+      gap: 12px;
+      padding-left: 16px;
+    }
+
+    .thinking-workspace .schedule-check {
+      display: grid;
+      gap: 4px;
+    }
+
+    .thinking-workspace .schedule-check > label {
+      align-items: center;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      font-weight: 650;
+      gap: 10px;
+    }
+
+    .thinking-workspace .schedule-check input[type="checkbox"] {
+      accent-color: var(--orange);
+      flex: 0 0 auto;
+      height: 1.05rem;
+      margin: 0;
+      width: 1.05rem;
+    }
+
+    .thinking-workspace .schedule-check .micro,
+    .thinking-workspace .schedule-check .schedule-warning {
+      padding-left: calc(1.05rem + 10px);
+    }
+
+    .thinking-workspace .schedule-window-times {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+      padding-left: calc(1.05rem + 10px);
+    }
+
+    .thinking-workspace .schedule-time-field {
+      align-items: center;
+      display: flex;
+      gap: 8px;
+    }
+
+    .thinking-workspace .schedule-time-field label {
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .thinking-workspace .schedule-time-field input[type="time"] {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      color: var(--ink);
+      min-height: 36px;
+      padding: 6px 9px;
+    }
+
+    .thinking-workspace .schedule-divider {
+      border: 0;
+      border-top: 1px solid var(--hairline);
+      margin: 2px 0;
+    }
+
+    .thinking-workspace .schedule-warning {
+      color: var(--danger);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .thinking-workspace .spare-steps {
+      display: grid;
+      gap: 14px;
+    }
+
+    .thinking-workspace .spare-step {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      display: grid;
+      gap: 8px;
+      justify-items: start;
+      padding: 16px 18px;
+    }
+
+    .thinking-workspace .spare-step p {
+      color: var(--muted);
+      line-height: 1.5;
     }
 
     /* A longer card body must not push its actions below its neighbours':
@@ -1287,6 +1550,19 @@
         <a class="textlink" id="confidentialOffPortalLink" href="https://services.solstone.app/confidential-processing" target="_blank" rel="noopener noreferrer">{{journal.window.thinking.confidential.open.portal}}</a>
       </div>
 
+      <div class="thinking-pressure-banner" id="thinkingPressureBanner" role="status" hidden>
+        <div class="thinking-pressure-head">
+          <h3 id="thinkingPressureHeading"></h3>
+          <button type="button" class="textlink" id="thinkingPressureDismiss">{{journal.window.thinking.pressure.dismiss}}</button>
+        </div>
+        <p id="thinkingPressureBody"></p>
+        <div class="thinking-pressure-actions" id="thinkingPressureActions">
+          <button type="button" class="btn primary" id="thinkingPressurePrimary"></button>
+          <button type="button" class="btn" id="thinkingPressureSecondary" hidden></button>
+          <button type="button" class="btn ghost" id="thinkingPressureTertiary" hidden></button>
+        </div>
+      </div>
+
       <section class="lanegrid" aria-label="{{journal.window.thinking.accessible.name.thinking.options}}">
         <article class="lane" id="lane-local" data-lane="local" data-open-view="local-setup" role="button" tabindex="0">
           <div class="lanehead">
@@ -1294,6 +1570,17 @@
             <span class="pill" id="localLanePill">{{journal.window.thinking.visible.text.checking}}</span>
           </div>
           <p id="localLaneDescription"></p>
+          <span class="lane-schedule-chip" id="localLaneScheduleChip" hidden></span>
+          <dl class="lane-facts" id="localLaneFacts">
+            <div class="lane-facts-row">
+              <dt>{{journal.window.thinking.lane.fact.computer.label}}</dt>
+              <dd>{{journal.window.thinking.lane.fact.local.computer}}</dd>
+            </div>
+            <div class="lane-facts-row">
+              <dt>{{journal.window.thinking.lane.fact.where.label}}</dt>
+              <dd>{{journal.window.thinking.lane.fact.local.where}}</dd>
+            </div>
+          </dl>
           <span class="activetag" id="localActiveTag" hidden>{{journal.window.thinking.visible.text.active}}</span>
           <button type="button" class="trail" data-open-view="local-setup" id="localLaneStatus"></button>
         </article>
@@ -1304,6 +1591,16 @@
             <span class="pill" id="confidentialLanePill"></span>
           </div>
           <p><span id="confidentialLaneDescription"></span> <button type="button" class="laneinline" data-open-view="confidential-setup" id="confidentialLaneMore"></button></p>
+          <dl class="lane-facts" id="confidentialLaneFacts">
+            <div class="lane-facts-row">
+              <dt>{{journal.window.thinking.lane.fact.computer.label}}</dt>
+              <dd>{{journal.window.thinking.lane.fact.confidential.computer}}</dd>
+            </div>
+            <div class="lane-facts-row">
+              <dt>{{journal.window.thinking.lane.fact.where.label}}</dt>
+              <dd>{{journal.window.thinking.lane.fact.confidential.where}}</dd>
+            </div>
+          </dl>
           <span class="activetag" id="confidentialActiveTag" hidden>{{journal.window.thinking.visible.text.active}}</span>
           <button type="button" class="trail" data-open-view="confidential-setup" id="confidentialLaneStatus"></button>
         </article>
@@ -1314,10 +1611,39 @@
             <span class="pill" id="byoLanePill">{{journal.window.thinking.visible.text.off}}</span>
           </div>
           <p id="byoLaneDescription"></p>
+          <dl class="lane-facts" id="byoLaneFacts">
+            <div class="lane-facts-row">
+              <dt>{{journal.window.thinking.lane.fact.computer.label}}</dt>
+              <dd>{{journal.window.thinking.lane.fact.byo.computer}}</dd>
+            </div>
+            <div class="lane-facts-row">
+              <dt>{{journal.window.thinking.lane.fact.where.label}}</dt>
+              <dd>{{journal.window.thinking.lane.fact.byo.where}}</dd>
+            </div>
+          </dl>
+          <div class="lane-chatgpt-quickstart" id="byoLaneChatGptQuickstart" hidden>
+            <button type="button" class="chatgpt-signin" id="byoLaneChatGptContinue">
+              <img class="chatgpt-logo-on-light" src="/app/thinking/static/chatgpt-logo-white.svg" alt="">
+              <img class="chatgpt-logo-on-dark" src="/app/thinking/static/chatgpt-logo-black.svg" alt="">
+              <span id="byoLaneChatGptContinueLabel"></span>
+            </button>
+            <p class="micro" id="byoLaneChatGptReminder"></p>
+          </div>
+          <div class="chatgpt-plan-row" id="byoLaneChatGptPlan" hidden>
+            <img class="chatgpt-logo-on-light chatgpt-logo-plan" src="/app/thinking/static/chatgpt-logo-black.svg" alt="">
+            <img class="chatgpt-logo-on-dark chatgpt-logo-plan" src="/app/thinking/static/chatgpt-logo-white.svg" alt="">
+            <span id="byoLaneChatGptPlanLabel"></span>
+            <a class="textlink" id="byoLaneChatGptManage" href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer"></a>
+          </div>
           <span class="activetag" id="byoActiveTag" hidden>{{journal.window.thinking.visible.text.active}}</span>
           <button type="button" class="trail" data-open-view="byo-setup" id="byoLaneStatus"></button>
         </article>
       </section>
+
+      <div class="thinking-spare-footer" id="thinkingSpareFooter">
+        <span>{{journal.window.thinking.spare.footer.prompt}}</span>
+        <button type="button" class="textlink" id="thinkingSpareFooterLink" data-open-view="spare-computer">{{journal.window.thinking.spare.footer.link}}</button>
+      </div>
 
       </section>
 
@@ -1498,6 +1824,7 @@
         <fieldset class="chatgpt-models" id="chatgptModels">
           <legend id="chatgptModelHeading" tabindex="-1"></legend>
           <p class="micro" id="chatgptModelSub"></p>
+          <p class="micro chatgpt-model-lightness" id="chatgptModelLightness">{{journal.window.thinking.chatgpt.model.lightness}}</p>
           <div class="chatgpt-model-choices" id="chatgptModelChoices"></div>
         </fieldset>
         <div class="message" id="chatgptModelStatus" aria-live="polite"></div>
@@ -1664,6 +1991,76 @@
       </div>
       <p class="micro" id="localSetupLinks"></p>
       <div class="notice" id="localNotice" aria-live="polite"></div>
+
+      <section class="local-schedule-card" id="localScheduleCard" aria-labelledby="localScheduleHeading" hidden>
+        <div class="panelbody">
+          <h3 id="localScheduleHeading">{{journal.window.thinking.schedule.heading}}</h3>
+          <p class="micro" id="localScheduleIntro">{{journal.window.thinking.schedule.intro}}</p>
+        </div>
+        <div class="schedule-modes" role="radiogroup" aria-labelledby="localScheduleHeading">
+          <label class="schedule-mode-option">
+            <span class="schedule-mode-head">
+              <input type="radio" name="localScheduleMode" id="localScheduleRealtime" value="realtime">
+              <span>{{journal.window.thinking.schedule.mode.realtime.label}}</span>
+            </span>
+            <span class="schedule-mode-sub">{{journal.window.thinking.schedule.mode.realtime.sub}}</span>
+          </label>
+          <label class="schedule-mode-option">
+            <span class="schedule-mode-head">
+              <input type="radio" name="localScheduleMode" id="localScheduleDeferred" value="deferred">
+              <span>{{journal.window.thinking.schedule.mode.deferred.label}}</span>
+            </span>
+            <span class="schedule-mode-sub">{{journal.window.thinking.schedule.mode.deferred.sub}}</span>
+          </label>
+        </div>
+        <div class="schedule-rules" id="localScheduleRules" hidden>
+          <div class="schedule-check">
+            <label for="localScheduleWindowEnabled">
+              <input type="checkbox" id="localScheduleWindowEnabled">
+              <span>{{journal.window.thinking.schedule.window.label}}</span>
+            </label>
+            <div class="schedule-window-times" id="localScheduleWindowTimes">
+              <span class="schedule-time-field">
+                <label for="localScheduleWindowStart">{{journal.window.thinking.schedule.window.from}}</label>
+                <input type="time" id="localScheduleWindowStart" value="02:00">
+              </span>
+              <span class="schedule-time-field">
+                <label for="localScheduleWindowEnd">{{journal.window.thinking.schedule.window.to}}</label>
+                <input type="time" id="localScheduleWindowEnd" value="06:00">
+              </span>
+            </div>
+            <p class="schedule-warning" id="localScheduleSameTimeWarning" hidden>{{journal.window.thinking.schedule.window.same.time}}</p>
+            <p class="micro" id="localScheduleAwakeNote" hidden></p>
+          </div>
+          <div class="schedule-check">
+            <label for="localScheduleDisplayEnabled">
+              <input type="checkbox" id="localScheduleDisplayEnabled">
+              <span>{{journal.window.thinking.schedule.display.label}}</span>
+            </label>
+            <p class="micro" id="localScheduleDisplaySub">{{journal.window.thinking.schedule.display.sub}}</p>
+          </div>
+          <p class="schedule-warning" id="localScheduleNoRuleWarning" hidden>{{journal.window.thinking.schedule.no.active.rule}}</p>
+        </div>
+        <hr class="schedule-divider">
+        <div class="schedule-check">
+          <label for="localScheduleUnloadIdle">
+            <input type="checkbox" id="localScheduleUnloadIdle">
+            <span>{{journal.window.thinking.schedule.unload.label}}</span>
+          </label>
+          <p class="micro">{{journal.window.thinking.schedule.unload.note}}</p>
+        </div>
+        <div class="schedule-check" id="localScheduleBatteryRow" hidden>
+          <label for="localSchedulePauseBattery">
+            <input type="checkbox" id="localSchedulePauseBattery">
+            <span>{{journal.window.thinking.schedule.battery.label}}</span>
+          </label>
+          <p class="micro">{{journal.window.thinking.schedule.battery.note}}</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn primary" id="localScheduleSave">{{journal.window.thinking.schedule.save}}</button>
+        </div>
+        <div class="message" id="localScheduleStatus" aria-live="polite"></div>
+      </section>
     </section>
 
     <section class="view" data-view="lane-switch" hidden>
@@ -1687,6 +2084,30 @@
           <button type="button" class="btn primary" id="switchConfirmPrimary" data-switch-lane=""></button>
           <button type="button" class="btn ghost" id="switchCancel" data-open-view="main"></button>
         </div>
+      </div>
+    </section>
+
+    <section class="view" data-view="spare-computer" hidden>
+      <button type="button" class="backlink" data-open-view="main">{{journal.window.thinking.button.label.thinking}}</button>
+      <div class="panelbody">
+        <h2 id="spareComputerHeading" tabindex="-1">{{journal.window.thinking.spare.heading}}</h2>
+        <p class="intro">{{journal.window.thinking.spare.intro}}</p>
+      </div>
+      <div class="spare-steps">
+        <article class="spare-step">
+          <h3>{{journal.window.thinking.spare.step1.heading}}</h3>
+          <p>{{journal.window.thinking.spare.step1.body}}</p>
+          <a class="btn" id="spareStepBackupLink" href="/app/backup/">{{journal.window.thinking.spare.step1.action}}</a>
+        </article>
+        <article class="spare-step">
+          <h3>{{journal.window.thinking.spare.step2.heading}}</h3>
+          <p>{{journal.window.thinking.spare.step2.body}}</p>
+          <a class="btn" id="spareStepInstallLink" href="https://solstone.app/install" target="_blank" rel="noopener noreferrer">{{journal.window.thinking.spare.step2.action}}</a>
+        </article>
+        <article class="spare-step">
+          <h3>{{journal.window.thinking.spare.step3.heading}}</h3>
+          <p>{{journal.window.thinking.spare.step3.body}}</p>
+        </article>
       </div>
     </section>
 

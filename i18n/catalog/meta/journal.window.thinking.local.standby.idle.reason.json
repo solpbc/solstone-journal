@@ -1,0 +1,16 @@
+{
+  "description": "Explanation when local model is unloaded while idle.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2403d1a21fe3b1f169ce26ec9d5c3f3c98adaff0b56f5cb9f85b234d7d506c90",
+  "max_length": 190,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

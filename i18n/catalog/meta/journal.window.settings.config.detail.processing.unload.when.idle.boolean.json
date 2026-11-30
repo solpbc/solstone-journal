@@ -1,0 +1,16 @@
+{
+  "description": "Validation error when processing.unload_when_idle is not a boolean.",
+  "context": "Journal window, settings config validation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "91df62a98f00ecc3d7bd990faec1aaecf16007b2882b34979567625d0e73d3a6",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

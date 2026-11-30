@@ -1,0 +1,16 @@
+{
+  "description": "Headline when off-hours is selected with no active rule.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bb0f21fb0118bfb44fa1d02a436d79b830ef28b0175b5bed65788230f6e19c9c",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

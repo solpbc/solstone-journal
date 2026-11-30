@@ -1,0 +1,16 @@
+{
+  "description": "Tertiary action button on the local thinking pressure banner.",
+  "context": "Journal window, thinking view passive recovery banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4d77ce691fc9ea8913876c42c52a6f2105ad01b275bb3e6f43d14128cd02f194",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

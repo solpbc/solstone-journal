@@ -2179,4 +2179,32 @@ pass('the sun arc lives outside the setup frame, survives repaints and is torn d
 }
 pass('the sun arc engine and mark are served and loaded before the app');
 
+// Tight & blocked hardware fit bands preselect byo, show measured fit summary + spare-computer disclosure,
+// and keep primary Continue enabled.
+for (const band of ['tight', 'blocked']) {
+  paint(view({
+    phase: 'thinking',
+    step: 4,
+    thinking_capability: band === 'tight' ? 'ok' : 'blocked',
+    local_offered: band === 'tight',
+    thinking_saved: false,
+    thinking_choice: null,
+    thinking_fit_band: band,
+    thinking_recommended_choice: 'byo',
+    thinking_fit_summary: `measured ${band} fit note`,
+  }));
+  const byoRow = root().querySelector('[data-choice-id="byo"]');
+  if (!byoRow || byoRow.getAttribute('aria-checked') !== 'true') {
+    throw new Error(`${band}: expected byo row preselected`);
+  }
+  if (!root().textContent.includes(`measured ${band} fit note`)) {
+    throw new Error(`${band}: expected fit summary text on thinking card`);
+  }
+  const primary = root().querySelector('button.primary');
+  if (!primary || primary.disabled) {
+    throw new Error(`${band}: primary Continue should be enabled when byo is preselected`);
+  }
+}
+pass('tight and blocked hardware fit bands preselect byo with fit summary on Windows setup');
+
 console.log(`DOM CASES: ${passed} passed`);

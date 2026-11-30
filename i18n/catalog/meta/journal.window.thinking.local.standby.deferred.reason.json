@@ -1,0 +1,16 @@
+{
+  "description": "Explanation when local model is unloaded waiting for off-hours.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1a9c647255344a8b5c9e7ab3dcdfd8d7bf7e5693ebd05b998f2f2f30e0f2beee",
+  "max_length": 188,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

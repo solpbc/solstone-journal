@@ -67,6 +67,11 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     savedLane: null,
     localCapability: null,
     hostCapabilities: null,
+    pressure: null,
+    schedule: null,
+    scheduleDraft: null,
+    scheduleDirty: false,
+    dismissedPressure: new Set(),
     localModels: [],
     localAvailability: null,
     install: null,
@@ -134,6 +139,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   let copy = {};
   const confidentialAudio = {known: true, busy: false, choice: false, epoch: 0, readSequence: 0};
   const CHATGPT_ATTEMPT_STORAGE_KEY = 'solstone.thinking.chatgptAttempt';
+  const PRESSURE_DISMISS_STORAGE_KEY = 'solstone.thinking.dismissedPressure';
   let chatGptStartGateOwner = null;
 
   function releaseChatGptGate(owner) {
@@ -190,7 +196,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   // The turn-on can wait 15 minutes, then 60 minutes after the portal says a
   // subscription is needed. The page waits a minute past that.
   const confidentialPollMaxMs = 76 * 60 * 1000;
-  const views = new Set(['main', 'byo-setup', 'confidential-setup', 'local-setup', 'lane-switch']);
+  const views = new Set(['main', 'byo-setup', 'confidential-setup', 'local-setup', 'lane-switch', 'spare-computer']);
   // A day of ordinary processing is well over a thousand runs. Group them by
   // talent and page each group; a light day still renders in full.
   const thinkingRunsPageSize = 50;
@@ -349,6 +355,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       'confidential-setup': 'confidentialSetupHeading',
       'byo-setup': 'byoSetupTitle',
       'lane-switch': 'switchHeading',
+      'spare-computer': 'spareComputerHeading',
     }[view] || 'thinkingHeading');
   }
 
@@ -719,6 +726,28 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     }
 
     if (runtime.phase === 'ready') return view('ready');
+    if (runtime.status === 'standby' || (runtime.phase === 'not-desired' && ['deferred-window-closed', 'paused-on-battery', 'idle-unloaded'].includes(runtime.reason_code))) {
+      let prefix = 'journal.window.thinking.local.standby.idle';
+      if (runtime.reason_code === 'deferred-window-closed') {
+        prefix = state.schedule?.status?.no_active_condition === true
+          ? 'journal.window.thinking.local.standby.paused'
+          : 'journal.window.thinking.local.standby.deferred';
+      } else if (runtime.reason_code === 'paused-on-battery') {
+        prefix = 'journal.window.thinking.local.standby.battery';
+      }
+      return {
+        pill: window.JournalI18n.render(`${prefix}.pill`),
+        title: window.JournalI18n.render('journal.window.thinking.section.heading.local'),
+        sub: window.JournalI18n.render(`${prefix}.verdict`),
+        message: '',
+        notice: window.JournalI18n.render(`${prefix}.reason`),
+        activate: false,
+        bootstrap: false,
+        retryRuntime: false,
+        retryRuntimeLabel: '',
+        tone: '',
+      };
+    }
     if (runtime.phase === 'starting' || runtime.phase === 'warming') {
       return view('starting');
     }
@@ -1292,6 +1321,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         state.savedLane = payload.saved_lane ?? null;
         state.localCapability = payload.local_capability || null;
         state.hostCapabilities = payload.host_capabilities || null;
+        state.pressure = payload.pressure || null;
         applyCopy(payload.copy || {});
         renderAll();
       } catch (_err) {}
@@ -1307,7 +1337,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       state.access = payload.access || null;
       state.savedLane = payload.saved_lane ?? null;
       state.localCapability = payload.local_capability || null;
-        state.hostCapabilities = payload.host_capabilities || null;
+      state.hostCapabilities = payload.host_capabilities || null;
+      state.pressure = payload.pressure || null;
       applyCopy(payload.copy || {});
       scheduleAccessUnknownReread();
       revealThinkingApp();
@@ -1408,6 +1439,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       refreshLocalRuntime({autoResume: true}).catch((err) => {
         showLocalSetupFailure(err);
       });
+      refreshSchedule().catch(() => {});
     }
     if (target !== 'byo-setup') {
       stopChatGptPoll();
@@ -3374,11 +3406,96 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return state.hostCapabilities?.bundled_local_thinking === false;
   }
 
+  function isPressureDismissed(fingerprint) {
+    if (!fingerprint) return false;
+    if (state.dismissedPressure.has(fingerprint)) return true;
+    try {
+      return window.localStorage?.getItem(PRESSURE_DISMISS_STORAGE_KEY) === fingerprint;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function dismissPressure(fingerprint) {
+    if (!fingerprint) return;
+    state.dismissedPressure.add(fingerprint);
+    try {
+      window.localStorage?.setItem(PRESSURE_DISMISS_STORAGE_KEY, fingerprint);
+    } catch (_err) {}
+    renderPressureBanner();
+  }
+
+  function renderPressureBanner() {
+    const banner = $('thinkingPressureBanner');
+    if (!banner) return;
+    const p = state.pressure;
+    if (!p || !p.kind || !p.fingerprint || isPressureDismissed(p.fingerprint)) {
+      writeHidden(banner, true);
+      return;
+    }
+    const primary = $('thinkingPressurePrimary');
+    const secondary = $('thinkingPressureSecondary');
+    const tertiary = $('thinkingPressureTertiary');
+    if (p.kind === 'stt_memory_hold') {
+      setText('thinkingPressureHeading', window.JournalI18n.render('journal.window.thinking.pressure.stt.heading'));
+      const body = p.stt_floor_gb && p.stt_available_gb
+        ? window.JournalI18n.render('journal.window.thinking.pressure.stt.body.measured', [
+          ['floor', String(p.stt_floor_gb)],
+          ['available', String(p.stt_available_gb)],
+        ])
+        : window.JournalI18n.render('journal.window.thinking.pressure.stt.body.fallback');
+      setText('thinkingPressureBody', body);
+      writeText(primary, window.JournalI18n.render('journal.window.thinking.pressure.stt.primary'));
+      writeAttr(primary, 'data-pressure-action', 'confidential');
+      writeHidden(primary, false);
+      writeText(secondary, window.JournalI18n.render('journal.window.thinking.pressure.stt.secondary'));
+      writeAttr(secondary, 'data-pressure-action', 'spare-computer');
+      writeHidden(secondary, false);
+      writeHidden(tertiary, true);
+      writeHidden(banner, false);
+      return;
+    }
+    if (p.kind === 'local_thinking_pressure') {
+      setText('thinkingPressureHeading', window.JournalI18n.render('journal.window.thinking.pressure.local.heading'));
+      setText('thinkingPressureBody', window.JournalI18n.render('journal.window.thinking.pressure.local.body'));
+      writeText(primary, window.JournalI18n.render('journal.window.thinking.pressure.local.primary'));
+      writeAttr(primary, 'data-pressure-action', 'schedule-off-hours');
+      writeHidden(primary, false);
+      writeText(secondary, window.JournalI18n.render('journal.window.thinking.pressure.local.secondary'));
+      writeAttr(secondary, 'data-pressure-action', 'byo');
+      writeHidden(secondary, false);
+      writeText(tertiary, window.JournalI18n.render('journal.window.thinking.pressure.local.tertiary'));
+      writeAttr(tertiary, 'data-pressure-action', 'spare-computer');
+      writeHidden(tertiary, false);
+      writeHidden(banner, false);
+      return;
+    }
+    writeHidden(banner, true);
+  }
+
+  function localScheduleChipText(schedule) {
+    if (!schedule || typeof schedule.mode !== 'string') return '';
+    if (schedule.mode !== 'deferred') {
+      return window.JournalI18n.render('journal.window.thinking.lane.schedule.realtime');
+    }
+    if (schedule.status?.no_active_condition === true) {
+      return window.JournalI18n.render('journal.window.thinking.lane.schedule.paused');
+    }
+    if (schedule.gate?.time_window?.enabled === true) {
+      return window.JournalI18n.render('journal.window.thinking.lane.schedule.window', [
+        ['start', String(schedule.gate.time_window.start || '02:00')],
+        ['end', String(schedule.gate.time_window.end || '06:00')],
+      ]);
+    }
+    return window.JournalI18n.render('journal.window.thinking.lane.schedule.display');
+  }
+
   function renderMainLanes() {
     return drawn(() => renderMainLanesNow());
   }
 
   function renderMainLanesNow() {
+    renderPressureBanner();
     const brain = activeBrain();
     const localLane = laneCopy('local');
     const confidentialLane = laneCopy('confidential');
@@ -3486,12 +3603,44 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       }
     }
 
+    const showLocalScheduleChip = !bundledLocalUnavailable()
+      && !capabilityBlocked
+      && !capabilityUnknown
+      && !gpuBlocked
+      && !endpointOverride
+      && Boolean(state.schedule && typeof state.schedule.mode === 'string');
+    setHidden('localLaneScheduleChip', !showLocalScheduleChip);
+    if (showLocalScheduleChip) {
+      setText('localLaneScheduleChip', localScheduleChipText(state.schedule));
+    }
+
     renderConfidentialCard();
     renderConfidentialHowItWorks();
 
     const configured = configuredProviders();
     const activeByo = brain.kind === 'byo';
     const byoProvider = activeByo ? brain.provider : configured[0] || defaultByoProvider();
+    const chatgptText = copy.byo_setup?.chatgpt || {};
+    const chatgptSignedIn = state.chatgpt.status?.signed_in === true;
+    const activeChatGpt = activeByo && (brain.byoKind === 'chatgpt' || brain.provider === 'chatgpt');
+    const activeOtherByo = activeByo && !activeChatGpt;
+    const chatgptContinueLabel = chatgptText.continue || window.JournalI18n.render('journal.window.thinking.copy.continue.with.chatgpt');
+    const chatgptReminder = chatgptText.reminder || window.JournalI18n.render('journal.window.thinking.copy.openai.will.see.the.parts.of');
+    const chatgptPlanLabel = chatgptText.plan || window.JournalI18n.render('journal.window.thinking.copy.using.chatgpt.plan');
+    const chatgptManageLink = chatgptText.manage_usage_link || window.JournalI18n.render('journal.window.thinking.copy.manage.usage.variant2');
+    const showLaneChatGptQuickstart = !chatgptSignedIn && !activeOtherByo && Boolean(chatgptContinueLabel);
+    const showLaneChatGptPlan = activeChatGpt && state.providers.provider_status?.chatgpt?.configured === true;
+    setHidden('byoLaneChatGptQuickstart', !showLaneChatGptQuickstart);
+    if (showLaneChatGptQuickstart) {
+      setText('byoLaneChatGptContinueLabel', chatgptContinueLabel);
+      setText('byoLaneChatGptReminder', chatgptReminder);
+    }
+    setHidden('byoLaneChatGptPlan', !showLaneChatGptPlan);
+    if (showLaneChatGptPlan) {
+      setText('byoLaneChatGptPlanLabel', chatgptPlanLabel);
+      setText('byoLaneChatGptManage', chatgptManageLink);
+      externalLink($('byoLaneChatGptManage'), 'https://chatgpt.com/settings/usage');
+    }
     setCardActive('byo', activeByo);
     setPill('byoLanePill', activeByo ? window.JournalI18n.render('journal.window.thinking.status.active') : window.JournalI18n.render('journal.window.thinking.status.off'), activeByo ? 'hot' : '');
     setText('byoLaneDescription', byoLane.description || '');
@@ -4024,7 +4173,10 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (
       runtimeOverride
       && state.localAvailability?.available !== false
-      && ['ready', 'ready-proof-unavailable'].includes(state.providers.local_runtime?.phase)
+      && (
+        ['ready', 'ready-proof-unavailable'].includes(state.providers.local_runtime?.phase)
+        || state.providers.local_runtime?.status === 'standby'
+      )
     ) {
       return runtimeOverride;
     }
@@ -4260,6 +4412,153 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         }));
       }
     });
+    renderLocalSchedule();
+  }
+
+  function scheduleDraftFromPayload(payload) {
+    const tw = payload?.gate?.time_window || {};
+    const dp = payload?.gate?.display_powersave || {};
+    return {
+      mode: payload?.mode === 'deferred' ? 'deferred' : 'realtime',
+      windowEnabled: tw.enabled === true,
+      start: typeof tw.start === 'string' && tw.start ? tw.start : '02:00',
+      end: typeof tw.end === 'string' && tw.end ? tw.end : '06:00',
+      displayEnabled: dp.enabled === true,
+      unloadWhenIdle: payload?.unload_when_idle !== false,
+      pauseOnBattery: payload?.pause_on_battery === true,
+    };
+  }
+
+  function renderLocalSchedule() {
+    const card = $('localScheduleCard');
+    if (!card) return;
+    const show = !bundledLocalUnavailable()
+      && !localCapabilityBlocked()
+      && !localCapabilityRefusedUnknown()
+      && !localEndpointConfigured()
+      && Boolean(state.schedule && typeof state.schedule.mode === 'string' && state.scheduleDraft);
+    writeHidden(card, !show);
+    if (!show) return;
+
+    const draft = state.scheduleDraft;
+    const host = state.schedule.host || {};
+    const displaySupported = host.display_powersave_supported !== false;
+    const deferred = draft.mode === 'deferred';
+
+    const realtimeRadio = $('localScheduleRealtime');
+    if (realtimeRadio && realtimeRadio.checked !== !deferred) realtimeRadio.checked = !deferred;
+    const deferredRadio = $('localScheduleDeferred');
+    if (deferredRadio && deferredRadio.checked !== deferred) deferredRadio.checked = deferred;
+    setHidden('localScheduleRules', !deferred);
+
+    const winEnabled = $('localScheduleWindowEnabled');
+    if (winEnabled && winEnabled.checked !== draft.windowEnabled) winEnabled.checked = draft.windowEnabled;
+    const startEl = $('localScheduleWindowStart');
+    if (startEl) {
+      if (startEl.value !== draft.start) startEl.value = draft.start;
+      writeDisabled(startEl, !draft.windowEnabled);
+    }
+    const endEl = $('localScheduleWindowEnd');
+    if (endEl) {
+      if (endEl.value !== draft.end) endEl.value = draft.end;
+      writeDisabled(endEl, !draft.windowEnabled);
+    }
+    const sameTime = deferred && draft.windowEnabled && draft.start === draft.end;
+    setHidden('localScheduleSameTimeWarning', !sameTime);
+
+    const awakeNote = typeof state.schedule.awake_note === 'string' ? state.schedule.awake_note : '';
+    const showAwake = deferred && draft.windowEnabled && Boolean(awakeNote);
+    setHidden('localScheduleAwakeNote', !showAwake);
+    if (showAwake) setText('localScheduleAwakeNote', awakeNote);
+
+    const displayEl = $('localScheduleDisplayEnabled');
+    if (displayEl) {
+      const checked = displaySupported && draft.displayEnabled;
+      if (displayEl.checked !== checked) displayEl.checked = checked;
+      writeDisabled(displayEl, !displaySupported);
+    }
+    setText(
+      'localScheduleDisplaySub',
+      window.JournalI18n.render(
+        displaySupported
+          ? 'journal.window.thinking.schedule.display.sub'
+          : 'journal.window.thinking.schedule.display.windows',
+      ),
+    );
+
+    const noActiveRule = deferred && !draft.windowEnabled && !(displaySupported && draft.displayEnabled);
+    setHidden('localScheduleNoRuleWarning', !noActiveRule);
+
+    const unloadEl = $('localScheduleUnloadIdle');
+    if (unloadEl && unloadEl.checked !== draft.unloadWhenIdle) unloadEl.checked = draft.unloadWhenIdle;
+
+    const hasBattery = host.has_battery === true;
+    setHidden('localScheduleBatteryRow', !hasBattery);
+    const batteryEl = $('localSchedulePauseBattery');
+    if (batteryEl && batteryEl.checked !== draft.pauseOnBattery) batteryEl.checked = draft.pauseOnBattery;
+
+    writeDisabled($('localScheduleSave'), sameTime);
+  }
+
+  async function refreshSchedule() {
+    const payload = await api('api/schedule');
+    if (!payload || typeof payload !== 'object' || typeof payload.mode !== 'string') return null;
+    state.schedule = payload;
+    if (!state.scheduleDirty || !state.scheduleDraft) {
+      state.scheduleDraft = scheduleDraftFromPayload(payload);
+    }
+    drawn(() => {
+      renderMainLanesNow();
+      renderLocalNow();
+    });
+    return payload;
+  }
+
+  async function saveLocalSchedule() {
+    if (!state.scheduleDraft) return;
+    const draft = state.scheduleDraft;
+    const deferred = draft.mode === 'deferred';
+    if (deferred && draft.windowEnabled && draft.start === draft.end) {
+      renderLocalSchedule();
+      return;
+    }
+    setMessage('localScheduleStatus', '');
+    try {
+      await api('/app/settings/api/config', {
+        method: 'PUT',
+        body: JSON.stringify({
+          section: 'processing',
+          data: {
+            mode: deferred ? 'deferred' : 'realtime',
+            gate: {
+              time_window: {
+                enabled: draft.windowEnabled,
+                start: draft.start,
+                end: draft.end,
+              },
+              display_powersave: {
+                enabled: draft.displayEnabled,
+              },
+            },
+            unload_when_idle: draft.unloadWhenIdle,
+            pause_on_battery: draft.pauseOnBattery,
+          },
+        }),
+      });
+    } catch (err) {
+      setMessage(
+        'localScheduleStatus',
+        err?.message || window.JournalI18n.render('journal.window.thinking.schedule.save.error'),
+        'error',
+      );
+      return;
+    }
+    state.scheduleDirty = false;
+    await Promise.all([
+      refreshSchedule().catch(() => {}),
+      refreshLocalRuntime({autoResume: true}).catch(() => {}),
+    ]);
+    setMessage('localScheduleStatus', window.JournalI18n.render('journal.window.thinking.schedule.saved'), 'ok');
   }
 
   // A field shows the journal's saved value when that value changes. Until
@@ -5932,8 +6231,15 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     showView(`${lane}-setup`);
   }
 
+  function isNestedInteractiveTarget(el, target) {
+    if (!target || target === el) return false;
+    const interactive = target.closest?.('button, a[href], input, select, textarea, summary');
+    return Boolean(interactive && interactive !== el && el.contains(interactive));
+  }
+
   function bindOpenView(el) {
     el.addEventListener('click', (event) => {
+      if (isNestedInteractiveTarget(el, event.target)) return;
       event.preventDefault();
       event.stopPropagation();
       const lane = el.dataset.lane || el.closest('[data-lane]')?.dataset.lane;
@@ -5945,6 +6251,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     });
     el.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
+      if (isNestedInteractiveTarget(el, event.target)) return;
       event.preventDefault();
       const lane = el.dataset.lane || el.closest('[data-lane]')?.dataset.lane;
       if (lane) {
@@ -6048,6 +6355,71 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     });
     // The sign-in's panel takes the card's place, and its heading says what's next.
     const signingIn = () => [$('chatgptPendingHeading')];
+    $('byoLaneChatGptContinue')?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      pressed('byoLaneChatGptContinue', signingIn, () => {
+        setSelectedByoProvider('chatgpt');
+        state.byoMode = 'chatgpt';
+        showView('byo-setup');
+        return startChatGptSignIn({ startOver: false });
+      });
+    });
+    $('thinkingPressureDismiss')?.addEventListener('click', () => {
+      dismissPressure(state.pressure?.fingerprint);
+    });
+    const runPressureAction = (button) => {
+      const action = button?.getAttribute?.('data-pressure-action');
+      if (action === 'confidential') openLane('confidential');
+      else if (action === 'byo') openLane('byo');
+      else if (action === 'spare-computer') showView('spare-computer');
+      else if (action === 'schedule-off-hours') {
+        showView('local-setup');
+        $('localScheduleCard')?.scrollIntoView?.({block: 'nearest'});
+      }
+    };
+    ['thinkingPressurePrimary', 'thinkingPressureSecondary', 'thinkingPressureTertiary'].forEach((id) => {
+      $(id)?.addEventListener('click', (event) => runPressureAction(event.currentTarget));
+    });
+    const updateScheduleDraft = (mutate) => {
+      if (!state.scheduleDraft) return;
+      state.scheduleDirty = true;
+      mutate(state.scheduleDraft);
+      setMessage('localScheduleStatus', '');
+      renderLocalSchedule();
+    };
+    $('localScheduleRealtime')?.addEventListener('change', (event) => {
+      if (event.target.checked) updateScheduleDraft((d) => { d.mode = 'realtime'; });
+    });
+    $('localScheduleDeferred')?.addEventListener('change', (event) => {
+      if (event.target.checked) updateScheduleDraft((d) => { d.mode = 'deferred'; });
+    });
+    $('localScheduleWindowEnabled')?.addEventListener('change', (event) => {
+      updateScheduleDraft((d) => { d.windowEnabled = Boolean(event.target.checked); });
+    });
+    $('localScheduleWindowStart')?.addEventListener('input', (event) => {
+      updateScheduleDraft((d) => { d.start = String(event.target.value || '02:00'); });
+    });
+    $('localScheduleWindowStart')?.addEventListener('change', (event) => {
+      updateScheduleDraft((d) => { d.start = String(event.target.value || '02:00'); });
+    });
+    $('localScheduleWindowEnd')?.addEventListener('input', (event) => {
+      updateScheduleDraft((d) => { d.end = String(event.target.value || '06:00'); });
+    });
+    $('localScheduleWindowEnd')?.addEventListener('change', (event) => {
+      updateScheduleDraft((d) => { d.end = String(event.target.value || '06:00'); });
+    });
+    $('localScheduleDisplayEnabled')?.addEventListener('change', (event) => {
+      updateScheduleDraft((d) => { d.displayEnabled = Boolean(event.target.checked); });
+    });
+    $('localScheduleUnloadIdle')?.addEventListener('change', (event) => {
+      updateScheduleDraft((d) => { d.unloadWhenIdle = Boolean(event.target.checked); });
+    });
+    $('localSchedulePauseBattery')?.addEventListener('change', (event) => {
+      updateScheduleDraft((d) => { d.pauseOnBattery = Boolean(event.target.checked); });
+    });
+    $('localScheduleSave')?.addEventListener('click', () => {
+      pressed('localScheduleSave', null, saveLocalSchedule);
+    });
     $('chatgptCardContinue')?.addEventListener('click', () => pressed('chatgptCardContinue', signingIn, () => startChatGptSignIn({ startOver: false })));
     $('chatgptCardStartOver')?.addEventListener('click', () => {
       if (isDisabledControl('chatgptCardStartOver')) return;
@@ -6197,6 +6569,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         refreshLocalAvailability(),
         refreshInstallStatus({autoResume: true}),
         refreshLocalRuntime({autoResume: true}),
+        refreshSchedule().catch(() => {}),
         refreshChatGpt(),
       ]).catch((err) => showLocalSetupFailure(err));
     });
@@ -6284,7 +6657,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   // draws its own part when it answers; the first failure is reported once all
   // have settled.
   async function loadAfterFirstPaint() {
-    const loads = [refreshKeys(), refreshChatGpt()];
+    const loads = [refreshKeys(), refreshChatGpt(), refreshSchedule().catch(() => {})];
     if (bundledLocalUnavailable()) {
       loads.push(refreshProviders());
     } else {

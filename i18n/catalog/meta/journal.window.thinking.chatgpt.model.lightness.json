@@ -1,0 +1,16 @@
+{
+  "description": "Guidance note above the ChatGPT model picker list.",
+  "context": "Journal window, thinking view ChatGPT model picker.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d73da7bf50761e9ce3891da15a7758242c78827b8fbfb24a58b0b5b688ae156d",
+  "max_length": 332,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

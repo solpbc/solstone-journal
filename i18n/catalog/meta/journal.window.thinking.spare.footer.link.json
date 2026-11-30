@@ -1,0 +1,16 @@
+{
+  "description": "Footer link button opening the spare-computer guide view.",
+  "context": "Journal window, thinking view main screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "40f8521d06764faf8f2557823d03584bf319b2967b360e03d494c7fc5f8f877f",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

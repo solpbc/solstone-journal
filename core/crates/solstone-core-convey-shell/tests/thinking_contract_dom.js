@@ -2033,5 +2033,128 @@ module.exports = async function thinkingContractCases(crateDir) {
     );
   });
 
+  await test('lane cards show 2-row resource facts, byo ChatGPT quick-start + visibility reminder, and keyboard gating', async () => {
+    const p = await boot(env, '/app/thinking/', {
+      phase: 'none',
+      overrides: {
+        'GET /app/thinking/api/chatgpt/status': { signed_in: false },
+        'GET /app/thinking/api/schedule': {
+          mode: 'deferred',
+          gate: { time_window: { enabled: true, start: '02:00', end: '06:00' }, display_powersave: { enabled: false } },
+          unload_when_idle: true,
+          pause_on_battery: false,
+          host: { os: 'macos', has_battery: true, on_battery: false, display_powersave_supported: true, is_laptop_mac: true },
+          status: { allowed_now: false, gate_open: false, no_active_condition: false, in_dark_wake: false, paused_on_battery: false, drain_state: 'deferred' },
+          awake_note: 'stay awake note',
+        },
+        'POST /app/thinking/api/chatgpt/sign-in': { attempt_id: 'att-lane', authorize_url: 'https://auth.openai.com/authorize?x=1' },
+        'GET /app/thinking/api/chatgpt/sign-in/att-lane': { state: 'pending' },
+      },
+    });
+    assert.ok(p.byId('localLaneFacts').textContent.includes('journal.window.thinking.lane.fact.local.computer'), 'local lane fact slot present');
+    assert.strictEqual(p.context.window.JournalI18n.render('journal.window.thinking.lane.fact.local.computer'), 'uses several GB of memory while active · speech stays local');
+    assert.ok(p.byId('confidentialLaneFacts').textContent.includes('journal.window.thinking.lane.fact.confidential.computer'), 'confidential lane fact slot present');
+    assert.strictEqual(p.context.window.JournalI18n.render('journal.window.thinking.lane.fact.confidential.computer'), 'no local thinking model');
+    assert.ok(p.byId('byoLaneFacts').textContent.includes('journal.window.thinking.lane.fact.byo.computer'), 'byo lane fact slot present');
+    assert.ok(!p.byId('localLaneScheduleChip').hidden && p.byId('localLaneScheduleChip').textContent.includes('02:00'), 'local schedule chip renders off-hours window');
+    assert.ok(!p.byId('byoLaneChatGptQuickstart').hidden, 'byo lane ChatGPT quick-start visible when signed out');
+    assert.ok(p.byId('byoLaneChatGptReminder').textContent.length > 0, 'OpenAI visibility reminder shown beside Continue with ChatGPT');
+    // Keyboard Enter on nested Continue with ChatGPT must not trigger parent #lane-byo openLane.
+    p.doc.dispatch(p.byId('byoLaneChatGptContinue'), { type: 'keydown', key: 'Enter' });
+    await settle();
+    assert.ok(!p.q('[data-view="main"]').hidden, 'keydown on nested button does not hijack parent card');
+    // Clicking Continue with ChatGPT opens byo-setup and launches sign-in.
+    await pressFrom(p, 'byoLaneChatGptContinue', 200);
+    assert.ok(p.calls.some((c) => c.method === 'POST' && c.url === '/app/thinking/api/chatgpt/sign-in'), 'quick-start launches ChatGPT sign-in');
+  });
+
+  await test('local setup schedule card validates equal times, hides battery on desktop, and saves via PUT /app/settings/api/config', async () => {
+    let savedBody = null;
+    const schedulePayload = {
+      mode: 'deferred',
+      gate: { time_window: { enabled: true, start: '02:00', end: '06:00' }, display_powersave: { enabled: false } },
+      unload_when_idle: true,
+      pause_on_battery: false,
+      host: { os: 'windows', has_battery: false, on_battery: false, display_powersave_supported: false, is_laptop_mac: false },
+      status: { allowed_now: false, gate_open: false, no_active_condition: false, in_dark_wake: false, paused_on_battery: false, drain_state: 'deferred' },
+      awake_note: 'stay awake note',
+    };
+    const standbyRuntime = Object.assign(clone(local.get('/app/thinking/api/local/runtime') || {}), {
+      status: 'standby',
+      phase: 'not-desired',
+      reason_code: 'deferred-window-closed',
+      poll: false,
+      can_retry: false,
+    });
+    const standbyProviders = clone(local.get('/app/thinking/api/providers'));
+    standbyProviders.local_runtime = standbyRuntime;
+    standbyProviders.provider_status.local = { configured: true, generate_ready: true, issues: [], selected: true };
+    const p = await boot(env, '/app/thinking/#local-setup', {
+      phase: 'bundled_local',
+      overrides: {
+        'GET /app/thinking/api/schedule': () => schedulePayload,
+        'GET /app/thinking/api/providers': () => standbyProviders,
+        'GET /app/thinking/api/local/availability': { available: true, reason_code: 'ready' },
+        'GET /app/thinking/api/local/bootstrap/status': { install_state: 'installed' },
+        'GET /app/thinking/api/local/runtime': standbyRuntime,
+        'PUT /app/settings/api/config': (_u, opts) => {
+          savedBody = JSON.parse(opts.body);
+          return { ok: true };
+        },
+      },
+    });
+    assert.strictEqual(p.byId('localSetupPill').textContent, 'off-hours', 'standby runtime shows calm off-hours pill');
+    assert.ok(!p.byId('localSetupPill').classList.contains('bad'), 'standby runtime is not red/bad');
+    assert.ok(p.byId('localRuntimeRetry').hidden, 'standby runtime hides retry button');
+    assert.ok(!p.byId('localScheduleCard').hidden, 'schedule card visible on local-setup');
+    assert.ok(p.byId('localScheduleBatteryRow').hidden, 'battery row hidden when host has_battery is false');
+    assert.ok(p.byId('localScheduleDisplayEnabled').disabled, 'display sleep disabled when unsupported on Windows');
+    assert.ok(!p.byId('localScheduleAwakeNote').hidden && p.byId('localScheduleAwakeNote').textContent === 'stay awake note', 'awake note visible');
+
+    // Equal start/end disables save and shows warning.
+    p.byId('localScheduleWindowEnd').value = '02:00';
+    p.doc.dispatch(p.byId('localScheduleWindowEnd'), { type: 'input' });
+    assert.ok(!p.byId('localScheduleSameTimeWarning').hidden, 'equal time warning visible');
+    assert.ok(p.byId('localScheduleSave').disabled, 'save disabled on equal times');
+
+    // Valid times re-enable save and PUT section: "processing".
+    p.byId('localScheduleWindowEnd').value = '05:30';
+    p.doc.dispatch(p.byId('localScheduleWindowEnd'), { type: 'input' });
+    assert.ok(p.byId('localScheduleSameTimeWarning').hidden, 'warning clears');
+    assert.ok(!p.byId('localScheduleSave').disabled, 'save re-enabled');
+    await pressFrom(p, 'localScheduleSave', 200);
+    assert.ok(savedBody && savedBody.section === 'processing', 'PUT targets processing section');
+    assert.strictEqual(savedBody.data.mode, 'deferred');
+    assert.strictEqual(savedBody.data.gate.time_window.end, '05:30');
+    assert.strictEqual(savedBody.data.unload_when_idle, true);
+  });
+
+  await test('passive pressure recovery banner renders, dismisses per fingerprint, and opens spare-computer guide without local /app/network link', async () => {
+    const baseState = clone(env.answers('bundled_local').get('/app/thinking/api/state'));
+    baseState.pressure = {
+      kind: 'stt_memory_hold',
+      fingerprint: 'stt_memory_hold:2026-11-30T19:00:00Z',
+      stt_available_gb: '3.2',
+      stt_floor_gb: '4',
+      unfinished_24h: 0,
+    };
+    const p = await boot(env, '/app/thinking/', {
+      phase: 'bundled_local',
+      overrides: { 'GET /app/thinking/api/state': baseState },
+    });
+    assert.ok(!p.byId('thinkingPressureBanner').hidden, 'stt memory hold banner visible');
+    assert.ok(p.byId('thinkingPressureBody').textContent.includes('3.2 GB'), 'banner shows measured available GB');
+    // Secondary action opens spare-computer guide.
+    await pressFrom(p, 'thinkingPressureSecondary', 200);
+    assert.ok(!p.q('[data-view="spare-computer"]').hidden, 'spare-computer guide view opens');
+    const spareLinks = Array.from(p.q('[data-view="spare-computer"]').querySelectorAll('a[href]')).map((a) => a.getAttribute('href'));
+    assert.ok(spareLinks.includes('/app/backup/'), 'step 1 links to backup');
+    assert.ok(!spareLinks.some((h) => h.includes('/app/network')), 'step 3 has no local /app/network link');
+    // Return to main and dismiss banner.
+    await pressFrom(p, p.q('[data-view="spare-computer"] .backlink'), 200);
+    await pressFrom(p, 'thinkingPressureDismiss', 200);
+    assert.ok(p.byId('thinkingPressureBanner').hidden, 'dismiss hides pressure banner for same fingerprint');
+  });
+
   return cases;
 };

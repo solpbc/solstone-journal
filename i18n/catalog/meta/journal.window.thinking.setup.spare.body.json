@@ -1,0 +1,16 @@
+{
+  "description": "Collapsible disclosure explanation on first-run setup about using a spare computer.",
+  "context": "Journal window, first-run setup thinking step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "15bb3009d658f8fc5b4f785b8137ac980c2f1263afd81c38b7b9ae4c71e6c588",
+  "max_length": 402,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

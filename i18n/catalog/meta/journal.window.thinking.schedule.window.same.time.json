@@ -1,0 +1,16 @@
+{
+  "description": "Validation error when off-hours window start and end times are equal.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "626fda05ca31132e9bb283f1e403bc218b3de03ddd5df53d22f37d94cb1fc718",
+  "max_length": 132,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

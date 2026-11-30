@@ -494,6 +494,8 @@ pub struct LocalTruthSeam {
     config: LocalTruthConfig,
     follow: Option<Arc<LocalFollow>>,
     maintenance: Option<super::mlx_recycle::MlxRecycle>,
+    standby_handle: super::local_standby::LocalStandbyHandle,
+    standby: Option<super::local_standby::LocalIdleStandby>,
 }
 
 impl LocalTruthSeam {
@@ -534,6 +536,8 @@ impl LocalTruthSeam {
             config,
             follow: None,
             maintenance: None,
+            standby_handle: super::local_standby::LocalStandbyHandle::default(),
+            standby: None,
         }
     }
 
@@ -548,7 +552,8 @@ impl LocalTruthSeam {
     }
 
     /// Admission pauses and reservations use the same queue mutex. Work already
-    /// reserved drains before the ordinary coordinator is asked to replace it.
+    /// reserved drains before the ordinary coordinator is asked to replace or
+    /// unload it.
     #[must_use]
     pub fn with_maintenance_queue(
         mut self,
@@ -556,9 +561,37 @@ impl LocalTruthSeam {
         clock: Arc<dyn RuntimeClock>,
     ) -> Self {
         if self.config.platform == LocalHost::Darwin {
-            self.maintenance = Some(super::mlx_recycle::MlxRecycle::new(queue, clock));
+            self.maintenance = Some(super::mlx_recycle::MlxRecycle::new(
+                queue.clone(),
+                clock.clone(),
+            ));
+        }
+        if !matches!(self.config.platform, LocalHost::Android | LocalHost::Ios) {
+            self.standby = Some(super::local_standby::LocalIdleStandby::new(
+                self.config.journal_path.clone(),
+                queue,
+                clock,
+                self.standby_handle.clone(),
+            ));
         }
         self
+    }
+
+    /// Shared handle for waking an `idle-unloaded` local model when a non-queued
+    /// caller requests a local inference snapshot.
+    pub fn standby_handle(&self) -> super::local_standby::LocalStandbyHandle {
+        self.standby_handle.clone()
+    }
+
+    /// Synchronize bundled local standby (off-hours / battery / idle unload).
+    pub fn advance_local_standby(
+        &self,
+        state: &mut ProviderRuntimeState,
+        now_monotonic: f64,
+    ) -> bool {
+        self.standby
+            .as_ref()
+            .is_some_and(|standby| standby.advance(state, now_monotonic))
     }
 
     /// Observe maintenance only for the currently selected bundled local provider.
@@ -593,11 +626,16 @@ impl TruthObservationSeam for LocalTruthSeam {
         let shared = Arc::clone(&self.shared);
         let config = self.config.clone();
         let follow = self.follow.clone();
+        let standby = self.standby_handle.clone();
         let fence = fence.clone();
         let worker = thread::spawn(move || {
-            let outcome = observe_truth_with_mlx(&shared, &config, follow.as_deref(), || {
-                mlx_candidate::inspect_present_default(&config.journal_path)
-            });
+            let outcome = observe_truth_with_mlx_and_standby(
+                &shared,
+                &config,
+                follow.as_deref(),
+                Some(&standby),
+                || mlx_candidate::inspect_present_default(&config.journal_path),
+            );
             shared.record_truth_result(&fence, outcome);
         });
         self.shared.retain_worker(worker);
@@ -725,7 +763,40 @@ pub(crate) fn linux_local_prelaunch_verdict(
     }
 }
 
-fn observe_truth_with_mlx(
+fn observe_truth_with_mlx_and_standby(
+    shared: &LocalRuntimeShared,
+    config: &LocalTruthConfig,
+    follow: Option<&LocalFollow>,
+    standby: Option<&super::local_standby::LocalStandbyHandle>,
+    inspect_mlx: impl FnOnce() -> Value,
+) -> super::model::ProviderTruthObservation {
+    let mut observation = observe_truth_with_mlx_inner(shared, config, follow, inspect_mlx);
+    if observation.phase == super::model::RuntimePhase::Starting
+        && observation.desired_fingerprint.is_some()
+        && !matches!(config.platform, LocalHost::Android | LocalHost::Ios)
+    {
+        let mut reason = standby.and_then(|handle| handle.reason());
+        if reason.is_none()
+            && let Ok(read) =
+                solstone_core_journal_config::read_journal_config(&config.journal_path)
+            && let Some(journal_config) = read.config
+        {
+            reason = super::local_standby::immediate_hold_standby_reason(
+                &journal_config,
+                crate::processing::processing_hold_reason(&config.journal_path),
+            );
+        }
+        if let Some(standby_reason) = reason {
+            observation.phase = super::model::RuntimePhase::NotDesired;
+            observation.reason_code = Some(super::model::ReasonCode::known(standby_reason));
+            observation.has_plan = false;
+            observation.boot_required = false;
+        }
+    }
+    observation
+}
+
+fn observe_truth_with_mlx_inner(
     shared: &LocalRuntimeShared,
     config: &LocalTruthConfig,
     follow: Option<&LocalFollow>,

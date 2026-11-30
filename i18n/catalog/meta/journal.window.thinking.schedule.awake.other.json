@@ -1,0 +1,16 @@
+{
+  "description": "Stay-awake note for Linux and Windows computers using a daily off-hours window.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6e8c87a1adebe4c610ebfadca89a7c6a1f1c83a3075db557bc3e4c07e1dbf4c5",
+  "max_length": 178,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

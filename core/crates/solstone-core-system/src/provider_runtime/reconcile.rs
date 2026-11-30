@@ -495,6 +495,7 @@ impl ProviderRuntimeCoordinator {
                 state.desired_fingerprint = result.desired_fingerprint.clone();
                 reset_retry(state);
             }
+            state.has_plan = false;
             defer_target_stop(state, result.phase, result.reason_code, true);
             state.latest_reason_code =
                 Some(super::model::ReasonCode::known("admission-exclusive-stop"));
@@ -656,7 +657,15 @@ impl ProviderRuntimeCoordinator {
                     processes.retain(|process| process != &request.managed);
                     if !request.orphaned_start_outcome {
                         state.latest_phase = request.target_phase;
-                        state.latest_reason_code = Some(result.reason_code.clone());
+                        let preserve_standby = request.target_phase == RuntimePhase::NotDesired
+                            && request.target_reason_code.as_ref().is_some_and(|code| {
+                                super::model::is_local_standby_reason(code.as_str())
+                            });
+                        state.latest_reason_code = if preserve_standby {
+                            request.target_reason_code.clone()
+                        } else {
+                            Some(result.reason_code.clone())
+                        };
                         state.pending_stop_target_reason_code = request.target_reason_code;
                     }
                 } else {
@@ -893,7 +902,13 @@ impl ProviderRuntimeCoordinator {
             return;
         }
         state.next_truth_at = now.monotonic_seconds + PROVIDER_TRUTH_OBSERVATION_INTERVAL_SECONDS;
-        let phase_changed = !phase_in(&PROVIDER_TRUTH_PRESERVED_PHASES, state.latest_phase);
+        let in_standby = state.latest_phase == RuntimePhase::NotDesired
+            && state
+                .latest_reason_code
+                .as_ref()
+                .is_some_and(|code| super::model::is_local_standby_reason(code.as_str()));
+        let phase_changed =
+            !phase_in(&PROVIDER_TRUTH_PRESERVED_PHASES, state.latest_phase) && !in_standby;
         if phase_changed {
             state.latest_phase = RuntimePhase::Observing;
             state.latest_reason_code =
@@ -1536,7 +1551,7 @@ mod tests {
 
     #[test]
     fn all_known_reason_codes_recognized() {
-        assert_eq!(KNOWN_REASON_CODES.len(), 46);
+        assert_eq!(KNOWN_REASON_CODES.len(), 49);
         assert!(
             KNOWN_REASON_CODES
                 .into_iter()

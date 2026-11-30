@@ -1,0 +1,16 @@
+{
+  "description": "Error message when saving processing schedule fails.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bb0a45c2477349bf40ca661d0c05e37fcc47057474fde3957ca8d195a44839fe",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

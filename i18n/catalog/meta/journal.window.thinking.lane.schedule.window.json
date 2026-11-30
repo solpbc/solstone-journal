@@ -1,0 +1,25 @@
+{
+  "description": "Compact schedule chip on the local lane card when an off-hours time window is enabled.",
+  "context": "Journal window, thinking view local lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "start",
+      "type": "string"
+    },
+    {
+      "name": "end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ae0446e68f08516541ca6162e9e13d5f7c8bfd5ecb269f0f9d0adfd800393381",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

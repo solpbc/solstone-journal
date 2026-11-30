@@ -828,6 +828,10 @@ pub(crate) fn reconcile_providers(state: &mut SupervisorState) {
             &mut local_sink,
         );
     }
+    state
+        .local
+        .truth
+        .advance_local_standby(&mut state.local.state, now.monotonic_seconds);
     let mut local_context = ReconcileContext {
         truth: &mut state.local.truth,
         lifecycle: &mut state.local.lifecycle,
@@ -842,6 +846,10 @@ pub(crate) fn reconcile_providers(state: &mut SupervisorState) {
         &mut state.local.processes,
         &mut local_context,
     );
+    state
+        .local
+        .truth
+        .advance_local_standby(&mut state.local.state, now.monotonic_seconds);
     if let Some(managed) = state
         .local
         .truth

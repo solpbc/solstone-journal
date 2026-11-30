@@ -137,6 +137,34 @@
       font-size: 0.8rem; color: var(--ink-faint-paper);
     }
     .local-reason { margin: -0.4rem 0 0.75rem; }
+    .thinking-fit-note {
+      margin: 0 0 0.85rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--hairline-2);
+      border-radius: 8px;
+      background: var(--cream-bright);
+      color: var(--ink-soft-paper);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .thinking-spare-disclosure {
+      margin: 0.75rem 0 0.5rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      background: var(--paper);
+      font-size: 0.85rem;
+      color: var(--ink-soft-paper);
+    }
+    .thinking-spare-disclosure summary {
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .thinking-spare-disclosure p {
+      margin: 0.5rem 0 0;
+      line-height: 1.5;
+    }
     #requirements-link { color: var(--orange-text-aa); }
     .download-row {
       margin-top: 0.5rem; font-size: 0.85rem;
@@ -262,12 +290,17 @@
       <section id="setup-thinking" hidden>
         <h2 id="thinking-title" tabindex="-1"></h2>
         <form id="thinking-form">
-          <div class="thinking-summary-row">
+          <p id="thinking-fit-note" class="thinking-fit-note" hidden></p>
+          <div class="thinking-summary-row" id="thinking-summary-row">
             <p id="thinking-summary"></p>
             <button type="button" id="thinking-change" class="settings-preset-btn"></button>
           </div>
           <p id="thinking-choose-later" hidden></p>
           <div id="thinking-options" hidden></div>
+          <details id="thinking-spare-disclosure" class="thinking-spare-disclosure" hidden>
+            <summary id="thinking-spare-summary"></summary>
+            <p id="thinking-spare-body"></p>
+          </details>
           <p><a id="requirements-link" href="https://github.com/solpbc/solstone-journal/blob/main/INSTALL.md#choosing-a-provider" target="_blank" rel="noopener noreferrer">requirements</a></p>
           <button type="submit" id="thinking-continue" class="cta-button"></button>
           <div id="thinking-error" class="error-message" role="alert" tabindex="-1" hidden></div>
@@ -799,6 +832,40 @@
         || (capability.overall === 'unknown' && capability.local_admitted === true);
     }
 
+    function resolvedFitBand() {
+      const capBand = localCapability && typeof localCapability.fit_band === 'string'
+        ? localCapability.fit_band
+        : null;
+      const stateBand = setupState && setupState.thinking && typeof setupState.thinking.fit_band === 'string'
+        ? setupState.thinking.fit_band
+        : null;
+      return capBand || stateBand || null;
+    }
+
+    function resolvedFitSummary() {
+      const capSummary = localCapability && typeof localCapability.fit_summary === 'string'
+        ? localCapability.fit_summary.trim()
+        : '';
+      if (capSummary) return capSummary;
+      const stateSummary = setupState && setupState.thinking && typeof setupState.thinking.fit_summary === 'string'
+        ? setupState.thinking.fit_summary.trim()
+        : '';
+      return stateSummary;
+    }
+
+    function resolvedRecommendedChoice(localSelectable, stateCapability) {
+      const capRec = localCapability && typeof localCapability.recommended_choice === 'string'
+        ? localCapability.recommended_choice
+        : null;
+      const stateRec = setupState && setupState.thinking && typeof setupState.thinking.recommended_choice === 'string'
+        ? setupState.thinking.recommended_choice
+        : null;
+      const rec = capRec || stateRec;
+      if (rec === 'local') return localSelectable ? 'local' : 'byo';
+      if (rec === 'byo' || rec === 'spp' || rec === 'later') return rec;
+      return (stateCapability === 'ok' && localSelectable) ? 'local' : null;
+    }
+
     function renderThinkingUI() {
       renderThinkingOptions();
 
@@ -818,15 +885,56 @@
         ? (stateCapability !== 'blocked')
         : localChoiceAdmitted(localCapability);
       const isBlocked = !localSelectable;
+      const fitBand = resolvedFitBand();
+      const fitSummary = resolvedFitSummary();
+      const recommendedChoice = resolvedRecommendedChoice(localSelectable, stateCapability);
+      const isTightOrBlocked = fitBand === 'tight' || fitBand === 'blocked';
 
       const saved = setupState && setupState.thinking && setupState.thinking.saved === true && ['local', 'byo', 'spp', 'later'].includes(setupState.thinking.choice);
       const savedChoice = saved ? setupState.thinking.choice : null;
 
+      const summaryRow = document.getElementById('thinking-summary-row');
       const summaryEl = document.getElementById('thinking-summary');
       const chooseLaterEl = document.getElementById('thinking-choose-later');
       const changeBtn = document.getElementById('thinking-change');
+      const optionsEl = document.getElementById('thinking-options');
+      const fitNoteEl = document.getElementById('thinking-fit-note');
+      const spareDetails = document.getElementById('thinking-spare-disclosure');
+      const spareSummaryEl = document.getElementById('thinking-spare-summary');
+      const spareBodyEl = document.getElementById('thinking-spare-body');
 
-      const activeChoiceId = userPicked ? pickedChoice : savedChoice;
+      if (fitNoteEl) {
+        if (fitSummary && isTightOrBlocked) {
+          fitNoteEl.textContent = fitSummary;
+          fitNoteEl.hidden = false;
+        } else {
+          fitNoteEl.textContent = '';
+          fitNoteEl.hidden = true;
+        }
+      }
+
+      if (spareDetails) {
+        const spareSummary = setupCopy && setupCopy.thinking && setupCopy.thinking.spare_computer_summary;
+        const spareBody = setupCopy && setupCopy.thinking && setupCopy.thinking.spare_computer_body;
+        if (isTightOrBlocked && spareSummary && spareBody) {
+          if (spareSummaryEl) spareSummaryEl.textContent = spareSummary;
+          if (spareBodyEl) spareBodyEl.textContent = spareBody;
+          spareDetails.hidden = false;
+        } else {
+          spareDetails.hidden = true;
+        }
+      }
+
+      // On tight or blocked computers, keep all available options immediately
+      // visible instead of collapsing behind a "change" button.
+      if (isTightOrBlocked && optionsEl) {
+        optionsEl.hidden = false;
+        if (summaryRow) summaryRow.hidden = true;
+      } else if (summaryRow) {
+        summaryRow.hidden = false;
+      }
+
+      const activeChoiceId = userPicked ? pickedChoice : (savedChoice || (isTightOrBlocked ? recommendedChoice : null));
 
       if (activeChoiceId === 'byo' || activeChoiceId === 'spp') {
         const choiceObj = setupCopy && setupCopy.thinking && Array.isArray(setupCopy.thinking.choices)
@@ -905,7 +1013,7 @@
 
       const reasonEl = document.getElementById('thinking-local-reason');
       if (reasonEl) {
-        if (reasonDetail) {
+        if (reasonDetail && !(fitSummary && isTightOrBlocked)) {
           reasonEl.textContent = reasonDetail;
           reasonEl.hidden = false;
         } else {
@@ -914,8 +1022,7 @@
         }
       }
 
-      const defaultChoice = (stateCapability === 'ok' && localSelectable) ? 'local' : null;
-      const radioValueToSelect = userPicked ? pickedChoice : (savedChoice ? savedChoice : defaultChoice);
+      const radioValueToSelect = userPicked ? pickedChoice : (savedChoice ? savedChoice : recommendedChoice);
       const radios = document.querySelectorAll('input[name="thinking-choice"]');
       radios.forEach(radio => {
         radio.checked = Boolean(radioValueToSelect && radio.value === radioValueToSelect);
@@ -1583,10 +1690,10 @@
       const currentEpoch = selectionEpoch;
       const stateCap = (setupState && setupState.thinking && setupState.thinking.capability) || 'unknown';
       const localAdmitted = (localCapability === null) ? (stateCap === 'ok') : localChoiceAdmitted(localCapability);
-      const defaultsToLocal = (localCapability === null) ? (stateCap === 'ok') : (localCapability.overall === 'ok');
+      const recommended = resolvedRecommendedChoice(localAdmitted, stateCap);
       const saved = setupState && setupState.thinking && setupState.thinking.saved === true && ['local', 'byo', 'spp', 'later'].includes(setupState.thinking.choice);
-      let chosen = userPicked ? pickedChoice : (saved ? setupState.thinking.choice : (defaultsToLocal ? 'local' : 'later'));
-      if (chosen === 'local' && !localAdmitted) chosen = 'later';
+      let chosen = userPicked ? pickedChoice : (saved ? setupState.thinking.choice : (recommended || 'later'));
+      if (chosen === 'local' && !localAdmitted) chosen = (recommended && recommended !== 'local') ? recommended : 'later';
       const effectiveChoice = chosen;
       const needsSave = !saved || (userPicked && pickedChoice !== setupState.thinking.choice);
 

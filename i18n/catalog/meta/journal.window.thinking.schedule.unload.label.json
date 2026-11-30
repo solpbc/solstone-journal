@@ -1,0 +1,16 @@
+{
+  "description": "Checkbox label to unload bundled local model while idle or outside off-hours.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0d7cc8c93f6289c8035c81b7eb44a20ca0c31ba8ddbd81daeb7084172d0c150a",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

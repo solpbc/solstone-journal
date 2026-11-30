@@ -1,0 +1,21 @@
+{
+  "description": "First-run setup hardware fit note for a computer with under 8 GB of RAM.",
+  "context": "Journal window, first-run setup thinking step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "gb",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e691117ce4b67eeedd5c154456238b59091f2ba69150ee59a13bcf38c93b3a4d",
+  "max_length": 474,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

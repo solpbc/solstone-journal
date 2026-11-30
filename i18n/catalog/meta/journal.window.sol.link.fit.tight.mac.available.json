@@ -1,0 +1,21 @@
+{
+  "description": "First-run setup hardware fit note for a Mac with low currently free memory.",
+  "context": "Journal window, first-run setup thinking step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "gb",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2af83ca9736a4c8629f23354c355ff8f28db7d6c935f2ba9e15f3e6adbb22448",
+  "max_length": 494,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

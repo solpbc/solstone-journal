@@ -1,0 +1,16 @@
+{
+  "description": "First-run setup note when a computer has no supported GPU for local thinking.",
+  "context": "Journal window, first-run setup thinking step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ec3dae4a99e2e8fb5b851b62a064991cbcf96d289631e6194dcce4c28e996cfc",
+  "max_length": 202,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

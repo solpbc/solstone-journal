@@ -1,0 +1,16 @@
+{
+  "description": "Description for unloading bundled local model when idle.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "522d106a24abe8b76d8d3274ebe6706bf2eb4d646169d05d00e1c94bb60ed2cb",
+  "max_length": 226,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

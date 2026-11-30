@@ -225,23 +225,35 @@ pub fn runtime(journal: &Path) -> Value {
     }
     let record = inspection.record.unwrap_or(Value::Null);
     let phase = record["phase"].as_str().unwrap_or("stopped");
-    let poll = matches!(
-        phase,
-        "observing"
-            | "artifact-not-ready"
-            | "host-blocked"
-            | "starting"
-            | "warming"
-            | "backoff"
-            | "retry-requested"
-            | "stop-deferred"
-            | "stopping"
-    );
+    let reason_code = record["reason_code"].as_str();
+    let is_standby = phase == "not-desired"
+        && matches!(
+            reason_code,
+            Some("deferred-window-closed" | "paused-on-battery" | "idle-unloaded")
+        );
+    let poll = !is_standby
+        && matches!(
+            phase,
+            "observing"
+                | "artifact-not-ready"
+                | "host-blocked"
+                | "starting"
+                | "warming"
+                | "backoff"
+                | "retry-requested"
+                | "stop-deferred"
+                | "stopping"
+        );
     let retry_inspection = inspect_runtime_retry_token(journal, "local");
     let retry_record = retry_inspection.record.unwrap_or(Value::Null);
     let retry_revision = retry_record["revision"].as_u64().unwrap_or(0);
     let retry_pending = !retry_record["token_id"].is_null();
-    json!({"status":runtime_status_for_phase(phase),"phase":phase,"reason_code":record["reason_code"],"health_revision":record["revision"],"desired_fingerprint_sha256":record["desired_fingerprint_sha256"],"retry_revision":retry_revision,"retry_pending":retry_pending,"can_retry":phase=="failed" && !record["desired_fingerprint_sha256"].is_null() && !retry_pending,"poll":poll,"updated_at":record["updated_at"]})
+    let status = if is_standby {
+        "standby"
+    } else {
+        runtime_status_for_phase(phase)
+    };
+    json!({"status":status,"phase":phase,"reason_code":record["reason_code"],"health_revision":record["revision"],"desired_fingerprint_sha256":record["desired_fingerprint_sha256"],"retry_revision":retry_revision,"retry_pending":retry_pending,"can_retry":phase=="failed" && !record["desired_fingerprint_sha256"].is_null() && !retry_pending,"poll":poll,"updated_at":record["updated_at"]})
 }
 
 /// `status` is whether the runtime can run, not whether the health record was readable.

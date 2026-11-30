@@ -1,0 +1,16 @@
+{
+  "description": "Section heading for off-hours schedule and model unload controls.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d3ae675d9647d896bfa469d9868434f4954d16bc84196f01c375d18a82e8ebe3",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
