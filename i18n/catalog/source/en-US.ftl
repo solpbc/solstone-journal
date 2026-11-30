@@ -7749,7 +7749,7 @@ journal.window.backup.copy.key.theft.honesty = anyone with your recovery key can
 
 journal.window.backup.copy.management.destructive.action = turn off and erase backup
 
-journal.window.backup.copy.management.destructive.caption = this erases your encrypted backup for good and stops new backups. your journal stays untouched.
+journal.window.backup.copy.management.destructive.caption = this erases your encrypted backup and stops new backups. your journal stays untouched.
 
 journal.window.backup.copy.management.pause.caption = stops backups, spot-checks, cleanup and media offload until you resume. your backup, keys and history stay as they are.
 
@@ -14006,9 +14006,9 @@ journal.window.stats.backlog.older.audio.count = { $quantity ->
 
 journal.window.stats.backlog.redo.cancel = leave as is
 
-journal.window.stats.backlog.redo.confirm.day = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, summaries, and daily briefing using your chosen model.
+journal.window.stats.backlog.redo.confirm.day = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, summaries, and daily briefing using your chosen model.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, summaries, and daily briefing using your chosen model, which may add charges from your provider.
+journal.window.stats.backlog.redo.confirm.day.own.key = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, summaries, and daily briefing using your chosen model, which may add charges from your provider.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
         [one] { $count } step left
@@ -14369,21 +14369,31 @@ journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attes
 
 journal.window.thinking.confidential.off.body.chatgpt.local.speech = new thinking returns to your ChatGPT account, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
+journal.window.thinking.confidential.off.body.chatgpt.no.speech = new thinking returns to your ChatGPT account. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
 journal.window.thinking.confidential.off.body.chatgpt.pause.speech = new thinking returns to your ChatGPT account, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.endpoint.local.speech = new thinking returns to your custom endpoint, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.endpoint.no.speech = new thinking returns to your custom endpoint. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.endpoint.pause.speech = new thinking returns to your custom endpoint, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.key.local.speech = new thinking returns to your { $provider } key, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
+journal.window.thinking.confidential.off.body.key.no.speech = new thinking returns to your { $provider } key. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
 journal.window.thinking.confidential.off.body.key.pause.speech = new thinking returns to your { $provider } key, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.local.local.speech = new thinking returns to your local model, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
+journal.window.thinking.confidential.off.body.local.no.speech = new thinking returns to your local model. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
 journal.window.thinking.confidential.off.body.local.pause.speech = new thinking returns to your local model, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.pause.local.speech = new thinking pauses until you choose another way to think, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.pause.no.speech = new thinking pauses until you choose another way to think. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.pause.pause.speech = new thinking pauses until you choose a model or turn confidential processing back on, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
@@ -16599,7 +16609,7 @@ journal.window.stats.backlog.reason.sensed = taken in, not yet thought through
 
 journal.window.stats.backlog.reason.unattempted = not looked at yet
 
-journal.window.stats.backlog.redo.confirm = redo the write-ups for this day? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, summaries, and daily briefing using your chosen model.
+journal.window.stats.backlog.redo.confirm = redo the write-ups for this day? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, summaries, and daily briefing using your chosen model.
 
 journal.window.stats.backlog.repair.fallback = a processing step keeps failing. try again
 

@@ -4762,14 +4762,16 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const fallback = state.providers?.confidential_fallback || {};
     const provider = fallback.prior_provider || null;
     const localSpeech = fallback.local_speech_available !== false;
+    const audioWasConfidential = confidentialAudioSetting(state.providers?.active_lane);
+    const speechSuffix = !audioWasConfidential
+      ? 'no.speech'
+      : (localSpeech ? 'local.speech' : 'pause.speech');
     const shortName = providerShortName(provider);
     if (provider === 'anthropic' || provider === 'openai' || provider === 'google') {
       return {
         provider,
         body: window.JournalI18n.render(
-          localSpeech
-            ? 'journal.window.thinking.confidential.off.body.key.local.speech'
-            : 'journal.window.thinking.confidential.off.body.key.pause.speech',
+          `journal.window.thinking.confidential.off.body.key.${speechSuffix}`,
           [['provider', shortName]],
         ),
         confirmLabel: window.JournalI18n.render(
@@ -4785,11 +4787,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (provider === 'chatgpt') {
       return {
         provider,
-        body: window.JournalI18n.render(
-          localSpeech
-            ? 'journal.window.thinking.confidential.off.body.chatgpt.local.speech'
-            : 'journal.window.thinking.confidential.off.body.chatgpt.pause.speech',
-        ),
+        body: window.JournalI18n.render(`journal.window.thinking.confidential.off.body.chatgpt.${speechSuffix}`),
         confirmLabel: window.JournalI18n.render(
           'journal.window.thinking.confidential.off.confirm.action.provider',
           [['provider', 'ChatGPT']],
@@ -4801,33 +4799,21 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       if (fallback.prior_local_endpoint_set) {
         return {
           provider,
-          body: window.JournalI18n.render(
-            localSpeech
-              ? 'journal.window.thinking.confidential.off.body.endpoint.local.speech'
-              : 'journal.window.thinking.confidential.off.body.endpoint.pause.speech',
-          ),
+          body: window.JournalI18n.render(`journal.window.thinking.confidential.off.body.endpoint.${speechSuffix}`),
           confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.endpoint'),
           receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.endpoint'),
         };
       }
       return {
         provider,
-        body: window.JournalI18n.render(
-          localSpeech
-            ? 'journal.window.thinking.confidential.off.body.local.local.speech'
-            : 'journal.window.thinking.confidential.off.body.local.pause.speech',
-        ),
+        body: window.JournalI18n.render(`journal.window.thinking.confidential.off.body.local.${speechSuffix}`),
         confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.local'),
         receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.local'),
       };
     }
     return {
       provider: null,
-      body: window.JournalI18n.render(
-        localSpeech
-          ? 'journal.window.thinking.confidential.off.body.pause.local.speech'
-          : 'journal.window.thinking.confidential.off.body.pause.pause.speech',
-      ),
+      body: window.JournalI18n.render(`journal.window.thinking.confidential.off.body.pause.${speechSuffix}`),
       confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.pause'),
       receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.pause'),
     };

@@ -1,0 +1,16 @@
+{
+  "description": "Confidential processing turn-off confirmation body when prior active lane is the bundled local model and confidential audio is already off.",
+  "context": "Journal window. Confidential processing turn-off confirmation body when prior active lane is the bundled local model and confidential audio is already off.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "83e606cc551e87547160ea1bb9a980cacf70a43c5f17d9501d8f28a5f5c8b2d8",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

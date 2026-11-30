@@ -1,0 +1,16 @@
+{
+  "description": "Confidential processing turn-off confirmation body when there is no prior thinking lane and confidential audio is already off.",
+  "context": "Journal window. Confidential processing turn-off confirmation body when there is no prior thinking lane and confidential audio is already off.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0f9bedb5f6eac2020235af30fa64fae23de413152e18543282d1181eff09fb2d",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Confidential processing turn-off confirmation body when prior active lane is ChatGPT and confidential audio is already off.",
+  "context": "Journal window. Confidential processing turn-off confirmation body when prior active lane is ChatGPT and confidential audio is already off.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "52c4df84a129836948fdfe010349b74a19b761423b248b963545ee2f8fb5bbd1",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
