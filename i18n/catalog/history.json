@@ -170367,6 +170367,42 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.email.gmail.sign.in",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e2e696e",
+      "namespace": "journal.window.sources.email.gmail.sign",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.email.gmail.stopped",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f70706564",
+      "namespace": "journal.window.sources.email.gmail",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.email.gmail.unavailable",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e756e617661696c61626c65",
+      "namespace": "journal.window.sources.email.gmail",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.email.imap.attention.password.alert",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e616c657274",
       "namespace": "journal.window.sources.email.imap.attention.password",

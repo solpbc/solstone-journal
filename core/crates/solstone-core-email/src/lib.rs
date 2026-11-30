@@ -18,6 +18,7 @@ pub mod discovery;
 pub mod error;
 pub mod extract;
 pub mod folders;
+pub mod gmail;
 pub mod headers;
 pub mod html;
 pub mod imap;

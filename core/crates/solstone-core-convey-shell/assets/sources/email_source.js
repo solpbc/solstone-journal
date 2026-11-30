@@ -15,6 +15,7 @@
   const OAUTH_STATUS_API = '/app/sources/api/email/oauth/status/';
   const OAUTH_FINISH_API = '/app/sources/api/email/oauth/finish/';
   const OAUTH_CANCEL_API = '/app/sources/api/email/oauth/cancel';
+  const GMAIL_START_API = '/app/sources/api/email/gmail/start';
   const CHOICE_PREVIEW_API = '/app/sources/api/email/choice-preview';
   const CONNECT_API = '/app/sources/api/email/connect';
   const SCAN_RESUME_API = '/app/sources/api/email/scan/resume';
@@ -190,6 +191,14 @@
     return Boolean(snap && String(snap.auth_mode || '').toLowerCase() === 'oauth');
   }
 
+  function isGmailApiStatus(snap) {
+    return Boolean(snap && String(snap.auth_mode || '').toLowerCase() === 'gmail_api');
+  }
+
+  function gmailSignInOffered(snap) {
+    return Boolean(snap && snap.gmail_sign_in_offered === true);
+  }
+
   function oauthProviderDisplayName(providerId, host) {
     switch (String(providerId || '').toLowerCase()) {
       case 'fastmail': return 'Fastmail';
@@ -301,6 +310,8 @@
         return imapMode
           ? t('journal.window.sources.email.error.imap.unreachable')
           : t('journal.window.sources.email.error.unreachable');
+      case 'gmail_sign_in_stopped':
+        return t('journal.window.sources.email.gmail.stopped');
       case 'invalid_input':
         return t('journal.window.sources.email.error.invalid.input');
       case 'busy':
@@ -726,6 +737,24 @@
       }
       state.oauthError = mapOAuthErrorCode(code);
       paint();
+    }
+
+    async function startGmailSignIn() {
+      state.busy = true;
+      state.errorMsg = '';
+      paint();
+      const res = await apiRequest(GMAIL_START_API, 'POST', {});
+      state.busy = false;
+      if (ended()) return;
+      if (!res || !res.ok) {
+        const code = res && res.body && typeof res.body.code === 'string' ? res.body.code : '';
+        state.errorMsg = code === 'gmail_sign_in_unavailable'
+          ? t('journal.window.sources.email.gmail.unavailable')
+          : mapErrorCode(code || 'invalid_input', false);
+        paint();
+        return;
+      }
+      await fetchStatus(false);
     }
 
     async function startEmailOAuth(target) {
@@ -1896,6 +1925,15 @@
       trust.appendChild(trustFold);
       body.appendChild(trust);
 
+      if (!imapMode && gmailSignInOffered(state.status)) {
+        const gmailBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.gmail.sign.in'), {
+          type: 'button',
+          'data-email-action': 'gmail-sign-in',
+        });
+        gmailBtn.addEventListener('click', startGmailSignIn);
+        body.appendChild(gmailBtn);
+      }
+
       if (!imapMode) {
         // 3-step Google app password guide
         const guide = frame.el(doc, 'section', 'ss-guide-box');
@@ -2571,7 +2609,7 @@
       checkBtn.addEventListener('click', triggerSync);
       actions.appendChild(checkBtn);
 
-      if (!isOAuthStatus(snap)) {
+      if (!isOAuthStatus(snap) && !isGmailApiStatus(snap)) {
         const pwBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.email.steady.action.password'), {
           type: 'button',
           'data-email-action': 'toggle-password',
@@ -2712,6 +2750,42 @@
           });
           actions.appendChild(signInBtn);
         }
+        const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
+          type: 'button',
+          'data-email-action': 'disconnect',
+        });
+        discBtn.addEventListener('click', askDisconnect);
+        actions.appendChild(discBtn);
+        body.appendChild(actions);
+        return;
+      }
+
+      if (reason === 'gmail_sign_in_stopped') {
+        body.appendChild(frame.renderNotice(doc, {
+          tone: 'err',
+          text: t('journal.window.sources.email.gmail.stopped'),
+        }));
+        body.appendChild(renderPasswordBox({
+          id: 'email-new-password',
+          label: t('journal.window.sources.email.attention.password.field'),
+          placeholder: t('journal.window.sources.email.connect.placeholder.password'),
+          value: state.newPasswordInput,
+          shown: state.showNewPassword,
+          showGoogleLink: true,
+          onInput: (v) => { state.newPasswordInput = v; },
+          onToggle: () => { state.showNewPassword = !state.showNewPassword; paint(); },
+        }));
+        if (state.errorMsg) {
+          body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
+        }
+        const actions = frame.el(doc, 'div', 'ss-act-row');
+        const saveBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.attention.password.save'), {
+          type: 'button',
+          'data-email-action': 'save-password',
+        });
+        if (state.busy) { saveBtn.disabled = true; saveBtn.setAttribute('disabled', 'disabled'); }
+        saveBtn.addEventListener('click', submitNewPassword);
+        actions.appendChild(saveBtn);
         const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
           type: 'button',
           'data-email-action': 'disconnect',

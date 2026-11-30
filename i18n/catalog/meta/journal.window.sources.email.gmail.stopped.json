@@ -1,0 +1,16 @@
+{
+  "description": "Notice that Google stopped the sign-in, the mail already in the journal stays, and an app password is available.",
+  "context": "Journal window, email source, only when Google refuses or revokes the sign-in. Not used when the journal itself declines to keep the sign-in.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fa26895cc31efe646409a6c30bdfe679b130cdeea24a9763c1b2429b64f7feb2",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

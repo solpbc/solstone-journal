@@ -3915,3 +3915,437 @@ fn imap_oauthbearer_and_xoauth2_support_sasl_ir_two_step_and_error_dismissal_und
     };
     assert!(matches!(err, EmailError::AuthFailed));
 }
+
+fn parity_plain(headers: &str, body: &str) -> String {
+    format!("{headers}\r\n{body}")
+}
+
+fn parity_reply_raw(text: &str) -> String {
+    format!(
+        "Message-ID: <reply-2@example.com>\r\n\
+         In-Reply-To: <parent-1@example.com>\r\n\
+         References: <parent-1@example.com>\r\n\
+         From: Maya Chen <maya@example.com>\r\n\
+         To: Casey <casey@example.com>\r\n\
+         Date: Wed, 18 Nov 2026 10:16:00 -0700\r\n\
+         Subject: Re: Thursday meeting\r\n\
+         MIME-Version: 1.0\r\n\
+         Content-Type: multipart/mixed; boundary=\"b\"\r\n\
+         \r\n\
+         --b\r\n\
+         Content-Type: text/plain; charset=utf-8\r\n\
+         \r\n\
+         {text}\
+         --b\r\n\
+         Content-Type: application/pdf; name=\"agenda.pdf\"\r\n\
+         Content-Disposition: attachment; filename=\"agenda.pdf\"\r\n\
+         Content-Transfer-Encoding: base64\r\n\
+         \r\n\
+         JVBERi0xLjQK\r\n\
+         --b--\r\n"
+    )
+}
+
+fn parity_reply_structure(text_len: usize) -> String {
+    format!(
+        "((\"TEXT\" \"PLAIN\" (\"CHARSET\" \"UTF-8\") NIL NIL \"7BIT\" {text_len} 5 NIL NIL NIL)(\"APPLICATION\" \"PDF\" (\"NAME\" \"agenda.pdf\") NIL NIL \"BASE64\" 12 NIL (\"ATTACHMENT\" (\"FILENAME\" \"agenda.pdf\")) NIL) \"MIXED\" (\"BOUNDARY\" \"b\") NIL NIL)"
+    )
+}
+
+struct ParityPair {
+    imap: Vec<MockMessage>,
+    api: Vec<crate::gmail::GmailFixture>,
+}
+
+fn parity_mail() -> ParityPair {
+    let parent_body = "Could we meet on Thursday afternoon to review the agenda?\r\n";
+    let reply_body = "Yes, the afternoon works.\r\n\r\nI've attached the revised agenda.\r\n\r\nOn Tue, Nov 17, 2026 at 4:20 PM Casey <casey@example.com> wrote:\r\n> Could we meet on Thursday afternoon to review the agenda?\r\n";
+    let auto_body = "Away until Monday.\r\n";
+    let draft_body = "Still writing this.\r\n";
+    let parent_headers = "Message-ID: <parent-1@example.com>\r\nFrom: Casey <casey@example.com>\r\nTo: Maya Chen <maya@example.com>\r\nDate: Tue, 17 Nov 2026 16:20:00 -0700\r\nSubject: Thursday meeting\r\n";
+    let auto_headers = "Message-ID: <auto-7@example.com>\r\nFrom: Maya Chen <maya@example.com>\r\nTo: Casey <casey@example.com>\r\nDate: Sat, 21 Nov 2026 10:00:00 -0700\r\nSubject: Out of office\r\nAuto-Submitted: auto-replied\r\n";
+    let draft_headers = "Message-ID: <draft-8@example.com>\r\nFrom: Maya Chen <maya@example.com>\r\nTo: Casey <casey@example.com>\r\nDate: Sat, 21 Nov 2026 11:00:00 -0700\r\nSubject: Unfinished note\r\n";
+
+    let spec = [
+        (
+            "1001",
+            "t1",
+            1,
+            vec!["\\Inbox"],
+            vec!["INBOX"],
+            vec!["\\Seen"],
+            "17-Nov-2026 16:20:00 -0700",
+            "2026-11-17T16:20:00-07:00",
+            parent_headers,
+            parent_body,
+            true,
+        ),
+        (
+            "1007",
+            "t7",
+            7,
+            vec!["\\Sent"],
+            vec!["SENT"],
+            vec!["\\Seen"],
+            "21-Nov-2026 10:00:00 -0700",
+            "2026-11-21T10:00:00-07:00",
+            auto_headers,
+            auto_body,
+            true,
+        ),
+        (
+            "1008",
+            "t8",
+            8,
+            vec!["\\Draft"],
+            vec!["DRAFT"],
+            vec!["\\Draft"],
+            "21-Nov-2026 11:00:00 -0700",
+            "2026-11-21T11:00:00-07:00",
+            draft_headers,
+            draft_body,
+            true,
+        ),
+    ];
+
+    let mut imap = Vec::new();
+    let mut api = Vec::new();
+    for (gm, thr, uid, imap_labels, api_labels, flags, internal, instant, headers, body, plain) in
+        spec
+    {
+        let _ = plain;
+        imap.push(MockMessage {
+            uid,
+            gm_msgid: gm.into(),
+            gm_thrid: thr.into(),
+            labels: imap_labels.iter().map(|s| (*s).to_owned()).collect(),
+            flags: flags.iter().map(|s| (*s).to_owned()).collect(),
+            internal_date: internal.into(),
+            bodystructure: plain_bodystructure(body.len()),
+            raw_headers: format!("{headers}\r\n"),
+            parts: vec![(
+                "1".into(),
+                "Content-Type: text/plain; charset=utf-8\r\n".into(),
+                body.into(),
+            )],
+        });
+        api.push(crate::gmail::GmailFixture {
+            hex_id: crate::gmail::msgid_hex(gm).unwrap(),
+            thread_hex: thr.into(),
+            label_ids: api_labels.iter().map(|s| (*s).to_owned()).collect(),
+            internal_ms: instant.parse::<Timestamp>().unwrap().as_millisecond(),
+            raw: parity_plain(headers, body),
+            place: "all",
+        });
+    }
+
+    imap.push(MockMessage {
+        uid: 2,
+        gm_msgid: "1002".into(),
+        gm_thrid: "t1".into(),
+        labels: vec!["\\Sent".into()],
+        flags: vec!["\\Seen".into()],
+        internal_date: "18-Nov-2026 10:16:00 -0700".into(),
+        bodystructure: parity_reply_structure(reply_body.len()),
+        raw_headers: "Message-ID: <reply-2@example.com>\r\nIn-Reply-To: <parent-1@example.com>\r\nReferences: <parent-1@example.com>\r\nFrom: Maya Chen <maya@example.com>\r\nTo: Casey <casey@example.com>\r\nDate: Wed, 18 Nov 2026 10:16:00 -0700\r\nSubject: Re: Thursday meeting\r\n\r\n".into(),
+        parts: vec![(
+            "1".into(),
+            "Content-Type: text/plain; charset=utf-8\r\n".into(),
+            reply_body.into(),
+        )],
+    });
+    api.push(crate::gmail::GmailFixture {
+        hex_id: crate::gmail::msgid_hex("1002").unwrap(),
+        thread_hex: "t1".into(),
+        label_ids: vec!["SENT".into()],
+        internal_ms: "2026-11-18T10:16:00-07:00"
+            .parse::<Timestamp>()
+            .unwrap()
+            .as_millisecond(),
+        raw: parity_reply_raw(reply_body),
+        place: "all",
+    });
+    ParityPair { imap, api }
+}
+
+fn sorted_decisions(root: &std::path::Path) -> Vec<crate::select::Decision> {
+    let mut decisions = store::read_decisions(root).unwrap();
+    decisions.sort_by(|a, b| a.key.cmp(&b.key));
+    decisions
+}
+
+fn names_for(root: &std::path::Path, key: &str) -> Vec<String> {
+    let cache = crate::cache::HeaderCache::open(&store::header_cache_path(root)).unwrap();
+    cache
+        .all()
+        .unwrap()
+        .into_iter()
+        .find(|header| header.key == key)
+        .unwrap()
+        .attachment_names()
+}
+
+fn landed_reply(root: &std::path::Path) -> Value {
+    let landed = store::read_landed(root).unwrap();
+    let rec = landed.iter().find(|row| row.key == "gm:1002").unwrap();
+    let text = std::fs::read_to_string(
+        root.join("chronicle")
+            .join(&rec.segment_rel)
+            .join("conversation_transcript.jsonl"),
+    )
+    .unwrap();
+    serde_json::from_str(text.lines().nth(1).unwrap()).unwrap()
+}
+
+fn scan_imap(root: &std::path::Path, messages: Vec<MockMessage>) {
+    let now = now_ts();
+    let (stream, handle) = mock_server(messages).spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    sync::connect_and_verify(
+        root,
+        "maya@example.com",
+        "abcd 1234 efgh 5678",
+        &mut client,
+        now,
+    )
+    .unwrap();
+    sync::run_header_scan(root, &mut client, now, &denver_tz(), false).unwrap();
+    client.logout().unwrap();
+    let _ = handle.join();
+}
+
+fn scan_api(root: &std::path::Path, fixtures: Vec<crate::gmail::GmailFixture>) {
+    let now = now_ts();
+    let cfg = store::ImapConnectionConfig::gmail_api("maya@example.com").unwrap();
+    let mut source = crate::gmail::open_fixture(root, "maya@example.com", fixtures).unwrap();
+    sync::connect_and_verify_config(root, &cfg, &mut source, now).unwrap();
+    let scan = sync::run_header_scan(root, &mut source, now, &denver_tz(), false).unwrap();
+    let verbs: Vec<&str> = scan.wire.verbs.keys().map(String::as_str).collect();
+    assert!(
+        verbs.iter().all(|verb| matches!(
+            *verb,
+            "GET messages.list" | "GET messages.get" | "GET profile"
+        )),
+        "api scan used {verbs:?}"
+    );
+    source.logout().unwrap();
+}
+
+#[test]
+fn gmail_api_reader_matches_imap_reader_on_synthetic_mail() {
+    let pair = parity_mail();
+    let imap_dir = TempDir::new().unwrap();
+    let api_dir = TempDir::new().unwrap();
+    scan_imap(imap_dir.path(), pair.imap);
+    scan_api(api_dir.path(), pair.api);
+
+    let mut imap_decisions = sorted_decisions(imap_dir.path());
+    let mut api_decisions = sorted_decisions(api_dir.path());
+    assert!(
+        imap_decisions
+            .iter()
+            .all(|d| d.reference.mailbox == "[Gmail]/All Mail")
+    );
+    assert!(
+        api_decisions
+            .iter()
+            .all(|d| d.reference.mailbox == "[Gmail]/All Mail")
+    );
+    // The API reader assigns its own UIDs. The stable id is the Gmail message id.
+    for decision in imap_decisions.iter_mut().chain(&mut api_decisions) {
+        decision.reference.uid = 0;
+        decision.reference.uid_validity = 0;
+    }
+    assert_eq!(imap_decisions, api_decisions, "selection diverged");
+    assert!(
+        imap_decisions
+            .iter()
+            .any(|d| d.key == "gm:1002" && d.outcome == "selected")
+    );
+    assert!(
+        imap_decisions
+            .iter()
+            .any(|d| d.key == "gm:1007" && d.outcome == "left_out")
+    );
+    assert!(
+        imap_decisions
+            .iter()
+            .any(|d| d.key == "gm:1008" && d.outcome == "left_out")
+    );
+    assert_eq!(
+        names_for(imap_dir.path(), "gm:1002"),
+        vec!["agenda.pdf".to_owned()]
+    );
+    assert_eq!(
+        names_for(api_dir.path(), "gm:1002"),
+        vec!["agenda.pdf".to_owned()]
+    );
+
+    let now = now_ts();
+    let zone = denver_tz();
+    for root in [imap_dir.path(), api_dir.path()] {
+        sync::save_choice(
+            root,
+            RangePreset::All,
+            MessageType::ALL.to_vec(),
+            now,
+            &zone,
+        )
+        .unwrap();
+    }
+    let (stream, handle) = mock_server(parity_mail().imap).spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    let imap_sync = sync::run_sync(
+        imap_dir.path(),
+        &mut client,
+        now,
+        &zone,
+        SyncOptions::default(),
+    )
+    .unwrap();
+    client.logout().unwrap();
+    let _ = handle.join();
+    let mut source =
+        crate::gmail::open_fixture(api_dir.path(), "maya@example.com", parity_mail().api).unwrap();
+    let api_sync = sync::run_sync(
+        api_dir.path(),
+        &mut source,
+        now,
+        &zone,
+        SyncOptions::default(),
+    )
+    .unwrap();
+    assert_eq!(imap_sync.landed_messages, 1);
+    assert_eq!(api_sync.landed_messages, 1);
+    let imap_row = landed_reply(imap_dir.path());
+    let api_row = landed_reply(api_dir.path());
+    assert_eq!(imap_row["text"], api_row["text"]);
+    assert_eq!(imap_row["attachments"], api_row["attachments"]);
+    assert_eq!(api_row["attachments"][0]["name"], "agenda.pdf");
+    assert!(
+        api_row["text"]
+            .as_str()
+            .unwrap()
+            .contains("Yes, the afternoon works.")
+    );
+}
+
+#[test]
+fn switching_password_to_gmail_sign_in_keeps_choice_and_does_not_duplicate() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let now = now_ts();
+    let zone = denver_tz();
+    scan_imap(root, parity_mail().imap);
+    sync::save_choice(
+        root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        now,
+        &zone,
+    )
+    .unwrap();
+    let choice_path = root.join("config/email/choice.json");
+    let choice_before = std::fs::read(&choice_path).unwrap();
+    let (stream, handle) = mock_server(parity_mail().imap).spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    sync::run_sync(root, &mut client, now, &zone, SyncOptions::default()).unwrap();
+    client.logout().unwrap();
+    let _ = handle.join();
+    let landed_before = store::read_landed(root).unwrap().len();
+
+    let cfg = store::ImapConnectionConfig::gmail_api("maya@example.com").unwrap();
+    let mut source =
+        crate::gmail::open_fixture(root, "maya@example.com", parity_mail().api).unwrap();
+    sync::connect_and_verify_config(root, &cfg, &mut source, now).unwrap();
+    assert_eq!(std::fs::read(&choice_path).unwrap(), choice_before);
+    let creds = store::read_credentials(root).unwrap().unwrap();
+    assert!(creds.auth_mode.is_gmail_api());
+    assert!(creds.app_password.is_empty());
+
+    let again = sync::run_sync(root, &mut source, now, &zone, SyncOptions::default()).unwrap();
+    assert_eq!(store::read_landed(root).unwrap().len(), landed_before);
+    assert_eq!(again.landed_messages, 0);
+    assert!(again.skipped_already_landed >= 1);
+    assert_eq!(std::fs::read(&choice_path).unwrap(), choice_before);
+}
+
+#[test]
+fn gmail_api_verify_matches_imap_on_live_trash_spam_and_gone() {
+    use crate::imap::{RemoteMessageStatus, TrackedMessage};
+    use crate::model::Location;
+
+    let live = simple_mock_msg(1, "2001", &["\\Sent"], &["\\Seen"]);
+    let trashed = simple_mock_msg(3, "2003", &["\\Sent", "\\Trash"], &["\\Seen"]);
+    let trash_only = simple_mock_msg(50, "2005", &["\\Trash"], &["\\Seen"]);
+    let spam_only = simple_mock_msg(60, "2006", &["\\Junk"], &["\\Seen"]);
+    let (stream, handle) =
+        mock_server_with_folders(vec![live, trashed], vec![trash_only], vec![spam_only]).spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    let mailboxes = client.list_mailboxes().unwrap();
+    let mb = &mailboxes[0];
+    let mut tracked_imap = ["2001", "2003", "2005", "2006", "2008"]
+        .into_iter()
+        .enumerate()
+        .map(|(index, id)| TrackedMessage {
+            key: format!("gm:{id}"),
+            locations: vec![Location {
+                mailbox: mb.name.clone(),
+                uid_validity: mb.uid_validity,
+                uid: u32::try_from(index).unwrap() + 1,
+            }],
+            gm_msgid: Some(id.to_owned()),
+            email_id: None,
+            message_id: None,
+        })
+        .collect::<Vec<_>>();
+    // Trash-only, spam-only, and the absent id are not at those All Mail uids.
+    tracked_imap[2].locations[0].uid = 0;
+    tracked_imap[3].locations[0].uid = 0;
+    tracked_imap[4].locations[0].uid = 0;
+    let imap_status = client
+        .verify_live_messages(&mailboxes, &tracked_imap, false)
+        .unwrap();
+    client.logout().unwrap();
+    let _ = handle.join();
+
+    let fixture = |id: &str, labels: &[&str], place: &'static str| crate::gmail::GmailFixture {
+        hex_id: crate::gmail::msgid_hex(id).unwrap(),
+        thread_hex: "aa".into(),
+        label_ids: labels.iter().map(|s| (*s).to_owned()).collect(),
+        internal_ms: 1,
+        raw: "Subject: n\r\n\r\nbody\r\n".into(),
+        place,
+    };
+    let dir = TempDir::new().unwrap();
+    let mut source = crate::gmail::open_fixture(
+        dir.path(),
+        "maya@example.com",
+        vec![
+            fixture("2001", &["SENT"], "all"),
+            fixture("2003", &["SENT", "TRASH"], "all"),
+            fixture("2005", &["TRASH"], "trash"),
+            fixture("2006", &["SPAM"], "spam"),
+        ],
+    )
+    .unwrap();
+    let tracked_api = ["2001", "2003", "2005", "2006", "2008"]
+        .into_iter()
+        .map(|id| TrackedMessage {
+            key: format!("gm:{id}"),
+            locations: Vec::new(),
+            gm_msgid: Some(id.to_owned()),
+            email_id: None,
+            message_id: None,
+        })
+        .collect::<Vec<_>>();
+    let api_status = source
+        .verify_live_messages(&[], &tracked_api, false)
+        .unwrap();
+    assert_eq!(imap_status.get("gm:2001"), Some(&RemoteMessageStatus::Live));
+    assert_eq!(api_status, imap_status);
+}

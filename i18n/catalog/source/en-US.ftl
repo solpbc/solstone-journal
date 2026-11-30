@@ -25331,6 +25331,12 @@ journal.window.sources.email.title = email
 
 journal.window.sources.email.provider.gmail = Gmail
 
+journal.window.sources.email.gmail.sign.in = sign in with Google
+
+journal.window.sources.email.gmail.stopped = Google stopped this sign-in. your mail stays in your journal. you can connect with an app password.
+
+journal.window.sources.email.gmail.unavailable = this journal isn't keeping a Google sign-in.
+
 journal.window.sources.email.provider.auth.kind = app password
 
 journal.window.sources.email.row.ready = connect a mailbox to bring in messages you sent.
