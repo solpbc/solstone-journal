@@ -504,6 +504,26 @@ pub fn revoke_refresh_token(
     client_id: &str,
     client_secret: Option<&str>,
 ) -> bool {
+    revoke_refresh_token_with_dpop(
+        http,
+        revocation_endpoint,
+        refresh_token,
+        client_id,
+        client_secret,
+        None,
+    )
+}
+
+/// Lock-free RFC 7009 token revocation (up to 2 attempts on 5xx / transport error),
+/// attaching a DPoP proof (with single `use_dpop_nonce` retry) when `dpop` is supplied.
+pub fn revoke_refresh_token_with_dpop(
+    http: &dyn OAuthHttpClient,
+    revocation_endpoint: &str,
+    refresh_token: &str,
+    client_id: &str,
+    client_secret: Option<&str>,
+    dpop: Option<(&DpopKeyPair, Option<&str>)>,
+) -> bool {
     if validate_https_url(revocation_endpoint).is_err() {
         return false;
     }
@@ -515,15 +535,45 @@ pub fn revoke_refresh_token(
         form.insert("client_secret".to_owned(), secret.to_owned());
     }
     let body = encode_form(&form).into_bytes();
+    let content_headers = [(
+        "Content-Type".to_owned(),
+        "application/x-www-form-urlencoded".to_owned(),
+    )];
+    let mut current_nonce = dpop.and_then(|(_, nonce)| nonce).map(ToOwned::to_owned);
 
     for attempt in 0..2 {
-        let req = HttpRequest::post(
-            revocation_endpoint,
-            "application/x-www-form-urlencoded",
-            body.clone(),
-        )
-        .with_timeout(REVOKE_TIMEOUT);
-        match http.send(&req) {
+        let outcome = if let Some((dpop_key, _)) = dpop {
+            match send_with_dpop_nonce_retry(
+                http,
+                dpop_key,
+                current_nonce.as_deref(),
+                HttpMethod::Post,
+                revocation_endpoint,
+                &content_headers,
+                Some(body.clone()),
+                None,
+                now_unix_secs(),
+                REVOKE_TIMEOUT,
+            ) {
+                Ok((resp, latest_nonce)) => {
+                    if let Some(fresh) = latest_nonce {
+                        current_nonce = Some(fresh);
+                    }
+                    Ok(resp)
+                }
+                Err(DpopRequestError::Fetch(err)) => Err(err),
+                Err(DpopRequestError::Dpop(_) | DpopRequestError::Random) => return false,
+            }
+        } else {
+            let req = HttpRequest::post(
+                revocation_endpoint,
+                "application/x-www-form-urlencoded",
+                body.clone(),
+            )
+            .with_timeout(REVOKE_TIMEOUT);
+            http.send(&req)
+        };
+        match outcome {
             Ok(HttpResponse { status, .. }) if (200..=299).contains(&status) => return true,
             Ok(HttpResponse { status, .. }) if (500..=599).contains(&status) && attempt == 0 => {
                 continue;
@@ -732,6 +782,18 @@ impl OAuthCredentialManager {
                         doc.registration
                             .as_ref()
                             .map(|r| (r.client_id.clone(), r.client_secret.clone())),
+                    )
+                    .map(
+                        |((revocation_endpoint, refresh_token), (client_id, client_secret))| {
+                            (
+                                revocation_endpoint,
+                                refresh_token,
+                                client_id,
+                                client_secret,
+                                doc.dpop_key_pkcs8_b64.clone(),
+                                doc.dpop_nonce.clone(),
+                            )
+                        },
                     );
                 (doc, target)
             }
@@ -755,15 +817,29 @@ impl OAuthCredentialManager {
         // Release the file lock before making any network call.
         drop(_lock);
 
-        if let Some(((revocation_endpoint, refresh_token), (client_id, client_secret))) =
-            revoke_target
+        if let Some((
+            revocation_endpoint,
+            refresh_token,
+            client_id,
+            client_secret,
+            dpop_key_pkcs8_b64,
+            dpop_nonce,
+        )) = revoke_target
         {
-            let revoked = revoke_refresh_token(
+            let dpop_key = match dpop_key_pkcs8_b64.as_deref() {
+                Some(b64) => match DpopKeyPair::from_pkcs8_b64(b64) {
+                    Ok(key) => Some(key),
+                    Err(_) => return Ok(SignOutResult { revoked: false }),
+                },
+                None => None,
+            };
+            let revoked = revoke_refresh_token_with_dpop(
                 self.http.as_ref(),
                 &revocation_endpoint,
                 &refresh_token,
                 &client_id,
                 client_secret.as_deref(),
+                dpop_key.as_ref().map(|key| (key, dpop_nonce.as_deref())),
             );
             Ok(SignOutResult { revoked })
         } else {
@@ -1167,5 +1243,152 @@ mod tests {
                 other => panic!("expected Present, got {other:?}"),
             }
         });
+    }
+
+    #[test]
+    fn sign_out_with_dpop_key_sends_dpop_proof_and_retries_nonce_challenge() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path().to_path_buf();
+        let service = ServiceId::new("atproto-experiences").unwrap();
+        let dpop_key = DpopKeyPair::generate().unwrap();
+        let mut doc = seed_doc(&service, 5000);
+        doc.revocation_endpoint = Some("https://pds.example.test/oauth/revoke".to_owned());
+        doc.dpop_key_pkcs8_b64 = Some(dpop_key.to_pkcs8_b64());
+        doc.dpop_nonce = Some("stale-nonce-1".to_owned());
+        save_credential_file(&journal, &service, &doc).unwrap();
+
+        struct CapturingDpopHttp {
+            journal: PathBuf,
+            service: ServiceId,
+            responses: Mutex<VecDeque<HttpResponse>>,
+            seen: Mutex<Vec<HttpRequest>>,
+        }
+        impl OAuthHttpClient for CapturingDpopHttp {
+            fn send(&self, request: &HttpRequest) -> Result<HttpResponse, SsrfFetchError> {
+                let lock = acquire_credential_lock(
+                    &self.journal,
+                    &self.service,
+                    Duration::from_millis(50),
+                );
+                assert!(
+                    lock.is_ok(),
+                    "credential flock must be released before calling revocation endpoint"
+                );
+                self.seen.lock().unwrap().push(request.clone());
+                Ok(self
+                    .responses
+                    .lock()
+                    .unwrap()
+                    .pop_front()
+                    .expect("scripted response"))
+            }
+        }
+
+        let http = Arc::new(CapturingDpopHttp {
+            journal: journal.clone(),
+            service: service.clone(),
+            responses: Mutex::new(VecDeque::from(vec![
+                HttpResponse {
+                    status: 400,
+                    headers: vec![("dpop-nonce".to_owned(), "fresh-nonce-2".to_owned())],
+                    body: br#"{"error":"use_dpop_nonce"}"#.to_vec(),
+                },
+                HttpResponse {
+                    status: 200,
+                    headers: Vec::new(),
+                    body: b"{}".to_vec(),
+                },
+            ])),
+            seen: Mutex::new(Vec::new()),
+        });
+        let manager = OAuthCredentialManager::new(journal.clone(), service.clone(), http.clone());
+
+        let out = with_test_now_secs(1_760_000_000, || {
+            manager.sign_out(true).expect("sign out succeeds")
+        });
+        assert!(out.revoked);
+
+        let seen = http.seen.lock().unwrap();
+        assert_eq!(seen.len(), 2, "must retry once after use_dpop_nonce");
+        for (idx, expected_nonce) in [(0, "stale-nonce-1"), (1, "fresh-nonce-2")] {
+            let req = &seen[idx];
+            assert_eq!(req.url, "https://pds.example.test/oauth/revoke");
+            let body = std::str::from_utf8(req.body.as_deref().unwrap_or_default()).unwrap();
+            assert!(body.contains("token=old-refresh"));
+            assert!(body.contains("token_type_hint=refresh_token"));
+            assert!(body.contains("client_id=plaud-client-1"));
+
+            let proof = req
+                .headers
+                .iter()
+                .find(|(k, _)| k.eq_ignore_ascii_case("dpop"))
+                .map(|(_, v)| v.as_str())
+                .expect("DPoP header must be present on revocation request");
+            let parts: Vec<&str> = proof.split('.').collect();
+            assert_eq!(parts.len(), 3);
+            let header: Value =
+                serde_json::from_slice(&crate::atproto::base64_url_decode(parts[0]).unwrap())
+                    .unwrap();
+            assert_eq!(header["typ"], "dpop+jwt");
+            assert_eq!(header["alg"], "ES256");
+            assert_eq!(header["jwk"], dpop_key.public_jwk());
+
+            let claims: Value =
+                serde_json::from_slice(&crate::atproto::base64_url_decode(parts[1]).unwrap())
+                    .unwrap();
+            assert_eq!(claims["htm"], "POST");
+            assert_eq!(claims["htu"], "https://pds.example.test/oauth/revoke");
+            assert_eq!(claims["nonce"], expected_nonce);
+            assert!(
+                claims.get("ath").is_none(),
+                "revocation DPoP proof must not carry an access-token ath claim"
+            );
+        }
+
+        match load_credential_file(&journal, &service) {
+            LoadResult::Present(loaded) => {
+                assert!(loaded.tokens.is_none());
+                assert!(loaded.registration.is_none());
+                assert!(loaded.dpop_key_pkcs8_b64.is_none());
+                assert!(loaded.dpop_nonce.is_none());
+                assert_eq!(loaded.epoch, 2);
+            }
+            other => panic!("expected Present, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn sign_out_with_corrupt_dpop_key_clears_local_state_and_reports_unrevoked() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path().to_path_buf();
+        let service = ServiceId::new("atproto-experiences").unwrap();
+        let mut doc = seed_doc(&service, 5000);
+        doc.revocation_endpoint = Some("https://pds.example.test/oauth/revoke".to_owned());
+        doc.dpop_key_pkcs8_b64 = Some("not-a-valid-pkcs8-key".to_owned());
+        save_credential_file(&journal, &service, &doc).unwrap();
+
+        struct MustNotCallHttp;
+        impl OAuthHttpClient for MustNotCallHttp {
+            fn send(&self, _request: &HttpRequest) -> Result<HttpResponse, SsrfFetchError> {
+                panic!("must not fall back to unauthenticated revocation when DPoP key is corrupt");
+            }
+        }
+
+        let manager = OAuthCredentialManager::new(
+            journal.clone(),
+            service.clone(),
+            Arc::new(MustNotCallHttp),
+        );
+        let out = manager.sign_out(true).expect("sign out succeeds");
+        assert!(!out.revoked);
+
+        match load_credential_file(&journal, &service) {
+            LoadResult::Present(loaded) => {
+                assert!(loaded.tokens.is_none());
+                assert!(loaded.dpop_key_pkcs8_b64.is_none());
+                assert_eq!(loaded.epoch, 2);
+            }
+            other => panic!("expected Present, got {other:?}"),
+        }
     }
 }
