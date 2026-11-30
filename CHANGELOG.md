@@ -28,6 +28,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when a recording picks up a television or radio playing nearby, your journal is now less likely to write the show's dialogue up as a conversation you had.
+
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
 
 - when an agent requests a transcript summary, the activity trail in agents now records that it asked for a summary instead of a default page limit.
