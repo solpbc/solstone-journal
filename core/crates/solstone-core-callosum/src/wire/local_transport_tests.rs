@@ -103,6 +103,46 @@ async fn local_transport_preserves_real_echo_reference_and_successor_custody() {
 }
 
 #[tokio::test(flavor = "current_thread")]
+async fn a_message_sent_just_before_hanging_up_reaches_subscribers() {
+    use std::io::Write;
+
+    let fixture = Fixture::new();
+    let server = fixture.server(Arc::new(ServerTestHooks::default())).await;
+    let mut subscriber = CallosumSocketConnection::new(&fixture.path, Map::new());
+    subscriber.start();
+    clients(&server, 1).await;
+    const PEERS: usize = 20;
+    for peer in 0..PEERS {
+        let mut stream = UnixEndpoint::new(&fixture.path)
+            .connect_local()
+            .unwrap()
+            .unwrap();
+        clients(&server, 2).await;
+        let line = serde_json::to_string(&envelope(&format!("departing-{peer}"))).unwrap();
+        // Send, hang up and have a broadcast queued for the departed peer, all
+        // before the server runs again, so its write to the peer can fail
+        // before the peer's message is read.
+        stream.write_all(format!("{line}\n").as_bytes()).unwrap();
+        drop(stream);
+        assert!(server.broadcast(envelope("crossing")));
+        clients(&server, 1).await;
+    }
+    let mut delivered = std::collections::BTreeSet::new();
+    timeout(Duration::from_secs(5), async {
+        while delivered.len() < PEERS {
+            let message = subscriber.next_message().await.unwrap();
+            if let Some(peer) = message.event.strip_prefix("departing-") {
+                delivered.insert(peer.to_owned());
+            }
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("delivered only {} of {PEERS}", delivered.len()));
+    subscriber.stop().await;
+    server.stop().await;
+}
+
+#[tokio::test(flavor = "current_thread")]
 async fn local_transport_joins_held_write_after_cancelled_stop_waiter() {
     let fixture = Fixture::new();
     let hooks = Arc::new(ServerTestHooks::default());

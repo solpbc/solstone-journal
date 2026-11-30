@@ -815,6 +815,9 @@ async fn run_client(
                         Err(_) => Some(ClientStall::WriteTimedOut),
                     };
                     if let Some(stall) = stall {
+                        if stall == ClientStall::WriteFailed {
+                            route_after_hang_up(&inner, id, &mut reader, &mut accum).await;
+                        }
                         evict_client(&inner, id, stall);
                         break;
                     }
@@ -824,6 +827,27 @@ async fn run_client(
         }
     }
     remove_client(&inner, id);
+}
+
+/// A peer that wrote and then hung up can leave frames unread when a
+/// broadcast to it is written first and fails. Its writes reached this side
+/// before it closed, so read them through to the end and route them before
+/// the client goes. The bound covers a peer that stopped reading but not
+/// writing.
+async fn route_after_hang_up(
+    inner: &Arc<ServerInner>,
+    id: u64,
+    reader: &mut tokio::io::BufReader<ServerReadHalf>,
+    accum: &mut crate::local_inference::FrameAccum,
+) {
+    let _ = timeout(SERVER_SEND_TIMEOUT, async {
+        while let Ok(frame) = read_frame(reader, accum).await {
+            if !route_client_frame(inner, id, frame) {
+                break;
+            }
+        }
+    })
+    .await;
 }
 
 pub(crate) fn route_client_frame(inner: &Arc<ServerInner>, id: u64, frame: ReadFrame) -> bool {
@@ -1112,8 +1136,7 @@ enum ClientStall {
     QueueFull,
     /// One write took longer than `SERVER_SEND_TIMEOUT`.
     WriteTimedOut,
-    /// A write returned an error: usually the peer hung up rather than
-    /// stalled, though the line keeps the one prefix every eviction logs.
+    /// A write returned an error: the peer hung up rather than stalled.
     WriteFailed,
 }
 
@@ -1154,8 +1177,12 @@ fn evict_client(inner: &ServerInner, id: u64, stall: ClientStall) {
 
 fn eviction_line(id: u64, peer_pid: Option<u32>, stall: ClientStall, count: u64) -> String {
     let peer_pid = peer_pid.map_or_else(|| "unknown".to_owned(), |pid| pid.to_string());
+    let action = match stall {
+        ClientStall::WriteFailed => "dropping client that hung up",
+        ClientStall::QueueFull | ClientStall::WriteTimedOut => "evicting stalled client",
+    };
     format!(
-        "callosum wire: evicting stalled client; client={id}, peer_pid={peer_pid}, reason={}, count={count}",
+        "callosum wire: {action}; client={id}, peer_pid={peer_pid}, reason={}, count={count}",
         stall.as_str()
     )
 }
@@ -1244,8 +1271,9 @@ mod eviction_line_tests {
             eviction_line(3, None, ClientStall::QueueFull, 4),
             "callosum wire: evicting stalled client; client=3, peer_pid=unknown, reason=outbound-queue-full, count=4"
         );
-        assert!(
-            eviction_line(1, None, ClientStall::WriteFailed, 2).contains("reason=write-failed")
+        assert_eq!(
+            eviction_line(1, None, ClientStall::WriteFailed, 2),
+            "callosum wire: dropping client that hung up; client=1, peer_pid=unknown, reason=write-failed, count=2"
         );
     }
 }
