@@ -18,6 +18,7 @@ use std::fs;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 
+use jiff::Timestamp;
 use serde_json::Value;
 
 use crate::attachment_sync;
@@ -26,7 +27,29 @@ use crate::error::Result;
 use crate::imap::{ImapSource, MailboxInfo, RemoteMessageStatus, TrackedMessage};
 use crate::model::Location;
 use crate::select::{Decision, ParentOutcome};
-use crate::store::{self, LandedRecord, ParentLinkRecord};
+use crate::store::{self, DeletionGuardState, LandedRecord, ParentLinkRecord, VanishedFolderState};
+
+/// Minimum elapsed time between two `PermanentlyDeleted` sightings before a
+/// non-Trash disappearance is confirmed and removed.
+///
+/// Scheduled email sync runs hourly at the top of the hour (`every: "hourly"`).
+/// 55 minutes rejects back-to-back manual syncs or retries during the same
+/// transient fault while allowing consecutive hourly ticks (whose dispatch time
+/// can jitter by a few seconds or minutes around the hour mark) to confirm on
+/// the next sync.
+pub const PERMANENT_DELETE_CONFIRM_MIN_AGE_MS: i64 = 55 * 60 * 1000;
+
+/// Minimum confirming syncs a folder must stay empty or unlisted with
+/// unchanged `UIDVALIDITY` before treating its missing messages as deleted.
+pub const VANISHED_FOLDER_CONFIRM_MIN_SYNCS: u32 = 3;
+
+/// Minimum elapsed span across those confirming syncs (24 hours).
+pub const VANISHED_FOLDER_CONFIRM_MIN_SPAN_MS: i64 = 24 * 60 * 60 * 1000;
+
+/// Consecutive complete listings a cached folder must be absent from before
+/// the header cache forgets it so renamed folders' messages are judged where
+/// they now live.
+pub const MISSING_FOLDER_FORGET_LISTINGS: u32 = 3;
 
 /// One whole `import.email` segment whose every live exchange was deleted in the mailbox.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -169,8 +192,10 @@ pub(crate) fn reconcile_mailbox_deletions(
     root: &Path,
     source: &mut dyn ImapSource,
     mailboxes: &[MailboxInfo],
+    uid_validity_changed: &BTreeSet<String>,
     account: &str,
     folder_cap_active: bool,
+    now: Timestamp,
     decisions: &mut Vec<Decision>,
     landed: &mut Vec<LandedRecord>,
     on_delete: DeletionReconcileHook<'_>,
@@ -231,11 +256,18 @@ pub(crate) fn reconcile_mailbox_deletions(
             .or_else(|| dec.and_then(|d| d.reference.message_id.clone()));
         let locations: Vec<Location> = match &cached {
             Some(h) => h.all_locations().cloned().collect(),
-            None => vec![Location {
-                mailbox: fallback_mailbox.clone(),
-                uid_validity: 0,
-                uid: 0,
-            }],
+            None => match dec.filter(|d| !d.reference.mailbox.is_empty()) {
+                Some(d) => vec![Location {
+                    mailbox: d.reference.mailbox.clone(),
+                    uid_validity: d.reference.uid_validity,
+                    uid: d.reference.uid,
+                }],
+                None => vec![Location {
+                    mailbox: fallback_mailbox.clone(),
+                    uid_validity: 0,
+                    uid: 0,
+                }],
+            },
         };
         tracked_by_key.insert(
             rec.key.clone(),
@@ -300,20 +332,50 @@ pub(crate) fn reconcile_mailbox_deletions(
     }
 
     let statuses = source.verify_live_messages(mailboxes, &tracked, folder_cap_active)?;
-    let mut deleted_keys: HashSet<String> = statuses
-        .iter()
-        .filter(|(_, status)| status.is_deleted())
-        .map(|(k, _)| k.clone())
-        .collect();
-    let held_back = hold_back_vanished_folders(&tracked, mailboxes, &statuses, &mut deleted_keys);
-    if held_back.messages > 0 {
+    let mut persisted_guard = store::read_deletion_guard(root)?;
+    let mut guard = if !persisted_guard.account.is_empty()
+        && !persisted_guard.account.eq_ignore_ascii_case(account)
+    {
+        DeletionGuardState::for_account(account)
+    } else {
+        let mut g = persisted_guard.clone();
+        g.account = account.to_owned();
+        g
+    };
+
+    let guard_decision = evaluate_deletion_guards(
+        &tracked,
+        mailboxes,
+        &statuses,
+        uid_validity_changed,
+        now.as_millisecond(),
+        &mut guard,
+    );
+    if guard_decision.held_vanished_messages > 0 {
         log::warn!(
             "email sync: keeping {} message(s) from {} folder(s) that answer empty, are no longer \
              listed, or lost every held message at once; removing none of them this sync",
-            held_back.messages,
-            held_back.folders
+            guard_decision.held_vanished_messages,
+            guard_decision.held_vanished_folders
         );
     }
+    if guard_decision.held_pending_messages > 0 {
+        log::info!(
+            "email sync: waiting to confirm {} permanently deleted message(s) on a later sync",
+            guard_decision.held_pending_messages
+        );
+    }
+    if guard_decision.released_vanished_folders > 0 {
+        log::info!(
+            "email sync: {} folder(s) stayed empty or unlisted across {} syncs over 24 hours; \
+             reconciling their missing messages",
+            guard_decision.released_vanished_folders,
+            VANISHED_FOLDER_CONFIRM_MIN_SYNCS
+        );
+    }
+    save_guard_if_changed(root, &guard, &mut persisted_guard)?;
+
+    let deleted_keys = guard_decision.confirmed_deleted;
     if deleted_keys.is_empty() {
         return Ok(ReconcileOutcome::default());
     }
@@ -618,6 +680,41 @@ pub(crate) fn reconcile_mailbox_deletions(
         state.scan_eligible_sent = eligible_sent;
         state.scan_checked = cache.count().unwrap_or(state.scan_checked);
         store::write_state(root, &state)?;
+
+        let mut removed_keys: HashSet<&str> = applied_sent.clone();
+        for pk in &deleted_parent_list {
+            removed_keys.insert(pk.as_str());
+        }
+        for key in &removed_keys {
+            guard.pending_deletions.remove(*key);
+        }
+        let mut remaining_folders: HashSet<&str> = HashSet::new();
+        for item in &tracked {
+            if removed_keys.contains(item.key.as_str()) {
+                continue;
+            }
+            for loc in &item.locations {
+                remaining_folders.insert(loc.mailbox.as_str());
+            }
+        }
+        guard
+            .vanished_folders
+            .retain(|folder, _| remaining_folders.contains(folder.as_str()));
+
+        // Reset the scan cursor of any empty or unlisted folder whose vanish hold
+        // released deletions, so mail that later returns to that folder — even
+        // under its original UIDs and UIDVALIDITY — is rediscovered and synced.
+        for folder in &guard_decision.released_empty_folders {
+            let had_applied_removal = tracked.iter().any(|item| {
+                removed_keys.contains(item.key.as_str())
+                    && item.locations.iter().any(|loc| loc.mailbox == *folder)
+            });
+            if had_applied_removal {
+                cache.reset_scan_cursor(folder)?;
+            }
+        }
+
+        save_guard_if_changed(root, &guard, &mut persisted_guard)?;
     }
 
     Ok(ReconcileOutcome {
@@ -626,67 +723,257 @@ pub(crate) fn reconcile_mailbox_deletions(
     })
 }
 
-/// Messages the mass-vanish guard kept in the journal during one pass.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-struct VanishHoldBack {
-    folders: usize,
-    messages: usize,
+fn save_guard_if_changed(
+    root: &Path,
+    guard: &DeletionGuardState,
+    persisted: &mut DeletionGuardState,
+) -> Result<()> {
+    if guard.is_empty() {
+        if !persisted.is_empty() || !persisted.account.is_empty() {
+            store::clear_deletion_guard(root);
+            *persisted = DeletionGuardState::default();
+        }
+        return Ok(());
+    }
+    if guard != persisted {
+        store::write_deletion_guard(root, guard)?;
+        *persisted = guard.clone();
+    }
+    Ok(())
 }
 
-/// Mass-vanish guard: a folder whose every held message is missing from the
-/// server at once reads the same as a server that briefly answers the folder
-/// empty (`EXISTS 0`, same `UIDVALIDITY`), so nothing is removed from it this
-/// pass. It applies when the journal holds two or more messages from the
-/// folder, or when the folder answers 0 messages or is no longer listed.
-/// A folder answering 0 messages holds none of them, so a message the journal
-/// last saw there that still reads live elsewhere was moved out (the header
-/// cache keeps a moved message's old folder) and does not stop the guard.
-/// A message seen in provider Trash (or flagged `\Deleted`) is a positive
-/// server-side sighting of that one message and still reconciles, but it says
-/// nothing about the folder's other messages: on Gmail every message is held
-/// in All Mail, so one trashed email must not unlock the rest. A single
-/// message missing from a folder that still holds others reconciles too.
-fn hold_back_vanished_folders(
+/// Decision produced by [`evaluate_deletion_guards`] for one sync pass.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct GuardDecision {
+    confirmed_deleted: HashSet<String>,
+    held_vanished_folders: usize,
+    held_vanished_messages: usize,
+    held_pending_messages: usize,
+    released_vanished_folders: usize,
+    released_empty_folders: BTreeSet<String>,
+}
+
+/// Apply both deletion confirmation guards to one clean, uncapped reconciliation pass:
+///
+/// 1. **Per-message two-sync confirmation:** a message seen in provider Trash
+///    (or flagged `\Deleted` with no live copy) confirms immediately. A message
+///    reading `PermanentlyDeleted` without a Trash sighting is removed only
+///    after two syncs at least [`PERMANENT_DELETE_CONFIRM_MIN_AGE_MS`] apart
+///    agree it is gone. Reading `Live` clears any pending record.
+/// 2. **Folder mass-vanish guard with timed release:** when a folder answers
+///    empty (`EXISTS 0`), is no longer listed, or loses every held message at
+///    once (`>= 2` held), its `PermanentlyDeleted` messages are held until the
+///    folder stays vanished with unchanged `UIDVALIDITY` across at least
+///    [`VANISHED_FOLDER_CONFIRM_MIN_SYNCS`] syncs spanning at least
+///    [`VANISHED_FOLDER_CONFIRM_MIN_SPAN_MS`]. A `UIDVALIDITY` change resets
+///    the window and is never treated as deletion. A message seen in Trash
+///    still confirms on its own without unlocking the folder's other messages.
+fn evaluate_deletion_guards(
     tracked: &[TrackedMessage],
     mailboxes: &[MailboxInfo],
     statuses: &HashMap<String, RemoteMessageStatus>,
-    deleted_keys: &mut HashSet<String>,
-) -> VanishHoldBack {
+    uid_validity_changed: &BTreeSet<String>,
+    now_ms: i64,
+    guard: &mut DeletionGuardState,
+) -> GuardDecision {
+    let tracked_keys: HashSet<&str> = tracked.iter().map(|t| t.key.as_str()).collect();
+    guard
+        .pending_deletions
+        .retain(|k, _| tracked_keys.contains(k.as_str()));
+
+    let status_of = |k: &str| {
+        statuses
+            .get(k)
+            .copied()
+            .unwrap_or(RemoteMessageStatus::Unknown)
+    };
+
+    // Step 1: per-folder vanish guard + 3-sync / 24-hour unchanged-UIDVALIDITY release.
+    // Evaluated before per-message confirmation so a suspect empty/unlisted folder
+    // never seeds `pending_deletions`, and a folder that already cleared the stricter
+    // 3-sync / 24-hour bar releases its messages without an extra sync wait.
     let mut held: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    let mut folder_loc_uvs: HashMap<(&str, &str), BTreeSet<u32>> = HashMap::new();
     for item in tracked {
         for loc in &item.locations {
             held.entry(loc.mailbox.as_str())
                 .or_default()
                 .insert(item.key.as_str());
+            if loc.uid_validity != 0 {
+                folder_loc_uvs
+                    .entry((loc.mailbox.as_str(), item.key.as_str()))
+                    .or_default()
+                    .insert(loc.uid_validity);
+            }
         }
     }
-    let status_is = |k: &str, s: RemoteMessageStatus| statuses.get(k) == Some(&s);
-    let mut keep: HashSet<&str> = HashSet::new();
-    let mut folders = 0;
+
+    guard
+        .vanished_folders
+        .retain(|folder, _| held.contains_key(folder.as_str()));
+
+    let mut vanish_keep: HashSet<&str> = HashSet::new();
+    let mut vanish_released_folders: HashSet<&str> = HashSet::new();
+    let mut held_vanished_folders = 0usize;
+    let mut released_vanished_folders = 0usize;
+    let mut released_empty_folders: BTreeSet<String> = BTreeSet::new();
+
     for (folder, keys) in &held {
         let missing: Vec<&str> = keys
             .iter()
             .copied()
-            .filter(|k| status_is(k, RemoteMessageStatus::PermanentlyDeleted))
+            .filter(|k| status_of(k) == RemoteMessageStatus::PermanentlyDeleted)
             .collect();
+        let mb_opt = mailboxes.iter().find(|m| m.name == *folder);
+        let answers_empty = mb_opt.is_none_or(|m| m.exists == 0);
+        let any_unknown = keys
+            .iter()
+            .any(|k| status_of(k) == RemoteMessageStatus::Unknown);
+
         if missing.is_empty() {
+            if !(answers_empty && any_unknown) {
+                guard.vanished_folders.remove(*folder);
+            }
             continue;
         }
-        let answers_empty = mailboxes
-            .iter()
-            .find(|m| m.name == *folder)
-            .is_none_or(|m| m.exists == 0);
+
         let vanished = answers_empty || (keys.len() >= 2 && missing.len() == keys.len());
-        if vanished {
-            folders += 1;
-            keep.extend(missing);
+        if !vanished {
+            guard.vanished_folders.remove(*folder);
+            continue;
+        }
+
+        let current_uv = mb_opt.and_then(|m| (m.uid_validity != 0).then_some(m.uid_validity));
+        let mut expected_uvs: BTreeSet<u32> = BTreeSet::new();
+        for &k in &missing {
+            if let Some(uvs) = folder_loc_uvs.get(&(*folder, k)) {
+                expected_uvs.extend(uvs.iter().copied());
+            }
+        }
+        let prev_uv = guard
+            .vanished_folders
+            .get(*folder)
+            .and_then(|v| v.uid_validity);
+
+        let uv_changed = uid_validity_changed.contains(*folder)
+            || current_uv.is_some_and(|u| expected_uvs.iter().any(|&exp| exp != u))
+            || current_uv.is_some_and(|u| prev_uv.is_some_and(|p| p != u));
+
+        if uv_changed {
+            guard.vanished_folders.remove(*folder);
+            for &k in &missing {
+                guard.pending_deletions.remove(k);
+            }
+            held_vanished_folders += 1;
+            vanish_keep.extend(missing);
+            continue;
+        }
+
+        let pinned_uv = current_uv
+            .or_else(|| (expected_uvs.len() == 1).then(|| *expected_uvs.iter().next().unwrap()))
+            .or(prev_uv);
+
+        let entry = guard
+            .vanished_folders
+            .entry((*folder).to_owned())
+            .and_modify(|v| {
+                if now_ms < v.first_seen_ms || now_ms < v.last_seen_ms {
+                    v.first_seen_ms = now_ms;
+                    v.last_seen_ms = now_ms;
+                    v.sync_count = 1;
+                    v.uid_validity = pinned_uv;
+                } else {
+                    v.last_seen_ms = now_ms;
+                    v.sync_count = v.sync_count.saturating_add(1);
+                    if v.uid_validity.is_none() {
+                        v.uid_validity = pinned_uv;
+                    }
+                }
+            })
+            .or_insert_with(|| VanishedFolderState {
+                first_seen_ms: now_ms,
+                last_seen_ms: now_ms,
+                sync_count: 1,
+                uid_validity: pinned_uv,
+            });
+
+        let confirmed_vanish = entry.sync_count >= VANISHED_FOLDER_CONFIRM_MIN_SYNCS
+            && now_ms.saturating_sub(entry.first_seen_ms) >= VANISHED_FOLDER_CONFIRM_MIN_SPAN_MS;
+
+        if confirmed_vanish {
+            released_vanished_folders += 1;
+            vanish_released_folders.insert(*folder);
+            if answers_empty {
+                released_empty_folders.insert((*folder).to_owned());
+            }
+        } else {
+            held_vanished_folders += 1;
+            vanish_keep.extend(missing);
         }
     }
-    let before = deleted_keys.len();
-    deleted_keys.retain(|k| !keep.contains(k.as_str()));
-    VanishHoldBack {
-        folders,
-        messages: before - deleted_keys.len(),
+
+    // Step 2: per-message confirmation for messages not held by Step 1.
+    let mut confirmed_deleted: HashSet<String> = HashSet::new();
+    let mut pending_held: HashSet<&str> = HashSet::new();
+
+    for item in tracked {
+        match status_of(&item.key) {
+            RemoteMessageStatus::Live => {
+                guard.pending_deletions.remove(&item.key);
+            }
+            RemoteMessageStatus::InProviderTrash => {
+                guard.pending_deletions.remove(&item.key);
+                confirmed_deleted.insert(item.key.clone());
+            }
+            RemoteMessageStatus::Unknown => {}
+            RemoteMessageStatus::PermanentlyDeleted => {
+                if vanish_keep.contains(item.key.as_str()) {
+                    // Held by a vanished-folder guard: do not seed a new
+                    // per-message pending anchor from a suspect empty listing.
+                    continue;
+                }
+                if !item.locations.is_empty()
+                    && item
+                        .locations
+                        .iter()
+                        .all(|loc| vanish_released_folders.contains(loc.mailbox.as_str()))
+                {
+                    confirmed_deleted.insert(item.key.clone());
+                    continue;
+                }
+                match guard.pending_deletions.get_mut(&item.key) {
+                    Some(first_seen_ms) => {
+                        if now_ms < *first_seen_ms {
+                            // Clock moved backward: restart fail-closed.
+                            *first_seen_ms = now_ms;
+                            pending_held.insert(item.key.as_str());
+                        } else if now_ms.saturating_sub(*first_seen_ms)
+                            >= PERMANENT_DELETE_CONFIRM_MIN_AGE_MS
+                        {
+                            confirmed_deleted.insert(item.key.clone());
+                        } else {
+                            pending_held.insert(item.key.as_str());
+                        }
+                    }
+                    None => {
+                        guard.pending_deletions.insert(item.key.clone(), now_ms);
+                        pending_held.insert(item.key.as_str());
+                    }
+                }
+            }
+        }
+    }
+
+    let held_vanished_messages = vanish_keep.len();
+    let held_pending_messages = pending_held.len();
+
+    GuardDecision {
+        confirmed_deleted,
+        held_vanished_folders,
+        held_vanished_messages,
+        held_pending_messages,
+        released_vanished_folders,
+        released_empty_folders,
     }
 }
 
@@ -830,10 +1117,17 @@ fn segment_belongs_to_account(root: &Path, seg_rel: &str, account: &str) -> bool
 mod vanish_guard_tests {
     use super::*;
 
+    const HOUR_MS: i64 = 60 * 60 * 1000;
+    const BASE_MS: i64 = 1_764_400_000_000;
+
     fn folder(name: &str, exists: u32) -> MailboxInfo {
+        folder_uv(name, exists, 7)
+    }
+
+    fn folder_uv(name: &str, exists: u32, uid_validity: u32) -> MailboxInfo {
         MailboxInfo {
             name: name.to_owned(),
-            uid_validity: 7,
+            uid_validity,
             uid_next: 100,
             exists,
             ..MailboxInfo::default()
@@ -841,11 +1135,15 @@ mod vanish_guard_tests {
     }
 
     fn held(key: &str, mailbox: &str, uid: u32) -> TrackedMessage {
+        held_uv(key, mailbox, 7, uid)
+    }
+
+    fn held_uv(key: &str, mailbox: &str, uid_validity: u32, uid: u32) -> TrackedMessage {
         TrackedMessage {
             key: key.to_owned(),
             locations: vec![Location {
                 mailbox: mailbox.to_owned(),
-                uid_validity: 7,
+                uid_validity,
                 uid,
             }],
             gm_msgid: None,
@@ -854,35 +1152,41 @@ mod vanish_guard_tests {
         }
     }
 
-    fn run(
+    fn run_at(
         tracked: &[TrackedMessage],
         mailboxes: &[MailboxInfo],
         statuses: &[(&str, RemoteMessageStatus)],
-    ) -> (BTreeSet<String>, VanishHoldBack) {
+        uid_validity_changed: &BTreeSet<String>,
+        now_ms: i64,
+        guard: &mut DeletionGuardState,
+    ) -> (BTreeSet<String>, GuardDecision) {
         let statuses: HashMap<String, RemoteMessageStatus> = statuses
             .iter()
             .map(|(k, s)| ((*k).to_owned(), *s))
             .collect();
-        let mut deleted: HashSet<String> = statuses
-            .iter()
-            .filter(|(_, s)| s.is_deleted())
-            .map(|(k, _)| k.clone())
-            .collect();
-        let held_back = hold_back_vanished_folders(tracked, mailboxes, &statuses, &mut deleted);
-        (deleted.into_iter().collect(), held_back)
+        let decision = evaluate_deletion_guards(
+            tracked,
+            mailboxes,
+            &statuses,
+            uid_validity_changed,
+            now_ms,
+            guard,
+        );
+        let deleted = decision.confirmed_deleted.iter().cloned().collect();
+        (deleted, decision)
     }
 
     #[test]
     fn folder_answering_empty_removes_none_of_its_messages() {
-        // Shape (ii): Sent answers EXISTS 0 (OK, same UIDVALIDITY) while the
-        // journal holds K and R from it; both read as permanently deleted.
         let mailboxes = [folder("INBOX", 3), folder("Sent", 0)];
         let tracked = [
             held("k", "Sent", 4),
             held("r", "Sent", 5),
             held("p", "INBOX", 1),
         ];
-        let (deleted, held_back) = run(
+        let mut guard = DeletionGuardState::for_account("maya@example.test");
+        let no_uv_change = BTreeSet::new();
+        let (deleted, decision) = run_at(
             &tracked,
             &mailboxes,
             &[
@@ -890,31 +1194,30 @@ mod vanish_guard_tests {
                 ("r", RemoteMessageStatus::PermanentlyDeleted),
                 ("p", RemoteMessageStatus::Live),
             ],
+            &no_uv_change,
+            BASE_MS,
+            &mut guard,
         );
         assert!(deleted.is_empty(), "{deleted:?}");
-        assert_eq!(
-            held_back,
-            VanishHoldBack {
-                folders: 1,
-                messages: 2
-            }
-        );
+        assert_eq!(decision.held_vanished_folders, 1);
+        assert_eq!(decision.held_vanished_messages, 2);
 
         // A lone held message in a folder answering 0 is held back too.
-        let (deleted, held_back) = run(
+        let mut guard_lone = DeletionGuardState::for_account("maya@example.test");
+        let (deleted, decision) = run_at(
             &tracked[..1],
             &mailboxes,
             &[("k", RemoteMessageStatus::PermanentlyDeleted)],
+            &no_uv_change,
+            BASE_MS,
+            &mut guard_lone,
         );
         assert!(deleted.is_empty(), "{deleted:?}");
-        assert_eq!(held_back.messages, 1);
+        assert_eq!(decision.held_vanished_messages, 1);
     }
 
     #[test]
     fn folder_answering_empty_after_earlier_moves_removes_none_of_its_messages() {
-        // Shape (ii) after the owner moved A to Archive and U to Junk: the
-        // header cache still places them in Sent and both read live, while K
-        // and R, still in Sent on the server, read as permanently deleted.
         let mailboxes = [
             folder("INBOX", 3),
             folder("Sent", 0),
@@ -935,45 +1238,67 @@ mod vanish_guard_tests {
             ("u", RemoteMessageStatus::Live),
             ("p", RemoteMessageStatus::Live),
         ];
-        let (deleted, held_back) = run(&tracked, &mailboxes, &statuses);
-        assert!(deleted.is_empty(), "{deleted:?}");
-        assert_eq!(
-            held_back,
-            VanishHoldBack {
-                folders: 1,
-                messages: 2
-            }
+        let mut guard = DeletionGuardState::for_account("maya@example.test");
+        let no_uv_change = BTreeSet::new();
+        let (deleted, decision) = run_at(
+            &tracked,
+            &mailboxes,
+            &statuses,
+            &no_uv_change,
+            BASE_MS,
+            &mut guard,
         );
+        assert!(deleted.is_empty(), "{deleted:?}");
+        assert_eq!(decision.held_vanished_folders, 1);
+        assert_eq!(decision.held_vanished_messages, 2);
 
         // The same moves with Sent still listing messages: one missing message
-        // is an ordinary deletion and still reconciles.
+        // is held on the first sync and reconciles on the second confirming sync.
         let listed = [folder("INBOX", 3), folder("Sent", 2)];
-        let (deleted, held_back) = run(
+        let single_statuses = [
+            ("k", RemoteMessageStatus::PermanentlyDeleted),
+            ("r", RemoteMessageStatus::Live),
+            ("a", RemoteMessageStatus::Live),
+            ("u", RemoteMessageStatus::Live),
+            ("p", RemoteMessageStatus::Live),
+        ];
+        let mut guard_listed = DeletionGuardState::for_account("maya@example.test");
+        let (deleted_1, decision_1) = run_at(
             &tracked,
             &listed,
-            &[
-                ("k", RemoteMessageStatus::PermanentlyDeleted),
-                ("r", RemoteMessageStatus::Live),
-                ("a", RemoteMessageStatus::Live),
-                ("u", RemoteMessageStatus::Live),
-                ("p", RemoteMessageStatus::Live),
-            ],
+            &single_statuses,
+            &no_uv_change,
+            BASE_MS,
+            &mut guard_listed,
         );
-        assert_eq!(deleted, BTreeSet::from(["k".to_owned()]));
-        assert_eq!(held_back, VanishHoldBack::default());
+        assert!(deleted_1.is_empty(), "{deleted_1:?}");
+        assert_eq!(decision_1.held_pending_messages, 1);
+        assert_eq!(decision_1.held_vanished_folders, 0);
+
+        let (deleted_2, decision_2) = run_at(
+            &tracked,
+            &listed,
+            &single_statuses,
+            &no_uv_change,
+            BASE_MS + HOUR_MS,
+            &mut guard_listed,
+        );
+        assert_eq!(deleted_2, BTreeSet::from(["k".to_owned()]));
+        assert_eq!(decision_2.held_vanished_folders, 0);
+        assert_eq!(decision_2.held_pending_messages, 0);
     }
 
     #[test]
     fn every_held_message_missing_from_a_listed_folder_removes_none() {
-        // Gmail shape: everything lives in All Mail; a listing that drops every
-        // held message at once is held back even though the folder is not empty.
         let mailboxes = [folder("[Gmail]/All Mail", 40)];
         let tracked = [
             held("a", "[Gmail]/All Mail", 1),
             held("b", "[Gmail]/All Mail", 2),
             held("c", "[Gmail]/All Mail", 3),
         ];
-        let (deleted, held_back) = run(
+        let mut guard = DeletionGuardState::for_account("maya@example.test");
+        let no_uv_change = BTreeSet::new();
+        let (deleted, decision) = run_at(
             &tracked,
             &mailboxes,
             &[
@@ -981,21 +1306,29 @@ mod vanish_guard_tests {
                 ("b", RemoteMessageStatus::PermanentlyDeleted),
                 ("c", RemoteMessageStatus::PermanentlyDeleted),
             ],
+            &no_uv_change,
+            BASE_MS,
+            &mut guard,
         );
         assert!(deleted.is_empty(), "{deleted:?}");
-        assert_eq!(held_back.messages, 3);
+        assert_eq!(decision.held_vanished_messages, 3);
 
         // A folder no longer listed at all is held back the same way.
-        let (deleted, _) = run(
+        let mut guard_unlisted = DeletionGuardState::for_account("maya@example.test");
+        let (deleted, _) = run_at(
             &tracked[..1],
             &[folder("INBOX", 5)],
             &[("a", RemoteMessageStatus::PermanentlyDeleted)],
+            &no_uv_change,
+            BASE_MS,
+            &mut guard_unlisted,
         );
         assert!(deleted.is_empty(), "{deleted:?}");
     }
 
     #[test]
-    fn ordinary_single_deletion_still_reconciles() {
+    fn permanent_deletion_requires_two_syncs_at_least_one_interval_apart_and_partial_vanish_recovers()
+     {
         let mailboxes = [folder("INBOX", 3), folder("Sent", 3)];
         let tracked = [
             held("k", "Sent", 4),
@@ -1003,7 +1336,46 @@ mod vanish_guard_tests {
             held("t", "Sent", 6),
             held("p", "INBOX", 1),
         ];
-        let (deleted, held_back) = run(
+        let no_uv_change = BTreeSet::new();
+        let mut guard = DeletionGuardState::for_account("maya@example.test");
+
+        // Sync 1: partial vanish drops t (and r), while k stays Live -> neither removed.
+        let (d1, dec1) = run_at(
+            &tracked,
+            &mailboxes,
+            &[
+                ("k", RemoteMessageStatus::Live),
+                ("r", RemoteMessageStatus::PermanentlyDeleted),
+                ("t", RemoteMessageStatus::PermanentlyDeleted),
+                ("p", RemoteMessageStatus::Live),
+            ],
+            &no_uv_change,
+            BASE_MS,
+            &mut guard,
+        );
+        assert!(d1.is_empty(), "{d1:?}");
+        assert_eq!(dec1.held_pending_messages, 2);
+
+        // Too soon (30 minutes later): still held, does not confirm early.
+        let (d_early, dec_early) = run_at(
+            &tracked,
+            &mailboxes,
+            &[
+                ("k", RemoteMessageStatus::Live),
+                ("r", RemoteMessageStatus::PermanentlyDeleted),
+                ("t", RemoteMessageStatus::PermanentlyDeleted),
+                ("p", RemoteMessageStatus::Live),
+            ],
+            &no_uv_change,
+            BASE_MS + 30 * 60 * 1000,
+            &mut guard,
+        );
+        assert!(d_early.is_empty(), "{d_early:?}");
+        assert_eq!(dec_early.held_pending_messages, 2);
+
+        // Sync 2 (1 hour later): r recovered (Live), t is still permanently deleted.
+        // r is NOT removed and its pending record clears; t IS removed.
+        let (d2, dec2) = run_at(
             &tracked,
             &mailboxes,
             &[
@@ -1012,49 +1384,84 @@ mod vanish_guard_tests {
                 ("t", RemoteMessageStatus::PermanentlyDeleted),
                 ("p", RemoteMessageStatus::Live),
             ],
+            &no_uv_change,
+            BASE_MS + HOUR_MS,
+            &mut guard,
         );
-        assert_eq!(deleted, BTreeSet::from(["t".to_owned()]));
-        assert_eq!(held_back, VanishHoldBack::default());
+        assert_eq!(d2, BTreeSet::from(["t".to_owned()]));
+        assert_eq!(dec2.held_pending_messages, 0);
+        assert!(!guard.pending_deletions.contains_key("r"));
 
-        // The only held message of a folder that still holds others is an
-        // individual deletion, not a vanished folder.
-        let (deleted, _) = run(
+        // If r later vanishes once again, it must start a fresh two-sync hold.
+        let (d3, dec3) = run_at(
+            &tracked[..2],
+            &mailboxes,
+            &[
+                ("k", RemoteMessageStatus::Live),
+                ("r", RemoteMessageStatus::PermanentlyDeleted),
+            ],
+            &no_uv_change,
+            BASE_MS + 2 * HOUR_MS,
+            &mut guard,
+        );
+        assert!(d3.is_empty(), "{d3:?}");
+        assert_eq!(dec3.held_pending_messages, 1);
+
+        // The sole held message of a non-empty folder also takes two syncs.
+        let mut guard_single = DeletionGuardState::for_account("maya@example.test");
+        let (ds1, _) = run_at(
             &tracked[3..],
             &mailboxes,
             &[("p", RemoteMessageStatus::PermanentlyDeleted)],
+            &no_uv_change,
+            BASE_MS,
+            &mut guard_single,
         );
-        assert_eq!(deleted, BTreeSet::from(["p".to_owned()]));
+        assert!(ds1.is_empty());
+        let (ds2, _) = run_at(
+            &tracked[3..],
+            &mailboxes,
+            &[("p", RemoteMessageStatus::PermanentlyDeleted)],
+            &no_uv_change,
+            BASE_MS + HOUR_MS,
+            &mut guard_single,
+        );
+        assert_eq!(ds2, BTreeSet::from(["p".to_owned()]));
     }
 
     #[test]
-    fn messages_seen_in_provider_trash_still_reconcile() {
-        // The owner trashing every held message is a positive sighting in
-        // Trash, not a vanished listing.
+    fn messages_seen_in_provider_trash_still_reconcile_on_first_sync() {
         let mailboxes = [folder("Sent", 0)];
         let tracked = [held("k", "Sent", 4), held("r", "Sent", 5)];
-        let (deleted, held_back) = run(
+        let mut guard = DeletionGuardState::for_account("maya@example.test");
+        let no_uv_change = BTreeSet::new();
+        let (deleted, decision) = run_at(
             &tracked,
             &mailboxes,
             &[
                 ("k", RemoteMessageStatus::InProviderTrash),
                 ("r", RemoteMessageStatus::InProviderTrash),
             ],
+            &no_uv_change,
+            BASE_MS,
+            &mut guard,
         );
         assert_eq!(deleted, BTreeSet::from(["k".to_owned(), "r".to_owned()]));
-        assert_eq!(held_back, VanishHoldBack::default());
+        assert_eq!(decision.held_vanished_folders, 0);
+        assert_eq!(decision.held_pending_messages, 0);
     }
 
     #[test]
     fn one_trashed_message_does_not_unlock_a_folder_answering_empty() {
-        // Gmail shape: All Mail answers EXISTS 0 while the owner has one
-        // synced email in Trash. That email reconciles; the rest stay.
         let mailboxes = [folder("[Gmail]/All Mail", 0)];
         let tracked = [
             held("t", "[Gmail]/All Mail", 1),
             held("a", "[Gmail]/All Mail", 2),
             held("b", "[Gmail]/All Mail", 3),
         ];
-        let (deleted, held_back) = run(
+        let mut guard = DeletionGuardState::for_account("maya@example.test");
+        let no_uv_change = BTreeSet::new();
+        let (deleted, decision) = run_at(
             &tracked,
             &mailboxes,
             &[
@@ -1062,14 +1469,297 @@ mod vanish_guard_tests {
                 ("a", RemoteMessageStatus::PermanentlyDeleted),
                 ("b", RemoteMessageStatus::PermanentlyDeleted),
             ],
+            &no_uv_change,
+            BASE_MS,
+            &mut guard,
         );
         assert_eq!(deleted, BTreeSet::from(["t".to_owned()]));
-        assert_eq!(
-            held_back,
-            VanishHoldBack {
-                folders: 1,
-                messages: 2
-            }
+        assert_eq!(decision.held_vanished_folders, 1);
+        assert_eq!(decision.held_vanished_messages, 2);
+    }
+
+    #[test]
+    fn empty_or_unlisted_folder_requires_three_syncs_spanning_24h_with_same_uidvalidity() {
+        let tracked = [held_uv("k", "Work", 7, 1), held_uv("r", "Work", 7, 2)];
+        let empty = [folder_uv("Work", 0, 7)];
+        let statuses = [
+            ("k", RemoteMessageStatus::PermanentlyDeleted),
+            ("r", RemoteMessageStatus::PermanentlyDeleted),
+        ];
+        let no_uv_change = BTreeSet::new();
+
+        // Case 1: 3 syncs under 24 hours (0h, 12h, 23h 59m) -> removes nothing.
+        let mut g_short = DeletionGuardState::for_account("maya@example.test");
+        for offset in [0, 12 * HOUR_MS, 24 * HOUR_MS - 60_000] {
+            let (d, _) = run_at(
+                &tracked,
+                &empty,
+                &statuses,
+                &no_uv_change,
+                BASE_MS + offset,
+                &mut g_short,
+            );
+            assert!(d.is_empty(), "removed under 24h at offset {offset}: {d:?}");
+        }
+        // Reaching 24 hours on the next sync confirms removal.
+        let (d_24h, dec_24h) = run_at(
+            &tracked,
+            &empty,
+            &statuses,
+            &no_uv_change,
+            BASE_MS + 24 * HOUR_MS,
+            &mut g_short,
         );
+        assert_eq!(d_24h, BTreeSet::from(["k".to_owned(), "r".to_owned()]));
+        assert!(dec_24h.released_empty_folders.contains("Work"));
+
+        // Case 2: fewer than 3 syncs over 24 hours (0h, 25h) -> removes nothing; 3rd sync confirms.
+        let mut g_two = DeletionGuardState::for_account("maya@example.test");
+        let (d1, _) = run_at(
+            &tracked,
+            &empty,
+            &statuses,
+            &no_uv_change,
+            BASE_MS,
+            &mut g_two,
+        );
+        assert!(d1.is_empty());
+        let (d2, _) = run_at(
+            &tracked,
+            &empty,
+            &statuses,
+            &no_uv_change,
+            BASE_MS + 25 * HOUR_MS,
+            &mut g_two,
+        );
+        assert!(d2.is_empty(), "2 syncs over 24h must not remove");
+        let (d3, _) = run_at(
+            &tracked,
+            &empty,
+            &statuses,
+            &no_uv_change,
+            BASE_MS + 26 * HOUR_MS,
+            &mut g_two,
+        );
+        assert_eq!(d3, BTreeSet::from(["k".to_owned(), "r".to_owned()]));
+
+        // Case 3: unlisted folder for 3 syncs over 24 hours -> confirms on 3rd sync.
+        let unlisted = [folder_uv("INBOX", 5, 3)];
+        let mut g_unlisted = DeletionGuardState::for_account("maya@example.test");
+        for offset in [0, 12 * HOUR_MS] {
+            let (d, _) = run_at(
+                &tracked,
+                &unlisted,
+                &statuses,
+                &no_uv_change,
+                BASE_MS + offset,
+                &mut g_unlisted,
+            );
+            assert!(d.is_empty());
+        }
+        let (d3, dec3) = run_at(
+            &tracked,
+            &unlisted,
+            &statuses,
+            &no_uv_change,
+            BASE_MS + 24 * HOUR_MS,
+            &mut g_unlisted,
+        );
+        assert_eq!(d3, BTreeSet::from(["k".to_owned(), "r".to_owned()]));
+        assert!(dec3.released_empty_folders.contains("Work"));
+
+        // Case 4: UIDVALIDITY change in the window resets and never deletes.
+        let mut g_uv = DeletionGuardState::for_account("maya@example.test");
+        let (d1, _) = run_at(
+            &tracked,
+            &empty,
+            &statuses,
+            &no_uv_change,
+            BASE_MS,
+            &mut g_uv,
+        );
+        assert!(d1.is_empty());
+        let (d2, _) = run_at(
+            &tracked,
+            &empty,
+            &statuses,
+            &no_uv_change,
+            BASE_MS + 12 * HOUR_MS,
+            &mut g_uv,
+        );
+        assert!(d2.is_empty());
+        let changed_empty = [folder_uv("Work", 0, 8)];
+        let changed_set = BTreeSet::from(["Work".to_owned()]);
+        let (d3, _) = run_at(
+            &tracked,
+            &changed_empty,
+            &statuses,
+            &changed_set,
+            BASE_MS + 25 * HOUR_MS,
+            &mut g_uv,
+        );
+        assert!(d3.is_empty(), "UIDVALIDITY change must not delete: {d3:?}");
+        assert!(!g_uv.vanished_folders.contains_key("Work"));
+        assert!(g_uv.pending_deletions.is_empty());
+        // Even later syncs with the changed UIDVALIDITY still do not match loc.uid_validity=7.
+        let (d4, _) = run_at(
+            &tracked,
+            &changed_empty,
+            &statuses,
+            &no_uv_change,
+            BASE_MS + 50 * HOUR_MS,
+            &mut g_uv,
+        );
+        assert!(
+            d4.is_empty(),
+            "mismatched UIDVALIDITY must keep holding: {d4:?}"
+        );
+    }
+
+    #[test]
+    fn backward_clock_step_fails_closed_for_both_guards() {
+        let mailboxes = [folder("INBOX", 3), folder("Sent", 3)];
+        let tracked = [held("k", "Sent", 4), held("r", "Sent", 5)];
+        let no_uv_change = BTreeSet::new();
+        let mut guard = DeletionGuardState::for_account("maya@example.test");
+
+        let (d1, _) = run_at(
+            &tracked,
+            &mailboxes,
+            &[
+                ("k", RemoteMessageStatus::Live),
+                ("r", RemoteMessageStatus::PermanentlyDeleted),
+            ],
+            &no_uv_change,
+            BASE_MS + 10 * HOUR_MS,
+            &mut guard,
+        );
+        assert!(d1.is_empty());
+
+        // Clock moves backward: resets anchor instead of confirming.
+        let (d2, _) = run_at(
+            &tracked,
+            &mailboxes,
+            &[
+                ("k", RemoteMessageStatus::Live),
+                ("r", RemoteMessageStatus::PermanentlyDeleted),
+            ],
+            &no_uv_change,
+            BASE_MS,
+            &mut guard,
+        );
+        assert!(d2.is_empty());
+        assert_eq!(guard.pending_deletions.get("r"), Some(&BASE_MS));
+
+        // One interval after the corrected clock confirms cleanly.
+        let (d3, _) = run_at(
+            &tracked,
+            &mailboxes,
+            &[
+                ("k", RemoteMessageStatus::Live),
+                ("r", RemoteMessageStatus::PermanentlyDeleted),
+            ],
+            &no_uv_change,
+            BASE_MS + HOUR_MS,
+            &mut guard,
+        );
+        assert_eq!(d3, BTreeSet::from(["r".to_owned()]));
+
+        // Backward clock step also resets a vanished-folder hold fail-closed.
+        let empty = [folder_uv("Sent", 0, 7)];
+        let tracked_uv = [held_uv("k", "Sent", 7, 4), held_uv("r", "Sent", 7, 5)];
+        let all_missing = [
+            ("k", RemoteMessageStatus::PermanentlyDeleted),
+            ("r", RemoteMessageStatus::PermanentlyDeleted),
+        ];
+        let mut vguard = DeletionGuardState::for_account("maya@example.test");
+        let (v1, _) = run_at(
+            &tracked_uv,
+            &empty,
+            &all_missing,
+            &no_uv_change,
+            BASE_MS + 10 * HOUR_MS,
+            &mut vguard,
+        );
+        assert!(v1.is_empty());
+        assert!(vguard.pending_deletions.is_empty());
+        let (v2, _) = run_at(
+            &tracked_uv,
+            &empty,
+            &all_missing,
+            &no_uv_change,
+            BASE_MS + 22 * HOUR_MS,
+            &mut vguard,
+        );
+        assert!(v2.is_empty());
+        // Clock jumps backward to +12h (< last_seen +22h): restarts count at 1.
+        let (v3, _) = run_at(
+            &tracked_uv,
+            &empty,
+            &all_missing,
+            &no_uv_change,
+            BASE_MS + 12 * HOUR_MS,
+            &mut vguard,
+        );
+        assert!(v3.is_empty());
+        assert_eq!(vguard.vanished_folders["Sent"].sync_count, 1);
+    }
+
+    #[test]
+    fn empty_folder_glitch_does_not_seed_per_message_pending_deletions() {
+        let tracked = [
+            held("a", "Sent", 1),
+            held("b", "Sent", 2),
+            held("c", "Sent", 3),
+        ];
+        let no_uv_change = BTreeSet::new();
+        let mut guard = DeletionGuardState::for_account("maya@example.test");
+
+        // Sync 1: folder glitches empty -> held by vanish guard, must NOT seed pending_deletions.
+        let (d1, _) = run_at(
+            &tracked,
+            &[folder("Sent", 0)],
+            &[
+                ("a", RemoteMessageStatus::PermanentlyDeleted),
+                ("b", RemoteMessageStatus::PermanentlyDeleted),
+                ("c", RemoteMessageStatus::PermanentlyDeleted),
+            ],
+            &no_uv_change,
+            BASE_MS,
+            &mut guard,
+        );
+        assert!(d1.is_empty());
+        assert!(guard.pending_deletions.is_empty());
+
+        // Sync 2 (1h later): folder recovers, only c is missing -> must hold (1st clean sighting).
+        let (d2, dec2) = run_at(
+            &tracked,
+            &[folder("Sent", 2)],
+            &[
+                ("a", RemoteMessageStatus::Live),
+                ("b", RemoteMessageStatus::Live),
+                ("c", RemoteMessageStatus::PermanentlyDeleted),
+            ],
+            &no_uv_change,
+            BASE_MS + HOUR_MS,
+            &mut guard,
+        );
+        assert!(d2.is_empty(), "glitch must not confirm on first clean sync");
+        assert_eq!(dec2.held_pending_messages, 1);
+
+        // Sync 3 (2h later): second clean sighting confirms c.
+        let (d3, _) = run_at(
+            &tracked,
+            &[folder("Sent", 2)],
+            &[
+                ("a", RemoteMessageStatus::Live),
+                ("b", RemoteMessageStatus::Live),
+                ("c", RemoteMessageStatus::PermanentlyDeleted),
+            ],
+            &no_uv_change,
+            BASE_MS + 2 * HOUR_MS,
+            &mut guard,
+        );
+        assert_eq!(d3, BTreeSet::from(["c".to_owned()]));
     }
 }

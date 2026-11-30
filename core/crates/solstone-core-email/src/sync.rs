@@ -5,7 +5,7 @@
 //! choice-before-sync, newest-first batched fetch/extract/land, re-reach,
 //! status projection, password rotation, and disconnect.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use jiff::Timestamp;
@@ -306,6 +306,7 @@ pub fn connect_and_verify_config(
         }
         let _ = std::fs::remove_file(store::config_dir(root).join("decisions.jsonl"));
         let _ = std::fs::remove_file(store::config_dir(root).join("choice.json"));
+        store::clear_deletion_guard(root);
     }
 
     if !config.auth_mode.is_oauth() && crate::oauth::has_oauth_tokens(root) {
@@ -459,6 +460,7 @@ pub fn disconnect(root: &Path, now: Timestamp) -> Result<()> {
     store::write_credentials(root, None)?;
     store::clear_transient_bodies(root);
     store::clear_cancel(root);
+    store::clear_deletion_guard(root);
 
     if let Some(mut account) = store::read_account(root)? {
         account.disconnected_at = Some(now.to_string());
@@ -504,7 +506,7 @@ pub fn run_header_scan_with_versions(
     rules_version: u32,
     stale_before_version: u32,
 ) -> Result<ScanReport> {
-    let (report, _, _) = run_header_scan_inner(
+    let out = run_header_scan_inner(
         root,
         source,
         now,
@@ -513,7 +515,14 @@ pub fn run_header_scan_with_versions(
         rules_version,
         stale_before_version,
     )?;
-    Ok(report)
+    Ok(out.report)
+}
+
+struct HeaderScanOutput {
+    report: ScanReport,
+    headers: Option<Vec<Header>>,
+    mailboxes: Vec<MailboxInfo>,
+    uid_validity_changed: BTreeSet<String>,
 }
 
 fn run_header_scan_inner(
@@ -524,7 +533,7 @@ fn run_header_scan_inner(
     lock_held: bool,
     rules_version: u32,
     stale_before_version: u32,
-) -> Result<(ScanReport, Option<Vec<Header>>, Vec<MailboxInfo>)> {
+) -> Result<HeaderScanOutput> {
     let _lock = if lock_held {
         None
     } else {
@@ -577,6 +586,7 @@ fn run_header_scan_inner(
 
     let mut cache_reset = false;
     let mut fetched_new_rows = false;
+    let mut uid_validity_changed: BTreeSet<String> = BTreeSet::new();
 
     for mb in &mailboxes {
         let cursor = cache.cursor(&mb.name)?;
@@ -585,6 +595,7 @@ fn run_header_scan_inner(
             Some(_) => {
                 cache.clear_mailbox(&mb.name)?;
                 cache_reset = true;
+                uid_validity_changed.insert(mb.name.clone());
                 1
             }
             None => 1,
@@ -606,10 +617,16 @@ fn run_header_scan_inner(
         };
 
         if pending_uids.is_empty() {
-            let last_uid = mb
-                .uid_next
-                .saturating_sub(1)
-                .max(start_uid.saturating_sub(1));
+            // Do not advance `last_uid` past `start_uid - 1` when a folder
+            // answers empty (`EXISTS 0`), so a previously reset cursor still
+            // rediscovers returning mail even under its original UIDs.
+            let last_uid = if mb.exists == 0 {
+                start_uid.saturating_sub(1)
+            } else {
+                mb.uid_next
+                    .saturating_sub(1)
+                    .max(start_uid.saturating_sub(1))
+            };
             cache.put_page(&mb.name, mb.uid_validity, last_uid, mb.exists, true, &[])?;
             continue;
         }
@@ -682,6 +699,22 @@ fn run_header_scan_inner(
         }
     }
 
+    // Forget any cached folder absent from three consecutive complete, uncapped
+    // listings so messages from a renamed folder are judged where they now live.
+    if folder_cap_warning.is_none() {
+        let listed: HashSet<&str> = mailboxes.iter().map(|m| m.name.as_str()).collect();
+        let forgotten =
+            cache.record_listed_mailboxes(&listed, reconcile::MISSING_FOLDER_FORGET_LISTINGS)?;
+        if !forgotten.is_empty() {
+            log::info!(
+                "email sync: forgot {} cached folder(s) missing from {} consecutive listings",
+                forgotten.len(),
+                reconcile::MISSING_FOLDER_FORGET_LISTINGS
+            );
+            cache_reset = true;
+        }
+    }
+
     // Fast path for steady-state ticks with zero new headers and current rules:
     // avoid loading the entire SQLite header index and rewriting decisions.jsonl.
     let rules_current = state.last_rules_version >= rules_version
@@ -708,8 +741,8 @@ fn run_header_scan_inner(
         let left_out_total = state
             .scan_sent_found
             .saturating_sub(state.scan_eligible_sent);
-        return Ok((
-            ScanReport {
+        return Ok(HeaderScanOutput {
+            report: ScanReport {
                 mailbox: primary_mailbox_name,
                 checked: state.scan_checked,
                 total: state.scan_total,
@@ -721,9 +754,10 @@ fn run_header_scan_inner(
                 folder_cap_warning,
                 wire: source.wire_audit(),
             },
-            None,
+            headers: None,
             mailboxes,
-        ));
+            uid_validity_changed,
+        });
     }
 
     // Recompute owner aliases and selection decisions across the full header index.
@@ -787,8 +821,8 @@ fn run_header_scan_inner(
     }
     store::write_state(root, &state)?;
 
-    Ok((
-        ScanReport {
+    Ok(HeaderScanOutput {
+        report: ScanReport {
             mailbox: primary_mailbox_name,
             checked: state.scan_checked,
             total: state.scan_total,
@@ -800,9 +834,10 @@ fn run_header_scan_inner(
             folder_cap_warning,
             wire: source.wire_audit(),
         },
-        Some(all_headers),
+        headers: Some(all_headers),
         mailboxes,
-    ))
+        uid_validity_changed,
+    })
 }
 
 /// Persist the owner's selective-sync choice (`range` + `types`) and return the
@@ -1013,8 +1048,12 @@ pub fn run_sync_with_hooks(
         .unwrap_or(STALE_SKIP_BEFORE_VERSION);
 
     // Step 1: catch up headers + run re-reach over stale skips.
-    let (scan, mut cached_headers, mailboxes) =
+    let scan_out =
         run_header_scan_inner(root, source, now, zone, true, rules_version, stale_before)?;
+    let scan = scan_out.report;
+    let mut cached_headers = scan_out.headers;
+    let mailboxes = scan_out.mailboxes;
+    let uid_validity_changed = scan_out.uid_validity_changed;
     let Some(choice) = store::read_choice(root)? else {
         return Ok(SyncReport {
             run_id: None,
@@ -1043,8 +1082,10 @@ pub fn run_sync_with_hooks(
             root,
             source,
             &mailboxes,
+            &uid_validity_changed,
             &account.account,
             false,
+            now,
             &mut decisions,
             &mut landed,
             on_delete,

@@ -6,10 +6,10 @@
 //! Deleting this file loses no owner choices, skip decisions, or landed
 //! exchanges — the next scan rebuilds it cleanly from the mailbox.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
 use crate::error::{EmailError, Result};
 use crate::folders::FolderRole;
@@ -63,7 +63,11 @@ impl HeaderCache {
                  PRIMARY KEY (key, mailbox)
              );
              CREATE INDEX IF NOT EXISTS folder_locations_by_mailbox
-                 ON folder_locations(mailbox);",
+                 ON folder_locations(mailbox);
+             CREATE TABLE IF NOT EXISTS folder_missing_listings (
+                 mailbox TEXT PRIMARY KEY,
+                 missing_count INTEGER NOT NULL DEFAULT 0
+             );",
         )?;
         Ok(Self { conn })
     }
@@ -94,101 +98,118 @@ impl HeaderCache {
         tx.execute("DELETE FROM messages", [])?;
         tx.execute("DELETE FROM scan_state", [])?;
         tx.execute("DELETE FROM folder_locations", [])?;
+        tx.execute("DELETE FROM folder_missing_listings", [])?;
         tx.commit()?;
         Ok(())
     }
 
     /// Reset only one mailbox's scan cursor and physical locations when its
-    /// `UIDVALIDITY` changes, preserving cached messages that also live in
-    /// other folders and keeping every other folder's scan progress intact.
+    /// `UIDVALIDITY` changes or it is forgotten after consecutive missing
+    /// listings, preserving cached messages that also live in other folders
+    /// and keeping every other folder's scan progress intact.
     pub fn clear_mailbox(&mut self, mailbox: &str) -> Result<()> {
         let tx = self.conn.transaction()?;
-        let affected_keys: Vec<String> = {
-            let mut stmt =
-                tx.prepare("SELECT DISTINCT key FROM folder_locations WHERE mailbox = ?1")?;
-            let rows = stmt.query_map(params![mailbox], |r| r.get::<_, String>(0))?;
-            let mut keys = Vec::new();
-            for row in rows {
-                keys.push(row?);
-            }
-            keys
-        };
+        clear_mailbox_in_tx(&tx, mailbox)?;
         tx.execute(
-            "DELETE FROM folder_locations WHERE mailbox = ?1",
+            "DELETE FROM folder_missing_listings WHERE mailbox = ?1",
             params![mailbox],
         )?;
-        tx.execute(
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Drop only one mailbox's scan cursor (`scan_state`) without touching
+    /// cached headers or locations, so mail that reappears in a previously
+    /// empty or unlisted folder is rediscovered from UID 1.
+    pub fn reset_scan_cursor(&mut self, mailbox: &str) -> Result<()> {
+        self.conn.execute(
             "DELETE FROM scan_state WHERE mailbox = ?1",
             params![mailbox],
         )?;
+        Ok(())
+    }
 
-        // Also handle legacy caches that predate `folder_locations` by scanning
-        // `messages` if `affected_keys` was empty.
-        let keys_to_check = if affected_keys.is_empty() {
-            let mut stmt = tx.prepare("SELECT key, json FROM messages")?;
-            let rows =
-                stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
-            let mut legacy = Vec::new();
+    /// Update consecutive missing-listing counts for every cached folder and
+    /// forget any folder absent from `threshold` consecutive complete listings.
+    ///
+    /// Messages that still have another location in a listed folder keep that
+    /// location in `messages` and `folder_locations`, so a renamed folder's
+    /// messages are judged where they now live instead of remaining attributed
+    /// to the old folder name.
+    pub fn record_listed_mailboxes(
+        &mut self,
+        listed: &HashSet<&str>,
+        threshold: u32,
+    ) -> Result<Vec<String>> {
+        if listed.is_empty() || threshold == 0 {
+            return Ok(Vec::new());
+        }
+        let tx = self.conn.transaction()?;
+
+        let mut cached_folders: BTreeSet<String> = BTreeSet::new();
+        {
+            let mut stmt = tx.prepare(
+                "SELECT mailbox FROM scan_state
+                 UNION
+                 SELECT DISTINCT mailbox FROM folder_locations",
+            )?;
+            let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
             for row in rows {
-                let (k, raw) = row?;
-                if let Ok(h) = serde_json::from_str::<Header>(&raw)
-                    && h.location.mailbox == mailbox
-                {
-                    legacy.push(k);
+                cached_folders.insert(row?);
+            }
+        }
+
+        let mut stale_or_listed: Vec<String> = Vec::new();
+        let mut existing_counts: HashMap<String, u32> = HashMap::new();
+        {
+            let mut stmt =
+                tx.prepare("SELECT mailbox, missing_count FROM folder_missing_listings")?;
+            let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, u32>(1)?)))?;
+            for row in rows {
+                let (mb, count) = row?;
+                if listed.contains(mb.as_str()) || !cached_folders.contains(&mb) {
+                    stale_or_listed.push(mb);
+                } else {
+                    existing_counts.insert(mb, count);
                 }
             }
-            legacy
-        } else {
-            affected_keys
-        };
+        }
+        for mb in stale_or_listed {
+            tx.execute(
+                "DELETE FROM folder_missing_listings WHERE mailbox = ?1",
+                params![mb],
+            )?;
+        }
 
-        for key in keys_to_check {
-            let remaining: Vec<(String, u32, u32, String)> = {
-                let mut stmt = tx.prepare(
-                    "SELECT mailbox, uid_validity, uid, role FROM folder_locations WHERE key = ?1",
-                )?;
-                let rows = stmt.query_map(params![key], |r| {
-                    Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
-                })?;
-                let mut locs = Vec::new();
-                for row in rows {
-                    locs.push(row?);
-                }
-                locs
-            };
-            if remaining.is_empty() {
-                tx.execute("DELETE FROM messages WHERE key = ?1", params![key])?;
-            } else if let Some(raw) = tx
-                .query_row(
-                    "SELECT json FROM messages WHERE key = ?1",
-                    params![key],
-                    |r| r.get::<_, String>(0),
-                )
-                .optional()?
-            {
-                let mut h: Header =
-                    serde_json::from_str(&raw).map_err(|e| EmailError::Storage(e.to_string()))?;
-                h.alternate_locations.retain(|l| l.mailbox != mailbox);
-                if h.location.mailbox == mailbox {
-                    let (new_mb, new_uv, new_uid, new_role) = &remaining[0];
-                    h.location = Location {
-                        mailbox: new_mb.clone(),
-                        uid_validity: *new_uv,
-                        uid: *new_uid,
-                    };
-                    h.mailbox_role = FolderRole::parse(new_role);
-                    h.alternate_locations.retain(|l| l != &h.location);
-                }
-                let encoded =
-                    serde_json::to_string(&h).map_err(|e| EmailError::Storage(e.to_string()))?;
+        let mut forgotten = Vec::new();
+        for mb in cached_folders {
+            if listed.contains(mb.as_str()) {
+                continue;
+            }
+            let next_count = existing_counts
+                .get(&mb)
+                .copied()
+                .unwrap_or(0)
+                .saturating_add(1);
+            if next_count >= threshold {
+                clear_mailbox_in_tx(&tx, &mb)?;
                 tx.execute(
-                    "UPDATE messages SET uid = ?1, json = ?2 WHERE key = ?3",
-                    params![h.location.uid, encoded, key],
+                    "DELETE FROM folder_missing_listings WHERE mailbox = ?1",
+                    params![mb],
+                )?;
+                forgotten.push(mb);
+            } else {
+                tx.execute(
+                    "INSERT INTO folder_missing_listings(mailbox, missing_count)
+                     VALUES (?1, ?2)
+                     ON CONFLICT(mailbox) DO UPDATE SET missing_count = excluded.missing_count",
+                    params![mb, next_count],
                 )?;
             }
         }
+
         tx.commit()?;
-        Ok(())
+        Ok(forgotten)
     }
 
     /// Remove specific deleted message keys from both `messages` and `folder_locations`.
@@ -469,4 +490,204 @@ fn merge_header_copies(mut first: Header, incoming: &Header) -> Header {
         first.alternate_locations.push(incoming.location.clone());
     }
     first
+}
+
+fn clear_mailbox_in_tx(tx: &Transaction<'_>, mailbox: &str) -> Result<()> {
+    let affected_keys: Vec<String> = {
+        let mut stmt =
+            tx.prepare("SELECT DISTINCT key FROM folder_locations WHERE mailbox = ?1")?;
+        let rows = stmt.query_map(params![mailbox], |r| r.get::<_, String>(0))?;
+        let mut keys = Vec::new();
+        for row in rows {
+            keys.push(row?);
+        }
+        keys
+    };
+    tx.execute(
+        "DELETE FROM folder_locations WHERE mailbox = ?1",
+        params![mailbox],
+    )?;
+    tx.execute(
+        "DELETE FROM scan_state WHERE mailbox = ?1",
+        params![mailbox],
+    )?;
+
+    // Also handle legacy caches that predate `folder_locations` by scanning
+    // `messages` if `affected_keys` was empty.
+    let keys_to_check = if affected_keys.is_empty() {
+        let mut stmt = tx.prepare("SELECT key, json FROM messages")?;
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+        let mut legacy = Vec::new();
+        for row in rows {
+            let (k, raw) = row?;
+            if let Ok(h) = serde_json::from_str::<Header>(&raw)
+                && h.location.mailbox == mailbox
+            {
+                legacy.push(k);
+            }
+        }
+        legacy
+    } else {
+        affected_keys
+    };
+
+    for key in keys_to_check {
+        let remaining: Vec<(String, u32, u32, String)> = {
+            let mut stmt = tx.prepare(
+                "SELECT mailbox, uid_validity, uid, role FROM folder_locations
+                 WHERE key = ?1
+                 ORDER BY CASE role WHEN 'sent' THEN 0 ELSE 1 END, mailbox ASC",
+            )?;
+            let rows = stmt.query_map(params![key], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+            })?;
+            let mut locs = Vec::new();
+            for row in rows {
+                locs.push(row?);
+            }
+            locs
+        };
+        if remaining.is_empty() {
+            tx.execute("DELETE FROM messages WHERE key = ?1", params![key])?;
+        } else if let Some(raw) = tx
+            .query_row(
+                "SELECT json FROM messages WHERE key = ?1",
+                params![key],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?
+        {
+            let mut h: Header =
+                serde_json::from_str(&raw).map_err(|e| EmailError::Storage(e.to_string()))?;
+            h.alternate_locations.retain(|l| l.mailbox != mailbox);
+            if h.location.mailbox == mailbox {
+                let (new_mb, new_uv, new_uid, new_role) = &remaining[0];
+                h.location = Location {
+                    mailbox: new_mb.clone(),
+                    uid_validity: *new_uv,
+                    uid: *new_uid,
+                };
+                h.mailbox_role = FolderRole::parse(new_role);
+                h.alternate_locations.retain(|l| l != &h.location);
+            }
+            let encoded =
+                serde_json::to_string(&h).map_err(|e| EmailError::Storage(e.to_string()))?;
+            tx.execute(
+                "UPDATE messages SET uid = ?1, json = ?2 WHERE key = ?3",
+                params![h.location.uid, encoded, key],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod missing_folder_tests {
+    use tempfile::TempDir;
+
+    use super::*;
+
+    fn sample_header(key: &str, mailbox: &str, uid_validity: u32, uid: u32) -> Header {
+        Header {
+            key: key.to_owned(),
+            location: Location {
+                mailbox: mailbox.to_owned(),
+                uid_validity,
+                uid,
+            },
+            message_id: Some(format!("<{key}@example.test>")),
+            ..Header::default()
+        }
+    }
+
+    #[test]
+    fn cached_folder_missing_three_consecutive_listings_is_forgotten_and_preserves_renamed_locations()
+     {
+        let dir = TempDir::new().unwrap();
+        let mut cache = HeaderCache::open(&dir.path().join("headers.sqlite")).unwrap();
+
+        let x_old = sample_header("x", "Clients", 7, 1);
+        let y_old = sample_header("y", "Clients", 7, 2);
+        let z_only_old = sample_header("z", "Clients", 7, 3);
+        let keep_inbox = sample_header("p", "INBOX", 5, 1);
+        cache
+            .put_page("Clients", 7, 3, 3, true, &[x_old, y_old, z_only_old])
+            .unwrap();
+        cache
+            .put_page("INBOX", 5, 1, 1, true, &[keep_inbox])
+            .unwrap();
+
+        // Clients is renamed to Customers; x and y are scanned there while z is absent.
+        let x_new = sample_header("x", "Customers", 9, 10);
+        let y_new = sample_header("y", "Customers", 9, 11);
+        cache
+            .put_page("Customers", 9, 11, 2, true, &[x_new, y_new])
+            .unwrap();
+
+        let listed_without_clients = HashSet::from(["INBOX", "Customers"]);
+        assert!(
+            cache
+                .record_listed_mailboxes(&listed_without_clients, 3)
+                .unwrap()
+                .is_empty()
+        );
+        assert!(
+            cache
+                .record_listed_mailboxes(&listed_without_clients, 3)
+                .unwrap()
+                .is_empty()
+        );
+        // Transient reappearance resets the consecutive counter.
+        let listed_with_clients = HashSet::from(["INBOX", "Clients", "Customers"]);
+        assert!(
+            cache
+                .record_listed_mailboxes(&listed_with_clients, 3)
+                .unwrap()
+                .is_empty()
+        );
+
+        // Now absent from 3 consecutive listings: forgotten on the 3rd.
+        assert!(
+            cache
+                .record_listed_mailboxes(&listed_without_clients, 3)
+                .unwrap()
+                .is_empty()
+        );
+        assert!(
+            cache
+                .record_listed_mailboxes(&listed_without_clients, 3)
+                .unwrap()
+                .is_empty()
+        );
+        let forgotten = cache
+            .record_listed_mailboxes(&listed_without_clients, 3)
+            .unwrap();
+        assert_eq!(forgotten, vec!["Clients".to_owned()]);
+
+        assert!(cache.cursor("Clients").unwrap().is_none());
+        assert!(cache.cursor("Customers").unwrap().is_some());
+        assert!(cache.cursor("INBOX").unwrap().is_some());
+
+        // x and y are now attributed solely to Customers; z (only in Clients) was dropped from cache.
+        let x = cache.get("x").unwrap().unwrap();
+        assert_eq!(x.location.mailbox, "Customers");
+        assert!(x.alternate_locations.is_empty());
+        let y = cache.get("y").unwrap().unwrap();
+        assert_eq!(y.location.mailbox, "Customers");
+        assert!(y.alternate_locations.is_empty());
+        assert!(cache.get("z").unwrap().is_none());
+    }
+
+    #[test]
+    fn reset_scan_cursor_drops_only_scan_state() {
+        let dir = TempDir::new().unwrap();
+        let mut cache = HeaderCache::open(&dir.path().join("headers.sqlite")).unwrap();
+        let h = sample_header("k", "Sent", 7, 4);
+        cache.put_page("Sent", 7, 4, 1, true, &[h]).unwrap();
+        assert!(cache.cursor("Sent").unwrap().is_some());
+
+        cache.reset_scan_cursor("Sent").unwrap();
+        assert!(cache.cursor("Sent").unwrap().is_none());
+        assert!(cache.get("k").unwrap().is_some());
+    }
 }

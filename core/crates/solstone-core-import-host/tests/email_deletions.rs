@@ -27,7 +27,7 @@ use solstone_core_email::store;
 use solstone_core_email::sync::{self, CreatedEmailSegment, SyncOptions};
 use solstone_core_format::content::segment_items;
 use solstone_core_import_host::email_sync::{apply_mailbox_deletions, publish_email_batch};
-use solstone_core_indexer_query::{Order, OwnerBoundary, SearchRequest, search};
+use solstone_core_indexer_query::{IndexAccessError, Order, OwnerBoundary, SearchRequest, search};
 use solstone_core_indexer_store::scan::scan_journal;
 use solstone_core_removals::{Action, Event, Policy, Surface, Unit};
 use solstone_core_retention::door::SegmentHold;
@@ -352,12 +352,11 @@ fn init_journal(root: &Path) {
 fn query_hits(root: &Path, q: &str) -> Vec<String> {
     let ref_date: Date = "2026-11-28".parse().unwrap();
     let req = SearchRequest::new(q, Order::Relevance);
-    search(root, OwnerBoundary, &req, ref_date)
-        .unwrap()
-        .results
-        .into_iter()
-        .map(|h| h.metadata.path)
-        .collect()
+    match search(root, OwnerBoundary, &req, ref_date) {
+        Ok(resp) => resp.results.into_iter().map(|h| h.metadata.path).collect(),
+        Err(IndexAccessError::Empty { .. }) => Vec::new(),
+        Err(err) => panic!("unexpected search error for {q:?}: {err:?}"),
+    }
 }
 
 fn seed_derived_outputs(
@@ -700,9 +699,16 @@ fn shared_five_minute_segment_drops_only_deleted_turn_and_cleans_derived_outputs
     assert!(!query_hits(root, "amber_turn_two").is_empty());
     assert!(!query_hits(root, "amber_pdf_two").is_empty());
 
-    // Permanently delete E1 from mailbox; E2 survives.
+    // Permanently delete E1 from mailbox (without Trash); E2 survives.
+    // First sync records it pending without removing; second confirming sync
+    // one interval later removes E1.
     mb.permanent_delete(&k1);
-    let r2 = run_full_sync(root, &mut mb, now, &tz);
+    let r2_first = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r2_first.deleted_in_mailbox, 0);
+    assert!(!query_hits(root, "obsidian_turn_one").is_empty());
+
+    let confirm_at = now + jiff::SignedDuration::from_hours(1);
+    let r2 = run_full_sync(root, &mut mb, confirm_at, &tz);
     assert_eq!(r2.deleted_in_mailbox, 1);
 
     let seg_dir = root.join("chronicle").join(&rec.segment_rel);
@@ -1178,7 +1184,13 @@ fn preservation_under_uncertainty_account_switch_spam_owner_trash_and_busy_hold_
     assert!(root.join("chronicle").join(&rec_held.segment_rel).is_dir());
     mb.exists_override = None;
 
-    // 4. Busy SegmentHold defers k_held cleanly without dropping bookkeeping; releasing finishes it.
+    // 4. Busy SegmentHold defers a confirmed permanent deletion without dropping
+    // bookkeeping; releasing the hold finishes it on the next sync.
+    // First uncapped sighting records k_held pending.
+    let r_pending = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r_pending.deleted_in_mailbox, 0);
+    let confirm_at = now + jiff::SignedDuration::from_hours(1);
+
     let target_held = Target {
         day: rec_held.day.clone(),
         stream: "import.email".into(),
@@ -1186,7 +1198,7 @@ fn preservation_under_uncertainty_account_switch_spam_owner_trash_and_busy_hold_
     };
     {
         let _hold = SegmentHold::acquire(root, &target_held).unwrap();
-        let r_busy = run_full_sync(root, &mut mb, now, &tz);
+        let r_busy = run_full_sync(root, &mut mb, confirm_at, &tz);
         assert_eq!(r_busy.deleted_in_mailbox, 0);
         assert!(root.join("chronicle").join(&rec_held.segment_rel).is_dir());
         assert!(
@@ -1196,11 +1208,11 @@ fn preservation_under_uncertainty_account_switch_spam_owner_trash_and_busy_hold_
                 .any(|r| r.key == k_held)
         );
     }
-    let r_retry = run_full_sync(root, &mut mb, now, &tz);
+    let r_retry = run_full_sync(root, &mut mb, confirm_at, &tz);
     assert_eq!(r_retry.deleted_in_mailbox, 1);
     assert!(!root.join("chronicle").join(&rec_held.segment_rel).exists());
     // Re-running after deletion is a clean idempotent no-op.
-    let r_noop = run_full_sync(root, &mut mb, now, &tz);
+    let r_noop = run_full_sync(root, &mut mb, confirm_at, &tz);
     assert_eq!(r_noop.deleted_in_mailbox, 0);
     assert_eq!(r_noop.landed_messages, 0);
     // Owner tombstone on k_owner_del stays intact (AC 17 never resurrected).
@@ -1295,10 +1307,26 @@ fn mailbox_answering_empty_removes_nothing_while_a_single_deletion_still_reconci
     assert_eq!(mailbox_units(root), (0, 0, Vec::new()));
     assert!(!query_hits(root, "vanish_token_kestrel").is_empty());
 
-    // The folder lists its messages again; one is then deleted on the server.
+    // The folder lists its messages again; one is then permanently deleted on
+    // the server (without Trash). First sync holds it; second confirming sync
+    // one interval later removes only that message.
     mb.all_mail = snapshot;
     mb.permanent_delete(&keys[2]);
-    let r_single = run_full_sync(root, &mut mb, now, &tz);
+    let r_first = run_full_sync(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(1),
+        &tz,
+    );
+    assert_eq!(r_first.deleted_in_mailbox, 0);
+    assert!(seg_dirs[2].is_dir());
+
+    let r_single = run_full_sync(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(2),
+        &tz,
+    );
     assert_eq!(r_single.deleted_in_mailbox, 1);
     assert!(!seg_dirs[2].exists());
     assert!(seg_dirs[0].is_dir() && seg_dirs[1].is_dir());
@@ -1371,4 +1399,846 @@ fn mailbox_answering_empty_after_a_move_to_spam_removes_nothing() {
     assert_eq!(mailbox_units(root), (0, 0, Vec::new()));
     assert!(!query_hits(root, "moved_token_alder").is_empty());
     assert!(!query_hits(root, "moved_token_wren").is_empty());
+}
+
+fn run_full_sync_source(
+    root: &Path,
+    source: &mut dyn ImapSource,
+    now: Timestamp,
+    tz: &TimeZone,
+) -> sync::SyncReport {
+    let publisher = |run_id: &str, batch: &[CreatedEmailSegment]| {
+        publish_email_batch(root, run_id, batch);
+    };
+    let reconciler = |r: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(r, plan);
+    let prep = stub_preparer();
+    sync::run_sync_with_hooks(
+        root,
+        source,
+        now,
+        tz,
+        SyncOptions::default(),
+        Some(&publisher),
+        Some(prep.as_ref()),
+        Some(&reconciler),
+    )
+    .unwrap()
+}
+
+struct FakeFolder {
+    name: String,
+    role: FolderRole,
+    uid_validity: u32,
+    next_uid: u32,
+    messages: Vec<FakeMsg>,
+}
+
+struct MultiFolderFakeMailbox {
+    folders: Vec<FakeFolder>,
+    trash: Vec<FakeMsg>,
+    spam: Vec<FakeMsg>,
+}
+
+impl MultiFolderFakeMailbox {
+    fn new() -> Self {
+        Self {
+            folders: Vec::new(),
+            trash: Vec::new(),
+            spam: Vec::new(),
+        }
+    }
+
+    fn add_folder(&mut self, name: &str, role: FolderRole, uid_validity: u32) {
+        self.folders.push(FakeFolder {
+            name: name.to_owned(),
+            role,
+            uid_validity,
+            next_uid: 1,
+            messages: Vec::new(),
+        });
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn push_msg(
+        &mut self,
+        folder_name: &str,
+        oid: &str,
+        from: &str,
+        to: &str,
+        subject: &str,
+        sent_ms: i64,
+        body: &str,
+    ) -> String {
+        let folder = self
+            .folders
+            .iter_mut()
+            .find(|f| f.name == folder_name)
+            .expect("folder must exist");
+        let uid = folder.next_uid;
+        folder.next_uid += 1;
+        let key = format!("oid:{oid}");
+        let header = Header {
+            key: key.clone(),
+            email_id: Some(oid.to_owned()),
+            message_id: Some(format!("<{oid}@imap.example.test>")),
+            from: vec![Addr {
+                name: Some(from.split('@').next().unwrap_or(from).to_owned()),
+                address: Some(from.to_owned()),
+            }],
+            to: vec![Addr {
+                name: Some(to.split('@').next().unwrap_or(to).to_owned()),
+                address: Some(to.to_owned()),
+            }],
+            date_ms: Some(sent_ms),
+            internal_date_ms: Some(sent_ms),
+            subject: Some(subject.to_owned()),
+            mailbox_role: folder.role,
+            labels: Vec::new(),
+            flags: vec!["\\Seen".into()],
+            size: body.len() as u64 + 128,
+            tree: Part {
+                path: vec![1],
+                mime: "text/plain".into(),
+                size: body.len() as u64,
+                charset: Some("utf-8".into()),
+                encoding: Some("7bit".into()),
+                ..Part::default()
+            },
+            attachment_names_checked: true,
+            location: Location {
+                mailbox: folder.name.clone(),
+                uid_validity: folder.uid_validity,
+                uid,
+            },
+            ..Header::default()
+        };
+        folder.messages.push(FakeMsg {
+            header,
+            text_body: body.to_owned(),
+            part_bytes: HashMap::new(),
+        });
+        key
+    }
+
+    fn rename_folder(&mut self, old_name: &str, new_name: &str, new_uid_validity: u32) {
+        let folder = self
+            .folders
+            .iter_mut()
+            .find(|f| f.name == old_name)
+            .expect("folder must exist");
+        folder.name = new_name.to_owned();
+        folder.uid_validity = new_uid_validity;
+        let mut uid = 1u32;
+        for msg in &mut folder.messages {
+            msg.header.location.mailbox = new_name.to_owned();
+            msg.header.location.uid_validity = new_uid_validity;
+            msg.header.location.uid = uid;
+            uid += 1;
+        }
+        folder.next_uid = uid;
+    }
+
+    fn remove_folder(&mut self, name: &str) -> Option<FakeFolder> {
+        let pos = self.folders.iter().position(|f| f.name == name)?;
+        Some(self.folders.remove(pos))
+    }
+
+    fn permanent_delete(&mut self, key: &str) {
+        for folder in &mut self.folders {
+            folder.messages.retain(|m| m.header.key != key);
+        }
+        self.trash.retain(|m| m.header.key != key);
+        self.spam.retain(|m| m.header.key != key);
+    }
+}
+
+impl ImapSource for MultiFolderFakeMailbox {
+    fn list_mailboxes(&mut self) -> EmailResult<Vec<MailboxInfo>> {
+        Ok(self
+            .folders
+            .iter()
+            .map(|f| MailboxInfo {
+                name: f.name.clone(),
+                uid_validity: f.uid_validity,
+                uid_next: f.next_uid,
+                exists: f.messages.len() as u32,
+                role: f.role,
+                is_gmail_all_mail: false,
+            })
+            .collect())
+    }
+
+    fn examine_mailbox(&mut self, name: &str, _role: FolderRole) -> EmailResult<MailboxInfo> {
+        let f = self
+            .folders
+            .iter()
+            .find(|f| f.name == name)
+            .ok_or_else(|| {
+                solstone_core_email::error::EmailError::Protocol("missing folder".into())
+            })?;
+        Ok(MailboxInfo {
+            name: f.name.clone(),
+            uid_validity: f.uid_validity,
+            uid_next: f.next_uid,
+            exists: f.messages.len() as u32,
+            role: f.role,
+            is_gmail_all_mail: false,
+        })
+    }
+
+    fn scan_page(
+        &mut self,
+        mailbox: &MailboxInfo,
+        uid_start: u32,
+        uid_end: u32,
+    ) -> EmailResult<Vec<Header>> {
+        let Some(f) = self.folders.iter().find(|f| f.name == mailbox.name) else {
+            return Ok(Vec::new());
+        };
+        Ok(f.messages
+            .iter()
+            .filter(|m| m.header.location.uid >= uid_start && m.header.location.uid <= uid_end)
+            .map(|m| m.header.clone())
+            .collect())
+    }
+
+    fn fetch_texts(&mut self, requests: &[(&Header, &Part)]) -> EmailResult<Vec<Option<String>>> {
+        let mut out = Vec::with_capacity(requests.len());
+        for (hdr, _) in requests {
+            let body = self
+                .folders
+                .iter()
+                .flat_map(|f| f.messages.iter())
+                .find(|m| m.header.key == hdr.key)
+                .map(|m| m.text_body.clone());
+            out.push(body);
+        }
+        Ok(out)
+    }
+
+    fn fetch_attachment(
+        &mut self,
+        _header: &Header,
+        _part: &Part,
+        _max_encoded: usize,
+        _max_decoded: usize,
+    ) -> EmailResult<Option<Vec<u8>>> {
+        Ok(None)
+    }
+
+    fn verify_live_messages(
+        &mut self,
+        _mailboxes: &[MailboxInfo],
+        messages: &[TrackedMessage],
+        folder_cap_active: bool,
+    ) -> EmailResult<HashMap<String, RemoteMessageStatus>> {
+        if folder_cap_active {
+            return Ok(HashMap::new());
+        }
+        let mut out = HashMap::with_capacity(messages.len());
+        for msg in messages {
+            let found = self
+                .folders
+                .iter()
+                .flat_map(|f| f.messages.iter())
+                .find(|m| m.header.key == msg.key);
+            if let Some(m) = found {
+                if m.header.is_trash() || m.header.is_deleted() {
+                    out.insert(msg.key.clone(), RemoteMessageStatus::InProviderTrash);
+                } else {
+                    out.insert(msg.key.clone(), RemoteMessageStatus::Live);
+                }
+            } else if self.trash.iter().any(|m| m.header.key == msg.key) {
+                out.insert(msg.key.clone(), RemoteMessageStatus::InProviderTrash);
+            } else if self.spam.iter().any(|m| m.header.key == msg.key) {
+                out.insert(msg.key.clone(), RemoteMessageStatus::Live);
+            } else {
+                out.insert(msg.key.clone(), RemoteMessageStatus::PermanentlyDeleted);
+            }
+        }
+        Ok(out)
+    }
+
+    fn wire_audit(&self) -> WireAudit {
+        WireAudit::default()
+    }
+
+    fn logout(&mut self) -> EmailResult<()> {
+        Ok(())
+    }
+}
+
+fn setup_connected_imap(
+    root: &Path,
+    account: &str,
+    mb: &mut MultiFolderFakeMailbox,
+    now: Timestamp,
+    tz: &TimeZone,
+) {
+    let cfg = store::ImapConnectionConfig {
+        provider: store::PROVIDER_IMAP.to_owned(),
+        account: account.to_owned(),
+        username: account.to_owned(),
+        password: "test-password-123".to_owned(),
+        auth_mode: store::AuthMode::Password,
+        oauth_access_token: None,
+        oauth_provider_id: None,
+        oauth_issuer: None,
+        host: "imap.example.test".to_owned(),
+        port: 993,
+        tls_mode: store::TlsMode::ImplicitTls,
+        ca_cert_pem: None,
+        cert_sha256: None,
+        sent_folder_override: None,
+        extra_owner_aliases: Vec::new(),
+    };
+    sync::connect_and_verify_config(root, &cfg, mb, now).unwrap();
+    sync::run_header_scan(root, mb, now, tz, false).unwrap();
+    sync::save_choice_with_files(
+        root,
+        RangePreset::All,
+        vec![
+            MessageType::Replies,
+            MessageType::NewMessages,
+            MessageType::Forwards,
+        ],
+        now,
+        tz,
+        Some(AttachmentScope::Both),
+        Some(false),
+    )
+    .unwrap();
+}
+
+#[test]
+fn partial_vanish_that_recovers_on_second_sync_removes_nothing() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+
+    let mut mb = FakeMailbox::new();
+    let mut keys = Vec::new();
+    for (idx, (gm_id, token)) in [
+        ("801", "partial_token_cedar"),
+        ("802", "partial_token_birch"),
+        ("803", "partial_token_aspen"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let day: Timestamp = format!("2026-11-{:02}T10:00:00-07:00", 18 + idx)
+            .parse()
+            .unwrap();
+        keys.push(mb.push_msg(
+            gm_id,
+            "maya@example.test",
+            "sam@example.test",
+            "Partial vanish case",
+            day.as_millisecond(),
+            &["\\Sent"],
+            None,
+            &format!("Body with {token}."),
+            &[],
+        ));
+    }
+
+    setup_connected(root, "maya@example.test", &mut mb, now, &tz);
+    let r0 = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r0.landed_messages, 3);
+    scan_journal(root, true).unwrap();
+
+    let saved_all_mail = mb.all_mail.clone();
+
+    // Sync 1: partial vanish drops one message from the listing while two stay live.
+    mb.permanent_delete(&keys[1]);
+    let r1 = run_full_sync(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(1),
+        &tz,
+    );
+    assert_eq!(r1.deleted_in_mailbox, 0);
+    assert_eq!(store::read_landed(root).unwrap().len(), 3);
+    assert!(!query_hits(root, "partial_token_birch").is_empty());
+
+    // Sync 2 (1 hour later): the dropped message recovers and reads live again.
+    mb.all_mail = saved_all_mail.clone();
+    let r2 = run_full_sync(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(2),
+        &tz,
+    );
+    assert_eq!(r2.deleted_in_mailbox, 0);
+    assert_eq!(store::read_landed(root).unwrap().len(), 3);
+    assert_eq!(mailbox_units(root), (0, 0, Vec::new()));
+    assert!(!query_hits(root, "partial_token_birch").is_empty());
+
+    // A later single-sync vanish of the same message must still hold (pending cleared on recovery).
+    mb.permanent_delete(&keys[1]);
+    let r3 = run_full_sync(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(3),
+        &tz,
+    );
+    assert_eq!(r3.deleted_in_mailbox, 0);
+    assert_eq!(store::read_landed(root).unwrap().len(), 3);
+}
+
+#[test]
+fn permanent_deletion_confirms_on_second_sync_not_first_while_trash_removes_on_first() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+
+    let mut mb = FakeMailbox::new();
+    let t1: Timestamp = "2026-11-18T10:00:00-07:00".parse().unwrap();
+    let t2: Timestamp = "2026-11-19T10:00:00-07:00".parse().unwrap();
+    let t3: Timestamp = "2026-11-20T10:00:00-07:00".parse().unwrap();
+    let k_trash = mb.push_msg(
+        "811",
+        "maya@example.test",
+        "sam@example.test",
+        "Trashed",
+        t1.as_millisecond(),
+        &["\\Sent"],
+        None,
+        "Trashed email token_trashed_first.",
+        &[],
+    );
+    let k_perm = mb.push_msg(
+        "812",
+        "maya@example.test",
+        "sam@example.test",
+        "Permanently deleted",
+        t2.as_millisecond(),
+        &["\\Sent"],
+        None,
+        "Expunged email token_expunged_second.",
+        &[],
+    );
+    let _k_keep = mb.push_msg(
+        "813",
+        "maya@example.test",
+        "sam@example.test",
+        "Surviving",
+        t3.as_millisecond(),
+        &["\\Sent"],
+        None,
+        "Surviving email token_stays_live.",
+        &[],
+    );
+
+    setup_connected(root, "maya@example.test", &mut mb, now, &tz);
+    let r0 = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r0.landed_messages, 3);
+    scan_journal(root, true).unwrap();
+
+    // Trash one message and permanently delete another without Trash.
+    mb.move_to_trash(&k_trash);
+    mb.permanent_delete(&k_perm);
+
+    // Sync 1: trashed message leaves immediately; permanently deleted one is held.
+    let t_s1 = now + jiff::SignedDuration::from_hours(1);
+    let r1 = run_full_sync(root, &mut mb, t_s1, &tz);
+    assert_eq!(r1.deleted_in_mailbox, 1);
+    assert!(query_hits(root, "token_trashed_first").is_empty());
+    assert!(!query_hits(root, "token_expunged_second").is_empty());
+    assert_eq!(mailbox_units(root), (1, 0, Vec::new()));
+
+    // A quick follow-up sync 20 minutes later is still inside one interval -> held.
+    let r_soon = run_full_sync(
+        root,
+        &mut mb,
+        t_s1 + jiff::SignedDuration::from_mins(20),
+        &tz,
+    );
+    assert_eq!(r_soon.deleted_in_mailbox, 0);
+    assert!(!query_hits(root, "token_expunged_second").is_empty());
+
+    // Sync 2 one hour after first sighting: confirms and removes k_perm.
+    let r2 = run_full_sync(
+        root,
+        &mut mb,
+        t_s1 + jiff::SignedDuration::from_hours(1),
+        &tz,
+    );
+    assert_eq!(r2.deleted_in_mailbox, 1);
+    assert!(query_hits(root, "token_expunged_second").is_empty());
+    assert!(!query_hits(root, "token_stays_live").is_empty());
+    assert_eq!(mailbox_units(root), (2, 0, Vec::new()));
+}
+
+#[test]
+fn renamed_folder_messages_are_neither_removed_nor_held_forever() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+
+    let mut mb = MultiFolderFakeMailbox::new();
+    mb.add_folder("INBOX", FolderRole::Inbox, 10);
+    mb.add_folder("Clients", FolderRole::Sent, 20);
+
+    let t1: Timestamp = "2026-11-18T10:00:00-07:00".parse().unwrap();
+    let t2: Timestamp = "2026-11-19T10:00:00-07:00".parse().unwrap();
+    let t3: Timestamp = "2026-11-20T10:00:00-07:00".parse().unwrap();
+    let _k_inbox = mb.push_msg(
+        "INBOX",
+        "imap-inbox-1",
+        "maya@example.test",
+        "sam@example.test",
+        "Inbox sent",
+        t1.as_millisecond(),
+        "Inbox surviving token_rename_inbox.",
+    );
+    let k_x = mb.push_msg(
+        "Clients",
+        "imap-client-x",
+        "maya@example.test",
+        "alex@example.test",
+        "Client X",
+        t2.as_millisecond(),
+        "Renamed folder message token_rename_x.",
+    );
+    let _k_y = mb.push_msg(
+        "Clients",
+        "imap-client-y",
+        "maya@example.test",
+        "alex@example.test",
+        "Client Y",
+        t3.as_millisecond(),
+        "Renamed folder surviving token_rename_y.",
+    );
+
+    setup_connected_imap(root, "maya@example.test", &mut mb, now, &tz);
+    let r0 = run_full_sync_source(root, &mut mb, now, &tz);
+    assert_eq!(r0.landed_messages, 3);
+    scan_journal(root, true).unwrap();
+
+    // Owner renames Clients -> Customers.
+    mb.rename_folder("Clients", "Customers", 21);
+
+    // Listing 1: Customers is scanned; neither message is removed.
+    let r1 = run_full_sync_source(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(1),
+        &tz,
+    );
+    assert_eq!(r1.deleted_in_mailbox, 0);
+
+    // Owner permanently deletes X from Customers while Y stays in Customers.
+    mb.permanent_delete(&k_x);
+
+    // Listing 2: Clients is still cached (only 2 consecutive listings without it), so X is held.
+    let r2 = run_full_sync_source(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(2),
+        &tz,
+    );
+    assert_eq!(r2.deleted_in_mailbox, 0);
+    assert!(!query_hits(root, "token_rename_x").is_empty());
+
+    // Listing 3 (1 hour later): Clients has now been absent from 3 consecutive listings and
+    // is forgotten from the header cache; X is now judged solely in Customers (non-empty,
+    // Y is live), entering its two-sync confirmation (first clean sighting holds).
+    let r3 = run_full_sync_source(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(3),
+        &tz,
+    );
+    assert_eq!(r3.deleted_in_mailbox, 0);
+    assert!(!query_hits(root, "token_rename_x").is_empty());
+
+    // Listing 4 (1 hour later): X confirms on its second sync in Customers and is removed,
+    // while Y and INBOX stay intact (neither removed on rename nor held forever).
+    let r4 = run_full_sync_source(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(4),
+        &tz,
+    );
+    assert_eq!(r4.deleted_in_mailbox, 1);
+    assert!(query_hits(root, "token_rename_x").is_empty());
+    assert!(!query_hits(root, "token_rename_y").is_empty());
+    assert!(!query_hits(root, "token_rename_inbox").is_empty());
+    assert_eq!(mailbox_units(root), (1, 0, Vec::new()));
+}
+
+#[test]
+fn empty_folder_requires_three_syncs_over_24h_same_uidvalidity_and_returning_mail_resyncs() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+
+    let mut mb = FakeMailbox::new();
+    let mut keys = Vec::new();
+    for (idx, (gm_id, token)) in [
+        ("901", "empty_release_token_spruce"),
+        ("902", "empty_release_token_larch"),
+        ("903", "empty_release_token_hemlock"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let day: Timestamp = format!("2026-11-{:02}T10:00:00-07:00", 18 + idx)
+            .parse()
+            .unwrap();
+        keys.push(mb.push_msg(
+            gm_id,
+            "maya@example.test",
+            "sam@example.test",
+            "Empty folder release",
+            day.as_millisecond(),
+            &["\\Sent"],
+            None,
+            &format!("Body with {token}."),
+            &[],
+        ));
+    }
+
+    setup_connected(root, "maya@example.test", &mut mb, now, &tz);
+    let r0 = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r0.landed_messages, 3);
+    scan_journal(root, true).unwrap();
+
+    let snapshot = mb.all_mail.clone();
+    mb.all_mail.clear();
+
+    // Sync 1 (0h), Sync 2 (12h), Sync 3 (23h 59m): under 24h -> removes nothing.
+    for mins in [0i64, 12 * 60, 24 * 60 - 1] {
+        let r = run_full_sync(
+            root,
+            &mut mb,
+            now + jiff::SignedDuration::from_mins(mins),
+            &tz,
+        );
+        assert_eq!(r.deleted_in_mailbox, 0, "must hold under 24h at {mins}m");
+        assert_eq!(store::read_landed(root).unwrap().len(), 3);
+    }
+
+    // Sync 4 at 24h (same UIDVALIDITY): removes all three messages.
+    let t_24h = now + jiff::SignedDuration::from_hours(24);
+    let r_remove = run_full_sync(root, &mut mb, t_24h, &tz);
+    assert_eq!(r_remove.deleted_in_mailbox, 3);
+    assert!(store::read_landed(root).unwrap().is_empty());
+    assert_eq!(mailbox_units(root), (3, 0, Vec::new()));
+    assert!(query_hits(root, "empty_release_token_spruce").is_empty());
+    assert!(query_hits(root, "empty_release_token_larch").is_empty());
+    assert!(query_hits(root, "empty_release_token_hemlock").is_empty());
+
+    // An intervening sync while still empty must not advance the scan cursor past returning UIDs.
+    let r_still_empty = run_full_sync(
+        root,
+        &mut mb,
+        t_24h + jiff::SignedDuration::from_hours(1),
+        &tz,
+    );
+    assert_eq!(r_still_empty.deleted_in_mailbox, 0);
+    assert_eq!(r_still_empty.landed_messages, 0);
+
+    // Mail returns to the mailbox with the exact same original UIDs and UIDVALIDITY -> re-syncs!
+    mb.all_mail = snapshot;
+    let r_return = run_full_sync(
+        root,
+        &mut mb,
+        t_24h + jiff::SignedDuration::from_hours(2),
+        &tz,
+    );
+    assert_eq!(r_return.landed_messages, 3);
+    assert_eq!(r_return.deleted_in_mailbox, 0);
+    assert_eq!(store::read_landed(root).unwrap().len(), 3);
+    scan_journal(root, false).unwrap();
+    assert!(!query_hits(root, "empty_release_token_spruce").is_empty());
+    assert!(!query_hits(root, "empty_release_token_larch").is_empty());
+    assert!(!query_hits(root, "empty_release_token_hemlock").is_empty());
+    let _ = keys;
+}
+
+#[test]
+fn empty_folder_fewer_than_three_syncs_and_uidvalidity_change_remove_nothing() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+
+    let mut mb = FakeMailbox::new();
+    for (idx, (gm_id, token)) in [
+        ("911", "empty_uv_token_maple"),
+        ("912", "empty_uv_token_willow"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let day: Timestamp = format!("2026-11-{:02}T10:00:00-07:00", 18 + idx)
+            .parse()
+            .unwrap();
+        mb.push_msg(
+            gm_id,
+            "maya@example.test",
+            "sam@example.test",
+            "UIDVALIDITY case",
+            day.as_millisecond(),
+            &["\\Sent"],
+            None,
+            &format!("Body with {token}."),
+            &[],
+        );
+    }
+
+    setup_connected(root, "maya@example.test", &mut mb, now, &tz);
+    let r0 = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r0.landed_messages, 2);
+    scan_journal(root, true).unwrap();
+
+    mb.all_mail.clear();
+
+    // Sync 1 at 0h and Sync 2 at 25h: only 2 syncs -> removes nothing.
+    let r1 = run_full_sync(root, &mut mb, now, &tz);
+    assert_eq!(r1.deleted_in_mailbox, 0);
+    let r2 = run_full_sync(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(25),
+        &tz,
+    );
+    assert_eq!(r2.deleted_in_mailbox, 0);
+    assert_eq!(store::read_landed(root).unwrap().len(), 2);
+
+    // Sync 3 at 26h: UIDVALIDITY changes (100 -> 101) -> NOT treated as deletion!
+    mb.uid_validity = 101;
+    let r3 = run_full_sync(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(26),
+        &tz,
+    );
+    assert_eq!(r3.deleted_in_mailbox, 0);
+    assert_eq!(store::read_landed(root).unwrap().len(), 2);
+
+    // Even later syncs at 50h and 75h with changed UIDVALIDITY 101 stay held.
+    let r4 = run_full_sync(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(50),
+        &tz,
+    );
+    assert_eq!(r4.deleted_in_mailbox, 0);
+    let r5 = run_full_sync(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(75),
+        &tz,
+    );
+    assert_eq!(r5.deleted_in_mailbox, 0);
+    assert_eq!(store::read_landed(root).unwrap().len(), 2);
+    assert!(!query_hits(root, "empty_uv_token_maple").is_empty());
+    assert!(!query_hits(root, "empty_uv_token_willow").is_empty());
+}
+
+#[test]
+fn unlisted_deleted_folder_holds_until_three_syncs_over_24h_then_removes_and_reappearing_folder_resyncs()
+ {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+
+    let mut mb = MultiFolderFakeMailbox::new();
+    mb.add_folder("INBOX", FolderRole::Inbox, 10);
+    mb.add_folder("Projects", FolderRole::Sent, 30);
+
+    let t1: Timestamp = "2026-11-18T10:00:00-07:00".parse().unwrap();
+    let t2: Timestamp = "2026-11-19T10:00:00-07:00".parse().unwrap();
+    let t3: Timestamp = "2026-11-20T10:00:00-07:00".parse().unwrap();
+    mb.push_msg(
+        "INBOX",
+        "imap-keep-inbox",
+        "maya@example.test",
+        "sam@example.test",
+        "Inbox stays",
+        t1.as_millisecond(),
+        "Inbox survives token_unlisted_inbox.",
+    );
+    mb.push_msg(
+        "Projects",
+        "imap-proj-1",
+        "maya@example.test",
+        "alex@example.test",
+        "Project 1",
+        t2.as_millisecond(),
+        "Deleted folder body token_unlisted_proj_one.",
+    );
+    mb.push_msg(
+        "Projects",
+        "imap-proj-2",
+        "maya@example.test",
+        "alex@example.test",
+        "Project 2",
+        t3.as_millisecond(),
+        "Deleted folder body token_unlisted_proj_two.",
+    );
+
+    setup_connected_imap(root, "maya@example.test", &mut mb, now, &tz);
+    let r0 = run_full_sync_source(root, &mut mb, now, &tz);
+    assert_eq!(r0.landed_messages, 3);
+    scan_journal(root, true).unwrap();
+
+    // Folder Projects is deleted (no longer listed).
+    let removed_folder = mb.remove_folder("Projects").unwrap();
+
+    // 3 consecutive missing listings within 2 hours (0h, 1h, 2h) forget Projects from
+    // headers.sqlite, yet its messages MUST stay held because 24 hours have not elapsed.
+    for hr in [0i64, 1, 2] {
+        let r = run_full_sync_source(
+            root,
+            &mut mb,
+            now + jiff::SignedDuration::from_hours(hr),
+            &tz,
+        );
+        assert_eq!(
+            r.deleted_in_mailbox, 0,
+            "unlisted folder must hold at {hr}h"
+        );
+        assert_eq!(store::read_landed(root).unwrap().len(), 3);
+    }
+
+    // Once 24 hours have passed (>= 3 syncs over 24h), Projects's messages are removed
+    // while INBOX stays intact.
+    let t_24h = now + jiff::SignedDuration::from_hours(24);
+    let r_remove = run_full_sync_source(root, &mut mb, t_24h, &tz);
+    assert_eq!(r_remove.deleted_in_mailbox, 2);
+    assert_eq!(store::read_landed(root).unwrap().len(), 1);
+    assert!(query_hits(root, "token_unlisted_proj_one").is_empty());
+    assert!(query_hits(root, "token_unlisted_proj_two").is_empty());
+    assert!(!query_hits(root, "token_unlisted_inbox").is_empty());
+    assert_eq!(mailbox_units(root), (2, 0, Vec::new()));
+
+    // If the folder returns to the mailbox later, its mail syncs again cleanly.
+    mb.folders.push(removed_folder);
+    let r_return = run_full_sync_source(
+        root,
+        &mut mb,
+        t_24h + jiff::SignedDuration::from_hours(1),
+        &tz,
+    );
+    assert_eq!(r_return.landed_messages, 2);
+    assert_eq!(r_return.deleted_in_mailbox, 0);
+    assert_eq!(store::read_landed(root).unwrap().len(), 3);
+    scan_journal(root, false).unwrap();
+    assert!(!query_hits(root, "token_unlisted_proj_one").is_empty());
+    assert!(!query_hits(root, "token_unlisted_proj_two").is_empty());
 }
