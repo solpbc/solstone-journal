@@ -1,9 +1,9 @@
 {
-  "cargo_lock_sha256": "1b7545ad61b6948df9ca4dbea167eed68656ae2dd9195fb6134aa865cce25606",
+  "cargo_lock_sha256": "c7f9082f6554837ffd1422252823242105a1a1f2a81ef3fcc4f82e8ffe87c2e2",
   "dependency_source_companion": {
-    "bytes": 111012094,
-    "filename": "windows-rust-dependencies-1b7545ad61b6948d-571e077982ee.tar.gz",
-    "sha256": "f38a3083f2a1a32220ce0c528cc4a001acdeaa0c4bebc9e662f1d25034a52568"
+    "bytes": 111541621,
+    "filename": "windows-rust-dependencies-c7f9082f6554837f.tar.gz",
+    "sha256": "11aaa2dbcb4086874163b8c7dcf8722fba33bd58fe7d5e330fe23e8d4846809d"
   },
   "notice_texts": [
     {
@@ -3916,6 +3916,35 @@
       "windows_notice_population": true
     },
     {
+      "archive_sha256": "4cbbc9d0964165b47557570cce6c952866c2678457aca742aafc9fb771d30270",
+      "identity": "base-x@0.2.11 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT",
+      "name": "base-x",
+      "notice_references": [
+        {
+          "bytes": 1105,
+          "sha256": "a2adeac53cf61886406267e5b5e3668f5df9a1ffc11199d451bcf0970146814d",
+          "source": {
+            "archive_sha256": "4cbbc9d0964165b47557570cce6c952866c2678457aca742aafc9fb771d30270",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE.md",
+            "source_url": "https://static.crates.io/crates/base-x/base-x-0.2.11.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/OrKoN/base-x-rs",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "5fd81272464eca6a78b4dfff85c1cf25027e4a6b"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "0.2.11",
+      "windows_notice_population": false
+    },
+    {
       "archive_sha256": "fd307490d624467aa6f74b0eabb77633d1f758a7b25f12bceb0b22e08d9726f6",
       "identity": "base16ct@1.0.0 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "Apache-2.0 OR MIT",
@@ -3953,6 +3982,24 @@
       },
       "version": "1.0.0",
       "windows_notice_population": true
+    },
+    {
+      "archive_sha256": "b5e9430d9a245a77c92176e649af6e275f20839a48389859d1661e9a128d077c",
+      "identity": "base256emoji@1.0.2 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT",
+      "name": "base256emoji",
+      "notice_references": [],
+      "notice_status": "upstream-named-text-absent",
+      "repository": "https://github.com/Jorropo/base256emoji/",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "f7cf4ae2c15123376d6634ca7aed005034b396ec"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "1.0.2",
+      "windows_notice_population": false
     },
     {
       "archive_sha256": "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6",
@@ -4412,6 +4459,55 @@
       "windows_notice_population": true
     },
     {
+      "archive_sha256": "6d9e454fc11f76977dc803893aff6304ed33d6a26efae8696573bea74baa27ae",
+      "identity": "blake3@1.8.7 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+      "name": "blake3",
+      "notice_references": [
+        {
+          "bytes": 11361,
+          "sha256": "00fcc7a934ddbc9ece2a7cc063ac788e284b703b1d705ccbba72d462aa97921e",
+          "source": {
+            "archive_sha256": "6d9e454fc11f76977dc803893aff6304ed33d6a26efae8696573bea74baa27ae",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE_A2",
+            "source_url": "https://static.crates.io/crates/blake3/blake3-1.8.7.crate"
+          }
+        },
+        {
+          "bytes": 12267,
+          "sha256": "a5695f57ea0c221e0e8b7d784ff774c35e88c3d3270353646a925880bb3492cc",
+          "source": {
+            "archive_sha256": "6d9e454fc11f76977dc803893aff6304ed33d6a26efae8696573bea74baa27ae",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE_A2LLVM",
+            "source_url": "https://static.crates.io/crates/blake3/blake3-1.8.7.crate"
+          }
+        },
+        {
+          "bytes": 7048,
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "source": {
+            "archive_sha256": "6d9e454fc11f76977dc803893aff6304ed33d6a26efae8696573bea74baa27ae",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE_CC0",
+            "source_url": "https://static.crates.io/crates/blake3/blake3-1.8.7.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/BLAKE3-team/BLAKE3",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "f3149ec5bb5449af877ba20377a11008ff499fa2"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "1.8.7",
+      "windows_notice_population": false
+    },
+    {
       "archive_sha256": "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71",
       "identity": "block-buffer@0.10.4 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "MIT OR Apache-2.0",
@@ -4663,6 +4759,45 @@
       },
       "version": "5.0.3",
       "windows_notice_population": true
+    },
+    {
+      "archive_sha256": "bf88ba1141d185c399bee5288d850d63b8369520c1eafc32a0430b5b6c287bf4",
+      "identity": "bs58@0.5.1 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT/Apache-2.0",
+      "name": "bs58",
+      "notice_references": [
+        {
+          "bytes": 10847,
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": {
+            "archive_sha256": "bf88ba1141d185c399bee5288d850d63b8369520c1eafc32a0430b5b6c287bf4",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-APACHE",
+            "source_url": "https://static.crates.io/crates/bs58/bs58-0.5.1.crate"
+          }
+        },
+        {
+          "bytes": 1082,
+          "sha256": "42d3bf7e7d4d49d72c0555d14ed99c3ee7ce9ce3cbffbc38bbafe8c103f50969",
+          "source": {
+            "archive_sha256": "bf88ba1141d185c399bee5288d850d63b8369520c1eafc32a0430b5b6c287bf4",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-MIT",
+            "source_url": "https://static.crates.io/crates/bs58/bs58-0.5.1.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/Nullus157/bs58-rs",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "7d3c9282d2595612e5474df93dd0e017db9b684f"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "0.5.1",
+      "windows_notice_population": false
     },
     {
       "archive_sha256": "a680398c10c7bc0488067c4612226ea905a85f607134b69f3068d505d58c4214",
@@ -5064,6 +5199,35 @@
       "windows_notice_population": true
     },
     {
+      "archive_sha256": "b544cf8c89359205f4f990d0e6f3828db42df85b5dac95d09157a250eb0749c4",
+      "identity": "cbor4ii@0.2.14 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT",
+      "name": "cbor4ii",
+      "notice_references": [
+        {
+          "bytes": 1052,
+          "sha256": "3f09ca77e208780d4b2c1b6e8e3404cb747c540b766a5292d7cbe8a196d3f844",
+          "source": {
+            "archive_sha256": "b544cf8c89359205f4f990d0e6f3828db42df85b5dac95d09157a250eb0749c4",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE",
+            "source_url": "https://static.crates.io/crates/cbor4ii/cbor4ii-0.2.14.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/quininer/cbor4ii",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "ba8a10f7430d3549448965665b2699b37b64c867"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "0.2.14",
+      "windows_notice_population": false
+    },
+    {
       "archive_sha256": "509591b7bcd67f4ef775afad7662703b4935daaa6ec0e5605cfb1090b32a2b6d",
       "identity": "cc@1.4.3 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "MIT OR Apache-2.0",
@@ -5284,6 +5448,24 @@
         "path_in_vcs": ""
       },
       "version": "0.4.45",
+      "windows_notice_population": false
+    },
+    {
+      "archive_sha256": "21a304f95f84d169a6f31c4d0a30d784643aaa0bbc9c1e449a2c23e963ec4971",
+      "identity": "cid@0.11.3 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT",
+      "name": "cid",
+      "notice_references": [],
+      "notice_status": "upstream-named-text-absent",
+      "repository": "https://github.com/multiformats/rust-cid",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "8acbed8dab033eaa5006046995732277bae696cb"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "0.11.3",
       "windows_notice_population": false
     },
     {
@@ -5698,6 +5880,24 @@
       "windows_notice_population": true
     },
     {
+      "archive_sha256": "2f421161cb492475f1661ddc9815a745a1c894592070661180fdec3d4872e9c3",
+      "identity": "const-str@0.4.3 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT",
+      "name": "const-str",
+      "notice_references": [],
+      "notice_status": "upstream-named-text-absent",
+      "repository": "https://github.com/Nugine/const-str",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "a549b512ced97f5ec6569823dbce08916cd611f3"
+        },
+        "path_in_vcs": "const-str"
+      },
+      "version": "0.4.3",
+      "windows_notice_population": false
+    },
+    {
       "archive_sha256": "144e7f1de087984240b7816d47f698b414979faa6f40839c5b86d6bd47db57b7",
       "identity": "constant_time_eq@0.6.2 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "CC0-1.0 OR MIT-0 OR Apache-2.0",
@@ -5745,6 +5945,55 @@
       },
       "version": "0.6.2",
       "windows_notice_population": true
+    },
+    {
+      "archive_sha256": "3d52eff69cd5e647efe296129160853a42795992097e8af39800e1060caeea9b",
+      "identity": "constant_time_eq@0.4.2 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "CC0-1.0 OR MIT-0 OR Apache-2.0",
+      "name": "constant_time_eq",
+      "notice_references": [
+        {
+          "bytes": 9723,
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": {
+            "archive_sha256": "3d52eff69cd5e647efe296129160853a42795992097e8af39800e1060caeea9b",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-APACHE",
+            "source_url": "https://static.crates.io/crates/constant_time_eq/constant_time_eq-0.4.2.crate"
+          }
+        },
+        {
+          "bytes": 7048,
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "source": {
+            "archive_sha256": "3d52eff69cd5e647efe296129160853a42795992097e8af39800e1060caeea9b",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-CC0",
+            "source_url": "https://static.crates.io/crates/constant_time_eq/constant_time_eq-0.4.2.crate"
+          }
+        },
+        {
+          "bytes": 858,
+          "sha256": "9a3aeb3f63659c4c6302d315e1d98784d1e8559858a47ff9562e091bb922d28d",
+          "source": {
+            "archive_sha256": "3d52eff69cd5e647efe296129160853a42795992097e8af39800e1060caeea9b",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-MIT0",
+            "source_url": "https://static.crates.io/crates/constant_time_eq/constant_time_eq-0.4.2.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/cesarb/constant_time_eq",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "86f38ed9ad4d0500c5472bb8cb2ddc4fe5ac7143"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "0.4.2",
+      "windows_notice_population": false
     },
     {
       "archive_sha256": "b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6",
@@ -6514,6 +6763,64 @@
       },
       "version": "2.11.1",
       "windows_notice_population": true
+    },
+    {
+      "archive_sha256": "c6a127ecbb3c4632e1525380e04c0c3fcf8dcb44d32a79ea290d8a36906edcd8",
+      "identity": "data-encoding-macro@0.1.21 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT",
+      "name": "data-encoding-macro",
+      "notice_references": [
+        {
+          "bytes": 1121,
+          "sha256": "b68ad1a3367b825447089e1f8d6829b97f47a89eb78d2f4ebaef4672f5606186",
+          "source": {
+            "archive_sha256": "c6a127ecbb3c4632e1525380e04c0c3fcf8dcb44d32a79ea290d8a36906edcd8",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE",
+            "source_url": "https://static.crates.io/crates/data-encoding-macro/data-encoding-macro-0.1.21.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/ia0/data-encoding",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "834737d9c3dc957ce1b653959e3f35061dd77ade"
+        },
+        "path_in_vcs": "lib/macro"
+      },
+      "version": "0.1.21",
+      "windows_notice_population": false
+    },
+    {
+      "archive_sha256": "c54e03a951783e8b327515db3f2a2fd0e3bed362a96b066f341ce66ed49b4ead",
+      "identity": "data-encoding-macro-internal@0.1.19 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT",
+      "name": "data-encoding-macro-internal",
+      "notice_references": [
+        {
+          "bytes": 1121,
+          "sha256": "b68ad1a3367b825447089e1f8d6829b97f47a89eb78d2f4ebaef4672f5606186",
+          "source": {
+            "archive_sha256": "c54e03a951783e8b327515db3f2a2fd0e3bed362a96b066f341ce66ed49b4ead",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE",
+            "source_url": "https://static.crates.io/crates/data-encoding-macro-internal/data-encoding-macro-internal-0.1.19.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/ia0/data-encoding",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "834737d9c3dc957ce1b653959e3f35061dd77ade"
+        },
+        "path_in_vcs": "lib/macro/internal"
+      },
+      "version": "0.1.19",
+      "windows_notice_population": false
     },
     {
       "archive_sha256": "f0d7a944e61df464668c5f51f56cc667396a8821434273112948ea0b66e405d7",
@@ -11392,6 +11699,45 @@
       "windows_notice_population": true
     },
     {
+      "archive_sha256": "090f624976d72f0b0bb71b86d58dc16c15e069193067cb3a3a09d655246cbbda",
+      "identity": "ipld-core@0.4.3 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT OR Apache-2.0",
+      "name": "ipld-core",
+      "notice_references": [
+        {
+          "bytes": 10847,
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": {
+            "archive_sha256": "090f624976d72f0b0bb71b86d58dc16c15e069193067cb3a3a09d655246cbbda",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-APACHE",
+            "source_url": "https://static.crates.io/crates/ipld-core/ipld-core-0.4.3.crate"
+          }
+        },
+        {
+          "bytes": 1051,
+          "sha256": "e03e58ea9205f51989b7a50f450051b24e6516cc1f0b920222dcda992072be99",
+          "source": {
+            "archive_sha256": "090f624976d72f0b0bb71b86d58dc16c15e069193067cb3a3a09d655246cbbda",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-MIT",
+            "source_url": "https://static.crates.io/crates/ipld-core/ipld-core-0.4.3.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/ipld/rust-ipld-core",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "38ade5c77a907cd3eb6e49aa78c6ed1f773c7880"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "0.4.3",
+      "windows_notice_population": false
+    },
+    {
       "archive_sha256": "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0",
       "identity": "ipnet@2.12.2 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "MIT OR Apache-2.0",
@@ -12904,6 +13250,24 @@
       },
       "version": "0.40.0",
       "windows_notice_population": true
+    },
+    {
+      "archive_sha256": "757aee279b8bdbb9f9e676796fd459e4207a1f986e87886700abf589f5abf771",
+      "identity": "match-lookup@0.1.2 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT",
+      "name": "match-lookup",
+      "notice_references": [],
+      "notice_status": "upstream-named-text-absent",
+      "repository": "https://github.com/mriise/smol-base-x",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "52a9278249565b0dad80c27e9cb8470272bf7c2d"
+        },
+        "path_in_vcs": "match_lookup"
+      },
+      "version": "0.1.2",
+      "windows_notice_population": false
     },
     {
       "archive_sha256": "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3",
@@ -14918,6 +15282,64 @@
       },
       "version": "3.1.0",
       "windows_notice_population": true
+    },
+    {
+      "archive_sha256": "8694bb4835f452b0e3bb06dbebb1d6fc5385b6ca1caf2e55fd165c042390ec77",
+      "identity": "multibase@0.9.2 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT",
+      "name": "multibase",
+      "notice_references": [
+        {
+          "bytes": 1119,
+          "sha256": "0cb24bdcd14ab74a06b78eb8ff06d3efa0a4014111da713d489d8242ad90ad1b",
+          "source": {
+            "archive_sha256": "8694bb4835f452b0e3bb06dbebb1d6fc5385b6ca1caf2e55fd165c042390ec77",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE",
+            "source_url": "https://static.crates.io/crates/multibase/multibase-0.9.2.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/multiformats/rust-multibase",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "eba2f9804cc6f4257cbfdef01bc1193a23d5dcdc"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "0.9.2",
+      "windows_notice_population": false
+    },
+    {
+      "archive_sha256": "577c63b00ad74d57e8c9aa870b5fccebf2fd64a308a5aee9f1bb88e4aea19447",
+      "identity": "multihash@0.19.5 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT",
+      "name": "multihash",
+      "notice_references": [
+        {
+          "bytes": 1129,
+          "sha256": "c1c9930ca38e756f9d7f9c7d7b76dcbc4618ded395b9b4a8fa4e103c30d11971",
+          "source": {
+            "archive_sha256": "577c63b00ad74d57e8c9aa870b5fccebf2fd64a308a5aee9f1bb88e4aea19447",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE",
+            "source_url": "https://static.crates.io/crates/multihash/multihash-0.19.5.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/multiformats/rust-multihash",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "e2044a2e3aa27c2a08d3bad492fccd4babf10310"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "0.19.5",
+      "windows_notice_population": false
     },
     {
       "archive_sha256": "13d2233c9842d08cfe13f9eac96e207ca6a2ea10b80259ebe8ad0268be27d2af",
@@ -23458,6 +23880,45 @@
       "windows_notice_population": true
     },
     {
+      "archive_sha256": "a5d440709e79d88e51ac01c4b72fc6cb7314017bb7da9eeff678aa94c10e3ea8",
+      "identity": "serde_bytes@0.11.19 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT OR Apache-2.0",
+      "name": "serde_bytes",
+      "notice_references": [
+        {
+          "bytes": 9723,
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "source": {
+            "archive_sha256": "a5d440709e79d88e51ac01c4b72fc6cb7314017bb7da9eeff678aa94c10e3ea8",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-APACHE",
+            "source_url": "https://static.crates.io/crates/serde_bytes/serde_bytes-0.11.19.crate"
+          }
+        },
+        {
+          "bytes": 1023,
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+          "source": {
+            "archive_sha256": "a5d440709e79d88e51ac01c4b72fc6cb7314017bb7da9eeff678aa94c10e3ea8",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-MIT",
+            "source_url": "https://static.crates.io/crates/serde_bytes/serde_bytes-0.11.19.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/serde-rs/bytes",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "34f3c7d442716d0f28db7c3641882648ce387b60"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "0.11.19",
+      "windows_notice_population": false
+    },
+    {
       "archive_sha256": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
       "identity": "serde_core@1.0.229 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "MIT OR Apache-2.0",
@@ -23534,6 +23995,45 @@
       },
       "version": "1.0.229",
       "windows_notice_population": true
+    },
+    {
+      "archive_sha256": "46182f4f08349a02b45c998ba3215d3f9de826246ba02bb9dddfe9a2a2100778",
+      "identity": "serde_ipld_dagcbor@0.6.4 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT/Apache-2.0",
+      "name": "serde_ipld_dagcbor",
+      "notice_references": [
+        {
+          "bytes": 10847,
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": {
+            "archive_sha256": "46182f4f08349a02b45c998ba3215d3f9de826246ba02bb9dddfe9a2a2100778",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-APACHE",
+            "source_url": "https://static.crates.io/crates/serde_ipld_dagcbor/serde_ipld_dagcbor-0.6.4.crate"
+          }
+        },
+        {
+          "bytes": 1051,
+          "sha256": "e03e58ea9205f51989b7a50f450051b24e6516cc1f0b920222dcda992072be99",
+          "source": {
+            "archive_sha256": "46182f4f08349a02b45c998ba3215d3f9de826246ba02bb9dddfe9a2a2100778",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-MIT",
+            "source_url": "https://static.crates.io/crates/serde_ipld_dagcbor/serde_ipld_dagcbor-0.6.4.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/ipld/serde_ipld_dagcbor",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "d883d74c123cd7e1d04e5f44fa85b524ceffd69b"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "0.6.4",
+      "windows_notice_population": false
     },
     {
       "archive_sha256": "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14",
@@ -24569,7 +25069,7 @@
     },
     {
       "archive_sha256": null,
-      "identity": "spl-core@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.15.1#2b43d7fb105af5a7c04f195f275adf24420fe1ea)",
+      "identity": "spl-core@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a)",
       "license_expression": "AGPL-3.0-only",
       "name": "spl-core",
       "notice_references": [
@@ -24580,17 +25080,17 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "2b43d7fb105af5a7c04f195f275adf24420fe1ea",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/2b43d7fb105af5a7c04f195f275adf24420fe1ea/LICENSE"
+            "revision": "24ca8c6d1e644d41c40d46c45280abc42a23693a",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/24ca8c6d1e644d41c40d46c45280abc42a23693a/LICENSE"
           }
         }
       ],
       "notice_status": "texts-acquired",
       "repository": "https://github.com/solpbc/spl-rust",
-      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.15.1#2b43d7fb105af5a7c04f195f275adf24420fe1ea",
+      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a",
       "vcs": {
         "git": {
-          "sha1": "2b43d7fb105af5a7c04f195f275adf24420fe1ea"
+          "sha1": "24ca8c6d1e644d41c40d46c45280abc42a23693a"
         },
         "path_in_vcs": "crates/spl-core"
       },
@@ -24599,7 +25099,7 @@
     },
     {
       "archive_sha256": null,
-      "identity": "spl-home@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.15.1#2b43d7fb105af5a7c04f195f275adf24420fe1ea)",
+      "identity": "spl-home@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a)",
       "license_expression": "AGPL-3.0-only",
       "name": "spl-home",
       "notice_references": [
@@ -24610,17 +25110,17 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "2b43d7fb105af5a7c04f195f275adf24420fe1ea",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/2b43d7fb105af5a7c04f195f275adf24420fe1ea/LICENSE"
+            "revision": "24ca8c6d1e644d41c40d46c45280abc42a23693a",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/24ca8c6d1e644d41c40d46c45280abc42a23693a/LICENSE"
           }
         }
       ],
       "notice_status": "texts-acquired",
       "repository": "https://github.com/solpbc/spl-rust",
-      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.15.1#2b43d7fb105af5a7c04f195f275adf24420fe1ea",
+      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a",
       "vcs": {
         "git": {
-          "sha1": "2b43d7fb105af5a7c04f195f275adf24420fe1ea"
+          "sha1": "24ca8c6d1e644d41c40d46c45280abc42a23693a"
         },
         "path_in_vcs": "crates/spl-home"
       },
@@ -24629,7 +25129,7 @@
     },
     {
       "archive_sha256": null,
-      "identity": "spl-transport@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.15.1#2b43d7fb105af5a7c04f195f275adf24420fe1ea)",
+      "identity": "spl-transport@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a)",
       "license_expression": "AGPL-3.0-only",
       "name": "spl-transport",
       "notice_references": [
@@ -24640,17 +25140,17 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "2b43d7fb105af5a7c04f195f275adf24420fe1ea",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/2b43d7fb105af5a7c04f195f275adf24420fe1ea/LICENSE"
+            "revision": "24ca8c6d1e644d41c40d46c45280abc42a23693a",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/24ca8c6d1e644d41c40d46c45280abc42a23693a/LICENSE"
           }
         }
       ],
       "notice_status": "texts-acquired",
       "repository": "https://github.com/solpbc/spl-rust",
-      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.15.1#2b43d7fb105af5a7c04f195f275adf24420fe1ea",
+      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a",
       "vcs": {
         "git": {
-          "sha1": "2b43d7fb105af5a7c04f195f275adf24420fe1ea"
+          "sha1": "24ca8c6d1e644d41c40d46c45280abc42a23693a"
         },
         "path_in_vcs": "crates/spl-transport"
       },
@@ -27147,6 +27647,35 @@
       },
       "version": "0.2.11",
       "windows_notice_population": true
+    },
+    {
+      "archive_sha256": "eb066959b24b5196ae73cb057f45598450d2c5f71460e98c49b738086eff9c06",
+      "identity": "unsigned-varint@0.8.0 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT",
+      "name": "unsigned-varint",
+      "notice_references": [
+        {
+          "bytes": 1069,
+          "sha256": "ec353d4fecf7963b4c054384557e5dbc3c7a717997eb4a3815b315721a6aa75a",
+          "source": {
+            "archive_sha256": "eb066959b24b5196ae73cb057f45598450d2c5f71460e98c49b738086eff9c06",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE",
+            "source_url": "https://static.crates.io/crates/unsigned-varint/unsigned-varint-0.8.0.crate"
+          }
+        }
+      ],
+      "notice_status": "texts-acquired",
+      "repository": "https://github.com/paritytech/unsigned-varint",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "10d55e5dbdd7f61b6495bd12a49d06df82e08612"
+        },
+        "path_in_vcs": ""
+      },
+      "version": "0.8.0",
+      "windows_notice_population": false
     },
     {
       "archive_sha256": "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1",
@@ -30847,14 +31376,14 @@
     "metadata_feature_scope": "workspace unified; conservative inclusion, not exact PE link graph",
     "notices": "non-dev dependency closure from Windows inventory binary roots in Windows-filtered Cargo metadata",
     "query": "cargo metadata --manifest-path core/Cargo.toml --locked --offline --format-version 1 --filter-platform x86_64-pc-windows-msvc --features solstone-core/journal-mcp-endpoint; inventory roots; follow non-dev dependency edges",
-    "query_utc": "2026-11-28T14:13:32.304983+00:00",
+    "query_utc": "2026-11-30T08:12:54.299529+00:00",
     "shipped_feature_arguments": [
       "--features",
       "solstone-core/journal-mcp-endpoint"
     ],
     "source": "complete Cargo.lock external-source set",
-    "source_package_count": 610,
-    "source_sha256": "e77496a980e80d0abce310db2e2ec524920f418bdd27475f0aef446a66c9139b",
+    "source_package_count": 627,
+    "source_sha256": "f6b5c67a0dfd9464eb6f24027e1dda41fabc7b68a163c910a27547127ae8ea6d",
     "windows_notice_package_count": 544,
     "windows_notice_path_package_count": 1
   },
