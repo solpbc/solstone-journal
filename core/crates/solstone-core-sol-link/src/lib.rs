@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use std::future::Future;
+#[cfg(all(feature = "client", test, not(feature = "full-tests")))]
 use std::sync::Arc;
 
 use solstone_core_sol_client::seam::{
@@ -24,8 +25,6 @@ pub mod client_status;
 #[cfg(feature = "host")]
 pub mod committed;
 pub mod device_migration;
-#[cfg(feature = "client")]
-mod direct_seam;
 #[cfg(feature = "host")]
 pub mod door;
 #[cfg(feature = "host")]
@@ -179,7 +178,8 @@ impl LinkJoinPairingSeam for SplLinkJoinPairingSeam {
         &self,
         request: LinkJoinDirectRequest,
     ) -> Result<LinkJoinCredential, LinkJoinPairingError> {
-        pair_direct_with_spl_seam(request, Arc::new(direct_seam::SplDirectPairingSeam))
+        let credential = block_on_transport(pairing_entry::direct_real(&request))?;
+        link_credential_from_spl(credential)
     }
 
     fn open_terminal(&self) -> Option<Box<dyn LinkJoinTerminal>> {
@@ -383,7 +383,7 @@ fn retire_refused_pairing(credential: &LinkJoinCredential) {
     });
 }
 
-#[cfg(feature = "client")]
+#[cfg(all(feature = "client", test, not(feature = "full-tests")))]
 fn pair_direct_with_spl_seam(
     request: LinkJoinDirectRequest,
     seam: Arc<dyn spl_transport::pairing::DirectPairingSeam>,
@@ -501,6 +501,7 @@ fn map_transport_error(error: TransportError) -> LinkJoinPairingError {
                 LinkJoinPairingErrorKind::Pairing
             }
         }
+        TransportError::PairWindowClosed => LinkJoinPairingErrorKind::PairWindowClosed,
         TransportError::Rejected { status, body } => {
             drop(body);
             LinkJoinPairingErrorKind::Rejected { status }
@@ -807,6 +808,10 @@ mod tests {
             (
                 TransportError::Relay(RelayError::UnknownInstance),
                 LinkJoinPairingErrorKind::Relay(LinkJoinRelayErrorKind::UnknownInstance),
+            ),
+            (
+                TransportError::PairWindowClosed,
+                LinkJoinPairingErrorKind::PairWindowClosed,
             ),
             (
                 TransportError::Relay(RelayError::PairWindowClosed),

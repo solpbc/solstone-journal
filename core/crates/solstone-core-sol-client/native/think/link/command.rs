@@ -1874,7 +1874,8 @@ fn pairing_error_text(locale: &str, error: LinkJoinPairingError) -> String {
             "journal.cli.sol.link.pair.rejected",
             [("status", &status)],
         ),
-        LinkJoinPairingErrorKind::Relay(LinkJoinRelayErrorKind::PairWindowClosed) => {
+        LinkJoinPairingErrorKind::PairWindowClosed
+        | LinkJoinPairingErrorKind::Relay(LinkJoinRelayErrorKind::PairWindowClosed) => {
             render_for(locale, "journal.cli.sol.link.pair.closed", &[])
         }
         LinkJoinPairingErrorKind::PairResponseMissingHomeAttestation => {
@@ -1983,6 +1984,9 @@ fn serve_transport_error_text(locale: &str, kind: LinkServeTransportErrorKind) -
         LinkServeTransportErrorKind::Pairing => {
             render_for(locale, "journal.cli.sol.link.transport.enrollment", &[])
         }
+        LinkServeTransportErrorKind::PairWindowClosed => {
+            render_for(locale, "journal.cli.sol.link.pair.closed", &[])
+        }
         LinkServeTransportErrorKind::Rejected { status } => display_for(
             locale,
             "journal.cli.sol.link.transport.rejected",
@@ -2064,6 +2068,7 @@ fn transport_error_code(kind: LinkJoinPairingErrorKind) -> &'static str {
         LinkJoinPairingErrorKind::Json => "json",
         LinkJoinPairingErrorKind::PairLink => "pair-link",
         LinkJoinPairingErrorKind::Pairing => "pairing",
+        LinkJoinPairingErrorKind::PairWindowClosed => "pair-window-closed",
         LinkJoinPairingErrorKind::PairResponseMissingHomeAttestation => {
             "pair-response-missing-home-attestation"
         }
@@ -3073,6 +3078,7 @@ mod tests {
             LinkServeTransportErrorKind::Json,
             LinkServeTransportErrorKind::PairLink,
             LinkServeTransportErrorKind::Pairing,
+            LinkServeTransportErrorKind::PairWindowClosed,
             LinkServeTransportErrorKind::Rejected { status: 403 },
             LinkServeTransportErrorKind::Relay(LinkServeRelayErrorKind::HomeOffline),
             LinkServeTransportErrorKind::Relay(LinkServeRelayErrorKind::Unauthorized),
@@ -3678,6 +3684,7 @@ mod tests {
             LinkJoinPairingErrorKind::Json,
             LinkJoinPairingErrorKind::PairLink,
             LinkJoinPairingErrorKind::Pairing,
+            LinkJoinPairingErrorKind::PairWindowClosed,
             LinkJoinPairingErrorKind::PairResponseMissingHomeAttestation,
             LinkJoinPairingErrorKind::Rejected { status: 403 },
             LinkJoinPairingErrorKind::RelayControlRejected {
