@@ -44,6 +44,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the line an import prints before it starts now counts segments, such as "1 segment across 1 day", instead of calling every import a recording.
 - on a mac, your journal's dashboard and connections to your paired devices no longer drop and restart during a large import, such as one from your phone.
 - when a recording picks up a television or radio playing nearby, your journal is now less likely to write the show's dialogue up as a conversation you had.
+
+- a conversation story that was mostly a show you didn't speak in is now more often told as you watching or listening to it.
 - when a connected agent searched for alternate words joined with `OR`, the places list beside the results could include any place whose name contained "or", such as Work and Airport. `OR` now only joins the words.
 
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
