@@ -1,0 +1,16 @@
+{
+  "description": "Button that switches a connected Gmail mailbox from an app password to view-only sign-in.",
+  "context": "Journal window, email source steady screen, for a Gmail mailbox already connected with an app password.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

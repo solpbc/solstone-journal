@@ -24758,6 +24758,18 @@ journal.window.sources.email.title = email
 
 journal.window.sources.email.provider.gmail = Gmail
 
+journal.window.sources.email.gmail.sign.in = sign in with Google
+
+journal.window.sources.email.gmail.scope.notice = Google's screen will say view your email messages and settings. your journal only reads mail.
+
+journal.window.sources.email.gmail.stopped = Google stopped this sign-in. your mail stays in your journal. you can connect with an app password.
+
+journal.window.sources.email.gmail.unavailable = this sign-in didn't finish. you can connect with an app password.
+
+journal.window.sources.email.gmail.switch = switch this mailbox to sign in with Google
+
+journal.window.sources.email.gmail.switch.hint = switch this mailbox to sign in with Google. what you've already brought in stays, and your choice stays.
+
 journal.window.sources.email.provider.auth.kind = app password
 
 journal.window.sources.email.row.ready = connect a mailbox to bring in messages you sent.

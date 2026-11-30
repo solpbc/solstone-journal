@@ -114,6 +114,9 @@ pub struct StatusSnapshot {
     pub provider: String,
     #[serde(default)]
     pub auth_mode: AuthMode,
+    /// View-only Gmail sign-in is shown only when this build offers it.
+    #[serde(default)]
+    pub gmail_sign_in_offered: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub oauth_provider_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1638,6 +1641,7 @@ pub fn status_snapshot_with_activity(
             .map(|c| c.auth_mode)
             .or_else(|| account.as_ref().map(|a| a.auth_mode))
             .unwrap_or(AuthMode::Password),
+        gmail_sign_in_offered: crate::gmail::compiled_sign_in_offered(),
         oauth_provider_id: creds
             .as_ref()
             .and_then(|c| c.oauth_provider_id.clone())
@@ -2100,7 +2104,16 @@ pub fn sync_live_email_with_hooks(
     }
     let now = Timestamp::now();
     let zone = store::journal_timezone(root);
-    let initial = match crate::oauth::open_live_imap(root, &cfg) {
+    let root_reopen = root.to_path_buf();
+    let cfg_reopen = cfg;
+    let open_source = |root: &std::path::Path, cfg: &ImapConnectionConfig| {
+        if cfg.auth_mode.is_gmail_api() {
+            crate::gmail::open_live(root, cfg)
+        } else {
+            crate::oauth::open_live_imap(root, cfg)
+        }
+    };
+    let initial = match open_source(root, &cfg_reopen) {
         Ok(client) => client,
         Err(err) => {
             if let Some(reason) = err.attention_reason() {
@@ -2109,11 +2122,9 @@ pub fn sync_live_email_with_hooks(
             return Err(err);
         }
     };
-    let root_reopen = root.to_path_buf();
-    let cfg_reopen = cfg;
     let mut client = ReconnectingImapSource::with_initial(
         initial,
-        move || crate::oauth::open_live_imap(&root_reopen, &cfg_reopen),
+        move || open_source(&root_reopen, &cfg_reopen),
         DEFAULT_RECONNECT_RETRIES,
         DEFAULT_RECONNECT_BACKOFF,
     );

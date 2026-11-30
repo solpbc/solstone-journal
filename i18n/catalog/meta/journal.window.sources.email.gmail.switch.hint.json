@@ -1,0 +1,16 @@
+{
+  "description": "Hint that switching to sign-in keeps mail already brought in and keeps the owner's choice.",
+  "context": "Journal window, email source steady screen, under the switch button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

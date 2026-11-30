@@ -92,6 +92,9 @@ pub enum AuthMode {
     /// with rotating tokens stored in `config/email-sign-in.json`.
     #[serde(rename = "oauth")]
     OAuth,
+    /// View-only Gmail API. The token is not stored in `journal.json`.
+    #[serde(rename = "gmail_api")]
+    GmailApi,
 }
 
 impl AuthMode {
@@ -100,6 +103,7 @@ impl AuthMode {
         match self {
             Self::Password => "password",
             Self::OAuth => "oauth",
+            Self::GmailApi => "gmail_api",
         }
     }
 
@@ -107,6 +111,7 @@ impl AuthMode {
         match raw.trim().to_ascii_lowercase().as_str() {
             "" | "password" | "app_password" => Some(Self::Password),
             "oauth" | "oauth2" | "oauthbearer" => Some(Self::OAuth),
+            "gmail_api" | "gmail-api" => Some(Self::GmailApi),
             _ => None,
         }
     }
@@ -119,6 +124,11 @@ impl AuthMode {
     #[must_use]
     pub const fn is_oauth(self) -> bool {
         matches!(self, Self::OAuth)
+    }
+
+    #[must_use]
+    pub const fn is_gmail_api(self) -> bool {
+        matches!(self, Self::GmailApi)
     }
 }
 
@@ -201,6 +211,28 @@ impl ImapConnectionConfig {
         })
     }
 
+    /// Gmail API sign-in. No app password is stored. The token stays out of `journal.json`.
+    pub fn gmail_api(email: &str) -> Result<Self> {
+        let account = normalize_email_address(email)?;
+        Ok(Self {
+            provider: PROVIDER_GMAIL.to_owned(),
+            username: account.clone(),
+            account,
+            password: String::new(),
+            auth_mode: AuthMode::GmailApi,
+            oauth_access_token: None,
+            oauth_provider_id: None,
+            oauth_issuer: None,
+            host: GMAIL_IMAP_HOST.to_owned(),
+            port: GMAIL_IMAP_PORT,
+            tls_mode: TlsMode::ImplicitTls,
+            ca_cert_pem: None,
+            cert_sha256: None,
+            sent_folder_override: None,
+            extra_owner_aliases: Vec::new(),
+        })
+    }
+
     /// Build a validated OAuth IMAP connection config (`OAUTHBEARER` / `XOAUTH2`).
     #[allow(clippy::too_many_arguments)]
     pub fn oauth(
@@ -267,9 +299,7 @@ impl ImapConnectionConfig {
         // Stored password credentials were already normalized when written; preserve
         // non-empty stored secrets verbatim (rejecting only empty/control bytes).
         // OAuth credentials keep tokens strictly in `config/email-sign-in.json`.
-        let password = if auth_mode.is_oauth() {
-            String::new()
-        } else {
+        let password = if auth_mode.is_password() {
             if creds.app_password.is_empty()
                 || creds
                     .app_password
@@ -281,6 +311,8 @@ impl ImapConnectionConfig {
                 ));
             }
             creds.app_password.clone()
+        } else {
+            String::new()
         };
         let (host, port, tls_mode) = if provider == PROVIDER_GMAIL {
             (
@@ -368,10 +400,10 @@ impl ImapConnectionConfig {
             provider: self.provider.clone(),
             account: self.account.clone(),
             username: custom_username.then(|| self.username.clone()),
-            app_password: if self.auth_mode.is_oauth() {
-                String::new()
-            } else {
+            app_password: if self.auth_mode.is_password() {
                 self.password.clone()
+            } else {
+                String::new()
             },
             auth_mode: self.auth_mode,
             oauth_provider_id: self.oauth_provider_id.clone(),
@@ -818,7 +850,7 @@ pub fn read_credentials(root: &Path) -> Result<Option<Credentials>> {
         .get("app_password")
         .and_then(Value::as_str)
         .unwrap_or("");
-    if account.trim().is_empty() || (!auth_mode.is_oauth() && app_password.is_empty()) {
+    if account.trim().is_empty() || (auth_mode.is_password() && app_password.is_empty()) {
         return Ok(None);
     }
     let provider = sec
@@ -900,15 +932,15 @@ pub fn write_credentials(root: &Path, creds: Option<&Credentials>) -> Result<()>
                     if let Some(u) = &c.username {
                         obj.insert("username".to_owned(), Value::String(u.clone()));
                     }
-                    if c.auth_mode.is_oauth() {
-                        obj.insert(
-                            "auth_mode".to_owned(),
-                            Value::String(c.auth_mode.as_str().to_owned()),
-                        );
-                    } else {
+                    if c.auth_mode.is_password() {
                         obj.insert(
                             "app_password".to_owned(),
                             Value::String(c.app_password.clone()),
+                        );
+                    } else {
+                        obj.insert(
+                            "auth_mode".to_owned(),
+                            Value::String(c.auth_mode.as_str().to_owned()),
                         );
                     }
                     if let Some(id) = &c.oauth_provider_id {

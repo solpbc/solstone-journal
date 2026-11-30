@@ -23,6 +23,10 @@ pub enum EmailError {
     /// The server disabled password login and advertises only OAuth mechanisms.
     #[error("this mail server requires OAuth sign-in rather than password sign-in over IMAP")]
     OAuthRequired,
+    /// Google refused or revoked the view-only sign-in (`invalid_grant`).
+    /// Already synced mail stays; the owner can use an app password.
+    #[error("Google stopped this sign-in")]
+    GmailSignInStopped,
     /// Gmail authenticated, but no `\All` (All Mail) folder is exposed over IMAP.
     #[error("All Mail is not exposed over IMAP")]
     AllMailHidden,
@@ -82,6 +86,7 @@ impl EmailError {
             Self::WebLoginRequired => "auth_web_login_required",
             Self::PasswordExpired => "auth_password_expired",
             Self::OAuthRequired => "auth_oauth_required",
+            Self::GmailSignInStopped => "gmail_sign_in_stopped",
             Self::AllMailHidden => "all_mail_hidden",
             Self::ImapDisabled => "imap_disabled",
             Self::RateLimited(_) => "rate_limited",
@@ -108,6 +113,7 @@ impl EmailError {
             Self::PasswordExpired => Some("auth_password_expired"),
             Self::WebLoginRequired => Some("auth_web_login_required"),
             Self::OAuthRequired => Some("auth_oauth_required"),
+            Self::GmailSignInStopped => Some("gmail_sign_in_stopped"),
             Self::AllMailHidden => Some("all_mail_hidden"),
             Self::ImapDisabled => Some("imap_disabled"),
             Self::TlsUntrustedCert { .. } => Some("tls_untrusted_cert"),

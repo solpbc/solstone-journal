@@ -10,6 +10,7 @@
 //! - `GET    /app/sources/api/email/oauth/status/{attempt_id}`
 //! - `POST   /app/sources/api/email/oauth/finish/{attempt_id}`
 //! - `POST   /app/sources/api/email/oauth/cancel`
+//! - `POST   /app/sources/api/email/gmail/start`
 //! - `GET    /app/sources/api/email/choice-preview`
 //! - `POST   /app/sources/api/email/connect`
 //! - `POST   /app/sources/api/email/scan/resume`
@@ -110,8 +111,13 @@ impl EmailService {
         target_use: TargetUseOwner,
     ) -> Self {
         let opener_root = root.clone();
-        let opener: ImapOpener =
-            Arc::new(move |cfg| email_oauth::open_live_imap(&opener_root, cfg));
+        let opener: ImapOpener = Arc::new(move |cfg| {
+            if cfg.auth_mode.is_gmail_api() {
+                solstone_core_email::gmail::open_live(&opener_root, cfg)
+            } else {
+                email_oauth::open_live_imap(&opener_root, cfg)
+            }
+        });
         let discoverer: EmailDiscoverer = Arc::new(discovery::discover_email);
         Self {
             target_use,
@@ -223,6 +229,10 @@ pub(crate) fn routes_with_service(svc: EmailService) -> Router {
             post(oauth_cancel_route),
         )
         .route(
+            "/app/sources/api/email/gmail/start",
+            post(gmail_start_route),
+        )
+        .route(
             "/app/sources/api/email/choice-preview",
             get(move |query| get_choice_preview(s_preview.clone(), query)),
         )
@@ -266,6 +276,22 @@ pub(crate) fn routes_with_service(svc: EmailService) -> Router {
         )
 }
 
+async fn gmail_start_route() -> Response {
+    if !solstone_core_email::gmail::compiled_sign_in_offered() {
+        return error_response(
+            StatusCode::FORBIDDEN,
+            "gmail_sign_in_unavailable",
+            "sign in with Google is not offered",
+        );
+    }
+    // Even a build that offers the button cannot keep the token in a file.
+    error_response(
+        StatusCode::SERVICE_UNAVAILABLE,
+        "gmail_sign_in_unavailable",
+        "sign in with Google cannot be kept on this journal yet",
+    )
+}
+
 fn error_response(status: StatusCode, code: &str, message: &str) -> Response {
     (
         status,
@@ -296,6 +322,7 @@ fn map_email_error(err: &EmailError) -> Response {
         | EmailError::WebLoginRequired
         | EmailError::PasswordExpired
         | EmailError::OAuthRequired
+        | EmailError::GmailSignInStopped
         | EmailError::AllMailHidden
         | EmailError::ImapDisabled
         | EmailError::TlsFailed(_)
