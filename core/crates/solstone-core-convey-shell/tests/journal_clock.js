@@ -289,6 +289,28 @@ if (!isReverse) {
     assert.strictEqual(Clock.today(), '20261001');
   }
 
+  // 10. Fixed display clock via payload.now_ms works with valid, omitted, and invalid tz.
+  {
+    const demoMs = Date.parse('2026-06-15T12:00:00.000Z');
+
+    const ctxValid = createBaseContext();
+    const ClockValid = ctxValid.window.JournalClock;
+    ClockValid.seed({ tz: 'Europe/London', label: 'London', today: '20260615', now_ms: demoMs });
+    assert.strictEqual(ClockValid.now().getTime(), demoMs);
+    assert.strictEqual(ClockValid.today(), '20260615');
+
+    const ctxNoTz = createBaseContext();
+    const ClockNoTz = ctxNoTz.window.JournalClock;
+    ClockNoTz.seed({ today: '20260615', now_ms: demoMs });
+    assert.strictEqual(ClockNoTz.now().getTime(), demoMs);
+
+    const ctxBadTz = createBaseContext();
+    const ClockBadTz = ctxBadTz.window.JournalClock;
+    ClockBadTz.seed({ tz: 'Not/AZone', label: 'Nope', today: '20260615', now_ms: demoMs });
+    assert.strictEqual(ClockBadTz.now().getTime(), demoMs);
+    assert.strictEqual(ClockBadTz.today(), '20260615');
+  }
+
   // 7. span
   {
     const ctx = createBaseContext();

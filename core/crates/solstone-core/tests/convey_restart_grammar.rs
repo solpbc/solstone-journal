@@ -147,3 +147,24 @@ fn ac5_convey_invalid_argument_stays_verb_owned() {
     assert_eq!(String::from_utf8_lossy(&output.stdout), expected.stdout);
     assert_eq!(String::from_utf8_lossy(&output.stderr), expected.stderr);
 }
+
+#[test]
+fn convey_read_only_invalid_clock_exits_with_usage_code_2() {
+    let argv = [
+        "--read-only",
+        "--port",
+        "8080",
+        "--clock",
+        "not-a-timestamp",
+    ]
+    .into_iter()
+    .map(str::to_owned)
+    .collect::<Vec<_>>();
+    let output = binary("convey", &argv);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(
+        String::from_utf8_lossy(&output.stderr).starts_with(CONVEY_USAGE),
+        "stderr did not start with CONVEY_USAGE: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

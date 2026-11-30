@@ -2928,6 +2928,19 @@ required_features = []
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-convey-shell::read_only_convey"
+package = "solstone-core-convey-shell"
+target = "read_only_convey"
+set = "component"
+areas = ["services"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-cortex-client::cortex_client_claim_transport"
 package = "solstone-core-cortex-client"
 target = "cortex_client_claim_transport"

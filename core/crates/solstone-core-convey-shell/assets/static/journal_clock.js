@@ -27,6 +27,10 @@
   }
 
   function seed(payload) {
+    if (payload && typeof payload.now_ms === 'number' && Number.isFinite(payload.now_ms)) {
+      const fixedMs = payload.now_ms;
+      setNow(() => fixedMs);
+    }
     const tz = payload && payload.tz;
     const lbl = payload && payload.label;
     const sent = payload && payload.today;

@@ -81,6 +81,23 @@ pub fn router(journal_root: PathBuf, clock: Clock, shared_shell: fn() -> Respons
     router_with_delete_window(journal_root, clock, shared_shell, Duration::from_secs(10))
 }
 
+/// Read-only variant of [`router`] that skips the startup trash sweep so
+/// mounting performs zero disk writes and spawns no background thread.
+pub fn router_read_only(
+    journal_root: PathBuf,
+    clock: Clock,
+    shared_shell: fn() -> Response,
+) -> Router {
+    router_with_dependencies(
+        journal_root,
+        clock,
+        shared_shell,
+        Duration::from_secs(10),
+        Arc::new(reprocess::ProcessSenseSpawner),
+        false,
+    )
+}
+
 /// Build the transcript routes. Deletes go to the trash and nothing waits on a
 /// window any more; the parameter stays for the callers that pass one.
 pub fn router_with_delete_window(
@@ -95,6 +112,7 @@ pub fn router_with_delete_window(
         shared_shell,
         delete_window,
         Arc::new(reprocess::ProcessSenseSpawner),
+        true,
     )
 }
 
@@ -104,8 +122,11 @@ fn router_with_dependencies(
     shared_shell: fn() -> Response,
     _delete_window: Duration,
     sense_spawner: Arc<dyn reprocess::SenseSpawner>,
+    sweep_on_start: bool,
 ) -> Router {
-    delete::sweep_trash(&journal_root);
+    if sweep_on_start {
+        delete::sweep_trash(&journal_root);
+    }
     Router::new()
         .route("/app/transcripts/", get(shell::root))
         .route("/app/transcripts/workspace", get(shell::workspace))
@@ -188,6 +209,7 @@ pub(crate) fn router_with_test_spawner(
         shared_shell,
         delete_window,
         sense_spawner,
+        true,
     )
 }
 

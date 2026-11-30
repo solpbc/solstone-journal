@@ -52,12 +52,16 @@ pub async fn who_is_this() -> Response {
 pub async fn state(
     Extension(journal): Extension<Arc<JournalRoot>>,
     locale: Option<Extension<ResponseLocale>>,
+    fixed_clock: Option<Extension<crate::FixedClock>>,
 ) -> Response {
     let copy = assets::copy_tables(crate::window_catalog::response_locale(locale));
     let speaker_copy: Value =
         serde_json::from_str(copy.speakers).expect("generated speaker copy parses");
     let zone = owner_zone(&journal.0);
-    let today = solstone_core_time::day_key(Timestamp::now().to_zoned_datetime(zone).date());
+    let now = fixed_clock
+        .and_then(|Extension(clock)| clock.0)
+        .unwrap_or_else(Timestamp::now);
+    let today = solstone_core_time::day_key(now.to_zoned_datetime(zone).date());
     Json(json!({
         "today": today,
         "owner_min_statements": 30,
