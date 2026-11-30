@@ -583,20 +583,34 @@ fn print_partial_error(locale: &str, staged_path: &str, error: ImportError) -> C
 
 fn format_size(locale: &str, response: &Map<String, Value>) -> String {
     let size = response.get("size").unwrap_or(&Value::Null);
-    let recordings = size["recordings"].as_u64().unwrap_or(0);
-    let days = size["days"].as_u64().unwrap_or(0);
-    let mut output = render_for(
+    // The journal counts the segments an import will add; say it as the
+    // journal's own import size line does.
+    let count = |key: &str, quantity: u64| {
+        let text = quantity.to_string();
+        render_for(
+            locale,
+            key,
+            &[
+                (
+                    "quantity",
+                    CopyValue::Cardinal(i64::try_from(quantity).unwrap_or(i64::MAX)),
+                ),
+                ("count", CopyValue::String(&text)),
+            ],
+        )
+    };
+    let segments = count(
+        "journal.cli.importer.count.segment",
+        size["recordings"].as_u64().unwrap_or(0),
+    );
+    let days = count(
+        "journal.cli.importer.count.day",
+        size["days"].as_u64().unwrap_or(0),
+    );
+    let mut output = display_for(
         locale,
-        "journal.cli.sol.import.size.total",
-        &[
-            ("recordings", CopyValue::String(&recordings.to_string())),
-            (
-                "recordings_quantity",
-                crate::command::count_selector(recordings),
-            ),
-            ("days", CopyValue::String(&days.to_string())),
-            ("days_quantity", crate::command::count_selector(days)),
-        ],
+        "journal.cli.importer.size.recordings.across",
+        [("recordings", &segments), ("days", &days)],
     );
     output.push('\n');
     if let (Some(unit), Some(count)) = (
