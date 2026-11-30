@@ -28,6 +28,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- your journal no longer removes email that is still in your mailbox when your mail server briefly answers that a folder is empty while one of that folder's emails is in your mail's trash. only the trashed email leaves your journal. on Gmail, this could have removed the rest of your synced email.
+- a note you move to another facet no longer shows under the first facet's hidden notes with a restore option. restoring it there used to leave the note in both facets.
+- the line an import prints before it starts now counts segments, such as "1 segment across 1 day", instead of calling every import a recording.
+- on a mac, your journal's dashboard and connections to your paired devices no longer drop and restart during a large import, such as one from your phone.
 - when a recording picks up a television or radio playing nearby, your journal is now less likely to write the show's dialogue up as a conversation you had.
 
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
