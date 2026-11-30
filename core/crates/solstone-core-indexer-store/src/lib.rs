@@ -13,7 +13,6 @@ pub mod edge_refresh;
 pub mod generation;
 mod hide;
 pub mod merge;
-pub mod migrations;
 pub mod reconcile;
 pub mod recovery;
 pub mod retention;

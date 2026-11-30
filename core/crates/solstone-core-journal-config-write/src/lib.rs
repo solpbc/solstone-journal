@@ -21,8 +21,6 @@ mod config;
 #[cfg(any(unix, windows))]
 mod credential_interlock;
 mod direct_port;
-mod pairing_migration;
-mod thinking_migration;
 
 #[cfg(test)]
 mod test_support;
@@ -47,11 +45,7 @@ pub use config::{
     mutate_journal_config, mutate_journal_config_cas, mutate_journal_config_checked,
 };
 pub use direct_port::{persist_direct_door_port, persist_direct_door_port_at_root_checked};
-pub use pairing_migration::{PairingAddressMigrationReport, migrate_pairing_home_address};
 pub use solstone_core_journal_config::ConfigLoadError;
 pub use solstone_core_journal_io::{
     AtomicWriteError, LockError, LockOptions, LockTimeout, hold_lock,
-};
-pub use thinking_migration::{
-    LegacyProviderCleanup, cleanup_legacy_provider_install_config, pin_google_model_aliases,
 };

@@ -200,9 +200,8 @@ pub(crate) fn stamp_if_needed(conn: &Connection) -> Result<(), StoreError> {
 ///
 /// A newer generation refuses the write, and so does a stamp that cannot be
 /// read or brought current: a writer that cannot tell the generation does not
-/// write. The two repairs that replace the file outright (reset, legacy
-/// removal) proceed past a damaged stamp, so a broken index can still be
-/// rebuilt; reset then writes a fresh stamp.
+/// write. Reset and corruption recovery may proceed past a damaged stamp
+/// to rebuild the index with a fresh stamp.
 pub(crate) fn admit_writer(
     db_path: &Path,
     operation: &str,
@@ -219,12 +218,7 @@ pub(crate) fn admit_writer(
         Err(
             error @ (StoreError::IndexGenerationNewer { .. } | StoreError::WriterAdmission { .. }),
         ) => Err(error),
-        Err(error)
-            if matches!(
-                operation,
-                "reset" | "index-recover" | "remove-legacy-index" | "migrate-index-stream"
-            ) =>
-        {
+        Err(error) if matches!(operation, "reset" | "index-recover") => {
             log::warn!(
                 target: "solstone::indexer",
                 "index generation stamp unreadable, proceeding with {operation} path={} cause={error}",
@@ -693,17 +687,13 @@ mod tests {
         assert!(stamp.readable());
         assert_eq!(status.current, 1);
 
-        // The header decides even when the newer metadata cannot be parsed:
-        // neither the rebuilding reset nor legacy removal touches the file.
+        // The header decides even when the newer metadata cannot be parsed.
         Connection::open(db_path(&journal.0))
             .expect("open")
             .execute_batch("DROP TABLE index_meta; CREATE TABLE index_meta(key TEXT PRIMARY KEY);")
             .expect("give the newer generation a metadata shape this binary cannot read");
         let newer_shape = fs::read(db_path(&journal.0)).expect("bytes");
         refused(reset_index(&journal.0));
-        refused(
-            crate::migrations::index_stream::remove_legacy_index_artifacts(&journal.0).map(|_| ()),
-        );
         assert_eq!(fs::read(db_path(&journal.0)).expect("bytes"), newer_shape);
     }
 }

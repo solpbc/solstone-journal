@@ -253,13 +253,15 @@ If a tree install reports `setup-failed`, follow the named correction and rerun 
 
 A few more things happen, or need to happen, on top of the install.
 
-**Search index rebuild for the v1→v2 crossing only.** There is no written-schema divergence yet within the 2.x line. An index on the v1 schema is dropped and rebuilt on first open after that crossing. The rebuild usually queues itself automatically, but if the service was still starting up when that happened, it can miss the window and print a message asking you to run it yourself. If search feels empty, or noticeably thinner than your journal's actual history, right after that crossing, run:
+**search after an upgrade.** the journal keeps compatible search entries and updates older index tables when it opens them for writing. it queues a background scan if the index is missing or predates speech transcript indexing. if results still seem incomplete, you can scan your journal again:
 
 ```bash
 solstone journal indexer --rescan-full
 ```
 
-This is a full historical rescan and can take a while on a large journal.
+this scans your journal's history and can take a while on a large journal.
+
+the journal automatically resets the index only after confirming corruption. it rebuilds in the background, starting with the newest days. large rebuilds give newly saved material priority between batches.
 
 **connections/edges backfill.** The relationship layer between entities is derived by a separate pass. It re-reads a file when the file changes. When the people in your journal change, it re-reads only the days that mention a name whose match has changed, newest day first, a little at a time. After an upgrade that changes how connections are read, it re-reads every day once, the same way. To bring every connection up to date at once:
 

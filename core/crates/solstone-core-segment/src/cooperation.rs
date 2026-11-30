@@ -20,10 +20,6 @@ pub(crate) struct Cooperation {
 }
 
 impl Cooperation {
-    pub(crate) fn admit(journal: &Path) -> Result<Self, String> {
-        Self::admit_for(journal, solstone_core_cli_copy::ENGLISH)
-    }
-
     pub(crate) fn admit_for(journal: &Path, locale: &'static str) -> Result<Self, String> {
         let root = JournalRoot::open(journal).map_err(|_| binding_hold(locale))?;
         #[cfg(windows)]
@@ -172,10 +168,10 @@ mod path_tests {
             let alias = std::path::PathBuf::from(plain.to_str().unwrap().replace('\\', "/"));
             assert_eq!(std::fs::canonicalize(&alias).unwrap(), canonical);
             assert!(JournalRoot::open(&alias).is_err());
-            assert!(Cooperation::admit(&alias).is_err());
+            assert!(Cooperation::admit_for(&alias, solstone_core_cli_copy::ENGLISH).is_err());
         }
         for journal in [plain, canonical.clone()] {
-            let guard = Cooperation::admit(&journal).unwrap();
+            let guard = Cooperation::admit_for(&journal, solstone_core_cli_copy::ENGLISH).unwrap();
             assert_eq!(guard.journal(), canonical);
             let target = guard
                 .journal()

@@ -10,7 +10,6 @@ mod declaration;
 mod detected_entities;
 mod detected_entity_activity;
 mod error;
-mod event_topic_migration;
 pub(crate) mod experiences;
 mod facet_entities;
 mod facet_entity_move;
@@ -38,8 +37,7 @@ mod seeding;
 mod write;
 
 pub use activities::{
-    ActivityIconMigrationReport, add_activity, add_activity_attaching,
-    migrate_custom_activity_icons_to_emoji, read_activity_definitions, read_activity_file,
+    add_activity, add_activity_attaching, read_activity_definitions, read_activity_file,
     remove_activity, remove_activity_attaching, update_activity, update_activity_attaching,
     write_activity_file,
 };
@@ -94,7 +92,6 @@ pub(crate) use detected_entity_activity::{cutoff_day, exclusion_tier};
 pub use error::{
     FacetEntityWriteError, FacetIdError, FacetIdResolveError, FacetStoreError, FacetWriteError,
 };
-pub use event_topic_migration::{EventTopicMigrationReport, migrate_event_topic_keys};
 pub use experiences::{
     ComposedExperienceUpdate, ExperienceActivitiesMutation, ExperienceCascadeResult,
     ExperienceCompositionInputs, ExperienceDirectPatch, ExperienceStoreError,
