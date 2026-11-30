@@ -9,8 +9,8 @@ use axum::{
     Json, Router,
     body::Bytes,
     extract::{Path as RoutePath, RawQuery, State},
-    http::StatusCode,
-    response::{IntoResponse, Response},
+    http::{HeaderMap, StatusCode},
+    response::{IntoResponse, Redirect, Response},
     routing::{get, post},
 };
 use serde_json::{Map, Value, json};
@@ -167,7 +167,17 @@ async fn activities_workspace_route() -> Response {
     crate::assets::activities_workspace()
 }
 
-async fn experiences_workspace_route() -> Response {
+// The shell fetches this fragment and fills in its copy before mounting it.
+// Opened as a page, it would show the copy's catalog ids, so a browser
+// navigation goes to the experiences page instead. The redirect is temporary:
+// a remembered permanent one would also redirect the shell's own fetch.
+async fn experiences_workspace_route(headers: HeaderMap) -> Response {
+    if headers
+        .get("sec-fetch-mode")
+        .is_some_and(|mode| mode == "navigate")
+    {
+        return Redirect::to("/app/experiences/").into_response();
+    }
     crate::assets::experiences_workspace()
 }
 
@@ -2641,6 +2651,43 @@ mod tests {
         let bytes5 = to_bytes(res5.into_body(), usize::MAX).await.unwrap();
         let body5 = String::from_utf8(bytes5.to_vec()).unwrap();
         assert!(body5.contains("data-date-nav-keep-search"));
+    }
+
+    #[tokio::test]
+    async fn experiences_workspace_opened_as_a_page_goes_to_the_experiences_page() {
+        let root = phase_root("established_empty");
+        let app = gated(root.path(), fixed_clock());
+        let get = |navigate: bool| {
+            let mut request = Request::builder()
+                .method("GET")
+                .uri("/app/experiences/workspace");
+            if navigate {
+                request = request.header("sec-fetch-mode", "navigate");
+            }
+            request.body(Body::empty()).unwrap()
+        };
+
+        let page = app.clone().oneshot(get(true)).await.unwrap();
+        let status = page.status();
+        assert!(status.is_redirection(), "{status}");
+        // A remembered redirect would also send the shell's fetch away.
+        let permanent = [
+            StatusCode::MOVED_PERMANENTLY,
+            StatusCode::PERMANENT_REDIRECT,
+        ];
+        assert!(!permanent.contains(&status), "{status}");
+        assert_eq!(page.headers()[header::LOCATION], "/app/experiences/");
+
+        let fragment = app.oneshot(get(false)).await.unwrap();
+        assert_eq!(fragment.status(), StatusCode::OK);
+        let served = to_bytes(fragment.into_body(), usize::MAX).await.unwrap();
+        let embedded = to_bytes(
+            crate::assets::experiences_workspace().into_body(),
+            usize::MAX,
+        )
+        .await
+        .unwrap();
+        assert_eq!(served, embedded, "the shell still gets the fragment");
     }
 
     #[tokio::test]
