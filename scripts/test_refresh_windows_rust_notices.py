@@ -509,6 +509,40 @@ class RegistryAdditionOutsideClosure(unittest.TestCase):
             with self.assertRaisesRegex(refresh.RefreshError, "permissive"):
                 refresh.require_permissive_additions(self.meta(license), [self.added()])
 
+    blake3 = "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception"
+
+    def test_named_licence_election_admits_a_disjunction_beside_an_llvm_exception(self):
+        named = frozenset({("resolver", "1.0.0")})
+        for license, elected in (
+            (self.blake3, "CC0-1.0"),
+            ("Apache-2.0 WITH LLVM-exception OR MIT", "MIT"),
+            ("Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT", "Apache-2.0"),
+        ):
+            found = refresh.require_permissive_additions(
+                self.meta(license), [self.added()], elect_permissive=named
+            )
+            self.assertIn(("resolver", "1.0.0"), found)
+            self.assertEqual(refresh.elected_permissive_alternative(license), elected)
+
+    def test_llvm_exception_alternative_is_never_itself_elected(self):
+        named = frozenset({("resolver", "1.0.0")})
+        for license in (
+            "Apache-2.0 WITH LLVM-exception OR GPL-2.0-only",
+            "Apache-2.0 WITH LLVM-exception",
+            "Apache-2.0 WITH LLVM-exception OR MIT WITH LLVM-exception",
+            "Apache-2.0 with LLVM-exception OR MIT",
+            "Apache-2.0 WITH Classpath-exception-2.0 OR GPL-2.0-only",
+            "WITH WITH LLVM-exception OR MIT",
+            "Apache-2.0 WITH LLVM-exception AND MIT OR GPL-2.0-only",
+        ):
+            self.assertIsNone(refresh.elected_permissive_alternative(license), license)
+            with self.assertRaisesRegex(refresh.RefreshError, "permissive"):
+                refresh.require_permissive_additions(
+                    self.meta(license), [self.added()], elect_permissive=named
+                )
+        with self.assertRaisesRegex(refresh.RefreshError, "permissive"):
+            refresh.require_permissive_additions(self.meta(self.blake3), [self.added()])
+
 
 class RegistryEdgeReResolution(unittest.TestCase):
     def test_registry_row_with_only_new_edges_is_admitted(self):
@@ -1551,6 +1585,50 @@ class RegistryUpgrade(unittest.TestCase):
             ({"addition": "inside"}, {"admissions": named, "promotions": frozenset({("outside", "1.0.0")})}, "cannot mix"),
             # And the upgrade half every upgrade check.
             ({"addition": "outside", "new_text": b"changed\n"}, {}, "licence/notice texts changed"),
+        )
+        for fixture, kwargs, message in cases:
+            with self.subTest(fixture=fixture, kwargs=kwargs), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                archive, metadata, data, _ = self.fixture(root, **fixture)
+                paths = [root / refresh.INDEX_RELATIVE_PATH, root / refresh.NOTICES_RELATIVE_PATH]
+                before = [p.read_bytes() for p in paths]
+                with self.assertRaisesRegex(refresh.RefreshError, message):
+                    self.run_refresh(root, archive, metadata, data, root / "new-vendor", **kwargs)
+                self.assertEqual([p.read_bytes() for p in paths], before)
+
+    def test_named_licence_election_outside_the_closure(self):
+        expression = "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, metadata, data, _ = self.fixture(root, addition="outside", addition_licence=expression)
+            before = (root / refresh.NOTICES_RELATIVE_PATH).read_bytes()
+            result = self.run_refresh(root, archive, metadata, data, root / "new-vendor",
+                                      licence_elections=frozenset({("extra", "1.0.0")}))
+            index, report = result["new_index"], result["report"]
+            self.assertIsNone(result["new_notices"])
+            self.assertEqual(index["notices_sha256"], refresh.sha256_bytes(before))
+            row = next(row for row in index["packages"] if row["name"] == "extra")
+            self.assertFalse(row["windows_notice_population"])
+            self.assertEqual(row["license_expression"], expression)
+            self.assertEqual(report["licence_elections"], [{
+                "identity": f"extra@1.0.0 ({SOURCE})", "license_expression": expression, "elected": "CC0-1.0",
+            }])
+            self.assertEqual(report["added_notice_texts"], [])
+
+    def test_licence_election_refusals(self):
+        named = frozenset({("extra", "1.0.0")})
+        expression = "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception"
+        cases = (
+            ({"addition": "outside", "addition_licence": expression}, {}, "permissive"),
+            ({"addition": "outside", "addition_licence": expression},
+             {"licence_elections": frozenset({("other", "1.0.0")})}, "licence election .* not registry"),
+            ({"addition": "outside", "addition_licence": "MIT"}, {"licence_elections": named}, "wholly permissive"),
+            ({"addition": "inside", "addition_licence": expression},
+             {"admissions": named, "licence_elections": named}, "once"),
+            ({"addition": "inside", "addition_licence": expression},
+             {"licence_elections": named}, "--admit-closure-addition"),
+            ({"addition": "outside", "addition_licence": "Apache-2.0 WITH LLVM-exception OR GPL-2.0-only"},
+             {"licence_elections": named}, "permissive"),
         )
         for fixture, kwargs, message in cases:
             with self.subTest(fixture=fixture, kwargs=kwargs), tempfile.TemporaryDirectory() as tmp:
