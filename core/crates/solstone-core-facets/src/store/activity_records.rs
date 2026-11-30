@@ -1034,6 +1034,28 @@ pub fn load_activity_records_readable(
     ))
 }
 
+/// [`load_activity_records`] for callers that must report unreadable or corrupt
+/// day files instead of silently dropping damaged lines.
+///
+/// # Errors
+///
+/// When the file cannot be read or contains a malformed JSONL record.
+pub fn load_activity_records_strict(
+    root: &Path,
+    facet: &str,
+    day: &str,
+    include_hidden: bool,
+) -> Result<Vec<ActivityRecord>, ActivityRecordStoreError> {
+    let rows = read_activity_records_strict(root, facet, day)?;
+    Ok(current_activity_rows(
+        root,
+        facet,
+        day,
+        rows,
+        include_hidden,
+    ))
+}
+
 fn current_activity_rows(
     root: &Path,
     facet: &str,

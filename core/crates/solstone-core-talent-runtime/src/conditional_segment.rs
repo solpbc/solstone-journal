@@ -32,7 +32,7 @@ pub fn skip_is_applicable(
     context: &ExecutionContext,
     outcome: &RuntimeOutcome,
 ) -> Result<bool, String> {
-    let name = match outcome {
+    let (name, skip_reason) = match outcome {
         RuntimeOutcome::Skipped {
             stage,
             talent,
@@ -41,12 +41,12 @@ pub fn skip_is_applicable(
             && talent == "documents"
             && reason == "not a document import segment" =>
         {
-            "documents"
+            ("documents", reason.as_str())
         }
         RuntimeOutcome::PrepareSkipped { talent, reason }
             if talent == "screen" && reason == "missing_required_percepts" =>
         {
-            "screen"
+            ("screen", reason.as_str())
         }
         RuntimeOutcome::Skipped {
             stage,
@@ -54,9 +54,9 @@ pub fn skip_is_applicable(
             reason,
         } if stage == "entities:detection"
             && talent == "entities:detection"
-            && reason == "no_candidates" =>
+            && matches!(reason.as_str(), "no_candidates" | "no_facets") =>
         {
-            "entities:detection"
+            ("entities:detection", reason.as_str())
         }
         _ => return Ok(false),
     };
@@ -152,9 +152,10 @@ pub fn skip_is_applicable(
         let expected = request.get(DETECTION_INPUT_KEY).and_then(Value::as_str);
         return Ok(prepared.config.get("skip_reason").is_none()
             && expected.is_some()
-            && crate::entities::detection::no_candidates_input_binding(&prepared, context)?
-                .as_deref()
-                == expected);
+            && crate::entities::detection::empty_skip_input_binding(&prepared, context)?
+                .is_some_and(|(bound_reason, hash)| {
+                    bound_reason == skip_reason && Some(hash.as_str()) == expected
+                }));
     }
     Ok(prepared.config.get("skip_reason").and_then(Value::as_str)
         == Some("missing_required_percepts")
@@ -195,7 +196,7 @@ pub(crate) fn validate_skip(
             reason,
         } if stage == "entities:detection"
             && talent == "entities:detection"
-            && reason == "no_candidates" =>
+            && matches!(reason.as_str(), "no_candidates" | "no_facets") =>
         {
             "entities:detection"
         }
@@ -601,10 +602,18 @@ mod tests {
                 serde_json::from_value(request["_work_unit"].clone()).unwrap();
             let record =
                 solstone_core_system::work_retry::read(&context.journal, &unit.id().unwrap())
-                    .unwrap()
                     .unwrap();
-            assert!(!record.held);
-            assert_eq!(serde_json::to_value(&record).unwrap()["failure_count"], 0);
+            if solstone_core_system_health::SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&name)
+            {
+                assert!(
+                    record.is_none(),
+                    "clean skip on {name} must not create a work_retry file"
+                );
+            } else {
+                let record = record.unwrap();
+                assert!(!record.held);
+                assert_eq!(serde_json::to_value(&record).unwrap()["failure_count"], 0);
+            }
             let input =
                 solstone_core_system::work_retry::input::current(&context.journal, &unit).unwrap();
             solstone_core_system::work_retry::observe_held(
@@ -1177,5 +1186,107 @@ mod tests {
                 .unwrap_or(false)
             );
         }
+    }
+
+    #[test]
+    fn entities_detection_no_facets_skips_cleanly_and_upsert_error_holds_until_retry_succeeds() {
+        use solstone_core_system::work_retry;
+
+        // 1. Explicit empty `facets: []` skips cleanly as `no_facets` with zero hold.
+        let (_root, paths, context, request) = fixture("entities:detection", "notes");
+        let sense_path = context
+            .journal
+            .join("chronicle/20260101/notes/090000_60/talents/sense.json");
+        fs::write(&sense_path, r#"{"facets":[],"entities":[]}"#).unwrap();
+        let (outcome, events, calls) = run(&request, &paths, &context);
+        assert_eq!(calls, 0);
+        assert!(
+            matches!(&outcome, RuntimeOutcome::Skipped { reason, .. } if reason == "no_facets"),
+            "{outcome:?}"
+        );
+        assert_eq!(
+            receipt_is_applicable(
+                &events,
+                "conditional-use",
+                "entities:detection",
+                "20260101",
+                "notes",
+                "090000_60",
+                &paths,
+                &context
+            ),
+            Ok(true)
+        );
+        let unit: work_retry::Unit = serde_json::from_value(request["_work_unit"].clone()).unwrap();
+        let id = unit.id().unwrap();
+        assert!(work_retry::read(&context.journal, &id).unwrap().is_none());
+
+        // 2. Malformed Sense is never accepted as a clean `no_facets` skip.
+        fs::write(&sense_path, "{").unwrap();
+        let (outcome, _, calls) = run(&request, &paths, &context);
+        assert_eq!(calls, 0);
+        assert!(matches!(outcome, RuntimeOutcome::StageFailed(_)));
+        let held_bad_sense = work_retry::read(&context.journal, &id).unwrap().unwrap();
+        assert!(held_bad_sense.held);
+
+        // 3. Inline detection whose facet upsert fails writes `detection_outcome.json`,
+        // fails the stage, and holds the unit immediately; owner retry after repair clears it.
+        let (_root2, paths2, context2, mut req2) = fixture("entities:detection", "notes");
+        let sense_path2 = context2
+            .journal
+            .join("chronicle/20260101/notes/090000_60/talents/sense.json");
+        fs::write(
+            &sense_path2,
+            r#"{"facets":[{"facet":"work"}],"entities":[{"name":"Ada Lovelace","type":"Person","level":"high","facet":"work","context":"Reviewed specs."}]}"#,
+        )
+        .unwrap();
+        let blocker = context2.journal.join("facets/work/entities/20260101.jsonl");
+        fs::create_dir_all(&blocker).unwrap();
+        let (outcome, _, calls) = run(&req2, &paths2, &context2);
+        assert_eq!(calls, 0, "inline path needs zero LLM calls");
+        assert!(
+            matches!(outcome, RuntimeOutcome::StageFailed(_)),
+            "{outcome:?}"
+        );
+        let outcome_file: Value = serde_json::from_str(
+            &fs::read_to_string(sense_path2.parent().unwrap().join("detection_outcome.json"))
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(outcome_file["errored"], 1);
+        let unit2: work_retry::Unit = serde_json::from_value(req2["_work_unit"].clone()).unwrap();
+        let id2 = unit2.id().unwrap();
+        let held = work_retry::read(&context2.journal, &id2).unwrap().unwrap();
+        assert!(
+            held.held,
+            "failed entities:detection must be held immediately"
+        );
+
+        // Repair the blocking directory, grant an owner retry, and confirm the hold clears.
+        fs::remove_dir_all(&blocker).unwrap();
+        work_retry::request(&context2.journal, &unit2).unwrap();
+        let input2 = work_retry::input::current(&context2.journal, &unit2).unwrap();
+        let attempt = work_retry::read(&context2.journal, &id2)
+            .unwrap()
+            .unwrap()
+            .permission(&input2, work_retry::DECLARED_FIXES)
+            .unwrap();
+        req2.insert(
+            "_work_retry".into(),
+            serde_json::to_value(&attempt).unwrap(),
+        );
+        let (outcome, _, calls) = run(&req2, &paths2, &context2);
+        assert_eq!(calls, 0);
+        assert!(
+            matches!(outcome, RuntimeOutcome::Finished { .. }),
+            "{outcome:?}"
+        );
+        let cleared = work_retry::read(&context2.journal, &id2).unwrap().unwrap();
+        assert!(!cleared.held, "successful retry must clear the hold");
+        let detected =
+            solstone_core_facets::read_detected_entities(&context2.journal, "work", "20260101")
+                .unwrap();
+        assert_eq!(detected.len(), 1);
+        assert_eq!(detected[0]["name"], "Ada Lovelace");
     }
 }

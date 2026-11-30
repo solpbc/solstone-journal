@@ -28643,6 +28643,120 @@
       "call_contract": {
         "arguments": [
           {
+            "name": "error",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.doctor.backlog.backfill.consolidation.failed\u0004m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.doctor.backlog.backfill.consolidation.failed",
+        "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "older history entity updates failed: ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "error": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "older history entity updates failed: ⁨sample⁩",
+      "message_id": "journal.cli.doctor.backlog.backfill.consolidation.failed",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.doctor.backlog.backfill.consolidation.failed\", &[(\"error\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "path",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.doctor.backlog.backfill.consolidation.fix\u0004m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e666978",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e666978_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.doctor.backlog.backfill.consolidation.fix",
+        "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e666978",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "fix the cause of the error above, remove ⁨sample⁩ if present, and restart your journal to try again",
+      "folder": null,
+      "inputs": {
+        "path": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "fix the cause of the error above, remove ⁨sample⁩ if present, and restart your journal to try again",
+      "message_id": "journal.cli.doctor.backlog.backfill.consolidation.fix",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.doctor.backlog.backfill.consolidation.fix\", &[(\"path\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e666978",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "error",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.doctor.backlog.backfill.consolidation.unreadable\u0004m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e756e7265616461626c65",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e756e7265616461626c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.doctor.backlog.backfill.consolidation.unreadable",
+        "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e756e7265616461626c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "older history entity update status couldn't be read: ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "error": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "older history entity update status couldn't be read: ⁨sample⁩",
+      "message_id": "journal.cli.doctor.backlog.backfill.consolidation.unreadable",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.doctor.backlog.backfill.consolidation.unreadable\", &[(\"error\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e756e7265616461626c65",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [
+          {
             "name": "recording_count",
             "type": "cardinal",
             "value": 0

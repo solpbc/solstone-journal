@@ -239,6 +239,44 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
     }
     result.detail.push_str("; ");
     result.detail.push_str(&summary);
+    let state_path = solstone_core_system::backfill_span_state::state_path(&context.journal_path);
+    match solstone_core_system::backfill_span_state::read_failure(&context.journal_path) {
+        Ok(None) => {}
+        Ok(Some(error)) => {
+            if result.status == Status::Ok {
+                result.status = Status::Warn;
+            }
+            if result.fix.is_none() {
+                let path = state_path.display();
+                result.fix = Some(copy::display(
+                    "journal.cli.doctor.backlog.backfill.consolidation.fix",
+                    [("path", &path)],
+                ));
+            }
+            result.detail.push_str("; ");
+            result.detail.push_str(&copy::display(
+                "journal.cli.doctor.backlog.backfill.consolidation.failed",
+                [("error", &error)],
+            ));
+        }
+        Err(error) => {
+            if result.status == Status::Ok {
+                result.status = Status::Warn;
+            }
+            if result.fix.is_none() {
+                let path = state_path.display();
+                result.fix = Some(copy::display(
+                    "journal.cli.doctor.backlog.backfill.consolidation.fix",
+                    [("path", &path)],
+                ));
+            }
+            result.detail.push_str("; ");
+            result.detail.push_str(&copy::display(
+                "journal.cli.doctor.backlog.backfill.consolidation.unreadable",
+                [("error", &error)],
+            ));
+        }
+    }
     Ok(result)
 }
 

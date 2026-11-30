@@ -13691,3 +13691,9 @@ journal.cli.journal.archive.skipped.symlinks.more =
         [one] note: skipped { $count } symbolic links ({ $paths }, and { $more } more); exports do not follow symbolic links.
        *[other] note: skipped { $count } symbolic links ({ $paths }, and { $more } more); exports do not follow symbolic links.
     }
+
+journal.cli.doctor.backlog.backfill.consolidation.failed = older history entity updates failed: { $error }
+
+journal.cli.doctor.backlog.backfill.consolidation.unreadable = older history entity update status couldn't be read: { $error }
+
+journal.cli.doctor.backlog.backfill.consolidation.fix = fix the cause of the error above, remove { $path } if present, and restart your journal to try again

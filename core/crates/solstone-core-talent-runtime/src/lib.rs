@@ -734,6 +734,13 @@ pub enum RuntimeOutcome {
     Cancelled,
 }
 
+/// Failure reasons whose deferral is governed by confidential-access or
+/// attestation state rather than a per-unit retry hold.
+pub fn is_deferred_hold_reason(reason: &str) -> bool {
+    reason == "confidential_access_ended"
+        || solstone_core_generate::is_attestation_family_reason(reason)
+}
+
 pub fn run_worker(_args: &[String], journal: &Path) -> ExitCode {
     let context = ExecutionContext {
         journal: journal.to_path_buf(),
@@ -1030,25 +1037,51 @@ pub fn execute_request(
                 refused(error)
             };
         }
-    } else if matches!(unit, Unit::Segment { .. })
-        && !failure.is_some_and(|reason| {
-            reason == "confidential_access_ended"
-                || solstone_core_generate::is_attestation_family_reason(reason)
-        })
-        && let Err(error) = work_retry::record_floor_outcome_checked(
-            &context.journal,
-            &unit,
-            &input,
-            failure,
-            jiff::Timestamp::now().as_millisecond(),
-            &|| crate::writers::check_cancellation(cancellation),
-        )
-    {
-        return if cancellation.is_cancelled() {
-            RuntimeOutcome::Cancelled
-        } else {
-            refused(error)
-        };
+    } else if let Unit::Segment { ref talent, .. } = unit {
+        if solstone_core_system_health::SEGMENT_RETRY_TRACKED_NONGATING_TALENTS
+            .contains(&talent.as_str())
+        {
+            let retryable_capacity = matches!(
+                &outcome,
+                RuntimeOutcome::GenerateRefused { error, response }
+                    if response.retryable && error.reason_code() == "local_capacity_exhausted"
+            );
+            let result = match failure {
+                None => work_retry::reconcile_accepted_checked(&context.journal, &unit, &|| {
+                    crate::writers::check_cancellation(cancellation)
+                }),
+                Some(reason) if is_deferred_hold_reason(reason) || retryable_capacity => Ok(()),
+                Some(reason) => work_retry::observe_held_checked(
+                    &context.journal,
+                    &unit,
+                    reason,
+                    &input,
+                    &|| crate::writers::check_cancellation(cancellation),
+                ),
+            };
+            if let Err(error) = result {
+                return if cancellation.is_cancelled() {
+                    RuntimeOutcome::Cancelled
+                } else {
+                    refused(error)
+                };
+            }
+        } else if !failure.is_some_and(is_deferred_hold_reason)
+            && let Err(error) = work_retry::record_floor_outcome_checked(
+                &context.journal,
+                &unit,
+                &input,
+                failure,
+                jiff::Timestamp::now().as_millisecond(),
+                &|| crate::writers::check_cancellation(cancellation),
+            )
+        {
+            return if cancellation.is_cancelled() {
+                RuntimeOutcome::Cancelled
+            } else {
+                refused(error)
+            };
+        }
     }
     outcome
 }
@@ -1129,8 +1162,8 @@ fn execute_unclaimed(
     prepared.diagnostic_locale = request.diagnostic_locale.map(str::to_owned);
     prepared.config.remove(binding_key);
     if prepared.name == "entities:detection" && prepared.config.get("skip_reason").is_none() {
-        match entities::detection::no_candidates_input_binding(&prepared, context) {
-            Ok(Some(binding)) => {
+        match entities::detection::empty_skip_input_binding(&prepared, context) {
+            Ok(Some((_, binding))) => {
                 *conditional_binding = Some(binding.clone());
                 validation_request.insert(binding_key.into(), Value::from(binding.clone()));
                 prepared

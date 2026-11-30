@@ -1754,6 +1754,12 @@ m6a6f75726e616c2e636c692e64657363726962652e75736167652e72656769737472792e6578747
 
 m6a6f75726e616c2e636c692e64657363726962652e75736167652e76657273696f6e2e6578747261 = usage: { "solstone journal describe [-h] [--frames-only] [--redo] [-j N] [--journal PATH] [-v] [-d] FILE" }{ "\u000a" }{ "solstone journal describe" }: error: { "--version" } does not accept other arguments
 
+m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564 = older history entity updates failed: { $error }
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e666978 = fix the cause of the error above, remove { $path } if present, and restart your journal to try again
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e756e7265616461626c65 = older history entity update status couldn't be read: { $error }
+
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64 = { $i18nCategory ->
     [one] band { $band }: { $recordings } recording ready / { $recordings_left } left, { $outputs } daily { $i18nCategory-output_count ->
         [one] output

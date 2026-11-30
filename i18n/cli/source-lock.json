@@ -27593,6 +27593,27 @@
       ]
     },
     {
+      "id": "journal.cli.doctor.backlog.backfill.consolidation.failed",
+      "source": "c579f746130ceb293eacc557bf3c80e0d1f0ccd19086eec051ea92a0ec362a6d",
+      "contract": "cd8338c1064eb3d9bfc46b2711e69439e425fd8648ee88e9b2df7001e57ee8db",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.doctor.backlog.backfill.consolidation.fix",
+      "source": "312c6c2bf9a75c3f5736ff751518ee750d7e15d0db2514e7512e4d24a4f3f396",
+      "contract": "4c6eb2d32c82b93d0a43c4e488fe6257ceededfc212cf4aaad12f5401d303af3",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.doctor.backlog.backfill.consolidation.unreadable",
+      "source": "08336578ce8418b9961adcd6c6ab8b99e3034cba9046c553abe677947cd2efa7",
+      "contract": "cd8338c1064eb3d9bfc46b2711e69439e425fd8648ee88e9b2df7001e57ee8db",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.doctor.backlog.band",
       "source": "1c264ef64d988ef0cd437a0e339d2ad23b2b958d90266fb16bf66a7022d534ec",
       "contract": "a9dcaceaddfe7bf5c5b12326425f9781236561dd18c828361f4a09dec75e3239",

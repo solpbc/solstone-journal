@@ -26901,3 +26901,9 @@ journal.window.facets.experiences.shared.state.review.body = your journal added 
 journal.window.facets.experiences.sheet.review.heading = new since you shared
 
 journal.window.facets.experiences.sheet.review.help = your journal added these. check what should go to { $name }. anything you leave unchecked stays out.
+
+journal.window.health.work.hold.backfill.consolidation.label = older history entities
+
+journal.window.health.work.hold.backfill.consolidation.failed = some updates couldn't finish.
+
+journal.window.health.work.hold.backfill.consolidation.unreadable = update status couldn't be read.

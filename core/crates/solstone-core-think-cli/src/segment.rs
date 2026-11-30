@@ -29,9 +29,10 @@ use solstone_core_system::activity_state::{
 };
 use solstone_core_system_health::{
     FilesystemHealthLogSource, SEGMENT_FLOOR_TALENTS, SEGMENT_NONGATING_TALENTS,
-    detect_segment_change, find_segment_dir, is_floor_talent_capped, lookup_segment_progress,
-    newest_segment_input_ms, read_segment_data_state, read_segment_progress, resolve_predecessor,
-    segment_fully_sensed, segment_thinking_is_current,
+    SEGMENT_RETRY_TRACKED_NONGATING_TALENTS, detect_segment_change, find_segment_dir,
+    is_floor_talent_capped, lookup_segment_progress, newest_segment_input_ms,
+    read_segment_data_state, read_segment_progress, resolve_predecessor, segment_fully_sensed,
+    segment_thinking_is_current,
 };
 use solstone_core_talent_config::{TalentConfig, TalentFilter, get_output_path};
 
@@ -669,6 +670,14 @@ fn think(
             }
             Err(DispatchFailure::Unavailable) => {
                 log_skip(log, context, &config.key, segment, "send_failed", stream);
+                observe_nongating_hold(
+                    context,
+                    Some(&segment_dir),
+                    segment,
+                    stream,
+                    &config.key,
+                    "send_failed",
+                );
                 if !SEGMENT_NONGATING_TALENTS.contains(&config.key.as_str()) {
                     total.failed += 1;
                     total
@@ -680,6 +689,14 @@ fn think(
                 // Source-derived, not measured: thinking.py:1951-1960 treats
                 // a selected talent's unclaimed request separately from send failure.
                 log_request_lost(log, context, &config.key, segment, stream, &use_id);
+                observe_nongating_hold(
+                    context,
+                    Some(&segment_dir),
+                    segment,
+                    stream,
+                    &config.key,
+                    "request_lost",
+                );
                 if !SEGMENT_NONGATING_TALENTS.contains(&config.key.as_str()) {
                     total.failed += 1;
                     total
@@ -836,7 +853,9 @@ pub(crate) fn retry_talent(
         log_skip(log, context, talent, segment, "body_data", Some(stream));
         return Ok(ModeResult::default());
     }
-    if !SEGMENT_FLOOR_TALENTS.contains(&talent) {
+    if !SEGMENT_FLOOR_TALENTS.contains(&talent)
+        && !SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&talent)
+    {
         // Finished elsewhere, or no longer selected: nothing is left to
         // retry, so the hold is released rather than retried every pass.
         let progress = read_segment_progress(
@@ -1078,9 +1097,10 @@ fn select_agents<'a>(
     if !refresh {
         let mut kept = Vec::with_capacity(selected.len());
         for config in selected {
-            let gating = !SEGMENT_FLOOR_TALENTS.contains(&config.key.as_str())
-                && !SEGMENT_NONGATING_TALENTS.contains(&config.key.as_str());
-            if gating && held_aside(context, segment_dir, segment, stream, &config.key)? {
+            let respect_hold = !SEGMENT_FLOOR_TALENTS.contains(&config.key.as_str())
+                && (!SEGMENT_NONGATING_TALENTS.contains(&config.key.as_str())
+                    || SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&config.key.as_str()));
+            if respect_hold && held_aside(context, segment_dir, segment, stream, &config.key)? {
                 log_skip(log, context, &config.key, segment, "set_aside", stream);
             } else {
                 kept.push(config);
@@ -1142,6 +1162,80 @@ fn has_audio_embeddings(segment_dir: &std::path::Path) -> bool {
                     .is_some_and(|stem| stem == "audio" || stem.ends_with("_audio"))
         })
     })
+}
+
+fn terminal_error_reason_code(journal: &std::path::Path, use_id: &str) -> Option<String> {
+    let events = solstone_core_cortex_client::read_use_events(journal, use_id).ok()?;
+    let event = events
+        .iter()
+        .rev()
+        .find(|event| event.get("terminal").and_then(Value::as_bool) == Some(true))?;
+    if event.get("event").and_then(Value::as_str) != Some("error") {
+        return None;
+    }
+    event
+        .get("reason_code")
+        .and_then(Value::as_str)
+        .filter(|code| !code.is_empty())
+        .map(str::to_owned)
+}
+
+/// Record a `work_retry` hold for a retry-tracked non-gating segment talent
+/// (e.g. `entities:detection`) when dispatch, timeout, or worker crashes
+/// prevent the worker itself from persisting the hold. Never overwrites an
+/// existing held record whose worker-recorded reason is already durable.
+fn observe_nongating_hold(
+    context: &ThinkContext,
+    segment_dir: Option<&std::path::Path>,
+    segment: &str,
+    stream: Option<&str>,
+    talent: &str,
+    reason: &str,
+) {
+    if !SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&talent) {
+        return;
+    }
+    let resolved;
+    let dir = match segment_dir {
+        Some(dir) => dir,
+        None => match find_segment_dir(&context.journal, &context.day, segment, stream) {
+            Some(dir) => {
+                resolved = dir;
+                &resolved
+            }
+            None => return,
+        },
+    };
+    let unit = segment_talent_unit(context, dir, segment, stream, talent);
+    let unit_id = match unit.id() {
+        Ok(id) => id,
+        Err(error) => {
+            log::warn!("unable to build retry id for {talent} on {segment}: {error}");
+            return;
+        }
+    };
+    if matches!(
+        solstone_core_system::work_retry::read(&context.journal, &unit_id),
+        Ok(Some(record)) if record.held
+    ) {
+        return;
+    }
+    let input = match solstone_core_system::work_retry::input::current(&context.journal, &unit) {
+        Ok(input) => input,
+        Err(error) => {
+            log::warn!("unable to hash retry input for {talent} on {segment}: {error}");
+            return;
+        }
+    };
+    if let Err(error) = solstone_core_system::work_retry::observe_held_checked(
+        &context.journal,
+        &unit,
+        reason,
+        &input,
+        &|| context.checkpoint(),
+    ) {
+        log::warn!("unable to record hold for {talent} on {segment}: {error}");
+    }
 }
 
 fn is_retryable_capacity_exhausted(
@@ -1207,6 +1301,9 @@ fn drain_selected(
         {
             blocked.push((label.clone(), use_id.clone()));
         }
+        let mut effective_use_id = use_id.clone();
+        let mut effective_outcome = outcome.clone();
+        let mut retry_succeeded = false;
         if matches!(outcome, DrainOutcome::Fail { .. })
             && is_retryable_capacity_exhausted(&context.journal, &use_id, &outcome)
             && let Some(config) = by_name.get(&name)
@@ -1223,19 +1320,50 @@ fn drain_selected(
             )
         {
             log_dispatch(log, context, segment, stream, &retry_use);
+            let retry_use_id = retry_use.use_id.clone();
+            let mut retry_terminal: Option<DrainOutcome> = None;
             let retry_result = drain_with_deadline_observed(
                 context,
                 runtime,
                 vec![retry_use],
                 timeout,
                 &mut |r_item, r_outcome| {
+                    retry_terminal = Some(r_outcome.clone());
                     log_use_terminal(log, context, segment, stream, r_item, r_outcome);
                 },
             );
             total.timed_out |= retry_result.timed_out;
             if retry_result.failed == 0 && retry_result.success != 0 && !retry_result.timed_out {
+                retry_succeeded = true;
                 retried_failures_removed.push(label.clone());
                 retried_successes.push(label);
+            } else if let Some(r_outcome) = retry_terminal {
+                effective_use_id = retry_use_id;
+                effective_outcome = r_outcome;
+            }
+        }
+        if !retry_succeeded
+            && SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&name.as_str())
+            && let DrainOutcome::Fail { state, .. } = effective_outcome
+        {
+            let reason_code = terminal_error_reason_code(&context.journal, &effective_use_id);
+            if !reason_code
+                .as_deref()
+                .is_some_and(solstone_core_talent_runtime::is_deferred_hold_reason)
+            {
+                let fallback = if state == "timeout" {
+                    "timeout"
+                } else {
+                    "worker_failed"
+                };
+                observe_nongating_hold(
+                    context,
+                    None,
+                    segment,
+                    stream,
+                    &name,
+                    reason_code.as_deref().unwrap_or(fallback),
+                );
             }
         }
     }
@@ -1339,7 +1467,10 @@ fn dispatch_agent(
                 if held == segment && talent == &config.key
         )
     });
-    let retry_unit = if SEGMENT_FLOOR_TALENTS.contains(&config.key.as_str()) || retry_target {
+    let retry_unit = if SEGMENT_FLOOR_TALENTS.contains(&config.key.as_str())
+        || SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&config.key.as_str())
+        || retry_target
+    {
         let directory = find_segment_dir(&context.journal, &context.day, segment, stream)
             .ok_or(DispatchFailure::Unavailable)?;
         Some(segment_talent_unit(
@@ -3245,7 +3376,7 @@ fn backfill_span_fingerprint(
                 &journal
                     .join("facets")
                     .join(facet)
-                    .join("detections/entities")
+                    .join("entities")
                     .join(format!("{day}.jsonl")),
             );
         }
@@ -3451,7 +3582,7 @@ pub(crate) fn consolidate_historical_backfill_span_until(
     let enabled_facets = observe_declared_facet_inventory(journal)
         .map_err(|error| error.to_string())?
         .enabled;
-    let stamp_path = journal.join("awareness/backfill_span_state.json");
+    let stamp_path = solstone_core_system::backfill_span_state::state_path(journal);
     // Taken before anything is read, so a change that lands during the run
     // is not stamped as read.
     let mut stamp = backfill_span_fingerprint(journal, &day_names, &enabled_facets);
@@ -3510,7 +3641,7 @@ const HEADER_SCAN_CONTEXT: &str = "Corresponded in message.";
 
 /// The stamp field that says the last read of these inputs could not write
 /// everything, and what it could not.
-const SPAN_FAILED: &str = "failed";
+const SPAN_FAILED: &str = solstone_core_system::backfill_span_state::FAILED_KEY;
 
 /// Read the span and write what it earns, returning what could not be written.
 fn consolidate_span_days(
@@ -3750,131 +3881,47 @@ fn consolidate_span_days(
         let mut groups: BTreeMap<(String, String), SpanCandidate> = BTreeMap::new();
 
         for (day, backfill_only) in backfill_days {
-            if let Ok(activities) =
-                solstone_core_facets::load_activity_records_readable(journal, facet, day, false)
-            {
-                for act in activities {
-                    if !*backfill_only {
-                        let historical =
-                            act.get("stream")
-                                .and_then(Value::as_str)
-                                .is_some_and(|stream| {
-                                    solstone_core_segment::stream_arrived_as_history_on_day(
-                                        journal, stream, day,
-                                    )
-                                });
-                        if !historical {
-                            continue;
-                        }
-                    }
-                    let act_id = act
-                        .get("id")
-                        .and_then(Value::as_str)
-                        .unwrap_or("act")
-                        .to_owned();
-                    let act_summary = act
-                        .get("summary")
-                        .or_else(|| act.get("title"))
-                        .and_then(Value::as_str)
-                        .unwrap_or_default()
-                        .trim()
-                        .to_owned();
-                    let Some(parts) = act.get("participation").and_then(Value::as_array) else {
-                        continue;
-                    };
-                    let addresses = activity_addresses(journal, day, &act, &mut read_addresses);
-                    for part in parts.iter().filter_map(Value::as_object) {
-                        let Some(name) = part
-                            .get("name")
+            let activities = match solstone_core_facets::load_activity_records_strict(
+                journal, facet, day, false,
+            ) {
+                Ok(activities) => activities,
+                Err(error) => {
+                    failures.push(format!("{facet} activities {day}: {error}"));
+                    Vec::new()
+                }
+            };
+            for act in activities {
+                if !*backfill_only {
+                    let historical =
+                        act.get("stream")
                             .and_then(Value::as_str)
-                            .map(str::trim)
-                            .filter(|s| !s.is_empty())
-                        else {
-                            continue;
-                        };
-                        let role = part
-                            .get("role")
-                            .and_then(Value::as_str)
-                            .unwrap_or("mentioned");
-                        if !matches!(role, "corresponded" | "attendee" | "heard" | "visible") {
-                            continue;
-                        }
-                        // What an older version read from a line that looked
-                        // like a mail header, in a note or a document: it was
-                        // never an exchange, and counts toward nobody.
-                        if part.get("context").and_then(Value::as_str) == Some(HEADER_SCAN_CONTEXT)
-                        {
-                            continue;
-                        }
-                        let name_key = solstone_core_facets::hidden_names::hidden_name_key(name);
-                        let email = correspondent_address(&addresses, name);
-                        if owner_or_blocked.contains(name)
-                            || email
-                                .as_deref()
-                                .is_some_and(|em| owner_or_blocked.contains(em))
-                            || hides.is_hidden(name)
-                            || detached_or_blocked.contains(name)
-                            || signs_as_a_service(name)
-                            || is_bulk_or_automated_actor(name, email.as_deref())
-                        {
-                            continue;
-                        }
-                        let person_key = match &email {
-                            Some(address) => format!("<{address}>"),
-                            None => name_key,
-                        };
-                        let entry = groups
-                            .entry(("person".to_owned(), person_key))
-                            .or_insert_with(|| SpanCandidate {
-                                entity_type: "Person".to_owned(),
-                                ..Default::default()
+                            .is_some_and(|stream| {
+                                solstone_core_segment::stream_arrived_as_history_on_day(
+                                    journal, stream, day,
+                                )
                             });
-                        *entry.names.entry(name.to_owned()).or_default() += 1;
-                        entry.emails.extend(email);
-                        entry.active_episodes.insert((day.clone(), act_id.clone()));
-                        entry.days.insert(day.clone());
-                        let note = part
-                            .get("context")
-                            .and_then(Value::as_str)
-                            .map(str::trim)
-                            // What the fill-in wrote for want of a context says
-                            // nothing about the person.
-                            .filter(|s| {
-                                !s.is_empty()
-                                    && !s.starts_with("Corresponded in ")
-                                    && *s != "Spoke in recorded conversation."
-                            })
-                            .map(str::to_owned)
-                            .unwrap_or_else(|| act_summary.clone());
-                        if !note.is_empty() {
-                            entry.day_notes.entry(day.clone()).or_insert(note);
-                        }
+                    if !historical {
+                        continue;
                     }
                 }
-            }
-
-            if let Ok(detections) =
-                solstone_core_facets::read_detected_entities(journal, facet, day)
-            {
-                for (idx, det) in detections.iter().enumerate() {
-                    if !*backfill_only {
-                        let historical =
-                            det.get("segments")
-                                .and_then(Value::as_array)
-                                .is_some_and(|segs| {
-                                    segs.iter().filter_map(Value::as_str).any(|origin| {
-                                        origin.split_once('/').is_some_and(|(stream, _)| {
-                                            solstone_core_segment::stream_arrived_as_history_on_day(
-                                                journal, stream, day,
-                                            )
-                                        })
-                                    })
-                                });
-                        if !historical {
-                            continue;
-                        }
-                    }
-                    let Some(name) = det
+                let act_id = act
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .unwrap_or("act")
+                    .to_owned();
+                let act_summary = act
+                    .get("summary")
+                    .or_else(|| act.get("title"))
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .trim()
+                    .to_owned();
+                let Some(parts) = act.get("participation").and_then(Value::as_array) else {
+                    continue;
+                };
+                let addresses = activity_addresses(journal, day, &act, &mut read_addresses);
+                for part in parts.iter().filter_map(Value::as_object) {
+                    let Some(name) = part
                         .get("name")
                         .and_then(Value::as_str)
                         .map(str::trim)
@@ -3882,51 +3929,143 @@ fn consolidate_span_days(
                     else {
                         continue;
                     };
-                    let etype = det.get("type").and_then(Value::as_str).unwrap_or("Person");
-                    if !matches!(etype, "Person" | "Company" | "Project" | "Tool") {
+                    let role = part
+                        .get("role")
+                        .and_then(Value::as_str)
+                        .unwrap_or("mentioned");
+                    if !matches!(role, "corresponded" | "attendee" | "heard" | "visible") {
                         continue;
                     }
-                    let centrality = det
-                        .get("centrality")
-                        .or_else(|| det.get("level"))
-                        .and_then(Value::as_str)
-                        .unwrap_or("medium");
-                    let qualifies_episode = match etype {
-                        "Person" => centrality == "high",
-                        "Company" | "Project" => matches!(centrality, "high" | "medium"),
-                        "Tool" => centrality == "high",
-                        _ => false,
-                    };
-                    if owner_or_blocked.contains(name)
-                        || hides.is_hidden(name)
-                        || detached_or_blocked.contains(name)
-                        || (etype == "Person" && signs_as_a_service(name))
-                        || is_bulk_or_automated_actor(name, None)
-                    {
+                    // What an older version read from a line that looked
+                    // like a mail header, in a note or a document: it was
+                    // never an exchange, and counts toward nobody.
+                    if part.get("context").and_then(Value::as_str) == Some(HEADER_SCAN_CONTEXT) {
                         continue;
                     }
                     let name_key = solstone_core_facets::hidden_names::hidden_name_key(name);
+                    let email = correspondent_address(&addresses, name);
+                    if owner_or_blocked.contains(name)
+                        || email
+                            .as_deref()
+                            .is_some_and(|em| owner_or_blocked.contains(em))
+                        || hides.is_hidden(name)
+                        || detached_or_blocked.contains(name)
+                        || signs_as_a_service(name)
+                        || is_bulk_or_automated_actor(name, email.as_deref())
+                    {
+                        continue;
+                    }
+                    let person_key = match &email {
+                        Some(address) => format!("<{address}>"),
+                        None => name_key,
+                    };
                     let entry = groups
-                        .entry((etype.to_ascii_lowercase(), name_key))
+                        .entry(("person".to_owned(), person_key))
                         .or_insert_with(|| SpanCandidate {
-                            entity_type: etype.to_owned(),
+                            entity_type: "Person".to_owned(),
                             ..Default::default()
                         });
                     *entry.names.entry(name.to_owned()).or_default() += 1;
-                    if qualifies_episode {
-                        entry
-                            .active_episodes
-                            .insert((day.clone(), format!("det_{idx}")));
-                        entry.days.insert(day.clone());
-                    }
-                    if let Some(desc) = det
-                        .get("description")
+                    entry.emails.extend(email);
+                    entry.active_episodes.insert((day.clone(), act_id.clone()));
+                    entry.days.insert(day.clone());
+                    let note = part
+                        .get("context")
                         .and_then(Value::as_str)
                         .map(str::trim)
-                        .filter(|s| !s.is_empty())
-                    {
-                        entry.day_notes.insert(day.clone(), desc.to_owned());
+                        // What the fill-in wrote for want of a context says
+                        // nothing about the person.
+                        .filter(|s| {
+                            !s.is_empty()
+                                && !s.starts_with("Corresponded in ")
+                                && *s != "Spoke in recorded conversation."
+                        })
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| act_summary.clone());
+                    if !note.is_empty() {
+                        entry.day_notes.entry(day.clone()).or_insert(note);
                     }
+                }
+            }
+
+            let detections =
+                match solstone_core_facets::read_detected_entities_strict(journal, facet, day) {
+                    Ok(detections) => detections,
+                    Err(error) => {
+                        failures.push(format!("{facet} entities {day}: {error}"));
+                        Vec::new()
+                    }
+                };
+            for (idx, det) in detections.iter().enumerate() {
+                if !*backfill_only {
+                    let historical =
+                        det.get("segments")
+                            .and_then(Value::as_array)
+                            .is_some_and(|segs| {
+                                segs.iter().filter_map(Value::as_str).any(|origin| {
+                                    origin.split_once('/').is_some_and(|(stream, _)| {
+                                        solstone_core_segment::stream_arrived_as_history_on_day(
+                                            journal, stream, day,
+                                        )
+                                    })
+                                })
+                            });
+                    if !historical {
+                        continue;
+                    }
+                }
+                let Some(name) = det
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                else {
+                    continue;
+                };
+                let etype = det.get("type").and_then(Value::as_str).unwrap_or("Person");
+                if !matches!(etype, "Person" | "Company" | "Project" | "Tool") {
+                    continue;
+                }
+                let centrality = det
+                    .get("centrality")
+                    .or_else(|| det.get("level"))
+                    .and_then(Value::as_str)
+                    .unwrap_or("medium");
+                let qualifies_episode = match etype {
+                    "Person" => centrality == "high",
+                    "Company" | "Project" => matches!(centrality, "high" | "medium"),
+                    "Tool" => centrality == "high",
+                    _ => false,
+                };
+                if owner_or_blocked.contains(name)
+                    || hides.is_hidden(name)
+                    || detached_or_blocked.contains(name)
+                    || (etype == "Person" && signs_as_a_service(name))
+                    || is_bulk_or_automated_actor(name, None)
+                {
+                    continue;
+                }
+                let name_key = solstone_core_facets::hidden_names::hidden_name_key(name);
+                let entry = groups
+                    .entry((etype.to_ascii_lowercase(), name_key))
+                    .or_insert_with(|| SpanCandidate {
+                        entity_type: etype.to_owned(),
+                        ..Default::default()
+                    });
+                *entry.names.entry(name.to_owned()).or_default() += 1;
+                if qualifies_episode {
+                    entry
+                        .active_episodes
+                        .insert((day.clone(), format!("det_{idx}")));
+                    entry.days.insert(day.clone());
+                }
+                if let Some(desc) = det
+                    .get("description")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                {
+                    entry.day_notes.insert(day.clone(), desc.to_owned());
                 }
             }
         }
@@ -7367,5 +7506,208 @@ fn email_owner_aliases_are_excluded_in_defaults_and_span_consolidation_including
         promoted,
         vec!["Morgan Patel".to_owned()],
         "mixed-day email correspondent promoted while live-only person and owner alias stayed out"
+    );
+}
+
+#[cfg(test)]
+#[test]
+fn held_entities_detection_is_set_aside_and_survives_retry_talent_guard() {
+    use solstone_core_system::work_retry;
+    let root = tempfile::tempdir().unwrap();
+    let day = "20260101";
+    let (segment, stream) = ("120000_300", Some("notes"));
+    let directory = root
+        .path()
+        .join("chronicle")
+        .join(day)
+        .join("notes")
+        .join(segment);
+    std::fs::create_dir_all(directory.join("talents")).unwrap();
+    std::fs::write(directory.join("talents/sense.json"), b"{}").unwrap();
+
+    let context = ThinkContext::new(
+        root.path(),
+        day.into(),
+        root.path().join("chronicle").join(day),
+        1,
+    )
+    .unwrap();
+    let unit = segment_talent_unit(&context, &directory, segment, stream, "entities:detection");
+    let id = unit.id().unwrap();
+
+    // Pre-worker dispatch failure records a hold immediately, and a second
+    // observation never clobbers the durable worker/first reason.
+    observe_nongating_hold(
+        &context,
+        Some(&directory),
+        segment,
+        stream,
+        "entities:detection",
+        "send_failed",
+    );
+    let first = work_retry::read(root.path(), &id).unwrap().unwrap();
+    assert!(first.held);
+    assert_eq!(first.reason, "send_failed");
+    observe_nongating_hold(
+        &context,
+        Some(&directory),
+        segment,
+        stream,
+        "entities:detection",
+        "worker_failed",
+    );
+    assert_eq!(
+        work_retry::read(root.path(), &id).unwrap().unwrap().reason,
+        "send_failed"
+    );
+
+    // Ordinary selection sees the hold and skips it as set_aside.
+    let mut by_name = BTreeMap::new();
+    by_name.insert(
+        "entities:detection".to_owned(),
+        TalentConfig {
+            key: "entities:detection".to_owned(),
+            file: root
+                .path()
+                .join("entities_detection.md")
+                .to_string_lossy()
+                .into_owned(),
+            metadata: Map::new(),
+            body: String::new(),
+        },
+    );
+    let mut log = RunLogWriter::open(&context.journal, &context.day, "test");
+    let selected = select_agents(
+        &context,
+        &mut log,
+        &by_name,
+        &Map::new(),
+        &directory,
+        segment,
+        stream,
+        false,
+    )
+    .unwrap();
+    assert!(
+        selected.is_empty(),
+        "held entities:detection must be set aside on ordinary pass"
+    );
+
+    // retry_talent must NOT release a held entities:detection unit merely because
+    // segment_pending_talents excludes non-gating talents.
+    let mut retry_ctx = context.clone();
+    work_retry::request(root.path(), &unit).unwrap();
+    let input = work_retry::input::current(root.path(), &unit).unwrap();
+    let attempt = work_retry::read(root.path(), &id)
+        .unwrap()
+        .unwrap()
+        .permission(&input, work_retry::DECLARED_FIXES)
+        .unwrap();
+    retry_ctx.retry = Some((unit.clone(), attempt));
+    // With no talent config on disk, retry_talent fails at config lookup AFTER passing
+    // the segment_pending_talents guard — proving the guard did not drop the hold!
+    let err = retry_talent(&retry_ctx, &mut log, segment, "notes", "entities:detection")
+        .expect_err("expected disabled/missing talent config error, not silent hold drop");
+    assert!(!err.to_string().is_empty());
+    assert!(
+        work_retry::read(root.path(), &id).unwrap().unwrap().held,
+        "retry_talent must keep the hold intact instead of dropping it via segment_pending_talents"
+    );
+}
+
+#[cfg(test)]
+#[test]
+fn backfill_span_fingerprint_tracks_detected_entities_jsonl_and_consolidate_reports_unreadable_files()
+ {
+    let root = span_journal();
+    let journal = root.path();
+    for day in ["20210510", "20210517"] {
+        std::fs::create_dir_all(
+            journal
+                .join("chronicle")
+                .join(day)
+                .join("import.email/100000_0"),
+        )
+        .unwrap();
+    }
+    let days = vec!["20210510".to_owned(), "20210517".to_owned()];
+    let facets = vec!["work".to_owned()];
+
+    // 1. Fingerprint detects writes/changes under facets/<facet>/entities/<day>.jsonl.
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(span_people(journal), vec![]);
+    let before_fp = backfill_span_fingerprint(journal, &days, &facets);
+
+    let entities_dir = journal.join("facets/work/entities");
+    std::fs::create_dir_all(&entities_dir).unwrap();
+    for day in ["20210510", "20210517"] {
+        std::fs::write(
+            entities_dir.join(format!("{day}.jsonl")),
+            format!(
+                "{}\n",
+                serde_json::json!({
+                    "id": "elena-vance",
+                    "type": "Person",
+                    "name": "Elena Vance",
+                    "description": "Met on architecture review.",
+                    "centrality": "high",
+                    "segments": ["import.email/100000_0"]
+                })
+            ),
+        )
+        .unwrap();
+    }
+    assert_ne!(
+        backfill_span_fingerprint(journal, &days, &facets),
+        before_fp,
+        "fingerprint must reflect facets/<facet>/entities/<day>.jsonl"
+    );
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(
+        span_people(journal)
+            .into_iter()
+            .map(|(name, _, _)| name)
+            .collect::<Vec<_>>(),
+        vec!["Elena Vance".to_owned()]
+    );
+
+    // 2. Corrupt detected-entity JSONL reports an error and persists `failed` in the stamp.
+    let bad_entities = entities_dir.join("20210517.jsonl");
+    std::fs::write(&bad_entities, "{not valid json\n").unwrap();
+    let err = consolidate_historical_backfill_span(journal, SPAN_NOW)
+        .expect_err("corrupt detected entities jsonl must fail consolidation");
+    assert!(err.contains("work entities 20210517"), "err={err}");
+    assert_eq!(
+        solstone_core_system::backfill_span_state::read_failure(journal)
+            .unwrap()
+            .as_deref(),
+        Some(err.as_str())
+    );
+
+    // Repair detected entities and verify corrupt activities JSONL also fails and persists.
+    std::fs::write(&bad_entities, "").unwrap();
+    let acts_dir = journal.join("facets/work/activities");
+    std::fs::create_dir_all(&acts_dir).unwrap();
+    let bad_acts = acts_dir.join("20210510.jsonl");
+    std::fs::write(&bad_acts, "{broken activity row\n").unwrap();
+    let act_err = consolidate_historical_backfill_span(journal, SPAN_NOW)
+        .expect_err("corrupt activities jsonl must fail consolidation");
+    assert!(
+        act_err.contains("work activities 20210510"),
+        "act_err={act_err}"
+    );
+    assert_eq!(
+        solstone_core_system::backfill_span_state::read_failure(journal)
+            .unwrap()
+            .as_deref(),
+        Some(act_err.as_str())
+    );
+
+    // Repair activities and confirm consolidation clears the persisted failure.
+    std::fs::write(&bad_acts, "").unwrap();
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(
+        solstone_core_system::backfill_span_state::read_failure(journal),
+        Ok(None)
     );
 }

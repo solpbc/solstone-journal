@@ -247,6 +247,7 @@ impl CortexStore {
         let mut thinking_count = 0_u64;
         let mut tool_count = 0_u64;
         let mut degraded = Value::Null;
+        let mut skip_reason = Value::Null;
         let mut error_message = Value::Null;
         let mut reason_code = Value::Null;
         let mut model = Value::Null;
@@ -287,6 +288,7 @@ impl CortexStore {
                     Some("finish") => {
                         status = "completed";
                         degraded = event.get("degraded").cloned().unwrap_or(Value::Null);
+                        skip_reason = event.get("skip_reason").cloned().unwrap_or(Value::Null);
                         runtime_seconds =
                             runtime(start_ts, event.get("ts").and_then(Value::as_i64));
                     }
@@ -298,6 +300,7 @@ impl CortexStore {
                     {
                         status = "error";
                         degraded = event.get("degraded").cloned().unwrap_or(Value::Null);
+                        skip_reason = Value::Null;
                         error_message = event
                             .get("error")
                             .and_then(Value::as_str)
@@ -311,7 +314,7 @@ impl CortexStore {
                 }
             }
         }
-        let summary = json!({
+        let mut summary = json!({
             "use_id": use_id,
             "name": request.get("name").cloned().unwrap_or(Value::Null),
             "day": day,
@@ -333,6 +336,12 @@ impl CortexStore {
             "prompt": request.get("prompt").cloned().unwrap_or_else(|| Value::String(String::new())),
             "index_attempts": index_attempts,
         });
+        if status == "completed"
+            && let Some(reason) = skip_reason.as_str().filter(|reason| !reason.is_empty())
+            && let Some(object) = summary.as_object_mut()
+        {
+            object.insert("skip_reason".into(), Value::String(reason.to_owned()));
+        }
         // Talents finishing at the same time append to this one file from separate
         // threads. Formatting straight into the file issued many small writes per
         // row and interleaved concurrent rows; the shared helper builds the whole
@@ -1189,6 +1198,57 @@ mod tests {
         assert!(row["output_file"].is_null());
         assert_eq!(row["model"], "test-model");
         assert_eq!(row["runtime_seconds"], 1.3);
+    }
+
+    #[test]
+    fn day_index_preserves_skip_reason_on_skipped_finish_and_clears_on_terminal_error() {
+        let directory = tempdir().unwrap();
+        let store = CortexStore::new(directory.path().to_path_buf()).unwrap();
+        let req = request();
+        let (active, identity) = store
+            .claim("entities:detection", "skip-one", &req)
+            .unwrap()
+            .unwrap();
+        for event in [
+            json!({"event":"start","ts":1100}),
+            json!({"event":"finish","skip_reason":"no_candidates","ts":1200}),
+        ] {
+            store
+                .append_active(&active, &serde_json::from_value(event).unwrap())
+                .unwrap();
+        }
+        store.complete("skip-one", "entities:detection", identity, Some(&req));
+
+        let (active2, identity2) = store
+            .claim("entities:detection", "err-after-skip", &req)
+            .unwrap()
+            .unwrap();
+        for event in [
+            json!({"event":"start","ts":1300}),
+            json!({"event":"finish","skip_reason":"no_candidates","ts":1400}),
+            json!({"event":"error","terminal":true,"error":"boom","reason_code":"write_failed","ts":1500}),
+        ] {
+            store
+                .append_active(&active2, &serde_json::from_value(event).unwrap())
+                .unwrap();
+        }
+        store.complete(
+            "err-after-skip",
+            "entities:detection",
+            identity2,
+            Some(&req),
+        );
+
+        let rows: Vec<Value> = fs::read_to_string(store.talents().join("19700101.jsonl"))
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0]["status"], "completed");
+        assert_eq!(rows[0]["skip_reason"], "no_candidates");
+        assert_eq!(rows[1]["status"], "error");
+        assert!(rows[1].get("skip_reason").is_none());
     }
 
     #[test]

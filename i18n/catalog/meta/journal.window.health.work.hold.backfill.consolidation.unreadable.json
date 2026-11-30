@@ -1,0 +1,16 @@
+{
+  "description": "Status view. Set-aside work row explanation when older history entity update status could not be read.",
+  "context": "Journal window. Status view. Set-aside work row explanation when older history entity update status could not be read.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "de0008b7a3a88fe4942dfbab846723367d65f2dc21fa6a011a3131ab2f444d13",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

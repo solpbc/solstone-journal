@@ -1,0 +1,21 @@
+{
+  "description": "Journal command-line text for journal caught up unreadable older history entity consolidation state.",
+  "context": "Journal command-line text for journal caught up unreadable older history entity consolidation state.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "08336578ce8418b9961adcd6c6ab8b99e3034cba9046c553abe677947cd2efa7",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

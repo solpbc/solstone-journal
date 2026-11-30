@@ -1,0 +1,21 @@
+{
+  "description": "Journal command-line fix guidance when older history entity consolidation failed or its state is unreadable.",
+  "context": "Journal command-line fix guidance when older history entity consolidation failed or its state is unreadable.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "312c6c2bf9a75c3f5736ff751518ee750d7e15d0db2514e7512e4d24a4f3f396",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

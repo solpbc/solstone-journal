@@ -274,12 +274,13 @@ pub fn gate(
     Ok(GateDecision::Proceed)
 }
 
-/// Recovery accepts only an explicit, current empty-candidate decision.
-/// The ordinary gate's permissive parsing is not proof for malformed Sense.
-pub(crate) fn no_candidates_input_binding(
+/// Recovery accepts only an explicit, current empty-facet or empty-candidate
+/// decision. The ordinary gate's permissive parsing is not proof for malformed
+/// Sense.
+pub(crate) fn empty_skip_input_binding(
     prepared: &PreparedTalent,
     context: &ExecutionContext,
-) -> Result<Option<String>, String> {
+) -> Result<Option<(&'static str, String)>, String> {
     use sha2::{Digest, Sha256};
     use solstone_core_journal_io::{JournalRoot, paths::Segment, read_relative_file_bounded};
     let coordinate = |name| {
@@ -313,14 +314,15 @@ pub(crate) fn no_candidates_input_binding(
         return Ok(None);
     };
     let sense: Value = serde_json::from_slice(&observed.bytes).map_err(|e| e.to_string())?;
-    let empty = sense
-        .get("entities")
-        .and_then(Value::as_array)
-        .is_some_and(Vec::is_empty);
-    let facets = sense
-        .get("facets")
-        .and_then(Value::as_array)
-        .is_some_and(|rows| {
+    let facets_array = sense.get("facets").and_then(Value::as_array);
+    let reason = if facets_array.is_some_and(Vec::is_empty) {
+        "no_facets"
+    } else {
+        let empty = sense
+            .get("entities")
+            .and_then(Value::as_array)
+            .is_some_and(Vec::is_empty);
+        let facets = facets_array.is_some_and(|rows| {
             !rows.is_empty()
                 && rows.iter().all(|row| {
                     row.as_object().is_some_and(|row| {
@@ -330,9 +332,12 @@ pub(crate) fn no_candidates_input_binding(
                     })
                 })
         });
-    if !empty || !facets {
-        return Ok(None);
-    }
+        if empty && facets {
+            "no_candidates"
+        } else {
+            return Ok(None);
+        }
+    };
     let source = solstone_core_system::catchup::read_segment_input_fingerprint(
         &context.journal,
         coordinate("day")?,
@@ -347,7 +352,7 @@ pub(crate) fn no_candidates_input_binding(
         return Err("empty detection Sense changed".into());
     }
     root.revalidate().map_err(|e| e.to_string())?;
-    let binding = serde_json::json!({
+    let mut binding = serde_json::json!({
         "root":root.identity().observation_id(),
         "day":coordinate("day")?,
         "stream":prepared.config.get("stream").and_then(Value::as_str).unwrap_or(solstone_core_journal_io::DEFAULT_STREAM),
@@ -355,9 +360,18 @@ pub(crate) fn no_candidates_input_binding(
         "sense":{"sha256":format!("{:x}",Sha256::digest(&observed.bytes)),"device":observed.entry.device,"inode":observed.entry.inode,"size":observed.entry.size,"mtime_seconds":observed.entry.mtime.seconds,"mtime_nanoseconds":observed.entry.mtime.nanoseconds},
         "source":source,
     });
-    Ok(Some(format!(
-        "{:x}",
-        Sha256::digest(serde_json::to_vec(&binding).map_err(|e| e.to_string())?)
+    // Preserve exact pre-existing hash shape for `no_candidates` receipts while
+    // domain-separating `no_facets` bindings so the two skip reasons can never
+    // certify each other.
+    if reason != "no_candidates" {
+        binding["reason"] = Value::String(reason.to_owned());
+    }
+    Ok(Some((
+        reason,
+        format!(
+            "{:x}",
+            Sha256::digest(serde_json::to_vec(&binding).map_err(|e| e.to_string())?)
+        ),
     )))
 }
 fn build_inline_detection_output(
@@ -373,12 +387,13 @@ fn build_inline_detection_output(
         .filter(|f| !f.is_empty())
         .collect();
     let mut detections = Vec::new();
+    let mut valid_count = 0_usize;
     for candidate in candidates {
         let Some(facet) = candidate
             .get("facet")
             .and_then(Value::as_str)
             .map(str::trim)
-            .filter(|f| !f.is_empty() && active_facets.contains(f))
+            .filter(|f| !f.is_empty())
         else {
             continue;
         };
@@ -390,6 +405,9 @@ fn build_inline_detection_output(
         else {
             continue;
         };
+        if active_facets.contains(facet) {
+            valid_count += 1;
+        }
         let context = candidate
             .get("context")
             .and_then(Value::as_str)
@@ -414,7 +432,7 @@ fn build_inline_detection_output(
             Some("high" | "medium")
         )
     });
-    if !detections.is_empty() || !any_high_med {
+    if valid_count > 0 || !any_high_med {
         Some(serde_json::json!({ "detections": detections }).to_string())
     } else {
         None
@@ -601,6 +619,11 @@ pub(crate) fn apply_result_cancellable(
     crate::partial_input::copy_marker(output, payload.as_object_mut().expect("outcome object"));
     fs::create_dir_all(outcome.parent().expect("outcome parent")).map_err(|e| e.to_string())?;
     fs::write(outcome, format!("{payload}\n")).map_err(|e| e.to_string())?;
+    if counts.errored > 0 {
+        return Err(
+            error.unwrap_or_else(|| format!("{} entity detection write(s) failed", counts.errored))
+        );
+    }
     Ok(())
 }
 
@@ -962,8 +985,7 @@ mod tests {
     }
 
     #[test]
-    fn reconcile_errors_write_an_outcome_without_failing_the_stage() {
-        // Derived from solstone/apps/entities/talent/detection.py:290-306.
+    fn reconcile_errors_write_an_outcome_and_fail_the_stage() {
         let root = tempfile::tempdir().unwrap();
         let segment = root.path().join("chronicle/20260101/090000_300/talents");
         fs::create_dir_all(&segment).unwrap();
@@ -973,14 +995,15 @@ mod tests {
         )
         .unwrap();
         fs::create_dir_all(root.path().join("facets/work/entities/20260101.jsonl")).unwrap();
-        apply_result(
+        let err = apply_result(
             root.path(),
             r#"{"detections":[{"name":"Ada","facet":"work","description":"Discussed plans."}]}"#,
             "20260101",
             "090000_300",
             None,
         )
-        .unwrap();
+        .expect_err("detection upsert write errors must fail the stage");
+        assert!(!err.is_empty());
         let outcome: Value = serde_json::from_str(
             &fs::read_to_string(segment.join("detection_outcome.json")).unwrap(),
         )
@@ -1094,6 +1117,68 @@ mod tests {
         let empty_inline = build_inline_detection_output(&facets, &low_only).expect("low inline");
         let empty_parsed: Value = serde_json::from_str(&empty_inline).unwrap();
         assert!(empty_parsed["detections"].as_array().unwrap().is_empty());
+
+        // Case 4: high-level candidate with an unmatched facet still falls back to the LLM.
+        let unmatched_high = vec![
+            serde_json::json!({
+                "name": "Samira Patel",
+                "type": "Person",
+                "role": "mentioned",
+                "context": "Replied about Q3 storage roadmap.",
+                "level": "high",
+                "facet": "personal"
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        ];
+        assert!(build_inline_detection_output(&facets, &unmatched_high).is_none());
+
+        // Case 5: unmatched-facet rows alongside a valid match (or low-only) reach
+        // `apply_detections` so `detection_outcome.json` records `facet_not_in_sense`.
+        let root = tempfile::tempdir().unwrap();
+        let segment = root.path().join("chronicle/20260101/090000_300/talents");
+        fs::create_dir_all(&segment).unwrap();
+        fs::write(
+            segment.join("sense.json"),
+            r#"{"facets":[{"facet":"work"}],"entities":[{"name":"Samira Patel","type":"Person","level":"high","facet":"work"},{"name":"Side Note","type":"Project","level":"low","facet":"personal"}]}"#,
+        )
+        .unwrap();
+        let mixed = vec![
+            serde_json::json!({
+                "name": "Samira Patel",
+                "type": "Person",
+                "context": "Replied about Q3 storage roadmap.",
+                "level": "high",
+                "facet": "work"
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+            serde_json::json!({
+                "name": "Side Note",
+                "type": "Project",
+                "context": "Mentioned briefly.",
+                "level": "low",
+                "facet": "personal"
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        ];
+        let inline_mixed =
+            build_inline_detection_output(&facets, &mixed).expect("mixed inline output");
+        apply_result(root.path(), &inline_mixed, "20260101", "090000_300", None).unwrap();
+        let outcome: Value = serde_json::from_str(
+            &fs::read_to_string(segment.join("detection_outcome.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(outcome["wrote"], 1);
+        assert_eq!(outcome["dropped"], 1);
+        assert_eq!(
+            outcome["dropped_by"],
+            serde_json::json!({"facet_not_in_sense": 1})
+        );
     }
 
     #[test]

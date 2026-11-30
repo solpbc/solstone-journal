@@ -15382,6 +15382,66 @@
       "selector": null
     },
     {
+      "id": "journal.cli.doctor.backlog.backfill.consolidation.failed",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564",
+      "namespace": "journal.cli.doctor.backlog.backfill.consolidation",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "error",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.doctor.backlog.backfill.consolidation.fix",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e666978",
+      "namespace": "journal.cli.doctor.backlog.backfill.consolidation",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.doctor.backlog.backfill.consolidation.unreadable",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e756e7265616461626c65",
+      "namespace": "journal.cli.doctor.backlog.backfill.consolidation",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "error",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.doctor.backlog.band",
       "resource": "m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64",
       "namespace": "journal.cli.doctor.backlog",

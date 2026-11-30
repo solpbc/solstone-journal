@@ -1,0 +1,21 @@
+{
+  "description": "Journal command-line text for journal caught up older history entity consolidation failure.",
+  "context": "Journal command-line text for journal caught up older history entity consolidation failure.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c579f746130ceb293eacc557bf3c80e0d1f0ccd19086eec051ea92a0ec362a6d",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

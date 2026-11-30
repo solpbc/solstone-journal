@@ -30,6 +30,10 @@ impl DataState {
 
 pub const SEGMENT_FLOOR_TALENTS: &[&str] = &["documents"];
 pub const SEGMENT_NONGATING_TALENTS: &[&str] = &["entities:detection", "entities:possible_names"];
+/// Non-gating segment talents that never block Sense, timelines, stories,
+/// activities, or daily work, yet still record `work_retry` holds on real
+/// failures so Status and Doctor surface them and owners can retry them.
+pub const SEGMENT_RETRY_TRACKED_NONGATING_TALENTS: &[&str] = &["entities:detection"];
 pub const SEGMENT_SUPERSEDED_TALENTS: &[(&str, &str)] = &[("entities", "entities:detection")];
 pub const SEGMENT_NO_PROCESSING_MODALITIES: &[&str] =
     &["markdown", "browser", "transactions", "folder_activity"];

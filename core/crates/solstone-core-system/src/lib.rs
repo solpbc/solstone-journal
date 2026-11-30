@@ -5,6 +5,7 @@
 
 pub mod activity_provenance;
 pub mod activity_state;
+pub mod backfill_span_state;
 pub mod cap;
 pub mod catchup;
 pub mod daily_coverage;

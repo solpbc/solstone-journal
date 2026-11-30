@@ -4357,3 +4357,69 @@ fn journal_caught_up_omits_set_aside_when_holds_are_empty_and_shows_it_when_pres
         row.detail
     );
 }
+
+#[test]
+fn journal_caught_up_warns_on_backfill_consolidation_failure_and_malformed_state() {
+    let context = fixture();
+    let now_ms = context.now.as_millisecond();
+    let clean_report = solstone_core_system::work_inventory::WorkInventory {
+        as_of_ms: now_ms,
+        complete: true,
+        ..Default::default()
+    };
+    clean_report.publish(&context.journal_path).unwrap();
+
+    // Clean stamp stays Ok.
+    let stamp = solstone_core_system::backfill_span_state::state_path(&context.journal_path);
+    std::fs::create_dir_all(stamp.parent().unwrap()).unwrap();
+    std::fs::write(&stamp, r#"{"day_count":2,"total_bytes":100}"#).unwrap();
+    let ok_row = result("journal_caught_up", &context);
+    assert_eq!(ok_row.status, Status::Ok, "detail={}", ok_row.detail);
+
+    // Persisted failure turns Ok into Warn with detail and fix.
+    std::fs::write(
+        &stamp,
+        r#"{"day_count":2,"failed":"work entities 20210510: invalid JSON"}"#,
+    )
+    .unwrap();
+    let failed_row = result("journal_caught_up", &context);
+    assert_eq!(failed_row.status, Status::Warn);
+    assert!(
+        failed_row
+            .detail
+            .contains("work entities 20210510: invalid JSON"),
+        "detail={}",
+        failed_row.detail
+    );
+    assert!(failed_row.fix.is_some());
+
+    // Malformed state file also warns.
+    std::fs::write(&stamp, "{").unwrap();
+    let bad_row = result("journal_caught_up", &context);
+    assert_eq!(bad_row.status, Status::Warn);
+    assert!(bad_row.fix.is_some());
+
+    // Clear stamp and verify a held entities:detection retry unit in inventory warns too.
+    std::fs::remove_file(&stamp).unwrap();
+    let held_report = solstone_core_system::work_inventory::WorkInventory {
+        as_of_ms: now_ms,
+        complete: true,
+        holds: vec![solstone_core_system::work_inventory::WorkHold {
+            day: "20261129".to_owned(),
+            segment: Some("120000_300".to_owned()),
+            stream: Some("default".to_owned()),
+            band: solstone_core_journal_config::work_priority::WorkBand::Now,
+            reason: "entities:detection".to_owned(),
+            retry_unit: Some("unit-detection-1".to_owned()),
+        }],
+        ..Default::default()
+    };
+    held_report.publish(&context.journal_path).unwrap();
+    let held_row = result("journal_caught_up", &context);
+    assert_eq!(held_row.status, Status::Warn);
+    assert!(
+        held_row.detail.contains("unit-detection-1"),
+        "detail={}",
+        held_row.detail
+    );
+}

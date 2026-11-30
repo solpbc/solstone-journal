@@ -102,7 +102,12 @@ fn failures(all: Vec<Value>) -> Vec<Value> {
         let Some(ts) = timestamp(obj.get("ts")) else {
             continue;
         };
-        if obj.get("status").and_then(Value::as_str) == Some("completed") {
+        if obj.get("status").and_then(Value::as_str) == Some("completed")
+            && obj
+                .get("skip_reason")
+                .and_then(Value::as_str)
+                .is_none_or(str::is_empty)
+        {
             successes
                 .entry(name.to_owned())
                 .and_modify(|old| *old = (*old).max(ts))
@@ -279,5 +284,38 @@ mod tests {
                 "provider":null,"model":null,
             })]
         );
+    }
+
+    #[test]
+    fn skipped_completed_run_does_not_mask_earlier_error_today() {
+        let rows = vec![
+            json!({
+                "ts": 1000,
+                "use_id": "err-1",
+                "name": "entities:detection",
+                "status": "error",
+                "reason_code": "entities:detection"
+            }),
+            json!({
+                "ts": 2000,
+                "use_id": "skip-2",
+                "name": "entities:detection",
+                "status": "completed",
+                "skip_reason": "no_candidates"
+            }),
+        ];
+        let after_skip = super::failures(rows.clone());
+        assert_eq!(after_skip.len(), 1);
+        assert_eq!(after_skip[0]["id"], "err-1");
+        assert_eq!(after_skip[0]["name"], "entities:detection");
+
+        let mut with_real_success = rows;
+        with_real_success.push(json!({
+            "ts": 3000,
+            "use_id": "ok-3",
+            "name": "entities:detection",
+            "status": "completed"
+        }));
+        assert!(super::failures(with_real_success).is_empty());
     }
 }

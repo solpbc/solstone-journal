@@ -217,6 +217,17 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
         let index_pending = search_index.index.pending as u64;
         let mut backfill_view =
             work_view::backfill_summary(work_ok.as_ref(), backfill_paused, index_pending);
+        match solstone_core_system::backfill_span_state::read_failure(&root) {
+            Ok(Some(err)) => {
+                backfill_view["consolidation_error"] = json!(err);
+                backfill_view["consolidation_error_kind"] = json!("failed");
+            }
+            Err(err) => {
+                backfill_view["consolidation_error"] = json!(err);
+                backfill_view["consolidation_error_kind"] = json!("unreadable");
+            }
+            Ok(None) => {}
+        }
         if let Ok(Some(email)) = solstone_core_email::store::read_state_optional(&root)
             && email.phase != "disconnected"
         {

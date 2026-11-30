@@ -2557,6 +2557,21 @@
       if (!days.has(row.day)) holds.push({ key: 'day:' + row.day, day: row.day,
         displayReason: row.reason, label: row.day, evidence: row });
     }
+    const backfillError = state.work?.backfill?.consolidation_error;
+    if (typeof backfillError === 'string' && backfillError.trim()) {
+      const unreadable = state.work?.backfill?.consolidation_error_kind === 'unreadable';
+      holds.push({
+        key: 'backfill:consolidation',
+        reason: 'backfill_consolidation_failed',
+        label: window.JournalI18n.render('journal.window.health.work.hold.backfill.consolidation.label'),
+        displayReason: window.JournalI18n.render(
+          unreadable
+            ? 'journal.window.health.work.hold.backfill.consolidation.unreadable'
+            : 'journal.window.health.work.hold.backfill.consolidation.failed',
+        ),
+        evidence: { error: backfillError },
+      });
+    }
     return [...new Map(holds.map(hold => [hold.key, hold])).values()];
   }
 
@@ -2677,6 +2692,7 @@
       const retry = row.querySelector('button');
       const guidance = row.querySelector('[data-hold-guidance]');
       const unretryable = hold.reason === 'corrupt_input' || hold.reason === 'no_audio_stream';
+      const noManualRetry = hold.reason === 'backfill_consolidation_failed';
       if (unretryable) {
         retry.hidden = true;
         retry.onclick = null;
@@ -2692,6 +2708,13 @@
             guidance.appendChild(link);
           }
           guidance.hidden = false;
+        }
+      } else if (noManualRetry) {
+        retry.hidden = true;
+        retry.onclick = null;
+        if (guidance) {
+          guidance.hidden = true;
+          guidance.replaceChildren();
         }
       } else {
         retry.hidden = false;

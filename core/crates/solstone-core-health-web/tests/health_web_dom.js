@@ -1168,6 +1168,62 @@ test('backlog guidance keeps the server wording when the locale uses no spaces',
   assert.ok(row.querySelector('p').textContent.endsWith('再試行してください'));
 });
 
+test('held entities:detection is retryable and backfill consolidation failure surfaces without a manual retry button', async () => {
+  const env = createHeldWorkEnvironment();
+  const id = 'b'.repeat(64);
+  env.state.work = {
+    inventory: {
+      as_of_ms: env.clock.now,
+      holds: [{ retry_unit: id, day: '20261129', segment: '120000_300', reason: 'entities:detection' }],
+    },
+    retry_records: [{ id, unit: { talent: 'entities:detection' }, reason: 'entities:detection' }],
+    backfill: {
+      paused: false,
+      consolidation_error: 'work entities 20210510: invalid JSON',
+      consolidation_error_kind: 'failed',
+    },
+  };
+  env.receive({ held: [], queues: {} });
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_HELD');
+  const rows = env.doc.querySelectorAll('.held-work-row');
+  assert.strictEqual(rows.length, 2);
+
+  // Row 0: held entities:detection shows localized name and a working retry button.
+  const detectionRow = rows[0];
+  assert.ok(detectionRow.querySelector('p').textContent.includes('entity detection'));
+  const detectionRetry = detectionRow.querySelector('button');
+  assert.strictEqual(detectionRetry.hidden, false);
+  let posted;
+  env.context.fetch = async (url, options) => {
+    posted = [url, JSON.parse(options.body)];
+    return { ok: true, json: async () => ({ message: 'saved' }) };
+  };
+  env.context.loadHealthState = async () => {};
+  await detectionRetry.onclick();
+  assert.strictEqual(posted[0], '/app/health/api/retry-work');
+  assert.strictEqual(posted[1].unit, id);
+
+  // Row 1: backfill consolidation failure surfaces with details and hides the retry button
+  // without displaying the corrupt-media guidance note.
+  const backfillRow = rows[1];
+  assert.ok(backfillRow.querySelector('p').textContent.includes('older history entities'));
+  assert.ok(backfillRow.querySelector('p').textContent.includes("couldn't finish"));
+  assert.ok(backfillRow.querySelector('pre').textContent.includes('work entities 20210510: invalid JSON'));
+  assert.strictEqual(backfillRow.querySelector('button').hidden, true);
+  assert.strictEqual(backfillRow.querySelector('[data-hold-guidance]').hidden, true);
+
+  // Unreadable backfill state uses distinct unreadable wording and keeps retry hidden.
+  env.state.work.backfill = {
+    paused: false,
+    consolidation_error: 'backfill_span_state.json: EOF',
+    consolidation_error_kind: 'unreadable',
+  };
+  env.receive({ held: [], queues: {} });
+  const unreadableRow = env.doc.querySelectorAll('.held-work-row')[1];
+  assert.ok(unreadableRow.querySelector('p').textContent.includes("couldn't be read"));
+  assert.strictEqual(unreadableRow.querySelector('button').hidden, true);
+});
+
 test('known service device brain and index faults retain priority over held work', async () => {
   const env = createHeldWorkEnvironment();
   env.receive({ held: [{ partition: 'daily', reasons: ['root_live'] }], queues: { daily: 1 } });

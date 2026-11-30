@@ -1297,4 +1297,74 @@ mod tests {
         assert!(!pres_macos.visible);
         assert_eq!(pres_macos.command, None);
     }
+
+    #[tokio::test]
+    async fn health_state_surfaces_backfill_consolidation_error_and_omits_when_clean() {
+        let temp = TempDir::new().unwrap();
+        let root = temp.path();
+        let now = utc(2026, 10, 17, 12, 0, 0);
+
+        let fetch_state = || async {
+            let app = crate::routes_with_clock(root.to_path_buf(), Clock::fixed(now));
+            let resp = app
+                .oneshot(
+                    Request::get("/app/health/api/state")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), 200);
+            let bytes = to_bytes(resp.into_body(), 1024 * 1024).await.unwrap();
+            serde_json::from_slice::<serde_json::Value>(&bytes).unwrap()
+        };
+
+        // Absent stamp: omitted.
+        let clean = fetch_state().await;
+        assert!(
+            clean["work"]["backfill"]
+                .get("consolidation_error")
+                .is_none()
+        );
+
+        // Clean stamp without failure: omitted.
+        let stamp = solstone_core_system::backfill_span_state::state_path(root);
+        fs::create_dir_all(stamp.parent().unwrap()).unwrap();
+        fs::write(&stamp, r#"{"day_count":2,"total_bytes":42}"#).unwrap();
+        let clean2 = fetch_state().await;
+        assert!(
+            clean2["work"]["backfill"]
+                .get("consolidation_error")
+                .is_none()
+        );
+
+        // Persisted failure: surfaced verbatim with kind "failed".
+        fs::write(
+            &stamp,
+            r#"{"day_count":2,"failed":"work entities 20210510: invalid JSON"}"#,
+        )
+        .unwrap();
+        let failed = fetch_state().await;
+        assert_eq!(
+            failed["work"]["backfill"]["consolidation_error"],
+            "work entities 20210510: invalid JSON"
+        );
+        assert_eq!(
+            failed["work"]["backfill"]["consolidation_error_kind"],
+            "failed"
+        );
+
+        // Malformed stamp: surfaced with kind "unreadable".
+        fs::write(&stamp, "{").unwrap();
+        let malformed = fetch_state().await;
+        assert!(
+            malformed["work"]["backfill"]["consolidation_error"]
+                .as_str()
+                .is_some_and(|s| !s.is_empty())
+        );
+        assert_eq!(
+            malformed["work"]["backfill"]["consolidation_error_kind"],
+            "unreadable"
+        );
+    }
 }
