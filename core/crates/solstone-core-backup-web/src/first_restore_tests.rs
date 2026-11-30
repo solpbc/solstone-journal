@@ -968,3 +968,41 @@ fn mode_receiving_preserves_real_restore_and_published_uncertainty() {
         b"original bytes"
     );
 }
+
+#[tokio::test]
+async fn hosted_retry_uses_the_configured_services_transport_for_the_recorded_backup() {
+    use solstone_core_journal_io::whole_journal_restore::{
+        WholeJournalRestoreSource, publish_whole_journal_restore,
+    };
+    let mut fixture = Fixture::new(false, false, 0);
+    let http = Arc::new(HttpScript::with_responses(vec![Ok(credentials_response())]));
+    fixture.deps.http = http.clone();
+    let binding = crate::test_support::hosted_binding();
+    crate::save_hosted_binding(fixture.root.path(), &binding).unwrap();
+    let source = WholeJournalRestoreSource::Hosted {
+        account_id: binding.account_id.clone(),
+        instance_id: binding.instance_id.clone(),
+        bucket: binding.bucket.clone(),
+        prefix: binding.prefix.clone(),
+    };
+    let record = publish_whole_journal_restore(
+        fixture.root.path(),
+        &source,
+        JOURNAL_SNAPSHOT_ID,
+        "/journal",
+    )
+    .unwrap();
+    let payload = json!({"broker_endpoint": fixture.deps.portal_base});
+    let (_, destination) =
+        crate::retry_destination(&fixture.deps, &record, payload.as_object().unwrap()).unwrap();
+    assert!(destination.repository.contains(&binding.bucket));
+    {
+        let requests = http.requests.lock().unwrap();
+        assert_eq!(requests.len(), 1);
+        assert_eq!(
+            requests[0].url,
+            format!("{}/backup/credentials", binding.broker_endpoint)
+        );
+    }
+    fixture.stop().await;
+}

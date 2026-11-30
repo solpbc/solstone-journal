@@ -1450,7 +1450,7 @@ pub fn recover_recorded_journal_with(
     {
         return Err("restore_source_mismatch".into());
     }
-    let (identity, destination) = retry_destination(&deps.journal_root, &record, &payload)?;
+    let (identity, destination) = retry_destination(deps, &record, &payload)?;
     let selection = MobileSelection {
         snapshot_id: record.snapshot_id,
         subtree: record.subtree,
@@ -1596,11 +1596,12 @@ fn payload_supplies_destination(payload: &Map<String, Value>) -> bool {
 }
 
 fn retry_destination(
-    journal: &Path,
+    deps: &BackupWebDeps,
     record: &solstone_core_journal_io::whole_journal_restore::WholeJournalRestore,
     payload: &Map<String, Value>,
 ) -> Result<(MobileRestoreIdentity, Destination), String> {
     use solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreSource;
+    let journal = &deps.journal_root;
     let mismatch = || Err("restore_source_mismatch".to_owned());
     match &record.source {
         WholeJournalRestoreSource::Hosted {
@@ -1645,11 +1646,19 @@ fn retry_destination(
                 return mismatch();
             }
             if let Some(endpoint) = optional_text(payload, "broker_endpoint") {
-                let Some(mut binding) = binding else {
+                let Some(binding) = binding else {
                     return mismatch();
                 };
-                binding.broker_endpoint = endpoint.to_owned();
-                return hosted_destination_from_binding(identity, &binding);
+                if validation::require_portal_origin(endpoint, &deps.portal_base).is_err()
+                    || validation::require_portal_origin(
+                        &binding.broker_endpoint,
+                        &deps.portal_base,
+                    )
+                    .is_err()
+                {
+                    return mismatch();
+                }
+                return hosted_destination_from_binding(deps, identity, &binding);
             }
             match get_destination(journal) {
                 Ok(Some(destination)) => Ok((identity, destination)),
@@ -1690,17 +1699,13 @@ fn retry_destination(
 }
 
 fn hosted_destination_from_binding(
+    deps: &BackupWebDeps,
     identity: MobileRestoreIdentity,
     binding: &HostedBinding,
 ) -> Result<(MobileRestoreIdentity, Destination), String> {
-    let deps_http = UreqHttpTransport;
-    let credentials = fetch_hosted_credentials(
-        &deps_http,
-        binding,
-        "maintenance",
-        env!("CARGO_PKG_VERSION"),
-    )
-    .map_err(|error| error.reason_code.to_owned())?;
+    let credentials =
+        fetch_hosted_credentials(deps.http.as_ref(), binding, "maintenance", deps.version)
+            .map_err(|error| error.reason_code.to_owned())?;
     Ok((identity, operated_destination(binding, &credentials)))
 }
 
