@@ -1,0 +1,25 @@
+{
+  "description": "Shared-with row, under waiting for your review; parts is a list of counts such as 1 activity and 2 photos (shared.state.review.body).",
+  "context": "Journal window. Shared-with row, under waiting for your review; parts is a list of counts such as 1 activity and 2 photos (shared.state.review.body).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "parts",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "84a216927ebaca50d6303453847cfa5b341a42d0da223964a7d591a75b841a38",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

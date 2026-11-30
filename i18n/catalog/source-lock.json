@@ -95740,6 +95740,13 @@
       "locales": []
     },
     {
+      "id": "journal.window.facets.experiences.review.activities",
+      "source": "90ebf85189d5a5d002f1af6c1f542075e8cbe794cc747f1fee949e1efde59563",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.facets.experiences.scope.activities",
       "source": "cf3d8c79aba22041af97811a3399ecb0ec9c4aed1413949ffdad83dd43e1772f",
       "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
@@ -95803,6 +95810,13 @@
       "locales": []
     },
     {
+      "id": "journal.window.facets.experiences.shared.action.review",
+      "source": "577fd7387dccc8f22366ad03cf6040440e68e7b4b07acd271c426c22c5f7e09a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.facets.experiences.shared.action.unshare",
       "source": "b87526955df31fac7bacdd51fa34221974512d5175ed92ddff2962f29022a03e",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -95827,6 +95841,20 @@
       "id": "journal.window.facets.experiences.shared.state.ok",
       "source": "fb03ba40173423b2aaa355aaa66a7ebe82f2988143f904bab31c60debdec63fb",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.facets.experiences.shared.state.review",
+      "source": "fefe8601870a9f024b1f7a0c41ed823a1d0bc2d35eb4568dd6d765911be017fd",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.facets.experiences.shared.state.review.body",
+      "source": "84a216927ebaca50d6303453847cfa5b341a42d0da223964a7d591a75b841a38",
+      "contract": "e5450321379956609f831cc6f41d5717eb2311c9899dfbfaf195729d83a260e3",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
     },
@@ -96121,6 +96149,20 @@
       "id": "journal.window.facets.experiences.sheet.preview.record",
       "source": "ce4023a41ab7dec7fdc2fa796dd873561286356408a7cc03de7a847810ec1e17",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.facets.experiences.sheet.review.heading",
+      "source": "1570e5ebd6b85da2e3a4603ced8e08bdb96a1dd24135562a07b8e353aeb6e55c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.facets.experiences.sheet.review.help",
+      "source": "429c5701ec285089e9ab125360ddc04217d089017542f4cce79c38b9da31dd1a",
+      "contract": "85053d723b7e1f28ae28297c665d0d09f73ecf55449bd50a1109e25a8c40f725",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
     },

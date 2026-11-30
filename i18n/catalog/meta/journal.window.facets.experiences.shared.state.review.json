@@ -1,0 +1,16 @@
+{
+  "description": "Shared-with row: what the journal added to a shared experience waits for the owner (shared.state.review).",
+  "context": "Journal window. Shared-with row: what the journal added to a shared experience waits for the owner (shared.state.review).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fefe8601870a9f024b1f7a0c41ed823a1d0bc2d35eb4568dd6d765911be017fd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

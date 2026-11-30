@@ -26886,3 +26886,18 @@ journal.window.facets.experiences.signin.waiting = finish signing in on the page
 journal.window.facets.experiences.signin.where.help = optional. leave it blank to sign in at { $default_host }, or enter your handle, your account id, or your own host's address.
 
 journal.window.facets.experiences.signin.where.label = your Atmosphere handle or host
+
+journal.window.facets.experiences.review.activities = { $quantity ->
+        [one] 1 activity
+       *[other] { $count } activities
+    }
+
+journal.window.facets.experiences.shared.action.review = review
+
+journal.window.facets.experiences.shared.state.review = waiting for your review
+
+journal.window.facets.experiences.shared.state.review.body = your journal added { $parts } to this experience. none of it goes to { $name } until you review it.
+
+journal.window.facets.experiences.sheet.review.heading = new since you shared
+
+journal.window.facets.experiences.sheet.review.help = your journal added these. check what should go to { $name }. anything you leave unchecked stays out.

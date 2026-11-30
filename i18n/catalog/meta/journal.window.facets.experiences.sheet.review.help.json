@@ -1,0 +1,21 @@
+{
+  "description": "Share sheet: help under new since you shared (sheet.review.help).",
+  "context": "Journal window. Share sheet: help under new since you shared (sheet.review.help).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "429c5701ec285089e9ab125360ddc04217d089017542f4cce79c38b9da31dd1a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

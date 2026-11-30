@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet: heading of the group of things the journal added since the owner shared (sheet.review.heading).",
+  "context": "Journal window. Share sheet: heading of the group of things the journal added since the owner shared (sheet.review.heading).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1570e5ebd6b85da2e3a4603ced8e08bdb96a1dd24135562a07b8e353aeb6e55c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

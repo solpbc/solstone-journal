@@ -288,6 +288,9 @@
       + `<span class="exp-share-srow-state">${icon(state)}<span>${te(label)}</span></span>`
       + (body ? `<p class="exp-share-srow-body">${app.esc(body)}</p>` : '')
       + (state === 'signin' ? `<div><button type="button" class="exp-btn exp-btn--sm exp-btn--primary exp-share-target" data-share-goto-signin>${te('people.account.signin')}</button></div>` : '')
+      + (share.pending ? `<span class="exp-share-srow-state exp-share-srow-review" data-share-review-state>${icon('signin')}<span>${te('shared.state.review')}</span></span>`
+        + `<p class="exp-share-srow-body">${app.esc(t('shared.state.review.body', [['parts', list(pendingParts(share.pending))], ['name', name]]))}</p>`
+        + `<div><button type="button" class="exp-btn exp-btn--sm exp-btn--primary exp-share-target" data-share-review="${app.esc(share.link_id)}">${te('shared.action.review')}</button></div>` : '')
       + `</div>`
       + `<div class="exp-share-srow-actions">`
       + `<button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-change="${app.esc(share.link_id)}">${te('shared.action.change')}</button>`
@@ -332,15 +335,51 @@
     return mask;
   }
 
+  // What the journal added since the owner last shared, in counts.
+  function pendingParts(pending) {
+    const parts = [];
+    const n = (xs) => (Array.isArray(xs) ? xs.length : 0);
+    if (n(pending.activities)) parts.push(t('review.activities', count(n(pending.activities))));
+    if (n(pending.moments)) parts.push(t('scope.moments', count(n(pending.moments))));
+    if (n(pending.media)) parts.push(t('scope.photos', count(n(pending.media))));
+    return parts;
+  }
+
+  // A share's tier and leave-outs, and what waits for review: each pending
+  // item starts left out, so it goes only if the owner checks it.
+  function applyShare(sheet, share) {
+    sheet.tier = TIERS.includes(share.tier) ? share.tier : sheet.tier;
+    sheet.mask = maskFromShare(share, sheet.exp);
+    sheet.pending = share.pending || null;
+    sheet.revision = share.pending ? share.revision : null;
+    const p = sheet.pending;
+    if (!p) return;
+    (p.activities || []).forEach((a) => a && a.ref && sheet.mask.activities.add(refKey(a.ref, sheet.exp.primary_facet)));
+    (p.moments || []).forEach((m) => m && m.id && sheet.mask.moments.add(m.id));
+    (p.media || []).forEach((m) => m && m.media_ref && sheet.mask.media.add(m.media_ref));
+  }
+
+  function pendingKeys(sheet) {
+    const p = sheet.pending;
+    const keys = { activities: new Set(), moments: new Set(), media: new Set() };
+    if (!p) return keys;
+    (p.activities || []).forEach((a) => a && a.ref && keys.activities.add(refKey(a.ref, sheet.exp.primary_facet)));
+    (p.moments || []).forEach((m) => m && m.id && keys.moments.add(m.id));
+    (p.media || []).forEach((m) => m && m.media_ref && keys.media.add(m.media_ref));
+    return keys;
+  }
+
   function maskForWire(sheet) {
     const exp = sheet.exp;
-    const acts = liveActivities(exp);
+    const refs = new Map();
+    liveActivities(exp).forEach((a) => refs.set(refKey(a.ref, exp.primary_facet), a.ref));
+    ((sheet.pending && sheet.pending.activities) || []).forEach((a) => a && a.ref && refs.set(refKey(a.ref, exp.primary_facet), a.ref));
     return {
       people: [...sheet.mask.people],
       places: [...sheet.mask.places],
       moments: [...sheet.mask.moments],
       media: [...sheet.mask.media],
-      activities: acts.filter((a) => sheet.mask.activities.has(refKey(a.ref, exp.primary_facet))).map((a) => a.ref),
+      activities: [...refs].filter(([key]) => sheet.mask.activities.has(key)).map(([, ref]) => ref),
       activity_text: [],
       segment_text: [],
     };
@@ -367,8 +406,10 @@
       exp,
       link: linkId || null,
       editing: Boolean(existing),
-      tier: existing && TIERS.includes(existing.tier) ? existing.tier : 'moments',
-      mask: existing ? maskFromShare(existing, exp) : emptyMask(),
+      tier: 'moments',
+      mask: emptyMask(),
+      pending: null,
+      revision: null,
       actOpen: new Set(),
       pane: 'choose',
       error: null,
@@ -378,6 +419,7 @@
       opener: opener || null,
       loading: true,
     };
+    if (existing) applyShare(S.sheet, existing);
     renderOverlay();
     await Promise.all([loadStatus(), loadLinks(), loadShares(exp)]);
     if (!S.sheet || S.sheet.exp !== exp) return;
@@ -581,6 +623,30 @@
         + `<span class="exp-share-inc-main"><span class="exp-share-tier-name">${te(`sheet.tier.${id}`)}</span><span class="exp-share-muted">${te(help)}</span></span></label>`;
     };
     const groups = [];
+    const waiting = pendingKeys(sheet);
+    if (sheet.pending) {
+      const p = sheet.pending;
+      const rows = [];
+      (p.activities || []).forEach((a) => {
+        if (!a || !a.ref) return;
+        const key = refKey(a.ref, exp.primary_facet);
+        const time = app.formatTimeRange(a.started_at, a.ended_at);
+        rows.push(checkRow('activities', key, `<strong>${app.esc(a.title || '')}</strong>${time ? ` <span class="exp-share-muted">· ${app.esc(time)}</span>` : ''}`, '', !sheet.mask.activities.has(key)));
+      });
+      (p.moments || []).forEach((m) => {
+        if (!m || !m.id) return;
+        const time = app.formatTimeRange(m.started_at, m.started_at);
+        rows.push(checkRow('moments', m.id, `${time ? `<span class="exp-share-muted">${app.esc(time)}</span> ` : ''}${app.esc(m.summary || '')}`, '', !sheet.mask.moments.has(m.id)));
+      });
+      (p.media || []).forEach((m) => {
+        if (!m || !m.media_ref) return;
+        rows.push(checkRow('media', m.media_ref, app.esc(m.alt || t('media.photo.alt')), '', !sheet.mask.media.has(m.media_ref)));
+      });
+      if (rows.length) {
+        groups.push(`<div class="exp-share-group exp-share-review" data-share-review-group><span class="exp-share-inc-h">${te('sheet.review.heading')}</span>`
+          + `<p class="exp-share-muted">${app.esc(t('sheet.review.help', [['name', who || t('sheet.them')]]))}</p>${rows.join('')}</div>`);
+      }
+    }
     const people = exp.hydrated?.people || [];
     if (people.length) {
       groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.people')}</span>${people.map((p) => {
@@ -601,7 +667,7 @@
       }).join('')}</div>`);
     }
     if (sheet.tier !== 'overview') {
-      const moments = Array.isArray(exp.moments) ? exp.moments : [];
+      const moments = (Array.isArray(exp.moments) ? exp.moments : []).filter((m) => !waiting.moments.has(m.id));
       if (moments.length) {
         groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.moments')}</span>${moments.map((m) => {
           const time = app.formatTimeRange(m.started_at, m.ended_at);
@@ -613,7 +679,7 @@
       const photos = [];
       moments.filter((m) => !sheet.mask.moments.has(m.id)).forEach((m) => {
         (m.media_refs || []).forEach((ref) => {
-          if (mediaByRef.has(ref) && !photos.includes(ref)) photos.push(ref);
+          if (mediaByRef.has(ref) && !waiting.media.has(ref) && !photos.includes(ref)) photos.push(ref);
         });
       });
       if (photos.length) {
@@ -626,7 +692,7 @@
       }
     }
     if (sheet.tier === 'full') {
-      const acts = liveActivities(exp);
+      const acts = liveActivities(exp).filter((a) => !waiting.activities.has(refKey(a.ref, exp.primary_facet)));
       if (acts.length) {
         groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.activities')}</span>${acts.map((a) => sheetActivityHtml(sheet, a, who || t('sheet.them'))).join('')}</div>`);
       }
@@ -740,7 +806,9 @@
     sheet.sending = true;
     sheet.error = null;
     renderOverlay();
-    const r = await call('PUT', sharesPath(sheet.exp, sheet.link), { tier: sheet.tier, mask: maskForWire(sheet) });
+    const body = { tier: sheet.tier, mask: maskForWire(sheet) };
+    if (sheet.pending && sheet.revision !== null && sheet.revision !== undefined) body.reviewed_revision = sheet.revision;
+    const r = await call('PUT', sharesPath(sheet.exp, sheet.link), body);
     if (S.sheet !== sheet) return;
     sheet.sending = false;
     if (!r.ok) {
@@ -1714,6 +1782,11 @@
       openSheet(null, target.closest('[data-share-open]'));
       return;
     }
+    const review = target.closest('[data-share-review]');
+    if (review) {
+      openSheet(review.getAttribute('data-share-review'), review);
+      return;
+    }
     const change = target.closest('[data-share-change]');
     if (change) {
       openSheet(change.getAttribute('data-share-change'), change);
@@ -1901,9 +1974,10 @@
       sheet.error = null;
       const existing = sharesFor(sheet.exp).find((s) => s.link_id === target.value);
       sheet.editing = Boolean(existing);
-      if (existing) {
-        sheet.tier = TIERS.includes(existing.tier) ? existing.tier : sheet.tier;
-        sheet.mask = maskFromShare(existing, sheet.exp);
+      if (existing) applyShare(sheet, existing);
+      else {
+        sheet.pending = null;
+        sheet.revision = null;
       }
       renderOverlay();
       overlay.querySelector(`[data-share-pick][value="${CSS.escape(target.value)}"]`)?.focus();
@@ -2099,6 +2173,10 @@
 .exp-share-srow-name { font-weight: 600; font-size: 0.9rem; color: var(--ink); }
 .exp-share-srow-state { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; color: var(--ink); }
 .exp-share-srow--signin .exp-share-srow-state { color: var(--danger); }
+.exp-share-review { padding: 0.65rem 0.75rem; border: 1px solid var(--orange); border-radius: 8px; background: var(--orange-wash); }
+.exp-share-review > .exp-share-muted { margin: 0 0 0.25rem; }
+.exp-share-review .exp-share-inc--out { opacity: 1; }
+.exp-share-review .exp-share-inc--out .exp-share-inc-main > span:first-child { text-decoration: none; }
 .exp-share-srow-body { margin: 0; font-size: 0.82rem; line-height: 1.42; color: var(--ink-soft); }
 .exp-share-srow-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .exp-share-overlay { position: fixed; left: var(--exp-share-left, 0); top: var(--exp-share-top, 0); width: var(--exp-share-width, 100vw); height: var(--exp-share-height, 100vh); z-index: 60; }

@@ -118533,6 +118533,50 @@
         "entry": "render(locale, dotted_id, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.review.activities\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e61637469766974696573",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e61637469766974696573_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.review.activities",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e61637469766974696573",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ activities",
+      "message_id": "journal.window.facets.experiences.review.activities",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.review.activities\", [[\"count\", \"sample\"], [\"quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e61637469766974696573",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.facets.experiences.scope.activities\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73636f70652e61637469766974696573",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73636f70652e61637469766974696573_plural",
         "gettext_unsigned_quantity": 0,
@@ -118870,6 +118914,36 @@
         "entry": "render(locale, dotted_id, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.shared.action.review\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e726576696577",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e726576696577_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.shared.action.review",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e726576696577",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "review",
+      "message_id": "journal.window.facets.experiences.shared.action.review",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.shared.action.review\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e726576696577",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.facets.experiences.shared.action.unshare\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e756e7368617265",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e756e7368617265_plural",
         "gettext_unsigned_quantity": null,
@@ -118994,6 +119068,80 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.shared.state.ok\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e6f6b",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.shared.state.review\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e726576696577",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e726576696577_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.shared.state.review",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e726576696577",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "waiting for your review",
+      "message_id": "journal.window.facets.experiences.shared.state.review",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.shared.state.review\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e726576696577",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "parts",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.shared.state.review.body\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f6479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.shared.state.review.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f6479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "name": "sample",
+        "parts": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "your journal added ⁨sample⁩ to this experience. none of it goes to ⁨sample⁩ until you review it.",
+      "message_id": "journal.window.facets.experiences.shared.state.review.body",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.shared.state.review.body\", [[\"name\", \"sample\"], [\"parts\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f6479",
       "target": "classic"
     },
     {
@@ -120358,6 +120506,74 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.sheet.preview.record\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e707265766965772e7265636f7264",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.sheet.review.heading\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e67",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.sheet.review.heading",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "new since you shared",
+      "message_id": "journal.window.facets.experiences.sheet.review.heading",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.sheet.review.heading\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e67",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "name",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.sheet.review.help\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.sheet.review.help",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "name": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "your journal added these. check what should go to ⁨sample⁩. anything you leave unchecked stays out.",
+      "message_id": "journal.window.facets.experiences.sheet.review.help",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.sheet.review.help\", [[\"name\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70",
       "target": "classic"
     },
     {
@@ -495995,6 +496211,50 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.review.activities\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e61637469766974696573",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e61637469766974696573_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.review.activities",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e61637469766974696573",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨sample⁩ activities",
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ activities",
+      "message_id": "journal.window.facets.experiences.review.activities",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.review.activities\", &[(\"count\", Value::String(\"sample\")), (\"quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e61637469766974696573",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.facets.experiences.scope.activities\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73636f70652e61637469766974696573",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73636f70652e61637469766974696573_plural",
         "gettext_unsigned_quantity": 0,
@@ -496332,6 +496592,36 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.shared.action.review\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e726576696577",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e726576696577_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.shared.action.review",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e726576696577",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "review",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "review",
+      "message_id": "journal.window.facets.experiences.shared.action.review",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.shared.action.review\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e726576696577",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.facets.experiences.shared.action.unshare\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e756e7368617265",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e616374696f6e2e756e7368617265_plural",
         "gettext_unsigned_quantity": null,
@@ -496456,6 +496746,80 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.shared.state.ok\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e6f6b",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.shared.state.review\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e726576696577",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e726576696577_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.shared.state.review",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e726576696577",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "waiting for your review",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "waiting for your review",
+      "message_id": "journal.window.facets.experiences.shared.state.review",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.shared.state.review\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e726576696577",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "parts",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.shared.state.review.body\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f6479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.shared.state.review.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f6479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "your journal added ⁨sample⁩ to this experience. none of it goes to ⁨sample⁩ until you review it.",
+      "folder": null,
+      "inputs": {
+        "name": "sample",
+        "parts": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "your journal added ⁨sample⁩ to this experience. none of it goes to ⁨sample⁩ until you review it.",
+      "message_id": "journal.window.facets.experiences.shared.state.review.body",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.shared.state.review.body\", &[(\"name\", Value::String(\"sample\")), (\"parts\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f6479",
       "target": "rust"
     },
     {
@@ -497820,6 +498184,74 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.sheet.preview.record\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e707265766965772e7265636f7264",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.sheet.review.heading\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e67",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.sheet.review.heading",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "new since you shared",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "new since you shared",
+      "message_id": "journal.window.facets.experiences.sheet.review.heading",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.sheet.review.heading\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e67",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "name",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.sheet.review.help\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.sheet.review.help",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "your journal added these. check what should go to ⁨sample⁩. anything you leave unchecked stays out.",
+      "folder": null,
+      "inputs": {
+        "name": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "your journal added these. check what should go to ⁨sample⁩. anything you leave unchecked stays out.",
+      "message_id": "journal.window.facets.experiences.sheet.review.help",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.sheet.review.help\", &[(\"name\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70",
       "target": "rust"
     },
     {
