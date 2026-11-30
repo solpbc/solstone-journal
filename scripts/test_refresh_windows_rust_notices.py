@@ -678,6 +678,16 @@ class RegistryAdditionInsideClosure(unittest.TestCase):
                     self.meta(license), [self.lock_row()], elect_permissive=self.named
                 )
 
+    def test_named_in_closure_disjunction_beside_an_llvm_exception_elects_the_permissive_side(self):
+        license = "MIT OR Apache-2.0 WITH LLVM-exception"
+        found = refresh.require_permissive_additions(
+            self.meta(license), [self.lock_row()], elect_permissive=self.named
+        )
+        self.assertIn(("webview", "1.0.0"), found)
+        self.assertEqual(refresh.elected_permissive_alternative(license), "MIT")
+        with self.assertRaisesRegex(refresh.RefreshError, "permissive"):
+            refresh.require_permissive_additions(self.meta(license), [self.lock_row()])
+
     def test_named_package_outside_the_closure_refuses(self):
         old, new = self.graphs()
         new["workspace:shell"]["deps"] = new["workspace:shell"]["deps"][:1]
