@@ -584,9 +584,9 @@ m6a6f75726e616c2e636c692e627261696e2e68656164696e672e6f74686572 = Thinking { $st
 
 m6a6f75726e616c2e636c692e627261696e2e68656164696e672e6f746865722e636f6d706f6e656e74 = Thinking { $state }: { $reason } ({ $component })
 
-m6a6f75726e616c2e636c692e627261696e2e68656164696e672e756e6865616c746879 = Thinking unhealthy: { $reason }
+m6a6f75726e616c2e636c692e627261696e2e68656164696e672e756e6865616c746879 = Thinking not working: { $reason }
 
-m6a6f75726e616c2e636c692e627261696e2e68656164696e672e756e6865616c7468792e636f6d706f6e656e74 = Thinking unhealthy: { $reason } ({ $component })
+m6a6f75726e616c2e636c692e627261696e2e68656164696e672e756e6865616c7468792e636f6d706f6e656e74 = Thinking not working: { $reason } ({ $component })
 
 m6a6f75726e616c2e636c692e627261696e2e68656164696e672e756e6b6e6f776e = Thinking unknown: { $reason }
 
@@ -1761,7 +1761,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e7
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6261636b66696c6c2e636f6e736f6c69646174696f6e2e756e7265616461626c65 = older history entity update status couldn't be read: { $error }
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64 = { $i18nCategory ->
-    [one] band { $band }: { $recordings } recording ready / { $recordings_left } left, { $outputs } daily { $i18nCategory-output_count ->
+    [one] band { $band }: { $recordings } segment ready / { $recordings_left } left, { $outputs } daily { $i18nCategory-output_count ->
         [one] output
        *[other] outputs
     } ready / { $outputs_left } left, { $activities } { $i18nCategory-activity_count ->
@@ -1771,7 +1771,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64 = { $i18nCategor
         [one] request
        *[other] requests
     }, { $permission } waiting for permission, { $prerequisites } waiting for prerequisites
-   *[other] band { $band }: { $recordings } recordings ready / { $recordings_left } left, { $outputs } daily { $i18nCategory-output_count ->
+   *[other] band { $band }: { $recordings } segments ready / { $recordings_left } left, { $outputs } daily { $i18nCategory-output_count ->
         [one] output
        *[other] outputs
     } ready / { $outputs_left } left, { $activities } { $i18nCategory-activity_count ->
@@ -2340,7 +2340,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e7
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e6f7574736964652e6261636b6c6f67 = daily unit outside the recent backlog on { $day }
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e726570616972 = re-run { "solstone journal doctor" }; check the health logs if it persists
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e726570616972 = re-run { "solstone journal doctor" }; check your journal's logs if it persists
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e756e69742e6964656e74697479 = couldn't read daily unit file { $file_name } on day { $day }: record identity does not match its path
 
@@ -2539,15 +2539,15 @@ m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e6572726f727
    *[other] { $count } Sense dispatch errors since the last successful handler sync; latest reason unavailable
 }
 
-m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v616273656e74 = could not confirm Sense dispatch health: nothing is listening
+m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v616273656e74 = could not confirm Sense dispatch status: nothing is listening
 
-m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v756e6b6e6f776e = could not confirm Sense dispatch health: can't tell whether anything is listening
+m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v756e6b6e6f776e = could not confirm Sense dispatch status: can't tell whether anything is listening
 
-m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v72756e74696d65 = could not confirm Sense dispatch health: nothing answered
+m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v72756e74696d65 = could not confirm Sense dispatch status: nothing answered
 
-m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v74696d656f7574 = could not confirm Sense dispatch health: took too long to answer
+m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v74696d656f7574 = could not confirm Sense dispatch status: took too long to answer
 
-m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v7472616e73706f7274 = could not confirm Sense dispatch health: the connection dropped
+m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e726561636861626c65_v7472616e73706f7274 = could not confirm Sense dispatch status: the connection dropped
 
 m6a6f75726e616c2e636c692e646f63746f722e736572766963652e616273656e74 = no local journal service
 
@@ -2625,7 +2625,7 @@ m6a6f75726e616c2e636c692e646f63746f722e736f75726365732e666f6c642e6661696c6564 = 
    *[other] { $count } day(s) didn't finish processing ({ $days })
 }
 
-m6a6f75726e616c2e636c692e646f63746f722e736f75726365732e737461746973746963732e72656672657368 = run { "solstone journal journal-stats" }; check the health logs if it persists
+m6a6f75726e616c2e636c692e646f63746f722e736f75726365732e737461746973746963732e72656672657368 = run { "solstone journal journal-stats" }; check your journal's logs if it persists
 
 m6a6f75726e616c2e636c692e646f63746f722e736f75726365732e737461746973746963732e7374616c65 = couldn't check — the statistics are { $hours } hours old
 
@@ -3374,7 +3374,7 @@ m6a6f75726e616c2e636c692e686f73742e6865616c74682e6865617274626561742e7374616c65 
 
 m6a6f75726e616c2e636c692e686f73742e6865616c74682e68656c64 = { "  " }held { $partition } { $reason }
 
-m6a6f75726e616c2e636c692e686f73742e6865616c74682e68656c70 = usage: { "solstone journal health [-h] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Show the retained supervisor service-health status.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }enable verbose output{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }enable debug output{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6865616c74682e68656c70 = usage: { "solstone journal health [-h] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Show the retained supervisor service status.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }enable verbose output{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }enable debug output{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6865616c74682e6c6f67732e68656c70 = usage: { "solstone journal health logs [-h] [-c N] [-f] [--since TIME] [--service NAME] [--grep PATTERN] [-v] [-d]" }{ "\u000a" }{ "\u000a" }View operational service logs.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  " }{ "-c N" }{ "                  " }number of lines to show (default: 5){ "\u000a" }{ "  " }{ "-f" }{ "                    " }follow log output{ "\u000a" }{ "  " }{ "--since TIME" }{ "          " }show rows at or after { "TIME" }{ "\u000a" }{ "  " }{ "--service NAME" }{ "        " }show rows for one service{ "\u000a" }{ "  " }{ "--grep PATTERN" }{ "        " }show rows matching { "PATTERN" }{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }enable verbose output{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }enable debug output{ "\u000a" }
 
@@ -5333,9 +5333,9 @@ m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e756e6b6e6f776e2e736f75726
 
 m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e7a6f6e652e6368616e6765642e70726576696577 = the time zone changed after preview; preview again before importing
 
-m6a6f75726e616c2e636c692e696d706f727465722e666f7263652e6461792e6e6f74696365 = notice: this file dates to { $fresh }, and a previous import used { $stored }. this --force import will use { $planned }. existing recordings are not moved.
+m6a6f75726e616c2e636c692e696d706f727465722e666f7263652e6461792e6e6f74696365 = notice: this file dates to { $fresh }, and a previous import used { $stored }. this --force import will use { $planned }. existing segments are not moved.
 
-m6a6f75726e616c2e636c692e696d706f727465722e666f7263652e7064662e6461792e6e6f74696365 = notice: this file's name dates to { $fresh }, and a previous import was recorded on { $stored }. the PDF's own dates may select a different day. choose --timestamp to set its date. existing recordings are not moved.
+m6a6f75726e616c2e636c692e696d706f727465722e666f7263652e7064662e6461792e6e6f74696365 = notice: this file's name dates to { $fresh }, and a previous import used { $stored }. the PDF's own dates may select a different day. choose --timestamp to set its date. existing segments are not moved.
 
 m6a6f75726e616c2e636c692e696d706f727465722e67656e657269632e746578742e636f6d706c657465 = Generic text import complete: segments={ $segments }
 
@@ -6231,7 +6231,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e636f6d707
    *[other] archive { $path } is { $bytes } bytes; maximum is { $maximum }
 }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e636f6f7264696e617465 = invalid planned recording coordinate
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e636f6f7264696e617465 = invalid planned segment coordinate
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6469726563746f72792e72656d61696e73 = directory remains
 
@@ -7517,7 +7517,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e636865636
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e6661696c757265 = failure: { $reason }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e6865616c7468 = health: { $state } ({ $description })
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e6865616c7468 = status: { $state } ({ $description })
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e717565756564 = queued: { $queued }
 
@@ -7758,7 +7758,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e6
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e7265616461626c65 = { "  " }error: { $detail }: { $detail }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e756e617661696c61626c65 = health maintenance services are unavailable.
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e756e617661696c61626c65 = the journal's maintenance services are unavailable.
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7573616765 = usage: { "solstone journal maintenance run" } { $id } { "[-h]" }{ "\u000a" }{ "solstone journal maintenance run" } { $id }: error: unrecognized arguments: { $args }
 
@@ -9799,11 +9799,11 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e61776172656e6573732e6
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e61776172656e6573732e737461747573 = Show current awareness state.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e626f64792e646179 = Show one day of imported health data.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e626f64792e646179 = Show one day of imported body data.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e626f64792e737461747573 = Show imported health data status.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e626f64792e737461747573 = Show imported body data status.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e626f64792e77696e646f77 = Show imported health context for a time window.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e626f64792e77696e646f77 = Show imported body context for a time window.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e656e7469746965732e6163636570742e6d657267652e63616e646964617465 = Preview or accept one recorded entity merge candidate.
 
@@ -10081,7 +10081,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7472616e7363726970747
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7472616e736372697074732e7363616e = List transcript coverage ranges for a day.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7472616e736372697074732e7365676d656e7473 = List recording segments for a day.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7472616e736372697074732e7365676d656e7473 = List segments for a day.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7472616e736372697074732e737065616b657273 = List speaker correction rows for one transcript segment.
 
@@ -12216,7 +12216,7 @@ m6a6f75726e616c2e636c692e74616c656e742e707265766965772e656d707479 = (empty)
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e696e737472756374696f6e = INSTRUCTION
 
-m6a6f75726e616c2e636c692e74616c656e742e707265766965772e6e6f2e646179 = No day given, so this preview has no day's recordings in it. Pass { "--day" } { "YYYYMMDD" } to include them.
+m6a6f75726e616c2e636c692e74616c656e742e707265766965772e6e6f2e646179 = No day given, so this preview has no day's segments in it. Pass { "--day" } { "YYYYMMDD" } to include them.
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e6f6d6974746564 = { $i18nCategory ->
     [one] ... ({ NUMBER($count, useGrouping: 0) } line omitted)
@@ -12241,7 +12241,7 @@ m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e616e2e61637469766974792e69642e73746f7265642e696e2e7468652e7265717565737465642e6461792e616e642e6661636574 = Choose an activity ID stored in the requested day and facet.
 
-m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e616e2e61637469766974792e776974682e61742e6c656173742e6f6e652e7265636f726465642e7365676d656e74 = Choose an activity with at least one recorded segment.
+m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e616e2e61637469766974792e776974682e61742e6c656173742e6f6e652e7265636f726465642e7365676d656e74 = Choose an activity with at least one segment.
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e6569746865722e61637469766974792e6f722e7365676d656e742e6e6f742e626f7468 = Choose either { "--activity" } or { "--segment" }, not both.
 
@@ -13084,7 +13084,7 @@ m6a6f75726e616c2e636c692e746f702e73656374696f6e2e6f627365727665 = Observe
 
 m6a6f75726e616c2e636c692e746f702e73656374696f6e2e7468696e6b = Think
 
-m6a6f75726e616c2e636c692e746f702e73656374696f6e2e7468696e6b696e672e6865616c7468 = Thinking Health
+m6a6f75726e616c2e636c692e746f702e73656374696f6e2e7468696e6b696e672e6865616c7468 = Thinking Status
 
 m6a6f75726e616c2e636c692e746f702e7461736b2e7374617475732e6661696c6564 = failed
 

@@ -1,6 +1,6 @@
 {
-  "description": "settings: health",
-  "context": "settings: health",
+  "description": "settings: journal status label",
+  "context": "settings: journal status label",
   "surfaces": [
     "native-app"
   ],
@@ -10,7 +10,7 @@
   "arguments": [],
   "format_intent": "text",
   "max_length": 2048,
-  "source_revision": "f6af85f654b5d71c2d7b51b2ff48cd56c6cbc0ef59e28e23f801172d2d4ce49d",
+  "source_revision": "c9b3aa7f82cce943e5304d5d48675306aeac0ac762c7c85783fa6584eedd123d",
   "risk": "routine",
   "auto_merge": true
 }

@@ -4954,7 +4954,7 @@ mod indexer_status_tests {
         let human = indexer_status_report(journal, false).unwrap();
         assert!(
             human.starts_with(&format!(
-                "health: {} ({})\n",
+                "status: {} ({})\n",
                 health.state.as_str(),
                 health.text
             )),

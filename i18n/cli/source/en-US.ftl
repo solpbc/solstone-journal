@@ -206,7 +206,7 @@ journal.cli.doctor.journal.caught.up.inspect = open status to see waiting work a
 
 journal.cli.doctor.journal.caught.up.inventory.fix = open status to see waiting work and its next step
 
-journal.cli.doctor.journal.caught.up.repair = re-run { $doctor_command }; check the health logs if it persists
+journal.cli.doctor.journal.caught.up.repair = re-run { $doctor_command }; check your journal's logs if it persists
 
 journal.cli.doctor.journal.caught.up.inventory.waiting = whole-journal inspection has not reported yet
 
@@ -564,11 +564,11 @@ journal.cli.doctor.sense.dispatch.errors.unknown = { $quantity ->
 }
 
 journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
-    [absent] could not confirm Sense dispatch health: nothing is listening
-    [unknown] could not confirm Sense dispatch health: can't tell whether anything is listening
-    [runtime] could not confirm Sense dispatch health: nothing answered
-    [timeout] could not confirm Sense dispatch health: took too long to answer
-   *[transport] could not confirm Sense dispatch health: the connection dropped
+    [absent] could not confirm Sense dispatch status: nothing is listening
+    [unknown] could not confirm Sense dispatch status: can't tell whether anything is listening
+    [runtime] could not confirm Sense dispatch status: nothing answered
+    [timeout] could not confirm Sense dispatch status: took too long to answer
+   *[transport] could not confirm Sense dispatch status: the connection dropped
 }
 
 journal.cli.doctor.service.running.unreachable = { $cause ->
@@ -586,7 +586,7 @@ journal.cli.doctor.sources.fold.failed = { $quantity ->
    *[other] { $count } day(s) didn't finish processing ({ $days })
 }
 
-journal.cli.doctor.sources.statistics.refresh = run { $command }; check the health logs if it persists
+journal.cli.doctor.sources.statistics.refresh = run { $command }; check your journal's logs if it persists
 
 journal.cli.doctor.sources.statistics.stale = couldn't check — the statistics are { $hours } hours old
 
@@ -606,7 +606,7 @@ journal.cli.doctor.sources.unreadable.undated = { $quantity ->
 }
 
 journal.cli.doctor.backlog.band = { $recording_count ->
-    [one] band { $band }: { $recordings } recording ready / { $recordings_left } left, { $outputs } daily { $output_count ->
+    [one] band { $band }: { $recordings } segment ready / { $recordings_left } left, { $outputs } daily { $output_count ->
         [one] output
        *[other] outputs
     } ready / { $outputs_left } left, { $activities } { $activity_count ->
@@ -616,7 +616,7 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [one] request
        *[other] requests
     }, { $permission } waiting for permission, { $prerequisites } waiting for prerequisites
-   *[other] band { $band }: { $recordings } recordings ready / { $recordings_left } left, { $outputs } daily { $output_count ->
+   *[other] band { $band }: { $recordings } segments ready / { $recordings_left } left, { $outputs } daily { $output_count ->
         [one] output
        *[other] outputs
     } ready / { $outputs_left } left, { $activities } { $activity_count ->
@@ -2513,9 +2513,9 @@ journal.cli.brain.heading.other = Thinking { $state }: { $reason }
 
 journal.cli.brain.heading.other.component = Thinking { $state }: { $reason } ({ $component })
 
-journal.cli.brain.heading.unhealthy = Thinking unhealthy: { $reason }
+journal.cli.brain.heading.unhealthy = Thinking not working: { $reason }
 
-journal.cli.brain.heading.unhealthy.component = Thinking unhealthy: { $reason } ({ $component })
+journal.cli.brain.heading.unhealthy.component = Thinking not working: { $reason } ({ $component })
 
 journal.cli.brain.heading.unknown = Thinking unknown: { $reason }
 
@@ -2840,7 +2840,7 @@ journal.cli.talent.preview.empty = (empty)
 
 journal.cli.talent.preview.instruction = INSTRUCTION
 
-journal.cli.talent.preview.no.day = No day given, so this preview has no day's recordings in it. Pass { $day_flag } { $day_format } to include them.
+journal.cli.talent.preview.no.day = No day given, so this preview has no day's segments in it. Pass { $day_flag } { $day_format } to include them.
 
 journal.cli.talent.preview.omitted = { $count ->
     [one] ... ({ $count } line omitted)
@@ -2956,7 +2956,7 @@ journal.cli.talent.preview.recovery.choose.a.talent.whose.schedule.is.activity =
 
 journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = Choose an activity ID stored in the requested day and facet.
 
-journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = Choose an activity with at least one recorded segment.
+journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = Choose an activity with at least one segment.
 
 journal.cli.talent.preview.recovery.choose.either.activity.or.segment.not.both = Choose either { $activity_flag } or { $segment_flag }, not both.
 
@@ -5830,7 +5830,7 @@ journal.cli.journal.archive.import.compressed = { $count ->
    *[other] archive { $path } is { $bytes } bytes; maximum is { $maximum }
     }
 
-journal.cli.journal.archive.import.coordinate = invalid planned recording coordinate
+journal.cli.journal.archive.import.coordinate = invalid planned segment coordinate
 
 journal.cli.journal.archive.import.directory.remains = directory remains
 
@@ -7094,7 +7094,7 @@ journal.cli.journal.indexer.status.check.overdue = last search check: overdue, i
 
 journal.cli.journal.indexer.status.failure = failure: { $reason }
 
-journal.cli.journal.indexer.status.health = health: { $state } ({ $description })
+journal.cli.journal.indexer.status.health = status: { $state } ({ $description })
 
 journal.cli.journal.indexer.status.queued = queued: { $queued }
 
@@ -7562,11 +7562,11 @@ journal.cli.sol.help.command.awareness.log.read = Read entries from the daily aw
 
 journal.cli.sol.help.command.awareness.status = Show current awareness state.
 
-journal.cli.sol.help.command.body.day = Show one day of imported health data.
+journal.cli.sol.help.command.body.day = Show one day of imported body data.
 
-journal.cli.sol.help.command.body.status = Show imported health data status.
+journal.cli.sol.help.command.body.status = Show imported body data status.
 
-journal.cli.sol.help.command.body.window = Show imported health context for a time window.
+journal.cli.sol.help.command.body.window = Show imported body context for a time window.
 
 journal.cli.sol.help.command.entities.accept.merge.candidate = Preview or accept one recorded entity merge candidate.
 
@@ -7844,7 +7844,7 @@ journal.cli.sol.help.command.transcripts.read = Read transcript content for a da
 
 journal.cli.sol.help.command.transcripts.scan = List transcript coverage ranges for a day.
 
-journal.cli.sol.help.command.transcripts.segments = List recording segments for a day.
+journal.cli.sol.help.command.transcripts.segments = List segments for a day.
 
 journal.cli.sol.help.command.transcripts.speakers = List speaker correction rows for one transcript segment.
 
@@ -10099,7 +10099,7 @@ journal.cli.host.health.heartbeat.stale = { $line_break }Heartbeat: STALE ({ $st
 
 journal.cli.host.health.held = { $space_2 }held { $partition } { $reason }
 
-journal.cli.host.health.help = usage: { $syntax }{ $line_break }{ $line_break }Show the retained supervisor service-health status.{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }show this help message and exit{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }enable verbose output{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }enable debug output{ $line_break }
+journal.cli.host.health.help = usage: { $syntax }{ $line_break }{ $line_break }Show the retained supervisor service status.{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }show this help message and exit{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }enable verbose output{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }enable debug output{ $line_break }
 
 journal.cli.host.health.logs.help = usage: { $syntax }{ $line_break }{ $line_break }View operational service logs.{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }show this help message and exit{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }number of lines to show (default: 5){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }follow log output{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }show rows at or after { $argument }{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }show rows for one service{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }show rows matching { $argument_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }enable verbose output{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }enable debug output{ $line_break }
 
@@ -11918,7 +11918,7 @@ journal.cli.maintenance.health.prune.undateable = { $indent }error: the entry's 
 
 journal.cli.maintenance.health.prune.unreadable = { $indent }error: { $detail }: { $detail }
 
-journal.cli.maintenance.health.unavailable = health maintenance services are unavailable.
+journal.cli.maintenance.health.unavailable = the journal's maintenance services are unavailable.
 
 journal.cli.maintenance.health.usage = usage: { $command } { $id } { $syntax }{ $line_break }{ $command } { $id }: error: unrecognized arguments: { $args }
 
@@ -12320,7 +12320,7 @@ journal.cli.top.waiting.services = (waiting for services)
 
 journal.cli.top.queued = queued: { $commands }
 
-journal.cli.top.section.thinking.health = Thinking Health
+journal.cli.top.section.thinking.health = Thinking Status
 
 journal.cli.top.thinking.checking = (checking)
 
@@ -13163,7 +13163,7 @@ journal.cli.importer.size.listed.moves = { $quantity ->
    *[other] { $count } workouts already listed on the activities page would move to this import's facet from { $from }
 }
 
-journal.cli.importer.force.day.notice = notice: this file dates to { $fresh }, and a previous import used { $stored }. this --force import will use { $planned }. existing recordings are not moved.
+journal.cli.importer.force.day.notice = notice: this file dates to { $fresh }, and a previous import used { $stored }. this --force import will use { $planned }. existing segments are not moved.
 
 journal.cli.importer.embedded.body.refusal = Apple Health exports and Oura data are brought in by a journal on a computer, so nothing was brought in.
 
@@ -13662,7 +13662,7 @@ journal.cli.importer.summary.image.none = No readable image found
 
 journal.cli.importer.summary.archive = journal export: { $days }, { $entities }, { $facets } ({ $warnings })
 
-journal.cli.importer.force.pdf.day.notice = notice: this file's name dates to { $fresh }, and a previous import was recorded on { $stored }. the PDF's own dates may select a different day. choose --timestamp to set its date. existing recordings are not moved.
+journal.cli.importer.force.pdf.day.notice = notice: this file's name dates to { $fresh }, and a previous import used { $stored }. the PDF's own dates may select a different day. choose --timestamp to set its date. existing segments are not moved.
 
 journal.cli.journal.archive.export.help.v2 = Usage: { $syntax }{ $line_break }{ $line_break }create a portable { $token_zip } of your journal, including settings and credentials.{ $line_break }processing logs, rebuildable search indexes, caches, lock files and temporary files are left out.{ $line_break }with { $flag_without_processed_media }, processed audio and video (including imported audio) are left out while transcripts, summaries, photos, non-media imports, kept import originals and unprocessed or failed media stay in.{ $line_break }with a date filter, only the selected days are included (not settings, credentials, entities, facets, or imports).
 

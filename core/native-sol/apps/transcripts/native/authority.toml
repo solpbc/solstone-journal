@@ -48,7 +48,7 @@ params = [
 [[entries]]
 path = ["transcripts", "segments"]
 kind = "command"
-help = "List recording segments for a day."
+help = "List segments for a day."
 operation_id = "transcripts.segments"
 entry_type = "http"
 method = "GET"

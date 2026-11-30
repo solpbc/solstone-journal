@@ -1,6 +1,6 @@
 {
-  "description": "Number of imported recordings ready to find, with the total number of recordings.",
-  "context": "Journal window. Number of imported recordings ready to find, with the total number of recordings.",
+  "description": "Number of imported segments ready to find, with the total number of segments.",
+  "context": "Journal window. Number of imported segments ready to find, with the total number of segments.",
   "bundles": [
     "journal-window"
   ],
@@ -20,7 +20,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "2373e15d96588b50a4dbd79dc4b9b322e0060ac23567ff408ba4702159efb3bd",
+  "source_revision": "00983c8ed4f9c8bc657b0ac2ac77cc115ea263dcc13f743026120ad2ac051261",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

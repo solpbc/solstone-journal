@@ -1,6 +1,6 @@
 {
-  "description": "Count of requests awaiting recordings.",
-  "context": "Journal window. Count of requests awaiting recordings.",
+  "description": "Count of requests awaiting segments.",
+  "context": "Journal window. Count of requests awaiting segments.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "85634675a3c638c001556e22b07caab49725492b0cd4525f4fb6bf007d87750d",
+  "source_revision": "bee7e5f54d073b253f6de305e6fd47737439d6af720c4c1738125b6fbad1e687",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

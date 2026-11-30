@@ -1,6 +1,6 @@
 {
-  "description": "History progress. recordings and outputs count recordings and daily outputs still to process. output_quantity selects the grammatical form for the number of daily outputs.",
-  "context": "Journal window. History progress. recordings and outputs count recordings and daily outputs still to process.",
+  "description": "History progress. recordings and outputs count segments and daily outputs still to process. output_quantity selects the grammatical form for the number of daily outputs.",
+  "context": "Journal window. History progress. recordings and outputs count segments and daily outputs still to process.",
   "bundles": [
     "journal-window"
   ],
@@ -25,7 +25,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "90abf5b22f4e41b0fb5835351473aed493f13592d3cd51bc97fa432de155f0ef",
+  "source_revision": "ff5c9801d01babb38d58548d56ef98ac5801829ca8a09c55432cd98876ae0521",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

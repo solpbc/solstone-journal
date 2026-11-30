@@ -362,7 +362,7 @@ mod tests {
         let with_sources = run(&root, &["show", "sense", "--prompt"]);
         assert_eq!(with_sources.exit_code, 0, "{}", with_sources.stderr);
         assert!(with_sources.stdout.contains(
-            "No day given, so this preview has no day's recordings in it. Pass --day YYYYMMDD to include them.\n"
+            "No day given, so this preview has no day's segments in it. Pass --day YYYYMMDD to include them.\n"
         ));
         let without = run(&root, &["show", "no_sources", "--prompt"]);
         assert_eq!(without.exit_code, 0, "{}", without.stderr);

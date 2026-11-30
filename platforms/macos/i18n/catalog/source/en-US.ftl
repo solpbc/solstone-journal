@@ -285,7 +285,7 @@ journal.mac.settings.couldn.t.copy.select.the.text.and.copy.it = couldn't copy. 
 
 journal.mac.settings.disk.used = disk used
 
-journal.mac.settings.health = health
+journal.mac.settings.health = status
 
 journal.mac.settings.launch.the.journal.when.you.log.in = launch the journal when you log in
 
@@ -429,7 +429,7 @@ journal.mac.window.model.blocked = blocked
 
 journal.mac.window.model.devices = devices
 
-journal.mac.window.model.healthy = healthy
+journal.mac.window.model.healthy = running
 
 journal.mac.window.model.home = home
 

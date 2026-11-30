@@ -2363,14 +2363,14 @@ journal.window.health.glance.services.attention = { $quantity ->
 
 journal.window.health.history.caught.up.since = history caught up back to { $day }
 
-journal.window.health.history.cost.consent = finishing { $recordings } older recordings, { $day_outputs } daily outputs and { $activities } activities uses your chosen model and may add charges from your provider. today's work goes first.
+journal.window.health.history.cost.consent = finishing { $recordings } older segments, { $day_outputs } daily outputs and { $activities } activities uses your chosen model and may add charges from your provider. today's work goes first.
 
 journal.window.health.history.counts = { $recording_quantity ->
-        [one] { $recordings } recording and { $output_quantity ->
+        [one] { $recordings } segment and { $output_quantity ->
             [one] { $outputs } daily output left
            *[other] { $outputs } daily outputs left
         }
-       *[other] { $recordings } recordings and { $output_quantity ->
+       *[other] { $recordings } segments and { $output_quantity ->
             [one] { $outputs } daily output left
            *[other] { $outputs } daily outputs left
         }
@@ -2580,17 +2580,17 @@ journal.window.health.vitals.thinking.running = { $quantity ->
     }
 
 journal.window.health.work.allow.confirm.body.counted = { $recording_quantity ->
-        [one] processes { $recordings } older recording and { $output_quantity ->
+        [one] processes { $recordings } older segment and { $output_quantity ->
             [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
            *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
         }
-       *[other] processes { $recordings } older recordings and { $output_quantity ->
+       *[other] processes { $recordings } older segments and { $output_quantity ->
             [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
            *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
         }
     }
 
-journal.window.health.work.allow.confirm.body.generic = processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
+journal.window.health.work.allow.confirm.body.generic = processes older segments and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
 
 journal.window.health.work.allow.confirm.cancel = keep waiting
 
@@ -2612,7 +2612,7 @@ journal.window.health.work.band.permission = { $quantity ->
     }
 
 journal.window.health.work.band.progress = { $recordings_ready_quantity ->
-        [one] { $band }: { $recordings_ready } recording ready, { $recordings_left_quantity ->
+        [one] { $band }: { $recordings_ready } segment ready, { $recordings_left_quantity ->
             [one] { $recordings_left } left
            *[other] { $recordings_left } left
         }; { $outputs_ready_quantity ->
@@ -2622,7 +2622,7 @@ journal.window.health.work.band.progress = { $recordings_ready_quantity ->
             [one] { $outputs_left } left
            *[other] { $outputs_left } left
         }.
-       *[other] { $band }: { $recordings_ready } recordings ready, { $recordings_left_quantity ->
+       *[other] { $band }: { $recordings_ready } segments ready, { $recordings_left_quantity ->
             [one] { $recordings_left } left
            *[other] { $recordings_left } left
         }; { $outputs_ready_quantity ->
@@ -2635,7 +2635,7 @@ journal.window.health.work.band.progress = { $recordings_ready_quantity ->
     }
 
 journal.window.health.work.band.progress.details = { $recordings_ready_quantity ->
-        [one] { $band }: { $recordings_ready } recording ready, { $recordings_left_quantity ->
+        [one] { $band }: { $recordings_ready } segment ready, { $recordings_left_quantity ->
             [one] { $recordings_left } left
            *[other] { $recordings_left } left
         }; { $outputs_ready_quantity ->
@@ -2645,7 +2645,7 @@ journal.window.health.work.band.progress.details = { $recordings_ready_quantity 
             [one] { $outputs_left } left
            *[other] { $outputs_left } left
         }; { $details }.
-       *[other] { $band }: { $recordings_ready } recordings ready, { $recordings_left_quantity ->
+       *[other] { $band }: { $recordings_ready } segments ready, { $recordings_left_quantity ->
             [one] { $recordings_left } left
            *[other] { $recordings_left } left
         }; { $outputs_ready_quantity ->
@@ -2658,8 +2658,8 @@ journal.window.health.work.band.progress.details = { $recordings_ready_quantity 
     }
 
 journal.window.health.work.band.recordings = { $quantity ->
-        [one] { $count } waiting for recordings
-       *[other] { $count } waiting for recordings
+        [one] { $count } waiting for segments
+       *[other] { $count } waiting for segments
     }
 
 journal.window.health.work.hold.page = page { $page } of { $pages }
@@ -3503,12 +3503,12 @@ journal.window.import.detail.preview.pages.unavailable = { $quantity ->
 
 journal.window.import.detail.preview.recordings = { $recording_quantity ->
     [one] { $day_quantity ->
-        [one] { $recordings } recording across { $days } day
-       *[other] { $recordings } recording across { $days } days
+        [one] { $recordings } segment across { $days } day
+       *[other] { $recordings } segment across { $days } days
     }
    *[other] { $day_quantity ->
-        [one] { $recordings } recordings across { $days } day
-       *[other] { $recordings } recordings across { $days } days
+        [one] { $recordings } segments across { $days } day
+       *[other] { $recordings } segments across { $days } days
     }
 }
 
@@ -3755,8 +3755,8 @@ journal.window.import.progress.thinking.held = { $quantity ->
 }
 
 journal.window.import.progress.thinking.ready = { $total_quantity ->
-    [one] { $ready } of { $total } recording ready to find
-   *[other] { $ready } of { $total } recordings ready to find
+    [one] { $ready } of { $total } segment ready to find
+   *[other] { $ready } of { $total } segments ready to find
 }
 
 journal.window.import.progress.thinking.unreadable = { $quantity ->
@@ -7965,7 +7965,7 @@ journal.window.backup.copy.offload.stakes = after this, your backup holds the on
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = media offload could not add older media to encrypted backup.
 
-journal.window.backup.copy.offload.stall.reason.labels.backup.failing = encrypted backup needs a healthy recent copy before media offload can run.
+journal.window.backup.copy.offload.stall.reason.labels.backup.failing = encrypted backup needs a recent successful copy before media offload can run.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = encrypted backup needs to finish setup before media offload can run.
 
@@ -7977,7 +7977,7 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = media offload is
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = media offload stopped unexpectedly. try again after backup maintenance runs.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = backup verification failed. media offload will wait for a healthy verification.
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = backup verification failed. media offload will wait for a verification that passes.
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.missing = backup verification needs to run before media offload can start.
 
@@ -10776,7 +10776,7 @@ journal.window.health.status.never.reported = never reported
 
 journal.window.health.status.no.devices = no devices
 
-journal.window.health.status.no.recorded.days = no recorded days
+journal.window.health.status.no.recorded.days = no days yet
 
 journal.window.health.status.ok = ok
 
@@ -10898,7 +10898,7 @@ journal.window.health.visible.text.errors.today = errors today
 
 journal.window.health.visible.text.everything.is.idle = everything is idle
 
-journal.window.health.visible.text.finishing.older.recordings.and.day.updates = finishing older recordings and day updates uses your chosen model and may add charges from your provider. today's work goes first.
+journal.window.health.visible.text.finishing.older.recordings.and.day.updates = finishing older segments and day updates uses your chosen model and may add charges from your provider. today's work goes first.
 
 journal.window.health.visible.text.health = health
 
@@ -11068,7 +11068,7 @@ journal.window.health.window.explanation.waiting.before.another.attempt = waitin
 
 journal.window.health.window.explanation.waiting.for.permission.to.process.older = waiting for permission to process older work.
 
-journal.window.health.window.explanation.waiting.for.the.recordings.on.this = waiting for the recordings on this day.
+journal.window.health.window.explanation.waiting.for.the.recordings.on.this = waiting for this day's segments.
 
 journal.window.health.window.explanation.your.requests.and.yesterday = your requests and yesterday
 
@@ -19938,7 +19938,7 @@ journal.window.import.import.view.please.enter.the.path.to.your = Please enter t
 
 journal.window.import.import.view.please.select.a.file.to.import = Please select a file to import.
 
-journal.window.import.import.view.recordings.saved = recordings saved
+journal.window.import.import.view.recordings.saved = import saved
 
 journal.window.import.import.view.recordings.saved.processing.continues = recordings saved; processing continues
 
@@ -20068,7 +20068,7 @@ journal.window.import.response.preview.archive.other.files = other archive files
 
 journal.window.import.response.preview.embedded.body = { $slot1 } exports and { $slot2 } data are brought in by a journal on a computer, so nothing was brought in.
 
-journal.window.import.response.preview.force.day = notice: this file dates to{ $slot1 }{ $fileday }, and a previous import used{ $slot2 }{ $previous }. this { $slot3 } import will use{ $slot4 }{ $planned }. existing recordings are not moved.{ $slot5 }
+journal.window.import.response.preview.force.day = notice: this file dates to{ $slot1 }{ $fileday }, and a previous import used{ $slot2 }{ $previous }. this { $slot3 } import will use{ $slot4 }{ $planned }. existing segments are not moved.{ $slot5 }
 
 journal.window.import.response.removal.set.failed = your journal couldn't move it to the trash.
 
@@ -24103,7 +24103,7 @@ journal.window.health.integrity.meta.checked.days = { $quantity ->
        *[other] checked { $checked } of { $total } days · { $when }.
     }
 
-journal.window.health.integrity.meta.checked.none = no recorded days to check yet · { $when }.
+journal.window.health.integrity.meta.checked.none = no days to check yet · { $when }.
 
 journal.window.health.integrity.meta.disk.live = live disk check reported low space; no integrity check result is available yet.
 
@@ -24315,7 +24315,7 @@ journal.window.health.integrity.finding.damaged.core.body.other = a journal reco
 
 journal.window.health.integrity.finding.heal.recurrence.title = your journal has had to repair itself more than once this week
 
-journal.window.health.integrity.finding.heal.recurrence.body = repeated repairs can mean the drive where your journal lives is failing or another program is syncing the same folder. check your drive health and make sure your journal folder isn't inside a cloud-sync folder.
+journal.window.health.integrity.finding.heal.recurrence.body = repeated repairs can mean the drive where your journal lives is failing or another program is syncing the same folder. check the drive for errors and make sure your journal folder isn't inside a cloud-sync folder.
 
 journal.window.health.integrity.finding.low.disk.title = space is running low where your journal lives
 
@@ -24341,7 +24341,7 @@ journal.window.health.integrity.finding.search.body.newer.generation = update yo
 
 journal.window.health.integrity.finding.search.title.repeated.rebuild = search has had to rebuild itself more than once this week
 
-journal.window.health.integrity.finding.search.body.repeated.rebuild = repeated rebuilds can mean the drive where your journal lives is failing or another program is syncing the same folder. check your drive health and make sure your journal folder isn't inside a cloud-sync folder.
+journal.window.health.integrity.finding.search.body.repeated.rebuild = repeated rebuilds can mean the drive where your journal lives is failing or another program is syncing the same folder. check the drive for errors and make sure your journal folder isn't inside a cloud-sync folder.
 
 journal.window.health.integrity.finding.search.title.check.overdue = the daily search check hasn't finished recently
 

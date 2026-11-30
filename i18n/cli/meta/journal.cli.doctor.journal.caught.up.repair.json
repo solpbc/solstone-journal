@@ -1,12 +1,12 @@
 {
-  "description": "Journal command-line text for journal caught up re run solstone journal doctor check the health logs if it persists.",
-  "context": "Journal command-line text for journal caught up re run solstone journal doctor check the health logs if it persists.",
+  "description": "Journal command-line text for journal caught up re run solstone journal doctor check your journal's logs if it persists.",
+  "context": "Journal command-line text for journal caught up re run solstone journal doctor check your journal's logs if it persists.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "39cabf1ced47a2943447c9cd7f72b3ad29e194deb1d75d9925ce675b169b953e",
+  "source_revision": "e2506f1ebb29c909a9244aadc1cac71312f4d5fc188c586567e863b66f338791",
   "max_length": 96,
   "risk": "routine",
   "auto_merge": true,

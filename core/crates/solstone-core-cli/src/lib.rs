@@ -374,7 +374,7 @@ pub const DOWN_HELP: &str = concat!(
 pub const HEALTH_HELP: &str = concat!(
     "usage: solstone journal health [-h] [-v] [-d]\n",
     "\n",
-    "Show the retained supervisor service-health status.\n",
+    "Show the retained supervisor service status.\n",
     "\n",
     "options:\n",
     "  -h, --help     show this help message and exit\n",

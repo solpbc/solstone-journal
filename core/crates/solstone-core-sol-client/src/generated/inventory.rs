@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
-// authority-source-sha256: ae92f5865668c37c9d546260d9d3214e987f377fdf336c8dbdfa882c8987891f
+// authority-source-sha256: bed10dd5edf4d8b2387d09fbee11749822b9d850d58b79a49f1b4e73789028a1
 
 use crate::aggregate::{Handler, InventoryEntry};
 use crate::resident::ResidentHandler;
@@ -195,7 +195,7 @@ pub const ENTRIES: &[InventoryEntry] = &[
         surface: "sol-call",
         path: &["body", "status"],
         kind: "command",
-        help: "Show imported health data status.",
+        help: "Show imported body data status.",
         authority_path: "core/native-sol/apps/body/native/authority.toml",
         params_json: "[{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"json_output\",\"nargs\":1,\"options\":[\"--json\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"}]",
         entry_type: "http",
@@ -210,7 +210,7 @@ pub const ENTRIES: &[InventoryEntry] = &[
         surface: "sol-call",
         path: &["body", "day"],
         kind: "command",
-        help: "Show one day of imported health data.",
+        help: "Show one day of imported body data.",
         authority_path: "core/native-sol/apps/body/native/authority.toml",
         params_json: "[{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"argument\",\"multiple\":false,\"name\":\"day_value\",\"nargs\":1,\"options\":[\"day_value\"],\"required\":true,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"json_output\",\"nargs\":1,\"options\":[\"--json\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"}]",
         entry_type: "http",
@@ -225,7 +225,7 @@ pub const ENTRIES: &[InventoryEntry] = &[
         surface: "sol-call",
         path: &["body", "window"],
         kind: "command",
-        help: "Show imported health context for a time window.",
+        help: "Show imported body context for a time window.",
         authority_path: "core/native-sol/apps/body/native/authority.toml",
         params_json: "[{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"from_value\",\"nargs\":1,\"options\":[\"--from\"],\"required\":true,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"to_value\",\"nargs\":1,\"options\":[\"--to\"],\"required\":true,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"json_output\",\"nargs\":1,\"options\":[\"--json\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"}]",
         entry_type: "http",
@@ -1905,7 +1905,7 @@ pub const ENTRIES: &[InventoryEntry] = &[
         surface: "sol-call",
         path: &["transcripts", "segments"],
         kind: "command",
-        help: "List recording segments for a day.",
+        help: "List segments for a day.",
         authority_path: "core/native-sol/apps/transcripts/native/authority.toml",
         params_json: "[{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"argument\",\"multiple\":false,\"name\":\"day\",\"nargs\":1,\"options\":[\"day\"],\"required\":false,\"secondary\":[],\"type\":\"text\"}]",
         entry_type: "http",

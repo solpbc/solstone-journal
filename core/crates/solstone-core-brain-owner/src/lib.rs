@@ -1932,7 +1932,7 @@ mod tests {
                 Some("provider_response_invalid"),
                 Some("generate"),
             )),
-            "Thinking unhealthy: the answer couldn't be read (generate)"
+            "Thinking not working: the answer couldn't be read (generate)"
         );
         assert_eq!(
             human_text(&test_owner_view("unknown", None, None)),

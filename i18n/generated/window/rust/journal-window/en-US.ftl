@@ -2299,7 +2299,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = media offload could not add older media to encrypted backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6261636b75702e6661696c696e67 = encrypted backup needs a healthy recent copy before media offload can run.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6261636b75702e6661696c696e67 = encrypted backup needs a recent successful copy before media offload can run.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e7265616479 = encrypted backup needs to finish setup before media offload can run.
 
@@ -2311,7 +2311,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e756e65787065637465642e6572726f72 = media offload stopped unexpectedly. try again after backup maintenance runs.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = backup verification failed. media offload will wait for a healthy verification.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = backup verification failed. media offload will wait for a verification that passes.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6d697373696e67 = backup verification needs to run before media offload can start.
 
@@ -9044,14 +9044,14 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e68656164696e672e7374617475732e73746
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702e73696e6365 = history caught up back to { $day }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = finishing { $recordings } older recordings, { $day_outputs } daily outputs and { $activities } activities uses your chosen model and may add charges from your provider. today's work goes first.
+m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = finishing { $recordings } older segments, { $day_outputs } daily outputs and { $activities } activities uses your chosen model and may add charges from your provider. today's work goes first.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f756e7473 = { $i18nCategory ->
-    [one] { $recordings } recording and { $i18nCategory-output_quantity ->
+    [one] { $recordings } segment and { $i18nCategory-output_quantity ->
         [one] { $outputs } daily output left
        *[other] { $outputs } daily outputs left
     }
-   *[other] { $recordings } recordings and { $i18nCategory-output_quantity ->
+   *[other] { $recordings } segments and { $i18nCategory-output_quantity ->
         [one] { $outputs } daily output left
        *[other] { $outputs } daily outputs left
     }
@@ -9172,7 +9172,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672
    *[other] { $count } damaged lines in a saved transcript or log file
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672e6865616c2e726563757272656e63652e626f6479 = repeated repairs can mean the drive where your journal lives is failing or another program is syncing the same folder. check your drive health and make sure your journal folder isn't inside a cloud-sync folder.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672e6865616c2e726563757272656e63652e626f6479 = repeated repairs can mean the drive where your journal lives is failing or another program is syncing the same folder. check the drive for errors and make sure your journal folder isn't inside a cloud-sync folder.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672e6865616c2e726563757272656e63652e7469746c65 = your journal has had to repair itself more than once this week
 
@@ -9226,7 +9226,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672e7365617263682e626f64792e72656275696c64 = rebuilds search from your journal in the background. search is incomplete until it finishes, and nothing in your journal changes.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672e7365617263682e626f64792e72657065617465642e72656275696c64 = repeated rebuilds can mean the drive where your journal lives is failing or another program is syncing the same folder. check your drive health and make sure your journal folder isn't inside a cloud-sync folder.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672e7365617263682e626f64792e72657065617465642e72656275696c64 = repeated rebuilds can mean the drive where your journal lives is failing or another program is syncing the same folder. check the drive for errors and make sure your journal folder isn't inside a cloud-sync folder.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672e7365617263682e717565756564 = rebuilding search in the background. you can leave this page.
 
@@ -9337,7 +9337,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6d6574612e63686
    *[other] checked { $checked } of { $total } days · { $when }.
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6d6574612e636865636b65642e6e6f6e65 = no recorded days to check yet · { $when }.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6d6574612e636865636b65642e6e6f6e65 = no days to check yet · { $when }.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6d6574612e6469736b2e6c697665 = live disk check reported low space; no integrity check result is available yet.
 
@@ -9749,7 +9749,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7374617475732e6e657665722e7265706f7
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7374617475732e6e6f2e64657669636573 = no devices
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7374617475732e6e6f2e7265636f726465642e64617973 = no recorded days
+m6a6f75726e616c2e77696e646f772e6865616c74682e7374617475732e6e6f2e7265636f726465642e64617973 = no days yet
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7374617475732e6f6b = ok
 
@@ -9895,7 +9895,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e6572726f7
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e65766572797468696e672e69732e69646c65 = everything is idle
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e66696e697368696e672e6f6c6465722e7265636f7264696e67732e616e642e6461792e75706461746573 = finishing older recordings and day updates uses your chosen model and may add charges from your provider. today's work goes first.
+m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e66696e697368696e672e6f6c6465722e7265636f7264696e67732e616e642e6461792e75706461746573 = finishing older segments and day updates uses your chosen model and may add charges from your provider. today's work goes first.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e6865616c7468 = health
 
@@ -10133,22 +10133,22 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6e2e77616974696e672e666f722e7065726d697373696f6e2e746f2e70726f636573732e6f6c646572 = waiting for permission to process older work.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6e2e77616974696e672e666f722e7468652e7265636f7264696e67732e6f6e2e74686973 = waiting for the recordings on this day.
+m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6e2e77616974696e672e666f722e7468652e7265636f7264696e67732e6f6e2e74686973 = waiting for this day's segments.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6e2e796f75722e72657175657374732e616e642e796573746572646179 = your requests and yesterday
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564 = { $i18nCategory ->
-    [one] processes { $recordings } older recording and { $i18nCategory-output_quantity ->
+    [one] processes { $recordings } older segment and { $i18nCategory-output_quantity ->
         [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
        *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
     }
-   *[other] processes { $recordings } older recordings and { $i18nCategory-output_quantity ->
+   *[other] processes { $recordings } older segments and { $i18nCategory-output_quantity ->
         [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
        *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
     }
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e67656e65726963 = processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e67656e65726963 = processes older segments and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e63616e63656c = keep waiting
 
@@ -10190,7 +10190,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e62616e642e7065726d6973736
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e62616e642e70726f6772657373 = { $i18nCategory ->
-    [one] { $band }: { $recordings_ready } recording ready, { $i18nCategory-recordings_left_quantity ->
+    [one] { $band }: { $recordings_ready } segment ready, { $i18nCategory-recordings_left_quantity ->
         [one] { $recordings_left } left
        *[other] { $recordings_left } left
     }; { $i18nCategory-outputs_ready_quantity ->
@@ -10200,7 +10200,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e62616e642e70726f677265737
         [one] { $outputs_left } left
        *[other] { $outputs_left } left
     }.
-   *[other] { $band }: { $recordings_ready } recordings ready, { $i18nCategory-recordings_left_quantity ->
+   *[other] { $band }: { $recordings_ready } segments ready, { $i18nCategory-recordings_left_quantity ->
         [one] { $recordings_left } left
        *[other] { $recordings_left } left
     }; { $i18nCategory-outputs_ready_quantity ->
@@ -10213,7 +10213,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e62616e642e70726f677265737
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e62616e642e70726f67726573732e64657461696c73 = { $i18nCategory ->
-    [one] { $band }: { $recordings_ready } recording ready, { $i18nCategory-recordings_left_quantity ->
+    [one] { $band }: { $recordings_ready } segment ready, { $i18nCategory-recordings_left_quantity ->
         [one] { $recordings_left } left
        *[other] { $recordings_left } left
     }; { $i18nCategory-outputs_ready_quantity ->
@@ -10223,7 +10223,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e62616e642e70726f677265737
         [one] { $outputs_left } left
        *[other] { $outputs_left } left
     }; { $details }.
-   *[other] { $band }: { $recordings_ready } recordings ready, { $i18nCategory-recordings_left_quantity ->
+   *[other] { $band }: { $recordings_ready } segments ready, { $i18nCategory-recordings_left_quantity ->
         [one] { $recordings_left } left
        *[other] { $recordings_left } left
     }; { $i18nCategory-outputs_ready_quantity ->
@@ -10236,8 +10236,8 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e62616e642e70726f677265737
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e62616e642e7265636f7264696e6773 = { $i18nCategory ->
-    [one] { $count } waiting for recordings
-   *[other] { $count } waiting for recordings
+    [one] { $count } waiting for segments
+   *[other] { $count } waiting for segments
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564 = some updates couldn't finish.
@@ -12056,12 +12056,12 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e707265766965772e70616
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e707265766965772e7265636f7264696e6773 = { $i18nCategory ->
     [one] { $i18nCategory-day_quantity ->
-        [one] { $recordings } recording across { $days } day
-       *[other] { $recordings } recording across { $days } days
+        [one] { $recordings } segment across { $days } day
+       *[other] { $recordings } segment across { $days } days
     }
    *[other] { $i18nCategory-day_quantity ->
-        [one] { $recordings } recordings across { $days } day
-       *[other] { $recordings } recordings across { $days } days
+        [one] { $recordings } segments across { $days } day
+       *[other] { $recordings } segments across { $days } days
     }
 }
 
@@ -12462,7 +12462,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e766965772e706c6561736
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e766965772e706c656173652e73656c6563742e612e66696c652e746f2e696d706f7274 = Please select a file to import.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e766965772e7265636f7264696e67732e7361766564 = recordings saved
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e766965772e7265636f7264696e67732e7361766564 = import saved
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e766965772e7265636f7264696e67732e73617665642e70726f63657373696e672e636f6e74696e756573 = recordings saved; processing continues
 
@@ -12799,8 +12799,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e7468696e6b696e672
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e7468696e6b696e672e7265616479 = { $i18nCategory ->
-    [one] { $ready } of { $total } recording ready to find
-   *[other] { $ready } of { $total } recordings ready to find
+    [one] { $ready } of { $total } segment ready to find
+   *[other] { $ready } of { $total } segments ready to find
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e7468696e6b696e672e756e7265616461626c65 = { $i18nCategory ->
@@ -13121,7 +13121,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e707265766965772e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e707265766965772e656d6265646465642e626f6479 = { "Apple Health" } exports and { "Oura" } data are brought in by a journal on a computer, so nothing was brought in.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e707265766965772e666f7263652e646179 = notice: this file dates to{ " " }{ $fileday }, and a previous import used{ " " }{ $previous }. this { "--force" } import will use{ " " }{ $planned }. existing recordings are not moved.{ "\u000a" }
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e707265766965772e666f7263652e646179 = notice: this file dates to{ " " }{ $fileday }, and a previous import used{ " " }{ $previous }. this { "--force" } import will use{ " " }{ $planned }. existing segments are not moved.{ "\u000a" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e72656d6f76616c2e7365742e6661696c6564 = your journal couldn't move it to the trash.
 

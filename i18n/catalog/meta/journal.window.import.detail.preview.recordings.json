@@ -1,6 +1,6 @@
 {
-  "description": "Saved import preview with independent recording and day counts.",
-  "context": "Journal window. Saved import preview with independent recording and day counts.",
+  "description": "Saved import preview with independent segment and day counts.",
+  "context": "Journal window. Saved import preview with independent segment and day counts.",
   "bundles": [
     "journal-window"
   ],
@@ -25,7 +25,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "0b4fc6fe4402c6c463838cddbae2a540b84dd51b59e0a3da808f652959c921be",
+  "source_revision": "f17cde9f858069df0f0dd7765b1b0af5f0a1eb016a7abe2b150d6cdaca0600e8",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

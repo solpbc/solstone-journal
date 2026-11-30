@@ -1,6 +1,6 @@
 {
-  "description": "window model: healthy",
-  "context": "window model: healthy",
+  "description": "window model: status value when the journal is running",
+  "context": "window model: status value when the journal is running",
   "surfaces": [
     "native-app"
   ],
@@ -10,7 +10,7 @@
   "arguments": [],
   "format_intent": "text",
   "max_length": 2048,
-  "source_revision": "7aa2db79528c9fc7819ec38f3203d96e68bdaf4fd2ea3f54688c9c54d488a247",
+  "source_revision": "51abeaec6e8e3212204617e760f35cbfecd424023d8adbdc61668b2e60aa24b9",
   "risk": "routine",
   "auto_merge": true
 }

@@ -1448,7 +1448,7 @@
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "health"
+            "value": "status"
           }
         }
       }
@@ -2168,7 +2168,7 @@
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "healthy"
+            "value": "running"
           }
         }
       }

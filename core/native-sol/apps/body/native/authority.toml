@@ -7,7 +7,7 @@ source = "command.rs"
 [[entries]]
 path = ["body", "status"]
 kind = "command"
-help = "Show imported health data status."
+help = "Show imported body data status."
 operation_id = "body.status"
 entry_type = "http"
 method = "GET"
@@ -21,7 +21,7 @@ params = [
 [[entries]]
 path = ["body", "day"]
 kind = "command"
-help = "Show one day of imported health data."
+help = "Show one day of imported body data."
 operation_id = "body.day"
 entry_type = "http"
 method = "GET"
@@ -36,7 +36,7 @@ params = [
 [[entries]]
 path = ["body", "window"]
 kind = "command"
-help = "Show imported health context for a time window."
+help = "Show imported body context for a time window."
 operation_id = "body.window"
 entry_type = "http"
 method = "GET"

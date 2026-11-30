@@ -438,7 +438,7 @@ async fn rich_fixture_matches_the_complete_report_contract() {
                     },
                     "progressing":false
                 },
-                "lines":["Thinking Health","  thinking status unavailable","  the thinking settings need fixing","  → open thinking: /app/thinking/#main"]
+                "lines":["Thinking Status","  thinking status unavailable","  the thinking settings need fixing","  → open thinking: /app/thinking/#main"]
             }
         })
     );

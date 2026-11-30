@@ -6,6 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { journalContext, markupNode } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
+// A finished import's stage label, as the catalog words it.
+const IMPORT_SAVED = journalContext({}).JournalI18n.render('journal.window.import.import.view.recordings.saved');
 
 const crateDir = process.argv[2];
 assert.ok(crateDir, 'crate directory argument is required');
@@ -1111,7 +1113,7 @@ function runProgressPanelUpdatesOnCompletion() {
 
   vm.runInContext("refreshInlineProgress('1700000000', { import_id: '1700000000', event: 'completed', entries_written: 1, entities_seeded: 0, duration_ms: 4000 })", context);
   assert.ok(
-    guideSteps.innerHTML.includes('recordings saved'),
+    guideSteps.innerHTML.includes(IMPORT_SAVED),
     'G3-401: a completed event re-renders the open progress panel'
   );
   assert.ok(
@@ -1120,7 +1122,7 @@ function runProgressPanelUpdatesOnCompletion() {
   );
   assert.ok(
     !guideSteps.innerHTML.includes('preparing'),
-    'G3-401: the stale preparing stage is gone once the recordings saveds'
+    'G3-401: the stale preparing stage is gone once the import is saved'
   );
 
   // An event for a different import must not repaint this panel.
@@ -1223,7 +1225,7 @@ function runReloadedPanelAgreesWithItsOwnSummary() {
 
   vm.runInContext("showProgressView('1700000000')", context);
   assert.ok(
-    guideSteps.innerHTML.includes('recordings saved'),
+    guideSteps.innerHTML.includes(IMPORT_SAVED),
     'G3-403: a reload onto a finished import says so'
   );
   assert.ok(
@@ -2395,7 +2397,7 @@ async function runAuthoritativeRunningReadKeepsACompletedImportComplete() {
   vm.runInContext(functionSource(workspace, 'reconcileImportState'), context);
 
   vm.runInContext("showProgressView('1700000060')", context);
-  assert.ok(guideSteps.innerHTML.includes('recordings saved'), 'the panel opens on the completed import');
+  assert.ok(guideSteps.innerHTML.includes(IMPORT_SAVED), 'the panel opens on the completed import');
   assert.ok(
     guideSteps.innerHTML.includes('<strong>entries written:</strong> 60'),
     'and it names what the import wrote'
@@ -2407,7 +2409,7 @@ async function runAuthoritativeRunningReadKeepsACompletedImportComplete() {
   assert.strictEqual(event.event, 'completed', 'a canonical running read does not un-complete a completed import');
   assert.strictEqual(event.status, 'success', 'the terminal status survives the canonical read');
   assert.strictEqual(event.entries_written, 60, 'and the counts survive with it');
-  assert.ok(guideSteps.innerHTML.includes('recordings saved'), 'the open panel still reads as complete');
+  assert.ok(guideSteps.innerHTML.includes(IMPORT_SAVED), 'the open panel still reads as complete');
   assert.ok(
     guideSteps.innerHTML.includes('<strong>entries written:</strong> 60'),
     'the open panel still names the entries'
@@ -2594,7 +2596,7 @@ async function runCompletionThenAQuietReadShowsThePartialNotice() {
     ok.guideSteps.innerHTML.includes('partially extracted (2 pages unavailable)'),
     'the panel gains the partial notice once the durable record is read'
   );
-  assert.ok(ok.guideSteps.innerHTML.includes('recordings saved'), 'and stays complete');
+  assert.ok(ok.guideSteps.innerHTML.includes(IMPORT_SAVED), 'and stays complete');
 
   // The producer can emit a plain error when it could not record its own completion: the
   // canonical read then says "unconfirmed", and the panel must offer "check status".
@@ -3937,7 +3939,7 @@ async function runPreviewEditRequiresNewPreview() {
   vm.runInContext("currentGuidedSaved = { path: '/saved', timestamp: '20261011_120000' }", h.context);
   vm.runInContext(functionSource(workspace, 'startGuidedImport'), h.context);
   await h.context.startGuidedImport({ name: 'recording' });
-  assert.ok(h.elements.guidedSizePreview.textContent.includes('2 recordings'));
+  assert.ok(h.elements.guidedSizePreview.textContent.includes('2 segments'));
   assert.strictEqual(h.elements.guidedStartBtn.focused, true, 'the enabled final start button receives keyboard focus');
   h.elements.guidedSettingInput.value = 'changed';
   vm.runInContext("invalidateImportPreview('guided')", h.context);
@@ -4882,7 +4884,7 @@ async function runImportSetRefusalsStaySelected() {
 
 // A file an import still in the journal brought in is refused, and the page
 // says so; the duplicate notice is only ever for one still on its way in.
-// An Apple Health import ends in its row's own words: no "recordings saved",
+// An Apple Health import ends in its row's own words: no generic saved label,
 // no leftover phase line, its days as days, and the way to the body app.
 function runAppleImportEndsInItsOwnWords() {
   const guideSteps = new Element();
@@ -4910,7 +4912,7 @@ function runAppleImportEndsInItsOwnWords() {
   let html = guideSteps.innerHTML;
   assert.ok(html.includes('Apple Health') && !html.includes('Apple_health'), html);
   assert.ok(html.includes('>saved<') || html.includes('saved'), html);
-  assert.ok(!html.includes('recordings'), 'an Apple import saves no recordings: ' + html);
+  assert.ok(!html.includes(IMPORT_SAVED), 'an Apple import does not end on the generic saved label: ' + html);
   assert.ok(!html.includes('PHASE LINE'), 'no phase line once it ended');
   assert.ok(html.includes('DAY(20261024) to DAY(20261107) · 1,743 entries · took 39s'), html);
   assert.ok(html.includes('href="/app/body/"'), 'the way to the body app');
