@@ -79,6 +79,12 @@ pub trait KeyGuard: Send + Sync {
     fn unwrap(&self, label: &str, blob: &[u8]) -> Result<[u8; 32], GuardError>;
     /// Remove any host-side state for `label` (a TPM key, a keyring item).
     fn forget(&self, _label: &str) {}
+    /// Whether the probe keeps one fixed key on the host and reuses it
+    /// (where making one is slow, as a TPM key is). Otherwise each probe uses
+    /// its own label and removes what it made.
+    fn keeps_probe_key(&self) -> bool {
+        false
+    }
 }
 
 pub(crate) fn key_from_slice(bytes: &[u8]) -> Result<[u8; 32], GuardError> {
@@ -102,15 +108,23 @@ pub(crate) fn probe_host() -> Vec<Box<dyn KeyGuard>> {
 
 fn probe(guard: &dyn KeyGuard) -> bool {
     let mut key = [0u8; 32];
-    if getrandom::fill(&mut key).is_err() {
+    let mut id = [0u8; 8];
+    if getrandom::fill(&mut key).is_err() || getrandom::fill(&mut id).is_err() {
         return false;
     }
-    // The probe's host-side state (a TPM key) is kept and reused: making a
-    // TPM key costs seconds, and deleting it would race other processes.
-    let label = "probe";
+    // A kept probe key is shared and reused; otherwise each probe has its own
+    // label, so processes probing at once never meet in a shared store.
+    let label = if guard.keeps_probe_key() {
+        "probe".to_owned()
+    } else {
+        format!("solstone-sign-in-probe-{}", crate::seal::hex_encode(&id))
+    };
     let result = guard
-        .wrap(label, &key)
-        .and_then(|blob| guard.unwrap(label, &blob));
+        .wrap(&label, &key)
+        .and_then(|blob| guard.unwrap(&label, &blob));
+    if !guard.keeps_probe_key() {
+        guard.forget(&label);
+    }
     match result {
         Ok(opened) if opened == key => true,
         Ok(_) => {

@@ -26,6 +26,9 @@ serde.workspace = true
 serde_json.workspace = true
 solstone-core-journal-io.workspace = true
 
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { workspace = true, features = ["process"] }
+
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_System_Memory"] }
 

@@ -327,6 +327,11 @@ fn seal_checked(handle: &Handle, padding: Padding, key: &[u8; 32]) -> Result<Vec
 pub(super) struct TpmKey;
 
 impl KeyGuard for TpmKey {
+    fn keeps_probe_key(&self) -> bool {
+        // Making a TPM key takes seconds; the probe's key is kept and reused.
+        true
+    }
+
     fn mechanism(&self) -> &'static str {
         TPM_MECHANISM
     }

@@ -7,6 +7,9 @@
 //! alone where it has none; the sealed header says which, so the tier is read
 //! from the result, never assumed from success.
 
+mod dbus;
+mod secret_service;
+
 use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -67,21 +70,27 @@ const fn nibble(c: u8) -> u8 {
     }
 }
 
+/// `systemd-creds` when it works; the Secret Service keyring only otherwise,
+/// so a host with both never writes probe items into the owner's keyring.
 pub(super) fn candidates() -> Vec<Box<dyn KeyGuard>> {
-    SystemdCreds::detect()
-        .map(|guard| Box::new(guard) as Box<dyn KeyGuard>)
-        .into_iter()
-        .collect()
+    match SystemdCreds::detect() {
+        Some(guard) => vec![Box::new(guard)],
+        None => vec![Box::new(secret_service::SecretService)],
+    }
 }
 
 pub(super) fn by_name(name: &str) -> Option<Box<dyn KeyGuard>> {
-    (name == MECHANISM).then(|| {
-        let binary = find_binary().unwrap_or_else(|| PathBuf::from("systemd-creds"));
-        Box::new(SystemdCreds {
-            binary,
-            tier: Tier::OsStore,
-        }) as Box<dyn KeyGuard>
-    })
+    match name {
+        MECHANISM => {
+            let binary = find_binary().unwrap_or_else(|| PathBuf::from("systemd-creds"));
+            Some(Box::new(SystemdCreds {
+                binary,
+                tier: Tier::OsStore,
+            }))
+        }
+        secret_service::MECHANISM => Some(Box::new(secret_service::SecretService)),
+        _ => None,
+    }
 }
 
 pub(super) struct SystemdCreds {
