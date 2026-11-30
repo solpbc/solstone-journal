@@ -30,6 +30,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- an experience is now less likely to put someone from one conversation into another. everyone who took part stays on the experience, even when its summary doesn't mention them.
+
 - entity detection failures now appear on status and in `solstone journal doctor` as set-aside work you can retry. skipped runs no longer hide earlier errors from today.
 - older history entity updates now report unreadable files and failures on status and in `solstone journal doctor`, and pick up changes to older detected entities.
 - your journal no longer removes email that is still in your mailbox when your mail server briefly answers that a folder is empty while one of that folder's emails is in your mail's trash. only the trashed email leaves your journal. on Gmail, this could have removed the rest of your synced email.
