@@ -97,6 +97,8 @@ pub enum WriteIntent {
     },
     ExperiencesCommit {
         day: String,
+        /// Facets whose untouched automatic Experiences this result replaces.
+        examined_facets: Vec<String>,
         experiences: Vec<crate::experiences::detect::DetectedExperienceCommit>,
     },
     ExperienceCompose {
@@ -608,13 +610,19 @@ fn apply_with_sources(
             })?;
             Ok(CommitDisposition::Written)
         }
-        CommitPlan::Write(WriteIntent::ExperiencesCommit { experiences, .. }) => {
+        CommitPlan::Write(WriteIntent::ExperiencesCommit {
+            day,
+            examined_facets,
+            experiences,
+        }) => {
             let now_iso = solstone_core_time::utc_z(
                 jiff::Timestamp::now(),
                 solstone_core_time::Precision::Secs,
             );
             let committed = crate::experiences::detect::apply_detected_experiences(
                 &context.journal,
+                &day,
+                &examined_facets,
                 &experiences,
                 &now_iso,
             )

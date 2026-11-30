@@ -221,6 +221,13 @@ fn acquire_coverage_read<'a>(lock: &'a Mutex<()>, day: &str) -> MutexGuard<'a, (
 /// (`--from-scratch`).
 pub const CONTRACT_REOWE_CLOSED_DAYS: i64 = 7;
 
+/// An automatic Experience over this many activities, or spanning more than
+/// [`OVERSIZED_EXPERIENCE_HOURS`], is larger than detection makes one, and its
+/// day is detected again rather than keeping an earlier-contract result.
+pub const OVERSIZED_EXPERIENCE_ACTIVITIES: usize = 15;
+/// See [`OVERSIZED_EXPERIENCE_ACTIVITIES`].
+pub const OVERSIZED_EXPERIENCE_HOURS: i64 = 12;
+
 /// Why an accepted result that does not match the current revision still counts.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -316,6 +323,19 @@ pub fn accepted_reuse(
             return None;
         }
         return Some(Some(AcceptedReuse::FrozenBriefing));
+    }
+    // Experience detection made under an earlier contract is not kept on a day
+    // still holding an untouched automatic Experience larger than detection now
+    // makes one: that day is detected once more, which replaces it.
+    if HISTORICAL_EXPERIENCE_DAILY_TALENTS.contains(&record.identity.name.as_str())
+        && solstone_core_facets::day_holds_oversized_auto_experience(
+            journal,
+            &record.identity.day,
+            OVERSIZED_EXPERIENCE_ACTIVITIES,
+            OVERSIZED_EXPERIENCE_HOURS,
+        )
+    {
+        return None;
     }
     if day < today - jiff::Span::new().days(CONTRACT_REOWE_CLOSED_DAYS)
         && evidence.revision_under(&accepted.contract_digest) == accepted.evidence_revision

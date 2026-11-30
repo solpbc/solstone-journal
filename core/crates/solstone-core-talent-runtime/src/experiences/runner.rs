@@ -276,7 +276,9 @@ pub fn run_detect_day(
     let now_iso =
         solstone_core_time::utc_z(jiff::Timestamp::now(), solstone_core_time::Precision::Secs);
     let upsert_inputs = candidates_to_upsert_inputs(&accepted);
-    let committed_tuples = apply_detected_experiences(journal, &upsert_inputs, &now_iso)?;
+    let examined_facets: Vec<String> = stage1a_audits.iter().map(|(f, _)| f.clone()).collect();
+    let committed_tuples =
+        apply_detected_experiences(journal, day, &examined_facets, &upsert_inputs, &now_iso)?;
     let committed: Vec<CommittedExperienceRef> = committed_tuples
         .into_iter()
         .map(
