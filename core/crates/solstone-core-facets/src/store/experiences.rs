@@ -11,7 +11,8 @@ use jiff::Span;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_format::content::experiences::{
-    ActivityRef, ExperienceMoment, ExperienceRecord, MembershipSource, OwnerHolds,
+    ActivityRef, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot, JournalAddition,
+    MembershipSource, OwnerEditRevisions, OwnerHolds,
 };
 use solstone_core_format::segment::is_date_key;
 use solstone_core_journal_io::durability::{ArtifactId, artifact};
@@ -787,6 +788,10 @@ pub fn create_owner_experience(
                 composed_at: None,
                 created_at: Some(now_iso.to_owned()),
                 updated_at: Some(now_iso.to_owned()),
+                revision: 0,
+                journal_additions: Vec::new(),
+                detect_recompose_pending: false,
+                owner_edit_revisions: OwnerEditRevisions::default(),
             };
             rows.push(record.clone());
             Ok((rows, true, record))
@@ -945,7 +950,8 @@ pub fn upsert_detected_experience(
                 }
 
                 let existing = &mut rows[primary_idx];
-                let mut added_any = false;
+                let prior = ExperienceWordsSnapshot::from_record(existing);
+                let mut added_activities = Vec::new();
                 for act in activities.iter().chain(extra_acts.iter()) {
                     if !allow_later_day && act.day.as_str() > anchor_day {
                         continue;
@@ -963,9 +969,10 @@ pub fn upsert_detected_experience(
                         .any(|cur| owned_key(&existing.primary_facet, cur) == key)
                     {
                         existing.activities.push(act.clone());
-                        added_any = true;
+                        added_activities.push(act.clone());
                     }
                 }
+                let added_any = !added_activities.is_empty();
                 if !added_any && absorbed_rows.is_empty() {
                     return Ok((rows, false, None));
                 }
@@ -987,6 +994,21 @@ pub fn upsert_detected_experience(
                     && ee.as_str() > existing.ended_at.as_str()
                 {
                     existing.ended_at = ee;
+                }
+                let span_changed =
+                    existing.started_at != prior.started_at || existing.ended_at != prior.ended_at;
+                if added_any || span_changed {
+                    existing.revision = existing.revision.saturating_add(1);
+                    existing.journal_additions.push(JournalAddition {
+                        revision: existing.revision,
+                        timestamp: now_iso.to_owned(),
+                        activities: added_activities,
+                        moment_ids: Vec::new(),
+                        media_refs: Vec::new(),
+                        rewrote_words: span_changed,
+                        prior: Some(prior),
+                    });
+                    existing.detect_recompose_pending = true;
                 }
                 existing.updated_at = Some(now_iso.to_owned());
                 let updated = existing.clone();
@@ -1035,6 +1057,10 @@ pub fn upsert_detected_experience(
                 composed_at: None,
                 created_at: Some(now_iso.to_owned()),
                 updated_at: Some(now_iso.to_owned()),
+                revision: 0,
+                journal_additions: Vec::new(),
+                detect_recompose_pending: false,
+                owner_edit_revisions: OwnerEditRevisions::default(),
             };
             rows.push(record.clone());
             Ok((rows, true, Some(record)))
@@ -1061,6 +1087,13 @@ pub fn apply_composed_experience(
                 id: exp_id.to_owned(),
             });
         };
+        let prior = ExperienceWordsSnapshot::from_record(existing);
+        let prev_moments = existing.moments.clone();
+        let prev_media: BTreeSet<String> = existing
+            .moments
+            .iter()
+            .flat_map(|m| m.media_refs.iter().cloned())
+            .collect();
         let live_keys: BTreeSet<(String, String, String, String)> = existing
             .activities
             .iter()
@@ -1110,6 +1143,53 @@ pub fn apply_composed_experience(
         {
             existing.ended_at = ended;
         }
+        existing.revision = existing.revision.saturating_add(1);
+        if existing.detect_recompose_pending {
+            existing.detect_recompose_pending = false;
+            let mut added_moment_ids = Vec::new();
+            let mut seen_moments = BTreeSet::new();
+            for moment in &existing.moments {
+                if existing.owner_holds.moment_ids.contains(&moment.id) {
+                    continue;
+                }
+                let unchanged = prev_moments.iter().any(|pm| {
+                    pm.id == moment.id
+                        && pm.started_at == moment.started_at
+                        && pm.ended_at == moment.ended_at
+                        && pm.summary == moment.summary
+                });
+                if !unchanged && seen_moments.insert(moment.id.clone()) {
+                    added_moment_ids.push(moment.id.clone());
+                }
+            }
+            let mut added_media_refs = Vec::new();
+            let mut seen_media = BTreeSet::new();
+            for moment in &existing.moments {
+                for mref in &moment.media_refs {
+                    if !prev_media.contains(mref) && seen_media.insert(mref.clone()) {
+                        added_media_refs.push(mref.clone());
+                    }
+                }
+            }
+            let rewrote_words = existing.title != prior.title
+                || existing.summary != prior.summary
+                || existing.locations != prior.locations
+                || existing.entity_refs != prior.entity_refs
+                || existing.moments != prior.moments
+                || existing.started_at != prior.started_at
+                || existing.ended_at != prior.ended_at;
+            if !added_moment_ids.is_empty() || !added_media_refs.is_empty() || rewrote_words {
+                existing.journal_additions.push(JournalAddition {
+                    revision: existing.revision,
+                    timestamp: now_iso.to_owned(),
+                    activities: Vec::new(),
+                    moment_ids: added_moment_ids,
+                    media_refs: added_media_refs,
+                    rewrote_words,
+                    prior: Some(prior),
+                });
+            }
+        }
         existing.composed_at = Some(now_iso.to_owned());
         existing.updated_at = Some(now_iso.to_owned());
         existing.edits.push(json!({
@@ -1153,6 +1233,12 @@ pub fn update_experience_direct(
             let mut fields = Vec::new();
             let mut before = Map::new();
             let mut set = Map::new();
+            let mut edited_title = false;
+            let mut edited_summary = false;
+            let mut edited_locations = false;
+            let mut edited_moments = false;
+            let mut changed_moment_ids: Vec<String> = Vec::new();
+            let mut surviving_moment_ids: Option<BTreeSet<String>> = None;
 
             if let Some(title) = patch.title {
                 let trimmed = title.trim().to_owned();
@@ -1160,6 +1246,7 @@ pub fn update_experience_direct(
                 set.insert("title".to_owned(), Value::String(trimmed.clone()));
                 existing.title = trimmed;
                 existing.owner_holds.title = true;
+                edited_title = true;
                 fields.push("title".to_owned());
             }
             if let Some(summary) = patch.summary {
@@ -1171,6 +1258,7 @@ pub fn update_experience_direct(
                 set.insert("summary".to_owned(), Value::String(trimmed.clone()));
                 existing.summary = trimmed;
                 existing.owner_holds.summary = true;
+                edited_summary = true;
                 fields.push("summary".to_owned());
             }
             if let Some(locations) = patch.locations {
@@ -1182,6 +1270,7 @@ pub fn update_experience_direct(
                     .collect();
                 set.insert("locations".to_owned(), json!(clean));
                 existing.locations = clean;
+                edited_locations = true;
                 fields.push("locations".to_owned());
             }
             if let Some(new_moments) = patch.moments {
@@ -1201,8 +1290,11 @@ pub fn update_experience_direct(
                     let changed = prev_by_id.get(&moment.id).is_none_or(|prev| prev != moment);
                     if changed {
                         existing.owner_holds.moment_ids.insert(moment.id.clone());
+                        changed_moment_ids.push(moment.id.clone());
                     }
                 }
+                surviving_moment_ids = Some(new_ids);
+                edited_moments = true;
                 set.insert("moments".to_owned(), json!(new_moments));
                 existing.moments = new_moments;
                 fields.push("moments".to_owned());
@@ -1211,10 +1303,16 @@ pub fn update_experience_direct(
                 match hold.as_str() {
                     "title" => {
                         existing.owner_holds.title = false;
+                        if !edited_title {
+                            existing.owner_edit_revisions.title = 0;
+                        }
                         fields.push("release_hold:title".to_owned());
                     }
                     "summary" => {
                         existing.owner_holds.summary = false;
+                        if !edited_summary {
+                            existing.owner_edit_revisions.summary = 0;
+                        }
                         fields.push("release_hold:summary".to_owned());
                     }
                     "activities" => {
@@ -1223,11 +1321,17 @@ pub fn update_experience_direct(
                     }
                     "moments" => {
                         existing.owner_holds.moment_ids.clear();
+                        if !edited_moments {
+                            existing.owner_edit_revisions.moment_ids.clear();
+                        }
                         fields.push("release_hold:moments".to_owned());
                     }
                     other if other.starts_with("moment:") => {
                         let mid = &other["moment:".len()..];
                         existing.owner_holds.moment_ids.remove(mid);
+                        if !changed_moment_ids.iter().any(|id| id == mid) {
+                            existing.owner_edit_revisions.moment_ids.remove(mid);
+                        }
                         fields.push(format!("release_hold:{other}"));
                     }
                     _ => {}
@@ -1236,6 +1340,27 @@ pub fn update_experience_direct(
             if fields.is_empty() {
                 let unchanged = existing.clone();
                 return Ok((rows, false, unchanged));
+            }
+            existing.revision = existing.revision.saturating_add(1);
+            let rev = existing.revision;
+            if edited_title {
+                existing.owner_edit_revisions.title = rev;
+            }
+            if edited_summary {
+                existing.owner_edit_revisions.summary = rev;
+            }
+            if edited_locations {
+                existing.owner_edit_revisions.locations = rev;
+            }
+            if let Some(new_ids) = surviving_moment_ids {
+                existing.owner_edit_revisions.moments = rev;
+                existing
+                    .owner_edit_revisions
+                    .moment_ids
+                    .retain(|mid, _| new_ids.contains(mid));
+                for mid in changed_moment_ids {
+                    existing.owner_edit_revisions.moment_ids.insert(mid, rev);
+                }
             }
             let mut edit = Map::new();
             edit.insert("timestamp".to_owned(), Value::String(now_iso.to_owned()));
@@ -1342,6 +1467,8 @@ pub fn mutate_experience_activities(
                 compute_activities_span(root, &pfacet, &existing.activities);
             existing.started_at = started_at;
             existing.ended_at = ended_at;
+            existing.revision = existing.revision.saturating_add(1);
+            existing.owner_edit_revisions.activities = existing.revision;
             existing.updated_at = Some(now_iso.to_owned());
 
             let mut edit = Map::new();
@@ -1387,6 +1514,7 @@ pub fn set_experience_hidden(
         };
         let was_hidden = existing.hidden;
         existing.hidden = hidden;
+        existing.revision = existing.revision.saturating_add(1);
         existing.updated_at = Some(now_iso.to_owned());
         let mut edit = Map::new();
         edit.insert("timestamp".to_owned(), Value::String(now_iso.to_owned()));
@@ -1525,10 +1653,45 @@ pub fn cascade_experiences_for_removed_segments(
                         if !exp.owner_holds.summary {
                             exp.summary.clear();
                         }
+                        for addition in &mut exp.journal_additions {
+                            addition
+                                .activities
+                                .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
+                            addition.media_refs.retain(|mref| !seg_keys.contains(mref));
+                            if let Some(prior) = addition.prior.as_mut() {
+                                prior
+                                    .activities
+                                    .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
+                                prior.moments.retain_mut(|moment| {
+                                    let touched_seg = moment
+                                        .segment_refs
+                                        .iter()
+                                        .any(|sref| seg_keys.contains(sref))
+                                        || moment
+                                            .media_refs
+                                            .iter()
+                                            .any(|mref| seg_keys.contains(mref));
+                                    moment.segment_refs.retain(|sref| !seg_keys.contains(sref));
+                                    moment.media_refs.retain(|mref| !seg_keys.contains(mref));
+                                    let had_act_refs = !moment.activity_refs.is_empty();
+                                    moment
+                                        .activity_refs
+                                        .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
+                                    let lost_backing =
+                                        had_act_refs && moment.activity_refs.is_empty();
+                                    !(touched_seg || lost_backing)
+                                        || held_moments.contains(&moment.id)
+                                });
+                                if !exp.owner_holds.summary {
+                                    prior.summary.clear();
+                                }
+                            }
+                        }
                         let (started_at, ended_at) =
                             compute_activities_span(root, &pfacet, &exp.activities);
                         exp.started_at = started_at;
                         exp.ended_at = ended_at;
+                        exp.revision = exp.revision.saturating_add(1);
                         exp.composed_at = None;
                         exp.updated_at = Some(now_iso.to_owned());
                         recomposes.push((pfacet, exp.anchor_day.clone(), exp.id.clone()));
@@ -1614,6 +1777,14 @@ pub fn scrub_experience_edit_befores(
                             {
                                 modified = true;
                             }
+                        }
+                    }
+                    for addition in &mut row.journal_additions {
+                        if !addition.timestamp.is_empty()
+                            && addition.timestamp.as_str() <= before_iso
+                            && addition.prior.take().is_some()
+                        {
+                            modified = true;
                         }
                     }
                 }

@@ -22,8 +22,9 @@ mod documents;
 pub mod experiences;
 pub mod segment_items;
 pub use experiences::{
-    ActivityRef, ExperienceMoment, ExperienceRecord, MembershipSource, OwnerHolds,
-    ShareDetailPolicy, experience_field_held, experience_moment_held, is_hidden_experience,
+    ActivityRef, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot, JournalAddition,
+    MembershipSource, OwnerEditRevisions, OwnerHolds, ShareDetailPolicy, experience_field_held,
+    experience_moment_held, is_hidden_experience,
 };
 mod events;
 pub use events::is_retired_event_plan;

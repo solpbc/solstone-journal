@@ -35,6 +35,8 @@ use std::{
 const BAD: SpaceError = SpaceError::Malformed("space synchronization response");
 const MAX_PAGES: usize = 64;
 const MAX_BYTES: usize = 32 * 1024 * 1024;
+const MAX_WRITER_SNAPSHOT_BYTES: usize = 8 * 1024 * 1024;
+const MAX_SPACE_SNAPSHOT_BYTES: usize = 32 * 1024 * 1024;
 const THREE_DAYS: i64 = 72 * 3600;
 const MAX_BLOBS_PER_RECORD: usize = 12;
 const MAX_BLOBS_PER_PASS: usize = 24;
@@ -312,13 +314,54 @@ fn suspended(e: &SpaceError) -> bool {
     matches!(e,SpaceError::Rejected {error:Some(code),..} if matches!(code.as_str(),"RepoTakendown"|"RepoTakenDown"|"RepoDeactivated"|"RepoSuspended"))
 }
 
+fn apply_synced_writer(
+    did: &str,
+    authority: &str,
+    snap: &mut Snapshot,
+    writer_sizes: &mut BTreeMap<String, usize>,
+    writer: Writer,
+    writer_cap: usize,
+    space_cap: usize,
+) -> Result<(), SpaceError> {
+    let size = match serde_json::to_vec(&writer) {
+        Ok(encoded) => encoded.len(),
+        Err(_) if did != authority => return Ok(()),
+        Err(_) => return Err(BAD),
+    };
+    if did == authority {
+        if size > MAX_BYTES {
+            return Err(BAD);
+        }
+        snap.suspended.remove(did);
+        snap.writers.insert(did.to_owned(), writer);
+        writer_sizes.insert(did.to_owned(), size);
+        return Ok(());
+    }
+    if size > writer_cap {
+        // Isolate an oversized non-authority writer rather than stalling the whole space.
+        return Ok(());
+    }
+    let other_bytes: usize = writer_sizes
+        .iter()
+        .filter(|(other, _)| other.as_str() != did)
+        .map(|(_, len)| *len)
+        .fold(0usize, usize::saturating_add);
+    if other_bytes.saturating_add(size) > space_cap {
+        return Ok(());
+    }
+    snap.suspended.remove(did);
+    snap.writers.insert(did.to_owned(), writer);
+    writer_sizes.insert(did.to_owned(), size);
+    Ok(())
+}
+
 fn sync_writer(
     net: &Net,
     host: &Peer<'_>,
     authority: &str,
     snap: &mut Snapshot,
     did: &str,
-    bytes: &mut usize,
+    writer_sizes: &mut BTreeMap<String, usize>,
 ) -> Result<(), SpaceError> {
     let identity = match resolve_did_document(net.http.as_ref(), did, &net.plc) {
         Ok(ident) => ident,
@@ -356,15 +399,15 @@ fn sync_writer(
         other => other,
     };
     match attempt {
-        Ok(w) => {
-            *bytes += serde_json::to_vec(&w).map_err(|_| BAD)?.len();
-            if *bytes > MAX_BYTES {
-                return Err(BAD);
-            }
-            snap.suspended.remove(did);
-            snap.writers.insert(did.to_owned(), w);
-            Ok(())
-        }
+        Ok(w) => apply_synced_writer(
+            did,
+            authority,
+            snap,
+            writer_sizes,
+            w,
+            MAX_WRITER_SNAPSHOT_BYTES,
+            MAX_SPACE_SNAPSHOT_BYTES,
+        ),
         Err(e) if did != authority && suspended(&e) => {
             snap.suspended.insert(did.to_owned());
             snap.writers.entry(did.to_owned()).or_default();
@@ -374,6 +417,16 @@ fn sync_writer(
         Err(_) if did != authority => Ok(()),
         Err(e) => Err(e),
     }
+}
+
+fn measure_writer_sizes(snap: &Snapshot) -> BTreeMap<String, usize> {
+    snap.writers
+        .iter()
+        .map(|(did, writer)| {
+            let len = serde_json::to_vec(writer).map_or(0, |b| b.len());
+            (did.clone(), len)
+        })
+        .collect()
 }
 
 fn refresh(
@@ -398,20 +451,25 @@ fn refresh(
             .map(|e| e.cid.clone())
     };
     let previous_policy = authority_policy(snap);
-    let mut bytes = 0;
-    let (_, to_poll) = changed(&host, snap)?;
+    let (_, mut to_poll) = changed(&host, snap)?;
+    let mut writer_sizes = measure_writer_sizes(snap);
+    // Sync the space authority first so peer writers can never delay or displace it.
+    if to_poll.remove(authority) {
+        sync_writer(net, &host, authority, snap, authority, &mut writer_sizes)?;
+    }
     for did in to_poll {
-        sync_writer(net, &host, authority, snap, &did, &mut bytes)?;
+        sync_writer(net, &host, authority, snap, &did, &mut writer_sizes)?;
     }
     if previous_policy.is_some() && previous_policy != authority_policy(snap) {
         snap.scanned_at = 0;
         let (active, _) = changed(&host, snap)?;
+        writer_sizes = measure_writer_sizes(snap);
         let newly_discovered: Vec<String> = active
             .into_iter()
             .filter(|did| !snap.writers.contains_key(did))
             .collect();
         for did in newly_discovered {
-            sync_writer(net, &host, authority, snap, &did, &mut bytes)?;
+            sync_writer(net, &host, authority, snap, &did, &mut writer_sizes)?;
         }
     }
     Ok(access)
@@ -646,7 +704,7 @@ fn materialize(
     snap: &Snapshot,
     access: &SpaceAccess,
 ) -> Result<(), Error> {
-    let mut keep = received::list(root)
+    let mut keep = received::list_space(root, &link.space)
         .map_err(|_| {
             Error(
                 500,
@@ -666,6 +724,7 @@ fn materialize(
         space_bytes,
     };
     let mut staged = Vec::new();
+    let mut space_record_bytes = 0usize;
     for (did, writer) in &snap.writers {
         if did == &link.account || link.suspended_writers.contains(did) {
             continue;
@@ -678,7 +737,9 @@ fn materialize(
             pds: &writer.pds,
         };
         let mut author = None;
-        for (path, e) in &writer.entries {
+        let mut writer_record_bytes = 0usize;
+        // Stage newest TIDs first so an over-budget writer keeps its latest valid records.
+        for (path, e) in writer.entries.iter().rev() {
             let Some((EXPERIENCE_COLLECTION, key)) = path.split_once('/') else {
                 continue;
             };
@@ -713,6 +774,20 @@ fn materialize(
             if !item.is_valid() {
                 continue;
             }
+            let Ok(encoded) = serde_json::to_vec(&item) else {
+                continue;
+            };
+            if encoded.len() > received::MAX_DOCUMENT {
+                continue;
+            }
+            if writer_record_bytes.saturating_add(encoded.len()) > received::MAX_WRITER_SCAN_BYTES {
+                break;
+            }
+            if space_record_bytes.saturating_add(encoded.len()) > received::MAX_SPACE_SCAN_BYTES {
+                continue;
+            }
+            writer_record_bytes = writer_record_bytes.saturating_add(encoded.len());
+            space_record_bytes = space_record_bytes.saturating_add(encoded.len());
             cache_images(root, &peer, record, &mut budget)?;
             keep.insert(item.id());
             staged.push(item);
@@ -726,8 +801,13 @@ fn materialize(
             )
         })?;
     }
-    prune(root, &link.id, &keep)?;
-    let live_cids: BTreeSet<String> = received::list(root)
+    received::prune_space_link(root, &link.space, &link.id, &keep).map_err(|_| {
+        Error(
+            500,
+            "journal.window.facets.experiences.error.remove.received.copy",
+        )
+    })?;
+    let live_cids: BTreeSet<String> = received::list_space(root, &link.space)
         .map_err(|_| {
             Error(
                 500,
@@ -750,31 +830,27 @@ fn materialize(
     })?;
     Ok(())
 }
-pub(crate) fn prune(root: &Path, id: &str, keep: &BTreeSet<String>) -> Result<(), Error> {
-    for item in received::list(root).map_err(|_| {
-        Error(
-            500,
-            "journal.window.facets.experiences.error.read.received.memories",
-        )
-    })? {
-        if item.link_id == id && !keep.contains(&item.id()) {
-            received::delete(root, &item.id()).map_err(|_| {
+
+pub(crate) fn clear_link(root: &Path, link: &Link) -> Result<(), Error> {
+    let shared_elsewhere = links::list(root)?
+        .iter()
+        .any(|l| l.id != link.id && l.space == link.space && !l.access_lost);
+    if shared_elsewhere {
+        received::prune_space_link(root, &link.space, &link.id, &BTreeSet::new()).map_err(
+            |_| {
                 Error(
                     500,
                     "journal.window.facets.experiences.error.remove.received.copy",
                 )
-            })?;
-        }
-    }
-    Ok(())
-}
-
-pub(crate) fn clear_link(root: &Path, link: &Link) -> Result<(), Error> {
-    prune(root, &link.id, &BTreeSet::new())?;
-    let shared_elsewhere = links::list(root)?
-        .iter()
-        .any(|l| l.id != link.id && l.space == link.space && !l.access_lost);
-    if !shared_elsewhere {
+            },
+        )?;
+    } else {
+        received::clear_space_records(root, &link.space).map_err(|_| {
+            Error(
+                500,
+                "journal.window.facets.experiences.error.remove.received.copy",
+            )
+        })?;
         received::clear_blobs(root, &link.space).map_err(|_| {
             Error(
                 500,
@@ -916,27 +992,19 @@ pub fn sync(root: &Path) -> Result<(), Error> {
                 continue;
             }
             let path = checkpoint(root, &link.space);
-            let journal = solstone_core_journal_io::JournalRoot::open(root).map_err(|_| {
-                Error(
-                    500,
-                    "journal.window.facets.experiences.error.read.received.memories",
-                )
-            })?;
-            let data = solstone_core_journal_io::read_relative_file_bounded(
-                &journal,
-                path.strip_prefix(root).map_err(|_| BAD)?,
-                128 * 1024 * 1024,
-            )
-            .map_err(|_| {
-                Error(
-                    500,
-                    "journal.window.facets.experiences.error.read.received.memories",
-                )
-            })?;
-            let mut snap: Snapshot = data
-                .map(|d| serde_json::from_slice(&d.bytes))
-                .transpose()
-                .map_err(|_| BAD)?
+            let mut snap: Snapshot = solstone_core_journal_io::JournalRoot::open(root)
+                .ok()
+                .and_then(|journal| {
+                    let rel = path.strip_prefix(root).ok()?;
+                    solstone_core_journal_io::read_relative_file_bounded(
+                        &journal,
+                        rel,
+                        128 * 1024 * 1024,
+                    )
+                    .ok()
+                    .flatten()
+                })
+                .and_then(|d| serde_json::from_slice(&d.bytes).ok())
                 .unwrap_or_default();
             let result = match refresh(net, session, &link.space, &mut snap) {
                 Ok(access) => (|| {
@@ -1055,5 +1123,131 @@ mod tests {
             metadata(&net, &space, owner, "link", &snap).unwrap().name,
             "Garden"
         );
+    }
+
+    #[test]
+    fn oversized_non_authority_writer_is_isolated_without_stalling_space() {
+        let authority = "did:plc:authority";
+        let peer_big = "did:plc:bigpeer";
+        let peer_good = "did:plc:goodpeer";
+        let mut snap = Snapshot::default();
+        let mut sizes = BTreeMap::new();
+
+        let make_writer = |pad: usize| {
+            let mut w = Writer::default();
+            w.entries.insert(
+                format!("{EXPERIENCE_COLLECTION}/3n2wamhgx6k2o"),
+                Entry {
+                    cid: "bafyreigzgrhazmmij5kv2t4g5mbs3z2dpuufjvbf3ix7e4liphntcntog4".into(),
+                    value: Some(json!({
+                        "$type": EXPERIENCE_COLLECTION,
+                        "startedAt": "2026-11-20T12:00:00Z",
+                        "createdAt": "2026-11-20T12:00:00Z",
+                        "pad": "x".repeat(pad),
+                    })),
+                },
+            );
+            w
+        };
+
+        // Authority syncs cleanly.
+        apply_synced_writer(
+            authority,
+            authority,
+            &mut snap,
+            &mut sizes,
+            make_writer(64),
+            1024,
+            2048,
+        )
+        .unwrap();
+        assert!(snap.writers.contains_key(authority));
+
+        // Oversized non-authority writer is silently skipped (does NOT error or stall).
+        apply_synced_writer(
+            peer_big,
+            authority,
+            &mut snap,
+            &mut sizes,
+            make_writer(4096),
+            1024,
+            2048,
+        )
+        .unwrap();
+        assert!(!snap.writers.contains_key(peer_big));
+
+        // Sibling good peer writer still syncs cleanly right after the oversized peer.
+        apply_synced_writer(
+            peer_good,
+            authority,
+            &mut snap,
+            &mut sizes,
+            make_writer(64),
+            1024,
+            2048,
+        )
+        .unwrap();
+        assert!(snap.writers.contains_key(peer_good));
+    }
+
+    #[test]
+    fn clear_link_succeeds_even_with_oversized_or_corrupt_stored_records() {
+        let dir = tempfile::tempdir().unwrap();
+        let space_a = "at:space/did:plc:autha/app.solstone.memory.shared/3n2wamhgx6k2n";
+        let space_b = "at:space/did:plc:authb/app.solstone.memory.shared/3n2wamhgx6k2m";
+
+        let link_a: Link = serde_json::from_value(json!({
+            "space": space_a,
+            "id": "link-a",
+            "account": "did:plc:owner",
+            "kind": "group",
+            "name": "bloated",
+            "members": [],
+            "pending": false,
+            "role": "writer"
+        }))
+        .unwrap();
+        let link_b: Link = serde_json::from_value(json!({
+            "space": space_b,
+            "id": "link-b",
+            "account": "did:plc:owner",
+            "kind": "group",
+            "name": "healthy",
+            "members": [],
+            "pending": false,
+            "role": "writer"
+        }))
+        .unwrap();
+        links::save(dir.path(), &[link_a.clone(), link_b.clone()]).unwrap();
+
+        let healthy: ReceivedExperience = serde_json::from_value(json!({
+            "author": {"did": "did:plc:sender", "handle": "sender.test"},
+            "space": space_b,
+            "link_id": "link-b",
+            "cid": "bafyreigzgrhazmmij5kv2t4g5mbs3z2dpuufjvbf3ix7e4liphntcntog4",
+            "rkey": "3n2wamhgx6k2o",
+            "hidden": false,
+            "record": {"$type": EXPERIENCE_COLLECTION, "startedAt": "2026-11-20T12:00:00Z", "createdAt": "2026-11-20T12:00:00Z", "futureField": {"foo": "bar"}}
+        }))
+        .unwrap();
+        received::store_verified(dir.path(), &healthy).unwrap();
+
+        // Plant a corrupt oversized (>MAX_DOCUMENT) file in space A's writers directory.
+        let bad_dir = dir
+            .path()
+            .join("social/received")
+            .join(hash(space_a))
+            .join("writers")
+            .join(hash("did:plc:attacker"));
+        std::fs::create_dir_all(&bad_dir).unwrap();
+        let huge_file = bad_dir.join("3n2wamhgx6k2z.json");
+        std::fs::write(&huge_file, vec![b'!'; received::MAX_DOCUMENT + 1024]).unwrap();
+
+        // Leaving/closing link A succeeds unconditionally and leaves link B untouched.
+        clear_link(dir.path(), &link_a).unwrap();
+        assert!(!huge_file.exists());
+        let remaining = received::list(dir.path()).unwrap();
+        assert_eq!(remaining.len(), 1);
+        assert_eq!(remaining[0].id(), healthy.id());
     }
 }

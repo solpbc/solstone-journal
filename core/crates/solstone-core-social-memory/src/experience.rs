@@ -55,28 +55,35 @@ impl Mask {
 
     /// Validate a new choice. Existing leave-outs survive temporary disappearance.
     pub fn validate(&self, h: &HydratedExperience) -> bool {
+        self.validate_with_existing(h, None)
+    }
+
+    /// Validate a mask update against `h`, allowing leave-outs that were already
+    /// stored on `existing` to survive if a later recompose dropped or renumbered them.
+    pub fn validate_with_existing(&self, h: &HydratedExperience, existing: Option<&Mask>) -> bool {
         let primary = &h.experience.primary_facet;
-        self.people
-            .iter()
-            .all(|id| h.hydrated.people.iter().any(|p| &p.entity_id == id))
-            && self
-                .places
-                .iter()
-                .all(|name| h.experience.locations.contains(name))
-            && self
-                .moments
-                .iter()
-                .all(|id| h.experience.moments.iter().any(|m| &m.id == id))
-            && self.media.iter().all(|id| {
-                h.hydrated
+        self.people.iter().all(|id| {
+            existing.is_some_and(|e| e.people.contains(id))
+                || h.hydrated.people.iter().any(|p| &p.entity_id == id)
+        }) && self.places.iter().all(|name| {
+            existing.is_some_and(|e| e.places.contains(name))
+                || h.experience.locations.contains(name)
+        }) && self.moments.iter().all(|id| {
+            existing.is_some_and(|e| e.moments.contains(id))
+                || h.experience.moments.iter().any(|m| &m.id == id)
+        }) && self.media.iter().all(|id| {
+            existing.is_some_and(|e| e.media.contains(id))
+                || h.hydrated
                     .media
                     .iter()
                     .any(|m| m.live && m.image_url.is_some() && &m.media_ref == id)
-            })
-            && self
-                .activities
-                .union(&self.activity_text)
-                .all(|id| live(h).any(|a| a.ref_item.key(primary) == id.key(primary)))
+        }) && self.activities.iter().all(|id| {
+            existing.is_some_and(|e| has_activity(&e.activities, id, primary))
+                || live(h).any(|a| a.ref_item.key(primary) == id.key(primary))
+        }) && self
+            .activity_text
+            .iter()
+            .all(|id| live(h).any(|a| a.ref_item.key(primary) == id.key(primary)))
             && self
                 .segment_text
                 .iter()

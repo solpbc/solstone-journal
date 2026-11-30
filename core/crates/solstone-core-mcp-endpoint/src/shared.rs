@@ -64,61 +64,164 @@ fn push_media_terms<'a>(media: &'a Value, terms: &mut Vec<&'a str>) {
     }
 }
 
+fn bounded_json_string(text: &str, max_chars: usize, max_json_bytes: usize) -> String {
+    let mut out = String::new();
+    let mut json_bytes = 0usize;
+    for ch in text.chars().take(max_chars) {
+        let escaped_len = match ch {
+            '"' | '\\' | '\x08' | '\x0c' | '\n' | '\r' | '\t' => 2,
+            c if (c as u32) < 0x20 => 6,
+            c => c.len_utf8(),
+        };
+        if json_bytes + escaped_len > max_json_bytes {
+            break;
+        }
+        json_bytes += escaped_len;
+        out.push(ch);
+    }
+    out
+}
+
+fn project_str_fields(
+    source: &serde_json::Map<String, Value>,
+    fields: &[(&str, usize, usize)],
+) -> serde_json::Map<String, Value> {
+    let mut out = serde_json::Map::new();
+    for &(key, max_chars, max_json_bytes) in fields {
+        if let Some(text) = source.get(key).and_then(Value::as_str) {
+            out.insert(
+                key.to_owned(),
+                json!(bounded_json_string(text, max_chars, max_json_bytes)),
+            );
+        }
+    }
+    out
+}
+
 fn bounded_record(record: Value) -> (Value, bool) {
     if serde_json::to_vec(&record).is_ok_and(|bytes| bytes.len() <= MAX_FETCH_RECORD_BYTES) {
         return (record, false);
     }
-    let mut compact = serde_json::Map::new();
-    for key in [
-        "$type",
-        "startedAt",
-        "endedAt",
-        "timezone",
-        "timePrecision",
-        "authorship",
-        "createdAt",
-        "updatedAt",
-    ] {
-        if let Some(val) = record.get(key) {
-            compact.insert(key.to_owned(), val.clone());
+    let Some(obj) = record.as_object() else {
+        return (json!({}), true);
+    };
+    let mut compact = project_str_fields(
+        obj,
+        &[
+            ("$type", 128, 256),
+            ("startedAt", 64, 128),
+            ("endedAt", 64, 128),
+            ("timezone", 64, 128),
+            ("timePrecision", 32, 64),
+            ("authorship", 64, 128),
+            ("createdAt", 64, 128),
+            ("updatedAt", 64, 128),
+            ("title", 300, 1200),
+            ("summary", 4000, 16_000),
+        ],
+    );
+    if let Some(people) = obj.get("people").and_then(Value::as_array) {
+        let out_people: Vec<Value> = people
+            .iter()
+            .take(50)
+            .filter_map(Value::as_object)
+            .map(|person| {
+                project_str_fields(
+                    person,
+                    &[
+                        ("name", 120, 480),
+                        ("did", 128, 256),
+                        ("role", 64, 128),
+                        ("ref", 512, 1024),
+                    ],
+                )
+            })
+            .filter(|m| !m.is_empty())
+            .map(Value::Object)
+            .collect();
+        if !out_people.is_empty() {
+            compact.insert("people".to_owned(), Value::Array(out_people));
         }
     }
-    for (key, limit) in [("title", 300), ("summary", 4000)] {
-        if let Some(text) = record.get(key).and_then(Value::as_str) {
-            compact.insert(
-                key.to_owned(),
-                json!(text.chars().take(limit).collect::<String>()),
-            );
+    if let Some(locations) = obj.get("locations").and_then(Value::as_array) {
+        let out_locations: Vec<Value> = locations
+            .iter()
+            .take(10)
+            .filter_map(Value::as_object)
+            .map(|loc| {
+                project_str_fields(
+                    loc,
+                    &[
+                        ("$type", 128, 256),
+                        ("name", 200, 800),
+                        ("locality", 120, 480),
+                        ("region", 120, 480),
+                        ("country", 64, 128),
+                    ],
+                )
+            })
+            .filter(|m| !m.is_empty())
+            .map(Value::Object)
+            .collect();
+        if !out_locations.is_empty() {
+            compact.insert("locations".to_owned(), Value::Array(out_locations));
         }
     }
-    for key in ["people", "locations"] {
-        if let Some(arr) = record.get(key).and_then(Value::as_array) {
-            compact.insert(
-                key.to_owned(),
-                Value::Array(arr.iter().take(50).cloned().collect()),
-            );
+    if let Some(moments) = obj.get("moments").and_then(Value::as_array) {
+        let out_moments: Vec<Value> = moments
+            .iter()
+            .take(50)
+            .filter_map(Value::as_object)
+            .map(|moment| {
+                project_str_fields(
+                    moment,
+                    &[
+                        ("id", 64, 128),
+                        ("startedAt", 64, 128),
+                        ("endedAt", 64, 128),
+                        ("summary", 1500, 3000),
+                    ],
+                )
+            })
+            .filter(|m| !m.is_empty())
+            .map(Value::Object)
+            .collect();
+        if !out_moments.is_empty() {
+            compact.insert("moments".to_owned(), Value::Array(out_moments));
         }
     }
-    if let Some(moments) = record.get("moments").and_then(Value::as_array) {
-        let mut out_moments = Vec::new();
-        for moment in moments.iter().take(50) {
-            let mut m = serde_json::Map::new();
-            for key in ["id", "startedAt", "endedAt"] {
-                if let Some(val) = moment.get(key) {
-                    m.insert(key.to_owned(), val.clone());
-                }
-            }
-            if let Some(summary) = moment.get("summary").and_then(Value::as_str) {
-                m.insert(
-                    "summary".to_owned(),
-                    json!(summary.chars().take(1500).collect::<String>()),
-                );
-            }
-            out_moments.push(Value::Object(m));
+    let mut out = Value::Object(compact);
+    while serde_json::to_vec(&out).is_ok_and(|bytes| bytes.len() > MAX_FETCH_RECORD_BYTES) {
+        let Some(map) = out.as_object_mut() else {
+            break;
+        };
+        if let Some(arr) = map.get_mut("moments").and_then(Value::as_array_mut)
+            && !arr.is_empty()
+        {
+            arr.pop();
+            continue;
         }
-        compact.insert("moments".to_owned(), Value::Array(out_moments));
+        if let Some(arr) = map.get_mut("people").and_then(Value::as_array_mut)
+            && !arr.is_empty()
+        {
+            arr.pop();
+            continue;
+        }
+        if let Some(arr) = map.get_mut("locations").and_then(Value::as_array_mut)
+            && !arr.is_empty()
+        {
+            arr.pop();
+            continue;
+        }
+        if map.remove("summary").is_some() {
+            continue;
+        }
+        if map.remove("title").is_some() {
+            continue;
+        }
+        break;
     }
-    (Value::Object(compact), true)
+    (out, true)
 }
 
 struct Filter<'a> {
@@ -390,6 +493,60 @@ pub(crate) fn is_exclusive_search(
         })
 }
 
+#[cfg(test)]
+mod bounded_tests {
+    use super::*;
+
+    #[test]
+    fn bounded_record_strips_padded_unknown_keys_in_people_locations_and_moments() {
+        let pad = "p".repeat(1_000_000);
+        let control_summary = "\u{0001}".repeat(1500);
+        let moments: Vec<Value> = (0..60)
+            .map(|i| {
+                json!({
+                    "id": format!("m{i}"),
+                    "startedAt": "2026-11-20T12:00:00Z",
+                    "summary": control_summary,
+                    "pad": "z".repeat(4000),
+                })
+            })
+            .collect();
+        let record = json!({
+            "$type": "app.solstone.memory.experience",
+            "startedAt": "2026-11-20T12:00:00Z",
+            "createdAt": "2026-11-21T12:00:00Z",
+            "title": "Mountain hike",
+            "people": [
+                {"name": "Alex", "role": "friend", "pad": pad},
+                {"name": "Sam", "extra": "x".repeat(500_000)}
+            ],
+            "locations": [
+                {"$type": "app.solstone.memory.defs#placeName", "name": "Trailhead", "pad": "y".repeat(1_000_000)},
+                {"$type": "example.unknown#place", "blob": "q".repeat(1_000_000)}
+            ],
+            "moments": moments,
+            "unknownTop": "w".repeat(1_000_000),
+        });
+
+        let (bounded, truncated) = bounded_record(record);
+        assert!(truncated);
+        let encoded = serde_json::to_vec(&bounded).unwrap();
+        assert!(
+            encoded.len() <= MAX_FETCH_RECORD_BYTES,
+            "bounded record was {} bytes (max {})",
+            encoded.len(),
+            MAX_FETCH_RECORD_BYTES
+        );
+        assert_eq!(bounded["title"], "Mountain hike");
+        assert_eq!(bounded["people"][0]["name"], "Alex");
+        assert!(bounded["people"][0].get("pad").is_none());
+        assert_eq!(bounded["locations"][0]["name"], "Trailhead");
+        assert!(bounded["locations"][0].get("pad").is_none());
+        assert!(bounded["locations"][1].get("blob").is_none());
+        assert!(bounded.get("unknownTop").is_none());
+    }
+}
+
 #[cfg(all(test, feature = "full-tests"))]
 mod tests {
     use super::*;
@@ -571,5 +728,71 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn fetch_bounds_padded_people_and_locations_within_max_fetch_record_bytes() {
+        let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let journal = temp.path();
+        let connection = "bearer:shared-padded-test";
+        let record = json!({
+            "$type": "app.solstone.memory.experience",
+            "startedAt": "2026-11-20T12:00:00Z",
+            "createdAt": "2026-11-21T12:00:00Z",
+            "title": "padded walk",
+            "people": [{"name": "Alex", "pad": "x".repeat(400_000)}],
+            "locations": [{"$type": "app.solstone.memory.defs#placeName", "name": "Park", "pad": "y".repeat(400_000)}]
+        });
+        let item = ReceivedExperience {
+            author: Author {
+                did: "did:plc:sender".into(),
+                handle: "sender.test".into(),
+                name: None,
+            },
+            space: "at:space/did:plc:authority/app.solstone.memory.shared/3n2wamhgx6k2n".into(),
+            link_id: "link1".into(),
+            cid: received::experience_cid(&record).unwrap(),
+            rkey: "3n2wamhgx6k2q".into(),
+            hidden: false,
+            record,
+        };
+        received::store_verified(journal, &item).unwrap();
+        std::fs::write(
+            journal.join("social/links.json"),
+            serde_json::to_vec(&json!([{"id": "link1", "space": item.space, "name": "Crew", "pending": false, "suspended_writers": []}])).unwrap(),
+        )
+        .unwrap();
+        let permissions = PermissionStore::open(journal);
+        permissions
+            .set_permission(
+                connection,
+                ReadPermission {
+                    categories: vec!["shared".into()],
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+        let results = run_mcp_probe(
+            journal,
+            connection,
+            "search",
+            &json!({"kind": "shared", "query": "padded"}),
+        )
+        .unwrap();
+        let reference = results["results"][0]["reference"].as_str().unwrap();
+        let fetched = run_mcp_probe(
+            journal,
+            connection,
+            "fetch",
+            &json!({"reference": reference}),
+        )
+        .unwrap();
+        assert_eq!(fetched["truncated"], true);
+        let record_bytes = serde_json::to_vec(&fetched["record"]).unwrap();
+        assert!(record_bytes.len() <= MAX_FETCH_RECORD_BYTES);
+        assert_eq!(fetched["record"]["people"][0]["name"], "Alex");
+        assert!(fetched["record"]["people"][0].get("pad").is_none());
+        assert_eq!(fetched["record"]["locations"][0]["name"], "Park");
+        assert!(fetched["record"]["locations"][0].get("pad").is_none());
     }
 }

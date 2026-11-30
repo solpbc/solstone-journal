@@ -47,12 +47,19 @@ pub(crate) fn record_cid(b: &[u8]) -> String {
         cid::multihash::Multihash::<64>::wrap(0x12, &Sha256::digest(b)).expect("32-byte digest");
     cid::Cid::new_v1(0x71, hash).to_string()
 }
-pub(crate) fn check_value(cid: &str, v: &Value) -> Result<(), SpaceError> {
+pub(crate) fn value_cid(v: &Value) -> Result<String, SpaceError> {
     if !v.is_object() {
         return Err(BAD);
     }
     let bytes = serde_ipld_dagcbor::to_vec(&cbor(v)?).map_err(|_| BAD)?;
-    if bytes.len() > 1024 * 1024 || record_cid(&bytes) != cid {
+    if bytes.len() > 1024 * 1024 {
+        return Err(BAD);
+    }
+    Ok(record_cid(&bytes))
+}
+
+pub(crate) fn check_value(cid: &str, v: &Value) -> Result<(), SpaceError> {
+    if value_cid(v)? != cid {
         return Err(BAD);
     }
     Ok(())

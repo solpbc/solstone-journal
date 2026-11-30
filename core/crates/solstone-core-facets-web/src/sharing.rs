@@ -230,6 +230,8 @@ struct Handles {
 struct Selection {
     tier: String,
     mask: Mask,
+    #[serde(default)]
+    reviewed_revision: Option<u64>,
 }
 #[derive(Deserialize)]
 struct Facet {
@@ -348,7 +350,23 @@ async fn put_share(
     Query(q): Query<Facet>,
     Json(choice): Json<Selection>,
 ) -> Response {
-    run(move||Ok(json!({"share":shares::put(&root,Address{facet:q.facet,anchor_day,exp_id},&id,&choice.tier,choice.mask)?}))).await
+    run(move || {
+        Ok(json!({
+            "share": shares::put(
+                &root,
+                Address {
+                    facet: q.facet,
+                    anchor_day,
+                    exp_id,
+                },
+                &id,
+                &choice.tier,
+                choice.mask,
+                choice.reviewed_revision,
+            )?
+        }))
+    })
+    .await
 }
 async fn delete_share(
     State(root): State<PathBuf>,
@@ -771,5 +789,177 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         let value: serde_json::Value = serde_json::from_slice(&body).expect("cancel JSON");
         assert_eq!(value["ok"], true);
+    }
+
+    #[tokio::test]
+    async fn shares_route_exposes_pending_review_contract_and_rejects_future_reviewed_revision() {
+        use solstone_core_facets::{
+            ActivityRef, ComposedExperienceUpdate, ExperienceMoment, append_activity_record,
+            apply_composed_experience, create_facet, upsert_detected_experience,
+        };
+
+        let (dir, router) = app();
+        let root = dir.path();
+        create_facet(
+            root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+        )
+        .unwrap();
+        for (id, title, seg) in [
+            ("act_one", "Coffee", "090000_1800"),
+            ("act_two", "Errand", "110000_1800"),
+        ] {
+            let mut row = serde_json::Map::new();
+            row.insert("id".into(), json!(id));
+            row.insert("stream".into(), json!("watch"));
+            row.insert("activity".into(), json!("social"));
+            row.insert("title".into(), json!(title));
+            row.insert("description".into(), json!(""));
+            row.insert("segments".into(), json!([seg]));
+            let _ = append_activity_record(root, "personal", "20261120", row).unwrap();
+            std::fs::create_dir_all(root.join("chronicle/20261120/watch").join(seg)).unwrap();
+        }
+        let a1 = ActivityRef {
+            day: "20261120".into(),
+            stream: "watch".into(),
+            id: "act_one".into(),
+            facet: None,
+        };
+        let a2 = ActivityRef {
+            day: "20261120".into(),
+            stream: "watch".into(),
+            id: "act_two".into(),
+            facet: None,
+        };
+        let exp = upsert_detected_experience(
+            root,
+            "personal",
+            "20261120",
+            None,
+            "Coffee",
+            None,
+            vec![a1.clone()],
+            "2026-11-20T09:00:00",
+            "2026-11-20T09:30:00",
+            "2026-11-20T10:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
+
+        std::fs::create_dir_all(root.join("social/sent")).unwrap();
+        std::fs::write(
+            root.join("social/links.json"),
+            serde_json::to_vec(&json!([{
+                "id": "link-1",
+                "account": "did:plc:owner",
+                "space": "at:space/did:plc:owner/app.solstone.memory.shared/3n2wamhgx6k2a",
+                "kind": "person",
+                "name": "alice.test",
+                "handle": "alice.test",
+                "role": "authority",
+                "members": [],
+                "invited_at": null,
+                "pending": false
+            }]))
+            .unwrap(),
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("social/sent/experience-shares.json"),
+            serde_json::to_vec(&json!([{
+                "address": {"facet": "personal", "anchor_day": "20261120", "exp_id": exp.id},
+                "link_id": "link-1",
+                "rkey": "3n2wamhgx6k2o",
+                "tier": "full",
+                "mask": {},
+                "approved": {"activities": [], "segments": {}},
+                "created_at": "2026-11-20T10:00:00Z",
+                "updated_at": "2026-11-20T10:00:00Z",
+                "state": "up_to_date",
+                "digest": "abc",
+                "remove": false,
+                "reviewed_revision": 0
+            }]))
+            .unwrap(),
+        )
+        .unwrap();
+
+        // Detection adds a2 and detection-triggered recompose adds m2.
+        upsert_detected_experience(
+            root,
+            "personal",
+            "20261120",
+            Some(&exp.id),
+            "Coffee",
+            None,
+            vec![a1.clone(), a2.clone()],
+            "2026-11-20T09:00:00",
+            "2026-11-20T11:30:00",
+            "2026-11-20T12:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
+        apply_composed_experience(
+            root,
+            "personal",
+            "20261120",
+            &exp.id,
+            ComposedExperienceUpdate {
+                title: "Coffee and Errand".into(),
+                summary: "Went for coffee and ran an errand.".into(),
+                locations: vec![],
+                entity_refs: vec![],
+                moments: vec![ExperienceMoment {
+                    id: "m2".into(),
+                    started_at: "2026-11-20T11:00:00".into(),
+                    ended_at: "2026-11-20T11:30:00".into(),
+                    summary: "Ran an errand.".into(),
+                    activity_refs: vec![a2.clone()],
+                    segment_refs: vec![],
+                    media_refs: vec![],
+                }],
+                started_at: None,
+                ended_at: None,
+            },
+            "2026-11-20T12:01:00Z",
+        )
+        .unwrap();
+
+        let (status, _, body) = call(
+            &router,
+            "GET",
+            &format!("{API}/experience/20261120/{}/shares?facet=personal", exp.id),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let parsed: Value = serde_json::from_slice(&body).unwrap();
+        let share = &parsed["shares"][0];
+        assert_eq!(share["link_id"], "link-1");
+        assert_eq!(share["revision"], 2);
+        assert_eq!(share["pending"]["since_revision"], 0);
+        assert_eq!(share["pending"]["activities"][0]["ref"]["id"], "act_two");
+        assert_eq!(share["pending"]["activities"][0]["title"], "Errand");
+        assert_eq!(share["pending"]["moments"][0]["id"], "m2");
+        assert_eq!(share["pending"]["moments"][0]["summary"], "Ran an errand.");
+
+        // A future reviewed_revision beyond the current experience revision is rejected with 409.
+        let future_put = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(format!(
+                        "{API}/experience/20261120/{}/shares/link-1?facet=personal",
+                        exp.id
+                    ))
+                    .header("x-solstone-actor", "owner")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        r#"{"tier":"full","mask":{},"reviewed_revision":999}"#,
+                    ))
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        assert_eq!(future_put.status(), StatusCode::CONFLICT);
     }
 }

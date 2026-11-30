@@ -4,7 +4,7 @@
 //! Stored Experience records, lightweight internal references, owner-hold
 //! predicates, share-detail policy projection types, and search chunk rendering.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -126,6 +126,104 @@ pub struct ExperienceMoment {
     pub media_refs: Vec<String>,
 }
 
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+fn is_zero(value: &u64) -> bool {
+    *value == 0
+}
+
+/// Snapshot of an Experience's shareable fields immediately before a
+/// journal-initiated addition or detection-triggered recompose, so any share
+/// that has not reviewed that revision keeps serving the prior words and items.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExperienceWordsSnapshot {
+    pub started_at: String,
+    pub ended_at: String,
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub summary: String,
+    #[serde(default)]
+    pub locations: Vec<String>,
+    #[serde(default)]
+    pub activities: Vec<ActivityRef>,
+    #[serde(default)]
+    pub entity_refs: Vec<String>,
+    #[serde(default)]
+    pub moments: Vec<ExperienceMoment>,
+}
+
+impl ExperienceWordsSnapshot {
+    /// Capture the current shareable fields of `record`.
+    #[must_use]
+    pub fn from_record(record: &ExperienceRecord) -> Self {
+        Self {
+            started_at: record.started_at.clone(),
+            ended_at: record.ended_at.clone(),
+            title: record.title.clone(),
+            summary: record.summary.clone(),
+            locations: record.locations.clone(),
+            activities: record.activities.clone(),
+            entity_refs: record.entity_refs.clone(),
+            moments: record.moments.clone(),
+        }
+    }
+}
+
+/// One journal-initiated addition (detection fold-in or its follow-up recompose)
+/// stamped with the monotonic Experience revision that introduced it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JournalAddition {
+    pub revision: u64,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub timestamp: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub activities: Vec<ActivityRef>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub moment_ids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub media_refs: Vec<String>,
+    /// True when this revision also rewrote derived prose, metadata, or span.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub rewrote_words: bool,
+    /// Experience state immediately before this revision ran. Scrubbed on
+    /// permanent trash erase alongside `edits[].before`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prior: Option<ExperienceWordsSnapshot>,
+}
+
+/// Last Experience revision at which the owner directly edited each field, so
+/// owner edits still flow live while unreviewed journal additions wait.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OwnerEditRevisions {
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub title: u64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub summary: u64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub locations: u64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub activities: u64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub moments: u64,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub moment_ids: BTreeMap<String, u64>,
+}
+
+impl OwnerEditRevisions {
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.title == 0
+            && self.summary == 0
+            && self.locations == 0
+            && self.activities == 0
+            && self.moments == 0
+            && self.moment_ids.is_empty()
+    }
+}
+
 /// Stored facet-scoped Experience record (`facets/<facet>/experiences/<YYYYMMDD>.jsonl`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExperienceRecord {
@@ -184,6 +282,22 @@ pub struct ExperienceRecord {
     /// RFC-3339 UTC timestamp of the most recent update.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
+    /// Monotonic local revision incremented on updates, used to hold unreviewed
+    /// journal-made additions per share until the owner reviews them.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub revision: u64,
+    /// Journal-initiated additions (detection fold-ins and their follow-up
+    /// recompositions) with their revision and pre-addition snapshot.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub journal_additions: Vec<JournalAddition>,
+    /// True after detection folds activities into an existing Experience until
+    /// the follow-up `experience_compose` runs, marking that recompose as
+    /// detection-driven so its rewritten words also wait for review.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub detect_recompose_pending: bool,
+    /// Last revision at which the owner directly edited each field.
+    #[serde(default, skip_serializing_if = "OwnerEditRevisions::is_empty")]
+    pub owner_edit_revisions: OwnerEditRevisions,
 }
 
 /// Pure share-time detail projection policy, decoupled from local Experience storage.

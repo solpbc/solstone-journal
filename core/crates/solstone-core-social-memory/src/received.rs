@@ -22,8 +22,11 @@ use solstone_core_oauth::atproto_client::{is_atproto_did, normalize_handle};
 const ROOT: &str = "social/received";
 // A 1 MiB DAG-CBOR record can expand sixfold when JSON escapes control
 // characters. The remaining bytes cover verified attribution and link data.
-const MAX_DOCUMENT: usize = 6 * 1024 * 1024 + 16 * 1024;
-const MAX_SCAN_BYTES: usize = 64 * 1024 * 1024;
+pub(crate) const MAX_DOCUMENT: usize = 6 * 1024 * 1024 + 16 * 1024;
+// Per-writer and per-space scan/materialization ceilings isolate any single
+// oversized peer or space so sibling writers and spaces always remain readable.
+pub(crate) const MAX_WRITER_SCAN_BYTES: usize = 8 * 1024 * 1024;
+pub(crate) const MAX_SPACE_SCAN_BYTES: usize = 32 * 1024 * 1024;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -437,6 +440,11 @@ pub(crate) fn is_valid_experience_record(value: &Value) -> bool {
     })
 }
 
+/// Compute the canonical DAG-CBOR CID for a verified experience JSON value.
+pub fn experience_cid(value: &Value) -> io::Result<String> {
+    crate::record_content::value_cid(value).map_err(|_| invalid())
+}
+
 impl ReceivedExperience {
     pub fn id(&self) -> String {
         format!(
@@ -467,7 +475,12 @@ impl ReceivedExperience {
 fn read(root: &JournalRoot, id: &str) -> io::Result<Option<(ReceivedExperience, usize)>> {
     let Some(observation) =
         solstone_core_journal_io::read_relative_file_bounded(root, &path_for(id)?, MAX_DOCUMENT)
-            .map_err(io::Error::other)?
+            .map_err(|err| match err {
+                solstone_core_journal_io::errors::FlatDirectoryError::SizeLimitExceeded {
+                    ..
+                } => io::Error::new(io::ErrorKind::InvalidData, err),
+                other => io::Error::other(other),
+            })?
     else {
         return Ok(None);
     };
@@ -504,7 +517,12 @@ fn observe(
         solstone_core_journal_io::flat_directory::read_observed_file_bounded(parent, name, limit);
     #[cfg(windows)]
     let prior = solstone_core_journal_io::read_windows_observed_file_bounded(parent, name, limit);
-    let prior = prior.map_err(io::Error::other)?;
+    let prior = prior.map_err(|err| match err {
+        solstone_core_journal_io::errors::FlatDirectoryError::SizeLimitExceeded { .. } => {
+            io::Error::new(io::ErrorKind::InvalidData, err)
+        }
+        other => io::Error::other(other),
+    })?;
     ns.revalidate()?;
     Ok(prior)
 }
@@ -656,23 +674,114 @@ pub fn clear_blobs(journal: &Path, space: &str) -> io::Result<()> {
 /// Remove raw SHA-256 blob files in this space that are not in `keep`.
 pub fn retain_blobs(journal: &Path, space: &str, keep: &BTreeSet<String>) -> io::Result<()> {
     crate::space::space_authority(space).map_err(|_| invalid())?;
+    let dir_rel = blob_directory(space);
     let ns = JournalNamespace::new(Arc::new(
         JournalRoot::open(journal).map_err(io::Error::other)?,
     ));
-    let Some(dir) = ns.directory(&blob_directory(space), false)? else {
+    let Some(dir) = ns.directory(&dir_rel, false)? else {
         return Ok(());
     };
     for name in names_in(&dir, JournalEntryKind::RegularFile, raw_blob_id)? {
         if keep.contains(&name) {
             continue;
         }
-        let name = OsStr::new(&name);
-        // The image lexicon admits at most five million bytes.
+        let file_name = OsStr::new(&name);
+        // The image lexicon admits at most five million bytes. If a corrupt
+        // oversized file exists, still unlink that regular file directly so
+        // link cleanup never gets wedged.
         const MAX_IMAGE: usize = 5_000_000;
-        let prior = observe(&ns, &dir, name, MAX_IMAGE)?;
-        remove_observed(&ns, &dir, name, prior, MAX_IMAGE)?;
+        match observe(&ns, &dir, file_name, MAX_IMAGE) {
+            Ok(prior) => remove_observed(&ns, &dir, file_name, prior, MAX_IMAGE)?,
+            Err(err) if err.kind() == io::ErrorKind::InvalidData => {
+                let rel = format!("{ROOT}/{}/blobs/{name}", digest(space));
+                #[expect(
+                    clippy::disallowed_methods,
+                    reason = "system internal: cached received space blob cleanup when oversized"
+                )]
+                solstone_core_journal_io::remove_file(journal, &rel).map_err(io::Error::other)?;
+            }
+            Err(err) => return Err(err),
+        }
     }
     ns.revalidate()
+}
+
+/// Remove every stored received record file under one space without parsing
+/// stored JSON or enforcing a document-size limit, so leaving or closing a
+/// link always succeeds whatever is stored on disk.
+pub fn clear_space_records(journal: &Path, space: &str) -> io::Result<()> {
+    crate::space::space_authority(space).map_err(|_| invalid())?;
+    let rel = format!("{ROOT}/{}/writers", digest(space));
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "system internal: received peer cache removal on space leave or closure"
+    )]
+    solstone_core_journal_io::remove_dir_all(journal, &rel).map_err(io::Error::other)
+}
+
+/// Prune stored received records inside a single space that belong to `link_id`
+/// and are not in `keep`. Scoped strictly to `space` and tolerant of oversized
+/// or corrupt files so neither sync nor leaving a shared space can wedge.
+#[cfg(feature = "dev-command")]
+pub(crate) fn prune_space_link(
+    journal: &Path,
+    space: &str,
+    link_id: &str,
+    keep: &BTreeSet<String>,
+) -> io::Result<()> {
+    crate::space::space_authority(space).map_err(|_| invalid())?;
+    let root = Arc::new(JournalRoot::open(journal).map_err(io::Error::other)?);
+    let space_hash = digest(space);
+    let writers = Path::new(ROOT).join(&space_hash).join("writers");
+    let writers_list = match names(&root, &writers, JournalEntryKind::Directory, is_hash) {
+        Ok(list) => list,
+        Err(err) if err.kind() == io::ErrorKind::InvalidData => return Ok(()),
+        Err(err) => return Err(err),
+    };
+    for writer in writers_list {
+        let files = match names(
+            &root,
+            &writers.join(&writer),
+            JournalEntryKind::RegularFile,
+            |s| s.strip_suffix(".json").is_some_and(tid),
+        ) {
+            Ok(list) => list,
+            Err(err) if err.kind() == io::ErrorKind::InvalidData => continue,
+            Err(err) => return Err(err),
+        };
+        for file in files {
+            let key = file.strip_suffix(".json").ok_or_else(invalid)?;
+            let id = format!("{space_hash}.{writer}.{key}");
+            if keep.contains(&id) {
+                continue;
+            }
+            let remove = match read(&root, &id) {
+                Ok(Some((item, _))) => item.link_id == link_id,
+                Ok(None) => false,
+                Err(err)
+                    if matches!(
+                        err.kind(),
+                        io::ErrorKind::InvalidData | io::ErrorKind::UnexpectedEof
+                    ) =>
+                {
+                    // When clearing a link (`keep.is_empty()`), drop unreadable
+                    // or oversized files in this space rather than letting them
+                    // survive or abort cleanup.
+                    keep.is_empty()
+                }
+                Err(err) => return Err(err),
+            };
+            if remove {
+                let rel = format!("{ROOT}/{space_hash}/writers/{writer}/{file}");
+                #[expect(
+                    clippy::disallowed_methods,
+                    reason = "system internal: received peer cache pruning on sync or link closure"
+                )]
+                solstone_core_journal_io::remove_file(journal, &rel).map_err(io::Error::other)?;
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Count retained raw SHA-256 blob files in a space and their total byte size.
@@ -722,9 +831,12 @@ fn names_in(
     let entries = solstone_core_journal_io::flat_directory::list_flat_directory(directory, 65536);
     #[cfg(windows)]
     let entries = solstone_core_journal_io::list_windows_flat_directory(directory, 65536);
-    let entries = entries
-        .map_err(io::Error::other)?
-        .ok_or_else(|| io::Error::other("received directory exceeds its size limit"))?;
+    let entries = entries.map_err(io::Error::other)?.ok_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "received directory exceeds its size limit",
+        )
+    })?;
     Ok(entries
         .into_iter()
         .filter(|e| e.kind == kind)
@@ -733,45 +845,101 @@ fn names_in(
         .collect())
 }
 
-/// The UI includes hidden rows so the owner can restore them. Agent callers
-/// must filter hidden on every read, including reads by a retained reference.
-pub fn list(journal: &Path) -> io::Result<Vec<ReceivedExperience>> {
-    let root = Arc::new(JournalRoot::open(journal).map_err(io::Error::other)?);
-    let base = Path::new(ROOT);
-    let mut items = Vec::new();
-    let mut bytes = 0;
-    for space in names(&root, base, JournalEntryKind::Directory, is_hash)? {
-        let writers = base.join(&space).join("writers");
-        for writer in names(&root, &writers, JournalEntryKind::Directory, is_hash)? {
-            for file in names(
-                &root,
-                &writers.join(&writer),
-                JournalEntryKind::RegularFile,
-                |s| s.strip_suffix(".json").is_some_and(tid),
-            )? {
-                let key = file.strip_suffix(".json").ok_or_else(invalid)?;
-                match read(&root, &format!("{space}.{writer}.{key}")) {
-                    Ok(Some((item, size))) => {
-                        bytes += size;
-                        if bytes > MAX_SCAN_BYTES {
-                            return Err(io::Error::other(
-                                "received record scan exceeds its size limit",
-                            ));
-                        }
-                        items.push(item);
+fn scan_space(
+    root: &Arc<JournalRoot>,
+    space: &str,
+    writer_limit: usize,
+    space_limit: usize,
+    items: &mut Vec<ReceivedExperience>,
+) -> io::Result<()> {
+    let writers_dir = Path::new(ROOT).join(space).join("writers");
+    let mut writers = match names(root, &writers_dir, JournalEntryKind::Directory, is_hash) {
+        Ok(list) => list,
+        Err(err) if err.kind() == io::ErrorKind::InvalidData => return Ok(()),
+        Err(err) => return Err(err),
+    };
+    writers.sort();
+    let mut space_bytes = 0usize;
+    for writer in writers {
+        if space_bytes >= space_limit {
+            break;
+        }
+        let mut files = match names(
+            root,
+            &writers_dir.join(&writer),
+            JournalEntryKind::RegularFile,
+            |s| s.strip_suffix(".json").is_some_and(tid),
+        ) {
+            Ok(list) => list,
+            Err(err) if err.kind() == io::ErrorKind::InvalidData => continue,
+            Err(err) => return Err(err),
+        };
+        // Read newest TIDs first so an over-budget writer still yields its most recent valid records.
+        files.sort_by(|a, b| b.cmp(a));
+        let mut writer_bytes = 0usize;
+        for file in files {
+            let key = file.strip_suffix(".json").ok_or_else(invalid)?;
+            match read(root, &format!("{space}.{writer}.{key}")) {
+                Ok(Some((item, size))) => {
+                    if writer_bytes.saturating_add(size) > writer_limit {
+                        break;
                     }
-                    Ok(None) => {}
-                    Err(err)
-                        if matches!(
-                            err.kind(),
-                            io::ErrorKind::InvalidData | io::ErrorKind::UnexpectedEof
-                        ) => {}
-                    Err(err) => return Err(err),
+                    if space_bytes.saturating_add(size) > space_limit {
+                        continue;
+                    }
+                    writer_bytes = writer_bytes.saturating_add(size);
+                    space_bytes = space_bytes.saturating_add(size);
+                    items.push(item);
                 }
+                Ok(None) => {}
+                Err(err)
+                    if matches!(
+                        err.kind(),
+                        io::ErrorKind::InvalidData | io::ErrorKind::UnexpectedEof
+                    ) => {}
+                Err(err) => return Err(err),
             }
         }
     }
+    Ok(())
+}
+
+fn list_with_limits(
+    journal: &Path,
+    writer_limit: usize,
+    space_limit: usize,
+) -> io::Result<Vec<ReceivedExperience>> {
+    let root = Arc::new(JournalRoot::open(journal).map_err(io::Error::other)?);
+    let base = Path::new(ROOT);
+    let mut spaces = names(&root, base, JournalEntryKind::Directory, is_hash)?;
+    spaces.sort();
+    let mut items = Vec::new();
+    for space in spaces {
+        scan_space(&root, &space, writer_limit, space_limit, &mut items)?;
+    }
     Ok(items)
+}
+
+/// List stored received experiences within a single space without touching
+/// sibling space directories.
+pub fn list_space(journal: &Path, space: &str) -> io::Result<Vec<ReceivedExperience>> {
+    crate::space::space_authority(space).map_err(|_| invalid())?;
+    let root = Arc::new(JournalRoot::open(journal).map_err(io::Error::other)?);
+    let mut items = Vec::new();
+    scan_space(
+        &root,
+        &digest(space),
+        MAX_WRITER_SCAN_BYTES,
+        MAX_SPACE_SCAN_BYTES,
+        &mut items,
+    )?;
+    Ok(items)
+}
+
+/// The UI includes hidden rows so the owner can restore them. Agent callers
+/// must filter hidden on every read, including reads by a retained reference.
+pub fn list(journal: &Path) -> io::Result<Vec<ReceivedExperience>> {
+    list_with_limits(journal, MAX_WRITER_SCAN_BYTES, MAX_SPACE_SCAN_BYTES)
 }
 
 #[cfg(test)]
@@ -898,5 +1066,119 @@ mod tests {
         let vis = Visibility::load(journal.path()).unwrap();
         assert!(vis.allows(&item));
         assert_eq!(vis.space_label(&item), Some("Weekend Crew"));
+    }
+
+    #[test]
+    fn oversized_writer_and_space_do_not_block_sibling_writers_or_spaces() {
+        let journal = tempfile::tempdir().unwrap();
+        let space_a = "at:space/did:plc:autha/app.solstone.memory.shared/3n2wamhgx6k2n";
+        let space_b = "at:space/did:plc:authb/app.solstone.memory.shared/3n2wamhgx6k2m";
+
+        let make = |space: &str, did: &str, handle: &str, link_id: &str, rkey: &str, pad: usize| {
+            let record = json!({
+                "$type": crate::EXPERIENCE_COLLECTION,
+                "startedAt": "2026-11-20T12:00:00Z",
+                "createdAt": "2026-11-20T12:00:00Z",
+                "pad": "x".repeat(pad),
+            });
+            let cid = experience_cid(&record).unwrap();
+            ReceivedExperience {
+                author: Author {
+                    did: did.into(),
+                    handle: handle.into(),
+                    name: None,
+                },
+                space: space.into(),
+                link_id: link_id.into(),
+                cid,
+                rkey: rkey.into(),
+                hidden: false,
+                record,
+            }
+        };
+
+        // Flood writer 1 in space A with three padded records.
+        for rkey in ["3n2wamhgx6k2a", "3n2wamhgx6k2b", "3n2wamhgx6k2c"] {
+            let item = make(
+                space_a,
+                "did:plc:flooder",
+                "flooder.test",
+                "link-a",
+                rkey,
+                2000,
+            );
+            store_verified(journal.path(), &item).unwrap();
+        }
+        // Good sibling writer in the same space A.
+        let sibling_writer = make(
+            space_a,
+            "did:plc:goodpeer",
+            "good.test",
+            "link-a",
+            "3n2wamhgx6k2d",
+            10,
+        );
+        store_verified(journal.path(), &sibling_writer).unwrap();
+        // Good writer in sibling space B.
+        let sibling_space = make(
+            space_b,
+            "did:plc:otherpeer",
+            "other.test",
+            "link-b",
+            "3n2wamhgx6k2e",
+            10,
+        );
+        store_verified(journal.path(), &sibling_space).unwrap();
+
+        // Also write a raw file exceeding MAX_DOCUMENT inside space A to prove scan skips it.
+        let huge_path = journal
+            .path()
+            .join(ROOT)
+            .join(digest(space_a))
+            .join("writers")
+            .join(digest("did:plc:flooder"))
+            .join("3n2wamhgx6k2z.json");
+        std::fs::write(&huge_path, vec![b'a'; MAX_DOCUMENT + 128]).unwrap();
+
+        // With tight per-writer and per-space limits, the flooding writer is capped without
+        // failing, the sibling writer in space A is still read, and space B is still read.
+        let items = list_with_limits(journal.path(), 3000, 6000).unwrap();
+        let ids: BTreeSet<String> = items.iter().map(ReceivedExperience::id).collect();
+        assert!(ids.contains(&sibling_writer.id()));
+        assert!(ids.contains(&sibling_space.id()));
+        // Only the newest valid record from the flooding writer fit under the 3000-byte writer cap.
+        assert_eq!(
+            items
+                .iter()
+                .filter(|i| i.author.did == "did:plc:flooder")
+                .count(),
+            1
+        );
+
+        // Even when space A's space budget is exhausted, space B is completely unaffected.
+        let space_b_only = list_with_limits(journal.path(), 2500, 2500).unwrap();
+        assert!(space_b_only.iter().any(|i| i.id() == sibling_space.id()));
+
+        // list_space reads only space B and ignores space A entirely.
+        let b_items = list_space(journal.path(), space_b).unwrap();
+        assert_eq!(b_items.len(), 1);
+        assert_eq!(b_items[0].id(), sibling_space.id());
+
+        // Clearing space A succeeds even with the >MAX_DOCUMENT file and >5 MB blob present,
+        // and leaves space B completely intact.
+        let blob_hash =
+            cid::multihash::Multihash::<64>::wrap(0x12, &Sha256::digest(b"big")).unwrap();
+        let big_cid = cid::Cid::new_v1(0x55, blob_hash).to_string();
+        let big_blob = journal.path().join(blob_path(space_a, &big_cid).unwrap());
+        std::fs::create_dir_all(big_blob.parent().unwrap()).unwrap();
+        std::fs::write(&big_blob, vec![0u8; 5_000_001]).unwrap();
+
+        clear_space_records(journal.path(), space_a).unwrap();
+        clear_blobs(journal.path(), space_a).unwrap();
+        assert!(!huge_path.exists());
+        assert!(!big_blob.exists());
+        let after = list(journal.path()).unwrap();
+        assert_eq!(after.len(), 1);
+        assert_eq!(after[0].id(), sibling_space.id());
     }
 }

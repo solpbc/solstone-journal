@@ -48,8 +48,9 @@ pub use solstone_core_entity::facet_links;
 pub use solstone_core_entity::hidden_names;
 pub use solstone_core_entity::{EntityIdentityMap, read_identity_map};
 pub use solstone_core_format::content::experiences::{
-    ActivityRef, ExperienceMoment, ExperienceRecord, MembershipSource, OwnerHolds,
-    ShareDetailPolicy, experience_field_held, experience_moment_held, is_hidden_experience,
+    ActivityRef, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot, JournalAddition,
+    MembershipSource, OwnerEditRevisions, OwnerHolds, ShareDetailPolicy, experience_field_held,
+    experience_moment_held, is_hidden_experience,
 };
 pub use solstone_core_journal_io::AppendError;
 pub use speculative_facets::{
