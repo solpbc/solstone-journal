@@ -58,8 +58,9 @@ each one with `--admit-closure-addition NAME@VERSION` after reviewing its
 licence, and the closure must grow by exactly the named packages and nothing
 else. A named package still has to be a checksummed registry addition with a
 wholly permissive licence expression, or a flat disjunction (`A OR B`, no
-parentheses or WITH) with one alternative made only of permissive
-identifiers: the named review elects that alternative, and the refresh report
+parentheses, and no WITH except an alternative that is exactly `id WITH
+LLVM-exception`, which is never itself elected) with one alternative made
+only of permissive identifiers: the named review elects that alternative, and the refresh report
 records it under `licence_elections`. It is vendored into the archive like an
 addition outside the closure, recorded as a notice population row, and its
 licence texts are added to the NOTICES file and indexed by byte range. The texts
@@ -122,8 +123,10 @@ vendored member is copied unchanged. The declared permissive expression,
 licence/notice files and indexed notice texts must all remain identical,
 and rendering the NOTICES must reproduce its bytes. No closure promotion or
 removal, git pin move, or other external removal may accompany it.
-An unchanged `WITH LLVM-exception` is admitted only on this upgrade path;
-the additions policy is unchanged. Changed texts or expressions still require
+An unchanged `WITH LLVM-exception` is admitted on this upgrade path. On the
+additions paths it is read only as a non-elected alternative of a flat
+disjunction a named review elects from (`--admit-closure-addition`,
+`--admit-licence-election`). Changed texts or expressions still require
 acquisition and licence review.
 An upgrade that removes notice-bearing source files may name each reviewed
 member with `--admit-removed-notice-source NAME@VERSION:MEMBER`, using the new
@@ -1455,8 +1458,9 @@ def cargo_git_checkout(source: str, revision: str) -> Path:
 
 # Licence identifiers an added, promoted or upgraded registry package may carry.
 # Anything else, including a copyleft or unknown identifier anywhere in the
-# expression, refuses, except the elected flat disjunction of a named in-closure
-# addition (`elected_permissive_alternative`).
+# expression, refuses, except the elected flat disjunction of a named addition
+# (`--admit-closure-addition` or `--admit-licence-election`;
+# `elected_permissive_alternative`).
 PERMISSIVE_LICENSE_IDS = frozenset(
     {
         "0BSD",
@@ -1577,8 +1581,9 @@ def require_permissive_additions(
     exception: a package named in `elect_permissive` (a reviewed
     `--admit-closure-addition` or `--admit-licence-election`) may declare a
     flat disjunction with one wholly permissive alternative, which that named
-    review elects. Unnamed packages,
-    parentheses and WITH keep the wholly-permissive rule."""
+    review elects (an `id WITH LLVM-exception` alternative is well formed there
+    but never elected). Unnamed packages, parentheses and any other WITH keep
+    the wholly-permissive rule."""
     by_id = {(p["name"], p["version"]): p for p in meta["packages"] if p.get("source")}
     found = {}
     for row in added:
