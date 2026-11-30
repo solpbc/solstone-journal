@@ -827,7 +827,7 @@ fn load_settings(journal: &Path) -> Result<OuraSettings, Fault> {
         }
         "journal_config" => Fault::Run("the journal's settings couldn't be read".to_owned()),
         "sign_in_unavailable" => Fault::Run(
-            "the journal couldn't open its Oura sign-in just now: run this again.".to_owned(),
+            "the journal couldn't reach your computer's key store to open its Oura sign-in: run this again.".to_owned(),
         ),
         _ => Fault::Stop(OuraStop::Authorization),
     })
