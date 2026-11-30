@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Atmosphere: how to finish when the browser is on another computer (signin.paste.body).",
+  "context": "Journal window. Sign in with Atmosphere: how to finish when the browser is on another computer (signin.paste.body).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f00e951d2f0d37fa9675a26fa1f5984fb5ed98a8f8f8aeb5d5954ed1cb63f338",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

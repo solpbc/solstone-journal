@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Atmosphere: label of the optional handle or host field (signin.where.label).",
+  "context": "Journal window. Sign in with Atmosphere: label of the optional handle or host field (signin.where.label).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1262beac3e35e10b4a830095358dfa4b63b86394cebc198b89acabfbe2998a11",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

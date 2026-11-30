@@ -1,0 +1,21 @@
+{
+  "description": "Join screen heading when someone's invite to a shared space is opened (join.title); name is who is sharing, a name, handle or account id.",
+  "context": "Journal window. Join screen heading when someone's invite to a shared space is opened (join.title); name is who is sharing, a name, handle or account id.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "de4fea2af93d456e0c10ed7fdd12856cada9c855683f942ab0d3f87eff3532bb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

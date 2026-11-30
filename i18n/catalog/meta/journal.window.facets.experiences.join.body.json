@@ -1,0 +1,21 @@
+{
+  "description": "Join screen: what joining does and doesn't do (join.body).",
+  "context": "Journal window. Join screen: what joining does and doesn't do (join.body).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "263c70c9eaa69fe9b735ba92ab1d7228c0e80f687e9c17e4f06b42492142c708",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Atmosphere: signing in failed with no reason from the journal (signin.failed).",
+  "context": "Journal window. Sign in with Atmosphere: signing in failed with no reason from the journal (signin.failed).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7e1834bb100ff8e7909c71112f5c1237fec770eea9d69ba06f1143aaad554903",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

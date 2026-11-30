@@ -1,0 +1,16 @@
+{
+  "description": "Join from an invite: what was pasted isn't an invite (join.paste.invalid).",
+  "context": "Journal window. Join from an invite: what was pasted isn't an invite (join.paste.invalid).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bc4986dfc31961fb91919ed64a33473f9200a67900200c1bb51d9249b94e8f01",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

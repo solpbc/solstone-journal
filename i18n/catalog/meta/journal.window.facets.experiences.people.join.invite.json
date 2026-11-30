@@ -1,0 +1,16 @@
+{
+  "description": "People and groups tab: button and heading for joining a space from an invite someone sent (people.join.invite).",
+  "context": "Journal window. People and groups tab: button and heading for joining a space from an invite someone sent (people.join.invite).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d94c0b4a734203a7e78a209c7c96d689341950797494ae8074f2d4d4f75ed338",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

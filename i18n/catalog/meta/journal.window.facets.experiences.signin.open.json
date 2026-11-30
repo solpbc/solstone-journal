@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Atmosphere: link that reopens the sign-in page (signin.open).",
+  "context": "Journal window. Sign in with Atmosphere: link that reopens the sign-in page (signin.open).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e3f6e9b905f5bf0dc36b7c6b94aa2362b9b7a1ebd1fa0f17900980baffc51b58",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

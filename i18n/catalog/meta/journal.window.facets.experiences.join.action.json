@@ -1,0 +1,16 @@
+{
+  "description": "Join screen: button that joins the space (join.action).",
+  "context": "Journal window. Join screen: button that joins the space (join.action).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "da69c69bb0f86fa2f24834cc09cedc041332101d16068c196d998e2f5c70ac78",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

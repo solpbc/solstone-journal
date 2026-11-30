@@ -1,0 +1,16 @@
+{
+  "description": "Join screen: what joining does and doesn't do, when the sharer's name isn't known yet (join.body.someone).",
+  "context": "Journal window. Join screen: what joining does and doesn't do, when the sharer's name isn't known yet (join.body.someone).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a319aeb439ade0ed5b604858bd5eac7b873d6fa3ec1d8695acb14ca34abd39f2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

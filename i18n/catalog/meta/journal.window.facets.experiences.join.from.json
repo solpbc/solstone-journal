@@ -1,0 +1,21 @@
+{
+  "description": "Join screen: whose account the invite came from; account is a handle or an account id (join.from).",
+  "context": "Journal window. Join screen: whose account the invite came from; account is a handle or an account id (join.from).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f1af971659e41e07a92e66c0ae90898f0d9a4aed27f40a978fb03fdd047e39dc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

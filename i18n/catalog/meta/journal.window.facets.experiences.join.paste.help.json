@@ -1,0 +1,28 @@
+{
+  "description": "Join from an invite: help under the field (join.paste.help).",
+  "context": "Journal window. Join from an invite: help under the field (join.paste.help).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3cc5b8de6afc90ae1fb3401b34fe6d1f31890c37d3457fcce32350bc51f6929f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "invite_prefix",
+      "kind": "url",
+      "value": "https://solstone.app/join"
+    },
+    {
+      "name": "space_prefix",
+      "kind": "url",
+      "value": "at:space/"
+    }
+  ]
+}

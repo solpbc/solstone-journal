@@ -1,0 +1,16 @@
+{
+  "description": "Join screen when signed out (join.signin).",
+  "context": "Journal window. Join screen when signed out (join.signin).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "882f0e61ced2106ce3dabd20925d35e7ff4abbf2e11c4a3774b13e1a322b0bb3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

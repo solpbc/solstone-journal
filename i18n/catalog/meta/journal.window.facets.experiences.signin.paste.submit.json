@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Atmosphere: button that finishes with the pasted address (signin.paste.submit).",
+  "context": "Journal window. Sign in with Atmosphere: button that finishes with the pasted address (signin.paste.submit).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0f12713567faf77bcb4552f02ab8109c0633161fb39492f7970e026df6a22c53",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

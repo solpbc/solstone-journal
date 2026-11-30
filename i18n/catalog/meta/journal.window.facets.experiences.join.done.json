@@ -1,0 +1,21 @@
+{
+  "description": "Join screen after joining (join.done).",
+  "context": "Journal window. Join screen after joining (join.done).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ab6735fddcc315fa5dd0bd2cc27707d90c0b53c889eb0d8bb1a4a90695bbbb52",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

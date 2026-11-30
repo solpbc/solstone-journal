@@ -1,0 +1,16 @@
+{
+  "description": "Join screen after joining: button that opens the shared with you tab (join.open).",
+  "context": "Journal window. Join screen after joining: button that opens the shared with you tab (join.open).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "93a3d1f88b333e51a380c449855f577a4038cf16caf91c029471f2222b271f9b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Join screen heading when the journal doesn't know the sharer's name yet (join.title.someone).",
+  "context": "Journal window. Join screen heading when the journal doesn't know the sharer's name yet (join.title.someone).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8b256b194a3213e9c95a15827dde14e1458e08ed81569bd5783bbd82b36aa36b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

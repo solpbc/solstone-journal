@@ -16,6 +16,14 @@
   const ACTOR_HEADER = 'x-solstone-actor';
   const ACTOR_OWNER = 'owner';
   const TIERS = ['overview', 'moments', 'full'];
+  const SIGNIN_POLL_MS = 1200;
+  const SIGNIN_BROKER_PREFERENCES = Object.freeze([
+    Object.freeze({ mode: 'loopback', host: '127.0.0.1', path: '/callback', port: 0 }),
+    Object.freeze({ mode: 'custom_scheme', uri: 'app.solstone:/callback' }),
+  ]);
+  // A join waiting on sign-in survives a reload of this tab, and nothing else.
+  const JOIN_PENDING_KEY = 'solstone.experiences.join';
+  const SPACE_REF = /^at:space\/(did:[a-z0-9]+:[A-Za-z0-9._:%-]+)\/app\.solstone\.memory\.shared\/([A-Za-z0-9._~:-]{1,512})$/;
 
   let app = null;
   let root = null;
@@ -36,8 +44,14 @@
     sheet: null,
     confirm: null,
     toast: null,
-    signinStarted: false,
+    join: null, // { ref, did, phase: 'ask' | 'joining' | 'done', error, link }
+    signin: null,
   };
+
+  function idleSignin(handle) {
+    return { phase: 'idle', handle: handle || '', paste: '', pasteOpen: false, error: null, attemptId: null, authorizeUrl: null, pasteResolver: null, controller: null };
+  }
+  S.signin = idleSignin();
 
   // ── helpers ────────────────────────────────────────────────────────────
 
@@ -273,7 +287,7 @@
       + `<span class="exp-share-muted">${app.esc(meta.join(' · '))}</span>`
       + `<span class="exp-share-srow-state">${icon(state)}<span>${te(label)}</span></span>`
       + (body ? `<p class="exp-share-srow-body">${app.esc(body)}</p>` : '')
-      + (state === 'signin' ? `<div><button type="button" class="exp-btn exp-btn--sm exp-btn--primary" data-share-signin>${te('people.account.signin')}</button></div>` : '')
+      + (state === 'signin' ? `<div><button type="button" class="exp-btn exp-btn--sm exp-btn--primary exp-share-target" data-share-goto-signin>${te('people.account.signin')}</button></div>` : '')
       + `</div>`
       + `<div class="exp-share-srow-actions">`
       + `<button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-change="${app.esc(share.link_id)}">${te('shared.action.change')}</button>`
@@ -685,7 +699,7 @@
     const status = S.status && S.status.data;
     if (status && status.signed_in === false) {
       return frame(`<div class="exp-share-signin"><h3>${te('sheet.signin.heading')}</h3><p>${te('sheet.signin.body')}</p>`
-        + `<button type="button" class="exp-btn exp-btn--primary" data-share-signin data-share-focus="signin">${te('sheet.signin.action')}</button></div>`);
+        + `${signInPanelHtml('sheet', 'sheet.signin.action')}</div>`);
     }
     const l = sheet.link ? linkById(sheet.link) : null;
     const who = l ? (l.name || l.handle) : null;
@@ -860,6 +874,7 @@
     const scrollTop = scroller ? scroller.scrollTop : 0;
     let html = '';
     if (S.sheet) html += sheetHtml();
+    if (S.join) html += joinHtml();
     if (S.confirm) html += confirmHtml();
     overlay.innerHTML = html;
     overlay.hidden = !html;
@@ -873,7 +888,7 @@
     const keep = focusKey && top && top.querySelector(`[data-share-focus="${CSS.escape(focusKey)}"]`);
     if (keep) keep.focus();
     else if (focusFirst || !top?.contains(document.activeElement)) {
-      (top?.querySelector('[data-share-focus="keep"], [data-share-focus="signin"], [data-share-focus="close"]') || top)?.focus();
+      (top?.querySelector('[data-share-focus="keep"], [data-share-focus="join-go"], [data-share-focus="join-open"], [data-share-focus^="signin-where-"], [data-share-focus^="signin-paste-"], [data-share-focus="close"]') || top)?.focus();
     }
   }
 
@@ -1034,14 +1049,14 @@
   function accountHtml() {
     const st = S.status.data;
     if (!st.signed_in) {
-      return `<section class="exp-share-acct"><h2 class="exp-share-sec-h">${te('people.account')}</h2><p>${te('people.account.none')}</p>`
-        + `<button type="button" class="exp-btn exp-btn--primary" data-share-signin>${te('people.account.signin')}</button></section>`;
+      return `<section class="exp-share-acct" id="exp-share-acct"><h2 class="exp-share-sec-h">${te('people.account')}</h2><p>${te('people.account.none')}</p>`
+        + `${signInPanelHtml('people', 'people.account.signin')}</section>`;
     }
-    return `<section class="exp-share-acct"><h2 class="exp-share-sec-h">${te('people.account')}</h2>`
+    return `<section class="exp-share-acct" id="exp-share-acct"><h2 class="exp-share-sec-h">${te('people.account')}</h2>`
       + `<p><strong>${app.esc(t('people.account.signed', [['handle', st.handle || '']]))}</strong></p>`
       + (st.renew_by ? `<p class="exp-share-muted">${app.esc(t('people.account.renew', [['date', dateOf(st.renew_by)]]))}</p>` : '')
-      + `<div class="exp-share-row-actions"><button type="button" class="exp-btn" data-share-signin>${te('people.account.signin')}</button>`
-      + `<button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-signout>${te('people.account.signout')}</button></div></section>`;
+      + signInPanelHtml('people', 'people.account.signin')
+      + `<div class="exp-share-row-actions"><button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-signout>${te('people.account.signout')}</button></div></section>`;
   }
 
   function linkRowHtml(l) {
@@ -1070,7 +1085,7 @@
       + (people.length ? `<ul class="exp-share-lrows">${people.map(linkRowHtml).join('')}</ul>` : `<p class="exp-share-muted">${te('people.empty.people')}</p>`)
       + `</section><section><div class="exp-share-sec-row"><h2 class="exp-share-sec-h">${te('people.groups')}</h2><button type="button" class="exp-btn exp-btn--sm exp-share-target" data-share-flow="group">${te('people.start.group')}</button></div>`
       + (groups.length ? `<ul class="exp-share-lrows">${groups.map(linkRowHtml).join('')}</ul>` : `<p class="exp-share-muted">${te('people.empty.groups')}</p>`)
-      + `</section>`;
+      + `</section><section><button type="button" class="exp-btn exp-btn--sm exp-share-target" data-share-flow="join">${te('people.join.invite')}</button></section>`;
     const open = Boolean(S.flow || linkById(S.peopleSel));
     return `<div class="exp-share-split${open ? ' exp-share-split--open' : ''}"><div class="exp-share-list">${listHtml}</div><div class="exp-share-detail">${linkDetailHtml()}</div></div>`;
   }
@@ -1155,6 +1170,16 @@
         + (f.returnTo ? `<button type="button" class="exp-btn exp-btn--primary" data-share-return-to-sheet>${app.esc(t('invite.back', [['title', f.returnTo.title || '']]))}</button>` : '')
         + `<button type="button" class="exp-btn" data-share-flow-close>${te('action.done')}</button></div></article>`;
     }
+    if (f.kind === 'join') {
+      return `<article class="exp-share-link"><h2 class="exp-detail-title">${te('people.join.invite')}</h2>`
+        + `<form class="exp-share-form" data-share-join-form novalidate>`
+        + `<label class="exp-label" for="exp-share-join-ref">${te('join.paste.label')}</label>`
+        + `<input id="exp-share-join-ref" class="exp-input" name="ref" autocomplete="off" autocapitalize="none" spellcheck="false" value="${app.esc(f.ref || '')}" aria-describedby="exp-share-join-ref-help${f.error ? ' exp-share-join-ref-error' : ''}"${f.error ? ' aria-invalid="true"' : ''} data-share-focus="join-ref" data-share-join-ref>`
+        + `<p class="exp-share-muted" id="exp-share-join-ref-help">${te('join.paste.help')}</p>`
+        + (f.error ? `<p class="exp-error" id="exp-share-join-ref-error" role="alert">${app.esc(f.error)}</p>` : '')
+        + `<div class="exp-share-row-actions"><button type="submit" class="exp-btn exp-btn--primary">${te('join.paste.open')}</button>`
+        + `<button type="button" class="exp-btn" data-share-flow-close>${te('action.cancel')}</button></div></form></article>`;
+    }
     if (f.kind === 'group') {
       return `<article class="exp-share-link"><h2 class="exp-detail-title">${te('group.title')}</h2>`
         + `<form class="exp-share-form" data-share-group-form>`
@@ -1190,10 +1215,10 @@
   }
 
   function startFlow(kind, returnTo) {
-    S.flow = { kind, handle: '', shareBack: true, name: '', handles: [], error: null, busy: false, returnTo: returnTo || null };
+    S.flow = { kind, handle: '', ref: '', shareBack: true, name: '', handles: [], error: null, busy: false, returnTo: returnTo || null };
     if (S.tab !== 'people') selectTab('people');
     else renderPanel();
-    panel.querySelector(kind === 'group' ? '#exp-share-gname' : '#exp-share-handle')?.focus();
+    panel.querySelector({ group: '#exp-share-gname', join: '#exp-share-join-ref' }[kind] || '#exp-share-handle')?.focus();
   }
 
   async function submitPerson(form) {
@@ -1288,14 +1313,376 @@
     renderPanel();
   }
 
-  async function signIn() {
-    const r = await call('POST', '/signin', {});
-    if (!r.ok || !r.data || !r.data.authorize_url) {
-      showToast(failText(r));
+  // ── sign in with Atmosphere ────────────────────────────────────────────
+
+  function repaintSignin() {
+    renderOverlay();
+    renderPanel();
+  }
+
+  function signInPanelHtml(where, actionKey) {
+    const si = S.signin;
+    const id = `exp-share-signin-${where}`;
+    if (si.phase === 'waiting' || si.phase === 'paste' || si.phase === 'finishing') {
+      const busy = si.phase === 'finishing';
+      // The paste fallback: the way to finish when the sign-in page ran on
+      // another computer. While this computer may still hear back, it waits
+      // behind a disclosure; when pasting is the only way, it is open.
+      const paste = `<form class="exp-share-form" data-share-signin-paste novalidate>`
+        + `<p class="exp-share-muted" id="${id}-paste-help">${te('signin.paste.body')}</p>`
+        + `<label class="exp-label" for="${id}-paste">${te('signin.paste.label')}</label>`
+        + `<input id="${id}-paste" class="exp-input" name="callback" autocomplete="off" autocapitalize="none" spellcheck="false" value="${app.esc(si.paste)}" aria-describedby="${id}-paste-help" data-share-focus="signin-paste-${where}" data-share-signin-paste-input>`
+        + (si.error ? `<p class="exp-error" role="alert">${app.esc(si.error)}</p>` : '')
+        + `<div class="exp-share-row-actions"><button type="submit" class="exp-btn${si.phase === 'paste' ? ' exp-btn--primary' : ''}"${busy ? ' disabled' : ''} data-share-focus="signin-finish-${where}">${te('signin.paste.submit')}</button></div>`
+        + `</form>`;
+      const open = si.phase === 'paste' || si.pasteOpen || Boolean(si.error) || Boolean(si.paste);
+      return `<div class="exp-share-signin-wait" data-share-signin-panel>`
+        + (si.phase === 'paste' ? '' : `<p class="exp-share-note" role="status">${te('signin.waiting')}</p>`)
+        + (si.authorizeUrl ? `<p><a class="exp-inline-link exp-share-target" href="${app.esc(si.authorizeUrl)}" target="_blank" rel="noreferrer">${te('signin.open')}</a></p>` : '')
+        + `<details class="exp-share-disclosure" data-share-signin-more${open ? ' open' : ''}><summary data-share-focus="signin-more-${where}">${te('signin.paste.more')}</summary>${paste}</details>`
+        + `<div class="exp-share-row-actions"><button type="button" class="exp-btn" data-share-signin-cancel data-share-focus="signin-cancel-${where}">${te('action.cancel')}</button></div>`
+        + `</div>`;
+    }
+    return `<form class="exp-share-form" data-share-signin-form novalidate>`
+      + (si.error ? `<p class="exp-error" role="alert">${app.esc(si.error)}</p>` : '')
+      + `<label class="exp-label" for="${id}-where">${te('signin.where.label')}</label>`
+      + `<input id="${id}-where" class="exp-input" name="handle" autocomplete="username" autocapitalize="none" spellcheck="false" value="${app.esc(si.handle)}" aria-describedby="${id}-where-help" data-share-focus="signin-where-${where}" data-share-signin-handle>`
+      + `<p class="exp-share-muted" id="${id}-where-help">${te('signin.where.help')}</p>`
+      + `<div class="exp-share-row-actions"><button type="submit" class="exp-btn exp-btn--primary"${si.phase === 'starting' ? ' disabled' : ''} data-share-focus="signin-go-${where}">${te(actionKey)}</button></div>`
+      + `</form>`;
+  }
+
+  function later(fn, ms) {
+    return app && app.ctx && typeof app.ctx.setTimeout === 'function' ? app.ctx.setTimeout(fn, ms) : window.setTimeout(fn, ms);
+  }
+
+  // Wait for the journal to hear back from the sign-in page.
+  function pollSignin(attemptId, signal) {
+    return new Promise((resolve) => {
+      let misses = 0;
+      const tick = async () => {
+        if (!app || signal.aborted) {
+          resolve({ cancelled: true });
+          return;
+        }
+        const r = await call('GET', `/signin/status/${encodeURIComponent(attemptId)}`);
+        if (signal.aborted) {
+          resolve({ cancelled: true });
+          return;
+        }
+        if (r.ok && r.data) {
+          misses = 0;
+          if (r.data.state === 'signed_in') {
+            resolve({ ok: true, status: r.data.status || null });
+            return;
+          }
+          if (r.data.state === 'failed' || r.data.state === 'expired') {
+            resolve({ ok: false, error: serverSentence(r) });
+            return;
+          }
+        } else if (r.status === 0 && (misses += 1) < 5) {
+          // A brief blip: keep waiting.
+        } else {
+          resolve({ ok: false, error: serverSentence(r) });
+          return;
+        }
+        later(tick, SIGNIN_POLL_MS);
+      };
+      tick();
+    });
+  }
+
+  async function signedIn(status) {
+    S.signin = idleSignin(S.signin.handle);
+    S.shares.clear();
+    if (status && typeof status === 'object' && 'signed_in' in status) S.status = { data: status };
+    else await loadStatus(true);
+    repaintSignin();
+    if (app && app.detail()) app.renderDetail();
+  }
+
+  async function startSignin() {
+    const prev = S.signin;
+    if (prev.phase !== 'idle') return;
+    const controller = new AbortController();
+    const si = Object.assign(idleSignin(prev.handle), { phase: 'starting', controller });
+    S.signin = si;
+    repaintSignin();
+    const handle = si.handle.trim();
+    const live = () => S.signin === si && !controller.signal.aborted;
+    const start = async ({ redirectUri } = {}) => {
+      const body = {};
+      if (handle) body.handle = handle;
+      if (redirectUri) body.broker_redirect_uri = redirectUri;
+      const r = await call('POST', '/signin', body);
+      if (!r.ok || !r.data || !r.data.attempt_id || !r.data.authorize_url) {
+        si.error = failText(r, t('signin.failed'));
+        return { available: false, reason: 'start_failed' };
+      }
+      si.error = null;
+      si.attemptId = r.data.attempt_id;
+      si.authorizeUrl = r.data.authorize_url;
+      return {
+        available: true,
+        attemptId: r.data.attempt_id,
+        authorizeUrl: r.data.authorize_url,
+        expectedState: r.data.expected_state || '',
+        redirectUri: r.data.redirect_uri || '',
+      };
+    };
+    const finish = async ({ attemptId, callbackUrl }) => {
+      if (live()) {
+        si.phase = 'finishing';
+        si.error = null;
+        repaintSignin();
+      }
+      const r = await call('POST', '/signin/finish', { attempt_id: attemptId || si.attemptId, callback_url: callbackUrl });
+      return r.ok && r.data && r.data.status ? { ok: true, status: r.data.status } : { ok: false, error: serverSentence(r) };
+    };
+    let result = null;
+    try {
+      const broker = window.solstoneOAuthBroker;
+      if (broker && typeof broker.run === 'function') {
+        const out = await broker.run({
+          preferences: SIGNIN_BROKER_PREFERENCES,
+          signal: controller.signal,
+          allowDeviceCode: false,
+          start,
+          finish,
+          waitForCompletion: async ({ attemptId }) => {
+            if (live()) {
+              si.phase = 'waiting';
+              repaintSignin();
+            }
+            return pollSignin(attemptId || si.attemptId, controller.signal);
+          },
+          onPasteFallback: ({ attemptId, authorizeUrl }) => new Promise((resolve) => {
+            si.attemptId = attemptId || si.attemptId;
+            si.authorizeUrl = authorizeUrl || si.authorizeUrl;
+            si.pasteResolver = resolve;
+            si.phase = 'paste';
+            repaintSignin();
+          }),
+        });
+        if (out && out.ok) result = out.result || null;
+        else if (out && out.outcome === 'cancelled') result = { cancelled: true };
+      } else {
+        // No broker on this page: open the sign-in page and wait, with the
+        // paste fallback beside it.
+        const started = await start();
+        if (started.available) {
+          try { window.open(started.authorizeUrl, '_blank', 'noopener,noreferrer'); } catch (_) {}
+          si.phase = 'waiting';
+          repaintSignin();
+          result = await pollSignin(started.attemptId, controller.signal);
+        }
+      }
+    } catch (_) {
+      result = null;
+    }
+    if (!live()) return;
+    if (result && result.ok && result.status) {
+      await signedIn(result.status);
       return;
     }
-    S.signinStarted = true;
-    window.open(r.data.authorize_url, '_blank', 'noopener');
+    if (result && result.cancelled) {
+      S.signin = idleSignin(si.handle);
+      repaintSignin();
+      return;
+    }
+    S.signin = Object.assign(idleSignin(si.handle), { error: (result && result.error) || si.error || t('signin.failed') });
+    repaintSignin();
+  }
+
+  async function submitSigninPaste() {
+    const si = S.signin;
+    const url = String(si.paste || '').trim();
+    if (!url || !si.attemptId || si.phase === 'finishing') return;
+    if (typeof si.pasteResolver === 'function') {
+      const resolve = si.pasteResolver;
+      si.pasteResolver = null;
+      resolve({ callbackUrl: url });
+      return;
+    }
+    // Still waiting on this computer: finish by hand from the address.
+    si.phase = 'finishing';
+    si.error = null;
+    repaintSignin();
+    const r = await call('POST', '/signin/finish', { attempt_id: si.attemptId, callback_url: url });
+    if (S.signin !== si) return;
+    if (r.ok && r.data && r.data.status) {
+      const controller = si.controller;
+      S.signin = idleSignin(si.handle);
+      controller?.abort();
+      await signedIn(r.data.status);
+      return;
+    }
+    si.phase = 'waiting';
+    si.error = failText(r, t('signin.failed'));
+    repaintSignin();
+  }
+
+  function cancelSignin() {
+    const si = S.signin;
+    if (si.phase === 'idle') return;
+    const resolve = si.pasteResolver;
+    si.pasteResolver = null;
+    S.signin = idleSignin(si.handle);
+    if (typeof resolve === 'function') resolve({ outcome: 'cancelled' });
+    const broker = window.solstoneOAuthBroker;
+    if (broker && typeof broker.cancelActive === 'function') Promise.resolve(broker.cancelActive()).catch(() => {});
+    si.controller?.abort();
+    if (si.attemptId) call('POST', '/signin/cancel', { attempt_id: si.attemptId });
+    repaintSignin();
+  }
+
+  // ── joining someone's space ────────────────────────────────────────────
+
+  // An invite as pasted or handed over: the solstone.app link, the app's
+  // own link, or the space's address itself. Only a well-formed address of a
+  // shared-memories space is ever sent anywhere.
+  function parseInvite(raw) {
+    let text = String(raw || '').trim();
+    if (!text) return null;
+    text = text.replace(/^https?:\/\/(?:www\.)?solstone\.app\/join\/?#/i, '');
+    if (/^solstone:\/\/social\/join\?/i.test(text)) {
+      try {
+        text = new URLSearchParams(text.slice(text.indexOf('?') + 1)).get('space') || '';
+      } catch (_) {
+        return null;
+      }
+    }
+    if (/%[0-9a-f]{2}/i.test(text)) {
+      try {
+        text = decodeURIComponent(text);
+      } catch (_) {
+        return null;
+      }
+    }
+    text = text.trim();
+    const m = SPACE_REF.exec(text);
+    return m ? { ref: text, did: m[1] } : null;
+  }
+
+  function rememberJoin(ref) {
+    try {
+      if (ref) window.sessionStorage?.setItem(JOIN_PENDING_KEY, ref);
+      else window.sessionStorage?.removeItem(JOIN_PENDING_KEY);
+    } catch (_) {}
+  }
+
+  function pendingJoin() {
+    try {
+      return window.sessionStorage?.getItem(JOIN_PENDING_KEY) || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function openJoin(invite) {
+    S.sheet = null;
+    S.confirm = null;
+    S.join = { ref: invite.ref, did: invite.did, phase: 'ask', error: null, link: null };
+    rememberJoin(invite.ref);
+    renderOverlay(true);
+    if (!S.status || S.status.failed) {
+      loadStatus(true).then(() => {
+        if (S.join && S.join.ref === invite.ref) renderOverlay(true);
+      });
+    }
+  }
+
+  function closeJoin() {
+    if (!S.join) return;
+    if (S.join.phase !== 'done' && S.signin.phase !== 'idle') cancelSignin();
+    S.join = null;
+    rememberJoin(null);
+    renderOverlay();
+  }
+
+  // Arrival from an invite: `?join=<space address>` on this page, read once
+  // and taken out of the address so a reload doesn't ask again; or a join
+  // that was waiting on sign-in when this tab reloaded.
+  function checkArrival() {
+    let raw = null;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('join')) {
+        raw = url.searchParams.get('join');
+        url.searchParams.delete('join');
+        window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    } catch (_) {
+      raw = null;
+    }
+    const invite = parseInvite(raw) || parseInvite(pendingJoin());
+    if (invite) openJoin(invite);
+    else rememberJoin(null);
+  }
+
+  async function runJoin() {
+    const j = S.join;
+    if (!j || j.phase !== 'ask') return;
+    j.phase = 'joining';
+    j.error = null;
+    renderOverlay();
+    const r = await call('POST', '/links/join', { space_ref: j.ref });
+    if (S.join !== j) return;
+    if (r.ok && r.data && r.data.link) {
+      j.phase = 'done';
+      j.link = r.data.link;
+      rememberJoin(null);
+      replaceLink(r.data.link);
+      S.received = null;
+      renderOverlay(true);
+      renderPanel();
+      return;
+    }
+    j.phase = 'ask';
+    j.error = failText(r);
+    renderOverlay();
+  }
+
+  function joinHtml() {
+    const j = S.join;
+    const status = S.status && S.status.data;
+    const link = j.link;
+    // A name only once the journal has one; until then the invite carries
+    // just the sharer's account id, which never goes in the heading.
+    const known = link ? (link.name || link.handle || '') : '';
+    const name = known || j.did;
+    const account = (link && link.handle) || j.did;
+    let body = '';
+    if (j.phase === 'done') {
+      const canShare = link.role === 'writer' || link.role === 'authority';
+      const members = Array.isArray(link.members) ? link.members : [];
+      body = `<div class="exp-share-note" role="status">${app.esc(t('join.done', [['name', name]]))}</div>`
+        + (canShare ? `<p>${app.esc(t('join.shareback', [['name', name]]))}</p>` : '')
+        + (members.length ? `<h3 class="exp-section-heading">${te('join.who')}</h3><ul class="exp-share-mrows">${members.map((m) => `<li class="exp-share-mrow">${avatar(m.name || m.handle)}`
+          + `<span class="exp-share-pick-main"><span>${app.esc(m.name || m.handle || '')}</span><span class="exp-share-muted">${app.esc(m.handle || '')}</span></span>`
+          + `<span class="exp-share-muted">${te(m.can_share ? 'member.can.share' : 'member.can.see')}</span></li>`).join('')}</ul>` : '')
+        + `<div class="exp-share-row-actions"><button type="button" class="exp-btn exp-btn--primary" data-share-join-open data-share-focus="join-open">${te('join.open')}</button>`
+        + `<button type="button" class="exp-btn" data-share-join-close>${te('action.done')}</button></div>`;
+    } else {
+      body = `<p>${app.esc(known ? t('join.body', [['name', known]]) : t('join.body.someone'))}</p>`
+        + `<p class="exp-share-muted exp-share-join-from">${app.esc(t('join.from', [['account', account]]))}</p>`;
+      if (!S.status) {
+        body += `<p class="exp-share-muted">${te('loading')}</p>`;
+      } else if (S.status.failed) {
+        body += `<p class="exp-error" role="alert">${te('load.error')}</p>`;
+      } else if (!status || !status.signed_in) {
+        body += `<p>${te('join.signin')}</p>${signInPanelHtml('join', 'sheet.signin.action')}`;
+      }
+      if (j.error) body += `<p class="exp-error" role="alert">${app.esc(j.error)}</p>`;
+      const ready = Boolean(status && status.signed_in);
+      body += `<div class="exp-share-row-actions">`
+        + (ready ? `<button type="button" class="exp-btn exp-btn--primary" data-share-join-go data-share-focus="join-go"${j.phase === 'joining' ? ' disabled' : ''}>${te('join.action')}</button>` : '')
+        + `<button type="button" class="exp-btn" data-share-join-close data-share-focus="join-later">${te('join.later')}</button></div>`;
+    }
+    return `<div class="exp-share-scrim"></div>`
+      + `<div class="exp-share-dialog exp-share-join" role="dialog" aria-modal="true" aria-labelledby="exp-share-join-h" tabindex="-1" data-share-dialog>`
+      + `<div class="exp-share-by">${avatar(known || '?', 'exp-share-av--lg')}<h2 id="exp-share-join-h" class="exp-share-join-title">${app.esc(known ? t('join.title', [['name', known]]) : t('join.title.someone'))}</h2></div>`
+      + body + `</div>`;
   }
 
   async function signOut() {
@@ -1346,8 +1733,30 @@
       selectTab('people', true);
       return;
     }
-    if (target.closest('[data-share-signin]')) {
-      signIn();
+    if (target.closest('[data-share-goto-signin]')) {
+      S.flow = null;
+      selectTab('people');
+      panel.querySelector('[data-share-signin-handle]')?.focus();
+      return;
+    }
+    if (target.closest('[data-share-signin-cancel]')) {
+      cancelSignin();
+      return;
+    }
+    if (target.closest('[data-share-join-go]')) {
+      runJoin();
+      return;
+    }
+    if (target.closest('[data-share-join-open]')) {
+      S.join = null;
+      rememberJoin(null);
+      renderOverlay();
+      S.received = null;
+      selectTab('received', true);
+      return;
+    }
+    if (target.closest('[data-share-join-close]')) {
+      closeJoin();
       return;
     }
     if (target.closest('[data-share-signout]')) {
@@ -1532,7 +1941,33 @@
     } else if (form.matches('[data-share-member-form]')) {
       e.preventDefault();
       addMembers(form);
+    } else if (form.matches('[data-share-signin-form]')) {
+      e.preventDefault();
+      startSignin();
+    } else if (form.matches('[data-share-signin-paste]')) {
+      e.preventDefault();
+      submitSigninPaste();
+    } else if (form.matches('[data-share-join-form]')) {
+      e.preventDefault();
+      const invite = parseInvite(S.flow && S.flow.ref);
+      if (!invite) {
+        S.flow.error = t('join.paste.invalid');
+        renderPanel();
+        panel.querySelector('#exp-share-join-ref')?.focus();
+        return;
+      }
+      S.flow = null;
+      renderPanel();
+      openJoin(invite);
     }
+  }
+
+  function onInput(e) {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+    if (target.hasAttribute('data-share-signin-handle')) S.signin.handle = target.value;
+    else if (target.hasAttribute('data-share-signin-paste-input')) S.signin.paste = target.value;
+    else if (target.hasAttribute('data-share-join-ref') && S.flow) S.flow.ref = target.value;
   }
 
   function onKeydown(e) {
@@ -1543,13 +1978,16 @@
         S.confirm = null;
         renderOverlay();
         if (opener && opener.isConnected) opener.focus();
+      } else if (S.join) {
+        e.preventDefault();
+        closeJoin();
       } else if (S.sheet) {
         e.preventDefault();
         closeSheet();
       }
       return;
     }
-    if (e.key === 'Tab' && (S.sheet || S.confirm)) {
+    if (e.key === 'Tab' && (S.sheet || S.confirm || S.join)) {
       trapFocus(e);
       return;
     }
@@ -1567,17 +2005,6 @@
     }
   }
 
-  function onFocus() {
-    if (!S.signinStarted) return;
-    S.signinStarted = false;
-    S.shares.clear();
-    loadStatus(true).then(() => {
-      if (S.sheet) renderOverlay();
-      renderPanel();
-      if (app.detail()) app.renderDetail();
-    });
-  }
-
   // ── mount ──────────────────────────────────────────────────────────────
 
   // A page load or a route change closes the sheet and any confirm: they
@@ -1585,7 +2012,9 @@
   function reset() {
     S.sheet = null;
     S.confirm = null;
+    S.join = null;
     renderOverlay();
+    if (root) checkArrival();
   }
 
   function mount(api) {
@@ -1594,8 +2023,10 @@
     root?.querySelectorAll('.exp-share-tabs, .exp-share-panel, .exp-share-overlay, [data-share-toast]').forEach((el) => el.remove());
     Object.assign(S, {
       tab: 'yours', status: null, links: null, shares: new Map(), received: null, recvSel: null,
-      peopleSel: null, flow: null, invites: new Map(), sheet: null, confirm: null, toast: null, signinStarted: false,
+      peopleSel: null, flow: null, invites: new Map(), sheet: null, confirm: null, toast: null, join: null,
     });
+    if (S.signin.phase !== 'idle') S.signin.controller?.abort();
+    S.signin = idleSignin();
     if (!root) return;
     const header = root.querySelector('.exp-header');
     tabBar = document.createElement('div');
@@ -1626,12 +2057,17 @@
     api.ctx.on(root, 'change', onChange);
     api.ctx.on(root, 'submit', onSubmit);
     api.ctx.on(document, 'keydown', onKeydown);
-    api.ctx.on(window, 'focus', onFocus);
+    api.ctx.on(root, 'input', onInput);
+    api.ctx.on(root, 'toggle', (e) => {
+      if (e.target instanceof Element && e.target.matches('[data-share-signin-more]')) S.signin.pasteOpen = e.target.open;
+    }, true);
     api.ctx.on(window, 'resize', placeOverlay);
     api.ctx.on(window, 'scroll', placeOverlay, { passive: true });
     api.ctx.onDispose?.(() => {
+      if (S.signin.phase !== 'idle') cancelSignin();
       S.sheet = null;
       S.confirm = null;
+      S.join = null;
       overlay?.remove();
       app = null;
       root = null;
@@ -1733,6 +2169,13 @@
 .exp-share-signin p { margin: 0; line-height: 1.45; }
 .exp-share-dialog { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow: auto; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; box-shadow: 0 18px 48px color-mix(in srgb, var(--ink) 25%, transparent); }
 .exp-share-dialog h2 { margin: 0; font-size: 1.05rem; }
+.exp-share-join { width: min(520px, calc(100% - 2rem)); }
+.exp-share-join-title { overflow-wrap: anywhere; }
+.exp-share-join-from { overflow-wrap: anywhere; word-break: break-all; }
+.exp-share-signin-wait { display: flex; flex-direction: column; gap: 0.5rem; max-width: 560px; }
+.exp-share-signin-wait p { margin: 0; }
+.exp-share-signin-wait .exp-inline-link { font-size: 0.88rem; }
+.exp-share-signin .exp-share-form, .exp-share-acct .exp-share-form, .exp-share-join .exp-share-form { max-width: 560px; }
 .exp-share-dialog p { margin: 0; line-height: 1.45; font-size: 0.9rem; }
 .exp-share-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--hairline)); }
 .exp-share-toast { position: fixed; z-index: 63; left: 50%; bottom: 1.25rem; transform: translateX(-50%); display: flex; align-items: center; gap: 0.75rem; padding: 0.35rem 0.5rem 0.35rem 1rem; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 0.88rem; max-width: calc(100vw - 2rem); }

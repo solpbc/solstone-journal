@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Atmosphere: waiting for the owner to finish on the sign-in page (signin.waiting).",
+  "context": "Journal window. Sign in with Atmosphere: waiting for the owner to finish on the sign-in page (signin.waiting).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8373b0deac5f2a188c290fb5b748343d6cbb77e206ecfa2c8bca60fd28774be6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

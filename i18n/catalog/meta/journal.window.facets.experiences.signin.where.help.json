@@ -1,0 +1,23 @@
+{
+  "description": "Sign in with Atmosphere: help under the optional handle or host field (signin.where.help).",
+  "context": "Journal window. Sign in with Atmosphere: help under the optional handle or host field (signin.where.help).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "007abe14c8328695fffafaa47b11ab17a716dcef795a0181b3595f5902e33ef8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "default_host",
+      "kind": "url",
+      "value": "bsky.social"
+    }
+  ]
+}

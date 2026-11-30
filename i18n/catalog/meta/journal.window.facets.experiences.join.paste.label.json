@@ -1,0 +1,16 @@
+{
+  "description": "Join from an invite: label of the field for the pasted invite (join.paste.label).",
+  "context": "Journal window. Join from an invite: label of the field for the pasted invite (join.paste.label).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "23a809ef97973ed2d0719d571f319ec3f73e9f09b1082af87181b0c9716dfdd2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

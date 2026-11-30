@@ -1,0 +1,16 @@
+{
+  "description": "Join from an invite: button that opens the join screen for the pasted invite (join.paste.open).",
+  "context": "Journal window. Join from an invite: button that opens the join screen for the pasted invite (join.paste.open).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9c9508439b1243701d3581e364579af7036f43032f6a3bcfc4b422fb55b83399",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

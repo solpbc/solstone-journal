@@ -26834,3 +26834,55 @@ journal.window.facets.experiences.error.photo.available = this photo isn't avail
 journal.window.facets.experiences.error.find.shared.memory = your journal couldn't find that shared memory.
 
 journal.window.facets.experiences.error.finish.request = your journal couldn't finish the request.
+
+journal.window.facets.experiences.join.action = join
+
+journal.window.facets.experiences.join.body = you'll see what { $name } shares under shared with you. joining doesn't share any of your experiences.
+
+journal.window.facets.experiences.join.body.someone = you'll see what they share under shared with you. joining doesn't share any of your experiences.
+
+journal.window.facets.experiences.join.done = you're in. what { $name } shares shows up under shared with you.
+
+journal.window.facets.experiences.join.from = this invite is from { $account }.
+
+journal.window.facets.experiences.join.later = not now
+
+journal.window.facets.experiences.join.open = open shared with you
+
+journal.window.facets.experiences.join.paste.help = paste what you were sent. it starts with { $invite_prefix } or { $space_prefix }.
+
+journal.window.facets.experiences.join.paste.invalid = that isn't an invite link or a space address. check what you were sent.
+
+journal.window.facets.experiences.join.paste.label = the invite link or space address
+
+journal.window.facets.experiences.join.paste.open = open the invite
+
+journal.window.facets.experiences.join.shareback = you can share your experiences with { $name } here too, whenever you choose.
+
+journal.window.facets.experiences.join.signin = to join, sign in with your Atmosphere account first.
+
+journal.window.facets.experiences.join.title = { $name } wants to share experiences with you
+
+journal.window.facets.experiences.join.title.someone = someone wants to share experiences with you
+
+journal.window.facets.experiences.join.who = in this space
+
+journal.window.facets.experiences.people.join.invite = join from an invite
+
+journal.window.facets.experiences.signin.failed = signing in didn't finish. try again, or check your handle or host.
+
+journal.window.facets.experiences.signin.open = open the sign-in page again
+
+journal.window.facets.experiences.signin.paste.body = if your browser is on another computer, copy the address it ended up on after you signed in, even if that page doesn't load, and paste it here.
+
+journal.window.facets.experiences.signin.paste.label = the address you were sent back to
+
+journal.window.facets.experiences.signin.paste.more = is your browser on another computer?
+
+journal.window.facets.experiences.signin.paste.submit = finish signing in
+
+journal.window.facets.experiences.signin.waiting = finish signing in on the page that opened. this screen carries on by itself when you're done.
+
+journal.window.facets.experiences.signin.where.help = optional. leave it blank to sign in at { $default_host }, or enter your handle, your account id, or your own host's address.
+
+journal.window.facets.experiences.signin.where.label = your Atmosphere handle or host

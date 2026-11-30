@@ -1,0 +1,16 @@
+{
+  "description": "Join screen, after joining: heading over who is in the space (join.who).",
+  "context": "Journal window. Join screen, after joining: heading over who is in the space (join.who).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "74bf86783e01794467b3b4468757c28362e37f04a45b4563a6c159da5353a8c9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

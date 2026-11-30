@@ -1,0 +1,21 @@
+{
+  "description": "Join screen after joining, when the space lets you share back (join.shareback).",
+  "context": "Journal window. Join screen after joining, when the space lets you share back (join.shareback).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "958b53921a91b7f9c282dfbb618999612c9a0ba04a8b5f70f050b3cbe230204b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

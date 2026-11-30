@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Atmosphere: disclosure that opens the paste-the-address fallback while waiting (signin.paste.more).",
+  "context": "Journal window. Sign in with Atmosphere: disclosure that opens the paste-the-address fallback while waiting (signin.paste.more).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e3df2a12588724828689e6fa6f3ba27d169b3553db1cd603b080f577477d5b75",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

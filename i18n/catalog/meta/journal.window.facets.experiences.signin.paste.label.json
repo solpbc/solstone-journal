@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Atmosphere: label of the field for the pasted address (signin.paste.label).",
+  "context": "Journal window. Sign in with Atmosphere: label of the field for the pasted address (signin.paste.label).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dbe8be29c0a5d63636f897339b1cd2b63bdc7b78c1ff7e499d795435a3d8a757",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
