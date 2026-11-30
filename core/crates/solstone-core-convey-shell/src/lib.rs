@@ -256,6 +256,10 @@ use registry::{ShellPayload, served_app, shell_payload, shell_payload_with_agent
 #[derive(Clone)]
 pub(crate) struct JournalRoot(pub PathBuf);
 
+/// Optional fixed display clock for standalone read-only serving.
+#[derive(Clone, Copy)]
+pub(crate) struct FixedClock(pub(crate) Option<jiff::Timestamp>);
+
 /// Optional hosted-generation provenance carried to handlers that launch a
 /// service-like helper. Unhosted Convey keeps the existing ordinary path.
 #[derive(Clone)]
@@ -1497,6 +1501,331 @@ pub fn router_with_payload_root(
     ))
 }
 
+#[derive(Clone)]
+struct ReadOnlyGuardState {
+    allow_hosts: Arc<[String]>,
+}
+
+async fn read_only_guard(
+    axum::extract::State(state): axum::extract::State<ReadOnlyGuardState>,
+    request: axum::http::Request<Body>,
+    next: axum::middleware::Next,
+) -> Response {
+    if !solstone_core_convey_http::loopback_guard::host_allowed_with_extras(
+        request.uri(),
+        request.headers(),
+        &state.allow_hosts,
+    ) {
+        let locale = window_catalog::request_locale(request.headers());
+        return solstone_core_convey_http::envelope::error_envelope(
+            "host_not_allowed",
+            window_catalog::text(locale, "journal.window.shell.guard.host.detail"),
+            "",
+            StatusCode::FORBIDDEN,
+        )
+        .into_response();
+    }
+    let method = request.method();
+    let path = request.uri().path();
+    let trimmed = if path.len() > 1 {
+        path.trim_end_matches('/')
+    } else {
+        path
+    };
+    let blocked_get_path = matches!(
+        trimmed,
+        "/app/export/api/estimate"
+            | "/app/import/api/journal-archive/export"
+            | "/api/push/vapid-key"
+            | "/init"
+    ) || trimmed.starts_with("/init/");
+    if !matches!(*method, axum::http::Method::GET | axum::http::Method::HEAD) || blocked_get_path {
+        let locale = window_catalog::request_locale(request.headers());
+        let mut response = solstone_core_convey_http::envelope::error_envelope(
+            "read_only",
+            window_catalog::text(locale, "journal.window.shell.guard.read.only"),
+            "",
+            StatusCode::METHOD_NOT_ALLOWED,
+        )
+        .into_response();
+        response
+            .headers_mut()
+            .insert(header::ALLOW, header::HeaderValue::from_static("GET, HEAD"));
+        return response;
+    }
+    next.run(request).await
+}
+
+/// Compose the single Convey router wrapped in the outer read-only guard.
+///
+/// Startup sweeps and background reapers are suppressed, and process-global
+/// read-only lock mode is not mutated here (only `run_convey_read_only*`
+/// enables it for a dedicated read-only server process).
+pub fn read_only_router(
+    journal_root: PathBuf,
+    fixed_now: Option<jiff::Timestamp>,
+    allow_hosts: Vec<String>,
+) -> Router {
+    read_only_router_with_roots(journal_root, None, fixed_now, allow_hosts)
+}
+
+/// Like [`read_only_router`], resolving packaged talent roots from `payload_root`.
+pub fn read_only_router_with_payload_root(
+    journal_root: PathBuf,
+    payload_root: &std::path::Path,
+    fixed_now: Option<jiff::Timestamp>,
+    allow_hosts: Vec<String>,
+) -> Result<Router, String> {
+    let roots = thinking_sol_reads::TalentRoots::from_payload_root(payload_root)?;
+    Ok(read_only_router_with_roots(
+        journal_root,
+        Some(roots),
+        fixed_now,
+        allow_hosts,
+    ))
+}
+
+fn read_only_router_with_roots(
+    journal_root: PathBuf,
+    payload_roots: Option<thinking_sol_reads::TalentRoots>,
+    fixed_now: Option<jiff::Timestamp>,
+    allow_hosts: Vec<String>,
+) -> Router {
+    let state = ReadOnlyGuardState {
+        allow_hosts: Arc::from(allow_hosts),
+    };
+    router_with_roots_and_options(
+        journal_root,
+        None,
+        None,
+        payload_roots,
+        None,
+        None,
+        None,
+        fixed_now,
+        true,
+    )
+    .layer(axum::middleware::from_fn_with_state(state, read_only_guard))
+}
+
+/// Offline read-only preparation: reconcile per-day location search documents
+/// against `journal_root` and return a structured JSON summary.
+pub fn prepare_read_only(journal_root: &FsPath) -> Result<Value, String> {
+    if !journal_root.is_dir() {
+        return Err(format!(
+            "convey --prepare-read-only: journal directory not found: {}",
+            journal_root.display()
+        ));
+    }
+    let mut reconciler = solstone_core_location::Reconciler::default();
+    let report = solstone_core_location::reconcile_journal(journal_root, &mut reconciler).map_err(
+        |error| format!("convey --prepare-read-only: location reconciliation failed: {error}"),
+    )?;
+    if !report.failures.is_empty() {
+        return Err(format!(
+            "convey --prepare-read-only: location reconciliation reported {} failure(s): {}",
+            report.failures.len(),
+            report.failures.join("; ")
+        ));
+    }
+    Ok(serde_json::json!({
+        "status": "ok",
+        "checked": report.checked,
+        "written": report.written,
+        "removed": report.removed,
+        "failures": report.failures,
+        "failure_count": report.failures.len(),
+    }))
+}
+
+#[cfg(feature = "host")]
+fn validate_read_only_journal(journal_root: &FsPath) -> Result<(), String> {
+    match session::classify_session(journal_root) {
+        session::SessionState::Established => Ok(()),
+        session::SessionState::Unestablished => Err(format!(
+            "convey --read-only: journal at {} is not established (missing completed config/journal.json)",
+            journal_root.display()
+        )),
+        session::SessionState::Corrupt { detail } => Err(format!("convey --read-only: {detail}")),
+    }
+}
+
+/// Running standalone read-only Convey TCP listener handle.
+#[cfg(feature = "host")]
+pub struct ReadOnlyConveyHandle {
+    addr: SocketAddr,
+    shutdown_tx: tokio::sync::watch::Sender<bool>,
+    accept_task: tokio::task::JoinHandle<()>,
+}
+
+#[cfg(feature = "host")]
+impl ReadOnlyConveyHandle {
+    /// Bound socket address of the read-only HTTP/1 listener.
+    pub fn addr(&self) -> SocketAddr {
+        self.addr
+    }
+
+    /// Stop accepting new connections and await accept-loop exit.
+    pub async fn shutdown(self) {
+        let _ = self.shutdown_tx.send(true);
+        let _ = self.accept_task.await;
+    }
+}
+
+/// Bind a standalone read-only Convey HTTP/1 listener on `(bind, port)`.
+///
+/// Validates that `journal_root` is established before binding, mounts the
+/// read-only router without startup sweeps, and serves connections with
+/// `AccessBasis::Localhost` without writing any journal files.
+#[cfg(feature = "host")]
+pub async fn bind_read_only(
+    journal_root: PathBuf,
+    bind: std::net::IpAddr,
+    port: u16,
+    fixed_now: Option<jiff::Timestamp>,
+    allow_hosts: Vec<String>,
+) -> Result<ReadOnlyConveyHandle, String> {
+    bind_read_only_with_roots(journal_root, bind, port, fixed_now, allow_hosts, None).await
+}
+
+#[cfg(feature = "host")]
+async fn bind_read_only_with_roots(
+    journal_root: PathBuf,
+    bind: std::net::IpAddr,
+    port: u16,
+    fixed_now: Option<jiff::Timestamp>,
+    allow_hosts: Vec<String>,
+    payload_roots: Option<thinking_sol_reads::TalentRoots>,
+) -> Result<ReadOnlyConveyHandle, String> {
+    validate_read_only_journal(&journal_root)?;
+    let router = read_only_router_with_roots(journal_root, payload_roots, fixed_now, allow_hosts);
+    let listener = tokio::net::TcpListener::bind(SocketAddr::new(bind, port))
+        .await
+        .map_err(|error| format!("convey --read-only: could not bind {bind}:{port}: {error}"))?;
+    let addr = listener
+        .local_addr()
+        .map_err(|error| format!("convey --read-only: could not read bound address: {error}"))?;
+    let (shutdown_tx, mut shutdown_rx) = tokio::sync::watch::channel(false);
+    let accept_task = tokio::spawn(async move {
+        loop {
+            tokio::select! {
+                _ = shutdown_rx.changed() => {
+                    if *shutdown_rx.borrow() {
+                        break;
+                    }
+                }
+                accepted = listener.accept() => {
+                    let (stream, _) = match accepted {
+                        Ok(pair) => pair,
+                        Err(error) => {
+                            log::debug!("convey --read-only accept error: {error}");
+                            tokio::time::sleep(Duration::from_millis(10)).await;
+                            continue;
+                        }
+                    };
+                    let app = router.clone();
+                    tokio::spawn(async move {
+                        let builder = solstone_core_convey_http::serve::tcp_builder();
+                        if let Err(error) = solstone_core_convey_http::serve::serve_connection(
+                            stream,
+                            app,
+                            solstone_core_convey_http::identity::AccessBasis::Localhost,
+                            &builder,
+                        )
+                        .await
+                        {
+                            log::debug!("convey --read-only connection failed: {error}");
+                        }
+                    });
+                }
+            }
+        }
+    });
+    Ok(ReadOnlyConveyHandle {
+        addr,
+        shutdown_tx,
+        accept_task,
+    })
+}
+
+/// Run standalone read-only Convey until terminated, resolving packaged talent
+/// roots from the current executable directory.
+#[cfg(feature = "host")]
+pub fn run_convey_read_only(
+    journal_root: PathBuf,
+    bind: std::net::IpAddr,
+    port: u16,
+    fixed_now: Option<jiff::Timestamp>,
+    allow_hosts: Vec<String>,
+) -> Result<(), String> {
+    let executable = std::env::current_exe().map_err(|error| {
+        format!("convey --read-only could not inspect current executable: {error}")
+    })?;
+    let executable_dir = executable
+        .parent()
+        .ok_or_else(|| format!("convey executable has no parent: {}", executable.display()))?;
+    run_convey_read_only_from_executable_dir(
+        journal_root,
+        bind,
+        port,
+        fixed_now,
+        allow_hosts,
+        executable_dir,
+    )
+}
+
+/// Like [`run_convey_read_only`], resolving packaged talent roots from `executable_dir`.
+#[cfg(feature = "host")]
+pub fn run_convey_read_only_from_executable_dir(
+    journal_root: PathBuf,
+    bind: std::net::IpAddr,
+    port: u16,
+    fixed_now: Option<jiff::Timestamp>,
+    allow_hosts: Vec<String>,
+    executable_dir: &FsPath,
+) -> Result<(), String> {
+    if port == 0 {
+        return Err(
+            "convey --read-only --port 0 is not supported; choose a concrete port".to_owned(),
+        );
+    }
+    let roots = crate::thinking_sol_reads::TalentRoots::from_executable_dir(executable_dir)?;
+    validate_read_only_journal(&journal_root)?;
+    struct ReadOnlyLockGuard(bool);
+    impl Drop for ReadOnlyLockGuard {
+        fn drop(&mut self) {
+            solstone_core_journal_io::set_read_only_locks(self.0);
+        }
+    }
+    let _read_only_lock_guard =
+        ReadOnlyLockGuard(solstone_core_journal_io::read_only_locks_enabled());
+    solstone_core_journal_io::set_read_only_locks(true);
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()
+        .map_err(|error| {
+            format!("convey --read-only could not create its Tokio runtime: {error}")
+        })?;
+    let handle = runtime.block_on(bind_read_only_with_roots(
+        journal_root,
+        bind,
+        port,
+        fixed_now,
+        allow_hosts,
+        Some(roots),
+    ))?;
+    eprintln!("convey (read-only): listening on {}", handle.addr());
+    runtime.block_on(async {
+        tokio::select! {
+            _ = wait_for_hosted_termination_signal() => {},
+            _ = tokio::signal::ctrl_c() => {},
+        }
+        handle.shutdown().await;
+    });
+    Ok(())
+}
+
 fn router_with_roots(
     journal_root: PathBuf,
     hosted_parent: Option<Arc<solstone_core_system::lifecycle::HostedServiceParentRuntime>>,
@@ -1505,6 +1834,31 @@ fn router_with_roots(
     backup_deps: Option<solstone_core_backup_web::BackupWebDeps>,
     import_route: Option<Arc<solstone_core_import_web::ImportRouteSlot>>,
     packaged_speech: Option<Arc<dyn PackagedSpeechSetup>>,
+) -> Router {
+    router_with_roots_and_options(
+        journal_root,
+        hosted_parent,
+        agents_routes,
+        payload_roots,
+        backup_deps,
+        import_route,
+        packaged_speech,
+        None,
+        false,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn router_with_roots_and_options(
+    journal_root: PathBuf,
+    hosted_parent: Option<Arc<solstone_core_system::lifecycle::HostedServiceParentRuntime>>,
+    agents_routes: Option<Router>,
+    payload_roots: Option<thinking_sol_reads::TalentRoots>,
+    backup_deps: Option<solstone_core_backup_web::BackupWebDeps>,
+    import_route: Option<Arc<solstone_core_import_web::ImportRouteSlot>>,
+    packaged_speech: Option<Arc<dyn PackagedSpeechSetup>>,
+    fixed_now: Option<jiff::Timestamp>,
+    read_only: bool,
 ) -> Router {
     let include_agents = agents_routes.is_some();
     let shell = Arc::new(if include_agents {
@@ -1547,9 +1901,13 @@ fn router_with_roots(
             });
         reader
     });
+    let home_clock = match fixed_now {
+        Some(ts) => solstone_core_home_web::Clock::fixed(ts),
+        None => solstone_core_home_web::Clock::system(),
+    };
     let home_routes = solstone_core_home_web::routes_with_backup_deps(
         backup_deps.clone(),
-        solstone_core_home_web::Clock::system(),
+        home_clock,
         source_link::reference_is_moment,
     );
     let home_routes = match home_setup_reader {
@@ -1894,11 +2252,20 @@ fn router_with_roots(
             ),
             None => solstone_core_settings_web::routes(journal_root.clone()),
         })
-        .merge(solstone_core_health_web::routes(journal_root.clone()))
+        .merge(solstone_core_health_web::routes_with_clock(
+            journal_root.clone(),
+            match fixed_now {
+                Some(ts) => solstone_core_health_web::Clock::fixed(ts),
+                None => solstone_core_health_web::Clock::real(),
+            },
+        ))
         .merge(solstone_core_profile_web::routes(journal_root.clone()))
         .merge(solstone_core_stats_web::routes_with_talent_roots(
             journal_root.clone(),
-            solstone_core_stats_web::Clock::real(),
+            match fixed_now {
+                Some(ts) => solstone_core_stats_web::Clock::new(move || ts),
+                None => solstone_core_stats_web::Clock::real(),
+            },
             payload_roots
                 .as_ref()
                 .map(|roots| roots.config_directories()),
@@ -1911,23 +2278,44 @@ fn router_with_roots(
         .route("/app/body/workspace", get(body::workspace))
         .route("/app/body/background", get(body::background))
         .merge(solstone_core_convey_body::api_router(journal_root.clone()))
-        .merge(year::router(journal_root.clone()))
+        .merge(year::router_with_clock(journal_root.clone(), fixed_now))
         .merge(export::router(
             journal_root.clone(),
-            export::ExportService::new(journal_root.clone()),
+            if read_only {
+                export::ExportService::new_read_only(journal_root.clone())
+            } else {
+                export::ExportService::new(journal_root.clone())
+            },
         ))
         .merge(match import_route {
             Some(route) => solstone_core_import_web::routes_with_embedded_without_archive_export(
                 journal_root.clone(),
                 route,
             ),
+            None if read_only => solstone_core_import_web::routes_without_archive_export_read_only(
+                journal_root.clone(),
+            ),
             None => solstone_core_import_web::routes_without_archive_export(journal_root.clone()),
         })
-        .merge(solstone_core_transcripts_web::router(
-            journal_root.clone(),
-            solstone_core_transcripts_web::Clock::system(),
-            || asset_response("/static/shell.html"),
-        ))
+        .merge({
+            let transcripts_clock = match fixed_now {
+                Some(ts) => solstone_core_transcripts_web::Clock::fixed(ts),
+                None => solstone_core_transcripts_web::Clock::system(),
+            };
+            if read_only {
+                solstone_core_transcripts_web::router_read_only(
+                    journal_root.clone(),
+                    transcripts_clock,
+                    || asset_response("/static/shell.html"),
+                )
+            } else {
+                solstone_core_transcripts_web::router(
+                    journal_root.clone(),
+                    transcripts_clock,
+                    || asset_response("/static/shell.html"),
+                )
+            }
+        })
         .merge(solstone_core_map_web::router(journal_root.clone(), || {
             asset_response("/static/shell.html")
         }))
@@ -1948,7 +2336,15 @@ fn router_with_roots(
         ))
         .merge(solstone_core_facets_web::routes(
             journal_root.clone(),
-            solstone_core_facets_web::Clock::owner(journal_root.clone()),
+            match fixed_now {
+                Some(ts) => {
+                    let facets_root = journal_root.clone();
+                    solstone_core_facets_web::Clock::new(move || {
+                        ts.to_zoned_datetime(owner_zone(&facets_root))
+                    })
+                }
+                None => solstone_core_facets_web::Clock::owner(journal_root.clone()),
+            },
         ))
         .merge(solstone_core_support_web::routes(journal_root.clone()))
         .merge(source_link::source_link_router(
@@ -1959,7 +2355,8 @@ fn router_with_roots(
         .layer(Extension(shell))
         .layer(Extension(route_journal_root))
         .layer(Extension(agents_consent_cancel))
-        .layer(Extension(HostedLaunchContext(hosted_parent)));
+        .layer(Extension(HostedLaunchContext(hosted_parent)))
+        .layer(Extension(FixedClock(fixed_now)));
     // Each hashed asset path answers through these same routes, inside the gates.
     let routes = routes
         .clone()
@@ -2023,6 +2420,7 @@ fn english_window_message(id: &str) -> String {
 /// the journal's version, clock and the owner's pins.
 async fn shell_api(
     locale: Option<axum::Extension<ResponseLocale>>,
+    fixed_clock: Option<axum::Extension<FixedClock>>,
     Extension(shell): Extension<Arc<ShellPayload>>,
     Extension(journal): Extension<Arc<JournalRoot>>,
 ) -> Response {
@@ -2043,18 +2441,24 @@ async fn shell_api(
         Value::String(shell.version.to_owned()),
     );
     let zone = owner_zone(&journal.0);
-    let now = jiff::Timestamp::now().to_zoned_datetime(zone.clone());
+    let fixed_now = fixed_clock.and_then(|Extension(clock)| clock.0);
+    let now = fixed_now
+        .unwrap_or_else(jiff::Timestamp::now)
+        .to_zoned_datetime(zone.clone());
     let label = zone_label(Some(&zone), now.offset().seconds());
     // `today` is for clients with no zone table of their own, like the
     // `solstone` CLI: the journal's day key, which this computer's may not be.
-    payload.insert(
-        "clock".to_string(),
-        serde_json::json!({
-            "tz": zone_name(&zone),
-            "label": label,
-            "today": solstone_core_time::day_key(now.date()),
-        }),
+    let mut clock = serde_json::Map::new();
+    clock.insert("tz".to_string(), serde_json::json!(zone_name(&zone)));
+    clock.insert("label".to_string(), Value::String(label));
+    clock.insert(
+        "today".to_string(),
+        Value::String(solstone_core_time::day_key(now.date())),
     );
+    if let Some(ts) = fixed_now {
+        clock.insert("now_ms".to_string(), serde_json::json!(ts.as_millisecond()));
+    }
+    payload.insert("clock".to_string(), Value::Object(clock));
     match pinned::read_shell_pin_state(&journal.0) {
         Ok(state) => {
             payload.insert(
@@ -2182,12 +2586,13 @@ mod tests {
     use std::fs;
     use std::sync::atomic::{AtomicU64, Ordering};
 
+    use axum::Router;
     use axum::body::{Body, to_bytes};
     use axum::http::{Request, StatusCode, header};
     use serde_json::Value;
     use tower::ServiceExt;
 
-    use super::router;
+    use super::{prepare_read_only, read_only_router, router};
     use crate::registry::APP_REGISTRY;
 
     #[tokio::test]
@@ -2688,5 +3093,339 @@ mod tests {
                 "{path}"
             );
         }
+    }
+
+    fn established_temp_journal() -> tempfile::TempDir {
+        let dir = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        fs::create_dir_all(dir.path().join("config")).unwrap();
+        fs::write(
+            dir.path().join("config/journal.json"),
+            br#"{"setup":{"completed_at":1767225600},"timezone":"UTC"}"#,
+        )
+        .unwrap();
+        dir
+    }
+
+    #[tokio::test]
+    async fn read_only_guard_enforces_host_precedence_methods_blocked_gets_and_sse() {
+        let journal = established_temp_journal();
+        let app = read_only_router(
+            journal.path().to_path_buf(),
+            None,
+            vec!["demo.solstone.app".to_owned(), "[2001:db8::1]".to_owned()],
+        );
+
+        // Host-before-method precedence: disallowed or missing Host returns 403 even on POST or /init.
+        for (method, path, host) in [
+            ("POST", "/api/shell/pins", Some("evil.example")),
+            ("GET", "/init", Some("evil.example")),
+            ("GET", "/api/shell", None),
+            ("GET", "/api/shell", Some("2001:db8::1")),
+        ] {
+            let mut builder = Request::builder().method(method).uri(path);
+            if let Some(h) = host {
+                builder = builder.header(header::HOST, h);
+            }
+            let response = app
+                .clone()
+                .oneshot(builder.body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(
+                response.status(),
+                StatusCode::FORBIDDEN,
+                "{method} {path} {host:?}"
+            );
+            let body: Value =
+                serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap())
+                    .unwrap();
+            assert_eq!(body["reason_code"], "host_not_allowed");
+        }
+
+        // Configured plain and bracketed IPv6 extra hosts succeed.
+        for host in [
+            "localhost",
+            "demo.solstone.app",
+            "DEMO.SOLSTONE.APP:443",
+            "[2001:db8::1]",
+            "[2001:DB8::1]:8080",
+        ] {
+            let response = app
+                .clone()
+                .oneshot(
+                    Request::get("/api/shell")
+                        .header(header::HOST, host)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::OK, "host {host}");
+        }
+
+        // Non-GET/HEAD methods return 405 with Allow: GET, HEAD and reason_code "read_only" (never 403).
+        for method in ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"] {
+            let response = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .method(method)
+                        .uri("/api/shell/pins")
+                        .header(header::HOST, "localhost")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(
+                response.status(),
+                StatusCode::METHOD_NOT_ALLOWED,
+                "{method}"
+            );
+            assert_eq!(response.headers()[header::ALLOW], "GET, HEAD", "{method}");
+            let body: Value =
+                serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap())
+                    .unwrap();
+            assert_eq!(body["reason_code"], "read_only", "{method}");
+        }
+
+        // Blocked GET/HEAD paths (including trailing-slash variants) return 405 read_only.
+        for method in ["GET", "HEAD"] {
+            for path in [
+                "/app/export/api/estimate",
+                "/app/export/api/estimate/",
+                "/app/import/api/journal-archive/export",
+                "/app/import/api/journal-archive/export/",
+                "/api/push/vapid-key",
+                "/api/push/vapid-key/",
+                "/init",
+                "/init/",
+                "/init/api/state",
+            ] {
+                let response = app
+                    .clone()
+                    .oneshot(
+                        Request::builder()
+                            .method(method)
+                            .uri(path)
+                            .header(header::HOST, "localhost")
+                            .body(Body::empty())
+                            .unwrap(),
+                    )
+                    .await
+                    .unwrap();
+                assert_eq!(
+                    response.status(),
+                    StatusCode::METHOD_NOT_ALLOWED,
+                    "{method} {path}"
+                );
+                assert_eq!(response.headers()[header::ALLOW], "GET, HEAD");
+                if method == "GET" {
+                    let body: Value = serde_json::from_slice(
+                        &to_bytes(response.into_body(), usize::MAX).await.unwrap(),
+                    )
+                    .unwrap();
+                    assert_eq!(body["reason_code"], "read_only", "{method} {path}");
+                }
+            }
+        }
+
+        // /sse/events stays live and returns text/event-stream (not 204 or 405).
+        let sse = app
+            .oneshot(
+                Request::get("/sse/events")
+                    .header(header::HOST, "localhost")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(sse.status(), StatusCode::OK);
+        let content_type = sse
+            .headers()
+            .get(header::CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("");
+        assert!(
+            content_type.starts_with("text/event-stream"),
+            "unexpected SSE content-type: {content_type}"
+        );
+    }
+
+    #[tokio::test]
+    async fn read_only_fixed_clock_propagates_across_shell_and_mounted_apps() {
+        let journal = established_temp_journal();
+        solstone_core_facets::create_facet(journal.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        let activities_dir = journal.path().join("facets/work/activities");
+        fs::create_dir_all(&activities_dir).unwrap();
+        let record = |day: &str| {
+            format!(
+                r#"{{"id":"act-{day}","facet":"work","day":"{day}","type":"activity","summary":"Walk","start":"09:00","end":"09:30","segments":["090000_300"]}}"#
+            )
+        };
+        fs::write(
+            activities_dir.join("20260610.jsonl"),
+            format!("{}\n", record("20260610")),
+        )
+        .unwrap();
+        fs::write(
+            activities_dir.join("20260701.jsonl"),
+            format!("{}\n", record("20260701")),
+        )
+        .unwrap();
+
+        let june: jiff::Timestamp = "2026-06-15T12:00:00Z".parse().unwrap();
+        let aug: jiff::Timestamp = "2026-08-01T12:00:00Z".parse().unwrap();
+
+        let app_live = read_only_router(journal.path().to_path_buf(), None, vec![]);
+        let live_shell: Value = serde_json::from_slice(
+            &to_bytes(
+                app_live
+                    .oneshot(
+                        Request::get("/api/shell")
+                            .header(header::HOST, "localhost")
+                            .body(Body::empty())
+                            .unwrap(),
+                    )
+                    .await
+                    .unwrap()
+                    .into_body(),
+                usize::MAX,
+            )
+            .await
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(live_shell["clock"].get("now_ms").is_none());
+
+        let app_june = read_only_router(journal.path().to_path_buf(), Some(june), vec![]);
+        let app_aug = read_only_router(journal.path().to_path_buf(), Some(aug), vec![]);
+
+        let get_json = |app: Router, uri: &'static str| async move {
+            let response = app
+                .oneshot(
+                    Request::get(uri)
+                        .header(header::HOST, "localhost")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::OK, "{uri}");
+            serde_json::from_slice::<Value>(
+                &to_bytes(response.into_body(), usize::MAX).await.unwrap(),
+            )
+            .unwrap()
+        };
+
+        // /api/shell
+        let shell_june = get_json(app_june.clone(), "/api/shell").await;
+        assert_eq!(shell_june["clock"]["today"], "20260615");
+        assert_eq!(shell_june["clock"]["now_ms"], june.as_millisecond());
+        let shell_aug = get_json(app_aug.clone(), "/api/shell").await;
+        assert_eq!(shell_aug["clock"]["today"], "20260801");
+        assert_eq!(shell_aug["clock"]["now_ms"], aug.as_millisecond());
+
+        // /app/speakers/api/state
+        assert_eq!(
+            get_json(app_june.clone(), "/app/speakers/api/state").await["today"],
+            "20260615"
+        );
+        assert_eq!(
+            get_json(app_aug.clone(), "/app/speakers/api/state").await["today"],
+            "20260801"
+        );
+
+        // /app/year/api/view excludes days after fixed_now
+        let year_june = get_json(app_june.clone(), "/app/year/api/view?year=2026").await;
+        let year_aug = get_json(app_aug.clone(), "/app/year/api/view?year=2026").await;
+        let june_days = year_june["layers"]["activities"].as_object().unwrap();
+        let aug_days = year_aug["layers"]["activities"].as_object().unwrap();
+        assert!(june_days.contains_key("20260610"));
+        assert!(!june_days.contains_key("20260701"));
+        assert!(aug_days.contains_key("20260610"));
+        assert!(aug_days.contains_key("20260701"));
+
+        // /app/transcripts/api/open-day uses transcripts_web Clock
+        let open_june = get_json(app_june.clone(), "/app/transcripts/api/open-day").await;
+        let open_aug = get_json(app_aug.clone(), "/app/transcripts/api/open-day").await;
+        assert_ne!(open_june, open_aug);
+
+        // /app/home/api/pulse, /app/health/api/state, and /api/shell/badges all answer 200 under fixed clock
+        let _ = get_json(app_june.clone(), "/app/home/api/pulse").await;
+        let _ = get_json(app_june.clone(), "/app/health/api/state").await;
+        let _ = get_json(app_june.clone(), "/api/shell/badges").await;
+
+        // /app/activities/ (facets-web clock) redirects to fixed_now's day
+        let act_june = app_june
+            .oneshot(
+                Request::get("/app/activities/")
+                    .header(header::HOST, "localhost")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(act_june.status(), StatusCode::FOUND);
+        assert_eq!(
+            act_june.headers()[header::LOCATION],
+            "/app/activities/20260615"
+        );
+
+        let act_aug = app_aug
+            .oneshot(
+                Request::get("/app/activities/")
+                    .header(header::HOST, "localhost")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(act_aug.status(), StatusCode::FOUND);
+        assert_eq!(
+            act_aug.headers()[header::LOCATION],
+            "/app/activities/20260801"
+        );
+    }
+
+    #[test]
+    fn prepare_read_only_reconciles_location_and_surfaces_failures() {
+        let missing = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let nonexistent = missing.path().join("does-not-exist");
+        assert!(prepare_read_only(&nonexistent).is_err());
+
+        let journal = established_temp_journal();
+        let seg_dir = journal
+            .path()
+            .join("chronicle/20261001/phone_mobile-segment/140000_300");
+        fs::create_dir_all(&seg_dir).unwrap();
+        fs::write(
+            seg_dir.join("location.jsonl"),
+            concat!(
+                r#"{"schema":"solstone.location/1","platform":"ios","auth":"full","accuracy":"full"}"#,
+                "\n",
+                r#"{"schema":"solstone.location.fix/1","ts":"2026-10-01T20:00:10Z","lat":39.7555,"lon":-105.2211,"h_acc":10.0}"#,
+                "\n",
+                r#"{"schema":"solstone.location.fix/1","ts":"2026-10-01T20:04:10Z","lat":39.7556,"lon":-105.2212,"h_acc":10.0}"#,
+                "\n",
+            ),
+        )
+        .unwrap();
+
+        let summary = prepare_read_only(journal.path()).expect("reconcile succeeds");
+        assert_eq!(summary["status"], "ok");
+        assert_eq!(summary["failure_count"], 0);
+        assert!(summary["written"].as_u64().unwrap() >= 1);
+
+        // Corrupt places.json causes reconcile_journal to record a failure, surfaced as Err.
+        let places_dir = journal.path().join("solstone/apps/map");
+        fs::create_dir_all(&places_dir).unwrap();
+        fs::write(places_dir.join("places.json"), b"{not valid json").unwrap();
+        let err = prepare_read_only(journal.path()).unwrap_err();
+        assert!(
+            err.contains("places"),
+            "expected failure message to surface places error, got: {err}"
+        );
     }
 }

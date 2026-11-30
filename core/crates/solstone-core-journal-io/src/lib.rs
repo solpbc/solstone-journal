@@ -256,7 +256,8 @@ pub use locking::{
 pub use locking::{
     DEFAULT_LOCK_POLL_INTERVAL, DEFAULT_LOCK_TIMEOUT, ExistingParentLock, FileLock, LockOptions,
     acquire_existing_parent_lock, hold_daily_location_admission, hold_existing_lock, hold_lock,
-    hold_lock_checked, hold_or_reuse_lock, hold_or_reuse_lock_checked,
+    hold_lock_checked, hold_or_reuse_lock, hold_or_reuse_lock_checked, read_only_locks_enabled,
+    set_read_only_locks,
 };
 pub use media::publish_directory_noreplace;
 pub use name_admission::{

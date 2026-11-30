@@ -12886,6 +12886,8 @@ journal.window.shell.guard.host.detail = host not allowed
 
 journal.window.shell.guard.origin.detail = cross-origin request
 
+journal.window.shell.guard.read.only = this journal is read-only.
+
 journal.window.shell.guard.site.denied = your journal's web app turned this request away because it came from another website.
 
 journal.window.shell.guard.site.detail = cross-site request

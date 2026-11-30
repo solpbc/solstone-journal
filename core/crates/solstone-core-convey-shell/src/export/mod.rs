@@ -207,6 +207,19 @@ impl ExportService {
         )
     }
 
+    /// Read-only export service: starts empty without discovering/sweeping
+    /// staging directories or spawning the background reaper task.
+    pub(crate) fn new_read_only(journal_root: PathBuf) -> Self {
+        let inner = Arc::new(ExportServiceInner {
+            journal_root,
+            fixed_staging: None,
+            clock: Arc::new(SystemExportClock),
+            disk_probe: Arc::new(RealDiskSpaceProbe),
+            state: Mutex::new(CoordinatorState::default()),
+        });
+        Self { inner }
+    }
+
     #[cfg(test)]
     pub(crate) fn with_deps(
         journal_root: PathBuf,

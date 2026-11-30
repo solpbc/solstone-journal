@@ -2451,6 +2451,26 @@ fn run_convey(
     options: ConveyOptions,
     #[cfg(windows)] admitted: Option<&solstone_core_system::process::AdmittedWindowsLaunch>,
 ) -> ExitCode {
+    let fixed_now = match options.clock.as_deref() {
+        Some(raw) => match raw.parse::<jiff::Timestamp>() {
+            Ok(ts) => Some(ts),
+            Err(_) => {
+                eprint!(
+                    "{}",
+                    solstone_core_cli_copy::render_for(
+                        host_locale(),
+                        "journal.cli.host.convey.usage",
+                        &[]
+                    )
+                );
+                eprintln!(
+                    "solstone journal convey: error: argument --clock: invalid RFC 3339 timestamp: '{raw}'"
+                );
+                return ExitCode::from(2);
+            }
+        },
+        None => None,
+    };
     let journal = match resolve_journal_config_path(options.journal_override) {
         Ok(line) => line.path,
         Err(error) => {
@@ -2458,6 +2478,40 @@ fn run_convey(
             return ExitCode::from(EXIT_TEMPFAIL);
         }
     };
+    if options.prepare_read_only {
+        #[cfg(windows)]
+        let _ = admitted;
+        return match solstone_core_convey_shell::prepare_read_only(&journal) {
+            Ok(summary) => {
+                println!("{summary}");
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("{error}");
+                ExitCode::from(EXIT_TEMPFAIL)
+            }
+        };
+    }
+    if options.read_only {
+        #[cfg(windows)]
+        let _ = admitted;
+        let bind = options
+            .bind
+            .unwrap_or(std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST));
+        return match solstone_core_convey_shell::run_convey_read_only(
+            journal,
+            bind,
+            options.port,
+            fixed_now,
+            options.allow_hosts,
+        ) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("{error}");
+                ExitCode::from(EXIT_TEMPFAIL)
+            }
+        };
+    }
     // Supervised Windows web helpers borrow the one supervisor generation.
     // Validate the selected journal before service admission or readiness; the
     // hosted runtime retains its own clone through every outstanding helper.

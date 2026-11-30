@@ -1165,6 +1165,11 @@ pub struct TranscribeOptions {
 pub struct ConveyOptions {
     pub port: u16,
     pub journal_override: Option<OsString>,
+    pub read_only: bool,
+    pub prepare_read_only: bool,
+    pub bind: Option<std::net::IpAddr>,
+    pub clock: Option<String>,
+    pub allow_hosts: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -2986,9 +2991,45 @@ enum ConveyParse {
     Help,
 }
 
+fn parse_allow_host(raw: &str) -> Result<String, String> {
+    if raw.is_empty() {
+        return Err("argument --allow-host: must not be empty".to_owned());
+    }
+    if raw
+        .bytes()
+        .any(|b| b.is_ascii_control() || b.is_ascii_whitespace() || b == b'/' || b == b'@')
+    {
+        return Err(format!("argument --allow-host: invalid host: '{raw}'"));
+    }
+    if raw.starts_with('[') {
+        let Some(inner) = raw.strip_prefix('[').and_then(|s| s.strip_suffix(']')) else {
+            return Err(format!(
+                "argument --allow-host: bracketed IPv6 host must not include a port: '{raw}'"
+            ));
+        };
+        if inner.parse::<std::net::Ipv6Addr>().is_err() {
+            return Err(format!(
+                "argument --allow-host: invalid bracketed IPv6 address: '{raw}'"
+            ));
+        }
+        return Ok(raw.to_ascii_lowercase());
+    }
+    if raw.contains(':') || raw.contains('[') || raw.contains(']') {
+        return Err(format!(
+            "argument --allow-host: specify hostname without port (use [addr] for IPv6): '{raw}'"
+        ));
+    }
+    Ok(raw.to_ascii_lowercase())
+}
+
 fn parse_convey(copy: ParserCopy<'_>, args: &[OsString]) -> Result<ConveyParse, ConveyUsageError> {
     let mut port = None;
     let mut journal_override = None;
+    let mut read_only = false;
+    let mut prepare_read_only = false;
+    let mut bind = None;
+    let mut clock = None;
+    let mut allow_hosts = Vec::new();
     let mut index = 0;
     while index < args.len() {
         let argument = args[index].as_os_str();
@@ -2999,6 +3040,119 @@ fn parse_convey(copy: ParserCopy<'_>, args: &[OsString]) -> Result<ConveyParse, 
             argument.to_str(),
             Some("-v" | "--verbose" | "-d" | "--debug")
         ) {
+            index += 1;
+            continue;
+        }
+        if argument == OsStr::new("--read-only") {
+            read_only = true;
+            index += 1;
+            continue;
+        }
+        if argument == OsStr::new("--prepare-read-only") {
+            prepare_read_only = true;
+            index += 1;
+            continue;
+        }
+        if argument == OsStr::new("--bind") {
+            let value = args.get(index + 1).ok_or_else(|| {
+                ConveyUsageError(format!(
+                    "{}: error: argument --bind: expected one argument",
+                    copy.command
+                ))
+            })?;
+            let raw = value.to_str().ok_or_else(|| {
+                ConveyUsageError(format!(
+                    "{}: error: argument --bind: invalid IP address",
+                    copy.command
+                ))
+            })?;
+            let parsed = raw.parse::<std::net::IpAddr>().map_err(|_| {
+                ConveyUsageError(format!(
+                    "{}: error: argument --bind: invalid IP address: '{raw}'",
+                    copy.command
+                ))
+            })?;
+            bind = Some(parsed);
+            index += 2;
+            continue;
+        }
+        if let Some(raw) = argument
+            .to_str()
+            .and_then(|item| item.strip_prefix("--bind="))
+        {
+            let parsed = raw.parse::<std::net::IpAddr>().map_err(|_| {
+                ConveyUsageError(format!(
+                    "{}: error: argument --bind: invalid IP address: '{raw}'",
+                    copy.command
+                ))
+            })?;
+            bind = Some(parsed);
+            index += 1;
+            continue;
+        }
+        if argument == OsStr::new("--clock") {
+            let value = args.get(index + 1).ok_or_else(|| {
+                ConveyUsageError(format!(
+                    "{}: error: argument --clock: expected one argument",
+                    copy.command
+                ))
+            })?;
+            let raw = value.to_str().ok_or_else(|| {
+                ConveyUsageError(format!(
+                    "{}: error: argument --clock: invalid UTF-8 timestamp",
+                    copy.command
+                ))
+            })?;
+            if raw.trim().is_empty() {
+                return Err(ConveyUsageError(format!(
+                    "{}: error: argument --clock: must not be empty",
+                    copy.command
+                )));
+            }
+            clock = Some(raw.to_owned());
+            index += 2;
+            continue;
+        }
+        if let Some(raw) = argument
+            .to_str()
+            .and_then(|item| item.strip_prefix("--clock="))
+        {
+            if raw.trim().is_empty() {
+                return Err(ConveyUsageError(format!(
+                    "{}: error: argument --clock: must not be empty",
+                    copy.command
+                )));
+            }
+            clock = Some(raw.to_owned());
+            index += 1;
+            continue;
+        }
+        if argument == OsStr::new("--allow-host") {
+            let value = args.get(index + 1).ok_or_else(|| {
+                ConveyUsageError(format!(
+                    "{}: error: argument --allow-host: expected one argument",
+                    copy.command
+                ))
+            })?;
+            let raw = value.to_str().ok_or_else(|| {
+                ConveyUsageError(format!(
+                    "{}: error: argument --allow-host: invalid UTF-8 host",
+                    copy.command
+                ))
+            })?;
+            let normalized = parse_allow_host(raw)
+                .map_err(|detail| ConveyUsageError(format!("{}: error: {detail}", copy.command)))?;
+            allow_hosts.push(normalized);
+            index += 2;
+            continue;
+        }
+        if let Some(raw) = argument
+            .to_str()
+            .and_then(|item| item.strip_prefix("--allow-host="))
+        {
+            let normalized = parse_allow_host(raw)
+                .map_err(|detail| ConveyUsageError(format!("{}: error: {detail}", copy.command)))?;
+            allow_hosts.push(normalized);
             index += 1;
             continue;
         }
@@ -3096,15 +3250,43 @@ fn parse_convey(copy: ParserCopy<'_>, args: &[OsString]) -> Result<ConveyParse, 
             ),
         ));
     }
-    Ok(ConveyParse::Run(ConveyOptions {
-        port: port.ok_or_else(|| {
+    if read_only && prepare_read_only {
+        return Err(ConveyUsageError(format!(
+            "{}: error: --read-only and --prepare-read-only cannot be used together",
+            copy.command
+        )));
+    }
+    if !read_only && (bind.is_some() || clock.is_some() || !allow_hosts.is_empty()) {
+        return Err(ConveyUsageError(format!(
+            "{}: error: --bind, --clock, and --allow-host require --read-only",
+            copy.command
+        )));
+    }
+    if prepare_read_only && port.is_some() {
+        return Err(ConveyUsageError(format!(
+            "{}: error: --port cannot be used with --prepare-read-only",
+            copy.command
+        )));
+    }
+    let resolved_port = if prepare_read_only {
+        0
+    } else {
+        port.ok_or_else(|| {
             ConveyUsageError(copy.diagnostic(
                 "journal.cli.host.parser.convey.the.following.arguments.are.required.port",
                 [("command", &copy.command)],
                 || "the following arguments are required: --port".to_owned(),
             ))
-        })?,
+        })?
+    };
+    Ok(ConveyParse::Run(ConveyOptions {
+        port: resolved_port,
         journal_override,
+        read_only,
+        prepare_read_only,
+        bind,
+        clock,
+        allow_hosts,
     }))
 }
 
@@ -7400,6 +7582,11 @@ mod tests {
             Ok(Command::Convey(ConveyOptions {
                 port: 5015,
                 journal_override: Some("/tmp/journal".into()),
+                read_only: false,
+                prepare_read_only: false,
+                bind: None,
+                clock: None,
+                allow_hosts: Vec::new(),
             }))
         );
         for values in [
@@ -7419,8 +7606,195 @@ mod tests {
             Ok(Command::Convey(ConveyOptions {
                 port: 5016,
                 journal_override: None,
+                read_only: false,
+                prepare_read_only: false,
+                bind: None,
+                clock: None,
+                allow_hosts: Vec::new(),
             }))
         );
+    }
+
+    #[test]
+    fn parses_convey_read_only_and_prepare_options() {
+        assert_eq!(
+            evaluate_args(&args(&[
+                "convey",
+                "--read-only",
+                "--port",
+                "18442",
+                "--bind",
+                "0.0.0.0",
+                "--clock",
+                "2026-06-15T12:00:00Z",
+                "--allow-host",
+                "Demo.Solstone.App",
+                "--allow-host=[2001:DB8::1]",
+                "--journal",
+                "/tmp/william",
+            ])),
+            Ok(Command::Convey(ConveyOptions {
+                port: 18442,
+                journal_override: Some("/tmp/william".into()),
+                read_only: true,
+                prepare_read_only: false,
+                bind: Some("0.0.0.0".parse().unwrap()),
+                clock: Some("2026-06-15T12:00:00Z".to_owned()),
+                allow_hosts: vec!["demo.solstone.app".to_owned(), "[2001:db8::1]".to_owned(),],
+            }))
+        );
+
+        assert_eq!(
+            evaluate_args(&args(&[
+                "convey",
+                "--read-only",
+                "--port=18443",
+                "--bind=::1",
+                "--clock=2026-06-15T12:00:00Z",
+            ])),
+            Ok(Command::Convey(ConveyOptions {
+                port: 18443,
+                journal_override: None,
+                read_only: true,
+                prepare_read_only: false,
+                bind: Some("::1".parse().unwrap()),
+                clock: Some("2026-06-15T12:00:00Z".to_owned()),
+                allow_hosts: Vec::new(),
+            }))
+        );
+
+        assert_eq!(
+            evaluate_args(&args(&[
+                "convey",
+                "--prepare-read-only",
+                "--journal",
+                "/tmp/william",
+            ])),
+            Ok(Command::Convey(ConveyOptions {
+                port: 0,
+                journal_override: Some("/tmp/william".into()),
+                read_only: false,
+                prepare_read_only: true,
+                bind: None,
+                clock: None,
+                allow_hosts: Vec::new(),
+            }))
+        );
+
+        for invalid in [
+            &["convey", "--read-only"][..],
+            &[
+                "convey",
+                "--read-only",
+                "--prepare-read-only",
+                "--port",
+                "8080",
+            ][..],
+            &["convey", "--prepare-read-only", "--port", "8080"][..],
+            &["convey", "--port", "8080", "--bind", "0.0.0.0"][..],
+            &[
+                "convey",
+                "--port",
+                "8080",
+                "--clock",
+                "2026-06-15T12:00:00Z",
+            ][..],
+            &[
+                "convey",
+                "--port",
+                "8080",
+                "--allow-host",
+                "demo.solstone.app",
+            ][..],
+            &[
+                "convey",
+                "--read-only",
+                "--port",
+                "8080",
+                "--bind",
+                "not-an-ip",
+            ][..],
+            &["convey", "--read-only", "--port", "8080", "--bind="][..],
+            &["convey", "--read-only", "--port", "8080", "--clock", ""][..],
+            &["convey", "--read-only", "--port", "8080", "--clock="][..],
+            &[
+                "convey",
+                "--read-only",
+                "--port",
+                "8080",
+                "--allow-host",
+                "",
+            ][..],
+            &[
+                "convey",
+                "--read-only",
+                "--port",
+                "8080",
+                "--allow-host",
+                "example.com:8080",
+            ][..],
+            &[
+                "convey",
+                "--read-only",
+                "--port",
+                "8080",
+                "--allow-host",
+                "[::1]:8080",
+            ][..],
+            &[
+                "convey",
+                "--read-only",
+                "--port",
+                "8080",
+                "--allow-host",
+                "2001:db8::1",
+            ][..],
+            &[
+                "convey",
+                "--read-only",
+                "--port",
+                "8080",
+                "--allow-host",
+                "[not-ipv6]",
+            ][..],
+            &[
+                "convey",
+                "--read-only",
+                "--port",
+                "8080",
+                "--allow-host",
+                "foo[bar",
+            ][..],
+            &[
+                "convey",
+                "--read-only",
+                "--port",
+                "8080",
+                "--allow-host",
+                "a/b",
+            ][..],
+            &[
+                "convey",
+                "--read-only",
+                "--port",
+                "8080",
+                "--allow-host",
+                "user@host",
+            ][..],
+            &[
+                "convey",
+                "--read-only",
+                "--port",
+                "8080",
+                "--allow-host",
+                "a b",
+            ][..],
+        ] {
+            assert!(
+                matches!(evaluate_args(&args(invalid)), Ok(Command::ConveyUsage(_))),
+                "expected usage error for {invalid:?}"
+            );
+        }
     }
 
     #[test]

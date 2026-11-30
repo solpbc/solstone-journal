@@ -230660,6 +230660,13 @@
       ]
     },
     {
+      "id": "journal.window.shell.guard.read.only",
+      "source": "96c8edb4191604d062a45793a7979564405e4d5d4db47f1755f314fe32d43203",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.shell.guard.site.denied",
       "source": "0efd3651ab96a570f9dc79a0dc02341ffa44c7c68a7c866858d17d7f4cc5d22d",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

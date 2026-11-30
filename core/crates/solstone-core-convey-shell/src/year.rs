@@ -23,14 +23,29 @@ use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_respon
 
 use crate::asset_response;
 
+#[derive(Clone)]
+struct YearState {
+    journal_root: PathBuf,
+    fixed_now: Option<jiff::Timestamp>,
+}
+
 /// The year app's pages and its one read.
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn router(journal_root: PathBuf) -> Router {
+    router_with_clock(journal_root, None)
+}
+
+/// The year app's pages and its one read, with an optional fixed display clock.
+pub fn router_with_clock(journal_root: PathBuf, fixed_now: Option<jiff::Timestamp>) -> Router {
     Router::new()
         .route("/app/year/", get(shell))
         .route("/app/year/workspace", get(workspace))
         .route("/app/year/static/{*rest}", get(static_file))
         .route("/app/year/api/view", get(view_route))
-        .with_state(Arc::new(journal_root))
+        .with_state(Arc::new(YearState {
+            journal_root,
+            fixed_now,
+        }))
 }
 
 async fn shell() -> Response {
@@ -46,7 +61,7 @@ async fn static_file(axum::extract::Path(rest): axum::extract::Path<String>) -> 
 }
 
 async fn view_route(
-    State(root): State<Arc<PathBuf>>,
+    State(state): State<Arc<YearState>>,
     Query(query): Query<BTreeMap<String, String>>,
     headers: HeaderMap,
 ) -> Response {
@@ -62,10 +77,11 @@ async fn view_route(
         .into_response();
     }
     spawn_blocking_response(OwnerReadRole::YearView, move || {
-        let zone = solstone_core_journal_config::owner_zone(&root);
-        let today =
-            solstone_core_time::day_key(jiff::Timestamp::now().to_zoned_datetime(zone).date());
-        Json(year_view_in(&root, &today, year.as_deref(), locale)).into_response()
+        let root = &state.journal_root;
+        let zone = solstone_core_journal_config::owner_zone(root);
+        let now = state.fixed_now.unwrap_or_else(jiff::Timestamp::now);
+        let today = solstone_core_time::day_key(now.to_zoned_datetime(zone).date());
+        Json(year_view_in(root, &today, year.as_deref(), locale)).into_response()
     })
     .await
 }

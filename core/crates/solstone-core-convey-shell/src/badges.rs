@@ -85,10 +85,12 @@ pub(crate) fn routes(
             move |locale: Option<
                 Extension<solstone_core_convey_http::coalesce::ResponseLocale>,
             >,
-                  journal: Extension<Arc<JournalRoot>>| {
+                  journal: Extension<Arc<JournalRoot>>,
+                  fixed_clock: Option<Extension<crate::FixedClock>>| {
                 get_badges(
                     locale,
                     journal,
+                    fixed_clock.and_then(|Extension(clock)| clock.0),
                     backup_deps.clone(),
                     import_route.clone(),
                     Arc::clone(&search),
@@ -102,6 +104,7 @@ pub(crate) fn routes(
 async fn get_badges(
     locale: Option<Extension<solstone_core_convey_http::coalesce::ResponseLocale>>,
     Extension(journal): Extension<Arc<JournalRoot>>,
+    fixed_now: Option<jiff::Timestamp>,
     backup_deps: BackupWebDeps,
     import_route: Option<Arc<ImportRouteSlot>>,
     search: Arc<Mutex<SearchBadge>>,
@@ -109,6 +112,7 @@ async fn get_badges(
     let locale = crate::window_catalog::response_locale(locale);
     spawn_blocking_response(OwnerReadRole::ShellBadges, move || {
         let root = journal.0.clone();
+        let now = fixed_now.unwrap_or_else(jiff::Timestamp::now);
         let generation =
             solstone_core_journal_io::whole_journal_restore::whole_journal_restore_generation(
                 &root,
@@ -122,8 +126,7 @@ async fn get_badges(
             move || {
                 let _use = owner.begin().ok()?;
                 Some(solstone_core_system_health::search_index_failing(
-                    &root,
-                    jiff::Timestamp::now(),
+                    &root, now,
                 ))
             },
             move || {
@@ -139,12 +142,13 @@ async fn get_badges(
                 }
             },
         );
-        Json(badges_payload_in(
+        Json(badges_payload_at(
             &journal.0,
             &backup_deps,
             import_route.as_deref(),
             locale,
             failing,
+            now,
         ))
         .into_response()
     })
@@ -169,14 +173,15 @@ pub(crate) fn apply_security_to_home_badge(
     }
 }
 
-pub(crate) fn badges_payload_in(
+pub(crate) fn badges_payload_at(
     root: &Path,
     backup_deps: &BackupWebDeps,
     import_route: Option<&ImportRouteSlot>,
     locale: &str,
     search_failing: bool,
+    now: jiff::Timestamp,
 ) -> Value {
-    let context = solstone_core_home::HomeContext::new(root, jiff::Timestamp::now());
+    let context = solstone_core_home::HomeContext::new(root, now);
     let summary = solstone_core_home::health_glance::status_badge_summary_with_search(
         &context,
         search_failing,

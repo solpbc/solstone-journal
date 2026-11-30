@@ -177,6 +177,12 @@ path = "tests/source_link_dom.rs"
 name = "oauth_broker_dom"
 path = "tests/oauth_broker_dom.rs"
 
+# Cargo auto-discovery is disabled; this isolated target exercises process-global
+# read-only lock mode, read-only filesystem permissions, and loopback TCP serving.
+[[test]]
+name = "read_only_convey"
+path = "tests/read_only_convey.rs"
+
 [lints]
 workspace = true
 

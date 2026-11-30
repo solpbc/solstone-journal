@@ -1,0 +1,16 @@
+{
+  "description": "Read-only mode write refusal message in the journal's shell view.",
+  "context": "Journal window, shell view. Returned on HTTP 405 when a write or side-effecting request arrives while Convey is running in read-only mode.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "96c8edb4191604d062a45793a7979564405e4d5d4db47f1755f314fe32d43203",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

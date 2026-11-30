@@ -56,18 +56,24 @@ pub(crate) struct AppState {
 }
 
 pub fn routes(journal_root: PathBuf) -> Router {
-    router(journal_root, None, true)
+    router(journal_root, None, true, true)
 }
 
 /// The same import paths as [`routes`], with a retained route installed.
 pub fn routes_with_embedded(journal_root: PathBuf, route: Arc<ImportRouteSlot>) -> Router {
-    router(journal_root, Some(route), true)
+    router(journal_root, Some(route), true, true)
 }
 
 /// Import routes omitting `/app/import/api/journal-archive/export` when the
 /// enclosing shell mounts a prepared-export-aware handler on that path.
 pub fn routes_without_archive_export(journal_root: PathBuf) -> Router {
-    router(journal_root, None, false)
+    router(journal_root, None, false, true)
+}
+
+/// Read-only variant of [`routes_without_archive_export`] that skips startup
+/// upload/Strava/body-entry sweeps so mounting performs zero disk writes.
+pub fn routes_without_archive_export_read_only(journal_root: PathBuf) -> Router {
+    router(journal_root, None, false, false)
 }
 
 /// Embedded import routes omitting `/app/import/api/journal-archive/export`.
@@ -75,17 +81,20 @@ pub fn routes_with_embedded_without_archive_export(
     journal_root: PathBuf,
     route: Arc<ImportRouteSlot>,
 ) -> Router {
-    router(journal_root, Some(route), false)
+    router(journal_root, Some(route), false, true)
 }
 
 fn router(
     journal_root: PathBuf,
     route: Option<Arc<ImportRouteSlot>>,
     include_archive_export: bool,
+    sweep_on_start: bool,
 ) -> Router {
-    uploads::sweep_startup_once(&journal_root);
-    lifecycle::sweep_abandoned_strava_uploads(&journal_root);
-    solstone_core_facets::queue_body_entries_once(&journal_root);
+    if sweep_on_start {
+        uploads::sweep_startup_once(&journal_root);
+        lifecycle::sweep_abandoned_strava_uploads(&journal_root);
+        solstone_core_facets::queue_body_entries_once(&journal_root);
+    }
     let mut r = Router::new()
         .route("/app/import/", get(assets::shell))
         .route("/app/import/workspace", get(assets::workspace))

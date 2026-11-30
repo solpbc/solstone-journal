@@ -63,8 +63,11 @@ target = "x86_64-pc-windows-msvc"
 # solstone-core-doc-extract adds one member and one library (150/143 -> 151/144).
 # It is pure cross-platform Rust over office_oxide and zip with no cfg(target_os)
 # gate and does not depend on ring, libsqlite3-sys, or ffmpeg-sys-next.
-workspace_packages = 151
-library_packages = 144
+# Re-derived on 2026-11-29 with the same metadata join: removing dormant
+# migration helpers drops solstone-core-convey-config and solstone-core-talents,
+# two members and two libraries (151/144 -> 149/142).
+workspace_packages = 149
+library_packages = 142
 
 [[exclusions]]
 package = "ring"

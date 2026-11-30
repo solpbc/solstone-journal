@@ -17,6 +17,7 @@ use std::os::windows::ffi::OsStrExt;
 #[cfg(windows)]
 use std::os::windows::io::{AsHandle, AsRawHandle, FromRawHandle};
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -647,15 +648,33 @@ impl Default for LockOptions {
     }
 }
 
+static READ_ONLY_LOCKS: AtomicBool = AtomicBool::new(false);
+
+/// Enable or disable process-wide read-only advisory-lock mode.
+///
+/// When enabled, ordinary sidecar locks (`hold_lock`, `hold_lock_checked`,
+/// `hold_shared_lock`, and `hold_lock_bound_checked`) validate path/name and
+/// authority checkpoints and return a no-op [`FileLock`] without creating
+/// `.lock` sidecars on disk. Retained exclusive parent locks
+/// (`hold_exclusive_parent_lock_bound_checked`) never bypass OS locking.
+pub fn set_read_only_locks(enabled: bool) {
+    READ_ONLY_LOCKS.store(enabled, Ordering::Release);
+}
+
+/// Whether process-wide read-only advisory-lock mode is enabled.
+pub fn read_only_locks_enabled() -> bool {
+    READ_ONLY_LOCKS.load(Ordering::Acquire)
+}
+
 /// An exclusive advisory-lock guard. Dropping it releases the lock.
 #[derive(Debug)]
 pub struct FileLock {
     // Declared first: the holder is forgotten before the advisory lock releases.
     _ownership: Option<crate::path_ownership::OwnershipToken>,
     #[cfg(unix)]
-    _guard: Flock<File>,
+    _guard: Option<Flock<File>>,
     #[cfg(windows)]
-    _guard: WindowsLockGuard,
+    _guard: Option<WindowsLockGuard>,
     path: PathBuf,
 }
 
@@ -663,6 +682,14 @@ impl FileLock {
     /// The protected path, rather than the sidecar lock path.
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    fn noop(path: &Path) -> Self {
+        Self {
+            _ownership: None,
+            _guard: None,
+            path: path.to_path_buf(),
+        }
     }
 
     fn owned_by_this_thread(mut self, path: &Path) -> Self {
@@ -1171,13 +1198,16 @@ fn hold_sidecar_lock(
             .map_err(|detail| io_error(path, io::Error::new(io::ErrorKind::Interrupted, detail)))
     };
     check()?;
-    fs::create_dir_all(parent).map_err(|source| io_error(path, source))?;
     let file_name = path.file_name().ok_or_else(|| {
         io_error(
             path,
             io::Error::new(io::ErrorKind::InvalidInput, "lock path has no file name"),
         )
     })?;
+    if read_only_locks_enabled() {
+        return Ok(FileLock::noop(path));
+    }
+    fs::create_dir_all(parent).map_err(|source| io_error(path, source))?;
     let sidecar = derive_sidecar_path(parent, file_name);
     let mut open_options = OpenOptions::new();
     open_options.write(true).create(true);
@@ -1211,7 +1241,7 @@ fn hold_file_lock_unix(
                 check()?;
                 return Ok(FileLock {
                     _ownership: None,
-                    _guard: guard,
+                    _guard: Some(guard),
                     path: path.to_path_buf(),
                 });
             }
@@ -1253,6 +1283,12 @@ pub fn hold_lock_bound_checked(
         ));
     }
     let path = diagnostic_parent.join(name);
+    if read_only_locks_enabled() {
+        checkpoint().map_err(|detail| {
+            io_error(&path, io::Error::new(io::ErrorKind::Interrupted, detail))
+        })?;
+        return Ok(FileLock::noop(&path));
+    }
     let sidecar = derive_sidecar_path(Path::new(""), name);
     let operation = if shared {
         FlockArg::LockSharedNonblock
@@ -1317,7 +1353,9 @@ pub fn hold_exclusive_parent_lock_bound_checked(
     // Move the same exclusive native guard. No unlock/reacquire window, chmod,
     // path reopening or conversion of a shared caller-supplied guard.
     let lock = BoundParentLock {
-        _guard: guard._guard,
+        _guard: guard
+            ._guard
+            .expect("exclusive parent lock holds a native guard"),
         require_private_mode: false,
     };
     run_race_hook(AFTER_LOCK_FLOCK);
@@ -1409,7 +1447,7 @@ pub fn hold_existing_lock(
             Ok(guard) => {
                 return Ok(Some(FileLock {
                     _ownership: None,
-                    _guard: guard,
+                    _guard: Some(guard),
                     path: path.to_path_buf(),
                 }));
             }
@@ -2264,13 +2302,16 @@ fn hold_sidecar_lock_windows(
     };
     check()?;
     let parent = parent_dir(path);
-    fs::create_dir_all(parent).map_err(|source| io_error(path, source))?;
     let file_name = path.file_name().ok_or_else(|| {
         io_error(
             path,
             io::Error::new(io::ErrorKind::InvalidInput, "lock path has no file name"),
         )
     })?;
+    if read_only_locks_enabled() {
+        return Ok(FileLock::noop(path));
+    }
+    fs::create_dir_all(parent).map_err(|source| io_error(path, source))?;
     let sidecar = derive_sidecar_path(parent, file_name);
     hold_file_lock_windows(path, options, checkpoint, shared, || {
         open_windows_path(
@@ -2318,7 +2359,7 @@ fn hold_file_lock_windows(
                 check()?;
                 return Ok(FileLock {
                     _ownership: None,
-                    _guard: guard,
+                    _guard: Some(guard),
                     path: path.to_path_buf(),
                 });
             }
@@ -2358,8 +2399,32 @@ pub fn hold_lock_bound_checked(
         ));
     }
     let path = diagnostic_parent.join(name);
+    if read_only_locks_enabled() {
+        checkpoint().map_err(|detail| {
+            io_error(&path, io::Error::new(io::ErrorKind::Interrupted, detail))
+        })?;
+        return Ok(FileLock::noop(&path));
+    }
+    hold_lock_bound_checked_inner(parent, name, &path, options, shared, checkpoint)
+}
+
+#[cfg(windows)]
+fn hold_lock_bound_checked_inner(
+    parent: &impl AsHandle,
+    name: &OsStr,
+    path: &Path,
+    options: LockOptions,
+    shared: bool,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<FileLock, LockError> {
+    if NormalLockName::parse(name).is_none() {
+        return Err(io_error(
+            Path::new(name),
+            io::Error::new(io::ErrorKind::InvalidInput, "invalid protected lock name"),
+        ));
+    }
     let sidecar = derive_sidecar_path(Path::new(""), name);
-    hold_file_lock_windows(&path, options, checkpoint, shared, || {
+    hold_file_lock_windows(path, options, checkpoint, shared, || {
         nt_create_relative(
             parent.as_handle().as_raw_handle(),
             sidecar.as_os_str(),
@@ -2386,10 +2451,11 @@ pub fn hold_exclusive_parent_lock_bound_checked(
         .map_err(|e| io_error(&path, io::Error::other(e)))?;
     let parent_identity =
         file_identity(parent.as_handle().as_raw_handle()).map_err(|e| io_error(&path, e))?;
-    let guard =
-        hold_lock_bound_checked(parent, name, diagnostic_parent, options, false, checkpoint)?;
+    let guard = hold_lock_bound_checked_inner(parent, name, &path, options, false, checkpoint)?;
     let lock = BoundParentLock {
-        _guard: guard._guard,
+        _guard: guard
+            ._guard
+            .expect("exclusive parent lock holds a native guard"),
         parent_identity,
     };
     let sidecar = derive_sidecar_path(Path::new(""), name);
@@ -2496,7 +2562,7 @@ pub fn hold_existing_lock(
             Ok(guard) => {
                 return Ok(Some(FileLock {
                     _ownership: None,
-                    _guard: guard,
+                    _guard: Some(guard),
                     path: path.to_path_buf(),
                 }));
             }
