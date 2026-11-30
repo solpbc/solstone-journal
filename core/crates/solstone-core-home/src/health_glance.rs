@@ -734,11 +734,15 @@ pub fn search_index_issue(context: &crate::HomeContext) -> Option<Value> {
     } else {
         index.text
     };
-    Some(json!({
+    Some(search_issue(label))
+}
+
+pub fn search_issue(label: String) -> Value {
+    json!({
         "text": label,
         "severity": "amber",
         "href": "/app/health/#backlogVerdict",
-    }))
+    })
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

@@ -60,6 +60,7 @@ impl PulseContext {
 fn build_pulse_context(
     context: &HomeContext,
     account_time: Option<jiff::Timestamp>,
+    index_issue: Option<Value>,
 ) -> PulseContext {
     let account = account_time.map(|now| {
         HomeContext::with_zone(context.journal_root(), now, context.zone().clone())
@@ -284,7 +285,6 @@ fn build_pulse_context(
                 context.locale(),
             )
         });
-    let index_issue = search_index_issue(context);
     let backlog = load_backlog_source(context);
     let integrity_receipt =
         solstone_core_system_health::read_integrity_receipt(context.journal_root());
@@ -621,7 +621,16 @@ pub fn pulse_payload(context: &HomeContext) -> Value {
 
 /// Override the account clock for this read while keeping operational status live.
 pub fn pulse_payload_at(context: &HomeContext, account_time: Option<jiff::Timestamp>) -> Value {
-    build_pulse_context(context, account_time).into_pulse_payload()
+    pulse_payload_with_search(context, account_time, search_index_issue(context))
+}
+
+/// Render a dashboard using its last completed search check.
+pub fn pulse_payload_with_search(
+    context: &HomeContext,
+    account_time: Option<jiff::Timestamp>,
+    index_issue: Option<Value>,
+) -> Value {
+    build_pulse_context(context, account_time, index_issue).into_pulse_payload()
 }
 
 /// Before the nightly run has had its first chance, no briefing is late or
@@ -662,7 +671,7 @@ pub fn briefing_payload(context: &HomeContext) -> Value {
 }
 
 pub fn briefing_payload_at(context: &HomeContext, account_time: Option<jiff::Timestamp>) -> Value {
-    let payload = pulse_payload_at(context, account_time);
+    let payload = pulse_payload_with_search(context, account_time, None);
     let field = |name: &str| payload.get(name).cloned().unwrap_or(Value::Null);
     json!({
         "exists": field("briefing_exists"),

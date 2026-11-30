@@ -2911,7 +2911,10 @@
         else if (msg.event === 'status' && observeStatusChanged(msg)) refreshVitals();
       });
       ctx.listen('change', function (msg) {
-        if (changeTouchesPulse(msg)) refreshChangedPulse();
+        if (changeTouchesPulse(msg) ||
+            (msg.event === 'changed' && msg.kind === 'system' && msg.key === 'search-health')) {
+          refreshChangedPulse();
+        }
       });
       ctx.visibleInterval(refreshVitals, PULSE_FLOOR_MS);
       ctx.listen('cortex', function (msg) {

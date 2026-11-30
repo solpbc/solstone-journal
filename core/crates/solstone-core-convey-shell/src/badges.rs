@@ -21,28 +21,28 @@ use crate::JournalRoot;
 
 // One slot per router. A restore at the same path starts with a new verdict.
 #[derive(Default)]
-struct SearchBadge {
+struct SearchBadge<T> {
     generation: u64,
-    failing: Option<bool>,
+    verdict: Option<T>,
     checked: Option<Instant>,
     worker: Option<tokio::task::JoinHandle<()>>,
 }
 
-impl SearchBadge {
+impl<T: Clone + Default + PartialEq + Send + 'static> SearchBadge<T> {
     fn read(
         shared: &Arc<Mutex<Self>>,
         generation: u64,
         now: Instant,
-        check: impl FnOnce() -> Option<bool> + Send + 'static,
+        check: impl FnOnce() -> Option<T> + Send + 'static,
         notify: impl FnOnce() + Send + 'static,
-    ) -> bool {
+    ) -> T {
         let mut slot = shared.lock().unwrap_or_else(|error| error.into_inner());
         if slot.generation != generation {
             slot.generation = generation;
-            slot.failing = None;
+            slot.verdict = None;
             slot.checked = None;
         }
-        let previous = slot.failing.unwrap_or(false);
+        let previous = slot.verdict.clone().unwrap_or_default();
         if slot
             .worker
             .as_ref()
@@ -56,7 +56,7 @@ impl SearchBadge {
         slot.checked = Some(now);
         let weak = Arc::downgrade(shared);
         slot.worker = Some(tokio::task::spawn_blocking(move || {
-            let Some(failing) = check() else { return };
+            let Some(verdict) = check() else { return };
             let Some(shared) = weak.upgrade() else { return };
             let changed = {
                 let mut slot = shared.lock().unwrap_or_else(|error| error.into_inner());
@@ -64,7 +64,7 @@ impl SearchBadge {
                     return;
                 }
                 slot.checked = Some(Instant::now());
-                slot.failing.replace(failing) != Some(failing)
+                slot.verdict.replace(verdict.clone()) != Some(verdict)
             };
             if changed {
                 notify();
@@ -74,11 +74,57 @@ impl SearchBadge {
     }
 }
 
+pub(crate) fn search_problem_reader(
+    deps: BackupWebDeps,
+) -> solstone_core_home_web::SearchProblemReader {
+    let search = Arc::new(Mutex::new(SearchBadge::default()));
+    Arc::new(move |now, locale| {
+        let root = deps.journal_root.clone();
+        let generation =
+            solstone_core_journal_io::whole_journal_restore::whole_journal_restore_generation(
+                &root,
+            );
+        let owner = deps.target_use_owner();
+        let socket = root.join("health/callosum.sock");
+        let problem = SearchBadge::read(
+            &search,
+            generation,
+            Instant::now(),
+            move || {
+                let _use = owner.begin().ok()?;
+                Some(
+                    solstone_core_system_health::dashboard_search_problem(&root, now, locale)
+                        .map(|label| (locale, label)),
+                )
+            },
+            move || {
+                let sender = solstone_core_callosum::CallosumOneShotSender::new(
+                    socket,
+                    Duration::from_millis(500),
+                );
+                if let Err(error) = sender.send_line_confirmed(concat!(
+                    r#"{"tract":"change","event":"changed","kind":"system","key":"search-health"}"#,
+                    "\n"
+                )) {
+                    log::debug!("search badge notification unavailable: {error}");
+                }
+            },
+        );
+        problem.map(|(measured_locale, label)| {
+            if measured_locale == locale {
+                label
+            } else {
+                crate::window_catalog::text(locale, "journal.window.home.status.search.attention")
+            }
+        })
+    })
+}
+
 pub(crate) fn routes(
     backup_deps: BackupWebDeps,
     import_route: Option<Arc<ImportRouteSlot>>,
+    search: solstone_core_home_web::SearchProblemReader,
 ) -> Router {
-    let search = Arc::new(Mutex::new(SearchBadge::default()));
     Router::new().route(
         "/api/shell/badges",
         get(
@@ -107,41 +153,12 @@ async fn get_badges(
     fixed_now: Option<jiff::Timestamp>,
     backup_deps: BackupWebDeps,
     import_route: Option<Arc<ImportRouteSlot>>,
-    search: Arc<Mutex<SearchBadge>>,
+    search: solstone_core_home_web::SearchProblemReader,
 ) -> Response {
     let locale = crate::window_catalog::response_locale(locale);
     spawn_blocking_response(OwnerReadRole::ShellBadges, move || {
-        let root = journal.0.clone();
         let now = fixed_now.unwrap_or_else(jiff::Timestamp::now);
-        let generation =
-            solstone_core_journal_io::whole_journal_restore::whole_journal_restore_generation(
-                &root,
-            );
-        let owner = backup_deps.target_use_owner();
-        let socket = root.join("health/callosum.sock");
-        let failing = SearchBadge::read(
-            &search,
-            generation,
-            Instant::now(),
-            move || {
-                let _use = owner.begin().ok()?;
-                Some(solstone_core_system_health::search_index_failing(
-                    &root, now,
-                ))
-            },
-            move || {
-                let sender = solstone_core_callosum::CallosumOneShotSender::new(
-                    socket,
-                    Duration::from_millis(500),
-                );
-                if let Err(error) = sender.send_line_confirmed(concat!(
-                    r#"{"tract":"change","event":"changed","kind":"system","key":"search-health"}"#,
-                    "\n"
-                )) {
-                    log::debug!("search badge notification unavailable: {error}");
-                }
-            },
-        );
+        let failing = search(now, locale).is_some();
         Json(badges_payload_at(
             &journal.0,
             &backup_deps,
@@ -286,7 +303,7 @@ mod tests {
                         result
                     },
                     move || {
-                        sent.send(notified.lock().unwrap().failing).unwrap();
+                        sent.send(notified.lock().unwrap().verdict).unwrap();
                     }
                 ),
                 previous
