@@ -21,9 +21,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the sign-ins your journal keeps for mail, Plaud, ChatGPT, Oura and other services are now sealed with a key held by your computer's own key store, and backups still leave them out. a journal moved or restored to another computer asks you to sign in again; mail and everything else already in your journal stays. on a computer with no key store your journal can use, a mail sign-in is kept only while your journal is running, so you sign in again after a restart; an app password keeps working, and other sign-ins stay as files, as before.
 - before actions that erase, disconnect, merge, or rewrite across the journal dashboard, pages now explain what stays safe, what changes, and whether the action can be undone.
 - the import page on android and iphone development journals no longer has a Plaud row.
+- your journal now says segments where it said recordings for things that aren't audio or video, and status where it said health, in the dashboard, the command line and the journal apps on mac and windows.
 
 ### Fixed
 
+- when your journal regroups a day, it no longer removes an experience whose words you edited, or one you shared, when it overlaps a larger one. an edited or shared experience now grows only when the new grouping holds everything already in it; anything less leaves it as it is.
 - when a direct pairing link lists several addresses, `solstone link join` now starts trying the next address much sooner if an earlier one doesn't answer, and gives up much sooner if none of them answer.
 - on linux and windows, when there isn't enough free memory to transcribe part of a recording you import, the importer now says that part is still processing instead of saying it failed. your journal transcribes it once memory frees up.
 - a recording you import with `--facet` now keeps that facet on segments your journal transcribes later, such as after waiting for memory.
@@ -64,6 +66,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on an iphone, choosing from a menu now leaves focus on that menu in more places: in settings, the pronouns, transcription backend and parakeet.cpp device menus; the level menu in health's service logs; the source menu in import; the "call it" menu on a map place; and the type menu when you edit an entity. before, focus was dropped as the menu closed.
 - on an iphone, when a priority change on the settings page can't be saved, its menu no longer opens again by itself.
 - when you choose a large photo library range, including "all of it", the dashboard stays responsive and no longer stalls while bringing photos in.
+- when two email syncs in a row stop before finishing, sources and the email page now say so, and your journal keeps trying on its own. the next sync that finishes clears the notice.
+- every finished import now says "import saved". before, it said "recordings saved", even for documents and images.
 
 ### Removed
 
