@@ -1053,7 +1053,7 @@ fn list_facets_input_schema(_context: &SchemaContext<'_>) -> Value {
     })
 }
 
-const SEARCH_QUERY_DESCRIPTION: &str = "a few plain keywords such as names or topics. when no entry matches every word, results match some of them and `relaxed` is true. leave it out to list what a day or range of days holds.";
+const SEARCH_QUERY_DESCRIPTION: &str = "a few plain keywords such as names or topics; join alternate words with uppercase OR (for example term1 OR term2) to match any of them in one search. with plain keywords, when no entry matches every word, results match some of them and `relaxed` is true. leave it out to list what a day or range of days holds.";
 
 fn search_input_schema(context: &SchemaContext<'_>) -> Value {
     let schema = json!({
@@ -1838,6 +1838,12 @@ mod tests {
         assert_eq!(
             search_input_schema(&context)["properties"]["query"]["maxLength"],
             MAX_QUERY_BYTES
+        );
+        assert!(
+            search_input_schema(&context)["properties"]["query"]["description"]
+                .as_str()
+                .unwrap()
+                .contains("uppercase OR")
         );
         assert_eq!(
             search_input_schema(&context)["properties"]["calendar_version"]["enum"],

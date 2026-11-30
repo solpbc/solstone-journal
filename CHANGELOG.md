@@ -21,6 +21,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- connected agents now receive updated search guidance and instructions for matching alternate words with `OR` in one search and for pairing the calendar change-date cutoff with each event's latest state when working as of an earlier date.
 - connected agents now receive updated instructions for loading your photos, imported screenshots and profile pics in interactive pages they build (not only recaps, books or decks), checking daily places when mapping travel dates or where time was spent, and using activity hour grouping, search summaries and shorter search results, first-page chronological photo lists, and separate unresolved conversation counts.
 - in transcript summaries for connected agents, imported conversations that could be either spoken or written (which already require both transcripts and messages permissions) are now counted separately as unresolved with word counts instead of being folded into spoken transcripts.
 - the import page on android and iphone development journals no longer has a Plaud row.
