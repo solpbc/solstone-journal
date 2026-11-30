@@ -275,11 +275,23 @@ pub struct HistoryEntry {
     pub by: Option<String>,
 }
 
-/// Retirement metadata for dropped or deduplicated observations.
+/// Retirement metadata for dropped, deduplicated, hidden or moved observations.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Retired {
     pub at: i64,
     pub by: String,
+    /// The facet an owner moved this note to. A moved row is retired by the
+    /// owner like a hide, so detections never re-add it here, but it is not
+    /// hidden: owner surfaces never list it as hidden or restore it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moved_to: Option<String>,
+}
+
+impl Retired {
+    /// The owner hid this row, and Restore may bring it back.
+    pub fn is_owner_hidden(&self) -> bool {
+        self.by == "owner" && self.moved_to.is_none()
+    }
 }
 
 /// One on-disk observation row with provenance, revision history, and lifecycle status.
@@ -646,6 +658,7 @@ pub fn parse_observation_file(
                 row.retired = Some(Retired {
                     at: row.observed_at,
                     by: "dedup".to_string(),
+                    moved_to: None,
                 });
             }
         }
@@ -1061,17 +1074,16 @@ pub fn set_observation_hidden_by_owner(
             row.retired = Some(Retired {
                 at: Timestamp::now().as_millisecond(),
                 by: "owner".to_owned(),
+                moved_to: None,
             });
             changed = true;
         }
-    } else if row
-        .retired
-        .as_ref()
-        .is_some_and(|retired| retired.by == "owner")
-    {
+    } else if row.retired.as_ref().is_some_and(Retired::is_owner_hidden) {
         row.retired = None;
         changed = true;
     } else if row.retired.is_some() {
+        // Retired by a detection, or moved to another facet: there is
+        // nothing here to restore.
         return Ok(None);
     }
     let updated = row.clone();
@@ -1079,6 +1091,42 @@ pub fn set_observation_hidden_by_owner(
         let serialized = serialize_observation_rows(&parsed.full_rows);
         write_facet_entity_observations(journal_root, facet_dir, &link.dir, &serialized)?;
     }
+    Ok(Some(updated))
+}
+
+/// Retire one live observation row as moved by the owner to `to_facet`,
+/// under an active facet trust lock. Returns `None` if the entity or live
+/// row is absent.
+pub fn retire_moved_observation_locked(
+    journal_root: &Path,
+    facet_dir: &str,
+    entity_id: &str,
+    obs_id: u64,
+    to_facet: &str,
+) -> Result<Option<ObservationRow>, ObservationWriteError> {
+    let _trust = hold_facet_trust_lock(journal_root)?;
+    let Some(link) = LinkDirs::for_facet(journal_root, facet_dir)
+        .find(entity_id)
+        .map_err(|error| ObservationWriteError::Resolve(error.to_string()))?
+    else {
+        return Ok(None);
+    };
+    let mut parsed = read_parsed_observations(journal_root, facet_dir, &link.dir)?;
+    let Some(row) = parsed
+        .full_rows
+        .iter_mut()
+        .find(|row| row.id == obs_id && row.retired.is_none())
+    else {
+        return Ok(None);
+    };
+    row.retired = Some(Retired {
+        at: Timestamp::now().as_millisecond(),
+        by: "owner".to_owned(),
+        moved_to: Some(to_facet.to_owned()),
+    });
+    let updated = row.clone();
+    let serialized = serialize_observation_rows(&parsed.full_rows);
+    write_facet_entity_observations(journal_root, facet_dir, &link.dir, &serialized)?;
     Ok(Some(updated))
 }
 
@@ -1920,6 +1968,7 @@ fn apply_ops_to_parsed_in_zone(
                 rows[full_idx].retired = Some(Retired {
                     at: now,
                     by: "model".to_owned(),
+                    moved_to: None,
                 });
                 counts.drop += 1;
                 changed = true;
@@ -2070,7 +2119,8 @@ mod tests {
             parsed.full_rows[1].retired,
             Some(Retired {
                 at: 2000,
-                by: "dedup".to_string()
+                by: "dedup".to_string(),
+                moved_to: None,
             })
         );
         assert!(parsed.full_rows[2].retired.is_none());

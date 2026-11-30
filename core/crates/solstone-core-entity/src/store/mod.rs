@@ -93,8 +93,9 @@ pub use observations::{
     normalize_observation_content, observation_day_counts, observation_summary,
     parse_observation_content, parse_observation_file, read_live_observations,
     read_parsed_observations, record_observation_ops_strict, resolve_observation_entity_dir,
-    resolve_observation_entity_dir_with_resolved_ids, retry_add_for_test, retry_record_for_test,
-    serialize_observation_rows, set_observation_hidden_by_owner,
+    resolve_observation_entity_dir_with_resolved_ids, retire_moved_observation_locked,
+    retry_add_for_test, retry_record_for_test, serialize_observation_rows,
+    set_observation_hidden_by_owner,
 };
 pub use reconcile::{PreparedHistoryOutcome, classify_prepared_history};
 pub use repair::{

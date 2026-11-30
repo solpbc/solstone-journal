@@ -10308,6 +10308,31 @@ async fn owner_observation_curation_routes_edit_hide_unhide_move_and_update_clue
     assert_eq!(after_obs["items"][0]["facet"], "home");
     assert_eq!(after_obs["items"][0]["content"], "updated note");
 
+    // 5. The moved note is not hidden: the hidden list leaves it out, and
+    //    restoring the source row is refused, so it never lives in both facets.
+    let (status, moved_hidden) = call(
+        root,
+        "/app/entities/api/journal/entity/ada/observations?include_hidden=true",
+    )
+    .await;
+    assert_eq!(status, 200, "{moved_hidden}");
+    assert_eq!(moved_hidden["total"], 1);
+    assert_eq!(moved_hidden["hidden_count"], 0, "{moved_hidden}");
+
+    let (status, restore_moved) = post(
+        root,
+        "/app/entities/api/work/entity/ada/observations/1/unhide",
+        json!({}),
+    )
+    .await;
+    assert_eq!(status, 404, "{restore_moved}");
+
+    let (status, still_once) =
+        call(root, "/app/entities/api/journal/entity/ada/observations").await;
+    assert_eq!(status, 200, "{still_once}");
+    assert_eq!(still_once["total"], 1, "{still_once}");
+    assert_eq!(still_once["items"][0]["facet"], "home");
+
     let (status, after_entity) = call(root, "/app/entities/api/journal/entity/ada").await;
     assert_eq!(status, 200, "{after_entity}");
     assert_eq!(after_entity["entity"]["clue_facet"], "home");

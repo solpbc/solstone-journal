@@ -16,8 +16,8 @@ pub use solstone_core_entity::{
     normalize_observation_content, observation_day_counts, observation_summary,
     parse_observation_file, read_live_observations, read_parsed_observations,
     record_observation_ops_strict, resolve_observation_entity_dir,
-    resolve_observation_entity_dir_with_resolved_ids, serialize_observation_rows,
-    set_observation_hidden_by_owner,
+    resolve_observation_entity_dir_with_resolved_ids, retire_moved_observation_locked,
+    serialize_observation_rows, set_observation_hidden_by_owner,
 };
 
 use super::error::{FacetStoreError, FacetWriteError};
@@ -202,7 +202,8 @@ pub struct MovedObservationResult {
 ///
 /// Ensures the entity has a live link in `to_facet` (attaching or reactivating
 /// it if needed), appends the note into `to_facet` first for crash safety, and
-/// only then retires the source row in `from_facet` with `by: "owner"`.
+/// only then retires the source row in `from_facet` with `by: "owner"` and
+/// `moved_to: to_facet`, so it is never listed as hidden or restored.
 pub fn move_observation_by_owner(
     journal_root: &Path,
     from_facet: &str,
@@ -300,7 +301,7 @@ pub fn move_observation_by_owner(
             &to_relationship_dir,
             &source_row,
         )?;
-        set_observation_hidden_by_owner(journal_root, from_facet, entity_id, obs_id, true)?;
+        retire_moved_observation_locked(journal_root, from_facet, entity_id, obs_id, to_facet)?;
 
         MovedObservationResult {
             new_id,

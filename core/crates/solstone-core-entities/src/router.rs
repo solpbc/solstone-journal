@@ -3310,7 +3310,7 @@ fn journal_entity_moments(
                         && row
                             .retired
                             .as_ref()
-                            .is_some_and(|retired| retired.by == "owner")
+                            .is_some_and(solstone_core_entity::Retired::is_owner_hidden)
                     {
                         hidden_moments.push(moment);
                     }
