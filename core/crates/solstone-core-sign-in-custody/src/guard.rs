@@ -105,15 +105,19 @@ fn probe(guard: &dyn KeyGuard) -> bool {
     if getrandom::fill(&mut key).is_err() {
         return false;
     }
+    // The probe's host-side state (a TPM key) is kept and reused: making a
+    // TPM key costs seconds, and deleting it would race other processes.
     let label = "probe";
     let result = guard
         .wrap(label, &key)
         .and_then(|blob| guard.unwrap(label, &blob));
-    guard.forget(label);
     match result {
         Ok(opened) if opened == key => true,
         Ok(_) => {
-            log::warn!("sign-in key store {} returned a different key", guard.mechanism());
+            log::warn!(
+                "sign-in key store {} returned a different key",
+                guard.mechanism()
+            );
             false
         }
         Err(err) => {

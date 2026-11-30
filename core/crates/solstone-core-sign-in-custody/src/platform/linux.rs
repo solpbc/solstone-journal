@@ -77,7 +77,10 @@ pub(super) fn candidates() -> Vec<Box<dyn KeyGuard>> {
 pub(super) fn by_name(name: &str) -> Option<Box<dyn KeyGuard>> {
     (name == MECHANISM).then(|| {
         let binary = find_binary().unwrap_or_else(|| PathBuf::from("systemd-creds"));
-        Box::new(SystemdCreds { binary, tier: Tier::OsStore }) as Box<dyn KeyGuard>
+        Box::new(SystemdCreds {
+            binary,
+            tier: Tier::OsStore,
+        }) as Box<dyn KeyGuard>
     })
 }
 
@@ -89,7 +92,10 @@ pub(super) struct SystemdCreds {
 impl SystemdCreds {
     fn detect() -> Option<Self> {
         let binary = find_binary()?;
-        let probe = Self { binary, tier: Tier::OsStore };
+        let probe = Self {
+            binary,
+            tier: Tier::OsStore,
+        };
         let mut sample = [0u8; 32];
         getrandom::fill(&mut sample).ok()?;
         let blob = probe.encrypt("solstone-sign-in-probe", &sample).ok()?;
@@ -123,7 +129,9 @@ impl KeyGuard for SystemdCreds {
                 "credential sealed as {tier}, expected {}",
                 self.tier
             ))),
-            None => Err(GuardError::Unavailable("unrecognized credential seal".into())),
+            None => Err(GuardError::Unavailable(
+                "unrecognized credential seal".into(),
+            )),
         }
     }
 
@@ -140,7 +148,11 @@ impl KeyGuard for SystemdCreds {
 /// Which tier a sealed credential's header names, if any we know.
 fn classify(blob: &[u8]) -> Option<Tier> {
     let text = std::str::from_utf8(blob).ok()?;
-    let head: String = text.chars().filter(|c| !c.is_whitespace()).take(24).collect();
+    let head: String = text
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .take(24)
+        .collect();
     let decoded = base64_decode(&head)?;
     let id: [u8; 16] = decoded.get(..16)?.try_into().ok()?;
     if TPM_SEALS.contains(&id) {
@@ -257,8 +269,14 @@ mod tests {
     fn classify_reads_the_seal_type_from_the_header() {
         // Headers captured from `systemd-creds --user encrypt` on a TPM host
         // (systemd 262) and a host with no TPM (systemd 261).
-        assert_eq!(classify(b"Kh+HekJ1Qxqz+e0fXY9mASAAAAABAAAA"), Some(Tier::Hardware));
-        assert_eq!(classify(b"VbntHThZTUOoMZ0uuzMqxiAAAAABAAAA"), Some(Tier::OsStore));
+        assert_eq!(
+            classify(b"Kh+HekJ1Qxqz+e0fXY9mASAAAAABAAAA"),
+            Some(Tier::Hardware)
+        );
+        assert_eq!(
+            classify(b"VbntHThZTUOoMZ0uuzMqxiAAAAABAAAA"),
+            Some(Tier::OsStore)
+        );
         assert_eq!(classify(b"not a credential"), None);
     }
 }

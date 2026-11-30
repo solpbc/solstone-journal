@@ -16,21 +16,33 @@ fn map() -> &'static Mutex<Map> {
 
 fn key(journal: &Path, rel: &str) -> (PathBuf, String) {
     (
-        journal.canonicalize().unwrap_or_else(|_| journal.to_path_buf()),
+        journal
+            .canonicalize()
+            .unwrap_or_else(|_| journal.to_path_buf()),
         rel.to_owned(),
     )
 }
 
 pub(crate) fn get(journal: &Path, rel: &str) -> Option<Vec<u8>> {
-    map().lock().unwrap_or_else(|e| e.into_inner()).get(&key(journal, rel)).cloned()
+    map()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get(&key(journal, rel))
+        .cloned()
 }
 
 pub(crate) fn put(journal: &Path, rel: &str, bytes: Vec<u8>) {
-    map().lock().unwrap_or_else(|e| e.into_inner()).insert(key(journal, rel), bytes);
+    map()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .insert(key(journal, rel), bytes);
 }
 
 pub(crate) fn remove(journal: &Path, rel: &str) {
-    map().lock().unwrap_or_else(|e| e.into_inner()).remove(&key(journal, rel));
+    map()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .remove(&key(journal, rel));
 }
 
 pub(crate) fn clear_all() {

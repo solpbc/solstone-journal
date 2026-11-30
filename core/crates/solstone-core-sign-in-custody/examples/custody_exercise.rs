@@ -39,7 +39,11 @@ const PLANTED: &[u8] = br#"{
 
 fn digest(bytes: &[u8]) -> String {
     let d = ring::digest::digest(&ring::digest::SHA256, bytes);
-    d.as_ref().iter().take(8).map(|b| format!("{b:02x}")).collect()
+    d.as_ref()
+        .iter()
+        .take(8)
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 fn on_disk(journal: &std::path::Path, rel: &str) -> serde_json::Value {

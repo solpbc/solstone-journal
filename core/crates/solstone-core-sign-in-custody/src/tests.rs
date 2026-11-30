@@ -33,7 +33,10 @@ impl KeyGuard for FakeGuard {
         if blob.first() != Some(&m) {
             return Err(GuardError::Refused("made on another machine".into()));
         }
-        let key: Vec<u8> = blob[1..].iter().map(|b| b ^ m ^ (label.len() as u8)).collect();
+        let key: Vec<u8> = blob[1..]
+            .iter()
+            .map(|b| b ^ m ^ (label.len() as u8))
+            .collect();
         guard::key_from_slice(&key)
     }
 }
@@ -90,14 +93,22 @@ fn a_plain_sign_in_from_before_the_upgrade_keeps_working_and_the_plain_file_goes
         fs::create_dir_all(dir.path().join("config")).unwrap();
         fs::write(dir.path().join("config/email-sign-in.json"), DOC).unwrap();
         fs::write(dir.path().join("config/email-sign-in.json.renewal"), DOC).unwrap();
-        fs::write(dir.path().join("config/chatgpt-sign-in.json.unreadable-5"), DOC).unwrap();
+        fs::write(
+            dir.path().join("config/chatgpt-sign-in.json.unreadable-5"),
+            DOC,
+        )
+        .unwrap();
         let swept = seal_existing(dir.path()).unwrap();
         assert_eq!(swept.len(), 3);
         for name in ["email-sign-in.json", "email-sign-in.json.renewal"] {
             let raw = on_disk(dir.path(), &format!("config/{name}")).unwrap();
             assert!(!contains(&raw, b"rt-secret"), "{name} still plain");
         }
-        assert!(!dir.path().join("config/chatgpt-sign-in.json.unreadable-5").exists());
+        assert!(
+            !dir.path()
+                .join("config/chatgpt-sign-in.json.unreadable-5")
+                .exists()
+        );
         assert_eq!(
             load(dir.path(), "config/email-sign-in.json").unwrap(),
             Loaded::Present(DOC.to_vec())
@@ -128,7 +139,10 @@ fn a_journal_copied_to_another_computer_cannot_open_its_sign_in_and_a_new_one_re
         // The same folder, now on machine 2.
         MACHINE.store(2, Ordering::SeqCst);
         set_host_source_for_tests(Some(hardware_host));
-        assert_eq!(load(dir.path(), "config/email-sign-in.json").unwrap(), Loaded::Unopenable);
+        assert_eq!(
+            load(dir.path(), "config/email-sign-in.json").unwrap(),
+            Loaded::Unopenable
+        );
         assert!(status(dir.path()).saved_key_unopenable);
         // Signing in again makes a key this computer can open.
         store(dir.path(), "config/email-sign-in.json", b"{\"fresh\":1}").unwrap();
@@ -150,7 +164,10 @@ fn a_sealed_file_cannot_be_moved_to_another_sign_in_name() {
             dir.path().join("config/email-sign-in.json"),
         )
         .unwrap();
-        assert_eq!(load(dir.path(), "config/email-sign-in.json").unwrap(), Loaded::Unopenable);
+        assert_eq!(
+            load(dir.path(), "config/email-sign-in.json").unwrap(),
+            Loaded::Unopenable
+        );
     });
 }
 
@@ -176,11 +193,17 @@ fn on_a_memory_only_host_plaud_and_chatgpt_keep_their_files() {
     with_host(bare_host, true, || {
         let dir = tempfile::tempdir().unwrap();
         store(dir.path(), "config/plaud-sign-in.json", DOC).unwrap();
-        assert_eq!(on_disk(dir.path(), "config/plaud-sign-in.json").unwrap(), DOC);
+        assert_eq!(
+            on_disk(dir.path(), "config/plaud-sign-in.json").unwrap(),
+            DOC
+        );
         fs::write(dir.path().join("config/chatgpt-sign-in.json"), DOC).unwrap();
         let swept = seal_existing(dir.path()).unwrap();
         assert!(swept.iter().all(|e| e.outcome.starts_with("plain")));
-        assert_eq!(on_disk(dir.path(), "config/chatgpt-sign-in.json").unwrap(), DOC);
+        assert_eq!(
+            on_disk(dir.path(), "config/chatgpt-sign-in.json").unwrap(),
+            DOC
+        );
     });
 }
 
@@ -206,7 +229,10 @@ fn a_process_that_does_not_hold_sign_ins_never_sees_or_writes_memory_mail() {
         let dir = tempfile::tempdir().unwrap();
         fs::create_dir_all(dir.path().join("config")).unwrap();
         fs::write(dir.path().join("config/email-sign-in.json"), DOC).unwrap();
-        assert_eq!(load(dir.path(), "config/email-sign-in.json").unwrap(), Loaded::Absent);
+        assert_eq!(
+            load(dir.path(), "config/email-sign-in.json").unwrap(),
+            Loaded::Absent
+        );
         assert!(store(dir.path(), "config/email-sign-in.json", DOC).is_err());
         // The plain file waits for the running journal to adopt it.
         assert!(dir.path().join("config/email-sign-in.json").exists());
@@ -215,9 +241,46 @@ fn a_process_that_does_not_hold_sign_ins_never_sees_or_writes_memory_mail() {
 
 #[test]
 fn the_memory_tier_policy_covers_mail_only() {
-    assert_eq!(memory_tier_policy("config/email-sign-in.json"), MemoryTierPolicy::Memory);
-    assert_eq!(memory_tier_policy("config/email-sign-in.json.renewal"), MemoryTierPolicy::Memory);
-    assert_eq!(memory_tier_policy("config/gmail-sign-in.json"), MemoryTierPolicy::Memory);
-    assert_eq!(memory_tier_policy("config/plaud-sign-in.json"), MemoryTierPolicy::PlainFile);
-    assert_eq!(memory_tier_policy("config/chatgpt-sign-in.json"), MemoryTierPolicy::PlainFile);
+    assert_eq!(
+        memory_tier_policy("config/email-sign-in.json"),
+        MemoryTierPolicy::Memory
+    );
+    assert_eq!(
+        memory_tier_policy("config/email-sign-in.json.renewal"),
+        MemoryTierPolicy::Memory
+    );
+    assert_eq!(
+        memory_tier_policy("config/gmail-sign-in.json"),
+        MemoryTierPolicy::Memory
+    );
+    assert_eq!(
+        memory_tier_policy("config/plaud-sign-in.json"),
+        MemoryTierPolicy::PlainFile
+    );
+    assert_eq!(
+        memory_tier_policy("config/chatgpt-sign-in.json"),
+        MemoryTierPolicy::PlainFile
+    );
+}
+
+#[test]
+fn a_journal_moved_to_a_host_with_no_key_store_falls_to_memory_for_mail() {
+    with_host(hardware_host, true, || {
+        let dir = tempfile::tempdir().unwrap();
+        store(dir.path(), "config/email-sign-in.json", DOC).unwrap();
+        // Same folder, now on a host with no key store at all.
+        set_host_source_for_tests(Some(bare_host));
+        assert_eq!(
+            load(dir.path(), "config/email-sign-in.json").unwrap(),
+            Loaded::Unopenable
+        );
+        store(dir.path(), "config/email-sign-in.json", b"{\"fresh\":1}").unwrap();
+        assert!(!dir.path().join(KEY_FILE).exists());
+        assert!(!dir.path().join("config/email-sign-in.json").exists());
+        assert_eq!(
+            load(dir.path(), "config/email-sign-in.json").unwrap(),
+            Loaded::Present(b"{\"fresh\":1}".to_vec())
+        );
+        assert_eq!(status(dir.path()).tier, Tier::MemoryOnly);
+    });
 }

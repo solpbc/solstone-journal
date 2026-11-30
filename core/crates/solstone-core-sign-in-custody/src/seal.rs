@@ -23,7 +23,12 @@ fn aad(key_id: &str, rel: &str) -> Vec<u8> {
 }
 
 impl Envelope {
-    pub(crate) fn seal(key: &[u8; 32], key_id: &str, rel: &str, plain: &[u8]) -> io::Result<Vec<u8>> {
+    pub(crate) fn seal(
+        key: &[u8; 32],
+        key_id: &str,
+        rel: &str,
+        plain: &[u8],
+    ) -> io::Result<Vec<u8>> {
         let sealing = LessSafeKey::new(
             UnboundKey::new(&AES_256_GCM, key).map_err(|_| io::Error::other("bad key"))?,
         );
@@ -85,7 +90,7 @@ pub(crate) fn hex_encode(bytes: &[u8]) -> String {
 }
 
 pub(crate) fn hex_decode(text: &str) -> Option<Vec<u8>> {
-    if text.len() % 2 != 0 {
+    if !text.len().is_multiple_of(2) {
         return None;
     }
     (0..text.len())
