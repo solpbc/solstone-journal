@@ -279,6 +279,7 @@ fn search_connection_admitting(
     if order == Order::Recency {
         append_connection_start_after(&mut plan, request.start_after.as_ref());
     }
+    append_excluded_days(&mut plan, &request.exclude_days);
     let results = connection
         .fetch_connection_hits(
             &plan,
@@ -356,6 +357,45 @@ fn append_connection_start_after(
             start_after.idx.to_string(),
         ],
     );
+}
+
+fn append_excluded_days(plan: &mut SqlPlan, days: &[String]) {
+    let days: Vec<String> = days
+        .iter()
+        .filter(|day| solstone_core_format::segment::is_date_key(day))
+        .cloned()
+        .collect();
+    if days.is_empty() {
+        return;
+    }
+    push_keyed(
+        plan,
+        &format!(
+            " AND COALESCE(day, '') NOT IN ({})",
+            category_placeholders(days.len())
+        ),
+        &days,
+    );
+}
+
+/// Whether a connection hit ranks after `start_after` in the order a
+/// connection search pages through: relevance when the anchor carries a
+/// score, newest first otherwise. The same test the index applies to a cursor.
+pub fn connection_hit_ranks_after(
+    start_after: &crate::types::ConnectionStartAfter,
+    score: f64,
+    day: &str,
+    path: &str,
+    idx: i64,
+) -> bool {
+    is_after_relevance_start_after(
+        score,
+        relevance_tie_priority(path),
+        day,
+        path,
+        idx,
+        start_after,
+    )
 }
 
 /// Collapse key for relevance-ordered connection searches so multiple chunks

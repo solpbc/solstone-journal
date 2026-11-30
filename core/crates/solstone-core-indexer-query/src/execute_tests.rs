@@ -5980,3 +5980,83 @@ fn indexed_observation_readers_apply_day_to_before_cap_and_enforce_scope() {
 
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn excluded_days_leave_out_only_those_days_and_the_rank_test_matches_paging() {
+    let root = temp_root("excluded-days");
+    for (day, seg, text) in [
+        ("20251001", "090000_300", "the lantern lantern by the door"),
+        ("20251001", "110000_300", "a lantern on the stair"),
+        ("20251002", "090000_300", "lantern oil for the hall"),
+        ("20251003", "090000_300", "we lit the lantern late"),
+    ] {
+        let seg_dir = root.join(format!("chronicle/{day}/talk/{seg}"));
+        fs::create_dir_all(&seg_dir).unwrap();
+        fs::write(
+            seg_dir.join("audio.jsonl"),
+            format!(
+                "{{\"raw\":\"audio.flac\"}}\n{{\"start\":\"09:00:10\",\"speaker\":\"owner\",\"text\":\"{text}\"}}\n"
+            ),
+        )
+        .unwrap();
+    }
+    scan_journal(&root, true).unwrap();
+    let boundary = connection_boundary(&["transcripts"], ConnectionScope::WholeJournal);
+    let search = |exclude_days: Vec<String>, limit: usize, start_after| {
+        crate::search_connection(
+            &root,
+            &boundary,
+            &ConnectionSearchRequest {
+                query: "lantern".to_string(),
+                limit,
+                start_after,
+                relax: false,
+                exclude_days,
+                ..ConnectionSearchRequest::default()
+            },
+            reference_date(),
+        )
+        .unwrap()
+        .results
+    };
+    let days = |hits: &[crate::ConnectionSearchHit]| {
+        hits.iter()
+            .map(|hit| hit.metadata.day.clone())
+            .collect::<Vec<_>>()
+    };
+
+    let all = search(Vec::new(), 10, None);
+    assert_eq!(all.len(), 4);
+    // A blank or malformed entry never excludes anything, undated rows included.
+    let unchanged = search(vec![String::new(), "2025-10-01".to_owned()], 10, None);
+    assert_eq!(days(&unchanged), days(&all));
+    let without_first = search(vec!["20251001".to_owned()], 10, None);
+    let mut kept = days(&without_first);
+    kept.sort();
+    assert_eq!(kept, vec!["20251002", "20251003"]);
+
+    // Every hit on the next page ranks after the cursor; every earlier hit does not.
+    let page_one = search(Vec::new(), 2, None);
+    let last = page_one.last().unwrap();
+    let anchor = crate::ConnectionStartAfter {
+        day: last.metadata.day.clone(),
+        path: last.metadata.path.clone(),
+        idx: last.metadata.idx,
+        score_bits: Some(last.score.to_bits()),
+    };
+    let page_two = search(Vec::new(), 10, Some(anchor.clone()));
+    assert_eq!(page_one.len() + page_two.len(), all.len());
+    let ranks_after = |hit: &crate::ConnectionSearchHit| {
+        crate::connection_hit_ranks_after(
+            &anchor,
+            hit.score,
+            &hit.metadata.day,
+            &hit.metadata.path,
+            hit.metadata.idx,
+        )
+    };
+    assert!(page_one.iter().all(|hit| !ranks_after(hit)));
+    assert!(page_two.iter().all(ranks_after));
+
+    fs::remove_dir_all(root).unwrap();
+}

@@ -23,6 +23,9 @@ pub(crate) enum SearchDedup {
     Segment,
     /// Return every matching line/hit without collapsing within a segment.
     None,
+    /// Keep the best-ranked admitted hit of each day (after segment collapse);
+    /// undated hits keep segment collapse and never group together.
+    Day,
 }
 
 impl SearchDedup {
@@ -30,11 +33,12 @@ impl SearchDedup {
         match self {
             Self::Segment => "segment",
             Self::None => "none",
+            Self::Day => "day",
         }
     }
 
     pub(crate) const fn collapse_segments(self) -> bool {
-        matches!(self, Self::Segment)
+        matches!(self, Self::Segment | Self::Day)
     }
 }
 
@@ -195,6 +199,7 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
     let dedup = match params.dedup.as_deref() {
         None | Some("segment") => SearchDedup::Segment,
         Some("none") => SearchDedup::None,
+        Some("day") => SearchDedup::Day,
         Some(_) => return Err(ToolError::InvalidInput),
     };
     if params.speaker.is_some()
@@ -335,6 +340,37 @@ mod tests {
         ] {
             assert!(validate(Some(&refused)).is_err(), "{refused}");
         }
+    }
+
+    #[test]
+    fn dedup_accepts_segment_none_and_day() {
+        use super::SearchDedup;
+
+        for (word, dedup) in [
+            (None, SearchDedup::Segment),
+            (Some("segment"), SearchDedup::Segment),
+            (Some("none"), SearchDedup::None),
+            (Some("day"), SearchDedup::Day),
+        ] {
+            let mut params = json!({"query": "tooth"});
+            if let Some(word) = word {
+                params["dedup"] = json!(word);
+            }
+            let validated = validate(Some(&params)).expect("a known dedup is accepted");
+            assert_eq!(validated.dedup, dedup, "{params}");
+        }
+        assert!(validate(Some(&json!({"query": "tooth", "dedup": "week"}))).is_err());
+        assert!(validate(Some(&json!({"query": "tooth", "dedup": "Day"}))).is_err());
+        let with_summary = validate(Some(
+            &json!({"query": "tooth", "dedup": "day", "summary": true}),
+        ))
+        .expect("day dedup composes with summary");
+        assert!(with_summary.summary);
+        let with_speaker = validate(Some(
+            &json!({"query": "tooth", "dedup": "day", "speaker": "owner"}),
+        ))
+        .expect("day dedup composes with speaker");
+        assert_eq!(with_speaker.dedup, SearchDedup::Day);
     }
 
     #[test]

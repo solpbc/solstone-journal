@@ -327,6 +327,11 @@ pub struct ConnectionSearchRequest {
     /// recorded date of each surviving calendar hit's `changed_at`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub calendar_changed_to: Option<String>,
+    /// Days (`YYYYMMDD`) whose rows are left out entirely, so a caller that
+    /// keeps one result per day stops reading days it has already answered.
+    /// Undated rows are never excluded.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub exclude_days: Vec<String>,
 }
 
 impl Default for ConnectionSearchRequest {
@@ -347,6 +352,7 @@ impl Default for ConnectionSearchRequest {
             collapse_segments: true,
             calendar_version: None,
             calendar_changed_to: None,
+            exclude_days: Vec::new(),
         }
     }
 }

@@ -479,11 +479,26 @@ fn place_matches_filters(
         if folded.contains(&folded_query) {
             return true;
         }
-        let tokens: Vec<String> = query_filter
+        // Uppercase AND, OR and NOT join search keywords rather than being
+        // words, and a word after NOT is one the place should not need.
+        let mut tokens: Vec<String> = Vec::new();
+        let mut negated = false;
+        for word in query_filter
             .split(|c: char| !c.is_alphanumeric())
-            .filter(|t| t.chars().count() >= 2)
-            .map(fold_literal)
-            .collect();
+            .filter(|t| !t.is_empty())
+        {
+            match word {
+                "AND" | "OR" => continue,
+                "NOT" => {
+                    negated = true;
+                    continue;
+                }
+                _ => {}
+            }
+            if !std::mem::take(&mut negated) && word.chars().count() >= 2 {
+                tokens.push(fold_literal(word));
+            }
+        }
         if tokens.is_empty() {
             return false;
         }
@@ -632,4 +647,40 @@ pub(crate) fn build_places_roster(
         .collect();
 
     Some(PlacesRoster { items, truncated })
+}
+
+#[cfg(all(test, not(feature = "full-tests")))]
+mod tests {
+    use solstone_core_location::places::Place;
+
+    use super::place_matches_filters;
+
+    fn place(name: &str) -> Place {
+        Place {
+            id: "p1".to_owned(),
+            latitude: 0.0,
+            longitude: 0.0,
+            name: Some(name.to_owned()),
+            alias: None,
+            hidden: false,
+            days: Vec::new(),
+            dormant: false,
+        }
+    }
+
+    #[test]
+    fn search_operators_are_not_place_words() {
+        let matches =
+            |name: &str, query: &str| place_matches_filters(&place(name), None, Some(query), None);
+        // "or" sits inside Work and Airport, but OR only joins keywords.
+        assert!(!matches("Work", "tooth OR jaw"));
+        assert!(!matches("Airport", "tooth AND jaw"));
+        assert!(matches("Jaw Clinic", "tooth OR jaw"));
+        assert!(matches("Tooth Hall", "tooth OR jaw"));
+        // A word after NOT is not one the place needs.
+        assert!(!matches("Jaw Clinic", "tooth NOT jaw"));
+        assert!(matches("Tooth Hall", "tooth NOT jaw"));
+        // Lowercase or is an ordinary word.
+        assert!(matches("Work", "work or play"));
+    }
 }

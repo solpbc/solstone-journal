@@ -47,6 +47,8 @@ pub(crate) enum WeekQuery {
 pub(crate) struct ValidatedGetWeek {
     pub(crate) query: WeekQuery,
     pub(crate) include: BTreeSet<AdmittedCategory>,
+    /// A date range's daily body series alone: `include` is exactly `body`.
+    pub(crate) compact: bool,
 }
 
 pub(crate) const SUMMARY_KINDS: &[AdmittedCategory] = &[
@@ -70,6 +72,8 @@ struct WeekParams {
     cursor: Option<Value>,
     #[serde(default)]
     include: Vec<String>,
+    #[serde(default)]
+    compact: bool,
 }
 
 fn parse_optional_day(value: Option<Value>) -> Result<Option<String>, ToolError> {
@@ -110,6 +114,7 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedGetWeek, ToolE
             return Ok(ValidatedGetWeek {
                 query: WeekQuery::Single(None),
                 include: BTreeSet::new(),
+                compact: false,
             });
         }
         Some(val) => val,
@@ -126,7 +131,7 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedGetWeek, ToolE
     if params.include.len() > SUMMARY_KINDS.len() {
         return Err(ToolError::InvalidInput);
     }
-    let include = params
+    let include: BTreeSet<AdmittedCategory> = params
         .include
         .iter()
         .map(|word| {
@@ -135,6 +140,14 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedGetWeek, ToolE
                 .ok_or(ToolError::InvalidInput)
         })
         .collect::<Result<_, _>>()?;
+    if params.compact
+        && (include.len() != 1
+            || !include.contains(&AdmittedCategory::Body)
+            || day_from.is_none()
+            || day_to.is_none())
+    {
+        return Err(ToolError::InvalidInput);
+    }
 
     let has_range_arg = day_from.is_some() || day_to.is_some() || cursor.is_some();
     if week.is_some() && has_range_arg {
@@ -168,7 +181,11 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedGetWeek, ToolE
         _ => return Err(ToolError::WeekRangeArguments),
     };
 
-    Ok(ValidatedGetWeek { query, include })
+    Ok(ValidatedGetWeek {
+        query,
+        include,
+        compact: params.compact,
+    })
 }
 
 pub(crate) struct WeekRead {
@@ -268,7 +285,7 @@ pub(crate) fn read_week(
             day_from,
             day_to,
             cursor,
-        } => project_range_with_limits(
+        } => project_range(
             journal,
             day_from,
             day_to,
@@ -276,8 +293,11 @@ pub(crate) fn read_week(
             principal,
             snapshot,
             &request.include,
-            MAX_SPAN_PAGE_DAYS,
-            MAX_SPAN_PAGE_BYTES,
+            RangePage {
+                max_days: MAX_SPAN_PAGE_DAYS,
+                max_bytes: MAX_SPAN_PAGE_BYTES,
+                compact: request.compact,
+            },
         ),
     }
 }
@@ -1426,6 +1446,17 @@ fn summarize_day_activities(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[derive(Clone, Copy)]
+pub(crate) struct RangePage {
+    pub(crate) max_days: usize,
+    pub(crate) max_bytes: usize,
+    /// Each row is only the day, its link and the body held for it; days with
+    /// none are left out, and no memory, quote or experience is read.
+    pub(crate) compact: bool,
+}
+
+#[cfg(test)]
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn project_range_with_limits(
     journal: &Path,
     day_from: &str,
@@ -1437,6 +1468,38 @@ pub(crate) fn project_range_with_limits(
     max_days: usize,
     max_bytes: usize,
 ) -> Result<WeekRead, ToolError> {
+    project_range(
+        journal,
+        day_from,
+        day_to,
+        cursor,
+        principal,
+        snapshot,
+        include,
+        RangePage {
+            max_days,
+            max_bytes,
+            compact: false,
+        },
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn project_range(
+    journal: &Path,
+    day_from: &str,
+    day_to: &str,
+    cursor: Option<&str>,
+    principal: DispatchPrincipal<'_>,
+    snapshot: &ConnectionReadSnapshot,
+    include: &BTreeSet<AdmittedCategory>,
+    page: RangePage,
+) -> Result<WeekRead, ToolError> {
+    let RangePage {
+        max_days,
+        max_bytes,
+        compact,
+    } = page;
     let (Some(start_date), Some(end_date)) = (week_day(day_from), week_day(day_to)) else {
         return Err(ToolError::InvalidInput);
     };
@@ -1459,7 +1522,11 @@ pub(crate) fn project_range_with_limits(
         else {
             return Err(ToolError::ReferenceNotFound);
         };
-        if c.day_from != day_from || c.day_to != day_to || c.include != include_tokens {
+        if c.day_from != day_from
+            || c.day_to != day_to
+            || c.include != include_tokens
+            || c.compact != compact
+        {
             return Err(ToolError::ReferenceNotFound);
         }
         let Some(next_date) = week_day(&c.next_day) else {
@@ -1525,6 +1592,9 @@ pub(crate) fn project_range_with_limits(
         sundays.insert(solstone_core_time::day_key(sunday_of(date)));
     }
     let mut speech = None;
+    if compact {
+        sundays.clear();
+    }
     for stem in sundays {
         if let WeekJudgment::Page(trusted) = judge(journal, &stem) {
             let memory_by_id = trusted
@@ -1740,6 +1810,33 @@ pub(crate) fn project_range_with_limits(
 
     for &date in &candidate_dates {
         let day_str = solstone_core_time::day_key(date);
+        if compact {
+            let Some(body) = body_days
+                .remove(&day_str)
+                .filter(|body| body.as_object().is_some_and(|body| !body.is_empty()))
+            else {
+                last_served_day = Some(day_str);
+                continue;
+            };
+            let mut cell = json!({"day": day_str});
+            crate::journal_links::attach(
+                journal,
+                &mut cell,
+                solstone_core_journal_link::Place::Day {
+                    day: day_str.clone(),
+                },
+            );
+            cell["body"] = body;
+            let row_bytes = serde_json::to_string(&cell).map_or(0, |s| s.len()) + 1;
+            if !days.is_empty() && page_bytes.saturating_add(row_bytes) > max_bytes {
+                resume_date = Some(date);
+                break;
+            }
+            page_bytes = page_bytes.saturating_add(row_bytes);
+            last_served_day = Some(day_str);
+            days.push(cell);
+            continue;
+        }
         let summary_activities =
             summarize_day_activities(journal, snapshot, &facets, &day_str, owner.as_ref())?;
 
@@ -1840,6 +1937,7 @@ pub(crate) fn project_range_with_limits(
                         day_to: day_to.to_owned(),
                         include: include_tokens,
                         next_day: solstone_core_time::day_key(next_date),
+                        compact,
                     }),
                 )
                 .map_err(|_| ToolError::ReferenceNotFound)?,
@@ -1866,7 +1964,7 @@ pub(crate) fn project_range_with_limits(
         .chain(people_targets)
         .collect();
     let count = days.len();
-    let range_experiences = if cursor.is_none() {
+    let range_experiences = if cursor.is_none() && !compact {
         crate::experiences::collect_range_experiences(
             journal,
             principal,
@@ -1903,6 +2001,14 @@ pub(crate) fn project_range_with_limits(
         && let Some(note) = body_summary_note
     {
         value["body_totals_note"] = json!(note);
+    }
+    // Compact rows carry no per-day note, so say once why the series is empty.
+    if compact {
+        if !snapshot.categories.contains(&AdmittedCategory::Body) {
+            value["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
+        } else if let Some(note) = body_summary_note {
+            value["body_note"] = json!(note);
+        }
     }
     if let Some(summary) = people_summary {
         value["people"] = Value::Array(summary.people);
@@ -5051,6 +5157,97 @@ mod tests {
         .unwrap();
         assert!(page2.value.get("body_totals").is_none());
 
+        // Compact: only days holding body data, each just day, link and body,
+        // with the same held values (split night intact) and the same totals.
+        let compact = probe(
+            p,
+            json!({"day_from": "20250101", "day_to": "20250228", "include": ["body"], "compact": true}),
+        )
+        .unwrap();
+        let rows = compact["days"].as_array().unwrap();
+        let row_days: Vec<&str> = rows.iter().map(|r| r["day"].as_str().unwrap()).collect();
+        assert_eq!(
+            row_days,
+            vec!["20250101", "20250102", "20250215"],
+            "{compact}"
+        );
+        for row in rows {
+            let mut keys: Vec<&str> = row
+                .as_object()
+                .unwrap()
+                .keys()
+                .map(String::as_str)
+                .collect();
+            keys.sort_unstable();
+            assert_eq!(keys, vec!["body", "day", "link"], "{row}");
+            let full_day = range["days"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|d| d["day"] == row["day"])
+                .unwrap();
+            assert_eq!(row["body"], full_day["summary"]["body"]);
+            assert_eq!(row["link"], full_day["link"]);
+        }
+        let split = rows[1]["body"]["nights"].as_array().unwrap();
+        assert_eq!(
+            split.len(),
+            2,
+            "a split night keeps both sessions: {split:?}"
+        );
+        assert_eq!(compact["body_totals"], range["body_totals"]);
+        assert!(!has_forbidden_key(&compact));
+        assert!(compact.get("experiences").is_none());
+        assert!(
+            compact.to_string().len() < range.to_string().len(),
+            "compact rows are smaller than full day rows"
+        );
+
+        // Compact pages keep the byte and day bounds, and a cursor is bound to its mode.
+        let compact_page = |cursor: Option<&str>| {
+            super::project_range(
+                p,
+                "20250101",
+                "20250228",
+                cursor,
+                principal,
+                &snapshot,
+                &include,
+                super::RangePage {
+                    max_days: 2,
+                    max_bytes: super::MAX_SPAN_PAGE_BYTES,
+                    compact: true,
+                },
+            )
+        };
+        let mut paged = Vec::new();
+        let mut next: Option<String> = None;
+        loop {
+            let page = compact_page(next.as_deref()).unwrap();
+            for row in page.value["days"].as_array().unwrap() {
+                paged.push(row["day"].as_str().unwrap().to_owned());
+            }
+            match page.value["next_cursor"].as_str() {
+                Some(cursor) => next = Some(cursor.to_owned()),
+                None => break,
+            }
+        }
+        assert_eq!(paged, vec!["20250101", "20250102", "20250215"]);
+        assert!(
+            compact_page(Some(&cursor)).is_err(),
+            "a full-row cursor is refused"
+        );
+
+        // Compact is a date-range body series only.
+        for refused in [
+            json!({"week": "20250101", "include": ["body"], "compact": true}),
+            json!({"day_from": "20250101", "day_to": "20250228", "compact": true}),
+            json!({"day_from": "20250101", "day_to": "20250228", "include": ["body", "places"], "compact": true}),
+            json!({"day_from": "20250101", "day_to": "20250228", "include": ["photos"], "compact": true}),
+        ] {
+            assert!(probe(p, refused.clone()).is_err(), "{refused}");
+        }
+
         // Missing body permission omits body_totals completely.
         grant(p, &["transcripts", "facets"], ReadScope::WholeJournal);
         let no_body = probe(
@@ -5059,5 +5256,16 @@ mod tests {
         )
         .unwrap();
         assert!(no_body.get("body_totals").is_none());
+        let no_body_compact = probe(
+            p,
+            json!({"day_from": "20250101", "day_to": "20250228", "include": ["body"], "compact": true}),
+        )
+        .unwrap();
+        assert_eq!(no_body_compact["days"], json!([]));
+        assert!(no_body_compact.get("body_totals").is_none());
+        assert_eq!(
+            no_body_compact["body_note"],
+            json!(crate::body_source::BODY_NOT_GRANTED)
+        );
     }
 }

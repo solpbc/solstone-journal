@@ -1558,3 +1558,215 @@ fn search_speaker_pre_dedup_uncollapsed_dedup_and_stale_timestamp_recovery() {
         );
     }
 }
+
+#[test]
+fn search_day_dedup_keeps_the_best_admitted_hit_per_day_across_pages_and_scopes() {
+    let journal = fixture("solstone-mcp-search-day-dedup-");
+    add_entity(journal.path(), "owner_alex", "Alex Rivera", true, "alpha");
+    // 20251001: a short beta line outranks two alpha segments; only the second
+    // alpha segment has the owner speaking. 20251002: alpha, owner. 20251003: beta only.
+    let write = |day: &str, seg: &str, facet: &str, text: &str, owner: bool| {
+        let dir = segment_dir(journal.path(), day, "talk", seg);
+        fs::write(
+            dir.join("talents/facets.json"),
+            json!([{"facet": facet}]).to_string(),
+        )
+        .unwrap();
+        fs::write(
+            dir.join("audio.jsonl"),
+            format!(
+                "{{\"raw\":\"audio.flac\"}}\n{}\n",
+                json!({"sentence_id": 1, "speaker": 1, "start": "09:00:10", "text": text})
+            ),
+        )
+        .unwrap();
+        if owner {
+            fs::write(
+                dir.join("talents/speaker_labels.json"),
+                json!({"labels": [{"sentence_id": 1, "speaker": "owner_alex", "method": "user_assigned", "confidence": "high"}]})
+                    .to_string(),
+            )
+            .unwrap();
+        }
+        dir
+    };
+    let best_d1 = write("20251001", "080000_300", "beta", "tooth", false);
+    write(
+        "20251001",
+        "100000_300",
+        "alpha",
+        "the tooth ached again all through the long morning",
+        false,
+    );
+    write(
+        "20251001",
+        "140000_300",
+        "alpha",
+        "I will see someone about this tooth before the week is out",
+        true,
+    );
+    write(
+        "20251002",
+        "090000_300",
+        "alpha",
+        "clove oil helped the tooth a little tonight",
+        true,
+    );
+    write(
+        "20251003",
+        "090000_300",
+        "beta",
+        "nobody mentioned the tooth at supper",
+        false,
+    );
+    solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
+    grant(journal.path(), &["transcripts"], ReadScope::WholeJournal);
+
+    let search = |arguments: Value| probe(journal.path(), "search", arguments).unwrap();
+    let rows = |page: &Value| page["results"].as_array().unwrap().clone();
+    let dates = |rows: &[Value]| {
+        rows.iter()
+            .map(|row| row["date"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+
+    // One result slot per segment by default; one per day with dedup: "day",
+    // each the day's best-ranked hit.
+    let by_segment = rows(&search(json!({"query": "tooth", "limit": 10})));
+    assert_eq!(by_segment.len(), 5);
+    let by_day = rows(&search(
+        json!({"query": "tooth", "dedup": "day", "limit": 10}),
+    ));
+    let mut days = dates(&by_day);
+    assert_eq!(days.len(), 3, "{by_day:?}");
+    days.sort();
+    assert_eq!(days, vec!["20251001", "20251002", "20251003"]);
+    let first_of = |rows: &[Value], day: &str| {
+        rows.iter()
+            .find(|row| row["date"] == day)
+            .map(|row| row["snippet"].clone())
+            .unwrap()
+    };
+    for day in ["20251001", "20251002", "20251003"] {
+        assert_eq!(first_of(&by_day, day), first_of(&by_segment, day), "{day}");
+    }
+    assert_eq!(
+        dates(&by_day),
+        dates(&by_segment)
+            .into_iter()
+            .fold(Vec::new(), |mut kept, day| {
+                if !kept.contains(&day) {
+                    kept.push(day);
+                }
+                kept
+            }),
+        "days keep the order of their best hit"
+    );
+
+    // Paging one day at a time returns each day once, in the same order, and ends.
+    let mut paged = Vec::new();
+    let mut cursor: Option<String> = None;
+    for _ in 0..5 {
+        let mut arguments = json!({"query": "tooth", "dedup": "day", "limit": 1});
+        if let Some(cursor) = &cursor {
+            arguments["cursor"] = json!(cursor);
+        }
+        let page = search(arguments);
+        paged.extend(dates(&rows(&page)));
+        match page["next_cursor"].as_str() {
+            Some(next) => cursor = Some(next.to_owned()),
+            None => break,
+        }
+    }
+    assert_eq!(paged, dates(&by_day));
+    // A cursor from another dedup mode is not accepted.
+    let segment_page = search(json!({"query": "tooth", "limit": 1}));
+    let segment_cursor = segment_page["next_cursor"].as_str().unwrap();
+    assert!(
+        probe(
+            journal.path(),
+            "search",
+            json!({"query": "tooth", "dedup": "day", "limit": 1, "cursor": segment_cursor})
+        )
+        .is_err()
+    );
+
+    // Summary counts the rows day dedup would return.
+    let summary = search(json!({"query": "tooth", "dedup": "day", "summary": true}));
+    assert_eq!(summary["total_matches"], 3, "{summary}");
+    assert_eq!(summary["total_days"], 3);
+    assert_eq!(summary["by_month"], json!({"2025-10": 3}));
+    let segment_summary = search(json!({"query": "tooth", "summary": true}));
+    assert_eq!(segment_summary["total_matches"], 5, "{segment_summary}");
+
+    // Compact rows dedup the same way.
+    let compact = rows(&search(
+        json!({"query": "tooth", "dedup": "day", "compact": true, "limit": 10}),
+    ));
+    assert_eq!(dates(&compact), dates(&by_day));
+    assert!(compact.iter().all(|row| row.get("snippet").is_none()));
+
+    // Speaker narrows lines before the day is chosen.
+    let owner = rows(&search(
+        json!({"query": "tooth", "speaker": "owner", "dedup": "day", "limit": 10}),
+    ));
+    let mut owner_days = dates(&owner);
+    owner_days.sort();
+    assert_eq!(owner_days, vec!["20251001", "20251002"], "{owner:?}");
+    assert!(
+        owner
+            .iter()
+            .all(|row| row["speaker"] == "Alex Rivera (owner)")
+    );
+
+    // A connection limited to alpha keeps 20251001 through its own best hit
+    // and never sees the beta-only day.
+    grant(
+        journal.path(),
+        &["transcripts"],
+        ReadScope::Facets {
+            ids: vec![FACET_A.to_owned()],
+        },
+    );
+    let scoped = rows(&search(
+        json!({"query": "tooth", "dedup": "day", "limit": 10}),
+    ));
+    let mut scoped_days = dates(&scoped);
+    scoped_days.sort();
+    assert_eq!(scoped_days, vec!["20251001", "20251002"], "{scoped:?}");
+    assert!(
+        scoped
+            .iter()
+            .all(|row| !row["snippet"].as_str().unwrap().contains("supper"))
+    );
+
+    // When a day's best indexed hit is gone at read time, the day still
+    // answers with its next admitted hit, on the first page and on later ones.
+    grant(journal.path(), &["transcripts"], ReadScope::WholeJournal);
+    fs::remove_file(best_d1.join("audio.jsonl")).unwrap();
+    let after_delete = rows(&search(
+        json!({"query": "tooth", "dedup": "day", "limit": 10}),
+    ));
+    let mut kept_days = dates(&after_delete);
+    kept_days.sort();
+    assert_eq!(
+        kept_days,
+        vec!["20251001", "20251002", "20251003"],
+        "{after_delete:?}"
+    );
+    let mut paged = Vec::new();
+    let mut cursor: Option<String> = None;
+    for _ in 0..5 {
+        let mut arguments = json!({"query": "tooth", "dedup": "day", "limit": 1});
+        if let Some(cursor) = &cursor {
+            arguments["cursor"] = json!(cursor);
+        }
+        let page = search(arguments);
+        paged.extend(dates(&rows(&page)));
+        match page["next_cursor"].as_str() {
+            Some(next) => cursor = Some(next.to_owned()),
+            None => break,
+        }
+    }
+    assert_eq!(paged, dates(&after_delete));
+}

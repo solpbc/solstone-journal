@@ -910,6 +910,9 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
                     ),
                 );
             }
+            if request.compact {
+                arguments.insert("compact".to_owned(), Value::Bool(true));
+            }
         }
         ValidatedTool::ListActivities(request) => {
             if request.group_by.is_none() {
@@ -1207,6 +1210,7 @@ fn get_week(
         );
         if snapshot.categories.contains(&AdmittedCategory::Shared)
             && !continued
+            && !request.compact
             && read.value.get("shared_experiences").is_none()
         {
             let bounds = read.value.get("week").or_else(|| read.value.get("range"));
@@ -2496,6 +2500,13 @@ fn search(
         })
         .transpose()?;
     let mut start_after = resolved_cursor.as_ref().map(|(sa, _)| sa.clone());
+    // One result per day: a later page replays the ranks before its cursor,
+    // through the same admission, to learn which days earlier pages answered,
+    // so a day whose best row this connection may not read is never lost.
+    let day_dedup = request.dedup == SearchDedup::Day;
+    let mut seen_days: BTreeSet<String> = BTreeSet::new();
+    let mut replay_anchor = if day_dedup { start_after.clone() } else { None };
+    let mut replayed = 0_usize;
     let mut seen_location_paths: BTreeSet<String> = resolved_cursor
         .and_then(|(_, path)| path)
         .into_iter()
@@ -2515,6 +2526,9 @@ fn search(
         ));
     }
     let incoming_cursor_day = start_after.as_ref().map(|a| a.day.clone());
+    if replay_anchor.is_some() {
+        start_after = None;
+    }
     let mut locations = BTreeMap::new();
     let mut location_documents = BTreeMap::new();
     let mut filtered_body_documents: BTreeMap<String, Option<String>> = BTreeMap::new();
@@ -2592,7 +2606,10 @@ fn search(
     } else {
         MAX_SEARCH_EXAMINED_ROWS
     };
-    while (request.summary || results.len() < request.limit) && examined < max_examined {
+    while (request.summary || results.len() < request.limit)
+        && examined < max_examined
+        && replayed < MAX_SEARCH_SUMMARY_EXAMINED_ROWS
+    {
         // One query reads each activity day file once.
         let day_files = crate::body_source::ActivityDayFiles::default();
         // For a short first page, one lookahead distinguishes a real next
@@ -2630,6 +2647,7 @@ fn search(
                 collapse_segments: request.dedup.collapse_segments(),
                 calendar_version: request.calendar_version,
                 calendar_changed_to: request.calendar_changed_to.clone(),
+                exclude_days: seen_days.iter().cloned().collect(),
                 ..ConnectionSearchRequest::default()
             },
             // Journal days are the owner's days, so relative dates resolve against
@@ -2657,7 +2675,21 @@ fn search(
         let mut processed = 0;
         for hit in response.results.into_iter().take(process_limit) {
             processed += 1;
-            examined += 1;
+            let replaying = replay_anchor.as_ref().is_some_and(|anchor| {
+                !solstone_core_indexer_query::connection_hit_ranks_after(
+                    anchor,
+                    hit.score,
+                    &hit.metadata.day,
+                    &hit.metadata.path,
+                    hit.metadata.idx,
+                )
+            });
+            if replaying {
+                replayed += 1;
+            } else {
+                replay_anchor = None;
+                examined += 1;
+            }
             let hit_score_bits = (batch_order == solstone_core_indexer_query::Order::Relevance)
                 .then(|| hit.score.to_bits());
             start_after = Some(ConnectionStartAfter {
@@ -2677,6 +2709,15 @@ fn search(
                 activity_proof: None,
                 omit_cursor: false,
             });
+            let dedup_day = (day_dedup && solstone_core_journal_io::is_day_key(&hit.metadata.day))
+                .then(|| hit.metadata.day.clone());
+            if dedup_day
+                .as_ref()
+                .is_some_and(|day| seen_days.contains(day))
+                || (replaying && dedup_day.is_none())
+            {
+                continue;
+            }
             if location_file_day(&hit.metadata.path).is_some()
                 && seen_location_paths.contains(&hit.metadata.path)
             {
@@ -2925,7 +2966,7 @@ fn search(
                     live_dropped = true;
                     continue;
                 }
-                if !request.summary && !request.compact {
+                if !request.summary && !request.compact && !replaying {
                     activity_source = Some(activity_reference(
                         principal,
                         snapshot,
@@ -3022,7 +3063,7 @@ fn search(
             };
 
             let imported = photo || is_document;
-            let preview = if imported && !request.summary && !request.compact {
+            let preview = if imported && !request.summary && !request.compact && !replaying {
                 let content = import_preview_content(&served_text);
                 if !photo && !content.is_empty() {
                     Some(content.chars().take(MAX_SNIPPET_CHARS).collect::<String>())
@@ -3097,7 +3138,7 @@ fn search(
                 more_segments: false,
                 activity_record: record.as_ref(),
             }];
-            if allowed && !is_screen_text && !request.summary && !request.compact {
+            if allowed && !is_screen_text && !request.summary && !request.compact && !replaying {
                 issue_segment_links(
                     journal_root,
                     principal,
@@ -3153,6 +3194,12 @@ fn search(
                     None
                 };
 
+            if let Some(day) = dedup_day {
+                seen_days.insert(day);
+            }
+            if replaying {
+                continue;
+            }
             targets.push(format!("{}#{}", hit.metadata.path, hit.metadata.idx));
             let hit_kind = if record.as_ref().is_some_and(|record| {
                 solstone_core_facets::is_body_record(record)
@@ -3536,9 +3583,11 @@ fn search(
         }
         return Ok(prepared);
     }
+    // Replay stopped short of the cursor: another page would only replay again.
+    let replay_capped = replay_anchor.is_some() && replayed >= MAX_SEARCH_SUMMARY_EXAMINED_ROWS;
     let anchor_day = anchor.as_ref().map(|a| a.day.clone());
     let next_cursor = anchor
-        .filter(|anchor| !anchor.omit_cursor)
+        .filter(|anchor| !anchor.omit_cursor && !replay_capped)
         .filter(|_| has_more || examined == MAX_SEARCH_EXAMINED_ROWS)
         .map(|anchor| {
             let emitted_location_path = seen_location_paths
@@ -3571,8 +3620,9 @@ fn search(
         })
         .transpose()
         .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?;
-    let live_examination_complete =
-        examined < MAX_SEARCH_EXAMINED_ROWS && !(live_dropped && results.len() < request.limit);
+    let live_examination_complete = examined < MAX_SEARCH_EXAMINED_ROWS
+        && !replay_capped
+        && !(live_dropped && results.len() < request.limit);
     let pure_photo_browse =
         request.query.trim().is_empty()
             && (request.content_kinds.as_ref().is_some_and(|kinds| {
