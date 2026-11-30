@@ -31,6 +31,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when an agent asks for counts across a day or a date range and that range holds a kind it doesn't have permission for, such as notes or body data, the counts now name what they left out and say you can turn those kinds on in the agents app, so a range the agent can't read no longer looks empty to it. thanks @dvanduzer for the report (#412).
 - when your journal regroups a day, it no longer removes an experience whose words you edited, or one you shared, when it overlaps a larger one. an edited or shared experience now grows only when the new grouping holds everything already in it; anything less leaves it as it is.
 - when a direct pairing link lists several addresses, `solstone link join` now starts trying the next address much sooner if an earlier one doesn't answer, and gives up much sooner if none of them answer.
 - on linux and windows, when there isn't enough free memory to transcribe part of a recording you import, the importer now says that part is still processing instead of saying it failed. your journal transcribes it once memory frees up.

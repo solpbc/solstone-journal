@@ -3367,6 +3367,16 @@ fn a_day_list_says_which_kinds_it_left_out_instead_of_reading_as_an_empty_day() 
         fs::write(seg.join(file), text).unwrap();
     };
     let list = || dispatch_output(&journal, "list_transcripts", json!({"day": "20261010"}));
+    let summary = || {
+        dispatch_output(
+            &journal,
+            "list_transcripts",
+            json!({"day": "20261010", "summary": true}),
+        )
+    };
+    use crate::tools::transcripts::{
+        NO_SUMMARY_NOTE, NO_SUMMARY_NOTE_KINDS_WITHHELD, SUMMARY_KINDS_WITHHELD,
+    };
 
     // A note outside this connection's facets is not its to be told of.
     grant(&["transcripts"]);
@@ -3377,6 +3387,9 @@ fn a_day_list_says_which_kinds_it_left_out_instead_of_reading_as_an_empty_day() 
         out.empty_note.as_deref(),
         Some(crate::dispatch::LIST_TRANSCRIPTS_EMPTY)
     );
+    let out = summary();
+    assert!(out.value.get("withheld_kinds").is_none(), "{}", out.value);
+    assert_eq!(out.empty_note.as_deref(), Some(NO_SUMMARY_NOTE));
 
     // The same note in its facet, without the notes permission: said, not an empty day.
     write("import.text", "090000_300", "alpha", "note_transcript.md");
@@ -3396,11 +3409,33 @@ fn a_day_list_says_which_kinds_it_left_out_instead_of_reading_as_an_empty_day() 
         out.empty_note.as_deref(),
         Some(crate::dispatch::LIST_TRANSCRIPTS_EMPTY_KINDS_WITHHELD)
     );
+    // The summary of that day says the same, rather than counting it empty.
+    let out = summary();
+    assert_eq!(out.value["total_days"], json!(0), "{}", out.value);
+    assert_eq!(
+        out.value["withheld_kinds"],
+        json!(["notes"]),
+        "{}",
+        out.value
+    );
+    assert_eq!(out.value["kinds_note"], SUMMARY_KINDS_WITHHELD);
+    assert_eq!(
+        out.empty_note.as_deref(),
+        Some(NO_SUMMARY_NOTE_KINDS_WITHHELD)
+    );
 
     // A list that shows something still says what it left out.
     write("alpha", "100000_300", "alpha", "audio.jsonl");
     let out = list();
     assert_eq!(out.value["transcripts"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        out.value["withheld_kinds"],
+        json!(["notes"]),
+        "{}",
+        out.value
+    );
+    let out = summary();
+    assert_eq!(out.value["total_days"], json!(1), "{}", out.value);
     assert_eq!(
         out.value["withheld_kinds"],
         json!(["notes"]),
@@ -3419,6 +3454,17 @@ fn a_day_list_says_which_kinds_it_left_out_instead_of_reading_as_an_empty_day() 
             .any(|row| row["content_kinds"] == json!(["notes"]))
     );
     assert!(out.value.get("withheld_kinds").is_none(), "{}", out.value);
+    let out = summary();
+    assert!(out.value.get("withheld_kinds").is_none(), "{}", out.value);
+    assert!(
+        out.value["by_kind"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| row["kind"] == "notes"),
+        "{}",
+        out.value
+    );
 }
 
 #[test]
