@@ -305,8 +305,10 @@ fn ensure_holding_dirs(journal: &Path) -> Result<PathBuf, String> {
 }
 
 pub(crate) fn lock_holding(journal: &Path) -> Result<FileLock, String> {
-    let root = ensure_holding_dirs(journal)?;
-    let lock_path = root.join(LOCK_NAME);
+    // The lock must survive removal of the holding area while copies are in flight.
+    let config = journal.join("config");
+    create_directory_with_mode(&config, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    let lock_path = config.join(LOCK_NAME);
     hold_lock(
         &lock_path,
         LockOptions {
@@ -315,6 +317,14 @@ pub(crate) fn lock_holding(journal: &Path) -> Result<FileLock, String> {
         },
     )
     .map_err(|e| e.to_string())
+}
+
+fn lock_enabled_holding(journal: &Path) -> Result<FileLock, String> {
+    let lock = lock_holding(journal)?;
+    if journal.join(TURNED_OFF_MARKER_REL).is_file() {
+        return Err("photos library source is turned off".to_owned());
+    }
+    Ok(lock)
 }
 
 fn write_json_private<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
@@ -788,6 +798,49 @@ pub(crate) fn lookup_asset_for_copy(
     Ok(copy_lookup_from_rows(None, scan_row))
 }
 
+// Caller holds the stable holding-area lock. Reuse the wanted file for the final
+// write so the journal reads it only once when recording an outcome.
+pub(crate) fn copy_lease(
+    journal: &Path,
+    cid: &str,
+    asset_id: &str,
+    lookup: Option<&CopyAssetLookup>,
+) -> Result<WantedStateFile, String> {
+    let state = load_holding_state(journal)?;
+    let Some(lookup) = lookup else {
+        return Err("photo is no longer selected".into());
+    };
+    if state.paused
+        || state.attention_reason.is_some()
+        || !state.scan_complete
+        || state.chosen_range.is_none()
+        || !photos_library_enabled(journal)
+        || !matches!(
+            lookup.decision,
+            Some(DecisionKind::Keep | DecisionKind::StageOthersFaceCheck)
+        )
+        || !decision_in_window_ts(
+            parse_utc_ts(lookup.captured_at.as_deref()),
+            state
+                .range_start_at
+                .as_deref()
+                .map(|at| parse_utc_ts(Some(at))),
+            state
+                .range_end_at
+                .as_deref()
+                .map(|at| parse_utc_ts(Some(at))),
+        )
+    {
+        return Err("photo is no longer wanted".into());
+    }
+    let wanted = load_wanted_state(journal)?;
+    if !matches!(wanted.assets.get(asset_id), Some(WantedAssetStatus::Leased { cid: holder, .. }) if holder == cid)
+    {
+        return Err("photo is no longer leased to this device".into());
+    }
+    Ok(wanted)
+}
+
 /// Rebuild the fast SQLite query cache from plain JSON scan & decision files.
 /// Safe to delete and call at any time; never owns authoritative state.
 pub fn rebuild_sqlite_index(
@@ -1068,7 +1121,7 @@ fn write_selection_outputs(
 /// Re-run deterministic selection from the persisted plain-JSON scan batches and
 /// rebuild the SQLite cache. Proves zero reliance on SQLite as durable state.
 pub fn rebuild_from_plain_json(journal: &Path) -> Result<SelectionOutput, String> {
-    let _lock = lock_holding(journal)?;
+    let _lock = lock_enabled_holding(journal)?;
     rebuild_locked(journal, &SelectionConfig::v2())
 }
 
@@ -1123,9 +1176,43 @@ pub fn scan_start(
     total_items: usize,
     smart_albums: Vec<SmartAlbumCatalogEntry>,
 ) -> Result<(), String> {
-    let _lock = lock_holding(journal)?;
+    scan_start_with_activation(
+        journal,
+        cid,
+        device_name,
+        device_kind,
+        access_state,
+        total_items,
+        smart_albums,
+        true,
+    )
+}
+
+/// An automatic retry honors a turn-off even if it races with the device's last dashboard read.
+#[allow(clippy::too_many_arguments)]
+pub fn scan_start_with_activation(
+    journal: &Path,
+    cid: &str,
+    device_name: &str,
+    device_kind: &str,
+    access_state: &str,
+    total_items: usize,
+    smart_albums: Vec<SmartAlbumCatalogEntry>,
+    activate: bool,
+) -> Result<(), String> {
+    let _lock = if activate {
+        lock_holding(journal)?
+    } else {
+        lock_enabled_holding(journal)?
+    };
+    if activate {
+        match fs::remove_file(journal.join(TURNED_OFF_MARKER_REL)) {
+            Ok(()) => {}
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+            Err(e) => return Err(format!("enable photo library: {e}")),
+        }
+    }
     let root = ensure_holding_dirs(journal)?;
-    let _ = fs::remove_file(journal.join(TURNED_OFF_MARKER_REL));
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
 
     // Clear stale batch files from any prior incomplete scan.
@@ -1186,7 +1273,7 @@ pub fn scan_batch(
             rows.len()
         ));
     }
-    let _lock = lock_holding(journal)?;
+    let _lock = lock_enabled_holding(journal)?;
     let root = ensure_holding_dirs(journal)?;
     let filtered = filter_non_hidden(rows);
     let kept_len = filtered.len();
@@ -1249,7 +1336,7 @@ pub fn scan_finish(
     access_state: Option<&str>,
     icloud_waiting_count: Option<u64>,
 ) -> Result<SelectionSummary, String> {
-    let _lock = lock_holding(journal)?;
+    let _lock = lock_enabled_holding(journal)?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
     let mut state = load_holding_state(journal)?;
     state.scan_active = false;
@@ -1305,10 +1392,7 @@ pub fn scan_changes(
     access_state: Option<&str>,
     icloud_waiting_count: Option<u64>,
 ) -> Result<SelectionSummary, String> {
-    if !holding_root(journal).is_dir() && journal.join(TURNED_OFF_MARKER_REL).is_file() {
-        return Err("photos library source is turned off".to_owned());
-    }
-    let _lock = lock_holding(journal)?;
+    let _lock = lock_enabled_holding(journal)?;
     let root = ensure_holding_dirs(journal)?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
 
@@ -1504,6 +1588,9 @@ pub fn update_device_status(
     }
 
     let _lock = lock_holding(journal)?;
+    if journal.join(TURNED_OFF_MARKER_REL).is_file() {
+        return Ok(());
+    }
     let _ = ensure_holding_dirs(journal)?;
     let mut devices = load_devices(journal)?;
     let dev = devices.devices.entry(cid.to_owned()).or_default();
@@ -1630,7 +1717,7 @@ pub fn choose_range_with_live_seen(
     spec: &RangeSpec,
     live_seen: Option<&BTreeMap<String, String>>,
 ) -> Result<PhotosDashboardState, String> {
-    let _lock = lock_holding(journal)?;
+    let _lock = lock_enabled_holding(journal)?;
     let now = Timestamp::now();
     let (key, start_at, end_at) = resolve_range_bounds(spec, now)?;
     let mut state = load_holding_state(journal)?;
@@ -1656,7 +1743,7 @@ pub fn widen_range_with_live_seen(
     spec: &RangeSpec,
     live_seen: Option<&BTreeMap<String, String>>,
 ) -> Result<PhotosDashboardState, String> {
-    let _lock = lock_holding(journal)?;
+    let _lock = lock_enabled_holding(journal)?;
     let now = Timestamp::now();
     let (key, new_start_at, new_end_at) = resolve_range_bounds(spec, now)?;
     let mut state = load_holding_state(journal)?;
@@ -1698,7 +1785,7 @@ pub fn set_paused_with_live_seen(
     paused: bool,
     live_seen: Option<&BTreeMap<String, String>>,
 ) -> Result<PhotosDashboardState, String> {
-    let _lock = lock_holding(journal)?;
+    let _lock = lock_enabled_holding(journal)?;
     let now = Timestamp::now();
     let mut state = load_holding_state(journal)?;
     state.paused = paused;
@@ -1720,10 +1807,9 @@ pub fn turn_off_with_live_seen(
     journal: &Path,
     live_seen: Option<&BTreeMap<String, String>>,
 ) -> Result<PhotosDashboardState, String> {
+    let lock = lock_holding(journal)?;
     let root = holding_root(journal);
     if root.exists() {
-        let lock = lock_holding(journal)?;
-        drop(lock);
         fs::remove_dir_all(&root).map_err(|e| format!("remove holding area: {e}"))?;
     }
     invalidate_decisions_cache(journal);
@@ -1731,6 +1817,7 @@ pub fn turn_off_with_live_seen(
     let now = Timestamp::now();
     let now_iso = solstone_core_time::utc_rfc3339(now);
     write_json_private(&marker, &serde_json::json!({ "turned_off_at": now_iso }))?;
+    drop(lock);
     dashboard_state_at(journal, live_seen, now)
 }
 
@@ -1759,7 +1846,15 @@ pub fn can_run_others_face_check(journal: &Path) -> bool {
         .unwrap_or(false)
 }
 
-/// Lease up to `limit` wanted photos for paired device `cid` (sorted newest-first).
+fn can_report_gone(devices: &DevicesFile, cid: &str) -> bool {
+    let mut scanners = devices
+        .devices
+        .values()
+        .filter(|d| d.last_scan_at.is_some());
+    scanners.next().is_some_and(|device| device.cid == cid) && scanners.next().is_none()
+}
+
+/// Lease untried photos newest-first, then retry earlier requests oldest-attempt-first.
 ///
 /// Guarantees:
 /// - Nothing is leased before the owner chooses a range, while paused, or while
@@ -1817,7 +1912,6 @@ pub fn lease_wanted(
     let mut received = ReceivedLedgerSnapshot::load(journal)
         .map_err(|e| format!("failed reading photos received ledger: {e}"))?;
 
-    let now_ts = now.as_second() as f64;
     let lease_secs = lease_seconds.unwrap_or(DEFAULT_LEASE_SECONDS).max(30);
     let expires_iso = solstone_core_time::utc_rfc3339(
         now.checked_add(SignedDuration::from_secs(lease_secs))
@@ -1829,7 +1923,8 @@ pub fn lease_wanted(
     // sorted newest-first (deterministic tie-break by id).
     let mut total_candidates = 0usize;
     let mut leased = Vec::with_capacity(take_n);
-    for &idx in &cached.wanted_order {
+    let mut retries = Vec::new();
+    for (rank, &idx) in cached.wanted_order.iter().enumerate() {
         let d = &cached.all[idx];
         if !decision_in_window_ts(d.captured_ts, start_ts, end_ts) {
             continue;
@@ -1845,8 +1940,7 @@ pub fn lease_wanted(
         {
             continue;
         }
-        // Skip terminal or actively leased states.
-        match wanted_state.assets.get(&d.id) {
+        let last_attempt = match wanted_state.assets.get(&d.id) {
             Some(
                 WantedAssetStatus::Landed { .. }
                 | WantedAssetStatus::NoiseDropped { .. }
@@ -1854,23 +1948,61 @@ pub fn lease_wanted(
                 | WantedAssetStatus::Gone { .. },
             ) => continue,
             Some(WantedAssetStatus::Leased {
-                cid: lease_cid,
+                leased_at,
                 expires_at,
                 ..
             }) => {
-                let exp_ts = parse_utc_ts(Some(expires_at));
-                if lease_cid != cid && exp_ts > now_ts {
+                total_candidates += 1;
+                if expires_at.parse::<Timestamp>().is_ok_and(|end| end > now) {
                     continue;
                 }
+                Some(leased_at.parse::<Timestamp>().unwrap_or(Timestamp::MIN))
             }
-            Some(WantedAssetStatus::IcloudWaiting { .. }) | None => {}
-        }
-        total_candidates += 1;
-        if leased.len() < take_n {
-            leased.push(d);
+            Some(WantedAssetStatus::IcloudWaiting {
+                cid: waiting_cid,
+                at,
+            }) => {
+                total_candidates += 1;
+                let attempted = at.parse::<Timestamp>().unwrap_or(Timestamp::MIN);
+                if waiting_cid == cid
+                    && now.duration_since(attempted) < SignedDuration::from_secs(lease_secs)
+                {
+                    continue;
+                }
+                Some(attempted)
+            }
+            None => {
+                total_candidates += 1;
+                if leased.len() < take_n {
+                    leased.push(d);
+                }
+                None
+            }
+        };
+        if let Some(at) = last_attempt
+            && leased.len() < take_n
+        {
+            retries.push((at, rank));
         }
     }
 
+    // Repeatedly unavailable photos cannot displace untried ones. When only retries
+    // remain, rotate the oldest attempts back in, breaking ties in capture order.
+    let retry_slots = take_n - leased.len();
+    if retry_slots > 0 {
+        if retries.len() > retry_slots {
+            retries.select_nth_unstable(retry_slots);
+            retries.truncate(retry_slots);
+        }
+        retries.sort_unstable();
+        leased.extend(
+            retries
+                .into_iter()
+                .map(|(_, rank)| &cached.all[cached.wanted_order[rank]]),
+        );
+    }
+
+    let can_report_gone = can_report_gone(&devices, cid);
     let mut out_items = Vec::with_capacity(leased.len());
     for d in leased {
         wanted_state.assets.insert(
@@ -1883,6 +2015,7 @@ pub fn lease_wanted(
         );
         out_items.push(WantedItem {
             asset_id: d.id.clone(),
+            can_report_gone,
             cloud_id: d.cloud_id.clone(),
             max_edge: 512,
             captured_at: d.captured_at.clone(),
@@ -1911,8 +2044,18 @@ pub fn mark_wanted_non_copy(
     cid: &str,
     asset_id: &str,
     status: &str,
-) -> Result<(), String> {
+) -> Result<&'static str, String> {
+    if !matches!(status, "gone" | "icloud_waiting") {
+        return Err(format!("unsupported non-copy status: {status}"));
+    }
+    if !holding_root(journal).is_dir() {
+        return Ok("deferred");
+    }
     let _lock = lock_holding(journal)?;
+    let state = load_holding_state(journal)?;
+    if state.paused || state.chosen_range.is_none() || state.attention_reason.is_some() {
+        return Ok("deferred");
+    }
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
     let mut devices = load_devices(journal)?;
     if let Some(dev) = devices.devices.get_mut(cid) {
@@ -1921,25 +2064,31 @@ pub fn mark_wanted_non_copy(
         save_devices(journal, &devices)?;
     }
     let mut wanted = load_wanted_state(journal)?;
-    match status {
-        "gone" => {
-            wanted
-                .assets
-                .insert(asset_id.to_owned(), WantedAssetStatus::Gone { at: now });
-        }
-        "icloud_waiting" => {
-            wanted.assets.insert(
-                asset_id.to_owned(),
-                WantedAssetStatus::IcloudWaiting {
-                    cid: cid.to_owned(),
-                    at: now,
-                },
-            );
-        }
-        other => return Err(format!("unsupported non-copy status: {other}")),
+    // A delayed status must never replace a receipt or a lease reassigned to another device.
+    if !matches!(wanted.assets.get(asset_id), Some(WantedAssetStatus::Leased { cid: holder, .. }) if holder == cid)
+    {
+        return Ok("deferred");
     }
+    let (ack, next) = if status == "gone" {
+        // PhotoKit local identifiers are device-scoped. An older client may report
+        // another device's missing local ID as gone. Leave the ask retryable until the
+        // library that scanned it reports a removal in its metadata changes.
+        if !can_report_gone(&devices, cid) {
+            return Ok("deferred");
+        }
+        ("gone", WantedAssetStatus::Gone { at: now })
+    } else {
+        (
+            "icloud_waiting",
+            WantedAssetStatus::IcloudWaiting {
+                cid: cid.to_owned(),
+                at: now,
+            },
+        )
+    };
+    wanted.assets.insert(asset_id.to_owned(), next);
     save_wanted_state(journal, &wanted)?;
-    Ok(())
+    Ok(ack)
 }
 
 /// Fast short-circuit check for whether at least one live photo exists under `chronicle/*/photos/`.

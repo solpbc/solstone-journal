@@ -45,7 +45,7 @@ use solstone_core_segment::PHOTOS_SOURCE;
 use solstone_core_segment::photo_observation::{BelongingClass, PhotoTimeProvenance};
 
 use crate::holding::{
-    WantedAssetStatus, holding_root, load_wanted_state, lock_holding, lookup_asset_for_copy,
+    WantedAssetStatus, copy_lease, holding_root, lock_holding, lookup_asset_for_copy,
     save_wanted_state,
 };
 use crate::received::{
@@ -177,7 +177,7 @@ pub fn ingest_photo_copy_with(
     // 1. Read narrow per-asset holding metadata & check durable received ledger before slow I/O.
     //    Uses `selection_cache.sqlite` in O(1) (falling back to plain JSON once if missing/stale)
     //    so ingesting a photo never reparses tens of megabytes of holding JSON under lock.
-    let (lookup, effective_cloud_id, device_name) = {
+    let (lookup, effective_cloud_id, device_name, stage_path) = {
         let _lock = lock_holding(journal)?;
         let lookup = lookup_asset_for_copy(journal, asset_id)?;
         let effective_cloud = cloud_id
@@ -196,17 +196,16 @@ pub fn ingest_photo_copy_with(
             });
         }
 
+        copy_lease(journal, cid, asset_id, lookup.as_ref())?;
         let device_name = read_device_name(journal, cid);
-        (lookup, effective_cloud, device_name)
+        let stage_root = holding_root(journal).join(".stage");
+        create_directory_with_mode(&stage_root, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+        let digest_prefix = format!("{:x}", Sha256::digest(asset_id.as_bytes()));
+        let nonce = Timestamp::now().as_nanosecond();
+        let stage_path = stage_root.join(format!("{}-{nonce}.jpg", &digest_prefix[..16]));
+        atomic_replace(&stage_path, jpeg_bytes, PRIVATE_FILE).map_err(|e| e.to_string())?;
+        (lookup, effective_cloud, device_name, stage_path)
     };
-
-    // 2. Stage JPEG bytes in a private temporary directory outside chronicle/.
-    let stage_root = holding_root(journal).join(".stage");
-    create_directory_with_mode(&stage_root, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
-    let digest_prefix = format!("{:x}", Sha256::digest(asset_id.as_bytes()));
-    let nonce = Timestamp::now().as_nanosecond();
-    let stage_path = stage_root.join(format!("{}-{nonce}.jpg", &digest_prefix[..16]));
-    atomic_replace(&stage_path, jpeg_bytes, PRIVATE_FILE).map_err(|e| e.to_string())?;
 
     // Guard so staged temp file is always deleted on every exit path.
     struct StageGuard(std::path::PathBuf);
@@ -219,6 +218,18 @@ pub fn ingest_photo_copy_with(
 
     let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
 
+    // A pause, deletion, changed selection or reassigned lease during a slow read
+    // must take effect before either a disposition or a photo is committed.
+    let current_wanted = || {
+        let current = lookup_asset_for_copy(journal, asset_id)?;
+        if current.as_ref().and_then(|row| row.decision)
+            != lookup.as_ref().and_then(|row| row.decision)
+        {
+            return Err("photo selection changed during delivery".into());
+        }
+        copy_lease(journal, cid, asset_id, current.as_ref())
+    };
+
     // 3. Others'-photos rung: require calibrated face match before keeping.
     if lookup
         .as_ref()
@@ -227,7 +238,7 @@ pub fn ingest_photo_copy_with(
         let matches = query_photo_faces_against_journal(journal, &stage_path, face_detector)?;
         if matches.is_empty() {
             let _lock = lock_holding(journal)?;
-            let mut wanted = load_wanted_state(journal)?;
+            let mut wanted = current_wanted()?;
             wanted.assets.insert(
                 asset_id.to_owned(),
                 WantedAssetStatus::OthersNoFaceMatch { at: now_iso },
@@ -310,7 +321,7 @@ pub fn ingest_photo_copy_with(
         == Some(BelongingClass::NoiseOrAccidental)
     {
         let _lock = lock_holding(journal)?;
-        let mut wanted = load_wanted_state(journal)?;
+        let mut wanted = current_wanted()?;
         wanted.assets.insert(
             asset_id.to_owned(),
             WantedAssetStatus::NoiseDropped { at: now_iso },
@@ -334,6 +345,7 @@ pub fn ingest_photo_copy_with(
         });
     }
 
+    let mut wanted = current_wanted()?;
     let imported = install_photo_in_stream_with_faces(
         &prepared,
         journal,
@@ -374,7 +386,6 @@ pub fn ingest_photo_copy_with(
     record_received(journal, asset_id, effective_cloud_id.as_deref(), &receipt)
         .map_err(|e| format!("record photos receipt: {e}"))?;
 
-    let mut wanted = load_wanted_state(journal)?;
     wanted.assets.insert(
         asset_id.to_owned(),
         WantedAssetStatus::Landed {

@@ -18,9 +18,9 @@ pub use holding::{
     dashboard_state_with_live_seen, holding_root, lease_wanted, list_landed_photos,
     mark_wanted_non_copy, photos_library_enabled, photos_library_visible, photos_needs_attention,
     rebuild_from_plain_json, rebuild_sqlite_index, record_capable_device, remove_capable_device,
-    scan_batch, scan_changes, scan_finish, scan_start, set_paused, set_paused_with_live_seen,
-    sqlite_cache_path, turn_off, turn_off_with_live_seen, update_device_status, widen_range,
-    widen_range_with_live_seen,
+    scan_batch, scan_changes, scan_finish, scan_start, scan_start_with_activation, set_paused,
+    set_paused_with_live_seen, sqlite_cache_path, turn_off, turn_off_with_live_seen,
+    update_device_status, widen_range, widen_range_with_live_seen,
 };
 pub use keep::{
     CopyIngestOutcome, CopyMetadataOverride, TrashPhotosResult, TrashSegmentRef, ingest_photo_copy,
@@ -420,6 +420,214 @@ mod tests {
     }
 
     #[test]
+    fn rejected_and_interrupted_photo_copies_leave_owner_controls_intact() {
+        struct InterruptRead<'a> {
+            journal: &'a Path,
+            turn_off: bool,
+        }
+        impl WireClient for InterruptRead<'_> {
+            fn execute(&self, _: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+                if self.turn_off {
+                    turn_off(self.journal).unwrap();
+                } else {
+                    set_paused(self.journal, true).unwrap();
+                }
+                Ok(generated(
+                    r#"{"description":"A garden.","visible_text":null,"belonging_class":"lived_moment"}"#,
+                ))
+            }
+        }
+
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let detector = StubDetector {
+            encoder: seed_meeting_person(journal, "person", "Person", 1),
+            faces: vec![],
+        };
+        scan_start(
+            journal,
+            "device",
+            "Phone",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        let row = make_row("garden", "2026-11-19T18:00:00Z", &[SMART_CAPTURED_BY_ME]);
+        scan_batch(journal, "device", 0, vec![row], Some(1)).unwrap();
+        scan_finish(journal, "device", Some(1), None, None, None).unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+        let attempt = |asset, wire: &dyn WireClient| {
+            ingest_photo_copy_with(
+                journal,
+                "device",
+                asset,
+                None,
+                &distinct_jpeg(3),
+                None,
+                wire,
+                &detector,
+                &NativePublicationOperations,
+            )
+        };
+        let wire = SeqWire::new(vec![]);
+        assert!(attempt("garden", &wire).is_err());
+        assert_eq!(
+            lease_wanted(journal, "device", 1, None)
+                .unwrap()
+                .wanted
+                .len(),
+            1
+        );
+        assert!(attempt("unknown", &wire).is_err());
+
+        assert!(
+            attempt(
+                "garden",
+                &InterruptRead {
+                    journal,
+                    turn_off: false
+                }
+            )
+            .is_err()
+        );
+        assert_eq!(dashboard_state(journal).unwrap().state, "paused");
+        assert_eq!(
+            mark_wanted_non_copy(journal, "device", "garden", "gone").unwrap(),
+            "deferred"
+        );
+        assert!(lookup_received(journal, "garden", None).unwrap().is_none());
+
+        set_paused(journal, false).unwrap();
+        assert!(
+            attempt(
+                "garden",
+                &InterruptRead {
+                    journal,
+                    turn_off: true
+                }
+            )
+            .is_err()
+        );
+        assert!(lookup_received(journal, "garden", None).unwrap().is_none());
+        assert!(attempt("garden", &wire).is_err());
+        assert!(
+            lease_wanted(journal, "device", 20, None)
+                .unwrap()
+                .wanted
+                .is_empty()
+        );
+        assert!(scan_batch(journal, "device", 1, vec![], None).is_err());
+        assert!(scan_finish(journal, "device", None, None, None, None).is_err());
+        update_device_status(journal, "device", None, None, None, None, None, Some(true)).unwrap();
+        assert_eq!(dashboard_state(journal).unwrap().state, "off");
+        assert!(!holding_root(journal).exists());
+    }
+
+    #[test]
+    fn wanted_leases_rotate_past_failed_exports_and_icloud_waits() {
+        use crate::holding::{WantedAssetStatus, load_wanted_state, save_wanted_state};
+
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let rows: Vec<_> = (0..6)
+            .map(|i| ScanAssetRow {
+                favorite: true,
+                ..make_row(
+                    &format!("asset-{i}"),
+                    &format!("2026-11-19T18:0{i}:00Z"),
+                    &[SMART_CAPTURED_BY_ME],
+                )
+            })
+            .collect();
+        scan_start(
+            journal,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            rows.len(),
+            std_catalog(),
+        )
+        .unwrap();
+        scan_batch(journal, "phone", 0, rows, Some(6)).unwrap();
+        scan_finish(journal, "phone", Some(6), None, Some("authorized"), Some(0)).unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".to_owned())).unwrap();
+        let ids = |reply: &crate::types::WantedResponse| {
+            reply
+                .wanted
+                .iter()
+                .map(|w| w.asset_id.clone())
+                .collect::<Vec<_>>()
+        };
+
+        // One JPEG export fails silently, one must wait for iCloud.
+        let first = lease_wanted(journal, "phone", 2, None).unwrap();
+        assert_eq!(ids(&first), ["asset-5", "asset-4"]);
+        let mut item_json = serde_json::to_value(&first.wanted[0]).unwrap();
+        assert_eq!(item_json["can_report_gone"], true);
+        item_json.as_object_mut().unwrap().remove("can_report_gone");
+        assert!(
+            !serde_json::from_value::<crate::types::WantedItem>(item_json)
+                .unwrap()
+                .can_report_gone
+        );
+        mark_wanted_non_copy(journal, "phone", "asset-4", "icloud_waiting").unwrap();
+        let second = lease_wanted(journal, "phone", 2, None).unwrap();
+        assert_eq!(ids(&second), ["asset-3", "asset-2"]);
+        let third = lease_wanted(journal, "phone", 2, None).unwrap();
+        assert_eq!(ids(&third), ["asset-1", "asset-0"]);
+        let waiting = lease_wanted(journal, "phone", 2, None).unwrap();
+        assert!(waiting.wanted.is_empty());
+        assert_eq!(waiting.remaining, 6);
+
+        // A peer can supply the iCloud item now but cannot steal any live lease.
+        let peer = lease_wanted(journal, "tablet", 2, None).unwrap();
+        assert_eq!(ids(&peer), ["asset-4"]);
+        assert!(!peer.wanted[0].can_report_gone);
+        assert_eq!(peer.remaining, 5);
+        assert_eq!(
+            mark_wanted_non_copy(journal, "phone", "asset-4", "icloud_waiting").unwrap(),
+            "deferred"
+        );
+        assert_eq!(
+            mark_wanted_non_copy(journal, "tablet", "asset-4", "gone").unwrap(),
+            "deferred"
+        );
+        assert_eq!(
+            dashboard_state(journal).unwrap().progress.waiting_on_phone,
+            6
+        );
+
+        // The oldest attempts get another turn after expiry even when newer captures recur.
+        let mut state = load_wanted_state(journal).unwrap();
+        for (i, id) in ["asset-1", "asset-3", "asset-4"].iter().enumerate() {
+            let at = format!("2020-01-01T00:0{i}:00Z");
+            state.assets.insert(
+                (*id).to_owned(),
+                WantedAssetStatus::IcloudWaiting {
+                    cid: "phone".to_owned(),
+                    at,
+                },
+            );
+        }
+        state.assets.insert(
+            "asset-5".to_owned(),
+            WantedAssetStatus::Leased {
+                cid: "phone".to_owned(),
+                leased_at: "2019-01-01T00:00:00Z".to_owned(),
+                expires_at: "2019-01-01T00:05:00Z".to_owned(),
+            },
+        );
+        save_wanted_state(journal, &state).unwrap();
+        let expired = lease_wanted(journal, "phone", 2, None).unwrap();
+        assert_eq!(ids(&expired), ["asset-5", "asset-1"]);
+        assert_eq!(expired.remaining, 4);
+    }
+
+    #[test]
     fn full_lifecycle_sqlite_rebuild_two_devices_others_face_noise_trash_and_turn_off_suppression()
     {
         let dir = tempfile::tempdir().unwrap();
@@ -542,8 +750,8 @@ mod tests {
 
         // 4. Owner chooses "all" -> wanted list publishes newest-first & leases per device!
         choose_range(journal, &RangeSpec::Preset("all".to_owned())).unwrap();
-        let leased_1 = lease_wanted(journal, "dev-iphone-1", 2, Some(300)).unwrap();
-        assert_eq!(leased_1.wanted.len(), 2);
+        let leased_1 = lease_wanted(journal, "dev-iphone-1", 3, Some(300)).unwrap();
+        assert_eq!(leased_1.wanted.len(), 3);
         // Second device does NOT get items actively leased by device 1.
         let leased_2 = lease_wanted(journal, "dev-ipad-2", 10, Some(300)).unwrap();
         for item in &leased_2.wanted {
@@ -581,7 +789,7 @@ mod tests {
 
         let out1 = ingest_photo_copy_with(
             journal,
-            "dev-iphone-1",
+            "dev-ipad-2",
             "asset-own-1",
             Some("cloud-own-1"),
             &distinct_jpeg(1),
@@ -627,8 +835,8 @@ mod tests {
         // Second device sending the same library photo via cloud_id produces NO second copy!
         let dup = ingest_photo_copy_with(
             journal,
-            "dev-ipad-2",
-            "different-ipad-local-id",
+            "dev-iphone-1",
+            "different-iphone-local-id",
             Some("cloud-own-1"),
             &distinct_jpeg(2),
             None,
@@ -642,7 +850,7 @@ mod tests {
         // 6. Noise copy is NOT kept and joins left-out noise counts!
         let noise_out = ingest_photo_copy_with(
             journal,
-            "dev-iphone-1",
+            "dev-ipad-2",
             "asset-noise-1",
             None,
             &distinct_jpeg(3),
@@ -694,7 +902,10 @@ mod tests {
         assert!(matches!(others_yes_out, CopyIngestOutcome::Landed { .. }));
 
         // 8. Removed asset reported "gone" leaves wanted list cleanly.
-        mark_wanted_non_copy(journal, "dev-iphone-1", "asset-gone-1", "gone").unwrap();
+        assert_eq!(
+            mark_wanted_non_copy(journal, "dev-iphone-1", "asset-gone-1", "gone").unwrap(),
+            "gone"
+        );
         assert!(
             lease_wanted(journal, "dev-iphone-1", 20, None)
                 .unwrap()
@@ -814,6 +1025,21 @@ mod tests {
         // Incremental scan_changes cannot resurrect the holding area while turned off.
         assert!(scan_changes(journal, "dev-iphone-1", vec![], vec![], None, None, None).is_err());
         assert_eq!(dashboard_state(journal).unwrap().state, "off");
+
+        assert!(
+            scan_start_with_activation(
+                journal,
+                "dev-iphone-1",
+                "Test Phone",
+                "iphone",
+                "authorized",
+                1,
+                std_catalog(),
+                false
+            )
+            .is_err()
+        );
+        assert!(!holding_root(journal).exists());
 
         // Re-enabling via an explicit scan_start clears the off marker cleanly.
         scan_start(

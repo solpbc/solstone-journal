@@ -487,6 +487,9 @@ pub struct DeviceState {
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 pub struct WantedItem {
     pub asset_id: String,
+    /// The requester is the sole known scanner of these device-local identifiers.
+    #[serde(default)]
+    pub can_report_gone: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cloud_id: Option<String>,
     pub max_edge: u32,

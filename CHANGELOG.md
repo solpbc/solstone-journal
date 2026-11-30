@@ -27,6 +27,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
+
 - when an agent requests a transcript summary, the activity trail in agents now records that it asked for a summary instead of a default page limit.
 - connected agents that have permission for summaries and screen text can now read the screen and terminal text behind desktop and terminal activities straight through activity sources, instead of getting an empty result. connections with summaries plus notes, documents, photos or screen text can now read activity sources for those kinds directly without also needing transcripts, messages or body data.
 - your journal pauses between automatic checks while catching up on older days. it skips experiences that no longer have any activities.

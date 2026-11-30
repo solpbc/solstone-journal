@@ -34,7 +34,7 @@ use solstone_core_photos_library::types::{RangeSpec, ScanAssetRow, SmartAlbumCat
 use solstone_core_photos_library::{
     choose_range_with_live_seen, dashboard_state_with_live_seen, lease_wanted, list_landed_photos,
     mark_wanted_non_copy, photos_library_enabled, photos_library_visible, scan_batch, scan_changes,
-    scan_finish, scan_start, set_paused_with_live_seen, turn_off_with_live_seen,
+    scan_finish, scan_start_with_activation, set_paused_with_live_seen, turn_off_with_live_seen,
     update_device_status, widen_range_with_live_seen,
 };
 
@@ -153,6 +153,7 @@ fn require_owner_or_device(basis: &AccessBasis) -> Result<(), Box<Response>> {
 
 #[derive(Deserialize)]
 struct ScanStartBody {
+    activate: Option<bool>,
     #[serde(default)]
     device_name: String,
     #[serde(default)]
@@ -187,7 +188,7 @@ async fn device_scan_start(
         } else {
             body.device_name
         };
-        match scan_start(
+        match scan_start_with_activation(
             &root.0,
             &cid,
             &name,
@@ -195,6 +196,7 @@ async fn device_scan_start(
             &body.access_state,
             body.total_items,
             body.smart_albums,
+            body.activate.unwrap_or(true),
         ) {
             Ok(()) => Json(json!({ "ok": true })).into_response(),
             Err(e) => bad_request(e),
@@ -465,7 +467,7 @@ async fn device_copy(
             Some("gone" | "icloud_waiting") => {
                 let status_str = body.status.unwrap_or_default();
                 match mark_wanted_non_copy(&root.0, &cid, &body.asset_id, &status_str) {
-                    Ok(()) => Json(json!({ "ok": true })).into_response(),
+                    Ok(status) => Json(json!({ "ok": true, "status": status })).into_response(),
                     Err(e) => bad_request(e),
                 }
             }
