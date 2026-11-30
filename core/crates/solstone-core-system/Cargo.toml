@@ -64,8 +64,11 @@ solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
 solstone-core-artifact-download.workspace = true
 filetime = "0.2.29"
 minisign = { workspace = true }
-tokio = { workspace = true, features = ["macros", "rt"] }
+tokio = { workspace = true, features = ["macros", "rt", "signal"] }
 tempfile = "3.24.0"
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+nix = { workspace = true, features = ["pthread"] }
 
 [target.'cfg(windows)'.dependencies]
 solstone-core-installation-identity = { workspace = true, features = ["cli-copy"] }
