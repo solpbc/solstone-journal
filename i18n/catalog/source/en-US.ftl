@@ -25359,7 +25359,7 @@ journal.window.sources.email.gmail.trust.surface = your journal asks Google only
 
 journal.window.sources.email.gmail.fold.scan = your journal checks your mailbox through Google's mail interface to index headers first, and saves only the messages you choose. nothing lands in your journal until you choose.
 
-journal.window.sources.email.gmail.fold.index = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal on the next sync; if you disconnect or sign-in stops, messages already in your journal stay.
+journal.window.sources.email.gmail.fold.index = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay.
 
 journal.window.sources.email.gmail.fold.storage.hardware = your Google sign-in is sealed with a key built into the computer running your journal, so it opens only there, and it's left out of backups. if you move or restore your journal, you'll sign in again without losing mail already in your journal.
 
@@ -25391,7 +25391,7 @@ journal.window.sources.email.gmail.password.fold.summary = how an app password w
 
 journal.window.sources.email.gmail.password.fold.scan = your journal uses read-only IMAP commands to scan headers first, then reads only the messages you choose.
 
-journal.window.sources.email.gmail.password.fold.index = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal on the next sync; if you disconnect or the app password stops working, messages already in your journal stay.
+journal.window.sources.email.gmail.password.fold.index = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or the app password stops working, messages already in your journal stay.
 
 journal.window.sources.email.gmail.password.fold.revoke = disconnecting removes your app password and stops syncing. you can also revoke this app password any time in your Google account; changing your Google password revokes all app passwords automatically.
 
@@ -25439,7 +25439,11 @@ journal.window.sources.email.gmail.reconnect.error.account = you signed in to { 
 
 journal.window.sources.email.gmail.recover.heading = or connect with a Google app password
 
+journal.window.sources.email.gmail.recover.heading.nooffer = connect with a Google app password
+
 journal.window.sources.email.gmail.recover.intro = if Google won't let you sign in, you can resume syncing with an app password. your messages and choice stay as they are.
+
+journal.window.sources.email.gmail.recover.intro.nooffer = your messages and choice stay as they are.
 
 journal.window.sources.email.gmail.recover.scope = a Google app password gives full access to your Google account, including sending and deleting mail, though your journal only reads.
 

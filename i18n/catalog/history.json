@@ -170867,9 +170867,33 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.email.gmail.recover.heading.nooffer",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e68656164696e672e6e6f6f66666572",
+      "namespace": "journal.window.sources.email.gmail.recover.heading",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.email.gmail.recover.intro",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e696e74726f",
       "namespace": "journal.window.sources.email.gmail.recover",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.email.gmail.recover.intro.nooffer",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e696e74726f2e6e6f6f66666572",
+      "namespace": "journal.window.sources.email.gmail.recover.intro",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

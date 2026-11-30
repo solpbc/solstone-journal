@@ -233224,7 +233224,7 @@
     },
     {
       "id": "journal.window.sources.email.gmail.fold.index",
-      "source": "078d320f67eb7c3db8eeeb6a34e326c4b8f50e5c6eb5eb0b8435554a4e3276f2",
+      "source": "802429c3197103097c3673d526fcade86cdfb15b1ecffec4214d0d1dd92d5c76",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -233336,7 +233336,7 @@
     },
     {
       "id": "journal.window.sources.email.gmail.password.fold.index",
-      "source": "1eb392bf78dede49696ff9dad7389b6ab37682a34626e076b8bcb9327b9de4d8",
+      "source": "00072306985d5cae0d1e4c4e51a0aae20f0e697e672c1144bf06d979f370589b",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -233405,8 +233405,22 @@
       "locales": []
     },
     {
+      "id": "journal.window.sources.email.gmail.recover.heading.nooffer",
+      "source": "cd76adde891391216520bb8a6e14497a08268ed3e26033e7f290ea053df313f6",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.gmail.recover.intro",
       "source": "4dca44829f2813b2ff222f5d0ab979a3396f24f8dbd14f4b38045353c0333da4",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.gmail.recover.intro.nooffer",
+      "source": "538d8dcf24df6a4b2fa8837b9bb50fa04352c8cb3c3d1019e87427825eaa2431",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []

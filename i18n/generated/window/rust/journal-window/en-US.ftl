@@ -22025,7 +22025,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = this journal isn't keeping a Google sign-in. connect with a Google app password below instead.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal on the next sync; if you disconnect or sign-in stops, messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
 
@@ -22057,7 +22057,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e6565646
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = this journal needs a fresh Gmail connection. nothing new is coming in; messages already in your journal stay. connect with an app password.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal on the next sync; if you disconnect or the app password stops working, messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or the app password stops working, messages already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e7265766f6b65 = disconnecting removes your app password and stops syncing. you can also revoke this app password any time in your Google account; changing your Google password revokes all app passwords automatically.
 
@@ -22077,7 +22077,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e68656164696e67 = or connect with a Google app password
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e68656164696e672e6e6f6f66666572 = connect with a Google app password
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e696e74726f = if Google won't let you sign in, you can resume syncing with an app password. your messages and choice stay as they are.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e696e74726f2e6e6f6f66666572 = your messages and choice stay as they are.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7361766564 = connected with an app password.
 

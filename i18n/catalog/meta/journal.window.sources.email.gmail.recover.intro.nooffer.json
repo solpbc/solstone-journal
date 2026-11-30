@@ -1,0 +1,16 @@
+{
+  "description": "Intro of the app password recovery band when Sign in with Google is not offered.",
+  "context": "Journal window, /app/sources/email needs attention when gmail_sign_in_offered is false (non-memory-only).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "538d8dcf24df6a4b2fa8837b9bb50fa04352c8cb3c3d1019e87427825eaa2431",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

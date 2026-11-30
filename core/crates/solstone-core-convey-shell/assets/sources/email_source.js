@@ -1952,16 +1952,18 @@
       }
 
       const band = frame.el(doc, 'section', 'ss-disc-card', { 'data-gmail-password-recovery': 'true' });
-      if (offered) {
-        band.appendChild(frame.text(doc, 'h2', null, t('journal.window.sources.email.gmail.recover.heading')));
-      }
-      let introKey = '';
+      band.appendChild(frame.text(doc, 'h2', null, t(offered
+        ? 'journal.window.sources.email.gmail.recover.heading'
+        : 'journal.window.sources.email.gmail.recover.heading.nooffer')));
+      let introKey;
       if (needed && memory) {
         introKey = 'journal.window.sources.email.gmail.needed.memory.password.intro';
       } else if (offered) {
         introKey = 'journal.window.sources.email.gmail.recover.intro';
+      } else {
+        introKey = 'journal.window.sources.email.gmail.recover.intro.nooffer';
       }
-      if (introKey) band.appendChild(frame.text(doc, 'p', null, t(introKey)));
+      band.appendChild(frame.text(doc, 'p', null, t(introKey)));
       band.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.gmail.recover.scope')));
       band.appendChild(frame.link(
         doc,

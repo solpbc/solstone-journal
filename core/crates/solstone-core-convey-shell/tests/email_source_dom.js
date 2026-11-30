@@ -1223,5 +1223,112 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     attn.handle.dispose();
   });
 
+  await test('Gmail recovery band shows offer-off heading and intro keys, and connect folds use catalog keys', async () => {
+    const copy = journalContext({}).JournalI18n;
+    const casesToCheck = [
+      {
+        label: 'stopped offer-off',
+        snap: {
+          source: 'email', state: 'needs_attention', phase: 'needs_attention',
+          provider: 'gmail', auth_mode: 'gmail_api', gmail_sign_in_offered: false,
+          account: 'maya.chen@gmail.com', attention_reason: 'gmail_sign_in_stopped',
+          sign_in_custody: { tier: 'hardware', mechanism: 'tpm' },
+          connected: true, syncing: false,
+        },
+        headingKey: 'journal.window.sources.email.gmail.recover.heading.nooffer',
+        introKey: 'journal.window.sources.email.gmail.recover.intro.nooffer',
+      },
+      {
+        label: 'needed hardware offer-off',
+        snap: {
+          source: 'email', state: 'needs_attention', phase: 'needs_attention',
+          provider: 'gmail', auth_mode: 'gmail_api', gmail_sign_in_offered: false,
+          account: 'maya.chen@gmail.com', attention_reason: 'gmail_sign_in_needed',
+          sign_in_custody: { tier: 'hardware', mechanism: 'tpm' },
+          connected: true, syncing: false,
+        },
+        headingKey: 'journal.window.sources.email.gmail.recover.heading.nooffer',
+        introKey: 'journal.window.sources.email.gmail.recover.intro.nooffer',
+      },
+      {
+        label: 'needed memory_only offer-off',
+        snap: {
+          source: 'email', state: 'needs_attention', phase: 'needs_attention',
+          provider: 'gmail', auth_mode: 'gmail_api', gmail_sign_in_offered: false,
+          account: 'maya.chen@gmail.com', attention_reason: 'gmail_sign_in_needed',
+          sign_in_custody: { tier: 'memory_only', mechanism: 'memory_only' },
+          connected: true, syncing: false,
+        },
+        headingKey: 'journal.window.sources.email.gmail.recover.heading.nooffer',
+        introKey: 'journal.window.sources.email.gmail.needed.memory.password.intro',
+      },
+      {
+        label: 'stopped offer-on',
+        snap: {
+          source: 'email', state: 'needs_attention', phase: 'needs_attention',
+          provider: 'gmail', auth_mode: 'gmail_api', gmail_sign_in_offered: true,
+          account: 'maya.chen@gmail.com', attention_reason: 'gmail_sign_in_stopped',
+          sign_in_custody: { tier: 'hardware', mechanism: 'tpm' },
+          connected: true, syncing: false,
+        },
+        headingKey: 'journal.window.sources.email.gmail.recover.heading',
+        introKey: 'journal.window.sources.email.gmail.recover.intro',
+      },
+    ];
+
+    for (const tc of casesToCheck) {
+      const h = harness(manifestDir, async ({ url, method }) => {
+        if (url === '/app/sources/api/email' && method === 'GET') {
+          return { status: 200, body: tc.snap };
+        }
+        throw new Error('unexpected ' + method + ' ' + url);
+      });
+      await settle();
+      const band = h.root.querySelector('[data-gmail-password-recovery]');
+      assert.notStrictEqual(band, null, tc.label + ': recovery band rendered');
+      const heading = band.querySelector('h2');
+      assert.notStrictEqual(heading, null, tc.label + ': heading rendered');
+      assert.strictEqual(heading.textContent, copy.render(tc.headingKey), tc.label + ': heading key matches');
+      const paragraphs = band.querySelectorAll('p');
+      assert.ok(paragraphs.length >= 2, tc.label + ': intro and scope paragraphs rendered');
+      assert.strictEqual(paragraphs[0].textContent, copy.render(tc.introKey), tc.label + ': intro key matches');
+      assert.strictEqual(
+        paragraphs[1].textContent,
+        copy.render('journal.window.sources.email.gmail.recover.scope'),
+        tc.label + ': scope key follows intro',
+      );
+      h.handle.dispose();
+    }
+
+    const connect = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+            provider: 'gmail', gmail_sign_in_offered: true,
+            sign_in_custody: { tier: 'hardware', mechanism: 'tpm' },
+            connected: false, syncing: false,
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    const googleFold = connect.root.querySelector('[data-gmail-trust-fold]');
+    assert.notStrictEqual(googleFold, null, 'Google trust fold rendered');
+    assert.ok(
+      googleFold.textContent.includes(copy.render('journal.window.sources.email.gmail.fold.index')),
+      'Google trust fold includes gmail.fold.index key',
+    );
+    const passwordRoute = connect.root.querySelector('[data-gmail-password-route]');
+    assert.notStrictEqual(passwordRoute, null, 'app password fallback route rendered');
+    assert.ok(
+      passwordRoute.textContent.includes(copy.render('journal.window.sources.email.gmail.password.fold.index')),
+      'app password fallback fold includes gmail.password.fold.index key',
+    );
+    connect.handle.dispose();
+  });
+
   return cases;
 };
