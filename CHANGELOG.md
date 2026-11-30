@@ -33,6 +33,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - on a journal with many recordings, the speakers page now loads your voice status faster.
 - recordings added before mid-January 2026 now count when your journal matches voices and updates past conversations after you save or remove your voice. before, they were listed as recordings that couldn't be updated and kept their old labels.
+- on recordings added before mid-January 2026, transcript lines no longer all say "voice sample unavailable".
 - `solstone journal archive export` no longer stops partway with "journal source changed" while your journal is running. like the export page, it now makes its copy while your journal keeps working.
 - when an agent asks for counts across a day or a date range and that range holds a kind it doesn't have permission for, such as notes or body data, the counts now name what they left out and say you can turn those kinds on in the agents app, so a range the agent can't read no longer looks empty to it. thanks @dvanduzer for the report (#412).
 - when your journal regroups a day, it no longer removes an experience whose words you edited, or one you shared, when it overlaps a larger one. an edited or shared experience now grows only when the new grouping holds everything already in it; anything less leaves it as it is.
