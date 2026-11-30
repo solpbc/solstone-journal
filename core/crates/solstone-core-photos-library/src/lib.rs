@@ -13,12 +13,13 @@ pub mod selection;
 pub mod types;
 
 pub use holding::{
-    DEVICE_CONNECTED_WINDOW_SECS, HOLDING_DIR_REL, can_run_others_face_check, capable_device_kinds,
-    choose_range, choose_range_with_live_seen, dashboard_state, dashboard_state_at,
-    dashboard_state_with_live_seen, holding_root, lease_wanted, list_landed_photos,
-    mark_wanted_non_copy, photos_library_enabled, photos_library_visible, photos_needs_attention,
-    rebuild_from_plain_json, rebuild_sqlite_index, record_capable_device, remove_capable_device,
-    scan_batch, scan_changes, scan_finish, scan_start, scan_start_with_activation, set_paused,
+    DEVICE_CONNECTED_WINDOW_SECS, HOLDING_DIR_REL, SCAN_BUSY, SCAN_RESTART,
+    can_run_others_face_check, capable_device_kinds, choose_range, choose_range_with_live_seen,
+    dashboard_state, dashboard_state_at, dashboard_state_with_live_seen, holding_root,
+    lease_wanted, list_landed_photos, mark_wanted_non_copy, photos_library_enabled,
+    photos_library_visible, photos_needs_attention, rebuild_from_plain_json, rebuild_sqlite_index,
+    record_capable_device, remove_capable_device, scan_batch, scan_batch_for_attempt, scan_changes,
+    scan_finish, scan_finish_for_attempt, scan_start, scan_start_with_activation, set_paused,
     set_paused_with_live_seen, sqlite_cache_path, turn_off, turn_off_with_live_seen,
     update_device_status, widen_range, widen_range_with_live_seen,
 };
@@ -524,6 +525,102 @@ mod tests {
         update_device_status(journal, "device", None, None, None, None, None, Some(true)).unwrap();
         assert_eq!(dashboard_state(journal).unwrap().state, "off");
         assert!(!holding_root(journal).exists());
+    }
+
+    #[test]
+    fn full_scans_keep_each_devices_batches_together_across_restart_and_takeover() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let start = |device, id| {
+            scan_start_with_activation(
+                journal,
+                device,
+                "Device",
+                "iphone",
+                "authorized",
+                1,
+                std_catalog(),
+                true,
+                id,
+            )
+        };
+        let batch = |device, id, key| {
+            let row = make_row(key, "2026-11-19T18:00:00Z", &[SMART_CAPTURED_BY_ME]);
+            scan_batch_for_attempt(journal, device, 0, vec![row], Some(1), id)
+        };
+        let finish =
+            |device, id| scan_finish_for_attempt(journal, device, Some(1), None, None, None, id);
+        let delta = || {
+            scan_changes(
+                journal,
+                "ipad",
+                vec![],
+                vec!["phone-photo".into()],
+                Some(vec![]),
+                None,
+                None,
+            )
+        };
+        let rows = || {
+            holding::load_scan_rows(journal)
+                .unwrap()
+                .into_iter()
+                .map(|r| r.id)
+                .collect::<Vec<_>>()
+        };
+        let state_path = holding_root(journal).join("state.json");
+
+        start("phone", Some("first")).unwrap();
+        batch("phone", Some("first"), "phone-photo").unwrap();
+        assert_eq!(start("ipad", Some("other")).unwrap_err(), SCAN_BUSY);
+        assert_eq!(
+            batch("ipad", Some("first"), "wrong").unwrap_err(),
+            SCAN_RESTART
+        );
+        assert_eq!(finish("ipad", Some("first")).unwrap_err(), SCAN_RESTART);
+        assert_eq!(delta().unwrap_err(), SCAN_BUSY);
+        assert_eq!(rebuild_from_plain_json(journal).unwrap_err(), SCAN_BUSY);
+        start("phone", Some("first")).unwrap(); // replayed start keeps acknowledged rows
+        assert_eq!(rows(), ["phone-photo"]);
+
+        start("phone", Some("second")).unwrap();
+        assert_eq!(
+            batch("phone", Some("first"), "late").unwrap_err(),
+            SCAN_RESTART
+        );
+        assert_eq!(finish("phone", Some("first")).unwrap_err(), SCAN_RESTART);
+        batch("phone", Some("second"), "interrupted").unwrap();
+        let mut state: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        state["scan_owner"]["last_batch_at"] = "2020-01-01T00:00:00Z".into();
+        fs::write(&state_path, serde_json::to_vec(&state).unwrap()).unwrap();
+        assert_eq!(delta().unwrap_err(), SCAN_RESTART);
+        start("ipad", Some("other")).unwrap();
+        assert_eq!(
+            batch("phone", Some("second"), "late").unwrap_err(),
+            SCAN_RESTART
+        );
+        assert_eq!(finish("phone", Some("second")).unwrap_err(), SCAN_RESTART);
+        batch("ipad", Some("other"), "tablet-photo").unwrap();
+        finish("ipad", Some("other")).unwrap();
+        assert_eq!(rows(), ["tablet-photo"]);
+        assert_eq!(
+            batch("ipad", Some("other"), "late").unwrap_err(),
+            SCAN_RESTART
+        );
+
+        // Older journals may have staged rows but no scanner identity.
+        start("phone", None).unwrap();
+        let mut state: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        state.as_object_mut().unwrap().remove("scan_owner");
+        fs::write(&state_path, serde_json::to_vec(&state).unwrap()).unwrap();
+        assert_eq!(delta().unwrap_err(), SCAN_RESTART);
+        assert_eq!(finish("phone", None).unwrap_err(), SCAN_RESTART);
+        start("ipad", None).unwrap();
+        batch("ipad", None, "legacy-photo").unwrap();
+        finish("ipad", None).unwrap();
+        assert_eq!(rows(), ["legacy-photo"]);
     }
 
     #[test]
@@ -1035,7 +1132,8 @@ mod tests {
                 "authorized",
                 1,
                 std_catalog(),
-                false
+                false,
+                None
             )
             .is_err()
         );

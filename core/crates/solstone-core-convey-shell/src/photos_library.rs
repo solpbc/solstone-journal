@@ -32,9 +32,10 @@ use solstone_core_photos_library::keep::{
 };
 use solstone_core_photos_library::types::{RangeSpec, ScanAssetRow, SmartAlbumCatalogEntry};
 use solstone_core_photos_library::{
-    choose_range_with_live_seen, dashboard_state_with_live_seen, lease_wanted, list_landed_photos,
-    mark_wanted_non_copy, photos_library_enabled, photos_library_visible, scan_batch, scan_changes,
-    scan_finish, scan_start_with_activation, set_paused_with_live_seen, turn_off_with_live_seen,
+    SCAN_BUSY, SCAN_RESTART, choose_range_with_live_seen, dashboard_state_with_live_seen,
+    lease_wanted, list_landed_photos, mark_wanted_non_copy, photos_library_enabled,
+    photos_library_visible, scan_batch_for_attempt, scan_changes, scan_finish_for_attempt,
+    scan_start_with_activation, set_paused_with_live_seen, turn_off_with_live_seen,
     update_device_status, widen_range_with_live_seen,
 };
 
@@ -115,6 +116,20 @@ fn owner_required() -> Response {
     .into_response()
 }
 
+fn scan_failure(detail: String, check_catalog: bool) -> Response {
+    let (code, title, status) = match detail.as_str() {
+        SCAN_BUSY => ("photos_scan_busy", "Locked", StatusCode::LOCKED),
+        SCAN_RESTART => ("photos_scan_restart", "Conflict", StatusCode::CONFLICT),
+        _ if check_catalog => (
+            "smart_album_contract_failed",
+            "Unprocessable Entity",
+            StatusCode::UNPROCESSABLE_ENTITY,
+        ),
+        _ => return bad_request(detail),
+    };
+    error_envelope(code, title, detail, status).into_response()
+}
+
 fn bad_request(detail: impl Into<String>) -> Response {
     error_envelope(
         "invalid_request",
@@ -153,6 +168,7 @@ fn require_owner_or_device(basis: &AccessBasis) -> Result<(), Box<Response>> {
 
 #[derive(Deserialize)]
 struct ScanStartBody {
+    scan_id: Option<String>,
     activate: Option<bool>,
     #[serde(default)]
     device_name: String,
@@ -197,9 +213,10 @@ async fn device_scan_start(
             body.total_items,
             body.smart_albums,
             body.activate.unwrap_or(true),
+            body.scan_id.as_deref(),
         ) {
             Ok(()) => Json(json!({ "ok": true })).into_response(),
-            Err(e) => bad_request(e),
+            Err(e) => scan_failure(e, false),
         }
     })
     .await
@@ -211,6 +228,7 @@ async fn device_scan_start(
 
 #[derive(Deserialize)]
 struct ScanBatchBody {
+    scan_id: Option<String>,
     batch_index: u32,
     rows: Vec<ScanAssetRow>,
     #[serde(default)]
@@ -230,15 +248,16 @@ async fn device_scan_batch(
             Ok(c) => c,
             Err(r) => return *r,
         };
-        match scan_batch(
+        match scan_batch_for_attempt(
             &root.0,
             &cid,
             body.batch_index,
             body.rows,
             body.items_checked,
+            body.scan_id.as_deref(),
         ) {
             Ok(accepted) => Json(json!({ "ok": true, "accepted": accepted })).into_response(),
-            Err(e) => bad_request(e),
+            Err(e) => scan_failure(e, false),
         }
     })
     .await
@@ -250,6 +269,7 @@ async fn device_scan_batch(
 
 #[derive(Deserialize)]
 struct ScanFinishBody {
+    scan_id: Option<String>,
     #[serde(default)]
     items_checked: Option<usize>,
     #[serde(default)]
@@ -273,22 +293,17 @@ async fn device_scan_finish(
             Ok(c) => c,
             Err(r) => return *r,
         };
-        match scan_finish(
+        match scan_finish_for_attempt(
             &root.0,
             &cid,
             body.items_checked,
             body.earliest_item_at,
             body.access_state.as_deref(),
             body.icloud_waiting_count,
+            body.scan_id.as_deref(),
         ) {
             Ok(summary) => Json(json!({ "ok": true, "summary": summary })).into_response(),
-            Err(e) => error_envelope(
-                "smart_album_contract_failed",
-                "Unprocessable Entity",
-                e,
-                StatusCode::UNPROCESSABLE_ENTITY,
-            )
-            .into_response(),
+            Err(e) => scan_failure(e, true),
         }
     })
     .await
@@ -335,13 +350,7 @@ async fn device_scan_changes(
             body.icloud_waiting_count,
         ) {
             Ok(summary) => Json(json!({ "ok": true, "summary": summary })).into_response(),
-            Err(e) => error_envelope(
-                "smart_album_contract_failed",
-                "Unprocessable Entity",
-                e,
-                StatusCode::UNPROCESSABLE_ENTITY,
-            )
-            .into_response(),
+            Err(e) => scan_failure(e, true),
         }
     })
     .await
@@ -847,6 +856,7 @@ mod tests {
             "POST",
             "/app/devices/photos-library/scan/start",
             Some(json!({
+                "scan_id": "attempt",
                 "device_name": "Test Phone",
                 "device_kind": "iphone",
                 "access_state": "authorized",
@@ -863,8 +873,25 @@ mod tests {
         let (st, _) = send_json(
             &dev_app,
             "POST",
+            "/app/devices/photos-library/scan/changes",
+            Some(json!({})),
+        )
+        .await;
+        assert_eq!(st, StatusCode::LOCKED);
+        let (st, _) = send_json(
+            &dev_app,
+            "POST",
+            "/app/devices/photos-library/scan/finish",
+            Some(json!({"scan_id": "previous"})),
+        )
+        .await;
+        assert_eq!(st, StatusCode::CONFLICT);
+        let (st, _) = send_json(
+            &dev_app,
+            "POST",
             "/app/devices/photos-library/scan/batch",
             Some(json!({
+                "scan_id": "attempt",
                 "batch_index": 0,
                 "items_checked": 1,
                 "rows": [{
@@ -882,7 +909,11 @@ mod tests {
             &dev_app,
             "POST",
             "/app/devices/photos-library/scan/finish",
-            Some(json!({"items_checked": 1, "access_state": "authorized"})),
+            Some(json!({
+                "scan_id": "attempt",
+                "items_checked": 1,
+                "access_state": "authorized"
+            })),
         )
         .await;
         assert_eq!(st, StatusCode::OK);

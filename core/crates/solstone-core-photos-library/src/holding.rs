@@ -49,6 +49,9 @@ const LOCK_NAME: &str = ".photos-library.lock";
 const PRIVATE_DIR_MODE: u32 = 0o700;
 const PRIVATE_FILE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
 const DEFAULT_LEASE_SECONDS: i64 = 300;
+const SCAN_LEASE_SECONDS: i64 = 300;
+pub const SCAN_BUSY: &str = "A full photo scan is in progress.";
+pub const SCAN_RESTART: &str = "Start a new full photo scan.";
 const MAX_BATCH_ROWS: usize = 5_000;
 const MAX_WANTED_LIMIT: usize = 100;
 const PHOTOS_PAGE_SIZE: usize = 60;
@@ -360,6 +363,8 @@ fn read_json_optional<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Optio
 pub struct HoldingState {
     pub schema: u32,
     pub scan_active: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    scan_owner: Option<ScanOwner>,
     pub scan_complete: bool,
     pub scan_paused: bool,
     pub scan_items_checked: usize,
@@ -388,6 +393,49 @@ pub struct HoldingState {
     pub attention_detail: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+struct ScanOwner {
+    cid: String,
+    scan_id: Option<String>,
+    last_batch_at: String,
+}
+
+impl ScanOwner {
+    fn active(&self, now: Timestamp) -> bool {
+        self.last_batch_at
+            .parse::<Timestamp>()
+            .is_ok_and(|at| now.duration_since(at).as_secs() < SCAN_LEASE_SECONDS)
+    }
+}
+
+impl HoldingState {
+    fn require_scan_owner(
+        &mut self,
+        cid: &str,
+        scan_id: Option<&str>,
+    ) -> Result<&mut ScanOwner, String> {
+        self.scan_owner
+            .as_mut()
+            .filter(|o| self.scan_active && o.cid == cid && o.scan_id.as_deref() == scan_id)
+            .ok_or_else(|| SCAN_RESTART.to_owned())
+    }
+
+    fn require_finished_scan_batches(&self) -> Result<(), String> {
+        if !self.scan_active {
+            return Ok(());
+        }
+        if self
+            .scan_owner
+            .as_ref()
+            .is_some_and(|o| o.active(Timestamp::now()))
+        {
+            Err(SCAN_BUSY.to_owned())
+        } else {
+            Err(SCAN_RESTART.to_owned())
+        }
+    }
 }
 
 /// Durable per-asset wanted/arrival tracking (`config/photos-library/wanted/state.json`).
@@ -811,6 +859,7 @@ pub(crate) fn copy_lease(
         return Err("photo is no longer selected".into());
     };
     if state.paused
+        || state.scan_active
         || state.attention_reason.is_some()
         || !state.scan_complete
         || state.chosen_range.is_none()
@@ -1122,6 +1171,7 @@ fn write_selection_outputs(
 /// rebuild the SQLite cache. Proves zero reliance on SQLite as durable state.
 pub fn rebuild_from_plain_json(journal: &Path) -> Result<SelectionOutput, String> {
     let _lock = lock_enabled_holding(journal)?;
+    load_holding_state(journal)?.require_finished_scan_batches()?;
     rebuild_locked(journal, &SelectionConfig::v2())
 }
 
@@ -1185,6 +1235,7 @@ pub fn scan_start(
         total_items,
         smart_albums,
         true,
+        None,
     )
 }
 
@@ -1199,6 +1250,7 @@ pub fn scan_start_with_activation(
     total_items: usize,
     smart_albums: Vec<SmartAlbumCatalogEntry>,
     activate: bool,
+    scan_id: Option<&str>,
 ) -> Result<(), String> {
     let _lock = if activate {
         lock_holding(journal)?
@@ -1213,19 +1265,34 @@ pub fn scan_start_with_activation(
         }
     }
     let root = ensure_holding_dirs(journal)?;
-    let now = solstone_core_time::utc_rfc3339(Timestamp::now());
+    let timestamp = Timestamp::now();
+    let now = solstone_core_time::utc_rfc3339(timestamp);
+    let mut state = load_holding_state(journal)?;
+    if state.scan_active
+        && let Some(owner) = &state.scan_owner
+    {
+        if owner.cid != cid && owner.active(timestamp) {
+            return Err(SCAN_BUSY.to_owned());
+        }
+        if owner.cid == cid && scan_id.is_some() && owner.scan_id.as_deref() == scan_id {
+            return Ok(());
+        }
+    }
 
-    // Clear stale batch files from any prior incomplete scan.
+    // Revoke the previous attempt before changing any shared batch files. An
+    // interrupted cleanup leaves an unowned scan that only a fresh start can use.
+    state.scan_active = true;
+    state.scan_owner = None;
+    save_holding_state(journal, &state)?;
     let scan_dir = root.join("scan");
-    if let Ok(entries) = fs::read_dir(&scan_dir) {
-        for entry in entries.filter_map(Result::ok) {
-            if entry
-                .file_name()
-                .to_str()
-                .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
-            {
-                let _ = fs::remove_file(entry.path());
-            }
+    for entry in fs::read_dir(&scan_dir).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if entry
+            .file_name()
+            .to_str()
+            .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+        {
+            fs::remove_file(entry.path()).map_err(|e| e.to_string())?;
         }
     }
     write_json_private(&scan_dir.join("smart_albums.json"), &smart_albums)?;
@@ -1246,9 +1313,13 @@ pub fn scan_start_with_activation(
     dev.access_state = access_state.to_owned();
     save_devices(journal, &devices)?;
 
-    let mut state = load_holding_state(journal)?;
     state.schema = 1;
-    state.scan_active = true;
+    state.scan_owner = Some(ScanOwner {
+        cid: cid.to_owned(),
+        scan_id: scan_id.map(str::to_owned),
+        last_batch_at: now.clone(),
+    });
+    state.scan_earliest_item_at = None;
     state.scan_paused = false;
     state.scan_items_checked = 0;
     state.scan_items_total = total_items;
@@ -1267,6 +1338,17 @@ pub fn scan_batch(
     rows: Vec<ScanAssetRow>,
     items_checked: Option<usize>,
 ) -> Result<usize, String> {
+    scan_batch_for_attempt(journal, cid, batch_index, rows, items_checked, None)
+}
+
+pub fn scan_batch_for_attempt(
+    journal: &Path,
+    cid: &str,
+    batch_index: u32,
+    rows: Vec<ScanAssetRow>,
+    items_checked: Option<usize>,
+    scan_id: Option<&str>,
+) -> Result<usize, String> {
     if rows.len() > MAX_BATCH_ROWS {
         return Err(format!(
             "scan batch exceeds {MAX_BATCH_ROWS} rows ({})",
@@ -1274,6 +1356,9 @@ pub fn scan_batch(
         ));
     }
     let _lock = lock_enabled_holding(journal)?;
+    let mut state = load_holding_state(journal)?;
+    let now = solstone_core_time::utc_rfc3339(Timestamp::now());
+    state.require_scan_owner(cid, scan_id)?.last_batch_at = now.clone();
     let root = ensure_holding_dirs(journal)?;
     let filtered = filter_non_hidden(rows);
     let kept_len = filtered.len();
@@ -1297,8 +1382,6 @@ pub fn scan_batch(
         },
     )?;
 
-    let mut state = load_holding_state(journal)?;
-    state.scan_active = true;
     state.scan_paused = false;
     state.scan_items_checked = items_checked.unwrap_or(state.scan_items_checked + kept_len);
     if state.scan_items_total < state.scan_items_checked {
@@ -1312,7 +1395,6 @@ pub fn scan_batch(
     {
         state.scan_earliest_item_at = Some(e);
     }
-    let now = solstone_core_time::utc_rfc3339(Timestamp::now());
     state.updated_at = Some(now.clone());
     save_holding_state(journal, &state)?;
 
@@ -1336,9 +1418,31 @@ pub fn scan_finish(
     access_state: Option<&str>,
     icloud_waiting_count: Option<u64>,
 ) -> Result<SelectionSummary, String> {
+    scan_finish_for_attempt(
+        journal,
+        cid,
+        items_checked,
+        earliest_item_at,
+        access_state,
+        icloud_waiting_count,
+        None,
+    )
+}
+
+pub fn scan_finish_for_attempt(
+    journal: &Path,
+    cid: &str,
+    items_checked: Option<usize>,
+    earliest_item_at: Option<String>,
+    access_state: Option<&str>,
+    icloud_waiting_count: Option<u64>,
+    scan_id: Option<&str>,
+) -> Result<SelectionSummary, String> {
     let _lock = lock_enabled_holding(journal)?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
     let mut state = load_holding_state(journal)?;
+    state.require_scan_owner(cid, scan_id)?;
+    state.scan_owner = None;
     state.scan_active = false;
     state.scan_complete = true;
     state.scan_paused = false;
@@ -1393,6 +1497,8 @@ pub fn scan_changes(
     icloud_waiting_count: Option<u64>,
 ) -> Result<SelectionSummary, String> {
     let _lock = lock_enabled_holding(journal)?;
+    let mut state = load_holding_state(journal)?;
+    state.require_finished_scan_batches()?;
     let root = ensure_holding_dirs(journal)?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
 
@@ -1406,7 +1512,6 @@ pub fn scan_changes(
     }
 
     let incoming_rows = filter_non_hidden(added_or_updated);
-    let mut state = load_holding_state(journal)?;
     let had_contract_error =
         state.attention_reason.as_deref() == Some("smart_album_contract_failed");
 
@@ -1893,7 +1998,12 @@ pub fn lease_wanted(
     let state = load_holding_state(journal)?;
     let range = state.chosen_range.clone();
 
-    if state.paused || state.attention_reason.is_some() || !state.scan_complete || range.is_none() {
+    if state.paused
+        || state.scan_active
+        || state.attention_reason.is_some()
+        || !state.scan_complete
+        || range.is_none()
+    {
         return Ok(WantedResponse {
             paused: state.paused,
             range,
@@ -2053,7 +2163,11 @@ pub fn mark_wanted_non_copy(
     }
     let _lock = lock_holding(journal)?;
     let state = load_holding_state(journal)?;
-    if state.paused || state.chosen_range.is_none() || state.attention_reason.is_some() {
+    if state.paused
+        || state.scan_active
+        || state.chosen_range.is_none()
+        || state.attention_reason.is_some()
+    {
         return Ok("deferred");
     }
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
