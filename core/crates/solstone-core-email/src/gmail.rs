@@ -1577,6 +1577,7 @@ mod tests {
             solstone_core_oauth::callback::LoopbackListener::bind(&spec).expect("loopback bind");
         let redirect = bound.redirect_uri().to_owned();
         let url = authorization_url(&client_id, &redirect, &state, &challenge);
+        #[cfg(unix)]
         {
             use std::io::Write;
             use std::os::unix::fs::OpenOptionsExt;
@@ -1589,6 +1590,8 @@ mod tests {
                 .expect("auth url file");
             file.write_all(url.as_bytes()).expect("write auth url");
         }
+        #[cfg(not(unix))]
+        std::fs::write(&url_path, url.as_bytes()).expect("write auth url");
 
         let policy = CallbackPolicy::new(&state, &redirect);
         let cancel = AtomicBool::new(false);

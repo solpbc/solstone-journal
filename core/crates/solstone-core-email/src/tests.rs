@@ -4142,8 +4142,16 @@ fn gmail_api_reader_matches_imap_reader_on_synthetic_mail() {
 
     let mut imap_decisions = sorted_decisions(imap_dir.path());
     let mut api_decisions = sorted_decisions(api_dir.path());
-    assert!(imap_decisions.iter().all(|d| d.reference.mailbox == "[Gmail]/All Mail"));
-    assert!(api_decisions.iter().all(|d| d.reference.mailbox == "[Gmail]/All Mail"));
+    assert!(
+        imap_decisions
+            .iter()
+            .all(|d| d.reference.mailbox == "[Gmail]/All Mail")
+    );
+    assert!(
+        api_decisions
+            .iter()
+            .all(|d| d.reference.mailbox == "[Gmail]/All Mail")
+    );
     // The API reader assigns its own UIDs. The stable id is the Gmail message id.
     for decision in imap_decisions.iter_mut().chain(&mut api_decisions) {
         decision.reference.uid = 0;

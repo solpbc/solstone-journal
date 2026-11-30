@@ -1926,10 +1926,6 @@
       body.appendChild(trust);
 
       if (!imapMode && gmailSignInOffered(state.status)) {
-        body.appendChild(frame.renderNotice(doc, {
-          tone: 'info',
-          text: t('journal.window.sources.email.gmail.scope.notice'),
-        }));
         const gmailBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.gmail.sign.in'), {
           type: 'button',
           'data-email-action': 'gmail-sign-in',
@@ -2609,15 +2605,6 @@
       checkBtn.addEventListener('click', triggerSync);
       actions.appendChild(checkBtn);
 
-      if (gmailSignInOffered(snap) && !imapMode && !isGmailApiStatus(snap) && !isOAuthStatus(snap)) {
-        const switchBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.email.gmail.switch'), {
-          type: 'button',
-          'data-email-action': 'gmail-switch',
-        });
-        switchBtn.addEventListener('click', startGmailSignIn);
-        actions.appendChild(switchBtn);
-      }
-
       if (!isOAuthStatus(snap) && !isGmailApiStatus(snap)) {
         const pwBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.email.steady.action.password'), {
           type: 'button',
@@ -2638,9 +2625,6 @@
       discBtn.addEventListener('click', askDisconnect);
       actions.appendChild(discBtn);
       body.appendChild(actions);
-      if (gmailSignInOffered(snap) && !imapMode && !isGmailApiStatus(snap) && !isOAuthStatus(snap)) {
-        body.appendChild(frame.text(doc, 'p', 'ss-hint', t('journal.window.sources.email.gmail.switch.hint')));
-      }
 
       // Inline password replacement form (when opened)
       if (state.replacePwOpen) {

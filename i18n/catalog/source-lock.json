@@ -232152,6 +232152,27 @@
       "locales": []
     },
     {
+      "id": "journal.window.sources.email.gmail.sign.in",
+      "source": "2f2aafdbd4ae07e30aea7d7ebecaa8bb0d6f56d196e5e8acadda84a609caf55a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.gmail.stopped",
+      "source": "fa26895cc31efe646409a6c30bdfe679b130cdeea24a9763c1b2429b64f7feb2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.gmail.unavailable",
+      "source": "b3eaee664223de8b3f486ab3bf483c6a4450b28b382791df96be657e4e28ab87",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.imap.attention.password.alert",
       "source": "56cb3547153db85a1210f59b79e9839056835ec3598164f064c998d95de45369",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

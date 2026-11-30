@@ -1,12 +1,12 @@
 {
-  "description": "Notice that view-only Gmail sign-in did not finish because this journal is not keeping it yet.",
-  "context": "Journal window, email source, when the owner asks to sign in with Google and this build declines before calling Google. Mail already in the journal stays, and an app password is available.",
+  "description": "Notice that this journal is not keeping a Google sign-in.",
+  "context": "Journal window, email source, when the owner asks to sign in with Google and this build declines before calling Google. The app password field is already on the screen.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_revision": "b3eaee664223de8b3f486ab3bf483c6a4450b28b382791df96be657e4e28ab87",
   "max_length": 120,
   "risk": "routine",
   "auto_merge": true,
