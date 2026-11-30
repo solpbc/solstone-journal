@@ -831,6 +831,8 @@ pub fn upsert_detected_experience(
         .filter(|value| !value.is_empty())
         .map(str::to_owned)
         .unwrap_or_else(|| deterministic_experience_id(primary_facet, anchor_day, &activities));
+    // Rows a share names may not be absorbed; an unreadable share record absorbs nothing.
+    let shared = shared_experience_ids(root, primary_facet, anchor_day);
 
     locked_modify_experiences(
         root,
@@ -918,9 +920,12 @@ pub fn upsert_detected_experience(
                     || ((extends_id.is_some() || primary_is_late_evening)
                         && !incoming_ended_after_early_morning);
 
-                // Collect activities from any other overlapping unheld auto rows so they fold
-                // cleanly into `primary_idx` without leaving ghost subset duplicates behind.
+                // Collect activities from any other overlapping row detection may replace so
+                // they fold cleanly into `primary_idx` without leaving ghost subset duplicates
+                // behind. A row the owner edited or shared is never absorbed, and keeps its
+                // activities rather than also lending them to the primary.
                 let mut absorbed_rows: Vec<usize> = Vec::new();
+                let mut kept_keys: BTreeSet<(String, String, String, String)> = BTreeSet::new();
                 let mut extra_acts: Vec<ActivityRef> = Vec::new();
                 let mut extra_started: Option<String> = None;
                 let mut extra_ended: Option<String> = None;
@@ -928,25 +933,32 @@ pub fn upsert_detected_experience(
                     if idx == primary_idx {
                         continue;
                     }
-                    if rows[idx].membership_source == MembershipSource::Auto
-                        && !rows[idx].owner_holds.activities
-                        && !rows[idx].hidden
-                    {
-                        extra_acts.extend(rows[idx].activities.iter().cloned());
-                        if extra_started
-                            .as_deref()
-                            .is_none_or(|s| rows[idx].started_at.as_str() < s)
-                        {
-                            extra_started = Some(rows[idx].started_at.clone());
-                        }
-                        if extra_ended
-                            .as_deref()
-                            .is_none_or(|e| rows[idx].ended_at.as_str() > e)
-                        {
-                            extra_ended = Some(rows[idx].ended_at.clone());
-                        }
-                        absorbed_rows.push(idx);
+                    let absorbable = shared
+                        .as_ref()
+                        .is_some_and(|shared| detection_may_replace(&rows[idx], shared));
+                    if !absorbable {
+                        kept_keys.extend(
+                            rows[idx]
+                                .activities
+                                .iter()
+                                .map(|act| owned_key(&rows[idx].primary_facet, act)),
+                        );
+                        continue;
                     }
+                    extra_acts.extend(rows[idx].activities.iter().cloned());
+                    if extra_started
+                        .as_deref()
+                        .is_none_or(|s| rows[idx].started_at.as_str() < s)
+                    {
+                        extra_started = Some(rows[idx].started_at.clone());
+                    }
+                    if extra_ended
+                        .as_deref()
+                        .is_none_or(|e| rows[idx].ended_at.as_str() > e)
+                    {
+                        extra_ended = Some(rows[idx].ended_at.clone());
+                    }
+                    absorbed_rows.push(idx);
                 }
 
                 let existing = &mut rows[primary_idx];
@@ -963,6 +975,9 @@ pub fn upsert_detected_experience(
                         continue;
                     }
                     let key = owned_key(&existing.primary_facet, act);
+                    if kept_keys.contains(&key) {
+                        continue;
+                    }
                     if !existing
                         .activities
                         .iter()
@@ -2491,6 +2506,88 @@ mod tests {
             retire_regrouped_auto_experiences(dir.path(), "personal", "20260304", &candidates)
                 .unwrap();
         assert!(again.is_empty());
+    }
+
+    #[test]
+    fn redetection_never_absorbs_an_edited_or_shared_row_into_a_larger_one() {
+        let dir = test_journal();
+        let edited = detect(&dir, &["a1"], "2026-03-04T08:00:00", "2026-03-04T09:00:00");
+        update_experience_direct(
+            dir.path(),
+            "personal",
+            "20260304",
+            &edited.id,
+            ExperienceDirectPatch {
+                title: Some("Mine".to_owned()),
+                summary: Some("In my words.".to_owned()),
+                locations: None,
+                moments: None,
+                release_holds: Vec::new(),
+                note: None,
+            },
+            "owner:update",
+            "2026-03-04T23:10:00Z",
+        )
+        .unwrap();
+        let shared = detect(&dir, &["c1"], "2026-03-04T12:00:00", "2026-03-04T13:00:00");
+        let sent = dir.path().join("social/sent");
+        std::fs::create_dir_all(&sent).unwrap();
+        std::fs::write(
+            sent.join("experience-shares.json"),
+            serde_json::to_vec(&json!([{ "address": {
+                "facet": "personal", "anchor_day": "20260304", "exp_id": shared.id
+            }}]))
+            .unwrap(),
+        )
+        .unwrap();
+        let larger = detect(
+            &dir,
+            &["b1", "b2"],
+            "2026-03-04T09:30:00",
+            "2026-03-04T11:00:00",
+        );
+
+        // A candidate spanning all three folds only what detection may replace.
+        let merged = detect(
+            &dir,
+            &["a1", "b1", "b3", "c1"],
+            "2026-03-04T08:00:00",
+            "2026-03-04T13:00:00",
+        );
+        assert_eq!(merged.id, larger.id);
+        let rows = load_experiences(dir.path(), "personal", "20260304", true).unwrap();
+        assert_eq!(
+            ids(&dir),
+            BTreeSet::from([edited.id.clone(), shared.id.clone(), larger.id.clone()])
+        );
+        let row = |id: &str| rows.iter().find(|row| row.id == id).unwrap();
+        assert_eq!(row(&edited.id).title, "Mine");
+        assert_eq!(row(&edited.id).summary, "In my words.");
+        assert_eq!(row(&edited.id).activities, vec![act("a1")]);
+        assert_eq!(row(&shared.id).activities, vec![act("c1")]);
+        assert_eq!(
+            row(&larger.id).activities,
+            vec![act("b1"), act("b2"), act("b3")]
+        );
+
+        // An unreadable share record absorbs nothing.
+        std::fs::write(sent.join("experience-shares.json"), b"{").unwrap();
+        let untouched = detect(&dir, &["d1"], "2026-03-04T14:00:00", "2026-03-04T15:00:00");
+        let unchanged = upsert_detected_experience(
+            dir.path(),
+            "personal",
+            "20260304",
+            None,
+            "Detected",
+            None,
+            vec![act("b1"), act("d1")],
+            "2026-03-04T09:30:00",
+            "2026-03-04T15:00:00",
+            "2026-03-04T23:20:00Z",
+        )
+        .unwrap();
+        assert!(unchanged.is_none());
+        assert!(ids(&dir).contains(&untouched.id));
     }
 
     #[test]
