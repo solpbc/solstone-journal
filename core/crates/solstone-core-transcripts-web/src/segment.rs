@@ -4660,7 +4660,7 @@ mod tests {
             json!({"speaker_labels":{"present":false,"loaded":false,"source":null,"ambiguous":false},"warnings":[],"lines":[
                 {"sentence_id":1,"speaker_actionable":false},
                 {"sentence_id":2,"speaker_actionable":false},
-                {"sentence_id":3,"speaker_voice":{"voice_id":7,"entity_id":"quinn","name":"Quinn"},"speaker_actionable":false}
+                {"sentence_id":3,"speaker_voice":{"voice_id":7,"entity_id":"quinn","name":"Quinn","sentence_count":1,"recording_count":1},"speaker_actionable":false}
             ]})
         }
 

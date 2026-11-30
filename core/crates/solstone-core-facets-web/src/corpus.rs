@@ -311,7 +311,15 @@ async fn replay_record(router: Router, root: &Path, expected: &Value) {
                     "undo isn't available for this earlier merge.",
                 ),
                 ("CUR_UNDO_FAILED", "the merge couldn't be undone."),
+                ("CUR_FACET_DISMISS_ACTION", "not now"),
+                (
+                    "CUR_SPEAKER_CANDIDATE_PAIR_MERGE_ACTION",
+                    "merge candidates",
+                ),
             ] {
+                if let Some(live) = copy.get(key) {
+                    assert!(live.is_string());
+                }
                 copy.insert(key.to_owned(), Value::String(frozen.to_owned()));
             }
             if let Some(restore) = copy.remove("CUR_REVIEW_RESTORE_ACTION") {

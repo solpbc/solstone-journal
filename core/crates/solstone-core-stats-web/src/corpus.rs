@@ -176,6 +176,12 @@ async fn assert_case(router: axum::Router, case: &Value, phase: &str, root: &tem
     // phase chooses a way to think, so with no summary file the stats page reads
     // the awaiting-engine verdict.
     if expected["status"] == 200
+        && let Some(stats) = actual.pointer_mut("/stats").and_then(Value::as_object_mut)
+        && stats.contains_key("uses_own_api_key")
+    {
+        assert_eq!(stats.remove("uses_own_api_key"), Some(Value::Bool(false)));
+    }
+    if expected["status"] == 200
         && let Some(status) = wanted
             .pointer_mut("/stats/journal_status")
             .and_then(Value::as_object_mut)
