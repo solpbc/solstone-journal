@@ -32,7 +32,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- replacing your recovery key on encrypted backup operated by sol pbc now returns to backup management instead of asking to set up a destination again, and choosing "let your journal rewrite" on a saved field in experiences keeps unsaved edits in other fields.
+- replacing your recovery key on encrypted backup operated by sol pbc now returns to backup management instead of asking to set up a destination again.
+- choosing "let your journal rewrite" on a saved field in experiences now keeps unsaved edits in other fields.
 - an experience is now less likely to put someone from one conversation into another. everyone who took part stays on the experience, even when its summary doesn't mention them.
 - if a day from before an update still shows one experience that runs most of the day or gathers more than 15 activities, your journal now groups that day's experiences once more. when it regroups a day, it replaces the experiences it made there that you haven't edited or hidden, rather than adding to them.
 - entity detection failures now appear on status and in `solstone journal doctor` as set-aside work you can retry. skipped runs no longer hide earlier errors from today.

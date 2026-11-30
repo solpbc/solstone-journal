@@ -1815,7 +1815,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     await run(p, 1500);
     assert.ok(focusOn(p) === 'BUTTON#confidentialLaneStatus', `then the lane's control (${focusOn(p)})`);
     assert.ok(!p.byId('confidentialOffReceipt').hidden, 'confidential off receipt banner renders on main');
-    assert.ok(p.byId('confidentialOffPortalLink').href.includes('services.solstone.app/services/thinking'), 'receipt links to services portal');
+    assert.ok(p.byId('confidentialOffPortalLink').href.includes('services.solstone.app/confidential-processing'), 'receipt links to services portal');
   });
 
   await test('a turn-on that answers after thinking has gone leaves its gone control as it was', async () => {

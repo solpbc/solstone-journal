@@ -2581,16 +2581,16 @@ journal.window.health.vitals.thinking.running = { $quantity ->
 
 journal.window.health.work.allow.confirm.body.counted = { $recording_quantity ->
         [one] processes { $recordings } older recording and { $output_quantity ->
-            [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
-           *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+            [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
+           *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
         }
        *[other] processes { $recordings } older recordings and { $output_quantity ->
-            [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
-           *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+            [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
+           *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
         }
     }
 
-journal.window.health.work.allow.confirm.body.generic = processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+journal.window.health.work.allow.confirm.body.generic = processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
 
 journal.window.health.work.allow.confirm.cancel = keep waiting
 
@@ -13368,7 +13368,7 @@ journal.window.speakers.copy.owner.undo.fold.item4 = you don't need to export fi
 
 journal.window.speakers.copy.owner.undo.fold.summary = older write-ups, guessed names, and exports
 
-journal.window.speakers.copy.owner.undo.hold.note = "teach my voice" unlocks when this finishes, and you can leave this page while clearing runs.
+journal.window.speakers.copy.owner.undo.hold.note = "teach my voice" is ready again when this finishes, and you can leave this page while clearing runs.
 
 journal.window.speakers.copy.owner.undo.label = remove saved voice
 
@@ -14367,23 +14367,23 @@ journal.window.thinking.confidential.attestation.checked = confidential processi
 
 journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
 
-journal.window.thinking.confidential.off.body.chatgpt.local.speech = new thinking returns to your ChatGPT account, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+journal.window.thinking.confidential.off.body.chatgpt.local.speech = new thinking returns to your ChatGPT account, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.chatgpt.pause.speech = new thinking returns to your ChatGPT account, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-journal.window.thinking.confidential.off.body.endpoint.local.speech = new thinking returns to your custom endpoint, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+journal.window.thinking.confidential.off.body.endpoint.local.speech = new thinking returns to your custom endpoint, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.endpoint.pause.speech = new thinking returns to your custom endpoint, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-journal.window.thinking.confidential.off.body.key.local.speech = new thinking returns to your { $provider } key, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+journal.window.thinking.confidential.off.body.key.local.speech = new thinking returns to your { $provider } key, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.key.pause.speech = new thinking returns to your { $provider } key, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-journal.window.thinking.confidential.off.body.local.local.speech = new thinking returns to your local model, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+journal.window.thinking.confidential.off.body.local.local.speech = new thinking returns to your local model, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.local.pause.speech = new thinking returns to your local model, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-journal.window.thinking.confidential.off.body.pause.local.speech = new thinking pauses until you choose a model or turn confidential processing back on, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+journal.window.thinking.confidential.off.body.pause.local.speech = new thinking pauses until you choose another way to think, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.pause.pause.speech = new thinking pauses until you choose a model or turn confidential processing back on, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 

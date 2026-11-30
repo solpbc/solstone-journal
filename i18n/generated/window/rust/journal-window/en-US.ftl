@@ -10134,16 +10134,16 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564 = { $i18nCategory ->
     [one] processes { $recordings } older recording and { $i18nCategory-output_quantity ->
-        [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
-       *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+        [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
+       *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
     }
    *[other] processes { $recordings } older recordings and { $i18nCategory-output_quantity ->
-        [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
-       *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+        [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
+       *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
     }
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e67656e65726963 = processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e67656e65726963 = processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you won't be asked again.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e63616e63656c = keep waiting
 
@@ -23277,7 +23277,7 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e73756d6d617279 = older write-ups, guessed names, and exports
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465 = "teach my voice" unlocks when this finishes, and you can leave this page while clearing runs.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465 = "teach my voice" is ready again when this finishes, and you can leave this page while clearing runs.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e6c6162656c = remove saved voice
 
@@ -25219,23 +25219,23 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e61747
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6174746573746174696f6e2e6661696c65642e64657461696c2e6c6567616379 = { $attestation_detail }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e636861746770742e6c6f63616c2e737065656368 = new thinking returns to your ChatGPT account, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e636861746770742e6c6f63616c2e737065656368 = new thinking returns to your ChatGPT account, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e636861746770742e70617573652e737065656368 = new thinking returns to your ChatGPT account, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e6c6f63616c2e737065656368 = new thinking returns to your custom endpoint, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e6c6f63616c2e737065656368 = new thinking returns to your custom endpoint, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e70617573652e737065656368 = new thinking returns to your custom endpoint, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e6b65792e6c6f63616c2e737065656368 = new thinking returns to your { $provider } key, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e6b65792e6c6f63616c2e737065656368 = new thinking returns to your { $provider } key, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e6b65792e70617573652e737065656368 = new thinking returns to your { $provider } key, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e6c6f63616c2e6c6f63616c2e737065656368 = new thinking returns to your local model, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e6c6f63616c2e6c6f63616c2e737065656368 = new thinking returns to your local model, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e6c6f63616c2e70617573652e737065656368 = new thinking returns to your local model, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e70617573652e6c6f63616c2e737065656368 = new thinking pauses until you choose a model or turn confidential processing back on, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e70617573652e6c6f63616c2e737065656368 = new thinking pauses until you choose another way to think, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e70617573652e70617573652e737065656368 = new thinking pauses until you choose a model or turn confidential processing back on, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 

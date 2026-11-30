@@ -975,7 +975,7 @@
     if (confirmBody) {
       const recordingsCount = count('segments_owed');
       const dayOutputsCount = count('daily_units_owed');
-      confirmBody.textContent = older && fresh && inventory.complete
+      confirmBody.textContent = older && fresh && inventory.complete && recordingsCount > 0 && dayOutputsCount > 0
         ? window.JournalI18n.render('journal.window.health.work.allow.confirm.body.counted', [
             ['recordings', String(recordingsCount)],
             ['day_outputs', String(dayOutputsCount)],
