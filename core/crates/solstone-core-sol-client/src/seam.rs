@@ -87,6 +87,7 @@ pub enum LinkJoinPairingErrorKind {
     Json,
     PairLink,
     Pairing,
+    PairWindowClosed,
     PairResponseMissingHomeAttestation,
     Rejected {
         status: u16,
@@ -323,6 +324,7 @@ pub enum LinkServeTransportErrorKind {
     Json,
     PairLink,
     Pairing,
+    PairWindowClosed,
     Rejected {
         status: u16,
     },

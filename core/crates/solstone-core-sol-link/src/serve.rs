@@ -2051,6 +2051,7 @@ fn map_transport_error_ref(error: &TransportError) -> LinkServeTransportErrorKin
         TransportError::Json(_) => LinkServeTransportErrorKind::Json,
         TransportError::PairLink(_) => LinkServeTransportErrorKind::PairLink,
         TransportError::Pairing(_) => LinkServeTransportErrorKind::Pairing,
+        TransportError::PairWindowClosed => LinkServeTransportErrorKind::PairWindowClosed,
         TransportError::Rejected { status, body: _ } => {
             LinkServeTransportErrorKind::Rejected { status: *status }
         }
@@ -2104,6 +2105,7 @@ fn serve_reason_code(kind: &LinkServeTransportErrorKind) -> &'static str {
         LinkServeTransportErrorKind::Json => "json",
         LinkServeTransportErrorKind::PairLink => "pair-link",
         LinkServeTransportErrorKind::Pairing => "pairing",
+        LinkServeTransportErrorKind::PairWindowClosed => "pair-window-closed",
         LinkServeTransportErrorKind::Rejected { status: _ } => "rejected",
         LinkServeTransportErrorKind::Relay(LinkServeRelayErrorKind::HomeOffline) => {
             "relay-home-offline"
