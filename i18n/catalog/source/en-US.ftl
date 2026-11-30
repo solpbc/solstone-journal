@@ -18017,9 +18017,9 @@ journal.window.settings.storage.storage.config = storage settings couldn't be re
 
 journal.window.settings.storage.storage.measure = storage use couldn't be measured. your retention settings are still available.
 
-journal.window.settings.storage.warning.disk = disk is{ $slot1 }{ $current }% full (threshold:{ $slot2 }{ $threshold }%). you can adjust your retention settings, or build the list to see what original media is ready for removal.
+journal.window.settings.storage.warning.disk = disk is{ $slot1 }{ $current }% full (threshold:{ $slot2 }{ $threshold }%). you can adjust your retention settings, or choose "list originals to review" to see what original media is ready for removal.
 
-journal.window.settings.storage.warning.media = raw media is{ $slot1 }{ $current }{ $slot2 }{ $slot3 } (threshold:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). you can adjust your retention settings, or build the list to see what original media is ready for removal.
+journal.window.settings.storage.warning.media = raw media is{ $slot1 }{ $current }{ $slot2 }{ $slot3 } (threshold:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). you can adjust your retention settings, or choose "list originals to review" to see what original media is ready for removal.
 
 journal.window.settings.stream.override.description = override the global retention mode for individual streams.
 
@@ -18137,9 +18137,9 @@ journal.window.settings.visible.text.backup = backup
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = brief description of yourself used in AI templates
 
-journal.window.settings.visible.text.build.the.list.of.original.media = build the list of original media ready for removal, based on your retention settings. building the list does not delete anything.
+journal.window.settings.visible.text.build.the.list.of.original.media = lists original media ready for removal, based on your retention settings. nothing is removed until you approve it on the originals page.
 
-journal.window.settings.visible.text.building.the.list = building the list…
+journal.window.settings.visible.text.building.the.list = listing originals to review…
 
 journal.window.settings.visible.text.by.class = by class
 
@@ -18297,7 +18297,7 @@ journal.window.settings.visible.text.manage.original.media.retention.and.view = 
 
 journal.window.settings.visible.text.manage.what.ai.models.your.journal = manage what AI models your journal uses
 
-journal.window.settings.visible.text.manually.clean.up.operational.logs.older = manually clean up operational logs older than a specified number of days.
+journal.window.settings.visible.text.manually.clean.up.operational.logs.older = preview and erase operational logs older than a number of days you choose.
 
 journal.window.settings.visible.text.measuring.storage.use.you.can.edit = measuring storage use… you can edit retention settings while this runs.
 

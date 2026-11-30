@@ -210636,7 +210636,7 @@
     },
     {
       "id": "journal.window.settings.storage.warning.disk",
-      "source": "7996755eb0e62b947abb4894ffdbcf07655fd2eb26587e57b17abc72aeb48dcf",
+      "source": "c80cce5561f541bff26d7eae8c2462b0474a46486f994e9691f238b7ce9a98e5",
       "contract": "814872aae8de40166a82b9217d67daeb9af62bd1482203c211f0383c8f38c961",
       "protected": "841a3410cfbf2b3e2c43a90e413698fae8581a5a0a8971efd7434ed3e4470da1",
       "locales": [
@@ -210668,7 +210668,7 @@
     },
     {
       "id": "journal.window.settings.storage.warning.media",
-      "source": "b73da125b133a1fbeb91bd352c42913332e1b9e501f24f939ba2d070a89ea3eb",
+      "source": "72a7172672b5ff2f2de34f8d9f303b9fba99bd7feba47f12efe0f3c6b8189538",
       "contract": "814872aae8de40166a82b9217d67daeb9af62bd1482203c211f0383c8f38c961",
       "protected": "88343e86ffbbd33831a963ad43e5b71500b5609abc1ce5401fb89434198dd128",
       "locales": [
@@ -215054,7 +215054,7 @@
     },
     {
       "id": "journal.window.settings.visible.text.build.the.list.of.original.media",
-      "source": "96fc0e04385dc7ea4c5341e573a766ac4cd53d35ab8a65f4adc618cd77cb4ee2",
+      "source": "2104bc844f16a0e57e13f768805b00bd91d11a6b3f7204f61a6a40f5f9e593f0",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -215086,7 +215086,7 @@
     },
     {
       "id": "journal.window.settings.visible.text.building.the.list",
-      "source": "4bc9392647138426507b6b6b1e4c6bc93651b7d2016687b2e1152423feca1c37",
+      "source": "8432557852ab50f3f10ea8add4fb7d438ce44ecefa97f68ef240a92f15542635",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -217862,7 +217862,7 @@
     },
     {
       "id": "journal.window.settings.visible.text.manually.clean.up.operational.logs.older",
-      "source": "c069910efc0069f2476d0d8f6eed4515b0dc3cc5b0b36a8e6bfc75aacccf6dbc",
+      "source": "9c537af9f64102870513628279febcda93ca98b80a96bfc92461d4c2bc20e6d6",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
