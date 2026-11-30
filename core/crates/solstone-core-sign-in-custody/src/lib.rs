@@ -454,7 +454,7 @@ pub fn load(journal: &Path, rel: &str) -> io::Result<Loaded> {
     if !seal::is_sealed(&bytes) {
         if host_has_mechanism(journal) {
             // Carry-over: seal it now; on failure keep serving the plain copy.
-            if let Err(err) = store(journal, rel, &bytes) {
+            if let Err(err) = seal_plain_in_place(journal, rel, &bytes) {
                 log::warn!("could not seal existing sign-in {rel}: {err}");
             }
         }
@@ -495,6 +495,25 @@ fn load_memory_tier(journal: &Path, rel: &str, path: &Path) -> io::Result<Loaded
         Ok(_) => Ok(Loaded::Unopenable),
         Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(Loaded::Absent),
         Err(err) => Err(err),
+    }
+}
+
+/// Seal a plain sign-in where it lies, but only while the file still holds
+/// exactly `plain`: a store writing a newer sign-in meanwhile (a refresh that
+/// rotated its token) must never be overwritten by the older plain copy.
+fn seal_plain_in_place(journal: &Path, rel: &str, plain: &[u8]) -> io::Result<()> {
+    let Some((key, key_id)) = ensure_key(journal)? else {
+        return Ok(());
+    };
+    let sealed = seal::Envelope::seal(&key, &key_id, rel, plain)?;
+    match fs::read(journal.join(rel)) {
+        Ok(current) if current == plain => atomic_replace(
+            journal.join(rel),
+            &sealed,
+            AtomicWriteOptions { mode: Some(0o600) },
+        )
+        .map_err(|err| io::Error::other(err.to_string())),
+        _ => Ok(()),
     }
 }
 
