@@ -19,8 +19,6 @@
 //! - `apply_path_lookup` (path-lookup)
 //! - `apply_classification_batch` (classification-batch, once per batch)
 //! - `reconcile_stale_classifications` (reconcile-classifications)
-//! - `migrate_index_stream` non-dry-run operation (migrate-index-stream)
-//! - `remove_legacy_index_artifacts` (remove-legacy-index)
 //!
 //! Inside those callers, no second lease:
 //! - explicit indexer commands and the mobile index host
@@ -34,7 +32,6 @@
 //! - `inspect_classifications`
 //! - `inspect_path_lookup`
 //! - `fingerprint_edge_rows`
-//! - `migrate_index_stream` dry-run
 //! - indexer-query search
 //! - health-web `evaluate_search_index`
 //! - MCP recall
@@ -48,7 +45,7 @@
 //! Daily-unit, segment-turn, `imports/.strava`, and `imports/<id>.lock` stay outside and before this lease.
 //! Nested prune, classify, and rebuild take `&IndexAdmission` and must not call `hold_lock`.
 //! Drop releases the kernel lock and does not unlink `indexer/journal.sqlite.lock`.
-//! Reset and legacy artifact removal leave that sidecar in place.
+//! Reset leaves that sidecar in place.
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -214,7 +211,6 @@ pub(crate) mod tests {
         reset_index,
     };
     use crate::merge::fingerprint_edge_rows;
-    use crate::migrations::index_stream::{legacy_index_artifacts, remove_legacy_index_artifacts};
     use crate::test_support::reserve_temp_path;
     use std::fs;
     use std::path::PathBuf;
@@ -288,39 +284,17 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn legacy_artifacts_and_reset_leave_lock_sidecar_intact() {
-        let root = temp_root("legacy-sidecar");
+    fn reset_leaves_lock_sidecar_intact() {
+        let root = temp_root("reset-sidecar");
         let index_dir = root.join("indexer");
         fs::create_dir_all(&index_dir).expect("create index dir");
 
         let lock_path = index_dir.join("journal.sqlite.lock");
         fs::write(&lock_path, b"keep").expect("write lock sidecar");
 
-        let artifacts = legacy_index_artifacts(&root);
-        for artifact in &artifacts {
-            assert!(
-                !artifact.to_string_lossy().ends_with(".lock"),
-                "legacy_index_artifacts must not name .lock sidecar"
-            );
-        }
-
         reset_index(&root).expect("reset index");
         assert_eq!(
             fs::read(&lock_path).expect("read lock sidecar after reset"),
-            b"keep"
-        );
-
-        fs::write(index_dir.join("journal.sqlite"), b"sqlite").expect("write sqlite");
-        fs::write(index_dir.join("journal.sqlite-wal"), b"wal").expect("write wal");
-        fs::write(index_dir.join("journal.sqlite-shm"), b"shm").expect("write shm");
-
-        let report = remove_legacy_index_artifacts(&root).expect("remove legacy artifacts");
-        assert_eq!(report.deleted(), 3);
-        assert!(!index_dir.join("journal.sqlite").exists());
-        assert!(!index_dir.join("journal.sqlite-wal").exists());
-        assert!(!index_dir.join("journal.sqlite-shm").exists());
-        assert_eq!(
-            fs::read(&lock_path).expect("read lock sidecar after removal"),
             b"keep"
         );
 
@@ -739,17 +713,13 @@ pub(crate) mod tests {
             inspect_path_lookup(&root).unwrap();
             fingerprint_edge_rows(&root).unwrap();
             assert_eq!(
-                crate::migrations::index_stream::migrate_index_stream(&root, true).unwrap(),
-                crate::migrations::index_stream::IndexStreamMigration::Current
-            );
-            assert_eq!(
                 fs::read(crate::db::db_path(&root)).unwrap(),
                 before,
                 "readers must not change schema or stored data"
             );
 
             type Mutation = fn(&Path) -> Result<(), StoreError>;
-            let mutations: [(&str, Mutation); 12] = [
+            let mutations: [(&str, Mutation); 10] = [
                 ("scan", |j| crate::scan::scan_journal(j, false).map(|_| ())),
                 ("rescan-file", |j| {
                     rescan_file(
@@ -782,12 +752,6 @@ pub(crate) mod tests {
                         panic!("blocked reconcile must not read a snapshot")
                     })
                     .map(|_| ())
-                }),
-                ("migrate-index-stream", |j| {
-                    crate::migrations::index_stream::migrate_index_stream(j, false).map(|_| ())
-                }),
-                ("remove-legacy-index", |j| {
-                    remove_legacy_index_artifacts(j).map(|_| ())
                 }),
             ];
             let threads = mutations.into_iter().map(|(expected, mutate)| {

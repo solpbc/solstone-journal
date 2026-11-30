@@ -13,7 +13,6 @@
 
 use std::cell::RefCell;
 use std::fs;
-use std::path::PathBuf;
 
 use super::*;
 use crate::test_support::TempDir;
@@ -23,7 +22,6 @@ use solstone_core_journal_io::media::{MediaDirectory, MediaStage};
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(crate) enum Phase {
     AfterPivot,
-    AfterTranscript,
 }
 type Checkpoint = Box<dyn FnMut(Phase)>;
 thread_local! { static CHECKPOINT: RefCell<Option<Checkpoint>> = const { RefCell::new(None) }; }
@@ -248,79 +246,4 @@ fn postpivot_refusal_preserves_move_and_failed_later_phases() {
     assert!(outcome.events.is_err());
     assert!(matches!(outcome.tail, RepairOutcome::WriteFailed));
     assert_eq!(outcome.mutated_days.len(), 2);
-}
-
-fn pdf(root: &Path, segment: &str) -> PathBuf {
-    let directory = root.join(format!("chronicle/20261010/.documents/{segment}"));
-    fs::create_dir_all(&directory).unwrap();
-    fs::write(
-        directory.join("document.jsonl"),
-        "{\"kind\":\"document\",\"raw\":\"document.pdf\"}\n{\"text\":\"readable text\"}\n",
-    )
-    .unwrap();
-    directory
-}
-
-#[test]
-fn public_migrations_hold_existing_activity_and_stage() {
-    let root = TempDir::new();
-    let source = end(root.path(), "20261010", None, "070000_17");
-    seed(&source);
-    pdf(root.path(), "070000_17");
-    let original = activity(root.path());
-    assert!(crate::restructure_segments_by_stream(root.path(), false).is_err());
-    assert!(crate::migrate_agent_layout(root.path(), false).is_err());
-    assert!(crate::migrate_pdf_extractions(root.path()).is_err());
-    let owned = stage(&original, "chronicle/20261010/.documents");
-    drop(original);
-    drop(owned);
-    assert!(crate::restructure_segments_by_stream(root.path(), false).is_err());
-    assert!(crate::migrate_agent_layout(root.path(), false).is_err());
-    assert!(crate::migrate_pdf_extractions(root.path()).is_err());
-    assert!(source.path.join("audio.flac").exists());
-}
-
-#[test]
-fn pdf_hidden_names_survive_but_reserved_component_refuses() {
-    let root = TempDir::new();
-    let source = pdf(root.path(), ".old");
-    assert_eq!(
-        crate::migrate_pdf_extractions(root.path())
-            .unwrap()
-            .converted_documents,
-        1
-    );
-    assert!(source.join("document_transcript.md").exists());
-    let reserved = pdf(root.path(), ".tmp-offload-source");
-    assert!(crate::migrate_pdf_extractions(root.path()).is_err());
-    assert!(reserved.join("document.jsonl").exists());
-    assert!(!reserved.join("document_transcript.md").exists());
-}
-
-#[test]
-fn late_pdf_hold_keeps_current_transcript_source_and_previous_count() {
-    let root = TempDir::new();
-    let first = pdf(root.path(), "a");
-    let second = pdf(root.path(), "b");
-    let third = pdf(root.path(), "c");
-    let obligation = root.path().join(".tmp-offload-late");
-    let mut written = 0;
-    let error = with_checkpoint(
-        move |phase| {
-            if phase == Phase::AfterTranscript {
-                written += 1;
-                if written == 2 {
-                    fs::create_dir(&obligation).unwrap();
-                }
-            }
-        },
-        || crate::migrate_pdf_extractions(root.path()).unwrap_err(),
-    );
-    assert!(error.to_string().contains("1 documents converted"));
-    assert!(error.to_string().contains("current transcript was written"));
-    assert!(!first.join("document.jsonl").exists());
-    assert!(second.join("document_transcript.md").exists());
-    assert!(second.join("document.jsonl").exists());
-    assert!(third.join("document.jsonl").exists());
-    assert!(!third.join("document_transcript.md").exists());
 }

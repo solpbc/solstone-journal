@@ -10,7 +10,6 @@ mod declaration;
 mod detected_entities;
 mod detected_entity_activity;
 mod error;
-mod event_topic_migration;
 pub(crate) mod experiences;
 mod facet_entities;
 mod facet_entity_move;
@@ -38,8 +37,7 @@ mod seeding;
 mod write;
 
 pub use activities::{
-    ActivityIconMigrationReport, add_activity, add_activity_attaching,
-    migrate_custom_activity_icons_to_emoji, read_activity_definitions, read_activity_file,
+    add_activity, add_activity_attaching, read_activity_definitions, read_activity_file,
     remove_activity, remove_activity_attaching, update_activity, update_activity_attaching,
     write_activity_file,
 };
@@ -94,17 +92,18 @@ pub(crate) use detected_entity_activity::{cutoff_day, exclusion_tier};
 pub use error::{
     FacetEntityWriteError, FacetIdError, FacetIdResolveError, FacetStoreError, FacetWriteError,
 };
-pub use event_topic_migration::{EventTopicMigrationReport, migrate_event_topic_keys};
 pub use experiences::{
     ComposedExperienceUpdate, ExperienceActivitiesMutation, ExperienceCascadeResult,
     ExperienceCompositionInputs, ExperienceDirectPatch, ExperienceStoreError,
     adopt_moved_experience_rows, apply_composed_experience,
     cascade_experiences_for_removed_segments, compute_activities_span, create_owner_experience,
-    deterministic_experience_id, experience_composition_inputs, experience_needs_composition,
-    get_experience, list_experience_day_stems, list_experiences_in_range, load_experiences,
+    day_holds_oversized_auto_experience, deterministic_experience_id,
+    experience_composition_inputs, experience_needs_composition, get_experience,
+    list_experience_day_stems, list_experiences_in_range, load_experiences,
     load_experiences_overlapping_day, mutate_experience_activities, read_experience_file,
-    restore_experiences_snapshot, scrub_experience_edit_befores, set_experience_hidden,
-    update_experience_direct, upsert_detected_experience, write_experience_file,
+    restore_experiences_snapshot, retire_regrouped_auto_experiences, scrub_experience_edit_befores,
+    set_experience_hidden, update_experience_direct, upsert_detected_experience,
+    write_experience_file,
 };
 #[cfg(any(test, feature = "test-hooks"))]
 pub use facet_entities::create_facet_entity_if_absent_with_hook;

@@ -34,12 +34,10 @@ pub fn screen_body_digest(screen: &std::path::Path) -> std::io::Result<String> {
 #[cfg(any(test, feature = "test-fixtures"))]
 pub mod body_twins;
 mod calendar;
-mod chronicle_migration;
 mod content_name;
 mod continuity;
 mod cooperation;
 mod device;
-mod document_migration;
 mod error;
 mod identity;
 mod manifest;
@@ -69,9 +67,6 @@ pub use calendar::{
     is_photos_stream, is_screenshots_stream, is_syncing_source_name, is_syncing_source_stream,
     setup_completed_at_ms, stream_arrived_as_history_on_day,
 };
-pub use chronicle_migration::{
-    ChronicleMigrationError, ChronicleMigrationReport, migrate_root_days_to_chronicle,
-};
 pub use content_name::{
     ContentName, ContentNameError, RESERVED_SEGMENT_FILENAMES, is_reserved_name,
 };
@@ -83,9 +78,6 @@ pub use continuity::{
 pub use device::{
     AiChatSource, DeviceSidecarInput, ImportSource, Kind, is_valid_device_cid, write_device,
 };
-pub use document_migration::{
-    PdfExtractionMigrationError, PdfExtractionMigrationReport, migrate_pdf_extractions,
-};
 pub use error::SegmentError;
 pub use identity::{
     ContentIdentity, ContentIdentityEvidence, ContentIdentityFile, TerminalProofVerifier,
@@ -93,9 +85,8 @@ pub use identity::{
 };
 pub use projection::project_stream_name;
 pub use relocate::{
-    AgentLayoutMigrationReport, Relocation, RelocationEnd, RelocationError, RelocationOutcome,
-    RelocationRefusal, SegmentRestructureReport, available_segment_key, migrate_agent_layout,
-    relocate_segment, relocate_segment_for, restructure_segments_by_stream,
+    Relocation, RelocationEnd, RelocationError, RelocationOutcome, RelocationRefusal,
+    available_segment_key, relocate_segment, relocate_segment_for,
 };
 pub use segment_dir::{
     Arrival, OwnerDeletionState, RetainedOwnerDeletion, SegmentDir, day_has_tombstone,
@@ -125,11 +116,10 @@ pub use stream_record::{
 #[cfg(feature = "test-hooks")]
 pub use stream_record::bind_stream;
 pub use stream_repair::{
-    MarkerTail, RepairOutcome, StreamBackfillReport, StreamBackfillSignal, StreamClassification,
-    StreamRecordAnomaly, StreamRepairError, StreamTailHealReport, StreamTailHold,
-    TolerantStreamRecords, UnchangedReason, backfill_stream_records, list_stream_records_tolerant,
-    read_stream_record, repair_stream_tail_from_markers, self_heal_stream_tails,
-    set_stream_tail_unconditionally, touch_stream_health_marker,
+    MarkerTail, RepairOutcome, StreamRecordAnomaly, StreamTailHealReport, StreamTailHold,
+    TolerantStreamRecords, UnchangedReason, list_stream_records_tolerant, read_stream_record,
+    repair_stream_tail_from_markers, self_heal_stream_tails, set_stream_tail_unconditionally,
+    touch_stream_health_marker,
 };
 pub use supervisor::{
     SUPERVISOR_MESSAGE, SupervisorRefusal, is_solstone_up, read_convey_port, require_solstone,

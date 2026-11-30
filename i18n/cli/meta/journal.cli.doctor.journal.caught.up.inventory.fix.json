@@ -1,12 +1,12 @@
 {
-  "description": "Journal command-line text for journal caught up open health to see waiting work and its next step.",
-  "context": "Journal command-line text for journal caught up open health to see waiting work and its next step.",
+  "description": "Journal command-line text for journal caught up open status to see waiting work and its next step.",
+  "context": "Journal command-line text for journal caught up open status to see waiting work and its next step.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "2e9626c3125c0810a88bf0729d146a677739d5a3a1b87fd6cc3977500d5ed2ec",
+  "source_revision": "e7e58d24c2ac4a0ecc0ad16fe677da3aaf5cfab115bb6404cd282a5c745eeeb7",
   "max_length": 81,
   "risk": "routine",
   "auto_merge": true,

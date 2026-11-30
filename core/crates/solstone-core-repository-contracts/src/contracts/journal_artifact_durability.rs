@@ -31,14 +31,13 @@ const OWNER_MANAGED_PATHS: [&str; 4] = [
     "health/trash-erasure-epoch.json",
 ];
 
-const NO_SEMANTIC_VARIANTS: [ArtifactId; 13] = [
+const NO_SEMANTIC_VARIANTS: [ArtifactId; 12] = [
     ArtifactId::DirectDoor,
     ArtifactId::DirectDoorGeneration,
     ArtifactId::CallosumSock,
     ArtifactId::GenerateSock,
     ArtifactId::SpeakersInstallGeneration,
     ArtifactId::SpeakersInstallOwner,
-    ArtifactId::ConveyConfig,
     ArtifactId::AwarenessCurrent,
     ArtifactId::SegmentSpeakers,
     ArtifactId::SegmentSpeakerLabels,
@@ -414,7 +413,6 @@ fn production_sources_contain_no_undeclared_journal_literals_or_raw_bypasses() {
             || file_str.contains("solstone-core-journal-io/src/atomic.rs")
             || file_str.contains("solstone-core-journal-config/src/config.rs")
             || file_str.contains("solstone-core-doctor/src/checks/journal_durability.rs")
-            || file_str.contains("solstone-core-talents/src/layout.rs")
         {
             continue;
         }

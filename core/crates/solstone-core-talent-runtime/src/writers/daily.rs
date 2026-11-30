@@ -54,6 +54,7 @@ pub enum PreparedDailyAction {
     },
     ExperiencesCommit {
         day: String,
+        examined_facets: Vec<String>,
         experiences: Vec<crate::experiences::detect::DetectedExperienceCommit>,
     },
 }
@@ -423,8 +424,16 @@ pub fn prepare_daily_publication(
                 .map_err(daily_owner_error)?,
             );
         }
-        CommitPlan::Write(WriteIntent::ExperiencesCommit { day, experiences }) => {
-            actions.push(PreparedDailyAction::ExperiencesCommit { day, experiences });
+        CommitPlan::Write(WriteIntent::ExperiencesCommit {
+            day,
+            examined_facets,
+            experiences,
+        }) => {
+            actions.push(PreparedDailyAction::ExperiencesCommit {
+                day,
+                examined_facets,
+                experiences,
+            });
         }
         CommitPlan::Write(_) => {
             return Err(error(MessageDetail::message(
@@ -456,10 +465,15 @@ pub fn prepare_daily_publication(
             }
         })?;
     }
-    Ok(PreparedDailyPublication {
-        no_output: actions.is_empty(),
-        actions,
-    })
+    // A detection that made nothing but replaced what earlier ones made still
+    // reads as no output.
+    let no_output = actions.iter().all(|action| {
+        matches!(
+            action,
+            PreparedDailyAction::ExperiencesCommit { experiences, .. } if experiences.is_empty()
+        )
+    });
+    Ok(PreparedDailyPublication { no_output, actions })
 }
 
 /// Required replacement files are checked when deciding currentness. Domain
@@ -745,13 +759,19 @@ pub(crate) fn publish_daily_publication_cancellable(
                 )
                 .map_err(make_review)?;
             }
-            PreparedDailyAction::ExperiencesCommit { experiences, .. } => {
+            PreparedDailyAction::ExperiencesCommit {
+                day,
+                examined_facets,
+                experiences,
+            } => {
                 let now_iso = solstone_core_time::utc_z(
                     jiff::Timestamp::now(),
                     solstone_core_time::Precision::Secs,
                 );
                 let committed = crate::experiences::detect::apply_detected_experiences(
                     &context.journal,
+                    day,
+                    examined_facets,
                     experiences,
                     &now_iso,
                 )

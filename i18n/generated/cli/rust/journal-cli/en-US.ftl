@@ -1971,7 +1971,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e617474656d70742e756e6b6e6f7
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e646174652e756e6b6e6f776e = unknown date
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e64657461696c73 = open backup or health in your journal for details
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e64657461696c73 = open backup or status in your journal for details
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e686973746f72792e696e636f6d706c6574652e6461746564 = { $i18nCategory ->
     [one] last successful copy (historical): snapshot { $snapshot } at { $date }, age { $seconds } second; incomplete copy, some files were not copied; present coverage and verification unknown
@@ -2330,9 +2330,9 @@ m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e66616
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e6661636574732e756e617661696c61626c65 = couldn't fully determine; failed to read facets: { $error }
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e7370656374 = open health to see waiting work and any spending confirmation; reprocess a past day to give it priority after today
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e7370656374 = open status to see waiting work and any spending confirmation; reprocess a past day to give it priority after today
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e76656e746f72792e666978 = open health to see waiting work and its next step
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e76656e746f72792e666978 = open status to see waiting work and its next step
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6361756768742e75702e696e76656e746f72792e756e617661696c61626c65 = whole-journal inspection unavailable: { $error }
 
@@ -2666,7 +2666,7 @@ m6a6f75726e616c2e636c692e646f63746f722e7374617475732e7761726e = WARN
 
 m6a6f75726e616c2e636c692e646f63746f722e73746f726167652e696e7370656374696f6e2e6c6f67 = storage privacy: { $error }
 
-m6a6f75726e616c2e636c692e646f63746f722e73746f726167652e707269766163792e63686f696365 = other accounts on this computer may be able to read your journal. its folder could not be made private on this drive. you can keep it on this drive or move it to a drive that keeps folders private. to keep it on this drive, choose that on your journal's health page.
+m6a6f75726e616c2e636c692e646f63746f722e73746f726167652e707269766163792e63686f696365 = other accounts on this computer may be able to read your journal. its folder could not be made private on this drive. you can keep it on this drive or move it to a drive that keeps folders private. to keep it on this drive, choose that on your journal's status page.
 
 m6a6f75726e616c2e636c692e646f63746f722e73756d6d617279 = { $i18nCategory ->
     [one] doctor: { $total } check, { $failed } failed, { $warnings } { $i18nCategory-warning_quantity ->
@@ -8118,12 +8118,12 @@ m6a6f75726e616c2e636c692e726570726f636573732e72616e67652e706c616e = { $i18nCateg
 
 m6a6f75726e616c2e636c692e726570726f636573732e72616e67652e7361766564 = { $i18nCategory ->
     [one] { $i18nCategory-segments_quantity ->
-        [one] saved from-scratch requests for { $days } day ({ $segments } segment){ "\u000a" }progress is visible in health; today's work goes first
-       *[other] saved from-scratch requests for { $days } day ({ $segments } segments){ "\u000a" }progress is visible in health; today's work goes first
+        [one] saved from-scratch requests for { $days } day ({ $segments } segment){ "\u000a" }progress is visible in status; today's work goes first
+       *[other] saved from-scratch requests for { $days } day ({ $segments } segments){ "\u000a" }progress is visible in status; today's work goes first
     }
    *[other] { $i18nCategory-segments_quantity ->
-        [one] saved from-scratch requests for { $days } days ({ $segments } segment){ "\u000a" }progress is visible in health; today's work goes first
-       *[other] saved from-scratch requests for { $days } days ({ $segments } segments){ "\u000a" }progress is visible in health; today's work goes first
+        [one] saved from-scratch requests for { $days } days ({ $segments } segment){ "\u000a" }progress is visible in status; today's work goes first
+       *[other] saved from-scratch requests for { $days } days ({ $segments } segments){ "\u000a" }progress is visible in status; today's work goes first
     }
 }
 

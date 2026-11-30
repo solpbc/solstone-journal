@@ -36,6 +36,7 @@ const STATE_REL: &str = "config/email/state.json";
 const DECISIONS_REL: &str = "config/email/decisions.jsonl";
 const LANDED_REL: &str = "config/email/landed.jsonl";
 const PARENT_LINKS_REL: &str = "config/email/parent_links.jsonl";
+const DELETION_GUARD_REL: &str = "config/email/deletion_guard.json";
 const RUNS_REL: &str = "config/email/runs.json";
 const LOCK_REL: &str = "config/email/sync.lock";
 
@@ -574,6 +575,58 @@ pub struct ParentLinkRecord {
     pub day: String,
     pub segment: String,
     pub segment_rel: String,
+}
+
+/// Durable per-folder hold record inside [`DeletionGuardState`].
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub struct VanishedFolderState {
+    /// UTC epoch ms when this folder first entered the current vanish hold.
+    pub first_seen_ms: i64,
+    /// UTC epoch ms of the most recent confirming vanish observation.
+    pub last_seen_ms: i64,
+    /// Consecutive confirming syncs in which this folder stayed empty or
+    /// unlisted with unchanged `UIDVALIDITY`.
+    pub sync_count: u32,
+    /// `UIDVALIDITY` pinned for this hold window (`None` only when neither the
+    /// listing nor cached locators carried a non-zero value).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uid_validity: Option<u32>,
+}
+
+/// Durable confirmation state for mailbox-deletion reconciliation
+/// (`config/email/deletion_guard.json`).
+///
+/// Tracks:
+/// - `pending_deletions`: messages observed `PermanentlyDeleted` (not seen in
+///   provider Trash) awaiting a second confirming sync at least one sync
+///   interval later.
+/// - `vanished_folders`: folders held by the mass-vanish guard awaiting three
+///   confirming syncs spanning at least 24 hours with unchanged `UIDVALIDITY`.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub struct DeletionGuardState {
+    pub account: String,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub pending_deletions: BTreeMap<String, i64>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub vanished_folders: BTreeMap<String, VanishedFolderState>,
+}
+
+impl DeletionGuardState {
+    #[must_use]
+    pub fn for_account(account: &str) -> Self {
+        Self {
+            account: account.to_owned(),
+            pending_deletions: BTreeMap::new(),
+            vanished_folders: BTreeMap::new(),
+        }
+    }
+
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.pending_deletions.is_empty() && self.vanished_folders.is_empty()
+    }
 }
 
 /// One sync run summary in `config/email/runs.json` for `past syncs` per-run Trash.
@@ -1134,6 +1187,36 @@ pub fn read_runs(root: &Path) -> Result<Vec<SyncRunRecord>> {
 
 pub fn write_runs(root: &Path, runs: &[SyncRunRecord]) -> Result<()> {
     write_private_json(root, RUNS_REL, &runs)
+}
+
+/// Read persisted mailbox-deletion confirmation state.
+///
+/// Missing or unreadable files fail closed to empty state so no pending
+/// deletion or vanish window can confirm without fresh observations.
+pub fn read_deletion_guard(root: &Path) -> Result<DeletionGuardState> {
+    let path = root.join(DELETION_GUARD_REL);
+    let bytes = match fs::read(&path) {
+        Ok(b) => b,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            return Ok(DeletionGuardState::default());
+        }
+        Err(e) => return Err(storage(e)),
+    };
+    match serde_json::from_slice(&bytes) {
+        Ok(state) => Ok(state),
+        Err(_) => {
+            log::warn!("email sync: resetting unreadable deletion guard state");
+            Ok(DeletionGuardState::default())
+        }
+    }
+}
+
+pub fn write_deletion_guard(root: &Path, guard: &DeletionGuardState) -> Result<()> {
+    write_private_json(root, DELETION_GUARD_REL, guard)
+}
+
+pub fn clear_deletion_guard(root: &Path) {
+    let _ = fs::remove_file(root.join(DELETION_GUARD_REL));
 }
 
 /// Remove the transient fetched-bodies holding folder (`cache/email/bodies/`).

@@ -31,6 +31,7 @@ Given a single detected experience's constituent activities, corroborated people
 8. **Storyless rows (`[storyless-fallback]`):** Synthesize cleanly from descriptions, topics, and image captions without boilerplate or apologizing for missing narrative text.
 9. **Internal references:**
    - `people_refs`: Include only exact `entity_id` strings from the corroborated people list who genuinely participated in the episode. Never include the owner's `entity_id` or invent IDs.
+   - An activity's `people:` line names the corroborated people who were in it. Name each person in the moments that cite those activities, and keep them out of moments and summary sentences about activities that don't list them.
    - `activity_handles`: Copy only exact `ACT#` handles from the input.
    - `segment_refs`: Copy only exact `YYYYMMDD/stream/HHMMSS_LEN` strings listed in the input (never invent or modify timestamps). Cite **1 to 6** representative key `segment_refs` per moment (start, key turning points, end) — NEVER dump dozens of redundant consecutive segment IDs.
    - `media_refs`: Copy only exact `media_ref` strings from the input's media items when relevant to that moment; if no `media_ref=` lines appear, output `[]`.

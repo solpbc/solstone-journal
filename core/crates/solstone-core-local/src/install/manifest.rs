@@ -294,17 +294,6 @@ pub(crate) fn sha256_file(path: &Path) -> Result<String, String> {
     solstone_core_artifact_download::sha256_file_with_cancel(path, None)
         .map_err(|error| error.to_string())
 }
-pub(crate) fn verify_file_sha256(path: &Path, expected: &str) -> Result<(), String> {
-    let actual = sha256_file(path)?;
-    if actual == expected {
-        Ok(())
-    } else {
-        Err(format!(
-            "sha256 mismatch for {}: expected {expected}, got {actual}",
-            path.file_name().unwrap_or_default().to_string_lossy()
-        ))
-    }
-}
 fn normalize_source(source: Value) -> Result<Value, String> {
     let canonical = fingerprint::canonical(source)?;
     let mut source: Value = serde_json::from_str(&canonical).map_err(|error| error.to_string())?;

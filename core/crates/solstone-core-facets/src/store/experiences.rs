@@ -1068,6 +1068,153 @@ pub fn upsert_detected_experience(
     )
 }
 
+/// Whether detection may replace `row`: automatic membership the owner never
+/// touched (no hide, hold, exclusion or edit) and not shared.
+fn detection_may_replace(row: &ExperienceRecord, shared: &BTreeSet<String>) -> bool {
+    row.membership_source == MembershipSource::Auto
+        && !row.hidden
+        && row.owner_holds == OwnerHolds::default()
+        && row.owner_edit_revisions.is_empty()
+        && !shared.contains(&row.id)
+}
+
+/// Ids of this day's Experiences in `facet` that a share names, or `None`
+/// when the share record exists but cannot be read.
+fn shared_experience_ids(root: &Path, facet: &str, anchor_day: &str) -> Option<BTreeSet<String>> {
+    let path = root.join("social/sent/experience-shares.json");
+    let bytes = match std::fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return Some(BTreeSet::new());
+        }
+        Err(_) => return None,
+    };
+    let value: Value = serde_json::from_slice(&bytes).ok()?;
+    let shares = value
+        .as_array()
+        .or_else(|| value.get("shares").and_then(Value::as_array))?;
+    Some(
+        shares
+            .iter()
+            .filter_map(|share| share.get("address"))
+            .filter(|address| {
+                address.get("facet").and_then(Value::as_str) == Some(facet)
+                    && address.get("anchor_day").and_then(Value::as_str) == Some(anchor_day)
+            })
+            .filter_map(|address| address.get("exp_id").and_then(Value::as_str))
+            .map(str::to_owned)
+            .collect(),
+    )
+}
+
+/// Replace this day's automatic Experiences in `primary_facet` with what a
+/// fresh detection made, before its `candidates` are upserted.
+///
+/// Every row [`detection_may_replace`] allows is retired unless one candidate
+/// holds all of its activities. So a candidate that only extends a row still
+/// merges into it and keeps its id, while a grouping detection now splits,
+/// narrows or no longer makes is replaced rather than folded into. Pass an
+/// empty `candidates` when detection examined the facet and found nothing.
+/// Returns the retired ids.
+pub fn retire_regrouped_auto_experiences(
+    root: &Path,
+    primary_facet: &str,
+    anchor_day: &str,
+    candidates: &[Vec<ActivityRef>],
+) -> Result<Vec<String>, ExperienceStoreError> {
+    let mut candidate_keys = Vec::with_capacity(candidates.len());
+    for activities in candidates {
+        let mut activities = activities.clone();
+        normalize_activity_refs(primary_facet, &mut activities)?;
+        candidate_keys.push(
+            activities
+                .iter()
+                .filter(|act| act.effective_facet(primary_facet) == primary_facet)
+                .map(|act| owned_key(primary_facet, act))
+                .collect::<BTreeSet<_>>(),
+        );
+    }
+    let Some(shared) = shared_experience_ids(root, primary_facet, anchor_day) else {
+        return Ok(Vec::new());
+    };
+    locked_modify_experiences(
+        root,
+        primary_facet,
+        anchor_day,
+        true,
+        false,
+        |rows, _facet_id| {
+            let mut retired = Vec::new();
+            let mut kept = Vec::with_capacity(rows.len());
+            for row in rows {
+                let keys: BTreeSet<_> = row
+                    .activities
+                    .iter()
+                    .map(|act| owned_key(&row.primary_facet, act))
+                    .collect();
+                let reproduced = candidate_keys.iter().any(|c| c.is_superset(&keys));
+                if !keys.is_empty() && detection_may_replace(&row, &shared) && !reproduced {
+                    retired.push(row.id);
+                } else {
+                    kept.push(row);
+                }
+            }
+            let changed = !retired.is_empty();
+            Ok((kept, changed, retired))
+        },
+    )
+}
+
+/// Whether any facet holds, on `anchor_day`, an automatic Experience detection
+/// may replace that is larger than current detection makes one: more than
+/// `max_activities` activities, or longer than `max_span_hours`.
+pub fn day_holds_oversized_auto_experience(
+    root: &Path,
+    anchor_day: &str,
+    max_activities: usize,
+    max_span_hours: i64,
+) -> bool {
+    let Ok(facets) = super::map::list_facet_directories(root) else {
+        return false;
+    };
+    facets.iter().any(|facet| {
+        let Ok(rows) = load_experiences(root, facet, anchor_day, true) else {
+            return false;
+        };
+        let oversized: Vec<&ExperienceRecord> = rows
+            .iter()
+            .filter(|row| {
+                row.activities.len() > max_activities
+                    || span_hours(&row.started_at, &row.ended_at)
+                        .is_some_and(|hours| hours > max_span_hours)
+            })
+            .collect();
+        if oversized.is_empty() {
+            return false;
+        }
+        let Some(shared) = shared_experience_ids(root, facet, anchor_day) else {
+            return false;
+        };
+        oversized
+            .into_iter()
+            .any(|row| detection_may_replace(row, &shared))
+    })
+}
+
+fn span_hours(started_at: &str, ended_at: &str) -> Option<i64> {
+    let parse = |value: &str| -> Option<jiff::civil::DateTime> {
+        let value = value.trim().trim_end_matches('Z');
+        let value = value.get(..16).unwrap_or(value).replace(' ', "T");
+        format!("{value}:00").parse().ok()
+    };
+    Some(
+        parse(started_at)?
+            .duration_until(parse(ended_at)?)
+            .as_secs()
+            / 3600,
+    )
+}
+
 /// Apply Talent 2 (`experience_compose`) output onto a stored Experience while preserving
 /// every owner-held field and every owner-held moment whose backing activities still live.
 pub fn apply_composed_experience(
@@ -2265,5 +2412,204 @@ mod tests {
         assert!(blocked.is_none());
         let final_rows = load_experiences(dir.path(), "personal", "20260304", false).unwrap();
         assert_eq!(final_rows[0].activities.len(), 3);
+    }
+
+    fn act(id: &str) -> ActivityRef {
+        ActivityRef {
+            day: "20260304".to_owned(),
+            stream: "watch".to_owned(),
+            id: id.to_owned(),
+            facet: None,
+        }
+    }
+
+    fn detect(dir: &TempDir, acts: &[&str], start: &str, end: &str) -> ExperienceRecord {
+        upsert_detected_experience(
+            dir.path(),
+            "personal",
+            "20260304",
+            None,
+            "Detected",
+            None,
+            acts.iter().map(|id| act(id)).collect(),
+            start,
+            end,
+            "2026-03-04T23:00:00Z",
+        )
+        .expect("upsert")
+        .expect("written")
+    }
+
+    fn ids(dir: &TempDir) -> BTreeSet<String> {
+        load_experiences(dir.path(), "personal", "20260304", true)
+            .unwrap()
+            .into_iter()
+            .map(|row| row.id)
+            .collect()
+    }
+
+    #[test]
+    fn redetection_replaces_a_grouping_it_splits_and_keeps_one_it_only_extends() {
+        let dir = test_journal();
+        let day_blob = detect(
+            &dir,
+            &["a1", "a2", "a3", "a4"],
+            "2026-03-04T08:00:00",
+            "2026-03-04T22:00:00",
+        );
+        let evening = detect(&dir, &["b1"], "2026-03-04T23:00:00", "2026-03-04T23:30:00");
+
+        // The new run splits the blob in two and extends the evening one.
+        let candidates = vec![
+            vec![act("a1"), act("a2")],
+            vec![act("a3"), act("a4")],
+            vec![act("b1"), act("b2")],
+        ];
+        let retired =
+            retire_regrouped_auto_experiences(dir.path(), "personal", "20260304", &candidates)
+                .unwrap();
+        assert_eq!(retired, vec![day_blob.id.clone()]);
+        assert_eq!(ids(&dir), BTreeSet::from([evening.id.clone()]));
+
+        for (acts, start) in [
+            (&["a1", "a2"][..], "2026-03-04T08:00:00"),
+            (&["a3", "a4"][..], "2026-03-04T15:00:00"),
+            (&["b1", "b2"][..], "2026-03-04T23:00:00"),
+        ] {
+            detect(&dir, acts, start, start);
+        }
+        let rows = load_experiences(dir.path(), "personal", "20260304", true).unwrap();
+        assert_eq!(rows.len(), 3);
+        let extended = rows
+            .iter()
+            .find(|r| r.id == evening.id)
+            .expect("kept its id");
+        assert_eq!(extended.activities.len(), 2);
+
+        // Running again with the same result changes nothing.
+        let again =
+            retire_regrouped_auto_experiences(dir.path(), "personal", "20260304", &candidates)
+                .unwrap();
+        assert!(again.is_empty());
+    }
+
+    #[test]
+    fn redetection_that_finds_nothing_clears_only_untouched_automatic_rows() {
+        let dir = test_journal();
+        let untouched = detect(&dir, &["a1"], "2026-03-04T08:00:00", "2026-03-04T09:00:00");
+        let titled = detect(&dir, &["a2"], "2026-03-04T10:00:00", "2026-03-04T11:00:00");
+        update_experience_direct(
+            dir.path(),
+            "personal",
+            "20260304",
+            &titled.id,
+            ExperienceDirectPatch {
+                title: Some("Mine".to_owned()),
+                summary: None,
+                locations: None,
+                moments: None,
+                release_holds: Vec::new(),
+                note: None,
+            },
+            "owner:update",
+            "2026-03-04T23:10:00Z",
+        )
+        .unwrap();
+        let muted = detect(&dir, &["a3"], "2026-03-04T12:00:00", "2026-03-04T13:00:00");
+        set_experience_hidden(
+            dir.path(),
+            "personal",
+            "20260304",
+            &muted.id,
+            true,
+            "owner:mute",
+            None,
+            "2026-03-04T23:11:00Z",
+        )
+        .unwrap();
+        let shared = detect(&dir, &["a4"], "2026-03-04T14:00:00", "2026-03-04T15:00:00");
+        let sent = dir.path().join("social/sent");
+        std::fs::create_dir_all(&sent).unwrap();
+        std::fs::write(
+            sent.join("experience-shares.json"),
+            serde_json::to_vec(&json!([{ "address": {
+                "facet": "personal", "anchor_day": "20260304", "exp_id": shared.id
+            }}]))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let retired =
+            retire_regrouped_auto_experiences(dir.path(), "personal", "20260304", &[]).unwrap();
+        assert_eq!(retired, vec![untouched.id]);
+        assert_eq!(
+            ids(&dir),
+            BTreeSet::from([titled.id, muted.id, shared.id.clone()])
+        );
+
+        // An unreadable share record retires nothing.
+        std::fs::write(sent.join("experience-shares.json"), b"{").unwrap();
+        detect(&dir, &["a5"], "2026-03-04T16:00:00", "2026-03-04T17:00:00");
+        assert!(
+            retire_regrouped_auto_experiences(dir.path(), "personal", "20260304", &[])
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn an_oversized_untouched_automatic_experience_marks_its_day() {
+        let dir = test_journal();
+        detect(
+            &dir,
+            &["a1", "a2"],
+            "2026-03-04T08:00:00",
+            "2026-03-04T09:00:00",
+        );
+        assert!(!day_holds_oversized_auto_experience(
+            dir.path(),
+            "20260304",
+            15,
+            12
+        ));
+        let long = detect(&dir, &["b1"], "2026-03-04T06:00:00", "2026-03-04T19:30:00");
+        assert!(day_holds_oversized_auto_experience(
+            dir.path(),
+            "20260304",
+            15,
+            12
+        ));
+        set_experience_hidden(
+            dir.path(),
+            "personal",
+            "20260304",
+            &long.id,
+            true,
+            "owner:mute",
+            None,
+            "2026-03-04T23:11:00Z",
+        )
+        .unwrap();
+        assert!(!day_holds_oversized_auto_experience(
+            dir.path(),
+            "20260304",
+            15,
+            12
+        ));
+        let many: Vec<String> = (0..16).map(|i| format!("c{i}")).collect();
+        let many: Vec<&str> = many.iter().map(String::as_str).collect();
+        detect(&dir, &many, "2026-03-04T10:00:00", "2026-03-04T11:00:00");
+        assert!(day_holds_oversized_auto_experience(
+            dir.path(),
+            "20260304",
+            15,
+            12
+        ));
+        assert!(!day_holds_oversized_auto_experience(
+            dir.path(),
+            "20260305",
+            15,
+            12
+        ));
     }
 }

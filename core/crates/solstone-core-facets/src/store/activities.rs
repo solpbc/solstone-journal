@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::fs;
 use std::path::Path;
 
 use serde_json::Value;
@@ -241,74 +240,6 @@ fn apply_activity_updates(
     Some(row.clone())
 }
 
-/// Move legacy custom emoji glyphs from `icon` into `emoji`.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct ActivityIconMigrationReport {
-    pub files_scanned: usize,
-    pub files_changed: usize,
-    pub records_changed: usize,
-}
-
-pub fn migrate_custom_activity_icons_to_emoji(
-    journal_root: &Path,
-    dry_run: bool,
-) -> Result<ActivityIconMigrationReport, FacetWriteError> {
-    let mut report = ActivityIconMigrationReport::default();
-    let facets = journal_root.join("facets");
-    let Ok(entries) = fs::read_dir(facets) else {
-        return Ok(report);
-    };
-    for entry in entries.flatten() {
-        let facet = entry.file_name().to_string_lossy().to_string();
-        let Some(text) = read_activity_file(journal_root, &facet, "activities.jsonl")? else {
-            continue;
-        };
-        report.files_scanned += 1;
-        let mut changed = false;
-        let path = content_file_path(
-            journal_root,
-            &facet,
-            FacetContentKind::Activities,
-            "activities.jsonl",
-        )?;
-        let mut rows = parse_activity_rows(&path, &text)?;
-        for row in &mut rows {
-            let object = row.as_object_mut().expect("validated activity object");
-            let custom = object.get("custom").and_then(Value::as_bool) == Some(true);
-            if custom
-                && object
-                    .get("emoji")
-                    .and_then(Value::as_str)
-                    .is_none_or(str::is_empty)
-                && let Some(icon) = object
-                    .get("icon")
-                    .and_then(Value::as_str)
-                    .map(str::to_owned)
-                && !is_lucide_name(&icon)
-            {
-                object.insert("emoji".to_owned(), Value::String(icon));
-                object.remove("icon");
-                changed = true;
-                report.records_changed += 1;
-            }
-        }
-        if changed {
-            report.files_changed += 1;
-            if !dry_run {
-                write_rows(journal_root, &facet, &rows)?;
-            }
-        }
-    }
-    Ok(report)
-}
-
-fn is_lucide_name(value: &str) -> bool {
-    !value.is_empty()
-        && value
-            .bytes()
-            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
-}
-
 /// Read semantic activity definitions without changing absent or damaged files.
 pub fn read_activity_definitions(
     journal_root: &Path,
@@ -423,6 +354,8 @@ fn write_content_file(
 
 #[cfg(all(test, feature = "full-tests"))]
 mod tests {
+    use std::fs;
+
     use super::*;
     use tempfile::tempdir;
 
@@ -523,50 +456,6 @@ mod tests {
             read_activity_definitions(root.path(), "work").unwrap(),
             vec![first]
         );
-    }
-
-    #[test]
-    fn icon_conversion_preserves_damaged_input_in_both_modes() {
-        let root = declared_root();
-        let path = root
-            .path()
-            .join("facets")
-            .join("work")
-            .join("activities")
-            .join("activities.jsonl");
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        let eligible = "{\"id\":\"x\",\"custom\":true,\"icon\":\"🎯\"}\n";
-        for bad in ["{broken", "42"] {
-            let original = format!("{eligible}{bad}\n");
-            for dry_run in [true, false] {
-                fs::write(&path, &original).unwrap();
-                assert!(migrate_custom_activity_icons_to_emoji(root.path(), dry_run).is_err());
-                assert_eq!(fs::read(&path).unwrap(), original.as_bytes());
-            }
-        }
-        fs::write(&path, eligible).unwrap();
-        let preview = migrate_custom_activity_icons_to_emoji(root.path(), true).unwrap();
-        assert_eq!(preview.records_changed, 1);
-        assert_eq!(fs::read(&path).unwrap(), eligible.as_bytes());
-        let committed = migrate_custom_activity_icons_to_emoji(root.path(), false).unwrap();
-        assert_eq!(committed.records_changed, 1);
-        let rows = read_activity_definitions(root.path(), "work").unwrap();
-        assert_eq!(rows[0]["emoji"], "🎯");
-        assert!(rows[0].get("icon").is_none());
-    }
-
-    #[test]
-    fn migrates_custom_glyph_and_preserves_lucide_and_existing_emoji() {
-        let temp = declared_root();
-        let path = temp.path().join("facets/work/activities/activities.jsonl");
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(&path, "{\"id\": \"x\", \"custom\": true, \"icon\": \"🎯\"}\n{\"id\": \"y\", \"custom\": true, \"icon\": \"target\"}\n{\"id\": \"z\", \"custom\": true, \"emoji\": \"✅\", \"icon\": \"old\"}\n").unwrap();
-        let report = migrate_custom_activity_icons_to_emoji(temp.path(), false).unwrap();
-        assert_eq!(report.records_changed, 1);
-        let written = fs::read_to_string(path).unwrap();
-        assert!(written.contains("\"emoji\": \"🎯\""));
-        assert!(written.contains("\"icon\": \"target\""));
-        assert!(written.contains("\"icon\": \"old\""));
     }
 
     #[test]

@@ -14,7 +14,6 @@ mod fold;
 mod health_observation;
 pub mod historical_refresh;
 mod home_day;
-mod migrations;
 mod model;
 mod publication;
 mod refresh;
@@ -46,7 +45,6 @@ pub use document_writer::{DocumentWriter, FilesystemDocumentWriter};
 pub use error::{JournalStatsError, StatsCause, display_saved_cause};
 pub use health_observation::update_health_observation_checked;
 pub use home_day::{HomeDayObservation, HomeDayRevision, read_home_day};
-pub use migrations::{StatsTopicMigrationReport, migrate_stats_topic_keys};
 pub use model::{
     ActivityTotals, CacheStatus, DayScan, DayStats, HeatmapData, SCHEMA_VERSION, ScanDayOutcome,
 };

@@ -23,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when you permanently delete an email in your mailbox without leaving it in your mail's trash, your journal now waits about an hour for a later sync to confirm it is gone, so on hourly syncs it leaves one sync later than before. an email in your mail's trash still leaves on the next sync. if you empty a folder or delete it along with its mail instead of moving the mail elsewhere, that email leaves after the folder has stayed empty or gone for a day across at least three syncs.
 - connected agents now receive updated search guidance and instructions for matching alternate words with `OR` in one search and for pairing the calendar change-date cutoff with each event's latest state when working as of an earlier date.
 - connected agents now receive updated instructions for loading your photos, imported screenshots and profile pics in interactive pages they build (not only recaps, books or decks), checking daily places when mapping travel dates or where time was spent, and using activity hour grouping, search summaries and shorter search results, first-page chronological photo lists, and separate unresolved conversation counts.
 - in transcript summaries for connected agents, imported conversations that could be either spoken or written (which already require both transcripts and messages permissions) are now counted separately as unresolved with word counts instead of being folded into spoken transcripts.
@@ -30,6 +31,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- an experience is now less likely to put someone from one conversation into another. everyone who took part stays on the experience, even when its summary doesn't mention them.
+- if a day from before an update still shows one experience that runs most of the day or gathers more than 15 activities, your journal now groups that day's experiences once more. when it regroups a day, it replaces the experiences it made there that you haven't edited or hidden, rather than adding to them.
 - entity detection failures now appear on status and in `solstone journal doctor` as set-aside work you can retry. skipped runs no longer hide earlier errors from today.
 - older history entity updates now report unreadable files and failures on status and in `solstone journal doctor`, and pick up changes to older detected entities.
 - your journal no longer removes email that is still in your mailbox when your mail server briefly answers that a folder is empty while one of that folder's emails is in your mail's trash. only the trashed email leaves your journal. on Gmail, this could have removed the rest of your synced email.

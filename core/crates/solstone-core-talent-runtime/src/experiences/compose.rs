@@ -234,6 +234,10 @@ pub struct ComposePacket {
     pub valid_seg_refs: BTreeSet<String>,
     pub valid_media_refs: BTreeSet<String>,
     pub corroborated_people: Vec<CorroboratedPerson>,
+    /// For each corroborated person, the `ACT#` handles of the activities
+    /// they were in. A person is placed only in moments citing one of these.
+    #[serde(default)]
+    pub person_activity_handles: BTreeMap<String, Vec<String>>,
     pub grounding_corpus: String,
     pub prompt_text: String,
 }
@@ -255,6 +259,8 @@ pub struct ComposeAudit {
     pub invalid_seg_refs: usize,
     pub invalid_media_refs: usize,
     pub dropped_people: usize,
+    #[serde(default)]
+    pub people_outside_moment: usize,
     pub ungrounded_locations_dropped: usize,
     pub clamped_moment_timestamps: usize,
 }
@@ -310,6 +316,7 @@ pub fn build_composer_packet(
 
     let mut act_entries = Vec::with_capacity(deduped.len());
     let mut valid_act_handles = BTreeMap::new();
+    let mut person_activity_handles: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut valid_seg_refs = BTreeSet::new();
     let mut valid_media_refs = BTreeSet::new();
     let mut corpus_parts: Vec<String> = Vec::new();
@@ -335,6 +342,16 @@ pub fn build_composer_packet(
             facet: (eff_facet != experience.primary_facet).then(|| eff_facet.clone()),
         };
         valid_act_handles.insert(handle.clone(), act_ref.clone());
+        // The same admission rule as the experience-wide list, applied to this
+        // one activity, so a person is tied to the activities they were in.
+        for person in
+            extract_corroborated_people(journal, &[(day.clone(), row.clone())], &owner, &persons)
+        {
+            person_activity_handles
+                .entry(person.entity_id)
+                .or_default()
+                .push(handle.clone());
+        }
 
         let story_body = row_story_body(&row);
         let desc = row
@@ -550,6 +567,7 @@ pub fn build_composer_packet(
         &owner,
         &experience.primary_facet,
         &corroborated_people,
+        &person_activity_handles,
         &visible_entries,
         budget,
     );
@@ -564,6 +582,7 @@ pub fn build_composer_packet(
         valid_seg_refs,
         valid_media_refs,
         corroborated_people,
+        person_activity_handles,
         grounding_corpus,
         prompt_text,
     })
@@ -664,6 +683,7 @@ fn render_composer_packet_fitted(
     owner: &OwnerIdentity,
     primary_facet: &str,
     corroborated_people: &[CorroboratedPerson],
+    person_activity_handles: &BTreeMap<String, Vec<String>>,
     act_entries: &[ComposerActivityEntry],
     budget_tokens: u32,
 ) -> String {
@@ -743,6 +763,18 @@ fn render_composer_packet_fitted(
                 story_tag,
                 screen_tag
             ));
+            let present: Vec<&str> = corroborated_people
+                .iter()
+                .filter(|cp| {
+                    person_activity_handles
+                        .get(&cp.entity_id)
+                        .is_some_and(|h| h.iter().any(|x| x == &ae.handle))
+                })
+                .map(|cp| cp.name.as_str())
+                .collect();
+            if !present.is_empty() {
+                lines.push(format!("  people: {}", present.join(", ")));
+            }
             if !ae.description.is_empty() {
                 lines.push(format!("  description: {}", ae.description));
             }
@@ -1286,6 +1318,70 @@ pub fn postprocess_compose_output(
         }
     }
 
+    // A moment names a person only when one of its activities had them in it.
+    let handle_of: BTreeMap<(&str, &str, &str), &str> = packet
+        .valid_act_handles
+        .iter()
+        .map(|(h, a)| {
+            (
+                (a.day.as_str(), a.stream.as_str(), a.id.as_str()),
+                h.as_str(),
+            )
+        })
+        .collect();
+    let mut outside_moment = Vec::new();
+    for (idx, m) in clean_moments.iter().enumerate() {
+        let moment_handles: BTreeSet<&str> = m
+            .activity_refs
+            .iter()
+            .filter_map(|a| handle_of.get(&(a.day.as_str(), a.stream.as_str(), a.id.as_str())))
+            .copied()
+            .collect();
+        for cp in &packet.corroborated_people {
+            if !names_person(&m.summary, &cp.name) {
+                continue;
+            }
+            let in_handles = packet
+                .person_activity_handles
+                .get(&cp.entity_id)
+                .map(Vec::as_slice)
+                .unwrap_or_default();
+            if !in_handles
+                .iter()
+                .any(|h| moment_handles.contains(h.as_str()))
+            {
+                outside_moment.push(format!(
+                    "moment m{} names {}, who was only in {}",
+                    idx + 1,
+                    cp.name,
+                    if in_handles.is_empty() {
+                        "none of the activities".to_owned()
+                    } else {
+                        in_handles.join(", ")
+                    }
+                ));
+            }
+        }
+    }
+    audit.people_outside_moment = outside_moment.len();
+
+    // The experience's people are everyone admitted to an activity the composer
+    // was shown, whether or not the prose happens to name them. Screen bleed
+    // left out of the packet contributes no one.
+    let shown: BTreeSet<String> = filter_unrelated_secondary_screen(&packet.act_entries)
+        .into_iter()
+        .map(|a| a.handle)
+        .collect();
+    for cp in &packet.corroborated_people {
+        let present = packet
+            .person_activity_handles
+            .get(&cp.entity_id)
+            .is_some_and(|h| h.iter().any(|x| shown.contains(x)));
+        if present && !clean_people.iter().any(|e| e == &cp.entity_id) {
+            clean_people.push(cp.entity_id.clone());
+        }
+    }
+
     let joined = all_prose.join("\n");
 
     // Deterministically recall corroborated Person entity_ids explicitly named in composed prose
@@ -1365,6 +1461,11 @@ pub fn postprocess_compose_output(
     if dup_title {
         retry_reasons.push("title repeats summary opening sentence".to_owned());
     }
+    for reason in outside_moment {
+        retry_reasons.push(format!(
+            "{reason}; name a person only in moments citing an activity whose `people:` line lists them"
+        ));
+    }
 
     audit.violations = violations;
     audit.title_duplicates_summary = dup_title;
@@ -1390,6 +1491,34 @@ pub fn build_corrective_retry_suffix(audit: &ComposeAudit, owner_preferred: &str
         audit.retry_reasons.join("\n- "),
         owner_preferred
     )
+}
+
+/// Whether `text` names the person: their full name, or their first name
+/// as a whole word (three letters or more).
+fn names_person(text: &str, name: &str) -> bool {
+    let low = text.to_lowercase();
+    let full = name.trim().to_lowercase();
+    if full.len() >= 3 && contains_word(&low, &full) {
+        return true;
+    }
+    full.split_whitespace()
+        .next()
+        .is_some_and(|first| first.chars().count() >= 3 && contains_word(&low, first))
+}
+
+fn contains_word(haystack: &str, needle: &str) -> bool {
+    let is_word = |c: char| c.is_alphanumeric();
+    haystack.match_indices(needle).any(|(i, _)| {
+        let before = haystack[..i]
+            .chars()
+            .next_back()
+            .is_none_or(|c| !is_word(c));
+        let after = haystack[i + needle.len()..]
+            .chars()
+            .next()
+            .is_none_or(|c| !is_word(c));
+        before && after
+    })
 }
 
 fn coalesce_moments_to_max(moments: &mut Vec<ExperienceMoment>, max_moments: usize) {
@@ -1780,6 +1909,7 @@ mod tests {
                 sources: vec!["voice".to_owned()],
                 mentions: 1,
             }],
+            person_activity_handles: BTreeMap::from([("maya".to_owned(), vec!["ACT1".to_owned()])]),
             grounding_corpus: "Alex met Maya at Riverside Cafe.".to_owned(),
             prompt_text: String::new(),
         };
@@ -1809,6 +1939,132 @@ mod tests {
         assert_eq!(composed.locations, vec!["Riverside Cafe"]);
         assert_eq!(audit.ungrounded_locations_dropped, 1);
         assert!(!audit.needs_retry);
+    }
+
+    #[test]
+    fn a_moment_names_only_people_who_were_in_its_activities() {
+        let act = |handle: &str, id: &str, seg: &str, start_h: i64| ComposerActivityEntry {
+            handle: handle.to_owned(),
+            activity_ref: ActivityRef {
+                day: "20260304".to_owned(),
+                stream: "watch".to_owned(),
+                id: id.to_owned(),
+                facet: None,
+            },
+            day: "20260304".to_owned(),
+            start_s: start_h * 3600,
+            end_s: start_h * 3600 + 600,
+            start_hm: format!("{start_h:02}:00"),
+            end_hm: format!("{start_h:02}:10"),
+            duration_min: 10,
+            stream: "watch".to_owned(),
+            channel_label: "audio".to_owned(),
+            activity: "social".to_owned(),
+            segments: vec![seg.to_owned()],
+            description: String::new(),
+            has_story: true,
+            secondary_screen_context: false,
+            story_or_fallback: String::new(),
+            locations: vec![],
+            topics: vec![],
+            segment_notes: vec![],
+            media_items: vec![],
+        };
+        let act1 = act("ACT1", "social_080000_600", "080000_600", 8);
+        let act2 = act("ACT2", "social_110000_600", "110000_600", 11);
+        let packet = ComposePacket {
+            experience_id: "exp_scope".to_owned(),
+            primary_facet: "personal".to_owned(),
+            anchor_day: "20260304".to_owned(),
+            owner: OwnerIdentity {
+                full_name: "Alex Rivera".to_owned(),
+                preferred: "Alex".to_owned(),
+                entity_id: "alex".to_owned(),
+                aliases: vec!["alex".to_owned()],
+            },
+            act_entries: vec![act1.clone(), act2.clone()],
+            valid_act_handles: BTreeMap::from([
+                ("ACT1".to_owned(), act1.activity_ref.clone()),
+                ("ACT2".to_owned(), act2.activity_ref.clone()),
+            ]),
+            valid_seg_refs: BTreeSet::from([
+                "20260304/watch/080000_600".to_owned(),
+                "20260304/watch/110000_600".to_owned(),
+            ]),
+            valid_media_refs: BTreeSet::new(),
+            corroborated_people: vec![CorroboratedPerson {
+                entity_id: "rowan_hale".to_owned(),
+                name: "Rowan Hale".to_owned(),
+                roles: vec!["attendee".to_owned()],
+                sources: vec!["voice".to_owned()],
+                mentions: 1,
+            }],
+            person_activity_handles: BTreeMap::from([(
+                "rowan_hale".to_owned(),
+                vec!["ACT2".to_owned()],
+            )]),
+            grounding_corpus: String::new(),
+            prompt_text: String::new(),
+        };
+        let raw = |first: &str| {
+            json!({
+                "title": "Bike repair and a late-morning talk",
+                "summary": "Alex fixed a flat tire, then talked later in the morning.",
+                "moments": [
+                    {"id": "m1", "started_at": "2026-03-04 08:00", "ended_at": "2026-03-04 08:10",
+                     "summary": first, "activity_handles": ["ACT1"],
+                     "segment_refs": ["20260304/watch/080000_600"], "media_refs": []},
+                    {"id": "m2", "started_at": "2026-03-04 11:00", "ended_at": "2026-03-04 11:10",
+                     "summary": "Alex talked with Rowan about the week.", "activity_handles": ["ACT2"],
+                     "segment_refs": ["20260304/watch/110000_600"], "media_refs": []}
+                ],
+                "people_refs": ["rowan_hale"],
+                "locations": []
+            })
+        };
+
+        let (_, audit) =
+            postprocess_compose_output(&raw("Alex and Rowan fixed a flat tire."), &packet);
+        assert_eq!(audit.people_outside_moment, 1);
+        assert!(audit.needs_retry);
+        assert!(
+            audit
+                .retry_reasons
+                .iter()
+                .any(|r| r.contains("moment m1 names Rowan Hale"))
+        );
+
+        let (composed, audit) =
+            postprocess_compose_output(&raw("Alex fixed a flat tire with a friend."), &packet);
+        assert_eq!(audit.people_outside_moment, 0);
+        assert!(!audit.needs_retry);
+        assert_eq!(composed.entity_refs, vec!["rowan_hale"]);
+
+        // A person admitted to a cited activity stays on the experience even
+        // when the model leaves them out of `people_refs` and the prose.
+        let mut quiet = raw("Alex fixed a flat tire with a friend.");
+        quiet["people_refs"] = json!([]);
+        quiet["moments"][1]["summary"] = json!("Alex talked about the week.");
+        let (composed, _) = postprocess_compose_output(&quiet, &packet);
+        assert_eq!(composed.entity_refs, vec!["rowan_hale"]);
+
+        // The packet shows who was in each activity on that activity's own block.
+        let prompt = render_composer_packet_fitted(
+            &packet.owner,
+            "personal",
+            &packet.corroborated_people,
+            &packet.person_activity_handles,
+            &packet.act_entries,
+            4096,
+        );
+        let act1_block = prompt.split("[ACT2]").next().unwrap_or_default();
+        let act2_block = prompt.split("[ACT2]").nth(1).unwrap_or_default();
+        assert!(!act1_block.contains("people: Rowan Hale"));
+        assert!(act2_block.contains("people: Rowan Hale"));
+
+        // "Rowanberry" is not the name Rowan.
+        assert!(!names_person("Alex picked rowanberry jam.", "Rowan Hale"));
+        assert!(names_person("Alex met Rowan.", "Rowan Hale"));
     }
 
     #[test]
@@ -2004,6 +2260,7 @@ mod tests {
             &owner,
             "personal",
             &[],
+            &BTreeMap::new(),
             &[act1.clone(), act2.clone()],
             4096,
         );
@@ -2026,6 +2283,7 @@ mod tests {
             ]),
             valid_media_refs: BTreeSet::from(["20260304/photos/124000_0".to_owned()]),
             corroborated_people: vec![],
+            person_activity_handles: BTreeMap::new(),
             grounding_corpus:
                 "Alex walked through the park.\nnear Golden, Colorado\nGolden, Colorado\nat Lookout Mountain\nLookout Mountain"
                     .to_owned(),

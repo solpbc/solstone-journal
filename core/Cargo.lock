@@ -5137,15 +5137,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "solstone-core-convey-config"
-version = "2.0.95"
-dependencies = [
- "serde_json",
- "solstone-core-journal-io",
- "tempfile",
-]
-
-[[package]]
 name = "solstone-core-convey-http"
 version = "2.0.95"
 dependencies = [
@@ -7657,17 +7648,6 @@ dependencies = [
  "unicode-general-category",
  "unicode-normalization",
  "zip",
-]
-
-[[package]]
-name = "solstone-core-talents"
-version = "2.0.95"
-dependencies = [
- "jiff 1.0.0",
- "serde_json",
- "solstone-core-journal-io",
- "solstone-core-time",
- "tempfile",
 ]
 
 [[package]]

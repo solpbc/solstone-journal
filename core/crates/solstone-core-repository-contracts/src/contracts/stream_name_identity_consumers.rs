@@ -13,8 +13,6 @@ const TARGETS: &[&str] = &[
     "repair_stream_tail_from_markers",
     "self_heal_stream_tails",
     "set_stream_tail_unconditionally",
-    "rebuild_stream_state",
-    "backfill_stream_records",
     "advance_unbound_stream",
     "advance_unbound_stream_checked",
     "inspect_stream",
@@ -348,11 +346,6 @@ fn expected_consumers() -> BTreeSet<(String, String)> {
             "solstone-core-segment/src/stream_record.rs",
             "delete_stream_record",
         ),
-        // rebuilds registry keyed by inferred stream name
-        (
-            "solstone-core-segment/src/stream_repair.rs",
-            "backfill_stream_records",
-        ),
         // inventory listing by filename stem
         (
             "solstone-core-segment/src/stream_repair.rs",
@@ -362,11 +355,6 @@ fn expected_consumers() -> BTreeSet<(String, String)> {
         (
             "solstone-core-segment/src/stream_repair.rs",
             "read_stream_record",
-        ),
-        // writes streams/<name>.json from backfill
-        (
-            "solstone-core-segment/src/stream_repair.rs",
-            "rebuild_stream_state",
         ),
         // name-keyed tail repair
         (

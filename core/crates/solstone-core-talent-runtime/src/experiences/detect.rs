@@ -93,6 +93,10 @@ pub struct Stage1BPreState {
     pub day: String,
     pub candidates_packet: String,
     pub candidates: Vec<DetectedCandidate>,
+    /// Facets whose Stage 1A ran for `day`; their automatic Experiences are
+    /// replaced by this run's result.
+    #[serde(default)]
+    pub examined_facets: Vec<String>,
 }
 
 /// Deterministic audit counts for Stage 1A post-processing.
@@ -1773,6 +1777,21 @@ pub fn commit_stage1a(
     }))
 }
 
+/// Facets among `active_facets` whose Stage 1A candidate file for `day` exists.
+pub fn examined_stage1a_facets(
+    journal: &Path,
+    day: &str,
+    active_facets: &BTreeMap<String, super::prefilter::ActiveFacetInfo>,
+) -> Vec<String> {
+    active_facets
+        .keys()
+        .filter(|facet| {
+            stage1a_candidate_path(journal, day, facet).is_ok_and(|path| path.is_file())
+        })
+        .cloned()
+        .collect()
+}
+
 /// Read all persisted Stage 1A candidate files for `day` across active facets.
 pub fn load_stage1a_candidates(
     journal: &Path,
@@ -1844,10 +1863,12 @@ pub fn build_stage1b(
         .unwrap_or(1536);
     let overhead = estimate_prompt_overhead(&prepared.config);
     let packet = render_stage1b_arbitration_packet(&pool, &mut candidates, max_output, overhead);
+    let examined_facets = examined_stage1a_facets(&context.journal, &day, &pool.facets);
     Ok(PrePostState::ExperiencesDetect(Box::new(Stage1BPreState {
         day,
         candidates_packet: packet,
         candidates,
+        examined_facets,
     })))
 }
 
@@ -1920,11 +1941,12 @@ pub fn commit_stage1b(
     };
     let (accepted, _audit) = postprocess_stage1b_verdicts(&val, &st.candidates);
     let experiences = candidates_to_upsert_inputs(&accepted);
-    if experiences.is_empty() {
+    if experiences.is_empty() && st.examined_facets.is_empty() {
         return Ok(CommitPlan::NoOutput);
     }
     Ok(CommitPlan::Write(WriteIntent::ExperiencesCommit {
         day: st.day.clone(),
+        examined_facets: st.examined_facets.clone(),
         experiences,
     }))
 }
@@ -1933,9 +1955,33 @@ pub fn commit_stage1b(
 /// and enqueue `experience_compose` via `OwnerAsk`.
 pub fn apply_detected_experiences(
     journal: &Path,
+    day: &str,
+    examined_facets: &[String],
     inputs: &[DetectedExperienceCommit],
     now_iso: &str,
 ) -> Result<Vec<(String, String, String, String)>, String> {
+    // Detection owns the day's untouched automatic Experiences in the facets
+    // it examined: what it no longer makes is replaced, not folded into.
+    let mut regrouped: BTreeMap<&str, Vec<Vec<ActivityRef>>> = examined_facets
+        .iter()
+        .map(|facet| (facet.as_str(), Vec::new()))
+        .collect();
+    for input in inputs
+        .iter()
+        .filter(|i| i.extends_experience_id.is_none() && i.anchor_day == day)
+    {
+        if let Some(candidates) = regrouped.get_mut(input.primary_facet.as_str()) {
+            candidates.push(input.activities.clone());
+        }
+    }
+    for (facet, candidates) in &regrouped {
+        match solstone_core_facets::retire_regrouped_auto_experiences(
+            journal, facet, day, candidates,
+        ) {
+            Ok(_) | Err(solstone_core_facets::ExperienceStoreError::DestinationMuted { .. }) => {}
+            Err(e) => return Err(e.to_string()),
+        }
+    }
     let mut committed = Vec::new();
     for input in inputs {
         let Some(record) = solstone_core_facets::upsert_detected_experience(

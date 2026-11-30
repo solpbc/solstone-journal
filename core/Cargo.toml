@@ -45,8 +45,6 @@ members = [
     "crates/solstone-core-backup-runtime",
     "crates/solstone-core-offload",
     "crates/solstone-core-maintenance",
-    "crates/solstone-core-convey-config",
-    "crates/solstone-core-talents",
     "crates/solstone-core-doctor",
     "crates/solstone-core-setup",
     "crates/solstone-core-brain-cli",
@@ -215,8 +213,6 @@ solstone-core-ffmpeg-build-support = { path = "crates/solstone-core-ffmpeg-build
 solstone-core-backup-runtime = { path = "crates/solstone-core-backup-runtime" }
 solstone-core-offload = { path = "crates/solstone-core-offload" }
 solstone-core-maintenance = { path = "crates/solstone-core-maintenance" }
-solstone-core-convey-config = { path = "crates/solstone-core-convey-config" }
-solstone-core-talents = { path = "crates/solstone-core-talents" }
 solstone-core-doctor = { path = "crates/solstone-core-doctor" }
 solstone-core-setup = { path = "crates/solstone-core-setup" }
 solstone-core-callosum = { path = "crates/solstone-core-callosum" }

@@ -80,9 +80,9 @@ pub use creation::{
     parse_client_captured_at,
 };
 pub use dedupe::{
-    ImportManifestBackfillReport, ManifestMatch, ManifestScan, ManifestSkip, ManifestSkipReason,
-    ManifestWriteRequest, backfill_retained_import_manifests, find_manifest_by_hash,
-    find_manifest_by_hash_where, hash_source, windowed_source_hash, write_manifest,
+    ManifestMatch, ManifestScan, ManifestSkip, ManifestSkipReason, ManifestWriteRequest,
+    find_manifest_by_hash, find_manifest_by_hash_where, hash_source, windowed_source_hash,
+    write_manifest,
 };
 pub use detect::{
     ManifestSummary, ModelDetectionError, RegistrySource, ResolutionError, ResolutionOptions,
