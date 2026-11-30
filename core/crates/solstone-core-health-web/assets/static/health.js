@@ -973,10 +973,14 @@
     const confirmBtn = section.querySelector('[data-work-allow-confirm-btn]');
     const cancelBtn = section.querySelector('[data-work-allow-cancel-btn]');
     if (confirmBody) {
+      const recordingsCount = count('segments_owed');
+      const dayOutputsCount = count('daily_units_owed');
       confirmBody.textContent = older && fresh && inventory.complete
         ? window.JournalI18n.render('journal.window.health.work.allow.confirm.body.counted', [
-            ['recordings', String(count('segments_owed'))],
-            ['day_outputs', String(count('daily_units_owed'))],
+            ['recordings', String(recordingsCount)],
+            ['day_outputs', String(dayOutputsCount)],
+            ['recording_quantity', window.JournalI18n.cardinalQuantity(recordingsCount)],
+            ['output_quantity', window.JournalI18n.cardinalQuantity(dayOutputsCount)],
           ])
         : window.JournalI18n.render('journal.window.health.work.allow.confirm.body.generic');
     }

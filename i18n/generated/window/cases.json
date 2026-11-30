@@ -13088,7 +13088,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "agents connected through solstone.me stop reaching your journal on their next request. agents on this device, your wifi or VPN, or your own domain keep working. your address and paired agents are kept, and turning this off here changes nothing in the services portal.",
+      "logical_expected": "any agents on this device, your wifi or VPN, or your own domain keep working. agents outside your network stop reaching your journal, and your journal stays on your own computer. turning this off here changes nothing in the services portal.",
       "message_id": "journal.window.agents.me.off.confirm.body",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.agents.me.off.confirm.body\", [])",
@@ -99285,6 +99285,36 @@
     {
       "bundle": "journal-window",
       "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.activities.edit.scope.helper.body\u0004m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.activities.edit.scope.helper.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "stays as you wrote it.",
+      "message_id": "journal.window.facets.activities.edit.scope.helper.body",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.activities.edit.scope.helper.body\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
         "arguments": [
           {
             "name": "facet_name",
@@ -100276,6 +100306,36 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.activities.history.undo.receipt\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e72656365697074",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.activities.history.undo.receipt.body\u0004m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e726563656970742e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e726563656970742e626f6479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.activities.history.undo.receipt.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e726563656970742e626f6479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "edit undone.",
+      "message_id": "journal.window.facets.activities.history.undo.receipt.body",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.activities.history.undo.receipt.body\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e726563656970742e626f6479",
       "target": "classic"
     },
     {
@@ -105316,7 +105376,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "combined into one unnamed voice.",
+      "logical_expected": "combined into one voice.",
       "message_id": "journal.window.facets.curation.pair.combined.receipt",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.curation.pair.combined.receipt\", [])",
@@ -105376,7 +105436,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "this combines their voice samples into one unnamed voice for good. nothing in your transcripts or people changes right now, though naming it later applies to both.",
+      "logical_expected": "this combines their voice samples into one voice for good. nothing in your transcripts or people changes right now.",
       "message_id": "journal.window.facets.curation.pair.confirm.body",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.curation.pair.confirm.body\", [])",
@@ -105436,7 +105496,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "combine these two unnamed voices?",
+      "logical_expected": "combine these two voices?",
       "message_id": "journal.window.facets.curation.pair.confirm.title",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.curation.pair.confirm.title\", [])",
@@ -147307,6 +147367,16 @@
             "name": "day_outputs",
             "type": "string",
             "value": "sample"
+          },
+          {
+            "name": "recording_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "output_quantity",
+            "type": "cardinal",
+            "value": 0
           }
         ],
         "bundle": "journal-window",
@@ -147315,11 +147385,11 @@
         "format_passes": 1,
         "gettext_lookup_key": "journal.window.health.work.allow.confirm.body.counted\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564_plural",
-        "gettext_unsigned_quantity": null,
+        "gettext_unsigned_quantity": 0,
         "locale": "en-US",
         "message_id": "journal.window.health.work.allow.confirm.body.counted",
         "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
-        "signed_quantity": null
+        "signed_quantity": 0
       },
       "cardinal": "en",
       "expectation_kind": "native-reader-required",
@@ -147327,13 +147397,127 @@
       "folder": null,
       "inputs": {
         "day_outputs": "sample",
+        "output_quantity": 0,
+        "recording_quantity": 0,
         "recordings": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "processes ⁨sample⁩ older recordings and ⁨sample⁩ daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.",
+      "logical_expected": "processes ⁨sample⁩ older recordings and ⁨sample⁩ daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.",
       "message_id": "journal.window.health.work.allow.confirm.body.counted",
       "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.allow.confirm.body.counted\", [[\"day_outputs\", \"sample\"], [\"recordings\", \"sample\"]])",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.allow.confirm.body.counted\", [[\"day_outputs\", \"sample\"], [\"output_quantity\", 0], [\"recording_quantity\", 0], [\"recordings\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "day_outputs",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recording_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "output_quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.allow.confirm.body.counted\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564_plural",
+        "gettext_unsigned_quantity": 1,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.allow.confirm.body.counted",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+        "signed_quantity": 1
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "day_outputs": "sample",
+        "output_quantity": 0,
+        "recording_quantity": 1,
+        "recordings": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "processes ⁨sample⁩ older recording and ⁨sample⁩ daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.",
+      "message_id": "journal.window.health.work.allow.confirm.body.counted",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.allow.confirm.body.counted\", [[\"day_outputs\", \"sample\"], [\"output_quantity\", 0], [\"recording_quantity\", 1], [\"recordings\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "day_outputs",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recording_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "output_quantity",
+            "type": "cardinal",
+            "value": 1
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.allow.confirm.body.counted\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.allow.confirm.body.counted",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "day_outputs": "sample",
+        "output_quantity": 1,
+        "recording_quantity": 0,
+        "recordings": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "processes ⁨sample⁩ older recordings and ⁨sample⁩ daily write-up using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.",
+      "message_id": "journal.window.health.work.allow.confirm.body.counted",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.allow.confirm.body.counted\", [[\"day_outputs\", \"sample\"], [\"output_quantity\", 1], [\"recording_quantity\", 0], [\"recordings\", \"sample\"]])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
       "target": "classic"
@@ -147360,7 +147544,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.",
+      "logical_expected": "processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.",
       "message_id": "journal.window.health.work.allow.confirm.body.generic",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.health.work.allow.confirm.body.generic\", [])",
@@ -337542,7 +337726,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "new thinking returns to your custom endpoint, and audio transcription runs locally on this computer. past entries and notes stay intact.",
+      "logical_expected": "new thinking returns to your custom endpoint, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.",
       "message_id": "journal.window.thinking.confidential.off.body.endpoint.local.speech",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.thinking.confidential.off.body.endpoint.local.speech\", [])",
@@ -337572,7 +337756,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "new thinking returns to your custom endpoint, and audio transcription pauses on this computer. past entries and notes stay intact.",
+      "logical_expected": "new thinking returns to your custom endpoint, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.",
       "message_id": "journal.window.thinking.confidential.off.body.endpoint.pause.speech",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.thinking.confidential.off.body.endpoint.pause.speech\", [])",
@@ -398870,11 +399054,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "agents connected through solstone.me stop reaching your journal on their next request. agents on this device, your wifi or VPN, or your own domain keep working. your address and paired agents are kept, and turning this off here changes nothing in the services portal.",
+      "expected": "any agents on this device, your wifi or VPN, or your own domain keep working. agents outside your network stop reaching your journal, and your journal stays on your own computer. turning this off here changes nothing in the services portal.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "agents connected through solstone.me stop reaching your journal on their next request. agents on this device, your wifi or VPN, or your own domain keep working. your address and paired agents are kept, and turning this off here changes nothing in the services portal.",
+      "logical_expected": "any agents on this device, your wifi or VPN, or your own domain keep working. agents outside your network stop reaching your journal, and your journal stays on your own computer. turning this off here changes nothing in the services portal.",
       "message_id": "journal.window.agents.me.off.confirm.body",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.agents.me.off.confirm.body\", &[])",
@@ -485071,6 +485255,36 @@
     {
       "bundle": "journal-window",
       "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.activities.edit.scope.helper.body\u0004m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.activities.edit.scope.helper.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "stays as you wrote it.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "stays as you wrote it.",
+      "message_id": "journal.window.facets.activities.edit.scope.helper.body",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.activities.edit.scope.helper.body\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
         "arguments": [
           {
             "name": "facet_name",
@@ -486062,6 +486276,36 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.activities.history.undo.receipt\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e72656365697074",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.activities.history.undo.receipt.body\u0004m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e726563656970742e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e726563656970742e626f6479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.activities.history.undo.receipt.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e726563656970742e626f6479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "edit undone.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "edit undone.",
+      "message_id": "journal.window.facets.activities.history.undo.receipt.body",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.activities.history.undo.receipt.body\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e726563656970742e626f6479",
       "target": "rust"
     },
     {
@@ -491098,11 +491342,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "combined into one unnamed voice.",
+      "expected": "combined into one voice.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "combined into one unnamed voice.",
+      "logical_expected": "combined into one voice.",
       "message_id": "journal.window.facets.curation.pair.combined.receipt",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.curation.pair.combined.receipt\", &[])",
@@ -491158,11 +491402,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "this combines their voice samples into one unnamed voice for good. nothing in your transcripts or people changes right now, though naming it later applies to both.",
+      "expected": "this combines their voice samples into one voice for good. nothing in your transcripts or people changes right now.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "this combines their voice samples into one unnamed voice for good. nothing in your transcripts or people changes right now, though naming it later applies to both.",
+      "logical_expected": "this combines their voice samples into one voice for good. nothing in your transcripts or people changes right now.",
       "message_id": "journal.window.facets.curation.pair.confirm.body",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.curation.pair.confirm.body\", &[])",
@@ -491218,11 +491462,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "combine these two unnamed voices?",
+      "expected": "combine these two voices?",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "combine these two unnamed voices?",
+      "logical_expected": "combine these two voices?",
       "message_id": "journal.window.facets.curation.pair.confirm.title",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.curation.pair.confirm.title\", &[])",
@@ -533093,6 +533337,16 @@
             "name": "day_outputs",
             "type": "string",
             "value": "sample"
+          },
+          {
+            "name": "recording_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "output_quantity",
+            "type": "cardinal",
+            "value": 0
           }
         ],
         "bundle": "journal-window",
@@ -533101,25 +533355,139 @@
         "format_passes": 1,
         "gettext_lookup_key": "journal.window.health.work.allow.confirm.body.counted\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564_plural",
-        "gettext_unsigned_quantity": null,
+        "gettext_unsigned_quantity": 0,
         "locale": "en-US",
         "message_id": "journal.window.health.work.allow.confirm.body.counted",
         "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
-        "signed_quantity": null
+        "signed_quantity": 0
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "processes ⁨sample⁩ older recordings and ⁨sample⁩ daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.",
+      "expected": "processes ⁨sample⁩ older recordings and ⁨⁨sample⁩ daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.⁩",
       "folder": null,
       "inputs": {
         "day_outputs": "sample",
+        "output_quantity": 0,
+        "recording_quantity": 0,
         "recordings": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "processes ⁨sample⁩ older recordings and ⁨sample⁩ daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.",
+      "logical_expected": "processes ⁨sample⁩ older recordings and ⁨⁨sample⁩ daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.⁩",
       "message_id": "journal.window.health.work.allow.confirm.body.counted",
       "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.allow.confirm.body.counted\", &[(\"day_outputs\", Value::String(\"sample\")), (\"recordings\", Value::String(\"sample\"))])",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.allow.confirm.body.counted\", &[(\"day_outputs\", Value::String(\"sample\")), (\"output_quantity\", Value::Cardinal(0)), (\"recording_quantity\", Value::Cardinal(0)), (\"recordings\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "day_outputs",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recording_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "output_quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.allow.confirm.body.counted\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564_plural",
+        "gettext_unsigned_quantity": 1,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.allow.confirm.body.counted",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+        "signed_quantity": 1
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "processes ⁨sample⁩ older recording and ⁨⁨sample⁩ daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.⁩",
+      "folder": null,
+      "inputs": {
+        "day_outputs": "sample",
+        "output_quantity": 0,
+        "recording_quantity": 1,
+        "recordings": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "processes ⁨sample⁩ older recording and ⁨⁨sample⁩ daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.⁩",
+      "message_id": "journal.window.health.work.allow.confirm.body.counted",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.allow.confirm.body.counted\", &[(\"day_outputs\", Value::String(\"sample\")), (\"output_quantity\", Value::Cardinal(0)), (\"recording_quantity\", Value::Cardinal(1)), (\"recordings\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "day_outputs",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recording_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "output_quantity",
+            "type": "cardinal",
+            "value": 1
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.allow.confirm.body.counted\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.allow.confirm.body.counted",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "processes ⁨sample⁩ older recordings and ⁨⁨sample⁩ daily write-up using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.⁩",
+      "folder": null,
+      "inputs": {
+        "day_outputs": "sample",
+        "output_quantity": 1,
+        "recording_quantity": 0,
+        "recordings": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "processes ⁨sample⁩ older recordings and ⁨⁨sample⁩ daily write-up using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.⁩",
+      "message_id": "journal.window.health.work.allow.confirm.body.counted",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.allow.confirm.body.counted\", &[(\"day_outputs\", Value::String(\"sample\")), (\"output_quantity\", Value::Cardinal(1)), (\"recording_quantity\", Value::Cardinal(0)), (\"recordings\", Value::String(\"sample\"))])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564",
       "target": "rust"
@@ -533142,11 +533510,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.",
+      "expected": "processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.",
+      "logical_expected": "processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.",
       "message_id": "journal.window.health.work.allow.confirm.body.generic",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.health.work.allow.confirm.body.generic\", &[])",
@@ -723324,11 +723692,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "new thinking returns to your custom endpoint, and audio transcription runs locally on this computer. past entries and notes stay intact.",
+      "expected": "new thinking returns to your custom endpoint, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "new thinking returns to your custom endpoint, and audio transcription runs locally on this computer. past entries and notes stay intact.",
+      "logical_expected": "new thinking returns to your custom endpoint, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.",
       "message_id": "journal.window.thinking.confidential.off.body.endpoint.local.speech",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.thinking.confidential.off.body.endpoint.local.speech\", &[])",
@@ -723354,11 +723722,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "new thinking returns to your custom endpoint, and audio transcription pauses on this computer. past entries and notes stay intact.",
+      "expected": "new thinking returns to your custom endpoint, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "new thinking returns to your custom endpoint, and audio transcription pauses on this computer. past entries and notes stay intact.",
+      "logical_expected": "new thinking returns to your custom endpoint, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.",
       "message_id": "journal.window.thinking.confidential.off.body.endpoint.pause.speech",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.thinking.confidential.off.body.endpoint.pause.speech\", &[])",

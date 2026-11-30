@@ -207,7 +207,7 @@ journal.window.agents.local.taken.addresses.warning = { $quantity ->
 
 journal.window.agents.me.off.confirm.action = turn off solstone.me
 
-journal.window.agents.me.off.confirm.body = agents connected through solstone.me stop reaching your journal on their next request. agents on this device, your wifi or VPN, or your own domain keep working. your address and paired agents are kept, and turning this off here changes nothing in the services portal.
+journal.window.agents.me.off.confirm.body = any agents on this device, your wifi or VPN, or your own domain keep working. agents outside your network stop reaching your journal, and your journal stays on your own computer. turning this off here changes nothing in the services portal.
 
 journal.window.agents.me.off.receipt = solstone.me is off. your address and agent pairings are kept.
 
@@ -1800,6 +1800,8 @@ journal.window.facets.activities.calendar.scheduled.title = on your calendar the
 
 journal.window.facets.activities.edit.scope.helper = stays as you wrote it, applies to overlapping activities in other facets, and updates their write-ups and this day's daily briefing.
 
+journal.window.facets.activities.edit.scope.helper.body = stays as you wrote it.
+
 journal.window.facets.activities.empty.facet.day = nothing in { $facet_name } on this day
 
 journal.window.facets.activities.evidence.duration.minutes = { $quantity ->
@@ -1883,6 +1885,8 @@ journal.window.facets.activities.history.remove.description = remove: { $recorde
 journal.window.facets.activities.history.suggested.agent = suggested by { $agent }
 
 journal.window.facets.activities.history.undo.receipt = edit undone. this day's daily briefing is updating.
+
+journal.window.facets.activities.history.undo.receipt.body = edit undone.
 
 journal.window.facets.activities.history.undo.subline = reverts overlapping activities too.
 
@@ -1971,15 +1975,15 @@ journal.window.facets.curation.facet.create.scope = a new facet starts empty and
 
 journal.window.facets.curation.list.items = { $preceding_items } and { $last_item }
 
-journal.window.facets.curation.pair.combined.receipt = combined into one unnamed voice.
+journal.window.facets.curation.pair.combined.receipt = combined into one voice.
 
 journal.window.facets.curation.pair.confirm.action = combine voices
 
-journal.window.facets.curation.pair.confirm.body = this combines their voice samples into one unnamed voice for good. nothing in your transcripts or people changes right now, though naming it later applies to both.
+journal.window.facets.curation.pair.confirm.body = this combines their voice samples into one voice for good. nothing in your transcripts or people changes right now.
 
 journal.window.facets.curation.pair.confirm.cancel = keep separate
 
-journal.window.facets.curation.pair.confirm.title = combine these two unnamed voices?
+journal.window.facets.curation.pair.confirm.title = combine these two voices?
 
 journal.window.facets.curation.preview.activities.count = { $quantity ->
         [one] activity records changed: { $count }
@@ -2575,9 +2579,18 @@ journal.window.health.vitals.thinking.running = { $quantity ->
        *[other] { $count } running
     }
 
-journal.window.health.work.allow.confirm.body.counted = processes { $recordings } older recordings and { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.
+journal.window.health.work.allow.confirm.body.counted = { $recording_quantity ->
+        [one] processes { $recordings } older recording and { $output_quantity ->
+            [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+           *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+        }
+       *[other] processes { $recordings } older recordings and { $output_quantity ->
+            [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+           *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+        }
+    }
 
-journal.window.health.work.allow.confirm.body.generic = processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.
+journal.window.health.work.allow.confirm.body.generic = processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
 
 journal.window.health.work.allow.confirm.cancel = keep waiting
 
@@ -14348,9 +14361,9 @@ journal.window.thinking.confidential.off.body.chatgpt.local.speech = new thinkin
 
 journal.window.thinking.confidential.off.body.chatgpt.pause.speech = new thinking returns to your ChatGPT account, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-journal.window.thinking.confidential.off.body.endpoint.local.speech = new thinking returns to your custom endpoint, and audio transcription runs locally on this computer. past entries and notes stay intact.
+journal.window.thinking.confidential.off.body.endpoint.local.speech = new thinking returns to your custom endpoint, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-journal.window.thinking.confidential.off.body.endpoint.pause.speech = new thinking returns to your custom endpoint, and audio transcription pauses on this computer. past entries and notes stay intact.
+journal.window.thinking.confidential.off.body.endpoint.pause.speech = new thinking returns to your custom endpoint, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.key.local.speech = new thinking returns to your { $provider } key, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 

@@ -1311,8 +1311,10 @@
     'history-remove': window.JournalI18n.render('journal.window.facets.activities.copy.history.remove'),
     'history-removed': window.JournalI18n.render('journal.window.facets.activities.copy.history.removed'),
     'edit-scope-helper': window.JournalI18n.render('journal.window.facets.activities.edit.scope.helper'),
+    'edit-scope-helper-body': window.JournalI18n.render('journal.window.facets.activities.edit.scope.helper.body'),
     'history-undo-subline': window.JournalI18n.render('journal.window.facets.activities.history.undo.subline'),
     'history-undo-receipt': window.JournalI18n.render('journal.window.facets.activities.history.undo.receipt'),
+    'history-undo-receipt-body': window.JournalI18n.render('journal.window.facets.activities.history.undo.receipt.body'),
     'hide-single-receipt': window.JournalI18n.render('journal.window.facets.activities.hide.single.receipt'),
     'hide-single-show-hidden': window.JournalI18n.render('journal.window.facets.activities.hide.single.show.hidden'),
     'remove-stale': window.JournalI18n.render('journal.window.facets.activities.window.explanation.that.changed.since.it.was.shown'),
@@ -2189,7 +2191,8 @@
           label = activityText('history.corrected.lines', activityCount(Number(ed.lines) || 0));
         }
         const removed = ed.removed ? `<span class="act-panel-history-date" data-copy-key="history-removed">${esc(STRINGS['history-removed'])}</span>` : '';
-        const remove = ed.removable ? `<button type="button" class="act-history-remove" data-history-remove="${idx}" data-copy-key="history-remove" aria-label="${esc(activityText('history.remove.description', [['recorded_change', String(label)]]))}">${esc(STRINGS['history-remove'])}</button><span class="act-history-subline" data-copy-key="history-undo-subline">${esc(STRINGS['history-undo-subline'])}</span>` : '';
+        const undoSubline = item && item.source === 'body' ? '' : `<span class="act-history-subline" data-copy-key="history-undo-subline">${esc(STRINGS['history-undo-subline'])}</span>`;
+        const remove = ed.removable ? `<button type="button" class="act-history-remove" data-history-remove="${idx}" data-copy-key="history-remove" aria-label="${esc(activityText('history.remove.description', [['recorded_change', String(label)]]))}">${esc(STRINGS['history-remove'])}</button>${undoSubline}` : '';
         // An accepted agent suggestion is the owner's own change; the line under
         // it names the agent that suggested it, by its grant's name and key.
         const by = ed.suggested_by && (ed.suggested_by.label || ed.suggested_by.source)
@@ -2296,7 +2299,7 @@
         + `</div></div>`;
     }
     if (state.notice) {
-      const role = state.notice === 'history-undo-receipt' ? 'status' : 'alert';
+      const role = (state.notice === 'history-undo-receipt' || state.notice === 'history-undo-receipt-body') ? 'status' : 'alert';
       phtml += `<p class="act-panel-status" role="${role}" data-copy-key="${state.notice}">${esc(STRINGS[state.notice])}</p>`;
     }
 
@@ -2383,7 +2386,8 @@
   }
 
   function renderEditForm(panelArea, item) {
-    let fhtml = `<form class="act-form" data-edit-form><p class="act-form-helper" data-copy-key="edit-scope-helper">${esc(STRINGS['edit-scope-helper'])}</p><div class="act-form-field"><label class="act-form-label" for="act-edit-title" data-copy-key="label-title">${esc(STRINGS['label-title'])}</label><input type="text" class="act-form-input" id="act-edit-title" name="title" value="${esc(item.title || '')}" required /></div><div class="act-form-field"><label class="act-form-label" for="act-edit-description" data-copy-key="label-description">${esc(STRINGS['label-description'])}</label><textarea class="act-form-textarea" id="act-edit-description" name="description">${esc(item.description || '')}</textarea></div><div class="act-form-field"><label class="act-form-label" for="act-edit-details" data-copy-key="label-details">${esc(STRINGS['label-details'])}</label><textarea class="act-form-textarea" id="act-edit-details" name="details" placeholder="${esc(STRINGS['account-hint'])}">${esc(item.details || '')}</textarea></div><div class="act-form-actions"><span class="control-save-error" role="alert" data-copy-key="save-failure" hidden>${esc(STRINGS['save-failure'])}</span><button type="button" class="act-btn" data-copy-key="cancel" data-form-cancel>${esc(STRINGS['cancel'])}</button><button type="submit" class="act-btn act-btn--primary" data-copy-key="save">${esc(STRINGS['save'])}</button></div></form>`;
+    const scopeKey = item && item.source === 'body' ? 'edit-scope-helper-body' : 'edit-scope-helper';
+    let fhtml = `<form class="act-form" data-edit-form><p class="act-form-helper" data-copy-key="${scopeKey}">${esc(STRINGS[scopeKey])}</p><div class="act-form-field"><label class="act-form-label" for="act-edit-title" data-copy-key="label-title">${esc(STRINGS['label-title'])}</label><input type="text" class="act-form-input" id="act-edit-title" name="title" value="${esc(item.title || '')}" required /></div><div class="act-form-field"><label class="act-form-label" for="act-edit-description" data-copy-key="label-description">${esc(STRINGS['label-description'])}</label><textarea class="act-form-textarea" id="act-edit-description" name="description">${esc(item.description || '')}</textarea></div><div class="act-form-field"><label class="act-form-label" for="act-edit-details" data-copy-key="label-details">${esc(STRINGS['label-details'])}</label><textarea class="act-form-textarea" id="act-edit-details" name="details" placeholder="${esc(STRINGS['account-hint'])}">${esc(item.details || '')}</textarea></div><div class="act-form-actions"><span class="control-save-error" role="alert" data-copy-key="save-failure" hidden>${esc(STRINGS['save-failure'])}</span><button type="button" class="act-btn" data-copy-key="cancel" data-form-cancel>${esc(STRINGS['cancel'])}</button><button type="submit" class="act-btn act-btn--primary" data-copy-key="save">${esc(STRINGS['save'])}</button></div></form>`;
     panelArea.innerHTML = fhtml;
 
     const form = panelArea.querySelector('[data-edit-form]');
@@ -2946,7 +2950,7 @@
     }
     if (!still(token)) return;
     state.lines.delete(itemKey(item));
-    state.notice = 'history-undo-receipt';
+    state.notice = item && item.source === 'body' ? 'history-undo-receipt-body' : 'history-undo-receipt';
     await fetchView();
   }
 

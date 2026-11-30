@@ -859,7 +859,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e74616b656e2e61646472657
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e616374696f6e = turn off solstone.me
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e626f6479 = agents connected through solstone.me stop reaching your journal on their next request. agents on this device, your wifi or VPN, or your own domain keep working. your address and paired agents are kept, and turning this off here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e626f6479 = any agents on this device, your wifi or VPN, or your own domain keep working. agents outside your network stop reaching your journal, and your journal stays on your own computer. turning this off here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e72656365697074 = solstone.me is off. your address and agent pairings are kept.
 
@@ -6863,6 +6863,8 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e757
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c706572 = stays as you wrote it, applies to overlapping activities in other facets, and updates their write-ups and this day's daily briefing.
 
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479 = stays as you wrote it.
+
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656d7074792e66616365742e646179 = nothing in { $facet_name } on this day
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e65766964656e63652e6475726174696f6e2e6d696e75746573 = { $i18nCategory ->
@@ -6954,6 +6956,8 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f727
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e7375676765737465642e6167656e74 = suggested by { $agent }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e72656365697074 = edit undone. this day's daily briefing is updating.
+
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e726563656970742e626f6479 = edit undone.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e7375626c696e65 = reverts overlapping activities too.
 
@@ -7284,15 +7288,15 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e66616365742e63726
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e6c6973742e6974656d73 = { $preceding_items } and { $last_item }
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e706169722e636f6d62696e65642e72656365697074 = combined into one unnamed voice.
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e706169722e636f6d62696e65642e72656365697074 = combined into one voice.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e706169722e636f6e6669726d2e616374696f6e = combine voices
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e706169722e636f6e6669726d2e626f6479 = this combines their voice samples into one unnamed voice for good. nothing in your transcripts or people changes right now, though naming it later applies to both.
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e706169722e636f6e6669726d2e626f6479 = this combines their voice samples into one voice for good. nothing in your transcripts or people changes right now.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e706169722e636f6e6669726d2e63616e63656c = keep separate
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e706169722e636f6e6669726d2e7469746c65 = combine these two unnamed voices?
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e706169722e636f6e6669726d2e7469746c65 = combine these two voices?
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e706c616365686f6c6465722e746869732e69732e612e737065616b65722e6c6162656c2e6e6f74 = this is a speaker label, not a name
 
@@ -10128,9 +10132,18 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e77696e646f772e6578706c616e6174696f6e2e796f75722e72657175657374732e616e642e796573746572646179 = your requests and yesterday
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564 = processes { $recordings } older recordings and { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e636f756e746564 = { $i18nCategory ->
+    [one] processes { $recordings } older recording and { $i18nCategory-output_quantity ->
+        [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+       *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+    }
+   *[other] processes { $recordings } older recordings and { $i18nCategory-output_quantity ->
+        [one] { $day_outputs } daily write-up using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+       *[other] { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
+    }
+}
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e67656e65726963 = processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e626f64792e67656e65726963 = processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. this switch won't appear again.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e616c6c6f772e636f6e6669726d2e63616e63656c = keep waiting
 
@@ -25194,9 +25207,9 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e636861746770742e70617573652e737065656368 = new thinking returns to your ChatGPT account, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e6c6f63616c2e737065656368 = new thinking returns to your custom endpoint, and audio transcription runs locally on this computer. past entries and notes stay intact.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e6c6f63616c2e737065656368 = new thinking returns to your custom endpoint, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e70617573652e737065656368 = new thinking returns to your custom endpoint, and audio transcription pauses on this computer. past entries and notes stay intact.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e70617573652e737065656368 = new thinking returns to your custom endpoint, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e6b65792e6c6f63616c2e737065656368 = new thinking returns to your { $provider } key, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 

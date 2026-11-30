@@ -1,0 +1,16 @@
+{
+  "description": "Inline helper in the activities edit form for body/workout records that do not propagate to overlapping activities or daily briefings.",
+  "context": "Journal window. Inline helper in the activities edit form for body/workout records that do not propagate to overlapping activities or daily briefings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c52c5bcc97d169f5effd0a1757cbb23dc4d7662fb47d48221c809cf8c580caad",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

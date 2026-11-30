@@ -1,0 +1,16 @@
+{
+  "description": "Receipt shown after undoing an edit on a body/workout activity record.",
+  "context": "Journal window. Receipt shown after undoing an edit on a body/workout activity record.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "89b46dd1c40ce4ce87350b0d468747d85d81801cf8cab892620ff05db355a833",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -56032,6 +56032,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.facets.activities.edit.scope.helper.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479",
+      "namespace": "journal.window.facets.activities.edit.scope.helper",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.facets.activities.empty.facet.day",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656d7074792e66616365742e646179",
       "namespace": "journal.window.facets.activities.empty.facet",
@@ -56655,6 +56667,18 @@
       "id": "journal.window.facets.activities.history.undo.receipt",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e72656365697074",
       "namespace": "journal.window.facets.activities.history.undo",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.facets.activities.history.undo.receipt.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e726563656970742e626f6479",
+      "namespace": "journal.window.facets.activities.history.undo.receipt",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -82550,7 +82574,7 @@
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
-      "format_intent": "text",
+      "format_intent": "cardinal",
       "arguments": [
         {
           "name": "recordings",
@@ -82565,10 +82589,29 @@
           "numeric_style": null,
           "min": null,
           "max": null
+        },
+        {
+          "name": "recording_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "output_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
         }
       ],
       "protected_slots": [],
-      "selector": null
+      "selector": {
+        "name": "recording_quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
     },
     {
       "id": "journal.window.health.work.allow.confirm.body.generic",

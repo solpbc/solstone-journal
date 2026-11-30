@@ -23,7 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- the journal dashboard now explains what stays safe, what changes, and whether an action can be undone before high-impact changes across speakers, email sources, backup, settings, import, thinking, network, agents, transcripts, entities, suggestions, stats, status, activities, and experiences.
+- before actions that erase, disconnect, merge, or rewrite across the journal dashboard, pages now explain what stays safe, what changes, and whether the action can be undone.
 - when you permanently delete an email in your mailbox without leaving it in your mail's trash, your journal now waits about an hour for a later sync to confirm it is gone, so on hourly syncs it leaves one sync later than before. an email in your mail's trash still leaves on the next sync. if you empty a folder or delete it along with its mail instead of moving the mail elsewhere, that email leaves after the folder has stayed empty or gone for a day across at least three syncs.
 - connected agents now receive updated search guidance and instructions for matching alternate words with `OR` in one search and for pairing the calendar change-date cutoff with each event's latest state when working as of an earlier date.
 - connected agents now receive updated instructions for loading your photos, imported screenshots and profile pics in interactive pages they build (not only recaps, books or decks), checking daily places when mapping travel dates or where time was spent, and using activity hour grouping, search summaries and shorter search results, first-page chronological photo lists, and separate unresolved conversation counts.

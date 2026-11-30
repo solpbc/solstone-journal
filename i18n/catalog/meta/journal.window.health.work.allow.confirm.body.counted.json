@@ -12,14 +12,28 @@
     {
       "name": "day_outputs",
       "type": "string"
+    },
+    {
+      "name": "recording_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "output_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
     }
   ],
-  "format_intent": "text",
-  "source_revision": "3badeedabf216cb01f36cf06871acbdb5509800f3e1e612f9ce883e3328bb672",
-  "max_length": 374,
+  "format_intent": "cardinal",
+  "source_revision": "dcb4fd511e0e27933f7b06b8f2c5510ae1575f24e398eb7b9041333037603af0",
+  "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [
     "journal-window"
-  ]
+  ],
+  "selector": {
+    "name": "recording_quantity",
+    "type": "cardinal"
+  }
 }
