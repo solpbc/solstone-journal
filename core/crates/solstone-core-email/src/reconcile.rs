@@ -308,10 +308,10 @@ pub(crate) fn reconcile_mailbox_deletions(
     let held_back = hold_back_vanished_folders(&tracked, mailboxes, &statuses, &mut deleted_keys);
     if held_back.messages > 0 {
         log::warn!(
-            "email sync: every message the journal holds from {} folder(s) is missing from the \
-             mailbox at once ({} messages); removing none of them this sync",
-            held_back.folders,
-            held_back.messages
+            "email sync: keeping {} message(s) from {} folder(s) that answer empty, are no longer \
+             listed, or lost every held message at once; removing none of them this sync",
+            held_back.messages,
+            held_back.folders
         );
     }
     if deleted_keys.is_empty() {
@@ -642,8 +642,10 @@ struct VanishHoldBack {
 /// last saw there that still reads live elsewhere was moved out (the header
 /// cache keeps a moved message's old folder) and does not stop the guard.
 /// A message seen in provider Trash (or flagged `\Deleted`) is a positive
-/// server-side sighting and still reconciles, as does a single message missing
-/// from a folder that still holds others.
+/// server-side sighting of that one message and still reconciles, but it says
+/// nothing about the folder's other messages: on Gmail every message is held
+/// in All Mail, so one trashed email must not unlock the rest. A single
+/// message missing from a folder that still holds others reconciles too.
 fn hold_back_vanished_folders(
     tracked: &[TrackedMessage],
     mailboxes: &[MailboxInfo],
@@ -674,13 +676,7 @@ fn hold_back_vanished_folders(
             .iter()
             .find(|m| m.name == *folder)
             .is_none_or(|m| m.exists == 0);
-        let vanished = if answers_empty {
-            !keys
-                .iter()
-                .any(|k| status_is(k, RemoteMessageStatus::InProviderTrash))
-        } else {
-            keys.len() >= 2 && missing.len() == keys.len()
-        };
+        let vanished = answers_empty || (keys.len() >= 2 && missing.len() == keys.len());
         if vanished {
             folders += 1;
             keep.extend(missing);
@@ -1041,10 +1037,39 @@ mod vanish_guard_tests {
             &mailboxes,
             &[
                 ("k", RemoteMessageStatus::InProviderTrash),
-                ("r", RemoteMessageStatus::PermanentlyDeleted),
+                ("r", RemoteMessageStatus::InProviderTrash),
             ],
         );
         assert_eq!(deleted, BTreeSet::from(["k".to_owned(), "r".to_owned()]));
         assert_eq!(held_back, VanishHoldBack::default());
+    }
+
+    #[test]
+    fn one_trashed_message_does_not_unlock_a_folder_answering_empty() {
+        // Gmail shape: All Mail answers EXISTS 0 while the owner has one
+        // synced email in Trash. That email reconciles; the rest stay.
+        let mailboxes = [folder("[Gmail]/All Mail", 0)];
+        let tracked = [
+            held("t", "[Gmail]/All Mail", 1),
+            held("a", "[Gmail]/All Mail", 2),
+            held("b", "[Gmail]/All Mail", 3),
+        ];
+        let (deleted, held_back) = run(
+            &tracked,
+            &mailboxes,
+            &[
+                ("t", RemoteMessageStatus::InProviderTrash),
+                ("a", RemoteMessageStatus::PermanentlyDeleted),
+                ("b", RemoteMessageStatus::PermanentlyDeleted),
+            ],
+        );
+        assert_eq!(deleted, BTreeSet::from(["t".to_owned()]));
+        assert_eq!(
+            held_back,
+            VanishHoldBack {
+                folders: 1,
+                messages: 2
+            }
+        );
     }
 }
