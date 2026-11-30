@@ -113693,6 +113693,68 @@
     {
       "bundle": "journal-window",
       "call_contract": {
+        "arguments": [
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "start",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "end",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.create.fold.summary\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e666f6c642e73756d6d617279",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e666f6c642e73756d6d617279_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.create.fold.summary",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e666f6c642e73756d6d617279",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "end": "sample",
+        "quantity": 0,
+        "source": "sample",
+        "start": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ activities from ⁨sample⁩, ⁨sample⁩ to ⁨sample⁩",
+      "message_id": "journal.window.facets.experiences.create.fold.summary",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.create.fold.summary\", [[\"count\", \"sample\"], [\"end\", \"sample\"], [\"quantity\", 0], [\"source\", \"sample\"], [\"start\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e666f6c642e73756d6d617279",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
         "arguments": [],
         "bundle": "journal-window",
         "entry": "render(locale, dotted_id, named_args)",
@@ -500056,6 +500118,68 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.create.facet\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e6661636574",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "start",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "end",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.facets.experiences.create.fold.summary\u0004m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e666f6c642e73756d6d617279",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e666f6c642e73756d6d617279_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.facets.experiences.create.fold.summary",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e666f6c642e73756d6d617279",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨sample⁩ activities from ⁨sample⁩, ⁨sample⁩ to ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "end": "sample",
+        "quantity": 0,
+        "source": "sample",
+        "start": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ activities from ⁨sample⁩, ⁨sample⁩ to ⁨sample⁩",
+      "message_id": "journal.window.facets.experiences.create.fold.summary",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.facets.experiences.create.fold.summary\", &[(\"count\", Value::String(\"sample\")), (\"end\", Value::String(\"sample\")), (\"quantity\", Value::Cardinal(0)), (\"source\", Value::String(\"sample\")), (\"start\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6372656174652e666f6c642e73756d6d617279",
       "target": "rust"
     },
     {

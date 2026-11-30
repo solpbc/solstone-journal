@@ -1,0 +1,42 @@
+{
+  "description": "New experience picker: one line standing for a run of four or more activities in a row from one source, which opens to show them; source is where they came from, start and end are the first and last start times (create.fold.summary).",
+  "context": "Journal window. New experience picker: one line standing for a run of four or more activities in a row from one source, which opens to show them; source is where they came from, start and end are the first and last start times (create.fold.summary).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "source",
+      "type": "string"
+    },
+    {
+      "name": "start",
+      "type": "string"
+    },
+    {
+      "name": "end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "00d1399877d8e9912dbbb019439c5cb204b37834da41d1480b1799d5303b0273",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

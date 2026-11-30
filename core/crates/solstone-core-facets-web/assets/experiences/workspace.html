@@ -892,6 +892,50 @@
   gap: 0 0.75rem;
 }
 
+/* A long run of one source's activities, folded in the new experience picker */
+.exp-act-fold {
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.exp-act-fold-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch-min, 44px);
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ink);
+  list-style: none;
+}
+
+.exp-act-fold-summary::-webkit-details-marker {
+  display: none;
+}
+
+.exp-act-fold-summary::before {
+  content: '';
+  flex: none;
+  border-style: solid;
+  border-width: 0.3em 0 0.3em 0.45em;
+  border-color: transparent transparent transparent currentColor;
+  transition: transform 0.15s ease;
+}
+
+.exp-act-fold[open] > .exp-act-fold-summary::before {
+  transform: rotate(90deg);
+}
+
+.exp-act-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0 0.5rem 0.5rem;
+}
+
 /* Forms (Level 1 edit, Level 2 activities, Manual Create) */
 .exp-form {
   display: flex;
@@ -1375,6 +1419,7 @@
     createDraft: null,
     createActivities: [],
     createActivitiesLoading: false,
+    createFoldOpen: new Set(),
     createError: null,
     savingCreate: false,
     listboxOpen: false,
@@ -1970,6 +2015,31 @@
     return html;
   }
 
+  // A run of this many activities in a row from one source folds into one
+  // line in the new experience picker.
+  const CREATE_FOLD_MIN = 4;
+
+  // The picker's activities in time order (those without a start last, as
+  // they came), in runs of consecutive activities from the same source. Each
+  // run holds indexes into `items`, so selection and submit are unchanged.
+  function createActivityRuns(items) {
+    const source = (stream) => (!stream || stream === 'default' || stream === '_default' ? '_default' : stream);
+    const order = items.map((_, idx) => idx).sort((a, b) => {
+      const sa = items[a].start || '';
+      const sb = items[b].start || '';
+      if (!sa || !sb) return ((sa ? 0 : 1) - (sb ? 0 : 1)) || a - b;
+      return sa < sb ? -1 : (sa > sb ? 1 : a - b);
+    });
+    const runs = [];
+    order.forEach((idx) => {
+      const stream = source(items[idx].stream);
+      const last = runs[runs.length - 1];
+      if (last && last.stream === stream) last.idxs.push(idx);
+      else runs.push({ stream, idxs: [idx] });
+    });
+    return runs;
+  }
+
   function startEditDraft(exp) {
     const baseDayIso = dayToInputDate(exp.anchor_day);
     state.editDraft = {
@@ -2198,17 +2268,38 @@
     } else if (!state.createActivities.length) {
       html += `<p class="exp-helper">${esc(t('create.no.activities'))}</p>`;
     } else {
-      html += '<div class="exp-act-list">';
-      state.createActivities.forEach((it, idx) => {
-        const key = `${it.facet}|${it.stream || '_default'}|${it.id}`;
-        const checked = d.selectedKeys.has(key);
+      const items = state.createActivities;
+      const keyOf = (it) => `${it.facet}|${it.stream || '_default'}|${it.id}`;
+      const rowHtml = (idx) => {
+        const it = items[idx];
+        const checked = d.selectedKeys.has(keyOf(it));
         const time = it.start ? (clockLabel(it.start) || it.start) : '';
         const meta = [facetTitle(it.facet), time].filter(Boolean).join(' · ');
-        html += `<label class="exp-check-row">`
+        return `<label class="exp-check-row">`
           + `<input type="checkbox" data-create-act-idx="${idx}"${checked ? ' checked' : ''}>`
           + `<span class="exp-act-row-main"><span class="exp-act-row-meta">${facetMarkHtml(it.facet)}<span>${esc(meta)}</span></span>`
           + `<span class="exp-act-row-title">${esc(it.title || it.description || it.id)}</span></span>`
           + `</label>`;
+      };
+      html += '<div class="exp-act-list">';
+      createActivityRuns(items).forEach((run) => {
+        if (run.idxs.length < CREATE_FOLD_MIN) {
+          run.idxs.forEach((idx) => { html += rowHtml(idx); });
+          return;
+        }
+        const first = items[run.idxs[0]];
+        const last = items[run.idxs[run.idxs.length - 1]];
+        const foldKey = keyOf(first);
+        const open = state.createFoldOpen.has(foldKey) || run.idxs.some((idx) => d.selectedKeys.has(keyOf(items[idx])));
+        const summary = t('create.fold.summary', countArgs(run.idxs.length).concat([
+          ['source', formatStream(first.stream)],
+          ['start', first.start ? (clockLabel(first.start) || first.start) : ''],
+          ['end', last.start ? (clockLabel(last.start) || last.start) : ''],
+        ]));
+        html += `<details class="exp-act-fold" data-create-fold="${esc(foldKey)}"${open ? ' open' : ''}>`
+          + `<summary class="exp-act-fold-summary">${esc(summary)}</summary>`
+          + `<div class="exp-act-fold-body">${run.idxs.map(rowHtml).join('')}</div>`
+          + `</details>`;
       });
       html += '</div>';
     }
@@ -2473,6 +2564,7 @@
     };
     state.createActivities = [];
     state.createActivitiesLoading = true;
+    state.createFoldOpen = new Set();
     state.createError = null;
     state.savingCreate = false;
     renderDetail();
@@ -3105,6 +3197,11 @@
 
     ctx.on(root, 'toggle', (e) => {
       if (e.target?.matches?.('[data-exp-provenance]')) state.provOpen = e.target.open;
+      if (e.target?.matches?.('[data-create-fold]')) {
+        const key = e.target.getAttribute('data-create-fold');
+        if (e.target.open) state.createFoldOpen.add(key);
+        else state.createFoldOpen.delete(key);
+      }
     }, true);
 
     ctx.on(root, 'submit', (e) => {

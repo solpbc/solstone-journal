@@ -94662,6 +94662,13 @@
       "locales": []
     },
     {
+      "id": "journal.window.facets.experiences.create.fold.summary",
+      "source": "00d1399877d8e9912dbbb019439c5cb204b37834da41d1480b1799d5303b0273",
+      "contract": "a6f29458c9ddcb99aabf7f8a68466d4c92c8f397a0ed6771c9a8239d2686d38e",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.facets.experiences.create.heading",
       "source": "0d71cdd1bba12fd79bc2f1ff24f606f57137d0c0fa91ca6f3372ac3eeb08d355",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

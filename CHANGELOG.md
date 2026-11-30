@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- when you create an experience, the picker now folds a long run of activities from one source, like a night of terminal sessions, into one line you can open.
 - connected agents with summaries permission can now group activities by local start hour (0 to 23 in your journal's time zone, with untimed activities kept separate rather than placed at hour 0) alongside month, day, facet, activity or person.
 - connected agents can now ask for a search summary (match total, active days, monthly counts and counts by kind) without stepping through individual results, or ask for shorter search results without previews and descriptions.
 - connected agents can now search for the best match on each day, so the quieter days a topic comes up on aren't crowded out by a few busy ones.
