@@ -43,7 +43,13 @@ Windows notice closure (below) exactly as it was, so no Windows binary reaches
 them and the NOTICES file cannot change. The additions are acquired by `cargo
 vendor`, appended to the archive, and recorded as index rows outside the notice
 population, with their licence texts referenced by crate archive member. Each
-addition must declare a licence expression made only of permissive identifiers.
+addition must declare a licence expression made only of permissive identifiers,
+unless the operator reviews its licence and names it with
+`--admit-licence-election NAME@VERSION`: a named addition outside the closure may
+then declare a flat disjunction with one wholly permissive alternative, which the
+named review elects and the refresh report records under `licence_elections`
+(the worked case is blake3 1.8.7, `CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH
+LLVM-exception`). Its NOTICES text still cannot change.
 
 The fourth is a **reviewed registry addition inside the Windows notice
 closure**. A package a Windows binary reaches changes what the payload must
@@ -1525,7 +1531,11 @@ def elected_permissive_alternative(expression: str | None) -> str | None:
     Only the plain `A OR B` shape is read, and every alternative must be
     well formed (`id` or `id AND id ...`): parentheses, WITH in any case, an
     operator in the wrong case or place, an empty alternative or a single
-    alternative return None, so they stay under the wholly-permissive rule."""
+    alternative return None, so they stay under the wholly-permissive rule.
+    The one WITH read is an alternative that is exactly `id WITH
+    LLVM-exception`, the exception the upgrade path already admits: it is well
+    formed but never elected, so another alternative must still be wholly
+    permissive."""
     if not expression or "(" in expression or ")" in expression:
         return None
     operators = {"OR", "AND", "WITH"}
@@ -1539,12 +1549,18 @@ def elected_permissive_alternative(expression: str | None) -> str | None:
     if len(alternatives) < 2:
         return None
     for alternative in alternatives:
+        if (len(alternative) == 3 and alternative[1] == "WITH"
+                and alternative[2] == "LLVM-exception"
+                and alternative[0].upper() not in operators):
+            continue
         if len(alternative) % 2 == 0 or not all(
             token.upper() not in operators if index % 2 == 0 else token == "AND"
             for index, token in enumerate(alternative)
         ):
             return None
     for alternative in alternatives:
+        if "WITH" in alternative:
+            continue
         if all(token in PERMISSIVE_LICENSE_IDS for token in alternative[::2]):
             return " ".join(alternative)
     return None
@@ -1559,8 +1575,9 @@ def require_permissive_additions(
 
     Every identifier in the expression must be permissive, with one scoped
     exception: a package named in `elect_permissive` (a reviewed
-    `--admit-closure-addition`) may declare a flat disjunction with one wholly
-    permissive alternative, which that named review elects. Unnamed packages,
+    `--admit-closure-addition` or `--admit-licence-election`) may declare a
+    flat disjunction with one wholly permissive alternative, which that named
+    review elects. Unnamed packages,
     parentheses and WITH keep the wholly-permissive rule."""
     by_id = {(p["name"], p["version"]): p for p in meta["packages"] if p.get("source")}
     found = {}
@@ -2338,6 +2355,7 @@ def refresh(
     notice_source_removals: frozenset[tuple[str, str, str]] = frozenset(),
     departures: frozenset[tuple[str, str]] = frozenset(),
     path_tree_admissions: frozenset[tuple[str, str]] = frozenset(),
+    licence_elections: frozenset[tuple[str, str]] = frozenset(),
 ) -> dict[str, Any]:
     old = load_index(repo)
     tree_moves = path_dependency_tree_moves(repo, old, path_tree_admissions)
@@ -2468,6 +2486,21 @@ def refresh(
     if not_added:
         raise RefreshError(
             f"package(s) named for admission {not_added} are not registry "
+            "additions in this lock; refusing a review that does not describe it"
+        )
+    if licence_elections & admissions:
+        raise RefreshError(
+            "a package named for closure addition already elects its licence; "
+            f"name {sorted(f'{n}@{v}' for n, v in licence_elections & admissions)} once"
+        )
+    not_elected = sorted(
+        f"{name}@{version}"
+        for name, version in licence_elections
+        if not any((p["name"], p["version"]) == (name, version) for p in added_external)
+    )
+    if not_elected:
+        raise RefreshError(
+            f"package(s) named for licence election {not_elected} are not registry "
             "additions in this lock; refusing a review that does not describe it"
         )
 
@@ -2658,8 +2691,19 @@ def refresh(
             added_metadata = require_permissive_additions(
                 vendored_package_metadata(vendor_root, added_external),
                 added_external,
-                elect_permissive=admissions,
+                elect_permissive=admissions | licence_elections,
             )
+            needless = sorted(
+                f"{name}@{version}"
+                for name, version in licence_elections
+                if licence_ids(added_metadata[(name, version)].get("license"))
+                <= PERMISSIVE_LICENSE_IDS
+            )
+            if needless:
+                raise RefreshError(
+                    f"package(s) named for licence election {needless} declare a wholly "
+                    "permissive licence; refusing a review that does not describe it"
+                )
             added_rows, added_members, added_texts = added_package_rows(
                 added_external,
                 added_metadata,
@@ -3017,7 +3061,8 @@ def refresh(
                 "elected": elected_permissive_alternative(row["license_expression"]),
             }
             for row in added_rows
-            if row["windows_notice_population"]
+            if (row["windows_notice_population"]
+                or (row["name"], row["version"]) in licence_elections)
             and not licence_ids(row["license_expression"]) <= PERMISSIVE_LICENSE_IDS
         ],
         "promoted_existing_packages": [row["identity"] for row in promoted_rows],
@@ -3113,6 +3158,18 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--admit-licence-election",
+        action="append",
+        default=[],
+        metavar="NAME@VERSION",
+        help=(
+            "a registry package this lock adds outside the Windows notice closure "
+            "whose licence is a flat disjunction with one wholly permissive "
+            "alternative, reviewed; that alternative is elected and reported. "
+            "Repeat once per package."
+        ),
+    )
+    parser.add_argument(
         "--admit-closure-promotion", action="append", default=[], metavar="NAME@VERSION",
         help="reviewed unchanged registry package entering the shipped-feature notice closure",
     )
@@ -3188,6 +3245,7 @@ def main(argv: list[str] | None = None) -> int:
             parse_notice_source_removals(args.admit_removed_notice_source),
             parse_admissions(args.admit_closure_departure),
             parse_admissions(args.admit_path_dependency_tree),
+            parse_admissions(args.admit_licence_election),
         )
     except RefreshError as error:
         print(f"refresh refused: {error}", file=sys.stderr)
