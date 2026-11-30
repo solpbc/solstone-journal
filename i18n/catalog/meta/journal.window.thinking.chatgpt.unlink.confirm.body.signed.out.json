@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation body when unlinking ChatGPT while already signed out.",
+  "context": "Journal window. Confirmation body when unlinking ChatGPT while already signed out.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5e1777ae653bb340ab0c250210d9558e0ba6b253eb4c7eb7034c371f6fb16e06",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

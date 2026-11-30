@@ -1997,5 +1997,41 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(p.calls.length === afterPick, `nothing more is read (${p.calls.slice(afterPick).map((c) => c.url).join(' ')})`);
   });
 
+  await test('confidential turn-off fallback distinguishes custom local endpoint from bundled local model', async () => {
+    const epConf = clone(env.answers('confidential').get('/app/thinking/api/providers'));
+    epConf.confidential_fallback = { prior_provider: 'local', prior_local_endpoint_set: true, local_speech_available: true };
+    const p = await boot(env, '/app/thinking/#confidential-setup', { phase: 'confidential', overrides: { 'GET /app/thinking/api/providers': epConf } });
+    await pressFrom(p, 'confidentialDisable', 200);
+    assert.ok(!p.byId('confidentialDisableConfirm').hidden, 'disable confirm opens');
+    assert.strictEqual(
+      p.byId('confidentialDisableConfirmBody').textContent,
+      p.context.window.JournalI18n.render('journal.window.thinking.confidential.off.body.endpoint.local.speech'),
+      'custom endpoint fallback body renders',
+    );
+    assert.strictEqual(
+      p.byId('confidentialDisableConfirmBtn').textContent,
+      p.context.window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.endpoint'),
+      'custom endpoint fallback action renders',
+    );
+  });
+
+  await test('chatgpt unlink confirm scopes body by active lane and sign-in state', async () => {
+    const inactiveProviders = clone(localProviders);
+    const signedInStatus = { signed_in: true, connected: true, account_email: 'owner@example.com', plan: 'plus', models: [{ id: 'gpt-5', label: 'GPT-5' }] };
+    const p = await boot(env, '/app/thinking/#byo-setup', { phase: 'bundled_local', overrides: {
+      'GET /app/thinking/api/providers': inactiveProviders,
+      'GET /app/thinking/api/chatgpt/status': signedInStatus,
+      'GET /app/thinking/api/chatgpt/models': { models: signedInStatus.models },
+    } });
+    await pressFrom(p, 'chatgptCardManage', 200);
+    await pressFrom(p, 'chatgptPanelStartOver', 200);
+    assert.ok(!p.byId('chatgptPanelUnlinkConfirm').hidden, 'panel unlink confirm opens');
+    assert.strictEqual(
+      p.byId('chatgptPanelUnlinkBody').textContent,
+      p.context.window.JournalI18n.render('journal.window.thinking.chatgpt.unlink.confirm.body.inactive'),
+      'inactive chatgpt unlink omits pause-thinking wording',
+    );
+  });
+
   return cases;
 };

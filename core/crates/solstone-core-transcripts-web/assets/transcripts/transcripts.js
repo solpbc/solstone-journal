@@ -4613,14 +4613,18 @@
               ['person_name', personName]
             ])
           : window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.title.uncounted', [['person_name', personName]]);
-        body = totalCount > 0
-          ? window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.body.counted', [
-              ['lines_count', String(totalCount)],
-              ['recordings_quantity', window.JournalI18n.cardinalQuantity(Math.max(1, recordingCount))],
-              ['recordings_count', String(Math.max(1, recordingCount))],
+        body = totalCount === 1
+          ? window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.body.one.line', [
               ['person_name', personName]
             ])
-          : window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.body.uncounted', [['person_name', personName]]);
+          : totalCount > 1
+            ? window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.body.counted', [
+                ['lines_count', String(totalCount)],
+                ['recordings_quantity', window.JournalI18n.cardinalQuantity(Math.max(1, recordingCount))],
+                ['recordings_count', String(Math.max(1, recordingCount))],
+                ['person_name', personName]
+              ])
+            : window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.body.uncounted', [['person_name', personName]]);
         confirmLabel = totalCount > 0
           ? window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.action.counted', [
               ['quantity', window.JournalI18n.cardinalQuantity(totalCount)],

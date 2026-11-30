@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button when turning off confidential processing and returning to a custom local endpoint.",
+  "context": "Journal window. Confirm button when turning off confidential processing and returning to a custom local endpoint.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71cb70ed0dfdd2a30ad1b6d25394fa44cf1619c2a5d63986c09e02e3d5bedb41",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

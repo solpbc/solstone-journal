@@ -4787,7 +4787,7 @@ journal.window.settings.logs.file.count = { $quantity ->
 
 journal.window.settings.logs.fold.body = diagnostic logs, facet activity logs, settings history, token usage logs, and thinking cache.
 
-journal.window.settings.logs.fold.summary = what gets erased by older logs
+journal.window.settings.logs.fold.summary = what's erased with older logs
 
 journal.window.settings.logs.preview.file.and.directory.count = { $quantity ->
       [one] { $files } operational-log file and { $directory_quantity ->
@@ -14324,6 +14324,10 @@ journal.window.thinking.chatgpt.unlink.confirm.action = unlink account
 
 journal.window.thinking.chatgpt.unlink.confirm.body = pauses thinking and unlinks your ChatGPT account right away, even if you close the next sign-in tab. use "sign out" instead to keep the link ready to sign back in.
 
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = unlinks your ChatGPT account right away, even if you close the next sign-in tab. use "sign out" instead to keep the link ready to sign back in.
+
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = unlinks your ChatGPT account right away, even if you close the next sign-in tab.
+
 journal.window.thinking.chatgpt.unlink.confirm.cancel = keep linked
 
 journal.window.thinking.chatgpt.unlink.confirm.title = unlink this ChatGPT account?
@@ -14344,6 +14348,10 @@ journal.window.thinking.confidential.off.body.chatgpt.local.speech = new thinkin
 
 journal.window.thinking.confidential.off.body.chatgpt.pause.speech = new thinking returns to your ChatGPT account, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
+journal.window.thinking.confidential.off.body.endpoint.local.speech = new thinking returns to your custom endpoint, and audio transcription runs locally on this computer. past entries and notes stay intact.
+
+journal.window.thinking.confidential.off.body.endpoint.pause.speech = new thinking returns to your custom endpoint, and audio transcription pauses on this computer. past entries and notes stay intact.
+
 journal.window.thinking.confidential.off.body.key.local.speech = new thinking returns to your { $provider } key, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.key.pause.speech = new thinking returns to your { $provider } key, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
@@ -14356,6 +14364,8 @@ journal.window.thinking.confidential.off.body.pause.local.speech = new thinking 
 
 journal.window.thinking.confidential.off.body.pause.pause.speech = new thinking pauses until you choose a model or turn confidential processing back on, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
+journal.window.thinking.confidential.off.confirm.action.endpoint = turn off and use custom endpoint
+
 journal.window.thinking.confidential.off.confirm.action.local = turn off and use local model
 
 journal.window.thinking.confidential.off.confirm.action.pause = turn off and pause thinking
@@ -14367,6 +14377,8 @@ journal.window.thinking.confidential.off.confirm.keep = keep it on
 journal.window.thinking.confidential.off.confirm.title = turn off confidential processing?
 
 journal.window.thinking.confidential.off.receipt.chatgpt = confidential processing is off. new thinking uses your ChatGPT account.
+
+journal.window.thinking.confidential.off.receipt.endpoint = confidential processing is off. new thinking uses your custom endpoint.
 
 journal.window.thinking.confidential.off.receipt.key = confidential processing is off. new thinking uses your { $provider } key.
 
@@ -16081,6 +16093,8 @@ journal.window.transcripts.speaker.voice.only.body.counted =
         [one] this can't be undone. it labels { $lines_count } unnamed lines as "{ $person_name }" and saves this voice for future recordings.
        *[other] this can't be undone. it labels { $lines_count } unnamed lines across { $recordings_count } recordings as "{ $person_name }" and saves this voice for future recordings.
     }
+
+journal.window.transcripts.speaker.voice.only.body.one.line = this can't be undone. it labels 1 unnamed line as "{ $person_name }" and saves this voice for future recordings.
 
 journal.window.transcripts.speaker.voice.only.body.uncounted = this can't be undone. it labels unnamed lines matching this voice as "{ $person_name }" and saves this voice for future recordings.
 
@@ -25655,7 +25669,7 @@ journal.window.sources.email.steady.fact.last.added = last added
 
 journal.window.sources.email.steady.fact.last.checked = last checked
 
-journal.window.sources.email.steady.boundary1 = deleting an email in Gmail that's already in your journal removes it on the next sync without using journal trash. restore it in Gmail while Gmail still has it to bring it back.
+journal.window.sources.email.steady.boundary1 = deleting an email in Gmail that's already in your journal removes it as your mailbox syncs without using journal trash. restore it in Gmail while Gmail still has it to bring it back.
 
 journal.window.sources.email.steady.boundary2 = messages you delete inside your journal go to journal trash and do not come back on a later sync.
 
@@ -25801,7 +25815,7 @@ journal.window.sources.email.error.imap.unreachable = couldn't reach your mail s
 
 journal.window.sources.email.error.invalid.input = check what you entered and try again.
 
-journal.window.sources.email.imap.steady.boundary1 = deleting an email on your mail server that's already in your journal removes it on the next sync without using journal trash. restore it there while your server still has it to bring it back.
+journal.window.sources.email.imap.steady.boundary1 = deleting an email on your mail server that's already in your journal removes it as your mailbox syncs without using journal trash. restore it there while your server still has it to bring it back.
 
 journal.window.sources.email.imap.steady.check.started = checking your mailbox for new messages.
 

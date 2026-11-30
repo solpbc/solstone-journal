@@ -4798,6 +4798,18 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       };
     }
     if (provider === 'local') {
+      if (fallback.prior_local_endpoint_set) {
+        return {
+          provider,
+          body: window.JournalI18n.render(
+            localSpeech
+              ? 'journal.window.thinking.confidential.off.body.endpoint.local.speech'
+              : 'journal.window.thinking.confidential.off.body.endpoint.pause.speech',
+          ),
+          confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.endpoint'),
+          receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.endpoint'),
+        };
+      }
       return {
         provider,
         body: window.JournalI18n.render(
@@ -4819,6 +4831,19 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.pause'),
       receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.pause'),
     };
+  }
+
+  function chatgptUnlinkBody() {
+    const signedIn = Boolean(state.chatgpt.status?.signed_in);
+    if (!signedIn) {
+      return window.JournalI18n.render('journal.window.thinking.chatgpt.unlink.confirm.body.signed.out');
+    }
+    const isActive = activeBrain().kind === 'byo' && activeBrain().provider === 'chatgpt';
+    return window.JournalI18n.render(
+      isActive
+        ? 'journal.window.thinking.chatgpt.unlink.confirm.body'
+        : 'journal.window.thinking.chatgpt.unlink.confirm.body.inactive',
+    );
   }
 
   function hideAllThinkingConfirms() {
@@ -6041,6 +6066,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     $('chatgptCardStartOver')?.addEventListener('click', () => {
       if (isDisabledControl('chatgptCardStartOver')) return;
       if ($('chatgptCardUnlinkConfirm')) {
+        setText('chatgptCardUnlinkBody', chatgptUnlinkBody());
         setHidden('chatgptCardUnlinkConfirm', false);
         $('chatgptCardUnlinkCancelBtn')?.focus?.();
         return;
@@ -6093,6 +6119,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     $('chatgptPanelStartOver')?.addEventListener('click', () => {
       if (isDisabledControl('chatgptPanelStartOver')) return;
       if ($('chatgptPanelUnlinkConfirm')) {
+        setText('chatgptPanelUnlinkBody', chatgptUnlinkBody());
         setHidden('chatgptPanelUnlinkConfirm', false);
         $('chatgptPanelUnlinkCancelBtn')?.focus?.();
         return;

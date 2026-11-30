@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation body for voice-only naming when exactly 1 unnamed line matches.",
+  "context": "Journal window. Confirmation body for voice-only naming when exactly 1 unnamed line matches.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "person_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "abc1be23ceb55433ec572b347b8c470cb67370a6bdf5a3e0e0a934fb36e90fa0",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

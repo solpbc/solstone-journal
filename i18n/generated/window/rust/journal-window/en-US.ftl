@@ -17602,7 +17602,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e66696c652e636f756e74 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e666f6c642e626f6479 = diagnostic logs, facet activity logs, settings history, token usage logs, and thinking cache.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e666f6c642e73756d6d617279 = what gets erased by older logs
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e666f6c642e73756d6d617279 = what's erased with older logs
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e6e6f2e64656c6574696f6e73 = no deletions
 
@@ -22011,7 +22011,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
    *[other] this moves { $count } email messages from the { $date } sync into your journal's trash. nothing on your mail server changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = deleting an email on your mail server that's already in your journal removes it on the next sync without using journal trash. restore it there while your server still has it to bring it back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = deleting an email on your mail server that's already in your journal removes it as your mailbox syncs without using journal trash. restore it there while your server still has it to bring it back.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = checking your mailbox for new messages.
 
@@ -22176,7 +22176,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e626f756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e626f756e646172792e666f6c642e73756d6d617279 = what happens to replies and attachments
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e626f756e6461727931 = deleting an email in Gmail that's already in your journal removes it on the next sync without using journal trash. restore it in Gmail while Gmail still has it to bring it back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e626f756e6461727931 = deleting an email in Gmail that's already in your journal removes it as your mailbox syncs without using journal trash. restore it in Gmail while Gmail still has it to bring it back.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e626f756e6461727932 = messages you delete inside your journal go to journal trash and do not come back on a later sync.
 
@@ -25170,6 +25170,10 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e6
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e626f6479 = pauses thinking and unlinks your ChatGPT account right away, even if you close the next sign-in tab. use "sign out" instead to keep the link ready to sign back in.
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e626f64792e696e616374697665 = unlinks your ChatGPT account right away, even if you close the next sign-in tab. use "sign out" instead to keep the link ready to sign back in.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e626f64792e7369676e65642e6f7574 = unlinks your ChatGPT account right away, even if you close the next sign-in tab.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e63616e63656c = keep linked
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e7469746c65 = unlink this ChatGPT account?
@@ -25190,6 +25194,10 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e636861746770742e70617573652e737065656368 = new thinking returns to your ChatGPT account, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e6c6f63616c2e737065656368 = new thinking returns to your custom endpoint, and audio transcription runs locally on this computer. past entries and notes stay intact.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e70617573652e737065656368 = new thinking returns to your custom endpoint, and audio transcription pauses on this computer. past entries and notes stay intact.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e6b65792e6c6f63616c2e737065656368 = new thinking returns to your { $provider } key, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e6b65792e70617573652e737065656368 = new thinking returns to your { $provider } key, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
@@ -25202,6 +25210,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e70617573652e70617573652e737065656368 = new thinking pauses until you choose a model or turn confidential processing back on, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e636f6e6669726d2e616374696f6e2e656e64706f696e74 = turn off and use custom endpoint
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e636f6e6669726d2e616374696f6e2e6c6f63616c = turn off and use local model
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e636f6e6669726d2e616374696f6e2e7061757365 = turn off and pause thinking
@@ -25213,6 +25223,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e636f6e6669726d2e7469746c65 = turn off confidential processing?
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e63686174677074 = confidential processing is off. new thinking uses your ChatGPT account.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e656e64706f696e74 = confidential processing is off. new thinking uses your custom endpoint.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e6b6579 = confidential processing is off. new thinking uses your { $provider } key.
 
@@ -27767,6 +27779,8 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737065616b65722e766f69636
     [one] this can't be undone. it labels { $lines_count } unnamed lines as "{ $person_name }" and saves this voice for future recordings.
    *[other] this can't be undone. it labels { $lines_count } unnamed lines across { $recordings_count } recordings as "{ $person_name }" and saves this voice for future recordings.
 }
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737065616b65722e766f6963652e6f6e6c792e626f64792e6f6e652e6c696e65 = this can't be undone. it labels 1 unnamed line as "{ $person_name }" and saves this voice for future recordings.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737065616b65722e766f6963652e6f6e6c792e626f64792e756e636f756e746564 = this can't be undone. it labels unnamed lines matching this voice as "{ $person_name }" and saves this voice for future recordings.
 

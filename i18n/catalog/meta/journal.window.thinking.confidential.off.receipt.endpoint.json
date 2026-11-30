@@ -1,0 +1,16 @@
+{
+  "description": "Receipt banner after turning off confidential processing when returning to a custom local endpoint.",
+  "context": "Journal window. Receipt banner after turning off confidential processing when returning to a custom local endpoint.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dfd7d390080aa17f56ab20c8a325f5ffb7c3b80b0c4d577c7c139cba796f399a",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

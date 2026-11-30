@@ -1,0 +1,16 @@
+{
+  "description": "Confidential processing turn-off confirmation body when prior active lane is a custom local endpoint and local speech is available.",
+  "context": "Journal window. Confidential processing turn-off confirmation body when prior active lane is a custom local endpoint and local speech is available.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "daaeefa1baf31937008bb1471261adcfa949015f032afcc2c8946a0a736e5e5f",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

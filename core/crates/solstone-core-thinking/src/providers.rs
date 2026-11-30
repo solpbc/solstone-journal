@@ -1943,7 +1943,9 @@ fn confidential_fallback_preview(config: &Map<String, Value>, os: &str, arch: &s
     let prior_local_endpoint_set = confidential
         .and_then(|c| c.get("prior_local_endpoint"))
         .and_then(Value::as_object)
-        .is_some();
+        .and_then(|ep| ep.get("endpoint_url"))
+        .and_then(Value::as_str)
+        .is_some_and(|s| !s.trim().is_empty());
     let local_speech_available = stt_host_policy(os, arch).runtime_kind.is_some();
     json!({
         "prior_provider": prior_provider,

@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation body when unlinking ChatGPT while signed in and another thinking provider is active.",
+  "context": "Journal window. Confirmation body when unlinking ChatGPT while signed in and another thinking provider is active.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8594211a0229a0b44aa4e06e52ca396d0ea88d48fb32f98153f3b5fa4a3fae08",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
