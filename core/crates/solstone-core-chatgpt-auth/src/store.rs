@@ -9,9 +9,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use solstone_core_journal_io::{
-    AtomicWriteError, FileLock, JsonWriteOptions, LockError, LockOptions, hold_lock, write_json,
-};
+use solstone_core_journal_io::{AtomicWriteError, FileLock, LockError, LockOptions, hold_lock};
 
 pub const CREDENTIAL_FILE: &str = "config/chatgpt-sign-in.json";
 pub const DIRECT_USE_SCOPE: &str = "chatgpt.tokens.use.direct";
@@ -198,11 +196,10 @@ pub enum LoadResult {
 }
 
 pub fn load_credential_file(journal: &Path) -> LoadResult {
-    let path = credential_path(journal);
-    let bytes = match fs::read(&path) {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return LoadResult::Absent,
-        Err(_) => return LoadResult::Unreadable,
+    let bytes = match solstone_core_sign_in_custody::load(journal, CREDENTIAL_FILE) {
+        Ok(solstone_core_sign_in_custody::Loaded::Present(bytes)) => bytes,
+        Ok(solstone_core_sign_in_custody::Loaded::Absent) => return LoadResult::Absent,
+        Ok(_) | Err(_) => return LoadResult::Unreadable,
     };
     let Ok(doc) = serde_json::from_slice::<ChatGptSignInDoc>(&bytes) else {
         return LoadResult::Unreadable;
@@ -213,20 +210,19 @@ pub fn load_credential_file(journal: &Path) -> LoadResult {
     LoadResult::Present(doc)
 }
 
+/// Persist the sign-in through the sign-in store (sealed under the journal's
+/// key; a `0600` file as before on a host with no key store).
 pub fn save_credential_file(
     journal: &Path,
     doc: &ChatGptSignInDoc,
 ) -> Result<(), AtomicWriteError> {
     let path = credential_path(journal);
-    write_json(
-        &path,
-        doc,
-        JsonWriteOptions {
-            mode: Some(0o600),
-            indent: Some(2),
-            sort_keys: true,
-        },
-    )
+    let bytes = serde_json::to_vec_pretty(doc).map_err(|err| AtomicWriteError::Io {
+        path: path.clone(),
+        source: std::io::Error::other(err),
+    })?;
+    solstone_core_sign_in_custody::store(journal, CREDENTIAL_FILE, &bytes)
+        .map_err(|source| AtomicWriteError::Io { path, source })
 }
 
 pub fn rotate_unreadable_credential_file(

@@ -122,3 +122,23 @@ fn probe(guard: &dyn KeyGuard) -> bool {
         }
     }
 }
+
+/// Test builds only: "wraps" by storing the key as is. Never in a release.
+#[cfg(feature = "test-software-guard")]
+pub(crate) struct SoftwareTestGuard;
+
+#[cfg(feature = "test-software-guard")]
+impl KeyGuard for SoftwareTestGuard {
+    fn mechanism(&self) -> &'static str {
+        "test-software"
+    }
+    fn tier(&self) -> Tier {
+        Tier::Hardware
+    }
+    fn wrap(&self, _label: &str, key: &[u8; 32]) -> Result<Vec<u8>, GuardError> {
+        Ok(key.to_vec())
+    }
+    fn unwrap(&self, _label: &str, blob: &[u8]) -> Result<[u8; 32], GuardError> {
+        key_from_slice(blob)
+    }
+}

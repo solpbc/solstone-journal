@@ -149,11 +149,28 @@ fn host() -> std::sync::Arc<Host> {
     let source = *HOST_SOURCE.lock().unwrap_or_else(|e| e.into_inner());
     let guards = match source {
         Some(source) => source(),
-        None => guard::probe_host(),
+        None => default_guards(),
     };
     let host = std::sync::Arc::new(Host { guards });
     *slot = Some(host.clone());
     host
+}
+
+#[cfg(not(feature = "test-software-guard"))]
+fn default_guards() -> Vec<Box<dyn KeyGuard>> {
+    guard::probe_host()
+}
+
+#[cfg(feature = "test-software-guard")]
+fn default_guards() -> Vec<Box<dyn KeyGuard>> {
+    vec![Box::new(guard::SoftwareTestGuard)]
+}
+
+/// Probe this host's real mechanisms, whatever the build (host checks).
+#[doc(hidden)]
+#[must_use]
+pub fn probe_host_mechanisms() -> Vec<(Tier, &'static str)> {
+    guard::probe_host().iter().map(|g| (g.tier(), g.mechanism())).collect()
 }
 
 /// Replace host probing (tests and harnesses). Clears cached keys.

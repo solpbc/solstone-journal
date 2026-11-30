@@ -14,10 +14,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use solstone_core_journal_io::{
-    AtomicWriteError, AtomicWriteOptions, FileLock, JsonWriteOptions, LockError, LockOptions,
-    atomic_replace, hold_lock, write_json,
-};
+use solstone_core_journal_io::{AtomicWriteError, FileLock, LockError, LockOptions, hold_lock};
+use solstone_core_sign_in_custody::Loaded;
 
 use crate::atproto::{DpopKeyPair, DpopRequestError, send_with_dpop_nonce_retry};
 use crate::registration::RegistrationMode;
@@ -379,13 +377,24 @@ pub fn acquire_credential_lock(
     hold_lock(&path, effective_lock_options(timeout))
 }
 
-/// Load and validate `config/<service>-sign-in.json`.
+fn credential_rel(service: &ServiceId) -> String {
+    format!("config/{}-sign-in.json", service.as_str())
+}
+
+fn renewal_rel(service: &ServiceId) -> String {
+    format!("config/{}-sign-in.json.renewal", service.as_str())
+}
+
+/// Load and validate `config/<service>-sign-in.json` through the sign-in store.
+///
+/// A sealed file whose key will not open here, or a key store that is not
+/// reachable right now, reads as [`LoadResult::Unreadable`];
+/// [`solstone_core_sign_in_custody::load`] tells the two apart.
 pub fn load_credential_file(journal: &Path, service: &ServiceId) -> LoadResult {
-    let path = credential_path(journal, service);
-    let bytes = match fs::read(&path) {
-        Ok(bytes) => bytes,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return LoadResult::Absent,
-        Err(_) => return LoadResult::Unreadable,
+    let bytes = match solstone_core_sign_in_custody::load(journal, &credential_rel(service)) {
+        Ok(Loaded::Present(bytes)) => bytes,
+        Ok(Loaded::Absent) => return LoadResult::Absent,
+        Ok(Loaded::Unopenable | Loaded::Unavailable) | Err(_) => return LoadResult::Unreadable,
     };
     let Ok(doc) = serde_json::from_slice::<OAuthCredentialDoc>(&bytes) else {
         return LoadResult::Unreadable;
@@ -396,22 +405,20 @@ pub fn load_credential_file(journal: &Path, service: &ServiceId) -> LoadResult {
     LoadResult::Present(doc)
 }
 
-/// Atomically persist `config/<service>-sign-in.json` with mode `0o600`.
+/// Persist `config/<service>-sign-in.json` through the sign-in store: sealed
+/// under the journal's key, or as the host's memory-only tier allows.
 pub fn save_credential_file(
     journal: &Path,
     service: &ServiceId,
     doc: &OAuthCredentialDoc,
 ) -> Result<(), AtomicWriteError> {
     let path = credential_path(journal, service);
-    write_json(
-        &path,
-        doc,
-        JsonWriteOptions {
-            mode: Some(0o600),
-            indent: Some(2),
-            sort_keys: true,
-        },
-    )
+    let bytes = serde_json::to_vec_pretty(doc).map_err(|err| AtomicWriteError::Io {
+        path: path.clone(),
+        source: std::io::Error::other(err),
+    })?;
+    solstone_core_sign_in_custody::store(journal, &credential_rel(service), &bytes)
+        .map_err(|source| AtomicWriteError::Io { path, source })
 }
 
 /// Move aside an unreadable credential file to `config/<service>-sign-in.json.unreadable-<ts>`.
@@ -442,17 +449,17 @@ pub fn rotate_unreadable_credential_file(
 }
 
 fn write_renewal_sidecar(journal: &Path, service: &ServiceId, held: &HeldRenewal) {
-    let path = renewal_sidecar_path(journal, service);
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
     if let Ok(bytes) = serde_json::to_vec(held) {
-        let _ = atomic_replace(&path, &bytes, AtomicWriteOptions { mode: Some(0o600) });
+        let _ = solstone_core_sign_in_custody::store(journal, &renewal_rel(service), &bytes);
     }
 }
 
 fn clear_renewal_sidecar(journal: &Path, service: &ServiceId) {
-    let _ = fs::remove_file(renewal_sidecar_path(journal, service));
+    let _ = solstone_core_sign_in_custody::remove(journal, &renewal_rel(service));
+}
+
+fn renewal_sidecar_held(journal: &Path, service: &ServiceId) -> bool {
+    solstone_core_sign_in_custody::exists(journal, &renewal_rel(service))
 }
 
 /// Reconcile a crash-left renewal sidecar while holding the credential `flock`.
@@ -465,11 +472,12 @@ fn apply_held_renewal_locked(
     service: &ServiceId,
     doc: &mut OAuthCredentialDoc,
 ) -> Result<bool, CredentialError> {
-    let path = renewal_sidecar_path(journal, service);
-    let bytes = match fs::read(&path) {
-        Ok(bytes) => bytes,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(false),
-        Err(_) => {
+    let bytes = match solstone_core_sign_in_custody::load(journal, &renewal_rel(service)) {
+        Ok(Loaded::Present(bytes)) => bytes,
+        Ok(Loaded::Absent) => return Ok(false),
+        // The key store is down: keep the held renewal for a later pass.
+        Ok(Loaded::Unavailable) => return Ok(false),
+        Ok(Loaded::Unopenable) | Err(_) => {
             clear_renewal_sidecar(journal, service);
             return Ok(false);
         }
@@ -655,7 +663,7 @@ impl OAuthCredentialManager {
         let now = now_unix_secs();
 
         // 1. Lock-free fast path (only when no renewal sidecar is waiting to be promoted).
-        if !renewal_sidecar_path(&self.journal, &self.service).exists() {
+        if !renewal_sidecar_held(&self.journal, &self.service) {
             match load_credential_file(&self.journal, &self.service) {
                 LoadResult::Present(doc) => {
                     if let Some(tokens) = &doc.tokens {
