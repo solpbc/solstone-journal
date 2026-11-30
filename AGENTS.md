@@ -173,7 +173,7 @@ Use `cargo test --manifest-path core/Cargo.toml -p <package> --no-default-featur
   a visibility boundary the compiler enforces to a scan, and do not pin the text
   of the Makefile or CI configuration in a test.
 - Do not write tests that enforce design choices such as copy, casing, punctuation or color.
-- Iterate with the narrowest command, such as `cargo test --manifest-path core/Cargo.toml -p <package> --lib` or the affected `--test <harness> <test>`. A default-feature `--lib`/`--bins` selection contains only routine same-crate evidence; an explicit `--test` harness keeps its declared validation scope. For a crate's `full-tests` evidence, run `make check-rust-registry-package CI_PACKAGE=<package> CI_FEATURES=<features> CI_RUNTIME=<runtime>` with the features and runtime its package suite in `core/ci/suites.toml` names; `make check-rust-clippy-full` lints the same feature sets. `make ci` is the routine gate: a formatting check, topology validation, library/binary Clippy, and library/binary unit harnesses. It does not link or execute integration-test binaries, so run affected harnesses directly.
+- Iterate with the narrowest command, such as `cargo test --manifest-path core/Cargo.toml -p <package> --lib` or the affected `--test <harness> <test>`. Run a filtered selection through `scripts/cargo-test-floor.sh` with the same arguments: Cargo exits 0 when a filter matches nothing (a module behind `full-tests`, or an `--exact` filter missing its module path), and the wrapper fails that run instead. A default-feature `--lib`/`--bins` selection contains only routine same-crate evidence; an explicit `--test` harness keeps its declared validation scope. For a crate's `full-tests` evidence, run `make check-rust-registry-package CI_PACKAGE=<package> CI_FEATURES=<features> CI_RUNTIME=<runtime>` with the features and runtime its package suite in `core/ci/suites.toml` names; `make check-rust-clippy-full` lints the same feature sets. `make ci` is the routine gate: a formatting check, topology validation, library/binary Clippy, and library/binary unit harnesses. It does not link or execute integration-test binaries, so run affected harnesses directly.
 - [`make ci-full`](Makefile) runs once on the exact release tree, not on each
   landing. It is host-conditional and reports unsupported platform legs as
   skipped, so a change to code only one platform compiles runs that platform's
@@ -441,6 +441,7 @@ The rules above govern *where* code lives. The rules below govern *how* code beh
 
   (`//` for JavaScript.) Markdown, text, and prompt files don't need it.
 - **Fail loudly, not silently.** Raise specific errors with clear messages; log through `log`, not ad hoc printing — see `docs/LOGGING.md` for the output-vs-diagnostic test, level definitions, and why a binary needs its own logger installed before a `log::` call does anything. Validate inputs at module boundaries. A silent swallow in production costs days of forensics — an error at the boundary is free.
+- **A release binary never reads its build checkout.** `env!("CARGO_MANIFEST_DIR")` is the path the binary was built in, which on a build host can be a shared temporary directory another account can write to. Outside tests and build tools, gate a runtime use behind `#[cfg(any(debug_assertions, test))]` and resolve shipped files from the installed location only.
 - **Trust internal code.** Don't add defensive validation for things internal callers can't violate. Validate at system boundaries (user input, external APIs, imported files) — not between modules you control.
 - **Declare the fix for work the journal sets aside.** A step that keeps failing is held in `health/work-retry` and comes back only when its input changes, the owner asks, or a release declares that reason fixed. A change that fixes such a failure adds a `DeclaredFix` for its reason code to `work_retry::DECLARED_FIXES` in the same change. Without one, the work it fixed stays set aside on every journal.
 - **Keep `make ci` unit-only.** A new routine test checks code correctness or a contract (a wire format, a schema, a function's documented output). A test that starts a process, opens a socket, reads host state or waits on the wall clock goes behind its crate's `full-tests` feature, which `make ci-full` runs. The CI topology check refuses a direct process spawn or socket constructor in routine test code, but it cannot see one behind a helper, so the rule is yours to keep. Keep each routine test well under a second: use the smallest input that proves the property, build an expensive fixture once per process, and put a test that stages a real release artifact behind `full-tests`. Unit tests run in parallel threads of one process, so a test that uses process-wide state (a global logger, a static hook, an environment variable) keys it by something it owns or holds a lock every such test takes. Put a test that walks the whole repository in `make ci-full`, and prefer a visibility boundary the compiler enforces to a scan. Do not write a test that pins Makefile or CI text, or one that enforces copy, casing, punctuation, color or other design choices. Mechanics: §5 Rust test topology and `docs/testing.md`.
@@ -488,10 +489,11 @@ Keep punctuation and word order in the catalog. A render call
 supplies the whole sentence without joining rendered messages, appending
 literal fragments, or filling tokens afterward.
 
-Give new messages stable IDs and sidecars in `i18n/catalog/meta/`. Register them with
-`cargo run --locked --manifest-path tools/i18n/Cargo.toml -- history i18n/catalog`.
-Follow the [catalog compiler guide](tools/i18n/README.md) to refresh source
-revisions. When you edit English prose, run `lock` without `--acknowledge` for any draft locale so existing draft translations stay marked stale until updated; production targets exclude draft locales and keep passing. Run
+Give new messages stable IDs and sidecars in `i18n/catalog/meta/`. Follow the
+[catalog compiler guide's steps for adding or editing a message](tools/i18n/README.md#adding-or-editing-a-message)
+in order: `lock`, copy the source hash into the sidecar, then `history` for a
+new message (`cargo run --locked --manifest-path tools/i18n/Cargo.toml -- <command> i18n/catalog`).
+When you edit English prose, run `lock` without `--acknowledge` for any draft locale so existing draft translations stay marked stale until updated; production targets exclude draft locales and keep passing. Run
 `make journal-window-catalog` and commit the generated resources.
 
 Use the window catalog for stored backup diagnostics and for notices about backup, agent access, device access and updates. Render the English text when writing a backup record or broadcasting a notice on Callosum. Keep the English detail in saved agent service and activity records for older readers. On the OAuth authorization page, render consent and status messages in the language of the request.
@@ -512,7 +514,8 @@ Keep stored JSON, JSONL and Markdown in source English for older readers, search
 
 Put command-line help, progress and human-readable errors in
 `i18n/cli/source/en-US.ftl`. Use the existing window message when the command
-shows the same copy. Keep machine output stable, including JSON keys, codes
+shows the same copy. When you rename an owner-visible noun, change it in both
+`i18n/catalog/source/en-US.ftl` and `i18n/cli/source/en-US.ftl` in the same commit. Keep machine output stable, including JSON keys, codes
 and values. Run `make journal-cli-catalog` after changing the CLI catalog.
 It also updates the messages the Unix launcher prints when it cannot start the native command.
 

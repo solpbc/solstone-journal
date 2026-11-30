@@ -34,6 +34,19 @@ For a new catalog, bootstrap history explicitly with `history: false` in `catalo
 
 After changing source prose, run `lock <catalog>`. Copy each changed message's compiler-produced `source` hash from `source-lock.json` into its sidecar `source_revision`; do not hash FTL text yourself. Review and update each **released** translation, then run `lock <catalog> --acknowledge <locale>` for that released locale. **Do not run `--acknowledge` for any draft locale (such as `es-419`, `de`, `it` or `te`) after editing English prose:** leaving its prior acknowledgment untouched is how `source-lock.json` marks the edited message's draft stale until a translator updates it. Production builds exclude draft locales and stay green while drafts are stale.
 
+### adding or editing a message
+
+Run these in order. Each step reads the previous step's output.
+
+1. Edit `source/<source_locale>.ftl`. A message ID is dotted, starts with the catalog's namespace, and each part is a lowercase letter followed by lowercase letters or digits: no `_` or `-` (`invalid-id-syntax`).
+2. For a new message, add `meta/<id>.json`. Set `source_revision` to 64 zeros for now: an empty or non-hex value fails every command that reads the sidecar with `hash-syntax`.
+3. Run `lock <catalog>` (without `--acknowledge` for a draft locale; see above).
+4. Copy the message's `source` hash from `source-lock.json` into the sidecar's `source_revision`. Until it matches, builds fail with `source-revision-mismatch`.
+5. For a new message, run `history <catalog>` to register its identity. An edit to existing prose skips this step.
+6. Regenerate the consuming repository's target resources and commit them with the catalog.
+
+The compiler finds its vendored Fluent runtime through the source path it was built from. Build it on the host where you run it: a binary copied from another host fails the `esm` and `classic` targets with `io-error`.
+
 When landing or updating a draft slice, pass `--ids-file <path>` (or repeatable `--id <id>`) to `lock <catalog> --acknowledge <locale>` so only the messages you translated are acknowledged and unrelated stale entries remain stale. Use `status <catalog> --locale <tag> [--ids-file <path>] [--json]` to inspect fresh, stale, missing and restricted cells. Development target builds accept `--fallback-stale` (refused on `--channel production`) to substitute English for stale draft cells without clearing their staleness in `source-lock.json`. [`land_drafts.py`](land_drafts.py) wraps manifest verification, sharded writes, scoped acknowledgment and git push retries for concurrent draft updates; test it with `I18N_COMPILER=tools/i18n/target/debug/i18n-catalog python3 -m unittest discover -s tools/i18n -p "test_land_drafts.py"`. Withdraw obsolete content approvals; a supplied approval binds its exact locale, source revision and translation revision. Payment, legal, statutory and consent entries reject `auto_merge: true`.
 
 `emit <catalog> --channel <channel> --out <file>` writes deterministic validated IR. `pseudo <catalog> --out <absent-directory>` creates en-XA/ar-XB authoring catalogs and reports their coverage denominator. These catalogs go through the compiler before any runtime reader.
