@@ -241,6 +241,26 @@ pub(crate) fn prepare_in(
         // Speech ranges refer to the loaded transcript, before the sparse note.
         if name == "conversation" {
             speaker_count = crate::story_input::speaker_count(&transcript, &entry_sources);
+            if let Some(heard) = composed
+                .get("activity")
+                .and_then(Value::as_object)
+                .and_then(|activity| {
+                    let day = composed.get("day").and_then(Value::as_str)?;
+                    let stream = activity.get("stream").and_then(Value::as_str);
+                    let segments = activity
+                        .get("segments")?
+                        .as_array()?
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .collect::<Vec<_>>();
+                    crate::story_input::broadcast_count(&context.journal, day, stream, &segments)
+                })
+            {
+                speaker_count = Some(match speaker_count {
+                    Some(count) => format!("{count}\n\n{heard}"),
+                    None => heard,
+                });
+            }
         }
         if counts.total() < 3 {
             transcript.insert_str(0, SPARSE_INPUT_NOTE);

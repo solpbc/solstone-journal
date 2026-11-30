@@ -577,6 +577,55 @@ pub(crate) fn speaker_count(
 
 const MAX_NAMED_VOICES: usize = 12;
 
+/// What the recordings' sound classifier heard of a television or radio across an activity, said
+/// as evidence beside who spoke: the counts only, so the story weighs them against what was said.
+/// `None` when no recording heard one, so a quiet activity reads exactly as before.
+pub(crate) fn broadcast_count(
+    journal: &Path,
+    day: &str,
+    stream: Option<&str>,
+    segments: &[&str],
+) -> Option<String> {
+    let (mut clear, mut maybe, mut read) = (0_usize, 0_usize, 0_usize);
+    for segment in segments {
+        let Some(dir) =
+            solstone_core_system_health::find_segment_dir(journal, day, segment, stream)
+        else {
+            continue;
+        };
+        let Some(header) = std::fs::read_to_string(dir.join("audio.jsonl"))
+            .ok()
+            .and_then(|text| text.lines().next().map(str::to_owned))
+            .and_then(|line| serde_json::from_str::<Map<String, Value>>(&line).ok())
+        else {
+            continue;
+        };
+        read += 1;
+        match solstone_core_format::content::broadcast_heard(&header) {
+            Some(solstone_core_format::content::BroadcastHeard::Clear) => clear += 1,
+            Some(solstone_core_format::content::BroadcastHeard::Maybe) => maybe += 1,
+            None => {}
+        }
+    }
+    if clear + maybe == 0 {
+        return None;
+    }
+    let mut rows = vec![
+        "What the recordings' sound detection heard in this activity:".to_owned(),
+        format!(
+            "- A television or radio: clearly audible in {clear} of {read} recordings, possibly audible in {maybe} more."
+        ),
+    ];
+    rows.push(if clear * 2 >= read {
+        "A show or broadcast was playing through most of this activity: voices that sound like one (characters in a story, a host and a guest, narration, commentary, ads) are the show, not people present."
+            .to_owned()
+    } else {
+        "Some voices here may be a show, podcast or broadcast playing nearby rather than people present."
+            .to_owned()
+    });
+    Some(rows.join("\n"))
+}
+
 /// The speaker label of one rendered speech line (`[12:00:01] Mina: …`, with an
 /// optional parenthesised note before the label), or `None`.
 fn speech_label(line: &str) -> Option<&str> {
@@ -1187,6 +1236,38 @@ mod tests {
         );
         assert_eq!(cut_at_sentence("v1.2 is out. Then more.", 8), "v1.2 is…");
         assert_eq!(cut_at_sentence("word", 2), "");
+    }
+
+    #[test]
+    fn a_television_the_recordings_heard_is_counted_and_a_quiet_activity_says_nothing() {
+        let root = tempfile::tempdir().unwrap();
+        let header = |key: &str, tv: f64| {
+            let path = segment(root.path(), "watch", key, key);
+            fs::write(
+                path.join("audio.jsonl"),
+                format!(
+                    "{}\n{}",
+                    json!({"raw": "audio.m4a", "sound_tags": {"tags": {"Television": tv, "Speech": 0.9}}}),
+                    json!({"start": "00:00:01", "text": "hello"})
+                ),
+            )
+            .unwrap();
+        };
+        header("090000_300", 0.55);
+        header("090500_300", 0.25);
+        header("091000_300", 0.05);
+        let count = broadcast_count(
+            root.path(),
+            "20260101",
+            Some("watch"),
+            &["090000_300", "090500_300", "091000_300", "091500_300"],
+        )
+        .unwrap();
+        assert!(
+            count.contains("clearly audible in 1 of 3 recordings, possibly audible in 1 more"),
+            "{count}"
+        );
+        assert!(broadcast_count(root.path(), "20260101", Some("watch"), &["091000_300"]).is_none());
     }
 
     #[test]

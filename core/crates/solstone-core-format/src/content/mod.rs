@@ -13,7 +13,7 @@ mod ai_chat;
 mod audio;
 pub mod body_records;
 pub mod granola;
-pub use audio::{OTHER_VOICE, audio_speaker_label};
+pub use audio::{BroadcastHeard, OTHER_VOICE, audio_speaker_label, broadcast_heard};
 mod browser;
 pub mod conversation;
 mod day_accumulator;

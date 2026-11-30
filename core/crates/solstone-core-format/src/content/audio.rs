@@ -190,15 +190,33 @@ const BROADCAST_TAGS: &[&str] = &["Television", "Radio"];
 /// set of real watch audio no live conversation scored 0.4 or more, and under 0.2 the score told
 /// shows and conversations apart poorly.
 fn broadcast_sound(metadata: &JsonObject) -> Option<&'static str> {
+    match broadcast_heard(metadata)? {
+        BroadcastHeard::Clear => Some("a television or radio is clearly audible"),
+        BroadcastHeard::Maybe => Some("a television or radio may be audible"),
+    }
+}
+
+/// How plainly a recording's sound classifier heard a television or radio.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BroadcastHeard {
+    /// A peak score of 0.4 or more.
+    Clear,
+    /// A peak score from 0.2 to 0.4.
+    Maybe,
+}
+
+/// What a recording's header says its sound classifier heard of a television or radio, when it
+/// heard enough to matter. `metadata` is the recording's `audio.jsonl` header.
+pub fn broadcast_heard(metadata: &JsonObject) -> Option<BroadcastHeard> {
     let tags = metadata.get("sound_tags")?.get("tags")?.as_object()?;
     let score = BROADCAST_TAGS
         .iter()
         .filter_map(|tag| tags.get(*tag).and_then(Value::as_f64))
         .fold(0.0_f64, f64::max);
     if score >= 0.4 {
-        Some("a television or radio is clearly audible")
+        Some(BroadcastHeard::Clear)
     } else if score >= 0.2 {
-        Some("a television or radio may be audible")
+        Some(BroadcastHeard::Maybe)
     } else {
         None
     }

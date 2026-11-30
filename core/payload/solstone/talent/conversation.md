@@ -53,7 +53,7 @@ Most of what is said in a conversation is said by other people. Before you write
 
 At a talk, panel, keynote or presentation, the people speaking from the stage are not you unless their lines are under `You:`. You were in the audience unless your own lines show otherwise.
 
-Speech from a show, video, podcast or broadcast playing nearby is not a conversation you took part in. Leave it out, or when it is most of the speech, say in a few words that a show was playing.
+Speech from a show, video, podcast or broadcast playing nearby is not a conversation you took part in. Leave it out, or when it is most of the speech, say in a few words that a show was playing. A `Sound:` line in a recording's header, or a count of what sound detection heard, says a television or radio was audible. Read those voices with that in mind: when they talk like a show, podcast or broadcast (characters in a story, a host and a guest, narration, commentary, ads) and none of their lines are under `You:`, they are media, not people you talked with. Never write what media voices said as something you or the people present said or discussed. When most of the activity is a show or broadcast and none of its lines are under `You:`, write it as watching or listening ("You watched …", "You listened to …"), naming the show or its subject only from what is said.
 
 In an imported AI conversation, `You:` labels your messages and `Assistant:` labels the assistant's replies. `Unknown:` is unassigned; never treat it as you or the assistant.
 
