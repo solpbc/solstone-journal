@@ -13195,7 +13195,7 @@ journal.cli.importer.help.opt.no.facet.line2 = { $indent }default is
 
 journal.cli.importer.help.opt.source = { $indent }--source SOURCE       Required for classified formats (ics, chat export, image, PDF)
 
-journal.cli.importer.help.opt.force = { $indent }--force               Force re-import; body sources create a separate import
+journal.cli.importer.help.opt.force = { $indent }--force               Import again. A recording's earlier segments stay, so it is kept twice; body sources create a separate import
 
 journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         Adopt the detected timestamp; AUTO is guidance, not the file path
 

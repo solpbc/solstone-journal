@@ -802,6 +802,13 @@ impl TranscribeError {
                 _ => 1,
             },
             Self::TerminalWrite { .. } | Self::InputMetadata { .. } | Self::VadResponse { .. } => 1,
+            // Below the local floor only for want of free memory, the segment waits like any
+            // other held backend and is taken up again once memory frees. Reporting it as a
+            // failure told an importer the segment had failed when it was only waiting.
+            Self::SttSurface {
+                available_bytes: Some(available),
+                floor_bytes: Some(floor),
+            } if *available < *floor => 69,
             Self::SttSurface { .. } => 1,
             Self::ParakeetCppDeferred { .. } => 69,
             Self::ParakeetCppFailure { .. } => 1,
@@ -1363,6 +1370,25 @@ mod tests {
         });
 
         assert_eq!(error.exit_code(), 78);
+    }
+
+    #[test]
+    fn too_little_free_memory_waits_and_no_local_backend_fails() {
+        const GIB: u64 = 1024 * 1024 * 1024;
+        let short = TranscribeError::SttSurface {
+            available_bytes: Some(3 * GIB),
+            floor_bytes: Some(4 * GIB),
+        };
+        assert_eq!(short.exit_code(), 69, "a memory wait is a deferral");
+        let unsupported = TranscribeError::SttSurface {
+            available_bytes: Some(3 * GIB),
+            floor_bytes: None,
+        };
+        assert_eq!(
+            unsupported.exit_code(),
+            1,
+            "no local backend stays a failure"
+        );
     }
 
     #[test]

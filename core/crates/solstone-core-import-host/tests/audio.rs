@@ -1135,6 +1135,62 @@ async fn ac10_wait_reconciles_disk_and_reports_failures_without_partial() {
     );
 }
 
+#[tokio::test]
+async fn a_segment_sense_held_is_still_processing_not_done_or_failed() {
+    let temp = TempDir::new().unwrap();
+    let mut held_request = request(&temp, "held");
+    held_request.wait_for_processing = true;
+    // Long enough for a loaded host to deliver both events before the wait gives up; the held
+    // segment must then read as still processing.
+    held_request.stall_timeout = Duration::from_secs(3);
+    held_request.poll_interval = Duration::from_millis(1);
+    let wait_request = held_request.clone();
+    let server = bind_journal_callosum(&held_request.journal_root).await;
+    let send_events = async {
+        while server.client_count() == 0 {
+            tokio::task::yield_now().await;
+        }
+        // Too little free memory to transcribe the first segment: sense holds it and says so.
+        assert!(server.broadcast(CallosumEnvelope {
+            tract: "observe".to_owned(),
+            event: "observed".to_owned(),
+            ts: None,
+            extra: Map::from_iter([
+                (String::from("segment"), json!("120000_300")),
+                (String::from("note"), json!("handler_deferred")),
+            ]),
+        }));
+        // The second finishes, and arrives after the first on the same connection.
+        assert!(server.broadcast(CallosumEnvelope {
+            tract: "observe".to_owned(),
+            event: "observed".to_owned(),
+            ts: None,
+            extra: Map::from_iter([(String::from("segment"), json!("120500_300"))]),
+        }));
+        wait_for_segment_state(&wait_request, "120500_300", AudioProcessingState::Succeeded).await;
+    };
+    let import = import_audio_with_seams(
+        held_request.clone(),
+        AudioImportSeams {
+            probe: |_: &Path| Ok(probed(600.0)),
+            slice: |_: &Path, output: &Path, _: f64, _: f64| {
+                fs::write(output, b"audio").unwrap();
+                Ok(())
+            },
+            emit_observing: |_: &ObservingSegment| {},
+            wait: native_processing_wait,
+        },
+    );
+    let (outcome, ()) = tokio::join!(import, send_events);
+    server.stop().await;
+    let outcome = outcome.unwrap();
+    assert!(created(&outcome).processing.failed_segments.is_empty());
+    assert_eq!(
+        created(&outcome).processing.stalled_segments,
+        vec!["120000_300".to_owned()]
+    );
+}
+
 #[cfg(feature = "native-remux-corpus")]
 #[test]
 fn native_remux_preserves_long_form_audio_packets_without_unbounded_buffers() {

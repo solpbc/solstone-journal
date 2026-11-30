@@ -619,6 +619,18 @@ impl SenseDispatcher {
             .get("meta")
             .and_then(Value::as_object)
             .cloned();
+        // A repair or batch pass names the segment but not what its producer said about it.
+        // An import's facet and setting live only in that first `observing`, so take them from
+        // the segment's own event log; without this, a segment held and taken up again lost the
+        // facet its import was given.
+        if meta.is_none() && batch {
+            meta = recorded_observing_meta(&crate::registry::segment_dir(
+                &self.journal,
+                day,
+                stream.as_deref(),
+                segment,
+            ));
+        }
         if let Some(stream) = &stream {
             meta.get_or_insert_default()
                 .insert("stream".into(), json!(stream));
@@ -2137,6 +2149,27 @@ fn complete_checked(
     marker_succeeded
 }
 
+/// The `meta` of the latest `observing` its producer recorded for this segment, if any.
+fn recorded_observing_meta(segment: &Path) -> Option<Map<String, Value>> {
+    let report = solstone_core_callosum::read_durable_events(segment).ok()?;
+    report
+        .records
+        .into_iter()
+        .rev()
+        .find_map(|record| match record {
+            solstone_core_callosum::DurableEvent::Callosum(envelope)
+                if envelope.tract == "observe" && envelope.event == "observing" =>
+            {
+                envelope
+                    .extra
+                    .get("meta")
+                    .and_then(Value::as_object)
+                    .cloned()
+            }
+            _ => None,
+        })
+}
+
 #[cfg(test)]
 mod tests {
 
@@ -2196,6 +2229,45 @@ mod tests {
                 ("files".into(), json!(["ignored.txt"])),
             ]),
         }
+    }
+
+    #[test]
+    fn a_segment_taken_up_again_keeps_the_facet_its_import_recorded() {
+        let temp = tempfile::tempdir().expect("temp journal");
+        let segment = crate::registry::segment_dir(
+            temp.path(),
+            "20260812",
+            Some("import.video"),
+            "120000_300",
+        );
+        std::fs::create_dir_all(&segment).unwrap();
+        assert_eq!(
+            recorded_observing_meta(&segment),
+            None,
+            "nothing recorded yet"
+        );
+
+        let mut first = observing("import.video", "120000_300");
+        first.extra.insert(
+            "meta".into(),
+            json!({"import_id": "20260812_120000", "stream": "import.video", "facet": "desk-a"}),
+        );
+        let mut observed = observing("import.video", "120000_300");
+        observed.event = "observed".into();
+        observed
+            .extra
+            .insert("meta".into(), json!({"facet": "not-an-observing"}));
+        for envelope in [first, observed] {
+            solstone_core_callosum::append_durable_event(
+                &segment,
+                &solstone_core_callosum::DurableEvent::Callosum(envelope),
+            )
+            .unwrap();
+        }
+
+        let meta = recorded_observing_meta(&segment).expect("the import's observing is recorded");
+        assert_eq!(meta.get("facet"), Some(&json!("desk-a")));
+        assert_eq!(meta.get("import_id"), Some(&json!("20260812_120000")));
     }
 
     #[test]

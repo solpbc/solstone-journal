@@ -5383,7 +5383,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e66616365742e6c696e6
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e66616365742e6c696e6533 = { $indent }(for a body import: your remembered facet, or none)
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e666f726365 = { $indent }--force               Force re-import; body sources create a separate import
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e666f726365 = { $indent }--force               Import again. A recording's earlier segments stay, so it is kept twice; body sources create a separate import
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e68656c70 = { $indent }-h, --help            show this help message and exit
 

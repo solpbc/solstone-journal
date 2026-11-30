@@ -85050,13 +85050,13 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "⁨sample⁩--force               Force re-import; body sources create a separate import",
+      "expected": "⁨sample⁩--force               Import again. A recording's earlier segments stay, so it is kept twice; body sources create a separate import",
       "folder": null,
       "inputs": {
         "indent": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "⁨sample⁩--force               Force re-import; body sources create a separate import",
+      "logical_expected": "⁨sample⁩--force               Import again. A recording's earlier segments stay, so it is kept twice; body sources create a separate import",
       "message_id": "journal.cli.importer.help.opt.force",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.cli.importer.help.opt.force\", &[(\"indent\", Value::String(\"sample\"))])",

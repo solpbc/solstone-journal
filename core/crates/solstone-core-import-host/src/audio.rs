@@ -1358,6 +1358,11 @@ fn apply_observed_event(
     let Some(key) = fields.get("segment").and_then(Value::as_str) else {
         return false;
     };
+    // Sense held the segment (its backend was not ready, or there was too little free memory
+    // to transcribe) and will take it up again: it is neither done nor failed yet.
+    if fields.get("note").and_then(Value::as_str) == Some("handler_deferred") {
+        return false;
+    }
     let failed = fields.contains_key("error");
     let Some(segment) = record
         .created_segments

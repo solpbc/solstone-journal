@@ -123,7 +123,7 @@ pub const HELP: &str = concat!(
     "                        default is\n",
     "  --setting SETTING\n",
     "  --source SOURCE       Required for classified formats (ics, chat export, image, PDF)\n",
-    "  --force               Force re-import; body sources create a separate import\n",
+    "  --force               Import again. A recording's earlier segments stay, so it is kept twice; body sources create a separate import\n",
     "  --auto [AUTO]         Adopt the detected timestamp; AUTO is guidance, not the file path\n",
     "  --dry-run             Show what would be imported without writing to the journal\n",
     "  --confirm-body-save   Confirm this run may save sensitive body importer output\n",

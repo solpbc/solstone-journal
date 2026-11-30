@@ -23,17 +23,22 @@ impl<'a> EventEmitter<'a> {
         Self { journal, revision }
     }
 
-    fn send(&self, tract: &str, event: &str, mut fields: Map<String, Value>) {
+    fn send(&self, tract: &str, event: &str, fields: Map<String, Value>) {
+        let _ = self.try_send(tract, event, fields);
+    }
+
+    /// Send one event; `false` when the journal's event channel did not take it.
+    fn try_send(&self, tract: &str, event: &str, mut fields: Map<String, Value>) -> bool {
         fields.insert("tract".to_owned(), json!(tract));
         fields.insert("event".to_owned(), json!(event));
         let _ = self.revision;
         let Ok(line) = serde_json::to_string(&fields) else {
-            return;
+            return false;
         };
         let line = format!("{line}\n");
-        let _ =
-            CallosumOneShotSender::new(self.journal.join("health/callosum.sock"), SOCKET_TIMEOUT)
-                .send_line(&line);
+        CallosumOneShotSender::new(self.journal.join("health/callosum.sock"), SOCKET_TIMEOUT)
+            .send_line(&line)
+            .is_ok()
     }
 }
 
@@ -281,7 +286,34 @@ pub fn observing_fields(value: &ObservingSegment) -> Map<String, Value> {
 }
 
 pub fn emit_observe_observing(emitter: &EventEmitter<'_>, value: &ObservingSegment) {
-    emitter.send("observe", "observing", observing_fields(value));
+    let fields = observing_fields(value);
+    if emitter.try_send("observe", "observing", fields.clone()) {
+        return;
+    }
+    // This event is the only place an import's facet and setting reach the segment, and sense
+    // reads them back from the segment's event log when it takes the segment up again. When the
+    // journal's event channel did not take it, record it there directly.
+    let segment = emitter
+        .journal
+        .join("chronicle")
+        .join(&value.day)
+        .join(&value.stream)
+        .join(&value.segment);
+    let envelope = solstone_core_callosum::CallosumEnvelope {
+        tract: "observe".to_owned(),
+        event: "observing".to_owned(),
+        ts: None,
+        extra: fields,
+    };
+    if let Err(error) = solstone_core_callosum::append_durable_event(
+        &segment,
+        &solstone_core_callosum::DurableEvent::Callosum(envelope),
+    ) {
+        log::warn!(
+            "import: could not record observing for {}: {error}",
+            segment.display()
+        );
+    }
 }
 
 pub(crate) fn enrichment_ready_fields(value: &EnrichmentReady) -> Map<String, Value> {
@@ -368,6 +400,46 @@ pub fn emit_supervisor_drain(emitter: &EventEmitter<'_>, day: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn an_observing_the_journal_did_not_take_is_recorded_in_the_segment() {
+        let temp = tempfile::tempdir().unwrap();
+        let segment = temp
+            .path()
+            .join("chronicle/20260812/import.video/120000_300");
+        std::fs::create_dir_all(&segment).unwrap();
+        // No event channel is listening in this journal.
+        emit_observe_observing(
+            &EventEmitter::new(temp.path(), None),
+            &ObservingSegment {
+                segment: "120000_300".to_owned(),
+                day: "20260812".to_owned(),
+                files: vec!["imported_audio.flac".to_owned()],
+                meta: ObservingMeta {
+                    import_id: "20260812_120000".to_owned(),
+                    stream: "import.video".to_owned(),
+                    facet: Some("desk-a".to_owned()),
+                    setting: None,
+                },
+                stream: "import.video".to_owned(),
+            },
+        );
+        let report = solstone_core_callosum::read_durable_events(&segment).unwrap();
+        let recorded = report
+            .records
+            .iter()
+            .find_map(|record| match record {
+                solstone_core_callosum::DurableEvent::Callosum(envelope)
+                    if envelope.event == "observing" =>
+                {
+                    Some(envelope)
+                }
+                _ => None,
+            })
+            .expect("the observing is in the segment's event log");
+        assert_eq!(recorded.extra["meta"]["facet"], json!("desk-a"));
+    }
 
     #[test]
     fn observed_fields_are_exact() {
