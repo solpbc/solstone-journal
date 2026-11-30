@@ -52,6 +52,8 @@ struct Server {
     generation: u32,
     /// Run once, before the request with this number is answered.
     hooks: Vec<(usize, Hook)>,
+    /// Run once, before the next refresh is answered.
+    before_refresh: Option<Hook>,
     gets: Vec<(String, BTreeMap<String, String>, String)>,
     posts: Vec<BTreeMap<String, String>>,
 }
@@ -228,6 +230,10 @@ impl OuraHttp for Oura {
         _url: &str,
         form: &BTreeMap<String, String>,
     ) -> Result<HttpResponse, BodyIngestError> {
+        let hook = self.0.borrow_mut().before_refresh.take();
+        if let Some(hook) = hook {
+            hook();
+        }
         let mut server = self.0.borrow_mut();
         server.posts.push(form.clone());
         if form.get("refresh_token") != Some(&server.refresh) {
@@ -1704,23 +1710,35 @@ fn an_old_sync_holding_its_lock_stops_a_run_that_must_refresh_and_it_carries_on_
     assert_eq!(oura.posts(), 1);
 }
 
+/// The tokens the journal's Oura sign-in holds. A journal written as
+/// `connected` writes them has them carried over to the sign-in store here.
 fn config_tokens(root: &Path) -> Value {
-    let text = fs::read_to_string(root.join("config/journal.json")).unwrap();
-    serde_json::from_str::<Value>(&text).unwrap()["oura"]["tokens"].clone()
+    let read = settings(root).unwrap();
+    json!({"access_token": read.access_token, "refresh_token": read.refresh_token})
 }
 
-const HOLD: &str = "config/oura-renewal.json";
+const SIGN_IN: &str = "config/oura-sign-in.json";
+const HOLD: &str = "config/oura-sign-in.json.renewal";
 
 #[test]
-fn a_refresh_config_couldnt_take_is_held_and_the_next_run_applies_it_without_spending_another() {
+fn a_refresh_the_sign_in_couldnt_take_is_held_and_the_next_run_applies_it_without_spending_another()
+{
     let journal = connected("America/Denver");
     let root = journal.path();
     let oura = Oura::new();
     oura.expire("access-0");
     let range = Some(("2026-01-01", "2026-01-10"));
     let spent = config_tokens(root)["refresh_token"].clone();
-    let blocked = root.join("config/journal.json.lock");
-    fs::create_dir_all(&blocked).unwrap();
+    // Once Oura has been asked, the sign-in can't be written: something the store
+    // can't write over stands in its place, the sign-in itself set aside.
+    let (sign_in, aside) = (root.join(SIGN_IN), root.join("aside-sign-in"));
+    {
+        let (sign_in, aside) = (sign_in.clone(), aside.clone());
+        oura.0.borrow_mut().before_refresh = Some(Box::new(move || {
+            fs::rename(&sign_in, &aside).unwrap();
+            fs::create_dir_all(sign_in.join("blocked")).unwrap();
+        }));
+    }
     let error = import(root, &oura, &ask("20261104_120000", range)).unwrap_err();
     assert!(
         matches!(&error, OuraImportError::Failed(words) if words.contains("couldn't save it")),
@@ -1734,8 +1752,9 @@ fn a_refresh_config_couldnt_take_is_held_and_the_next_run_applies_it_without_spe
         let mode = fs::metadata(root.join(HOLD)).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, 0o600);
     }
+    fs::remove_dir_all(&sign_in).unwrap();
+    fs::rename(&aside, &sign_in).unwrap();
     assert_eq!(config_tokens(root)["refresh_token"], spent);
-    fs::remove_dir(&blocked).unwrap();
 
     finished(root, &oura, &ask("20261104_120001", range));
     assert_eq!(oura.posts(), 1, "the held answer needs no second refresh");
@@ -1744,7 +1763,7 @@ fn a_refresh_config_couldnt_take_is_held_and_the_next_run_applies_it_without_spe
 }
 
 #[test]
-fn a_held_answer_for_a_token_config_no_longer_holds_is_dropped() {
+fn a_held_answer_for_a_token_the_sign_in_no_longer_holds_is_dropped() {
     let journal = connected("America/Denver");
     let root = journal.path();
     let before = config_tokens(root);
@@ -1771,7 +1790,7 @@ fn a_held_answer_for_a_token_config_no_longer_holds_is_dropped() {
 }
 
 #[test]
-fn a_hold_that_cant_be_written_doesnt_stop_config_and_the_next_run_keeps_its_connection() {
+fn a_hold_that_cant_be_written_doesnt_stop_the_sign_in_and_the_next_run_keeps_its_connection() {
     let journal = connected("America/Denver");
     let root = journal.path();
     let spent = config_tokens(root)["refresh_token"].clone();
@@ -1786,10 +1805,10 @@ fn a_hold_that_cant_be_written_doesnt_stop_config_and_the_next_run_keeps_its_con
 }
 
 #[test]
-fn a_renewal_hold_is_handled_as_the_token_config_is() {
+fn the_oura_sign_in_and_its_renewal_hold_stay_out_of_copies() {
     use solstone_core_journal_io::copy_excludes::copy_excluded;
-    assert!(!copy_excluded("config/journal.json"));
-    assert!(!copy_excluded(HOLD));
+    assert!(copy_excluded(SIGN_IN));
+    assert!(copy_excluded(HOLD));
 }
 
 #[test]
@@ -1856,9 +1875,7 @@ fn a_path_whose_tokens_another_path_refreshed_uses_them_with_no_second_refresh()
             .iter()
             .all(|report| report.kind == ResultKind::Empty)
     );
-    let config: Value =
-        serde_json::from_slice(&fs::read(root.join("config/journal.json")).unwrap()).unwrap();
-    assert_eq!(config["oura"]["tokens"]["refresh_token"], "refresh-1");
+    assert_eq!(config_tokens(&root)["refresh_token"], "refresh-1");
 }
 
 #[test]

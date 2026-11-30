@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- the sign-ins your journal keeps for mail, Plaud, ChatGPT, Oura and other services are now sealed with a key held by your computer's own key store, and backups still leave them out. a journal moved or restored to another computer asks you to sign in again; mail and everything else already in your journal stays. on a computer with no key store your journal can use, a mail sign-in is kept only while your journal is running, so you sign in again after a restart; an app password keeps working.
 - before actions that erase, disconnect, merge, or rewrite across the journal dashboard, pages now explain what stays safe, what changes, and whether the action can be undone.
 - the import page on android and iphone development journals no longer has a Plaud row.
 

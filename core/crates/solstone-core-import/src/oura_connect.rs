@@ -8,15 +8,16 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use solstone_core_auth_flow::{
     BrowserInvocation, code_challenge_s256, current_target_os, percent_decode, percent_encode,
     plan_browser, random_token,
 };
 use solstone_core_journal_config::read_journal_config;
-use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config};
 
-use crate::oura_http::{clear_held_renewal, hold_oura_lock, post_oura_token_form};
+use crate::oura_http::{
+    app_secret, forget_connection, hold_oura_lock, keep_connection, post_oura_token_form,
+};
 use crate::{BodyIngestError, BodyIngestErrorKind};
 
 const CALLBACK_ADDR: &str = "127.0.0.1:8765";
@@ -42,7 +43,8 @@ pub struct OuraConnectOptions {
     pub timeout_seconds: u64,
     /// The owner's own Oura app, given at the terminal. It is saved with the
     /// tokens, only once Oura has said yes, so a mistyped one leaves nothing
-    /// behind. `None` uses the app this journal already holds.
+    /// behind: its client id in config, its secret in the sign-in. `None` uses
+    /// the app this journal already holds.
     pub app: Option<OuraApp>,
 }
 
@@ -262,11 +264,7 @@ fn read_client(journal: &Path) -> Result<OuraClient, BodyIngestError> {
         .filter(|value| !value.is_empty())
         .map(str::to_owned)
         .ok_or_else(|| source("client_id_missing"))?;
-    let client_secret = section
-        .get("client_secret")
-        .and_then(Value::as_str)
-        .filter(|value| !value.is_empty())
-        .map(str::to_owned);
+    let client_secret = app_secret(journal, section);
     Ok(OuraClient {
         client_id,
         client_secret,
@@ -314,42 +312,29 @@ fn persist_tokens(
     tokens: TokenValues,
     app: Option<&OuraApp>,
 ) -> Result<(), BodyIngestError> {
-    let app = app.cloned();
-    mutate_journal_config(
+    keep_connection(
         journal,
-        solstone_core_journal_config_write::LockOptions::default(),
-        move |config| {
-            let entry = config
-                .entry("oura".to_owned())
-                .or_insert_with(|| Value::Object(Map::new()));
-            if !entry.is_object() {
-                *entry = Value::Object(Map::new());
-            }
-            let section = entry.as_object_mut().expect("made an object above");
-            let mut changed = false;
-            if let Some(app) = app {
-                for (key, value) in [
-                    ("client_id", app.client_id),
-                    ("client_secret", app.client_secret),
-                ] {
-                    let value = Value::String(value);
-                    changed |= section.get(key) != Some(&value);
-                    section.insert(key.to_owned(), value);
-                }
-            }
-            let next = json!({
-                "access_token": tokens.access_token,
-                "refresh_token": tokens.refresh_token,
-                "expires_at": tokens.expires_at,
-                "token_type": tokens.token_type,
-            });
-            changed |= section.get("tokens") != Some(&next);
-            section.insert("tokens".to_owned(), next);
-            JournalConfigMutation { changed, value: () }
-        },
+        json!({
+            "access_token": tokens.access_token,
+            "refresh_token": tokens.refresh_token,
+            "expires_at": tokens.expires_at,
+            "token_type": tokens.token_type,
+        }),
+        app.map(|app| (app.client_id.clone(), app.client_secret.clone())),
     )
-    .map(|_| clear_held_renewal(journal))
-    .map_err(|_| publication("token_store"))
+}
+
+/// Disconnect Oura from this journal: its sign-in, any held renewal, and the
+/// owner's app go, so connecting again asks for the app. Imported data stays.
+///
+/// # Errors
+///
+/// The token lock can't be taken, or config or the sign-in can't be written.
+pub fn disconnect_oura(journal: &Path) -> Result<(), BodyIngestError> {
+    let journal = pin_journal_target(journal)?;
+    let journal = journal.as_path();
+    let _lock = hold_oura_lock(journal)?;
+    forget_connection(journal)
 }
 
 fn authorization_url(client_id: &str, state: &str, challenge: &str, scopes: &[String]) -> String {
@@ -554,10 +539,6 @@ const fn source(stage: &'static str) -> BodyIngestError {
     BodyIngestError::new(BodyIngestErrorKind::Source, stage)
 }
 
-const fn publication(stage: &'static str) -> BodyIngestError {
-    BodyIngestError::new(BodyIngestErrorKind::Publication, stage)
-}
-
 #[cfg(test)]
 mod tests {
     use std::env;
@@ -657,17 +638,21 @@ mod tests {
         assert_eq!(form["client_secret"], "synthetic-secret");
         assert!(form["code_verifier"].len() >= 43);
 
-        let config: Value = serde_json::from_slice(
-            &fs::read(journal.0.join("config/journal.json")).expect("saved config"),
-        )
-        .expect("saved config JSON");
+        let config = saved_config(&journal);
         assert_eq!(config["oura"]["preserved"]["key"], true);
-        assert_eq!(config["oura"]["tokens"]["access_token"], "synthetic-access");
-        assert_eq!(
-            config["oura"]["tokens"]["refresh_token"],
-            "synthetic-refresh"
-        );
+        assert_eq!(config["oura"]["client_id"], "synthetic-client");
+        assert!(config["oura"].get("tokens").is_none(), "{config}");
+        assert!(config["oura"].get("client_secret").is_none(), "{config}");
+        let kept = crate::oura_http::settings(&journal.0).expect("the kept sign-in");
+        assert_eq!(kept.access_token, "synthetic-access");
+        assert_eq!(kept.refresh_token, "synthetic-refresh");
+        assert_eq!(kept.client_secret.as_deref(), Some("synthetic-secret"));
         assert!(!url.contains("synthetic-secret"));
+    }
+
+    fn saved_config(journal: &TempDir) -> Value {
+        serde_json::from_slice(&fs::read(journal.0.join("config/journal.json")).expect("config"))
+            .expect("config JSON")
     }
 
     fn app_options() -> OuraConnectOptions {
@@ -715,13 +700,14 @@ mod tests {
         let form = platform.form.expect("token form");
         assert_eq!(form["client_id"], "typed-client");
         assert_eq!(form["client_secret"], "typed-secret");
-        let config: Value = serde_json::from_slice(
-            &fs::read(journal.0.join("config/journal.json")).expect("saved config"),
-        )
-        .expect("saved config JSON");
+        let config = saved_config(&journal);
         assert_eq!(config["oura"]["client_id"], "typed-client");
-        assert_eq!(config["oura"]["client_secret"], "typed-secret");
-        assert_eq!(config["oura"]["tokens"]["access_token"], "synthetic-access");
+        assert!(config["oura"].get("client_secret").is_none(), "{config}");
+        assert!(config["oura"].get("tokens").is_none(), "{config}");
+        let kept = crate::oura_http::settings(&journal.0).expect("the kept sign-in");
+        assert_eq!(kept.client_id, "typed-client");
+        assert_eq!(kept.client_secret.as_deref(), Some("typed-secret"));
+        assert_eq!(kept.access_token, "synthetic-access");
         assert!(!format!("{:?}", app_options()).contains("typed-secret"));
     }
 
@@ -731,11 +717,9 @@ mod tests {
         fs::write(journal.0.join("config/journal.json"), b"{}").expect("config");
         let mut platform = platform_answering(json!({"error": "invalid_client"}));
         connect_with_platform(&journal.0, &app_options(), &mut platform).unwrap_err();
-        let config: Value = serde_json::from_slice(
-            &fs::read(journal.0.join("config/journal.json")).expect("config"),
-        )
-        .expect("config JSON");
+        let config = saved_config(&journal);
         assert!(config.get("oura").is_none(), "{config}");
+        assert!(!journal.0.join(crate::oura_http::SIGN_IN).exists());
     }
 
     #[test]
@@ -743,7 +727,8 @@ mod tests {
         let journal = TempDir::new();
         fs::create_dir_all(journal.0.join("config")).expect("config");
         fs::write(journal.0.join("config/journal.json"), b"{}").expect("config");
-        fs::write(journal.0.join("config/oura-renewal.json"), b"{}").expect("hold");
+        fs::write(journal.0.join("config/oura-renewal.json"), b"{}").expect("old hold");
+        fs::write(journal.0.join("config/oura-sign-in.json.renewal"), b"{}").expect("hold");
         persist_tokens(
             &journal.0,
             TokenValues {
@@ -756,6 +741,57 @@ mod tests {
         )
         .expect("tokens");
         assert!(!journal.0.join("config/oura-renewal.json").exists());
+        assert!(!journal.0.join("config/oura-sign-in.json.renewal").exists());
+    }
+
+    #[test]
+    fn disconnecting_forgets_the_sign_in_and_connecting_again_asks_for_the_app() {
+        let journal = TempDir::new();
+        fs::write(
+            journal.0.join("config/journal.json"),
+            serde_json::to_vec(&json!({"oura": {"preserved": true}})).expect("config"),
+        )
+        .expect("write config");
+        let mut platform = platform_answering(json!({
+            "access_token": "synthetic-access",
+            "refresh_token": "synthetic-refresh",
+            "expires_in": 3600
+        }));
+        connect_with_platform(&journal.0, &app_options(), &mut platform).expect("connect");
+        fs::write(journal.0.join("config/oura-sign-in.json.renewal"), b"{}").expect("hold");
+        assert!(journal.0.join(crate::oura_http::SIGN_IN).exists());
+
+        disconnect_oura(&journal.0).expect("disconnect");
+        assert!(!journal.0.join(crate::oura_http::SIGN_IN).exists());
+        assert!(!journal.0.join("config/oura-sign-in.json.renewal").exists());
+        let config = saved_config(&journal);
+        assert_eq!(config["oura"], json!({"preserved": true}));
+        assert!(crate::oura_http::settings(&journal.0).is_err());
+        let error = connect_with_platform(
+            &journal.0,
+            &OuraConnectOptions::default(),
+            &mut platform_answering(json!({})),
+        )
+        .unwrap_err();
+        assert!(needs_oura_app(&error), "{error}");
+    }
+
+    #[test]
+    fn disconnecting_a_journal_connected_before_the_sign_in_store_clears_config_too() {
+        let journal = TempDir::new();
+        fs::write(
+            journal.0.join("config/journal.json"),
+            serde_json::to_vec(&json!({"oura": {
+                "client_id": "synthetic-client",
+                "client_secret": "synthetic-secret",
+                "tokens": {"access_token": "a", "refresh_token": "r"}
+            }}))
+            .expect("config"),
+        )
+        .expect("write config");
+        disconnect_oura(&journal.0).expect("disconnect");
+        assert_eq!(saved_config(&journal)["oura"], json!({}));
+        assert!(!journal.0.join(crate::oura_http::SIGN_IN).exists());
     }
 
     #[test]

@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 
 use crate::BodyIngestError;
-pub use crate::oura_connect::{OuraApp, OuraCallbackCopy, needs_oura_app};
+pub use crate::oura_connect::{OuraApp, OuraCallbackCopy, disconnect_oura, needs_oura_app};
 use crate::oura_connect::{
     OuraConnectOptions, OuraConnectReport, connect_oura as body_connect_oura,
     connect_oura_with_copy as body_connect_oura_with_copy,

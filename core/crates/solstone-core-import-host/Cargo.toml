@@ -67,6 +67,7 @@ ureq = { workspace = true, features = ["rustls"] }
 [dev-dependencies]
 solstone-core-indexer-query.workspace = true
 solstone-core-removals.workspace = true
+solstone-core-sign-in-custody = { workspace = true, features = ["test-software-guard"] }
 solstone-core-trash.workspace = true
 solstone-core-mcp-endpoint.workspace = true
 axum = { workspace = true, features = ["tokio"] }

@@ -66,7 +66,7 @@ pub use allocate::{
 pub use body_ingest_error::{BodyIngestError, BodyIngestErrorKind};
 pub use connect::{
     OuraApp, OuraCallbackCopy, OuraConnectOutcome, OuraConnectRequest, connect_oura,
-    connect_oura_with_copy, needs_oura_app,
+    connect_oura_with_copy, disconnect_oura, needs_oura_app,
 };
 pub use contract::{
     ImportPreview, ImportResult, OwnerSource, OwnerSourceMetadata, PreviewRequest, SaveRequest,

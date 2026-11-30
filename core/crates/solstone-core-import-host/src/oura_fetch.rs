@@ -11,7 +11,7 @@
 //!
 //! The transport, its retries on 429 and 5xx, the reading of a 403 and the token
 //! refresh are `solstone-core-import`'s `oura_http`.
-//! Tokens are the journal's. They are read from config when the fetch starts, and
+//! Tokens are the journal's Oura sign-in. They are read when the fetch starts, and
 //! a 401 is answered by taking the token lock, reading them again, and either
 //! using a refresh the other path just made or making the one refresh this run
 //! may make. A 401 after that ends the run.
@@ -85,7 +85,7 @@ const SCOPES: [&str; 9] = [
 /// Whose tokens a fetch sends.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OuraAuth {
-    /// The journal's own, from its config, refreshed as Oura asks.
+    /// The journal's own Oura sign-in, refreshed as Oura asks.
     Journal,
     /// None: for a transport that serves recorded responses.
     None,
@@ -819,13 +819,16 @@ impl From<Fault> for Stop {
 const TOKEN_STORE_WORDS: &str =
     "Oura renewed its authorization and the journal couldn't save it: connect Oura again.";
 
-/// The journal's tokens, as config holds them.
+/// The journal's tokens, as its Oura sign-in holds them.
 fn load_settings(journal: &Path) -> Result<OuraSettings, Fault> {
     settings(journal).map_err(|error| match error.stage() {
         "oura_config_missing" | "authorization_needed" | "journal_config_missing" => {
             Fault::Run("Oura isn't connected to this journal: connect Oura first.".to_owned())
         }
         "journal_config" => Fault::Run("the journal's settings couldn't be read".to_owned()),
+        "sign_in_unavailable" => Fault::Run(
+            "the journal couldn't open its Oura sign-in just now: run this again.".to_owned(),
+        ),
         _ => Fault::Stop(OuraStop::Authorization),
     })
 }
@@ -867,7 +870,7 @@ impl<'j> Tokens<'j> {
     }
 
     /// One request, through `oura_http`'s retries. That function refreshes on a
-    /// 401 by itself, without the lock and without reading config again, so it is
+    /// 401 by itself, without the lock and without reading the tokens again, so it is
     /// never let to: asked not to persist, it says a refresh is needed instead, and
     /// this answers that under the lock. After this run's refresh, it hands back a
     /// 401 as it is, which ends the run.
@@ -902,7 +905,7 @@ impl<'j> Tokens<'j> {
 
     /// Answer a 401: under the old sync's lock, read the tokens again, and use
     /// them if another path changed them; otherwise make this run's one refresh,
-    /// which writes the rotated tokens to config.
+    /// which writes the rotated tokens to the sign-in.
     fn renew(&mut self, http: &mut dyn OuraHttp) -> Result<(), Fault> {
         self.renewals += 1;
         if self.renewals > MOST_RENEWALS {

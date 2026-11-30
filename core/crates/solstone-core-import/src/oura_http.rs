@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Oura's HTTP transport, the journal's Oura settings, and token refresh, with the
-//! renewal held in `config/oura-renewal.json` until config has it.
+//! Oura's HTTP transport, the journal's Oura settings, and token refresh.
+//!
+//! Oura's sign-in (its tokens, and the client secret of the owner's own Oura
+//! app) is kept through the journal's sign-in store at `config/oura-sign-in.json`,
+//! never in `config/journal.json`, which backups carry. The app's client id stays
+//! in config. A refresh's answer is held in `config/oura-sign-in.json.renewal`
+//! until the sign-in has it. A journal connected before the store existed has its
+//! sign-in carried over on the first read.
 
 use std::collections::BTreeMap;
 use std::io::Read;
@@ -10,10 +16,14 @@ use std::path::Path;
 use std::thread;
 use std::time::Duration;
 
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config::read_journal_config;
 use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config};
-use solstone_core_journal_io::{FileLock, LockOptions, create_directory_with_mode, hold_lock};
+use solstone_core_journal_io::{
+    FileLock, LockOptions, create_directory_with_mode, hold_lock, hold_or_reuse_lock,
+};
+use solstone_core_sign_in_custody::Loaded;
 
 use crate::{BodyIngestError, BodyIngestErrorKind};
 
@@ -148,11 +158,14 @@ pub struct OuraSettings {
     pub timezone: String,
 }
 
+/// The token lock, held around a connect, a renewal and a carry-over.
+const TOKEN_LOCK: &str = "imports/oura.json";
+
 pub fn hold_oura_lock(journal: &Path) -> Result<FileLock, BodyIngestError> {
     create_directory_with_mode(&journal.join("imports"), 0o700)
         .map_err(|_| failure(BodyIngestErrorKind::Publication, "sync_lock"))?;
     hold_lock(
-        journal.join("imports/oura.json"),
+        journal.join(TOKEN_LOCK),
         LockOptions {
             mode: Some(0o600),
             ..LockOptions::default()
@@ -161,19 +174,198 @@ pub fn hold_oura_lock(journal: &Path) -> Result<FileLock, BodyIngestError> {
     .map_err(|_| failure(BodyIngestErrorKind::Publication, "sync_lock"))
 }
 
-pub fn settings(journal: &Path) -> Result<OuraSettings, BodyIngestError> {
+/// Oura's sign-in, kept through the journal's sign-in store.
+pub const SIGN_IN: &str = "config/oura-sign-in.json";
+
+/// What the sign-in store keeps for Oura.
+#[derive(Default, Serialize, Deserialize)]
+struct SignIn {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    client_secret: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    tokens: Option<Value>,
+}
+
+enum Stored {
+    Held(SignIn),
+    /// Nothing kept, or nothing this computer can open: connect again.
+    Absent,
+    /// The key store can't be reached right now.
+    Unavailable,
+}
+
+fn load_sign_in(journal: &Path) -> Stored {
+    match solstone_core_sign_in_custody::load(journal, SIGN_IN) {
+        Ok(Loaded::Present(bytes)) => serde_json::from_slice(&bytes)
+            .map(Stored::Held)
+            .unwrap_or(Stored::Absent),
+        Ok(Loaded::Absent | Loaded::Unopenable) => Stored::Absent,
+        Ok(Loaded::Unavailable) | Err(_) => Stored::Unavailable,
+    }
+}
+
+/// Change the kept sign-in, starting from nothing when none can be opened here.
+fn update_sign_in(journal: &Path, change: impl FnOnce(&mut SignIn)) -> Result<(), BodyIngestError> {
+    let mut sign_in = match load_sign_in(journal) {
+        Stored::Held(sign_in) => sign_in,
+        Stored::Absent => SignIn::default(),
+        Stored::Unavailable => return Err(token_store()),
+    };
+    change(&mut sign_in);
+    let bytes = serde_json::to_vec_pretty(&sign_in).map_err(|_| token_store())?;
+    solstone_core_sign_in_custody::store(journal, SIGN_IN, &bytes).map_err(|_| token_store())
+}
+
+/// What config kept of the sign-in before the sign-in store.
+#[derive(Default)]
+struct InConfig {
+    tokens: Option<Value>,
+    client_secret: Option<String>,
+}
+
+impl InConfig {
+    fn of(section: &Map<String, Value>) -> Self {
+        Self {
+            tokens: section
+                .get("tokens")
+                .filter(|tokens| tokens.is_object())
+                .cloned(),
+            client_secret: section
+                .get("client_secret")
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty())
+                .map(str::to_owned),
+        }
+    }
+
+    fn holds_any(&self) -> bool {
+        self.tokens.is_some() || self.client_secret.is_some()
+    }
+}
+
+fn oura_section(journal: &Path) -> Result<Map<String, Value>, BodyIngestError> {
     let read = read_journal_config(journal)
         .map_err(|_| failure(BodyIngestErrorKind::Source, "journal_config"))?;
     let config = read
         .config
         .ok_or_else(|| failure(BodyIngestErrorKind::Source, "journal_config_missing"))?;
-    let section = config
+    config
         .get("oura")
         .and_then(Value::as_object)
-        .ok_or_else(|| failure(BodyIngestErrorKind::Source, "oura_config_missing"))?;
-    let tokens = section
-        .get("tokens")
-        .and_then(Value::as_object)
+        .cloned()
+        .ok_or_else(|| failure(BodyIngestErrorKind::Source, "oura_config_missing"))
+}
+
+/// Take out of config what it still holds of the sign-in, value for value.
+fn forget_in_config(journal: &Path, kept: &InConfig) -> Result<(), BodyIngestError> {
+    mutate_journal_config(
+        journal,
+        solstone_core_journal_config_write::LockOptions::default(),
+        |config| {
+            let mut changed = false;
+            if let Some(section) = config.get_mut("oura").and_then(Value::as_object_mut) {
+                if kept.tokens.is_some() && section.get("tokens") == kept.tokens.as_ref() {
+                    section.remove("tokens");
+                    changed = true;
+                }
+                if kept.client_secret.is_some()
+                    && section.get("client_secret").and_then(Value::as_str)
+                        == kept.client_secret.as_deref()
+                {
+                    section.remove("client_secret");
+                    changed = true;
+                }
+            }
+            JournalConfigMutation { changed, value: () }
+        },
+    )
+    .map(|_| ())
+    .map_err(|_| token_store())
+}
+
+/// Move a sign-in kept before the sign-in store into it: config's tokens and
+/// app secret, and a held renewal at its old place. Config loses a value only
+/// once the store has it. A sign-in the store already holds is newer than
+/// config's copy and stays. The caller holds the token lock.
+fn carry_over_locked(journal: &Path) -> Result<(), BodyIngestError> {
+    let in_config = match oura_section(journal) {
+        Ok(section) => InConfig::of(&section),
+        Err(_) => InConfig::default(),
+    };
+    if in_config.holds_any() {
+        update_sign_in(journal, |sign_in| {
+            if sign_in.tokens.is_none() {
+                sign_in.tokens.clone_from(&in_config.tokens);
+            }
+            if sign_in.client_secret.is_none() {
+                sign_in.client_secret.clone_from(&in_config.client_secret);
+            }
+        })?;
+        forget_in_config(journal, &in_config)?;
+    }
+    let old_hold = journal.join(OLD_RENEWAL_HOLD);
+    match std::fs::read(&old_hold) {
+        Ok(bytes) => {
+            if !solstone_core_sign_in_custody::exists(journal, RENEWAL_HOLD) {
+                solstone_core_sign_in_custody::store(journal, RENEWAL_HOLD, &bytes)
+                    .map_err(|_| token_store())?;
+            }
+            let _ = std::fs::remove_file(&old_hold);
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        // Unreadable, it says nothing, as before.
+        Err(_) => {
+            let _ = std::fs::remove_file(&old_hold);
+        }
+    }
+    Ok(())
+}
+
+/// Carry a sign-in kept before the sign-in store over, when the token lock is
+/// free or already this thread's. Otherwise its holder, or a later read, does.
+fn carry_over(journal: &Path) {
+    if create_directory_with_mode(&journal.join("imports"), 0o700).is_err() {
+        return;
+    }
+    let lock = hold_or_reuse_lock(
+        journal.join(TOKEN_LOCK),
+        LockOptions {
+            timeout: Duration::ZERO,
+            mode: Some(0o600),
+            ..LockOptions::default()
+        },
+    );
+    if let Ok(_lock) = lock
+        && let Err(error) = carry_over_locked(journal)
+    {
+        log::warn!(
+            "Oura's sign-in stays in the journal's settings for now: {}",
+            error.stage()
+        );
+    }
+}
+
+/// The journal's Oura settings: the app's client id from config, the sign-in
+/// from the sign-in store. A sign-in config still holds is carried over first;
+/// until it can be, config's copy is used.
+pub fn settings(journal: &Path) -> Result<OuraSettings, BodyIngestError> {
+    let section = oura_section(journal)?;
+    let in_config = InConfig::of(&section);
+    if in_config.holds_any() || journal.join(OLD_RENEWAL_HOLD).exists() {
+        carry_over(journal);
+    }
+    let stored = match load_sign_in(journal) {
+        Stored::Held(sign_in) => sign_in,
+        Stored::Absent => SignIn::default(),
+        Stored::Unavailable if in_config.tokens.is_some() => SignIn::default(),
+        Stored::Unavailable => {
+            return Err(failure(BodyIngestErrorKind::Source, "sign_in_unavailable"));
+        }
+    };
+    let tokens = stored
+        .tokens
+        .or(in_config.tokens)
+        .and_then(|tokens| tokens.as_object().cloned())
         .ok_or_else(|| failure(BodyIngestErrorKind::Source, "authorization_needed"))?;
     let required = |object: &Map<String, Value>, key: &str, stage| {
         object
@@ -188,14 +380,10 @@ pub fn settings(journal: &Path) -> Result<OuraSettings, BodyIngestError> {
         .unwrap_or_default()
         .to_owned();
     Ok(OuraSettings {
-        client_id: required(section, "client_id", "client_id_missing")?,
-        client_secret: section
-            .get("client_secret")
-            .and_then(Value::as_str)
-            .filter(|value| !value.is_empty())
-            .map(str::to_owned),
-        access_token: required(tokens, "access_token", "tokens_invalid")?,
-        refresh_token: required(tokens, "refresh_token", "tokens_invalid")?,
+        client_id: required(&section, "client_id", "client_id_missing")?,
+        client_secret: stored.client_secret.or(in_config.client_secret),
+        access_token: required(&tokens, "access_token", "tokens_invalid")?,
+        refresh_token: required(&tokens, "refresh_token", "tokens_invalid")?,
         token_type: tokens
             .get("token_type")
             .and_then(Value::as_str)
@@ -204,6 +392,87 @@ pub fn settings(journal: &Path) -> Result<OuraSettings, BodyIngestError> {
             .to_owned(),
         timezone,
     })
+}
+
+/// The owner's app secret: the sign-in's, or config's while it still has one.
+pub(crate) fn app_secret(journal: &Path, section: &Map<String, Value>) -> Option<String> {
+    match load_sign_in(journal) {
+        Stored::Held(SignIn {
+            client_secret: Some(secret),
+            ..
+        }) => Some(secret),
+        _ => InConfig::of(section).client_secret,
+    }
+}
+
+/// Keep a new connection's tokens, with the app the owner typed if they typed
+/// one, and take what config held of an older sign-in out of it. The caller
+/// holds the token lock.
+pub(crate) fn keep_connection(
+    journal: &Path,
+    tokens: Value,
+    app: Option<(String, String)>,
+) -> Result<(), BodyIngestError> {
+    let in_config = oura_section(journal)
+        .map(|section| InConfig::of(&section))
+        .unwrap_or_default();
+    let (client_id, typed_secret) = app.unzip();
+    update_sign_in(journal, |sign_in| {
+        sign_in.tokens = Some(tokens);
+        if let Some(secret) = typed_secret {
+            sign_in.client_secret = Some(secret);
+        } else if sign_in.client_secret.is_none() {
+            sign_in.client_secret = in_config.client_secret;
+        }
+    })?;
+    mutate_journal_config(
+        journal,
+        solstone_core_journal_config_write::LockOptions::default(),
+        move |config| {
+            let entry = config
+                .entry("oura".to_owned())
+                .or_insert_with(|| Value::Object(Map::new()));
+            if !entry.is_object() {
+                *entry = Value::Object(Map::new());
+            }
+            let section = entry.as_object_mut().expect("made an object above");
+            let mut changed = false;
+            if let Some(client_id) = client_id {
+                let value = Value::String(client_id);
+                changed |= section.get("client_id") != Some(&value);
+                section.insert("client_id".to_owned(), value);
+            }
+            changed |= section.remove("tokens").is_some();
+            changed |= section.remove("client_secret").is_some();
+            JournalConfigMutation { changed, value: () }
+        },
+    )
+    .map_err(|_| token_store())?;
+    clear_held_renewal(journal);
+    Ok(())
+}
+
+/// Forget Oura's sign-in: the kept sign-in, any held renewal, and the app in
+/// config, whose secret went with the sign-in. Config is cleared first, so a
+/// sign-in it held is never carried back. The caller holds the token lock.
+pub(crate) fn forget_connection(journal: &Path) -> Result<(), BodyIngestError> {
+    mutate_journal_config(
+        journal,
+        solstone_core_journal_config_write::LockOptions::default(),
+        |config| {
+            let mut changed = false;
+            if let Some(section) = config.get_mut("oura").and_then(Value::as_object_mut) {
+                for key in ["tokens", "client_secret", "client_id"] {
+                    changed |= section.remove(key).is_some();
+                }
+            }
+            JournalConfigMutation { changed, value: () }
+        },
+    )
+    .map_err(|_| token_store())?;
+    solstone_core_sign_in_custody::remove(journal, SIGN_IN).map_err(|_| token_store())?;
+    clear_held_renewal(journal);
+    Ok(())
 }
 
 /// OAuth token types are case-insensitive, but Oura's API accepts only the
@@ -338,40 +607,20 @@ pub fn refresh(
         })
         .ok_or_else(|| failure(BodyIngestErrorKind::Source, "authorization_response"))?;
     if persist {
-        let next_access = access_token.clone();
-        let next_refresh = refresh_token.clone();
-        let next_type = token_type.clone();
-        hold_renewal(
-            journal,
-            &settings.refresh_token,
-            &json!({
-                "access_token": access_token,
-                "refresh_token": refresh_token,
-                "expires_at": expires_at,
-                "token_type": token_type,
-            }),
-        );
-        mutate_journal_config(
-            journal,
-            solstone_core_journal_config_write::LockOptions::default(),
-            move |config| {
-                let section = config
-                    .entry("oura".to_owned())
-                    .or_insert_with(|| Value::Object(Map::new()))
-                    .as_object_mut()
-                    .expect("checked settings preserve an object section");
-                let next = json!({
-                    "access_token": next_access,
-                    "refresh_token": next_refresh,
-                    "expires_at": expires_at,
-                    "token_type": next_type,
-                });
-                let changed = section.get("tokens") != Some(&next);
-                section.insert("tokens".to_owned(), next);
-                JournalConfigMutation { changed, value: () }
-            },
-        )
-        .map_err(|_| failure(BodyIngestErrorKind::Publication, "token_store"))?;
+        let next = json!({
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+            "expires_at": expires_at,
+            "token_type": token_type,
+        });
+        hold_renewal(journal, &settings.refresh_token, &next);
+        let secret = settings.client_secret.clone();
+        update_sign_in(journal, move |sign_in| {
+            sign_in.tokens = Some(next);
+            if sign_in.client_secret.is_none() {
+                sign_in.client_secret = secret;
+            }
+        })?;
         clear_held_renewal(journal);
     }
     settings.access_token = access_token;
@@ -380,83 +629,84 @@ pub fn refresh(
     Ok(())
 }
 
-/// Oura's answer to a refresh, held until it's in config. A refresh token works
-/// once, so an answer lost between Oura and config would end the connection.
-const RENEWAL_HOLD: &str = "config/oura-renewal.json";
+/// Oura's answer to a refresh, held until the sign-in has it. A refresh token
+/// works once, so an answer lost between Oura and the sign-in would end the
+/// connection.
+const RENEWAL_HOLD: &str = "config/oura-sign-in.json.renewal";
+/// Where a held answer was kept before the sign-in store.
+const OLD_RENEWAL_HOLD: &str = "config/oura-renewal.json";
 
-/// Keep Oura's answer before config is touched. A hold that can't be written
-/// doesn't stop the config write: that would be no better off than without it.
+/// Keep Oura's answer before the sign-in is touched. A hold that can't be
+/// written doesn't stop the sign-in's write: that would be no better off than
+/// without it.
 fn hold_renewal(journal: &Path, spent: &str, tokens: &Value) {
-    let path = journal.join(RENEWAL_HOLD);
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
     let body = json!({"spent_refresh_token": spent, "tokens": tokens}).to_string();
-    let _ = solstone_core_journal_io::atomic_replace(
-        &path,
-        body.as_bytes(),
-        solstone_core_journal_io::AtomicWriteOptions { mode: Some(0o600) },
-    );
+    let _ = solstone_core_sign_in_custody::store(journal, RENEWAL_HOLD, body.as_bytes());
 }
 
-/// Forget any held answer: it reached config, or config has moved past it.
+/// Forget any held answer: it reached the sign-in, or the sign-in has moved past it.
 pub fn clear_held_renewal(journal: &Path) {
-    let _ = std::fs::remove_file(journal.join(RENEWAL_HOLD));
+    let _ = solstone_core_sign_in_custody::remove(journal, RENEWAL_HOLD);
+    let _ = std::fs::remove_file(journal.join(OLD_RENEWAL_HOLD));
 }
 
-/// Put a held answer into config, while config still holds the token it spent.
-/// Config having moved on, by a reconnect or a later renewal, drops the hold.
-/// The caller holds `imports/oura.json`. A hold that can't be read says nothing.
+/// Put a held answer into the sign-in, while the sign-in still holds the token
+/// it spent. The sign-in having moved on, by a reconnect or a later renewal,
+/// drops the hold. A sign-in kept before the sign-in store, and a hold at its
+/// old place, are carried over first. The caller holds `imports/oura.json`. A
+/// hold that can't be read says nothing; one the key store can't reach right
+/// now is kept for a later run.
 ///
 /// # Errors
 ///
-/// The answer belongs in config and config can't be written.
+/// The answer belongs in the sign-in and the sign-in can't be written.
 pub fn apply_held_renewal(journal: &Path) -> Result<(), BodyIngestError> {
-    let Ok(text) = std::fs::read_to_string(journal.join(RENEWAL_HOLD)) else {
+    if carry_over_locked(journal).is_err() {
+        // Config's copy is still the one in use; so is the old hold.
         return Ok(());
+    }
+    let bytes = match solstone_core_sign_in_custody::load(journal, RENEWAL_HOLD) {
+        Ok(Loaded::Present(bytes)) => bytes,
+        Ok(Loaded::Absent | Loaded::Unavailable) => return Ok(()),
+        Ok(Loaded::Unopenable) | Err(_) => {
+            clear_held_renewal(journal);
+            return Ok(());
+        }
     };
-    let Ok(hold) = serde_json::from_str::<Value>(&text) else {
+    let Ok(hold) = serde_json::from_slice::<Value>(&bytes) else {
         clear_held_renewal(journal);
         return Ok(());
     };
     let (Some(spent), Some(tokens)) = (
-        hold.get("spent_refresh_token")
-            .and_then(Value::as_str)
-            .map(str::to_owned),
-        hold.get("tokens").cloned(),
+        hold.get("spent_refresh_token").and_then(Value::as_str),
+        hold.get("tokens").filter(|tokens| tokens.is_object()),
     ) else {
         clear_held_renewal(journal);
         return Ok(());
     };
-    mutate_journal_config(
-        journal,
-        solstone_core_journal_config_write::LockOptions::default(),
-        move |config| {
-            let section = config
-                .entry("oura".to_owned())
-                .or_insert_with(|| Value::Object(Map::new()));
-            let current = section
-                .get("tokens")
-                .and_then(|tokens| tokens.get("refresh_token"))
-                .and_then(Value::as_str);
-            if current != Some(spent.as_str()) {
-                return JournalConfigMutation {
-                    changed: false,
-                    value: (),
-                };
-            }
-            if let Some(section) = section.as_object_mut() {
-                section.insert("tokens".to_owned(), tokens);
-            }
-            JournalConfigMutation {
-                changed: true,
-                value: (),
-            }
-        },
-    )
-    .map_err(|_| failure(BodyIngestErrorKind::Publication, "token_store"))?;
+    let mut sign_in = match load_sign_in(journal) {
+        Stored::Held(sign_in) => sign_in,
+        Stored::Absent => SignIn::default(),
+        Stored::Unavailable => return Ok(()),
+    };
+    let current = sign_in
+        .tokens
+        .as_ref()
+        .and_then(|tokens| tokens.get("refresh_token"))
+        .and_then(Value::as_str);
+    if current != Some(spent) {
+        clear_held_renewal(journal);
+        return Ok(());
+    }
+    sign_in.tokens = Some(tokens.clone());
+    let bytes = serde_json::to_vec_pretty(&sign_in).map_err(|_| token_store())?;
+    solstone_core_sign_in_custody::store(journal, SIGN_IN, &bytes).map_err(|_| token_store())?;
     clear_held_renewal(journal);
     Ok(())
+}
+
+const fn token_store() -> BodyIngestError {
+    failure(BodyIngestErrorKind::Publication, "token_store")
 }
 
 fn token_field(object: &Map<String, Value>, key: &str) -> Result<String, BodyIngestError> {
@@ -605,9 +855,23 @@ mod tests {
         )
     }
 
-    fn config_tokens(journal: &TempDir) -> Value {
-        let text = fs::read_to_string(journal.path().join("config/journal.json")).expect("config");
-        serde_json::from_str::<Value>(&text).expect("config JSON")["oura"]["tokens"].clone()
+    fn config(journal: &Path) -> Value {
+        let text = fs::read_to_string(journal.join("config/journal.json")).expect("config");
+        serde_json::from_str(&text).expect("config JSON")
+    }
+
+    /// The tokens the sign-in store holds.
+    fn stored_tokens(journal: &Path) -> Value {
+        match load_sign_in(journal) {
+            Stored::Held(sign_in) => sign_in.tokens.expect("stored tokens"),
+            _ => panic!("no stored sign-in"),
+        }
+    }
+
+    fn contains(haystack: &[u8], needle: &str) -> bool {
+        haystack
+            .windows(needle.len())
+            .any(|window| window == needle.as_bytes())
     }
 
     #[test]
@@ -643,7 +907,6 @@ mod tests {
     fn a_401_without_persistence_leaves_the_rotating_grant_unspent() {
         let journal = journal("Bearer");
         let mut http = refreshing("Synthetic");
-        let original = fs::read(journal.path().join("config/journal.json")).expect("config");
         let error = get(&mut http, &journal, false)
             .err()
             .expect("an unpersisted refresh must not spend the grant");
@@ -652,9 +915,10 @@ mod tests {
         assert_eq!(http.post_calls, 0);
         assert_eq!(http.calls[0], "Bearer synthetic-access");
         assert_eq!(
-            fs::read(journal.path().join("config/journal.json")).expect("config after"),
-            original
+            stored_tokens(journal.path())["refresh_token"],
+            "synthetic-refresh"
         );
+        assert!(!journal.path().join(RENEWAL_HOLD).exists());
     }
 
     #[test]
@@ -675,9 +939,105 @@ mod tests {
         assert_eq!(http.calls[0], "Bearer synthetic-access");
         assert_eq!(http.calls[1], "Synthetic refreshed-access");
         assert_eq!(
-            config_tokens(&journal)["refresh_token"],
+            stored_tokens(journal.path())["refresh_token"],
             "refreshed-refresh"
         );
-        assert!(!journal.path().join("config/oura-renewal.json").exists());
+        assert!(!journal.path().join(RENEWAL_HOLD).exists());
+    }
+
+    #[test]
+    fn an_owner_connected_before_the_sign_in_store_keeps_working_and_config_loses_the_sign_in() {
+        let journal = journal("Bearer");
+        let path = journal.path();
+        let mut written = config(path);
+        written["oura"]["client_secret"] = json!("synthetic-secret");
+        written["oura"]["kept"] = json!({"key": true});
+        fs::write(path.join("config/journal.json"), written.to_string()).expect("config");
+
+        let read = settings(path).expect("settings after the upgrade");
+        assert_eq!(read.access_token, "synthetic-access");
+        assert_eq!(read.refresh_token, "synthetic-refresh");
+        assert_eq!(read.client_id, "synthetic-client");
+        assert_eq!(read.client_secret.as_deref(), Some("synthetic-secret"));
+
+        let after = config(path);
+        assert!(after["oura"].get("tokens").is_none(), "{after}");
+        assert!(after["oura"].get("client_secret").is_none(), "{after}");
+        assert_eq!(after["oura"]["client_id"], "synthetic-client");
+        assert_eq!(after["oura"]["kept"]["key"], true);
+        let kept = fs::read(path.join(SIGN_IN)).expect("the sign-in file");
+        assert!(!contains(&kept, "synthetic-refresh"), "sealed, not plain");
+        assert!(!contains(&kept, "synthetic-secret"), "sealed, not plain");
+        assert_eq!(stored_tokens(path)["expires_at"], 4102444800.0);
+
+        let again = settings(path).expect("settings read again");
+        assert_eq!(again.refresh_token, "synthetic-refresh");
+        assert_eq!(again.client_secret.as_deref(), Some("synthetic-secret"));
+    }
+
+    #[test]
+    fn config_keeps_the_sign_in_until_the_store_has_it() {
+        let journal = journal("Bearer");
+        let path = journal.path();
+        // Something the store can't write over stands where the sign-in goes.
+        fs::create_dir_all(path.join(SIGN_IN).join("blocked")).expect("blocked");
+        let read = settings(path).expect("config's copy still serves");
+        assert_eq!(read.refresh_token, "synthetic-refresh");
+        assert_eq!(
+            config(path)["oura"]["tokens"]["refresh_token"],
+            "synthetic-refresh"
+        );
+
+        fs::remove_dir_all(path.join(SIGN_IN)).expect("unblocked");
+        settings(path).expect("settings once the store can take it");
+        assert!(config(path)["oura"].get("tokens").is_none());
+        assert_eq!(stored_tokens(path)["refresh_token"], "synthetic-refresh");
+    }
+
+    #[test]
+    fn a_renewal_held_when_the_sign_in_write_never_happened_is_applied_on_the_next_run() {
+        let journal = journal("Bearer");
+        let path = journal.path();
+        settings(path).expect("carried over");
+        // Oura answered, the hold was written, and the process ended before the
+        // sign-in took the answer.
+        let answer = json!({"access_token": "held-access", "refresh_token": "held-refresh",
+            "expires_at": 4102444900.0, "token_type": "Bearer"});
+        hold_renewal(path, "synthetic-refresh", &answer);
+        assert!(path.join(RENEWAL_HOLD).is_file());
+        assert_eq!(
+            settings(path).expect("before").refresh_token,
+            "synthetic-refresh"
+        );
+
+        let lock = hold_oura_lock(path).expect("token lock");
+        apply_held_renewal(path).expect("applied");
+        drop(lock);
+        let read = settings(path).expect("after");
+        assert_eq!(read.access_token, "held-access");
+        assert_eq!(read.refresh_token, "held-refresh");
+        assert!(!path.join(RENEWAL_HOLD).exists());
+    }
+
+    #[test]
+    fn a_renewal_held_at_its_old_place_is_carried_over_and_applied() {
+        let journal = journal("Bearer");
+        let path = journal.path();
+        fs::write(
+            path.join(OLD_RENEWAL_HOLD),
+            json!({"spent_refresh_token": "synthetic-refresh", "tokens": {
+                "access_token": "held-access", "refresh_token": "held-refresh",
+                "expires_at": 4102444900.0, "token_type": "Bearer"}})
+            .to_string(),
+        )
+        .expect("old hold");
+
+        let lock = hold_oura_lock(path).expect("token lock");
+        apply_held_renewal(path).expect("applied");
+        drop(lock);
+        assert!(!path.join(OLD_RENEWAL_HOLD).exists());
+        assert!(!path.join(RENEWAL_HOLD).exists());
+        assert!(config(path)["oura"].get("tokens").is_none());
+        assert_eq!(settings(path).expect("after").refresh_token, "held-refresh");
     }
 }
