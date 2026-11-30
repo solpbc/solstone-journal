@@ -8,13 +8,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- when you create an experience, the picker now folds a long run of activities from one source, like a night of terminal sessions, into one line you can open.
-- connected agents with summaries permission can now group activities by local start hour (0 to 23 in your journal's time zone, with untimed activities kept separate rather than placed at hour 0) alongside month, day, facet, activity or person.
-- connected agents can now ask for a search summary (match total, active days, monthly counts and counts by kind) without stepping through individual results, or ask for shorter search results without previews and descriptions.
-- connected agents can now search for the best match on each day, so the quieter days a topic comes up on aren't crowded out by a few busy ones.
-- connected agents that can read your body data can now read just that data across a date range, day by day, without the memories and quotes of each day alongside it.
-- when a connected agent can read your weekly view and photos, the first page of a week or date-range read now includes a chronological photos list across the requested range alongside the per-day photo summaries.
-- under IMAP in sources, enter your email address and choose find settings to detect server settings and show provider setup guidance across consumer, custom-domain, and self-hosted mail providers without querying a third-party directory. you can now sign in directly in your browser with Fastmail, Soverin, and self-hosted servers that support public browser sign-in (such as Stalwart), with no mail or sign-in tokens passing through sol pbc. for Proton Mail, setup prefills local Proton Mail Bridge settings; it also tells you up front for recognized forwarding services and providers that cannot connect over IMAP.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
 - connected agents now have a separate transactions permission (off by default) on the agents page and when connecting an agent, for receipts, orders, bookings, payments and transfers. transaction entries stay out of activities, entities, places and model runs.
 - the android development app opens the dashboard after setup and keeps the screen awake while your journal runs in the foreground. a dim screen lets you leave it running; tap once to return to the controls.
@@ -24,30 +17,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- when you permanently delete an email in your mailbox without leaving it in your mail's trash, your journal now waits about an hour for a later sync to confirm it is gone, so on hourly syncs it leaves one sync later than before. an email in your mail's trash still leaves on the next sync. if you empty a folder or delete it along with its mail instead of moving the mail elsewhere, that email leaves after the folder has stayed empty or gone for a day across at least three syncs.
-- connected agents now receive updated search guidance and instructions for matching alternate words with `OR` in one search and for pairing the calendar change-date cutoff with each event's latest state when working as of an earlier date.
-- connected agents now receive updated instructions for loading your photos, imported screenshots and profile pics in interactive pages they build (not only recaps, books or decks), checking daily places when mapping travel dates or where time was spent, and using activity hour grouping, search summaries and shorter search results, first-page chronological photo lists, and separate unresolved conversation counts.
-- in transcript summaries for connected agents, imported conversations that could be either spoken or written (which already require both transcripts and messages permissions) are now counted separately as unresolved with word counts instead of being folded into spoken transcripts.
 - the import page on android and iphone development journals no longer has a Plaud row.
 
 ### Fixed
 
-- an experience is now less likely to put someone from one conversation into another. everyone who took part stays on the experience, even when its summary doesn't mention them.
-- if a day from before an update still shows one experience that runs most of the day or gathers more than 15 activities, your journal now groups that day's experiences once more. when it regroups a day, it replaces the experiences it made there that you haven't edited or hidden, rather than adding to them.
-- entity detection failures now appear on status and in `solstone journal doctor` as set-aside work you can retry. skipped runs no longer hide earlier errors from today.
-- older history entity updates now report unreadable files and failures on status and in `solstone journal doctor`, and pick up changes to older detected entities.
-- your journal no longer removes email that is still in your mailbox when your mail server briefly answers that a folder is empty while one of that folder's emails is in your mail's trash. only the trashed email leaves your journal. on Gmail, this could have removed the rest of your synced email.
-- a note you move to another facet no longer shows under the first facet's hidden notes with a restore option. restoring it there used to leave the note in both facets.
-- the line an import prints before it starts now counts segments, such as "1 segment across 1 day", instead of calling every import a recording.
-- on a mac, your journal's dashboard and connections to your paired devices no longer drop and restart during a large import, such as one from your phone.
-- when a recording picks up a television or radio playing nearby, your journal is now less likely to write the show's dialogue up as a conversation you had.
-- when a connected agent searched for alternate words joined with `OR`, the places list beside the results could include any place whose name contained "or", such as Work and Airport. `OR` now only joins the words.
-
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
-
-- when an agent requests a transcript summary, the activity trail in agents now records that it asked for a summary instead of a default page limit.
-- connected agents that have permission for summaries and screen text can now read the screen and terminal text behind desktop and terminal activities straight through activity sources, instead of getting an empty result. connections with summaries plus notes, documents, photos or screen text can now read activity sources for those kinds directly without also needing transcripts, messages or body data.
-- your journal pauses between automatic checks while catching up on older days. it skips experiences that no longer have any activities.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
 - fixed a problem that could make the android and iphone development journals close unexpectedly when you stopped local thinking.
 - the iphone development journal now runs local thinking and speech-to-text one at a time to reduce memory pressure. if a local thinking request is interrupted, the same model may need to load again before the next request.
@@ -85,6 +59,41 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - the journal's built-in audio folder sync is gone, including its controls and scheduled sync on the android and iphone development journals. leftover audio-folder schedules are removed on startup. recordings already in your journal stay, and you can still import an audio file or an audio archive.
+
+## [2.0.96] - 2026-11-30
+
+### Added
+
+- when you create an experience, the picker now folds a long run of activities from one source, like a night of terminal sessions, into one line you can open.
+- connected agents with summaries permission can now group activities by local start hour (0 to 23 in your journal's time zone, with untimed activities kept separate rather than placed at hour 0) alongside month, day, facet, activity or person.
+- connected agents can now ask for a search summary (match total, active days, monthly counts and counts by kind) without stepping through individual results, or ask for shorter search results without previews and descriptions.
+- connected agents can now search for the best match on each day, so the quieter days a topic comes up on aren't crowded out by a few busy ones.
+- when a connected agent can read your weekly view and body data, it can now read just that data across a date range, day by day, without the memories and quotes of each day alongside it.
+- when a connected agent can read your weekly view and photos, the first page of a week or date-range read now includes a chronological photos list across the requested range alongside the per-day photo summaries.
+- under IMAP in sources, enter your email address and choose find settings to detect server settings and show provider setup guidance across consumer, custom-domain, and self-hosted mail providers without querying a third-party directory. you can now sign in directly in your browser with Fastmail, Soverin, and self-hosted servers that offer it (such as Stalwart), with no mail or sign-in tokens passing through sol pbc. for Proton Mail, setup prefills local Proton Mail Bridge settings; it also tells you up front when a recognized forwarding service or provider can't connect over IMAP.
+
+### Changed
+
+- when you permanently delete an email in your mailbox without leaving it in your mail's trash, your journal now waits about an hour for a later sync to confirm it is gone, so on hourly syncs it leaves one sync later than before. an email in your mail's trash still leaves on the next sync. if you empty a folder or delete it along with its mail instead of moving the mail elsewhere, that email leaves after the folder has stayed empty or gone for a day across at least three syncs.
+- connected agents now receive updated search instructions for matching alternate words with `OR` in one search and for reading calendar events as of an earlier date.
+- connected agents now receive updated instructions for loading your photos, imported screenshots and profile pics in interactive pages they build (not only recaps, books or decks), checking daily places when mapping travel dates or where time was spent, and using activity hour grouping, search summaries and shorter search results, first-page chronological photo lists, and separate unresolved conversation counts.
+- in transcript summaries for connected agents, imported conversations that could be either spoken or written (which already require both transcripts and messages permissions) are now counted separately as unresolved with word counts instead of being folded into spoken transcripts.
+
+### Fixed
+
+- your journal no longer removes email that is still in your mailbox when your mail server briefly answers that a folder is empty while one of that folder's emails is in your mail's trash. only the trashed email leaves your journal. on Gmail, this could have removed the rest of your synced email.
+- an experience is now less likely to put someone from one conversation into another. everyone who took part stays on the experience, even when its summary doesn't mention them.
+- if your journal grouped a day before this update and it still shows one experience that runs more than 12 hours or gathers more than 15 activities, your journal now groups that day's experiences once more. when it regroups a day, it replaces the experiences it made there that you haven't edited or hidden, rather than adding to them.
+- entity detection failures now appear on status and in `solstone journal doctor` as set-aside work you can retry. skipped runs no longer hide earlier errors from today.
+- when your journal updates entities across older history, it now reports unreadable files and failures on status and in `solstone journal doctor`, and picks up changes to entities it detected earlier.
+- a note you move to another facet no longer shows under the first facet's hidden notes with a restore option. restoring it there used to leave the note in both facets.
+- the line an import prints before it starts now counts segments, such as "1 segment across 1 day", instead of calling every import a recording.
+- on a mac, your journal's dashboard and connections to your paired devices no longer drop and restart during a large import, such as one from your phone.
+- when a recording picks up a television or radio playing nearby, your journal is now less likely to write the show's dialogue up as a conversation you had.
+- when a connected agent searched for alternate words joined with `OR`, the places list beside the results could include any place whose name contained "or", such as Work and Airport. `OR` now only joins the words.
+- when an agent requests a transcript summary, the activity trail in agents now records that it asked for a summary instead of a default page limit.
+- connected agents that have permission for summaries and screen text can now read the screen and terminal text behind desktop and terminal activities straight through activity sources, instead of getting an empty result. connected agents with summaries plus notes, documents, photos or screen text can now read activity sources for those kinds directly without also needing transcripts, messages or body data.
+- your journal now rests between automatic checks while it finds experiences, instead of starting a new check for each one it finds. it skips writing up experiences whose activities are gone.
 
 ## [2.0.95] - 2026-11-29
 
