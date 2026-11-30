@@ -1,0 +1,16 @@
+{
+  "description": "Button label after previewing a journal export to open the merge confirmation.",
+  "context": "Journal window. Button label after previewing a journal export to open the merge confirmation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ee9ea4f7eb7beae505e1ba517b808e2b95a739782838eaccae84bf7f46be2be2",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

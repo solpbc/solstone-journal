@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation body before discarding an upload when device name is not specified.",
+  "context": "Journal window. Confirmation body before discarding an upload when device name is not specified.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sent",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9cb04acf913accebc57d917876385fc8026ef4826fec3fb7d5cdb5043d031535",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

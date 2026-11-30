@@ -1,0 +1,16 @@
+{
+  "description": "Link label to open the services portal after turning off or erasing a hosted service.",
+  "context": "Journal window. Link label to open the services portal after turning off or erasing a hosted service.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7434e59ae3523521cc6a514ce23a8f9a045bdc350ce64230ea6252e2f156b7e7",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

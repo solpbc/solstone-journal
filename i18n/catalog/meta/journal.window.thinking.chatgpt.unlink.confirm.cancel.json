@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button label when keeping a ChatGPT account linked.",
+  "context": "Journal window. Cancel button label when keeping a ChatGPT account linked.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "881a71a527d94a13eeb249932200ef19fd5130d4509d8641e4f3dbbd838b4c06",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

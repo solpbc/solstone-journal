@@ -1,0 +1,16 @@
+{
+  "description": "Introductory note in the journal export import guide.",
+  "context": "Journal window. Introductory note in the journal export import guide.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ecfc89c725246a7f9671d334b6ec6482ca4cdf6674c539c704fe88950c240ada",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

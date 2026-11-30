@@ -100,6 +100,7 @@
       "location_label": window.JournalI18n.render('journal.window.backup.copy.hosted.location.label'),
       "location_detail_summary": window.JournalI18n.render('journal.window.backup.copy.hosted.location.detail.summary'),
       "manage_label": window.JournalI18n.render('journal.window.backup.copy.hosted.manage.label'),
+      "open_portal": window.JournalI18n.render('journal.window.backup.copy.hosted.open.portal'),
       "manage_url": "https://services.solstone.app/services/backup"
     },
     "management": {
@@ -107,11 +108,21 @@
       "destructive_caption": window.JournalI18n.render('journal.window.backup.copy.management.destructive.caption'),
       "teardown_gate_unavailable_lead": window.JournalI18n.render('journal.window.backup.copy.management.teardown.gate.unavailable.lead'),
       "teardown_gate_zero_lead": window.JournalI18n.render('journal.window.backup.copy.management.teardown.gate.zero.lead'),
-      "teardown_confirm_phrase": "delete",
+      "teardown_gate_hosted_unavailable_lead": window.JournalI18n.render('journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead'),
+      "teardown_gate_hosted_zero_lead": window.JournalI18n.render('journal.window.backup.copy.management.teardown.gate.hosted.zero.lead'),
+      "teardown_confirm_phrase": "erase",
       "teardown_confirm_prompt": window.JournalI18n.render('journal.window.backup.copy.management.teardown.confirm.prompt'),
+      "teardown_confirm_action": window.JournalI18n.render('journal.window.backup.copy.management.teardown.confirm.action'),
+      "teardown_confirm_action_anyway": window.JournalI18n.render('journal.window.backup.copy.management.teardown.confirm.action.anyway'),
+      "teardown_cancel_action": window.JournalI18n.render('journal.window.backup.copy.management.teardown.cancel.action'),
       "teardown_restore_first_action": window.JournalI18n.render('journal.window.backup.copy.management.teardown.restore.first.action'),
+      "teardown_hosted_done": window.JournalI18n.render('journal.window.backup.copy.management.teardown.hosted.done'),
       "rotate_key_summary": window.JournalI18n.render('journal.window.backup.copy.management.rotate.key.summary'),
       "rotate_key_caption": window.JournalI18n.render('journal.window.backup.copy.management.rotate.key.caption'),
+      "rotate_confirm_title": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.title'),
+      "rotate_confirm_body": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.body'),
+      "rotate_confirm_action": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.action'),
+      "rotate_confirm_cancel": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.cancel'),
       "retention_hint": window.JournalI18n.render('journal.window.backup.copy.management.retention.hint'),
       "pause": {
         "title": window.JournalI18n.render('journal.window.backup.copy.management.pause.title'),
@@ -179,7 +190,7 @@
     "offload": {
       "title": window.JournalI18n.render('journal.window.backup.copy.offload.title'),
       "unsupported": window.JournalI18n.render('journal.window.backup.copy.offload.unsupported'),
-      "stakes": window.JournalI18n.render('journal.window.backup.copy.offload.stakes'),
+      "stakes": window.JournalI18n.render('journal.window.backup.copy.offload.stakes.v2'),
       "stalled_lead": window.JournalI18n.render('journal.window.backup.copy.offload.stalled.lead'),
       "backup_only_label": window.JournalI18n.render('journal.window.backup.copy.offload.backup.only.label'),
       "restore_report": {
@@ -354,6 +365,7 @@
       "pause": window.JournalI18n.render('journal.window.backup.copy.action.labels.pause'),
       "resume": window.JournalI18n.render('journal.window.backup.copy.action.labels.resume'),
       "enable": window.JournalI18n.render('journal.window.backup.copy.action.labels.enable'),
+      "confirm_rotated_key": window.JournalI18n.render('journal.window.backup.copy.action.labels.confirm.rotated.key'),
       "backup_now": window.JournalI18n.render('journal.window.backup.copy.action.labels.backup.now'),
       "view_key": window.JournalI18n.render('journal.window.backup.copy.action.labels.view.key'),
       "rotate_key": window.JournalI18n.render('journal.window.backup.copy.action.labels.rotate.key'),
@@ -408,7 +420,7 @@
   let cleanupRequestRunning = false;
   const cleanupEligibility = new WeakMap();
   const cleanupMutationActions = new Set([
-    'understand', 'enable-backup', 'enable-hosted', 'backup-now', 'rotate-key',
+    'understand', 'enable-backup', 'enable-hosted', 'backup-now', 'rotate-key', 'rotate-key-confirm',
     'teardown-confirm', 'teardown-restore-first', 'restore-hosted-unbound-start',
     'offload-enable', 'offload-save', 'offload-disable', 'offload-restore-day',
     'offload-prepare',
@@ -548,9 +560,22 @@
     return root.querySelector(`[data-backup-panel="${name}"]`);
   }
 
+  let lastTeardownWasHosted = false;
+
   function showPanel(name) {
     for (const item of root.querySelectorAll('[data-backup-panel]')) {
       item.hidden = item.getAttribute('data-backup-panel') !== name;
+    }
+    if (name === 'confirm') {
+      const submitBtn = root.querySelector('[data-confirm-submit]');
+      if (submitBtn) {
+        submitBtn.textContent = (state.enabled || state.mode === 'operated')
+          ? (actionLabels.confirm_rotated_key || actionLabels.enable || '')
+          : (actionLabels.enable || '');
+      }
+    }
+    if (name === 'intro') {
+      setElementHidden('[data-teardown-done-banner]', !lastTeardownWasHosted);
     }
   }
 
@@ -1466,22 +1491,59 @@
   function renderTeardownGate(totals) {
     const stakes = root.querySelector('[data-teardown-stakes]');
     if (!stakes) return;
+    const hosted = state.mode === 'operated';
     const restoreFirst = root.querySelector('[data-action="teardown-restore-first"]');
+    const confirmBtn = root.querySelector('[data-action="teardown-confirm"]');
     if (totals === null) {
-      stakes.textContent = managementCopy.teardown_gate_unavailable_lead || '';
-      if (restoreFirst) setButtonDisabled(restoreFirst, false);
+      stakes.textContent = hosted
+        ? (managementCopy.teardown_gate_hosted_unavailable_lead || managementCopy.teardown_gate_unavailable_lead || '')
+        : (managementCopy.teardown_gate_unavailable_lead || '');
+      if (restoreFirst) {
+        restoreFirst.hidden = false;
+        restoreFirst.classList?.remove('primary');
+        setButtonDisabled(restoreFirst, false);
+      }
+      if (confirmBtn) confirmBtn.textContent = managementCopy.teardown_confirm_action || actionLabels.teardown || '';
       return;
     }
     if (totals.days === 0 && totals.bytes === 0) {
-      stakes.textContent = managementCopy.teardown_gate_zero_lead || '';
-      if (restoreFirst) setButtonDisabled(restoreFirst, true);
+      stakes.textContent = hosted
+        ? (managementCopy.teardown_gate_hosted_zero_lead || managementCopy.teardown_gate_zero_lead || '')
+        : (managementCopy.teardown_gate_zero_lead || '');
+      if (restoreFirst) {
+        restoreFirst.hidden = true;
+        restoreFirst.classList?.remove('primary');
+        setButtonDisabled(restoreFirst, true);
+      }
+      if (confirmBtn) confirmBtn.textContent = managementCopy.teardown_confirm_action || actionLabels.teardown || '';
       return;
     }
-    stakes.textContent = window.JournalI18n.render('journal.window.backup.consent.teardown.backup.only.days', [
+    const key = hosted
+      ? 'journal.window.backup.consent.teardown.hosted.backup.only.days'
+      : 'journal.window.backup.consent.teardown.backup.only.days';
+    stakes.textContent = window.JournalI18n.render(key, [
       ...backupCount('days', totals.days, totals.days.toLocaleString()),
       ['backup_size', formatBytes(totals.bytes)],
     ]);
-    if (restoreFirst) setButtonDisabled(restoreFirst, false);
+    if (restoreFirst) {
+      restoreFirst.hidden = false;
+      restoreFirst.classList?.add('primary');
+      setButtonDisabled(restoreFirst, false);
+    }
+    if (confirmBtn) confirmBtn.textContent = managementCopy.teardown_confirm_action_anyway || managementCopy.teardown_confirm_action || actionLabels.teardown || '';
+  }
+
+  function showRotateGate() {
+    const gate = root.querySelector('[data-rotate-gate]');
+    if (gate) gate.hidden = false;
+    setElementHidden('[data-action="rotate-key"]', true);
+    root.querySelector('[data-action="rotate-key-cancel"]')?.focus?.();
+  }
+
+  function resetRotateGate() {
+    const gate = root.querySelector('[data-rotate-gate]');
+    if (gate) gate.hidden = true;
+    setElementHidden('[data-action="rotate-key"]', false);
   }
 
   function showTeardownGate() {
@@ -2356,6 +2418,9 @@
           pollUntilTerminal();
         } else if (payload.operation && payload.operation.kind === 'teardown') {
           resetTeardownGate();
+          if (payload.operation.phase === 'done' && !managedMode()) {
+            showPanel('intro');
+          }
         } else if (payload.operation && payload.operation.kind === 'offload_restore') {
           showMessage('[data-offload-restore-status]', '');
           try {
@@ -2624,15 +2689,30 @@
           await revealRecoveryKey();
           showPanel('display');
         }
-        if (action === 'rotate-key') await startOperation('/app/backup/recovery-key/rotate');
+        if (action === 'rotate-key') {
+          if (root.querySelector('[data-rotate-gate]')) {
+            showRotateGate();
+          } else {
+            await startOperation('/app/backup/recovery-key/rotate');
+          }
+        }
+        if (action === 'rotate-key-cancel') resetRotateGate();
+        if (action === 'rotate-key-confirm') {
+          resetRotateGate();
+          await startOperation('/app/backup/recovery-key/rotate');
+        }
         if (action === 'teardown-open') await openTeardownGate();
         if (action === 'teardown-cancel') resetTeardownGate();
         if (action === 'teardown-confirm') {
           if (!teardownConfirmSatisfied()) return;
+          lastTeardownWasHosted = state.mode === 'operated';
           disarmTeardownConfirm();
           const payload = await startOperation('/app/backup/teardown');
           if (payload.operation && payload.operation.kind === 'teardown' && !operationActive(payload.operation)) {
             resetTeardownGate();
+            if (payload.operation.phase === 'done' && !managedMode()) {
+              showPanel('intro');
+            }
           }
         }
         if (action === 'switch-restore-first') {
@@ -2726,8 +2806,10 @@
           const payload = await postJson('/app/backup/confirm', { recovery_key: entered });
           applyPayload(payload);
           showMessage('[data-confirm-error]', '');
-          if (state.destination && state.destination.credentials_set) {
-            await startOperation('/app/backup/enable');
+          if (state.mode === 'operated' || (state.destination && state.destination.credentials_set)) {
+            if (state.mode !== 'operated' && !state.enabled) {
+              await startOperation('/app/backup/enable');
+            }
             showPanel('management');
           } else {
             showPanel('destination');

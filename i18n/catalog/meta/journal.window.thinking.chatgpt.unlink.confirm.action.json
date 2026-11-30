@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label to unlink a ChatGPT account.",
+  "context": "Journal window. Confirm button label to unlink a ChatGPT account.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dab9f92bc9070ff1f8035a2150906489cb464980b2c8cf6235565db5a1286678",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

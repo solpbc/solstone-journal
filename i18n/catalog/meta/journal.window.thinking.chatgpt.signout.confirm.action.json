@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label to sign out of an active ChatGPT setup.",
+  "context": "Journal window. Confirm button label to sign out of an active ChatGPT setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ab3fd41844ff0eecdca7ff62a3b2678492abfccfaebe7612ee271adb9b85b79d",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

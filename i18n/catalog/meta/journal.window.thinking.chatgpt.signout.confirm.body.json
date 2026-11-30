@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation body before signing out of an active ChatGPT setup.",
+  "context": "Journal window. Confirmation body before signing out of an active ChatGPT setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "09cfb96e109ee887082b1a468ece9acddb52440437451a2ef1d6cf2ad9d4ef00",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

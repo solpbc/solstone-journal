@@ -1,0 +1,21 @@
+{
+  "description": "Status receipt shown after saving home time zone.",
+  "context": "Journal window. Status receipt shown after saving home time zone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "tz",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "43f94079dced3b01c7e4034cac07a841c0ff5b220953d3afafe83d333b35e162",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

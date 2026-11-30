@@ -1,0 +1,16 @@
+{
+  "description": "Secondary button label for declining a body facet on Garmin sync.",
+  "context": "Journal window. Secondary button label for declining a body facet on Garmin sync.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "454144ef2ab4d6ec5b3727f78de40758d10f812911917667412c6c1c8e3e0152",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

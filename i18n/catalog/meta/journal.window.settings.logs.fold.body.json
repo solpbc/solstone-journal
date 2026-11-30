@@ -1,0 +1,16 @@
+{
+  "description": "Plain-language list of operational log classes erased by log cleanup.",
+  "context": "Journal window. Plain-language list of operational log classes erased by log cleanup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bdb204fead957e289cdddbe96739258ca17451f0217f06b8a41f20d71109e1d1",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

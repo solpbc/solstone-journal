@@ -1,0 +1,16 @@
+{
+  "description": "Reassurance under original media retention explaining what stays intact and where removal is approved.",
+  "context": "Journal window. Reassurance under original media retention explaining what stays intact and where removal is approved.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fb85686123114268dc89cfa2bd9bb73700fadc05a7b3a10f61ab084ec4534f76",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

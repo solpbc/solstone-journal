@@ -1,0 +1,16 @@
+{
+  "description": "Plain display name for talent_day_index in log cleanup preview.",
+  "context": "Journal window. Plain display name for talent_day_index in log cleanup preview.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9b77b1434d18eedbfdf18f02efc9653e90d97f80284b90206a80763e44a7f357",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

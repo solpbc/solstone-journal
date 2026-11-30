@@ -1,0 +1,16 @@
+{
+  "description": "Step 1 of the journal export import guide.",
+  "context": "Journal window. Step 1 of the journal export import guide.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "098644bdb59a070774eb7c417d16374b6ac0522e2a46a8fd1357b3d6e998c9e3",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

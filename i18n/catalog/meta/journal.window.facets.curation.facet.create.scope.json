@@ -1,0 +1,16 @@
+{
+  "description": "Helper note on facet suggestions explaining that a new facet starts empty and can still be created later in Settings.",
+  "context": "Journal window. Helper note on facet suggestions explaining that a new facet starts empty and can still be created later in Settings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "37bba2c9b2d343f88edbd5d62d8609b1dea3a0d2bf94850b4a0a58b5f588f0c5",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

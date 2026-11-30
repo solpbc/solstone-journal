@@ -1,0 +1,16 @@
+{
+  "description": "Plain display name for cogitate_history_cache in log cleanup preview.",
+  "context": "Journal window. Plain display name for cogitate_history_cache in log cleanup preview.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5a51e51fdbc80050d48cdcd6e1c16080a22f7d8f3dc5177c27388964a3e35b5a",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

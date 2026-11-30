@@ -1,0 +1,16 @@
+{
+  "description": "One-time explanation for Garmin body facet choice.",
+  "context": "Journal window. One-time explanation for Garmin body facet choice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "17e6d985ef8c245001612fd40db1118d5235ab2c2248df9d18cae7a66d2b00f8",
+  "max_length": 359,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

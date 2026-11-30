@@ -1,0 +1,16 @@
+{
+  "description": "Confirm body when turning off confidential processing returns to a local model with local speech available.",
+  "context": "Journal window. Confirm body when turning off confidential processing returns to a local model with local speech available.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "80c822d1b7f5336376513e7063d488033dba9f5d4b531c259780d186d7a76711",
+  "max_length": 334,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -184,6 +184,8 @@
 .backup-offload-day[hidden],
 .backup-offload-subline[hidden],
 .backup-teardown-gate[hidden],
+.backup-rotate-gate[hidden],
+.backup-teardown-done[hidden],
 .backup-error[hidden],
 .backup-status-message[hidden] {
   display: none;
@@ -703,6 +705,33 @@
 
 .backup-teardown-gate [data-teardown-input] {
   max-width: 12rem;
+}
+
+.backup-rotate-gate {
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid var(--danger);
+  border-left: 3px solid var(--danger);
+  border-radius: 8px;
+  background: var(--danger-wash);
+}
+
+.backup-rotate-gate-title {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.backup-teardown-done {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--paper-2, var(--cream));
+}
+
+.backup-teardown-done p {
+  margin: 0 0 0.45rem;
 }
 
 @media (max-width: 768px) {

@@ -1,0 +1,16 @@
+{
+  "description": "Plain display name for awareness_logs in log cleanup preview.",
+  "context": "Journal window. Plain display name for awareness_logs in log cleanup preview.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e295ba6c24409cabb08ee154ef908a10eae63bcf87e7703ea76902bae42fa32e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

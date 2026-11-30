@@ -2173,6 +2173,43 @@ button:focus:not(:focus-visible) {
   margin-left: auto;
   width: auto;
 }
+.facet-mute-scope {
+  margin: 0.35em 0 0.75em;
+  font-size: 0.9em;
+  color: var(--ink-soft);
+}
+.facet-mute-toast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75em;
+  margin: 0 0 1em;
+  padding: 0.75em 1em;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--cream-bright);
+  color: var(--ink);
+  font-size: 0.92em;
+}
+.facet-mute-toast[hidden] {
+  display: none;
+}
+.cleanup-review-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5em 1em;
+  border-radius: 6px;
+  background: var(--orange);
+  color: var(--ink-on-brand);
+  text-decoration: none;
+  font-weight: 600;
+}
+.cleanup-review-link[hidden] {
+  display: none;
+}
 
 .facets-list {
   display: grid;
@@ -3268,7 +3305,10 @@ button:focus:not(:focus-visible) {
 
       <div class="settings-field">
         <label for="field-timezone">{{journal.window.settings.field.label.home.timezone}}</label>
-        <input type="text" id="field-timezone" data-section="identity" data-key="timezone" list="timezone-list" placeholder="{{journal.window.settings.field.placeholder.e.g.america.new.york}}">
+        <div class="maintenance-time-controls">
+          <input type="text" id="field-timezone" data-explicit-save="true" data-section="identity" data-key="timezone" list="timezone-list" placeholder="{{journal.window.settings.field.placeholder.e.g.america.new.york}}" aria-describedby="timezoneScopeNote">
+          <button type="button" class="btn-secondary" id="saveTimezoneBtn">{{journal.window.settings.timezone.save.action}}</button>
+        </div>
         <datalist id="timezone-list">
           <option value="America/New_York">
           <option value="America/Chicago">
@@ -3300,7 +3340,8 @@ button:focus:not(:focus-visible) {
           <option value="Pacific/Auckland">
           <option value="UTC">
         </datalist>
-        <small>{{journal.window.settings.visible.text.iana.timezone.identifier}}</small>
+        <small id="timezoneScopeNote">{{journal.window.settings.timezone.scope.generic}}</small>
+        <small id="timezoneSavedReceipt" role="status" style="display:none; margin-top: 0.35em;"></small>
       </div>
       </form>
     </section>
@@ -3433,12 +3474,13 @@ button:focus:not(:focus-visible) {
         <small id="facesStatus"></small>
         <div class="toggle-container" style="justify-content: flex-start; gap: 1em;">
           <label class="toggle-switch toggle-positive">
-            <input type="checkbox" id="facesEnabled" disabled aria-describedby="facesDescription">
+            <input type="checkbox" id="facesEnabled" disabled aria-describedby="facesDescription facesStateNote">
             <span class="slider"></span>
           </label>
           <label for="facesEnabled" id="facesToggleLabel" class="toggle-label" style="cursor: pointer;">{{journal.window.settings.field.label.suggest.profile.pics.from.your.meetings}}</label>
         </div>
         <p class="settings-field-note" id="facesDescription">{{journal.window.settings.visible.text.your.journal.looks.for.faces.in}}</p>
+        <p class="settings-field-note" id="facesStateNote" style="display:none"></p>
         <details class="faces-more" id="facesMore">
           <summary>{{journal.window.settings.disclosure.label.how.this.works}}</summary>
           <ul class="faces-more-list">
@@ -3783,7 +3825,9 @@ button:focus:not(:focus-visible) {
       <div class="settings-field" id="retentionModeField">
         <label>{{journal.window.settings.field.label.original.media}}</label>
         <small>{{journal.window.settings.visible.text.choose.whether.to.keep.your.original}}</small>
+        <p class="settings-field-note">{{journal.window.settings.storage.retention.safe.note}}</p>
         <div id="retentionDaysField" class="retention-days-row" style="margin-top: 0.5em;">
+          <button type="button" class="settings-preset-btn" data-days="keep" id="retentionKeepAllBtn">{{journal.window.settings.storage.retention.keep.all}}</button>
           <button type="button" class="settings-preset-btn" data-days="7">7</button>
           <button type="button" class="settings-preset-btn" data-days="30">30</button>
           <button type="button" class="settings-preset-btn" data-days="90">90</button>
@@ -3825,6 +3869,10 @@ button:focus:not(:focus-visible) {
       <div class="settings-field" id="logRetentionField">
         <label>{{journal.window.settings.field.label.operational.logs}}</label>
         <small>{{journal.window.settings.visible.text.cleans.up.operational.logs.this.does}}</small>
+        <details class="faces-more" id="logRetentionClassesFold">
+          <summary>{{journal.window.settings.logs.fold.summary}}</summary>
+          <p class="settings-field-note">{{journal.window.settings.logs.fold.body}}</p>
+        </details>
         <div class="toggle-container" style="justify-content: flex-start; gap: 1em; margin-top: 0.75em;">
           <label class="toggle-switch toggle-positive">
             <input type="checkbox" id="logRetentionEnabled">
@@ -3846,8 +3894,8 @@ button:focus:not(:focus-visible) {
         </div>
       </div>
 
-      <div class="settings-danger-section">
-        <button type="button" id="cleanupNowBtn" class="action-button-danger">{{journal.window.settings.button.label.build.the.list}}</button>
+      <div class="settings-field">
+        <button type="button" id="cleanupNowBtn" class="btn-secondary">{{journal.window.settings.button.label.build.the.list}}</button>
         <small style="display: block; margin-top: 0.5em; color: var(--ink-soft);">{{journal.window.settings.visible.text.build.the.list.of.original.media}}</small>
       </div>
       <p style="margin-top: 1.25rem; color: var(--ink-soft); font-size: 0.92em;">{{journal.window.settings.visible.text.want.a.copy.before.trimming.original.media}} <a href="/app/export/" style="color: var(--orange-text-aa); text-decoration: underline;">{{journal.window.settings.link.label.open.export}}</a></p>
@@ -3961,6 +4009,8 @@ button:focus:not(:focus-visible) {
       <h2 id="facetDetailHeading" class="facet-detail-heading"></h2>
       <button type="button" id="facetMuteAction" class="btn-secondary facet-mute-action">{{journal.window.settings.button.label.mute}}</button>
     </div>
+    <p class="facet-mute-scope" id="facetMuteScopeNote">{{journal.window.settings.facet.mute.scope.note}}</p>
+    <div id="facetMuteToast" class="facet-mute-toast" role="status" hidden></div>
 
     <div class="facet-detail-tabs" role="tablist" aria-label="{{journal.window.settings.accessible.name.facet.settings}}">
       <button type="button" class="facet-detail-tab active" role="tab" id="facetDetailTabAppearance" aria-selected="true" aria-controls="facetDetailAppearance" data-facet-detail-tab="appearance">{{journal.window.settings.button.label.appearance}}</button>
@@ -4169,7 +4219,8 @@ button:focus:not(:focus-visible) {
       <div id="cleanupPreviewText" style="font-size: 0.9em; color: var(--ink-soft);"></div>
     </div>
 
-    <div style="display: flex; gap: 0.75em; justify-content: flex-end;">
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75em; justify-content: flex-end; align-items: center;">
+      <a id="cleanupReviewOriginalsLink" class="cleanup-review-link" href="/app/home/originals/" hidden></a>
       <button type="button" id="cleanupPreviewBtn" class="cleanup-preview-btn">{{journal.window.settings.button.label.build.the.list}}</button>
       <button type="button" id="cleanupConfirmBtn" class="cleanup-confirm-btn" disabled>{{journal.window.settings.button.label.done}}</button>
     </div>
@@ -5359,6 +5410,7 @@ function populateFields(config) {
   } else {
     setValue('field-timezone', identity.timezone);
   }
+  updateTimezoneScopeNote();
 
   // Transcribe - now with nested backend configs
   const transcribe = config.transcribe || {};
@@ -5427,15 +5479,53 @@ function applyEnvSaveEffects(el, key, result) {
   }
 }
 
+function updateTimezoneScopeNote() {
+  const input = document.getElementById('field-timezone');
+  const note = document.getElementById('timezoneScopeNote');
+  if (!input || !note || !window.JournalI18n) return;
+  const tz = String(input.value || '').trim();
+  note.textContent = tz
+    ? window.JournalI18n.render('journal.window.settings.timezone.scope.named', [['tz', tz]])
+    : window.JournalI18n.render('journal.window.settings.timezone.scope.generic');
+}
+
+function setupTimezoneExplicitSave() {
+  const input = document.getElementById('field-timezone');
+  const btn = document.getElementById('saveTimezoneBtn');
+  if (!input || !btn) return;
+  updateTimezoneScopeNote();
+  input.addEventListener('input', () => {
+    updateTimezoneScopeNote();
+    const receipt = document.getElementById('timezoneSavedReceipt');
+    if (receipt) receipt.style.display = 'none';
+  });
+  const saveTz = () => {
+    const tz = String(input.value || '').trim();
+    if (!tz) return;
+    input.value = tz;
+    updateTimezoneScopeNote();
+    handleFieldChange(input);
+  };
+  btn.addEventListener('click', saveTz);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveTz();
+    }
+  });
+}
+
 // ========== GENERIC FIELD SAVING ==========
 function setupAutoSave() {
   document.querySelectorAll('[data-section][data-key]').forEach(el => {
+    if (el.dataset.explicitSave === 'true') return;
     el.addEventListener('change', () => {
       handleFieldChange(el);
       if (el.tagName === 'SELECT') window.SolFocus.keepAfterPick(el, ctx);
     });
     el.addEventListener('blur', () => handleFieldChange(el));
   });
+  setupTimezoneExplicitSave();
 }
 
 function handleFieldChange(el) {
@@ -5544,6 +5634,14 @@ async function sendField(el, section, key, value, how) {
         applySavedConfigResult(result, runtimeEnv);
         el.__lastKnownValue = readAutoSaveControlValue(el);
         showFieldStatus(el, 'saved');
+        if (section === 'identity' && key === 'timezone') {
+          const receipt = document.getElementById('timezoneSavedReceipt');
+          const tz = String(el.value || '').trim();
+          if (receipt && tz) {
+            receipt.textContent = window.JournalI18n.render('journal.window.settings.timezone.saved.receipt', [['tz', tz]]);
+            receipt.style.display = 'block';
+          }
+        }
       },
       onError: (err) => {
         window.logError(err, { context: `settings: saveField(${section}.${key}) failed` });
@@ -6336,19 +6434,58 @@ function setupColorPicker() {
   }
 }
 
+function renderFacetMuteToast(muted) {
+  const toast = document.getElementById('facetMuteToast');
+  const scope = document.getElementById('facetMuteScopeNote');
+  if (scope) {
+    const last = facetIsLastUnmuted(facetDetailSlugState, facetConfig, facetDeleteRoster);
+    scope.hidden = Boolean(muted || last);
+  }
+  if (!toast) return;
+  if (!muted) {
+    toast.hidden = true;
+    toast.replaceChildren();
+    return;
+  }
+  const facetName = String(facetConfig?.title || facetDetailSlugState || '').trim();
+  toast.replaceChildren();
+  const text = document.createElement('span');
+  text.textContent = window.JournalI18n.render('journal.window.settings.facet.mute.toast', [['facet', facetName]]);
+  const unmuteBtn = document.createElement('button');
+  unmuteBtn.type = 'button';
+  unmuteBtn.className = 'btn-secondary';
+  unmuteBtn.id = 'facetMuteToastUnmute';
+  unmuteBtn.textContent = window.JournalI18n.render('journal.window.settings.facet.mute.toast.unmute');
+  unmuteBtn.onclick = async () => {
+    const action = document.getElementById('facetMuteAction');
+    if (action && !window.SolFocus.isBusy(action)) action.onclick();
+  };
+  toast.append(text, unmuteBtn);
+  toast.hidden = false;
+}
+
 function setupMutedAction() {
   const action = document.getElementById('facetMuteAction');
+  const toast = document.getElementById('facetMuteToast');
+  if (toast) { toast.hidden = true; toast.replaceChildren(); }
+  const scope = document.getElementById('facetMuteScopeNote');
+  if (scope) {
+    const last = facetIsLastUnmuted(facetDetailSlugState, facetConfig, facetDeleteRoster);
+    scope.hidden = Boolean(facetConfig?.muted || last);
+  }
   action.onclick = async () => {
     // A second press while the mute is out sends nothing more, and leaves
     // the button busy until the first answers.
     if (window.SolFocus.isBusy(action)) return;
+    const nextMuted = !Boolean(facetConfig?.muted);
     window.SolFocus.setBusy(action, true);
     try {
-      await saveFacetField('muted', !Boolean(facetConfig?.muted), null);
+      await saveFacetField('muted', nextMuted, null);
     } finally {
       window.SolFocus.setBusy(action, false);
     }
     noteFacetMuted(facetDetailSlugState, facetConfig?.muted);
+    renderFacetMuteToast(Boolean(facetConfig?.muted) && nextMuted);
   };
 }
 
@@ -8729,6 +8866,13 @@ function renderFacesSetting() {
     toggle.setAttribute('aria-disabled', unavailable || facesSetting.clearing ? 'true' : 'false');
   }
   show('facesUnknown', !facesSetting.known);
+  const stateNote = document.getElementById('facesStateNote');
+  if (stateNote && window.JournalI18n && typeof window.JournalI18n.render === 'function') {
+    stateNote.textContent = window.JournalI18n.render(on
+      ? 'journal.window.settings.faces.state.on.note'
+      : 'journal.window.settings.faces.state.off.note');
+  }
+  show('facesStateNote', facesSetting.known);
   show('facesOnNote', on);
   show('facesClearRow', facesSetting.known && !on);
   const clear = document.getElementById('facesClearBtn');
@@ -10083,9 +10227,22 @@ function renderGarmin() {
   if (facetOffer) {
     granolaText(garminEl('garminFacetHeading'), String(facetOffer.copy?.heading || ''));
     granolaText(garminEl('garminFacetQuestion'), garminFacetQuestionText(facetOffer));
-    granolaText(garminEl('garminFacetNoMeans'), String(facetOffer.copy?.no_means || ''));
-    granolaText(garminEl('garminFacetYes'), String(facetOffer.copy?.yes || ''));
-    granolaText(garminEl('garminFacetNo'), String(facetOffer.copy?.no || ''));
+    granolaText(
+      garminEl('garminFacetNoMeans'),
+      window.JournalI18n.render('journal.window.settings.garmin.facet.one.time.note'),
+    );
+    const facetName = garminFacetTitle(facetOffer.offer?.facet)
+      || (facetOffer.offer?.state === 'ask_make_body' ? 'body' : '');
+    granolaText(
+      garminEl('garminFacetYes'),
+      facetName
+        ? window.JournalI18n.render('journal.window.settings.garmin.facet.use.named', [['facet', facetName]])
+        : String(facetOffer.copy?.yes || ''),
+    );
+    granolaText(
+      garminEl('garminFacetNo'),
+      window.JournalI18n.render('journal.window.settings.garmin.facet.use.none'),
+    );
     granolaMark(garminEl('garminFacetYes'), garmin.busy === 'facet-yes' ? 'busy' : (garmin.busy ? 'off' : null));
     granolaMark(garminEl('garminFacetNo'), garmin.busy === 'facet-no' ? 'busy' : (garmin.busy ? 'off' : null));
   }
@@ -11678,10 +11835,13 @@ function updateRetentionUI() {
 
   const activeDays = dontRetain ? null : parseInt(daysInput.value, 10);
   presetButtons.forEach(btn => {
-    const isActive = Number.isFinite(activeDays) && parseInt(btn.dataset.days, 10) === activeDays;
+    const isKeepAll = btn.dataset.days === 'keep';
+    const isActive = isKeepAll
+      ? (!dontRetain && !Number.isFinite(activeDays))
+      : (Number.isFinite(activeDays) && parseInt(btn.dataset.days, 10) === activeDays);
     btn.classList.toggle('active', isActive);
-    btn.disabled = daysControlsDisabled;
-    btn.setAttribute('aria-disabled', daysControlsDisabled ? 'true' : 'false');
+    btn.disabled = isKeepAll ? storageControlsDisabled : daysControlsDisabled;
+    btn.setAttribute('aria-disabled', (isKeepAll ? storageControlsDisabled : daysControlsDisabled) ? 'true' : 'false');
   });
 }
 
@@ -11936,7 +12096,12 @@ function setupStorageListeners() {
   });
   document.querySelectorAll('#retentionDaysField .settings-preset-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.getElementById('retentionDaysInput').value = btn.dataset.days;
+      if (btn.dataset.days === 'keep') {
+        document.getElementById('retentionDaysInput').value = '';
+        document.getElementById('retentionDontRetain').checked = false;
+      } else {
+        document.getElementById('retentionDaysInput').value = btn.dataset.days;
+      }
       updateRetentionUI();
       saveRetentionConfig({});
     });
@@ -12011,15 +12176,22 @@ function resetCleanupResults() {
   document.getElementById('cleanupPreview').style.display = 'none';
   document.getElementById('cleanupPreviewText').textContent = '';
   document.getElementById('cleanupConfirmBtn').disabled = true;
+  const reviewLink = document.getElementById('cleanupReviewOriginalsLink');
+  if (reviewLink) {
+    reviewLink.hidden = true;
+    reviewLink.textContent = '';
+  }
 }
 
 async function runCleanupMark() {
   const streamFilter = document.getElementById('cleanupStreamFilter').value;
   const previewDiv = document.getElementById('cleanupPreview');
   const previewText = document.getElementById('cleanupPreviewText');
+  const reviewLink = document.getElementById('cleanupReviewOriginalsLink');
 
   previewText.textContent = window.JournalI18n.render('journal.window.settings.visible.text.building.the.list');
   previewDiv.style.display = '';
+  if (reviewLink) reviewLink.hidden = true;
 
   try {
     const response = await settingsFetch('/app/settings/api/storage/list', {
@@ -12037,21 +12209,32 @@ async function runCleanupMark() {
     const noMedia = result.no_media || [];
     const notEligible = result.not_eligible || [];
     const unreadableDays = result.unreadable_days || [];
+    const standingTotal = Number(result.standing_total || 0);
     if (!marked.length && !held.length && !noMedia.length && !notEligible.length && !unreadableDays.length) {
-      const standingTotal = result.standing_total || 0;
       previewText.textContent = standingTotal
         ? window.JournalI18n.render('journal.window.settings.storage.mark.unchanged.total', [['listed_originals', String(standingTotal)]])
         : window.JournalI18n.render('journal.window.settings.visible.text.nothing.new.to.add.to.the');
     } else {
       const details = [
-        window.JournalI18n.render('journal.window.settings.storage.mark.new', [['count', String(marked.length)]]),
-        window.JournalI18n.render('journal.window.settings.storage.mark.total', [['count', String(result.standing_total || 0)]]),
+        window.JournalI18n.render('journal.window.settings.storage.mark.summary.added', [
+          ['added_quantity', window.JournalI18n.cardinalQuantity(marked.length)],
+          ['added', marked.length.toLocaleString()],
+          ['total_quantity', window.JournalI18n.cardinalQuantity(standingTotal)],
+          ['total', standingTotal.toLocaleString()],
+        ]),
       ];
       if (held.length) details.push(window.JournalI18n.render('journal.window.settings.storage.mark.blocked.count', [['quantity', window.JournalI18n.cardinalQuantity(held.length)], ['count', String(held.length)]]));
       if (noMedia.length) details.push(window.JournalI18n.render('journal.window.settings.storage.mark.no.media.count', [['quantity', window.JournalI18n.cardinalQuantity(noMedia.length)], ['count', String(noMedia.length)]]));
       if (notEligible.length) details.push(window.JournalI18n.render('journal.window.settings.storage.mark.not.ready.count', [['quantity', window.JournalI18n.cardinalQuantity(notEligible.length)], ['count', String(notEligible.length)]]));
       if (unreadableDays.length) details.push(window.JournalI18n.render('journal.window.settings.storage.mark.days', [['days', String(unreadableDays.join(', '))]]));
       previewText.textContent = details.join(' ');
+    }
+    if (reviewLink && standingTotal > 0) {
+      reviewLink.textContent = window.JournalI18n.render('journal.window.settings.storage.mark.review.link', [
+        ['count_quantity', window.JournalI18n.cardinalQuantity(standingTotal)],
+        ['count', standingTotal.toLocaleString()],
+      ]);
+      reviewLink.hidden = false;
     }
     document.getElementById('cleanupConfirmBtn').disabled = false;
   } catch (err) {
@@ -12101,7 +12284,22 @@ function logCleanupHasWork(result) {
   return ((result.files_deleted || 0) + (result.dirs_deleted || 0) + retentionRemoved) > 0;
 }
 
+const LOG_CLEANUP_CLASS_KEYS = {
+  health_diagnostic_logs: 'journal.window.settings.logs.class.health.diagnostic',
+  supervisor_logs: 'journal.window.settings.logs.class.supervisor',
+  chronicle_health_logs: 'journal.window.settings.logs.class.chronicle.health',
+  talent_run_logs: 'journal.window.settings.logs.class.talent.run',
+  talent_day_index: 'journal.window.settings.logs.class.talent.day.index',
+  cogitate_history_cache: 'journal.window.settings.logs.class.cogitate.history',
+  tokens: 'journal.window.settings.logs.class.tokens',
+  awareness_logs: 'journal.window.settings.logs.class.awareness',
+  facet_logs: 'journal.window.settings.logs.class.facet',
+  pruning_runs: 'journal.window.settings.logs.class.pruning.runs',
+};
+
 function logCleanupClassLabel(name) {
+  const key = LOG_CLEANUP_CLASS_KEYS[String(name || '')];
+  if (key && window.JournalI18n) return window.JournalI18n.render(key);
   return String(name || '').replaceAll('_', ' ');
 }
 
@@ -13027,6 +13225,12 @@ const TRASH_COPY = {
   replaceSomeOne: window.JournalI18n.render('journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with'),
   replaceSomeMany: ({ k: facets }) => window.JournalI18n.render('journal.window.settings.trash.confirm.recover.over.existing.facets', [['quantity', window.JournalI18n.cardinalQuantity(facets)], ['facets', String(facets)]]),
   replaceConfirm: window.JournalI18n.render('journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace'),
+  replaceItemTitleOne: window.JournalI18n.render('journal.window.settings.trash.replace.item.title.one'),
+  replaceItemTitleMany: window.JournalI18n.render('journal.window.settings.trash.replace.item.title.many'),
+  replaceItemBodyDated: ({ day }) => window.JournalI18n.render('journal.window.settings.trash.replace.item.body.dated', [['day', String(day)]]),
+  replaceItemBodyUndated: window.JournalI18n.render('journal.window.settings.trash.replace.item.body.undated'),
+  replaceItemBodyMany: ({ k: count }) => window.JournalI18n.render('journal.window.settings.trash.replace.item.body.many', [['count_quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)]]),
+  replaceKeepNewer: window.JournalI18n.render('journal.window.settings.trash.replace.keep.newer'),
   // A refused row's note, keyed by the journal's code; the words come from its detail.
   notes: {
     waitsFacetNone: ({ title: facet_name }) => window.JournalI18n.render('journal.window.settings.trash.refusal.facets.named', [['facet_name', String(facet_name)]]),
@@ -13356,6 +13560,10 @@ function paintTrashBar() {
   document.getElementById('trashBarIdle').hidden = count > 0;
   document.getElementById('trashBarSome').hidden = count === 0;
   document.getElementById('trashCount').textContent = TRASH_COPY.selected({ n: count });
+  const recoverBtn = document.getElementById('trashRecoverBtn');
+  if (recoverBtn) {
+    recoverBtn.textContent = trashChosen().some(trashReplacesAny) ? TRASH_COPY.replaceConfirm : TRASH_COPY.recover;
+  }
   document.getElementById('trashSelectAll').checked = false;
 }
 
@@ -13534,11 +13742,27 @@ function trashConfirmCopy(act, items) {
   const paragraphs = [];
   let title;
   if (act === 'replace') {
-    // Recovering a facet over another of its name erases that one.
-    const k = items.filter(trashReplacesFacet).length;
-    title = TRASH_COPY.replaceTitle;
-    paragraphs.push(one ? TRASH_COPY.replaceOne : k === 1 ? TRASH_COPY.replaceSomeOne : TRASH_COPY.replaceSomeMany({ k }));
-    return { title, paragraphs, confirm: TRASH_COPY.replaceConfirm };
+    const facetReplacing = items.filter(trashReplacesFacet);
+    if (facetReplacing.length > 0) {
+      // Recovering a facet over another of its name erases that one.
+      const k = facetReplacing.length;
+      title = TRASH_COPY.replaceTitle;
+      paragraphs.push(one ? TRASH_COPY.replaceOne : k === 1 ? TRASH_COPY.replaceSomeOne : TRASH_COPY.replaceSomeMany({ k }));
+      return { title, paragraphs, confirm: TRASH_COPY.replaceConfirm, cancel: TRASH_COPY.cancel };
+    }
+    const replacing = items.filter(trashReplacesAny);
+    const k = replacing.length;
+    title = k > 1 ? TRASH_COPY.replaceItemTitleMany : TRASH_COPY.replaceItemTitleOne;
+    if (one && k === 1) {
+      const trashedInstant = replacing[0].trashed_at ? new Date(replacing[0].trashed_at) : null;
+      const dayLabel = trashedInstant && !Number.isNaN(trashedInstant.getTime()) && window.JournalClock
+        ? removalDay(window.JournalClock.dayKey(trashedInstant))
+        : '';
+      paragraphs.push(dayLabel ? TRASH_COPY.replaceItemBodyDated({ day: dayLabel }) : TRASH_COPY.replaceItemBodyUndated);
+    } else {
+      paragraphs.push(TRASH_COPY.replaceItemBodyMany({ k: Math.max(1, k) }));
+    }
+    return { title, paragraphs, confirm: TRASH_COPY.replaceConfirm, cancel: TRASH_COPY.replaceKeepNewer };
   }
   if (act === 'empty') {
     title = TRASH_COPY.confirmEmpty;
@@ -13601,6 +13825,10 @@ function trashConfirmCopy(act, items) {
 
 function trashReplacesFacet(item) {
   return item.kind === 'facet' && item.replaces === true;
+}
+
+function trashReplacesAny(item) {
+  return Boolean(item && item.replaces === true);
 }
 
 // The pressed opener is busy while its act is out, never `disabled`, so it
@@ -13683,6 +13911,8 @@ async function openTrashConfirm(act, items, trigger) {
   const confirm = document.getElementById('trashConfirmErase');
   confirm.textContent = copy.confirm;
   confirm.className = act === 'replace' ? 'trash-danger-outline' : 'cleanup-confirm-btn';
+  const cancel = document.getElementById('trashConfirmCancel');
+  if (cancel) cancel.textContent = copy.cancel || TRASH_COPY.cancel;
   trashConfirmed = (opener) => runTrashAct(act === 'replace' ? 'recover' : act, items, choice, opener);
   const modal = document.getElementById('trashConfirmModal');
   modal.style.display = 'block';
@@ -13728,11 +13958,11 @@ function setupTrash() {
     // The strip just swapped away the control that had focus.
     byId('trashRecoverBtn').focus();
   });
-  // A facet recovered over another of its name erases that one, so it confirms first.
+  // Recovering any item over a live copy in the journal erases that live copy, so it confirms first.
   byId('trashRecoverBtn').addEventListener('click', (event) => {
     if (trashActing) return;
     const chosen = trashChosen();
-    if (chosen.some(trashReplacesFacet)) openTrashConfirm('replace', chosen, event.currentTarget);
+    if (chosen.some(trashReplacesAny)) openTrashConfirm('replace', chosen, event.currentTarget);
     else runTrashAct('recover', chosen, null, event.currentTarget);
   });
   byId('trashEraseBtn').addEventListener('click', (event) => { if (!trashActing) openTrashConfirm('erase', trashChosen(), event.currentTarget); });
@@ -13780,6 +14010,7 @@ function initSettings() {
   // Enter saves an auto-save text input inside a form, as leaving it does,
   // and focus stays in the field.
   document.querySelectorAll('.settings-form input[data-section][type="text"], .settings-form input[data-section][type="number"], .settings-form input[data-section][type="password"]').forEach(input => {
+    if (input.dataset.explicitSave === 'true') return;
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();

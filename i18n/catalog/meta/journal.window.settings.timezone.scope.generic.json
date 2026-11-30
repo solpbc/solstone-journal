@@ -1,0 +1,16 @@
+{
+  "description": "Inline scope note under home time zone when empty.",
+  "context": "Journal window. Inline scope note under home time zone when empty.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5547beee5f8423061940c0ee2299b3b6dc2f288b10b145dca94b690d06a8f060",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

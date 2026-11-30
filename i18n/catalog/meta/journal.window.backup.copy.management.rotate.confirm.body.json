@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation body before replacing the backup recovery key.",
+  "context": "Journal window. Confirmation body before replacing the backup recovery key.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "35f94c628b974408d717c8869d088d3a7f5c95bd58a9331629e995d98c4b5b08",
+  "max_length": 368,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

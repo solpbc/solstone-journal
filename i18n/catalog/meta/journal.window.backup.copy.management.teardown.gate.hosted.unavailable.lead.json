@@ -1,0 +1,16 @@
+{
+  "description": "Teardown confirmation body for hosted backup when backup-only check is unavailable.",
+  "context": "Journal window. Teardown confirmation body for hosted backup when backup-only check is unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2341c1ce17805867f2d8a352286d390be74087f6e17e30c3120c3c04c27684d8",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

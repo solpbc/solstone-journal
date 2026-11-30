@@ -1,0 +1,16 @@
+{
+  "description": "Post-off receipt when confidential processing turned off and paused thinking.",
+  "context": "Journal window. Post-off receipt when confidential processing turned off and paused thinking.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "944fd6553fcab30e46c93d84d4739c1fa62e4ed16ccda108b4076508210e256f",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

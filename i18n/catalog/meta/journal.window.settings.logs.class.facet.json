@@ -1,0 +1,16 @@
+{
+  "description": "Plain display name for facet_logs in log cleanup preview.",
+  "context": "Journal window. Plain display name for facet_logs in log cleanup preview.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "63dc9e066d217f006e78e2978da00036e87c944296b954ea773d195c7cfc0d28",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Confirm body when turning off confidential processing pauses both thinking and audio transcription.",
+  "context": "Journal window. Confirm body when turning off confidential processing pauses both thinking and audio transcription.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6ad44efefd296822457c9610f5d1283732b345d69d6289cc7603bb3fa6dbf459",
+  "max_length": 420,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label to discard an active or paused upload.",
+  "context": "Journal window. Confirm button label to discard an active or paused upload.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d65648a3b44f1011289bc289ea06e5a1563efe80b5314b80c124ac926fd5ebfc",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

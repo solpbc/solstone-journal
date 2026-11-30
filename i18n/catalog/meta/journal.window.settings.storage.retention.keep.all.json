@@ -1,0 +1,16 @@
+{
+  "description": "Preset button in original media retention to keep all original media.",
+  "context": "Journal window. Preset button in original media retention to keep all original media.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1f8a1cb33ef0f2feb8db6aaf5a3086527dfcbb8485cb4ee85b0aa8a289848ccc",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

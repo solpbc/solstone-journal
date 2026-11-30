@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button label when keeping the current backup recovery key.",
+  "context": "Journal window. Cancel button label when keeping the current backup recovery key.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1a68decbbf3bf2354f493c30b43a3f76f3495f39d16fed8495d524871f5d49fe",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

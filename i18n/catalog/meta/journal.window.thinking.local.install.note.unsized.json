@@ -1,0 +1,16 @@
+{
+  "description": "Inline note before installing the local model when download size is unavailable.",
+  "context": "Journal window. Inline note before installing the local model when download size is unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b95f6e5c7a1c73b81291f092cff697c0c6c1f4f77cd7c2a0a241d9d7d58b6f81",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button label when keeping an active upload running.",
+  "context": "Journal window. Cancel button label when keeping an active upload running.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f88e2fa99d1d83dd6505d6bb836be460325f0c2f87c48a78d41962a9a9d81a2b",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

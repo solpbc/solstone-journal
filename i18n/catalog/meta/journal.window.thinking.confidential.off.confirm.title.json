@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation heading before turning off confidential processing.",
+  "context": "Journal window. Confirmation heading before turning off confidential processing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "423897d445432d62c614a7bf016be3d1c0257ec45fe86b7b986c90d7f84724c6",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation heading before unlinking a ChatGPT account.",
+  "context": "Journal window. Confirmation heading before unlinking a ChatGPT account.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "18a9b7320d6760d93996f7b0e4ebf220c7d448371d85ae342349d2e760e10845",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

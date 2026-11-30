@@ -2302,12 +2302,17 @@ module.exports = async function importContractCases(crateDir) {
     });
     assert.ok(strip.querySelector('[data-transfer-item="resumable-item-1"]')?.classList.contains('is-paused'));
 
-    // Cancel sends DELETE /app/import/api/uploads/up-1 and hides strip when empty.
+    // Cancel asks inline before sending DELETE /app/import/api/uploads/up-1 and hides strip when confirmed.
     const cancelBtn = strip.querySelector('[data-transfer-cancel]');
     assert.ok(cancelBtn, 'cancel button rendered once upload_id is known');
     cancelBtn.click();
     await settle();
-    assert.ok(p.calls.some(c => c.method === 'DELETE' && c.url === '/app/import/api/uploads/up-1'), 'cancel calls DELETE');
+    assert.ok(!p.calls.some(c => c.method === 'DELETE' && c.url === '/app/import/api/uploads/up-1'), 'first click asks before discarding upload');
+    const confirmDiscardBtn = strip.querySelector('[data-transfer-confirm-discard]');
+    assert.ok(confirmDiscardBtn, 'discard confirmation control rendered');
+    confirmDiscardBtn.click();
+    await settle();
+    assert.ok(p.calls.some(c => c.method === 'DELETE' && c.url === '/app/import/api/uploads/up-1'), 'confirmed discard calls DELETE');
     assert.ok(strip.hidden, 'strip hides again after cancel');
   });
 

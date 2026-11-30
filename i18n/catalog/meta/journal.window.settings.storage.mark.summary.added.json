@@ -1,0 +1,39 @@
+{
+  "description": "Summary inside the list-originals modal showing newly listed and total originals ready for review.",
+  "context": "Journal window. Summary inside the list-originals modal showing newly listed and total originals ready for review.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "added_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "added",
+      "type": "string"
+    },
+    {
+      "name": "total_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "e4bdb99ba61ddfe30e216a308c1af130c4f83fd5e6538ccea26377c89991bf24",
+  "max_length": 589,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "added_quantity",
+    "type": "cardinal"
+  }
+}

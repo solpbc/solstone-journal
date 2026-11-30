@@ -1,0 +1,21 @@
+{
+  "description": "Primary button label for filing Garmin body data under the named facet.",
+  "context": "Journal window. Primary button label for filing Garmin body data under the named facet.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "71c207cf33ca65851dbb73828fb662677afbf08f752ac9d8cba3027a6e543b84",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

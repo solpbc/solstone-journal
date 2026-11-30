@@ -42,6 +42,10 @@
   <p data-backup-loading role="status">{{journal.window.backup.visible.text.loading.backup.settings}}</p>
   <div class="backup-panels">
     <article class="backup-panel" data-backup-panel="intro" hidden>
+      <div class="backup-teardown-done" data-teardown-done-banner role="status" hidden>
+        <p data-copy="management.teardown_hosted_done"></p>
+        <a class="backup-link" href="" target="_blank" rel="noopener" data-copy-href="hosted.manage_url" data-copy="hosted.open_portal"></a>
+      </div>
       <div class="backup-panel-main">
         <p class="backup-lead" data-copy="intro.subtitle"></p>
         <ul class="backup-bullets" data-copy-list="intro.bullets"></ul>
@@ -86,7 +90,7 @@
         </label>
         <p class="backup-error" data-confirm-error hidden></p>
         <div class="backup-panel-actions">
-          <button type="submit" class="primary" data-copy="action_labels.enable"></button>
+          <button type="submit" class="primary" data-confirm-submit data-copy="action_labels.enable"></button>
           <button type="button" data-action="see-key-again" data-copy="confirm.escape"></button>
         </div>
       </form>
@@ -241,6 +245,14 @@
         <p class="backup-warning" data-copy="management.rotate_key_caption"></p>
         <div class="backup-panel-actions">
           <button type="button" class="danger" data-action="rotate-key" data-copy="action_labels.rotate_key"></button>
+        </div>
+        <div class="backup-rotate-gate" data-rotate-gate role="group" hidden>
+          <p class="backup-rotate-gate-title" data-copy="management.rotate_confirm_title"></p>
+          <p class="backup-warning" data-copy="management.rotate_confirm_body"></p>
+          <div class="backup-panel-actions">
+            <button type="button" class="danger" data-action="rotate-key-confirm" data-copy="management.rotate_confirm_action"></button>
+            <button type="button" data-action="rotate-key-cancel" data-copy="management.rotate_confirm_cancel"></button>
+          </div>
         </div>
       </details>
 
@@ -429,8 +441,8 @@
           <p class="backup-status-message" data-teardown-status></p>
           <div class="backup-panel-actions">
             <button type="button" data-action="teardown-restore-first" data-copy="management.teardown_restore_first_action"></button>
-            <button type="button" class="danger" data-action="teardown-confirm" data-copy="action_labels.teardown" disabled></button>
-            <button type="button" data-action="teardown-cancel" data-copy="action_labels.cancel"></button>
+            <button type="button" class="danger" data-action="teardown-confirm" data-copy="management.teardown_confirm_action" disabled></button>
+            <button type="button" data-action="teardown-cancel" data-copy="management.teardown_cancel_action"></button>
           </div>
         </div>
       </section>

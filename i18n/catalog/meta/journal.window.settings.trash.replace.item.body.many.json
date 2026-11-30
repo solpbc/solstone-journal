@@ -1,0 +1,30 @@
+{
+  "description": "Confirmation body when recovering a selection containing colliding trashed items.",
+  "context": "Journal window. Confirmation body when recovering a selection containing colliding trashed items.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "473e6a40445a77ad2b20cc348470fbb2a86fde17c2aaf2b81ab180e3e6c522c0",
+  "max_length": 386,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  }
+}

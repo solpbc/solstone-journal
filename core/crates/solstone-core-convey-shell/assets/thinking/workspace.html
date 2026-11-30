@@ -961,6 +961,47 @@
       justify-self: start;
     }
 
+    .thinking-workspace .thinking-confirm,
+    .thinking-workspace .thinking-receipt {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--hairline-2, var(--hairline));
+      border-radius: 10px;
+      background: var(--paper-2, var(--cream));
+    }
+
+    .thinking-workspace .thinking-confirm[hidden],
+    .thinking-workspace .thinking-receipt[hidden] {
+      display: none;
+    }
+
+    .thinking-workspace .thinking-confirm-title {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .thinking-workspace .thinking-confirm-body,
+    .thinking-workspace .thinking-receipt p {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      line-height: 1.48;
+      color: var(--ink-soft);
+    }
+
+    .thinking-workspace .thinking-confirm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .thinking-workspace .btn.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: var(--ink-on-danger);
+    }
+
     .thinking-workspace .chatgpt-models {
       border: 0;
       display: grid;
@@ -1241,6 +1282,11 @@
         <p>{{journal.window.thinking.visible.text.it.needs.supported.hardware}} <a class="textlink" href="https://support.solstone.app/kb/solstone-memory-and-local-models" target="_blank" rel="noopener noreferrer">{{journal.window.thinking.link.label.minimum.requirements}}</a></p>
       </div>
 
+      <div class="thinking-receipt" id="confidentialOffReceipt" role="status" hidden>
+        <p id="confidentialOffReceiptText"></p>
+        <a class="textlink" id="confidentialOffPortalLink" href="https://services.solstone.app/services/thinking" target="_blank" rel="noopener noreferrer">{{journal.window.thinking.confidential.open.portal}}</a>
+      </div>
+
       <section class="lanegrid" aria-label="{{journal.window.thinking.accessible.name.thinking.options}}">
         <article class="lane" id="lane-local" data-lane="local" data-open-view="local-setup" role="button" tabindex="0">
           <div class="lanehead">
@@ -1320,6 +1366,14 @@
           <button type="button" class="btn" id="confidentialRecheck"></button>
           <button type="button" class="btn ghost" id="confidentialDisable"></button>
         </div>
+        <div class="thinking-confirm" id="confidentialDisableConfirm" role="group" aria-labelledby="confidentialDisableConfirmTitle" hidden>
+          <h3 class="thinking-confirm-title" id="confidentialDisableConfirmTitle"></h3>
+          <p class="thinking-confirm-body" id="confidentialDisableConfirmBody"></p>
+          <div class="thinking-confirm-actions">
+            <button type="button" class="btn danger" id="confidentialDisableConfirmBtn"></button>
+            <button type="button" class="btn ghost" id="confidentialDisableCancelBtn"></button>
+          </div>
+        </div>
       </section>
 
       <section class="view" data-view="byo-setup" hidden>
@@ -1397,6 +1451,14 @@
             </button>
             <button type="button" class="btn" id="chatgptCardStartOver" hidden></button>
           </div>
+          <div class="thinking-confirm" id="chatgptCardUnlinkConfirm" role="group" aria-labelledby="chatgptCardUnlinkTitle" hidden>
+            <h3 class="thinking-confirm-title" id="chatgptCardUnlinkTitle">{{journal.window.thinking.chatgpt.unlink.confirm.title}}</h3>
+            <p class="thinking-confirm-body">{{journal.window.thinking.chatgpt.unlink.confirm.body}}</p>
+            <div class="thinking-confirm-actions">
+              <button type="button" class="btn danger" id="chatgptCardUnlinkConfirmBtn">{{journal.window.thinking.chatgpt.unlink.confirm.action}}</button>
+              <button type="button" class="btn ghost" id="chatgptCardUnlinkCancelBtn">{{journal.window.thinking.chatgpt.unlink.confirm.cancel}}</button>
+            </div>
+          </div>
         </article>
       </section>
 
@@ -1425,6 +1487,14 @@
           <span id="chatgptStrip"></span>
           <button type="button" class="checknow" id="chatgptSignOut"></button>
         </div>
+        <div class="thinking-confirm" id="chatgptSignOutConfirm" role="group" aria-labelledby="chatgptSignOutConfirmTitle" hidden>
+          <h3 class="thinking-confirm-title" id="chatgptSignOutConfirmTitle">{{journal.window.thinking.chatgpt.signout.confirm.title}}</h3>
+          <p class="thinking-confirm-body">{{journal.window.thinking.chatgpt.signout.confirm.body}}</p>
+          <div class="thinking-confirm-actions">
+            <button type="button" class="btn danger" id="chatgptSignOutConfirmBtn">{{journal.window.thinking.chatgpt.signout.confirm.action}}</button>
+            <button type="button" class="btn ghost" id="chatgptSignOutCancelBtn">{{journal.window.thinking.chatgpt.signout.confirm.cancel}}</button>
+          </div>
+        </div>
         <fieldset class="chatgpt-models" id="chatgptModels">
           <legend id="chatgptModelHeading" tabindex="-1"></legend>
           <p class="micro" id="chatgptModelSub"></p>
@@ -1442,6 +1512,14 @@
           <button type="button" class="btn primary" id="chatgptUseModel"></button>
           <button type="button" class="btn ghost" id="chatgptPanelStartOver"></button>
           <button type="button" class="btn ghost" id="chatgptPickOther" hidden></button>
+        </div>
+        <div class="thinking-confirm" id="chatgptPanelUnlinkConfirm" role="group" aria-labelledby="chatgptPanelUnlinkTitle" hidden>
+          <h3 class="thinking-confirm-title" id="chatgptPanelUnlinkTitle">{{journal.window.thinking.chatgpt.unlink.confirm.title}}</h3>
+          <p class="thinking-confirm-body">{{journal.window.thinking.chatgpt.unlink.confirm.body}}</p>
+          <div class="thinking-confirm-actions">
+            <button type="button" class="btn danger" id="chatgptPanelUnlinkConfirmBtn">{{journal.window.thinking.chatgpt.unlink.confirm.action}}</button>
+            <button type="button" class="btn ghost" id="chatgptPanelUnlinkCancelBtn">{{journal.window.thinking.chatgpt.unlink.confirm.cancel}}</button>
+          </div>
         </div>
       </section>
 
@@ -1466,6 +1544,14 @@
           <button type="button" class="btn" id="localEndpointSave">{{journal.window.thinking.button.label.save.endpoint}}</button>
           <button type="button" class="btn ghost" id="localEndpointClear">{{journal.window.thinking.button.label.clear.endpoint}}</button>
         </div>
+        <div class="thinking-confirm" id="localEndpointClearConfirm" role="group" aria-labelledby="localEndpointClearConfirmTitle" hidden>
+          <h3 class="thinking-confirm-title" id="localEndpointClearConfirmTitle">{{journal.window.thinking.endpoint.clear.confirm.title}}</h3>
+          <p class="thinking-confirm-body">{{journal.window.thinking.endpoint.clear.confirm.body}}</p>
+          <div class="thinking-confirm-actions">
+            <button type="button" class="btn danger" id="localEndpointClearConfirmBtn">{{journal.window.thinking.endpoint.clear.confirm.action}}</button>
+            <button type="button" class="btn ghost" id="localEndpointClearCancelBtn">{{journal.window.thinking.endpoint.clear.confirm.cancel}}</button>
+          </div>
+        </div>
         <p class="micro" id="byoEndpointHonesty"></p>
         <div class="message" id="localEndpointStatus"></div>
       </section>
@@ -1482,6 +1568,14 @@
         <div class="actions">
           <button type="button" class="btn primary" id="byoSaveKey">{{journal.window.thinking.button.label.check.this.key}}</button>
           <button type="button" class="btn ghost" id="byoClearKey">{{journal.window.thinking.button.label.clear.key}}</button>
+        </div>
+        <div class="thinking-confirm" id="byoClearKeyConfirm" role="group" aria-labelledby="byoClearKeyConfirmTitle" hidden>
+          <h3 class="thinking-confirm-title" id="byoClearKeyConfirmTitle"></h3>
+          <p class="thinking-confirm-body" id="byoClearKeyConfirmBody"></p>
+          <div class="thinking-confirm-actions">
+            <button type="button" class="btn danger" id="byoClearKeyConfirmBtn">{{journal.window.thinking.byo.clear.key.confirm.action}}</button>
+            <button type="button" class="btn ghost" id="byoClearKeyCancelBtn">{{journal.window.thinking.byo.clear.key.confirm.cancel}}</button>
+          </div>
         </div>
       </section>
 
@@ -1551,6 +1645,14 @@
         <span id="localOverrideNoticeText">{{journal.window.thinking.visible.text.you.re.pointed.at.your.own}}</span>
         <div class="inline-actions">
           <button type="button" class="btn ghost" id="localEndpointClearFromLocal">{{journal.window.thinking.button.label.clear.endpoint}}</button>
+        </div>
+        <div class="thinking-confirm" id="localEndpointClearLocalConfirm" role="group" aria-labelledby="localEndpointClearLocalTitle" hidden>
+          <h3 class="thinking-confirm-title" id="localEndpointClearLocalTitle">{{journal.window.thinking.endpoint.clear.confirm.title}}</h3>
+          <p class="thinking-confirm-body">{{journal.window.thinking.endpoint.clear.confirm.body}}</p>
+          <div class="thinking-confirm-actions">
+            <button type="button" class="btn danger" id="localEndpointClearLocalConfirmBtn">{{journal.window.thinking.endpoint.clear.confirm.action}}</button>
+            <button type="button" class="btn ghost" id="localEndpointClearLocalCancelBtn">{{journal.window.thinking.endpoint.clear.confirm.cancel}}</button>
+          </div>
         </div>
       </div>
       <div class="actions">

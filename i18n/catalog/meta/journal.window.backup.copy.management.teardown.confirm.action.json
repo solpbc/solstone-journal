@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label inside the backup teardown gate when no backup-only originals are at risk.",
+  "context": "Journal window. Confirm button label inside the backup teardown gate when no backup-only originals are at risk.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "18b1e69adceeed534e53b78b16268ed94ad1b2ac699cb07615c8c78a48a0ef96",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

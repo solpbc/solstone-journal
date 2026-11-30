@@ -444,9 +444,40 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-        [one] { $days } day of your journal ({ $backup_size }) exists only in this backup. deleting the backup deletes it everywhere, forever.
-       *[other] { $days } days of your journal ({ $backup_size }) exist only in this backup. deleting the backup deletes them everywhere, forever.
+        [one] this erases your backup for good, including { $days } day ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them.
+       *[other] this erases your backup for good, including { $days } days ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them.
     }
+
+journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
+        [one] this erases your backup for good, including { $days } day ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them. erasing this backup here changes nothing in the services portal.
+       *[other] this erases your backup for good, including { $days } days ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them. erasing this backup here changes nothing in the services portal.
+    }
+
+journal.window.backup.copy.action.labels.confirm.rotated.key = confirm new key
+
+journal.window.backup.copy.hosted.open.portal = open the services portal
+
+journal.window.backup.copy.management.rotate.confirm.action = replace key
+
+journal.window.backup.copy.management.rotate.confirm.body = your old key stops working right away, and you don't need it to create a new one here. your existing backups stay intact and open with the new key, without backing everything up again. save and confirm the new key on the next screen before leaving.
+
+journal.window.backup.copy.management.rotate.confirm.cancel = keep current key
+
+journal.window.backup.copy.management.rotate.confirm.title = replace your recovery key?
+
+journal.window.backup.copy.management.teardown.cancel.action = keep backup
+
+journal.window.backup.copy.management.teardown.confirm.action = erase backup
+
+journal.window.backup.copy.management.teardown.confirm.action.anyway = erase backup anyway
+
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. if any do, erasing this backup erases them for good. erasing this backup here changes nothing in the services portal.
+
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = this erases your encrypted backup for good and stops new backups. your journal stays untouched. erasing this backup here changes nothing in the services portal.
+
+journal.window.backup.copy.management.teardown.hosted.done = backup is off and erased. manage encrypted backup in the services portal.
+
+journal.window.backup.copy.offload.stakes.v2 = media offload verifies your backup, then lists older originals on the originals page. nothing is removed from this computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
 
 journal.window.backup.erasure.paused.count = { $things_quantity ->
         [one] 1 erased thing waits to be removed from your backups until you resume.
@@ -1871,6 +1902,8 @@ journal.window.facets.curation.evidence.total.pieces = { $quantity ->
 journal.window.facets.curation.facet.additional.names = also seen as { $alias_list }.
 
 journal.window.facets.curation.facet.create.question = journal activity doesn't fit your facets well. create the "{ $facet_name }" facet?
+
+journal.window.facets.curation.facet.create.scope = a new facet starts empty and fills from future days. past activities stay where they are, and you can still create it later in settings.
 
 journal.window.facets.curation.list.items = { $preceding_items } and { $last_item }
 
@@ -3354,6 +3387,18 @@ journal.window.import.detail.provenance.importer = { $source_type } importer
 
 journal.window.import.detail.provenance.processed = processed { $finished_at }
 
+journal.window.import.guide.journal.archive.v2.heading = merge another journal's export
+
+journal.window.import.guide.journal.archive.v2.intro = merging adds to this journal; it can't roll anything back.
+
+journal.window.import.guide.journal.archive.v2.note = the .zip is a readable copy of your journal. remove it from your downloads once the merge finishes.
+
+journal.window.import.guide.journal.archive.v2.step1 = on the other journal, open export to prepare a full .zip copy.
+
+journal.window.import.guide.journal.archive.v2.step2 = bring that .zip file to this computer and upload it below.
+
+journal.window.import.guide.journal.archive.v2.step3 = select preview to check what it contains, then confirm to merge it into this journal.
+
 journal.window.import.guide.step.number = step { $step_number }
 
 journal.window.import.history.archive.left.out = { $quantity ->
@@ -3414,6 +3459,21 @@ journal.window.import.history.load.more.count = { $total_quantity ->
 }
 
 journal.window.import.history.stalled.import = stalled: no updates in 10 minutes. import id: { $import_id }.
+
+journal.window.import.journal.archive.confirm.action = merge into journal
+
+journal.window.import.journal.archive.confirm.body.days = { $days_quantity ->
+        [one] adds { $days } day, people, facets, and imports into this journal. this merge can't be undone or removed as one import, and this journal's settings, connections, and backup stay as they are.
+       *[other] adds { $days } days, people, facets, and imports into this journal. this merge can't be undone or removed as one import, and this journal's settings, connections, and backup stay as they are.
+    }
+
+journal.window.import.journal.archive.confirm.body.generic = adds days, people, facets, and imports into this journal. this merge can't be undone or removed as one import, and this journal's settings, connections, and backup stay as they are.
+
+journal.window.import.journal.archive.confirm.cancel = keep separate
+
+journal.window.import.journal.archive.confirm.title = merge this export into your journal?
+
+journal.window.import.journal.archive.start.merge = start merge
 
 journal.window.import.preview.apple.daily.totals = { $quantity ->
     [one] { $count } daily total
@@ -3757,6 +3817,20 @@ journal.window.import.selection.count = { $quantity ->
 }
 
 journal.window.import.selection.file.name = select { $file_name }
+
+journal.window.import.transfer.discard.action = discard upload
+
+journal.window.import.transfer.discard.body.device = discards the { $sent } uploaded to your journal so far, so you'll need to start the upload again. nothing on your { $device } changes.
+
+journal.window.import.transfer.discard.body.empty = stops this upload, so you'll need to start it again. nothing on your device changes.
+
+journal.window.import.transfer.discard.body.generic = discards the { $sent } uploaded to your journal so far, so you'll need to start the upload again. nothing on your device changes.
+
+journal.window.import.transfer.discard.keep.paused = keep paused upload
+
+journal.window.import.transfer.discard.keep.uploading = keep uploading
+
+journal.window.import.transfer.discard.title = discard this upload?
 
 journal.window.import.upload.accepted.formats = accepts { $formats }
 
@@ -4480,6 +4554,16 @@ journal.window.settings.button.label.no.icon.dot.only = no icon (dot only)
 
 journal.window.settings.credentials.environment.unconfigured = { $environment_variable }{ $slot1 }not configured.
 
+journal.window.settings.faces.state.off.note = profile pics are hidden and no new faces are found. nothing was erased; turn this back on anytime to show them again.
+
+journal.window.settings.faces.state.on.note = turning this off hides chosen profile pics across your journal and stops finding new faces. nothing is erased.
+
+journal.window.settings.facet.mute.scope.note = keeps past history and notes intact, stops placing new moments in this facet, and hides it from default views and clues.
+
+journal.window.settings.facet.mute.toast = muted "{ $facet }". past history and notes stay, and new moments won't be placed here.
+
+journal.window.settings.facet.mute.toast.unmute = unmute
+
 journal.window.settings.facet.receipt.erase.date = erases { $erase_day } unless you recover it.
 
 journal.window.settings.facet.receipt.erase.failed = couldn't erase that facet
@@ -4499,6 +4583,12 @@ journal.window.settings.field.placeholder.facet.description.example = e.g. clien
 journal.window.settings.field.placeholder.search.emoji.by.keyword = search emoji by keyword...
 
 journal.window.settings.field.placeholder.search.icons.by.name.or.topic = search icons by name or topic...
+
+journal.window.settings.garmin.facet.one.time.note = one-time choice. sets the default facet for future Garmin body data and other body imports, and can't be changed in settings afterward. choosing no facet keeps new body data in search and body only, off activities and facet-limited agents.
+
+journal.window.settings.garmin.facet.use.named = use "{ $facet }" facet
+
+journal.window.settings.garmin.facet.use.none = use no facet
 
 journal.window.settings.granola.attention.meeting.count = { $quantity ->
         [one] the 1 meeting already in your journal stays.
@@ -4543,6 +4633,26 @@ journal.window.settings.local.access.bookmark.address = a bookmark to{ $slot1 }{
 
 journal.window.settings.local.access.open.address = open: anyone using this computer, and any program running on it, can open your journal at{ $slot1 }{ $journal_address }.
 
+journal.window.settings.logs.class.awareness = background activity logs
+
+journal.window.settings.logs.class.chronicle.health = journal status logs
+
+journal.window.settings.logs.class.cogitate.history = thinking cache
+
+journal.window.settings.logs.class.facet = facet activity logs
+
+journal.window.settings.logs.class.health.diagnostic = diagnostic logs
+
+journal.window.settings.logs.class.pruning.runs = older cleanup logs
+
+journal.window.settings.logs.class.supervisor = background service logs
+
+journal.window.settings.logs.class.talent.day.index = thinking day index
+
+journal.window.settings.logs.class.talent.run = thinking run logs
+
+journal.window.settings.logs.class.tokens = token usage logs
+
 journal.window.settings.logs.directory.count = { $quantity ->
       [one] { $count } cache dir
      *[other] { $count } cache dir(s)
@@ -4552,6 +4662,10 @@ journal.window.settings.logs.file.count = { $quantity ->
       [one] { $count } file
      *[other] { $count } file(s)
     }
+
+journal.window.settings.logs.fold.body = diagnostic logs, facet activity logs, settings history, token usage logs, and thinking cache.
+
+journal.window.settings.logs.fold.summary = what gets erased by older logs
 
 journal.window.settings.logs.preview.file.and.directory.count = { $quantity ->
       [one] { $files } operational-log file and { $directory_quantity ->
@@ -5525,6 +5639,22 @@ journal.window.settings.storage.mark.not.ready.count = { $quantity ->
        *[other] { $count } segments not ready yet.
     }
 
+journal.window.settings.storage.mark.review.link = { $count_quantity ->
+        [one] review { $count } original
+       *[other] review { $count } originals
+    }
+
+journal.window.settings.storage.mark.summary.added = { $added_quantity ->
+        [one] added { $added } item. { $total_quantity ->
+        [one] { $total } original is ready to review on the originals page.
+       *[other] { $total } originals are ready to review on the originals page.
+    }
+       *[other] added { $added } items. { $total_quantity ->
+        [one] { $total } original is ready to review on the originals page.
+       *[other] { $total } originals are ready to review on the originals page.
+    }
+    }
+
 journal.window.settings.storage.mark.unchanged.total = nothing new to add to the list. on the removal list: { $listed_originals }.
 
 journal.window.settings.storage.media.summary = { $quantity ->
@@ -5538,7 +5668,19 @@ journal.window.settings.storage.media.summary = { $quantity ->
     }
     }
 
+journal.window.settings.storage.retention.keep.all = keep all
+
+journal.window.settings.storage.retention.safe.note = transcripts, screen descriptions, activities, summaries, and memories stay intact. nothing is removed from this computer until you approve it on the originals page.
+
 journal.window.settings.storage.warning.no.automatic.removal = your journal is set to always retain original media, so nothing is added to the list automatically.
+
+journal.window.settings.timezone.save.action = save time zone
+
+journal.window.settings.timezone.saved.receipt = home time zone set to { $tz }. updating calendar dates and search times in the background.
+
+journal.window.settings.timezone.scope.generic = saving updates calendar event dates already in your journal and search times to match your chosen time zone, and shifts when daily maintenance runs. nothing is removed.
+
+journal.window.settings.timezone.scope.named = saving updates calendar event dates already in your journal and search times to match { $tz }, and shifts when daily maintenance runs. nothing is removed.
 
 journal.window.settings.trash.backup.failed.count = { $quantity ->
         [one] couldn't remove 1 erased thing from your backups this time.
@@ -5846,6 +5988,21 @@ journal.window.settings.trash.refusal.segments.count = { $quantity ->
         [one] recover the segment it cleared voice data from first. it's in the trash.
        *[other] recover the { $segments } segments it cleared voice data from first. they're in the trash.
     }
+
+journal.window.settings.trash.replace.item.body.dated = this erases the copy in your journal now for good and puts the copy trashed on { $day } back in its place. changes made since then are lost.
+
+journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
+        [one] recovering replaces { $count } copy already in your journal for good. changes made since then are lost.
+       *[other] recovering replaces { $count } copies already in your journal for good. changes made since then are lost.
+    }
+
+journal.window.settings.trash.replace.item.body.undated = this erases the copy in your journal now for good and puts the trashed copy back in its place. changes made since then are lost.
+
+journal.window.settings.trash.replace.item.title.many = replace the copies in your journal?
+
+journal.window.settings.trash.replace.item.title.one = replace the copy in your journal?
+
+journal.window.settings.trash.replace.keep.newer = keep newer copy
 
 journal.window.settings.trash.row.cleared.day = cleared { $cleared_day }
 
@@ -7291,7 +7448,7 @@ journal.window.backup.copy.action.labels.restore = restore
 
 journal.window.backup.copy.action.labels.resume = resume backup
 
-journal.window.backup.copy.action.labels.rotate.key = regenerate recovery key
+journal.window.backup.copy.action.labels.rotate.key = replace recovery key
 
 journal.window.backup.copy.action.labels.save.destination = save destination
 
@@ -7299,7 +7456,7 @@ journal.window.backup.copy.action.labels.save.retention = save retention
 
 journal.window.backup.copy.action.labels.start = get started
 
-journal.window.backup.copy.action.labels.teardown = turn off & delete backup
+journal.window.backup.copy.action.labels.teardown = turn off and erase backup
 
 journal.window.backup.copy.action.labels.try.again = try again
 
@@ -7439,9 +7596,9 @@ journal.window.backup.copy.key.save.key = save recovery key
 
 journal.window.backup.copy.key.theft.honesty = anyone with your recovery key can read everything in your backup. store it like a master password.
 
-journal.window.backup.copy.management.destructive.action = turn off & delete backup
+journal.window.backup.copy.management.destructive.action = turn off and erase backup
 
-journal.window.backup.copy.management.destructive.caption = this deletes your whole backup. no new backups will be created.
+journal.window.backup.copy.management.destructive.caption = this erases your encrypted backup for good and stops new backups. your journal stays untouched.
 
 journal.window.backup.copy.management.pause.caption = stops backups, spot-checks, cleanup and media offload until you resume. your backup, keys and history stay as they are.
 
@@ -7463,7 +7620,7 @@ journal.window.backup.copy.management.retention.labels.monthly = monthly
 
 journal.window.backup.copy.management.retention.labels.weekly = weekly
 
-journal.window.backup.copy.management.rotate.key.caption = this replaces your recovery key. the old key stops working, so every copy of it you saved becomes useless. write the new one down before you leave this page.
+journal.window.backup.copy.management.rotate.key.caption = your old key stops working right away, and you don't need it to create a new one here. your existing backups stay intact and open with the new key, without backing everything up again.
 
 journal.window.backup.copy.management.rotate.key.summary = replace your recovery key
 
@@ -7495,13 +7652,13 @@ journal.window.backup.copy.management.status.labels.retention = retention
 
 journal.window.backup.copy.management.status.labels.setup = set up your recovery key
 
-journal.window.backup.copy.management.teardown.confirm.prompt = type delete to confirm
+journal.window.backup.copy.management.teardown.confirm.prompt = type erase to confirm
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = can't verify what exists only in this backup right now. deleting the backup may destroy days of your journal that exist nowhere else.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. if any do, erasing this backup erases them for good.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = nothing exists only in this backup right now. every day is still on your device.
+journal.window.backup.copy.management.teardown.gate.zero.lead = this erases your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
-journal.window.backup.copy.management.teardown.restore.first.action = restore everything first
+journal.window.backup.copy.management.teardown.restore.first.action = restore older originals first
 
 journal.window.backup.copy.offload.action.error = media offload couldn't finish. check backup setup, then try again.
 
@@ -7521,7 +7678,7 @@ journal.window.backup.copy.offload.actions.save = save limits
 
 journal.window.backup.copy.offload.backup.only.label = kept only in backup
 
-journal.window.backup.copy.offload.disable.note = this stops. days already in your backup stay there, protected and restorable.
+journal.window.backup.copy.offload.disable.note = stops listing older originals for removal. older originals already kept only in your backup stay there, encrypted and ready to restore anytime.
 
 journal.window.backup.copy.offload.enable.hint = choose how much older media can leave this computer after backup verification.
 
@@ -9798,7 +9955,7 @@ journal.window.facets.curation.response.copy.facet.body = journal activity doesn
 
 journal.window.facets.curation.response.copy.facet.create.action = create facet
 
-journal.window.facets.curation.response.copy.facet.dismiss.action = not now
+journal.window.facets.curation.response.copy.facet.dismiss.action = don't suggest again
 
 journal.window.facets.curation.response.copy.heading = suggestions
 
@@ -12614,6 +12771,10 @@ journal.window.sources.copy.retry.try.again = try again
 
 journal.window.sources.copy.title.sources = sources
 
+journal.window.sources.email.steady.boundary.fold.body = if you delete an email you replied to, your reply stays without the deleted message. attachments that belonged only to the deleted email are removed with it.
+
+journal.window.sources.email.steady.boundary.fold.summary = what happens to replies and attachments
+
 journal.window.sources.lede.when.your.devices.last.added.something = when your devices last added something to your journal.
 
 journal.window.sources.months.label.april = april
@@ -14005,7 +14166,31 @@ journal.window.thinking.button.label.try.starting.local.again = try starting loc
 
 journal.window.thinking.button.label.turn.on.local = turn on local
 
+journal.window.thinking.byo.clear.key.confirm.action = clear key
+
+journal.window.thinking.byo.clear.key.confirm.body = erases your saved { $provider } key from your journal and pauses new thinking until you add a key or choose another setup. everything already in your journal stays untouched, and this doesn't revoke the key at { $provider }.
+
+journal.window.thinking.byo.clear.key.confirm.cancel = keep key
+
+journal.window.thinking.byo.clear.key.confirm.title = clear your { $provider } key?
+
 journal.window.thinking.chatgpt.account.signed.in = signed in to ChatGPT as { $account_email }
+
+journal.window.thinking.chatgpt.signout.confirm.action = sign out
+
+journal.window.thinking.chatgpt.signout.confirm.body = pauses thinking until you sign back in or choose another setup. your ChatGPT link stays ready to sign back in, and everything already in your journal stays untouched.
+
+journal.window.thinking.chatgpt.signout.confirm.cancel = stay signed in
+
+journal.window.thinking.chatgpt.signout.confirm.title = sign out of ChatGPT?
+
+journal.window.thinking.chatgpt.unlink.confirm.action = unlink account
+
+journal.window.thinking.chatgpt.unlink.confirm.body = pauses thinking and unlinks your ChatGPT account right away, even if you close the next sign-in tab. use "sign out" instead to keep the link ready to sign back in.
+
+journal.window.thinking.chatgpt.unlink.confirm.cancel = keep linked
+
+journal.window.thinking.chatgpt.unlink.confirm.title = unlink this ChatGPT account?
 
 journal.window.thinking.column.heading.hour = hour
 
@@ -14018,6 +14203,42 @@ journal.window.thinking.column.heading.thoughts = thoughts
 journal.window.thinking.confidential.attestation.checked = confidential processing is ready · reachable { $checked_at }
 
 journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
+
+journal.window.thinking.confidential.off.body.chatgpt.local.speech = new thinking returns to your ChatGPT account, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.chatgpt.pause.speech = new thinking returns to your ChatGPT account, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.key.local.speech = new thinking returns to your { $provider } key, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.key.pause.speech = new thinking returns to your { $provider } key, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.local.local.speech = new thinking returns to your local model, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.local.pause.speech = new thinking returns to your local model, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.pause.local.speech = new thinking pauses until you choose a model or turn confidential processing back on, and audio transcription returns to your journal's computer. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.pause.pause.speech = new thinking pauses until you choose a model or turn confidential processing back on, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.confirm.action.local = turn off and use local model
+
+journal.window.thinking.confidential.off.confirm.action.pause = turn off and pause thinking
+
+journal.window.thinking.confidential.off.confirm.action.provider = turn off and use { $provider }
+
+journal.window.thinking.confidential.off.confirm.keep = keep it on
+
+journal.window.thinking.confidential.off.confirm.title = turn off confidential processing?
+
+journal.window.thinking.confidential.off.receipt.chatgpt = confidential processing is off. new thinking uses your ChatGPT account.
+
+journal.window.thinking.confidential.off.receipt.key = confidential processing is off. new thinking uses your { $provider } key.
+
+journal.window.thinking.confidential.off.receipt.local = confidential processing is off. new thinking uses your local model.
+
+journal.window.thinking.confidential.off.receipt.pause = confidential processing is off. thinking is paused until you choose a model.
+
+journal.window.thinking.confidential.open.portal = open the services portal
 
 journal.window.thinking.copy.a.chatgpt.usage.limit.was.reached = a ChatGPT usage limit was reached. check usage and app limits in ChatGPT settings.
 
@@ -14469,6 +14690,14 @@ journal.window.thinking.disclosure.label.processing.details = processing details
 
 journal.window.thinking.disclosure.label.show.the.numbers = show the numbers
 
+journal.window.thinking.endpoint.clear.confirm.action = clear endpoint
+
+journal.window.thinking.endpoint.clear.confirm.body = removes your endpoint settings and switches thinking back to your local model, or pauses thinking if local isn't set up. everything already in your journal stays untouched.
+
+journal.window.thinking.endpoint.clear.confirm.cancel = keep endpoint
+
+journal.window.thinking.endpoint.clear.confirm.title = clear your custom endpoint?
+
 journal.window.thinking.endpoint.model.image.checking = checking whether { $model_name } reads images…
 
 journal.window.thinking.endpoint.model.image.not.read = endpoint saved, but { $model_name } didn't name the color of a test image, so screen and photo descriptions may fail or come out wrong. if it's meant to read images, try another model, then save again.
@@ -14638,6 +14867,12 @@ journal.window.thinking.lane.unsupported.keep.active = your journal's computer d
 journal.window.thinking.link.label.minimum.requirements = minimum requirements ↗
 
 journal.window.thinking.local.hardware.gpu.required = your journal's computer can't run a local model yet. it needs a supported GPU.
+
+journal.window.thinking.local.install.button.sized = install local model ({ $size })
+
+journal.window.thinking.local.install.note.sized = downloads about { $size } to your journal's computer. it doesn't switch thinking on its own, and can't be removed from inside your journal.
+
+journal.window.thinking.local.install.note.unsized = downloads the local model to your journal's computer. it doesn't switch thinking on its own, and can't be removed from inside your journal.
 
 journal.window.thinking.local.requirements.or.own.model = { $requirements_link } or use { $own_model_button }
 
@@ -14927,7 +15162,7 @@ journal.window.thinking.sub.couldn.t.check.local.setup = couldn't check local se
 
 journal.window.thinking.sub.couldn.t.get.local.thinking.ready = couldn't get local thinking ready
 
-journal.window.thinking.sub.local.setup.is.not.finished.yet = local setup is not finished yet
+journal.window.thinking.sub.local.setup.is.not.finished.yet = local setup isn't finished
 
 journal.window.thinking.sub.local.thinking.isn.t.ready.yet = local thinking isn't ready yet
 
@@ -16460,19 +16695,19 @@ journal.window.settings.button.label.apply.color = apply color
 
 journal.window.settings.button.label.apply.icon = apply icon
 
-journal.window.settings.button.label.build.the.list = build the list
+journal.window.settings.button.label.build.the.list = list originals to review
 
 journal.window.settings.button.label.cancel = cancel
 
 journal.window.settings.button.label.check.now = check now
 
-journal.window.settings.button.label.clean.up.logs = clean up logs
+journal.window.settings.button.label.clean.up.logs = erase older logs
 
 journal.window.settings.button.label.connect = connect
 
 journal.window.settings.button.label.copy = copy
 
-journal.window.settings.button.label.delete.logs = delete logs
+journal.window.settings.button.label.delete.logs = erase older logs
 
 journal.window.settings.button.label.disconnect = disconnect
 
@@ -16490,7 +16725,7 @@ journal.window.settings.button.label.load.older = load older
 
 journal.window.settings.button.label.local.access = local access
 
-journal.window.settings.button.label.mute = mute
+journal.window.settings.button.label.mute = mute facet
 
 journal.window.settings.button.label.preview = preview
 
@@ -16986,7 +17221,7 @@ journal.window.settings.field.label.speech.processing = speech processing
 
 journal.window.settings.field.label.stream.filter.optional = stream filter (optional)
 
-journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = suggest profile pics from your meetings
+journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = profile pics from your meetings
 
 journal.window.settings.field.label.timeout.seconds = timeout (seconds)
 
@@ -17350,13 +17585,13 @@ journal.window.settings.section.heading.add.custom.activity = add custom activit
 
 journal.window.settings.section.heading.appearance = appearance
 
-journal.window.settings.section.heading.build.the.list = build the list
+journal.window.settings.section.heading.build.the.list = list originals to review
 
 journal.window.settings.section.heading.choose.lucide.icon = choose lucide icon
 
 journal.window.settings.section.heading.choose.theme.color = choose theme color
 
-journal.window.settings.section.heading.clean.up.logs = clean up logs
+journal.window.settings.section.heading.clean.up.logs = erase older logs
 
 journal.window.settings.section.heading.devices = devices
 
@@ -17680,7 +17915,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = choo
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = clean up operational logs older than the specified number of days. this does not affect your original media or your journal.
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = cleans up operational logs. this does not affect your original media or your journal.
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = erases older operational logs and history for good, without using trash. your recordings, transcripts, activities, summaries, and removal history stay untouched.
 
 journal.window.settings.visible.text.click.to.change.emoji = click to change emoji
 
@@ -17944,7 +18179,7 @@ journal.window.settings.visible.text.this.runs.after.audio.arrives.in = this run
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = this setting could not be read. try again shortly.
 
-journal.window.settings.visible.text.to.erase.the.face.data.your = to erase the face data your journal has found, turn this off first.
+journal.window.settings.visible.text.to.erase.the.face.data.your = to erase face data for good, turn this off first, then choose "erase face data".
 
 journal.window.settings.visible.text.try.again = try again
 
@@ -20027,7 +20262,7 @@ journal.window.import.visible.text.this.import.couldn.t.be.confirmed = this impo
 
 journal.window.import.visible.text.this.pdf.uses.its.own.dates = this { $slot1 } uses its own dates. you can choose a date for this file.
 
-journal.window.import.visible.text.turn.this.on.if.you.want = turn this on if you want a local copy of the originals in your journal.
+journal.window.import.visible.text.turn.this.on.if.you.want = applies to this import and future imports of this kind. when off, uploaded copies are removed from your journal after reading; earlier imports stay as they are.
 
 journal.window.import.visible.text.unconfirmed = unconfirmed
 
@@ -21484,7 +21719,7 @@ journal.window.import.ox.detail.expired.recovery = if you added it from a solsto
 
 journal.window.import.ox.detail.back.to.imports = back to imports
 
-journal.window.import.ox.detail.keep.originals.hint = turn this on if you want a copy of the original files in your journal.
+journal.window.import.ox.detail.keep.originals.hint = applies to this import and future imports of this kind. when off, uploaded copies are removed from your journal after reading; earlier imports stay as they are.
 
 journal.setup.identity.io.error = { $path }: { $error }
 
@@ -24752,7 +24987,7 @@ journal.window.year.source.or.date.unit.label.experiences = experiences
 
 journal.window.year.source.or.date.unit.label.no.experiences = no experiences
 
-journal.window.settings.field.label.suggest.profile.pics.from.meetings.and.photos = suggest profile pics from meetings and photos
+journal.window.settings.field.label.suggest.profile.pics.from.meetings.and.photos = profile pics from meetings and photos
 
 journal.window.settings.visible.text.faces.photos.description = your journal looks for faces in your meeting recordings and photos, links people it recognizes from meetings to those photos, and suggests profile pics for them. you choose the picture, or none.
 
@@ -25228,9 +25463,9 @@ journal.window.sources.email.steady.fact.last.added = last added
 
 journal.window.sources.email.steady.fact.last.checked = last checked
 
-journal.window.sources.email.steady.boundary1 = a message already in your journal stays if you delete the email in Gmail.
+journal.window.sources.email.steady.boundary1 = deleting an email in Gmail that's already in your journal removes it on the next sync without using journal trash. restore it in Gmail while Gmail still has it to bring it back.
 
-journal.window.sources.email.steady.boundary2 = messages you delete from your journal do not come back on a later sync.
+journal.window.sources.email.steady.boundary2 = messages you delete inside your journal go to journal trash and do not come back on a later sync.
 
 journal.window.sources.email.steady.boundary3 = to move an email to trash, open it in transcripts and delete it.
 
@@ -25374,7 +25609,7 @@ journal.window.sources.email.error.imap.unreachable = couldn't reach your mail s
 
 journal.window.sources.email.error.invalid.input = check what you entered and try again.
 
-journal.window.sources.email.imap.steady.boundary1 = a message already in your journal stays if you delete the email on your mail server.
+journal.window.sources.email.imap.steady.boundary1 = deleting an email on your mail server that's already in your journal removes it on the next sync without using journal trash. restore it there while your server still has it to bring it back.
 
 journal.window.sources.email.imap.steady.check.started = checking your mailbox for new messages.
 

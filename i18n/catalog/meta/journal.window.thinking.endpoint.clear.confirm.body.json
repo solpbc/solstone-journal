@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation body before clearing an active custom endpoint.",
+  "context": "Journal window. Confirmation body before clearing an active custom endpoint.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "afce9d904f3166a25d4ff907dc7381e738a7cad3f445cbd2f8f50f4a4ed97c27",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "State-specific helper shown when profile pics from meetings/photos is turned on.",
+  "context": "Journal window. State-specific helper shown when profile pics from meetings/photos is turned on.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9415463d18968bd5b80dcba1fa29281a516e6315f909f59f1bd8598bdf5d8918",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

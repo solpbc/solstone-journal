@@ -1,0 +1,16 @@
+{
+  "description": "Disclosure summary in Email steady boundary notes explaining replies and attachments on mailbox deletion.",
+  "context": "Journal window. Disclosure summary in Email steady boundary notes explaining replies and attachments on mailbox deletion.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "833d3fc9eaabd785c878a223c6e5828a6cb8fde8bddac399a54e111c109353d7",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

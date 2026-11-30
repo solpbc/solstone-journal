@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button label when keeping the active custom endpoint.",
+  "context": "Journal window. Cancel button label when keeping the active custom endpoint.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ba7bbd56e8261c6c246c8e6a918066ddebd303c46e6841039742b6c2c35a497f",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

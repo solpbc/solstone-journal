@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label when turning off confidential processing restores the local model.",
+  "context": "Journal window. Confirm button label when turning off confidential processing restores the local model.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6121c95fc11ac7bd0f5f35b218331d2942435693d46012fb5647e728d864ff17",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

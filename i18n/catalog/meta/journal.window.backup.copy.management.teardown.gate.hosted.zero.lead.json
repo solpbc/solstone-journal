@@ -1,0 +1,16 @@
+{
+  "description": "Teardown confirmation body for hosted backup when no backup-only originals exist.",
+  "context": "Journal window. Teardown confirmation body for hosted backup when no backup-only originals exist.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "452198895d6c593e937ccb64700da2e412b7ae80bd10e05c03772bf4d44388dc",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

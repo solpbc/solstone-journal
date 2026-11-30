@@ -489,6 +489,7 @@ window.CUR_COPY = CUR_COPY;
     return `
       <article class="curation-item" data-curation-item data-kind="facet_candidate" data-name-key="${escapeHtml(group.key)}" data-name-keys="${escapeHtml(JSON.stringify(group.keys))}">
         <p class="curation-body">${window.JournalI18n.renderHtml('journal.window.facets.curation.facet.create.question', [['facet_name', String(group.display ?? '')]])}${additionalNames ? ` ${additionalNames}` : ''}</p>
+        <p class="curation-meta">${window.JournalI18n.renderHtml('journal.window.facets.curation.facet.create.scope')}</p>
         <div class="curation-actions">
           <button class="curation-button curation-button-primary" type="button" data-action="facet-accept" data-name-key="${escapeHtml(group.key)}">${escapeHtml(CUR_COPY.CUR_FACET_CREATE_ACTION)}</button>
           <button class="curation-button" type="button" data-action="facet-dismiss" data-name-key="${escapeHtml(group.key)}">${escapeHtml(CUR_COPY.CUR_FACET_DISMISS_ACTION)}</button>

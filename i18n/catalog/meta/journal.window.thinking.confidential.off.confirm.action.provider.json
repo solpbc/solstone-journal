@@ -1,0 +1,21 @@
+{
+  "description": "Confirm button label when turning off confidential processing restores a prior provider.",
+  "context": "Journal window. Confirm button label when turning off confidential processing restores a prior provider.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "provider",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7a836d830b4f441e40c658f056b1e816f7e7f16ab369937216f0e75edcb101d1",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

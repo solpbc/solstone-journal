@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button label when staying signed in to ChatGPT.",
+  "context": "Journal window. Cancel button label when staying signed in to ChatGPT.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "36df1f5da268de5dd74a4ffd8ea77dc8ceb574fa50cd846dc63d8877a906a048",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

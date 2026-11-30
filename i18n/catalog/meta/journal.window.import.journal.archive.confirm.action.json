@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label for a one-way journal export merge.",
+  "context": "Journal window. Confirm button label for a one-way journal export merge.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "610b9da6ca1e9672381b1bca2c3178afd8645dcc8851da65aca65368606ccdca",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

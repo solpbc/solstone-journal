@@ -1,0 +1,25 @@
+{
+  "description": "Confirmation body before discarding an upload from a known device type.",
+  "context": "Journal window. Confirmation body before discarding an upload from a known device type.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sent",
+      "type": "string"
+    },
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "59d7cc33026b01e1f632034a482a29259f5fc02ec4d42b2cb27d655e0aeacbca",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

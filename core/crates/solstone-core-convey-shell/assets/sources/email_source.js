@@ -2536,6 +2536,10 @@
         : 'journal.window.sources.email.steady.boundary1')));
       notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.steady.boundary2')));
       notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.steady.boundary3')));
+      const fold = frame.el(doc, 'details', 'ss-boundary-fold');
+      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.steady.boundary.fold.summary')));
+      fold.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.steady.boundary.fold.body')));
+      notes.appendChild(fold);
       body.appendChild(notes);
 
       // Actions

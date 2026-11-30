@@ -1,0 +1,16 @@
+{
+  "description": "Confirm body when turning off confidential processing pauses thinking with local speech available.",
+  "context": "Journal window. Confirm body when turning off confidential processing pauses thinking with local speech available.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "48f121d449eaf4782f16b697f0e090eee57defa02955b710be6cc4a9c1edfe6c",
+  "max_length": 378,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

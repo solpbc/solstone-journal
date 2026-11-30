@@ -1,0 +1,16 @@
+{
+  "description": "Plain display name for pruning_runs in log cleanup preview.",
+  "context": "Journal window. Plain display name for pruning_runs in log cleanup preview.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1d95bfd878aa51fc0701c6d8780fd5bd8183deea06867c055dad5ffbe52c166d",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

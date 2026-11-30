@@ -1,0 +1,16 @@
+{
+  "description": "Disclosure summary under operational logs explaining which log classes are erased.",
+  "context": "Journal window. Disclosure summary under operational logs explaining which log classes are erased.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0e634c0dea224d9f602fc8e597ff5eb1e441d07a7dc5dc5d1aefaa9a2b37d12e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

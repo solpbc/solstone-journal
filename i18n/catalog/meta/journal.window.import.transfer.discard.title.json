@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation heading before discarding an active or paused upload.",
+  "context": "Journal window. Confirmation heading before discarding an active or paused upload.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7449e8f26c838e9b76bd8b88a167f7e92de04a6dbc0735cfdbd35916febe586d",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

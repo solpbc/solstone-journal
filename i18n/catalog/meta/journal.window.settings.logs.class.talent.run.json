@@ -1,0 +1,16 @@
+{
+  "description": "Plain display name for talent_run_logs in log cleanup preview.",
+  "context": "Journal window. Plain display name for talent_run_logs in log cleanup preview.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "47f6cde458db54e59ec96ee0e57f20d827374d08a59afd49e9a8c032ceaba872",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

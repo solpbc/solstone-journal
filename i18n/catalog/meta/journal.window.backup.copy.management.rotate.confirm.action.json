@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label to replace the backup recovery key.",
+  "context": "Journal window. Confirm button label to replace the backup recovery key.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4895ea79b35c9b162f6206d16b4139239550d786e0df8c025711f5173e27ba42",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

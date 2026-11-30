@@ -158,7 +158,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
   assert.strictEqual(api.trashKindMessage('recover', [imp('i'), imp('j')], 2), 'recovered 2 imports.');
   assert.strictEqual(api.trashKindMessage('recover', [imp('i'), seg('a')], 2), 'recovered 2 things.');
   assert.strictEqual(api.trashKindMessage('recover', [{ kind: 'workout' }], 1), 'recovered 1 workout.');
-  answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a', { replaces: true }), mem('b')] };
+  answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a', { replaces: false }), mem('b')] };
   await api.loadTrash();
 
   // The date: never in the past.
@@ -175,7 +175,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
   assert.ok(byId.trashCount.textContent.includes('2'));
   assert.strictEqual(document.activeElement, byId.trashRecoverBtn, 'select all moves focus to the reversible act');
 
-  // Recover has no confirm, and sends the selected ids.
+  // Recover with no replacing items has no confirm, and sends the selected ids.
   answers['/app/settings/api/trash/recover'] = { done: ['a', 'b'], failed: [] };
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [] };
   byId.trashRecoverBtn.fire('click');
@@ -526,6 +526,22 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
     byId.trashEraseBtn.fire('click');
     assert.strictEqual(byId.trashConfirmErase.textContent, C.eraseNow, 'the erase confirm keeps its own button');
     byId.trashConfirmCancel.fire('click');
+
+    // Non-facet items with replaces: true also confirm before overwriting the live copy.
+    answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('s1', { replaces: true, trashed_at: '2026-11-03T10:00:00Z' }), mem('m1')] };
+    await api.loadTrash();
+    calls.length = 0;
+    byId.trashList.children[0].children[0].checked = true;
+    byId.trashList.children[0].children[0].fire('change');
+    assert.strictEqual(byId.trashRecoverBtn.textContent, C.replaceConfirm, 'colliding selection labels action recover and replace');
+    byId.trashRecoverBtn.fire('click');
+    assert.strictEqual(modal.open, true, 'non-facet replacing segment opens the replace confirm');
+    assert.strictEqual(calls.length, 0, 'nothing is recovered before confirm');
+    assert.strictEqual(byId.trashConfirmHeading.textContent, C.replaceItemTitleOne);
+    assert.strictEqual(byId.trashConfirmCancel.textContent, C.replaceKeepNewer);
+    assert.strictEqual(byId.trashConfirmErase.textContent, C.replaceConfirm);
+    byId.trashConfirmCancel.fire('click');
+    assert.strictEqual(calls.length, 0);
   }
 
   // The erase confirm's what-stays lines follow what's picked.

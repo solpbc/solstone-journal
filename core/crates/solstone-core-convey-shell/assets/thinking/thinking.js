@@ -416,19 +416,23 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   // to a second press, never `disabled`. A draw that would hide or turn it off
   // meanwhile is kept for the end, so focus moves once, when the press has
   // finished: to `landing()` if the control has gone, as each press says.
-  async function pressing(control, landing, work, {busy = true} = {}) {
+  async function pressing(control, landing, work, {busy = true, hideOnSuccess = null} = {}) {
     if (!control || SolFocus.isBusy(control) || ctx.disposed) return undefined;
     const entry = {control, landing, busy, hidden: null, disabled: null};
     presses.push(entry);
     if (busy) SolFocus.setBusy(control, true);
+    let succeeded = false;
     try {
-      return await work();
+      const result = await work();
+      succeeded = true;
+      return result;
     } finally {
       presses.splice(presses.indexOf(entry), 1);
       // Once thinking has gone, its markup is out of the page: touch nothing.
       if (!ctx.disposed) {
         drawn(() => {
           if (busy) SolFocus.setBusy(control, false);
+          if (succeeded && hideOnSuccess) setHidden(hideOnSuccess, true);
           if (entry.hidden !== null) writeHidden(control, entry.hidden);
           if (entry.disabled !== null) writeDisabled(control, entry.disabled);
         }, entry);
@@ -4105,15 +4109,21 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     // Disposition: bundled setup gaps share one install action across local_model_missing,
     // model_missing, binary_missing, and runtime_missing.
     if (localSetupMissingReasons.has(reason)) {
+      const downloadBytes = Number(state.install?.download_bytes || state.providers?.local?.download_bytes || 0);
+      const sizeLabel = formatLocalDownloadSize(downloadBytes);
       return {
         pill: window.JournalI18n.render('journal.window.thinking.window.state.text.setup.needed'),
         title: window.JournalI18n.render('journal.window.thinking.section.heading.local'),
         sub: window.JournalI18n.render('journal.window.thinking.sub.local.setup.is.not.finished.yet'),
         message: '',
-        notice: window.JournalI18n.render('journal.window.thinking.notice.finish.local.setup.before.turning.on'),
+        notice: sizeLabel
+          ? window.JournalI18n.render('journal.window.thinking.local.install.note.sized', [['size', sizeLabel]])
+          : window.JournalI18n.render('journal.window.thinking.local.install.note.unsized'),
         activate: false,
         bootstrap: true,
-        bootstrapLabel: copy.local_install?.install || '',
+        bootstrapLabel: sizeLabel
+          ? window.JournalI18n.render('journal.window.thinking.local.install.button.sized', [['size', sizeLabel]])
+          : (copy.local_install?.install || ''),
         tone: '',
       };
     }
@@ -4732,10 +4742,108 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     await refreshConfidentialReadiness();
   }
 
-  async function disableConfidential() {
+  function formatLocalDownloadSize(bytes) {
+    const n = Number(bytes || 0);
+    if (!Number.isFinite(n) || n <= 0) return '';
+    if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+    if (n >= 1e6) return `${Math.round(n / 1e6)} MB`;
+    return '';
+  }
+
+  function providerShortName(provider) {
+    if (provider === 'anthropic') return 'Anthropic';
+    if (provider === 'openai') return 'OpenAI';
+    if (provider === 'google') return 'Google';
+    if (provider === 'chatgpt') return 'ChatGPT';
+    return providerLabel(provider);
+  }
+
+  function confidentialFallbackInfo() {
+    const fallback = state.providers?.confidential_fallback || {};
+    const provider = fallback.prior_provider || null;
+    const localSpeech = fallback.local_speech_available !== false;
+    const shortName = providerShortName(provider);
+    if (provider === 'anthropic' || provider === 'openai' || provider === 'google') {
+      return {
+        provider,
+        body: window.JournalI18n.render(
+          localSpeech
+            ? 'journal.window.thinking.confidential.off.body.key.local.speech'
+            : 'journal.window.thinking.confidential.off.body.key.pause.speech',
+          [['provider', shortName]],
+        ),
+        confirmLabel: window.JournalI18n.render(
+          'journal.window.thinking.confidential.off.confirm.action.provider',
+          [['provider', shortName]],
+        ),
+        receipt: window.JournalI18n.render(
+          'journal.window.thinking.confidential.off.receipt.key',
+          [['provider', shortName]],
+        ),
+      };
+    }
+    if (provider === 'chatgpt') {
+      return {
+        provider,
+        body: window.JournalI18n.render(
+          localSpeech
+            ? 'journal.window.thinking.confidential.off.body.chatgpt.local.speech'
+            : 'journal.window.thinking.confidential.off.body.chatgpt.pause.speech',
+        ),
+        confirmLabel: window.JournalI18n.render(
+          'journal.window.thinking.confidential.off.confirm.action.provider',
+          [['provider', 'ChatGPT']],
+        ),
+        receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.chatgpt'),
+      };
+    }
+    if (provider === 'local') {
+      return {
+        provider,
+        body: window.JournalI18n.render(
+          localSpeech
+            ? 'journal.window.thinking.confidential.off.body.local.local.speech'
+            : 'journal.window.thinking.confidential.off.body.local.pause.speech',
+        ),
+        confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.local'),
+        receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.local'),
+      };
+    }
+    return {
+      provider: null,
+      body: window.JournalI18n.render(
+        localSpeech
+          ? 'journal.window.thinking.confidential.off.body.pause.local.speech'
+          : 'journal.window.thinking.confidential.off.body.pause.pause.speech',
+      ),
+      confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.pause'),
+      receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.pause'),
+    };
+  }
+
+  function hideAllThinkingConfirms() {
+    for (const id of [
+      'confidentialDisableConfirm',
+      'byoClearKeyConfirm',
+      'localEndpointClearConfirm',
+      'localEndpointClearLocalConfirm',
+      'chatgptSignOutConfirm',
+      'chatgptCardUnlinkConfirm',
+      'chatgptPanelUnlinkConfirm',
+    ]) {
+      setHidden(id, true);
+    }
+  }
+
+  async function disableConfidential(receiptText) {
     await api('api/confidential/disable', {method: 'POST'});
     await Promise.all([refreshProviders(), refreshKeys(), refreshLocalAvailability()]);
     showView('main');
+    const receipt = receiptText || confidentialFallbackInfo().receipt;
+    if ($('confidentialOffReceipt') && receipt) {
+      setText('confidentialOffReceiptText', receipt);
+      setHidden('confidentialOffReceipt', false);
+    }
   }
 
   async function setConfidentialAudio(enabled) {
@@ -5889,9 +5997,31 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     });
     // Each write's press, with where focus goes if its control has gone (the
     // nearest control, then the part's heading, if it doesn't say).
-    const pressed = (id, landing, work) => pressing($(id), landing, work);
+    const pressed = (id, landing, work, opts) => pressing($(id), landing, work, opts);
     $('byoSaveKey')?.addEventListener('click', () => pressed('byoSaveKey', () => [$('byoModelHeading')], saveByoKey).catch((err) => setMessage('byoKeyStatus', err.message, 'error')));
-    $('byoClearKey')?.addEventListener('click', () => pressed('byoClearKey', () => [$('byoKeyInput')], clearByoKey).catch((err) => setMessage('byoKeyStatus', err.message, 'error')));
+    const isDisabledControl = (id) => $(id)?.getAttribute?.('aria-disabled') === 'true';
+    $('byoClearKey')?.addEventListener('click', () => {
+      if (isDisabledControl('byoClearKey')) return;
+      const provider = laneProvider('byo');
+      const isActive = activeBrain().kind === 'byo' && activeBrain().provider === provider;
+      const box = $('byoClearKeyConfirm');
+      if (isActive && box) {
+        const shortName = providerShortName(provider);
+        setText('byoClearKeyConfirmTitle', window.JournalI18n.render('journal.window.thinking.byo.clear.key.confirm.title', [['provider', shortName]]));
+        setText('byoClearKeyConfirmBody', window.JournalI18n.render('journal.window.thinking.byo.clear.key.confirm.body', [['provider', shortName]]));
+        setHidden('byoClearKeyConfirm', false);
+        $('byoClearKeyCancelBtn')?.focus?.();
+        return;
+      }
+      pressed('byoClearKey', () => [$('byoKeyInput')], clearByoKey).catch((err) => setMessage('byoKeyStatus', err.message, 'error'));
+    });
+    $('byoClearKeyCancelBtn')?.addEventListener('click', () => {
+      setHidden('byoClearKeyConfirm', true);
+      $('byoClearKey')?.focus?.();
+    });
+    $('byoClearKeyConfirmBtn')?.addEventListener('click', () => {
+      pressed('byoClearKeyConfirmBtn', () => [$('byoKeyInput')], clearByoKey, {hideOnSuccess: 'byoClearKeyConfirm'}).catch((err) => setMessage('byoKeyStatus', err.message, 'error'));
+    });
     $('byoCheckAgain')?.addEventListener('click', () => pressed('byoCheckAgain', null, recheckByoKey).catch((err) => setMessage('byoModelStatus', err.message, 'error')));
     $('byoModelInput')?.addEventListener('input', (event) => {
       state.byoSelectedModel = String(event.target.value || '').trim();
@@ -5908,7 +6038,22 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     // The sign-in's panel takes the card's place, and its heading says what's next.
     const signingIn = () => [$('chatgptPendingHeading')];
     $('chatgptCardContinue')?.addEventListener('click', () => pressed('chatgptCardContinue', signingIn, () => startChatGptSignIn({ startOver: false })));
-    $('chatgptCardStartOver')?.addEventListener('click', () => pressed('chatgptCardStartOver', signingIn, () => startChatGptSignIn({ startOver: true })));
+    $('chatgptCardStartOver')?.addEventListener('click', () => {
+      if (isDisabledControl('chatgptCardStartOver')) return;
+      if ($('chatgptCardUnlinkConfirm')) {
+        setHidden('chatgptCardUnlinkConfirm', false);
+        $('chatgptCardUnlinkCancelBtn')?.focus?.();
+        return;
+      }
+      pressed('chatgptCardStartOver', signingIn, () => startChatGptSignIn({ startOver: true }));
+    });
+    $('chatgptCardUnlinkCancelBtn')?.addEventListener('click', () => {
+      setHidden('chatgptCardUnlinkConfirm', true);
+      $('chatgptCardStartOver')?.focus?.();
+    });
+    $('chatgptCardUnlinkConfirmBtn')?.addEventListener('click', () => {
+      pressed('chatgptCardUnlinkConfirmBtn', signingIn, () => startChatGptSignIn({ startOver: true }), {hideOnSuccess: 'chatgptCardUnlinkConfirm'});
+    });
     $('chatgptCardManage')?.addEventListener('click', () => {
       setSelectedByoProvider('chatgpt');
       state.byoMode = 'chatgpt';
@@ -5928,8 +6073,39 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     // Mobile keyboards can resize the layout viewport or just the visual viewport.
     ctx.on(window, 'resize', keepChatGptAddressVisible);
     if (window.visualViewport) ctx.on(window.visualViewport, 'resize', keepChatGptAddressVisible);
-    $('chatgptSignOut')?.addEventListener('click', () => pressed('chatgptSignOut', () => [$('chatgptCardContinue')], () => signOutChatGpt({ forget: false })));
-    $('chatgptPanelStartOver')?.addEventListener('click', () => pressed('chatgptPanelStartOver', signingIn, () => startChatGptSignIn({ startOver: true })));
+    $('chatgptSignOut')?.addEventListener('click', () => {
+      if (isDisabledControl('chatgptSignOut')) return;
+      const isActive = activeBrain().kind === 'byo' && activeBrain().provider === 'chatgpt';
+      if (isActive && $('chatgptSignOutConfirm')) {
+        setHidden('chatgptSignOutConfirm', false);
+        $('chatgptSignOutCancelBtn')?.focus?.();
+        return;
+      }
+      pressed('chatgptSignOut', () => [$('chatgptCardContinue')], () => signOutChatGpt({ forget: false }));
+    });
+    $('chatgptSignOutCancelBtn')?.addEventListener('click', () => {
+      setHidden('chatgptSignOutConfirm', true);
+      $('chatgptSignOut')?.focus?.();
+    });
+    $('chatgptSignOutConfirmBtn')?.addEventListener('click', () => {
+      pressed('chatgptSignOutConfirmBtn', () => [$('chatgptCardContinue')], () => signOutChatGpt({ forget: false }), {hideOnSuccess: 'chatgptSignOutConfirm'});
+    });
+    $('chatgptPanelStartOver')?.addEventListener('click', () => {
+      if (isDisabledControl('chatgptPanelStartOver')) return;
+      if ($('chatgptPanelUnlinkConfirm')) {
+        setHidden('chatgptPanelUnlinkConfirm', false);
+        $('chatgptPanelUnlinkCancelBtn')?.focus?.();
+        return;
+      }
+      pressed('chatgptPanelStartOver', signingIn, () => startChatGptSignIn({ startOver: true }));
+    });
+    $('chatgptPanelUnlinkCancelBtn')?.addEventListener('click', () => {
+      setHidden('chatgptPanelUnlinkConfirm', true);
+      $('chatgptPanelStartOver')?.focus?.();
+    });
+    $('chatgptPanelUnlinkConfirmBtn')?.addEventListener('click', () => {
+      pressed('chatgptPanelUnlinkConfirmBtn', signingIn, () => startChatGptSignIn({ startOver: true }), {hideOnSuccess: 'chatgptPanelUnlinkConfirm'});
+    });
     $('chatgptPickOther')?.addEventListener('click', () => {
       state.byoMode = 'pick';
       renderByo();
@@ -5969,9 +6145,34 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         }
       }
     });
-    $('confidentialEnable')?.addEventListener('click', () => enableConfidential().catch((err) => setMessage('confidentialLaneOperation', err.message, 'error')));
+    $('confidentialEnable')?.addEventListener('click', () => {
+      setHidden('confidentialOffReceipt', true);
+      enableConfidential().catch((err) => setMessage('confidentialLaneOperation', err.message, 'error'));
+    });
     $('confidentialRecheck')?.addEventListener('click', () => pressed('confidentialRecheck', null, recheckConfidential).catch((err) => setMessage('confidentialLaneOperation', err.message, 'error')));
-    $('confidentialDisable')?.addEventListener('click', () => pressed('confidentialDisable', () => [laneControl('confidential')], disableConfidential).catch((err) => setMessage('confidentialLaneOperation', err.message, 'error')));
+    $('confidentialDisable')?.addEventListener('click', () => {
+      if (isDisabledControl('confidentialDisable')) return;
+      const box = $('confidentialDisableConfirm');
+      if (box) {
+        const info = confidentialFallbackInfo();
+        setText('confidentialDisableConfirmTitle', window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.title'));
+        setText('confidentialDisableConfirmBody', info.body);
+        setButtonText('confidentialDisableConfirmBtn', info.confirmLabel);
+        setButtonText('confidentialDisableCancelBtn', window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.keep'));
+        setHidden('confidentialDisableConfirm', false);
+        $('confidentialDisableCancelBtn')?.focus?.();
+        return;
+      }
+      pressed('confidentialDisable', () => [laneControl('confidential')], () => disableConfidential('')).catch((err) => setMessage('confidentialLaneOperation', err.message, 'error'));
+    });
+    $('confidentialDisableCancelBtn')?.addEventListener('click', () => {
+      setHidden('confidentialDisableConfirm', true);
+      $('confidentialDisable')?.focus?.();
+    });
+    $('confidentialDisableConfirmBtn')?.addEventListener('click', () => {
+      const receipt = confidentialFallbackInfo().receipt;
+      pressed('confidentialDisableConfirmBtn', () => [laneControl('confidential')], () => disableConfidential(receipt), {hideOnSuccess: 'confidentialDisableConfirm'}).catch((err) => setMessage('confidentialLaneOperation', err.message, 'error'));
+    });
     $('confidentialAudioToggle')?.addEventListener('change', (event) => setConfidentialAudio(event.target.checked));
     $('localRefresh')?.addEventListener('click', () => {
       clearLocalSetupError();
@@ -6007,8 +6208,40 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     });
     $('localEndpointSave')?.addEventListener('click', () => pressed('localEndpointSave', () => [laneControl('byo')], saveLocalEndpoint).catch((err) => setMessage('localEndpointStatus', err.message, 'error')));
     // The chooser's endpoint button is where the owner was once the form goes.
-    $('localEndpointClear')?.addEventListener('click', () => pressed('localEndpointClear', () => [$('byoModeEndpoint')], clearLocalEndpoint).catch((err) => setMessage('localEndpointStatus', err.message, 'error')));
-    $('localEndpointClearFromLocal')?.addEventListener('click', () => pressed('localEndpointClearFromLocal', null, clearLocalEndpoint).catch((err) => showLocalSetupFailure(err)));
+    const endpointIsActive = () => Boolean(state.providers?.local_override?.enabled)
+      && (activeBrain().kind === 'byo' && activeBrain().provider === 'local' || activeBrain().kind === 'local');
+    $('localEndpointClear')?.addEventListener('click', () => {
+      if (isDisabledControl('localEndpointClear')) return;
+      if (endpointIsActive() && $('localEndpointClearConfirm')) {
+        setHidden('localEndpointClearConfirm', false);
+        $('localEndpointClearCancelBtn')?.focus?.();
+        return;
+      }
+      pressed('localEndpointClear', () => [$('byoModeEndpoint')], clearLocalEndpoint).catch((err) => setMessage('localEndpointStatus', err.message, 'error'));
+    });
+    $('localEndpointClearCancelBtn')?.addEventListener('click', () => {
+      setHidden('localEndpointClearConfirm', true);
+      $('localEndpointClear')?.focus?.();
+    });
+    $('localEndpointClearConfirmBtn')?.addEventListener('click', () => {
+      pressed('localEndpointClearConfirmBtn', () => [$('byoModeEndpoint')], clearLocalEndpoint, {hideOnSuccess: 'localEndpointClearConfirm'}).catch((err) => setMessage('localEndpointStatus', err.message, 'error'));
+    });
+    $('localEndpointClearFromLocal')?.addEventListener('click', () => {
+      if (isDisabledControl('localEndpointClearFromLocal')) return;
+      if (endpointIsActive() && $('localEndpointClearLocalConfirm')) {
+        setHidden('localEndpointClearLocalConfirm', false);
+        $('localEndpointClearLocalCancelBtn')?.focus?.();
+        return;
+      }
+      pressed('localEndpointClearFromLocal', null, clearLocalEndpoint).catch((err) => showLocalSetupFailure(err));
+    });
+    $('localEndpointClearLocalCancelBtn')?.addEventListener('click', () => {
+      setHidden('localEndpointClearLocalConfirm', true);
+      $('localEndpointClearFromLocal')?.focus?.();
+    });
+    $('localEndpointClearLocalConfirmBtn')?.addEventListener('click', () => {
+      pressed('localEndpointClearLocalConfirmBtn', null, clearLocalEndpoint, {hideOnSuccess: 'localEndpointClearLocalConfirm'}).catch((err) => showLocalSetupFailure(err));
+    });
     ctx.on(window, 'hashchange', () => routeThinkingHash('history'));
   }
 

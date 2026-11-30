@@ -1,0 +1,16 @@
+{
+  "description": "Explicit save button for home time zone.",
+  "context": "Journal window. Explicit save button for home time zone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "577aa2e30e61def459ab4ae06a463502736ea7255f697bbd9feab362433c53fc",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

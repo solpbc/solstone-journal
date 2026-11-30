@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation body when recovering one colliding trashed item with its trashed date.",
+  "context": "Journal window. Confirmation body when recovering one colliding trashed item with its trashed date.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1170def47bf8586d402893194672de1302babc8c28d4a04b2944d6ea6a729b01",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

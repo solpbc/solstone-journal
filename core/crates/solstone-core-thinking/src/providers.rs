@@ -148,6 +148,7 @@ pub fn payload_in(
         // The owner's one thinking choice for their own model, normalized: 0 is off.
         "byo_thinking_budget":solstone_core_generate_wire::byo_thinking(config).budget(),
         "active_lane":active_lane,
+        "confidential_fallback":confidential_fallback_preview(config, std::env::consts::OS, std::env::consts::ARCH),
         "brain":brain_view["brain"],"provider_status":status,"local":local::bootstrap_status(journal, local_model),"local_runtime":local::runtime(journal),"local_override":endpoint_view,"local_backend":if cfg!(target_os="macos") {"metal"} else {"local"},"configuration_guidance":google_exact_model_advisory(config)
     })
 }
@@ -1924,6 +1925,31 @@ fn default_model_for(provider: &str) -> &'static str {
 
 fn confidential_audio(config: &Map<String, Value>) -> bool {
     crate::brain::confidential_audio_enabled(config)
+}
+
+fn confidential_fallback_preview(config: &Map<String, Value>, os: &str, arch: &str) -> Value {
+    let confidential = config
+        .get("services")
+        .and_then(Value::as_object)
+        .and_then(|services| services.get("confidential"))
+        .and_then(Value::as_object);
+    let prior_provider = confidential
+        .and_then(|c| c.get("prior_active"))
+        .and_then(Value::as_object)
+        .and_then(|prior| prior.get("provider"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|provider| !provider.is_empty() && *provider != "none" && *provider != "spp");
+    let prior_local_endpoint_set = confidential
+        .and_then(|c| c.get("prior_local_endpoint"))
+        .and_then(Value::as_object)
+        .is_some();
+    let local_speech_available = stt_host_policy(os, arch).runtime_kind.is_some();
+    json!({
+        "prior_provider": prior_provider,
+        "prior_local_endpoint_set": prior_local_endpoint_set,
+        "local_speech_available": local_speech_available,
+    })
 }
 
 fn active_lane_on(

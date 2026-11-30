@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation body before merging a journal export when day count is unavailable.",
+  "context": "Journal window. Confirmation body before merging a journal export when day count is unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2434e62077b86ba454ce167996c193b8201fe593648341cd346e9e7a5e96f55d",
+  "max_length": 301,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

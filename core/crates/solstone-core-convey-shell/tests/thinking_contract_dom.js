@@ -1134,6 +1134,10 @@ module.exports = async function thinkingContractCases(crateDir) {
     p.holds.push(isClear);
     p.press(p.byId('byoClearKey'));
     await settle();
+    assert.ok(!p.byId('byoClearKeyConfirm').hidden, 'active clear key opens its inline confirm before sending');
+    assert.ok(!p.calls.some(isClear), 'opening clear-key confirm sends no write');
+    p.press(p.byId('byoClearKeyConfirmBtn'));
+    await settle();
     const put = p.calls.find((c) => isClear(c) && !c.settled);
     assert.ok(put, 'the clear is out');
     p.leave();
@@ -1570,8 +1574,8 @@ module.exports = async function thinkingContractCases(crateDir) {
       async (p) => { await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500); p.byId('byoKeyInput').value = 'sk-lab'; }, 'byoSaveKey', 'H3#byoModelHeading',
       { 'POST /app/thinking/api/keys/check': { valid: false, reason_code: 'invalid' } }, 'BUTTON#byoSaveKey'],
     ['clear key', '/app/thinking/#byo-setup', { phase: 'byo_cloud', overrides: { 'PUT /app/thinking/api/keys': noKeys } },
-      async (p) => { await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500); await pressFrom(p, 'byoDifferentKey', 500); }, 'byoClearKey', 'INPUT#byoKeyInput',
-      { 'PUT /app/thinking/api/keys': () => { throw Object.assign(new Error('no'), { status: 500 }); } }, 'BUTTON#byoClearKey'],
+      async (p) => { await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500); await pressFrom(p, 'byoDifferentKey', 500); await pressFrom(p, 'byoClearKey', 200); }, 'byoClearKeyConfirmBtn', 'INPUT#byoKeyInput',
+      { 'PUT /app/thinking/api/keys': () => { throw Object.assign(new Error('no'), { status: 500 }); } }, 'BUTTON#byoClearKeyConfirmBtn'],
     ['use this model', '/app/thinking/#byo-setup', { phase: 'byo_cloud', overrides: { 'POST /app/thinking/api/validate-model': { valid: true }, 'PUT /app/thinking/api/providers': byoProviders } },
       async (p) => { await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500); p.byId('byoModelInput').value = 'gpt-lab'; p.doc.dispatch(p.byId('byoModelInput'), { type: 'input' }); }, 'byoModelSave', 'BUTTON#byoLaneStatus',
       { 'POST /app/thinking/api/validate-model': { valid: false, reason_code: 'model_not_found' } }, 'BUTTON#byoModelSave'],
@@ -1579,11 +1583,11 @@ module.exports = async function thinkingContractCases(crateDir) {
       () => { turnedOn = false; }, 'confidentialEnable', 'A#confidentialLaneOperationLink',
       { 'POST /app/thinking/api/confidential/enable': () => ({ __status: 500 }) }, 'BUTTON#confidentialEnable'],
     ['turn off confidential processing', '/app/thinking/#confidential-setup', { phase: 'confidential', overrides: { 'POST /app/thinking/api/confidential/disable': { ok: true } } },
-      null, 'confidentialDisable', 'BUTTON#confidentialLaneStatus',
-      { 'POST /app/thinking/api/confidential/disable': () => ({ __status: 500 }) }, 'BUTTON#confidentialDisable'],
+      async (p) => { await pressFrom(p, 'confidentialDisable', 200); }, 'confidentialDisableConfirmBtn', 'BUTTON#confidentialLaneStatus',
+      { 'POST /app/thinking/api/confidential/disable': () => ({ __status: 500 }) }, 'BUTTON#confidentialDisableConfirmBtn'],
     ['clear endpoint', '/app/thinking/#byo-setup', { phase: 'byo_endpoint', overrides: { 'DELETE /app/thinking/api/local/endpoint': { local_endpoint: {} } } },
-      async (p) => { await pressFrom(p, 'byoModeEndpoint', 500); }, 'localEndpointClear', 'BUTTON#byoModeEndpoint',
-      { 'DELETE /app/thinking/api/local/endpoint': () => ({ __status: 500 }) }, 'BUTTON#localEndpointClear'],
+      async (p) => { await pressFrom(p, 'byoModeEndpoint', 500); await pressFrom(p, 'localEndpointClear', 200); }, 'localEndpointClearConfirmBtn', 'BUTTON#byoModeEndpoint',
+      { 'DELETE /app/thinking/api/local/endpoint': () => ({ __status: 500 }) }, 'BUTTON#localEndpointClearConfirmBtn'],
     ['Continue with ChatGPT', '/app/thinking/#byo-setup', { phase: 'none', overrides: { 'POST /app/thinking/api/chatgpt/sign-in': { attempt_id: 'attempt-1', authorize_url: 'https://auth.example/authorize' }, 'GET /app/thinking/api/chatgpt/sign-in/attempt-1': { state: 'pending' } } },
       null, 'chatgptCardContinue', 'H3#chatgptPendingHeading',
       { 'POST /app/thinking/api/chatgpt/sign-in': () => ({ __status: 500 }) }, 'BUTTON#chatgptCardContinue'],
@@ -1679,12 +1683,13 @@ module.exports = async function thinkingContractCases(crateDir) {
 
   await test('a press held open keeps focus on its control: busy, drawn, not turned off, and a second press sends nothing', async () => {
     const held = [
-      ['localBootstrap', '/app/thinking/#local-setup', { phase: 'none', overrides: notInstalled }, '/app/thinking/api/local/bootstrap'],
-      ['confidentialDisable', '/app/thinking/#confidential-setup', { phase: 'confidential' }, '/app/thinking/api/confidential/disable'],
-      ['confidentialEnable', '/app/thinking/#confidential-setup', { phase: 'confidential_inactive', overrides: { 'GET /app/thinking/api/providers': confOff } }, '/app/thinking/api/confidential/enable'],
+      ['localBootstrap', '/app/thinking/#local-setup', { phase: 'none', overrides: notInstalled }, '/app/thinking/api/local/bootstrap', null],
+      ['confidentialDisableConfirmBtn', '/app/thinking/#confidential-setup', { phase: 'confidential' }, '/app/thinking/api/confidential/disable', 'confidentialDisable'],
+      ['confidentialEnable', '/app/thinking/#confidential-setup', { phase: 'confidential_inactive', overrides: { 'GET /app/thinking/api/providers': confOff } }, '/app/thinking/api/confidential/enable', null],
     ];
-    for (const [id, address, options, write] of held) {
+    for (const [id, address, options, write, opener] of held) {
       const p = await boot(env, address, options);
+      if (opener) await pressFrom(p, opener, 200);
       p.holds.push((call) => call.url.startsWith(write));
       const el = await pressFrom(p, id, 1000);
       assert.ok(p.doc.activeElement === el, `${id}: focus stays while its write is out (${focusOn(p)})`);
@@ -1741,7 +1746,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     let reads = 0;
     p.statuses.push([(call) => isProviders(call) && (reads += 1) > 0 && p.writes().length > 0, 500]);
     p.holds.push((call) => call.url.startsWith('/app/thinking/api/confidential/disable'));
-    const off = await pressFrom(p, 'confidentialDisable', 500);
+    await pressFrom(p, 'confidentialDisable', 200);
+    const off = await pressFrom(p, 'confidentialDisableConfirmBtn', 500);
     const confOffNow = clone(confOff);
     p.env.lateProviders = confOffNow;
     answerHeld(p, (call) => call.url.startsWith('/app/thinking/api/confidential/disable'), { ok: true });
@@ -1752,7 +1758,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     // Gone before its answer: nothing drawn, no focus moved.
     const q = await boot(env, '/app/thinking/#confidential-setup', { phase: 'confidential', overrides: { 'POST /app/thinking/api/confidential/disable': { ok: true } } });
     q.holds.push((call) => call.url.startsWith('/app/thinking/api/confidential/disable'));
-    const gone = await pressFrom(q, 'confidentialDisable', 500);
+    await pressFrom(q, 'confidentialDisable', 200);
+    const gone = await pressFrom(q, 'confidentialDisableConfirmBtn', 500);
     q.leave();
     await drain(q);
     const drawn = q.mutations();
@@ -1797,7 +1804,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     } });
     disabled = false;
     p.holds.push((call) => call.url.startsWith('/app/thinking/api/keys'));
-    const off = await pressFrom(p, 'confidentialDisable', 0);
+    await pressFrom(p, 'confidentialDisable', 200);
+    const off = await pressFrom(p, 'confidentialDisableConfirmBtn', 0);
     disabled = true;
     await run(p, 1500);
     assert.ok(p.reads('/app/thinking/api/providers').length > 0 && p.held().some((c) => c.url.startsWith('/app/thinking/api/keys')), 'the providers read answered; the keys read is out');
@@ -1806,6 +1814,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     p.holds.length = 0;
     await run(p, 1500);
     assert.ok(focusOn(p) === 'BUTTON#confidentialLaneStatus', `then the lane's control (${focusOn(p)})`);
+    assert.ok(!p.byId('confidentialOffReceipt').hidden, 'confidential off receipt banner renders on main');
+    assert.ok(p.byId('confidentialOffPortalLink').href.includes('services.solstone.app/services/thinking'), 'receipt links to services portal');
   });
 
   await test('a turn-on that answers after thinking has gone leaves its gone control as it was', async () => {

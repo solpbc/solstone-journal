@@ -1,0 +1,30 @@
+{
+  "description": "Link inside the list-originals modal pointing directly to the Originals review page with count.",
+  "context": "Journal window. Link inside the list-originals modal pointing directly to the Originals review page with count.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "23c8abd8fc63c209c21c7ab0822bf5aca5bd2b16060ae1c249bbece652f9bfe4",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  }
+}

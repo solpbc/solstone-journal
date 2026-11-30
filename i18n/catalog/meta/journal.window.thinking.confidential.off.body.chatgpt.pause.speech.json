@@ -1,0 +1,16 @@
+{
+  "description": "Confirm body when turning off confidential processing returns to a ChatGPT account without local speech.",
+  "context": "Journal window. Confirm body when turning off confidential processing returns to a ChatGPT account without local speech.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cc6fa5a843ad5bf5ea15ebdd2eee0e89665167162b72f3bfeb806da9c8c45a70",
+  "max_length": 380,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Inline scope note under home time zone showing the chosen time zone.",
+  "context": "Journal window. Inline scope note under home time zone showing the chosen time zone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "tz",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d5c88847416cffc29d9f2365c057824fcf5f8aeceb154bb06d328f84f2455b65",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

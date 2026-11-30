@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation body before discarding an upload with zero bytes received so far.",
+  "context": "Journal window. Confirmation body before discarding an upload with zero bytes received so far.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1237bdc0ff10066a47581651a61c9f3413274008b19d264f1dbf4f3ca7d48172",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

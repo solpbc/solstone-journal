@@ -1,0 +1,21 @@
+{
+  "description": "Inline note before installing the local model when download size is known.",
+  "context": "Journal window. Inline note before installing the local model when download size is known.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4724e58e99511d392106720d9d3aa51ff26317067b3d3a2124d1410f56c43003",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation heading before clearing an active custom endpoint.",
+  "context": "Journal window. Confirmation heading before clearing an active custom endpoint.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e9091ef7bab1ff0c2f8b720ea1f0855f0e5a641dacc74c4045287ec6c5206e9d",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

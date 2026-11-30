@@ -887,6 +887,47 @@
 .import-transfer-row.is-paused {
   background: var(--cream);
 }
+.import-inline-confirm,
+.import-transfer-confirm {
+  flex-basis: 100%;
+  margin-top: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--paper-2, var(--cream));
+}
+.import-inline-confirm h5,
+.import-transfer-confirm-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.import-inline-confirm p,
+.import-transfer-confirm-body {
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.import-inline-confirm-actions,
+.import-transfer-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.import-danger-btn {
+  padding: 0.55rem 1rem;
+  border-radius: 6px;
+  border: 0;
+  background: var(--danger);
+  color: var(--ink-on-danger);
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+}
 .import-transfer-main {
   flex: 1 1 240px;
   min-width: 0;
@@ -4176,17 +4217,79 @@ function renderTransferStrip() {
     row.appendChild(main);
 
     if ((entry.uploadId || localBrowserUploads.has(entry.clientItemId)) && phase !== 'checking') {
-      const actions = document.createElement('div');
-      actions.className = 'import-transfer-actions';
-      const cancelBtn = document.createElement('button');
-      cancelBtn.type = 'button';
-      cancelBtn.className = 'import-secondary-btn';
-      cancelBtn.setAttribute('data-transfer-cancel', 'true');
-      cancelBtn.textContent = transferCopy('action.cancel');
-      if (entry.cancelling) writeAttr(cancelBtn, 'aria-disabled', 'true');
-      cancelBtn.onclick = () => cancelTransferItem(entry.clientItemId, cancelBtn);
-      actions.appendChild(cancelBtn);
-      row.appendChild(actions);
+      if (entry.confirmingDiscard) {
+        const confirm = document.createElement('div');
+        confirm.className = 'import-transfer-confirm';
+        confirm.setAttribute('role', 'group');
+        const title = document.createElement('div');
+        title.className = 'import-transfer-confirm-title';
+        title.textContent = window.JournalI18n.render('journal.window.import.transfer.discard.title');
+        const body = document.createElement('p');
+        body.className = 'import-transfer-confirm-body';
+        if (sent > 0 && deviceNoun) {
+          body.textContent = window.JournalI18n.render('journal.window.import.transfer.discard.body.device', [
+            ['sent', sentStr],
+            ['device', deviceNoun],
+          ]);
+        } else if (sent > 0) {
+          body.textContent = window.JournalI18n.render('journal.window.import.transfer.discard.body.generic', [
+            ['sent', sentStr],
+          ]);
+        } else {
+          body.textContent = window.JournalI18n.render('journal.window.import.transfer.discard.body.empty');
+        }
+        const actions = document.createElement('div');
+        actions.className = 'import-transfer-confirm-actions';
+        const confirmDiscard = document.createElement('button');
+        confirmDiscard.type = 'button';
+        confirmDiscard.className = 'import-danger-btn';
+        confirmDiscard.setAttribute('data-transfer-confirm-discard', 'true');
+        confirmDiscard.textContent = window.JournalI18n.render('journal.window.import.transfer.discard.action');
+        if (entry.cancelling) writeAttr(confirmDiscard, 'aria-disabled', 'true');
+        confirmDiscard.onclick = () => cancelTransferItem(entry.clientItemId, confirmDiscard);
+        const keepBtn = document.createElement('button');
+        keepBtn.type = 'button';
+        keepBtn.className = 'import-secondary-btn';
+        keepBtn.setAttribute('data-transfer-cancel-keep', 'true');
+        keepBtn.textContent = window.JournalI18n.render(
+          phase === 'paused'
+            ? 'journal.window.import.transfer.discard.keep.paused'
+            : 'journal.window.import.transfer.discard.keep.uploading'
+        );
+        keepBtn.onclick = () => {
+          entry.confirmingDiscard = false;
+          renderTransferStrip();
+          const esc = val => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(val) : String(val).replace(/["\\]/g, '\\$&'));
+          strip.querySelector(`[data-transfer-item="${esc(entry.clientItemId)}"] [data-transfer-cancel]`)?.focus?.();
+        };
+        confirm.addEventListener?.('keydown', (ev) => {
+          if (ev.key === 'Escape' && !entry.cancelling) keepBtn.onclick();
+        });
+        actions.appendChild(confirmDiscard);
+        actions.appendChild(keepBtn);
+        confirm.appendChild(title);
+        confirm.appendChild(body);
+        confirm.appendChild(actions);
+        row.appendChild(confirm);
+      } else {
+        const actions = document.createElement('div');
+        actions.className = 'import-transfer-actions';
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'import-secondary-btn';
+        cancelBtn.setAttribute('data-transfer-cancel', 'true');
+        cancelBtn.textContent = transferCopy('action.cancel');
+        if (entry.cancelling) writeAttr(cancelBtn, 'aria-disabled', 'true');
+        cancelBtn.onclick = () => {
+          if (entry.cancelling) return;
+          entry.confirmingDiscard = true;
+          renderTransferStrip();
+          const esc = val => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(val) : String(val).replace(/["\\]/g, '\\$&'));
+          strip.querySelector(`[data-transfer-item="${esc(entry.clientItemId)}"] [data-transfer-cancel-keep]`)?.focus?.();
+        };
+        actions.appendChild(cancelBtn);
+        row.appendChild(actions);
+      }
     }
 
     nodes.push(row);
@@ -5838,6 +5941,7 @@ function invalidateImportPreview(kind) {
   previewRevisions[kind] += 1;
   const panel = document.getElementById(`${kind}SizePreview`);
   if (panel) panel.textContent = '';
+  if (kind === 'guided') document.getElementById('guidedArchiveMergeConfirm')?.remove();
   const button = document.getElementById(kind === 'guided' ? 'guidedStartBtn' : 'startBtn');
   if (button) { button.textContent = window.JournalI18n.render('journal.window.import.visible.text.preview.import'); setImportButton(kind, button, false); }
 }
@@ -5852,7 +5956,10 @@ function setImportButton(kind, button, unavailable) {
 
 function restoreImportButton(kind, button) {
   const preview = importPreviews[kind];
-  button.textContent = preview ? window.JournalI18n.render('journal.window.import.visible.text.start.import') : window.JournalI18n.render('journal.window.import.visible.text.preview.import');
+  const readyLabel = kind === 'guided' && currentGuideSource === 'journal_archive'
+    ? window.JournalI18n.render('journal.window.import.journal.archive.start.merge')
+    : window.JournalI18n.render('journal.window.import.visible.text.start.import');
+  button.textContent = preview ? readyLabel : window.JournalI18n.render('journal.window.import.visible.text.preview.import');
   setImportButton(kind, button, Boolean(preview && !preview.ready));
 }
 
@@ -5991,7 +6098,7 @@ async function prepareImportPreview(kind, payload, setting, button, sourceName =
     return null;
   }
   const ready = size.recordings > 0 || Boolean(size.other_units?.[1]) || Boolean(size.listed_moves?.count);
-  importPreviews[kind] = { key, token: data.preview_token, ready };
+  importPreviews[kind] = { key, token: data.preview_token, ready, days: size.days };
   const panel = document.getElementById(`${kind}SizePreview`);
   if (panel) {
     const parts = [window.JournalI18n.render('journal.window.import.detail.preview.recordings', [
@@ -6031,7 +6138,59 @@ ctx.on(window.document, 'change', event => {
   }
 });
 
-async function startGuidedImport(source) {
+function showArchiveMergeConfirm(source, days) {
+  const startButton = document.getElementById('guidedStartBtn');
+  const row = startButton?.parentElement;
+  if (!row) return;
+  document.getElementById('guidedArchiveMergeConfirm')?.remove();
+  const box = document.createElement('div');
+  box.id = 'guidedArchiveMergeConfirm';
+  box.className = 'import-inline-confirm';
+  box.setAttribute('role', 'group');
+  const title = document.createElement('h5');
+  title.textContent = window.JournalI18n.render('journal.window.import.journal.archive.confirm.title');
+  const body = document.createElement('p');
+  const dayCount = Number(days || 0);
+  body.textContent = dayCount > 0
+    ? window.JournalI18n.render('journal.window.import.journal.archive.confirm.body.days', quantityArgs(dayCount, 'days', 'days_quantity', dayCount.toLocaleString()))
+    : window.JournalI18n.render('journal.window.import.journal.archive.confirm.body.generic');
+  const note = document.createElement('p');
+  note.textContent = window.JournalI18n.render('journal.window.import.guide.journal.archive.v2.note');
+  const actions = document.createElement('div');
+  actions.className = 'import-inline-confirm-actions';
+  const confirmBtn = document.createElement('button');
+  confirmBtn.id = 'guidedArchiveMergeConfirmBtn';
+  confirmBtn.type = 'button';
+  confirmBtn.className = 'import-danger-btn';
+  confirmBtn.textContent = window.JournalI18n.render('journal.window.import.journal.archive.confirm.action');
+  const cancelBtn = document.createElement('button');
+  cancelBtn.id = 'guidedArchiveMergeCancelBtn';
+  cancelBtn.type = 'button';
+  cancelBtn.className = 'import-secondary-btn';
+  cancelBtn.textContent = window.JournalI18n.render('journal.window.import.journal.archive.confirm.cancel');
+  confirmBtn.onclick = () => {
+    box.remove();
+    startGuidedImport(source, { archiveMergeConfirmed: true });
+  };
+  cancelBtn.onclick = () => {
+    box.remove();
+    startButton?.focus?.();
+  };
+  box.addEventListener?.('keydown', (ev) => {
+    if (ev.key === 'Escape') cancelBtn.onclick();
+  });
+  actions.appendChild(confirmBtn);
+  actions.appendChild(cancelBtn);
+  box.appendChild(title);
+  box.appendChild(body);
+  box.appendChild(note);
+  box.appendChild(actions);
+  row.insertAdjacentElement ? row.insertAdjacentElement('afterend', box) : row.parentElement?.appendChild(box);
+  cancelBtn.focus?.();
+}
+
+async function startGuidedImport(source, options) {
+  const archiveMergeConfirmed = Boolean(options && options.archiveMergeConfirmed);
   const startButton = document.getElementById('guidedStartBtn');
   // Busy with its own write, or held while the folder's save or check is out.
   if (importInFlight.guided || window.SolFocus.isBusy(startButton)) return;
@@ -6091,6 +6250,12 @@ async function startGuidedImport(source) {
     const previewToken = await prepareImportPreview('guided', payload, setting, startButton, source.name);
     preparedPreview = !previewToken && revision === previewRevisions.guided && Boolean(importPreviews.guided?.ready);
     if (!previewToken || revision !== previewRevisions.guided) return;
+    if (source.name === 'journal_archive' && !archiveMergeConfirmed) {
+      preparedPreview = true;
+      showArchiveMergeConfirm(source, importPreviews.guided?.days);
+      return;
+    }
+    document.getElementById('guidedArchiveMergeConfirm')?.remove();
     const startBody = { ...payload, preview_token: previewToken };
     // The Apple Health card's go-ahead is the preview its owner saw.
     if (source.name === 'apple_health') startBody.body_confirmed = previewToken;

@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation heading before merging a journal export into the current journal.",
+  "context": "Journal window. Confirmation heading before merging a journal export into the current journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "79d9dec59e2f30a759c2674045896751f254f1ed51f1c92b403ef670cf68f4ce",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

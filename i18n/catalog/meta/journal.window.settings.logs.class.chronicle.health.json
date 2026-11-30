@@ -1,0 +1,16 @@
+{
+  "description": "Plain display name for chronicle_health_logs in log cleanup preview.",
+  "context": "Journal window. Plain display name for chronicle_health_logs in log cleanup preview.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e144ed5b7cffddc5abe1a3d397a24815617695e4db998ec7a4dad649ed55fdcd",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

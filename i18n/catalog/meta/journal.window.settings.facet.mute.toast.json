@@ -1,0 +1,21 @@
+{
+  "description": "Instant confirmation toast shown after muting a facet.",
+  "context": "Journal window. Instant confirmation toast shown after muting a facet.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4d885428d93d49ae5784c2f69b46dcd0b0431ad02c86f591f8bcd3dc3545cd0e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

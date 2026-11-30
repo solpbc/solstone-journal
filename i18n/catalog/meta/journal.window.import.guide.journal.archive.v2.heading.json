@@ -1,0 +1,16 @@
+{
+  "description": "Heading for the journal export import guide.",
+  "context": "Journal window. Heading for the journal export import guide.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "17b067b56b1a677e2463da74334e80624ddfebc6dfe7df630af1d119be6affff",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

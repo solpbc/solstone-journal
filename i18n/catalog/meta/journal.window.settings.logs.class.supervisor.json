@@ -1,0 +1,16 @@
+{
+  "description": "Plain display name for supervisor_logs in log cleanup preview.",
+  "context": "Journal window. Plain display name for supervisor_logs in log cleanup preview.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0d1f1c1c0357aaa8bc2c21a9c3f3b27e4f1c90815a78ab95467c2d24454df5f4",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

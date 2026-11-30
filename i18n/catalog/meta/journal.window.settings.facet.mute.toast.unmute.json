@@ -1,0 +1,16 @@
+{
+  "description": "Action button on the mute-facet toast to immediately unmute.",
+  "context": "Journal window. Action button on the mute-facet toast to immediately unmute.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e04068747d4358c5063aa17bfcd78d8356abba58268e5b00175b807a4115b1e9",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

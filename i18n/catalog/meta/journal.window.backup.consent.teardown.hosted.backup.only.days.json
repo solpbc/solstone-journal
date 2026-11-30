@@ -1,0 +1,34 @@
+{
+  "description": "Teardown confirmation body for hosted backup when backup-only originals exist.",
+  "context": "Journal window. Teardown confirmation body for hosted backup when backup-only originals exist.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "days_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "days",
+      "type": "string"
+    },
+    {
+      "name": "backup_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a6c22a3f49ead678c1f3e495e28a0dad0cd336fc0ae4275bec2bfe0d593b452a",
+  "max_length": 622,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "days_quantity",
+    "type": "cardinal"
+  }
+}

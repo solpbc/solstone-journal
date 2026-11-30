@@ -1,0 +1,16 @@
+{
+  "description": "Inline scope note beside mute facet explaining that muting is reversible and keeps past history.",
+  "context": "Journal window. Inline scope note beside mute facet explaining that muting is reversible and keeps past history.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "539e8550f7b475b3a6c438da5bf1aa6011737ba73f57fc236f8a3718dd2048bd",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

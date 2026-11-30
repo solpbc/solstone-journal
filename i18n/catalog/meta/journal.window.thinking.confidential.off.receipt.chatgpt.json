@@ -1,0 +1,16 @@
+{
+  "description": "Post-off receipt when confidential processing turned off and restored ChatGPT.",
+  "context": "Journal window. Post-off receipt when confidential processing turned off and restored ChatGPT.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "32e4950087e3227ec3f66c0e5c46bcf70f4be7968fd0452eae9cd7b427dcc061",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

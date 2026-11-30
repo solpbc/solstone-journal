@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation heading when recovering multiple trashed items replaces live copies in the journal.",
+  "context": "Journal window. Confirmation heading when recovering multiple trashed items replaces live copies in the journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1a3e858abb84ebc51cf4f77ffda372856b7155ab322e00d06816d02fc2560dc2",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

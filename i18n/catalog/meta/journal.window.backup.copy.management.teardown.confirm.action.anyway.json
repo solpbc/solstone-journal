@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label inside the backup teardown gate when backup-only originals would be erased.",
+  "context": "Journal window. Confirm button label inside the backup teardown gate when backup-only originals would be erased.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bbcd5aed94d55308be8dc3db4ef9eed44d7b3546331cdef5a71f8cb73d27b9d2",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

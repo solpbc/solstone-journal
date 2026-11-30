@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button label inside the backup teardown gate.",
+  "context": "Journal window. Cancel button label inside the backup teardown gate.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8c14e619c38320f1a4b16b6d1417d687ced4f448b78b1f770ba3aa94e33d9b3b",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

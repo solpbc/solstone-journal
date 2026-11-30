@@ -1,0 +1,16 @@
+{
+  "description": "Plaintext cleanup reminder in the journal export import guide.",
+  "context": "Journal window. Plaintext cleanup reminder in the journal export import guide.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "22a5ec8410ebb9622a4d6b42f432f9427d84be70e98ca24086d550d0996285f6",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

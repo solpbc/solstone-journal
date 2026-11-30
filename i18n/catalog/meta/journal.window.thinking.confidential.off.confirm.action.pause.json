@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label when turning off confidential processing pauses thinking.",
+  "context": "Journal window. Confirm button label when turning off confidential processing pauses thinking.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c820e2e92f6cdfd25c758184785ffb0c0605189d83e16257acaa3110d42440ec",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

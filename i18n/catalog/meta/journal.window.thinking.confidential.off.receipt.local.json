@@ -1,0 +1,16 @@
+{
+  "description": "Post-off receipt when confidential processing turned off and restored local model.",
+  "context": "Journal window. Post-off receipt when confidential processing turned off and restored local model.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "22bb1d1c0b8852d5746a5fdbc4ab72ddac0e1df2c904535ba306dd154798798d",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

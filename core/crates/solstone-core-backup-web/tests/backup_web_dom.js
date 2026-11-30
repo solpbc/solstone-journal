@@ -342,6 +342,9 @@ function fixture(document) {
   const viewKey = add(management, 'button', { 'data-action': 'view-key' });
   const rotateKey = add(management, 'button', { 'data-action': 'rotate-key', disabled: '' });
   rotateKey.disabled = true;
+  const rotateGate = add(management, 'div', { 'data-rotate-gate': '', hidden: '' });
+  const rotateConfirm = add(rotateGate, 'button', { 'data-action': 'rotate-key-confirm' });
+  const rotateCancel = add(rotateGate, 'button', { 'data-action': 'rotate-key-cancel' });
   const retention = add(management, 'form', { 'data-retention-form': '' });
   const saveRetention = add(retention, 'button', { type: 'submit' });
   const offload = add(management, 'section', { 'data-offload-section': '' });
@@ -445,7 +448,7 @@ function fixture(document) {
   add(byo, 'form', { 'data-restore-form': '' });
   const panelCancel = add(restore, 'button', { 'data-action': 'cancel-restore' });
   panelCancel.textContent = 'cancel';
-  return { pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, showRestore, generateKey, backupNow, viewKey, rotateKey, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, restore, destinationByo, destinationHosted, byoLane, operatedLane, operated, byo, heading, keyControl, key, keyReassurance, outcome, primary, attemptCancel, reopen, panelCancel, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownInput, teardownConfirm };
+  return { pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, showRestore, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, restore, destinationByo, destinationHosted, byoLane, operatedLane, operated, byo, heading, keyControl, key, keyReassurance, outcome, primary, attemptCancel, reopen, panelCancel, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownInput, teardownConfirm };
 }
 
 function createHarness(options = {}) {
@@ -2624,6 +2627,53 @@ asyncCase('a backend pick with no late blur keeps focus, leaves no wait behind a
   assert.strictEqual(listeners(), before);
   assert.strictEqual(harness.pendingTimers().length, timersBefore);
   assert.strictEqual(harness.calls.length, 0);
+});
+
+asyncCase('recovery key rotation asks before rotating and hosted key confirm returns to management', async () => {
+  let rotateCalls = 0;
+  let enableCalls = 0;
+  const harness = createHarness({
+    statusQueue: [{ ...status(), enabled: true, mode: 'operated', destination: { credentials_set: false } }],
+    respond(call) {
+      if (call.url === '/app/backup/recovery-key/rotate') {
+        rotateCalls += 1;
+        return response({ success: true, enabled: true, mode: 'operated', destination: { credentials_set: false }, operation: { kind: 'rotate', phase: 'done' }, recovery_key_confirmed: false });
+      }
+      if (call.url === '/app/backup/confirm') {
+        return response({ success: true, enabled: true, mode: 'operated', destination: { credentials_set: false }, recovery_key_confirmed: true });
+      }
+      if (call.url === '/app/backup/enable') {
+        enableCalls += 1;
+        return response({ success: true });
+      }
+    },
+  });
+  await ready(harness);
+  harness.rotateKey.disabled = false;
+  click(harness.rotateKey);
+  await settle();
+  assert.strictEqual(rotateCalls, 0, 'first click opens confirmation instead of rotating immediately');
+  assert.strictEqual(harness.rotateGate.hidden, false, 'rotate confirmation gate is visible');
+  click(harness.rotateCancel);
+  await settle();
+  assert.strictEqual(harness.rotateGate.hidden, true, 'cancel closes the rotate confirmation gate');
+  assert.strictEqual(rotateCalls, 0);
+  click(harness.rotateKey);
+  click(harness.rotateConfirm);
+  await settle();
+  assert.strictEqual(rotateCalls, 1, 'confirmed click triggers key rotation');
+
+  // Confirming the rotated key on hosted backup returns to management instead of BYO destination.
+  const confirmForm = harness.root.querySelector('[data-confirm-form]');
+  if (confirmForm) {
+    const input = harness.root.querySelector('[data-confirm-input]');
+    if (input) input.value = 'test-key';
+    confirmForm.dispatchEvent(event('submit', { bubbles: true, cancelable: true }));
+    await settle();
+    assert.strictEqual(harness.management.hidden, false, 'hosted post-rotate confirm returns to management');
+    assert.strictEqual(harness.destination.hidden, true, 'hosted post-rotate confirm never drops into BYO destination');
+    assert.strictEqual(enableCalls, 0, 'hosted post-rotate confirm does not call BYO /app/backup/enable');
+  }
 });
 
 async function runAsyncCases() {

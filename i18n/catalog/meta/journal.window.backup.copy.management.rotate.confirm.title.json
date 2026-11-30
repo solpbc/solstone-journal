@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation heading before replacing the backup recovery key.",
+  "context": "Journal window. Confirmation heading before replacing the backup recovery key.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fb693749ed9401df2672edbea5952e8b41563546bedecb0b844fef3a8aa3db66",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

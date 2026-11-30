@@ -1,0 +1,21 @@
+{
+  "description": "Install local model button showing the download size.",
+  "context": "Journal window. Install local model button showing the download size.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5a5bb31b44e922e33336bbd93e31812df8cbd4473f091969fab8705af13b4955",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

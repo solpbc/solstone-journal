@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button label when keeping the live copy instead of replacing it from trash.",
+  "context": "Journal window. Cancel button label when keeping the live copy instead of replacing it from trash.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "75f222e2699d02a7982fc50ce701ce806dab3a759a2c9b0b7d2245b345d9d646",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

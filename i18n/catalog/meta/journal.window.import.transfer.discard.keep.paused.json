@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button label when keeping a paused upload.",
+  "context": "Journal window. Cancel button label when keeping a paused upload.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "412cc3ab5c53d219ec7508bc5e6bcecd4ee8916d3f303a91c7d3a5c8cb629e88",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

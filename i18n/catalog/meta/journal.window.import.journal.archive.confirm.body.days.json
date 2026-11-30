@@ -1,0 +1,30 @@
+{
+  "description": "Confirmation body before merging a journal export with the previewed day count.",
+  "context": "Journal window. Confirmation body before merging a journal export with the previewed day count.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "days_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "days",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "e6f53992bfaa18f174a9cada053e25340b5d049f63124de82100eec424c65781",
+  "max_length": 558,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "days_quantity",
+    "type": "cardinal"
+  }
+}
