@@ -396,6 +396,7 @@ fn backup_native_round_trip() {
         broker_token: "fixture-token".into(),
     };
     let credentials = HostedCredentials {
+        supports_recovery_verifier: false,
         access_key_id: "native-fixture-access".into(),
         secret_access_key: "native-fixture-secret".into(),
         session_token: String::new(),

@@ -90,7 +90,7 @@ fn test_deps(
         offload_dispatch_probe: None,
         restore_prepare: crate::restore_prepare::new_shared(),
         init_hosted_choice: Default::default(),
-        restore_host: crate::first_restore::RestoreHost::Desktop,
+        restore_host: crate::first_restore::RestoreHost::Desktop(None),
     }
 }
 

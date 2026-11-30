@@ -481,17 +481,95 @@ fn without_the_marker_a_restore_stays_an_overlay() {
 #[test]
 #[ignore = "requires native restic; set SOLSTONE_NATIVE_RESTIC"]
 fn restoring_an_older_backup_keeps_the_newer_one_through_the_first_prune() {
+    verify_older_restore_history(false);
+}
+
+#[test]
+#[ignore = "requires native restic; set SOLSTONE_NATIVE_RESTIC"]
+fn provisional_hosted_restore_keeps_the_newer_backup_through_the_first_prune() {
+    verify_older_restore_history(true);
+}
+
+fn verify_older_restore_history(provisional: bool) {
     let fixture = Fixture::lived_in();
+    let older = fixture.snapshot_id();
     let root = fixture.journal.path();
     // The journal backs up again as it was lived in: the newest backup.
     fixture.restic(&["backup", &root.display().to_string()]);
     let before = fixture.snapshots();
     assert_eq!(before.len(), 2);
     let newest = before[1].0.clone();
+    let archive = provisional.then(|| {
+        use solstone_core_backup::archive_readback::OFFLOAD_ARCHIVE_TAG;
+        let source = tempfile::tempdir().unwrap();
+        fs::write(source.path().join("recording.flac"), b"only archived copy").unwrap();
+        fixture.restic(&[
+            "backup",
+            "--tag",
+            OFFLOAD_ARCHIVE_TAG,
+            source.path().to_str().unwrap(),
+        ]);
+        let archived = fixture
+            .restic(&["snapshots", "--tag", OFFLOAD_ARCHIVE_TAG])
+            .json
+            .unwrap();
+        // Keep the original snapshot ID as the journal's offload register does.
+        format!(
+            "{}:{}",
+            archived[0]["id"].as_str().unwrap(),
+            archived[0]["paths"][0].as_str().unwrap()
+        )
+    });
 
     // The older one is restored, then the restored journal backs up and
     // prunes within the same hour, as its scheduler does in its first minute.
-    is_ok(&fixture.restore(&Restic::stopping(Stop::Never)));
+    let runner = Restic::stopping(Stop::Never);
+    if provisional {
+        let clock = TestClock;
+        let maintenance = Maintenance;
+        let services = BackupServices {
+            restic: Some(fixture.binary.as_path().into()),
+            ..services(&runner, &clock, &maintenance)
+        };
+        let binding = HostedBinding {
+            account_id: "fixture-account".into(),
+            instance_id: "fixture-journal".into(),
+            bucket: "fixture-bucket".into(),
+            prefix: "fixture/".into(),
+            broker_endpoint: "https://services.solstone.app".into(),
+            broker_token: "successor".into(),
+        };
+        let identity = MobileRestoreIdentity::Hosted {
+            account_id: binding.account_id.clone(),
+            instance_id: binding.instance_id.clone(),
+            bucket: binding.bucket.clone(),
+            prefix: binding.prefix.clone(),
+        };
+        let outcome = restore_hosted_with_confirmation(
+            Arc::new(solstone_core_journal_io::JournalRoot::open(root).unwrap()),
+            &services,
+            &Recorder::new(),
+            fixture.destination.clone(),
+            &fixture.key,
+            identity,
+            Some(MobileSelection {
+                snapshot_id: older,
+                subtree: root.display().to_string(),
+            }),
+            &mut || Ok(()),
+            &|path| {
+                assert_eq!(read(path, "notes/changed.md"), "as backed up");
+                Ok((binding.clone(), fixture.destination.clone()))
+            },
+        );
+        is_ok(&outcome);
+        assert_eq!(
+            solstone_core_backup::load_hosted_binding(root).as_ref(),
+            Some(&binding)
+        );
+    } else {
+        is_ok(&fixture.restore(&runner));
+    }
     fixture.assert_is_the_snapshot();
     solstone_core_backup::set_enabled(root, true).unwrap();
     // The journal's own key opens the repository for its backups and prunes.
@@ -524,7 +602,20 @@ fn restoring_an_older_backup_keeps_the_newer_one_through_the_first_prune() {
             && *tags == [crate::engine::KEPT_BEFORE_RESTORE_TAG.to_owned()]),
         "the backup newer than the one restored survives rotation: {after:?}"
     );
-    assert_eq!(after.len(), 3, "{after:?}");
+    assert_eq!(after.len(), 3 + usize::from(archive.is_some()), "{after:?}");
+    if let Some(archive) = archive {
+        let recovered = tempfile::tempdir().unwrap();
+        fixture.restic(&[
+            "restore",
+            &archive,
+            "--target",
+            recovered.path().to_str().unwrap(),
+        ]);
+        assert_eq!(
+            fs::read(recovered.path().join("recording.flac")).unwrap(),
+            b"only archived copy"
+        );
+    }
 }
 
 #[cfg(unix)]

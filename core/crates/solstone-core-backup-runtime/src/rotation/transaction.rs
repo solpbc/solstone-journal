@@ -291,6 +291,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
 
     let timeout = Some(Duration::from_secs(ROTATION_TIMEOUT_SECONDS));
     let mut credential_deadline = None;
+    let mut verifier_supported = false;
 
     let (destination, hosted_binding) = match mode {
         "operated" => {
@@ -324,6 +325,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
                 Ok(creds) => creds,
                 Err(err) => return error(err.reason_code),
             };
+            verifier_supported = credentials.supports_recovery_verifier;
             let expires = match solstone_core_time::parse_rfc3339(&credentials.expires_at) {
                 Ok(expires) => expires.timestamp().as_second(),
                 Err(_) => return error("failed"),
@@ -372,6 +374,20 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         credential_deadline,
     };
 
+    let publish_verifier = |candidate: &str| {
+        if verifier_supported && let Some(binding) = &hosted_binding {
+            let origin = std::env::var("SERVICES_PORTAL_URL")
+                .unwrap_or_else(|_| "https://services.solstone.app".to_owned());
+            crate::recovery_verifier::register_if_available(
+                &root,
+                services,
+                binding,
+                &destination,
+                candidate,
+                &origin,
+            );
+        }
+    };
     let (candidate, pending) = if let Some(parsed) = pending_intent {
         let candidate = recovery_key.to_owned();
 
@@ -443,6 +459,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             timeout,
         ) {
             Ok(true) if !cfg!(target_os = "ios") => {
+                publish_verifier(&candidate);
                 return clear_intent(
                     &root,
                     &visible_sha,
@@ -683,6 +700,9 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         Err(_) => return error("timeout"),
     };
 
+    // First publish the key that has already been installed and confirmed.
+    // A retry after a lost response sees the same key and can finish retirement.
+    publish_verifier(&candidate);
     let removal = remove_rotation_key(
         &runner,
         &destination,

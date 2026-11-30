@@ -36,6 +36,7 @@ pub mod ios_callable;
 #[cfg(any(target_os = "ios", test))]
 mod ios_linked_command;
 pub mod owner_notice;
+pub mod recovery_verifier;
 pub mod repo;
 pub mod resolve;
 pub mod restore;

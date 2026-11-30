@@ -10,8 +10,9 @@ use std::time::Duration;
 
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
-    Destination, assemble_backend_env, get_backup_config, load_hosted_binding, parse_recovery_key,
-    save_hosted_binding, set_destination, set_recovery_key, set_recovery_key_confirmed,
+    Destination, HostedBinding, assemble_backend_env, get_backup_config, load_hosted_binding,
+    parse_recovery_key, save_hosted_binding, set_destination, set_recovery_key,
+    set_recovery_key_confirmed,
 };
 
 use crate::engine::{BackupServices, Clock, RestoreRecorder};
@@ -473,7 +474,7 @@ pub enum MobileRestoreIdentity {
 }
 
 /// The snapshot and subtree a mobile host recorded or is asking to record.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct MobileSelection {
     pub snapshot_id: String,
     pub subtree: String,
@@ -667,6 +668,7 @@ pub fn restore_journal(
         destination,
         entered_recovery_key,
         None,
+        None,
     )
 }
 
@@ -697,6 +699,7 @@ pub fn restore_mobile_journal(
             selection: Some(selection),
             drain,
         }),
+        None,
     )
 }
 
@@ -724,6 +727,41 @@ pub fn restore_mobile_latest_journal(
             selection: None,
             drain,
         }),
+        None,
+    )
+}
+
+/// Called while a chosen hosted restore still owns the admitted destination.
+pub type ConfirmHostedRestore<'a> =
+    dyn Fn(&Path) -> Result<(HostedBinding, Destination), &'static str> + 'a;
+
+/// Copy the chosen snapshot with read-only credentials. The journal that was
+/// actually restored signs for write access only after the copy checks out.
+#[allow(clippy::too_many_arguments)]
+pub fn restore_hosted_with_confirmation(
+    root: Arc<solstone_core_journal_io::JournalRoot>,
+    services: &BackupServices<'_>,
+    recorder: &dyn RestoreRecorder,
+    destination: Destination,
+    key: &str,
+    identity: MobileRestoreIdentity,
+    selection: Option<MobileSelection>,
+    drain: &mut dyn FnMut() -> Result<(), String>,
+    confirm: &ConfirmHostedRestore<'_>,
+) -> RestoreOutcome {
+    restore_journal_with(
+        root.canonical_path(),
+        services,
+        recorder,
+        destination,
+        key,
+        Some(MobileRestore {
+            root: Arc::clone(&root),
+            identity,
+            selection,
+            drain,
+        }),
+        Some(confirm),
     )
 }
 
@@ -772,15 +810,29 @@ pub fn list_journal_backups(
     destination: &Destination,
     entered_recovery_key: &str,
 ) -> Result<Vec<JournalBackup>, &'static str> {
+    list_journal_backups_with_access(services, destination, entered_recovery_key, false)
+}
+
+/// Read a catalog for a provisional hosted restore without writing a repository lock.
+pub fn list_journal_backups_with_access(
+    services: &BackupServices<'_>,
+    destination: &Destination,
+    entered_recovery_key: &str,
+    read_only: bool,
+) -> Result<Vec<JournalBackup>, &'static str> {
     let canonical =
         parse_recovery_key(entered_recovery_key).map_err(|_| RESTORE_REASON_INVALID_KEY)?;
     let env = backend(destination)?;
     let restic_path = services
         .restic_invocation()
         .map_err(|_| RESTORE_REASON_RESTIC_UNAVAILABLE)?;
+    let mut args = vec!["snapshots".to_owned()];
+    if read_only {
+        args.push("--no-lock".to_owned());
+    }
     let listed = run_restic(
         services.runner,
-        &["snapshots".to_owned()],
+        &args,
         &destination.repository,
         &canonical,
         restic_path,
@@ -821,6 +873,7 @@ struct InitRestore<'a> {
     target: &'a Path,
     destination: &'a Destination,
     key: &'a str,
+    read_only: bool,
     env: &'a BTreeMap<String, Option<String>>,
 }
 
@@ -830,6 +883,9 @@ impl InitRestore<'_> {
     fn report(&self, delete: bool) -> Option<restore_sweep::Report> {
         let prepared = prepare_restore_args(self.snapshot_id, self.tree_path, self.target).ok()?;
         let mut args = prepared.args.clone();
+        if self.read_only {
+            prepare_read_only_copy(&mut args);
+        }
         args.extend(["--dry-run".to_owned(), "-v".to_owned(), "-v".to_owned()]);
         if delete {
             args.push("--delete".to_owned());
@@ -933,6 +989,14 @@ impl InitRestore<'_> {
     }
 }
 
+fn prepare_read_only_copy(args: &mut Vec<String>) {
+    args.extend([
+        "--no-lock".into(),
+        "--exclude".into(),
+        "/backup/hosted/binding.json".into(),
+    ]);
+}
+
 fn restore_journal_with(
     journal: &Path,
     services: &BackupServices<'_>,
@@ -940,6 +1004,7 @@ fn restore_journal_with(
     destination: Destination,
     entered_recovery_key: &str,
     mut mobile: Option<MobileRestore<'_>>,
+    confirm: Option<&ConfirmHostedRestore<'_>>,
 ) -> RestoreOutcome {
     let admission = match mobile.as_ref() {
         Some(request) => crate::destination_admission::AdmittedDestination::admit_bound(
@@ -995,7 +1060,7 @@ fn restore_journal_with(
     if let Some(reason) = pre_copy_refusal(journal, matches!(phase, RestorePhase::Adopted { .. })) {
         return unrecorded_outcome(error_draft(reason));
     }
-    let active_binding = load_hosted_binding(journal);
+    let active_binding = std::cell::RefCell::new(load_hosted_binding(journal));
     let finish = |journal: &Path,
                   clock: &dyn Clock,
                   recorder: &dyn RestoreRecorder,
@@ -1018,7 +1083,7 @@ fn restore_journal_with(
                 draft.status = "error".to_owned();
                 draft.reason_code = Some(RESTORE_REASON_DESTINATION_ADMISSION_FAILED.to_owned());
                 draft.resumable = false;
-            } else if let Some(binding) = &active_binding
+            } else if let Some(binding) = active_binding.borrow().as_ref()
                 && save_hosted_binding(journal, binding).is_err()
             {
                 draft.status = "error".to_owned();
@@ -1040,7 +1105,7 @@ fn restore_journal_with(
                     RESTORE_REASON_DESTINATION_ADMISSION_FAILED,
                 ));
             }
-            if let Some(binding) = &active_binding
+            if let Some(binding) = active_binding.borrow().as_ref()
                 && save_hosted_binding(journal, binding).is_err()
             {
                 return crate::restore::finish(
@@ -1068,10 +1133,17 @@ fn restore_journal_with(
         Ok(env) => env,
         Err(reason) => return finish(journal, services.clock, recorder, error_draft(reason)),
     };
+    let read_args = |command: &str| {
+        let mut args = vec![command.to_owned()];
+        if confirm.is_some() {
+            args.push("--no-lock".into());
+        }
+        args
+    };
     let snapshots = match restic(
         services,
         &admitted,
-        vec!["snapshots".into()],
+        read_args("snapshots"),
         &destination,
         &canonical,
         &env,
@@ -1167,6 +1239,7 @@ fn restore_journal_with(
                 target: target_path,
                 destination: &destination,
                 key: &canonical,
+                read_only: confirm.is_some(),
                 env: &env,
             },
         );
@@ -1184,9 +1257,10 @@ fn restore_journal_with(
     }
     // Before anything is copied, so a restore never goes ahead at their cost.
     #[cfg(not(target_os = "ios"))]
-    if let Some(Err(reason)) = init_restore
-        .as_ref()
-        .map(|restore| restore.keep_newer(snapshots.json.as_ref(), &snapshot))
+    if confirm.is_none()
+        && let Some(Err(reason)) = init_restore
+            .as_ref()
+            .map(|restore| restore.keep_newer(snapshots.json.as_ref(), &snapshot))
     {
         return finish(journal, services.clock, recorder, error_draft(reason));
     }
@@ -1248,7 +1322,13 @@ fn restore_journal_with(
         }
     };
     #[cfg(not(target_os = "ios"))]
-    let copy_args = prepared_restore.args.clone();
+    let copy_args = {
+        let mut args = prepared_restore.args.clone();
+        if confirm.is_some() {
+            prepare_read_only_copy(&mut args);
+        }
+        args
+    };
     #[cfg(target_os = "ios")]
     let copy_args = restore_args(&snapshot.id, &tree_path, &target_path.display().to_string());
     let restored = match restic(
@@ -1289,7 +1369,7 @@ fn restore_journal_with(
     let check = match restic(
         services,
         &admitted,
-        vec!["check".into()],
+        read_args("check"),
         &destination,
         &canonical,
         &env,
@@ -1362,6 +1442,77 @@ fn restore_journal_with(
     if admitted.revalidate_for_target().is_err() {
         return admission_failed();
     }
+    let approved_destination;
+    let destination = if let Some(confirm) = confirm {
+        if !integrity_ok {
+            return finish(
+                journal,
+                services.clock,
+                recorder,
+                counters.into_draft("error", reason_code, false, false),
+            );
+        }
+        let (binding, approved) = match confirm(journal) {
+            Ok(pair) => pair,
+            Err(reason) => return finish(journal, services.clock, recorder, error_draft(reason)),
+        };
+        // From this point even a failed later step retains the accepted writer.
+        *active_binding.borrow_mut() = Some(binding);
+        approved_destination = approved;
+        &approved_destination
+    } else {
+        &destination
+    };
+    #[cfg(not(target_os = "ios"))]
+    let writable_env;
+    #[cfg(not(target_os = "ios"))]
+    let init_restore = if let Some(mut restore) = init_restore {
+        if confirm.is_some() {
+            writable_env = match backend(destination) {
+                Ok(env) => env,
+                Err(reason) => {
+                    return finish(journal, services.clock, recorder, error_draft(reason));
+                }
+            };
+            restore.destination = destination;
+            restore.env = &writable_env;
+            restore.read_only = false;
+            let refreshed = restic(
+                services,
+                &admitted,
+                vec!["snapshots".into()],
+                destination,
+                &canonical,
+                &writable_env,
+                true,
+                RESTORE_LIST_TIMEOUT_SECONDS,
+                RESTORE_REASON_SNAPSHOT_LIST_IO_FAILED,
+            );
+            let kept = refreshed.and_then(|listing| {
+                if listing.returncode != 0 {
+                    return Err(RESTORE_REASON_SNAPSHOT_LIST_FAILED);
+                }
+                let original =
+                    journal_snapshots(snapshots.json.as_ref()).map_err(catalog_reason)?;
+                let current = journal_snapshots(listing.json.as_ref()).map_err(catalog_reason)?;
+                let present: std::collections::HashSet<_> =
+                    current.iter().map(|entry| &entry.id).collect();
+                if original
+                    .iter()
+                    .any(|entry| entry.time > snapshot.time && !present.contains(&entry.id))
+                {
+                    return Err(RESTORE_REASON_SNAPSHOT_LIST_FAILED);
+                }
+                restore.keep_newer(listing.json.as_ref(), &snapshot)
+            });
+            if let Err(reason) = kept {
+                return finish(journal, services.clock, recorder, error_draft(reason));
+            }
+        }
+        Some(restore)
+    } else {
+        None
+    };
     #[cfg(not(target_os = "ios"))]
     if integrity_ok
         && init_restore
@@ -1389,7 +1540,7 @@ fn restore_journal_with(
     if admitted.revalidate_for_target().is_err() {
         return admission_failed();
     }
-    if set_destination(journal, &destination).is_err() {
+    if set_destination(journal, destination).is_err() {
         return finish(
             journal,
             services.clock,

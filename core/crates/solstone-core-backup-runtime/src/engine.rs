@@ -220,6 +220,7 @@ pub struct ArchiveCheckResult {
 }
 
 pub(crate) struct Runtime {
+    verifier_binding: Option<HostedBinding>,
     pub(crate) destination: Destination,
     password: String,
     backend_env: BTreeMap<String, Option<String>>,
@@ -513,6 +514,7 @@ pub(crate) fn runtime(
         Ok(RuntimeResolution::Byo { destination, keys }) => value_env(&destination)
             .map(|backend_env| {
                 Some(Runtime {
+                    verifier_binding: None,
                     destination,
                     password: keys.daily_key,
                     backend_env,
@@ -536,6 +538,9 @@ pub(crate) fn runtime(
                 hosted_session(&binding, &credentials).map_err(|_| "failed")?
             };
             let runtime = Runtime {
+                verifier_binding: (credentials.supports_recovery_verifier
+                    && scope == "maintenance")
+                    .then_some(binding),
                 destination: session.destination,
                 password: resolve_keys(journal)?,
                 backend_env: session
@@ -1413,6 +1418,7 @@ impl AdmittedCapability {
             }
             AdmittedBackupMode::Byo { destination } => value_env(&destination)
                 .map(|backend_env| Runtime {
+                    verifier_binding: None,
                     destination,
                     password: keys.daily_key,
                     backend_env,
@@ -1435,6 +1441,7 @@ impl AdmittedCapability {
                         .map_err(|_| "rclone_unavailable")?
                 };
                 Ok(Runtime {
+                    verifier_binding: None,
                     destination: session.destination,
                     password: keys.daily_key,
                     backend_env: session
@@ -1624,7 +1631,7 @@ pub fn run_prune(journal: &Path, services: &BackupServices<'_>) -> PruneResult {
     unlock(services, &runtime);
     let config = get_backup_config(journal).unwrap_or_default();
     if config.get("mode") == Some(&Value::String("operated".into())) {
-        neutralize_operated_key_labels(services, &runtime, &config);
+        neutralize_operated_key_labels(journal, services, &runtime, &config);
     }
     let retention = config
         .get("retention")
@@ -1705,6 +1712,7 @@ pub fn run_prune(journal: &Path, services: &BackupServices<'_>) -> PruneResult {
 /// repository's key files to the neutral label. A failure leaves the repository
 /// as it was and the next daily prune tries again; it never fails the prune.
 fn neutralize_operated_key_labels(
+    journal: &Path,
     services: &BackupServices<'_>,
     runtime: &Runtime,
     config: &Map<String, Value>,
@@ -1722,6 +1730,22 @@ fn neutralize_operated_key_labels(
         restic_path,
         Some(Duration::from_secs(KEY_LABEL_TIMEOUT_SECONDS)),
     ));
+    // Bring existing hosted repositories forward on normal maintenance, using
+    // the key after any label rewrite. Backup retention runs independently.
+    if let Some(binding) = &runtime.verifier_binding
+        && let Ok(root) = solstone_core_journal_io::JournalRoot::open(journal)
+    {
+        let origin = std::env::var("SERVICES_PORTAL_URL")
+            .unwrap_or_else(|_| "https://services.solstone.app".to_owned());
+        crate::recovery_verifier::register_if_available(
+            &root,
+            services,
+            binding,
+            &runtime.destination,
+            &keys.recovery_key,
+            &origin,
+        );
+    }
 }
 
 pub fn verification_subset_for_week(week: u8) -> String {
@@ -2446,12 +2470,14 @@ fn capture_byo_archive_pair(
     let destination = config.destination().ok_or(ArchiveError::NotConfigured)?;
     let backend_env = value_env(&destination).ok_or(ArchiveError::ConfigurationUnavailable)?;
     let read = Runtime {
+        verifier_binding: None,
         destination: destination.clone(),
         password: keys.daily_key.clone(),
         backend_env: backend_env.clone(),
         global_options: vec![],
     };
     let write = Runtime {
+        verifier_binding: None,
         destination,
         password: keys.daily_key,
         backend_env,
@@ -2492,6 +2518,7 @@ fn capture_operated_archive_pair(
     let read = hosted_session(binding, &credentials)
         .map_err(|_| ArchiveError::ConfigurationUnavailable)?;
     let runtime = |session: crate::hosted_runtime::HostedResticSession| Runtime {
+        verifier_binding: None,
         destination: session.destination,
         password: keys.daily_key.clone(),
         backend_env: session
@@ -2534,6 +2561,7 @@ fn capture_linked_operated_pair(
     let read = hosted_session(binding, &credentials)
         .map_err(|_| ArchiveError::ConfigurationUnavailable)?;
     let runtime = |session: crate::hosted_runtime::HostedResticSession| Runtime {
+        verifier_binding: None,
         destination: session.destination,
         password: keys.daily_key.clone(),
         backend_env: session
@@ -5165,12 +5193,14 @@ mod tests {
                 let input = original.bind_archive_creator(capture_archive_predecessor(
                     PathBuf::from("/absent/restic"),
                     Runtime {
+                        verifier_binding: None,
                         destination: destination.clone(),
                         password: password.into(),
                         backend_env: env.clone(),
                         global_options: vec![],
                     },
                     Runtime {
+                        verifier_binding: None,
                         destination,
                         password: password.into(),
                         backend_env: env,
@@ -7349,12 +7379,8 @@ mod tests {
         let maintenance = Maintenance;
         let capability = prepare(journal.path(), &clock).expect("backup admits");
         assert!(matches!(&capability.mode, AdmittedBackupMode::Byo { .. }));
-        assert_eq!(
-            capability
-                .execute(&services(&runner, &http, &clock, &maintenance))
-                .status,
-            "ok"
-        );
+        let result = capability.execute(&services(&runner, &http, &clock, &maintenance));
+        assert_eq!(result.status, "ok", "{result:?}");
         let commands = runner.commands.borrow();
         assert_eq!(commands[0][0], "unlock");
         assert_eq!(commands[1][0], "backup");

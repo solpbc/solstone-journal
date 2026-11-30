@@ -35,6 +35,7 @@ pub const COPY_EXCLUDES: &[&str] = &[
     "health/garmin-bearer.json",
     // Local restore obligation. A snapshot must not import, overwrite, or erase it.
     crate::whole_journal_restore::WHOLE_JOURNAL_RESTORE_FILE,
+    crate::whole_journal_restore::HOSTED_RECOVERY_FILE,
     // Local obligation: what an erase left for the backup to remove. A copy or
     // restore must not bring the list back, nor the names it holds.
     "health/backup-erase",

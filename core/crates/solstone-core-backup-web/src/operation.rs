@@ -1071,7 +1071,7 @@ pub fn portal_url(
 
 pub fn restore_portal_url(base: &str, nonce: &str) -> String {
     format!(
-        "{}/enable/backup?nonce={nonce}&intent=restore",
+        "{}/enable/backup?nonce={nonce}&intent=restore-v2",
         base.trim_end_matches('/')
     )
 }
@@ -1254,7 +1254,10 @@ mod tests {
         let (_, _, path, query_pairs) = parse_portal_url(&url);
 
         assert_eq!(path, "/enable/backup");
-        assert_eq!(query_pairs, vec![("intent", "restore"), ("nonce", nonce)]);
+        assert_eq!(
+            query_pairs,
+            vec![("intent", "restore-v2"), ("nonce", nonce)]
+        );
     }
 
     #[test]

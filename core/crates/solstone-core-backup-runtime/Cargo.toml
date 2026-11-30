@@ -25,6 +25,11 @@ test-support = []
 ios-linked-bridge = ["solstone-core-backup/ios-linked-bridge"]
 
 [dependencies]
+base64 = "0.22.1"
+hkdf = "0.12.4"
+ring.workspace = true
+zeroize = "1.8"
+solstone-core-sol-link = { workspace = true, default-features = false, features = ["host"] }
 solstone-core-window-catalog.workspace = true
 getrandom.workspace = true
 hmac.workspace = true
@@ -62,7 +67,6 @@ solstone-core-distribution.workspace = true
 
 [target.'cfg(target_os = "ios")'.dependencies]
 plist.workspace = true
-zeroize = "1.8"
 
 [dev-dependencies]
 solstone-core-distribution.workspace = true

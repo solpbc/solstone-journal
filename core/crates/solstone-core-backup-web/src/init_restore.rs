@@ -40,7 +40,10 @@ pub async fn api(deps: BackupWebDeps, op: String, body: Bytes, drain: Drain) -> 
         "abandon" => blocking(deps, abandon).await,
         "status" => crate::status_response(&deps),
         "hosted/prepare" => {
-            if let Err(error) = mark_init_restore(&deps.journal_root) {
+            if !cfg!(target_os = "ios")
+                && crate::hosted_transfer::recorded_source(&deps.journal_root).is_none()
+                && let Err(error) = mark_init_restore(&deps.journal_root)
+            {
                 return failed(&error.to_string());
             }
             crate::restore_hosted_prepare_route(deps).await
@@ -139,6 +142,7 @@ fn start(deps: &BackupWebDeps, body: &Bytes, mut drain: Drain) -> Response {
         key,
         MobileRestoreIdentity::Byo,
         chosen,
+        None,
         &mut drain,
         |terminal, _| terminal,
     ))
@@ -178,10 +182,18 @@ fn choose(deps: &BackupWebDeps, body: &Bytes, mut drain: Drain) -> Response {
     else {
         return refused("snapshot_catalog_invalid", "");
     };
+    if validation::require_portal_origin(&held.binding.broker_endpoint, &deps.portal_base).is_err()
+    {
+        return refused("restore_source_mismatch", "");
+    }
     let credentials = match crate::fetch_hosted_credentials(
         deps.http.as_ref(),
         &held.binding,
-        "maintenance",
+        if held.binding.is_restore_grant() {
+            "restore"
+        } else {
+            "maintenance"
+        },
         deps.version,
     ) {
         Ok(credentials) => credentials,
@@ -194,15 +206,16 @@ fn choose(deps: &BackupWebDeps, body: &Bytes, mut drain: Drain) -> Response {
         destination,
         held.recovery_key,
         MobileRestoreIdentity::Hosted {
-            account_id: binding.account_id,
-            instance_id: binding.instance_id,
-            bucket: binding.bucket,
-            prefix: binding.prefix,
+            account_id: binding.account_id.clone(),
+            instance_id: binding.instance_id.clone(),
+            bucket: binding.bucket.clone(),
+            prefix: binding.prefix.clone(),
         },
         MobileSelection {
             snapshot_id,
             subtree,
         },
+        binding.is_restore_grant().then_some(&binding),
         &mut drain,
         |terminal, root| crate::first_restore::finish_hosted_mode(deps, root, terminal),
     ))
@@ -213,7 +226,15 @@ fn abandon(deps: &BackupWebDeps) -> Response {
         *choice = None;
     }
     match abandon_init_restore(&deps.journal_root) {
-        Ok(()) => response::success(json!({ "abandoned": true })),
+        Ok(()) => {
+            if let Ok(root) = deps.retained_root()
+                && matches!(crate::hosted_transfer::pending(root.clone()), Ok(Some(_)))
+                && let Err(reason) = crate::hosted_transfer::forget(&root)
+            {
+                return failed(&reason);
+            }
+            response::success(json!({ "abandoned": true }))
+        }
         Err(error) => failed(&error.to_string()),
     }
 }

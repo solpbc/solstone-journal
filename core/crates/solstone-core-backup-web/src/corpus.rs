@@ -1435,7 +1435,7 @@ fn engine_deps(
         offload_dispatch_probe: None,
         restore_prepare: crate::restore_prepare::new_shared(),
         init_hosted_choice: Default::default(),
-        restore_host: crate::first_restore::RestoreHost::Desktop,
+        restore_host: crate::first_restore::RestoreHost::Desktop(None),
     }
 }
 
@@ -2470,7 +2470,7 @@ fn assert_restore_portal_url(url: &str) {
         .map(|pair| pair.split_once('=').unwrap())
         .collect::<std::collections::BTreeMap<_, _>>();
     assert_eq!(pairs.len(), 2);
-    assert_eq!(pairs.get("intent"), Some(&"restore"));
+    assert_eq!(pairs.get("intent"), Some(&"restore-v2"));
     assert!(!pairs.contains_key("instance"));
     let nonce = pairs.get("nonce").copied().unwrap();
     assert_eq!(nonce.len(), solstone_core_handoff_nonce::NONCE_LENGTH_CHARS);

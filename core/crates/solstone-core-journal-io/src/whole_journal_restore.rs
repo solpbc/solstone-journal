@@ -188,7 +188,14 @@ pub fn publish_whole_journal_restore(
                     }
                 })
         };
-        publish_bound_record(&root, &health, lock, &bytes, &checkpoint)?;
+        publish_bound_record(
+            &root,
+            &health,
+            lock,
+            (OBLIGATION_NAME, 0o644),
+            &bytes,
+            &checkpoint,
+        )?;
         bump_generation(journal);
         Ok(record)
     })
@@ -237,7 +244,14 @@ pub fn adopt_whole_journal_restore(
                     _ => Err("obligation changed before adoption".to_owned()),
                 })
         };
-        publish_bound_record(&root, &health, lock, &bytes, &checkpoint)?;
+        publish_bound_record(
+            &root,
+            &health,
+            lock,
+            (OBLIGATION_NAME, 0o644),
+            &bytes,
+            &checkpoint,
+        )?;
         bump_generation(journal);
         Ok(record)
     })
@@ -1144,20 +1158,47 @@ fn with_obligation_lock<T>(
     result
 }
 
+/// A selected hosted restore can resume after its process stops. This local
+/// record stays separate from the public restore status and from portable copies.
+pub const HOSTED_RECOVERY_FILE: &str = "health/hosted-restore.json";
+
+pub fn write_hosted_restore_access(
+    root: &JournalRoot,
+    bytes: &[u8],
+) -> Result<(), WholeJournalRestoreWriteError> {
+    if bytes.len() > 16 * 1024 {
+        return Err(WholeJournalRestoreWriteError::Invalid(
+            "restore access record too large",
+        ));
+    }
+    let health = prepare_health_dir(root, true)?;
+    with_obligation_lock(root, &health, |lock| {
+        publish_bound_record(
+            root,
+            &health,
+            lock,
+            ("hosted-restore.json", 0o600),
+            bytes,
+            &|| revalidate_health(root, &health).map_err(|e| e.to_string()),
+        )
+    })
+}
+
 #[cfg(unix)]
 fn publish_bound_record(
     root: &JournalRoot,
     health: &HealthDirectory,
     _lock: &crate::locking::BoundParentLock,
+    file: (&str, u32),
     bytes: &[u8],
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), WholeJournalRestoreWriteError> {
     use crate::atomic::{BoundAtomicOutcome, atomic_replace_bound_checked};
     let outcome = atomic_replace_bound_checked(
         health,
-        std::ffi::OsStr::new(OBLIGATION_NAME),
+        std::ffi::OsStr::new(file.0),
         bytes,
-        0o644,
+        file.1,
         checkpoint,
     )
     .map_err(|error| WholeJournalRestoreWriteError::Io(error.to_string()))?;
@@ -1175,6 +1216,7 @@ fn publish_bound_record(
     root: &JournalRoot,
     health: &HealthDirectory,
     lock: &crate::locking::BoundParentLock,
+    file: (&str, u32),
     bytes: &[u8],
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), WholeJournalRestoreWriteError> {
@@ -1188,9 +1230,9 @@ fn publish_bound_record(
     let outcome = atomic_replace_detailed_bound_checked(
         health,
         lock,
-        OsStr::new(OBLIGATION_NAME),
+        OsStr::new(file.0),
         bytes,
-        0o644,
+        file.1,
         &check,
     )
     .map_err(|error| WholeJournalRestoreWriteError::Io(error.to_string()))?;

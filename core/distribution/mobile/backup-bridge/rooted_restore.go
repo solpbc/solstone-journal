@@ -391,7 +391,8 @@ func executeRootedRestore(ctx context.Context, req *bridgeRequest, setWrote func
 	res := restorer.NewRestorer(repo, &selected, restorer.Options{Progress: prog, ExistingRoot: true})
 	res.SelectFilter = func(item string, _ bool) (bool, bool) {
 		if item == "/"+rootedRestoreLock || item == rootedRestoreLock ||
-			item == "/"+wholeJournalRestoreFile || item == wholeJournalRestoreFile {
+			item == "/"+wholeJournalRestoreFile || item == wholeJournalRestoreFile ||
+			strings.TrimPrefix(item, "/") == "health/hosted-restore.json" {
 			return false, false
 		}
 		if strings.HasPrefix(strings.TrimPrefix(item, "/"), "health/!solstone-claim-00000000-") {

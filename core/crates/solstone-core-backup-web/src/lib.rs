@@ -42,6 +42,7 @@ pub mod archive_worker;
 mod assets;
 pub mod creator_recovery;
 mod first_restore;
+mod hosted_transfer;
 pub mod init_restore;
 pub use first_restore::{EmbeddedRestoreLifecycle, PausedRestore};
 mod callosum;
@@ -184,6 +185,14 @@ impl BackupWebDeps {
         Ok(deps)
     }
 
+    /// Supply the desktop dashboard's drain for a recorded hosted transfer.
+    pub fn install_desktop_restore_lifecycle(
+        &mut self,
+        lifecycle: Arc<dyn EmbeddedRestoreLifecycle>,
+    ) {
+        self.restore_host = first_restore::RestoreHost::Desktop(Some(lifecycle));
+    }
+
     /// Install before capturing the embedded router. Native construction
     /// refuses first restore until its host supplies this lifecycle.
     pub fn install_restore_lifecycle(&mut self, lifecycle: Arc<dyn EmbeddedRestoreLifecycle>) {
@@ -250,7 +259,7 @@ impl BackupWebDeps {
             offload_dispatch_probe: None,
             restore_prepare: restore_prepare::new_shared(),
             init_hosted_choice: Default::default(),
-            restore_host: first_restore::RestoreHost::Desktop,
+            restore_host: first_restore::RestoreHost::Desktop(None),
         }
     }
 
@@ -1450,17 +1459,65 @@ pub fn recover_recorded_journal_with(
     {
         return Err("restore_source_mismatch".into());
     }
-    let (identity, destination) = retry_destination(deps, &record, &payload)?;
-    let selection = MobileSelection {
-        snapshot_id: record.snapshot_id,
-        subtree: record.subtree,
+    let root = deps
+        .retained_root()
+        .map_err(|_| "destination_admission_failed")?;
+    let pending = if matches!(
+        &record.source,
+        solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreSource::Hosted { .. }
+    ) {
+        hosted_transfer::pending(root.clone())?
+    } else {
+        None
     };
+    let selection = MobileSelection {
+        snapshot_id: record.snapshot_id.clone(),
+        subtree: record.subtree.clone(),
+    };
+    if let Some(held) = pending {
+        use solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreSource;
+        let grant = &held.binding;
+        let expected = WholeJournalRestoreSource::Hosted {
+            account_id: grant.account_id.clone(),
+            instance_id: grant.instance_id.clone(),
+            prefix: grant.prefix.clone(),
+            bucket: grant.bucket.clone(),
+        };
+        if expected != record.source
+            || held.selection != selection
+            || !grant.is_restore_grant()
+            || validation::require_portal_origin(&grant.broker_endpoint, &deps.portal_base).is_err()
+            || payload_supplies_destination(&payload)
+        {
+            return Err("restore_source_mismatch".into());
+        }
+        let credentials =
+            fetch_hosted_credentials(deps.http.as_ref(), grant, "restore", deps.version)
+                .map_err(|e| e.reason_code.to_owned())?;
+        return run_recorded(
+            deps,
+            operated_destination(grant, &credentials),
+            recovery_key.to_owned(),
+            MobileRestoreIdentity::Hosted {
+                account_id: grant.account_id.clone(),
+                instance_id: grant.instance_id.clone(),
+                bucket: grant.bucket.clone(),
+                prefix: grant.prefix.clone(),
+            },
+            selection,
+            Some(grant),
+            drain,
+            |terminal, root| first_restore::finish_hosted_mode(deps, root, terminal),
+        );
+    }
+    let (identity, destination) = retry_destination(deps, &record, &payload)?;
     run_recorded(
         deps,
         destination,
         recovery_key.to_owned(),
         identity,
         selection,
+        None,
         drain,
         |terminal, _| terminal,
     )
@@ -1468,12 +1525,14 @@ pub fn recover_recorded_journal_with(
 
 /// One restore on the recorded path, in its own operation frame. `after` runs
 /// on a restore that reached the journal and resumed it, before the frame closes.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn run_recorded(
     deps: &BackupWebDeps,
     destination: Destination,
     recovery_key: String,
     identity: MobileRestoreIdentity,
     selection: MobileSelection,
+    grant: Option<&HostedBinding>,
     drain: &mut dyn FnMut() -> Result<Box<dyn PausedRestore>, String>,
     after: impl FnOnce(Terminal, Arc<solstone_core_journal_io::JournalRoot>) -> Terminal,
 ) -> Result<(), String> {
@@ -1482,22 +1541,41 @@ pub(crate) fn run_recorded(
     let runner = LifetimeRunner::new(deps.runner.as_ref(), frame.cancellation());
     let mut paused = None;
     let root = deps.retained_root().map_err(|error| error.to_string())?;
-    let outcome = restore_mobile_journal(
-        Arc::clone(&root),
-        &services(deps, &runner, &tools),
-        deps.restore_recorder.as_ref(),
-        destination,
-        &recovery_key,
-        identity,
-        selection,
-        &mut || {
-            if paused.is_some() {
-                return Err("restore attempt has already drained".into());
-            }
-            paused = Some(drain()?);
-            Ok(())
-        },
-    );
+    let recorded_selection = selection.clone();
+    let mut pause = || {
+        if paused.is_some() {
+            return Err("restore attempt has already drained".into());
+        }
+        if let Some(grant) = grant {
+            hosted_transfer::remember(&root, grant, &recorded_selection)?;
+        }
+        paused = Some(drain()?);
+        Ok(())
+    };
+    let services = services(deps, &runner, &tools);
+    let outcome = match grant {
+        Some(grant) => solstone_core_backup_runtime::restore::restore_hosted_with_confirmation(
+            Arc::clone(&root),
+            &services,
+            deps.restore_recorder.as_ref(),
+            destination,
+            &recovery_key,
+            identity,
+            Some(selection),
+            &mut pause,
+            &|_| hosted_transfer::confirm(deps, &root, grant, &services, &recovery_key),
+        ),
+        None => restore_mobile_journal(
+            Arc::clone(&root),
+            &services,
+            deps.restore_recorder.as_ref(),
+            destination,
+            &recovery_key,
+            identity,
+            selection,
+            &mut pause,
+        ),
+    };
     let mut result = match outcome.status.as_str() {
         "ok" | "degraded" => Ok(()),
         _ => Err(outcome
@@ -1525,9 +1603,22 @@ pub(crate) fn run_recorded(
         // `after` writes through ordinary admission, which the paused
         // attempt's hold refuses, so it runs once the journal has resumed.
         terminal = match result {
-            Ok(()) => after(terminal, root),
+            Ok(()) => after(terminal, root.clone()),
             Err(_) => Terminal::error("destination_admission_failed"),
         };
+    }
+    if result.is_ok() && terminal.phase == "error" {
+        result = Err(terminal
+            .reason_code
+            .clone()
+            .unwrap_or_else(|| "restore_failed".into()));
+    }
+    if grant.is_some()
+        && result.is_ok()
+        && let Err(reason) = hosted_transfer::forget(&root)
+    {
+        result = Err(reason.clone());
+        terminal = Terminal::error(reason);
     }
     drop(paused);
     frame.finish(terminal);
@@ -1808,10 +1899,25 @@ async fn restore_hosted_route(deps: BackupWebDeps, body: Bytes) -> axum::respons
 }
 
 async fn restore_hosted_prepare_route(deps: BackupWebDeps) -> axum::response::Response {
-    if let Some(refusal) = restore_pending_response(&deps) {
+    // The linked iOS reader still writes a restic lock while listing a repository.
+    if cfg!(target_os = "ios") {
+        return response::error(
+            axum::http::StatusCode::NOT_IMPLEMENTED,
+            response::Wording::Catalog(
+                "journal.window.backup.response.backup.refusal.that.action.isn.t.available.in",
+            ),
+            "read_only_restore_unavailable",
+            "",
+        );
+    }
+    if hosted_transfer::recorded_source(&deps.journal_root).is_none()
+        && let Some(refusal) = restore_pending_response(&deps)
+    {
         return refusal;
     }
-    if load_hosted_binding(&deps.journal_root).is_some() {
+    if load_hosted_binding(&deps.journal_root).is_some()
+        && hosted_transfer::recorded_source(&deps.journal_root).is_none()
+    {
         return response::error(
             axum::http::StatusCode::CONFLICT,
             response::Wording::Catalog(
@@ -1831,7 +1937,9 @@ async fn restore_hosted_prepare_route(deps: BackupWebDeps) -> axum::response::Re
 }
 
 async fn restore_hosted_key_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Response {
-    if let Some(refusal) = restore_pending_response(&deps) {
+    if hosted_transfer::recorded_source(&deps.journal_root).is_none()
+        && let Some(refusal) = restore_pending_response(&deps)
+    {
         return refusal;
     }
     let payload = match validation::object(&body, response::missing) {
@@ -1859,7 +1967,9 @@ async fn restore_hosted_key_route(deps: BackupWebDeps, body: Bytes) -> axum::res
 }
 
 async fn restore_hosted_arm_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Response {
-    if let Some(refusal) = restore_pending_response(&deps) {
+    if hosted_transfer::recorded_source(&deps.journal_root).is_none()
+        && let Some(refusal) = restore_pending_response(&deps)
+    {
         return refusal;
     }
     let capability = match restore_prepare_capability(&body) {
@@ -1876,7 +1986,9 @@ async fn restore_hosted_activate_route(
     deps: BackupWebDeps,
     body: Bytes,
 ) -> axum::response::Response {
-    if let Some(refusal) = restore_pending_response(&deps) {
+    if hosted_transfer::recorded_source(&deps.journal_root).is_none()
+        && let Some(refusal) = restore_pending_response(&deps)
+    {
         return refusal;
     }
     let capability = match restore_prepare_capability(&body) {
@@ -2186,7 +2298,23 @@ pub(crate) fn persist_and_consume_hosted(
         {
             return Terminal::error(reason);
         }
-        if save_hosted_binding(&worker.journal_root, &binding).is_err() {
+        if kind == "restore_hosted"
+            && let Some(record) = hosted_transfer::recorded_source(&worker.journal_root)
+        {
+            let source = solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreSource::Hosted {
+                account_id: binding.account_id.clone(),
+                instance_id: binding.instance_id.clone(),
+                bucket: binding.bucket.clone(),
+                prefix: binding.prefix.clone(),
+            };
+            if !binding.is_restore_grant() || record.source != source {
+                return Terminal::error("restore_source_mismatch");
+            }
+        }
+        // A provisional restore grant belongs to the picker only.
+        if !binding.is_restore_grant()
+            && save_hosted_binding(&worker.journal_root, &binding).is_err()
+        {
             return Terminal::error("failed");
         }
         consume_hosted(&worker, kind, binding, restore_key)
@@ -2222,7 +2350,9 @@ pub(crate) fn consume_hosted(
     let credentials = match fetch_hosted_credentials(
         deps.http.as_ref(),
         &binding,
-        if kind == "enable_hosted" {
+        if binding.is_restore_grant() {
+            "restore"
+        } else if kind == "enable_hosted" {
             "operated"
         } else {
             "maintenance"
@@ -2258,6 +2388,20 @@ pub(crate) fn consume_hosted(
             tools.restic.invocation(),
             None,
         ));
+        if credentials.supports_recovery_verifier {
+            let root = match deps.retained_root() {
+                Ok(root) => root,
+                Err(_) => return Terminal::error("destination_admission_failed"),
+            };
+            solstone_core_backup_runtime::recovery_verifier::register_if_available(
+                &root,
+                &services(deps, &runner, &tools),
+                &binding,
+                &destination,
+                &keys.recovery_key,
+                &deps.portal_base,
+            );
+        }
         if set_mode(&deps.journal_root, "operated").is_err()
             || set_enabled(&deps.journal_root, true).is_err()
         {
@@ -2270,11 +2414,14 @@ pub(crate) fn consume_hosted(
     };
     let runner = lifetime_runner(deps);
     // During setup the owner chooses which backup, on both lanes.
-    if solstone_core_backup_runtime::restore_sweep::is_init_restore(&deps.journal_root) {
-        return match solstone_core_backup_runtime::restore::list_journal_backups(
+    if solstone_core_backup_runtime::restore_sweep::is_init_restore(&deps.journal_root)
+        || hosted_transfer::recorded_source(&deps.journal_root).is_some()
+    {
+        return match solstone_core_backup_runtime::restore::list_journal_backups_with_access(
             &services(deps, &runner, &tools),
             &destination,
             &recovery_key,
+            binding.is_restore_grant(),
         ) {
             Ok(backups) if backups.is_empty() => Terminal::error("journal_snapshot_not_found"),
             Ok(backups) => {
@@ -2289,6 +2436,23 @@ pub(crate) fn consume_hosted(
                 Terminal::phase("choose_backup", None)
             }
             Err(reason) => Terminal::error(reason),
+        };
+    }
+    if binding.is_restore_grant() {
+        let root = restore_root.expect("restore root captured before work");
+        let services = services(deps, &runner, &tools);
+        let terminal = first_restore::run_provisional(
+            deps,
+            &services,
+            root.clone(),
+            destination,
+            &recovery_key,
+            &binding,
+        );
+        return if matches!(terminal.phase.as_str(), "done" | "degraded") {
+            first_restore::finish_hosted_mode(deps, root, terminal)
+        } else {
+            terminal
         };
     }
     let terminal = first_restore::run(

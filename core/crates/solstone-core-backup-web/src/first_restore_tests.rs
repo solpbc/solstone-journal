@@ -882,6 +882,152 @@ async fn setup_hosted_restore_publishes_operated_mode_once_the_journal_resumes()
     fixture.stop().await;
 }
 
+#[tokio::test]
+async fn choosing_a_provisional_hosted_backup_confirms_only_after_integrity_and_keeps_the_successor()
+ {
+    for check_exit in [0, 1] {
+        let mut fixture = Fixture::new(false, false, check_exit);
+        let instance_id = super::write_test_committed_identity(fixture.root.path());
+        let grant = solstone_core_backup::HostedBinding {
+            instance_id,
+            broker_token: "restore1.test-grant".into(),
+            broker_endpoint: fixture.deps.portal_base.clone(),
+            ..crate::test_support::hosted_binding()
+        };
+        let script = Arc::new(HttpScript::with_responses(vec![
+            Ok(credentials_response()),
+            Ok(solstone_core_backup_runtime::hosted_runtime::HttpResponse {
+                status: 200,
+                headers: vec![],
+                body: br#"{"broker_token":"verified-successor"}"#.to_vec(),
+            }),
+            Ok(credentials_response()),
+        ]));
+        fixture.deps.http = script.clone();
+        solstone_core_backup_runtime::restore_sweep::mark_init_restore(fixture.root.path())
+            .unwrap();
+        *fixture.deps.init_hosted_choice.lock().unwrap() =
+            Some(crate::init_restore::HostedChoice {
+                binding: grant,
+                recovery_key: crate::test_support::RECOVERY_KEY.into(),
+                backups: vec![solstone_core_backup_runtime::restore::JournalBackup {
+                    id: JOURNAL_SNAPSHOT_ID.into(),
+                    time: "2026-01-01T00:00:00Z".into(),
+                    subtree: "/original".into(),
+                }],
+            });
+        let root = fixture.retained.clone();
+        let drain: crate::init_restore::Drain = Box::new(move || {
+            pause_admitted_work(root.clone())
+                .map(|p| Box::new(Phase(p)) as Box<dyn crate::PausedRestore>)
+        });
+        let response = crate::init_restore::api(
+            fixture.deps.clone(),
+            "hosted/choose".into(),
+            serde_json::to_vec(&json!({"snapshot_id":JOURNAL_SNAPSHOT_ID}))
+                .unwrap()
+                .into(),
+            drain,
+        )
+        .await;
+        let scopes: Vec<String> = script
+            .requests
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|r| {
+                serde_json::from_slice::<serde_json::Value>(&r.body).unwrap()["scope"]
+                    .as_str()
+                    .unwrap()
+                    .to_string()
+            })
+            .collect();
+        if check_exit == 0 {
+            assert_eq!(scopes, ["restore", "restore-confirm", "maintenance"]);
+            assert_eq!(response.status().as_u16(), 200);
+            assert_eq!(
+                solstone_core_backup::load_hosted_binding(fixture.root.path())
+                    .unwrap()
+                    .broker_token,
+                "verified-successor"
+            );
+            assert!(
+                crate::hosted_transfer::pending(fixture.retained.clone())
+                    .unwrap()
+                    .is_none()
+            );
+        } else {
+            assert_eq!(scopes, ["restore"]);
+            assert_ne!(response.status().as_u16(), 200);
+            assert!(
+                crate::hosted_transfer::pending(fixture.retained.clone())
+                    .unwrap()
+                    .is_some()
+            );
+        }
+        fixture.stop().await;
+    }
+}
+
+#[tokio::test]
+async fn desktop_hosted_restore_can_retry_a_lost_confirmation_response() {
+    let mut fixture = Fixture::new(false, false, 0);
+    fixture
+        .deps
+        .install_desktop_restore_lifecycle(Arc::new(Lifecycle));
+    let grant = solstone_core_backup::HostedBinding {
+        instance_id: super::write_test_committed_identity(fixture.root.path()),
+        broker_token: "restore1.test-grant".into(),
+        broker_endpoint: fixture.deps.portal_base.clone(),
+        ..crate::test_support::hosted_binding()
+    };
+    let key = crate::test_support::RECOVERY_KEY;
+    let script = Arc::new(HttpScript::with_responses(vec![
+        Ok(credentials_response()),
+        Err(solstone_core_backup_runtime::hosted_runtime::HttpError::Timeout),
+        Ok(credentials_response()),
+        Ok(solstone_core_backup_runtime::hosted_runtime::HttpResponse {
+            status: 200,
+            headers: vec![],
+            body: br#"{"broker_token":"confirmed-successor"}"#.to_vec(),
+        }),
+        Ok(credentials_response()),
+    ]));
+    fixture.deps.http = script;
+    let deps = fixture.deps.clone();
+    let first = tokio::task::spawn_blocking(move || {
+        crate::consume_hosted(&deps, "restore_hosted".into(), grant, Some(key.into()))
+    })
+    .await
+    .unwrap();
+    assert_eq!(first.phase, "error");
+    assert_eq!(fixture.resumes.load(Ordering::SeqCst), 0);
+    assert!(
+        crate::hosted_transfer::pending(fixture.retained.clone())
+            .unwrap()
+            .is_some()
+    );
+    let deps = fixture.deps.clone();
+    let retained = fixture.retained.clone();
+    let result = tokio::task::spawn_blocking(move || {
+        let body = serde_json::to_vec(&json!({"recovery_key": key})).unwrap();
+        crate::recover_recorded_journal_with(&deps, &body, &mut || {
+            crate::EmbeddedRestoreLifecycle::drain(&Lifecycle, &retained)
+        })
+    })
+    .await
+    .unwrap();
+    assert_eq!(result, Ok(()));
+    assert_eq!(fixture.resumes.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        solstone_core_backup::load_hosted_binding(fixture.root.path())
+            .unwrap()
+            .broker_token,
+        "confirmed-successor"
+    );
+    fixture.stop().await;
+}
+
 #[test]
 fn mode_receiving_preserves_real_restore_and_published_uncertainty() {
     use solstone_core_backup_runtime::restore::MobileRestoreIdentity;

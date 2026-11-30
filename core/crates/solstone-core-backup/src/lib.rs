@@ -116,7 +116,7 @@ impl fmt::Debug for Destination {
     }
 }
 
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct HostedBinding {
     pub broker_endpoint: String,
     pub account_id: String,
@@ -124,6 +124,13 @@ pub struct HostedBinding {
     pub bucket: String,
     pub prefix: String,
     pub broker_token: String,
+}
+
+impl HostedBinding {
+    /// A temporary Services grant for reading the selected encrypted backup.
+    pub fn is_restore_grant(&self) -> bool {
+        self.broker_token.starts_with("restore1.")
+    }
 }
 
 impl fmt::Debug for HostedBinding {

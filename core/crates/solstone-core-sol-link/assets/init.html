@@ -215,6 +215,7 @@
               <input id="recovery-region" autocomplete="off" spellcheck="false">
             </div>
           </details>
+          <button id="recovery-sign-in" type="button" class="settings-preset-btn" hidden>sign in to restore →</button>
           <button id="recovery-continue" type="submit" class="cta-button">continue restore</button>
         </form>
         <button id="recovery-stop" type="button" class="settings-preset-btn" hidden>stop restore</button>
@@ -322,6 +323,7 @@
     let recoveryState = null;
     let recoveryBound = false;
     let recoveryRequestInFlight = false;
+    let recoveryPortalPending = false;
 
     let requestSeq = 0;
     let newestAppliedSeq = 0;
@@ -401,15 +403,18 @@
       document.getElementById('recovery-back').hidden = !(state.init_restore === true && state.in_progress === false);
       document.getElementById('recovery-expectation').hidden = !active;
       document.getElementById('recovery-stop').hidden = !active;
-      document.getElementById('recovery-continue').disabled = recoveryRequestInFlight;
+      document.getElementById('recovery-continue').disabled = recoveryRequestInFlight || recoveryPortalPending;
+      document.getElementById('recovery-sign-in').disabled = recoveryRequestInFlight || recoveryPortalPending;
       document.getElementById('recovery-message').textContent = active
         ? 'restoring your journal...'
+        : recoveryPortalPending ? RESTORE_WAITING_APPROVAL
         : recoveryRequestInFlight ? 'starting restore...'
         : ready ? "the restore hasn't finished. enter your recovery key to continue."
         : state.recovery === 'unavailable'
           ? "the restore record can't be read. your journal isn't ready to use."
           : 'checking restore status...';
       const source = state.source;
+      document.getElementById('recovery-sign-in').hidden = !ready || source.kind !== 'hosted';
       document.getElementById('recovery-source').textContent = source && source.kind === 'byo' ? source.repository : '';
       document.getElementById('recovery-credentials').hidden = !source || source.kind !== 'byo';
       const b2 = source && source.backend === 'b2';
@@ -463,6 +468,7 @@
             runInitialStateRead();
           }
         });
+        document.getElementById('recovery-sign-in').addEventListener('click', signInToRestore);
         document.getElementById('recovery-back').addEventListener('click', abandonRestore);
         document.getElementById('recovery-stop').addEventListener('click', async () => {
           const button = document.getElementById('recovery-stop');
@@ -1339,6 +1345,13 @@
         if (!operation) throw {};
         if (operation.phase === 'choose_backup') {
           const payload = await restorePost('hosted/backups');
+          if (recoveryShown) {
+            const chosen = payload.backups.find(backup => backup.id === recoveryState.snapshot_id && backup.subtree === recoveryState.subtree);
+            if (!chosen) throw {reason_code:'restore_source_mismatch'};
+            await restorePost('hosted/choose', {snapshot_id:chosen.id});
+            window.location.reload();
+            return;
+          }
           showBackupChoice(payload.backups);
           return;
         }
@@ -1349,18 +1362,24 @@
 
     async function signInToRestore(event) {
       event.preventDefault();
-      const key = restoreEl('restore-hosted-key').value.trim();
-      if (!key) { setRestoreMessage('', RESTORE_REASONS.missing_required_field); return; }
+      const key = restoreEl(recoveryShown ? 'recovery-key' : 'restore-hosted-key').value.trim();
+      if (!key) { restoreFailed(RESTORE_REASONS.missing_required_field); return; }
       // Reserved here: the window has to open from this click.
       const reservation = window.solstoneOutside.reserveBlank();
       if (!reservation || reservation.kind === 'blocked') {
-        setRestoreMessage('', RESTORE_REASONS.popup_preflight_failed);
+        restoreFailed(RESTORE_REASONS.popup_preflight_failed);
         return;
       }
-      const button = restoreEl('restore-sign-in');
+      const button = restoreEl(recoveryShown ? 'recovery-sign-in' : 'restore-sign-in');
       button.disabled = true;
       restoreTouched = true;
-      setRestoreMessage(RESTORE_WAITING_APPROVAL, '');
+      if (recoveryShown) {
+        recoveryPortalPending = true;
+        recoveryError('');
+        showRecovery(recoveryState);
+      } else {
+        setRestoreMessage(RESTORE_WAITING_APPROVAL, '');
+      }
       try {
         const prepared = await restorePost('hosted/prepare');
         restoreCapability = prepared.capability;
@@ -1373,7 +1392,9 @@
       } catch (error) {
         restoreFailed(restoreReason(error.reason_code));
       } finally {
+        recoveryPortalPending = false;
         button.disabled = false;
+        if (recoveryShown) showRecovery(recoveryState);
       }
     }
 

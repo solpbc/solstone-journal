@@ -218,6 +218,7 @@ fn body_read_error(error: &std::io::Error) -> HttpError {
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct HostedCredentials {
+    pub supports_recovery_verifier: bool,
     pub access_key_id: String,
     pub secret_access_key: String,
     pub session_token: String,
@@ -279,6 +280,7 @@ pub(crate) fn hosted_credentials_request(
             ),
             ("Content-Type".into(), "application/json".into()),
             ("User-Agent".into(), format!("solstone-backup/{version}")),
+            ("X-Solstone-Backup-Proof".into(), "1".into()),
             ("Connection".into(), "close".into()),
         ],
         body: serde_json::to_vec(&json!({"scope":scope})).expect("serializable"),
@@ -325,6 +327,7 @@ pub(crate) fn decode_hosted_credentials(
             })
     };
     Ok(HostedCredentials {
+        supports_recovery_verifier: payload.get("recovery_verifier_protocol") == Some(&json!(1)),
         access_key_id: field("access_key_id")?,
         secret_access_key: field("secret_access_key")?,
         session_token: field("session_token")?,
@@ -588,6 +591,7 @@ mod tests {
     }
     fn credentials() -> HostedCredentials {
         HostedCredentials {
+            supports_recovery_verifier: false,
             access_key_id: "ACCESS".into(),
             secret_access_key: "SECRET".into(),
             session_token: "SESSION".into(),
@@ -641,6 +645,7 @@ mod tests {
     #[test]
     fn debug_redacts_credentials() {
         let credentials = HostedCredentials {
+            supports_recovery_verifier: false,
             access_key_id: "ACCESS".into(),
             secret_access_key: "SECRET".into(),
             session_token: "TOKEN".into(),

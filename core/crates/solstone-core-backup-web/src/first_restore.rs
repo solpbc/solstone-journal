@@ -22,7 +22,7 @@ pub trait PausedRestore: Send {
 
 #[derive(Clone)]
 pub(crate) enum RestoreHost {
-    Desktop,
+    Desktop(Option<Arc<dyn EmbeddedRestoreLifecycle>>),
     Embedded(Option<Arc<dyn EmbeddedRestoreLifecycle>>),
 }
 
@@ -34,13 +34,15 @@ pub(crate) fn run(
     identity: MobileRestoreIdentity,
 ) -> Terminal {
     match &deps.restore_host {
-        RestoreHost::Desktop => crate::map_restore(solstone_core_backup_runtime::restore_journal(
-            &deps.journal_root,
-            services,
-            deps.restore_recorder.as_ref(),
-            destination,
-            key,
-        )),
+        RestoreHost::Desktop(_) => {
+            crate::map_restore(solstone_core_backup_runtime::restore_journal(
+                &deps.journal_root,
+                services,
+                deps.restore_recorder.as_ref(),
+                destination,
+                key,
+            ))
+        }
         RestoreHost::Embedded(None) => Terminal::error("destination_admission_failed"),
         RestoreHost::Embedded(Some(host)) => {
             let root = match deps.retained_root() {
@@ -93,6 +95,85 @@ pub(crate) fn run(
             crate::map_restore(outcome)
         }
     }
+}
+
+pub(crate) fn run_provisional(
+    deps: &BackupWebDeps,
+    services: &BackupServices<'_>,
+    root: Arc<JournalRoot>,
+    destination: Destination,
+    key: &str,
+    grant: &solstone_core_backup::HostedBinding,
+) -> Terminal {
+    use solstone_core_backup_runtime::restore::{
+        MobileSelection, list_journal_backups_with_access, restore_hosted_with_confirmation,
+    };
+    let host = match &deps.restore_host {
+        RestoreHost::Desktop(Some(host)) | RestoreHost::Embedded(Some(host)) => host,
+        _ => return Terminal::error("destination_admission_failed"),
+    };
+    let catalog = match list_journal_backups_with_access(services, &destination, key, true) {
+        Ok(items) => items,
+        Err(reason) => return Terminal::error(reason),
+    };
+    let Some(latest) = catalog.first() else {
+        return Terminal::error("journal_snapshot_not_found");
+    };
+    let latest_time = match latest.time.parse::<jiff::Timestamp>() {
+        Ok(time) => time,
+        Err(_) => return Terminal::error("snapshot_catalog_invalid"),
+    };
+    if catalog
+        .get(1)
+        .is_some_and(|item| item.time.parse::<jiff::Timestamp>().ok() == Some(latest_time))
+    {
+        return Terminal::error("snapshot_selection_ambiguous");
+    }
+    let selection = MobileSelection {
+        snapshot_id: latest.id.clone(),
+        subtree: latest.subtree.clone(),
+    };
+    let recorded_selection = selection.clone();
+    let mut paused = None;
+    let mut drain = || {
+        if paused.is_some() {
+            return Err("destination_admission_failed".to_owned());
+        }
+        crate::hosted_transfer::remember(&root, grant, &recorded_selection)?;
+        paused = Some(host.drain(&root)?);
+        Ok(())
+    };
+    let outcome = restore_hosted_with_confirmation(
+        root.clone(),
+        services,
+        deps.restore_recorder.as_ref(),
+        destination,
+        key,
+        MobileRestoreIdentity::Hosted {
+            account_id: grant.account_id.clone(),
+            instance_id: grant.instance_id.clone(),
+            bucket: grant.bucket.clone(),
+            prefix: grant.prefix.clone(),
+        },
+        Some(selection),
+        &mut drain,
+        &|_| crate::hosted_transfer::confirm(deps, &root, grant, services, key),
+    );
+    if matches!(outcome.status.as_str(), "ok" | "degraded") {
+        let cancelled = || {
+            services
+                .runner
+                .cancellation()
+                .is_some_and(|stop| stop.is_cancelled())
+        };
+        if cancelled() || paused.is_none_or(|attempt| attempt.resume(&cancelled).is_err()) {
+            return Terminal::error("destination_admission_failed");
+        }
+        if let Err(reason) = crate::hosted_transfer::forget(&root) {
+            return Terminal::error(reason);
+        }
+    }
+    crate::map_restore(outcome)
 }
 
 /// Complete hosted mode publication without reopening the restored target.

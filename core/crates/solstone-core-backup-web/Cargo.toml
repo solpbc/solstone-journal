@@ -14,6 +14,7 @@ links = "solstone_convey_assets_backup_web"
 unsafe_code = "deny"
 
 [dependencies]
+sha2.workspace = true
 solstone-core-removals.workspace = true
 axum = { workspace = true, features = ["tokio"] }
 getrandom.workspace = true
@@ -43,7 +44,6 @@ nix = { workspace = true, features = ["fs"] }
 solstone-core-system = { workspace = true, features = ["test-hooks"] }
 
 [dev-dependencies]
-sha2.workspace = true
 tempfile = "3.24.0"
 tokio = { workspace = true, features = ["macros", "rt", "sync"] }
 tower.workspace = true
