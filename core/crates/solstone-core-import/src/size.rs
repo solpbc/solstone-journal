@@ -58,7 +58,7 @@ impl ImportSize {
             let recordings_str = recordings_len.to_string();
             let recordings = solstone_core_cli_copy::render_for(
                 locale,
-                "journal.cli.importer.count.recording",
+                "journal.cli.importer.count.segment",
                 &[
                     (
                         "quantity",

@@ -95,7 +95,7 @@ const MODE_CASES: &[ModeCase] = &[
                 Expected {
                     exit: 0,
                     stream: Stream::Stdout,
-                    identifies: "1 recording across 1 day\n",
+                    identifies: "1 segment across 1 day\n",
                 },
             ),
             (
@@ -143,7 +143,7 @@ const MODE_CASES: &[ModeCase] = &[
                 Expected {
                     exit: 0,
                     stream: Stream::Stdout,
-                    identifies: "2 recordings across 2 days\n",
+                    identifies: "2 segments across 2 days\n",
                 },
             ),
             (
@@ -187,7 +187,7 @@ const MODE_CASES: &[ModeCase] = &[
                 Expected {
                     exit: 0,
                     stream: Stream::Stdout,
-                    identifies: "1 recording across 1 day\n",
+                    identifies: "1 segment across 1 day\n",
                 },
             ),
             (
@@ -198,7 +198,7 @@ const MODE_CASES: &[ModeCase] = &[
                 Expected {
                     exit: 0,
                     stream: Stream::Stdout,
-                    identifies: "1 recording across 1 day\n",
+                    identifies: "1 segment across 1 day\n",
                 },
             ),
             (
@@ -209,7 +209,7 @@ const MODE_CASES: &[ModeCase] = &[
                 Expected {
                     exit: 0,
                     stream: Stream::Stdout,
-                    identifies: "1 recording across 1 day\n",
+                    identifies: "1 segment across 1 day\n",
                 },
             ),
         ],

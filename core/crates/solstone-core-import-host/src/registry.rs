@@ -2903,7 +2903,7 @@ mod tests {
         dispatch.dry_run = true;
         let run = run(dispatch, journal.path());
         assert_eq!(run.exit_code, 0, "{}", run.stderr);
-        assert!(run.stdout.contains("recording"));
+        assert!(run.stdout.contains("segment"));
 
         // Confirm no attempt was admitted
         let meta =
@@ -4490,7 +4490,7 @@ mod tests {
         assert_eq!(run.exit_code, 0, "{}", run.stderr);
         assert!(id.is_none());
         assert!(
-            run.stdout.contains("3 recordings across 2 days"),
+            run.stdout.contains("3 segments across 2 days"),
             "{}",
             run.stdout
         );
@@ -5969,7 +5969,7 @@ mod tests {
         let (run_dry, id_dry) = run_bound(dispatch_dry, journal.path());
         assert_eq!(run_dry.exit_code, 0);
         assert!(id_dry.is_none());
-        assert!(run_dry.stdout.contains("1 recording across 1 day"));
+        assert!(run_dry.stdout.contains("1 segment across 1 day"));
         assert!(!journal.path().join("chronicle").exists());
         assert!(!journal.path().join("imports").exists());
 

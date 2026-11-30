@@ -378,7 +378,7 @@ fn importer_modes(inputs: &Inputs) -> [(&'static str, Vec<Case>); 8] {
                     ],
                     exit: 0,
                     stream: Stream::Stdout,
-                    contains: "1 recording across 1 day\n",
+                    contains: "1 segment across 1 day\n",
                 },
                 Case {
                     args: vec![path(&inputs.audio), "20260311_120000".to_owned()],
@@ -418,7 +418,7 @@ fn importer_modes(inputs: &Inputs) -> [(&'static str, Vec<Case>); 8] {
                     &inputs.ics,
                     0,
                     Stream::Stdout,
-                    "2 recordings across 2 days\n",
+                    "2 segments across 2 days\n",
                 ),
                 (
                     "document",
@@ -446,21 +446,21 @@ fn importer_modes(inputs: &Inputs) -> [(&'static str, Vec<Case>); 8] {
                     &inputs.chatgpt,
                     0,
                     Stream::Stdout,
-                    "1 recording across 1 day\n",
+                    "1 segment across 1 day\n",
                 ),
                 (
                     "claude",
                     &inputs.claude,
                     0,
                     Stream::Stdout,
-                    "1 recording across 1 day\n",
+                    "1 segment across 1 day\n",
                 ),
                 (
                     "gemini",
                     &inputs.gemini,
                     0,
                     Stream::Stdout,
-                    "1 recording across 1 day\n",
+                    "1 segment across 1 day\n",
                 ),
             ]
             .into_iter()

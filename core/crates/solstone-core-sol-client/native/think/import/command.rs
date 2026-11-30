@@ -918,7 +918,7 @@ mod tests {
                     announced = true;
                     assert_eq!(
                         text,
-                        "0 recordings across 0 days\n3 other archive files\n2 skipped\n"
+                        "0 segments across 0 days\n3 other archive files\n2 skipped\n"
                     );
                     Err(std::io::Error::other("closed output"))
                 },

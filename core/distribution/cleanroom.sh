@@ -606,7 +606,7 @@ pdf_rung() {
 	# (83214f167). For a document the size comes from the PDF worker's extract,
 	# so one recording proves the installed importer spawned the worker and read
 	# the fixture; a failed extract is a skip or an error, never a recording.
-	grep -Fx '1 recording across 1 day' "$journal/preview.out" >/dev/null \
+	grep -Fx '1 segment across 1 day' "$journal/preview.out" >/dev/null \
 		&& ! grep -F 'skipped' "$journal/preview.out" >/dev/null \
 		|| {
 			cat "$journal/preview.out" "$journal/preview.err" >&2 || true
