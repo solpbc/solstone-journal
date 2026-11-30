@@ -27,7 +27,7 @@ use crate::segment_links::{LinkSubject, LiveTranscriptPages, issue_segment_links
 
 /// Maximum inclusive days one range request may span (one full leap year).
 pub(crate) const MAX_RANGE_DAYS: usize = 366;
-/// Maximum day rows returned in one range page.
+/// Maximum day rows returned in one non-compact range page.
 pub(crate) const MAX_SPAN_PAGE_DAYS: usize = 100;
 /// Soft serialized byte ceiling per range page, keeping results comfortably
 /// inside hosted agent tool-result limits even when `include` is set.
@@ -294,7 +294,11 @@ pub(crate) fn read_week(
             snapshot,
             &request.include,
             RangePage {
-                max_days: MAX_SPAN_PAGE_DAYS,
+                max_days: if request.compact {
+                    MAX_RANGE_DAYS
+                } else {
+                    MAX_SPAN_PAGE_DAYS
+                },
                 max_bytes: MAX_SPAN_PAGE_BYTES,
                 compact: request.compact,
             },
@@ -5266,6 +5270,457 @@ mod tests {
         assert_eq!(
             no_body_compact["body_note"],
             json!(crate::body_source::BODY_NOT_GRANTED)
+        );
+    }
+
+    #[test]
+    fn compact_body_series_returns_full_365_day_year_in_one_page_while_full_mode_still_caps_at_100()
+    {
+        let root = journal("solstone-week-compact-year-");
+        let p = root.path();
+        write_raw(
+            p,
+            "config/journal.json",
+            &json!({"identity": {"timezone": "UTC"}}).to_string(),
+        );
+        write_raw(
+            p,
+            "facets/work/facet.json",
+            &json!({"id": "123e4567-e89b-42d3-a456-426614174000", "title": "Work", "description": "work"}).to_string(),
+        );
+        write_raw(
+            p,
+            "streams/import.apple_health.json",
+            &json!({
+                "name": "import.apple_health", "kind": "import", "host": null, "platform": null,
+                "created_at": 1, "last_day": null, "last_segment": null, "seq": 1
+            })
+            .to_string(),
+        );
+
+        let write_body = |day: &str, rows: &[Value]| {
+            let text = rows
+                .iter()
+                .map(Value::to_string)
+                .collect::<Vec<_>>()
+                .join("\n");
+            write_raw(
+                p,
+                &format!("chronicle/{day}/import.apple_health/060000_300/body.jsonl"),
+                &format!("{text}\n"),
+            );
+        };
+
+        // Steps across all 365 days of 2025 (~77 KiB compact, within MAX_SPAN_PAGE_BYTES = 96 KiB).
+        let mut cur = jiff::civil::date(2025, 1, 1);
+        let end = jiff::civil::date(2025, 12, 31);
+        let mut expected_days = Vec::with_capacity(365);
+        let mut idx = 0_u64;
+        while cur <= end {
+            let day = solstone_core_time::day_key(cur);
+            let iso = cur.to_string();
+            expected_days.push(day.clone());
+            let rows = vec![json!({
+                "v": 1,
+                "id": format!("steps-{day}"),
+                "kind": "count",
+                "source": "apple_health",
+                "type": "HKQuantityTypeIdentifierStepCount",
+                "label": "step count",
+                "value": (5000 + idx * 10).to_string(),
+                "unit": "count",
+                "start": format!("{iso}T09:00:00Z"),
+                "end": format!("{iso}T10:00:00Z")
+            })];
+            write_body(&day, &rows);
+            idx += 1;
+            let Ok(next) = cur.tomorrow() else {
+                break;
+            };
+            cur = next;
+        }
+        assert_eq!(expected_days.len(), 365);
+
+        grant(
+            p,
+            &["transcripts", "facets", "body"],
+            ReadScope::WholeJournal,
+        );
+
+        let compact = probe(
+            p,
+            json!({"day_from": "20250101", "day_to": "20251231", "include": ["body"], "compact": true}),
+        )
+        .unwrap();
+        let compact_rows = compact["days"].as_array().unwrap();
+        let compact_days: Vec<&str> = compact_rows
+            .iter()
+            .map(|r| r["day"].as_str().unwrap())
+            .collect();
+        assert_eq!(compact_days, expected_days);
+        assert!(
+            compact["next_cursor"].is_null(),
+            "365-day compact body series within MAX_SPAN_PAGE_BYTES fits in one call"
+        );
+        assert!(
+            serde_json::to_string(&compact).unwrap().len() <= super::MAX_SPAN_PAGE_BYTES + 1024
+        );
+        for row in compact_rows {
+            let mut keys: Vec<&str> = row
+                .as_object()
+                .unwrap()
+                .keys()
+                .map(String::as_str)
+                .collect();
+            keys.sort_unstable();
+            assert_eq!(keys, vec!["body", "day", "link"]);
+        }
+        let totals = compact["body_totals"].as_array().unwrap();
+        assert_eq!(totals.len(), 1);
+        assert_eq!(totals[0]["steps"]["days"], json!(365));
+
+        // Full (non-compact) get_week remains capped at MAX_SPAN_PAGE_DAYS = 100.
+        let full_bare = probe(p, json!({"day_from": "20250101", "day_to": "20251231"})).unwrap();
+        assert_eq!(
+            full_bare["days"].as_array().unwrap().len(),
+            super::MAX_SPAN_PAGE_DAYS
+        );
+        assert!(full_bare["next_cursor"].is_string());
+
+        let full_body = probe(
+            p,
+            json!({"day_from": "20250101", "day_to": "20251231", "include": ["body"]}),
+        )
+        .unwrap();
+        assert!(full_body["days"].as_array().unwrap().len() <= super::MAX_SPAN_PAGE_DAYS);
+        assert!(full_body["next_cursor"].is_string());
+
+        // Without body permission, a 365-day compact read ends in one call with no cursor.
+        grant(p, &["transcripts", "facets"], ReadScope::WholeJournal);
+        let denied = probe(
+            p,
+            json!({"day_from": "20250101", "day_to": "20251231", "include": ["body"], "compact": true}),
+        )
+        .unwrap();
+        assert_eq!(denied["days"], json!([]));
+        assert!(denied["next_cursor"].is_null());
+        assert!(denied.get("body_totals").is_none());
+        assert_eq!(
+            denied["body_note"],
+            json!(crate::body_source::BODY_NOT_GRANTED)
+        );
+
+        // A sparse full-year compact read (data only late in the year) returns all held
+        // days on page 1 instead of paging through empty 100-day windows.
+        let sparse_root = journal("solstone-week-compact-sparse-");
+        let sp = sparse_root.path();
+        write_raw(
+            sp,
+            "config/journal.json",
+            &json!({"identity": {"timezone": "UTC"}}).to_string(),
+        );
+        write_raw(
+            sp,
+            "facets/work/facet.json",
+            &json!({"id": "123e4567-e89b-42d3-a456-426614174000", "title": "Work", "description": "work"}).to_string(),
+        );
+        write_raw(
+            sp,
+            "streams/import.apple_health.json",
+            &json!({
+                "name": "import.apple_health", "kind": "import", "host": null, "platform": null,
+                "created_at": 1, "last_day": null, "last_segment": null, "seq": 1
+            })
+            .to_string(),
+        );
+        for day in ["20251115", "20251220"] {
+            let iso = format!("{}-{}-{}", &day[..4], &day[4..6], &day[6..]);
+            write_raw(
+                sp,
+                &format!("chronicle/{day}/import.apple_health/060000_300/body.jsonl"),
+                &(json!({
+                    "v": 1,
+                    "id": format!("sparse-steps-{day}"),
+                    "kind": "count",
+                    "source": "apple_health",
+                    "type": "HKQuantityTypeIdentifierStepCount",
+                    "label": "step count",
+                    "value": "7500",
+                    "unit": "count",
+                    "start": format!("{iso}T09:00:00Z"),
+                    "end": format!("{iso}T10:00:00Z")
+                })
+                .to_string()
+                    + "\n"),
+            );
+        }
+        grant(
+            sp,
+            &["transcripts", "facets", "body"],
+            ReadScope::WholeJournal,
+        );
+        let sparse = probe(
+            sp,
+            json!({"day_from": "20250101", "day_to": "20251231", "include": ["body"], "compact": true}),
+        )
+        .unwrap();
+        let sparse_days: Vec<&str> = sparse["days"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["day"].as_str().unwrap())
+            .collect();
+        assert_eq!(sparse_days, vec!["20251115", "20251220"]);
+        assert!(sparse["next_cursor"].is_null());
+    }
+
+    #[test]
+    fn compact_body_series_paginates_at_max_span_page_bytes_for_dense_multi_source_histories() {
+        let root = journal("solstone-week-compact-dense-");
+        let p = root.path();
+        write_raw(
+            p,
+            "config/journal.json",
+            &json!({"identity": {"timezone": "UTC"}}).to_string(),
+        );
+        write_raw(
+            p,
+            "facets/work/facet.json",
+            &json!({"id": "123e4567-e89b-42d3-a456-426614174000", "title": "Work", "description": "work"}).to_string(),
+        );
+        for (stream, kind) in [
+            ("import.apple_health", "import"),
+            ("import.oura", "import:oura"),
+            ("import.garmin", "import:garmin"),
+        ] {
+            write_raw(
+                p,
+                &format!("streams/{stream}.json"),
+                &json!({
+                    "name": stream, "kind": kind, "host": null, "platform": null,
+                    "created_at": 1, "last_day": null, "last_segment": null, "seq": 1
+                })
+                .to_string(),
+            );
+        }
+
+        let write_stream_body = |day: &str, stream: &str, rows: &[Value]| {
+            let text = rows
+                .iter()
+                .map(Value::to_string)
+                .collect::<Vec<_>>()
+                .join("\n");
+            write_raw(
+                p,
+                &format!("chronicle/{day}/{stream}/060000_300/body.jsonl"),
+                &format!("{text}\n"),
+            );
+        };
+
+        // 120 dense days (2025-01-01..=2025-04-30) across all three body streams
+        // so the compact payload comfortably exceeds MAX_SPAN_PAGE_BYTES (96 KiB).
+        let start = jiff::civil::date(2025, 1, 1);
+        let end = jiff::civil::date(2025, 4, 30);
+
+        let write_night_for = |evening: jiff::civil::Date, morning: jiff::civil::Date| {
+            let ev_day = solstone_core_time::day_key(evening);
+            let ev_iso = evening.to_string();
+            let mo_day = solstone_core_time::day_key(morning);
+            let mo_iso = morning.to_string();
+            let ah_sleep_id = format!("ah-sleep-{mo_day}");
+            let ah = vec![
+                json!({"v":1,"id":ah_sleep_id,"kind":"experience","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKCategoryTypeIdentifierSleepAnalysis","experience":"sleep","label":"sleep","start":format!("{ev_iso}T23:00:00Z"),"end":format!("{mo_iso}T07:00:00Z")}),
+                json!({"v":1,"id":format!("{ah_sleep_id}-d"),"kind":"stage","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKCategoryValueSleepAnalysisAsleepDeep","of":ah_sleep_id,"label":"asleep deep","start":format!("{ev_iso}T23:00:00Z"),"end":format!("{mo_iso}T00:30:00Z")}),
+                json!({"v":1,"id":format!("{ah_sleep_id}-c"),"kind":"stage","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKCategoryValueSleepAnalysisAsleepCore","of":ah_sleep_id,"label":"asleep core","start":format!("{mo_iso}T00:30:00Z"),"end":format!("{mo_iso}T04:30:00Z")}),
+                json!({"v":1,"id":format!("{ah_sleep_id}-r"),"kind":"stage","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKCategoryValueSleepAnalysisAsleepREM","of":ah_sleep_id,"label":"asleep rem","start":format!("{mo_iso}T04:30:00Z"),"end":format!("{mo_iso}T06:30:00Z")}),
+                json!({"v":1,"id":format!("{ah_sleep_id}-a"),"kind":"stage","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKCategoryValueSleepAnalysisAwake","of":ah_sleep_id,"label":"awake","start":format!("{mo_iso}T06:30:00Z"),"end":format!("{mo_iso}T07:00:00Z")}),
+            ];
+            let oura = vec![json!({
+                "v": 1,
+                "id": format!("oura-sleep-{mo_day}"),
+                "kind": "experience",
+                "source": "oura",
+                "by": "Oura Ring Gen 4",
+                "type": "sleep",
+                "experience": "sleep",
+                "label": "sleep",
+                "start": format!("{ev_iso}T23:05:00Z"),
+                "end": format!("{mo_iso}T06:55:00Z"),
+                "fields": {
+                    "total_sleep_duration": 26400,
+                    "deep_sleep_duration": 5400,
+                    "light_sleep_duration": 14400,
+                    "rem_sleep_duration": 6600,
+                    "awake_time": 1200
+                }
+            })];
+            let garmin = vec![json!({
+                "v": 1,
+                "id": format!("garmin-sleep-{mo_day}"),
+                "kind": "experience",
+                "source": "garmin",
+                "by": "Garmin Forerunner 970",
+                "type": "sleep",
+                "experience": "sleep",
+                "label": "sleep",
+                "start": format!("{ev_iso}T23:10:00Z"),
+                "end": format!("{mo_iso}T06:50:00Z"),
+                "fields": {
+                    "sleepTimeSeconds": 26100,
+                    "deepSleepSeconds": 5100,
+                    "lightSleepSeconds": 14400,
+                    "remSleepSeconds": 6600,
+                    "awakeSleepSeconds": 900
+                }
+            })];
+            (ev_day, ah, oura, garmin)
+        };
+
+        let (prev_day, prev_ah, prev_oura, prev_garmin) =
+            write_night_for(start.yesterday().unwrap(), start);
+        write_stream_body(&prev_day, "import.apple_health", &prev_ah);
+        write_stream_body(&prev_day, "import.oura", &prev_oura);
+        write_stream_body(&prev_day, "import.garmin", &prev_garmin);
+
+        let mut expected_days = Vec::with_capacity(120);
+        let mut cur = start;
+        let mut idx = 0_u64;
+        while cur <= end {
+            let day = solstone_core_time::day_key(cur);
+            let iso = cur.to_string();
+            expected_days.push(day.clone());
+
+            let mut ah = vec![
+                json!({"v":1,"id":format!("ah-steps-{day}"),"kind":"count","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKQuantityTypeIdentifierStepCount","label":"step count","value":(9000 + idx).to_string(),"unit":"count","start":format!("{iso}T09:00:00Z"),"end":format!("{iso}T10:00:00Z")}),
+                json!({"v":1,"id":format!("ah-dist-{day}"),"kind":"count","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKQuantityTypeIdentifierDistanceWalkingRunning","label":"distance walking running","value":"7.4","unit":"km","start":format!("{iso}T09:00:00Z"),"end":format!("{iso}T10:00:00Z")}),
+                json!({"v":1,"id":format!("ah-kcal-{day}"),"kind":"count","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKQuantityTypeIdentifierActiveEnergyBurned","label":"active energy burned","value":"520","unit":"kcal","start":format!("{iso}T09:00:00Z"),"end":format!("{iso}T10:00:00Z")}),
+                json!({"v":1,"id":format!("ah-rhr-{day}"),"kind":"reading","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKQuantityTypeIdentifierRestingHeartRate","label":"resting heart rate","value":"58","unit":"count/min","at":format!("{iso}T07:05:00Z")}),
+                json!({"v":1,"id":format!("ah-hrv-{day}"),"kind":"reading","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKQuantityTypeIdentifierHeartRateVariabilitySDNN","label":"heart rate variability sdnn","value":"54","unit":"ms","at":format!("{iso}T07:10:00Z")}),
+                json!({"v":1,"id":format!("ah-hr1-{day}"),"kind":"reading","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKQuantityTypeIdentifierHeartRate","label":"heart rate","value":"52","unit":"count/min","at":format!("{iso}T06:30:00Z")}),
+                json!({"v":1,"id":format!("ah-hr2-{day}"),"kind":"reading","source":"apple_health","by":"Apple Watch Ultra 2","type":"HKQuantityTypeIdentifierHeartRate","label":"heart rate","value":"148","unit":"count/min","at":format!("{iso}T17:30:00Z")}),
+            ];
+            let mut oura = vec![
+                json!({"v":1,"id":format!("oura-act-{day}"),"kind":"dated","source":"oura","by":"Oura Ring Gen 4","type":"daily_activity","label":"daily activity","date":iso,"fields":{"steps":9100 + idx,"active_calories":505}}),
+                json!({"v":1,"id":format!("oura-rhr-{day}"),"kind":"reading","source":"oura","by":"Oura Ring Gen 4","type":"resting_heart_rate","label":"resting heart rate","value":"57","unit":"count/min","at":format!("{iso}T07:00:00Z")}),
+                json!({"v":1,"id":format!("oura-hrv-{day}"),"kind":"reading","source":"oura","by":"Oura Ring Gen 4","type":"hrv","label":"heart rate variability sdnn","value":"56","unit":"ms","at":format!("{iso}T07:02:00Z")}),
+                json!({"v":1,"id":format!("oura-hr1-{day}"),"kind":"reading","source":"oura","by":"Oura Ring Gen 4","type":"heart_rate","label":"heart rate","value":"51","unit":"count/min","at":format!("{iso}T06:15:00Z")}),
+                json!({"v":1,"id":format!("oura-hr2-{day}"),"kind":"reading","source":"oura","by":"Oura Ring Gen 4","type":"heart_rate","label":"heart rate","value":"144","unit":"count/min","at":format!("{iso}T17:25:00Z")}),
+            ];
+            let mut garmin = vec![
+                json!({"v":1,"id":format!("garmin-act-{day}"),"kind":"dated","source":"garmin","by":"Garmin Forerunner 970","type":"daily_activity","label":"daily activity","date":iso,"fields":{"steps":9050 + idx,"activeKilocalories":515}}),
+                json!({"v":1,"id":format!("garmin-rhr-{day}"),"kind":"reading","source":"garmin","by":"Garmin Forerunner 970","type":"resting_heart_rate","label":"resting heart rate","value":"59","unit":"count/min","at":format!("{iso}T07:03:00Z")}),
+                json!({"v":1,"id":format!("garmin-hrv-{day}"),"kind":"reading","source":"garmin","by":"Garmin Forerunner 970","type":"hrv","label":"heart rate variability sdnn","value":"52","unit":"ms","at":format!("{iso}T07:06:00Z")}),
+                json!({"v":1,"id":format!("garmin-hr1-{day}"),"kind":"reading","source":"garmin","by":"Garmin Forerunner 970","type":"heart_rate","label":"heart rate","value":"53","unit":"count/min","at":format!("{iso}T06:20:00Z")}),
+                json!({"v":1,"id":format!("garmin-hr2-{day}"),"kind":"reading","source":"garmin","by":"Garmin Forerunner 970","type":"heart_rate","label":"heart rate","value":"150","unit":"count/min","at":format!("{iso}T17:35:00Z")}),
+            ];
+            if cur < end {
+                let (_, mut next_ah, mut next_oura, mut next_garmin) =
+                    write_night_for(cur, cur.tomorrow().unwrap());
+                ah.append(&mut next_ah);
+                oura.append(&mut next_oura);
+                garmin.append(&mut next_garmin);
+            }
+            write_stream_body(&day, "import.apple_health", &ah);
+            write_stream_body(&day, "import.oura", &oura);
+            write_stream_body(&day, "import.garmin", &garmin);
+
+            idx += 1;
+            let Ok(next) = cur.tomorrow() else {
+                break;
+            };
+            cur = next;
+        }
+        assert_eq!(expected_days.len(), 120);
+
+        grant(
+            p,
+            &["transcripts", "facets", "body"],
+            ReadScope::WholeJournal,
+        );
+
+        let mut seen_days = Vec::new();
+        let mut cursor: Option<String> = None;
+        let mut first_cursor: Option<String> = None;
+        let mut pages = 0_usize;
+        loop {
+            let mut args = json!({
+                "day_from": "20250101",
+                "day_to": "20250430",
+                "include": ["body"],
+                "compact": true,
+            });
+            if let Some(ref tok) = cursor {
+                args["cursor"] = json!(tok);
+            }
+            let page = probe(p, args).unwrap();
+            pages += 1;
+            let serialized_bytes = serde_json::to_string(&page).unwrap().len();
+            assert!(
+                serialized_bytes <= super::MAX_SPAN_PAGE_BYTES + 1024,
+                "page {pages} exceeded soft MAX_SPAN_PAGE_BYTES ceiling: {serialized_bytes}"
+            );
+            if pages == 1 {
+                let totals = page["body_totals"]
+                    .as_array()
+                    .expect("page 1 carries body_totals");
+                assert_eq!(totals.len(), 3);
+                for total in totals {
+                    assert_eq!(total["steps"]["days"], json!(120));
+                    assert_eq!(total["sleep"]["nights"], json!(120));
+                }
+            } else {
+                assert!(
+                    page.get("body_totals").is_none(),
+                    "continuation page {pages} omits body_totals"
+                );
+            }
+            let rows = page["days"].as_array().unwrap();
+            assert!(!rows.is_empty(), "every page makes forward progress");
+            for row in rows {
+                seen_days.push(row["day"].as_str().unwrap().to_owned());
+                // Every day keeps all three sources' movement, readings and look-back nights,
+                // including the first day of every continuation page.
+                assert_eq!(
+                    row["body"]["movement"].as_array().unwrap().len(),
+                    3,
+                    "{row}"
+                );
+                assert_eq!(
+                    row["body"]["readings"].as_array().unwrap().len(),
+                    3,
+                    "{row}"
+                );
+                assert_eq!(row["body"]["nights"].as_array().unwrap().len(), 3, "{row}");
+            }
+            match page["next_cursor"].as_str() {
+                Some(tok) => {
+                    if first_cursor.is_none() {
+                        first_cursor = Some(tok.to_owned());
+                    }
+                    cursor = Some(tok.to_owned());
+                }
+                None => break,
+            }
+        }
+        assert!(
+            pages >= 2,
+            "dense 3-source 120-day compact history must overflow MAX_SPAN_PAGE_BYTES across multiple pages"
+        );
+        assert_eq!(seen_days, expected_days);
+
+        // Cursor minted in compact mode is refused in non-compact mode.
+        let tok = first_cursor.expect("page 1 minted a continuation cursor");
+        assert_eq!(
+            probe(
+                p,
+                json!({
+                    "day_from": "20250101",
+                    "day_to": "20250430",
+                    "include": ["body"],
+                    "cursor": tok,
+                })
+            ),
+            Err(McpProbeError::Unavailable)
         );
     }
 }
