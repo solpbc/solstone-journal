@@ -1,0 +1,16 @@
+{
+  "description": "Compact schedule chip on the local lane card when off-hours has no active rule.",
+  "context": "Journal window, thinking view local lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f54b2a0ed0e87ac713ed46d67fe4d261db5c7b5b97fb4ab3feb68ab3578a9165",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

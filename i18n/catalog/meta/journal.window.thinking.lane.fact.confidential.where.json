@@ -1,0 +1,16 @@
+{
+  "description": "Execution location fact on the confidential processing lane card.",
+  "context": "Journal window, thinking view lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8f6b68af3290f51035e8841936c7b6282f32ce18cd497d69b90a0820c21193b9",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

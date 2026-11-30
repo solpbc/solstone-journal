@@ -1,0 +1,16 @@
+{
+  "description": "Radio option description for immediate processing.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d31cc3c0c8f9b2630f56ff56f2c00979b72a893bc5ca11da7c71cfafc74f808a",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

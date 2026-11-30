@@ -1,0 +1,16 @@
+{
+  "description": "First-run setup hardware fit note when speech transcription runs on CPU alongside local thinking.",
+  "context": "Journal window, first-run setup thinking step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3934dc4260266c472dfeaffe5857503ffcd5506b0b52a4a8c53f37f03734145e",
+  "max_length": 462,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

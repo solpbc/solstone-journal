@@ -1026,14 +1026,13 @@ impl LocalAnalysisPause {
         let state = self.queue.inner.state.lock().expect("queue state");
         !state.shutdown
             && state.queue_hold.is_none()
-            && !state
-                .running
-                .values()
-                .any(|slot| is_local_analysis_command(&slot.command))
-            && !state
-                .held
-                .values()
-                .any(|entry| is_local_analysis_command(&entry.dispatch.submission.command))
+            && !state.running.values().any(|slot| {
+                is_local_analysis_command(&slot.command) || is_model_check(&slot.command)
+            })
+            && !state.held.values().any(|entry| {
+                is_local_analysis_command(&entry.dispatch.submission.command)
+                    || is_model_check(&entry.dispatch.submission.command)
+            })
     }
 }
 
@@ -2085,6 +2084,27 @@ impl TaskQueue {
         LocalAnalysisPause {
             queue: self.clone(),
         }
+    }
+
+    /// Whether any local analysis task or model check is currently running,
+    /// held, pending, queued, or waiting in discovered backlog.
+    pub fn has_pending_local_work(&self) -> bool {
+        let state = self.inner.state.lock().expect("queue state");
+        let matches = |cmd: &[String]| is_local_analysis_command(cmd) || is_model_check(cmd);
+        state.running.values().any(|slot| matches(&slot.command))
+            || state
+                .held
+                .values()
+                .any(|entry| matches(&entry.dispatch.submission.command))
+            || state.pending.iter().any(|sub| matches(&sub.command))
+            || state
+                .queues
+                .values()
+                .any(|queue| queue.iter().any(|entry| matches(&entry.command)))
+            || state
+                .discovered
+                .iter()
+                .any(|entry| matches(&entry.submission.command))
     }
 
     /// Atomically close callable admission/reservation and cancel all unstarted
@@ -3891,7 +3911,8 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
                         if is_analysis_command(&entry.command)
                             || (own_endpoint && is_model_check(&entry.command))
                             || (state.local_analysis_pauses != 0
-                                && is_local_analysis_command(&entry.command))
+                                && (is_local_analysis_command(&entry.command)
+                                    || is_model_check(&entry.command)))
                             || index_daily_conflict(state, &entry.command)
                         {
                             if admitted.is_some() {

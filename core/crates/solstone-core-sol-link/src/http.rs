@@ -15,12 +15,15 @@ use axum::response::{Html, IntoResponse, Response};
 use axum::routing::{get, post};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
-use solstone_core_check::{CheckReport, Severity, build_check_report, gather_host_inputs};
+use solstone_core_check::{
+    CheckInputs, CheckReport, HostHardwareFacts, LocalFitBand, Severity, TightReason,
+    build_check_report, extract_hardware_facts, format_gb_label, gather_host_inputs,
+};
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::{error_envelope, not_found_fallback};
 use solstone_core_convey_http::gate::require_access;
 use solstone_core_convey_http::identity::AccessBasis;
-use solstone_core_convey_http::window_catalog::{ENGLISH, response_locale, text};
+use solstone_core_convey_http::window_catalog::{ENGLISH, response_locale, strings, text};
 use solstone_core_journal_config::load_mutation_base;
 use solstone_core_journal_config_write::{
     ConfigMutationError, JournalConfigMutation, mutate_journal_config,
@@ -191,6 +194,9 @@ pub struct SetupThinkingState {
     pub choice: Option<String>,
     pub saved: bool,
     pub capability: &'static str,
+    pub fit_band: &'static str,
+    pub recommended_choice: &'static str,
+    pub fit_summary: String,
     pub download_bytes: Option<u64>,
 }
 
@@ -250,15 +256,57 @@ struct MarkResponse {
 }
 
 #[derive(Debug, PartialEq, Serialize)]
+pub struct LocalCapabilityHardware {
+    pub os: String,
+    pub total_memory_gb: Option<String>,
+    pub available_memory_gb: Option<String>,
+    pub gpu_name: Option<String>,
+    pub gpu_memory_gb: Option<String>,
+    pub cpu_transcription: bool,
+}
+
+#[derive(Debug, PartialEq, Serialize)]
 pub struct LocalCapabilityResponse {
     pub overall: &'static str,
     pub local_admitted: bool,
+    pub fit_band: &'static str,
+    pub recommended_choice: &'static str,
+    pub fit_summary: String,
+    pub tight_reason: Option<&'static str>,
+    pub hardware: Option<LocalCapabilityHardware>,
     pub checks: Vec<LocalCapabilityCheck>,
 }
 
 impl LocalCapabilityResponse {
     pub fn admits_local(&self) -> bool {
         self.overall == "ok" || (self.overall == "unknown" && self.local_admitted)
+    }
+
+    pub fn simple(
+        overall: &'static str,
+        local_admitted: bool,
+        checks: Vec<LocalCapabilityCheck>,
+    ) -> Self {
+        let fit_band = match overall {
+            "ok" => "comfortable",
+            "blocked" => "blocked",
+            _ => "unknown",
+        };
+        let recommended_choice = if overall == "ok" || (overall == "unknown" && local_admitted) {
+            "local"
+        } else {
+            "byo"
+        };
+        Self {
+            overall,
+            local_admitted,
+            fit_band,
+            recommended_choice,
+            fit_summary: String::new(),
+            tight_reason: None,
+            hardware: None,
+            checks,
+        }
     }
 }
 
@@ -488,16 +536,12 @@ pub async fn compute_local_capability_in(
     let key = solstone_core_local::install::pins::platform_key();
     if solstone_core_local::embedded::supports_key(&key) {
         return if solstone_core_local::embedded::identity_for_key(&key).is_some() {
-            LocalCapabilityResponse {
-                overall: "ok",
-                local_admitted: true,
-                checks: Vec::new(),
-            }
+            LocalCapabilityResponse::simple("ok", true, Vec::new())
         } else {
-            LocalCapabilityResponse {
-                overall: "blocked",
-                local_admitted: false,
-                checks: vec![LocalCapabilityCheck {
+            LocalCapabilityResponse::simple(
+                "blocked",
+                false,
+                vec![LocalCapabilityCheck {
                     name: "runtime",
                     severity: "blocked",
                     reason_code: "embedded_runtime_unavailable",
@@ -506,28 +550,23 @@ pub async fn compute_local_capability_in(
                         "journal.window.sol.link.capability.runtime.unavailable",
                     ),
                 }],
-            }
+            )
         };
     }
     let journal_root = journal_root.to_path_buf();
     #[cfg(all(test, feature = "full-tests"))]
     let checkpoint_root = journal_root.clone();
-    let report = tokio::task::spawn_blocking(move || {
-        build_check_report(&gather_host_inputs(
-            &journal_root,
-            env!("CARGO_PKG_VERSION"),
-        ))
+    let probe = tokio::task::spawn_blocking(move || {
+        let inputs = gather_host_inputs(&journal_root, env!("CARGO_PKG_VERSION"));
+        let report = build_check_report(&inputs);
+        (inputs, report)
     })
     .await;
-    let capability = match report {
-        Ok(report) => local_capability(&report, locale),
+    let capability = match probe {
+        Ok((inputs, report)) => local_capability_with_facts(&inputs, &report, locale),
         Err(error) => {
             log::warn!("local capability check did not finish: {error}");
-            LocalCapabilityResponse {
-                overall: "unknown",
-                local_admitted: false,
-                checks: Vec::new(),
-            }
+            LocalCapabilityResponse::simple("unknown", false, Vec::new())
         }
     };
     #[cfg(all(test, feature = "full-tests"))]
@@ -609,11 +648,11 @@ pub(crate) mod setup_probe_test {
                 .unwrap()
                 .get(root)?
         };
-        Some(LocalCapabilityResponse {
+        Some(LocalCapabilityResponse::simple(
             overall,
             local_admitted,
-            checks: Vec::new(),
-        })
+            Vec::new(),
+        ))
     }
 }
 
@@ -638,7 +677,8 @@ async fn build_setup_state(
         "local" | "byo" | "spp" | "later" => (Some(thinking_choice_raw), true),
         _ => (None, false),
     };
-    let capability = compute_local_capability(&state.journal_root).await.overall;
+    let capability_info = compute_local_capability_in(&state.journal_root, locale).await;
+    let capability = capability_info.overall;
 
     let host = state.host.clone();
     let journal = state.journal_root.clone();
@@ -681,6 +721,9 @@ async fn build_setup_state(
         choice,
         saved,
         capability,
+        fit_band: capability_info.fit_band,
+        recommended_choice: capability_info.recommended_choice,
+        fit_summary: capability_info.fit_summary,
         download_bytes,
     };
     let catalog_facts = state.host.catalog_facts();
@@ -753,16 +796,16 @@ pub(crate) fn local_capability(report: &CheckReport, locale: &str) -> LocalCapab
             .filter(|check| matches!(check.name, "platform" | "gpu" | "memory"))
     };
     if let Some(row) = rows().find(|check| check.severity == Severity::Blocked) {
-        return LocalCapabilityResponse {
-            overall: "blocked",
-            local_admitted: false,
-            checks: vec![LocalCapabilityCheck {
+        return LocalCapabilityResponse::simple(
+            "blocked",
+            false,
+            vec![LocalCapabilityCheck {
                 name: "local",
                 severity: "blocked",
                 reason_code: row.name,
                 detail: local_unavailable_reason(row.name, locale),
             }],
-        };
+        );
     }
     if rows().any(|check| check.severity == Severity::Unknown) {
         let checks = if rows()
@@ -778,16 +821,136 @@ pub(crate) fn local_capability(report: &CheckReport, locale: &str) -> LocalCapab
             Vec::new()
         };
         let local_admitted = matches!(report.platform.os.as_str(), "Darwin" | "Linux");
-        return LocalCapabilityResponse {
-            overall: "unknown",
-            local_admitted,
-            checks,
-        };
+        return LocalCapabilityResponse::simple("unknown", local_admitted, checks);
     }
-    LocalCapabilityResponse {
-        overall: "ok",
-        local_admitted: true,
-        checks: Vec::new(),
+    LocalCapabilityResponse::simple("ok", true, Vec::new())
+}
+
+/// Full 3-band hardware fit projection combining `local_capability` with
+/// measured `HostHardwareFacts` from `solstone-core-check`.
+pub(crate) fn local_capability_with_facts(
+    inputs: &CheckInputs,
+    report: &CheckReport,
+    locale: &str,
+) -> LocalCapabilityResponse {
+    let mut response = local_capability(report, locale);
+    let facts = extract_hardware_facts(inputs, report);
+    response.fit_band = facts.fit_band.as_str();
+    response.tight_reason = facts.tight_reason.map(TightReason::as_str);
+    response.recommended_choice = match facts.fit_band {
+        LocalFitBand::Comfortable => "local",
+        LocalFitBand::Tight | LocalFitBand::Blocked => "byo",
+        LocalFitBand::Unknown => {
+            if response.local_admitted {
+                "local"
+            } else {
+                "byo"
+            }
+        }
+    };
+    response.fit_summary = localized_fit_summary(&facts, report, locale);
+    response.hardware = Some(LocalCapabilityHardware {
+        os: facts.os,
+        total_memory_gb: facts.total_memory_bytes.map(format_gb_label),
+        available_memory_gb: facts.available_memory_bytes.map(format_gb_label),
+        gpu_name: facts.gpu_name,
+        gpu_memory_gb: facts.gpu_memory_bytes.map(format_gb_label),
+        cpu_transcription: facts.cpu_transcription,
+    });
+    response
+}
+
+fn localized_fit_summary(facts: &HostHardwareFacts, report: &CheckReport, locale: &str) -> String {
+    match facts.fit_band {
+        LocalFitBand::Comfortable | LocalFitBand::Unknown => String::new(),
+        LocalFitBand::Tight => match facts.tight_reason {
+            Some(TightReason::Mac16Gb) => {
+                let gb = facts
+                    .total_memory_bytes
+                    .map(format_gb_label)
+                    .unwrap_or_else(|| "16".to_owned());
+                strings(
+                    locale,
+                    "journal.window.sol.link.fit.tight.mac.gb",
+                    [("gb", &gb)],
+                )
+            }
+            Some(TightReason::MacLowAvailableMemory) => {
+                let gb = facts
+                    .available_memory_bytes
+                    .map(format_gb_label)
+                    .unwrap_or_else(|| "12".to_owned());
+                strings(
+                    locale,
+                    "journal.window.sol.link.fit.tight.mac.available",
+                    [("gb", &gb)],
+                )
+            }
+            Some(TightReason::GpuMidVram) => {
+                let gb = facts
+                    .gpu_memory_bytes
+                    .map(format_gb_label)
+                    .unwrap_or_else(|| "8".to_owned());
+                strings(
+                    locale,
+                    "journal.window.sol.link.fit.tight.gpu.vram",
+                    [("gb", &gb)],
+                )
+            }
+            Some(TightReason::CpuTranscription) => text(
+                locale,
+                "journal.window.sol.link.fit.tight.cpu.transcription",
+            ),
+            Some(TightReason::LowSystemRam) => {
+                let gb = facts
+                    .total_memory_bytes
+                    .map(format_gb_label)
+                    .unwrap_or_else(|| "8".to_owned());
+                strings(
+                    locale,
+                    "journal.window.sol.link.fit.tight.low.ram",
+                    [("gb", &gb)],
+                )
+            }
+            None => String::new(),
+        },
+        LocalFitBand::Blocked => {
+            let blocked_row = report
+                .checks
+                .iter()
+                .find(|check| {
+                    matches!(check.name, "platform" | "gpu" | "memory")
+                        && check.severity == Severity::Blocked
+                })
+                .map(|check| check.name);
+            match blocked_row {
+                Some("memory") => {
+                    if let Some(total) = facts.total_memory_bytes {
+                        let gb = format_gb_label(total);
+                        strings(
+                            locale,
+                            "journal.window.sol.link.fit.blocked.mac.memory",
+                            [("gb", &gb)],
+                        )
+                    } else {
+                        text(locale, "journal.window.sol.link.fit.blocked.platform")
+                    }
+                }
+                Some("gpu") => {
+                    if let Some(vram) = facts.gpu_memory_bytes {
+                        let gb = format_gb_label(vram);
+                        strings(
+                            locale,
+                            "journal.window.sol.link.fit.blocked.gpu.memory",
+                            [("gb", &gb)],
+                        )
+                    } else {
+                        text(locale, "journal.window.sol.link.fit.blocked.gpu.absent")
+                    }
+                }
+                _ => text(locale, "journal.window.sol.link.fit.blocked.platform"),
+            }
+        }
     }
 }
 
@@ -2795,5 +2958,80 @@ mod recovery_route_tests {
         assert_eq!(body["recovery"], "waiting");
         assert!(config_bytes(journal.path()).is_none());
         release_target_for_restore(journal.path());
+    }
+
+    #[test]
+    fn local_capability_projects_tight_blocked_and_comfortable_fit_bands() {
+        use solstone_core_check::{
+            CheckInputs, DiskInput, MemoryInput, NvidiaInput, PlatformInput, RfdetrCheckInput,
+            VulkanInput, build_check_report,
+        };
+
+        const GIB: u64 = 1024 * 1024 * 1024;
+        let base_mac = |total_gib: u64, avail_gib: u64| CheckInputs {
+            platform: PlatformInput {
+                os: "Darwin".into(),
+                os_version: "15.0".into(),
+                arch: "arm64".into(),
+            },
+            memory: MemoryInput {
+                total_bytes: Some(total_gib * GIB),
+                available_bytes: Some(avail_gib * GIB),
+            },
+            disk: DiskInput::Ok {
+                free_bytes: 100 * GIB,
+            },
+            journal_path: "/tmp/j".into(),
+            nvidia: NvidiaInput {
+                detected: false,
+                vram_mib: None,
+                tiering_memory_mib: None,
+                memory_source: "unavailable".into(),
+            },
+            vulkan: VulkanInput {
+                probe_ok: false,
+                devices: Vec::new(),
+            },
+            render_nodes_present_but_inaccessible: false,
+            gpu_evaluation_error: None,
+            version: "0.1.0".into(),
+            ced: None,
+            rfdetr: RfdetrCheckInput::Omit,
+            vulkan_device_index: None,
+            local_backend: None,
+            bundled_local_selected_or_planned: false,
+        };
+
+        // 16 GB Apple Silicon Mac -> tight, recommends byo, fit_summary cites 16 GB.
+        let mac_16 = base_mac(16, 10);
+        let cap_16 =
+            super::local_capability_with_facts(&mac_16, &build_check_report(&mac_16), "en-US");
+        assert_eq!(cap_16.fit_band, "tight");
+        assert_eq!(cap_16.recommended_choice, "byo");
+        assert!(
+            cap_16.fit_summary.contains("16 GB"),
+            "expected 16 GB in fit_summary: {:?}",
+            cap_16.fit_summary
+        );
+
+        // 8 GB Apple Silicon Mac -> blocked, recommends byo, fit_summary cites 8 GB.
+        let mac_8 = base_mac(8, 4);
+        let cap_8 =
+            super::local_capability_with_facts(&mac_8, &build_check_report(&mac_8), "en-US");
+        assert_eq!(cap_8.fit_band, "blocked");
+        assert_eq!(cap_8.recommended_choice, "byo");
+        assert!(
+            cap_8.fit_summary.contains("8 GB"),
+            "expected 8 GB in fit_summary: {:?}",
+            cap_8.fit_summary
+        );
+
+        // 24 GB Apple Silicon Mac -> comfortable, recommends local, empty fit_summary.
+        let mac_24 = base_mac(24, 18);
+        let cap_24 =
+            super::local_capability_with_facts(&mac_24, &build_check_report(&mac_24), "en-US");
+        assert_eq!(cap_24.fit_band, "comfortable");
+        assert_eq!(cap_24.recommended_choice, "local");
+        assert!(cap_24.fit_summary.is_empty());
     }
 }

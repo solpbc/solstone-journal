@@ -934,7 +934,23 @@ final class JournalFirstRunModel {
     var displayedThinkingChoice: JournalThinkingChoice? {
         if let draftThinkingChoice { return draftThinkingChoice }
         if setupState?.thinking.saved == true { return setupState?.thinking.choice }
+        if let raw = setupState?.thinking.recommendedChoice,
+           let recommended = JournalThinkingChoice(rawValue: raw),
+           recommended != .local || offersLocalThinking {
+            return recommended
+        }
         return offersLocalThinking ? .local : .later
+    }
+
+    var thinkingFitSummary: String? {
+        guard let raw = setupState?.thinking.fitSummary?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty else { return nil }
+        return raw
+    }
+
+    var showsThinkingSpareComputerHint: Bool {
+        guard let band = setupState?.thinking.fitBand else { return false }
+        return band == "tight" || band == "blocked"
     }
 
     /// Local thinking is offered only when this computer is known to run it; otherwise it is not shown at all.

@@ -837,6 +837,15 @@ fn bundled_runtime_inputs(
             fingerprint.len() == 64 && fingerprint.bytes().all(|byte| byte.is_ascii_hexdigit())
         })
         .map(str::to_owned);
+    if phase == "not-desired"
+        && desired.is_some()
+        && matches!(
+            runtime_reason,
+            Some("deferred-window-closed" | "paused-on-battery" | "idle-unloaded")
+        )
+    {
+        return (None, desired);
+    }
     if let Some(reason) = runtime_reason
         && let Some(mapped) = vocabulary.runtime_reason_to_brain_reason.get(reason)
     {

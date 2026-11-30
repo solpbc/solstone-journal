@@ -2043,18 +2043,6 @@ pub(crate) async fn boot_and_tick(
     let clock: Arc<dyn solstone_core_system::provider_runtime::RuntimeClock> =
         Arc::new(SystemRuntimeClock::default());
     let local_shared = Arc::new(LocalRuntimeShared::default());
-    let local_shared_for_server = local_shared.clone();
-    server.set_local_inference_snapshot_source(move || {
-        if let Some((generation, port, token)) = local_shared_for_server.launch_credentials() {
-            solstone_core_callosum::LocalInferenceSnapshot::try_new(generation, port, &token)
-                .map_or(
-                    solstone_core_callosum::LocalInferenceSnapshotOffer::Unavailable,
-                    solstone_core_callosum::LocalInferenceSnapshotOffer::Ready,
-                )
-        } else {
-            solstone_core_callosum::LocalInferenceSnapshotOffer::Unavailable
-        }
-    });
     #[cfg(any(debug_assertions, feature = "full-tests"))]
     let fixture_truth = std::env::var("SOLSTONE_SUPERVISOR_LOCAL_FIXTURE").as_deref() == Ok("1");
     #[cfg(not(any(debug_assertions, feature = "full-tests")))]
@@ -2092,6 +2080,20 @@ pub(crate) async fn boot_and_tick(
         seam
     };
     let truth = truth.with_maintenance_queue(queue.clone(), clock.clone());
+    let local_standby_for_server = truth.standby_handle();
+    let local_shared_for_server = local_shared.clone();
+    server.set_local_inference_snapshot_source(move || {
+        if let Some((generation, port, token)) = local_shared_for_server.launch_credentials() {
+            solstone_core_callosum::LocalInferenceSnapshot::try_new(generation, port, &token)
+                .map_or(
+                    solstone_core_callosum::LocalInferenceSnapshotOffer::Unavailable,
+                    solstone_core_callosum::LocalInferenceSnapshotOffer::Ready,
+                )
+        } else {
+            local_standby_for_server.request_wake();
+            solstone_core_callosum::LocalInferenceSnapshotOffer::Unavailable
+        }
+    });
     let local = LocalProvider {
         coordinator: ProviderRuntimeCoordinator::new(),
         shared: local_shared.clone(),

@@ -1,0 +1,16 @@
+{
+  "description": "Banner heading when several recent local thinking runs did not finish.",
+  "context": "Journal window, thinking view passive recovery banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4d23682d90f73532998087faccf40a9d6590ac69c94c037dce2b67570d409dab",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

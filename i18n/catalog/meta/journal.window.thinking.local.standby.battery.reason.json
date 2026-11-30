@@ -1,0 +1,16 @@
+{
+  "description": "Explanation when processing is paused while on battery.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2baf25a0c56cb4f3f12aa75640aa7e9c410b1907a4a9a71a22a021a4498926b7",
+  "max_length": 144,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

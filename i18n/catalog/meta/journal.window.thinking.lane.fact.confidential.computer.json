@@ -1,0 +1,16 @@
+{
+  "description": "Local resource impact fact on the confidential processing lane card.",
+  "context": "Journal window, thinking view lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9c0f0b3faf980b73e6f57b0d766ce5204f3d1ea1dd28e96cd4e40fbc1f368860",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

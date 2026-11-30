@@ -705,11 +705,13 @@ impl SenseDispatcher {
         let locale = self.batch.terminal_locale.unwrap_or(ENGLISH);
         let config = read_config_in(locale, &self.journal);
         let deferred = !context.batch && processing_deferred(&config);
-        // With no thinking engine chosen, a live segment still gets the work
-        // that needs none (transcription); describe and depict ask the engine
-        // and wait, and the daily sense repair picks them up once an engine is
-        // chosen, because it re-enters every file that has no output yet.
-        let engine_hold = !context.batch && no_thinking_engine(&config);
+        // With no thinking engine chosen (or while paused on battery), a live
+        // segment still gets the work that needs no thinking model
+        // (transcription); describe and depict wait until power returns or an
+        // engine is chosen, and sense repair re-enters every file with no output.
+        let engine_hold = !context.batch
+            && (no_thinking_engine(&config)
+                || solstone_core_system::processing::paused_on_battery(&config));
         let describe_workers = self
             .batch
             .describe_workers

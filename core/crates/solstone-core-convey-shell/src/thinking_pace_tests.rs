@@ -398,6 +398,7 @@ fn hours_before_a_half_hour_clock_change_are_still_counted() {
     let rows = [Row {
         at: before,
         kind: Kind::Recent,
+        local: true,
     }];
     let pace = pace(rows.iter(), &zone, now);
     assert_eq!(pace.views[2].thoughts, 1);

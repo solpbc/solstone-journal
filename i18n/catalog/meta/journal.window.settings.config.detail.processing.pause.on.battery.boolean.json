@@ -1,0 +1,16 @@
+{
+  "description": "Validation error when processing.pause_on_battery is not a boolean.",
+  "context": "Journal window, settings config validation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "130afe2ae1732db7068267d90d5f7d799f9df749e218927f06b0f4572155e0ca",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

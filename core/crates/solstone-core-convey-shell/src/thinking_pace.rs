@@ -63,6 +63,8 @@ struct Row {
     /// When the run finished, epoch seconds.
     at: i64,
     kind: Kind,
+    /// Whether this run used the bundled local provider (`provider == "local"`).
+    local: bool,
 }
 
 #[derive(Default)]
@@ -99,6 +101,8 @@ struct DayIndexRow<'a> {
     day: Option<Cow<'a, str>>,
     #[serde(borrow, default)]
     status: Option<Cow<'a, str>>,
+    #[serde(borrow, default)]
+    provider: Option<Cow<'a, str>>,
 }
 
 fn use_key(id: &str) -> u64 {
@@ -147,7 +151,8 @@ fn parse_row(line: &[u8], zone: &TimeZone) -> Option<(u64, Row)> {
             _ => Kind::Recent,
         }
     };
-    Some((use_key(&id), Row { at, kind }))
+    let local = row.provider.as_deref() == Some("local");
+    Some((use_key(&id), Row { at, kind, local }))
 }
 
 fn is_day_file(name: &str) -> bool {
@@ -535,7 +540,25 @@ fn read_pace(journal: &Path, now: i64) -> Pace {
     pace(index.rows(), &zone, now)
 }
 
-fn now_seconds() -> i64 {
+/// Count unfinished local (`provider == "local"`) thinking runs in the last 24
+/// hours using the same incremental day-index reader as `/app/thinking/api/pace`.
+pub(crate) fn recent_local_unfinished_count(journal: &Path, now: i64) -> u32 {
+    let zone = owner_zone(journal);
+    let mut indexes = indexes()
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner());
+    let index = indexes.entry(journal.to_path_buf()).or_default();
+    index.refresh(&journal.join("talents"), &zone, now);
+    let cutoff = now - 24 * HOUR;
+    index
+        .rows()
+        .filter(|row| {
+            row.kind == Kind::Unfinished && row.local && row.at >= cutoff && row.at <= now
+        })
+        .count() as u32
+}
+
+pub(crate) fn now_seconds() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |duration| duration.as_secs() as i64)

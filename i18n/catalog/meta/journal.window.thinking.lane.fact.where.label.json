@@ -1,0 +1,16 @@
+{
+  "description": "Fact row label showing where thinking executes on each thinking lane card.",
+  "context": "Journal window, thinking view lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4d46067bdf0c159f9c1f9ec8ebf7f7f1768cbdeeeb7a38a1e74faa93ea0dd628",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

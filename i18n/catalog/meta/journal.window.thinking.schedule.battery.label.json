@@ -1,0 +1,16 @@
+{
+  "description": "Checkbox label to pause processing while running on battery.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "15f32c42e41f3eadf008d4276c430ed92f7a7c1006f71f021e2b787288dee41e",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Explanation when off-hours is selected with no active rule.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "370ca37e36e24a78b00b5da3068fe709d5c65ab525df920a470e809530721b96",
+  "max_length": 148,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

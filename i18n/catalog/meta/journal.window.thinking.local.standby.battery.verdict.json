@@ -1,0 +1,16 @@
+{
+  "description": "Headline when processing is paused while on battery.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7a1cdd73b51cc6bf911ef9b94eeb0722f1632a9a1a05807166aabe82a333b5b3",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

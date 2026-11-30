@@ -1,0 +1,16 @@
+{
+  "description": "Headline when local model is unloaded waiting for off-hours.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "432ef0f9b88cf4e660555bd5c8d5acec4bcad3207aa1d1807b2a6eb793794e87",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Status pill when local model is unloaded while idle.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e8ed8dc60364e9b09d741b87c3db87a04dfa7ef2ba6a9821d93dc171b718dc76",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

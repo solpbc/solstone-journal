@@ -1,0 +1,16 @@
+{
+  "description": "Warning when off-hours mode has neither time window nor display sleep enabled.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "faf702f5f422d745e28a25e5de9162b9ec8a377852b7de258cf1e130c8ef37e7",
+  "max_length": 136,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

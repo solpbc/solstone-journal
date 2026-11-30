@@ -416,6 +416,7 @@ pub(crate) fn router_with_roots(
         .route("/app/thinking/static/{*rest}", get(thinking_static))
         .route("/app/thinking/background", get(background_not_found))
         .route("/app/thinking/api/state", get(state))
+        .route("/app/thinking/api/schedule", get(schedule))
         .route("/app/thinking/api/providers", get(providers))
         .route(
             "/app/thinking/api/providers",
@@ -613,14 +614,16 @@ async fn state(
             } else {
                 ""
             };
+            let providers_payload = solstone_core_thinking::providers::payload_in(
+                &journal.0,
+                &config,
+                solstone_core_thinking::local::default_model(),
+                crate::window_catalog::localize_handoff(operations.operation(SERVICE_SPP), locale),
+                locale,
+            );
+            let pressure = observe_thinking_pressure(&journal.0, &config, &providers_payload);
             let mut state_json = json!({
-                "providers": solstone_core_thinking::providers::payload_in(
-                    &journal.0,
-                    &config,
-                    solstone_core_thinking::local::default_model(),
-                    crate::window_catalog::localize_handoff(operations.operation(SERVICE_SPP), locale),
-            locale,
-                ),
+                "providers": providers_payload,
                 "keys": solstone_core_thinking::providers::keys(&config),
                 "copy": solstone_core_thinking_copy::localized_thinking_copy_payload(locale),
                 "saved_lane": saved_lane,
@@ -628,9 +631,13 @@ async fn state(
                 "local_capability": {
                     "overall": capability.overall,
                     "local_admitted": capability.local_admitted,
+                    "fit_band": capability.fit_band,
+                    "recommended_choice": capability.recommended_choice,
+                    "fit_summary": capability.fit_summary,
                     "reason_code": reason_code,
                     "detail": detail,
                 },
+                "pressure": pressure,
             });
             if derive_active_brain_lane(&config).lane.as_deref() == Some("spp") {
                 let access_snapshot = match override_runtime {
@@ -667,6 +674,200 @@ async fn state(
         Err(response) => *response,
     }
 }
+async fn schedule(
+    Extension(journal): Extension<Arc<JournalRoot>>,
+    locale: Option<Extension<ResponseLocale>>,
+) -> Response {
+    let locale = response_locale(locale);
+    match config(&journal.0) {
+        Ok(config) => json_response(build_schedule_payload(&journal.0, &config, locale)),
+        Err(response) => *response,
+    }
+}
+
+fn build_schedule_payload(journal: &Path, config: &Map<String, Value>, locale: &str) -> Value {
+    let settings = solstone_core_journal_config::processing::processing_settings(config)
+        .unwrap_or_else(|_| {
+            solstone_core_journal_config::processing::processing_settings(&Map::new())
+                .expect("default processing settings")
+        });
+    let battery = solstone_core_system::processing::observe_battery();
+    let dark_wake = solstone_core_system::processing::in_dark_wake();
+    let display_supported = solstone_core_system::processing::display_powersave_supported();
+    let now = jiff::Timestamp::now();
+    let gate = solstone_core_system::processing::policy_at(journal, now)
+        .map(|(_, gate)| gate)
+        .unwrap_or_else(|_| {
+            solstone_core_journal_config::processing::evaluate_drain_gate(
+                settings,
+                now.to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
+                    .time(),
+                solstone_core_journal_config::processing::DisplayPowersaveReading::UNAVAILABLE,
+            )
+        });
+    let hold = solstone_core_system::processing::evaluate_processing_hold(
+        journal, now, battery, dark_wake,
+    );
+    let no_engine = solstone_core_journal_config::no_thinking_engine_chosen(journal);
+    let drain_state =
+        solstone_core_journal_config::processing::derive_drain_state(settings, &gate, no_engine);
+    let no_active_condition = settings.deferred
+        && !settings.gate.time_window.enabled
+        && !(settings.gate.display_powersave.enabled && display_supported);
+    let is_laptop_mac = cfg!(target_os = "macos") && battery.has_battery;
+    let awake_note = if cfg!(target_os = "macos") {
+        if is_laptop_mac {
+            text(locale, "journal.window.thinking.schedule.awake.mac.laptop")
+        } else {
+            text(locale, "journal.window.thinking.schedule.awake.mac.desktop")
+        }
+    } else {
+        text(locale, "journal.window.thinking.schedule.awake.other")
+    };
+    let start = format!(
+        "{:02}:{:02}",
+        settings.gate.time_window.start.hour(),
+        settings.gate.time_window.start.minute()
+    );
+    let end = format!(
+        "{:02}:{:02}",
+        settings.gate.time_window.end.hour(),
+        settings.gate.time_window.end.minute()
+    );
+    json!({
+        "mode": if settings.deferred { "deferred" } else { "realtime" },
+        "gate": {
+            "time_window": {
+                "enabled": settings.gate.time_window.enabled,
+                "start": start,
+                "end": end,
+            },
+            "display_powersave": {
+                "enabled": settings.gate.display_powersave.enabled,
+            },
+        },
+        "unload_when_idle": settings.unload_when_idle,
+        "pause_on_battery": settings.pause_on_battery,
+        "host": {
+            "os": std::env::consts::OS,
+            "has_battery": battery.has_battery,
+            "on_battery": battery.on_battery,
+            "display_powersave_supported": display_supported,
+            "is_laptop_mac": is_laptop_mac,
+        },
+        "status": {
+            "allowed_now": hold.is_none(),
+            "gate_open": gate.open,
+            "no_active_condition": no_active_condition,
+            "in_dark_wake": dark_wake,
+            "paused_on_battery": hold == Some(solstone_core_system::processing::ProcessingHoldReason::PausedOnBattery),
+            "drain_state": drain_state,
+        },
+        "awake_note": awake_note,
+    })
+}
+
+const STT_MEMORY_HOLD_MAX_AGE_SECONDS: i64 = 24 * 3600;
+const LOCAL_UNFINISHED_PRESSURE_THRESHOLD: u32 = 3;
+
+fn format_pressure_gb(bytes: u64) -> String {
+    let rounded = ((bytes as f64 / (1024.0 * 1024.0 * 1024.0)) * 10.0).round() / 10.0;
+    if rounded.fract() == 0.0 {
+        format!("{rounded:.0}")
+    } else {
+        format!("{rounded:.1}")
+    }
+}
+
+/// Passive O(1) pressure summary read solely from existing runtime health,
+/// speech memory-hold marker, and 24-hour local unfinished run counts.
+fn observe_thinking_pressure(
+    journal: &Path,
+    config: &Map<String, Value>,
+    providers_payload: &Value,
+) -> Value {
+    let now_ts = jiff::Timestamp::now();
+    let now_secs = crate::thinking_pace::now_seconds();
+    observe_thinking_pressure_at(journal, config, providers_payload, now_ts, now_secs)
+}
+
+fn observe_thinking_pressure_at(
+    journal: &Path,
+    config: &Map<String, Value>,
+    providers_payload: &Value,
+    now_ts: jiff::Timestamp,
+    now_secs: i64,
+) -> Value {
+    let active_lane = derive_active_brain_lane(config).lane;
+    let confidential_audio_active = active_lane.as_deref() == Some("spp")
+        && config
+            .get("transcribe")
+            .and_then(Value::as_object)
+            .and_then(|t| t.get("confidential_audio"))
+            .and_then(Value::as_bool)
+            != Some(false);
+
+    // Priority 1: Local speech-to-text free-memory hold (#412), unless stale
+    // (>24h) or confidential audio offload is already active.
+    if !confidential_audio_active
+        && let Ok(bytes) = std::fs::read(journal.join("health/stt-memory-hold.json"))
+        && let Ok(record) = serde_json::from_slice::<Value>(&bytes)
+        && let Some(updated_at_str) = record.get("updated_at").and_then(Value::as_str)
+        && let Ok(updated_at) = updated_at_str.parse::<jiff::Timestamp>()
+    {
+        let age = now_ts.as_second().saturating_sub(updated_at.as_second());
+        if (0..=STT_MEMORY_HOLD_MAX_AGE_SECONDS).contains(&age) {
+            let available_gb = record
+                .get("available_bytes")
+                .and_then(Value::as_u64)
+                .map(format_pressure_gb);
+            let floor_gb = record
+                .get("floor_bytes")
+                .and_then(Value::as_u64)
+                .map(format_pressure_gb);
+            return json!({
+                "kind": "stt_memory_hold",
+                "fingerprint": format!("stt_memory_hold:{updated_at_str}"),
+                "stt_available_gb": available_gb,
+                "stt_floor_gb": floor_gb,
+                "unfinished_24h": 0,
+            });
+        }
+    }
+
+    // Priority 2: Repeated unfinished local thinking runs (local provider only)
+    // or active local runtime GPU allocation failure while on the bundled lane.
+    if active_lane.as_deref() == Some("bundled") {
+        let unfinished_24h = crate::thinking_pace::recent_local_unfinished_count(journal, now_secs);
+        let runtime_reason = providers_payload
+            .pointer("/local_runtime/reason_code")
+            .and_then(Value::as_str);
+        let gpu_alloc_failed = runtime_reason == Some("gpu-allocation-failed");
+        if gpu_alloc_failed || unfinished_24h >= LOCAL_UNFINISHED_PRESSURE_THRESHOLD {
+            let cause = if gpu_alloc_failed {
+                "gpu-allocation-failed"
+            } else {
+                "unfinished-runs"
+            };
+            return json!({
+                "kind": "local_thinking_pressure",
+                "fingerprint": format!("local_thinking_pressure:{cause}:{unfinished_24h}"),
+                "stt_available_gb": Value::Null,
+                "stt_floor_gb": Value::Null,
+                "unfinished_24h": unfinished_24h,
+            });
+        }
+    }
+
+    json!({
+        "kind": Value::Null,
+        "fingerprint": Value::Null,
+        "stt_available_gb": Value::Null,
+        "stt_floor_gb": Value::Null,
+        "unfinished_24h": 0,
+    })
+}
+
 async fn providers(
     locale: Option<Extension<ResponseLocale>>,
     Extension(journal): Extension<Arc<JournalRoot>>,
@@ -831,11 +1032,11 @@ async fn bootstrap_capability(
 ) -> solstone_core_sol_link::http::LocalCapabilityResponse {
     #[cfg(all(test, windows, feature = "full-tests"))]
     if bootstrap_capability_test::admitted(journal_root) {
-        return solstone_core_sol_link::http::LocalCapabilityResponse {
-            overall: "ok",
-            local_admitted: true,
-            checks: Vec::new(),
-        };
+        return solstone_core_sol_link::http::LocalCapabilityResponse::simple(
+            "ok",
+            true,
+            Vec::new(),
+        );
     }
     solstone_core_sol_link::http::compute_local_capability_in(journal_root, locale).await
 }
@@ -4829,5 +5030,131 @@ printf '%s' "$out"
         let _ = fs::remove_file(outcomes_path);
         let _ = fs::remove_file(&receipt);
         let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn schedule_payload_projects_processing_policy_and_no_active_condition() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let config = serde_json::json!({
+            "processing": {
+                "mode": "deferred",
+                "gate": {
+                    "time_window": { "enabled": false, "start": "02:00", "end": "06:00" },
+                    "display_powersave": { "enabled": false }
+                },
+                "unload_when_idle": false,
+                "pause_on_battery": true
+            }
+        });
+        let map = config.as_object().expect("config object");
+        let payload = super::build_schedule_payload(dir.path(), map, "en-US");
+        assert_eq!(payload["mode"], "deferred");
+        assert_eq!(payload["gate"]["time_window"]["enabled"], false);
+        assert_eq!(payload["gate"]["time_window"]["start"], "02:00");
+        assert_eq!(payload["gate"]["time_window"]["end"], "06:00");
+        assert_eq!(payload["unload_when_idle"], false);
+        assert_eq!(payload["pause_on_battery"], true);
+        assert_eq!(payload["status"]["no_active_condition"], true);
+        assert!(
+            payload["awake_note"]
+                .as_str()
+                .is_some_and(|s| !s.is_empty())
+        );
+    }
+
+    #[test]
+    fn observe_thinking_pressure_handles_stt_memory_hold_and_local_only_unfinished_runs() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let health = dir.path().join("health");
+        std::fs::create_dir_all(&health).expect("health dir");
+
+        let now_ts: jiff::Timestamp = "2026-11-30T20:00:00Z".parse().unwrap();
+        let now_secs = now_ts.as_second();
+
+        // 1. Fresh (<24h) stt-memory-hold surfaces with measured GB.
+        std::fs::write(
+            health.join("stt-memory-hold.json"),
+            serde_json::to_vec(&serde_json::json!({
+                "reason": "memory_floor",
+                "available_bytes": 3_435_973_837_u64, // 3.2 GiB
+                "floor_bytes": 4_294_967_296_u64,     // 4.0 GiB
+                "updated_at": "2026-11-30T19:00:00Z"
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let bundled_cfg = serde_json::json!({
+            "providers": { "active": { "provider": "local", "model": "qwen3.5-4b" } }
+        });
+        let p1 = super::observe_thinking_pressure_at(
+            dir.path(),
+            bundled_cfg.as_object().unwrap(),
+            &serde_json::json!({}),
+            now_ts,
+            now_secs,
+        );
+        assert_eq!(p1["kind"], "stt_memory_hold");
+        assert_eq!(p1["stt_floor_gb"], "4");
+        assert_eq!(p1["stt_available_gb"], "3.2");
+
+        // 2. Active confidential_audio suppresses stt_memory_hold.
+        let spp_cfg = serde_json::json!({
+            "services": {
+                "confidential": {
+                    "device": "abc",
+                    "endpoint_url": "https://attested.example",
+                    "served_model_id": "served-model",
+                    "credential_fingerprint_sha256": "cca56da30e3c8a13a11277193fd3263961e2e3d6d9f98038a91dac05e8fde16a"
+                }
+            },
+            "providers": {
+                "active": { "provider": "local", "model": "served-model" },
+                "local": {
+                    "endpoint_url": "https://attested.example",
+                    "served_model_id": "served-model",
+                    "credential": "endpoint-credential"
+                }
+            },
+            "transcribe": { "confidential_audio": true }
+        });
+        let p2 = super::observe_thinking_pressure_at(
+            dir.path(),
+            spp_cfg.as_object().unwrap(),
+            &serde_json::json!({}),
+            now_ts,
+            now_secs,
+        );
+        assert!(p2["kind"].is_null());
+
+        // 3. Stale (>24h) stt-memory-hold is ignored; gpu-allocation-failed triggers local_thinking_pressure.
+        std::fs::write(
+            health.join("stt-memory-hold.json"),
+            serde_json::to_vec(&serde_json::json!({
+                "reason": "memory_floor",
+                "available_bytes": 3_000_000_000_u64,
+                "floor_bytes": 4_294_967_296_u64,
+                "updated_at": "2026-11-28T10:00:00Z"
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let p3 = super::observe_thinking_pressure_at(
+            dir.path(),
+            bundled_cfg.as_object().unwrap(),
+            &serde_json::json!({ "local_runtime": { "reason_code": "gpu-allocation-failed" } }),
+            now_ts,
+            now_secs,
+        );
+        assert_eq!(p3["kind"], "local_thinking_pressure");
+
+        // 4. Clean runtime + stale STT marker -> no pressure banner.
+        let p4 = super::observe_thinking_pressure_at(
+            dir.path(),
+            bundled_cfg.as_object().unwrap(),
+            &serde_json::json!({ "local_runtime": { "reason_code": "runtime-ready" } }),
+            now_ts,
+            now_secs,
+        );
+        assert!(p4["kind"].is_null());
     }
 }

@@ -1,0 +1,16 @@
+{
+  "description": "Local resource impact fact on the your own model lane card.",
+  "context": "Journal window, thinking view lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "79be8b3132b8e671fbea0e20d1a3f8890794615cc452bbd8691802426b8eb8a9",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

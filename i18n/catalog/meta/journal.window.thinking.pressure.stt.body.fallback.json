@@ -1,0 +1,16 @@
+{
+  "description": "Banner body when local speech-to-text paused without exact GB figures.",
+  "context": "Journal window, thinking view passive recovery banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7719988d62f1cbab980b20d624be4dbb3c934aecc5dcdf93d4e69829002058e3",
+  "max_length": 386,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

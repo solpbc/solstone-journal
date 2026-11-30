@@ -7,28 +7,86 @@ use jiff::Timestamp;
 use solstone_core_journal_config::{owner_zone, read_journal_config};
 use std::path::Path;
 
+mod battery;
 mod display;
 mod wake;
+pub use battery::{BatteryStatus, observe_battery};
 pub use display::{publish_display_snapshot, read_display_snapshot};
 
 pub use solstone_core_journal_config::processing::*;
 
-/// An unreadable policy cannot authorize background analysis, and a Mac's
-/// dark wake holds it until the Mac fully wakes.
-pub fn processing_allowed(journal: &Path) -> bool {
+/// Why background processing is currently held on this host.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProcessingHoldReason {
+    Restore,
+    DarkWake,
+    PausedOnBattery,
+    DeferredWindowClosed,
+    UnreadablePolicy,
+}
+
+/// Whether this host is currently in a macOS dark wake (brief background wake).
+pub fn in_dark_wake() -> bool {
+    wake::in_dark_wake()
+}
+
+/// Whether display-sleep detection is supported on this host OS.
+pub const fn display_powersave_supported() -> bool {
+    cfg!(any(target_os = "macos", target_os = "linux"))
+}
+
+/// Whether the owner has enabled `pause_on_battery` and the host is currently
+/// running on battery power.
+pub fn paused_on_battery(config: &serde_json::Map<String, serde_json::Value>) -> bool {
+    processing_settings(config)
+        .is_ok_and(|settings| settings.pause_on_battery && battery::observe_battery().on_battery)
+}
+
+/// Evaluate why background analysis is currently held, using explicit
+/// observations so callers and tests share one deterministic policy.
+pub fn evaluate_processing_hold(
+    journal: &Path,
+    now: Timestamp,
+    battery_status: BatteryStatus,
+    dark_wake: bool,
+) -> Option<ProcessingHoldReason> {
     if solstone_core_journal_io::whole_journal_restore::whole_journal_restore_blocks(journal) {
-        return false;
+        return Some(ProcessingHoldReason::Restore);
     }
-    if wake::in_dark_wake() {
-        return false;
+    if dark_wake {
+        return Some(ProcessingHoldReason::DarkWake);
     }
-    match policy_at(journal, Timestamp::now()) {
-        Ok((settings, gate)) => !settings.deferred || gate.open,
+    match policy_at(journal, now) {
+        Ok((settings, gate)) => {
+            if settings.pause_on_battery && battery_status.on_battery {
+                Some(ProcessingHoldReason::PausedOnBattery)
+            } else if settings.deferred && !gate.open {
+                Some(ProcessingHoldReason::DeferredWindowClosed)
+            } else {
+                None
+            }
+        }
         Err(error) => {
             log::warn!("processing is held: {error}");
-            false
+            Some(ProcessingHoldReason::UnreadablePolicy)
         }
     }
+}
+
+/// Live host hold reason for background analysis and local model standby.
+pub fn processing_hold_reason(journal: &Path) -> Option<ProcessingHoldReason> {
+    evaluate_processing_hold(
+        journal,
+        Timestamp::now(),
+        battery::observe_battery(),
+        wake::in_dark_wake(),
+    )
+}
+
+/// An unreadable policy cannot authorize background analysis, a Mac's dark wake
+/// holds it until the Mac fully wakes, and `pause_on_battery` holds it on battery.
+pub fn processing_allowed(journal: &Path) -> bool {
+    processing_hold_reason(journal).is_none()
 }
 
 pub fn policy_at(
@@ -168,5 +226,54 @@ mod tests {
         )
         .unwrap();
         assert_eq!(processing_allowed(root.path()), before);
+    }
+
+    #[test]
+    fn pause_on_battery_holds_processing_only_when_enabled_and_on_battery() {
+        let root = tempfile::tempdir().unwrap();
+        std::fs::create_dir(root.path().join("config")).unwrap();
+        let now: Timestamp = "2026-11-30T19:00:00Z".parse().unwrap();
+        let on_batt = BatteryStatus {
+            has_battery: true,
+            on_battery: true,
+        };
+        let plugged_in = BatteryStatus {
+            has_battery: true,
+            on_battery: false,
+        };
+
+        // Default (pause_on_battery: false) allows processing on battery.
+        std::fs::write(
+            root.path().join("config/journal.json"),
+            serde_json::json!({
+                "identity": {"timezone": "UTC"},
+                "processing": {"mode": "realtime"}
+            })
+            .to_string(),
+        )
+        .unwrap();
+        assert_eq!(
+            evaluate_processing_hold(root.path(), now, on_batt, false),
+            None
+        );
+
+        // Enabled: holds on battery, allows when plugged in.
+        std::fs::write(
+            root.path().join("config/journal.json"),
+            serde_json::json!({
+                "identity": {"timezone": "UTC"},
+                "processing": {"mode": "realtime", "pause_on_battery": true}
+            })
+            .to_string(),
+        )
+        .unwrap();
+        assert_eq!(
+            evaluate_processing_hold(root.path(), now, on_batt, false),
+            Some(ProcessingHoldReason::PausedOnBattery)
+        );
+        assert_eq!(
+            evaluate_processing_hold(root.path(), now, plugged_in, false),
+            None
+        );
     }
 }

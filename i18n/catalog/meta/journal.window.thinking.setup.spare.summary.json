@@ -1,0 +1,16 @@
+{
+  "description": "Collapsible disclosure heading on first-run setup for tight or blocked computers.",
+  "context": "Journal window, first-run setup thinking step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "190a81c05b5eb4ccc6c106974ad3bdba377d661595b282b9e52c3341233ff42a",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

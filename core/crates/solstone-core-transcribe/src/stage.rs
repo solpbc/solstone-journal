@@ -1564,6 +1564,14 @@ pub(crate) fn emit_backend_error(
     error: &TranscribeError,
     backend: Option<&str>,
 ) {
+    if let TranscribeError::SttSurface {
+        available_bytes: Some(available_bytes),
+        floor_bytes: Some(floor_bytes),
+    } = error
+        && available_bytes < floor_bytes
+    {
+        write_stt_memory_hold(context.journal_path, *available_bytes, *floor_bytes);
+    }
     let outcome = if error.exit_code() == 69 {
         TranscribedOutcome::Deferred
     } else {
@@ -1676,7 +1684,39 @@ pub(crate) fn emit_event(
         peak_rss_mib: peak_rss_mib(),
     });
     let _ = error_label;
+    if outcome == TranscribedOutcome::Transcribed {
+        clear_stt_memory_hold(journal_path);
+    }
     let _ = emit_transcribed_event(audio_path.parent().unwrap_or(journal_path), event);
+}
+
+const STT_MEMORY_HOLD_REL: &str = "health/stt-memory-hold.json";
+
+/// Atomically record an active local speech-to-text free-memory hold so the
+/// thinking page can surface it in O(1) without walking `chronicle/`.
+fn write_stt_memory_hold(journal_path: &Path, available_bytes: u64, floor_bytes: u64) {
+    let path = journal_path.join(STT_MEMORY_HOLD_REL);
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let _ = solstone_core_journal_io::write_json(
+        &path,
+        &serde_json::json!({
+            "updated_at": solstone_core_time::utc_rfc3339(jiff::Timestamp::now()),
+            "available_bytes": available_bytes,
+            "floor_bytes": floor_bytes,
+        }),
+        solstone_core_journal_io::JsonWriteOptions {
+            mode: Some(0o600),
+            indent: Some(2),
+            sort_keys: true,
+        },
+    );
+}
+
+/// Remove any prior speech memory-hold marker once local transcription succeeds.
+fn clear_stt_memory_hold(journal_path: &Path) {
+    let _ = fs::remove_file(journal_path.join(STT_MEMORY_HOLD_REL));
 }
 
 fn elapsed_ms(start: Instant) -> u64 {
@@ -4252,6 +4292,46 @@ mod tests {
         assert_eq!(events[2]["backend"], "confidential");
         assert!(events[2].get("device").is_none());
         assert!(events[2].get("model").is_none());
+        assert!(
+            !temporary.path().join(super::STT_MEMORY_HOLD_REL).exists(),
+            "unsupported SttSurface without available < floor must not write memory hold"
+        );
+
+        // SttSurface with available < floor writes the memory hold, and a
+        // subsequent Transcribed outcome clears it cleanly.
+        const GIB: u64 = 1024 * 1024 * 1024;
+        let mem_hold = TranscribeError::SttSurface {
+            available_bytes: Some(3 * GIB),
+            floor_bytes: Some(4 * GIB),
+        };
+        emit_backend_error(context(), &mem_hold, None);
+        let hold_bytes = fs::read(temporary.path().join(super::STT_MEMORY_HOLD_REL))
+            .expect("memory-wait deferral writes health/stt-memory-hold.json");
+        let hold_json: Value = serde_json::from_slice(&hold_bytes).unwrap();
+        assert_eq!(hold_json["available_bytes"], 3 * GIB);
+        assert_eq!(hold_json["floor_bytes"], 4 * GIB);
+        assert!(hold_json["updated_at"].is_string());
+
+        super::emit_event(
+            &audio,
+            temporary.path(),
+            super::TranscribedOutcome::Transcribed,
+            None,
+            None,
+            None,
+            Some("parakeet-cpp"),
+            Some("cpu"),
+            Some("parakeet"),
+            Some(1.0),
+            None,
+            Some(50),
+            &timings,
+            Some(&vad),
+        );
+        assert!(
+            !temporary.path().join(super::STT_MEMORY_HOLD_REL).exists(),
+            "successful transcription clears health/stt-memory-hold.json"
+        );
     }
 
     fn read_header(path: &Path) -> Value {

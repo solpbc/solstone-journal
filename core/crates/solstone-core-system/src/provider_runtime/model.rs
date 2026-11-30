@@ -159,13 +159,29 @@ pub const fn unclassified_phase_reason(phase: RuntimePhase) -> Option<&'static s
     }
 }
 
+/// Local-provider standby reason codes under `RuntimePhase::NotDesired`.
+/// The local model is intentionally unloaded to free memory while keeping its
+/// desired fingerprint intact so brain health stays calm (`ready`).
+pub const LOCAL_STANDBY_REASON_CODES: [&str; 3] = [
+    "deferred-window-closed",
+    "paused-on-battery",
+    "idle-unloaded",
+];
+
+pub fn is_local_standby_reason(reason: &str) -> bool {
+    LOCAL_STANDBY_REASON_CODES.contains(&reason)
+}
+
 /// Local-provider process-health codes (kebab). Matches
 /// `local_contract.json` `brain_state.runtime_reason_codes`.
 /// Not the generate-path `reason_code` list in `generate_contract.json`.
-pub const KNOWN_REASON_CODES: [&str; 46] = [
+pub const KNOWN_REASON_CODES: [&str; 49] = [
     "intent-disabled",
     "intent-enabled",
     "provider-not-needed",
+    "deferred-window-closed",
+    "paused-on-battery",
+    "idle-unloaded",
     "truth-observation-started",
     "truth-observation-failed",
     "observation-raced",

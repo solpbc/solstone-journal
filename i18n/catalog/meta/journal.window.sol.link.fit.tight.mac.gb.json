@@ -1,0 +1,21 @@
+{
+  "description": "First-run setup hardware fit note for a 16 GB Apple Silicon Mac.",
+  "context": "Journal window, first-run setup thinking step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "gb",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4b03fe13a12061c1550b50c3dc6821856ba1406065ad4b35a98b53b0067cd638",
+  "max_length": 506,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

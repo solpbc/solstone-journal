@@ -1,0 +1,16 @@
+{
+  "description": "Description of display sleep rule on macOS and Linux.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ec6d9c4d2b1bf9e6e66ee8172773fb5df95bf0707e636b4dcf56b7f87fb59201",
+  "max_length": 124,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Status confirmation after saving processing schedule.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6bbd5a383288aa4d458aa96a9c9650bb3bc9a583f06d84c4defb033cfdf9dbe5",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

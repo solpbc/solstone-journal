@@ -1,0 +1,16 @@
+{
+  "description": "Stay-awake note for macOS laptops using a daily off-hours window.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f8174f27903a83b731fdaa04a15307ed6674f93b5935fdae3924388c7bff5f42",
+  "max_length": 630,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

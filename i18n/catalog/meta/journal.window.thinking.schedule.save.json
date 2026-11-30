@@ -1,0 +1,16 @@
+{
+  "description": "Primary button label to save processing schedule changes.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "63dfa5d6db30ba1e3a51768778acc5720fda55282b7908b3019f6a3dd8e7d249",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

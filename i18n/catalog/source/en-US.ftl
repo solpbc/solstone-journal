@@ -15037,7 +15037,7 @@ journal.window.thinking.lane.sub.on.your.journal.s.computer = on your journal's 
 
 journal.window.thinking.lane.sub.operated.by.sol.pbc = operated by { $slot1 }
 
-journal.window.thinking.lane.sub.your.key.or.your.own.endpoint = your key, or your own endpoint
+journal.window.thinking.lane.sub.your.key.or.your.own.endpoint = ChatGPT plan, provider key, or endpoint
 
 journal.window.thinking.lane.switch.byo = processing will use your own model. { $saved_setup } is still here.
 
@@ -15275,7 +15275,7 @@ journal.window.thinking.status.off = off
 
 journal.window.thinking.status.text.about.older.days = about older days
 
-journal.window.thinking.status.text.add.a.key.or.endpoint = add a key or endpoint →
+journal.window.thinking.status.text.add.a.key.or.endpoint = or use a key / endpoint →
 
 journal.window.thinking.status.text.continue.in.browser = continue in browser →
 
@@ -15305,7 +15305,7 @@ journal.window.thinking.status.text.pick.a.different.provider = ‹ pick a diffe
 
 journal.window.thinking.status.text.pick.one.of.these.or.choose = pick one of these, or choose later.
 
-journal.window.thinking.status.text.pick.one.use.local.when.it = pick one: use local when it is ready, or bring your own.
+journal.window.thinking.status.text.pick.one.use.local.when.it = pick one: run local on your journal's computer, use confidential processing, or connect your own model.
 
 journal.window.thinking.status.text.recent.days = recent days
 
@@ -27635,3 +27635,173 @@ journal.window.health.work.hold.backfill.consolidation.label = older history ent
 journal.window.health.work.hold.backfill.consolidation.failed = some updates couldn't finish.
 
 journal.window.health.work.hold.backfill.consolidation.unreadable = update status couldn't be read.
+
+journal.window.settings.config.detail.processing.unload.when.idle.boolean = processing unload_when_idle must be a boolean
+
+journal.window.settings.config.detail.processing.pause.on.battery.boolean = processing pause_on_battery must be a boolean
+
+journal.window.sol.link.fit.tight.mac.gb = this mac has { $gb } GB of memory. local thinking runs here, though it uses several GB of memory while active. your own model is preselected to keep this computer light, or you can choose local thinking and schedule processing for off-hours in thinking.
+
+journal.window.sol.link.fit.tight.mac.available = this mac has { $gb } GB of memory free right now. local thinking uses several GB of memory while active. your own model is preselected to keep this computer light, or you can choose local thinking and schedule processing for off-hours in thinking.
+
+journal.window.sol.link.fit.tight.gpu.vram = this computer has { $gb } GB of GPU memory. local thinking runs here, though it uses several GB of memory while active. your own model is preselected to keep this computer light, or you can choose local thinking and schedule processing for off-hours in thinking.
+
+journal.window.sol.link.fit.tight.cpu.transcription = local thinking runs here, though speech transcription will run on your CPU alongside it. your own model is preselected to keep this computer light, or you can choose local thinking and schedule processing for off-hours in thinking.
+
+journal.window.sol.link.fit.tight.low.ram = this computer has { $gb } GB of memory. local thinking uses several GB of memory while active. your own model is preselected to keep this computer light, or you can choose local thinking and schedule processing for off-hours in thinking.
+
+journal.window.sol.link.fit.blocked.mac.memory = this mac has { $gb } GB of memory. local thinking needs at least 16 GB, so your own model is preselected here.
+
+journal.window.sol.link.fit.blocked.gpu.memory = this computer has { $gb } GB of GPU memory. local thinking needs a GPU with at least 6 GB, so your own model is preselected here.
+
+journal.window.sol.link.fit.blocked.gpu.absent = this computer doesn't have a supported GPU for local thinking, so your own model is preselected here.
+
+journal.window.sol.link.fit.blocked.platform = local thinking isn't available on this computer, so your own model is preselected here.
+
+journal.window.thinking.setup.spare.summary = using a spare computer for your journal instead?
+
+journal.window.thinking.setup.spare.body = you can also run your journal on a spare desktop or always-on computer and connect to it from this one over your network. finish setup here first, or install solstone directly on that computer instead.
+
+journal.window.thinking.lane.fact.computer.label = on your journal's computer
+
+journal.window.thinking.lane.fact.where.label = where thinking runs
+
+journal.window.thinking.lane.fact.local.computer = uses several GB of memory while active · speech stays local
+
+journal.window.thinking.lane.fact.local.where = stays on your journal's computer
+
+journal.window.thinking.lane.fact.confidential.computer = no local thinking model
+
+journal.window.thinking.lane.fact.confidential.where = confidential GPUs operated by sol pbc
+
+journal.window.thinking.lane.fact.byo.computer = no local thinking model · speech stays local
+
+journal.window.thinking.lane.fact.byo.where = the provider or endpoint you choose
+
+journal.window.thinking.lane.schedule.realtime = runs right away
+
+journal.window.thinking.lane.schedule.window = off-hours · { $start } to { $end }
+
+journal.window.thinking.lane.schedule.display = off-hours · when display sleeps
+
+journal.window.thinking.lane.schedule.paused = off-hours · paused
+
+journal.window.thinking.chatgpt.model.lightness = a smaller, faster model works well for everyday journal summaries and stretches your usage further. the tuning option to let the model think longer is off by default.
+
+journal.window.thinking.local.standby.deferred.pill = off-hours
+
+journal.window.thinking.local.standby.deferred.verdict = waiting for off-hours
+
+journal.window.thinking.local.standby.deferred.reason = the local model is unloaded to keep memory free. it loads automatically when off-hours starts.
+
+journal.window.thinking.local.standby.paused.pill = paused
+
+journal.window.thinking.local.standby.paused.verdict = off-hours processing is paused
+
+journal.window.thinking.local.standby.paused.reason = turn on at least one off-hours rule below, or processing will stay paused.
+
+journal.window.thinking.local.standby.battery.pill = on battery
+
+journal.window.thinking.local.standby.battery.verdict = paused while on battery
+
+journal.window.thinking.local.standby.battery.reason = the local model is unloaded until your journal's computer is plugged in.
+
+journal.window.thinking.local.standby.idle.pill = standing by
+
+journal.window.thinking.local.standby.idle.verdict = unloaded while idle
+
+journal.window.thinking.local.standby.idle.reason = the local model freed its memory while caught up. it loads automatically when new work arrives.
+
+journal.window.thinking.schedule.heading = when your journal processes
+
+journal.window.thinking.schedule.intro = keep your journal's computer quiet during the day by moving processing to off-hours or unloading the local model when caught up.
+
+journal.window.thinking.schedule.mode.realtime.label = right away
+
+journal.window.thinking.schedule.mode.realtime.sub = process new recordings and screens as they arrive.
+
+journal.window.thinking.schedule.mode.deferred.label = off-hours only
+
+journal.window.thinking.schedule.mode.deferred.sub = hold processing until one of the rules below is true.
+
+journal.window.thinking.schedule.window.label = during a daily time window
+
+journal.window.thinking.schedule.window.from = from
+
+journal.window.thinking.schedule.window.to = to
+
+journal.window.thinking.schedule.window.same.time = start and end times must be different, or the window stays closed.
+
+journal.window.thinking.schedule.display.label = when the display is asleep
+
+journal.window.thinking.schedule.display.sub = waits two minutes after the display turns off before starting.
+
+journal.window.thinking.schedule.display.windows = display sleep detection isn't available on windows yet.
+
+journal.window.thinking.schedule.no.active.rule = turn on at least one off-hours rule, or processing will stay paused.
+
+journal.window.thinking.schedule.awake.mac.laptop = your journal only processes during this window while your mac is awake. open System Settings, choose Battery, then Options, and turn on "Prevent automatic sleeping on power adapter when the display is off", which works while plugged in with the lid open. your journal holds model work during brief background wakes.
+
+journal.window.thinking.schedule.awake.mac.desktop = your journal only processes during this window while your mac is awake. open System Settings, choose Energy, and turn on "Prevent automatic sleeping when the display is off". your journal holds model work during brief background wakes.
+
+journal.window.thinking.schedule.awake.other = your journal only processes during this window while your journal's computer stays awake.
+
+journal.window.thinking.schedule.unload.label = unload the local model when not thinking
+
+journal.window.thinking.schedule.unload.note = frees the local model's memory after 10 minutes idle or outside off-hours, and reloads automatically when needed.
+
+journal.window.thinking.schedule.battery.label = pause processing while on battery
+
+journal.window.thinking.schedule.battery.note = holds thinking and unloads the local model until your journal's computer is plugged in.
+
+journal.window.thinking.schedule.save = save schedule
+
+journal.window.thinking.schedule.saved = schedule saved.
+
+journal.window.thinking.schedule.save.error = couldn't save the schedule. try again.
+
+journal.window.thinking.pressure.stt.heading = speech transcription is waiting for memory
+
+journal.window.thinking.pressure.stt.body.measured = local speech transcription paused because free memory dropped below { $floor } GB ({ $available } GB free). your recordings are safe and will catch up when memory frees, or you can open confidential processing to transcribe off-machine.
+
+journal.window.thinking.pressure.stt.body.fallback = local speech transcription paused while waiting for free memory. your recordings are safe and will catch up when memory frees, or you can open confidential processing to transcribe off-machine.
+
+journal.window.thinking.pressure.stt.primary = open confidential processing
+
+journal.window.thinking.pressure.stt.secondary = move your journal to a spare computer
+
+journal.window.thinking.pressure.local.heading = local thinking is working hard on your journal's computer
+
+journal.window.thinking.pressure.local.body = several recent local thinking runs didn't finish. you can move processing to off-hours, switch to an off-machine option, or run your journal on a spare computer.
+
+journal.window.thinking.pressure.local.primary = schedule off-hours
+
+journal.window.thinking.pressure.local.secondary = see off-machine options
+
+journal.window.thinking.pressure.local.tertiary = use a spare computer
+
+journal.window.thinking.pressure.dismiss = dismiss
+
+journal.window.thinking.spare.footer.prompt = want to keep your everyday computer completely light?
+
+journal.window.thinking.spare.footer.link = run your journal on a spare computer →
+
+journal.window.thinking.spare.heading = run your journal on a spare computer
+
+journal.window.thinking.spare.intro = your journal can live on an older desktop or always-on computer at home while your everyday computer stays light and connects over your network. your journal stays private and only yours.
+
+journal.window.thinking.spare.step1.heading = 1. back up this journal
+
+journal.window.thinking.spare.step1.body = turn on encrypted backup and save your recovery key so your history moves cleanly.
+
+journal.window.thinking.spare.step1.action = open backup
+
+journal.window.thinking.spare.step2.heading = 2. install solstone on the spare computer
+
+journal.window.thinking.spare.step2.body = install solstone on the spare computer and choose "restore from a backup" during setup.
+
+journal.window.thinking.spare.step2.action = open install guide
+
+journal.window.thinking.spare.step3.heading = 3. pair your everyday computer
+
+journal.window.thinking.spare.step3.body = once the spare computer is running, open network on the spare computer to pair your everyday computer so you can read, search, and share with your journal over your network.

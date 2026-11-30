@@ -1,0 +1,16 @@
+{
+  "description": "Banner heading when local speech-to-text paused due to low free memory.",
+  "context": "Journal window, thinking view passive recovery banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8fe5e92da62641a69de136061f5b36c45cba0c94bcf43eb6dd0aa91f5f903a48",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Section intro for off-hours schedule and model unload controls.",
+  "context": "Journal window, thinking view local setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4e89dc0a6406dbef04138522786cce229ea8487bb82de95c575d9e2935bf298f",
+  "max_length": 256,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

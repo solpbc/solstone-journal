@@ -1,0 +1,16 @@
+{
+  "description": "First-run setup note when the host platform does not support local thinking.",
+  "context": "Journal window, first-run setup thinking step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "40966105940ee80d4eac2dbb41c524ff2f9098b4991c181e354366cc87a9d94e",
+  "max_length": 174,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

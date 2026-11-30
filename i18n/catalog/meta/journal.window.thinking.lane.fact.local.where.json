@@ -1,0 +1,16 @@
+{
+  "description": "Execution location fact on the local thinking lane card.",
+  "context": "Journal window, thinking view lane card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2ed63f6de8af284e7cce5dd87dc769ca2ab34ef9791517e8baa992e18200644b",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -137,24 +137,36 @@ struct JournalSetupState: Decodable, Equatable, Sendable {
         var saved: Bool
         var capability: JournalThinkingCapability
         var downloadBytes: UInt64?
+        var fitBand: String?
+        var recommendedChoice: String?
+        var fitSummary: String?
 
         enum CodingKeys: String, CodingKey {
             case choice
             case saved
             case capability
             case downloadBytes = "download_bytes"
+            case fitBand = "fit_band"
+            case recommendedChoice = "recommended_choice"
+            case fitSummary = "fit_summary"
         }
 
         init(
             choice: JournalThinkingChoice?,
             saved: Bool,
             capability: JournalThinkingCapability,
-            downloadBytes: UInt64?
+            downloadBytes: UInt64?,
+            fitBand: String? = nil,
+            recommendedChoice: String? = nil,
+            fitSummary: String? = nil
         ) {
             self.choice = choice
             self.saved = saved
             self.capability = capability
             self.downloadBytes = downloadBytes
+            self.fitBand = fitBand
+            self.recommendedChoice = recommendedChoice
+            self.fitSummary = fitSummary
         }
     }
 

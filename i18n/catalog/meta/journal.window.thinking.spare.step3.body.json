@@ -1,0 +1,16 @@
+{
+  "description": "Step 3 body in the spare-computer guide.",
+  "context": "Journal window, thinking view spare-computer guide.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "668d1945d2fd76308bb885657f9753d280dea1c857f9e48e2181ff09639542ec",
+  "max_length": 346,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

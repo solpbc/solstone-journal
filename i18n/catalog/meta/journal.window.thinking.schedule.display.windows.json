@@ -1,0 +1,16 @@
+{
+  "description": "Unavailable note for display sleep rule on Windows.",
+  "context": "Journal window, thinking view local setup schedule.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2f13d3e64f1e990f3852eb3895a8d423d3b664720a6afd76bf5eb07f0039a44c",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

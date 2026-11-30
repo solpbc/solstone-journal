@@ -1020,6 +1020,7 @@ fn replay_full_recorded_case(
                 && let Some(map) = value.as_object_mut()
                 && map.remove("local_capability").is_some()
             {
+                map.remove("pressure");
                 remove_host_capabilities(map);
                 sha256(canonical_json(&value).as_bytes())
             } else {
@@ -1033,6 +1034,7 @@ fn replay_full_recorded_case(
                 && let Some(map) = value.as_object_mut()
                 && map.remove("local_capability").is_some()
             {
+                map.remove("pressure");
                 remove_host_capabilities(map);
                 sha256(canonical_json(&value).as_bytes())
             } else {
@@ -1052,6 +1054,7 @@ fn replay_full_recorded_case(
                 && let Some(map) = value.as_object_mut()
             {
                 map.remove("local_capability");
+                map.remove("pressure");
                 remove_host_capabilities(map);
             }
             for (path, kind) in case
