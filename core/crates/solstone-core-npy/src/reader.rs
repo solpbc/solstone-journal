@@ -5,6 +5,7 @@
 
 use std::error::Error;
 use std::fmt;
+use std::io::Read;
 
 /// Decoded NPY header and its exact raw payload.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -33,29 +34,92 @@ impl fmt::Display for NpyReadError {
 
 impl Error for NpyReadError {}
 
+/// Decoded NPY header: what the payload holds and how long it must be.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NpyHeader {
+    pub descr: String,
+    pub fortran_order: bool,
+    pub shape: Vec<usize>,
+    /// Bytes from the start of the blob to its first payload byte.
+    pub header_end: usize,
+    /// Payload length the shape and dtype require.
+    pub payload_len: usize,
+}
+
+/// Largest header [`read_npy_header`] buffers. Real headers are under 256 bytes.
+const MAX_STREAMED_HEADER_LEN: usize = 64 * 1024;
+
 /// Parse a self-contained NPY blob and validate its payload length.
 pub fn parse_npy(bytes: &[u8]) -> Result<NpyBlob<'_>, NpyReadError> {
+    let header = parse_header(bytes)?;
+    let payload = bytes
+        .get(header.header_end..)
+        .ok_or_else(|| NpyReadError::invalid("missing NPY payload"))?;
+    if payload.len() != header.payload_len {
+        return Err(NpyReadError::invalid(format!(
+            "NPY payload length {} does not match expected {}",
+            payload.len(),
+            header.payload_len
+        )));
+    }
+    Ok(NpyBlob {
+        descr: header.descr,
+        fortran_order: header.fortran_order,
+        shape: header.shape,
+        payload,
+    })
+}
+
+/// Read only the header from the start of an NPY stream and leave the payload
+/// unread, so a large array can be described without inflating it. A caller
+/// that knows the blob's length checks it against `header_end + payload_len`.
+pub fn read_npy_header(reader: &mut impl Read) -> Result<NpyHeader, NpyReadError> {
+    let mut bytes = vec![0_u8; 10];
+    reader
+        .read_exact(&mut bytes)
+        .map_err(|_| NpyReadError::invalid("invalid NPY magic bytes"))?;
+    if bytes[6] == 2 || bytes[6] == 3 {
+        bytes.resize(12, 0);
+        reader
+            .read_exact(&mut bytes[10..])
+            .map_err(|_| NpyReadError::invalid("truncated NPY header length"))?;
+    }
+    let (header_start, header_len) = header_span(&bytes)?;
+    if header_len > MAX_STREAMED_HEADER_LEN {
+        return Err(NpyReadError::invalid("NPY header is too large"));
+    }
+    bytes.resize(header_start + header_len, 0);
+    reader
+        .read_exact(&mut bytes[header_start..])
+        .map_err(|_| NpyReadError::invalid("truncated NPY header"))?;
+    parse_header(&bytes)
+}
+
+/// Where the header text starts and how long it is.
+fn header_span(bytes: &[u8]) -> Result<(usize, usize), NpyReadError> {
     if bytes.len() < 10 || &bytes[..6] != b"\x93NUMPY" {
         return Err(NpyReadError::invalid("invalid NPY magic bytes"));
     }
-    let header_len = match (bytes[6], bytes[7]) {
-        (1, 0) => usize::from(u16::from_le_bytes([bytes[8], bytes[9]])),
+    match (bytes[6], bytes[7]) {
+        (1, 0) => Ok((10, usize::from(u16::from_le_bytes([bytes[8], bytes[9]])))),
         (2 | 3, 0) => {
             if bytes.len() < 12 {
                 return Err(NpyReadError::invalid("truncated NPY header length"));
             }
-            usize::try_from(u32::from_le_bytes([
+            let len = usize::try_from(u32::from_le_bytes([
                 bytes[8], bytes[9], bytes[10], bytes[11],
             ]))
-            .map_err(|_| NpyReadError::invalid("NPY header length is too large"))?
+            .map_err(|_| NpyReadError::invalid("NPY header length is too large"))?;
+            Ok((12, len))
         }
-        (major, minor) => {
-            return Err(NpyReadError::invalid(format!(
-                "unsupported NPY version {major}.{minor}"
-            )));
-        }
-    };
-    let header_start: usize = if bytes[6] == 1 { 10 } else { 12 };
+        (major, minor) => Err(NpyReadError::invalid(format!(
+            "unsupported NPY version {major}.{minor}"
+        ))),
+    }
+}
+
+fn parse_header(bytes: &[u8]) -> Result<NpyHeader, NpyReadError> {
+    let (header_start, header_len) = header_span(bytes)?;
     let header_end = header_start
         .checked_add(header_len)
         .ok_or_else(|| NpyReadError::invalid("NPY header length overflow"))?;
@@ -76,20 +140,12 @@ pub fn parse_npy(bytes: &[u8]) -> Result<NpyBlob<'_>, NpyReadError> {
     let payload_len = elements
         .checked_mul(item_size)
         .ok_or_else(|| NpyReadError::invalid("NPY payload length overflow"))?;
-    let payload = bytes
-        .get(header_end..)
-        .ok_or_else(|| NpyReadError::invalid("missing NPY payload"))?;
-    if payload.len() != payload_len {
-        return Err(NpyReadError::invalid(format!(
-            "NPY payload length {} does not match expected {payload_len}",
-            payload.len()
-        )));
-    }
-    Ok(NpyBlob {
+    Ok(NpyHeader {
         descr,
         fortran_order,
         shape,
-        payload,
+        header_end,
+        payload_len,
     })
 }
 
@@ -194,8 +250,22 @@ fn dtype_item_size(descr: &str) -> Result<usize, NpyReadError> {
 
 #[cfg(test)]
 mod tests {
-    use super::parse_npy;
+    use super::{parse_npy, read_npy_header};
     use crate::write_npy;
+
+    #[test]
+    fn reads_a_header_without_its_payload() {
+        let payload = vec![0_u8; 3 * 256 * 4];
+        let bytes = write_npy("<f4", "(3, 256)", &payload);
+        let mut reader = bytes.as_slice();
+        let header = read_npy_header(&mut reader).unwrap();
+        assert_eq!(header.shape, vec![3, 256]);
+        assert_eq!(header.payload_len, payload.len());
+        assert_eq!(header.header_end + header.payload_len, bytes.len());
+        assert_eq!(reader.len(), payload.len(), "the payload is left unread");
+        assert!(read_npy_header(&mut &bytes[..header.header_end - 1]).is_err());
+        assert!(read_npy_header(&mut &b"not an npy file"[..]).is_err());
+    }
 
     #[test]
     fn accepts_zero_dimensional_arrays() {

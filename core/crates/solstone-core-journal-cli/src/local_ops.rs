@@ -1568,7 +1568,9 @@ fn archive_export_for_journal(
     quiet: bool,
     day_window: Option<DayWindow>,
 ) -> Outcome {
-    let source = match ArchiveSource::open(journal) {
+    // Like the export page, this runs beside a journal that keeps working:
+    // recording and thinking during the export no longer stop it.
+    let source = match ArchiveSource::open_live(journal) {
         Ok(source) => source,
         Err(error) => return archive_error(&error, archive_copy::source(locale, &error)),
     };
