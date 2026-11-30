@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button on the redo write-ups confirmation dialog.",
+  "context": "stats backlog",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b271e82616133133d6275fac14d51fdac0f24c041ce7edc0f858e6036e5f4df8",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

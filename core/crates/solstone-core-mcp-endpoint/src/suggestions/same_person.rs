@@ -9,6 +9,7 @@ use solstone_core_entity::{
     EntityOperationKind, commit_entity_merge_attributed, count_observations,
     entity_merge_open_class, entity_merge_recovery_pending, find_active_recorded_merge,
     load_merge_candidates_strict, read_entity_identity, read_identity_map, read_merge_log,
+    try_load_entity_voiceprints_file,
 };
 use solstone_core_facets::facet_links::LinkDirs;
 use solstone_core_journal_link::Place;
@@ -154,7 +155,7 @@ fn people(root: &Path, ids: [&str; 2]) -> Option<[Value; 2]> {
             }
         }
     }
-    for (person, attachments) in people.iter_mut().zip(attachments) {
+    for ((person, id), attachments) in people.iter_mut().zip(ids).zip(attachments) {
         person["facets"] = json!(
             attachments
                 .iter()
@@ -162,6 +163,11 @@ fn people(root: &Path, ids: [&str; 2]) -> Option<[Value; 2]> {
                 .collect::<Vec<_>>()
         );
         person["attachments"] = json!(attachments);
+        if let Ok(Some(archive)) = try_load_entity_voiceprints_file(root, id)
+            && archive.rows > 0
+        {
+            person["voice_samples"] = json!(archive.rows);
+        }
     }
     Some(people)
 }

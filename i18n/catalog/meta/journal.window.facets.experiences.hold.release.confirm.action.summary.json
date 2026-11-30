@@ -1,0 +1,16 @@
+{
+  "description": "Confirm action before releasing an owner hold on an experience summary.",
+  "context": "experiences edit",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c5e55b4dca196828b5ac1d26ced98bfeb649cb337e6262a550b013413bed6f08",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

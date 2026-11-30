@@ -240,6 +240,8 @@
     const parts = [];
     if (facets.length) parts.push(S.personIn(namesList(facets)));
     if (notes) parts.push(window.JournalI18n.render('journal.window.facets.curation.suggestions.person.notes.count', suggestionCount(notes)));
+    const voiceSamples = Number(person.voice_samples) || 0;
+    if (voiceSamples) parts.push(window.JournalI18n.render('journal.window.facets.curation.suggestions.person.voice.samples.count', suggestionCount(voiceSamples)));
     return parts.join(SEP);
   }
 
@@ -373,7 +375,7 @@
         ${then ? `<dt>${escapeHtml(S.then)}</dt><dd class="sg-then">${escapeHtml(then)}</dd>` : ''}
       </dl>
       <div class="curation-actions">
-        <button class="curation-button curation-button-primary" type="button" data-action="agent-accept">${escapeHtml(S.accept)}</button>
+        <button class="curation-button curation-button-primary" type="button" data-action="agent-accept">${escapeHtml(card.kind === 'same_person' && pairOf(card).kept.name ? window.JournalI18n.render('journal.window.facets.curation.suggestions.same.person.merge.action', [['kept_name', String(pairOf(card).kept.name)]]) : S.accept)}</button>
         ${card.editable && card.kind !== 'same_person' ? `<button class="curation-button" type="button" data-action="agent-edit">${escapeHtml(S.edit)}</button>` : ''}
         <button class="curation-button" type="button" data-action="agent-dismiss">${escapeHtml(S.dismiss)}</button>
         ${openHtml(card)}
@@ -765,6 +767,10 @@
       keepChoice.set(String(card.id), keep.value);
       const then = node.querySelector('.sg-then');
       if (then) then.textContent = thenText(card);
+      const acceptBtn = node.querySelector('[data-action="agent-accept"]');
+      if (acceptBtn && card.kind === 'same_person' && pairOf(card).kept.name) {
+        acceptBtn.textContent = window.JournalI18n.render('journal.window.facets.curation.suggestions.same.person.merge.action', [['kept_name', String(pairOf(card).kept.name)]]);
+      }
       const open = node.querySelector('.curation-actions .sg-open');
       if (open) open.outerHTML = openHtml(card);
       return true;

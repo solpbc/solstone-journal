@@ -1,0 +1,25 @@
+{
+  "description": "Merge preview note explaining fields not itemized in counts.",
+  "context": "entities manual merge",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source_name",
+      "type": "string"
+    },
+    {
+      "name": "target_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bc0920a88e07e53dfa7569f068a4183e5141ccf03ca89ec7d9b3799801113dec",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

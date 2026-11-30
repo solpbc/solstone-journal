@@ -1,0 +1,34 @@
+{
+  "description": "Confirm heading when only voice-wide naming is available and count is known.",
+  "context": "transcripts speaker voice-only confirm",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "person_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "6d040eed109fc4803cb9f404f73ee4f7f1256d83e67bed6fc341e0b8360bc3ba",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

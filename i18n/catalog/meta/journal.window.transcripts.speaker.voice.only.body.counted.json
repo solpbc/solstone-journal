@@ -1,0 +1,38 @@
+{
+  "description": "Confirm body when only voice-wide naming is available and counts are known.",
+  "context": "transcripts speaker voice-only confirm",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "lines_count",
+      "type": "string"
+    },
+    {
+      "name": "recordings_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "recordings_count",
+      "type": "string"
+    },
+    {
+      "name": "person_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "899b3d53a5841b0c5839f99475848e4aa3bb47d8b04f88c2a89311b2622c1980",
+  "max_length": 484,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "recordings_quantity",
+    "type": "cardinal"
+  }
+}

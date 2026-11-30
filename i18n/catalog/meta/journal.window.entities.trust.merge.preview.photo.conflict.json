@@ -1,0 +1,21 @@
+{
+  "description": "Merge preview and confirm note shown only when both entities have a chosen profile pic.",
+  "context": "entities manual merge",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "target_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a0926a66ca58516ffcc1929d3413b606edcee45eaeceb201f2fdb5272b8d59de",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

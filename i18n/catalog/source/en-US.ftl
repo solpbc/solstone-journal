@@ -29,6 +29,14 @@ journal.window.agents.byo.host.enabling = turning on { $domain }
 
 journal.window.agents.byo.host.ready = { $domain } is ready.
 
+journal.window.agents.byo.off.action = turn off domain
+
+journal.window.agents.byo.off.receipt = your domain is off. agent pairings and settings are kept.
+
+journal.window.agents.byo.off.receipt.undo = turn back on
+
+journal.window.agents.byo.off.scope.note = turning off stops agents on your domain until you turn it back on. their pairings, your domain settings, and saved agent memories are kept.
+
 journal.window.agents.byo.relay.unreachable.address = your journal can't reach your server at { $server_address }. check the address, and that your server accepts SSH.
 
 journal.window.agents.byo.relay.unreachable.unknown = your journal can't reach your server at that address. check the address, and that your server accepts SSH.
@@ -170,6 +178,14 @@ journal.window.agents.connection.to.bring.it.back.with.its = to bring it back wi
 
 journal.window.agents.connection.unreadable.support = your journal can't read its agent settings, so no agent can use your journal until it can. your connected agents and what each may see don't change. try again in a moment, and if it keeps happening, { $support_link }.
 
+journal.window.agents.lan.on.confirm.action = open on my wifi or VPN
+
+journal.window.agents.lan.on.confirm.body = turning this on also opens local network access in network settings so your paired devices can connect over wifi or VPN. agents still need a pairing code to connect.
+
+journal.window.agents.lan.on.confirm.cancel = keep it off
+
+journal.window.agents.lan.on.confirm.title = let agents connect on your wifi or VPN?
+
 journal.window.agents.lane.local.addresses.closed = your journal's addresses on your network aren't open right now.
 
 journal.window.agents.lane.local.also.reachable = agents on your network can reach your journal too.
@@ -188,6 +204,12 @@ journal.window.agents.local.taken.addresses.warning = { $quantity ->
         [one] something else on this device is using this address. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on this device, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
        *[other] something else on this device is using these addresses. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on this device, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
     }
+
+journal.window.agents.me.off.confirm.action = turn off solstone.me
+
+journal.window.agents.me.off.confirm.body = agents connected through solstone.me stop reaching your journal on their next request. agents on this device, your wifi or VPN, or your own domain keep working. your address and paired agents are kept, and turning this off here changes nothing in the services portal.
+
+journal.window.agents.me.off.receipt = solstone.me is off. your address and agent pairings are kept.
 
 journal.window.agents.memories.agent.heading = { $agent_name }'s memories
 
@@ -1248,6 +1270,8 @@ journal.window.entities.detected.page.range = { $total_quantity ->
 
 journal.window.entities.detected.unhide.failed = couldn't unhide { $entity_name }. nothing changed.
 
+journal.window.entities.edit.type.leave.person.warning = changing away from person turns off automatic speaker matching and face matching for profile pics for this entry. saved samples stay in your journal if you switch back.
+
 journal.window.entities.examples.first.and.second = e.g. { $first_name } and { $second_name }
 
 journal.window.entities.examples.names = e.g. { $names }
@@ -1693,7 +1717,15 @@ journal.window.entities.trust.history.suggested.by = suggested by { $agent_name 
 
 journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · aka: { $aliases }
 
+journal.window.entities.trust.merge.action.named = merge into "{ $target_name }"
+
+journal.window.entities.trust.merge.cancel = keep separate
+
 journal.window.entities.trust.merge.confirm = merge { $source_name } into { $target_name }? a merge can't be undone.
+
+journal.window.entities.trust.merge.confirm.v2 = merge "{ $source_name }" into "{ $target_name }"? this can't be undone, and "{ $target_name }" stays as the name. notes, facet links, voice samples, and photos join under "{ $target_name }", with "{ $source_name }" kept as another name.
+
+journal.window.entities.trust.merge.preview.also.joins = notes, facet links, voice samples, and photos join under "{ $target_name }", with "{ $source_name }" kept as another name.
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
         [one] voice samples added: { $voice_samples } · samples after merge: { $voice_total_quantity ->
@@ -1724,6 +1756,8 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
     }
     }
 
+journal.window.entities.trust.merge.preview.photo.conflict = both have a chosen profile pic, so the one on "{ $target_name }" stays.
+
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
         [one] aliases added: { $aliases } · emails added: { $emails_quantity ->
         [one] { $emails }
@@ -1734,6 +1768,8 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
        *[other] { $emails }
     }
     }
+
+journal.window.entities.trust.merge.swap.direction = keep "{ $source_name }" as the name instead
 
 journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
 
@@ -1761,6 +1797,8 @@ journal.window.entities.voice.sample.sentence = sentence { $sentence_id }
 journal.window.entities.window.explanation.look.like.an.id = look like an ID
 
 journal.window.facets.activities.calendar.scheduled.title = on your calendar then: { $meeting_title }
+
+journal.window.facets.activities.edit.scope.helper = stays as you wrote it, applies to overlapping activities in other facets, and updates their write-ups and this day's daily briefing.
 
 journal.window.facets.activities.empty.facet.day = nothing in { $facet_name } on this day
 
@@ -1799,6 +1837,28 @@ journal.window.facets.activities.hidden.showing.count = { $quantity ->
        *[other] showing { $count } hidden
     }
 
+journal.window.facets.activities.hide.group.confirm.action = hide all { $count }
+
+journal.window.facets.activities.hide.group.confirm.body.multiday = 
+    { $others_quantity ->
+        [one] this record is linked to 1 other across { $days } days. hiding it hides all { $total } from views, search, and new agent requests. your workout data stays untouched, and you can turn on "show hidden" anytime.
+       *[other] this record is linked to { $others } others across { $days } days. hiding it hides all { $total } from views, search, and new agent requests. your workout data stays untouched, and you can turn on "show hidden" anytime.
+    }
+
+journal.window.facets.activities.hide.group.confirm.body.sameday = 
+    { $others_quantity ->
+        [one] this record is linked to 1 other. hiding it hides all { $total } from views, search, and new agent requests. your workout data stays untouched, and you can turn on "show hidden" anytime.
+       *[other] this record is linked to { $others } others. hiding it hides all { $total } from views, search, and new agent requests. your workout data stays untouched, and you can turn on "show hidden" anytime.
+    }
+
+journal.window.facets.activities.hide.group.confirm.cancel = keep visible
+
+journal.window.facets.activities.hide.group.confirm.title = hide all { $count } workout records?
+
+journal.window.facets.activities.hide.single.receipt = hidden from views, search, and new agent requests.
+
+journal.window.facets.activities.hide.single.show.hidden = show hidden
+
 journal.window.facets.activities.history.changed.fields = { $field_group ->
         *[title] you changed the title
          [description] you changed the description
@@ -1821,6 +1881,10 @@ journal.window.facets.activities.history.found.stream = found in segments from {
 journal.window.facets.activities.history.remove.description = remove: { $recorded_change }
 
 journal.window.facets.activities.history.suggested.agent = suggested by { $agent }
+
+journal.window.facets.activities.history.undo.receipt = edit undone. this day's daily briefing is updating.
+
+journal.window.facets.activities.history.undo.subline = reverts overlapping activities too.
 
 journal.window.facets.activities.line.correction.help = your answer is for the lines you tick, not their voices. to teach your journal a voice, or tidy up the voices it knows, go to { $speakers_start }speakers{ $speakers_end }.
 
@@ -1906,6 +1970,16 @@ journal.window.facets.curation.facet.create.question = journal activity doesn't 
 journal.window.facets.curation.facet.create.scope = a new facet starts empty and fills from future days. past activities stay where they are, and you can still create it later in settings.
 
 journal.window.facets.curation.list.items = { $preceding_items } and { $last_item }
+
+journal.window.facets.curation.pair.combined.receipt = combined into one unnamed voice.
+
+journal.window.facets.curation.pair.confirm.action = combine voices
+
+journal.window.facets.curation.pair.confirm.body = this combines their voice samples into one unnamed voice for good. nothing in your transcripts or people changes right now, though naming it later applies to both.
+
+journal.window.facets.curation.pair.confirm.cancel = keep separate
+
+journal.window.facets.curation.pair.confirm.title = combine these two unnamed voices?
 
 journal.window.facets.curation.preview.activities.count = { $quantity ->
         [one] activity records changed: { $count }
@@ -2022,6 +2096,12 @@ journal.window.facets.curation.suggestions.person.notes.count = { $quantity ->
        *[other] { $count } notes
     }
 
+journal.window.facets.curation.suggestions.person.voice.samples.count = 
+    { $quantity ->
+        [one] { $count } voice sample
+       *[other] { $count } voice samples
+    }
+
 journal.window.facets.curation.suggestions.receipt.accepted.alias = accepted { $agent_name }'s suggestion. { $former_name } is also called { $new_name } now.
 
 journal.window.facets.curation.suggestions.receipt.accepted.ask = accepted { $agent_name }'s suggestion. your journal will think about this again.
@@ -2041,6 +2121,8 @@ journal.window.facets.curation.suggestions.receipt.dismissed.agent = dismissed. 
 journal.window.facets.curation.suggestions.receipt.undone.alias = undone. { $new_name } is no longer another name for { $former_name }.
 
 journal.window.facets.curation.suggestions.receipt.undone.rename = undone. { $new_name } is { $former_name } again.
+
+journal.window.facets.curation.suggestions.same.person.merge.action = merge into "{ $kept_name }"
 
 journal.window.facets.curation.suggestions.stale.changed.after.agent = this changed after { $agent_name } suggested it, so there's nothing to accept. here's how it stands now:
 
@@ -2064,6 +2146,32 @@ journal.window.facets.curation.suggestions.then.alias.name = your journal also c
 journal.window.facets.curation.suggestions.then.merge.people = your journal keeps one person called { $kept_name }, also called { $merged_name }, and moves everything attached to { $merged_name } onto them. a merge can't be undone.
 
 journal.window.facets.curation.suggestions.then.retain.previous.name = your journal calls this person { $new_name } from now on. { $former_name } stays in the version history, where you can restore it.
+
+journal.window.facets.experiences.hold.release.confirm.action.moment = rewrite saved moment
+
+journal.window.facets.experiences.hold.release.confirm.action.summary = rewrite saved summary
+
+journal.window.facets.experiences.hold.release.confirm.action.title = rewrite saved title
+
+journal.window.facets.experiences.hold.release.confirm.body.moment = this replaces the moment wording you saved with a fresh version from your journal. you can't undo the rewrite.
+
+journal.window.facets.experiences.hold.release.confirm.body.summary = this replaces the summary wording you saved with a fresh summary from your journal. you can't undo the rewrite.
+
+journal.window.facets.experiences.hold.release.confirm.body.title = this replaces the title you saved with a fresh title from your journal. you can't undo the rewrite.
+
+journal.window.facets.experiences.hold.release.confirm.cancel = keep my wording
+
+journal.window.facets.experiences.hold.release.confirm.title.moment = let your journal rewrite this moment?
+
+journal.window.facets.experiences.hold.release.confirm.title.summary = let your journal rewrite this summary?
+
+journal.window.facets.experiences.hold.release.confirm.title.title = let your journal rewrite this title?
+
+journal.window.facets.experiences.hold.release.receipt.moment = queued a fresh moment. it updates in the background.
+
+journal.window.facets.experiences.hold.release.receipt.summary = queued a fresh summary. it updates in the background.
+
+journal.window.facets.experiences.hold.release.receipt.title = queued a fresh title. it updates in the background.
 
 journal.window.handoff.spl.relay.rejected.with.status = the relay couldn't finish setting up your private network (error { $http_status }).
 
@@ -2466,6 +2574,14 @@ journal.window.health.vitals.thinking.running = { $quantity ->
         [one] { $count } running
        *[other] { $count } running
     }
+
+journal.window.health.work.allow.confirm.body.counted = processes { $recordings } older recordings and { $day_outputs } daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.
+
+journal.window.health.work.allow.confirm.body.generic = processes older recordings and daily write-ups using your chosen model, which may add charges from your provider. today's work goes first. you can pause older work on status anytime, though this switch won't appear again.
+
+journal.window.health.work.allow.confirm.cancel = keep waiting
+
+journal.window.health.work.allow.confirm.title = allow your chosen model to process older work?
 
 journal.window.health.work.band.activities = { $quantity ->
         [one] { $count } activity left
@@ -4480,6 +4596,12 @@ journal.window.network.pair.success.named.device = "{ $device_name }" can now re
 
 journal.window.network.pair.this.computer.expiry = this link works only for the solstone app on this computer. expires in { $remaining_time }.
 
+journal.window.network.private.link.disable.keep = keep it on
+
+journal.window.network.unpair.body.named = { $device_name } loses access right away, and any photo library sync or notifications for it stop until you pair it again. anything on the device that hasn't reached your journal yet stays only on the device. memories already in your journal stay safe.
+
+journal.window.network.unpair.cancel = keep paired
+
 journal.window.network.unpair.named.device = unpair '{ $device_name }'?
 
 journal.window.network.unpair.unnamed.device = unpair 'this device'?
@@ -6485,8 +6607,10 @@ journal.window.network.check.again.label = check again
 journal.window.network.check.pairing.cta = check pairing
 journal.window.network.pair.start.fail.body = couldn't start pairing. try again.
 journal.window.network.pair.start.paired.device.body = pairing didn't start. finish pairing this device first.
-journal.window.network.private.link.disable.cta = turn off your private network
-journal.window.network.private.link.disable.confirm = turn off your private network? your devices will only reach your journal over your own network, on the same wifi or your own VPN, until you turn it back on.
+journal.window.network.private.link.disable.cta = turn off private network
+
+journal.window.network.private.link.disable.confirm = turn off your private network? your devices will only reach your journal on your own wifi or VPN until you turn it back on. your devices stay paired. turning this off here changes nothing in the services portal.
+
 journal.window.network.private.link.setting.up = setting up your private network…
 journal.window.network.private.link.portal.cta = continue to approve →
 journal.window.network.private.link.setup.success = your private network is on. your devices can reach your journal from anywhere.
@@ -6494,7 +6618,8 @@ journal.window.network.private.link.setup.failed = couldn't finish setting up yo
 journal.window.network.private.link.needs.subscription.headline = private network isn't on yet
 journal.window.network.private.link.needs.subscription.detail = your consent is saved. finish turning it on in the services portal within the hour, and your journal picks it up on its own.
 journal.window.network.private.link.needs.subscription.cta = open the services portal
-journal.window.network.private.link.disable.success = your private network is off. devices connect directly again.
+journal.window.network.private.link.disable.success = private network is off. devices can still connect on your wifi or VPN.
+
 journal.window.network.private.link.disable.failed = couldn't turn off your private network. it's still on. try again.
 journal.window.network.private.link.needs.repair = your private network needs setting up again.
 journal.window.network.private.link.retry.cta = try again
@@ -6502,7 +6627,8 @@ journal.window.network.private.link.timeout.body = your private network didn't a
 journal.window.network.device.pair.cta = pair a device
 journal.window.network.device.empty.title = no devices connected yet
 journal.window.network.device.empty.body = pair a device to read your journal on the go.
-journal.window.network.unpair.body = this device loses access to your journal immediately and can't reconnect until you pair it again. anything stored on the device stays on the device, and anything still waiting to be sent goes to the journal you pair it with next.
+journal.window.network.unpair.body = this device loses access right away, and any photo library sync or notifications for it stop until you pair it again. anything on the device that hasn't reached your journal yet stays only on the device. memories already in your journal stay safe.
+
 journal.window.network.identity.header.label = this is your journal
 journal.window.network.identity.id.label = journal id
 journal.window.network.identity.id.copy.label = copy
@@ -6527,8 +6653,10 @@ journal.window.network.pair.local.network.closed.body = your journal is closed t
 journal.window.network.pair.local.network.closed.without.local.body = your journal is closed to devices on your network. open it to pair devices on the same wifi or VPN, or set up the relay { $company } runs to pair from anywhere.
 journal.window.network.pair.this.computer.cta = pair the solstone app on this computer
 journal.window.network.mode.byo.desc.closed = your devices reach your journal over your own network, same wifi or your own VPN, once you open it to them.
-journal.window.network.private.link.disable.confirm.closed = turn off your private network? your journal is closed to devices on your network, so your other devices can't reach it until you open it to your network or turn the private network back on.
-journal.window.network.private.link.disable.success.closed = your private network is off. your journal is closed to devices on your network, so your other devices can't reach it.
+journal.window.network.private.link.disable.confirm.closed = turn off your private network? your other devices won't reach your journal at all while local network access is off. your devices stay paired, and turning this off here changes nothing in the services portal.
+
+journal.window.network.private.link.disable.success.closed = private network is off. open local network access or turn it back on for other devices to reach your journal.
+
 journal.window.network.local.network.agents.note = your journal stays open to devices on your network while "agents on your network" is on.
 journal.window.network.local.network.agents.closes.note = it closes to them when you turn that off in agents.
 
@@ -9593,7 +9721,7 @@ journal.window.facets.activities.copy.heading.summary = summary
 
 journal.window.facets.activities.copy.hidden.outline = hidden
 
-journal.window.facets.activities.copy.history.remove = remove
+journal.window.facets.activities.copy.history.remove = undo edit
 
 journal.window.facets.activities.copy.history.removed = removed
 
@@ -9991,7 +10119,7 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.acti
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.intervals.label = intervals
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action = merge candidates
+journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action = combine voices
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = cosine
 
@@ -10325,7 +10453,7 @@ journal.window.health.agent.errors.one = error today
 
 journal.window.health.backlog.action.process.now = prioritize day
 
-journal.window.health.backlog.action.redo.scratch = redo from scratch
+journal.window.health.backlog.action.redo.scratch = redo write-ups
 
 journal.window.health.backlog.bucket.description = some days retry automatically; others need your help. each day shows its current status.
 
@@ -12133,7 +12261,7 @@ journal.window.network.text.loading.network = loading network…
 
 journal.window.network.title.pair.qr = pair QR
 
-journal.window.network.unpair.action = unpair
+journal.window.network.unpair.action = unpair device
 
 journal.window.network.visible.text.connection = connection
 
@@ -13846,10 +13974,18 @@ journal.window.speakers.window.state.text.you.corrected = you corrected
 
 journal.window.speakers.window.state.text.you.identified = you identified
 
+journal.window.stats.backlog.action.contrast = process now finishes pending work; redo write-ups rewrites the day's summaries.
+
 journal.window.stats.backlog.older.audio.count = { $quantity ->
         [one] { $count } older audio segment from before the last 30 days is still waiting to be transcribed.
        *[other] { $count } older audio segments from before the last 30 days are still waiting to be transcribed.
     }
+
+journal.window.stats.backlog.redo.cancel = leave as is
+
+journal.window.stats.backlog.redo.confirm.day = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, summaries, and daily briefing using your chosen model.
+
+journal.window.stats.backlog.redo.confirm.day.own.key = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, summaries, and daily briefing using your chosen model, which may add charges from your provider.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
         [one] { $count } step left
@@ -15902,6 +16038,62 @@ journal.window.transcripts.speaker.named.sentences = { $sentences_quantity ->
        *[other] { $sentences } sentences now show this name
     }
 
+journal.window.transcripts.speaker.offer.action.counted = name all { $count } as "{ $person_name }"
+
+journal.window.transcripts.speaker.offer.action.one = name it as "{ $person_name }"
+
+journal.window.transcripts.speaker.offer.action.uncounted = name matching lines as "{ $person_name }"
+
+journal.window.transcripts.speaker.offer.body.many.lines = 
+    { $recordings_quantity ->
+        [one] { $lines_count } more unnamed lines in this recording sound like this voice. naming them all can't be undone and saves this voice for future recordings.
+       *[other] { $lines_count } more unnamed lines across { $recordings_count } recordings sound like this voice. naming them all can't be undone and saves this voice for future recordings.
+    }
+
+journal.window.transcripts.speaker.offer.body.one.line = 1 more unnamed line sounds like this voice. naming it can't be undone and saves this voice for future recordings.
+
+journal.window.transcripts.speaker.offer.body.uncounted = other unnamed lines in your journal sound like this voice. naming them all can't be undone and saves this voice for future recordings.
+
+journal.window.transcripts.speaker.offer.dismiss = just this line
+
+journal.window.transcripts.speaker.offer.fold.body = activity write-ups from today and the last 7 days update to match; older write-ups stay as written.
+
+journal.window.transcripts.speaker.offer.fold.summary = what happens to activity write-ups
+
+journal.window.transcripts.speaker.offer.title = labeled this line "{ $person_name }"
+
+journal.window.transcripts.speaker.voice.named.receipt = 
+    { $quantity ->
+        [one] named 1 line as "{ $person_name }" and saved this voice. recent activities are updating.
+       *[other] named { $count } lines as "{ $person_name }" and saved this voice. recent activities are updating.
+    }
+
+journal.window.transcripts.speaker.voice.only.action.counted = 
+    { $quantity ->
+        [one] name 1 line
+       *[other] name { $count } lines
+    }
+
+journal.window.transcripts.speaker.voice.only.action.uncounted = name matching lines
+
+journal.window.transcripts.speaker.voice.only.body.counted = 
+    { $recordings_quantity ->
+        [one] this can't be undone. it labels { $lines_count } unnamed lines as "{ $person_name }" and saves this voice for future recordings.
+       *[other] this can't be undone. it labels { $lines_count } unnamed lines across { $recordings_count } recordings as "{ $person_name }" and saves this voice for future recordings.
+    }
+
+journal.window.transcripts.speaker.voice.only.body.uncounted = this can't be undone. it labels unnamed lines matching this voice as "{ $person_name }" and saves this voice for future recordings.
+
+journal.window.transcripts.speaker.voice.only.cancel = cancel
+
+journal.window.transcripts.speaker.voice.only.title.counted = 
+    { $quantity ->
+        [one] name 1 matching line as "{ $person_name }"?
+       *[other] name all { $count } matching lines as "{ $person_name }"?
+    }
+
+journal.window.transcripts.speaker.voice.only.title.uncounted = name matching lines as "{ $person_name }"?
+
 journal.window.transcripts.stretch.delete.start.label = delete a stretch of time, starting { $day }
 
 journal.window.transcripts.stretch.receipt.erase.date = it erases { $erase_date } unless you recover it.
@@ -16371,7 +16563,7 @@ journal.window.stats.backlog.reason.sensed = taken in, not yet thought through
 
 journal.window.stats.backlog.reason.unattempted = not looked at yet
 
-journal.window.stats.backlog.redo.confirm = redo this whole day from scratch? this repeats completed processing, so it'll take longer.
+journal.window.stats.backlog.redo.confirm = redo the write-ups for this day? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, summaries, and daily briefing using your chosen model.
 
 journal.window.stats.backlog.repair.fallback = a processing step keeps failing. try again
 
@@ -24109,11 +24301,11 @@ journal.window.health.integrity.finding.search.body.check.overdue = run a search
 
 journal.window.health.integrity.finding.search.title.rebuild = search couldn't finish updating
 
-journal.window.health.integrity.finding.search.body.rebuild = some journal entries may be missing from search until the index is rebuilt.
+journal.window.health.integrity.finding.search.body.rebuild = rebuilds search from your journal in the background. search is incomplete until it finishes, and nothing in your journal changes.
 
 journal.window.health.integrity.finding.search.action.rebuild = rebuild search
 
-journal.window.health.integrity.finding.search.queued = search work queued in the background.
+journal.window.health.integrity.finding.search.queued = rebuilding search in the background. you can leave this page.
 
 journal.window.health.integrity.finding.search.running = a search update is already running.
 

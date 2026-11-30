@@ -1,0 +1,16 @@
+{
+  "description": "Inline offer body when one more unnamed line matches the voice.",
+  "context": "transcripts speaker offer",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1be19343c4b112232ee6086525695489a999b7e093638e4bbcca4a86209bab83",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

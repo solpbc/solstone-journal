@@ -1,0 +1,16 @@
+{
+  "description": "Inline warning when editing an entity type away from Person.",
+  "context": "entities edit form",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e808eb8751e3a101d25346cee42e48d1184fc32f90b09620450f11518b827a44",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

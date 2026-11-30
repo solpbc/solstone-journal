@@ -633,6 +633,14 @@ window.CUR_COPY = CUR_COPY;
           <button class="curation-button curation-button-primary" type="button" data-action="speaker-pair-accept">${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_MERGE_ACTION)}</button>
           <button class="curation-button" type="button" data-action="speaker-pair-dismiss">${escapeHtml(CUR_COPY.CUR_SPEAKER_CANDIDATE_PAIR_DISMISS_ACTION)}</button>
         </div>
+        <div class="curation-preview" data-pair-confirm hidden>
+          <p class="curation-preview-lead">${window.JournalI18n.renderHtml('journal.window.facets.curation.pair.confirm.title')}</p>
+          <p class="curation-body">${window.JournalI18n.renderHtml('journal.window.facets.curation.pair.confirm.body')}</p>
+          <div class="curation-actions">
+            <button class="curation-button curation-button-primary" type="button" data-action="speaker-pair-confirm">${window.JournalI18n.renderHtml('journal.window.facets.curation.pair.confirm.action')}</button>
+            <button class="curation-button" type="button" data-action="speaker-pair-cancel">${window.JournalI18n.renderHtml('journal.window.facets.curation.pair.confirm.cancel')}</button>
+          </div>
+        </div>
         <p class="curation-item-error" hidden></p>
       </article>
     `;
@@ -1170,19 +1178,37 @@ window.CUR_COPY = CUR_COPY;
       return;
     }
 
-    if (action === 'speaker-pair-accept' || action === 'speaker-pair-dismiss') {
+    if (action === 'speaker-pair-accept') {
+      const box = item?.querySelector('[data-pair-confirm]');
+      if (box) {
+        box.hidden = false;
+        box.querySelector('[data-action="speaker-pair-cancel"]')?.focus?.();
+        return;
+      }
+    }
+
+    if (action === 'speaker-pair-cancel') {
+      const box = item?.querySelector('[data-pair-confirm]');
+      if (box) box.hidden = true;
+      item?.querySelector('[data-action="speaker-pair-accept"]')?.focus?.();
+      return;
+    }
+
+    if (action === 'speaker-pair-confirm' || action === 'speaker-pair-dismiss') {
       const payload = speakerCandidatePairPayload(button);
-      const path = action === 'speaker-pair-accept'
+      const path = action === 'speaker-pair-confirm'
         ? '/app/curation/api/speaker-candidate-pair/accept'
         : '/app/curation/api/speaker-candidate-pair/dismiss';
       setBusy(button, true);
       postJson(path, payload)
-        .then((data) => {
-          if (action === 'speaker-pair-accept') appendMergeOutcome(null, data.key);
+        .then(() => {
+          if (action === 'speaker-pair-confirm') {
+            appendMergeOutcome(null, window.JournalI18n.render('journal.window.facets.curation.pair.combined.receipt'));
+          }
           removeItem(item);
         })
         .catch((err) => {
-          if (action === 'speaker-pair-accept') {
+          if (action === 'speaker-pair-confirm') {
             showMutationError(item, button, err, CUR_COPY.CUR_ACTION_FAILED);
           } else {
             setBusy(button, false);

@@ -1,0 +1,21 @@
+{
+  "description": "Button in merge preview that swaps merge direction so the current source becomes the surviving name.",
+  "context": "entities manual merge",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d5ecb0dbe4534e60ed1da236c23d43ecda8b23ad56946cfc04c5ced4d54b719d",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

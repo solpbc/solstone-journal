@@ -1999,6 +1999,14 @@ h2.card-title {
     <div data-work-confirm hidden>
       <p data-work-cost>{{journal.window.health.visible.text.finishing.older.recordings.and.day.updates}}</p>
       <button type="button" class="action-btn" data-work-allow>{{journal.window.health.button.label.allow.older.work}}</button>
+      <div class="work-allow-confirm" data-work-allow-confirm role="group" aria-labelledby="workAllowConfirmTitle" hidden>
+        <p class="work-allow-confirm-title" id="workAllowConfirmTitle">{{journal.window.health.work.allow.confirm.title}}</p>
+        <p class="work-allow-confirm-body" data-work-allow-confirm-body></p>
+        <div class="work-allow-confirm-actions">
+          <button type="button" class="action-btn" data-work-allow-confirm-btn>{{journal.window.health.button.label.allow.older.work}}</button>
+          <button type="button" class="action-btn" data-work-allow-cancel-btn>{{journal.window.health.work.allow.confirm.cancel}}</button>
+        </div>
+      </div>
     </div>
     <p data-work-action-result role="status" hidden></p>
     <details data-work-details hidden><summary>{{journal.window.health.disclosure.label.inspection.details}}</summary><pre></pre></details>
@@ -2022,6 +2030,11 @@ h2.card-title {
     .work-backfill.is-paused .work-backfill-fill { background: var(--ink-faint); }
     .work-backfill-line { margin: 0.5rem 0 0; }
     .work-backfill .action-btn { margin-top: 0.5rem; min-height: 44px; }
+    .work-allow-confirm { margin-top: 0.75rem; padding: 0.85rem 1rem; border: 1px solid var(--hairline-2); border-radius: 10px; background: var(--cream); }
+    .work-allow-confirm[hidden] { display: none; }
+    .work-allow-confirm-title { margin: 0 0 0.35rem; font-weight: 700; color: var(--ink); }
+    .work-allow-confirm-body { margin: 0 0 0.75rem; font-size: 0.92em; line-height: 1.48; color: var(--ink-soft); }
+    .work-allow-confirm-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     @media (prefers-reduced-motion: reduce) { .work-backfill-fill { transition: none; } }
     .backup-health-card dl { margin: 1rem 0; }
     .backup-health-card dl > div { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: 0.5rem 1rem; padding: 0.4rem 0; }

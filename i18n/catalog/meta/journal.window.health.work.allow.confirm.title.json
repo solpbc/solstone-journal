@@ -1,0 +1,16 @@
+{
+  "description": "Title of inline confirm before allowing older work on Status.",
+  "context": "health work progress",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "10a1551a2f4540086e1a4629765a4d5c162142e10dc131a1bdae2afbbca65431",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

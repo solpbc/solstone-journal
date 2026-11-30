@@ -1,0 +1,21 @@
+{
+  "description": "Confirm prompt for redoing write-ups for a day when not using a paid API key.",
+  "context": "stats backlog",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3334acf72661759f6e687d01911bd5dab61f88b9d9bdac6abee6c04413a6fb8e",
+  "max_length": 322,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

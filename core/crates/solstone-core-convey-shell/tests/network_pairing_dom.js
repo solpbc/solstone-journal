@@ -1179,7 +1179,7 @@ async function main() {
     await vm.runInContext('unpairClient', context)('sha256:delivered', button);
     assert.strictEqual(asked.length, 1);
     assert.ok(asked[0].includes('suze'), 'the question names the device');
-    assert.ok(asked[0].includes("this device loses access to your journal immediately and can't reconnect until you pair it again."), 'the question carries the unpair body');
+    assert.ok(asked[0].includes('memories already in your journal stay safe'), 'the question reassures journal memories stay safe');
     assert.deepStrictEqual(fetched, [], 'declining unpairs nothing');
   });
 

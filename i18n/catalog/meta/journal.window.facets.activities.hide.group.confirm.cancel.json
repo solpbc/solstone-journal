@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button when hiding a grouped workout activity.",
+  "context": "activities grouped workout hide",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "822887d0de50b135fde664a4aa21ebbb1edb9f47d025baa35c0736a6b2138048",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

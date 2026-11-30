@@ -1,0 +1,21 @@
+{
+  "description": "Confirm heading when only voice-wide naming is available and count is unavailable.",
+  "context": "transcripts speaker voice-only confirm",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "person_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d4d1876d11196c798c25d11c86a5ba915a22ec50b01bb50e9b7ff0bfbb7b6a21",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

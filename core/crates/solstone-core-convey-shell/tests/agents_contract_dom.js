@@ -1290,6 +1290,8 @@ module.exports = async function agentsContractCases(manifestDir) {
     lands(p, sw(p, 'agents on this device'), 'this device on: the same switch');
     assert.ok(p.doc.activeElement.getAttribute('aria-checked') === 'true', 'now on');
     await keyPress(p, sw(p, 'agents on your network'));
+    assert.ok(p.q('[role="dialog"] [data-action="lan-door-on"]'), 'your network on: opens confirm modal first');
+    await keyPress(p, p.q('[role="dialog"] [data-action="lan-door-on"]'));
     lands(p, sw(p, 'agents on your network'), 'your network on: the same switch');
     assert.ok(p.doc.activeElement.getAttribute('aria-checked') === 'true', 'now on');
   });

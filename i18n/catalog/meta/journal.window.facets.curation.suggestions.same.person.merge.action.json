@@ -1,0 +1,21 @@
+{
+  "description": "Accept button on an agent same_person card naming the surviving person.",
+  "context": "curation agent suggestions",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "kept_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2492d55a7810f0e016a97ae81ca43c91e8b7789ca12368a6c1a0bdb968ef8ae1",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

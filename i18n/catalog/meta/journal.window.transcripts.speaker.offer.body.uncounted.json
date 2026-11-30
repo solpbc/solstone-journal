@@ -1,0 +1,16 @@
+{
+  "description": "Inline offer body when matching line count is unavailable.",
+  "context": "transcripts speaker offer",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "239b22823b284558908681275461caed37efcc119dd85aa0b87cf74bdbf626c4",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

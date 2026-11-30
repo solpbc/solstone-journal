@@ -42,8 +42,12 @@ module.exports = async function(manifestDir) {
   vm.runInContext(workspace.slice(workspace.indexOf('function entityCountArgs('), workspace.indexOf('function fillLastMentionedDate(')), context);
   vm.runInContext(workspace.slice(workspace.indexOf('let voiceSamplesRequest ='), workspace.indexOf('function openFacesPanel(')),context);
   vm.runInContext(workspace.slice(workspace.indexOf('function renderJournalEntityMergePreview('),workspace.indexOf('async function commitJournalEntityMerge(')),context);
-  context.renderJournalEntityMergePreview('source','target','Target',{aliases_added:0,emails_added:0,voiceprints_added:4,voiceprints_target_total:6,notes_on_source:2,speaker_labels:3,activity_records:1});
-  check(previewPanel.children[1].textContent.includes('4') && previewPanel.children[2].tagName==='BUTTON','the four samples to add are visible before the confirmation control');
+  context.renderJournalEntityMergePreview('source','target','Target',{aliases_added:0,emails_added:0,voiceprints_added:4,voiceprints_target_total:6,notes_on_source:2,speaker_labels:3,activity_records:1,other_changes_not_previewed:true,both_have_profile_pic:true});
+  const previewButtons = previewPanel.all(n => n.tagName === 'BUTTON');
+  check(previewPanel.children[1].textContent.includes('4') && previewButtons.length === 2,'the four samples to add are visible before the merge and swap controls');
+  check(previewButtons[0].textContent.includes('Target'),'the merge confirmation control names the surviving entity');
+  check(previewButtons[1].dataset.action === 'swap-merge-direction','a one-tap swap-direction control is offered');
+  check(previewPanel.textContent.includes('chosen profile pic'),'profile pic conflict is shown when both have one');
   await context.loadVoiceSamples(entity);
   let rows = section.all(n => n.className === 'voice-sample-row');
   check(rows.length===1,'the owner sees the saved row');

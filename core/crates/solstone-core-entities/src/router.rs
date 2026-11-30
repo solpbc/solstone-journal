@@ -1611,7 +1611,10 @@ fn body_bool(body: &serde_json::Value, name: &str, default: bool) -> bool {
     })
 }
 
-fn merge_preview_value(preview: solstone_core_entity::EntityMergePreview) -> serde_json::Value {
+fn merge_preview_value(
+    preview: solstone_core_entity::EntityMergePreview,
+    both_have_profile_pic: bool,
+) -> serde_json::Value {
     json!({
         "source_id": preview.source_id,
         "target_id": preview.target_id,
@@ -1623,6 +1626,7 @@ fn merge_preview_value(preview: solstone_core_entity::EntityMergePreview) -> ser
         "notes_on_source": preview.notes_on_source,
         "speaker_labels": preview.speaker_labels,
         "activity_records": preview.activity_records,
+        "both_have_profile_pic": both_have_profile_pic,
         // Remaining changes include photos and related links.
         "other_changes_not_previewed": true,
     })
@@ -1673,12 +1677,31 @@ async fn merge_route(
     let source_slug = source_slug.to_owned();
     let target_slug = target_slug.to_owned();
     if !commit {
-        return match solstone_core_serving::seam::run_blocking(move || {
-            solstone_core_entity::preview_entity_merge(&root, &source_slug, &target_slug, options)
-        })
+        return match solstone_core_serving::seam::run_blocking(
+            move || -> Result<_, solstone_core_entity::EntityMergeError> {
+                let preview = solstone_core_entity::preview_entity_merge(
+                    &root,
+                    &source_slug,
+                    &target_slug,
+                    options,
+                )?;
+                let both_have_profile_pic =
+                    solstone_core_entity::faceprints::confirmed_photo(&root, &source_slug)
+                        .ok()
+                        .flatten()
+                        .is_some()
+                        && solstone_core_entity::faceprints::confirmed_photo(&root, &target_slug)
+                            .ok()
+                            .flatten()
+                            .is_some();
+                Ok((preview, both_have_profile_pic))
+            },
+        )
         .await
         {
-            Ok(Ok(preview)) => Json(merge_preview_value(preview)).into_response(),
+            Ok(Ok((preview, both_have_profile_pic))) => {
+                Json(merge_preview_value(preview, both_have_profile_pic)).into_response()
+            }
             Ok(Err(error)) if merge_error_is_busy(&error) => refusal(
                 ReasonCode::EntityBusy,
                 RefusalDetail::Catalog("journal.window.entities.response.detail.entity.busy"),

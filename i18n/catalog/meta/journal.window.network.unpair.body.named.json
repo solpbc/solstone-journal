@@ -1,0 +1,21 @@
+{
+  "description": "Body text for unpairing a named device.",
+  "context": "network paired devices",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2f37cf99eac6f0ff2d91a4972482629810cd5dedf7e7dfe1e340eb6739ce2706",
+  "max_length": 372,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

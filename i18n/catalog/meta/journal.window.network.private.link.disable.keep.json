@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button on the turn off private network confirmation dialog.",
+  "context": "network private link",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aebfb6e5360029b69f3ee55343d711719371799c964e107f84bf33fa422f0f21",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

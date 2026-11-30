@@ -259,7 +259,25 @@ async fn stats_data(
             Some(not_yet) => solstone_core_system_health::not_yet_evaluation_in(not_yet, locale),
             None => solstone_core_system_health::evaluate_backlog_status_in(bl_obj, gen_at, utc_now, locale),
         };
+        let uses_own_api_key = matches!(
+            solstone_core_journal_config::saved_thinking_lane(&root),
+            Some(solstone_core_journal_config::SavedLane::Byo)
+        ) && !solstone_core_journal_config::read_journal_config(&root)
+            .ok()
+            .and_then(|read| read.config)
+            .is_some_and(|cfg| {
+                cfg.get("local_endpoint")
+                    .and_then(|le| le.get("enabled"))
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false)
+                    || cfg
+                        .get("ai")
+                        .and_then(|ai| ai.get("primary_provider"))
+                        .and_then(Value::as_str)
+                        == Some("local")
+            });
         if let Some(stats_map) = response.get_mut("stats").and_then(Value::as_object_mut) {
+            stats_map.insert("uses_own_api_key".to_owned(), json!(uses_own_api_key));
             stats_map.insert(
                 "journal_status".to_owned(),
                 json!({

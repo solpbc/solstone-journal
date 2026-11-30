@@ -1,0 +1,21 @@
+{
+  "description": "Confirm button on the inline voice-naming offer when line count is unavailable.",
+  "context": "transcripts speaker offer",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "person_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "24ff471805c4910d60f27c7b4b531aca120664300109f6965fd6a068f4273348",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

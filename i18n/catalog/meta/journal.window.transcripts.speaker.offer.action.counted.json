@@ -1,0 +1,25 @@
+{
+  "description": "Confirm button on the inline voice-naming offer when multiple matching lines exist.",
+  "context": "transcripts speaker offer",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "person_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "348412406189ba7128c8a66e103b2c776414f7be2cab7217c34a9dad4c6977bb",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

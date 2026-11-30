@@ -1,0 +1,21 @@
+{
+  "description": "Title of inline confirm when hiding a grouped workout activity.",
+  "context": "activities grouped workout hide",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8f1fe1fa81858908560f66214de68808755aba473d97a93b8ec38c7a2ccfca92",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

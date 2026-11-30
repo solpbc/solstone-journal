@@ -1,0 +1,16 @@
+{
+  "description": "Disclosure summary explaining how naming a voice updates activity write-ups.",
+  "context": "transcripts speaker offer",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9063d5d72729adf4889b8a209402af8e647ce2671825210ce0fb79fc5c57c2ce",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

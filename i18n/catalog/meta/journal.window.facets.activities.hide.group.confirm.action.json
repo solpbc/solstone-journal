@@ -1,0 +1,21 @@
+{
+  "description": "Confirm button when hiding a grouped workout activity.",
+  "context": "activities grouped workout hide",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bee59cf27240aebc2f8db79a478d4aa48ddd8531d6fba2549fd3cdeecaf8a1f4",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

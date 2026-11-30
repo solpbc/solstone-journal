@@ -1,0 +1,16 @@
+{
+  "description": "Disclosure body explaining the 7-day activity write-up update window.",
+  "context": "transcripts speaker offer",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ff395367284186fe0fbbade4456eb7b4e96354b9fa57c192925ef005dcfdf6b9",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

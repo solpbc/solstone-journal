@@ -1,0 +1,30 @@
+{
+  "description": "Count of voice samples attached to a person on an agent same_person card.",
+  "context": "curation agent suggestions",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "8031ba33ea2dbcb3384bc2c95debc0997f550fe11b674180ce2e2ce5c0b87bbc",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

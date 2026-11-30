@@ -968,7 +968,19 @@
     details.hidden = errors.length === 0;
     details.querySelector('pre').textContent = errors.join('\n');
     const button = section.querySelector('[data-work-allow]');
-    button.onclick = async () => {
+    const confirmBox = section.querySelector('[data-work-allow-confirm]');
+    const confirmBody = section.querySelector('[data-work-allow-confirm-body]');
+    const confirmBtn = section.querySelector('[data-work-allow-confirm-btn]');
+    const cancelBtn = section.querySelector('[data-work-allow-cancel-btn]');
+    if (confirmBody) {
+      confirmBody.textContent = older && fresh && inventory.complete
+        ? window.JournalI18n.render('journal.window.health.work.allow.confirm.body.counted', [
+            ['recordings', String(count('segments_owed'))],
+            ['day_outputs', String(count('daily_units_owed'))],
+          ])
+        : window.JournalI18n.render('journal.window.health.work.allow.confirm.body.generic');
+    }
+    const submitAllowOlder = async () => {
       const result = section.querySelector('[data-work-action-result]');
       result.hidden = false;
       result.textContent = window.JournalI18n.render('journal.window.health.visible.text.saving.your.choice');
@@ -978,12 +990,26 @@
           body: JSON.stringify({ section: 'processing', data: { history_confirmed: true } }),
         });
         if (!response.ok) throw new Error('save failed');
+        if (confirmBox) confirmBox.hidden = true;
         result.textContent = window.JournalI18n.render('journal.window.health.visible.text.older.work.is.allowed.to.use');
         await loadHealthState();
       } catch {
         result.textContent = window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved');
       }
     };
+    if (confirmBox && confirmBtn && cancelBtn) {
+      button.onclick = () => {
+        confirmBox.hidden = false;
+        cancelBtn.focus?.();
+      };
+      cancelBtn.onclick = () => {
+        confirmBox.hidden = true;
+        button.focus?.();
+      };
+      confirmBtn.onclick = submitAllowOlder;
+    } else {
+      button.onclick = submitAllowOlder;
+    }
   }
 
   // Imports and older history (the import band) get their own calm progress

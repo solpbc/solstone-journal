@@ -1,0 +1,21 @@
+{
+  "description": "Primary merge button naming the surviving entity.",
+  "context": "entities manual merge",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "target_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "046b059198f3c2250264d6fa2191088895a5ba49ab88cc3b1d7ccd9569758354",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

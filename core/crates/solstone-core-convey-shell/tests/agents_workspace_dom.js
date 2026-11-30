@@ -723,7 +723,7 @@ async function test(name, body) {
     has(view, 'data-disclosure="relay"', 'solstone.me must say what the relay can see while it is on');
     has(view, 'data-disclosure="relay-detail"', 'the detail behind it must be one tap away');
     await click({action: 'me-off'});
-    has(view, 'the address and your agents are kept: turning back on uses the same address, with no new certificate while the one you have is still good');
+    has(view, 'turning this off here changes nothing in the services portal');
     await click({action: 'turn-off'});
     const put = calls.find(call => call.url === '/app/agents/api/capability');
     assert(put && put.body.enabled === false);
@@ -759,6 +759,9 @@ async function test(name, body) {
     lacks(view, `data-copy="${LAN_A}"`, 'an address that is not open is never copyable');
     lacks(view, 'certificate fingerprint');
     await click({action: 'lan-on'});
+    assert(!calls.some(call => call.url === '/app/agents/api/lan-door'), 'lan-on asks before opening local network');
+    has(view, 'data-action="lan-door-on"');
+    await click({action: 'lan-door-on'});
     const put = calls.find(call => call.url === '/app/agents/api/lan-door');
     assert(put && put.method === 'PUT' && put.body.enabled === true);
   });

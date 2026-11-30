@@ -1,0 +1,16 @@
+{
+  "description": "Inline helper note in the activity edit form.",
+  "context": "activities edit",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cbc31953d0e65b2d02e3bb31816a4bdb5dcca822ba626d7a6673721a57bfc2ce",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

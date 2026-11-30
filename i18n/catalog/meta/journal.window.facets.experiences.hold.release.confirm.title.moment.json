@@ -1,0 +1,16 @@
+{
+  "description": "Confirm title before releasing an owner hold on an experience moment.",
+  "context": "experiences edit",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "10166aca64d86d6384d2daea0e6937e3604dec4ca3041f302ca25f394308376e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

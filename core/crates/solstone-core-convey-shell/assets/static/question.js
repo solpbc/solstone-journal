@@ -6,7 +6,7 @@
 
   // A question belongs to the view that asked it. Leaving is always cancel;
   // only an answer on that same page can authorize its write.
-  function ask({ message, action, value, signal, opener = document.activeElement }) {
+  function ask({ message, action, cancelLabel, value, signal, opener = document.activeElement }) {
     if (pending || signal?.aborted) return Promise.resolve(null);
     pending = true;
     const address = global.location.href;
@@ -39,7 +39,7 @@
     const cancel = document.createElement('button');
     cancel.type = 'button';
     cancel.setAttribute('data-question-cancel', '');
-    cancel.textContent = window.JournalI18n.render('journal.window.shared.question.visible.text.cancel');
+    cancel.textContent = cancelLabel || window.JournalI18n.render('journal.window.shared.question.visible.text.cancel');
     const accept = document.createElement('button');
     accept.type = 'submit';
     accept.setAttribute('data-question-accept', '');

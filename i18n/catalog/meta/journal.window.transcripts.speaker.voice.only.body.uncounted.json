@@ -1,0 +1,21 @@
+{
+  "description": "Confirm body when only voice-wide naming is available and counts are unavailable.",
+  "context": "transcripts speaker voice-only confirm",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "person_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "da465ce3916aaa75fa893a613dfba06c126a542c899057d010faad44287bb94b",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

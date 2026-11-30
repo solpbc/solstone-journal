@@ -1,0 +1,16 @@
+{
+  "description": "Inline contrast note explaining process now versus redo write-ups.",
+  "context": "stats backlog",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4ac2ee26f8329df45d17270c47e3b66606eef49b6afb1a4624836a36c1fd32fc",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

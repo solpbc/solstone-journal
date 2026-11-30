@@ -60,6 +60,8 @@ pub(crate) struct SpeakerVoice {
     /// Set when the voice itself was confirmed as an admissible person.
     pub(crate) entity_id: Option<String>,
     pub(crate) name: Option<String>,
+    pub(crate) sentence_count: usize,
+    pub(crate) recording_count: usize,
 }
 
 impl SpeakerJoin {
@@ -91,6 +93,8 @@ impl SpeakerJoin {
                 voice_id: tag.voice_id,
                 entity_id: name.as_ref().and(tag.confirmed_entity.clone()),
                 name,
+                sentence_count: tag.sentence_count,
+                recording_count: tag.recording_count,
             };
             (sentence_id, voice)
         })

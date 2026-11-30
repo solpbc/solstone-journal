@@ -1244,9 +1244,10 @@ test('work progress keeps unknown and stale reach honest and only confirms after
   const { doc, context } = createEnvironment();
   const section = doc.createElement('section');
   section.id = 'workProgress';
-  for (const key of ['reach', 'history', 'bands', 'confirm', 'cost', 'details', 'allow', 'action-result']) {
+  for (const key of ['reach', 'history', 'bands', 'confirm', 'cost', 'details', 'allow', 'allow-confirm', 'allow-confirm-body', 'allow-confirm-btn', 'allow-cancel-btn', 'action-result']) {
     const child = doc.createElement('div');
     child.setAttribute('data-work-' + key, '');
+    if (key === 'allow-confirm') child.hidden = true;
     section.appendChild(child);
     if (key === 'details') child.appendChild(doc.createElement('pre'));
   }
@@ -1266,20 +1267,26 @@ test('work progress keeps unknown and stale reach honest and only confirms after
   context.work.confirmation_available = true;
   vm.runInContext('renderWorkProgress(work)', context);
   const button = section.querySelector('[data-work-allow]');
-  let submitted;
+  const confirmBox = section.querySelector('[data-work-allow-confirm]');
+  const confirmBtn = section.querySelector('[data-work-allow-confirm-btn]');
+  let submitted = null;
   context.fetch = async (route, options) => {
     assert.strictEqual(route, '/app/settings/api/config');
     submitted = JSON.parse(options.body);
     return { ok: false };
   };
   await button.onclick();
+  assert.strictEqual(submitted, null, 'clicking allow older work opens inline confirm without submitting');
+  assert.strictEqual(confirmBox.hidden, false, 'inline confirm box is shown');
+  await confirmBtn.onclick();
   assert.strictEqual(submitted.data.history_confirmed, true);
   assert.strictEqual(refreshed, 0);
   assert.strictEqual(context.work.history_confirmed, false);
   assert.strictEqual(section.querySelector('[data-work-confirm]').hidden, false);
   context.fetch = async () => ({ ok: true });
-  await button.onclick();
+  await confirmBtn.onclick();
   assert.strictEqual(refreshed, 1);
+  assert.strictEqual(confirmBox.hidden, true, 'inline confirm hides on success');
   context.work.history_confirmed = true;
   context.work.inventory = { as_of_ms: now - 200000, complete: true, oldest_day: '19990101', newest_day: '20261011', days_inspected: 1, days_total: 2, unreadable: [], bands: Array.from({ length: 6 }, () => ({ segments_complete: 1, segments_owed: 2, daily_units_complete: 3, daily_units_owed: 4 })) };
   vm.runInContext('renderWorkProgress(work)', context);
@@ -1350,9 +1357,10 @@ test('the import band gets its own calm row with a pause that only covers older 
   const { doc, context } = createEnvironment();
   const section = doc.createElement('section');
   section.id = 'workProgress';
-  for (const key of ['reach', 'history', 'bands', 'confirm', 'cost', 'details', 'allow', 'action-result']) {
+  for (const key of ['reach', 'history', 'bands', 'confirm', 'cost', 'details', 'allow', 'allow-confirm', 'allow-confirm-body', 'allow-confirm-btn', 'allow-cancel-btn', 'action-result']) {
     const child = doc.createElement('div');
     child.setAttribute('data-work-' + key, '');
+    if (key === 'allow-confirm') child.hidden = true;
     section.appendChild(child);
     if (key === 'details') child.appendChild(doc.createElement('pre'));
   }

@@ -4166,6 +4166,8 @@
           data-line-words="${escapeHtml(speakerLineWords(item.markdown))}"
           data-speaker-source="${escapeHtml(item.speaker_source || '')}"
           data-voice-id="${escapeHtml(voiceId)}"
+          data-voice-sentence-count="${escapeHtml(String(item.speaker_voice?.sentence_count || ''))}"
+          data-voice-recording-count="${escapeHtml(String(item.speaker_voice?.recording_count || ''))}"
           data-voice-only="${voiceId && unavailableReason && !answerable ? '1' : ''}"
           data-line-answerable="${answerable ? '1' : ''}"
           data-owner-set="${ownerSet ? '1' : ''}"
@@ -4222,7 +4224,7 @@
 
     function speakerPickerVoiceNaming(trigger) {
       const voiceScoped = !!trigger.dataset.voiceId;
-      return voiceScoped && (trigger.dataset.voiceOnly === '1' || trigger.dataset.voiceScope !== 'off');
+      return voiceScoped && trigger.dataset.voiceOnly === '1';
     }
 
     function speakerPickerOptions(people, query, options = {}) {
@@ -4398,7 +4400,6 @@
           ${speakerPickerTitleHtml(trigger)}
           <button type="button" class="tr-speaker-picker-close" aria-label="${escapeHtml(trCopy('TR_SPEAKER_PROPAGATION_DISMISS'))}">×</button>
         </div>
-        ${voiceScoped && !ownerSet ? `<label class="tr-speaker-picker-scope"><input type="checkbox" class="tr-speaker-picker-scope-input"${voiceNaming ? ' checked' : ''}${voiceOnly ? ' disabled' : ''}> ${escapeHtml(trCopy('TR_SPEAKER_VOICE_SCOPE'))}</label>${voiceNaming ? `<div class="tr-speaker-picker-scope-note">${escapeHtml(trCopy('TR_SPEAKER_VOICE_SCOPE_NOTE'))}</div>` : ''}` : ''}
         ${voiceNaming ? '' : lineOnlyHtml()}
         ${showSearch ? `<input class="tr-speaker-picker-search" type="search" value="${escapeHtml(query)}" placeholder="${escapeHtml(trCopy('TR_SPEAKER_PICKER_SEARCH_PLACEHOLDER'))}">` : ''}
         <div class="tr-speaker-picker-list" role="group" aria-label="${escapeHtml(trCopy('TR_SPEAKER_PICKER_TITLE'))}">
@@ -4413,13 +4414,6 @@
         e.preventDefault();
         e.stopPropagation();
         closeSpeakerPicker();
-      });
-      popover.querySelector('.tr-speaker-picker-scope-input')?.addEventListener('change', e => {
-        trigger.dataset.voiceScope = e.target.checked ? 'on' : 'off';
-        const search = popover.querySelector('.tr-speaker-picker-search');
-        renderSpeakerPickerContent(popover, trigger, search ? search.value : query);
-        positionSpeakerPicker(trigger, popover);
-        popover.querySelector('.tr-speaker-picker-scope-input')?.focus();
       });
       popover.querySelector('.tr-speaker-picker-search')?.addEventListener('input', e => {
         renderSpeakerPickerContent(popover, trigger, e.target.value);
@@ -4492,7 +4486,7 @@
 
     function clearSpeakerRowMessages(trigger) {
       const row = trigger.closest('.tr-entry-audio');
-      row?.querySelectorAll('.tr-speaker-status').forEach(el => el.remove());
+      row?.querySelectorAll('.tr-speaker-status, .tr-speaker-offer').forEach(el => el.remove());
     }
 
     function renderSpeakerStatus(slot, message, options = {}) {
@@ -4541,11 +4535,11 @@
     // retried tap resumes the same operation instead of starting another.
     const voiceRequestIds = new Map();
 
-    async function performVoiceNaming(trigger, target) {
-      const slot = trigger.closest('[data-speaker-slot]');
-      const voiceId = Number(trigger.dataset.voiceId);
-      const sentenceId = trigger.dataset.sentenceId;
-      const source = trigger.dataset.speakerSource || '';
+    async function performVoiceNaming(ctxInfo, target, confirmButton = null) {
+      const slot = ctxInfo.slot || speakerSlotFor(ctxInfo.sentenceId, ctxInfo.source);
+      const voiceId = Number(ctxInfo.voiceId);
+      const sentenceId = ctxInfo.sentenceId;
+      const source = ctxInfo.source || '';
       const intent = `${voiceId}:${target.entityId}`;
       if (!voiceRequestIds.has(intent)) {
         // randomUUID exists only in a secure context; a plain-http page still needs an id.
@@ -4554,8 +4548,10 @@
           : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
         voiceRequestIds.set(intent, `transcripts-voice-${unique}`);
       }
-      trigger.disabled = true;
-      trigger.setAttribute('aria-busy', 'true');
+      if (confirmButton) {
+        confirmButton.disabled = true;
+        confirmButton.setAttribute('aria-busy', 'true');
+      }
       try {
         const result = await apiJson('/app/speakers/api/voice/identify', {
           method: 'POST',
@@ -4564,17 +4560,22 @@
             voice_id: voiceId,
             entity_id: target.entityId,
             request_id: voiceRequestIds.get(intent),
-            day: trigger.dataset.day || day,
-            stream: trigger.dataset.stream || selectedSegment?.stream || '',
-            segment_key: trigger.dataset.segmentKey || selectedSegment?.key || '',
+            day: ctxInfo.day || day,
+            stream: ctxInfo.stream || selectedSegment?.stream || '',
+            segment_key: ctxInfo.segmentKey || selectedSegment?.key || '',
             source,
             sentence_id: Number(sentenceId)
           })
         });
         const count = Number(result?.sentences_attributed ?? 0);
+        const personName = target.name || target.entityId;
         const message = result?.status !== 'identified'
           ? trCopy('TR_SPEAKER_ALREADY_CORRECT')
-          : window.JournalI18n.render('journal.window.transcripts.speaker.named.sentences', transcriptCount('sentences', count));
+          : window.JournalI18n.render('journal.window.transcripts.speaker.voice.named.receipt', [
+              ['quantity', window.JournalI18n.cardinalQuantity(count)],
+              ['count', String(count)],
+              ['person_name', personName]
+            ]);
         await loadSegmentContent(selectedSegment, activeTab);
         renderSpeakerStatus(speakerSlotFor(sentenceId, source), message);
       } catch (err) {
@@ -4582,12 +4583,99 @@
         renderSpeakerStatus(slot, failure.message, {
           error: true,
           retry: failure.retry,
-          onRetry: () => performVoiceNaming(trigger, target)
+          onRetry: () => performVoiceNaming(ctxInfo, target)
         });
       } finally {
-        trigger.disabled = false;
-        trigger.removeAttribute('aria-busy');
+        if (confirmButton) {
+          confirmButton.disabled = false;
+          confirmButton.removeAttribute('aria-busy');
+        }
       }
+    }
+
+    function renderVoicePropagationOffer(slot, ctxInfo, target, { voiceOnly = false } = {}) {
+      if (!slot) return;
+      slot.parentElement?.querySelectorAll('.tr-speaker-offer').forEach(el => el.remove());
+      const personName = target.name || target.entityId;
+      const totalCount = Number(ctxInfo.sentenceCount || 0);
+      const recordingCount = Number(ctxInfo.recordingCount || 0);
+      const moreCount = totalCount > 1 ? totalCount - 1 : 0;
+
+      let title;
+      let body;
+      let confirmLabel;
+      let dismissLabel;
+      if (voiceOnly) {
+        title = totalCount > 0
+          ? window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.title.counted', [
+              ['quantity', window.JournalI18n.cardinalQuantity(totalCount)],
+              ['count', String(totalCount)],
+              ['person_name', personName]
+            ])
+          : window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.title.uncounted', [['person_name', personName]]);
+        body = totalCount > 0
+          ? window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.body.counted', [
+              ['lines_count', String(totalCount)],
+              ['recordings_quantity', window.JournalI18n.cardinalQuantity(Math.max(1, recordingCount))],
+              ['recordings_count', String(Math.max(1, recordingCount))],
+              ['person_name', personName]
+            ])
+          : window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.body.uncounted', [['person_name', personName]]);
+        confirmLabel = totalCount > 0
+          ? window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.action.counted', [
+              ['quantity', window.JournalI18n.cardinalQuantity(totalCount)],
+              ['count', String(totalCount)]
+            ])
+          : window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.action.uncounted');
+        dismissLabel = window.JournalI18n.render('journal.window.transcripts.speaker.voice.only.cancel');
+      } else {
+        title = window.JournalI18n.render('journal.window.transcripts.speaker.offer.title', [['person_name', personName]]);
+        if (moreCount === 1) {
+          body = window.JournalI18n.render('journal.window.transcripts.speaker.offer.body.one.line');
+          confirmLabel = window.JournalI18n.render('journal.window.transcripts.speaker.offer.action.one', [['person_name', personName]]);
+        } else if (moreCount > 1) {
+          body = window.JournalI18n.render('journal.window.transcripts.speaker.offer.body.many.lines', [
+            ['lines_count', String(moreCount)],
+            ['recordings_quantity', window.JournalI18n.cardinalQuantity(Math.max(1, recordingCount))],
+            ['recordings_count', String(Math.max(1, recordingCount))]
+          ]);
+          confirmLabel = window.JournalI18n.render('journal.window.transcripts.speaker.offer.action.counted', [
+            ['count', String(moreCount)],
+            ['person_name', personName]
+          ]);
+        } else {
+          body = window.JournalI18n.render('journal.window.transcripts.speaker.offer.body.uncounted');
+          confirmLabel = window.JournalI18n.render('journal.window.transcripts.speaker.offer.action.uncounted', [['person_name', personName]]);
+        }
+        dismissLabel = window.JournalI18n.render('journal.window.transcripts.speaker.offer.dismiss');
+      }
+
+      const offer = document.createElement('div');
+      offer.className = 'tr-speaker-offer';
+      offer.setAttribute('role', 'region');
+      offer.setAttribute('data-voice-offer', String(ctxInfo.voiceId));
+      offer.innerHTML = `
+        <p class="tr-speaker-offer-title">${escapeHtml(title)}</p>
+        <p class="tr-speaker-offer-body">${escapeHtml(body)}</p>
+        <details class="tr-speaker-offer-fold">
+          <summary>${window.JournalI18n.renderHtml('journal.window.transcripts.speaker.offer.fold.summary')}</summary>
+          <p>${window.JournalI18n.renderHtml('journal.window.transcripts.speaker.offer.fold.body')}</p>
+        </details>
+        <div class="tr-speaker-offer-actions">
+          <button type="button" class="tr-speaker-offer-confirm" data-action="voice-offer-confirm">${escapeHtml(confirmLabel)}</button>
+          <button type="button" class="tr-speaker-offer-dismiss" data-action="voice-offer-dismiss">${escapeHtml(dismissLabel)}</button>
+        </div>
+      `;
+      const confirmBtn = offer.querySelector('[data-action="voice-offer-confirm"]');
+      const dismissBtn = offer.querySelector('[data-action="voice-offer-dismiss"]');
+      confirmBtn?.addEventListener('click', () => {
+        performVoiceNaming({ ...ctxInfo, slot }, target, confirmBtn);
+      });
+      dismissBtn?.addEventListener('click', () => {
+        offer.remove();
+      });
+      slot.insertAdjacentElement('afterend', offer);
+      dismissBtn?.focus?.();
     }
 
     const LINE_LABEL_REFUSALS = {
@@ -4599,18 +4687,30 @@
     };
 
     async function performSpeakerSelection(trigger, target) {
-      const voiceNaming = speakerPickerVoiceNaming(trigger);
+      const voiceOnly = speakerPickerVoiceNaming(trigger);
+      const voiceCtx = trigger.dataset.voiceId ? {
+        voiceId: Number(trigger.dataset.voiceId),
+        sentenceCount: Number(trigger.dataset.voiceSentenceCount || 0),
+        recordingCount: Number(trigger.dataset.voiceRecordingCount || 0),
+        day: trigger.dataset.day || day,
+        stream: trigger.dataset.stream || selectedSegment?.stream || '',
+        segmentKey: trigger.dataset.segmentKey || selectedSegment?.key || '',
+        source: trigger.dataset.speakerSource || '',
+        sentenceId: trigger.dataset.sentenceId,
+      } : null;
+      const slot = trigger.closest('[data-speaker-slot]');
       closeSpeakerPicker();
       clearSpeakerRowMessages(trigger);
-      if (voiceNaming && target.kind === 'person' && target.entityId) {
-        return performVoiceNaming(trigger, target);
+      if (voiceOnly && voiceCtx && target.kind === 'person' && target.entityId) {
+        renderVoicePropagationOffer(slot, voiceCtx, target, { voiceOnly: true });
+        return;
       }
-      return performLineLabel(trigger, target);
+      return performLineLabel(trigger, target, voiceCtx);
     }
 
     // The owner's answer for who said this one line, or, for "back to your
     // journal's guess", taking that answer away. No voice is taught or changed.
-    async function performLineLabel(trigger, target) {
+    async function performLineLabel(trigger, target, voiceCtx = null) {
       const slot = trigger.closest('[data-speaker-slot]');
       const remove = target.kind === 'guess';
       const segmentDay = trigger.dataset.day || day;
@@ -4633,6 +4733,10 @@
           body: JSON.stringify(body)
         });
         await loadSegmentContent(selectedSegment, activeTab);
+        if (!remove && voiceCtx && target.kind === 'person' && target.entityId && (voiceCtx.sentenceCount === 0 || voiceCtx.sentenceCount > 1)) {
+          const reloadedSlot = speakerSlotFor(voiceCtx.sentenceId, voiceCtx.source);
+          renderVoicePropagationOffer(reloadedSlot || slot, voiceCtx, target, { voiceOnly: false });
+        }
       } catch (err) {
         const copyKey = LINE_LABEL_REFUSALS[err?.reasonCode] || 'TR_SPEAKER_LINE_REFUSED';
         renderSpeakerStatus(slot, trCopy(copyKey) || window.SurfaceState.serverMessageFrom(err), { error: true, copyKey });

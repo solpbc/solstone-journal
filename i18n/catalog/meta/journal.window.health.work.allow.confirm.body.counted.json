@@ -1,0 +1,25 @@
+{
+  "description": "Counted body of inline confirm before allowing older work on Status.",
+  "context": "health work progress",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "recordings",
+      "type": "string"
+    },
+    {
+      "name": "day_outputs",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3badeedabf216cb01f36cf06871acbdb5509800f3e1e612f9ce883e3328bb672",
+  "max_length": 374,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

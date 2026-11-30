@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button for combining two unnamed voice clusters.",
+  "context": "curation duplicate voices",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b8fb874f8437249ace46114aa0aca6f054ddbc1a0b11ffc8fc10835b19398c63",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

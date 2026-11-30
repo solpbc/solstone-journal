@@ -1,0 +1,16 @@
+{
+  "description": "Confirm action when only voice-wide naming is available and count is unavailable.",
+  "context": "transcripts speaker voice-only confirm",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "da371d1df9bf66e57f9ba0962e124000ae0101dd246190d65c1811094a2352b3",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Undo action in the toast after turning off your own domain for agents.",
+  "context": "agents own domain",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4cc0bd646b75fe2bfc8f452dbea3be311239c13bd7c109cc184dc4d4a52d1d24",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

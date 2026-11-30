@@ -1,0 +1,25 @@
+{
+  "description": "Manual entity merge confirmation prompt naming the surviving entity.",
+  "context": "entities manual merge",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source_name",
+      "type": "string"
+    },
+    {
+      "name": "target_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3308dc8e41fd83dcf3aead34d9d427e53669923c60ade495287839222d9e7cff",
+  "max_length": 356,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

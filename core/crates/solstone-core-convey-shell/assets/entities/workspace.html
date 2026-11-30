@@ -484,6 +484,34 @@
   color: var(--ink-soft);
 }
 
+.entity-edit-type-warning {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  background: var(--warn-wash);
+  color: var(--ink);
+  font-size: 0.88em;
+  line-height: 1.45;
+}
+
+.entity-edit-type-warning[hidden] {
+  display: none;
+}
+
+.entity-merge-note {
+  margin: 0.35em 0;
+  font-size: 0.9em;
+  color: var(--ink-soft);
+}
+
+.entity-merge-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0.75em;
+}
+
 .form-group {
   display: flex;
   flex-direction: column;
@@ -2655,6 +2683,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
             <!-- Populated by loadEntityTypes(); the selected option is set
                  only once the entity has been read (setJournalEditType). -->
           </select>
+          <p id="journal-detail-edit-type-warning" class="entity-edit-type-warning" role="status" hidden></p>
         </div>
         <div class="form-group">
           <label for="journal-detail-edit-akas">{{journal.window.entities.field.label.alternative.names.akas}}</label>
@@ -5572,6 +5601,21 @@ function setJournalEditType(type) {
   const placeholder = select.querySelector('option[data-placeholder]');
   if (placeholder) placeholder.remove();
   select.value = value;
+  syncEditTypeLeavePersonWarning();
+}
+
+function syncEditTypeLeavePersonWarning() {
+  const select = document.getElementById('journal-detail-edit-type');
+  const warning = document.getElementById('journal-detail-edit-type-warning');
+  if (!select || !warning) return;
+  const leavingPerson = currentDetailEntity?.type === 'Person' && Boolean(select.value) && select.value !== 'Person';
+  if (leavingPerson) {
+    warning.textContent = window.JournalI18n.render('journal.window.entities.edit.type.leave.person.warning');
+    warning.hidden = false;
+  } else {
+    warning.textContent = '';
+    warning.hidden = true;
+  }
 }
 
 // G2-B01: save, block and delete all act on a record. Until the read lands
@@ -6594,31 +6638,85 @@ async function previewJournalEntityMerge(sourceId, targetId) {
   }
 }
 
-function renderJournalEntityMergePreview(sourceId, targetId, targetName, preview) {
+function renderJournalEntityMergePreview(sourceId, targetId, targetName, preview, sourceNameOverride = '') {
   const panel = document.getElementById('journal-detail-merge-preview');
   panel.innerHTML = '';
+  const sourceName = sourceNameOverride || currentDetailEntity?.name || sourceId;
   const summary = document.createElement('p');
   summary.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.preview.summary', [...entityCountArgs('aliases', preview.aliases_added || 0, String(preview.aliases_added || 0)), ...entityCountArgs('emails', preview.emails_added || 0, String(preview.emails_added || 0))]);
   panel.appendChild(summary);
   const counts = document.createElement('p');
   counts.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.preview.counts', [...entityCountArgs('voice_samples', preview.voiceprints_added, String(preview.voiceprints_added ?? '')), ...entityCountArgs('voice_total', preview.voiceprints_target_total, String(preview.voiceprints_target_total ?? '')), ...entityCountArgs('notes', preview.notes_on_source, String(preview.notes_on_source ?? '')), ...entityCountArgs('speaker_labels', preview.speaker_labels, String(preview.speaker_labels ?? '')), ...entityCountArgs('activities', preview.activity_records, String(preview.activity_records ?? ''))]);
   panel.appendChild(counts);
+  if (preview.other_changes_not_previewed) {
+    const also = document.createElement('p');
+    also.className = 'entity-merge-note';
+    also.textContent = entityWindowEnglish('journal.window.entities.trust.merge.preview.also.joins', {
+      source_name: sourceName,
+      target_name: targetName,
+    });
+    panel.appendChild(also);
+  }
+  const bothHaveProfilePic = Boolean(preview.both_have_profile_pic);
+  if (bothHaveProfilePic) {
+    const conflict = document.createElement('p');
+    conflict.className = 'entity-merge-note';
+    conflict.textContent = entityWindowEnglish('journal.window.entities.trust.merge.preview.photo.conflict', {
+      target_name: targetName,
+    });
+    panel.appendChild(conflict);
+  }
+  const actions = document.createElement('div');
+  actions.className = 'entity-merge-preview-actions';
   const commit = document.createElement('button');
   commit.type = 'button';
   commit.className = 'btn btn-primary';
-  commit.textContent = ENT_COPY.ENT_TRUST_MERGE_CONFIRM_ACTION || '';
-  commit.onclick = () => commitJournalEntityMerge(sourceId, targetId, targetName, commit);
-  panel.appendChild(commit);
+  commit.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.action.named', [['target_name', targetName]]);
+  commit.onclick = () => commitJournalEntityMerge(sourceId, targetId, targetName, commit, sourceName, bothHaveProfilePic);
+  actions.appendChild(commit);
+  const swap = document.createElement('button');
+  swap.type = 'button';
+  swap.className = 'btn btn-secondary';
+  swap.dataset.action = 'swap-merge-direction';
+  swap.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.swap.direction', [['source_name', sourceName]]);
+  swap.onclick = () => swapJournalEntityMergeDirection(targetId, sourceId, sourceName, targetName, swap);
+  actions.appendChild(swap);
+  panel.appendChild(actions);
   panel.hidden = false;
 }
 
-async function commitJournalEntityMerge(sourceId, targetId, targetName, button) {
-  const sourceName = currentDetailEntity?.name || sourceId;
-  const prompt = entityWindowEnglish('journal.window.entities.trust.merge.confirm', {
+async function swapJournalEntityMergeDirection(nextSourceId, nextTargetId, nextTargetName, nextSourceName, button) {
+  button.disabled = true;
+  hideInlineError('journal-detail-trust-error');
+  try {
+    const preview = await apiJson('/app/entities/api/merge', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({source_slug: nextSourceId, target_slug: nextTargetId})
+    });
+    if (currentDetailEntity?.id !== nextSourceId && currentDetailEntity?.id !== nextTargetId) return;
+    renderJournalEntityMergePreview(nextSourceId, nextTargetId, nextTargetName, preview, nextSourceName);
+  } catch (err) {
+    button.disabled = false;
+    showInlineError(
+      'journal-detail-trust-error',
+      entityErrorMessage(err, ENT_COPY.ENT_TRUST_ACTION_FAILED)
+    );
+  }
+}
+
+async function commitJournalEntityMerge(sourceId, targetId, targetName, button, sourceNameOverride = '', bothHaveProfilePic = false) {
+  const sourceName = sourceNameOverride || currentDetailEntity?.name || sourceId;
+  const basePrompt = entityWindowEnglish('journal.window.entities.trust.merge.confirm.v2', {
     source_name: sourceName,
     target_name: targetName
   });
-  if (!(await window.SolQuestion.ask({ message: prompt, action: ENT_COPY.ENT_TRUST_MERGE_CONFIRM_ACTION, signal: ctx.signal, opener: button })) || ctx.disposed || currentDetailEntity?.id !== sourceId) return;
+  const prompt = bothHaveProfilePic
+    ? `${basePrompt} ${entityWindowEnglish('journal.window.entities.trust.merge.preview.photo.conflict', { target_name: targetName })}`
+    : basePrompt;
+  const actionLabel = window.JournalI18n.render('journal.window.entities.trust.merge.action.named', [['target_name', targetName]]);
+  const cancelLabel = window.JournalI18n.render('journal.window.entities.trust.merge.cancel');
+  if (!(await window.SolQuestion.ask({ message: prompt, action: actionLabel, cancelLabel, signal: ctx.signal, opener: button })) || ctx.disposed || (currentDetailEntity?.id !== sourceId && currentDetailEntity?.id !== targetId)) return;
   button.disabled = true;
   try {
     const result = await apiJson('/app/entities/api/merge', {
@@ -6676,7 +6774,10 @@ async function restoreJournalEntityVersion(entityId, versionId, button) {
 // Handle journal entity edit form submission
 // A phone's late blur as the type menu closes goes back to the select.
 const editTypeSelect = document.getElementById('journal-detail-edit-type');
-editTypeSelect.addEventListener('change', () => window.SolFocus.keepAfterPick(editTypeSelect, ctx));
+editTypeSelect.addEventListener('change', () => {
+  syncEditTypeLeavePersonWarning();
+  window.SolFocus.keepAfterPick(editTypeSelect, ctx);
+});
 
 document.getElementById('journal-detail-edit-form').addEventListener('submit', function(e) {
   e.preventDefault();

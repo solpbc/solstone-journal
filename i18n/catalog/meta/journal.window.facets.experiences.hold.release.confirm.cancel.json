@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button before releasing an owner hold on an experience field.",
+  "context": "experiences edit",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "24e444ff970c4e20f6a7b3cc603844ea2494af204098847703796302a97e2d22",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

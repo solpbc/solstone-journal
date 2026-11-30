@@ -1,0 +1,16 @@
+{
+  "description": "Body text on the turn off solstone.me confirmation dialog.",
+  "context": "agents solstone.me",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c8edcc148252d85574c745704320585a206d4b983a7f76d7d1610bafb4224b9b",
+  "max_length": 387,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

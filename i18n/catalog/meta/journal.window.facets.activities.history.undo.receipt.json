@@ -1,0 +1,16 @@
+{
+  "description": "Receipt shown after undoing an activity edit.",
+  "context": "activities history",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6cb7457d5d33eba722db963f3e67e4013800010a4208a6d62937499137114072",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

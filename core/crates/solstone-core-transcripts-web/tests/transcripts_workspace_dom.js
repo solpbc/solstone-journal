@@ -3200,25 +3200,33 @@ test('"someone else…" hands off to the speakers page with the line\'s context'
   assert.strictEqual(target.searchParams.get('voice_sentence_id'), '1');
 });
 
-test('naming a voice everywhere stays as it was, and unticking it offers the line answers', async () => {
-  const env = await pickerEnvironment();
-  let popover = await env.openPicker(3);
-  const scope = popover.querySelector('.tr-speaker-picker-scope-input');
-  assert.ok(scope && scope.hasAttribute('checked'));
-  assert.deepStrictEqual(env.options(popover), ['known', 'someone_else']);
-  assert.strictEqual(popover.querySelector('[data-speaker-option="known"]').dataset.speakerId, 'mercutio');
-  scope.checked = false;
-  scope.dispatchEvent({ type: 'change', target: scope });
-  popover = env.doc.querySelector('.tr-speaker-popover');
+test('naming a voice defaults to this line first and offers an explicit counted voice-wide confirm', async () => {
+  const segmentWithCounts = {
+    ...PICKER_SEGMENT,
+    chunks: PICKER_SEGMENT.chunks.map((c) => (
+      c.sentence_id === 3
+        ? { ...c, speaker_voice: { voice_id: 4, entity_id: null, name: null, sentence_count: 19, recording_count: 4 } }
+        : c
+    )),
+  };
+  const env = await pickerEnvironment({ segment: segmentWithCounts });
+  const popover = await env.openPicker(3);
+  assert.strictEqual(popover.querySelector('.tr-speaker-picker-scope-input'), null, 'no pre-checked everywhere checkbox');
   assert.deepStrictEqual(env.options(popover), ['owner', 'unknown', 'known', 'someone_else']);
-  const again = popover.querySelector('.tr-speaker-picker-scope-input');
-  again.checked = true;
-  again.dispatchEvent({ type: 'change', target: again });
-  popover = env.doc.querySelector('.tr-speaker-popover');
   popover.querySelector('[data-speaker-option="known"]').dispatchEvent({ type: 'click' });
   await new Promise((r) => setTimeout(r, 10));
-  assert.strictEqual(env.posts[0].url, '/app/speakers/api/voice/identify');
-  assert.strictEqual(env.posts[0].body.entity_id, 'mercutio');
+  assert.strictEqual(env.posts.length, 1, 'picking a person posts only this line first');
+  assert.strictEqual(env.posts[0].url, '/app/transcripts/api/line-label/20200115/room/114500_300');
+  await env.releasePendingSegmentGets('analyzed', segmentWithCounts);
+  await new Promise((r) => setTimeout(r, 10));
+  const offer = env.doc.querySelector('.tr-speaker-offer');
+  assert.ok(offer, 'inline voice propagation offer appears after labeling the line');
+  assert.ok(offer.querySelector('[data-action="voice-offer-dismiss"]'), 'just this line dismiss is offered');
+  offer.querySelector('[data-action="voice-offer-confirm"]').dispatchEvent({ type: 'click' });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.strictEqual(env.posts.length, 2, 'confirming the offer posts voice-wide identify');
+  assert.strictEqual(env.posts[1].url, '/app/speakers/api/voice/identify');
+  assert.strictEqual(env.posts[1].body.entity_id, 'romeo');
 });
 
 // A phone records its screen at 15 frames a second, so a frame id is not a

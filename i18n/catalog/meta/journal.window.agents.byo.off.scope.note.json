@@ -1,0 +1,16 @@
+{
+  "description": "Inline helper note explaining what turning off your own domain does.",
+  "context": "agents own domain",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "12756e0cb1af8589fc4dbf5dbba965a4b66ec8ff848e5b94a9ca9210a0b6244c",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

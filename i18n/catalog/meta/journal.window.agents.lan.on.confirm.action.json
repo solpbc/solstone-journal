@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button when turning on agents on your network.",
+  "context": "agents local network",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e7c32798a585f421b20b5108fe2fd31da3dd8026c293efea942e62eba023505b",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

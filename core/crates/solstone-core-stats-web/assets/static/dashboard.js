@@ -15,6 +15,8 @@
     ACTION_PROCESS_NOW: window.JournalI18n.render('journal.window.stats.backlog.process.now'),
     ACTION_REDO_SCRATCH: window.JournalI18n.render('journal.window.health.backlog.action.redo.scratch'),
     CONFIRM_REDO_SCRATCH: window.JournalI18n.render('journal.window.stats.backlog.redo.confirm'),
+    CANCEL_REDO_SCRATCH: window.JournalI18n.render('journal.window.stats.backlog.redo.cancel'),
+    ACTION_CONTRAST: window.JournalI18n.render('journal.window.stats.backlog.action.contrast'),
     QUEUED_FEEDBACK: window.JournalI18n.render('journal.window.stats.backlog.queued'),
     VERDICT_CAUGHT_UP: window.JournalI18n.render('journal.window.stats.backlog.caught.up'),
     VERDICT_CANT_TELL: window.JournalI18n.render('journal.window.stats.backlog.unknown'),
@@ -765,6 +767,7 @@
         statusEl
       ])
     );
+    children.push(el('p', {className: 'backlog-action-contrast'}, [C.ACTION_CONTRAST]));
 
     return el('div', {className: 'backlog-row', 'data-backlog-row': day.day}, children);
   }
@@ -1236,11 +1239,30 @@
       });
     }
 
+    let latestUsesOwnApiKey = false;
+
     async function reprocess(button) {
       const day = button.dataset.backlogDay;
       const flavor = button.dataset.backlogFlavor;
       if (window.SolFocus.isBusy(button)) return;
-      if (flavor === 'from-scratch' && !(await window.SolQuestion.ask({ message: C.CONFIRM_REDO_SCRATCH, action: C.ACTION_REDO_SCRATCH, signal: ctx.signal, opener: () => Array.from(root.querySelectorAll('[data-backlog-flavor]')).find(el => el.dataset.backlogDay === day && el.dataset.backlogFlavor === flavor) }))) return;
+      if (flavor === 'from-scratch') {
+        const dayLabel = (day && window.JournalFormat?.day) ? window.JournalFormat.day(day) : '';
+        const confirmMessage = dayLabel
+          ? window.JournalI18n.render(
+              latestUsesOwnApiKey
+                ? 'journal.window.stats.backlog.redo.confirm.day.own.key'
+                : 'journal.window.stats.backlog.redo.confirm.day',
+              [['day', dayLabel]]
+            )
+          : C.CONFIRM_REDO_SCRATCH;
+        if (!(await window.SolQuestion.ask({
+          message: confirmMessage,
+          action: C.ACTION_REDO_SCRATCH,
+          cancelLabel: C.CANCEL_REDO_SCRATCH,
+          signal: ctx.signal,
+          opener: () => Array.from(root.querySelectorAll('[data-backlog-flavor]')).find(el => el.dataset.backlogDay === day && el.dataset.backlogFlavor === flavor),
+        }))) return;
+      }
       if (ctx.disposed) return;
       writes.set(day, {state: 'busy', text: ''});
       applyWrite(day);
@@ -1272,6 +1294,7 @@
     // alone but for the freshness line. When it does draw, the control the
     // owner was on takes focus back, else "refresh".
     function draw(data) {
+      latestUsesOwnApiKey = Boolean(data?.stats?.uses_own_api_key);
       const key = drawnKey(data);
       if (key === drawn) {
         hooks.freshness(data.stats?.generated_at);

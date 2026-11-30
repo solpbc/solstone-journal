@@ -1,0 +1,16 @@
+{
+  "description": "Button label to turn off your own domain for agents.",
+  "context": "agents own domain",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "373487a43c0fe05657e0c6aff27f3b5728b3786e218bac3711a65cce73cec4a0",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

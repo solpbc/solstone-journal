@@ -1,0 +1,16 @@
+{
+  "description": "Dismiss button on the inline voice-naming offer keeping only the single line label.",
+  "context": "transcripts speaker offer",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e73ae5b657f934bc646e428db8a8f013e0ff74de492b13db0eb3fa1d1468f521",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

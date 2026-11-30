@@ -1,0 +1,21 @@
+{
+  "description": "Heading of inline voice-naming offer shown after labeling one line.",
+  "context": "transcripts speaker offer",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "person_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "652b3dd5602a7fd6472e60ff69e523d176531b144de7573a6d9abf1c99c1eed0",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

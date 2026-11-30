@@ -1,0 +1,16 @@
+{
+  "description": "Body of inline confirm for combining two unnamed voice clusters.",
+  "context": "curation duplicate voices",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "05a0051bcc384705bc2bb30ee22286c023cc7ad69d19844951a4d35f6c259745",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

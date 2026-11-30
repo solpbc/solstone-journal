@@ -1,0 +1,16 @@
+{
+  "description": "Body text when confirming turning on agents on your network.",
+  "context": "agents local network",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8969f6326c845b2c59017f95903bdd42f165538b29f24a09c6a360229ef17772",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

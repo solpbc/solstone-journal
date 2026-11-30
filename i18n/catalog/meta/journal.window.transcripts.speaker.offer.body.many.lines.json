@@ -1,0 +1,34 @@
+{
+  "description": "Inline offer body when multiple unnamed lines match the voice.",
+  "context": "transcripts speaker offer",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "lines_count",
+      "type": "string"
+    },
+    {
+      "name": "recordings_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "recordings_count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a7d86537595aa6e5f607e7f7eaed1f887fe36c2b57423af40e692a7e48d627b0",
+  "max_length": 514,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "recordings_quantity",
+    "type": "cardinal"
+  }
+}

@@ -1599,9 +1599,9 @@ systemctl --user start solstone-linux</code></div>
         const linkUrl = subscribeUrl || portalUrl;
         setHidden(privateLinkOperationLink, !linkUrl);
         setAttr(privateLinkOperationLink, 'href', linkUrl);
-        setText(privateLinkOperationLink, subscribeUrl
+        setText(privateLinkOperationLink, options.portalLabel || (subscribeUrl
           ? linkCopy.PRIVATE_LINK_NEEDS_SUBSCRIPTION_CTA || window.JournalI18n.render('journal.window.network.status.text.open.the.services.portal')
-          : linkCopy.PRIVATE_LINK_PORTAL_CTA || window.JournalI18n.render('journal.window.network.status.text.continue.to.approve'));
+          : linkCopy.PRIVATE_LINK_PORTAL_CTA || window.JournalI18n.render('journal.window.network.status.text.continue.to.approve')));
       }
       if (privateLinkOperationRetry) {
         setHidden(privateLinkOperationRetry, !privateLinkRetryAction);
@@ -1730,7 +1730,14 @@ systemctl --user start solstone-linux</code></div>
         const status = result?.status || {};
         latestPrivateLink = status;
         if (status.state === 'not_enabled') {
-          setPrivateLinkOperation((localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_SUCCESS_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_SUCCESS) || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.is.off'));
+          setPrivateLinkOperation(
+            (localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_SUCCESS_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_SUCCESS) || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.is.off'),
+            '',
+            {
+              portalUrl: 'https://services.solstone.app/',
+              portalLabel: linkCopy.PRIVATE_LINK_NEEDS_SUBSCRIPTION_CTA || window.JournalI18n.render('journal.window.network.status.text.open.the.services.portal'),
+            },
+          );
         } else {
           setPrivateLinkOperation(
             linkCopy.PRIVATE_LINK_NEEDS_REPAIR || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.needs.setting.up'),
@@ -1783,7 +1790,13 @@ systemctl --user start solstone-linux</code></div>
     document.querySelectorAll('.link-private-link-disable').forEach((btn) => {
       btn.addEventListener('click', async () => {
         if (isBusy(btn)) return;
-        if (!(await window.SolQuestion.ask({ message: localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_CONFIRM_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_CONFIRM, action: linkCopy.PRIVATE_LINK_DISABLE_CTA, signal: ctx.signal, opener: btn })) || ctx.disposed) return;
+        if (!(await window.SolQuestion.ask({
+          message: localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_CONFIRM_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_CONFIRM,
+          action: linkCopy.PRIVATE_LINK_DISABLE_CTA,
+          cancelLabel: window.JournalI18n.render('journal.window.network.private.link.disable.keep'),
+          signal: ctx.signal,
+          opener: btn,
+        })) || ctx.disposed) return;
         disablePrivateLink();
       });
     });
@@ -1975,7 +1988,12 @@ systemctl --user start solstone-linux</code></div>
         canPairThisComputer: () => sameComputerPairing,
         onDeviceRemoved: () => loadClients(),
         onPrivateLinkDisable: async () => {
-          if (!(await window.SolQuestion.ask({ message: localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_CONFIRM_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_CONFIRM, action: linkCopy.PRIVATE_LINK_DISABLE_CTA, signal: ctx.signal })) || ctx.disposed) return;
+          if (!(await window.SolQuestion.ask({
+            message: localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_CONFIRM_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_CONFIRM,
+            action: linkCopy.PRIVATE_LINK_DISABLE_CTA,
+            cancelLabel: window.JournalI18n.render('journal.window.network.private.link.disable.keep'),
+            signal: ctx.signal,
+          })) || ctx.disposed) return;
           disablePrivateLink();
         },
       });
@@ -2461,7 +2479,16 @@ systemctl --user start solstone-linux</code></div>
       const copy = linkCopy || {};
       const title = name ? window.JournalI18n.render('journal.window.network.unpair.named.device', [['device_name', name]])
         : window.JournalI18n.render('journal.window.network.unpair.unnamed.device');
-      if (!(await window.SolQuestion.ask({ message: copy.UNPAIR_BODY ? `${title}\n\n${copy.UNPAIR_BODY}` : title, action: window.JournalI18n.render('journal.window.network.unpair.action'), signal: ctx.signal, opener: () => Array.from(workspaceRoot.querySelectorAll('[data-network-action="unpair"]')).find(el => el.dataset.cid === cid) })) || ctx.disposed) {
+      const body = name
+        ? window.JournalI18n.render('journal.window.network.unpair.body.named', [['device_name', name]])
+        : (copy.UNPAIR_BODY || '');
+      if (!(await window.SolQuestion.ask({
+        message: body ? `${title}\n\n${body}` : title,
+        action: window.JournalI18n.render('journal.window.network.unpair.action'),
+        cancelLabel: window.JournalI18n.render('journal.window.network.unpair.cancel'),
+        signal: ctx.signal,
+        opener: () => Array.from(workspaceRoot.querySelectorAll('[data-network-action="unpair"]')).find(el => el.dataset.cid === cid),
+      })) || ctx.disposed) {
         return;
       }
 

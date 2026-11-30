@@ -1,0 +1,16 @@
+{
+  "description": "Subline beside undo edit in activity history.",
+  "context": "activities history",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "965c805d12f02c9ce29256b820cd897215c5a5aea51493bc88f699c6e39fc180",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

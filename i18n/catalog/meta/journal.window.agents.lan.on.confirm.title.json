@@ -1,0 +1,16 @@
+{
+  "description": "Title of the confirmation dialog when turning on agents on your network.",
+  "context": "agents local network",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "597f5f2fcf253cc6ba3462c47a6d78a02a271ef0051bb09f994931ff97cd9e95",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

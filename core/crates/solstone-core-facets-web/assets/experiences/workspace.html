@@ -928,6 +928,44 @@
   color: var(--ink-faint);
 }
 
+.exp-hold-confirm {
+  margin: 0.5rem 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--hairline-2, var(--hairline));
+  border-radius: 10px;
+  background: var(--cream);
+}
+
+.exp-hold-confirm-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.exp-hold-confirm-body {
+  margin: 0 0 0.65rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.exp-hold-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.exp-hold-receipt {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--cream-bright);
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
 .exp-hold-release {
   background: none;
   border: 0;
@@ -1330,6 +1368,8 @@
     editDraft: null,
     editError: null,
     savingEdit: false,
+    confirmReleaseHoldToken: null,
+    holdReceipt: null,
     activitiesError: null,
     savingActivities: false,
     createDraft: null,
@@ -1952,6 +1992,26 @@
     };
     state.editError = null;
     state.savingEdit = false;
+    state.confirmReleaseHoldToken = null;
+    state.holdReceipt = null;
+  }
+
+  function holdReleaseKind(token) {
+    if (token === 'title') return 'title';
+    if (token === 'summary') return 'summary';
+    return 'moment';
+  }
+
+  function renderHoldReleaseConfirmHtml(token) {
+    if (!token || state.confirmReleaseHoldToken !== token) return '';
+    const kind = holdReleaseKind(token);
+    return `<div class="exp-hold-confirm" data-exp-hold-confirm="${esc(token)}" role="group">`
+      + `<p class="exp-hold-confirm-title">${esc(t(`hold.release.confirm.title.${kind}`))}</p>`
+      + `<p class="exp-hold-confirm-body">${esc(t(`hold.release.confirm.body.${kind}`))}</p>`
+      + `<div class="exp-hold-confirm-actions">`
+      + `<button type="button" class="exp-btn exp-btn--primary exp-btn--sm" data-exp-release-confirm="${esc(token)}"${state.savingEdit ? ' disabled' : ''}>${esc(t(`hold.release.confirm.action.${kind}`))}</button>`
+      + `<button type="button" class="exp-btn exp-btn--sm" data-exp-release-cancel${state.savingEdit ? ' disabled' : ''}>${esc(t('hold.release.confirm.cancel'))}</button>`
+      + `</div></div>`;
   }
 
   function renderDetailEditHtml(exp) {
@@ -1963,7 +2023,8 @@
 
     let html = renderBackButtonHtml();
     html += `<form class="exp-form" data-exp-edit-form>`
-      + `<p class="exp-helper">${esc(t('edit.helper'))}</p>`;
+      + `<p class="exp-helper">${esc(t('edit.helper'))}</p>`
+      + (state.holdReceipt ? `<p class="exp-hold-receipt" role="status">${esc(state.holdReceipt)}</p>` : '');
 
     // Title
     html += `<div class="exp-field"><div class="exp-field-head">`
@@ -1971,7 +2032,7 @@
       + (holds.title
         ? `<span class="exp-hold-row"><span>${esc(t('hold.kept'))}</span><button type="button" class="exp-hold-release" data-exp-release-hold="title">${esc(t('hold.release'))}</button></span>`
         : '')
-      + `</div><input id="exp-edit-title" class="exp-input" type="text" name="title" value="${esc(d.title)}" required></div>`;
+      + `</div>${holds.title ? renderHoldReleaseConfirmHtml('title') : ''}<input id="exp-edit-title" class="exp-input" type="text" name="title" value="${esc(d.title)}" required></div>`;
 
     // Summary
     html += `<div class="exp-field"><div class="exp-field-head">`
@@ -1979,7 +2040,7 @@
       + (holds.summary
         ? `<span class="exp-hold-row"><span>${esc(t('hold.kept'))}</span><button type="button" class="exp-hold-release" data-exp-release-hold="summary">${esc(t('hold.release'))}</button></span>`
         : '')
-      + `</div><textarea id="exp-edit-summary" class="exp-textarea" name="summary">${esc(d.summary)}</textarea></div>`;
+      + `</div>${holds.summary ? renderHoldReleaseConfirmHtml('summary') : ''}<textarea id="exp-edit-summary" class="exp-textarea" name="summary">${esc(d.summary)}</textarea></div>`;
 
     // Moments
     html += `<div class="exp-field"><div class="exp-field-head"><span class="exp-label">${esc(t('field.moments'))}</span></div>`;
@@ -2001,7 +2062,9 @@
         + `</div></div>`;
 
       if (mHeld) {
-        html += `<div class="exp-hold-row"><span>${esc(t('hold.kept'))}</span><button type="button" class="exp-hold-release" data-exp-release-hold="moment:${esc(m.id)}">${esc(t('hold.release'))}</button></div>`;
+        const mToken = `moment:${m.id}`;
+        html += `<div class="exp-hold-row"><span>${esc(t('hold.kept'))}</span><button type="button" class="exp-hold-release" data-exp-release-hold="${esc(mToken)}">${esc(t('hold.release'))}</button></div>`
+          + renderHoldReleaseConfirmHtml(mToken);
       }
 
       html += `<label class="exp-label" for="exp-m-text-${idx}">${esc(t('field.what.happened'))}</label>`
@@ -2546,10 +2609,30 @@
       const resp = await ownerPost(url, { clear_holds: [token] });
       if (!live()) return;
       state.savingEdit = false;
+      state.confirmReleaseHoldToken = null;
       if (resp?.experience) {
-        state.detail = resp.experience;
-        startEditDraft(resp.experience);
-        if (resp.asked) scheduleUpdatingPoll(resp.experience, hasAnyHold(resp.experience) ? 'holds' : 'plain');
+        const fresh = resp.experience;
+        const prev = state.editDraft;
+        state.detail = fresh;
+        state.holdReceipt = t(`hold.release.receipt.${holdReleaseKind(token)}`);
+        if (prev) {
+          if (token === 'title') {
+            prev.title = fresh.title || '';
+          } else if (token === 'summary') {
+            prev.summary = fresh.summary || '';
+          } else if (token.startsWith('moment:')) {
+            const targetId = token.slice('moment:'.length);
+            const freshMoment = (Array.isArray(fresh.moments) ? fresh.moments : []).find((m) => m.id === targetId);
+            const draftMoment = (prev.moments || []).find((m) => m.id === targetId);
+            if (draftMoment && freshMoment) {
+              draftMoment.summary = freshMoment.summary || '';
+            }
+          }
+          state.editDraft = prev;
+        } else {
+          startEditDraft(fresh);
+        }
+        if (resp.asked) scheduleUpdatingPoll(fresh, hasAnyHold(fresh) ? 'holds' : 'plain');
       }
       renderAll();
     } catch (_) {
@@ -2846,7 +2929,23 @@
       }
       const releaseBtn = target.closest('[data-exp-release-hold]');
       if (releaseBtn) {
-        handleReleaseHold(releaseBtn.getAttribute('data-exp-release-hold'));
+        state.confirmReleaseHoldToken = releaseBtn.getAttribute('data-exp-release-hold');
+        state.holdReceipt = null;
+        renderDetail();
+        root.querySelector('[data-exp-release-cancel]')?.focus();
+        return;
+      }
+      const releaseCancelBtn = target.closest('[data-exp-release-cancel]');
+      if (releaseCancelBtn) {
+        const prevToken = state.confirmReleaseHoldToken;
+        state.confirmReleaseHoldToken = null;
+        renderDetail();
+        if (prevToken) root.querySelector(`[data-exp-release-hold="${prevToken}"]`)?.focus();
+        return;
+      }
+      const releaseConfirmBtn = target.closest('[data-exp-release-confirm]');
+      if (releaseConfirmBtn) {
+        handleReleaseHold(releaseConfirmBtn.getAttribute('data-exp-release-confirm'));
         return;
       }
       const upBtn = target.closest('[data-moment-up]');

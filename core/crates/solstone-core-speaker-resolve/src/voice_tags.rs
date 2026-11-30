@@ -8,7 +8,7 @@
 //! can still carry the same anonymous tag wherever its voice appears. It never
 //! writes the pool and never changes a label.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -23,6 +23,10 @@ pub struct VoiceTag {
     pub voice_id: i64,
     /// The entity an owner or identify confirmed this voice as, if any.
     pub confirmed_entity: Option<String>,
+    /// Total unique sentences across the pool for this voice.
+    pub sentence_count: usize,
+    /// Total unique recordings `(day, stream, segment_key)` for this voice.
+    pub recording_count: usize,
 }
 
 #[derive(Deserialize)]
@@ -80,9 +84,27 @@ pub(crate) fn build_index(bytes: &[u8]) -> VoiceIndex {
         if candidate.status.as_deref() == Some("rejected") {
             continue;
         }
+        let mut recordings = HashSet::new();
+        let mut unique_sentences = HashSet::new();
+        for source in &candidate.source_segments {
+            let (Some(day), Some(stream), Some(segment_key), Some(source_name)) = (
+                source.day.as_deref(),
+                source.stream.as_deref(),
+                source.segment_key.as_deref(),
+                source.source.as_deref(),
+            ) else {
+                continue;
+            };
+            recordings.insert((day, stream, segment_key));
+            for &sentence_id in &source.sentence_ids {
+                unique_sentences.insert((day, stream, segment_key, source_name, sentence_id));
+            }
+        }
         let tag = VoiceTag {
             voice_id: candidate.cand_id,
             confirmed_entity: candidate.confirmed_entity.filter(|id| !id.is_empty()),
+            sentence_count: unique_sentences.len(),
+            recording_count: recordings.len(),
         };
         for source in candidate.source_segments {
             let (Some(day), Some(stream), Some(segment_key), Some(source_name)) =

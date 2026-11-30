@@ -1,0 +1,16 @@
+{
+  "description": "Receipt shown after releasing an owner hold on an experience title.",
+  "context": "experiences edit",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3b8e1830791a3ad96153e381bbcd3d92186613193e1377bcc8068881bbd4727c",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

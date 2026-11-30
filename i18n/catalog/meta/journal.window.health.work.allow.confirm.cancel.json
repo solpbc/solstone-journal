@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button on the allow older work inline confirm.",
+  "context": "health work progress",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b28e8395708614a998fbd431489add54b8aa79ed8b1d0116d362726475f2b46d",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button when turning on agents on your network.",
+  "context": "agents local network",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f3ac3483d9d3d86dd98e8330d83e3c6b72fc4702c91a89520388753be62923d7",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -3039,7 +3039,7 @@ mod tests {
         };
         assert_eq!(
             by_sentence(1)["speaker_voice"],
-            json!({"voice_id":7,"entity_id":null,"name":null})
+            json!({"voice_id":7,"entity_id":null,"name":null,"sentence_count":2,"recording_count":1})
         );
         assert!(
             by_sentence(2).get("speaker_voice").is_none(),
@@ -3052,7 +3052,7 @@ mod tests {
         assert_eq!(by_sentence(3)["speaker_label"]["entity_id"], json!("ryan"));
         assert_eq!(
             by_sentence(4)["speaker_voice"],
-            json!({"voice_id":9,"entity_id":"ryan","name":"Ryan"})
+            json!({"voice_id":9,"entity_id":"ryan","name":"Ryan","sentence_count":1,"recording_count":1})
         );
     }
 

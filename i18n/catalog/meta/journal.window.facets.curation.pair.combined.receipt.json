@@ -1,0 +1,16 @@
+{
+  "description": "Outcome receipt shown after combining two unnamed voice clusters.",
+  "context": "curation duplicate voices",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bca1a20b7eeecfb7d789482e26b9eba4e50cdcda30e352520c656b14a3de137b",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

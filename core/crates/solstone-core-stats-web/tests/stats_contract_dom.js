@@ -1151,15 +1151,15 @@ module.exports = async function statsContractCases(crateDir) {
     answerQuestion(p, null);
     await settle();
     assert.ok(redo.getAttribute('aria-busy') === null && p.writes().length === 0, 'declined: nothing');
-    assert.ok(focusOn(p) === 'BUTTON:redo from scratch');
+    assert.ok(focusOn(p) === 'BUTTON:redo write-ups');
     p.holds.push(isWrite);
     p.press(redo);
     answerQuestion(p);
     await settle();
-    assert.ok(redo.getAttribute('aria-busy') === 'true' && focusOn(p) === 'BUTTON:redo from scratch', 'busy with focus');
+    assert.ok(redo.getAttribute('aria-busy') === 'true' && focusOn(p) === 'BUTTON:redo write-ups', 'busy with focus');
     answerHeld(p, isWrite, { status: 'queued' });
     await settle();
-    assert.ok(focusOn(p) === 'BUTTON:redo from scratch', 'focus stays after the answer');
+    assert.ok(focusOn(p) === 'BUTTON:redo write-ups', 'focus stays after the answer');
   });
 
   await test('"refresh" is the same button through its read, busy while out, and keeps focus', async () => {

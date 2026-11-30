@@ -1,0 +1,16 @@
+{
+  "description": "Receipt message after turning off solstone.me.",
+  "context": "agents solstone.me",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a230176b9a94da3cf11cdebe6eefb44a46929404dc4b99d9942c809316ad242e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
