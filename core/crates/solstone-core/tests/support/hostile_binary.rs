@@ -15,12 +15,38 @@ pub(super) fn copied_binary(binary_dir: &Path) -> PathBuf {
         "isolated binary is outside checkout markers"
     );
     let copy = binary_dir.join("solstone-core");
-    fs::copy(env!("CARGO_BIN_EXE_solstone-core"), &copy).expect("copy real binary");
-    let permissions = fs::metadata(env!("CARGO_BIN_EXE_solstone-core"))
-        .expect("source binary metadata")
-        .permissions();
-    fs::set_permissions(&copy, permissions).expect("copied binary remains executable");
+    place_executable(Path::new(env!("CARGO_BIN_EXE_solstone-core")), &copy);
     copy
+}
+
+/// Place an executable without this process ever opening it for writing. A
+/// child started on another test thread holds a copy of every descriptor this
+/// process has open until it execs, so a binary this process just wrote can
+/// refuse to run ("Text file busy", os error 26). A short-lived `cp` writes it
+/// under a staging name and has exited before the file is renamed into place.
+#[cfg(unix)]
+fn place_executable(source: &Path, path: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    use std::process::Command;
+
+    let mut staging = path.as_os_str().to_owned();
+    staging.push(".staging");
+    let status = Command::new("cp")
+        .arg(source)
+        .arg(&staging)
+        .status()
+        .expect("start the executable copy");
+    assert!(status.success(), "copy {} failed", source.display());
+    fs::set_permissions(&staging, fs::Permissions::from_mode(0o755))
+        .expect("copied binary remains executable");
+    fs::rename(&staging, path).expect("place the executable");
+}
+
+/// A Windows child inherits only the handles it is given, so a plain copy is
+/// enough there.
+#[cfg(not(unix))]
+fn place_executable(source: &Path, path: &Path) {
+    fs::copy(source, path).expect("copy real binary");
 }
 
 pub(super) fn hostile_binary(component: &str) -> (tempfile::TempDir, PathBuf) {
