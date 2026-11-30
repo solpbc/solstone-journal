@@ -1,0 +1,16 @@
+{
+  "description": "Reassurance line below the Sign in with Google button on a journal that keeps the Google sign-in only while it runs.",
+  "context": "Journal window, /app/sources/email connect screen, memory-only sign-in custody.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ba7bc92a3c5c35c72df440135088fce27dc1acf57a656160080cbed6adf50b9d",
+  "max_length": 270,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder example for the Google sign-in address paste field.",
+  "context": "Journal window, /app/sources/email, Sign in with Google waiting box, paste fallback.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bec1baa8171f661e6a1d21565808208b7d58fba644a1e49c3bb70793d372fc53",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

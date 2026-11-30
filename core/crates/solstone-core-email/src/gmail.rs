@@ -6,16 +6,25 @@
 //! Implements [`ImapSource`] so scan, selection, attachments, and mailbox
 //! deletion stay on the shared path. The only Google scope is `gmail.readonly`.
 //! The account address comes from the Gmail profile call. Tokens go through
-//! [`GmailTokenStore`]; the shipping store refuses to write them.
+//! [`GmailTokenStore`]; the journal keeps them in the sign-in custody store
+//! ([`CustodyGmailTokenStore`]), never in `journal.json`.
+//!
+//! Before the owner chooses what comes in, the scan reads header fields and
+//! the MIME structure only: each message is read with `format=full` limited by
+//! a `fields` mask that leaves out every part's body data, the Gmail API's
+//! counterpart of IMAP's `BODYSTRUCTURE`. Message bodies and attachments are
+//! read (`format=raw`) only by sync, for chosen messages.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use jiff::Timestamp;
+#[cfg(test)]
+use mail_parser::MimeHeaders;
 use mail_parser::{Message, MessageParser, PartType};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -37,6 +46,7 @@ use crate::folders::FolderRole;
 use crate::headers;
 use crate::imap::{ImapSource, MailboxInfo, RemoteMessageStatus, TrackedMessage, WireAudit};
 use crate::model::{Header, Location, Part};
+use crate::sign_in::GMAIL_SIGN_IN_REL;
 use crate::store::{self, ImapConnectionConfig};
 
 pub const GMAIL_READONLY_SCOPE: &str = "https://www.googleapis.com/auth/gmail.readonly";
@@ -74,30 +84,81 @@ impl std::fmt::Debug for StoredGmailTokens {
     }
 }
 
-/// Where a Gmail sign-in is kept. The shipping store refuses to persist.
+/// Where a Gmail sign-in is kept.
 pub trait GmailTokenStore: Send {
+    /// `Ok(None)` when no sign-in is held.
     fn load(&self) -> Result<Option<StoredGmailTokens>>;
     fn store(&self, tokens: &StoredGmailTokens) -> Result<()>;
     fn clear(&self) -> Result<()>;
 }
 
-/// Shipping store. A release cannot write a token file and cannot finish sign-in.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct UnavailableGmailTokenStore;
+/// On-disk (sealed) or in-memory form of the Gmail sign-in.
+#[derive(Serialize, Deserialize)]
+struct GmailSignInDoc {
+    version: u32,
+    account: String,
+    access_token: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    refresh_token: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    expires_at_ms: Option<i64>,
+}
 
-impl GmailTokenStore for UnavailableGmailTokenStore {
+/// The journal's Gmail sign-in, kept by the sign-in custody store at
+/// `config/gmail-sign-in.json`: sealed under the journal's key, or held in
+/// the running journal's memory on a computer with no key store.
+#[derive(Clone, Debug)]
+pub struct CustodyGmailTokenStore {
+    root: PathBuf,
+}
+
+impl CustodyGmailTokenStore {
+    #[must_use]
+    pub fn new(root: &Path) -> Self {
+        Self {
+            root: root.to_path_buf(),
+        }
+    }
+}
+
+impl GmailTokenStore for CustodyGmailTokenStore {
     fn load(&self) -> Result<Option<StoredGmailTokens>> {
-        Ok(None)
+        use solstone_core_sign_in_custody::Loaded;
+        let loaded = solstone_core_sign_in_custody::load(&self.root, GMAIL_SIGN_IN_REL)
+            .map_err(|err| EmailError::Storage(err.to_string()))?;
+        match loaded {
+            Loaded::Present(bytes) => {
+                let doc: GmailSignInDoc =
+                    serde_json::from_slice(&bytes).map_err(|_| EmailError::GmailSignInNeeded)?;
+                Ok(Some(StoredGmailTokens {
+                    access_token: doc.access_token,
+                    refresh_token: doc.refresh_token,
+                    expires_at_ms: doc.expires_at_ms,
+                    account: doc.account,
+                }))
+            }
+            Loaded::Absent => Ok(None),
+            Loaded::Unopenable => Err(EmailError::GmailSignInNeeded),
+            Loaded::Unavailable => Err(EmailError::SignInStoreUnavailable),
+        }
     }
 
-    fn store(&self, _tokens: &StoredGmailTokens) -> Result<()> {
-        Err(EmailError::Storage(
-            "gmail sign-in is not kept on this journal yet".into(),
-        ))
+    fn store(&self, tokens: &StoredGmailTokens) -> Result<()> {
+        let doc = GmailSignInDoc {
+            version: 1,
+            account: tokens.account.clone(),
+            access_token: tokens.access_token.clone(),
+            refresh_token: tokens.refresh_token.clone(),
+            expires_at_ms: tokens.expires_at_ms,
+        };
+        let bytes =
+            serde_json::to_vec_pretty(&doc).map_err(|err| EmailError::Storage(err.to_string()))?;
+        solstone_core_sign_in_custody::store(&self.root, GMAIL_SIGN_IN_REL, &bytes)
+            .map_err(|err| EmailError::Storage(err.to_string()))
     }
 
     fn clear(&self) -> Result<()> {
-        Ok(())
+        crate::sign_in::remove_gmail(&self.root)
     }
 }
 
@@ -181,14 +242,19 @@ pub fn compiled_google_client() -> Option<GoogleClient> {
 }
 
 /// Build the Google authorization URL. The scope list is `gmail.readonly` alone.
+/// `login_hint` names the Google account the owner is expected to choose.
 #[must_use]
 pub fn authorization_url(
     client_id: &str,
     redirect_uri: &str,
     state: &str,
     code_challenge: &str,
+    login_hint: Option<&str>,
 ) -> String {
     let mut query = BTreeMap::new();
+    if let Some(hint) = login_hint.map(str::trim).filter(|hint| !hint.is_empty()) {
+        query.insert("login_hint".to_owned(), hint.to_owned());
+    }
     query.insert("access_type".to_owned(), "offline".to_owned());
     query.insert("client_id".to_owned(), client_id.to_owned());
     query.insert("code_challenge".to_owned(), code_challenge.to_owned());
@@ -242,9 +308,58 @@ pub fn token_refresh_request(client: &GoogleClient, refresh_token: &str) -> Http
     )
 }
 
+/// Partial-response depth of the MIME structure read during the scan.
+const STRUCTURE_DEPTH: usize = 8;
+
+fn structure_part_fields(depth: usize) -> String {
+    let own = "partId,mimeType,filename,headers,body(size,attachmentId)";
+    if depth == 0 {
+        own.to_owned()
+    } else {
+        format!("{own},parts({})", structure_part_fields(depth - 1))
+    }
+}
+
+/// The `fields` mask of a structure read: labels, dates, size, and every
+/// part's headers and sizes, never a part's body data.
+#[must_use]
+pub fn structure_fields() -> &'static str {
+    static FIELDS: OnceLock<String> = OnceLock::new();
+    FIELDS.get_or_init(|| {
+        format!(
+            "id,threadId,labelIds,internalDate,sizeEstimate,payload({})",
+            structure_part_fields(STRUCTURE_DEPTH)
+        )
+    })
+}
+
+fn structure_fields_query() -> &'static str {
+    static ENCODED: OnceLock<String> = OnceLock::new();
+    ENCODED.get_or_init(|| solstone_core_oauth::percent_encode(structure_fields()))
+}
+
+fn query_param<'a>(query: &'a str, name: &str) -> Option<&'a str> {
+    query.split('&').find_map(|pair| {
+        pair.split_once('=')
+            .filter(|(key, _)| *key == name)
+            .map(|(_, value)| value)
+    })
+}
+
+/// Whether a classified request reads message bodies or attachments.
+#[must_use]
+pub fn reads_bodies(verb: &str) -> bool {
+    matches!(verb, "GET messages.get" | "GET attachments.get")
+}
+
 /// Classify one outbound request. Anything outside the read-only allowlist is refused.
+///
+/// A message read is `GET messages.get` (the raw message, bodies included),
+/// `GET messages.structure` (header fields and MIME structure under
+/// [`structure_fields`]) or `GET messages.labels` (labels only). A full read
+/// without the structure mask is refused, so no other request carries bodies.
 pub fn classify_request(method: &str, url: &str) -> Result<&'static str> {
-    let (url_main, _query) = url.split_once('?').unwrap_or((url, ""));
+    let (url_main, query) = url.split_once('?').unwrap_or((url, ""));
     if url_main.contains("solstone.app") || url.contains("access_token=") {
         return Err(EmailError::ReadOnlyGuard("refused request host".into()));
     }
@@ -281,7 +396,18 @@ pub fn classify_request(method: &str, url: &str) -> Result<&'static str> {
     let verb = match segments.as_slice() {
         ["profile"] => "GET profile",
         ["messages"] => "GET messages.list",
-        ["messages", _id] => "GET messages.get",
+        ["messages", _id] => match query_param(query, "format") {
+            None | Some("raw") => "GET messages.get",
+            Some("minimal") => "GET messages.labels",
+            Some("full") if query_param(query, "fields") == Some(structure_fields_query()) => {
+                "GET messages.structure"
+            }
+            Some(_) => {
+                return Err(EmailError::ReadOnlyGuard(
+                    "refused a message read outside its header fields".into(),
+                ));
+            }
+        },
         ["messages", _id, "attachments", _att] => "GET attachments.get",
         ["labels"] => "GET labels.list",
         ["labels", _id] => "GET labels.get",
@@ -293,14 +419,20 @@ pub fn classify_request(method: &str, url: &str) -> Result<&'static str> {
     Ok(verb)
 }
 
+/// Whether a granted scope list is exactly `gmail.readonly`.
+#[must_use]
+pub fn is_view_only_scope(scope: &str) -> bool {
+    let scopes: Vec<&str> = scope.split_whitespace().filter(|s| !s.is_empty()).collect();
+    scopes.len() == 1 && scopes[0] == GMAIL_READONLY_SCOPE
+}
+
 /// Accept a grant only when its scope is exactly `gmail.readonly`, then store it.
 pub fn accept_granted_tokens<S: GmailTokenStore>(
     store: &S,
     tokens: &StoredGmailTokens,
     scope: &str,
 ) -> Result<()> {
-    let scopes: Vec<&str> = scope.split_whitespace().filter(|s| !s.is_empty()).collect();
-    if scopes.len() != 1 || scopes[0] != GMAIL_READONLY_SCOPE {
+    if !is_view_only_scope(scope) {
         return Err(EmailError::ReadOnlyGuard(
             "google granted a scope other than view-only mail".into(),
         ));
@@ -325,7 +457,7 @@ pub fn sign_in_loopback<H: OAuthHttpClient, S: GmailTokenStore>(
     let bound = solstone_core_oauth::callback::LoopbackListener::bind(&listener)
         .map_err(|err| EmailError::Unreachable(err.to_string()))?;
     let redirect = bound.redirect_uri();
-    let url = authorization_url(&client.id, redirect, &state, &challenge);
+    let url = authorization_url(&client.id, redirect, &state, &challenge, None);
     if open_browser {
         let plan = plan_browser(current_target_os(), &url)
             .map_err(|_| EmailError::Unreachable("could not open the browser".into()))?;
@@ -362,14 +494,14 @@ pub fn sign_in_loopback<H: OAuthHttpClient, S: GmailTokenStore>(
     Ok(email)
 }
 
-struct ExchangedTokens {
-    access_token: String,
-    refresh_token: Option<String>,
-    expires_at_ms: Option<i64>,
-    scope: String,
+pub(crate) struct ExchangedTokens {
+    pub(crate) access_token: String,
+    pub(crate) refresh_token: Option<String>,
+    pub(crate) expires_at_ms: Option<i64>,
+    pub(crate) scope: String,
 }
 
-fn exchange_code<H: OAuthHttpClient>(
+pub(crate) fn exchange_code<H: OAuthHttpClient + ?Sized>(
     http: &H,
     audit: &mut WireAudit,
     client: &GoogleClient,
@@ -424,7 +556,7 @@ fn parse_token_response(response: &HttpResponse) -> Result<ExchangedTokens> {
     })
 }
 
-fn fetch_profile_address<H: OAuthHttpClient>(
+pub(crate) fn fetch_profile_address<H: OAuthHttpClient + ?Sized>(
     http: &H,
     audit: &mut WireAudit,
     access_token: &str,
@@ -450,7 +582,7 @@ fn gmail_get(path_and_query: &str, access_token: &str) -> HttpRequest {
         .with_header("Accept", "application/json")
 }
 
-fn send_allowed<H: OAuthHttpClient>(
+fn send_allowed<H: OAuthHttpClient + ?Sized>(
     http: &H,
     audit: &mut WireAudit,
     request: HttpRequest,
@@ -474,11 +606,15 @@ fn note_audit(audit: &mut WireAudit, verb: &str, response: &HttpResponse) {
     }
     if matches!(
         verb,
-        "GET messages.list" | "GET profile" | "GET labels.list"
+        "GET messages.list"
+            | "GET profile"
+            | "GET labels.list"
+            | "GET messages.structure"
+            | "GET messages.labels"
     ) {
         audit.header_requests = audit.header_requests.saturating_add(1);
     }
-    if matches!(verb, "GET messages.get" | "GET attachments.get") {
+    if reads_bodies(verb) {
         audit.body_section_requests = audit.body_section_requests.saturating_add(1);
     }
 }
@@ -635,10 +771,27 @@ struct ListedId {
 
 struct CachedMessage {
     raw: Vec<u8>,
+}
+
+/// Labels, dates, size and MIME structure of one message: no body data.
+struct MessageStructure {
     label_ids: Vec<String>,
     thread_hex: String,
     internal_ms: Option<i64>,
     size: u64,
+    payload: Value,
+}
+
+fn label_ids_of(body: &Value) -> Vec<String> {
+    body.get("labelIds")
+        .and_then(Value::as_array)
+        .map(|rows| {
+            rows.iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// Gmail API mailbox reader. `H` is the HTTP client. `S` is the token store.
@@ -676,9 +829,7 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
         account: &str,
         client: GoogleClient,
     ) -> Result<Self> {
-        let loaded = store.load()?.ok_or_else(|| {
-            EmailError::Storage("gmail sign-in is not kept on this journal".into())
-        })?;
+        let loaded = store.load()?.ok_or(EmailError::GmailSignInNeeded)?;
         Ok(Self {
             http,
             store,
@@ -705,9 +856,7 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
             return Ok(());
         }
         let Some(refresh) = self.refresh_token.clone() else {
-            return Err(EmailError::Storage(
-                "gmail sign-in is not kept on this journal".into(),
-            ));
+            return Err(EmailError::GmailSignInNeeded);
         };
         let request = token_refresh_request(&self.client, &refresh);
         let response = send_allowed(&self.http, &mut self.audit, request)?;
@@ -723,8 +872,10 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
             expires_at_ms: self.expires_at_ms,
             account: self.account.clone(),
         };
-        // A shipping store refuses. Keep the refreshed token in memory for this process.
-        let _ = self.store.store(&stored);
+        // A store that cannot write keeps the refreshed token for this process only.
+        if let Err(err) = self.store.store(&stored) {
+            log::warn!("could not keep the refreshed Gmail sign-in: {err}");
+        }
         Ok(())
     }
 
@@ -811,12 +962,9 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
         })
     }
 
-    fn fetch_message(&mut self, hex_id: &str) -> Result<Option<CachedMessage>> {
-        if let Some(hit) = self.cache.get(hex_id) {
-            return Ok(Some(hit.clone()));
-        }
+    fn get_message(&mut self, hex_id: &str, query: &str) -> Result<Option<Value>> {
         let path = format!(
-            "/gmail/v1/users/me/messages/{}?format=raw",
+            "/gmail/v1/users/me/messages/{}?{query}",
             solstone_core_oauth::percent_encode(hex_id)
         );
         let response = self.api_get(&path)?;
@@ -829,43 +977,57 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
         if response.status != 200 {
             return Err(EmailError::Protocol("gmail message was refused".into()));
         }
-        let body: Value = serde_json::from_slice(&response.body)
-            .map_err(|_| EmailError::Protocol("gmail message was not json".into()))?;
+        serde_json::from_slice(&response.body)
+            .map(Some)
+            .map_err(|_| EmailError::Protocol("gmail message was not json".into()))
+    }
+
+    /// The whole message, bodies included. Sync reads this for chosen messages only.
+    fn fetch_message(&mut self, hex_id: &str) -> Result<Option<CachedMessage>> {
+        if let Some(hit) = self.cache.get(hex_id) {
+            return Ok(Some(hit.clone()));
+        }
+        let Some(body) = self.get_message(hex_id, "format=raw")? else {
+            return Ok(None);
+        };
         let raw_b64 = body.get("raw").and_then(Value::as_str).unwrap_or("");
         let raw = base64url_decode(raw_b64)
             .ok_or_else(|| EmailError::Protocol("gmail message raw was not base64".into()))?;
-        let label_ids = body
-            .get("labelIds")
-            .and_then(Value::as_array)
-            .map(|rows| {
-                rows.iter()
-                    .filter_map(Value::as_str)
-                    .map(str::to_owned)
-                    .collect()
-            })
-            .unwrap_or_default();
-        let thread_hex = body
-            .get("threadId")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_owned();
-        let internal_ms = body
-            .get("internalDate")
-            .and_then(Value::as_str)
-            .and_then(|s| s.parse().ok());
-        let size = body
-            .get("sizeEstimate")
-            .and_then(Value::as_u64)
-            .unwrap_or_else(|| u64::try_from(raw.len()).unwrap_or(0));
-        let cached = CachedMessage {
-            raw,
-            label_ids,
-            thread_hex,
-            internal_ms,
-            size,
-        };
+        let cached = CachedMessage { raw };
         self.cache.insert(hex_id.to_owned(), cached.clone());
         Ok(Some(cached))
+    }
+
+    /// Header fields and MIME structure, without any part's body data.
+    fn fetch_structure(&mut self, hex_id: &str) -> Result<Option<MessageStructure>> {
+        let query = format!("format=full&fields={}", structure_fields_query());
+        let Some(body) = self.get_message(hex_id, &query)? else {
+            return Ok(None);
+        };
+        Ok(Some(MessageStructure {
+            label_ids: label_ids_of(&body),
+            thread_hex: body
+                .get("threadId")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned(),
+            internal_ms: body
+                .get("internalDate")
+                .and_then(Value::as_str)
+                .and_then(|s| s.parse().ok()),
+            size: body
+                .get("sizeEstimate")
+                .and_then(Value::as_u64)
+                .unwrap_or(0),
+            payload: body.get("payload").cloned().unwrap_or(Value::Null),
+        }))
+    }
+
+    /// Labels only, for checking whether a landed message is still live.
+    fn fetch_labels(&mut self, hex_id: &str) -> Result<Option<Vec<String>>> {
+        Ok(self
+            .get_message(hex_id, "format=minimal")?
+            .map(|body| label_ids_of(&body)))
     }
 
     fn header_for(
@@ -874,10 +1036,10 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
         uid: u32,
         hex_id: &str,
     ) -> Result<Option<Header>> {
-        let Some(message) = self.fetch_message(hex_id)? else {
+        let Some(message) = self.fetch_structure(hex_id)? else {
             return Ok(None);
         };
-        Ok(Some(header_from_message(mailbox, uid, hex_id, &message)))
+        Ok(Some(header_from_structure(mailbox, uid, hex_id, &message)))
     }
 }
 
@@ -885,19 +1047,15 @@ impl Clone for CachedMessage {
     fn clone(&self) -> Self {
         Self {
             raw: self.raw.clone(),
-            label_ids: self.label_ids.clone(),
-            thread_hex: self.thread_hex.clone(),
-            internal_ms: self.internal_ms,
-            size: self.size,
         }
     }
 }
 
-fn header_from_message(
+fn header_from_structure(
     mailbox: &MailboxInfo,
     uid: u32,
     hex_id: &str,
-    message: &CachedMessage,
+    message: &MessageStructure,
 ) -> Header {
     let mut header = Header {
         location: Location {
@@ -922,12 +1080,129 @@ fn header_from_message(
         attachment_names_checked: true,
         ..Header::default()
     };
-    if let Some(parsed) = MessageParser::default().parse(&message.raw) {
-        headers::fill(&mut header, &parsed);
-        header.tree = headers::tree(&parsed);
-    }
+    headers::fill_from_raw_headers(&mut header, &header_block(&message.payload));
+    header.tree = structure_tree(&message.payload);
     header.key = header.compute_stable_key();
     header
+}
+
+/// A part's header fields as an RFC 5322 header block.
+fn header_block(part: &Value) -> Vec<u8> {
+    let mut block = Vec::new();
+    for field in part
+        .get("headers")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let (Some(name), Some(value)) = (
+            field.get("name").and_then(Value::as_str),
+            field.get("value").and_then(Value::as_str),
+        ) else {
+            continue;
+        };
+        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_graphic() && b != b':') {
+            continue;
+        }
+        let value: String = value
+            .chars()
+            .map(|c| if matches!(c, '\r' | '\n') { ' ' } else { c })
+            .collect();
+        block.extend_from_slice(name.as_bytes());
+        block.extend_from_slice(b": ");
+        block.extend_from_slice(value.as_bytes());
+        block.extend_from_slice(b"\r\n");
+    }
+    block.extend_from_slice(b"\r\n");
+    block
+}
+
+fn part_header(part: &Value, name: &str) -> Option<String> {
+    part.get("headers")
+        .and_then(Value::as_array)?
+        .iter()
+        .find(|field| {
+            field
+                .get("name")
+                .and_then(Value::as_str)
+                .is_some_and(|n| n.eq_ignore_ascii_case(name))
+        })
+        .and_then(|field| field.get("value").and_then(Value::as_str))
+        .map(str::to_owned)
+}
+
+/// Bytes a decoded part of `decoded` bytes takes in base64 with 76-character lines.
+fn base64_wire_len(decoded: u64) -> u64 {
+    if decoded == 0 {
+        return 0;
+    }
+    let chars = decoded.div_ceil(3) * 4;
+    chars + (chars.div_ceil(76) - 1) * 2
+}
+
+/// Gmail reports a part's decoded size; the header model counts encoded bytes.
+fn wire_size(part: &Value) -> u64 {
+    let decoded = part
+        .get("body")
+        .and_then(|body| body.get("size"))
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    match part_header(part, "Content-Transfer-Encoding") {
+        Some(encoding) if encoding.trim().eq_ignore_ascii_case("base64") => {
+            base64_wire_len(decoded)
+        }
+        _ => decoded,
+    }
+}
+
+/// The IMAP-numbered MIME tree of a structure read, as [`headers::tree`]
+/// builds it from a whole message.
+fn structure_tree(payload: &Value) -> Part {
+    let root = structure_node(payload, Vec::new());
+    if root.is_multipart() {
+        root
+    } else {
+        structure_node(payload, vec![1])
+    }
+}
+
+fn structure_node(part: &Value, path: Vec<u32>) -> Part {
+    let size = wire_size(part);
+    let block = header_block(part);
+    let mut out = match MessageParser::default().parse_headers(&block) {
+        Some(parsed) => headers::describe_part(parsed.root_part(), path.clone(), size),
+        None => Part {
+            path: path.clone(),
+            mime: part
+                .get("mimeType")
+                .and_then(Value::as_str)
+                .unwrap_or("text/plain")
+                .to_ascii_lowercase(),
+            size,
+            ..Part::default()
+        },
+    };
+    if out.filename.is_none() {
+        out.filename = part
+            .get("filename")
+            .and_then(Value::as_str)
+            .filter(|name| !name.is_empty())
+            .map(str::to_owned);
+    }
+    if out.is_multipart() {
+        for (index, child) in part
+            .get("parts")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            let mut child_path = path.clone();
+            child_path.push(u32::try_from(index + 1).unwrap_or(u32::MAX));
+            out.children.push(structure_node(child, child_path));
+        }
+    }
+    out
 }
 
 fn flags_for(label_ids: &[String]) -> Vec<String> {
@@ -1088,9 +1363,9 @@ impl<H: OAuthHttpClient + 'static, S: GmailTokenStore + 'static> ImapSource
                 statuses.insert(item.key.clone(), RemoteMessageStatus::Unknown);
                 continue;
             };
-            match self.fetch_message(&hex_id) {
-                Ok(Some(message)) => {
-                    statuses.insert(item.key.clone(), status_for_labels(&message.label_ids));
+            match self.fetch_labels(&hex_id) {
+                Ok(Some(label_ids)) => {
+                    statuses.insert(item.key.clone(), status_for_labels(&label_ids));
                 }
                 Ok(None) if self.listing_complete => {
                     statuses.insert(item.key.clone(), RemoteMessageStatus::PermanentlyDeleted);
@@ -1188,13 +1463,15 @@ fn base64url_decode(input: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// Open the shipping Gmail API reader. It cannot keep a token, so sign-in does not finish.
+/// Open the live Gmail API reader over the journal's kept sign-in.
 pub fn open_live(root: &Path, cfg: &ImapConnectionConfig) -> Result<Box<dyn ImapSource + Send>> {
-    let client = compiled_google_client()
-        .ok_or_else(|| EmailError::Storage("gmail sign-in is not kept on this journal".into()))?;
+    let client = compiled_google_client().ok_or_else(|| {
+        EmailError::Storage("this build does not offer sign in with Google".into())
+    })?;
+    crate::sign_in::require(root, cfg.auth_mode)?;
     let source = GmailApiSource::new(
         SsrfHttpsClient::new(),
-        UnavailableGmailTokenStore,
+        CustodyGmailTokenStore::new(root),
         root,
         &cfg.account,
         client,
@@ -1218,6 +1495,10 @@ pub(crate) struct ScriptedHttp {
     urls: Arc<Mutex<Vec<String>>>,
     token_bodies: Arc<Mutex<Vec<String>>>,
     status_override: Arc<Mutex<Option<u16>>>,
+    /// Journal whose saved choice permits body reads. A body read before the
+    /// choice is saved is refused and recorded.
+    choice_root: PathBuf,
+    pub(crate) early_body_reads: Arc<Mutex<Vec<String>>>,
 }
 
 #[cfg(test)]
@@ -1271,7 +1552,28 @@ impl OAuthHttpClient for ScriptedHttp {
             .next()
             .filter(|_| url.contains("/messages/"))
         {
-            return Ok(message_response(&self.fixtures, hex_id));
+            let verb = classify_request(request.method.as_str(), &request.url)
+                .expect("the reader sends only allowed requests");
+            if reads_bodies(verb)
+                && !store::config_dir(&self.choice_root)
+                    .join("choice.json")
+                    .is_file()
+            {
+                self.early_body_reads
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .push(request.url.clone());
+                return Ok(HttpResponse {
+                    status: 500,
+                    headers: Vec::new(),
+                    body: br#"{"error":"body read before the choice"}"#.to_vec(),
+                });
+            }
+            return Ok(match verb {
+                "GET messages.structure" => structure_response(&self.fixtures, hex_id),
+                "GET messages.labels" => labels_response(&self.fixtures, hex_id),
+                _ => message_response(&self.fixtures, hex_id),
+            });
         }
         if url.ends_with("/messages") {
             let query = request.url.split_once('?').map(|(_, q)| q).unwrap_or("");
@@ -1305,6 +1607,18 @@ impl OAuthHttpClient for ScriptedHttp {
 }
 
 #[cfg(test)]
+impl<S: GmailTokenStore> GmailApiSource<ScriptedHttp, S> {
+    /// Body reads the scripted server refused because no choice was saved yet.
+    pub(crate) fn early_body_reads(&self) -> Vec<String> {
+        self.http
+            .early_body_reads
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+    }
+}
+
+#[cfg(test)]
 fn json_response(payload: Value) -> HttpResponse {
     HttpResponse {
         status: 200,
@@ -1314,13 +1628,89 @@ fn json_response(payload: Value) -> HttpResponse {
 }
 
 #[cfg(test)]
+fn not_found() -> HttpResponse {
+    HttpResponse {
+        status: 404,
+        headers: Vec::new(),
+        body: br#"{"error":{"code":404,"status":"NOT_FOUND"}}"#.to_vec(),
+    }
+}
+
+/// The Gmail `format=full` payload of a raw message, limited as
+/// [`structure_fields`] limits it: headers, mime types, file names, sizes.
+#[cfg(test)]
+fn structure_payload(message: &Message<'_>, id: u32) -> Value {
+    let part = message.part(id).expect("part");
+    let raw: &[u8] = message.raw_message.as_ref();
+    let headers: Vec<Value> = part
+        .headers
+        .iter()
+        .map(|field| {
+            let value = String::from_utf8_lossy(
+                &raw[field.offset_start as usize..field.offset_end as usize],
+            )
+            .replace("\r\n", "")
+            .trim()
+            .to_owned();
+            json!({"name": field.name.as_str(), "value": value})
+        })
+        .collect();
+    let mime = part
+        .content_type()
+        .map(|c| format!("{}/{}", c.ctype(), c.subtype().unwrap_or("plain")).to_ascii_lowercase())
+        .unwrap_or_else(|| "text/plain".to_owned());
+    let mut payload = json!({
+        "partId": id.to_string(),
+        "mimeType": mime,
+        "filename": part.attachment_name().unwrap_or(""),
+        "headers": headers,
+        "body": {"size": if matches!(part.body, PartType::Multipart(_)) { 0 } else { part.contents().len() }},
+    });
+    if let PartType::Multipart(children) = &part.body {
+        payload["parts"] = Value::Array(
+            children
+                .iter()
+                .map(|child| structure_payload(message, *child))
+                .collect(),
+        );
+    }
+    payload
+}
+
+#[cfg(test)]
+fn structure_response(fixtures: &[GmailFixture], hex_id: &str) -> HttpResponse {
+    let Some(fixture) = fixtures.iter().find(|fixture| fixture.hex_id == hex_id) else {
+        return not_found();
+    };
+    let parsed = MessageParser::default()
+        .parse(fixture.raw.as_bytes())
+        .expect("fixture parses");
+    json_response(json!({
+        "id": fixture.hex_id,
+        "threadId": fixture.thread_hex,
+        "labelIds": fixture.label_ids,
+        "internalDate": fixture.internal_ms.to_string(),
+        "sizeEstimate": fixture.raw.len(),
+        "payload": structure_payload(&parsed, 0),
+    }))
+}
+
+#[cfg(test)]
+fn labels_response(fixtures: &[GmailFixture], hex_id: &str) -> HttpResponse {
+    let Some(fixture) = fixtures.iter().find(|fixture| fixture.hex_id == hex_id) else {
+        return not_found();
+    };
+    json_response(json!({
+        "id": fixture.hex_id,
+        "threadId": fixture.thread_hex,
+        "labelIds": fixture.label_ids,
+    }))
+}
+
+#[cfg(test)]
 fn message_response(fixtures: &[GmailFixture], hex_id: &str) -> HttpResponse {
     let Some(fixture) = fixtures.iter().find(|fixture| fixture.hex_id == hex_id) else {
-        return HttpResponse {
-            status: 404,
-            headers: Vec::new(),
-            body: br#"{"error":{"code":404,"status":"NOT_FOUND"}}"#.to_vec(),
-        };
+        return not_found();
     };
     json_response(json!({
         "id": fixture.hex_id,
@@ -1343,6 +1733,8 @@ pub(crate) fn open_fixture(
         urls: Arc::new(Mutex::new(Vec::new())),
         token_bodies: Arc::new(Mutex::new(Vec::new())),
         status_override: Arc::new(Mutex::new(None)),
+        choice_root: root.to_path_buf(),
+        early_body_reads: Arc::new(Mutex::new(Vec::new())),
     };
     let store = MemoryGmailTokenStore::new(Some(StoredGmailTokens {
         access_token: "fixture-access".into(),
@@ -1394,6 +1786,7 @@ mod tests {
             "http://127.0.0.1:9/callback",
             "state-1",
             "challenge-1",
+            None,
         );
         assert!(url.starts_with(AUTH_URL));
         assert!(url.contains("scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fgmail.readonly"));
@@ -1405,6 +1798,15 @@ mod tests {
         assert!(url.contains("include_granted_scopes=false"));
         assert!(url.contains("code_challenge_method=S256"));
         assert!(!url.contains("solstone.app"));
+        assert!(!url.contains("login_hint"));
+        let hinted = authorization_url(
+            "client.apps.googleusercontent.com",
+            "http://127.0.0.1:9/callback",
+            "state-1",
+            "challenge-1",
+            Some("maya@example.com"),
+        );
+        assert!(hinted.contains("login_hint=maya%40example.com"));
     }
 
     #[test]
@@ -1494,21 +1896,162 @@ mod tests {
         );
     }
 
+    fn signed_in_tokens() -> StoredGmailTokens {
+        StoredGmailTokens {
+            access_token: "access-secret-marker".into(),
+            refresh_token: Some("refresh-secret-marker".into()),
+            expires_at_ms: Some(1_900_000_000_000),
+            account: "maya@example.com".into(),
+        }
+    }
+
+    fn tree_contains(dir: &Path, needle: &[u8]) -> bool {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return false;
+        };
+        entries.filter_map(std::result::Result::ok).any(|entry| {
+            let path = entry.path();
+            if path.is_dir() {
+                tree_contains(&path, needle)
+            } else {
+                std::fs::read(&path)
+                    .is_ok_and(|bytes| bytes.windows(needle.len()).any(|w| w == needle))
+            }
+        })
+    }
+
     #[test]
-    fn shipping_store_refuses_to_keep_a_token() {
-        let store = UnavailableGmailTokenStore;
-        assert!(store.load().unwrap().is_none());
-        let err = store
-            .store(&StoredGmailTokens {
-                access_token: "access".into(),
-                refresh_token: Some("refresh".into()),
-                expires_at_ms: None,
-                account: "maya@example.com".into(),
-            })
-            .unwrap_err();
-        assert!(matches!(err, EmailError::Storage(_)));
+    fn the_journal_keeps_a_gmail_sign_in_sealed_and_never_in_journal_json() {
         let dir = tempfile::tempdir().unwrap();
-        assert!(dir.path().read_dir().unwrap().next().is_none());
+        let store = CustodyGmailTokenStore::new(dir.path());
+        assert!(store.load().unwrap().is_none());
+        store.store(&signed_in_tokens()).unwrap();
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.account, "maya@example.com");
+        assert_eq!(
+            loaded.refresh_token.as_deref(),
+            Some("refresh-secret-marker")
+        );
+        assert!(dir.path().join(GMAIL_SIGN_IN_REL).is_file());
+        assert!(!dir.path().join("config/journal.json").exists());
+        assert!(!tree_contains(dir.path(), b"refresh-secret-marker"));
+        assert!(!tree_contains(dir.path(), b"access-secret-marker"));
+        store.clear().unwrap();
+        assert!(store.load().unwrap().is_none());
+        assert!(!dir.path().join(GMAIL_SIGN_IN_REL).exists());
+    }
+
+    #[test]
+    fn a_gmail_sign_in_this_computer_cannot_open_asks_for_a_fresh_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = CustodyGmailTokenStore::new(dir.path());
+        store.store(&signed_in_tokens()).unwrap();
+        // A restored or moved journal: the sealed sign-in is here, its key is not.
+        std::fs::remove_file(dir.path().join(solstone_core_sign_in_custody::KEY_FILE)).unwrap();
+        assert!(matches!(store.load(), Err(EmailError::GmailSignInNeeded)));
+        let err = GmailApiSource::new(
+            ScriptedHttp {
+                fixtures: Vec::new(),
+                urls: Arc::default(),
+                token_bodies: Arc::default(),
+                status_override: Arc::default(),
+                choice_root: dir.path().to_path_buf(),
+                early_body_reads: Arc::default(),
+            },
+            store,
+            dir.path(),
+            "maya@example.com",
+            GoogleClient {
+                id: "fixture-client".into(),
+                secret: None,
+            },
+        )
+        .unwrap_err();
+        assert_eq!(err.attention_reason(), Some("gmail_sign_in_needed"));
+
+        let empty = tempfile::tempdir().unwrap();
+        let err = GmailApiSource::new(
+            ScriptedHttp {
+                fixtures: Vec::new(),
+                urls: Arc::default(),
+                token_bodies: Arc::default(),
+                status_override: Arc::default(),
+                choice_root: empty.path().to_path_buf(),
+                early_body_reads: Arc::default(),
+            },
+            CustodyGmailTokenStore::new(empty.path()),
+            empty.path(),
+            "maya@example.com",
+            GoogleClient {
+                id: "fixture-client".into(),
+                secret: None,
+            },
+        )
+        .unwrap_err();
+        assert_eq!(err.attention_reason(), Some("gmail_sign_in_needed"));
+    }
+
+    #[test]
+    fn only_a_structure_read_with_the_header_mask_may_read_a_message_without_bodies() {
+        let base = "https://gmail.googleapis.com/gmail/v1/users/me/messages/abc";
+        let structure = format!("{base}?format=full&fields={}", structure_fields_query());
+        assert_eq!(
+            classify_request("GET", &structure).unwrap(),
+            "GET messages.structure"
+        );
+        assert!(!reads_bodies("GET messages.structure"));
+        assert_eq!(
+            classify_request("GET", &format!("{base}?format=minimal")).unwrap(),
+            "GET messages.labels"
+        );
+        assert!(reads_bodies(
+            classify_request("GET", &format!("{base}?format=raw")).unwrap()
+        ));
+        assert!(classify_request("GET", &format!("{base}?format=full")).is_err());
+        assert!(classify_request("GET", &format!("{base}?format=full&fields=payload")).is_err());
+        assert!(!structure_fields().contains("data"));
+    }
+
+    #[test]
+    fn a_structure_read_rebuilds_the_mime_tree_a_whole_message_gives() {
+        let raw = "Message-ID: <r@example.com>\r\nFrom: Maya <maya@example.com>\r\nTo: Casey <casey@example.com>\r\nSubject: Re: plan\r\nContent-Type: multipart/mixed; boundary=\"b\"\r\n\r\n--b\r\nContent-Type: multipart/alternative; boundary=\"c\"\r\n\r\n--c\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nhello\r\n--c\r\nContent-Type: text/calendar; method=REQUEST\r\n\r\nBEGIN:VCALENDAR\r\n--c--\r\n--b\r\nContent-Type: application/pdf; name=\"a.pdf\"\r\nContent-Disposition: attachment; filename*=UTF-8''r%C3%A9sum%C3%A9.pdf\r\nContent-Transfer-Encoding: base64\r\n\r\nJVBERi0xLjQK\r\n--b\r\nContent-Type: message/rfc822\r\n\r\nSubject: inner\r\n\r\nbody\r\n--b--\r\n";
+        let parsed = MessageParser::default().parse(raw.as_bytes()).unwrap();
+        let whole = headers::tree(&parsed);
+        let rebuilt = structure_tree(&structure_payload(&parsed, 0));
+        type Shape = (Vec<u32>, String, Option<String>, Option<String>);
+        fn shape(part: &Part, out: &mut Vec<Shape>) {
+            out.push((
+                part.path.clone(),
+                part.mime.clone(),
+                part.filename.clone(),
+                part.method.clone(),
+            ));
+            for child in &part.children {
+                shape(child, out);
+            }
+        }
+        let (mut a, mut b) = (Vec::new(), Vec::new());
+        shape(&whole, &mut a);
+        shape(&rebuilt, &mut b);
+        assert_eq!(a, b);
+        let mut header = Header {
+            tree: rebuilt,
+            ..Header::default()
+        };
+        assert!(header.has_forwarded_rfc822());
+        let names = header.attachment_names();
+        assert!(names.contains(&"résumé.pdf".to_owned()), "{names:?}");
+        assert_eq!(
+            names,
+            Header {
+                tree: whole,
+                ..Header::default()
+            }
+            .attachment_names()
+        );
+        header.tree =
+            structure_tree(&json!({"mimeType": "text/plain", "headers": [], "body": {"size": 4}}));
+        assert_eq!(header.tree.path, vec![1]);
     }
 
     #[test]
@@ -1576,7 +2119,7 @@ mod tests {
         let bound =
             solstone_core_oauth::callback::LoopbackListener::bind(&spec).expect("loopback bind");
         let redirect = bound.redirect_uri().to_owned();
-        let url = authorization_url(&client_id, &redirect, &state, &challenge);
+        let url = authorization_url(&client_id, &redirect, &state, &challenge, None);
         #[cfg(unix)]
         {
             use std::io::Write;

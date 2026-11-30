@@ -1,0 +1,16 @@
+{
+  "description": "Receipt after an app password resumed the mailbox.",
+  "context": "Journal window, /app/sources/email, after the app password recovery.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5c5417dd14baa2cd11789f7adc0feec80fcfc2c7c3da2abd768fa6f2d1e6cefa",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

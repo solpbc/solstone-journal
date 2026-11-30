@@ -1,0 +1,16 @@
+{
+  "description": "Sources row status on a journal that keeps the Google sign-in only while running, with Sign in with Google not offered.",
+  "context": "Journal window, /app/sources/ email row, needs attention, memory-only sign-in custody.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "37e12c517c07722debdc7f9a918f65cd6d739d4efe7b0b1700800b0747ca176b",
+  "max_length": 250,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

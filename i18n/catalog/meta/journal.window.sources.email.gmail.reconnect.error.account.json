@@ -1,0 +1,25 @@
+{
+  "description": "Error when signing in again reached a different Google account.",
+  "context": "Journal window, /app/sources/email needs attention. actual is the address signed in to; expected is the connected address.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "actual",
+      "type": "string"
+    },
+    {
+      "name": "expected",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fe40870f860660dfd8329b242a10eaf642dd5779dbfa9cc1a44c7466225fb46d",
+  "max_length": 270,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

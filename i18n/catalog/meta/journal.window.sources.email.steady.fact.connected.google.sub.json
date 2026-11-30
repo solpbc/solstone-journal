@@ -1,0 +1,16 @@
+{
+  "description": "Fact sub-line: what Sign in with Google allows.",
+  "context": "Journal window, /app/sources/email steady facts list, connected with row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fffe89d5776c64194bc65fcb13037c65b941e1d73f2a4e372f530a032fad44e6",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

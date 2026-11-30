@@ -5639,6 +5639,7 @@ dependencies = [
  "sha2 0.10.9",
  "solstone-core-auth-flow",
  "solstone-core-journal-io",
+ "solstone-core-sign-in-custody",
  "subtle",
  "ureq",
 ]
@@ -6018,6 +6019,7 @@ dependencies = [
  "solstone-core-journal-config-write",
  "solstone-core-journal-io",
  "solstone-core-oauth",
+ "solstone-core-sign-in-custody",
  "solstone-core-system",
  "thiserror 2.0.21",
  "unicode-normalization",
@@ -7004,6 +7006,7 @@ dependencies = [
  "sha2 0.10.9",
  "solstone-core-auth-flow",
  "solstone-core-journal-io",
+ "solstone-core-sign-in-custody",
  "subtle",
  "webpki-roots 1.0.10",
 ]
@@ -7335,12 +7338,14 @@ dependencies = [
  "solstone-core-journal-config",
  "solstone-core-journal-config-write",
  "solstone-core-journal-io",
+ "solstone-core-oauth",
  "solstone-core-offload",
  "solstone-core-processing-record",
  "solstone-core-removals",
  "solstone-core-retention",
  "solstone-core-segment",
  "solstone-core-sense",
+ "solstone-core-sign-in-custody",
  "solstone-core-speaker-resolve",
  "solstone-core-system",
  "solstone-core-time",
@@ -7370,6 +7375,19 @@ dependencies = [
  "solstone-core-time",
  "solstone-core-window-catalog",
  "toml_edit",
+]
+
+[[package]]
+name = "solstone-core-sign-in-custody"
+version = "2.0.96"
+dependencies = [
+ "getrandom 0.3.4",
+ "log",
+ "ring",
+ "serde",
+ "serde_json",
+ "solstone-core-journal-io",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

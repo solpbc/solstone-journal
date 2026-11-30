@@ -1,0 +1,16 @@
+{
+  "description": "Sources row status when Google stopped the mailbox sign-in, with Sign in with Google not offered.",
+  "context": "Journal window, /app/sources/ email row, needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "922ddb0ca78a7ae60c7c6ef3ed8240f3e8e1de619e36480e308267a8b248f074",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

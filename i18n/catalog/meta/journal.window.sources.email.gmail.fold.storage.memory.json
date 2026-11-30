@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Google disclosure bullet: where the sign-in is kept, for a host that keeps it only in memory.",
+  "context": "Journal window, /app/sources/email, how this works fold, memory-only sign-in custody.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "66155e701e0a04482e50d65f33169ff321032197f582835b9789bc5dd28097f5",
+  "max_length": 330,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

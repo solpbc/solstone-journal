@@ -1,0 +1,16 @@
+{
+  "description": "Button that saves an app password to resume the mailbox.",
+  "context": "Journal window, /app/sources/email needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "04b8b80ce9d8fa254e9da82fb925cc18617969a2e571c354bed9b0641b1f8568",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

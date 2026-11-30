@@ -284,3 +284,17 @@ fn a_journal_moved_to_a_host_with_no_key_store_falls_to_memory_for_mail() {
         assert_eq!(status(dir.path()).tier, Tier::MemoryOnly);
     });
 }
+#[test]
+fn a_key_removed_after_this_process_opened_it_reads_as_unopenable() {
+    with_host(hardware_host, false, || {
+        let dir = tempfile::tempdir().unwrap();
+        store(dir.path(), "config/email-sign-in.json", DOC).unwrap();
+        // This process holds the opened key; the key file then goes away.
+        fs::remove_file(dir.path().join(KEY_FILE)).unwrap();
+        assert_eq!(
+            load(dir.path(), "config/email-sign-in.json").unwrap(),
+            Loaded::Unopenable
+        );
+        assert!(!status(dir.path()).saved_key_unopenable);
+    });
+}

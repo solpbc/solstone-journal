@@ -18,6 +18,7 @@ mod config;
 mod convey;
 mod email;
 pub use email::needs_attention as email_needs_attention;
+pub use email::start_sign_in_holder;
 mod facets;
 mod garmin;
 mod granola;

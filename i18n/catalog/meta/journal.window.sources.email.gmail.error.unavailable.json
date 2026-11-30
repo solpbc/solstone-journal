@@ -1,0 +1,16 @@
+{
+  "description": "Notice when this journal cannot keep a Google sign-in; the app password route opens below.",
+  "context": "Journal window, /app/sources/email, Sign in with Google connect or reconnect.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "453ac6a1eea3e5fd714bb85ece92d53f2c5c81ebd98e79ad798fc1a7e980844e",
+  "max_length": 210,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

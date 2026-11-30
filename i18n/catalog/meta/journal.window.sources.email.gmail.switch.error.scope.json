@@ -1,0 +1,16 @@
+{
+  "description": "Switch error when Google granted a permission other than view-only mail.",
+  "context": "Journal window, /app/sources/email steady switch card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a9e1561ec690e0e6857f2902285b8651d0254cb41a698c45a25ab51c3fbc7142",
+  "max_length": 250,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

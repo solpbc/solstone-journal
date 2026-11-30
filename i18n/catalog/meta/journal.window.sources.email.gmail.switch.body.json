@@ -1,0 +1,21 @@
+{
+  "description": "Body of the switch card: what switching changes and keeps, plus model summarization.",
+  "context": "Journal window, /app/sources/email steady screen switch card. account is the connected Gmail address.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9d3d882dfb6aeecf9ac4486b7eb12b151efbbb9ac21c3faa86d0b50a135bcf7a",
+  "max_length": 380,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Whether a mailbox's provider sign-in is held where this process can use it.
+//!
+//! Sign-ins live in the sign-in custody store, never in `journal.json`. On a
+//! computer with no key store a mail sign-in is held only in the memory of
+//! the running journal, so another process (the hourly scheduled child, a
+//! command line sync) cannot see it and must not treat it as missing.
+
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+use solstone_core_sign_in_custody::{self as custody, Loaded, Tier};
+
+use crate::error::EmailError;
+use crate::store::AuthMode;
+
+/// Journal-relative path of the view-only Gmail sign-in.
+pub const GMAIL_SIGN_IN_REL: &str = "config/gmail-sign-in.json";
+/// Journal-relative path of an open-provider mail sign-in.
+pub const MAIL_SIGN_IN_REL: &str = "config/email-sign-in.json";
+
+/// Where a mailbox's sign-in stands for this process.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Presence {
+    /// Held and opens here.
+    Held,
+    /// Absent, or held under a key this computer cannot open.
+    Needed,
+    /// The key store is not reachable right now; try again later.
+    StoreUnavailable,
+    /// Held in the running journal's memory, out of this process's reach.
+    HeldByJournal,
+}
+
+/// The sign-in file a mailbox signed in with `mode` uses, if any.
+#[must_use]
+pub fn sign_in_rel(mode: AuthMode) -> Option<&'static str> {
+    match mode {
+        AuthMode::Password => None,
+        AuthMode::OAuth => Some(MAIL_SIGN_IN_REL),
+        AuthMode::GmailApi => Some(GMAIL_SIGN_IN_REL),
+    }
+}
+
+/// Whether a `mode` mailbox's sign-in lives in another process's memory: a
+/// memory-only computer, and this process is not the running journal.
+#[must_use]
+pub fn held_by_running_journal(mode: AuthMode, tier: Tier, memory_holder: bool) -> bool {
+    sign_in_rel(mode).is_some() && tier == Tier::MemoryOnly && !memory_holder
+}
+
+/// Read where a `mode` mailbox's sign-in stands. `None` for a password mailbox.
+#[must_use]
+pub fn presence(root: &Path, mode: AuthMode) -> Option<Presence> {
+    let rel = sign_in_rel(mode)?;
+    if held_by_running_journal(mode, custody::host_tier().0, custody::is_memory_holder()) {
+        return Some(Presence::HeldByJournal);
+    }
+    Some(match custody::load(root, rel) {
+        Ok(loaded) => presence_of(&loaded),
+        Err(err) => {
+            log::warn!("could not read the sign-in at {rel}: {err}");
+            Presence::StoreUnavailable
+        }
+    })
+}
+
+/// How a custody read result reads for a mailbox.
+#[must_use]
+pub fn presence_of(loaded: &Loaded) -> Presence {
+    match loaded {
+        Loaded::Present(_) => Presence::Held,
+        Loaded::Absent | Loaded::Unopenable => Presence::Needed,
+        Loaded::Unavailable => Presence::StoreUnavailable,
+    }
+}
+
+/// The error a `mode` mailbox reports when its sign-in stands at `presence`.
+/// `None` when the sign-in is held.
+#[must_use]
+pub fn presence_error(mode: AuthMode, presence: Presence) -> Option<EmailError> {
+    match presence {
+        Presence::Held => None,
+        Presence::Needed => Some(if mode.is_gmail_api() {
+            EmailError::GmailSignInNeeded
+        } else {
+            EmailError::MailSignInNeeded
+        }),
+        Presence::StoreUnavailable => Some(EmailError::SignInStoreUnavailable),
+        Presence::HeldByJournal => Some(EmailError::SignInHeldByJournal),
+    }
+}
+
+/// Check a `mode` mailbox's sign-in before opening it.
+pub fn require(root: &Path, mode: AuthMode) -> crate::error::Result<()> {
+    match presence(root, mode).and_then(|p| presence_error(mode, p)) {
+        Some(err) => Err(err),
+        None => Ok(()),
+    }
+}
+
+/// Attention a connected `mode` mailbox needs because of its sign-in alone.
+#[must_use]
+pub fn attention(root: &Path, mode: AuthMode) -> Option<&'static str> {
+    presence(root, mode)
+        .and_then(|p| presence_error(mode, p))
+        .and_then(|err| err.attention_reason())
+}
+
+/// Forget the Gmail sign-in, wherever it is held.
+pub fn remove_gmail(root: &Path) -> crate::error::Result<()> {
+    custody::remove(root, GMAIL_SIGN_IN_REL).map_err(|err| EmailError::Storage(err.to_string()))
+}
+
+/// How this journal keeps sign-ins, as the pages show it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SignInCustody {
+    /// `hardware`, `os_store` or `memory_only`.
+    pub tier: String,
+    /// The mechanism serving that tier (`memory` on the memory-only tier).
+    pub mechanism: String,
+}
+
+/// How sign-ins are kept for `root` on this computer.
+#[must_use]
+pub fn custody_status(root: &Path) -> SignInCustody {
+    let status = custody::status(root);
+    SignInCustody {
+        tier: status.tier.as_str().to_owned(),
+        mechanism: status.mechanism.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_missing_or_unopenable_sign_in_asks_for_a_fresh_one_and_names_its_provider() {
+        for loaded in [Loaded::Absent, Loaded::Unopenable] {
+            let presence = presence_of(&loaded);
+            assert_eq!(presence, Presence::Needed);
+            let gmail = presence_error(AuthMode::GmailApi, presence).unwrap();
+            assert_eq!(gmail.attention_reason(), Some("gmail_sign_in_needed"));
+            let open = presence_error(AuthMode::OAuth, presence).unwrap();
+            assert_eq!(open.attention_reason(), Some("mail_sign_in_needed"));
+        }
+    }
+
+    #[test]
+    fn a_key_store_that_is_down_is_retried_without_attention() {
+        let presence = presence_of(&Loaded::Unavailable);
+        for mode in [AuthMode::GmailApi, AuthMode::OAuth] {
+            let err = presence_error(mode, presence).unwrap();
+            assert_eq!(err.code(), "sign_in_store_unavailable");
+            assert_eq!(err.attention_reason(), None);
+            assert!(err.is_transient());
+        }
+        assert!(presence_error(AuthMode::GmailApi, Presence::Held).is_none());
+    }
+
+    #[test]
+    fn only_another_process_on_a_memory_only_computer_leaves_a_sign_in_mailbox_alone() {
+        for mode in [AuthMode::GmailApi, AuthMode::OAuth] {
+            assert!(held_by_running_journal(mode, Tier::MemoryOnly, false));
+            assert!(!held_by_running_journal(mode, Tier::MemoryOnly, true));
+            assert!(!held_by_running_journal(mode, Tier::Hardware, false));
+            assert!(!held_by_running_journal(mode, Tier::OsStore, false));
+        }
+        assert!(!held_by_running_journal(
+            AuthMode::Password,
+            Tier::MemoryOnly,
+            false
+        ));
+        let err = presence_error(AuthMode::GmailApi, Presence::HeldByJournal).unwrap();
+        assert_eq!(err.attention_reason(), None);
+    }
+}

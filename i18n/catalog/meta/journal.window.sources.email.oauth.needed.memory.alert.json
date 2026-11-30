@@ -1,0 +1,16 @@
+{
+  "description": "Alert on a journal that keeps the mail provider sign-in only while running.",
+  "context": "Journal window, /app/sources/email needs attention, open mail provider sign-in, memory-only sign-in custody.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ecb3689413a78471d0d8277efe0a26cc8517e7424a6f37501c3c38dbabb8a5bd",
+  "max_length": 340,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

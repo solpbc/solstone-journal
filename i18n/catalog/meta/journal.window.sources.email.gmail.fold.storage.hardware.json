@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Google disclosure bullet: where the sign-in is kept, for a host that seals it with a hardware key.",
+  "context": "Journal window, /app/sources/email, how this works fold, hardware sign-in custody.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "10a79122ea1ec334e6a3d757995b150827c52496172591419c8d95f61a23d128",
+  "max_length": 360,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

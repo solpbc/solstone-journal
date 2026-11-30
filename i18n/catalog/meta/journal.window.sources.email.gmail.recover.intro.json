@@ -1,0 +1,16 @@
+{
+  "description": "Intro of the app password recovery band.",
+  "context": "Journal window, /app/sources/email needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4dca44829f2813b2ff222f5d0ab979a3396f24f8dbd14f4b38045353c0333da4",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

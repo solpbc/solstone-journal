@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the app password recovery band below Sign in with Google.",
+  "context": "Journal window, /app/sources/email needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7eca3cd464aae1b5085329bf2217eff48f49843b7b56d0e4f50fbd5638e89032",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

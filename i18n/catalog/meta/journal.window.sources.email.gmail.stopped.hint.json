@@ -1,0 +1,16 @@
+{
+  "description": "Hint under the sign in again button.",
+  "context": "Journal window, /app/sources/email needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bd7f552b93b79ff1181fb60d948590cc6e44e2460925e35b0af8d22969ea641a",
+  "max_length": 190,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -117,6 +117,12 @@ pub struct StatusSnapshot {
     /// View-only Gmail sign-in is shown only when this build offers it.
     #[serde(default)]
     pub gmail_sign_in_offered: bool,
+    /// How this journal keeps provider sign-ins on this computer.
+    pub sign_in_custody: crate::sign_in::SignInCustody,
+    /// Set once, in the first snapshot after an app password was switched to
+    /// a Google sign-in.
+    #[serde(default)]
+    pub gmail_switch_receipt: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub oauth_provider_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -206,12 +212,28 @@ pub fn needs_attention(root: &Path) -> bool {
     let Ok(Some(creds)) = store::read_credentials(root) else {
         return false;
     };
-    if creds.auth_mode.is_oauth() && !crate::oauth::has_oauth_tokens(root) {
+    if sign_in_attention(root, creds.auth_mode).is_some() {
         return true;
     }
     store::read_state(root)
         .ok()
         .is_some_and(|s| s.attention_reason.is_some())
+}
+
+/// Attention a connected mailbox needs because of where its sign-in stands:
+/// a sign-in that is absent or will not open here asks for a fresh one; a key
+/// store that is down, or a sign-in held by the running journal, needs none.
+fn sign_in_attention(root: &Path, mode: AuthMode) -> Option<&'static str> {
+    use crate::sign_in::Presence;
+    match crate::sign_in::presence(root, mode) {
+        Some(Presence::Held) if mode.is_oauth() && !crate::oauth::has_oauth_tokens(root) => {
+            Some("auth_oauth_required")
+        }
+        Some(presence) => {
+            crate::sign_in::presence_error(mode, presence).and_then(|err| err.attention_reason())
+        }
+        None => None,
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -314,6 +336,9 @@ pub fn connect_and_verify_config(
 
     if !config.auth_mode.is_oauth() && crate::oauth::has_oauth_tokens(root) {
         let _ = crate::oauth::sign_out(root);
+    }
+    if !config.auth_mode.is_gmail_api() {
+        crate::sign_in::remove_gmail(root)?;
     }
 
     let creds = config.to_credentials();
@@ -433,6 +458,8 @@ pub fn update_password(
     if crate::oauth::has_oauth_tokens(root) {
         let _ = crate::oauth::sign_out(root);
     }
+    // A stopped Google sign-in recovered with an app password reads over IMAP from now on.
+    crate::sign_in::remove_gmail(root)?;
 
     let mut state = store::read_state(root)?;
     state.attention_reason = None;
@@ -459,6 +486,7 @@ pub fn disconnect(root: &Path, now: Timestamp) -> Result<()> {
     if crate::oauth::has_oauth_tokens(root) {
         let _ = crate::oauth::sign_out(root);
     }
+    crate::sign_in::remove_gmail(root)?;
     let _lock = store::hold_sync_lock(root)?;
     store::write_credentials(root, None)?;
     store::clear_transient_bodies(root);
@@ -1567,16 +1595,12 @@ pub fn status_snapshot_with_activity(
 
     let accounting = compute_accounting(&decisions, &live_map, choice.as_ref());
     let connected = creds.is_some();
-    let oauth_missing_tokens = creds
-        .as_ref()
-        .is_some_and(|c| c.auth_mode.is_oauth() && !crate::oauth::has_oauth_tokens(root));
-    let effective_attention = if connected {
-        state
+    let effective_attention = match &creds {
+        Some(c) => state
             .attention_reason
             .clone()
-            .or_else(|| oauth_missing_tokens.then(|| "auth_oauth_required".to_owned()))
-    } else {
-        None
+            .or_else(|| sign_in_attention(root, c.auth_mode).map(str::to_owned)),
+        None => None,
     };
 
     let fetching_active = state.fetching_active && worker_active;
@@ -1683,6 +1707,8 @@ pub fn status_snapshot_with_activity(
             .or_else(|| account.as_ref().map(|a| a.auth_mode))
             .unwrap_or(AuthMode::Password),
         gmail_sign_in_offered: crate::gmail::compiled_sign_in_offered(),
+        sign_in_custody: crate::sign_in::custody_status(root),
+        gmail_switch_receipt: false,
         oauth_provider_id: creds
             .as_ref()
             .and_then(|c| c.oauth_provider_id.clone())
@@ -2081,6 +2107,54 @@ pub fn run_live_segments(root: &Path, run: &SyncRunRecord) -> Vec<String> {
 }
 
 /// Convenience helper for CLI `--sync email --save [--scheduled]` execution over live IMAP.
+/// What a live sync does before it opens the mailbox.
+pub(crate) enum LiveStart {
+    Open(ImapConnectionConfig),
+    Skip(SyncReport),
+}
+
+fn skipped_report(state: &SourceState) -> SyncReport {
+    SyncReport {
+        run_id: None,
+        scanned: state.scan_checked,
+        landed_messages: 0,
+        landed_segments: 0,
+        skipped_already_landed: 0,
+        missing_in_mailbox: 0,
+        deleted_in_mailbox: 0,
+        stripped_parents_in_mailbox: 0,
+        wire: WireAudit::default(),
+        created_segments: Vec::new(),
+    }
+}
+
+/// Decide whether this process opens the mailbox. On a computer with no key
+/// store (`tier`), the running journal (`memory_holder`) holds a sign-in
+/// mailbox's sign-in and runs its hourly sync itself: the scheduled child
+/// skips it with success, and nothing here records attention for it.
+pub(crate) fn live_start(
+    root: &Path,
+    scheduled: bool,
+    tier: solstone_core_sign_in_custody::Tier,
+    memory_holder: bool,
+) -> Result<LiveStart> {
+    let Some(creds) = store::read_credentials(root)? else {
+        return Err(EmailError::NotConnected);
+    };
+    let meta = store::read_account(root)?;
+    let cfg = ImapConnectionConfig::from_credentials(&creds, meta.as_ref())?;
+    let state = store::read_state(root)?;
+    let held_by_journal =
+        crate::sign_in::held_by_running_journal(cfg.auth_mode, tier, memory_holder);
+    if held_by_journal && !scheduled {
+        return Err(EmailError::SignInHeldByJournal);
+    }
+    if scheduled && (state.attention_reason.is_some() || held_by_journal) {
+        return Ok(LiveStart::Skip(skipped_report(&state)));
+    }
+    Ok(LiveStart::Open(cfg))
+}
+
 pub fn sync_live_email(root: &Path, scheduled: bool, scan_only: bool) -> Result<SyncReport> {
     sync_live_email_with_publisher(root, scheduled, scan_only, None)
 }
@@ -2123,26 +2197,15 @@ pub fn sync_live_email_with_hooks(
     attachment_pdf_unavailable: bool,
     on_delete: Option<DeletionReconcileHook<'_>>,
 ) -> Result<SyncReport> {
-    let Some(creds) = store::read_credentials(root)? else {
-        return Err(EmailError::NotConnected);
+    let cfg = match live_start(
+        root,
+        scheduled,
+        solstone_core_sign_in_custody::host_tier().0,
+        solstone_core_sign_in_custody::is_memory_holder(),
+    )? {
+        LiveStart::Open(cfg) => cfg,
+        LiveStart::Skip(report) => return Ok(report),
     };
-    let meta = store::read_account(root)?;
-    let cfg = ImapConnectionConfig::from_credentials(&creds, meta.as_ref())?;
-    let state = store::read_state(root)?;
-    if scheduled && state.attention_reason.is_some() {
-        return Ok(SyncReport {
-            run_id: None,
-            scanned: state.scan_checked,
-            landed_messages: 0,
-            landed_segments: 0,
-            skipped_already_landed: 0,
-            missing_in_mailbox: 0,
-            deleted_in_mailbox: 0,
-            stripped_parents_in_mailbox: 0,
-            wire: WireAudit::default(),
-            created_segments: Vec::new(),
-        });
-    }
     let now = Timestamp::now();
     let zone = store::journal_timezone(root);
     let root_reopen = root.to_path_buf();

@@ -4125,11 +4125,52 @@ fn scan_api(root: &std::path::Path, fixtures: Vec<crate::gmail::GmailFixture>) {
     assert!(
         verbs.iter().all(|verb| matches!(
             *verb,
-            "GET messages.list" | "GET messages.get" | "GET profile"
+            "GET messages.list" | "GET messages.structure" | "GET profile"
         )),
         "api scan used {verbs:?}"
     );
+    assert_eq!(scan.wire.body_section_requests, 0);
+    assert!(source.early_body_reads().is_empty());
     source.logout().unwrap();
+}
+
+#[test]
+fn gmail_api_scan_reads_no_bodies_before_the_choice_is_saved() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let now = now_ts();
+    let zone = denver_tz();
+    let cfg = store::ImapConnectionConfig::gmail_api("maya@example.com").unwrap();
+    let mut source =
+        crate::gmail::open_fixture(root, "maya@example.com", parity_mail().api).unwrap();
+    sync::connect_and_verify_config(root, &cfg, &mut source, now).unwrap();
+    let scan = sync::run_header_scan(root, &mut source, now, &zone, false).unwrap();
+    assert!(scan.checked > 0);
+    // The scripted server refuses, and records, any body read before the choice.
+    assert!(source.early_body_reads().is_empty());
+    assert_eq!(
+        sync::status_snapshot(root, &zone).unwrap().scan.bodies_read,
+        0
+    );
+    assert!(
+        store::read_decisions(root)
+            .unwrap()
+            .iter()
+            .any(|d| d.key == "gm:1002" && d.outcome == "selected")
+    );
+
+    sync::save_choice(
+        root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        now,
+        &zone,
+    )
+    .unwrap();
+    let synced = sync::run_sync(root, &mut source, now, &zone, SyncOptions::default()).unwrap();
+    assert_eq!(synced.landed_messages, 1);
+    assert!(synced.wire.body_section_requests > 0);
+    assert!(source.early_body_reads().is_empty());
 }
 
 #[test]
@@ -4271,6 +4312,160 @@ fn switching_password_to_gmail_sign_in_keeps_choice_and_does_not_duplicate() {
     assert_eq!(again.landed_messages, 0);
     assert!(again.skipped_already_landed >= 1);
     assert_eq!(std::fs::read(&choice_path).unwrap(), choice_before);
+}
+
+fn keep_gmail_sign_in(root: &std::path::Path) {
+    use crate::gmail::GmailTokenStore;
+    crate::gmail::CustodyGmailTokenStore::new(root)
+        .store(&crate::gmail::StoredGmailTokens {
+            access_token: "fixture-access".into(),
+            refresh_token: Some("fixture-refresh".into()),
+            expires_at_ms: Some(i64::MAX / 4),
+            account: "maya@example.com".into(),
+        })
+        .unwrap();
+}
+
+fn gmail_sign_in_held(root: &std::path::Path) -> bool {
+    use crate::gmail::GmailTokenStore;
+    crate::gmail::CustodyGmailTokenStore::new(root)
+        .load()
+        .unwrap()
+        .is_some()
+}
+
+#[test]
+fn a_gmail_api_mailbox_without_its_sign_in_asks_for_a_fresh_one() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let zone = denver_tz();
+    scan_api(root, parity_mail().api);
+    // The fixture reader keeps its token in memory: nothing is in the store.
+    let snap = sync::status_snapshot(root, &zone).unwrap();
+    assert_eq!(
+        snap.attention_reason.as_deref(),
+        Some("gmail_sign_in_needed")
+    );
+    assert_eq!(snap.state, "needs_attention");
+    assert!(sync::needs_attention(root));
+    assert_eq!(snap.sign_in_custody.tier, "hardware");
+    assert!(!snap.gmail_switch_receipt);
+
+    keep_gmail_sign_in(root);
+    let snap = sync::status_snapshot(root, &zone).unwrap();
+    assert_eq!(snap.attention_reason, None);
+    assert!(!sync::needs_attention(root));
+    let json = serde_json::to_value(&snap).unwrap();
+    assert_eq!(json["auth_mode"], "gmail_api");
+    assert!(json["sign_in_custody"]["mechanism"].is_string());
+}
+
+#[test]
+fn an_open_provider_mailbox_without_its_sign_in_asks_for_a_fresh_one() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let cfg = store::ImapConnectionConfig::oauth(
+        "maya@fastmail.com",
+        None,
+        "imap.fastmail.com",
+        993,
+        store::TlsMode::ImplicitTls,
+        "unused",
+        Some("fastmail"),
+        Some("https://api.fastmail.com"),
+    )
+    .unwrap();
+    store::write_credentials(root, Some(&cfg.to_credentials())).unwrap();
+    let snap = sync::status_snapshot(root, &denver_tz()).unwrap();
+    assert_eq!(
+        snap.attention_reason.as_deref(),
+        Some("mail_sign_in_needed")
+    );
+    assert!(sync::needs_attention(root));
+}
+
+#[test]
+fn a_memory_only_computer_leaves_a_sign_in_mailbox_to_the_running_journal() {
+    use solstone_core_sign_in_custody::Tier;
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    scan_api(root, parity_mail().api);
+    keep_gmail_sign_in(root);
+
+    let skipped = sync::live_start(root, true, Tier::MemoryOnly, false).unwrap();
+    let sync::LiveStart::Skip(report) = skipped else {
+        panic!("the scheduled child opened a mailbox the running journal holds");
+    };
+    assert_eq!(report.run_id, None);
+    assert_eq!(report.landed_messages, 0);
+    assert_eq!(store::read_state(root).unwrap().attention_reason, None);
+
+    let manual = sync::live_start(root, false, Tier::MemoryOnly, false);
+    let Err(err) = manual else {
+        panic!("another process opened a mailbox the running journal holds");
+    };
+    assert_eq!(err.code(), "sign_in_held_by_journal");
+    assert_eq!(err.attention_reason(), None);
+    assert_eq!(store::read_state(root).unwrap().attention_reason, None);
+
+    assert!(matches!(
+        sync::live_start(root, true, Tier::MemoryOnly, true).unwrap(),
+        sync::LiveStart::Open(_)
+    ));
+    assert!(matches!(
+        sync::live_start(root, true, Tier::Hardware, false).unwrap(),
+        sync::LiveStart::Open(_)
+    ));
+}
+
+#[test]
+fn an_app_password_replaces_a_stopped_google_sign_in_and_reads_over_imap() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    scan_api(root, parity_mail().api);
+    keep_gmail_sign_in(root);
+    sync::record_attention(root, "gmail_sign_in_stopped").unwrap();
+
+    let (stream, handle) = mock_server(parity_mail().imap).spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    sync::update_password(root, "abcd 1234 efgh 5678", &mut client).unwrap();
+    client.logout().unwrap();
+    let _ = handle.join();
+
+    let creds = store::read_credentials(root).unwrap().unwrap();
+    assert!(creds.auth_mode.is_password());
+    let cfg = store::ImapConnectionConfig::from_credentials(&creds, None).unwrap();
+    assert!(cfg.auth_mode.is_password());
+    assert!(!cfg.password.is_empty());
+    assert!(!gmail_sign_in_held(root));
+    assert!(!root.join(crate::sign_in::GMAIL_SIGN_IN_REL).exists());
+    assert_eq!(store::read_state(root).unwrap().attention_reason, None);
+}
+
+#[test]
+fn disconnecting_a_gmail_api_mailbox_forgets_its_google_sign_in() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    scan_api(root, parity_mail().api);
+    keep_gmail_sign_in(root);
+    assert!(gmail_sign_in_held(root));
+    sync::disconnect(root, now_ts()).unwrap();
+    assert!(!gmail_sign_in_held(root));
+    assert!(!root.join(crate::sign_in::GMAIL_SIGN_IN_REL).exists());
+    assert!(store::read_credentials(root).unwrap().is_none());
+}
+
+#[test]
+fn connecting_with_an_app_password_forgets_a_google_sign_in() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    scan_api(root, parity_mail().api);
+    keep_gmail_sign_in(root);
+    scan_imap(root, parity_mail().imap);
+    assert!(!gmail_sign_in_held(root));
+    let creds = store::read_credentials(root).unwrap().unwrap();
+    assert!(creds.auth_mode.is_password());
 }
 
 #[test]

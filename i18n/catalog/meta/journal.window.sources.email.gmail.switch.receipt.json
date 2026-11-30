@@ -1,0 +1,16 @@
+{
+  "description": "One-time receipt after switching from an app password to Sign in with Google.",
+  "context": "Journal window, /app/sources/email steady screen, shown once after a switch.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "18d136e6e5603624690113dd5c501b876934fc96b903a03a70938e7defc6b79e",
+  "max_length": 310,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

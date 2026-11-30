@@ -1,0 +1,16 @@
+{
+  "description": "Alert when this journal cannot open its saved mail provider sign-in.",
+  "context": "Journal window, /app/sources/email needs attention, open mail provider sign-in.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "65b9d9ccbb66c365df55f379c0aa85ae1525867fd2e1c5d01ca4edd92d163e50",
+  "max_length": 370,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

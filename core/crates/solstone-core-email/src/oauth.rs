@@ -887,6 +887,7 @@ pub fn populate_access_token_with(
     if !cfg.auth_mode.is_oauth() {
         return Ok(());
     }
+    crate::sign_in::require(journal_root, cfg.auth_mode)?;
     let mgr = OAuthCredentialManager::new(journal_root.to_path_buf(), service_id(), http);
     let view = mgr.access_token().map_err(map_credential_error)?;
     cfg.oauth_access_token = Some(view.access_token);
@@ -930,6 +931,9 @@ where
     {
         return dial(base_cfg);
     }
+    // A sign-in that is absent or will not open here asks for a fresh one; a
+    // key store that is down is retried later without attention.
+    crate::sign_in::require(journal_root, base_cfg.auth_mode)?;
 
     let mgr = OAuthCredentialManager::new(journal_root.to_path_buf(), service_id(), http);
     let view = mgr.access_token().map_err(map_credential_error)?;
@@ -1302,5 +1306,84 @@ mod tests {
             Arc::clone(&http) as Arc<dyn OAuthHttpClient>
         ));
         assert!(!has_oauth_tokens(dir.path()));
+    }
+
+    fn fastmail_config() -> ImapConnectionConfig {
+        ImapConnectionConfig::oauth(
+            "maya@fastmail.com",
+            None,
+            "imap.fastmail.com",
+            993,
+            TlsMode::ImplicitTls,
+            "unused",
+            Some("fastmail"),
+            Some("https://api.fastmail.com"),
+        )
+        .map(|mut cfg| {
+            cfg.oauth_access_token = None;
+            cfg
+        })
+        .unwrap()
+    }
+
+    fn save_fastmail_sign_in(root: &Path, expires_at: u64) {
+        let service = service_id();
+        let mut doc = OAuthCredentialDoc::new(&service, "https://api.fastmail.com/oauth/refresh");
+        doc.epoch = 1;
+        doc.registration = Some(ClientRegistration {
+            client_id: "client-1".into(),
+            client_secret: None,
+            mode: RegistrationMode::Dcr,
+            client_refused: false,
+        });
+        doc.tokens = Some(OAuthTokens {
+            access_token: "at-1".into(),
+            refresh_token: Some("rt-1".into()),
+            token_type: "Bearer".into(),
+            expires_at: Some(expires_at),
+            scopes: Vec::new(),
+        });
+        save_credential_file(root, &service, &doc).unwrap();
+    }
+
+    fn open_reason(root: &Path, http: Arc<dyn OAuthHttpClient>) -> Option<&'static str> {
+        let err = open_imap_with(root, http, &fastmail_config(), |_| {
+            Err(EmailError::ImapDisabled)
+        });
+        match err {
+            Err(EmailError::ImapDisabled) => None,
+            Err(err) => err.attention_reason(),
+            Ok(_) => None,
+        }
+    }
+
+    #[test]
+    fn a_missing_or_unopenable_open_provider_sign_in_asks_for_a_fresh_one() {
+        let http: Arc<dyn OAuthHttpClient> = Arc::new(ScriptedHttp::new(Vec::new()));
+        let dir = TempDir::new().unwrap();
+        assert_eq!(
+            open_reason(dir.path(), Arc::clone(&http)),
+            Some("mail_sign_in_needed")
+        );
+
+        save_fastmail_sign_in(dir.path(), now_unix_secs() + 3600);
+        assert_eq!(open_reason(dir.path(), Arc::clone(&http)), None);
+        // A restored or moved journal: the sealed sign-in is here, its key is not.
+        std::fs::remove_file(dir.path().join(solstone_core_sign_in_custody::KEY_FILE)).unwrap();
+        assert_eq!(
+            open_reason(dir.path(), Arc::clone(&http)),
+            Some("mail_sign_in_needed")
+        );
+    }
+
+    #[test]
+    fn a_refused_open_provider_refresh_keeps_its_reason() {
+        let dir = TempDir::new().unwrap();
+        save_fastmail_sign_in(dir.path(), 1);
+        let http: Arc<dyn OAuthHttpClient> = Arc::new(ScriptedHttp::new(vec![json_resp(
+            400,
+            r#"{"error":"invalid_grant"}"#,
+        )]));
+        assert_eq!(open_reason(dir.path(), http), Some("auth_oauth_required"));
     }
 }

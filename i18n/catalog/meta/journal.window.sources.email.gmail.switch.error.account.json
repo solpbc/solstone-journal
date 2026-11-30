@@ -1,0 +1,25 @@
+{
+  "description": "Switch error when the owner signed in to a different Google account.",
+  "context": "Journal window, /app/sources/email steady switch card. actual is the address signed in to; expected is the connected address.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "actual",
+      "type": "string"
+    },
+    {
+      "name": "expected",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2f1c93927340c9339e23ee6e007145535c70f83668fd7b9d0818199b0173c217",
+  "max_length": 310,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -16,6 +16,21 @@
   const OAUTH_FINISH_API = '/app/sources/api/email/oauth/finish/';
   const OAUTH_CANCEL_API = '/app/sources/api/email/oauth/cancel';
   const GMAIL_START_API = '/app/sources/api/email/gmail/start';
+  const GMAIL_STATUS_API = '/app/sources/api/email/gmail/status/';
+  const GMAIL_FINISH_API = '/app/sources/api/email/gmail/finish/';
+  const GMAIL_CANCEL_API = '/app/sources/api/email/gmail/cancel';
+  const OAUTH_ENDPOINTS = Object.freeze({
+    start: OAUTH_START_API,
+    status: OAUTH_STATUS_API,
+    finish: OAUTH_FINISH_API,
+    cancel: OAUTH_CANCEL_API,
+  });
+  const GMAIL_ENDPOINTS = Object.freeze({
+    start: GMAIL_START_API,
+    status: GMAIL_STATUS_API,
+    finish: GMAIL_FINISH_API,
+    cancel: GMAIL_CANCEL_API,
+  });
   const CHOICE_PREVIEW_API = '/app/sources/api/email/choice-preview';
   const CONNECT_API = '/app/sources/api/email/connect';
   const SCAN_RESUME_API = '/app/sources/api/email/scan/resume';
@@ -33,6 +48,12 @@
     Object.freeze({ mode: 'loopback', host: '127.0.0.1', path: '/callback', port: 0 }),
     Object.freeze({ mode: 'custom_scheme', uri: 'app.solstone:/callback' }),
   ]);
+  // Google's desktop sign-in returns only to a loopback address.
+  const GMAIL_BROKER_PREFERENCES = Object.freeze([
+    Object.freeze({ mode: 'loopback', host: '127.0.0.1', path: '/callback', port: 0 }),
+  ]);
+  // The name the Google sign-in waiting line gives the provider.
+  const GOOGLE_PROVIDER_NAME = 'Google';
 
   const RANGE_ORDER = ['30d', '6m', '1y', 'all', 'none'];
   const TYPE_ORDER = ['replies', 'new_messages', 'forwards'];
@@ -199,6 +220,102 @@
     return Boolean(snap && snap.gmail_sign_in_offered === true);
   }
 
+  function isGmailMailbox(snap) {
+    return Boolean(snap && String(snap.provider || '').toLowerCase() === 'gmail');
+  }
+
+  function isPasswordAuth(snap) {
+    return Boolean(snap && String(snap.auth_mode || '').toLowerCase() === 'password');
+  }
+
+  // Copy branches on the custody tier only, never on the mechanism behind it.
+  function signInTier(snap) {
+    const custody = snap && snap.sign_in_custody;
+    const tier = custody && typeof custody.tier === 'string' ? custody.tier : '';
+    return tier === 'hardware' || tier === 'os_store' || tier === 'memory_only' ? tier : '';
+  }
+
+  function isMemoryOnlyCustody(snap) {
+    return signInTier(snap) === 'memory_only';
+  }
+
+  function gmailStorageKey(snap) {
+    switch (signInTier(snap)) {
+      case 'hardware': return 'journal.window.sources.email.gmail.fold.storage.hardware';
+      case 'os_store': return 'journal.window.sources.email.gmail.fold.storage.osstore';
+      case 'memory_only': return 'journal.window.sources.email.gmail.fold.storage.memory';
+      default: return '';
+    }
+  }
+
+  function gmailNeededAlertKey(snap) {
+    const offered = gmailSignInOffered(snap);
+    if (isMemoryOnlyCustody(snap)) {
+      return offered
+        ? 'journal.window.sources.email.gmail.needed.memory.alert'
+        : 'journal.window.sources.email.gmail.needed.memory.alert.nooffer';
+    }
+    return offered
+      ? 'journal.window.sources.email.gmail.needed.alert'
+      : 'journal.window.sources.email.gmail.needed.alert.nooffer';
+  }
+
+  // Sign in with Google failures, worded for where the owner started it:
+  // `connect` (new mailbox), `switch` (app password stays) or `reconnect`.
+  function mapGmailSignInError(purpose, code, detail) {
+    if (code === 'cancelled') return '';
+    const expected = detail && typeof detail.expected === 'string' ? detail.expected : '';
+    const actual = detail && typeof detail.actual === 'string' ? detail.actual : '';
+    if (purpose === 'switch') {
+      switch (code) {
+        case 'account_mismatch':
+          return expected && actual
+            ? t('journal.window.sources.email.gmail.switch.error.account', [['actual', actual], ['expected', expected]])
+            : t('journal.window.sources.email.gmail.switch.error.failed');
+        case 'denied':
+          return t('journal.window.sources.email.gmail.switch.error.denied');
+        case 'gmail_scope_refused':
+          return t('journal.window.sources.email.gmail.switch.error.scope');
+        case 'callback_invalid':
+          return t('journal.window.sources.email.oauth.error.callback');
+        default:
+          return t('journal.window.sources.email.gmail.switch.error.failed');
+      }
+    }
+    switch (code) {
+      case 'account_mismatch':
+        return purpose === 'reconnect' && expected && actual
+          ? t('journal.window.sources.email.gmail.reconnect.error.account', [['actual', actual], ['expected', expected]])
+          : t('journal.window.sources.email.gmail.error.exchange');
+      case 'denied':
+        return t('journal.window.sources.email.gmail.error.denied');
+      case 'expired':
+        return t('journal.window.sources.email.gmail.error.expired');
+      case 'callback_invalid':
+        return t('journal.window.sources.email.oauth.error.callback');
+      case 'gmail_scope_refused':
+        return t('journal.window.sources.email.gmail.error.scope');
+      case 'gmail_sign_in_unavailable':
+        return t('journal.window.sources.email.gmail.error.unavailable');
+      case 'unreachable':
+        return t('journal.window.sources.email.gmail.error.network');
+      default:
+        return t('journal.window.sources.email.gmail.error.exchange');
+    }
+  }
+
+  // Codes after which an attempt cannot continue; anything else keeps the
+  // waiting box so the owner can paste the address again.
+  function isTerminalSignInCode(code) {
+    return code === 'expired'
+      || code === 'denied'
+      || code === 'exchange_failed'
+      || code === 'imap_failed'
+      || code === 'account_mismatch'
+      || code === 'gmail_scope_refused'
+      || code === 'gmail_sign_in_unavailable';
+  }
+
   function oauthProviderDisplayName(providerId, host) {
     switch (String(providerId || '').toLowerCase()) {
       case 'fastmail': return 'Fastmail';
@@ -311,7 +428,7 @@
           ? t('journal.window.sources.email.error.imap.unreachable')
           : t('journal.window.sources.email.error.unreachable');
       case 'gmail_sign_in_stopped':
-        return t('journal.window.sources.email.gmail.stopped');
+        return t('journal.window.sources.email.gmail.stopped.alert');
       case 'invalid_input':
         return t('journal.window.sources.email.error.invalid.input');
       case 'busy':
@@ -405,6 +522,13 @@
       oauthError: '',
       oauthPollTimer: 0,
       oauthAbortController: null,
+      // Which browser sign-in the oauth* fields belong to: an open-provider
+      // sign-in (`oauth`) or Sign in with Google (`gmail`), and for Google
+      // whether it connects, switches or reconnects the mailbox.
+      oauthKind: 'oauth',
+      gmailPurpose: '',
+      gmailUnavailable: false,
+      gmailPasswordFoldOpen: false,
       // Password replacement (steady or needs_attention)
       replacePwOpen: false,
       newPasswordInput: '',
@@ -649,6 +773,27 @@
       paint();
     }
 
+    function signInEndpoints() {
+      return state.oauthKind === 'gmail' ? GMAIL_ENDPOINTS : OAUTH_ENDPOINTS;
+    }
+
+    // True while this kind (and, for Google, this purpose) owns the oauth* fields.
+    function signInOwns(kind, purpose) {
+      if (state.oauthKind !== kind) return false;
+      return kind !== 'gmail' || state.gmailPurpose === purpose;
+    }
+
+    function signInFailed(code, detail) {
+      if (state.oauthKind === 'gmail' && code === 'gmail_sign_in_unavailable' && state.gmailPurpose !== 'switch') {
+        state.gmailUnavailable = true;
+        state.oauthError = '';
+        return;
+      }
+      state.oauthError = state.oauthKind === 'gmail'
+        ? mapGmailSignInError(state.gmailPurpose, code, detail)
+        : mapOAuthErrorCode(code);
+    }
+
     function cancelEmailOAuth(silent) {
       clearOAuthPoll();
       const ctrl = state.oauthAbortController;
@@ -665,20 +810,21 @@
         Promise.resolve(broker.cancelActive()).catch(() => {});
       }
       if (state.oauthAttemptId) {
-        apiRequest(OAUTH_CANCEL_API, 'POST', {}).catch(() => {});
+        apiRequest(signInEndpoints().cancel, 'POST', {}).catch(() => {});
       }
       resetOAuthUi(false);
       if (!silent) paint();
     }
 
     function pollEmailOAuthStatus(attemptId) {
+      const statusApi = signInEndpoints().status;
       return new Promise((resolve) => {
         const tick = async () => {
           if (ended() || !state.oauthWaiting || state.oauthAttemptId !== attemptId) {
             resolve({ ok: false, reason: 'cancelled' });
             return;
           }
-          const res = await apiRequest(OAUTH_STATUS_API + encodeURIComponent(attemptId), 'GET');
+          const res = await apiRequest(statusApi + encodeURIComponent(attemptId), 'GET');
           if (ended() || !state.oauthWaiting || state.oauthAttemptId !== attemptId) {
             resolve({ ok: false, reason: 'cancelled' });
             return;
@@ -689,7 +835,7 @@
               return;
             }
             if (res.body.state === 'failed' || res.body.state === 'expired') {
-              resolve({ ok: false, reason: res.body.reason || res.body.state });
+              resolve({ ok: false, reason: res.body.reason || res.body.state, detail: res.body });
               return;
             }
           }
@@ -700,6 +846,17 @@
         };
         tick();
       });
+    }
+
+    function finishSignIn(status) {
+      resetOAuthUi(false);
+      state.discovery = null;
+      state.reconnectMode = false;
+      if (state.oauthKind === 'gmail') {
+        state.gmailUnavailable = false;
+        state.errorMsg = '';
+      }
+      applyStatus(status, false);
     }
 
     async function submitOAuthPaste() {
@@ -719,80 +876,47 @@
       state.oauthBusy = true;
       state.oauthError = '';
       paint();
-      const res = await apiRequest(OAUTH_FINISH_API + encodeURIComponent(attemptId), 'POST', {
+      const res = await apiRequest(signInEndpoints().finish + encodeURIComponent(attemptId), 'POST', {
         callback_url: rawUrl,
       });
       if (ended() || !res) return;
       if (res.ok && res.body && res.body.status) {
-        resetOAuthUi(false);
-        state.discovery = null;
-        state.reconnectMode = false;
-        applyStatus(res.body.status, false);
+        finishSignIn(res.body.status);
         return;
       }
       state.oauthBusy = false;
       const code = res.body && typeof res.body.code === 'string' ? res.body.code : 'callback_invalid';
-      if (code === 'expired' || code === 'denied' || code === 'exchange_failed' || code === 'imap_failed') {
+      if (isTerminalSignInCode(code)) {
         resetOAuthUi(true);
       }
-      state.oauthError = mapOAuthErrorCode(code);
+      signInFailed(code, res.body);
       paint();
     }
 
-    async function startGmailSignIn() {
-      state.busy = true;
-      state.errorMsg = '';
-      paint();
-      const res = await apiRequest(GMAIL_START_API, 'POST', {});
-      state.busy = false;
-      if (ended()) return;
-      if (!res || !res.ok) {
-        const code = res && res.body && typeof res.body.code === 'string' ? res.body.code : '';
-        state.errorMsg = code === 'gmail_sign_in_unavailable'
-          ? t('journal.window.sources.email.gmail.unavailable')
-          : mapErrorCode(code || 'invalid_input', false);
-        paint();
-        return;
-      }
-      await fetchStatus(false);
-    }
-
-    async function startEmailOAuth(target) {
-      if (!target || !target.email || !target.issuer || !target.host) return;
+    // One browser sign-in at a time: an open provider's OAuth (`oauth`) or
+    // Sign in with Google (`gmail`). Native broker where the app offers one,
+    // else the journal's own wait with a paste fallback.
+    async function runBrowserSignIn(opts) {
       cancelEmailOAuth(true);
+      state.oauthKind = opts.kind;
+      state.gmailPurpose = opts.kind === 'gmail' ? opts.purpose : '';
+      const endpoints = signInEndpoints();
+      const fallbackCode = opts.kind === 'gmail' ? 'exchange_failed' : 'oauth_unavailable';
 
       const controller = typeof global.AbortController === 'function' ? new global.AbortController() : null;
       state.oauthAbortController = controller;
       state.oauthBusy = true;
       state.oauthError = '';
       state.errorMsg = '';
-      state.oauthProviderName = target.provider_name || target.host;
+      state.oauthProviderName = opts.providerName;
       paint();
 
-      const buildPayload = (brokerRedirectUri) => {
-        const payload = {
-          email: target.email,
-          issuer: target.issuer,
-          host: target.host,
-          port: Number(target.port || 993),
-          tls_mode: target.tls_mode === 'starttls' ? 'starttls' : 'implicit_tls',
-        };
-        if (target.username) payload.username = target.username;
-        if (target.provider_id) payload.provider_id = target.provider_id;
-        if (brokerRedirectUri) payload.broker_redirect_uri = brokerRedirectUri;
-        if (target.sent_folder_override) payload.sent_folder_override = target.sent_folder_override;
-        if (Array.isArray(target.extra_owner_aliases) && target.extra_owner_aliases.length > 0) {
-          payload.extra_owner_aliases = target.extra_owner_aliases;
-        }
-        return payload;
-      };
-
       const startAttempt = async (brokerRedirectUri) => {
-        const res = await apiRequest(OAUTH_START_API, 'POST', buildPayload(brokerRedirectUri));
+        const res = await apiRequest(endpoints.start, 'POST', opts.buildPayload(brokerRedirectUri));
         if (ended() || !res) return { available: false, reason: 'cancelled' };
         if (!res.ok || !res.body || !res.body.attempt_id || !res.body.authorize_url) {
-          const code = res.body && typeof res.body.code === 'string' ? res.body.code : 'oauth_unavailable';
-          state.oauthError = mapOAuthErrorCode(code);
+          const code = res.body && typeof res.body.code === 'string' ? res.body.code : fallbackCode;
+          signInFailed(code, res.body);
           return { available: false, reason: code };
         }
         state.oauthAttemptId = res.body.attempt_id;
@@ -811,12 +935,12 @@
         let out;
         try {
           out = await broker.run({
-            preferences: EMAIL_BROKER_PREFERENCES,
+            preferences: opts.preferences,
             signal: controller ? controller.signal : undefined,
             allowDeviceCode: false,
             start: async ({ redirectUri }) => startAttempt(redirectUri || null),
             finish: async ({ attemptId, callbackUrl }) => apiRequest(
-              OAUTH_FINISH_API + encodeURIComponent(attemptId),
+              endpoints.finish + encodeURIComponent(attemptId),
               'POST',
               { callback_url: callbackUrl }
             ),
@@ -840,7 +964,7 @@
         } catch (_) {
           if (ended()) return;
           resetOAuthUi(true);
-          state.oauthError = mapOAuthErrorCode('oauth_unavailable');
+          signInFailed(fallbackCode, null);
           paint();
           return;
         }
@@ -848,10 +972,7 @@
         const directStatus = out && out.ok && out.result && out.result.ok && out.result.body && out.result.body.status;
         const polledStatus = out && out.ok && out.result && out.result.ok && out.result.status;
         if (directStatus || polledStatus) {
-          resetOAuthUi(false);
-          state.discovery = null;
-          state.reconnectMode = false;
-          applyStatus(directStatus || polledStatus, false);
+          finishSignIn(directStatus || polledStatus);
           return;
         }
         const errCode = (out && out.result && out.result.body && out.result.body.code)
@@ -864,9 +985,14 @@
           paint();
           return;
         }
+        const detail = (out && out.result && (out.result.body || out.result.detail)) || null;
         const prevErr = state.oauthError;
         resetOAuthUi(true);
-        state.oauthError = errCode ? mapOAuthErrorCode(errCode) : prevErr;
+        if (errCode) {
+          signInFailed(errCode, detail);
+        } else {
+          state.oauthError = prevErr;
+        }
         paint();
         return;
       }
@@ -889,10 +1015,7 @@
       const waited = await pollEmailOAuthStatus(started.attemptId);
       if (ended() || !state.oauthWaiting || state.oauthAttemptId !== started.attemptId) return;
       if (waited && waited.ok && waited.status) {
-        resetOAuthUi(false);
-        state.discovery = null;
-        state.reconnectMode = false;
-        applyStatus(waited.status, false);
+        finishSignIn(waited.status);
         return;
       }
       if (waited && waited.reason === 'cancelled') {
@@ -901,8 +1024,53 @@
         return;
       }
       resetOAuthUi(true);
-      state.oauthError = mapOAuthErrorCode((waited && waited.reason) || 'expired');
+      signInFailed((waited && waited.reason) || 'expired', waited && waited.detail);
       paint();
+    }
+
+    // purpose: `connect` a new mailbox, `switch` an app-password mailbox, or
+    // `reconnect` one whose Google sign-in stopped or is needed again.
+    function startGmailSignIn(purpose) {
+      const snap = state.status || {};
+      const email = purpose === 'connect' ? '' : String(snap.account || '');
+      return runBrowserSignIn({
+        kind: 'gmail',
+        purpose,
+        providerName: GOOGLE_PROVIDER_NAME,
+        preferences: GMAIL_BROKER_PREFERENCES,
+        buildPayload: (brokerRedirectUri) => {
+          const payload = { purpose };
+          if (email) payload.email = email;
+          if (brokerRedirectUri) payload.broker_redirect_uri = brokerRedirectUri;
+          return payload;
+        },
+      });
+    }
+
+    async function startEmailOAuth(target) {
+      if (!target || !target.email || !target.issuer || !target.host) return;
+      return runBrowserSignIn({
+        kind: 'oauth',
+        providerName: target.provider_name || target.host,
+        preferences: EMAIL_BROKER_PREFERENCES,
+        buildPayload: (brokerRedirectUri) => {
+          const payload = {
+            email: target.email,
+            issuer: target.issuer,
+            host: target.host,
+            port: Number(target.port || 993),
+            tls_mode: target.tls_mode === 'starttls' ? 'starttls' : 'implicit_tls',
+          };
+          if (target.username) payload.username = target.username;
+          if (target.provider_id) payload.provider_id = target.provider_id;
+          if (brokerRedirectUri) payload.broker_redirect_uri = brokerRedirectUri;
+          if (target.sent_folder_override) payload.sent_folder_override = target.sent_folder_override;
+          if (Array.isArray(target.extra_owner_aliases) && target.extra_owner_aliases.length > 0) {
+            payload.extra_owner_aliases = target.extra_owner_aliases;
+          }
+          return payload;
+        },
+      });
     }
 
     async function submitConnect(pinnedFingerprint) {
@@ -1086,7 +1254,10 @@
       }
     }
 
-    async function submitNewPassword() {
+    // opts.gmailRecovery: saving an app password to resume a mailbox whose
+    // Google sign-in stopped or is needed again.
+    async function submitNewPassword(opts) {
+      const gmailRecovery = Boolean(opts && opts.gmailRecovery);
       const imapMode = isImapProvider(state.status && state.status.provider);
       const pw = imapMode ? state.newPasswordInput : state.newPasswordInput.trim();
       if (!pw || (imapMode && !pw.trim())) {
@@ -1108,9 +1279,13 @@
         state.showNewPassword = false;
         state.replacePwOpen = false;
         state.noticeTone = 'ok';
-        state.noticeText = t(imapMode
-          ? 'journal.window.sources.email.imap.attention.password.saved'
-          : 'journal.window.sources.email.attention.password.saved');
+        if (gmailRecovery) {
+          state.noticeText = t('journal.window.sources.email.gmail.recover.saved');
+        } else {
+          state.noticeText = t(imapMode
+            ? 'journal.window.sources.email.imap.attention.password.saved'
+            : 'journal.window.sources.email.attention.password.saved');
+        }
         applyStatus(res.body.status, false);
       } else {
         const code = res.body && typeof res.body.code === 'string' ? res.body.code : '';
@@ -1125,11 +1300,16 @@
       closeModal();
       const imapMode = isImapProvider(state.status && state.status.provider);
       const oauthMode = isOAuthStatus(state.status);
-      const bodyKey = oauthMode
-        ? 'journal.window.sources.email.oauth.disconnect.modal.body'
-        : (imapMode
+      let bodyKey;
+      if (isGmailApiStatus(state.status)) {
+        bodyKey = 'journal.window.sources.email.gmail.disconnect.modal.body';
+      } else if (oauthMode) {
+        bodyKey = 'journal.window.sources.email.oauth.disconnect.modal.body';
+      } else {
+        bodyKey = imapMode
           ? 'journal.window.sources.email.imap.disconnect.modal.body'
-          : 'journal.window.sources.email.disconnect.modal.body');
+          : 'journal.window.sources.email.disconnect.modal.body';
+      }
       state.activeModal = frame.openConfirmModal(doc, ctx, root, {
         id: 'disconnect-gmail',
         title: t(imapMode
@@ -1612,8 +1792,8 @@
 
     // ---- Screen renderers ----
 
-    function renderOAuthWaitingPanel(parent) {
-      if (!state.oauthWaiting) return;
+    function renderOAuthWaitingPanel(parent, kind, purpose) {
+      if (!state.oauthWaiting || !signInOwns(kind, purpose)) return;
       const box = frame.el(doc, 'div', 'ss-oauth-wait', { 'data-oauth-waiting': 'true' });
       box.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.oauth.waiting', [
         ['provider', state.oauthProviderName || t('journal.window.sources.email.provider.imap')],
@@ -1647,7 +1827,9 @@
           type: 'text',
           autocomplete: 'off',
           spellcheck: 'false',
-          placeholder: t('journal.window.sources.email.oauth.paste.placeholder'),
+          placeholder: t(kind === 'gmail'
+            ? 'journal.window.sources.email.gmail.paste.placeholder'
+            : 'journal.window.sources.email.oauth.paste.placeholder'),
         });
         input.value = state.oauthPasteInput;
         input.addEventListener('input', (e) => {
@@ -1678,6 +1860,157 @@
         box.appendChild(fold);
       }
       parent.appendChild(box);
+    }
+
+    // `how this works and how to revoke it` for Sign in with Google. The
+    // storage line follows the host's custody tier.
+    function renderGoogleTrustFold(parent, snap) {
+      const fold = frame.el(doc, 'details', 'ss-fold', { 'data-gmail-trust-fold': 'true' });
+      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.trust.summary')));
+      const foldBody = frame.el(doc, 'div', 'ss-fold-body');
+      const bullets = frame.el(doc, 'ul', 'ss-trust-bullets');
+      [
+        'journal.window.sources.email.gmail.fold.scan',
+        'journal.window.sources.email.connect.trust.bullet2',
+        'journal.window.sources.email.gmail.fold.index',
+        gmailStorageKey(snap),
+        'journal.window.sources.email.gmail.fold.provider',
+        'journal.window.sources.email.gmail.fold.revoke',
+      ].filter(Boolean).forEach((k) => bullets.appendChild(frame.text(doc, 'li', null, t(k))));
+      foldBody.appendChild(bullets);
+      fold.appendChild(foldBody);
+      parent.appendChild(fold);
+    }
+
+    // Error, sign-in button and the browser waiting box for one Google purpose.
+    function renderGmailSignInAction(parent, purpose, labelKey, primary) {
+      const owned = signInOwns('gmail', purpose);
+      if (owned && state.oauthError) {
+        parent.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.oauthError }));
+      }
+      const waiting = owned && state.oauthWaiting;
+      const act = frame.el(doc, 'div', 'ss-act-row');
+      const btn = frame.text(
+        doc,
+        'button',
+        primary ? 'ss-btn pri' : 'ss-btn',
+        (owned && state.oauthBusy) || waiting
+          ? t('journal.window.sources.email.gmail.signin.starting')
+          : t(labelKey),
+        { type: 'button', 'data-email-action': 'gmail-' + purpose }
+      );
+      const blocked = state.oauthBusy || state.oauthWaiting || state.busy
+        || (purpose !== 'switch' && state.gmailUnavailable);
+      if (blocked) {
+        btn.disabled = true;
+        btn.setAttribute('disabled', 'disabled');
+      }
+      btn.addEventListener('click', () => { startGmailSignIn(purpose); });
+      act.appendChild(btn);
+      parent.appendChild(act);
+      renderOAuthWaitingPanel(parent, 'gmail', purpose);
+      return waiting;
+    }
+
+    // `needs attention` for a Gmail API mailbox: Google stopped the sign-in
+    // (`gmail_sign_in_stopped`) or this journal needs a fresh one
+    // (`gmail_sign_in_needed`). Sign in again when offered, then the app
+    // password route, then disconnect.
+    function renderGmailRecovery(body, reason) {
+      const snap = state.status || {};
+      const offered = gmailSignInOffered(snap);
+      const needed = reason === 'gmail_sign_in_needed';
+      const memory = isMemoryOnlyCustody(snap);
+      let alertKey;
+      if (needed) {
+        alertKey = gmailNeededAlertKey(snap);
+      } else {
+        alertKey = offered
+          ? 'journal.window.sources.email.gmail.stopped.alert'
+          : 'journal.window.sources.email.gmail.stopped.alert.nooffer';
+      }
+      body.appendChild(frame.renderNotice(doc, { tone: 'err', text: t(alertKey) }));
+
+      if (offered) {
+        if (state.gmailUnavailable) {
+          body.appendChild(frame.renderNotice(doc, {
+            tone: 'warn',
+            text: t('journal.window.sources.email.gmail.error.unavailable'),
+          }));
+        }
+        const waiting = renderGmailSignInAction(
+          body,
+          'reconnect',
+          needed ? 'journal.window.sources.email.gmail.sign.in' : 'journal.window.sources.email.gmail.stopped.signin',
+          true
+        );
+        if (!needed && !waiting) {
+          body.appendChild(frame.text(doc, 'p', 'ss-act-hint', t('journal.window.sources.email.gmail.stopped.hint')));
+        }
+      }
+
+      const band = frame.el(doc, 'section', 'ss-disc-card', { 'data-gmail-password-recovery': 'true' });
+      if (offered) {
+        band.appendChild(frame.text(doc, 'h2', null, t('journal.window.sources.email.gmail.recover.heading')));
+      }
+      let introKey = '';
+      if (needed && memory) {
+        introKey = 'journal.window.sources.email.gmail.needed.memory.password.intro';
+      } else if (offered) {
+        introKey = 'journal.window.sources.email.gmail.recover.intro';
+      }
+      if (introKey) band.appendChild(frame.text(doc, 'p', null, t(introKey)));
+      band.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.gmail.recover.scope')));
+      band.appendChild(frame.link(
+        doc,
+        'ss-inline-link',
+        t('journal.window.sources.email.connect.guide.step1.link'),
+        GOOGLE_APP_PASSWORDS_URL,
+        { target: '_blank', rel: 'noopener noreferrer' }
+      ));
+      const helpFold = frame.el(doc, 'details', 'ss-fold');
+      helpFold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.help.summary')));
+      const helpBody = frame.el(doc, 'div', 'ss-fold-body');
+      helpBody.appendChild(frame.text(doc, 'p', null, t(offered
+        ? 'journal.window.sources.email.connect.help.body.offer'
+        : 'journal.window.sources.email.connect.help.body')));
+      helpFold.appendChild(helpBody);
+      band.appendChild(helpFold);
+      band.appendChild(renderPasswordBox({
+        id: 'email-new-password',
+        label: t('journal.window.sources.email.connect.field.password'),
+        placeholder: t('journal.window.sources.email.connect.placeholder.password'),
+        value: state.newPasswordInput,
+        shown: state.showNewPassword,
+        showGoogleLink: false,
+        onInput: (v) => { state.newPasswordInput = v; },
+        onToggle: () => { state.showNewPassword = !state.showNewPassword; paint(); },
+      }));
+      if (state.errorMsg) {
+        band.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
+      }
+      const pwActs = frame.el(doc, 'div', 'ss-act-row');
+      const saveBtn = frame.text(
+        doc,
+        'button',
+        offered ? 'ss-btn' : 'ss-btn pri',
+        t('journal.window.sources.email.gmail.recover.submit'),
+        { type: 'button', 'data-email-action': 'save-password' }
+      );
+      if (state.busy) { saveBtn.disabled = true; saveBtn.setAttribute('disabled', 'disabled'); }
+      saveBtn.addEventListener('click', () => { submitNewPassword({ gmailRecovery: true }); });
+      pwActs.appendChild(saveBtn);
+      band.appendChild(pwActs);
+      body.appendChild(band);
+
+      const actions = frame.el(doc, 'div', 'ss-act-row');
+      const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
+        type: 'button',
+        'data-email-action': 'disconnect',
+      });
+      discBtn.addEventListener('click', askDisconnect);
+      actions.appendChild(discBtn);
+      body.appendChild(actions);
     }
 
     function renderDiscoveryCard(parent) {
@@ -1788,18 +2121,19 @@
         const hint = mapHintCode(d.hint_code);
         if (hint) card.appendChild(frame.text(doc, 'p', null, hint));
 
-        if (!state.oauthWaiting) {
+        const oauthOwned = signInOwns('oauth');
+        if (!(state.oauthWaiting && oauthOwned)) {
           const act = frame.el(doc, 'div', 'ss-act-row');
           const oauthBtn = frame.text(
             doc,
             'button',
             'ss-btn pri',
-            state.oauthBusy
+            state.oauthBusy && oauthOwned
               ? t('journal.window.sources.email.oauth.signin.starting')
               : t('journal.window.sources.email.oauth.signin', [['provider', d.provider_name || d.imap.host]]),
             { type: 'button', 'data-email-action': 'oauth-start' }
           );
-          if (state.oauthBusy || state.busy) {
+          if (state.oauthBusy || state.oauthWaiting || state.busy) {
             oauthBtn.disabled = true;
             oauthBtn.setAttribute('disabled', 'disabled');
           }
@@ -1824,8 +2158,8 @@
           card.appendChild(act);
         }
 
-        renderOAuthWaitingPanel(card);
-        if (state.oauthError) {
+        renderOAuthWaitingPanel(card, 'oauth');
+        if (state.oauthError && oauthOwned) {
           card.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.oauthError }));
         }
         card.appendChild(frame.text(doc, 'p', 'ss-helper-note', t('journal.window.sources.email.oauth.or.password')));
@@ -1853,6 +2187,9 @@
 
     function renderConnectScreen(body) {
       const imapMode = state.selectedProvider === 'imap';
+      // Sign in with Google sits above a collapsed app-password route; with no
+      // offer, the app-password screen stands alone as before.
+      const gmailOffered = !imapMode && gmailSignInOffered(state.status);
 
       // Provider picker: Gmail (guided) + IMAP (any IMAP server)
       const provGrp = frame.el(doc, 'div', 'ss-field-grp');
@@ -1863,7 +2200,9 @@
         {
           id: 'gmail',
           name: t('journal.window.sources.email.provider.gmail'),
-          sub: t('journal.window.sources.email.provider.auth.kind'),
+          sub: t(gmailSignInOffered(state.status)
+            ? 'journal.window.sources.email.provider.auth.kind.offer'
+            : 'journal.window.sources.email.provider.auth.kind'),
         },
         {
           id: 'imap',
@@ -1898,41 +2237,78 @@
       provGrp.appendChild(frame.text(doc, 'p', 'ss-prov-note', t('journal.window.sources.email.connect.provider.note')));
       body.appendChild(provGrp);
 
+      let routeParent = body;
+      if (gmailOffered) {
+        // Two-tier Trust Claim Disclosure for Sign in with Google
+        const googleTrust = frame.el(doc, 'section', 'ss-trust-block', { 'data-gmail-trust': 'true' });
+        googleTrust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.gmail.trust.surface')));
+        renderGoogleTrustFold(googleTrust, state.status);
+        body.appendChild(googleTrust);
+        if (state.gmailUnavailable) {
+          body.appendChild(frame.renderNotice(doc, {
+            tone: 'warn',
+            text: t('journal.window.sources.email.gmail.error.unavailable'),
+          }));
+        }
+        const waiting = renderGmailSignInAction(body, 'connect', 'journal.window.sources.email.gmail.sign.in', true);
+        if (!waiting) {
+          body.appendChild(frame.text(doc, 'p', 'ss-act-hint', t(isMemoryOnlyCustody(state.status)
+            ? 'journal.window.sources.email.gmail.reassure.memory'
+            : 'journal.window.sources.email.gmail.reassure')));
+        }
+
+        // The app-password route, collapsed below, with its own disclosure
+        const routeAttrs = { 'data-gmail-password-route': 'true' };
+        if (state.gmailPasswordFoldOpen || state.gmailUnavailable || state.errorMsg || state.busy) {
+          routeAttrs.open = 'open';
+        }
+        const route = frame.el(doc, 'details', 'ss-fold', routeAttrs);
+        route.addEventListener('toggle', () => { state.gmailPasswordFoldOpen = Boolean(route.open); });
+        route.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.gmail.password.route')));
+        routeParent = frame.el(doc, 'div', 'ss-fold-body');
+        route.appendChild(routeParent);
+        body.appendChild(route);
+      }
+
       // Two-tier Trust Claim Disclosure
       const trust = frame.el(doc, 'section', 'ss-trust-block');
       trust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t(imapMode
         ? 'journal.window.sources.email.connect.imap.trust.surface'
         : 'journal.window.sources.email.connect.trust.surface')));
       const trustFold = frame.el(doc, 'details', 'ss-fold');
-      trustFold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.trust.summary')));
+      trustFold.appendChild(frame.text(doc, 'summary', null, t(gmailOffered
+        ? 'journal.window.sources.email.gmail.password.fold.summary'
+        : 'journal.window.sources.email.connect.trust.summary')));
       const trustBody = frame.el(doc, 'div', 'ss-fold-body');
       const bullets = frame.el(doc, 'ul', 'ss-trust-bullets');
-      (imapMode
-        ? [
+      let bulletKeys;
+      if (imapMode) {
+        bulletKeys = [
           'journal.window.sources.email.connect.imap.trust.bullet1',
           'journal.window.sources.email.connect.imap.trust.bullet2',
           'journal.window.sources.email.connect.imap.trust.bullet3',
           'journal.window.sources.email.connect.imap.trust.bullet4',
-        ]
-        : [
+        ];
+      } else if (gmailOffered) {
+        bulletKeys = [
+          'journal.window.sources.email.gmail.password.fold.scan',
+          'journal.window.sources.email.connect.trust.bullet2',
+          'journal.window.sources.email.gmail.password.fold.index',
+          'journal.window.sources.email.gmail.password.fold.revoke',
+        ];
+      } else {
+        bulletKeys = [
           'journal.window.sources.email.connect.trust.bullet1',
           'journal.window.sources.email.connect.trust.bullet2',
           'journal.window.sources.email.connect.trust.bullet3',
           'journal.window.sources.email.connect.trust.bullet4',
-        ]).forEach((k) => bullets.appendChild(frame.text(doc, 'li', null, t(k))));
+        ];
+      }
+      bulletKeys.forEach((k) => bullets.appendChild(frame.text(doc, 'li', null, t(k))));
       trustBody.appendChild(bullets);
       trustFold.appendChild(trustBody);
       trust.appendChild(trustFold);
-      body.appendChild(trust);
-
-      if (!imapMode && gmailSignInOffered(state.status)) {
-        const gmailBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.gmail.sign.in'), {
-          type: 'button',
-          'data-email-action': 'gmail-sign-in',
-        });
-        gmailBtn.addEventListener('click', startGmailSignIn);
-        body.appendChild(gmailBtn);
-      }
+      routeParent.appendChild(trust);
 
       if (!imapMode) {
         // 3-step Google app password guide
@@ -1956,10 +2332,12 @@
         const helpFold = frame.el(doc, 'details', 'ss-fold');
         helpFold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.help.summary')));
         const helpBody = frame.el(doc, 'div', 'ss-fold-body');
-        helpBody.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.connect.help.body')));
+        helpBody.appendChild(frame.text(doc, 'p', null, t(gmailOffered
+          ? 'journal.window.sources.email.connect.help.body.offer'
+          : 'journal.window.sources.email.connect.help.body')));
         helpFold.appendChild(helpBody);
         guide.appendChild(helpFold);
-        body.appendChild(guide);
+        routeParent.appendChild(guide);
       }
 
       // Credentials form
@@ -2240,7 +2618,7 @@
       }
       form.appendChild(actions);
       form.appendChild(frame.text(doc, 'p', 'ss-act-hint', t('journal.window.sources.email.connect.reassurance')));
-      body.appendChild(form);
+      routeParent.appendChild(form);
     }
 
     function renderScanScreen(body, paused) {
@@ -2404,6 +2782,25 @@
         body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
       }
 
+      // One-time receipt after switching from an app password
+      if (snap.gmail_switch_receipt === true && isGmailApiStatus(snap)) {
+        const receiptActs = frame.el(doc, 'span', 'ss-receipt-actions');
+        receiptActs.appendChild(frame.link(
+          doc,
+          'ss-action-link',
+          t('journal.window.sources.email.connect.guide.step1.link'),
+          GOOGLE_APP_PASSWORDS_URL,
+          { target: '_blank', rel: 'noopener noreferrer' }
+        ));
+        body.appendChild(frame.renderNotice(doc, {
+          tone: 'ok',
+          children: [
+            frame.text(doc, 'span', null, t('journal.window.sources.email.gmail.switch.receipt')),
+            receiptActs,
+          ],
+        }));
+      }
+
       // Per-run Trash inline receipt
       if (state.runReceipt) {
         if (state.runReceipt.recovered) {
@@ -2451,7 +2848,21 @@
       const lo = acc.left_out || { total: 0 };
       const nowMs = nowFn();
 
-      const facts = [
+      const facts = [];
+      if (isGmailMailbox(snap) && (isPasswordAuth(snap) || isGmailApiStatus(snap))) {
+        const viaGoogle = isGmailApiStatus(snap);
+        facts.push({
+          key: 'connected_with',
+          label: t('journal.window.sources.email.steady.fact.connected'),
+          value: t(viaGoogle
+            ? 'journal.window.sources.email.steady.fact.connected.google'
+            : 'journal.window.sources.email.steady.fact.connected.password'),
+          sub: t(viaGoogle
+            ? 'journal.window.sources.email.steady.fact.connected.google.sub'
+            : 'journal.window.sources.email.steady.fact.connected.password.sub'),
+        });
+      }
+      facts.push(
         {
           key: 'sent',
           label: t('journal.window.sources.email.steady.fact.sent'),
@@ -2464,8 +2875,8 @@
           key: 'in_journal',
           label: t('journal.window.sources.email.steady.fact.in.journal'),
           value: frame.formatCount(acc.in_journal || 0),
-        },
-      ];
+        }
+      );
       if ((acc.removed_by_owner || 0) > 0) {
         facts.push({
           key: 'deleted',
@@ -2668,6 +3079,18 @@
         body.appendChild(pwSec);
       }
 
+      // Switch an app-password Gmail mailbox to Sign in with Google
+      if (isGmailMailbox(snap) && isPasswordAuth(snap) && gmailSignInOffered(snap)) {
+        const card = frame.el(doc, 'section', 'ss-disc-card', { 'data-gmail-switch-card': 'true' });
+        card.appendChild(frame.text(doc, 'h2', null, t('journal.window.sources.email.gmail.switch.heading')));
+        card.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.gmail.switch.body', [
+          ['account', String(snap.account || '')],
+        ])));
+        renderGoogleTrustFold(card, snap);
+        renderGmailSignInAction(card, 'switch', 'journal.window.sources.email.gmail.switch.action', false);
+        body.appendChild(card);
+      }
+
       // Collapsed `past syncs` disclosure (per-run Trash, never whole-source delete)
       const runs = Array.isArray(snap.runs) ? snap.runs : [];
       if (runs.length > 0) {
@@ -2709,23 +3132,31 @@
         || reason === 'oauth_required'
         || reason === 'auth_failed'
         || reason === 'password_rejected'
+        || reason === 'mail_sign_in_needed'
       );
       if (isOAuthReconnect) {
+        let alertKey = 'journal.window.sources.email.oauth.attention.alert';
+        if (reason === 'mail_sign_in_needed') {
+          alertKey = isMemoryOnlyCustody(snap)
+            ? 'journal.window.sources.email.oauth.needed.memory.alert'
+            : 'journal.window.sources.email.oauth.needed.alert';
+        }
         body.appendChild(frame.renderNotice(doc, {
           tone: 'err',
-          text: t('journal.window.sources.email.oauth.attention.alert'),
+          text: t(alertKey),
         }));
-        if (state.oauthError) {
+        const oauthOwned = signInOwns('oauth');
+        if (state.oauthError && oauthOwned) {
           body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.oauthError }));
         }
-        renderOAuthWaitingPanel(body);
+        renderOAuthWaitingPanel(body, 'oauth');
         const actions = frame.el(doc, 'div', 'ss-act-row');
-        if (!state.oauthWaiting) {
+        if (!(state.oauthWaiting && oauthOwned)) {
           const signInBtn = frame.text(
             doc,
             'button',
             'ss-btn pri',
-            state.oauthBusy
+            state.oauthBusy && oauthOwned
               ? t('journal.window.sources.email.oauth.signin.starting')
               : t('journal.window.sources.email.oauth.attention.signin'),
             { type: 'button', 'data-email-action': 'oauth-reconnect' }
@@ -2760,39 +3191,8 @@
         return;
       }
 
-      if (reason === 'gmail_sign_in_stopped') {
-        body.appendChild(frame.renderNotice(doc, {
-          tone: 'err',
-          text: t('journal.window.sources.email.gmail.stopped'),
-        }));
-        body.appendChild(renderPasswordBox({
-          id: 'email-new-password',
-          label: t('journal.window.sources.email.attention.password.field'),
-          placeholder: t('journal.window.sources.email.connect.placeholder.password'),
-          value: state.newPasswordInput,
-          shown: state.showNewPassword,
-          showGoogleLink: true,
-          onInput: (v) => { state.newPasswordInput = v; },
-          onToggle: () => { state.showNewPassword = !state.showNewPassword; paint(); },
-        }));
-        if (state.errorMsg) {
-          body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
-        }
-        const actions = frame.el(doc, 'div', 'ss-act-row');
-        const saveBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.attention.password.save'), {
-          type: 'button',
-          'data-email-action': 'save-password',
-        });
-        if (state.busy) { saveBtn.disabled = true; saveBtn.setAttribute('disabled', 'disabled'); }
-        saveBtn.addEventListener('click', submitNewPassword);
-        actions.appendChild(saveBtn);
-        const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
-          type: 'button',
-          'data-email-action': 'disconnect',
-        });
-        discBtn.addEventListener('click', askDisconnect);
-        actions.appendChild(discBtn);
-        body.appendChild(actions);
+      if (reason === 'gmail_sign_in_stopped' || reason === 'gmail_sign_in_needed') {
+        renderGmailRecovery(body, reason);
         return;
       }
 

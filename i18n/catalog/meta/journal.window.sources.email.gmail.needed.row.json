@@ -1,0 +1,16 @@
+{
+  "description": "Sources row status when this journal needs a fresh Google sign-in, with Sign in with Google offered.",
+  "context": "Journal window, /app/sources/ email row, needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d9424512d80fb4c5ac228e593bd999666fea55580c8789fad561b7d85ee0ccb3",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

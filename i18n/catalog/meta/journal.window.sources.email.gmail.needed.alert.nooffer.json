@@ -1,0 +1,16 @@
+{
+  "description": "Alert when this journal cannot open its saved Google sign-in, with Sign in with Google not offered.",
+  "context": "Journal window, /app/sources/email needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fcacbbadc812b53d86172426df76a8568a9623cabad984dda182349362af3cb1",
+  "max_length": 410,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

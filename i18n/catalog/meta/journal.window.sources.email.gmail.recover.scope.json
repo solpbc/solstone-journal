@@ -1,0 +1,16 @@
+{
+  "description": "Scope note in the app password recovery band.",
+  "context": "Journal window, /app/sources/email needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7519403bb88ed5d9b440a9ab07f4ba99d8cd64aeecc66bc42e0e42fc22984e37",
+  "max_length": 250,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

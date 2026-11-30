@@ -316,6 +316,7 @@ pub struct ConveyServeHandle {
     weekly_heads_up_task: tokio::task::JoinHandle<()>,
     local_network_task: tokio::task::JoinHandle<()>,
     service_token_renewal_task: tokio::task::JoinHandle<()>,
+    sign_in_holder_task: tokio::task::JoinHandle<()>,
 }
 
 #[cfg(feature = "host")]
@@ -344,6 +345,7 @@ impl ConveyServeHandle {
         self.weekly_heads_up_task.abort();
         self.local_network_task.abort();
         self.service_token_renewal_task.abort();
+        self.sign_in_holder_task.abort();
     }
     pub async fn stop_authorization_refresh(&mut self) {
         self.door.stop_authorization_refresh().await;
@@ -408,6 +410,7 @@ pub struct EmbeddedConveyHandle {
     service_token_renewal_task: tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
     weekly_heads_up_task: tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
     location_task: tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
+    sign_in_holder_task: tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
     renewal_shutdown: tokio::sync::watch::Sender<bool>,
     backup_deps: solstone_core_backup_web::BackupWebDeps,
     /// The journal whose calendar background work this handle retires.
@@ -500,6 +503,7 @@ impl EmbeddedConveyHandle {
         join_embedded_renewal(&self.service_token_renewal_task).await;
         join_embedded_renewal(&self.weekly_heads_up_task).await;
         join_embedded_renewal(&self.location_task).await;
+        join_embedded_renewal(&self.sign_in_holder_task).await;
         // The transcript calendar folds days on its own threads, each taking
         // the journal. Stop and join them here so none can run after the
         // embedding app releases its journal.
@@ -829,6 +833,12 @@ async fn bind_embedded_router(
             renewal_stop.clone(),
             Arc::clone(&producer_active),
         ));
+    // The running journal holds mail sign-ins a computer with no key store
+    // keeps only in memory.
+    let sign_in_holder_task = solstone_core_settings_web::start_sign_in_holder(
+        service_root.clone(),
+        Some(renewal_stop.clone()),
+    );
     let location_recovery =
         recovery_watch::RecoveryWatch::new("map-maintenance", Arc::clone(&producer_root));
     let location_changes = location_recovery.subscribe();
@@ -852,6 +862,7 @@ async fn bind_embedded_router(
         service_token_renewal_task: tokio::sync::Mutex::new(Some(service_token_renewal_task)),
         weekly_heads_up_task: tokio::sync::Mutex::new(Some(weekly_heads_up_task)),
         location_task: tokio::sync::Mutex::new(Some(location_task)),
+        sign_in_holder_task: tokio::sync::Mutex::new(Some(sign_in_holder_task)),
         renewal_shutdown,
         backup_deps,
         calendar_root,
@@ -1010,6 +1021,10 @@ pub async fn bind_with_authorization(
         options.journal_root.clone(),
         push_portal,
     ));
+    // The running journal holds mail sign-ins a computer with no key store
+    // keeps only in memory.
+    let sign_in_holder_task =
+        solstone_core_settings_web::start_sign_in_holder(options.journal_root.clone(), None);
     let door = door::DoorLifecycle::new(door::DoorStartOptions {
         journal_root: options.journal_root.clone(),
         port: options.door_port,
@@ -1102,6 +1117,7 @@ pub async fn bind_with_authorization(
         weekly_heads_up_task,
         local_network_task,
         service_token_renewal_task,
+        sign_in_holder_task,
     })
 }
 

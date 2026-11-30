@@ -1,0 +1,16 @@
+{
+  "description": "Sources row status when this journal needs a fresh sign-in with an open mail provider.",
+  "context": "Journal window, /app/sources/ email row, needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7de5043b10ea8991f214a412653359395ebbe666fac1e37fc28ff4850af71f9c",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

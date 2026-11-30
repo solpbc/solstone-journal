@@ -1,0 +1,16 @@
+{
+  "description": "Switch error when the owner cancelled or denied the sign-in at Google.",
+  "context": "Journal window, /app/sources/email steady switch card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ee57915e9343c1a1e8f19ed712b064bfaf07acfc6e01adf57d7adeffbb4525bf",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

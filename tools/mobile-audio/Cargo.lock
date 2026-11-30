@@ -2222,6 +2222,7 @@ dependencies = [
  "sha2 0.10.9",
  "solstone-core-auth-flow",
  "solstone-core-journal-io",
+ "solstone-core-sign-in-custody",
  "subtle",
  "ureq",
 ]
@@ -2659,6 +2660,19 @@ dependencies = [
  "solstone-core-local-endpoint",
  "solstone-core-processing-record",
  "unicode-normalization",
+]
+
+[[package]]
+name = "solstone-core-sign-in-custody"
+version = "2.0.96"
+dependencies = [
+ "getrandom 0.3.4",
+ "log",
+ "ring",
+ "serde",
+ "serde_json",
+ "solstone-core-journal-io",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

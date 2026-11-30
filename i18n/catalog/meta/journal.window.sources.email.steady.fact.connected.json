@@ -1,0 +1,16 @@
+{
+  "description": "Fact label naming how the Gmail mailbox is connected.",
+  "context": "Journal window, /app/sources/email steady facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a62f4b41d0aab40ab338a5bace8d2d3651d4eead7b1c428ede37e96021f40d7e",
+  "max_length": 130,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

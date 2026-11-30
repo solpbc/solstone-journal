@@ -209,6 +209,21 @@ pub fn tree(m: &Message<'_>) -> Part {
 
 fn node(m: &Message<'_>, id: u32, path: Vec<u32>) -> Part {
     let part = m.part(id).expect("part id from mail-parser");
+    let size = u64::from(part.offset_end.saturating_sub(part.offset_body));
+    let mut out = describe_part(part, path.clone(), size);
+    if let PartType::Multipart(children) = &part.body {
+        for (i, child) in children.iter().enumerate() {
+            let mut p = path.clone();
+            p.push(i as u32 + 1);
+            out.children.push(node(m, *child, p));
+        }
+    }
+    out
+}
+
+/// One MIME part's metadata from its header fields, at `path` with an
+/// encoded body of `size` bytes. Children are the caller's.
+pub(crate) fn describe_part(part: &MessagePart<'_>, path: Vec<u32>, size: u64) -> Part {
     let mime = part
         .content_type()
         .map(|c| {
@@ -229,8 +244,8 @@ fn node(m: &Message<'_>, id: u32, path: Vec<u32>) -> Part {
         .and_then(|d| d.attribute("filename"))
         .or_else(|| part.content_type().and_then(|c| c.attribute("name")))
         .map(str::to_owned);
-    let mut out = Part {
-        path: path.clone(),
+    Part {
+        path,
         mime,
         charset: ctype_param(part, "charset"),
         format: ctype_param(part, "format"),
@@ -241,17 +256,9 @@ fn node(m: &Message<'_>, id: u32, path: Vec<u32>) -> Part {
         encoding: None,
         disposition,
         filename,
-        size: u64::from(part.offset_end.saturating_sub(part.offset_body)),
+        size,
         children: Vec::new(),
-    };
-    if let PartType::Multipart(children) = &part.body {
-        for (i, child) in children.iter().enumerate() {
-            let mut p = path.clone();
-            p.push(i as u32 + 1);
-            out.children.push(node(m, *child, p));
-        }
     }
-    out
 }
 
 /// Decode one text/HTML leaf from a parsed message by its IMAP part path.

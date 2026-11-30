@@ -1,0 +1,16 @@
+{
+  "description": "Sources row status on a journal that keeps the mail sign-in only while running.",
+  "context": "Journal window, /app/sources/ email row, needs attention, memory-only sign-in custody.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "52098aaac54a99a6f7c62f603f7f0b720e9522d7adb87cebe44c1fa131a8436f",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

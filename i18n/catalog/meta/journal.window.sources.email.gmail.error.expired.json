@@ -1,0 +1,16 @@
+{
+  "description": "Error when the Google sign-in attempt expired.",
+  "context": "Journal window, /app/sources/email, Sign in with Google connect or reconnect.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "81c28e4df35e57ae77792df0b846aa0e27114a4e4b57ca4b8d3dffeab6a0d4e4",
+  "max_length": 170,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

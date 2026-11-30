@@ -1,0 +1,16 @@
+{
+  "description": "Error when Google granted a permission other than view-only mail.",
+  "context": "Journal window, /app/sources/email, Sign in with Google connect or reconnect.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ed0f33d482b5fca22e68c514c436ef748955a227be7ed2a46d720a63f74d33da",
+  "max_length": 290,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

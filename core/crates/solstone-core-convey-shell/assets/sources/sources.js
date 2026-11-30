@@ -492,8 +492,29 @@
           || reason === 'app_password_required'
           || reason === 'auth_password_expired'
           || reason === 'password_expired');
+      const gmailOffered = data.gmail_sign_in_offered === true;
+      // Copy branches on the custody tier only, never on the mechanism behind it.
+      const memoryOnly = Boolean(data.sign_in_custody && data.sign_in_custody.tier === 'memory_only');
       let statusText;
-      if (reason === 'all_mail_hidden' || reason === 'imap_disabled') {
+      if (reason === 'gmail_sign_in_stopped') {
+        statusText = gmailOffered
+          ? t('journal.window.sources.email.gmail.stopped.row')
+          : t('journal.window.sources.email.gmail.stopped.row.nooffer');
+      } else if (reason === 'gmail_sign_in_needed') {
+        if (memoryOnly) {
+          statusText = gmailOffered
+            ? t('journal.window.sources.email.gmail.needed.memory.row')
+            : t('journal.window.sources.email.gmail.needed.memory.row.nooffer');
+        } else {
+          statusText = gmailOffered
+            ? t('journal.window.sources.email.gmail.needed.row')
+            : t('journal.window.sources.email.gmail.needed.row.nooffer');
+        }
+      } else if (reason === 'mail_sign_in_needed') {
+        statusText = memoryOnly
+          ? t('journal.window.sources.email.imap.row.attention.needed.memory')
+          : t('journal.window.sources.email.imap.row.attention.needed');
+      } else if (reason === 'all_mail_hidden' || reason === 'imap_disabled') {
         statusText = isImapProvider
           ? t('journal.window.sources.email.imap.row.attention.imap')
           : t('journal.window.sources.email.row.attention.imap');

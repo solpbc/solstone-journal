@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Google disclosure bullet: outside model provider terms.",
+  "context": "Journal window, /app/sources/email, how this works fold for Sign in with Google.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9e534fb9d15298d1806fed75955c9884b03370a060743f935bfe04eb72061404",
+  "max_length": 230,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Alert on a journal that keeps the Google sign-in only while running.",
+  "context": "Journal window, /app/sources/email needs attention, memory-only sign-in custody, Sign in with Google offered.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1f1a30da8f8618a68a7609214a2fd9b399200bdcceafeb208aa55f15796ac3c3",
+  "max_length": 370,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

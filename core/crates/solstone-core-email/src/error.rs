@@ -27,6 +27,22 @@ pub enum EmailError {
     /// Already synced mail stays; the owner can use an app password.
     #[error("Google stopped this sign-in")]
     GmailSignInStopped,
+    /// A Gmail API mailbox whose sign-in is not held here, or is held under
+    /// a key this computer cannot open (a moved or restored journal).
+    #[error("this journal needs a fresh Google sign-in")]
+    GmailSignInNeeded,
+    /// An open-provider sign-in mailbox whose sign-in is not held here, or is
+    /// held under a key this computer cannot open.
+    #[error("this journal needs a fresh sign-in with the mail provider")]
+    MailSignInNeeded,
+    /// The key store that opens sign-ins is not reachable right now (for
+    /// example a keyring still locked before login). Sync tries again later.
+    #[error("the sign-in key store is unavailable right now")]
+    SignInStoreUnavailable,
+    /// This computer keeps mail sign-ins only in the running journal's
+    /// memory, so another process cannot use them.
+    #[error("this computer keeps mail sign-ins only in the running journal")]
+    SignInHeldByJournal,
     /// Gmail authenticated, but no `\All` (All Mail) folder is exposed over IMAP.
     #[error("All Mail is not exposed over IMAP")]
     AllMailHidden,
@@ -87,6 +103,10 @@ impl EmailError {
             Self::PasswordExpired => "auth_password_expired",
             Self::OAuthRequired => "auth_oauth_required",
             Self::GmailSignInStopped => "gmail_sign_in_stopped",
+            Self::GmailSignInNeeded => "gmail_sign_in_needed",
+            Self::MailSignInNeeded => "mail_sign_in_needed",
+            Self::SignInStoreUnavailable => "sign_in_store_unavailable",
+            Self::SignInHeldByJournal => "sign_in_held_by_journal",
             Self::AllMailHidden => "all_mail_hidden",
             Self::ImapDisabled => "imap_disabled",
             Self::RateLimited(_) => "rate_limited",
@@ -114,6 +134,8 @@ impl EmailError {
             Self::WebLoginRequired => Some("auth_web_login_required"),
             Self::OAuthRequired => Some("auth_oauth_required"),
             Self::GmailSignInStopped => Some("gmail_sign_in_stopped"),
+            Self::GmailSignInNeeded => Some("gmail_sign_in_needed"),
+            Self::MailSignInNeeded => Some("mail_sign_in_needed"),
             Self::AllMailHidden => Some("all_mail_hidden"),
             Self::ImapDisabled => Some("imap_disabled"),
             Self::TlsUntrustedCert { .. } => Some("tls_untrusted_cert"),
@@ -127,7 +149,10 @@ impl EmailError {
     pub fn is_transient(&self) -> bool {
         matches!(
             self,
-            Self::Unreachable(_) | Self::Protocol(_) | Self::RateLimited(_)
+            Self::Unreachable(_)
+                | Self::Protocol(_)
+                | Self::RateLimited(_)
+                | Self::SignInStoreUnavailable
         )
     }
 }

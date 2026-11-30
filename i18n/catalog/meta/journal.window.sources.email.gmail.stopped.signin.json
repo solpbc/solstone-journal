@@ -1,0 +1,16 @@
+{
+  "description": "Button to sign in with Google again after Google stopped the sign-in.",
+  "context": "Journal window, /app/sources/email needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e2232084e54d817c11ce2a2d96ea5c893c839f6460073a2c3b5810338da346c2",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

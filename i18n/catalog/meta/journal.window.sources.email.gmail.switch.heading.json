@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the card offering to switch an app password mailbox to Sign in with Google.",
+  "context": "Journal window, /app/sources/email steady screen, Gmail on an app password.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fbcc15681c7bdf8102265265aaacfc4379f7dc110cd93f042ef8bf2ba10b3985",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

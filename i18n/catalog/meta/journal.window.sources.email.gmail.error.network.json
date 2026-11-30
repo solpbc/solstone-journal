@@ -1,0 +1,16 @@
+{
+  "description": "Error when the journal could not reach Google.",
+  "context": "Journal window, /app/sources/email, Sign in with Google connect or reconnect.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3a855eff35d48645b34e8564dcf3a5d6025ea24f606a6d43781d730aaefc72d7",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

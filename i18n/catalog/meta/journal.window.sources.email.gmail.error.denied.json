@@ -1,0 +1,16 @@
+{
+  "description": "Error when the owner cancelled or denied the sign-in at Google while connecting.",
+  "context": "Journal window, /app/sources/email, Sign in with Google connect or reconnect.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "091c5e0a9cb121a87330e0128dea41c33bdb7e00c54dd42069faa07229055f73",
+  "max_length": 190,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

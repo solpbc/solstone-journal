@@ -1,0 +1,16 @@
+{
+  "description": "Fact value: the Gmail mailbox is connected with Sign in with Google.",
+  "context": "Journal window, /app/sources/email steady facts list, connected with row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2f2aafdbd4ae07e30aea7d7ebecaa8bb0d6f56d196e5e8acadda84a609caf55a",
+  "max_length": 130,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

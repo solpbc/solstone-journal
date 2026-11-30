@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Google disclosure bullet: how to revoke the sign-in.",
+  "context": "Journal window, /app/sources/email, how this works fold for Sign in with Google.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "60fdae46a74a62176247787ff5d9fbc91671a97e8eeab06c1abd5228f2d57d10",
+  "max_length": 330,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

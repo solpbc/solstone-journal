@@ -1,0 +1,16 @@
+{
+  "description": "Surface claim of the Sign in with Google trust disclosure: view-only permission, direct connection, and model summarization.",
+  "context": "Journal window, /app/sources/email connect screen, above the Sign in with Google button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8efc80a83a60c3f2210c3b576d42af2a573153f03aade8ce4cff07954049fdab",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

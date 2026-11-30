@@ -1,0 +1,16 @@
+{
+  "description": "Switch error when the sign-in could not be finished.",
+  "context": "Journal window, /app/sources/email steady switch card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "384e05ea3396b039be6a8c2d2d1882d30aa0852e647ec49a9da994231ea16a5e",
+  "max_length": 210,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

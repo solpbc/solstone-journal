@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Google disclosure bullet: header index, deletion mirroring, and what stays.",
+  "context": "Journal window, /app/sources/email, how this works fold for Sign in with Google.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "078d320f67eb7c3db8eeeb6a34e326c4b8f50e5c6eb5eb0b8435554a4e3276f2",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

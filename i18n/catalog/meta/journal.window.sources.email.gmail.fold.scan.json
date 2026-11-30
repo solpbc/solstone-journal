@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Google disclosure bullet: how the scan works.",
+  "context": "Journal window, /app/sources/email, how this works fold for Sign in with Google.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "434b38f7c6fecd96d14c4e6ef6305707ea9ad1734c7eb7092c5f8d2745a68098",
+  "max_length": 290,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

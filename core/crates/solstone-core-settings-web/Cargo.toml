@@ -26,11 +26,13 @@ jiff.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
-tokio = { workspace = true, features = ["rt", "time"] }
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
 solstone-core-callosum = { workspace = true, features = ["wire"] }
 solstone-core-convey-http.workspace = true
 solstone-core-describe-categories.workspace = true
 solstone-core-email.workspace = true
+solstone-core-oauth.workspace = true
+solstone-core-sign-in-custody.workspace = true
 solstone-core-import-sources.workspace = true
 solstone-core-journal-config.workspace = true
 solstone-core-journal-config-write.workspace = true
@@ -54,7 +56,7 @@ serde_json.workspace = true
 
 [dev-dependencies]
 solstone-core-convey-shell.workspace = true
-solstone-core-oauth.workspace = true
+solstone-core-sign-in-custody = { workspace = true, features = ["test-software-guard"] }
 tempfile = "3.24.0"
 temp-env = "0.3.6"
 tokio = { workspace = true, features = ["macros", "rt", "sync"] }

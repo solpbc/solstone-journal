@@ -21682,7 +21682,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e67756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e67756964652e7374657033 = copy the 16-character password and paste it below. spaces are fine.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e68656c702e626f6479 = Google requires 2-Step Verification before you can create an app password. Google also turns off app passwords for accounts that use security keys only, accounts enrolled in Advanced Protection, and some work or school accounts managed by Google Workspace. connecting Gmail requires an app password.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e68656c702e626f6479 = Google requires 2-Step Verification before you can create an app password. Google also turns off app passwords for accounts that use security keys only, accounts enrolled in Advanced Protection, and some work or school accounts managed by Google Workspace. connecting Gmail over IMAP requires an app password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e68656c702e626f64792e6f66666572 = Google requires 2-Step Verification before you can create an app password. Google also turns off app passwords for accounts that use security keys only, accounts enrolled in Advanced Protection, and some work or school accounts managed by Google Workspace. connecting over IMAP requires an app password; try sign in with Google above instead (Advanced Protection and some Google Workspace accounts may still block third-party apps).
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e68656c702e73756d6d617279 = don't see app passwords in Google?
 
@@ -21736,7 +21738,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e73757266616365 = an IMAP password or app password usually gives full access to your mailbox, including sending and deleting mail. your journal only reads and never sends, marks read, moves, or deletes mail. your journal connects straight to your mail server, with sol pbc out of the sign-in and sync.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e6c656465 = bring in email you wrote and the message each reply answered. your journal scans headers first, then lets you choose what comes in before anything syncs.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e6c656465 = bring in email you wrote and the message each reply answered. your journal scans your mailbox first, then lets you choose what comes in before anything syncs.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e706c616365686f6c6465722e656d61696c = you@gmail.com
 
@@ -22007,11 +22009,113 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e706466732e6465666572726564 = name only: PDFs, until your journal can read them
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved Google sign-in and stops syncing new email. messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = sign-in was cancelled in Google. try again, or use a Google app password below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65786368616e6765 = couldn't finish signing in with Google. try again, or use a Google app password below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65787069726564 = that Google sign-in attempt expired. try signing in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e6e6574776f726b = couldn't reach Google right now. check your journal's internet connection and try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e73636f7065 = Google returned a different permission than view-only mail, so your journal didn't keep the sign-in. try again and allow view-only mail, or use a Google app password below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = this journal isn't keeping a Google sign-in. connect with a Google app password below instead.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal on the next sync; if you disconnect or sign-in stops, messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = disconnecting removes your saved Google sign-in and stops syncing. you can also remove solstone any time in your Google account's third-party access settings; changing your Google password stops this sign-in too.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7363616e = your journal checks your mailbox through Google's mail interface to index headers first, and saves only the messages you choose. nothing lands in your journal until you choose.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6861726477617265 = your Google sign-in is sealed with a key built into the computer running your journal, so it opens only there, and it's left out of backups. if you move or restore your journal, you'll sign in again without losing mail already in your journal.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6d656d6f7279 = on the computer running your journal, it keeps your Google sign-in only while it's running and never writes it to disk, so you'll sign in again after each restart, updates included. mail already in your journal stays.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6f7373746f7265 = your Google sign-in is saved with your operating system's protection for your account, and it's left out of backups. if you move or restore your journal, you may need to sign in again; mail already in your journal stays.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c657274 = this journal needs a fresh Google sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c6572742e6e6f6f66666572 = this journal needs a fresh Gmail connection. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay. connect with a Google app password below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e616c657274 = this journal needs a fresh Google sign-in. on the computer running your journal, it keeps your Google sign-in only while it's running, so you sign in again after each restart, updates included. nothing new is coming in; messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = this journal needs a fresh Gmail connection. on the computer running your journal, it kept your Google sign-in only while it was running, and the sign-in ended when your journal restarted. nothing new is coming in; messages already in your journal stay. connect with a Google app password below.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e70617373776f72642e696e74726f = an app password is saved in your journal's settings, so it keeps working after a restart. your messages and choice stay as they are.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e726f77 = this journal needs a fresh Google sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = this journal needs a fresh Gmail connection. nothing new is coming in; messages already in your journal stay. connect with an app password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f77 = this journal needs a fresh Google sign-in. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = this journal needs a fresh Gmail connection. nothing new is coming in; messages already in your journal stay. connect with an app password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal on the next sync; if you disconnect or the app password stops working, messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e7265766f6b65 = disconnecting removes your app password and stops syncing. you can also revoke this app password any time in your Google account; changing your Google password revokes all app passwords automatically.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e7363616e = your journal uses read-only IMAP commands to scan headers first, then reads only the messages you choose.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e73756d6d617279 = how an app password works and how to revoke it
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e726f757465 = use a Google app password instead
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617374652e706c616365686f6c646572 = http://127.0.0.1:...
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265617373757265 = opens Google in your browser. nothing syncs until you review what was found and choose what comes in.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e72656173737572652e6d656d6f7279 = opens Google in your browser. nothing syncs until you review what was found and choose what comes in. you'll sign in again after each restart of your journal.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f6e6e6563742e6572726f722e6163636f756e74 = you signed in to { $actual } instead of { $expected }. sign in with { $expected } to resume this mailbox, or disconnect first to connect a different mailbox.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e68656164696e67 = or connect with a Google app password
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e696e74726f = if Google won't let you sign in, you can resume syncing with an app password. your messages and choice stay as they are.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7361766564 = connected with an app password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e73636f7065 = a Google app password gives full access to your Google account, including sending and deleting mail, though your journal only reads.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7375626d6974 = connect with app password
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e2e696e = sign in with Google
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f70706564 = Google stopped this sign-in. your mail stays in your journal. you can connect with an app password.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7374617274696e67 = opening Google sign-in...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e756e617661696c61626c65 = this journal isn't keeping a Google sign-in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = Google stopped this sign-in, so nothing new is coming in. this can happen if you changed your Google password, removed access in Google, or if Google stopped allowing sign-in for solstone. messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c6572742e6e6f6f66666572 = Google stopped this sign-in, so nothing new is coming in. messages already in your journal stay. connect with a Google app password below to resume syncing.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e68696e74 = try this first if you changed your Google password or removed access in Google.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f77 = Google stopped this sign-in. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f772e6e6f6f66666572 = Google stopped this sign-in. nothing new is coming in; messages already in your journal stay. connect with an app password.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e7369676e696e = sign in with Google again
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e616374696f6e = switch to sign in with Google
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e626f6479 = switch { $account } from an app password to view-only Google sign-in. your journal removes the saved app password, and messages already in your journal and your current choice stay as they are. your journal summarizes the mail you bring in using the model you chose.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6163636f756e74 = you signed in to { $actual } instead of { $expected }. your app password is still active. sign in with { $expected } to switch this mailbox, or disconnect first to connect a different mailbox.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e64656e696564 = sign-in was cancelled in Google. your app password is still active.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6661696c6564 = couldn't finish switching to Google sign-in. your app password is still active. try again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e73636f7065 = Google returned a different permission than view-only mail, so your journal kept your app password. try again and allow view-only mail.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e68656164696e67 = switch to sign in with Google
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e72656365697074 = switched to sign in with Google. your app password was removed from your journal, and your mail and choice stayed as they were. you can delete the old app password in Google if you no longer need it.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e74727573742e73757266616365 = your journal asks Google only to view your email messages and settings, and never sends, changes, or deletes anything in Gmail. your journal connects straight to Google, with sol pbc out of the sign-in and sync. your journal summarizes the mail you bring in using the model you chose.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e616c657274 = your mail server stopped accepting this password. update or create a new password in your mail provider's settings and save it here to resume syncing; messages already in your journal stay.
 
@@ -22035,6 +22139,10 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e67656e6572616c = email needs attention before syncing can resume. nothing new is coming in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e696d6170 = your mail server isn't allowing IMAP access right now. nothing new is coming in.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e6565646564 = this journal needs a fresh mail sign-in. nothing new is coming in.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e65656465642e6d656d6f7279 = this journal needs a fresh mail sign-in after each restart of your journal. nothing new is coming in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6f61757468 = your mail sign-in needs to be renewed. nothing new is coming in.
 
@@ -22071,6 +22179,10 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e756e617661696c61626c65 = couldn't start sign-in with this mail provider right now. try again.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e616c657274 = this journal needs a fresh mail sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. sign in again to resume syncing; messages already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e6d656d6f72792e616c657274 = this journal needs a fresh mail sign-in. on the computer running your journal, it keeps your mail sign-in only while it's running, so you sign in again after each restart, updates included. messages already in your journal stay.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6f70656e2e616761696e = open sign-in page again
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6f722e70617373776f7264 = or connect below with an app password or password.
@@ -22092,6 +22204,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e7369676e6
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e77616974696e67 = finish signing in with { $provider } in your browser, then return here.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e617574682e6b696e64 = app password
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e617574682e6b696e642e6f66666572 = Google sign-in or app password
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e676d61696c = Gmail
 
@@ -22221,6 +22335,16 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e626f756
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e636865636b2e73746172746564 = checking Gmail for new messages.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e63686f696365 = choice
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e6563746564 = connected with
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e676f6f676c65 = sign in with Google
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e676f6f676c652e737562 = view-only mail permission
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f7264 = app password
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f72642e737562 = full Google account access (your journal only reads)
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e64656c65746564 = deleted by you
 

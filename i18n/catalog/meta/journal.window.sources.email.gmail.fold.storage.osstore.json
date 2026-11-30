@@ -1,0 +1,16 @@
+{
+  "description": "Sign in with Google disclosure bullet: where the sign-in is kept, for a host that uses the operating system's protection.",
+  "context": "Journal window, /app/sources/email, how this works fold, operating-system sign-in custody.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "220bb4e5d4072e6beae3c52cc5d92f6439e785fa22ec578b2207fc8ac0a25920",
+  "max_length": 340,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

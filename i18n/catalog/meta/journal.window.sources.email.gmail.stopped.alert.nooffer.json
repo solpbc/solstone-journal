@@ -1,0 +1,16 @@
+{
+  "description": "Alert when Google stopped the mailbox sign-in, with Sign in with Google not offered.",
+  "context": "Journal window, /app/sources/email needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c1612aa23e50266874f00f4de3a3ab4b1cfe069daaa96a7f71d48be1c361f631",
+  "max_length": 270,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

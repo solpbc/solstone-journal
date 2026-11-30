@@ -1,0 +1,16 @@
+{
+  "description": "Busy label on the Sign in with Google button while the sign-in page opens.",
+  "context": "Journal window, /app/sources/email, Sign in with Google button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "40374bc9fe60727ff3418f58ba6630970968ff62270597b397f66ee67b2657ee",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

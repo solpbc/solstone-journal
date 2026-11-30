@@ -1,0 +1,16 @@
+{
+  "description": "Help fold body explaining when Google hides app passwords, pointing to Sign in with Google above.",
+  "context": "Journal window, /app/sources/email, don't see app passwords fold, shown when Sign in with Google is offered on the same screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "56aa94672da41ed751fc770e54b18bf166e524d269a7ff6894297904032afd49",
+  "max_length": 550,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

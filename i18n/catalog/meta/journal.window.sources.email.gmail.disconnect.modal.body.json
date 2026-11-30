@@ -1,0 +1,16 @@
+{
+  "description": "Disconnect confirmation body for a mailbox connected with Sign in with Google.",
+  "context": "Journal window, /app/sources/email disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6dc7b7ee6986e8779ae2daf562461f67f18bea2cf01e1424248b75b6387b2b21",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -83,6 +83,10 @@ pub enum MemoryTierPolicy {
 /// on a memory-only host; every other sign-in keeps its file there.
 #[must_use]
 pub fn memory_tier_policy(rel: &str) -> MemoryTierPolicy {
+    // Phone development journals keep their sign-ins as they always have.
+    if cfg!(any(target_os = "android", target_os = "ios")) {
+        return MemoryTierPolicy::PlainFile;
+    }
     let name = rel.rsplit('/').next().unwrap_or(rel);
     if name.starts_with("email-sign-in.json") || name.starts_with("gmail-sign-in.json") {
         MemoryTierPolicy::Memory
@@ -238,12 +242,14 @@ fn label_for(key_id: &str) -> String {
 
 fn read_key_state(journal: &Path) -> KeyState {
     let jk = journal_key(journal);
-    if let Some((key, key_id, tier, mechanism)) = open_keys()
+    // Copy the cached entry out first: the guard must not outlive this
+    // statement, or the stale-key removal below would wait on it forever.
+    let cached = open_keys()
         .lock()
         .unwrap_or_else(|e| e.into_inner())
         .get(&jk)
-        .cloned()
-    {
+        .cloned();
+    if let Some((key, key_id, tier, mechanism)) = cached {
         // Still the key on disk? Another process may have replaced it.
         if let Ok(Some(file)) = read_key_file(journal)
             && file.key_id == key_id

@@ -1,0 +1,16 @@
+{
+  "description": "Reassurance line below the Sign in with Google button.",
+  "context": "Journal window, /app/sources/email connect screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6664e3d5c91c6719ba178e4a84ef8a9554d0b14d4f5e672e016f9094b9145945",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

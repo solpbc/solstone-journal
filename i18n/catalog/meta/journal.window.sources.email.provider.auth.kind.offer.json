@@ -1,0 +1,16 @@
+{
+  "description": "Subtitle of the Gmail option in the mail provider picker when Sign in with Google is offered.",
+  "context": "Journal window, /app/sources/email connect screen, provider picker.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6bfddfc4ee964c0635b089bd0be386f5ae3c092fa542448569cff3264fd659ac",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
