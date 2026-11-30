@@ -4792,7 +4792,7 @@ journal.window.settings.logs.class.root.task.log = journal task logs
 
 journal.window.settings.logs.class.supervisor = background service logs
 
-journal.window.settings.logs.class.talent.day.index = thinking day index
+journal.window.settings.logs.class.talent.day.index = daily thinking logs
 
 journal.window.settings.logs.class.talent.run = thinking run logs
 
@@ -4808,7 +4808,7 @@ journal.window.settings.logs.file.count = { $quantity ->
      *[other] { $count } file(s)
     }
 
-journal.window.settings.logs.fold.body = diagnostic logs, facet activity logs, settings history, token usage logs, and thinking cache.
+journal.window.settings.logs.fold.body = diagnostic and service logs, task logs, facet activity logs, settings history, token usage logs, thinking logs and cache, and other operational logs.
 
 journal.window.settings.logs.fold.summary = what's erased with older logs
 
@@ -6147,7 +6147,7 @@ journal.window.settings.trash.replace.item.title.many = replace the copies in yo
 
 journal.window.settings.trash.replace.item.title.one = replace the copy in your journal?
 
-journal.window.settings.trash.replace.keep.newer = keep newer copy
+journal.window.settings.trash.replace.keep.newer = keep what's in your journal
 
 journal.window.settings.trash.row.cleared.day = cleared { $cleared_day }
 
@@ -12922,7 +12922,7 @@ journal.window.sources.copy.retry.try.again = try again
 
 journal.window.sources.copy.title.sources = sources
 
-journal.window.sources.email.steady.boundary.fold.body = if you delete an email you replied to, your reply stays without the deleted message. attachments that belonged only to the deleted email are removed with it.
+journal.window.sources.email.steady.boundary.fold.body = if you delete an email you replied to in your mailbox, your reply stays without the deleted message. attachments that belonged only to the deleted email are removed with it.
 
 journal.window.sources.email.steady.boundary.fold.summary = what happens to replies and attachments
 
@@ -13278,7 +13278,7 @@ journal.window.speakers.copy.owner.redo.not.enough = teach a few more longer sta
 
 journal.window.speakers.copy.owner.redo.refused = the lines you taught don't match the saved voice closely enough, so your journal kept it. if someone else's voice was saved, or your voice changed, remove the saved voice first and teach it again.
 
-journal.window.speakers.copy.owner.redo.refused.quality = the lines you taught weren't consistent enough to replace your saved voice, so your journal kept it. try again with longer lines where only you are speaking.
+journal.window.speakers.copy.owner.redo.refused.quality = the lines you taught didn't pass the quality check to replace your saved voice, so your journal kept it. try again with more longer lines where only you are speaking.
 
 journal.window.speakers.copy.owner.redo.refused.title = your saved voice wasn't changed
 

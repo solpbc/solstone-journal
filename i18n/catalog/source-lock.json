@@ -201284,7 +201284,7 @@
     },
     {
       "id": "journal.window.settings.logs.class.talent.day.index",
-      "source": "9b77b1434d18eedbfdf18f02efc9653e90d97f80284b90206a80763e44a7f357",
+      "source": "cac6fbeb2012ac4730181997664f2ef3a5e91d3e2207483e44ab532efbd64bdb",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -201369,7 +201369,7 @@
     },
     {
       "id": "journal.window.settings.logs.fold.body",
-      "source": "bdb204fead957e289cdddbe96739258ca17451f0217f06b8a41f20d71109e1d1",
+      "source": "c0955ee3e8e8e1b64347d9b38ba26b543cecee9793a1e8d99750f59f797d338e",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -214087,7 +214087,7 @@
     },
     {
       "id": "journal.window.settings.trash.replace.keep.newer",
-      "source": "75f222e2699d02a7982fc50ce701ce806dab3a759a2c9b0b7d2245b345d9d646",
+      "source": "8f78dcc9110db0339daec1888760fd12225a96b208c734ce811a1bae8ecc1422",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -233784,7 +233784,7 @@
     },
     {
       "id": "journal.window.sources.email.steady.boundary.fold.body",
-      "source": "41c8d430359a7f74ee9f4c19d80a2d6dfae338c089cdec9a74a07ddeadae921d",
+      "source": "b6e555500c3cec58c013b47dda69cbadc0fed56628d6b22ae0c4825bcd66ef33",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -241197,7 +241197,7 @@
     },
     {
       "id": "journal.window.speakers.copy.owner.redo.refused.quality",
-      "source": "da63629fcc95ad725ba936e871e4e10c7bffb94600d9b3e33023b727c8d70d27",
+      "source": "883483413824c683f59052ee4ae31d110fef842c0cae838a08756ca8c18362cb",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
