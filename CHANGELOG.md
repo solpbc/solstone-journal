@@ -24,6 +24,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when a direct pairing link lists several addresses, `solstone link join` now starts trying the next address much sooner if an earlier one doesn't answer, and gives up much sooner if none of them answer.
 - on linux and windows, when there isn't enough free memory to transcribe part of a recording you import, the importer now says that part is still processing instead of saying it failed. your journal transcribes it once memory frees up.
 - a recording you import with `--facet` now keeps that facet on segments your journal transcribes later, such as after waiting for memory.
 - replacing your recovery key on encrypted backup operated by sol pbc now returns to backup management instead of asking to set up a destination again.
