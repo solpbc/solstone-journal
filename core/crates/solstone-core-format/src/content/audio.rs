@@ -182,6 +182,28 @@ pub(super) fn render(rel: &str, records: &[JsonObject]) -> ProducedChunks {
     }
 }
 
+/// The sound classifier's labels that mean a show or broadcast is playing.
+const BROADCAST_TAGS: &[&str] = &["Television", "Radio"];
+
+/// What the recording's sound classifier heard of a television or radio, in words, when it heard
+/// enough to matter. Its tags are each label's peak score over 10-second windows. On a labelled
+/// set of real watch audio no live conversation scored 0.4 or more, and under 0.2 the score told
+/// shows and conversations apart poorly.
+fn broadcast_sound(metadata: &JsonObject) -> Option<&'static str> {
+    let tags = metadata.get("sound_tags")?.get("tags")?.as_object()?;
+    let score = BROADCAST_TAGS
+        .iter()
+        .filter_map(|tag| tags.get(*tag).and_then(Value::as_f64))
+        .fold(0.0_f64, f64::max);
+    if score >= 0.4 {
+        Some("a television or radio is clearly audible")
+    } else if score >= 0.2 {
+        Some("a television or radio may be audible")
+    } else {
+        None
+    }
+}
+
 fn audio_header(
     metadata: Option<&JsonObject>,
     start_header: Option<String>,
@@ -190,6 +212,9 @@ fn audio_header(
     let mut parts = start_header.into_iter().collect::<Vec<_>>();
     if let Some(source) = source.and_then(AudioSource::describe) {
         parts.push(format!("Audio: {source}"));
+    }
+    if let Some(heard) = metadata.and_then(broadcast_sound) {
+        parts.push(format!("Sound: {heard}."));
     }
     if let Some(metadata) = metadata {
         for (key, value) in metadata {
@@ -397,6 +422,32 @@ mod clock_tests {
         );
         let header = produced.header.unwrap_or_default();
         assert!(header.contains("Start: 2026-10-12 01:00pm"), "{header}");
+    }
+
+    #[test]
+    fn a_television_the_classifier_heard_is_said_in_the_header() {
+        let header_for = |tags: serde_json::Value| {
+            let rows = [
+                serde_json::json!({"raw":"audio.m4a","sound_tags":{"tags":tags}}),
+                serde_json::json!({"start":"19:49:15","text":"They have to work too.","speaker":1}),
+            ]
+            .map(|row| row.as_object().unwrap().clone());
+            render("20261122/device_watch-audio/194914_303/audio.jsonl", &rows)
+                .header
+                .unwrap_or_default()
+        };
+        let clear = header_for(serde_json::json!({"Television":0.54,"Speech":0.86}));
+        assert!(
+            clear.contains("Sound: a television or radio is clearly audible."),
+            "{clear}"
+        );
+        let radio = header_for(serde_json::json!({"Radio":0.25,"Speech":0.9}));
+        assert!(
+            radio.contains("Sound: a television or radio may be audible."),
+            "{radio}"
+        );
+        let quiet = header_for(serde_json::json!({"Television":0.12,"Music":0.9,"Speech":0.9}));
+        assert!(!quiet.contains("Sound:"), "{quiet}");
     }
 
     #[test]
