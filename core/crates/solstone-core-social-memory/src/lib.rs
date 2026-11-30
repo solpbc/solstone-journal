@@ -63,8 +63,18 @@ pub const EXPERIENCE_COLLECTION: &str = "app.solstone.memory.experience";
 pub const ABOUT_COLLECTION: &str = "app.solstone.memory.about";
 pub const EXPERIENCE_SPACE_TYPE: &str = "app.solstone.memory.shared";
 
-/// Permissions requested by the dashboard loopback client.
+/// Hosted ATProto OAuth client metadata document and published permission set.
+pub const HOSTED_CLIENT_ID: &str = "https://solstone.app/oauth-client-metadata.json";
+pub const AUTH_SOCIAL_PERMISSION_SET: &str = "app.solstone.authSocial";
+
+/// Permissions requested by the hosted dashboard client (`HOSTED_CLIENT_ID`).
 pub fn experience_sign_in_scope() -> String {
+    format!("atproto include:{AUTH_SOCIAL_PERMISSION_SET} blob:image/*")
+}
+
+/// Wildcard scope used only against local rehearsal rigs (`SOLSTONE_SOCIAL_RIG`)
+/// that do not resolve public `_lexicon` DNS records or hosted client metadata.
+pub fn experience_loopback_scope() -> String {
     format!(
         "atproto space:*?collection={EXPERIENCE_COLLECTION}&collection={ABOUT_COLLECTION}&manage=create&manage=update&manage=delete space:*?authority=*&action=read space:*?authority=*&collection={EXPERIENCE_COLLECTION} blob:image/*"
     )
@@ -81,6 +91,14 @@ mod tests {
         for space in scope.split_whitespace().filter(|s| s.starts_with("space:")) {
             assert!(space.starts_with("space:*?"), "{space}");
         }
+    }
+
+    #[test]
+    fn experience_scope_uses_published_permission_set() {
+        assert_eq!(
+            experience_sign_in_scope(),
+            "atproto include:app.solstone.authSocial blob:image/*"
+        );
     }
 
     #[test]

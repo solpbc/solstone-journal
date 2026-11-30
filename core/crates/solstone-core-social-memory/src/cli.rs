@@ -25,9 +25,11 @@ use solstone_core_oauth::atproto_client::{
     loopback_client_id, resolve_identity,
 };
 use solstone_core_oauth::callback::{
-    CallbackError, CallbackOutcome, CallbackPolicy, LoopbackBindSpec, LoopbackHost,
-    LoopbackListener, receive_loopback_callback, respond_to_callback_stream,
+    AttemptGate, CallbackError, CallbackOutcome, CallbackPolicy, ClaimResult, ClaimSource,
+    LoopbackBindSpec, LoopbackHost, LoopbackListener, parse_callback_url,
+    receive_loopback_callback, respond_to_callback_stream,
 };
+use solstone_core_oauth::random_token;
 use solstone_core_oauth::registration::RegistrationMode;
 use solstone_core_oauth::ssrf::{OAuthHttpClient, SsrfHttpsClient};
 use solstone_core_oauth::store::{
@@ -67,6 +69,7 @@ pub(crate) struct Net {
     pub(crate) dns: Box<dyn HandleDns>,
     pub(crate) plc: String,
     entryway: String,
+    rig_mode: bool,
 }
 
 impl Net {
@@ -77,6 +80,7 @@ impl Net {
             dns: Box::new(RigDns),
             plc: "https://plc.test".into(),
             entryway: "https://auth.test".into(),
+            rig_mode: true,
         }
     }
 
@@ -95,6 +99,7 @@ impl Net {
                     dns: Box::new(RigDns),
                     plc,
                     entryway,
+                    rig_mode: true,
                 })
             }
             None => Ok(Self {
@@ -102,6 +107,7 @@ impl Net {
                 dns: Box::new(SystemHandleDns),
                 plc: DEFAULT_PLC_DIRECTORY.to_owned(),
                 entryway: "https://bsky.social".to_owned(),
+                rig_mode: false,
             }),
         }
     }
@@ -276,12 +282,20 @@ fn resolve(out: &Output<'_>, net: &Net, who: &str) -> Result<(), Failure> {
 // ---- sign-in -------------------------------------------------------------
 
 fn sign_in(out: &Output<'_>, net: &Net, journal: &Path, who: &str) -> Result<(), Failure> {
-    let attempt = start(net, Some(who), &sign_in_scope())?;
+    let (attempt, listener) = start_attempt(net, Some(who), &sign_in_scope(), None, None)?;
+    let listener = listener.ok_or_else(|| Failure::Detail("loopback listener missing".into()))?;
     out.line(
         "journal.cli.social.signin.open",
         &[("address", Value::String(&attempt.pending.authorize_url))],
     );
-    let account = finish(net, journal, &service(), attempt, &AtomicBool::new(false))?;
+    let account = finish_loopback(
+        net,
+        journal,
+        &service(),
+        attempt,
+        listener,
+        &AtomicBool::new(false),
+    )?;
     out.line(
         "journal.cli.social.signin.done",
         &[("account", Value::String(&account))],
@@ -289,15 +303,48 @@ fn sign_in(out: &Output<'_>, net: &Net, journal: &Path, who: &str) -> Result<(),
     Ok(())
 }
 
+/// Validates a broker-supplied redirect URI against the redirect URIs registered
+/// in `https://solstone.app/oauth-client-metadata.json`:
+/// `app.solstone:/callback`, `http://127.0.0.1:<port>/callback`, or
+/// `http://[::1]:<port>/callback` (ephemeral non-privileged port `1024..=65535`).
+pub fn is_allowed_hosted_redirect_uri(uri: &str) -> bool {
+    if uri == "app.solstone:/callback" {
+        return true;
+    }
+    let Some(rest) = uri.strip_prefix("http://") else {
+        return false;
+    };
+    if rest.contains(['?', '#', '@', '\\']) || rest.bytes().any(|b| !b.is_ascii_graphic()) {
+        return false;
+    }
+    let Some((authority, path)) = rest.split_once('/') else {
+        return false;
+    };
+    if path != "callback" {
+        return false;
+    }
+    let port_str = if let Some(p) = authority.strip_prefix("127.0.0.1:") {
+        p
+    } else if let Some(p) = authority.strip_prefix("[::1]:") {
+        p
+    } else {
+        return false;
+    };
+    !port_str.is_empty()
+        && !port_str.starts_with('0')
+        && port_str.bytes().all(|b| b.is_ascii_digit())
+        && port_str.parse::<u16>().is_ok_and(|port| port >= 1024)
+}
+
 struct Attempt {
     pending: PendingAuthorization,
-    listener: LoopbackListener,
     key: DpopKeyPair,
     revocation_endpoint: Option<String>,
     handle: Option<String>,
 }
 
 enum StartError {
+    BadRedirectUri,
     AccountNotFound(String),
     Loopback(String),
     Upstream(String),
@@ -306,6 +353,7 @@ enum StartError {
 impl From<StartError> for Failure {
     fn from(err: StartError) -> Self {
         match err {
+            StartError::BadRedirectUri => Self::Detail("invalid redirect URI".into()),
             StartError::AccountNotFound(detail)
             | StartError::Loopback(detail)
             | StartError::Upstream(detail) => Self::Detail(detail),
@@ -313,7 +361,18 @@ impl From<StartError> for Failure {
     }
 }
 
-fn start(net: &Net, who: Option<&str>, scope: &str) -> Result<Attempt, StartError> {
+fn start_attempt(
+    net: &Net,
+    who: Option<&str>,
+    scope: &str,
+    hosted_client_id: Option<&str>,
+    broker_redirect_uri: Option<&str>,
+) -> Result<(Attempt, Option<LoopbackListener>), StartError> {
+    if let Some(uri) = broker_redirect_uri
+        && !is_allowed_hosted_redirect_uri(uri)
+    {
+        return Err(StartError::BadRedirectUri);
+    }
     let http = net.http.as_ref();
     let (server, identity) = match who {
         None => (
@@ -343,15 +402,24 @@ fn start(net: &Net, who: Option<&str>, scope: &str) -> Result<Attempt, StartErro
             )
         }
     };
-    let listener = LoopbackListener::bind(&LoopbackBindSpec::ephemeral(
-        LoopbackHost::Ipv4Loopback,
-        CALLBACK_PATH,
-    ))
-    .map_err(|e| StartError::Loopback(e.to_string()))?;
-    let redirect_uri = listener.redirect_uri().to_owned();
+    let (listener, redirect_uri) = match broker_redirect_uri {
+        Some(uri) => (None, uri.to_owned()),
+        None => {
+            let bound = LoopbackListener::bind(&LoopbackBindSpec::ephemeral(
+                LoopbackHost::Ipv4Loopback,
+                CALLBACK_PATH,
+            ))
+            .map_err(|e| StartError::Loopback(e.to_string()))?;
+            let uri = bound.redirect_uri().to_owned();
+            (Some(bound), uri)
+        }
+    };
     let key = DpopKeyPair::generate().map_err(|e| StartError::Loopback(e.to_string()))?;
     let authorize = |scope: &str| {
-        let client_id = loopback_client_id(&redirect_uri, scope);
+        let client_id = match hosted_client_id {
+            Some(id) => id.to_owned(),
+            None => loopback_client_id(&redirect_uri, scope),
+        };
         begin_authorization(
             http,
             &AuthorizationStart {
@@ -377,82 +445,44 @@ fn start(net: &Net, who: Option<&str>, scope: &str) -> Result<Attempt, StartErro
         }
         result => result.map_err(|e| StartError::Upstream(e.to_string()))?,
     };
-    Ok(Attempt {
-        pending,
+    Ok((
+        Attempt {
+            pending,
+            key,
+            handle: identity.and_then(|i| i.handle),
+            revocation_endpoint: server.metadata.revocation_endpoint,
+        },
         listener,
-        key,
-        handle: identity.and_then(|i| i.handle),
-        revocation_endpoint: server.metadata.revocation_endpoint,
-    })
+    ))
 }
 
-fn finish(
+fn exchange_and_save(
     net: &Net,
     journal: &Path,
     service: &ServiceId,
     attempt: Attempt,
-    cancel: &AtomicBool,
+    code: &str,
+    issuer: Option<&str>,
+    abort_if_cancelled: Option<&AtomicBool>,
 ) -> Result<String, Failure> {
     let Attempt {
         pending,
-        listener,
         key,
         revocation_endpoint,
         handle,
     } = attempt;
-    let http = net.http.as_ref();
-    let policy = CallbackPolicy::new(&pending.state, &pending.redirect_uri)
-        .with_expected_issuer(&pending.issuer, true);
-    let mut delivery = match receive_loopback_callback(&listener, &policy, SIGN_IN_WAIT, cancel) {
-        Ok(delivery) => delivery,
-        Err(CallbackError::Timeout) => {
-            return Err(Failure::Message(
-                "journal.cli.social.signin.expired".to_owned(),
-            ));
-        }
-        Err(err) => return Err(err.into()),
-    };
-    let callback = match delivery.outcome {
-        CallbackOutcome::Accepted(callback) => callback,
-        CallbackOutcome::ProviderError { error, .. } => {
-            respond_to_callback_stream(Some(&mut delivery.stream), false);
-            return Err(if error == "access_denied" {
-                Failure::Message("journal.cli.social.signin.declined".to_owned())
-            } else {
-                Failure::Detail(error)
-            });
-        }
-        CallbackOutcome::InvalidForAttempt(err) => {
-            respond_to_callback_stream(Some(&mut delivery.stream), false);
-            return Err(err.into());
-        }
-        CallbackOutcome::Ignored(_) => {
-            respond_to_callback_stream(Some(&mut delivery.stream), false);
-            return Err(Failure::Message(
-                "journal.cli.social.signin.expired".to_owned(),
-            ));
-        }
-    };
-    let session = match complete_authorization(
-        http,
+    let session = complete_authorization(
+        net.http.as_ref(),
         &pending,
-        &callback.code,
-        callback.issuer.as_deref(),
+        code,
+        issuer,
         &key,
         now_unix_secs(),
         &net.plc,
-    ) {
-        Ok(session) => session,
-        Err(err) => {
-            respond_to_callback_stream(Some(&mut delivery.stream), false);
-            return Err(err.into());
-        }
-    };
-
+    )?;
     let handle = handle.or_else(|| verified_handle(net, &session.did));
     let _lock = acquire_credential_lock(journal, service, Duration::from_secs(5))?;
-    if cancel.load(Ordering::Acquire) {
-        respond_to_callback_stream(Some(&mut delivery.stream), false);
+    if abort_if_cancelled.is_some_and(|flag| flag.load(Ordering::Acquire)) {
         return Err(Failure::SignedOut);
     }
     let epoch = match load_credential_file(journal, service) {
@@ -489,12 +519,68 @@ fn finish(
             .map(|secs| now_unix_secs().saturating_add(secs)),
         scopes: session.tokens.scopes.clone(),
     });
-    if let Err(err) = save_credential_file(journal, service, &doc) {
-        respond_to_callback_stream(Some(&mut delivery.stream), false);
-        return Err(err.into());
-    }
-    respond_to_callback_stream(Some(&mut delivery.stream), true);
+    save_credential_file(journal, service, &doc)?;
     Ok(account_label(doc.account_label.as_deref(), &session.did))
+}
+
+fn finish_loopback(
+    net: &Net,
+    journal: &Path,
+    service: &ServiceId,
+    attempt: Attempt,
+    listener: LoopbackListener,
+    cancel: &AtomicBool,
+) -> Result<String, Failure> {
+    let policy = CallbackPolicy::new(&attempt.pending.state, &attempt.pending.redirect_uri)
+        .with_expected_issuer(&attempt.pending.issuer, true);
+    let mut delivery = match receive_loopback_callback(&listener, &policy, SIGN_IN_WAIT, cancel) {
+        Ok(delivery) => delivery,
+        Err(CallbackError::Timeout) => {
+            return Err(Failure::Message(
+                "journal.cli.social.signin.expired".to_owned(),
+            ));
+        }
+        Err(err) => return Err(err.into()),
+    };
+    let callback = match delivery.outcome {
+        CallbackOutcome::Accepted(callback) => callback,
+        CallbackOutcome::ProviderError { error, .. } => {
+            respond_to_callback_stream(Some(&mut delivery.stream), false);
+            return Err(if error == "access_denied" {
+                Failure::Message("journal.cli.social.signin.declined".to_owned())
+            } else {
+                Failure::Detail(error)
+            });
+        }
+        CallbackOutcome::InvalidForAttempt(err) => {
+            respond_to_callback_stream(Some(&mut delivery.stream), false);
+            return Err(err.into());
+        }
+        CallbackOutcome::Ignored(_) => {
+            respond_to_callback_stream(Some(&mut delivery.stream), false);
+            return Err(Failure::Message(
+                "journal.cli.social.signin.expired".to_owned(),
+            ));
+        }
+    };
+    match exchange_and_save(
+        net,
+        journal,
+        service,
+        attempt,
+        &callback.code,
+        callback.issuer.as_deref(),
+        Some(cancel),
+    ) {
+        Ok(account) => {
+            respond_to_callback_stream(Some(&mut delivery.stream), true);
+            Ok(account)
+        }
+        Err(err) => {
+            respond_to_callback_stream(Some(&mut delivery.stream), false);
+            Err(err)
+        }
+    }
 }
 
 fn stored_pds(doc: &OAuthCredentialDoc) -> Option<&str> {
@@ -511,12 +597,44 @@ fn expired(doc: &OAuthCredentialDoc) -> bool {
         .is_some_and(|end| end <= now_unix_secs())
 }
 
+/// Start payload returned to the dashboard so `window.solstoneOAuthBroker`
+/// can coordinate native loopback, mobile `app.solstone:/callback`, or manual
+/// callback-URL paste alongside direct loopback delivery.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct DashboardSignInStart {
+    pub attempt_id: String,
+    pub authorize_url: String,
+    pub expected_state: String,
+    pub redirect_uri: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AttemptOutcome {
+    Pending,
+    SignedIn,
+    Failed(&'static str),
+    Expired,
+}
+
+struct PendingExchange {
+    net: Net,
+    attempt: Attempt,
+}
+
+struct DashboardAttempt {
+    attempt_id: String,
+    policy: CallbackPolicy,
+    gate: AttemptGate,
+    outcome: Mutex<AttemptOutcome>,
+    exchange: Mutex<Option<PendingExchange>>,
+}
+
 /// Owns the current dashboard callback attempt. The command-line grant uses
 /// a different scope and credential file, and can be renewed independently.
 #[derive(Clone)]
 pub struct DashboardAccount {
     journal: PathBuf,
-    pending: Arc<Mutex<Option<Arc<AtomicBool>>>>,
+    pending: Arc<Mutex<Option<Arc<DashboardAttempt>>>>,
 }
 
 fn dashboard_service() -> ServiceId {
@@ -533,7 +651,11 @@ pub(crate) fn photo_grant(journal: &Path, did: &str) -> bool {
             t.scopes.iter().any(|scope| {
                 matches!(
                     scope.as_str(),
-                    "blob:image/*" | "blob:image/jpeg" | "blob:*/*"
+                    "blob:image/*"
+                        | "blob:image/jpeg"
+                        | "blob:*/*"
+                        | "blob?accept=image/*"
+                        | "blob?accept=*/*"
                 )
             })
         })
@@ -567,48 +689,272 @@ impl DashboardAccount {
         }
     }
 
-    pub fn begin(&self, handle: Option<&str>) -> Result<String, crate::links::Error> {
-        let handle = handle.map(str::trim).filter(|s| !s.is_empty());
+    pub fn begin(
+        &self,
+        handle: Option<&str>,
+        broker_redirect_uri: Option<&str>,
+    ) -> Result<DashboardSignInStart, crate::links::Error> {
         let net = Net::from_env().map_err(|_| {
             crate::links::Error(500, "journal.window.facets.experiences.error.start.sign")
         })?;
-        let attempt =
-            start(&net, handle, &crate::experience_sign_in_scope()).map_err(|err| match err {
-                StartError::AccountNotFound(_) => {
-                    crate::links::Error(404, "journal.window.facets.experiences.error.find.account")
-                }
-                StartError::Loopback(_) => crate::links::Error(
-                    500,
-                    "journal.window.facets.experiences.error.open.sign.callback",
-                ),
-                StartError::Upstream(_) => crate::links::Error(
-                    502,
-                    "journal.window.facets.experiences.error.start.sign.account.host",
-                ),
-            })?;
-        let url = attempt.pending.authorize_url.clone();
-        let cancel = Arc::new(AtomicBool::new(false));
+        self.begin_with_net(net, handle, broker_redirect_uri)
+    }
+
+    fn begin_with_net(
+        &self,
+        net: Net,
+        handle: Option<&str>,
+        broker_redirect_uri: Option<&str>,
+    ) -> Result<DashboardSignInStart, crate::links::Error> {
+        let handle = handle.map(str::trim).filter(|s| !s.is_empty());
+        let broker_redirect_uri = broker_redirect_uri.map(str::trim).filter(|s| !s.is_empty());
+        let (hosted_client_id, scope) = if net.rig_mode {
+            (None, crate::experience_loopback_scope())
+        } else {
+            (
+                Some(crate::HOSTED_CLIENT_ID),
+                crate::experience_sign_in_scope(),
+            )
+        };
+        let (attempt, listener) =
+            start_attempt(&net, handle, &scope, hosted_client_id, broker_redirect_uri).map_err(
+                |err| match err {
+                    StartError::BadRedirectUri => crate::links::Error(
+                        400,
+                        "journal.window.facets.experiences.error.finish.request",
+                    ),
+                    StartError::AccountNotFound(_) => crate::links::Error(
+                        404,
+                        "journal.window.facets.experiences.error.find.account",
+                    ),
+                    StartError::Loopback(_) => crate::links::Error(
+                        500,
+                        "journal.window.facets.experiences.error.open.sign.callback",
+                    ),
+                    StartError::Upstream(_) => crate::links::Error(
+                        502,
+                        "journal.window.facets.experiences.error.start.sign.account.host",
+                    ),
+                },
+            )?;
+
+        let attempt_id = random_token(24).map_err(|_| {
+            crate::links::Error(500, "journal.window.facets.experiences.error.start.sign")
+        })?;
+        let start_payload = DashboardSignInStart {
+            attempt_id: attempt_id.clone(),
+            authorize_url: attempt.pending.authorize_url.clone(),
+            expected_state: attempt.pending.state.clone(),
+            redirect_uri: attempt.pending.redirect_uri.clone(),
+        };
+        let policy = CallbackPolicy::new(&attempt.pending.state, &attempt.pending.redirect_uri)
+            .with_expected_issuer(&attempt.pending.issuer, true);
+        let gate = AttemptGate::new(now_unix_secs(), SIGN_IN_WAIT.as_secs());
+        let state = Arc::new(DashboardAttempt {
+            attempt_id,
+            policy,
+            gate,
+            outcome: Mutex::new(AttemptOutcome::Pending),
+            exchange: Mutex::new(Some(PendingExchange { net, attempt })),
+        });
+
         {
             let mut pending = self.pending.lock().map_err(|_| {
                 crate::links::Error(500, "journal.window.facets.experiences.error.start.sign")
             })?;
-            if let Some(previous) = pending.replace(Arc::clone(&cancel)) {
-                previous.store(true, Ordering::Release);
+            if let Some(previous) = pending.replace(Arc::clone(&state)) {
+                previous.gate.cancel();
             }
         }
-        let journal = self.journal.clone();
-        std::thread::Builder::new()
-            .name("account-sign-in".into())
-            .spawn(move || {
-                let _ = finish(&net, &journal, &dashboard_service(), attempt, &cancel);
-            })
-            .map_err(|_| {
-                crate::links::Error(
-                    500,
-                    "journal.window.facets.experiences.error.open.sign.callback",
-                )
+
+        if let Some(listener) = listener {
+            let journal = self.journal.clone();
+            let thread_state = Arc::clone(&state);
+            std::thread::Builder::new()
+                .name("account-sign-in".into())
+                .spawn(move || {
+                    run_dashboard_loopback(&journal, &thread_state, listener);
+                })
+                .map_err(|_| {
+                    state.gate.cancel();
+                    crate::links::Error(
+                        500,
+                        "journal.window.facets.experiences.error.open.sign.callback",
+                    )
+                })?;
+        }
+
+        Ok(start_payload)
+    }
+
+    pub fn signin_status(
+        &self,
+        attempt_id: &str,
+    ) -> Result<serde_json::Value, crate::links::Error> {
+        let current = {
+            let pending = self.pending.lock().map_err(|_| {
+                crate::links::Error(500, "journal.window.facets.experiences.error.read.sign")
             })?;
-        Ok(url)
+            pending
+                .as_ref()
+                .filter(|a| a.attempt_id == attempt_id)
+                .cloned()
+        };
+        let Some(attempt) = current else {
+            return Ok(serde_json::json!({ "state": "expired" }));
+        };
+        let outcome = *attempt
+            .outcome
+            .lock()
+            .unwrap_or_else(|err| err.into_inner());
+        match outcome {
+            AttemptOutcome::Pending => {
+                if attempt.gate.is_expired(now_unix_secs()) {
+                    Ok(serde_json::json!({ "state": "expired" }))
+                } else {
+                    Ok(serde_json::json!({ "state": "pending" }))
+                }
+            }
+            AttemptOutcome::SignedIn => Ok(serde_json::json!({
+                "state": "signed_in",
+                "status": self.status()?,
+            })),
+            AttemptOutcome::Failed(key) => Ok(serde_json::json!({
+                "state": "failed",
+                "error_key": key,
+            })),
+            AttemptOutcome::Expired => Ok(serde_json::json!({ "state": "expired" })),
+        }
+    }
+
+    pub fn finish_callback(
+        &self,
+        attempt_id: &str,
+        callback_url: &str,
+    ) -> Result<serde_json::Value, crate::links::Error> {
+        let attempt = {
+            let pending = self.pending.lock().map_err(|_| {
+                crate::links::Error(500, "journal.window.facets.experiences.error.start.sign")
+            })?;
+            pending
+                .as_ref()
+                .filter(|a| a.attempt_id == attempt_id)
+                .cloned()
+        };
+        let Some(attempt) = attempt else {
+            return Err(crate::links::Error(
+                410,
+                "journal.window.facets.experiences.error.open.sign.callback",
+            ));
+        };
+        let validated = match parse_callback_url(callback_url.trim(), &attempt.policy) {
+            CallbackOutcome::Accepted(cb) => cb,
+            CallbackOutcome::Ignored(_) => {
+                return Err(crate::links::Error(
+                    400,
+                    "journal.window.facets.experiences.error.finish.request",
+                ));
+            }
+            CallbackOutcome::ProviderError { .. } | CallbackOutcome::InvalidForAttempt(_) => {
+                let _ = attempt
+                    .gate
+                    .try_claim(ClaimSource::BrokerOrPaste, now_unix_secs());
+                *attempt.outcome.lock().unwrap_or_else(|e| e.into_inner()) =
+                    AttemptOutcome::Failed("journal.window.facets.experiences.error.start.sign");
+                return Err(crate::links::Error(
+                    400,
+                    "journal.window.facets.experiences.error.start.sign",
+                ));
+            }
+        };
+        match attempt
+            .gate
+            .try_claim(ClaimSource::BrokerOrPaste, now_unix_secs())
+        {
+            ClaimResult::Claimed => {}
+            ClaimResult::AlreadyClaimed { .. } => {
+                if *attempt.outcome.lock().unwrap_or_else(|e| e.into_inner())
+                    == AttemptOutcome::SignedIn
+                {
+                    return Ok(serde_json::json!({
+                        "ok": true,
+                        "status": self.status()?,
+                    }));
+                }
+                return Err(crate::links::Error(
+                    409,
+                    "journal.window.facets.experiences.error.open.sign.callback",
+                ));
+            }
+            ClaimResult::Cancelled | ClaimResult::Expired => {
+                *attempt.outcome.lock().unwrap_or_else(|e| e.into_inner()) =
+                    AttemptOutcome::Expired;
+                return Err(crate::links::Error(
+                    410,
+                    "journal.window.facets.experiences.error.open.sign.callback",
+                ));
+            }
+        }
+        let Some(PendingExchange {
+            net,
+            attempt: inner,
+        }) = attempt
+            .exchange
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
+        else {
+            return Err(crate::links::Error(
+                410,
+                "journal.window.facets.experiences.error.open.sign.callback",
+            ));
+        };
+        match exchange_and_save(
+            &net,
+            &self.journal,
+            &dashboard_service(),
+            inner,
+            &validated.code,
+            validated.issuer.as_deref(),
+            None,
+        ) {
+            Ok(_) => {
+                *attempt.outcome.lock().unwrap_or_else(|e| e.into_inner()) =
+                    AttemptOutcome::SignedIn;
+                Ok(serde_json::json!({
+                    "ok": true,
+                    "status": self.status()?,
+                }))
+            }
+            Err(_) => {
+                *attempt.outcome.lock().unwrap_or_else(|e| e.into_inner()) = AttemptOutcome::Failed(
+                    "journal.window.facets.experiences.error.start.sign.account.host",
+                );
+                Err(crate::links::Error(
+                    502,
+                    "journal.window.facets.experiences.error.start.sign.account.host",
+                ))
+            }
+        }
+    }
+
+    pub fn cancel_signin(&self, attempt_id: Option<&str>) -> Result<(), crate::links::Error> {
+        let mut pending = self.pending.lock().map_err(|_| {
+            crate::links::Error(
+                500,
+                "journal.window.facets.experiences.error.finish.request",
+            )
+        })?;
+        let matches = match (pending.as_ref(), attempt_id) {
+            (Some(active), Some(id)) => active.attempt_id == id,
+            (Some(_), None) => true,
+            (None, _) => false,
+        };
+        if matches && let Some(active) = pending.take() {
+            active.gate.cancel();
+            *active.outcome.lock().unwrap_or_else(|e| e.into_inner()) = AttemptOutcome::Expired;
+        }
+        Ok(())
     }
 
     pub fn sign_out(&self) -> Result<(), crate::links::Error> {
@@ -619,8 +965,8 @@ impl DashboardAccount {
                     "journal.window.facets.experiences.error.finish.signing.out",
                 )
             })?;
-            if let Some(cancel) = pending.take() {
-                cancel.store(true, Ordering::Release);
+            if let Some(active) = pending.take() {
+                active.gate.cancel();
             }
         }
         let net = Net::from_env().map_err(|_| {
@@ -635,6 +981,67 @@ impl DashboardAccount {
             crate::links::Error(500, "journal.window.facets.experiences.error.forget.sign")
         })?;
         Ok(())
+    }
+}
+
+fn run_dashboard_loopback(journal: &Path, state: &DashboardAttempt, listener: LoopbackListener) {
+    let cancel = state.gate.cancel_flag();
+    let mut delivery =
+        match receive_loopback_callback(&listener, &state.policy, SIGN_IN_WAIT, &cancel) {
+            Ok(delivery) => delivery,
+            Err(CallbackError::Timeout) => {
+                let mut outcome = state.outcome.lock().unwrap_or_else(|e| e.into_inner());
+                if *outcome == AttemptOutcome::Pending {
+                    *outcome = AttemptOutcome::Expired;
+                }
+                return;
+            }
+            Err(_) => return,
+        };
+    let callback = match delivery.outcome {
+        CallbackOutcome::Accepted(cb) => cb,
+        CallbackOutcome::ProviderError { .. }
+        | CallbackOutcome::InvalidForAttempt(_)
+        | CallbackOutcome::Ignored(_) => {
+            respond_to_callback_stream(Some(&mut delivery.stream), false);
+            let _ = state.gate.try_claim(ClaimSource::Loopback, now_unix_secs());
+            *state.outcome.lock().unwrap_or_else(|e| e.into_inner()) =
+                AttemptOutcome::Failed("journal.window.facets.experiences.error.start.sign");
+            return;
+        }
+    };
+    if state.gate.try_claim(ClaimSource::Loopback, now_unix_secs()) != ClaimResult::Claimed {
+        respond_to_callback_stream(Some(&mut delivery.stream), false);
+        return;
+    }
+    let Some(PendingExchange { net, attempt }) = state
+        .exchange
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .take()
+    else {
+        respond_to_callback_stream(Some(&mut delivery.stream), false);
+        return;
+    };
+    match exchange_and_save(
+        &net,
+        journal,
+        &dashboard_service(),
+        attempt,
+        &callback.code,
+        callback.issuer.as_deref(),
+        None,
+    ) {
+        Ok(_) => {
+            *state.outcome.lock().unwrap_or_else(|e| e.into_inner()) = AttemptOutcome::SignedIn;
+            respond_to_callback_stream(Some(&mut delivery.stream), true);
+        }
+        Err(_) => {
+            *state.outcome.lock().unwrap_or_else(|e| e.into_inner()) = AttemptOutcome::Failed(
+                "journal.window.facets.experiences.error.start.sign.account.host",
+            );
+            respond_to_callback_stream(Some(&mut delivery.stream), false);
+        }
     }
 }
 
@@ -1058,6 +1465,166 @@ mod tests {
         assert_eq!(
             with_list(&["--with", "bob.test", "--with", "carol.test"]).ok(),
             Some(vec!["bob.test".to_owned(), "carol.test".to_owned()])
+        );
+    }
+
+    #[test]
+    fn hosted_redirect_uri_allowlist_matches_client_metadata() {
+        for good in [
+            "app.solstone:/callback",
+            "http://127.0.0.1:49152/callback",
+            "http://[::1]:49152/callback",
+            "http://127.0.0.1:1024/callback",
+            "http://[::1]:65535/callback",
+        ] {
+            assert!(is_allowed_hosted_redirect_uri(good), "should allow {good}");
+        }
+        for bad in [
+            "https://evil.example/callback",
+            "http://127.0.0.1:80/callback",
+            "http://127.0.0.1:0/callback",
+            "http://127.0.0.1:049152/callback",
+            "http://127.0.0.1:49152/other",
+            "http://localhost:49152/callback",
+            "app.solstone://callback",
+            "app.solstone:/callback?code=1",
+            "app.solstone:/callback#frag",
+            "solstone://oauth/callback",
+        ] {
+            assert!(!is_allowed_hosted_redirect_uri(bad), "should reject {bad}");
+        }
+    }
+
+    #[test]
+    fn hosted_broker_signin_uses_client_metadata_and_single_use_gate() {
+        use crate::space::tests::Routes;
+        let dir = tempfile::tempdir().unwrap();
+        let http = Arc::new(Routes::new(vec![
+            (
+                "https://auth.test/.well-known/oauth-authorization-server",
+                200,
+                serde_json::json!({
+                    "issuer": "https://auth.test",
+                    "authorization_endpoint": "https://auth.test/oauth/authorize",
+                    "token_endpoint": "https://auth.test/oauth/token",
+                    "pushed_authorization_request_endpoint": "https://auth.test/oauth/par",
+                    "response_types_supported": ["code"],
+                    "grant_types_supported": ["authorization_code", "refresh_token"],
+                    "code_challenge_methods_supported": ["S256"],
+                    "dpop_signing_alg_values_supported": ["ES256"],
+                    "scopes_supported": ["atproto", "include:app.solstone.authSocial", "blob:image/*"],
+                    "authorization_response_iss_parameter_supported": true,
+                    "require_pushed_authorization_requests": true,
+                    "client_id_metadata_document_supported": true
+                }),
+            ),
+            (
+                "https://auth.test/oauth/par",
+                201,
+                serde_json::json!({
+                    "request_uri": "urn:ietf:params:oauth:request_uri:req-hosted-1",
+                    "expires_in": 60
+                }),
+            ),
+            (
+                "https://auth.test/oauth/token",
+                200,
+                serde_json::json!({
+                    "access_token": "tok-hosted-1",
+                    "refresh_token": "ref-hosted-1",
+                    "token_type": "DPoP",
+                    "sub": "did:plc:alice1234567890123456",
+                    "scope": "atproto include:app.solstone.authSocial blob:image/*",
+                    "expires_in": 3600
+                }),
+            ),
+            (
+                "https://plc.test/did:plc:alice1234567890123456",
+                200,
+                serde_json::json!({
+                    "id": "did:plc:alice1234567890123456",
+                    "alsoKnownAs": ["at://alice.test"],
+                    "service": [{
+                        "id": "#atproto_pds",
+                        "type": "AtprotoPersonalDataServer",
+                        "serviceEndpoint": "https://pds.test"
+                    }]
+                }),
+            ),
+            (
+                "https://pds.test/.well-known/oauth-protected-resource",
+                200,
+                serde_json::json!({
+                    "resource": "https://pds.test",
+                    "authorization_servers": ["https://auth.test"]
+                }),
+            ),
+            (
+                "https://alice.test/.well-known/atproto-did",
+                200,
+                serde_json::json!("did:plc:alice1234567890123456"),
+            ),
+        ]));
+        let mut net = Net::for_test(http.clone());
+        net.rig_mode = false;
+        let account = DashboardAccount::new(dir.path().to_path_buf());
+        let started = account
+            .begin_with_net(net, None, Some("app.solstone:/callback"))
+            .expect("hosted broker begin");
+        assert_eq!(started.redirect_uri, "app.solstone:/callback");
+        assert!(
+            started
+                .authorize_url
+                .contains("client_id=https%3A%2F%2Fsolstone.app%2Foauth-client-metadata.json")
+        );
+
+        // Verify PAR sent hosted client_id and published permission set.
+        {
+            let requests = http.requests.lock().unwrap();
+            let par = requests
+                .iter()
+                .find(|r| r.url.ends_with("/oauth/par"))
+                .expect("PAR sent");
+            let body = std::str::from_utf8(par.body.as_ref().unwrap()).unwrap();
+            assert!(
+                body.contains("client_id=https%3A%2F%2Fsolstone.app%2Foauth-client-metadata.json")
+            );
+            assert!(body.contains("redirect_uri=app.solstone%3A%2Fcallback"));
+            assert!(body.contains("include%3Aapp.solstone.authSocial"));
+        }
+
+        // Wrong state is ignored without consuming the pending attempt.
+        let bad_state = "app.solstone:/callback?code=c1&state=wrong&iss=https%3A%2F%2Fauth.test";
+        assert_eq!(
+            account
+                .finish_callback(&started.attempt_id, bad_state)
+                .unwrap_err()
+                .0,
+            400
+        );
+        assert_eq!(
+            account.signin_status(&started.attempt_id).unwrap()["state"],
+            "pending"
+        );
+
+        // Matching callback succeeds and persists hosted client_id + photo_grant.
+        let good_cb = format!(
+            "app.solstone:/callback?code=c1&state={}&iss=https%3A%2F%2Fauth.test",
+            started.expected_state
+        );
+        let done = account
+            .finish_callback(&started.attempt_id, &good_cb)
+            .expect("finish callback");
+        assert_eq!(done["ok"], true);
+        assert_eq!(done["status"]["signed_in"], true);
+        assert!(photo_grant(dir.path(), "did:plc:alice1234567890123456"));
+        let LoadResult::Present(doc) = load_credential_file(dir.path(), &dashboard_service())
+        else {
+            panic!("saved credential");
+        };
+        assert_eq!(
+            doc.registration.as_ref().map(|r| r.client_id.as_str()),
+            Some(crate::HOSTED_CLIENT_ID)
         );
     }
 }

@@ -24,9 +24,24 @@ const API: &str = "/app/experiences/api/social";
 use axum::extract::State;
 use solstone_core_social_memory::cli::DashboardAccount;
 
-#[derive(serde::Deserialize)]
+#[derive(serde::Deserialize, Default)]
 struct SignIn {
+    #[serde(default)]
     handle: Option<String>,
+    #[serde(default)]
+    broker_redirect_uri: Option<String>,
+}
+
+#[derive(serde::Deserialize)]
+struct SignInFinish {
+    attempt_id: String,
+    callback_url: String,
+}
+
+#[derive(serde::Deserialize, Default)]
+struct SignInCancel {
+    #[serde(default)]
+    attempt_id: Option<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -90,8 +105,51 @@ async fn status(State(account): State<DashboardAccount>) -> Response {
 async fn signin(State(account): State<DashboardAccount>, Json(body): Json<SignIn>) -> Response {
     run(move || {
         account
-            .begin(body.handle.as_deref())
-            .map(|url| json!({"authorize_url": url}))
+            .begin(body.handle.as_deref(), body.broker_redirect_uri.as_deref())
+            .map(|started| serde_json::to_value(started).unwrap_or_else(|_| json!({})))
+    })
+    .await
+}
+
+async fn signin_status(
+    State(account): State<DashboardAccount>,
+    Path(attempt_id): Path<String>,
+    request_locale: Option<axum::Extension<solstone_core_convey_http::coalesce::ResponseLocale>>,
+) -> Response {
+    use solstone_core_convey_http::window_catalog::{ENGLISH, text};
+    let locale = request_locale.map_or(ENGLISH, |l| l.0.0);
+    run(move || {
+        let mut value = account.signin_status(&attempt_id)?;
+        if let Some(key) = value
+            .get("error_key")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+            && let Some(obj) = value.as_object_mut()
+        {
+            obj.remove("error_key");
+            obj.insert("error".into(), json!(text(locale, &key)));
+        }
+        Ok(value)
+    })
+    .await
+}
+
+async fn signin_finish(
+    State(account): State<DashboardAccount>,
+    Json(body): Json<SignInFinish>,
+) -> Response {
+    run(move || account.finish_callback(&body.attempt_id, &body.callback_url)).await
+}
+
+async fn signin_cancel(
+    State(account): State<DashboardAccount>,
+    body: Option<Json<SignInCancel>>,
+) -> Response {
+    let attempt_id = body.and_then(|Json(b)| b.attempt_id);
+    run(move || {
+        account
+            .cancel_signin(attempt_id.as_deref())
+            .map(|()| json!({"ok": true}))
     })
     .await
 }
@@ -108,6 +166,9 @@ pub(crate) fn routes(journal: std::path::PathBuf) -> Router {
     let accounts = Router::new()
         .route("/status", get(status))
         .route("/signin", axum::routing::post(signin))
+        .route("/signin/status/{attempt_id}", get(signin_status))
+        .route("/signin/finish", axum::routing::post(signin_finish))
+        .route("/signin/cancel", axum::routing::post(signin_cancel))
         .route("/signout", axum::routing::post(signout))
         .with_state(DashboardAccount::new(journal.clone()));
     let sharing = Router::new()
@@ -658,5 +719,57 @@ mod tests {
         let page_record = solstone_core_convey_shell::assets::record("/app/experiences/workspace")
             .expect("the dashboard records the page");
         assert_eq!(page_record.byte_len, page.len());
+    }
+
+    #[tokio::test]
+    async fn signin_broker_routes_validate_inputs_and_enforce_owner_actor() {
+        let (_dir, router) = app();
+
+        let (status, _, body) = call(
+            &router,
+            "GET",
+            "/app/experiences/api/social/signin/status/unknown",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let value: serde_json::Value = serde_json::from_slice(&body).expect("status JSON");
+        assert_eq!(value["state"], "expired");
+
+        let bad_redirect = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/app/experiences/api/social/signin")
+                    .header("x-solstone-actor", "owner")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        r#"{"broker_redirect_uri":"https://evil.example/callback"}"#,
+                    ))
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        assert_eq!(bad_redirect.status(), StatusCode::BAD_REQUEST);
+
+        let unauth_cancel = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/app/experiences/api/social/signin/cancel")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from("{}"))
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        assert_eq!(unauth_cancel.status(), StatusCode::FORBIDDEN);
+
+        let (status, _, body) =
+            call(&router, "POST", "/app/experiences/api/social/signin/cancel").await;
+        assert_eq!(status, StatusCode::OK);
+        let value: serde_json::Value = serde_json::from_slice(&body).expect("cancel JSON");
+        assert_eq!(value["ok"], true);
     }
 }
