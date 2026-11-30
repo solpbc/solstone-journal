@@ -1,0 +1,16 @@
+{
+  "description": "Title for the replace-voice path on the Speakers overview saved voice card.",
+  "context": "Journal window. Title for the replace-voice path on the Speakers overview saved voice card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c31c80c8eb8a8667e1201358298be923597265fd7eb1c4b798481bb6f87eb5a3",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

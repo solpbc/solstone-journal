@@ -63068,6 +63068,20 @@
       ]
     },
     {
+      "id": "journal.window.entities.copy.voice.owner.notice",
+      "source": "e2e2d8e4a445b27056af2bdc459098f9e7b5df87818d447428c9088d64d609c4",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.entities.copy.voice.owner.open.speakers",
+      "source": "fafcd60daa0a97b5c121673d001182908353c04617d4f75d2b2f653bb734c24b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.entities.copy.voice.remove",
       "source": "d257dacfdc4ab27815b38826a31678bbb77e1a516b0c365afa7277a9515652a1",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -63098,6 +63112,34 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.entities.copy.voice.remove.cancel",
+      "source": "d0e395c6c00a3b4370cefa06f35056876bec566fd1be7011184acf344c159fb5",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.entities.copy.voice.remove.confirm",
+      "source": "4e1ee3e5152380b53a515f9ef2774d3db48a60fa49ee8891e33b7428cd036a43",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.entities.copy.voice.remove.last.confirm",
+      "source": "eeeaa410b2835376c46f7bac5b673ebb06e873b6d27394a0ebecc8b3bd5d287a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.entities.copy.voice.remove.title",
+      "source": "54d771dbe5db1bf20865d02c10f6dff7afe9195027570f17b28c356ff660e654",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.entities.copy.voice.retry",
@@ -78628,6 +78670,48 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.entities.voice.remove.body",
+      "source": "cd677349d7136001a74fbe93d11beff9b67b95aaa7d57e03499e3f58b494163a",
+      "contract": "85053d723b7e1f28ae28297c665d0d09f73ecf55449bd50a1109e25a8c40f725",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.entities.voice.remove.body.unnamed",
+      "source": "edf68659647ceebce96432b47114342ce2a409a8310a11a1182380e1de577570",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.entities.voice.remove.last.body",
+      "source": "0edfd59ece07b6b66e626988d986f97f705c98849d2037de20ca09e7dc7c19cb",
+      "contract": "85053d723b7e1f28ae28297c665d0d09f73ecf55449bd50a1109e25a8c40f725",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.entities.voice.remove.last.body.unnamed",
+      "source": "c6fd9b281e7e4c6b8166328e8b33d7e8ca3cba73150edf6659811a5eb376a126",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.entities.voice.remove.last.title",
+      "source": "9513a100b19b785935167fc88f15edd192c33f72ce01bbd05d02bcc89ad5238e",
+      "contract": "85053d723b7e1f28ae28297c665d0d09f73ecf55449bd50a1109e25a8c40f725",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.entities.voice.remove.last.title.unnamed",
+      "source": "8d449edd784914e7e9f80119af3be4fcc2fa248a528278bb027f8d3c67e96366",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.entities.voice.sample.sentence",
@@ -237612,7 +237696,7 @@
     },
     {
       "id": "journal.window.speakers.copy.correct.propagate.apply",
-      "source": "619337719a265592d354709df7441610fa2c78a71b5220e9bae2e9cb93d4025b",
+      "source": "c311db6775828d0b9a4efde0ef08c3485e67f24b593ad6cb4f42274ceb7bd3f8",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -237643,8 +237727,15 @@
       ]
     },
     {
+      "id": "journal.window.speakers.copy.correct.propagate.dismiss",
+      "source": "e73ae5b657f934bc646e428db8a8f013e0ff74de492b13db0eb3fa1d1468f521",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.speakers.copy.correct.propagate.none",
-      "source": "3eb30b94bd28c35667d75e26e58ff78e0d528dec65357289077c1474378ca220",
+      "source": "913a9abd44399a241a8cd769d00ef3350a14018980fabd92c96f39ddba97434c",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -237708,7 +237799,7 @@
     },
     {
       "id": "journal.window.speakers.copy.correct.scope",
-      "source": "21e98db9ec45b4a3ea0a88c9fcd712ca552630cf9ddaaaeab4167914af4e6144",
+      "source": "b358791de5daffb99407ce1e3a7664ba01ad5364b968ea51f89dba5b6ec09e6b",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -239819,6 +239910,13 @@
       ]
     },
     {
+      "id": "journal.window.speakers.copy.owner.choose.heading",
+      "source": "d90ae83638ee314c927fdba35d29f842babbae6ab6e5cd50b1215c8cff52e1c2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.speakers.copy.owner.confirm.label",
       "source": "285983b6f650e6a24cf51431f50688a4e24be05949f6b57b9f10d8246e1e8dd2",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -239849,6 +239947,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.confirmed.summary",
+      "source": "5749bd2143a48deb6fdedb1a4f4fdc5d12f9c0a57ba72dfe3e8245806b74be87",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.speakers.copy.owner.identity.needed",
@@ -239980,7 +240085,7 @@
     },
     {
       "id": "journal.window.speakers.copy.owner.redo.body",
-      "source": "96fe070e5e50dd24d59b33bb94658557cec1a82e55df451eb26d4f5bf9d1d51a",
+      "source": "cdce81004bd5d6396bd3061be23e773b54cf69eda3f16c6c0e556215bf02103f",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -240108,7 +240213,7 @@
     },
     {
       "id": "journal.window.speakers.copy.owner.redo.refused",
-      "source": "f8cbf8d03db463048554646dded81e5d09fb302542f3d43e3c7f4bb8a65ddc18",
+      "source": "36a6b29326c0c13f02c5819cac0562dce85a94c2b890773bde1bc6c11538a97f",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -240137,6 +240242,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.redo.refused.quality",
+      "source": "da63629fcc95ad725ba936e871e4e10c7bffb94600d9b3e33023b727c8d70d27",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.redo.refused.title",
+      "source": "2d10ecbbb9bd03ba32837674417ee9ba3c8d303ce917b826ead053c2bfc28a97",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.speakers.copy.owner.redo.save.label",
@@ -240171,6 +240290,13 @@
       ]
     },
     {
+      "id": "journal.window.speakers.copy.owner.redo.title",
+      "source": "71c04753c71ddcb19456909feae80eabbbe463e7eaf96cd8a19c80109e1f760e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.speakers.copy.owner.redo.unchanged",
       "source": "0cff927d38382b985e4a8fbe6f5566efe86a4747b58cf3eb37c074040e8d0609",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -240201,6 +240327,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.refine.desc",
+      "source": "5b9c55d08fdd1c353dcf64673270ab2c32555d5cd0b3b8fffe3ace2b0856de5b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.refine.title",
+      "source": "76f3eafa6d547587fbd2a54df8c6c4806ad08fe499e63dd606ca39fd349d1b14",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.speakers.copy.owner.reject.label",
@@ -240300,7 +240440,7 @@
     },
     {
       "id": "journal.window.speakers.copy.owner.relabel.started",
-      "source": "9d297f918f0384576da4b23f9e850926db028ced5e5a544226ca8cfc94d57b96",
+      "source": "9e9080fde3bd5b36912213820610d0ebdb7358b509f214aff4a83ad9c4a367ce",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -240361,6 +240501,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.replace.desc",
+      "source": "0fa3b1b4cd10820c9c2b0634dfc15958c3f4b5972a88611c5bea5904327d42cc",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.replace.title",
+      "source": "c31c80c8eb8a8667e1201358298be923597265fd7eb1c4b798481bb6f87eb5a3",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.speakers.copy.owner.reveal.close.label",
@@ -240428,7 +240582,7 @@
     },
     {
       "id": "journal.window.speakers.copy.owner.teach.body",
-      "source": "9d52422e5f9f4572c150d0a6f0b48067e31dabe08276a78eb67e2df0e1b391c2",
+      "source": "5422e3815f233cf671edacaacf26aedffd3a79d4000ca0dffd299710064ce649",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -240972,7 +241126,7 @@
     },
     {
       "id": "journal.window.speakers.copy.owner.undo.cancel.label",
-      "source": "eabc13427a3f1d20e72ba903374e00e3cad47c6b144bbbe0db8d0ec6346f0bca",
+      "source": "c571d69293a911efe516df1301e08d8ccf34f35a2d22a20e114bf87fdae937d8",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -241004,7 +241158,7 @@
     },
     {
       "id": "journal.window.speakers.copy.owner.undo.confirm.body",
-      "source": "a129f4cd4b2919f5c9dbd42ab9598ec00248326f0360996936f58af9a622d8e3",
+      "source": "4b420cda0a9d6cb8de41072220dde8224b7ae9272eb51a5d05f26b1f7a374852",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -241036,7 +241190,7 @@
     },
     {
       "id": "journal.window.speakers.copy.owner.undo.confirm.label",
-      "source": "632880ca8ebcd04f042bfdc659f3b8b2d0551db07cbdc9729beacccdc29f2d83",
+      "source": "8a452dd83474d932d74ace48ee627466af7f22d7f9add84183bfd5dea9f41e3e",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -241065,6 +241219,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.confirm.safe",
+      "source": "f1b50ff3b53d60f73f1a0c60505027a0212a34c0104081b6e62f10744e1afd3a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.speakers.copy.owner.undo.confirm.title",
@@ -241100,7 +241261,7 @@
     },
     {
       "id": "journal.window.speakers.copy.owner.undo.done",
-      "source": "2bf1cb9c1cbe93bc3542128f60b47715ebc0e9bb7c9c6c9a47081b33a9cc9f30",
+      "source": "c2d73b207e62a118857fd23585e34aeee1c106b4814333e5d0ce7ac1c0db7c10",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -241163,8 +241324,50 @@
       ]
     },
     {
+      "id": "journal.window.speakers.copy.owner.undo.fold.item1",
+      "source": "f1e083af5f3ab10a09343601ec59988a9739d70fd425b55663edbc2c6d7eb32a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.fold.item2",
+      "source": "1a8622d1eb31d476e53361a28371fd04b56dc8606ad1417ed8913da66409819b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.fold.item3",
+      "source": "e168d3767db59a5b5fd2b8eee3f41e2761fc923913b46da23128e3ae437ca4c5",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.fold.item4",
+      "source": "ecd5cb7324d2e1569da638e71eab179a626d9ff727974b36b3e5b63dd8822557",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.fold.summary",
+      "source": "f3c034365b72beb1c96e539c3136e211838a87783106f02584bafd08a0f48b9d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.hold.note",
+      "source": "d23543a47cfc933efe528bc8fe3b138eea2fd934dd470e3a06bb6f02facc5286",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.speakers.copy.owner.undo.label",
-      "source": "632880ca8ebcd04f042bfdc659f3b8b2d0551db07cbdc9729beacccdc29f2d83",
+      "source": "8a452dd83474d932d74ace48ee627466af7f22d7f9add84183bfd5dea9f41e3e",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -241193,6 +241396,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.running.heading",
+      "source": "53021c16bc0f292ea5c1268632babbcdcec907b9dbaa1664f47d2d973da393cc",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.speakers.copy.play.from.here.label",
@@ -241644,7 +241854,7 @@
     },
     {
       "id": "journal.window.speakers.copy.this.is.me.guidance",
-      "source": "b8bb871a9101c354ca4da7f5f88484feb33066e7c484e623219dc5c40781d4f1",
+      "source": "62574b1abc5c5c55fe59a4f6e1f6fe24d037d262dd9efeaee899aeff9986f10a",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -241673,6 +241883,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.speakers.copy.this.is.me.jump",
+      "source": "212065d1f02cf9e3cd04a225d966ca1069f0a015916536c31e154477a1e8b48f",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.speakers.copy.tr.not.in.new.voices",
@@ -241769,6 +241986,34 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.speakers.correct.propagate.apply.count",
+      "source": "aff587313c04aaf9cbf7d0cea450ca36790e9172f72c5a38a2f03557af4ebfd2",
+      "contract": "f6ed9c2408f431403b50af578ac33eaccce27dc7111fee363311e3eeb2881aec",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.speakers.correct.propagate.done",
+      "source": "fb926d26adebec43910fcbccae9662dd37b56808d14a1bf2d2afc833315a3898",
+      "contract": "df3c52aea7113b23b959233db15117e4abfdde538fe11d2257b28bcc4485e1f1",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.speakers.correct.propagate.offer.count",
+      "source": "b3becadc6d76d158344cb63c857c5a2f26358af7db5f7c2a74489a778d96dc41",
+      "contract": "df3c52aea7113b23b959233db15117e4abfdde538fe11d2257b28bcc4485e1f1",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.speakers.correct.propagate.offer.named",
+      "source": "c9516484b8ef8b0eecb25f4d1da5420168c7e5cc48bddd98a342e2ffad1a09bc",
+      "contract": "800747a5b67a666f4eeaecd388f0b37e8ae6a7ef4a0f9fcd08e943cdbb758aa0",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.speakers.day.discovery.pattern.count",
@@ -244651,6 +244896,13 @@
       ]
     },
     {
+      "id": "journal.window.speakers.owner.redo.progress.note",
+      "source": "77faf88bff363c81740133681d20bcff3458355e72175d711480bd7f10509717",
+      "contract": "3c0dd98ae729faac2f4e6bff26fcc8f0e77fb85a6c8ad2b3617fd0fdcf94b8c9",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.speakers.owner.relabel.incomplete",
       "source": "92d1ee4c504752361ebd35faadfa4d08f1cf93152628800223ad4f58345862c2",
       "contract": "ce4af251cb272a1be0f389a7521003d2b1b165608cf3e419815cd9dbecbfdb00",
@@ -244716,7 +244968,7 @@
     },
     {
       "id": "journal.window.speakers.owner.relabel.undo.progress",
-      "source": "6090aaeeb7f5ce9b227b282467577d0b959839fad14d2ea33447540ff3249192",
+      "source": "cace6f154e5d404f0f5c3708086ccdc1d36754250e07539cefcf03cfe94cb47d",
       "contract": "7d8ab97257b5a3e802c1eabaf795238f3dc42eb3eda1f39d0bf34cce92e39e11",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -244841,6 +245093,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.speakers.owner.teach.progress.note",
+      "source": "c35da3fd5eb1a16af96ba131e7bdc860690f574243834cbfface82ae5ad6a7f9",
+      "contract": "3c0dd98ae729faac2f4e6bff26fcc8f0e77fb85a6c8ad2b3617fd0fdcf94b8c9",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.speakers.owner.teaching.exhausted.progress",

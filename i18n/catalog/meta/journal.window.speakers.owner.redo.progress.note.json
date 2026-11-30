@@ -1,0 +1,30 @@
+{
+  "description": "Redo owner voice teaching explanation with the required statement count.",
+  "context": "Journal window. Redo owner voice teaching explanation with the required statement count.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "required_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "required",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "77faf88bff363c81740133681d20bcff3458355e72175d711480bd7f10509717",
+  "max_length": 494,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "required_quantity",
+    "type": "cardinal"
+  }
+}

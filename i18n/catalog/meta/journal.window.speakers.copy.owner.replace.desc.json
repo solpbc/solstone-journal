@@ -1,0 +1,16 @@
+{
+  "description": "Explanation of removing the saved voice before teaching a new one.",
+  "context": "Journal window. Explanation of removing the saved voice before teaching a new one.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0fa3b1b4cd10820c9c2b0634dfc15958c3f4b5972a88611c5bea5904327d42cc",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

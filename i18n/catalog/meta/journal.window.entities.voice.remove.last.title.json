@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation heading when removing a named person's last voice sample.",
+  "context": "Journal window. Confirmation heading when removing a named person's last voice sample.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9513a100b19b785935167fc88f15edd192c33f72ce01bbd05d02bcc89ad5238e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

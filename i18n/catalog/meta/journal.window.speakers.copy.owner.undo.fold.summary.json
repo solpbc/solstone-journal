@@ -1,0 +1,16 @@
+{
+  "description": "Disclosure summary inside the remove saved voice confirmation.",
+  "context": "Journal window. Disclosure summary inside the remove saved voice confirmation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f3c034365b72beb1c96e539c3136e211838a87783106f02584bafd08a0f48b9d",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

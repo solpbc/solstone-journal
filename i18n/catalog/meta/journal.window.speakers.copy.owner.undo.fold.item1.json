@@ -1,0 +1,16 @@
+{
+  "description": "First detail bullet in the remove saved voice disclosure.",
+  "context": "Journal window. First detail bullet in the remove saved voice disclosure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f1e083af5f3ab10a09343601ec59988a9739d70fd425b55663edbc2c6d7eb32a",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

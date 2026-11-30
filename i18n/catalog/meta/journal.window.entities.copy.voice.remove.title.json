@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation heading when removing one of several voice samples for a person.",
+  "context": "Journal window. Confirmation heading when removing one of several voice samples for a person.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "54d771dbe5db1bf20865d02c10f6dff7afe9195027570f17b28c356ff660e654",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

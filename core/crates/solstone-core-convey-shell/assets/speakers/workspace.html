@@ -1498,6 +1498,121 @@
   background: var(--surface-dark);
 }
 
+.spk-overview-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.spk-owner-choose {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+}
+
+.spk-owner-choose-heading {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.spk-owner-choose-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.spk-owner-choice {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--paper-2, var(--paper));
+}
+
+.spk-owner-choice-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.spk-owner-choice-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-soft-paper);
+}
+
+.spk-owner-undo-confirm {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--paper-2, var(--paper));
+}
+
+.spk-owner-undo-fold {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft-paper);
+}
+
+.spk-owner-undo-fold > summary {
+  cursor: pointer;
+  padding: 6px 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.spk-owner-undo-fold ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+
+.spk-owner-undo-fold li {
+  margin: 4px 0;
+}
+
+.spk-this-is-me-notice {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  background: var(--paper-2, var(--paper));
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.spk-status-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-left: 8px;
+}
+
+.spk-status-secondary {
+  background: transparent;
+  border: 1px solid var(--hairline-2);
+  color: var(--ink);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.spk-owner-refusal {
+  padding: 12px 14px;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--paper-2, var(--paper));
+}
+
 .spk-owner-samples,
 .spk-known-grid,
 .spk-discovery-clusters {
@@ -2398,7 +2513,10 @@ function runDay(ctx, page) {
 
       if (ownerStatusStartsTeachSession(data)) {
         hideDiscovery();
-        if (ownerTeachState?.active) {
+        if (isUndoRelabelClearing(data)) {
+          ownerTeachState = null;
+          renderOwnerNotReady(data);
+        } else if (ownerTeachState?.active) {
           ownerTeachState.statusData = data;
           renderOwnerTeachSession();
         } else if (ownerTeachStartRequested) {
@@ -2424,6 +2542,12 @@ function runDay(ctx, page) {
 
       ownerDetectionInFlight = false;
       if (data.status === 'no_cluster') {
+        if (isUndoRelabelClearing(data)) {
+          ownerTeachState = null;
+          hideDiscovery();
+          renderOwnerNotReady(data);
+          return data;
+        }
         if (ownerTeachState?.active) {
           ownerTeachState.statusData = data;
           renderOwnerTeachSession();
@@ -2871,19 +2995,74 @@ function runDay(ctx, page) {
     return rendered || renderOwnerColdStartDiagnostics(data);
   }
 
+  let dayRelabelPollTimer = null;
+
+  function isUndoRelabelClearing(data) {
+    return Boolean(
+      data?.relabel?.kind === 'undo'
+      && (data.relabel.state === 'running' || data.relabel.state === 'waiting')
+    );
+  }
+
+  function scheduleDayOwnerPoll(data) {
+    clearTimeout(dayRelabelPollTimer);
+    if (isUndoRelabelClearing(data)) {
+      dayRelabelPollTimer = setTimeout(() => { checkOwnerStatus(); }, 5000);
+    }
+  }
+
+  function ownerTeachProgressNote(redo) {
+    const minimum = OWNER_MIN || 0;
+    if (minimum > 0) {
+      const key = redo
+        ? 'journal.window.speakers.owner.redo.progress.note'
+        : 'journal.window.speakers.owner.teach.progress.note';
+      return window.JournalI18n.render(key, [
+        ['required_quantity', window.JournalI18n.cardinalQuantity(minimum)],
+        ['required', String(minimum)],
+      ]);
+    }
+    return redo ? (SPK_COPY.SPK_OWNER_REDO_BODY || '') : (SPK_COPY.SPK_OWNER_TEACH_BODY || '');
+  }
+
   function renderOwnerNotReady(data) {
+    const undoClearing = isUndoRelabelClearing(data);
+    scheduleDayOwnerPoll(data);
     window.Drawer.preserveOpen(ownerBanner, () => {
-      const diagnostics = renderOwnerGateDiagnostics(data);
+      const diagnostics = undoClearing ? '' : renderOwnerGateDiagnostics(data);
       const minimum = OWNER_MIN || 0;
       const count = ownerTeachMomentumCount(data);
       const progress = minimum > 0 ? Math.min(100, Math.max(0, Math.round((count / minimum) * 100))) : 0;
+      const completed = Number(data?.relabel?.completed || 0);
+      const total = Number(data?.relabel?.total || 0);
+      const undoProgressLine = undoClearing
+        ? (data.relabel.state === 'running'
+            ? window.JournalI18n.render('journal.window.speakers.owner.relabel.undo.progress', [
+                ['completed_quantity', window.JournalI18n.cardinalQuantity(completed)],
+                ['completed', completed.toLocaleString()],
+                ['total_quantity', window.JournalI18n.cardinalQuantity(total)],
+                ['total', total.toLocaleString()],
+              ])
+            : (SPK_COPY.SPK_OWNER_RELABEL_WAITING || ''))
+        : '';
       ownerBanner.style.display = 'block';
-      ownerBanner.innerHTML = `
+      ownerBanner.innerHTML = undoClearing ? `
+      <div class="spk-owner-panel">
+        <div class="spk-owner-title">${escapeHtml(SPK_COPY.SPK_OWNER_UNDO_RUNNING_HEADING || SPK_COPY.SPK_OWNER_TEACH_TITLE || '')}</div>
+        ${undoProgressLine ? `<div class="spk-owner-copy" role="status">${escapeHtml(undoProgressLine)}</div>` : ''}
+        <div class="spk-owner-copy">${escapeHtml(SPK_COPY.SPK_OWNER_UNDO_HOLD_NOTE || '')}</div>
+        <div class="spk-owner-actions">
+          <button class="spk-owner-btn spk-owner-btn-confirm" id="spkOwnerHelp" type="button" disabled aria-disabled="true">
+            ${escapeHtml(SPK_COPY.SPK_OVERVIEW_OWNER_HELP_LABEL || SPK_COPY.SPK_OWNER_TEACH_START_LABEL || '')}
+          </button>
+        </div>
+      </div>
+    ` : `
       <div class="spk-owner-panel">
         <div class="spk-owner-title">${escapeHtml(SPK_COPY.SPK_OWNER_TEACH_TITLE || '')}</div>
         <div class="spk-owner-copy">${escapeHtml(ownerNotReadyLine(data))}</div>
         <div class="spk-owner-copy">
-          ${escapeHtml(SPK_COPY.SPK_OWNER_TEACH_BODY || '')}
+          ${escapeHtml(ownerTeachProgressNote(false))}
         </div>
         <div class="spk-owner-progress-line">${escapeHtml(ownerTeachProgressText(data, minimum))}</div>
         <div class="spk-owner-progress" aria-hidden="true">
@@ -2905,7 +3084,9 @@ function runDay(ctx, page) {
     `;
     });
 
-    document.getElementById('spkOwnerHelp')?.addEventListener('click', navigateToOwnerHelp);
+    if (!undoClearing) {
+      document.getElementById('spkOwnerHelp')?.addEventListener('click', navigateToOwnerHelp);
+    }
     document.getElementById('spkOwnerBuildFromTags')?.addEventListener('click', event => {
       const btn = event.currentTarget;
       btn.disabled = true;
@@ -2948,6 +3129,24 @@ function runDay(ctx, page) {
 
     if (ownerTeachState.loading) {
       body = `<div class="spk-owner-copy">${escapeHtml(SPK_COPY.SPK_OWNER_TEACH_LOADING || '')}</div>`;
+    } else if (ownerTeachState.redoRefusal) {
+      const isMismatch = ownerTeachState.redoRefusal.kind === 'mismatch';
+      const refusalBody = isMismatch
+        ? (SPK_COPY.SPK_OWNER_REDO_REFUSED || '')
+        : (SPK_COPY.SPK_OWNER_REDO_REFUSED_QUALITY || SPK_COPY.SPK_OWNER_REDO_REFUSED || '');
+      const primaryAction = isMismatch
+        ? `<a class="spk-owner-btn spk-owner-btn-reject" id="spkOwnerRedoRemove" href="/app/speakers/#your-voice">${escapeHtml(SPK_COPY.SPK_OWNER_UNDO_LABEL || '')}</a>`
+        : `<button class="spk-owner-btn spk-owner-btn-confirm" id="spkOwnerRedoTryAgain" type="button">${escapeHtml(SPK_COPY.SPK_ACTION_RETRY || window.JournalI18n.render('journal.window.speakers.status.text.try.again'))}</button>`;
+      body = `
+        <div class="spk-owner-refusal" role="alert">
+          <div class="spk-owner-title">${escapeHtml(SPK_COPY.SPK_OWNER_REDO_REFUSED_TITLE || '')}</div>
+          <div class="spk-owner-copy">${escapeHtml(refusalBody)}</div>
+          <div class="spk-owner-actions">
+            ${primaryAction}
+            <button class="spk-owner-btn spk-owner-btn-reject" id="spkOwnerRedoKeep" type="button">${escapeHtml(SPK_COPY.SPK_OWNER_UNDO_CANCEL_LABEL || '')}</button>
+          </div>
+        </div>
+      `;
     } else if (ownerTeachState.refusalGuidance) {
       body = `
         <div class="spk-owner-title">${escapeHtml(SPK_COPY.SPK_OWNER_TEACH_REFUSED_TITLE || '')}</div>
@@ -2991,21 +3190,26 @@ function runDay(ctx, page) {
     }
 
     ownerBanner.style.display = 'block';
+    const teachHeading = ownerTeachState.redo
+      ? (SPK_COPY.SPK_OWNER_REDO_TITLE || SPK_COPY.SPK_OWNER_TEACH_TITLE || '')
+      : (SPK_COPY.SPK_OWNER_TEACH_TITLE || '');
+    const teachNote = ownerTeachProgressNote(Boolean(ownerTeachState.redo));
+    const showingRefusal = Boolean(ownerTeachState.redoRefusal);
     ownerBanner.innerHTML = `
       <div class="spk-owner-panel">
-        <div class="spk-owner-title">${escapeHtml(SPK_COPY.SPK_OWNER_TEACH_TITLE || '')}</div>
-        ${ownerTeachState.redo ? `<div class="spk-owner-copy">${escapeHtml(SPK_COPY.SPK_OWNER_REDO_BODY || '')}</div>` : ''}
-        ${renderOwnerTeachProgress(data)}
-        ${ownerTeachState.redo && !ownerTeachState.loading && ownerTeachMomentumCount(data) >= (OWNER_MIN || 0) ? `
+        <div class="spk-owner-title">${escapeHtml(teachHeading)}</div>
+        ${!showingRefusal && teachNote ? `<div class="spk-owner-copy">${escapeHtml(teachNote)}</div>` : ''}
+        ${!showingRefusal ? renderOwnerTeachProgress(data) : ''}
+        ${!showingRefusal && ownerTeachState.redo && !ownerTeachState.loading && ownerTeachMomentumCount(data) >= (OWNER_MIN || 0) ? `
           <div class="spk-owner-actions">
             <button class="spk-owner-btn ${current ? 'spk-owner-btn-reject' : 'spk-owner-btn-confirm'}" id="spkOwnerRedoSave" type="button">
               ${escapeHtml(SPK_COPY.SPK_OWNER_REDO_SAVE_LABEL || '')}
             </button>
           </div>
         ` : ''}
-        ${partial ? `<div class="spk-owner-notice">${escapeHtml(SPK_COPY.SPK_OWNER_TEACH_PARTIAL || '')}</div>` : ''}
+        ${!showingRefusal && partial ? `<div class="spk-owner-notice">${escapeHtml(SPK_COPY.SPK_OWNER_TEACH_PARTIAL || '')}</div>` : ''}
         ${body}
-        <div class="spk-owner-actions">
+        ${!showingRefusal ? `<div class="spk-owner-actions">
           ${current && !ownerTeachState.loading && !ownerTeachState.refusalGuidance ? `
             <button class="spk-owner-btn spk-owner-btn-confirm" id="spkOwnerTeachMine" type="button">
               ${escapeHtml(SPK_COPY.SPK_OWNER_TEACH_MINE_LABEL || '')}
@@ -3025,7 +3229,7 @@ function runDay(ctx, page) {
           <button class="spk-owner-btn spk-owner-btn-reject" id="spkOwnerTeachPause" type="button">
             ${escapeHtml(SPK_COPY.SPK_OWNER_TEACH_PAUSE_LABEL || '')}
           </button>
-        </div>
+        </div>` : ''}
       </div>
     `;
     attachOwnerTeachHandlers();
@@ -3034,6 +3238,19 @@ function runDay(ctx, page) {
   function attachOwnerTeachHandlers() {
     document.getElementById('spkOwnerTeachRetry')?.addEventListener('click', () => {
       startOwnerTeachSession(ownerTeachState?.statusData || ownerStatusData);
+    });
+    document.getElementById('spkOwnerRedoTryAgain')?.addEventListener('click', () => {
+      if (!ownerTeachState) return;
+      ownerTeachState.redoRefusal = null;
+      ownerTeachState.notice = '';
+      ownerTeachState.noticeKind = '';
+      renderOwnerTeachSession();
+    });
+    document.getElementById('spkOwnerRedoKeep')?.addEventListener('click', () => {
+      ownerTeachState = null;
+      ownerTeachStartRequested = false;
+      hideOwnerBanner();
+      checkDiscovery();
     });
     document.getElementById('spkOwnerTeachSetAside')?.addEventListener('click', () => {
       const ver = ownerTeachState?.statusData?.version || ownerStatusData?.version;
@@ -3268,12 +3485,20 @@ function runDay(ctx, page) {
         await checkOwnerStatus();
         return;
       }
+      if (result.status === 'rejected_regression') {
+        if (!ownerTeachState) return;
+        const kind = result.reason === 'centroid_agreement_too_low' ? 'mismatch' : 'quality';
+        ownerTeachState.redoRefusal = { kind, reason: result.reason || '' };
+        ownerTeachState.notice = '';
+        ownerTeachState.noticeKind = 'redo';
+        renderOwnerTeachSession();
+        return;
+      }
       const copyKey = result.status === 'unchanged'
         ? 'SPK_OWNER_REDO_UNCHANGED'
-        : result.status === 'rejected_regression'
-          ? 'SPK_OWNER_REDO_REFUSED'
-          : 'SPK_OWNER_REDO_NOT_ENOUGH';
+        : 'SPK_OWNER_REDO_NOT_ENOUGH';
       if (!ownerTeachState) return;
+      ownerTeachState.redoRefusal = null;
       ownerTeachState.notice = SPK_COPY[copyKey] || '';
       ownerTeachState.noticeKind = 'redo';
       renderOwnerTeachSession();
@@ -4281,6 +4506,9 @@ function runDay(ctx, page) {
 
   async function correctAttribution(sentenceId, newSpeaker) {
     try {
+      const priorSentence = currentSentences.find(s => s.id === sentenceId);
+      const oldSpeakerName = priorSentence?.speaker_name || '';
+      const newSpeakerName = reviewEntities.find(e => e.entity_id === newSpeaker)?.name || '';
       const result = await apiJson('/app/speakers/api/correct-attribution', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -4296,7 +4524,10 @@ function runDay(ctx, page) {
       });
       await loadReview(selectedSegment, selectedSource);
       loadSegments();
-      showPropagationOffer(sentenceId, result.propagation_offer);
+      showPropagationOffer(sentenceId, result.propagation_offer, {
+        oldName: oldSpeakerName,
+        newName: newSpeakerName,
+      });
       triggerOwnerStatusIfPrincipal(newSpeaker);
     } catch (err) {
       showStatusBySentence(
@@ -4317,8 +4548,15 @@ function runDay(ctx, page) {
       });
       await loadReview(selectedSegment, selectedSource);
       loadSegments();
-      const count = result.statement_count || 0;
-      showStatusBySentence(sentenceId, `${count} statement${count === 1 ? '' : 's'} updated`, 'success');
+      const lines = Number(result.statement_count || 0);
+      const recordings = Number(result.segment_count || 0);
+      const receipt = window.JournalI18n.render('journal.window.speakers.correct.propagate.done', [
+        ['lines_quantity', window.JournalI18n.cardinalQuantity(lines)],
+        ['lines', lines.toLocaleString()],
+        ['recordings_quantity', window.JournalI18n.cardinalQuantity(recordings)],
+        ['recordings', recordings.toLocaleString()],
+      ]);
+      showStatusBySentence(sentenceId, receipt, 'success');
     } catch (err) {
       showStatusBySentence(
         sentenceId,
@@ -4387,7 +4625,8 @@ function runDay(ctx, page) {
     }
   }
 
-  function showPropagationOffer(sentenceId, offer) {
+  function showPropagationOffer(sentenceId, offer, names) {
+    const pairNames = names || {};
     const container = document.getElementById(`status-${sentenceId}`);
     if (!container) return;
     if (statusTimers[sentenceId]) {
@@ -4406,15 +4645,54 @@ function runDay(ctx, page) {
       return;
     }
 
+    const lines = Number(offer.statement_count || 0);
+    const recordings = Number(offer.segment_count || 0);
+    const oldName = pairNames.oldName
+      || reviewEntities.find(e => e.entity_id === offer.request?.old_speaker)?.name
+      || '';
+    const newName = pairNames.newName
+      || reviewEntities.find(e => e.entity_id === offer.request?.new_speaker)?.name
+      || '';
+
+    let offerText = `${SPK_COPY.SPK_CORRECT_SCOPE || ''} ${SPK_COPY.SPK_CORRECT_PROPAGATE_OFFER || ''}`.trim();
+    if (lines > 0 && recordings > 0) {
+      const countArgs = [
+        ['lines_quantity', window.JournalI18n.cardinalQuantity(lines)],
+        ['lines', lines.toLocaleString()],
+        ['recordings_quantity', window.JournalI18n.cardinalQuantity(recordings)],
+        ['recordings', recordings.toLocaleString()],
+      ];
+      if (oldName && newName) {
+        offerText = window.JournalI18n.render('journal.window.speakers.correct.propagate.offer.named', [
+          ...countArgs,
+          ['old_speaker', oldName],
+          ['new_speaker', newName],
+        ]);
+      } else {
+        offerText = window.JournalI18n.render('journal.window.speakers.correct.propagate.offer.count', countArgs);
+      }
+    }
+    const applyLabel = lines > 0
+      ? window.JournalI18n.render('journal.window.speakers.correct.propagate.apply.count', [
+          ['lines_quantity', window.JournalI18n.cardinalQuantity(lines)],
+          ['lines', lines.toLocaleString()],
+        ])
+      : (SPK_COPY.SPK_CORRECT_PROPAGATE_APPLY || '');
+
     container.innerHTML = `
       <div class="spk-status spk-status-success">
-        <span>${escapeHtml(SPK_COPY.SPK_CORRECT_SCOPE || '')}</span>
-        <span>${escapeHtml(SPK_COPY.SPK_CORRECT_PROPAGATE_OFFER || '')}</span>
-        <button class="spk-status-action" type="button">${escapeHtml(SPK_COPY.SPK_CORRECT_PROPAGATE_APPLY || '')}</button>
+        <span>${escapeHtml(offerText)}</span>
+        <span class="spk-status-actions">
+          <button class="spk-status-action" type="button">${escapeHtml(applyLabel)}</button>
+          <button class="spk-status-secondary" type="button">${escapeHtml(SPK_COPY.SPK_CORRECT_PROPAGATE_DISMISS || '')}</button>
+        </span>
       </div>
     `;
     container.querySelector('.spk-status-action')?.addEventListener('click', () => {
       propagateCorrection(offer.request || {}, sentenceId);
+    });
+    container.querySelector('.spk-status-secondary')?.addEventListener('click', () => {
+      container.innerHTML = '';
     });
   }
 
@@ -4702,7 +4980,10 @@ function runOverview(ctx, page) {
       line = undo ? (COPY.SPK_OWNER_UNDO_DONE || '') : (COPY.SPK_OWNER_RELABEL_DONE || '');
     }
     if (!line) return '';
-    const scope = undo ? '' : `<p class="spk-overview-muted">${escapeHtml(COPY.SPK_OWNER_RELABEL_SCOPE || '')}</p>`;
+    const undoClearing = undo && (relabel.state === 'running' || relabel.state === 'waiting');
+    const scope = undoClearing
+      ? `<p class="spk-overview-muted">${escapeHtml(COPY.SPK_OWNER_UNDO_HOLD_NOTE || '')}</p>`
+      : (undo ? '' : `<p class="spk-overview-muted">${escapeHtml(COPY.SPK_OWNER_RELABEL_SCOPE || '')}</p>`);
     return `<p class="spk-card-line" role="status">${escapeHtml(line)}</p>${scope}`;
   }
 
@@ -4736,6 +5017,20 @@ function runOverview(ctx, page) {
   }
 
   function ownerNotReady(data) {
+    const undoClearing = Boolean(
+      data?.relabel?.kind === 'undo'
+      && (data.relabel.state === 'running' || data.relabel.state === 'waiting')
+    );
+    if (undoClearing) {
+      ownerPanel.innerHTML = `
+        <strong>${escapeHtml(COPY.SPK_OWNER_UNDO_RUNNING_HEADING || COPY.SPK_OVERVIEW_YOUR_VOICE_LEARNING || '')}</strong>
+        ${relabelHtml(data.relabel)}
+        <div class="spk-overview-actions">
+          <button id="spkOwnerTeachHeld" class="spk-overview-btn spk-overview-btn-primary" type="button" disabled aria-disabled="true">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_HELP_LABEL || '')}</button>
+        </div>
+      `;
+      return;
+    }
     const countValue = Number(data.manual_tags_count || 0);
     const count = Number.isFinite(countValue) ? Math.max(0, countValue) : 0;
     const threshold = Number(OWNER_MIN);
@@ -4964,16 +5259,36 @@ function runOverview(ctx, page) {
       ? ''
       : `<p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_REFRESHED_PREFIX)}: ${refreshed}</p>`;
     ownerPanel.innerHTML = `
-      <strong>${escapeHtml(COPY.SPK_OVERVIEW_YOUR_VOICE_CONFIRMED)}</strong>
+      <strong>${escapeHtml(COPY.SPK_OVERVIEW_YOUR_VOICE_CONFIRMED || '')}</strong>
+      ${COPY.SPK_OWNER_CONFIRMED_SUMMARY ? `<p class="spk-card-line">${escapeHtml(COPY.SPK_OWNER_CONFIRMED_SUMMARY)}</p>` : ''}
       ${relabelHtml(data.relabel)}
-      <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_SAMPLES_LABEL)}: ${escapeHtml(ownerSamplesText(meta))}</p>
-      <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_STREAMS_LABEL)}: ${streamsHtml}</p>
-      <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_COHESION_LABEL)}: ${cohesion(meta.intra_cosine_p25)}</p>
-      <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_BUILT_PREFIX)}: ${built}</p>
+      <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_SAMPLES_LABEL || '')}: ${escapeHtml(ownerSamplesText(meta))}</p>
+      <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_STREAMS_LABEL || '')}: ${streamsHtml}</p>
+      <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_COHESION_LABEL || '')}: ${cohesion(meta.intra_cosine_p25)}</p>
+      <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_BUILT_PREFIX || '')}: ${built}</p>
       ${refreshedRow}
-      <div class="spk-overview-actions" id="spkOwnerConfirmedActions">
-        <a class="spk-overview-btn" href="/app/speakers/${TODAY}#owner-teach">${escapeHtml(COPY.SPK_OWNER_REDO_LABEL || '')}</a>
-        <button id="spkOwnerUndo" class="spk-overview-btn" type="button">${escapeHtml(COPY.SPK_OWNER_UNDO_LABEL || '')}</button>
+      <div class="spk-owner-choose" id="spkOwnerConfirmedActions">
+        <p class="spk-owner-choose-heading">${escapeHtml(COPY.SPK_OWNER_CHOOSE_HEADING || '')}</p>
+        <div class="spk-owner-choose-grid">
+          <div class="spk-owner-choice">
+            <div>
+              <p class="spk-owner-choice-title">${escapeHtml(COPY.SPK_OWNER_REFINE_TITLE || '')}</p>
+              <p class="spk-owner-choice-desc">${escapeHtml(COPY.SPK_OWNER_REFINE_DESC || '')}</p>
+            </div>
+            <div>
+              <a class="spk-overview-btn" href="/app/speakers/${TODAY}#owner-teach">${escapeHtml(COPY.SPK_OWNER_REDO_LABEL || '')}</a>
+            </div>
+          </div>
+          <div class="spk-owner-choice">
+            <div>
+              <p class="spk-owner-choice-title">${escapeHtml(COPY.SPK_OWNER_REPLACE_TITLE || '')}</p>
+              <p class="spk-owner-choice-desc">${escapeHtml(COPY.SPK_OWNER_REPLACE_DESC || '')}</p>
+            </div>
+            <div>
+              <button id="spkOwnerUndo" class="spk-overview-btn" type="button">${escapeHtml(COPY.SPK_OWNER_UNDO_LABEL || '')}</button>
+            </div>
+          </div>
+        </div>
       </div>
     `;
     document.getElementById('spkOwnerUndo')?.addEventListener('click', ownerUndoAsk);
@@ -4983,10 +5298,26 @@ function runOverview(ctx, page) {
   function ownerUndoAsk() {
     const actions = document.getElementById('spkOwnerConfirmedActions');
     if (!actions) return;
+    const foldItems = [
+      COPY.SPK_OWNER_UNDO_FOLD_ITEM_1,
+      COPY.SPK_OWNER_UNDO_FOLD_ITEM_2,
+      COPY.SPK_OWNER_UNDO_FOLD_ITEM_3,
+      COPY.SPK_OWNER_UNDO_FOLD_ITEM_4,
+    ].filter(Boolean);
+    const foldHtml = foldItems.length
+      ? `
+        <details class="spk-owner-undo-fold">
+          <summary>${escapeHtml(COPY.SPK_OWNER_UNDO_FOLD_SUMMARY || '')}</summary>
+          <ul>${foldItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+        </details>
+      `
+      : '';
     actions.innerHTML = `
       <div class="spk-owner-undo-confirm" role="group" aria-labelledby="spkOwnerUndoTitle">
         <p class="spk-card-line" id="spkOwnerUndoTitle"><strong>${escapeHtml(COPY.SPK_OWNER_UNDO_CONFIRM_TITLE || '')}</strong></p>
-        <p class="spk-overview-muted">${escapeHtml(COPY.SPK_OWNER_UNDO_CONFIRM_BODY || '')}</p>
+        <p class="spk-card-line">${escapeHtml(COPY.SPK_OWNER_UNDO_CONFIRM_BODY || '')}</p>
+        ${COPY.SPK_OWNER_UNDO_CONFIRM_SAFE ? `<p class="spk-overview-muted">${escapeHtml(COPY.SPK_OWNER_UNDO_CONFIRM_SAFE)}</p>` : ''}
+        ${foldHtml}
         <p class="spk-card-line" id="spkOwnerUndoError" role="alert" hidden></p>
         <div class="spk-overview-actions">
           <button id="spkOwnerUndoCancel" class="spk-overview-btn" type="button">${escapeHtml(COPY.SPK_OWNER_UNDO_CANCEL_LABEL || '')}</button>
@@ -5329,11 +5660,21 @@ function runOverview(ctx, page) {
   }
 
   function renderOverviewThisIsMeGuidance() {
-    ownerPanel.replaceChildren();
-    const line = document.createElement('p');
-    line.className = 'spk-overview-muted';
-    line.textContent = COPY.SPK_THIS_IS_ME_GUIDANCE || '';
-    ownerPanel.appendChild(line);
+    let notice = ownerPanel.querySelector?.('#spkThisIsMeNotice') || document.getElementById('spkThisIsMeNotice');
+    if (!notice) {
+      notice = document.createElement('p');
+      notice.id = 'spkThisIsMeNotice';
+      notice.className = 'spk-this-is-me-notice';
+      notice.setAttribute('role', 'status');
+      if (typeof ownerPanel.prepend === 'function') {
+        ownerPanel.prepend(notice);
+      } else if (ownerPanel.firstChild && typeof ownerPanel.insertBefore === 'function') {
+        ownerPanel.insertBefore(notice, ownerPanel.firstChild);
+      } else {
+        ownerPanel.appendChild(notice);
+      }
+    }
+    notice.textContent = COPY.SPK_THIS_IS_ME_GUIDANCE || '';
   }
 
   function removeOverviewDiscoveryCluster(clusterId) {

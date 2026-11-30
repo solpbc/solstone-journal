@@ -1,0 +1,16 @@
+{
+  "description": "Link or button label to jump to the your voice card on Speakers.",
+  "context": "Journal window. Link or button label to jump to the your voice card on Speakers.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "212065d1f02cf9e3cd04a225d966ca1069f0a015916536c31e154477a1e8b48f",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

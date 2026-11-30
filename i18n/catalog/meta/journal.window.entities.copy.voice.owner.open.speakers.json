@@ -1,0 +1,16 @@
+{
+  "description": "Link label from the owner's person detail page to the Speakers page.",
+  "context": "Journal window. Link label from the owner's person detail page to the Speakers page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fafcd60daa0a97b5c121673d001182908353c04617d4f75d2b2f653bb734c24b",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

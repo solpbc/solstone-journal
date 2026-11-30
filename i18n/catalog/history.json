@@ -38113,9 +38113,81 @@
       "selector": null
     },
     {
+      "id": "journal.window.entities.copy.voice.owner.notice",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6e6f74696365",
+      "namespace": "journal.window.entities.copy.voice.owner",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.copy.voice.owner.open.speakers",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6f70656e2e737065616b657273",
+      "namespace": "journal.window.entities.copy.voice.owner.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.entities.copy.voice.remove",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f7665",
       "namespace": "journal.window.entities.copy.voice",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.copy.voice.remove.cancel",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e63616e63656c",
+      "namespace": "journal.window.entities.copy.voice.remove",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.copy.voice.remove.confirm",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e636f6e6669726d",
+      "namespace": "journal.window.entities.copy.voice.remove",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.copy.voice.remove.last.confirm",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e6c6173742e636f6e6669726d",
+      "namespace": "journal.window.entities.copy.voice.remove.last",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.copy.voice.remove.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e7469746c65",
+      "namespace": "journal.window.entities.copy.voice.remove",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -50604,6 +50676,102 @@
       "id": "journal.window.entities.voice.invalid.key",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e696e76616c69642e6b6579",
       "namespace": "journal.window.entities.voice.invalid",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.voice.remove.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f6479",
+      "namespace": "journal.window.entities.voice.remove",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.voice.remove.body.unnamed",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f64792e756e6e616d6564",
+      "namespace": "journal.window.entities.voice.remove.body",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.voice.remove.last.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f6479",
+      "namespace": "journal.window.entities.voice.remove.last",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.voice.remove.last.body.unnamed",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f64792e756e6e616d6564",
+      "namespace": "journal.window.entities.voice.remove.last.body",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.voice.remove.last.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c65",
+      "namespace": "journal.window.entities.voice.remove.last",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.voice.remove.last.title.unnamed",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c652e756e6e616d6564",
+      "namespace": "journal.window.entities.voice.remove.last.title",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -175222,6 +175390,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.speakers.copy.correct.propagate.dismiss",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373",
+      "namespace": "journal.window.speakers.copy.correct.propagate",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.speakers.copy.correct.propagate.none",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6e6f6e65",
       "namespace": "journal.window.speakers.copy.correct.propagate",
@@ -176248,9 +176428,33 @@
       "selector": null
     },
     {
+      "id": "journal.window.speakers.copy.owner.choose.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63686f6f73652e68656164696e67",
+      "namespace": "journal.window.speakers.copy.owner.choose",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.speakers.copy.owner.confirm.label",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d2e6c6162656c",
       "namespace": "journal.window.speakers.copy.owner.confirm",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.confirmed.summary",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d65642e73756d6d617279",
+      "namespace": "journal.window.speakers.copy.owner.confirmed",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -176404,6 +176608,30 @@
       "selector": null
     },
     {
+      "id": "journal.window.speakers.copy.owner.redo.refused.quality",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7175616c697479",
+      "namespace": "journal.window.speakers.copy.owner.redo.refused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.redo.refused.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7469746c65",
+      "namespace": "journal.window.speakers.copy.owner.redo.refused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.speakers.copy.owner.redo.save.label",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e736176652e6c6162656c",
       "namespace": "journal.window.speakers.copy.owner.redo.save",
@@ -176416,9 +176644,45 @@
       "selector": null
     },
     {
+      "id": "journal.window.speakers.copy.owner.redo.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e7469746c65",
+      "namespace": "journal.window.speakers.copy.owner.redo",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.speakers.copy.owner.redo.unchanged",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e756e6368616e676564",
       "namespace": "journal.window.speakers.copy.owner.redo",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.refine.desc",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e64657363",
+      "namespace": "journal.window.speakers.copy.owner.refine",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.refine.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e7469746c65",
+      "namespace": "journal.window.speakers.copy.owner.refine",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -176520,6 +176784,30 @@
       "id": "journal.window.speakers.copy.owner.relabel.waiting",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72656c6162656c2e77616974696e67",
       "namespace": "journal.window.speakers.copy.owner.relabel",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.replace.desc",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e64657363",
+      "namespace": "journal.window.speakers.copy.owner.replace",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.replace.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e7469746c65",
+      "namespace": "journal.window.speakers.copy.owner.replace",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -176905,6 +177193,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.speakers.copy.owner.undo.confirm.safe",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e73616665",
+      "namespace": "journal.window.speakers.copy.owner.undo.confirm",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.speakers.copy.owner.undo.confirm.title",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e7469746c65",
       "namespace": "journal.window.speakers.copy.owner.undo.confirm",
@@ -176941,9 +177241,93 @@
       "selector": null
     },
     {
+      "id": "journal.window.speakers.copy.owner.undo.fold.item1",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d31",
+      "namespace": "journal.window.speakers.copy.owner.undo.fold",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.fold.item2",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d32",
+      "namespace": "journal.window.speakers.copy.owner.undo.fold",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.fold.item3",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d33",
+      "namespace": "journal.window.speakers.copy.owner.undo.fold",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.fold.item4",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d34",
+      "namespace": "journal.window.speakers.copy.owner.undo.fold",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.fold.summary",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e73756d6d617279",
+      "namespace": "journal.window.speakers.copy.owner.undo.fold",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.hold.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465",
+      "namespace": "journal.window.speakers.copy.owner.undo.hold",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.speakers.copy.owner.undo.label",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e6c6162656c",
       "namespace": "journal.window.speakers.copy.owner.undo",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.copy.owner.undo.running.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e72756e6e696e672e68656164696e67",
+      "namespace": "journal.window.speakers.copy.owner.undo.running",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -177317,6 +177701,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.speakers.copy.this.is.me.jump",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e6a756d70",
+      "namespace": "journal.window.speakers.copy.this.is.me",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.speakers.copy.tr.not.in.new.voices",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e74722e6e6f742e696e2e6e65772e766f69636573",
       "namespace": "journal.window.speakers.copy.tr.not.in.new",
@@ -177374,6 +177770,190 @@
       "arguments": [],
       "protected_slots": [],
       "selector": null
+    },
+    {
+      "id": "journal.window.speakers.correct.propagate.apply.count",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74",
+      "namespace": "journal.window.speakers.correct.propagate.apply",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "lines_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "lines",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "lines_quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.speakers.correct.propagate.done",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+      "namespace": "journal.window.speakers.correct.propagate",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "lines_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "lines",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "recordings_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "recordings",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "lines_quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.speakers.correct.propagate.offer.count",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+      "namespace": "journal.window.speakers.correct.propagate.offer",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "lines_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "lines",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "recordings_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "recordings",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "lines_quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.speakers.correct.propagate.offer.named",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+      "namespace": "journal.window.speakers.correct.propagate.offer",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "lines_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "lines",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "recordings_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "recordings",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "old_speaker",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "new_speaker",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "lines_quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
     },
     {
       "id": "journal.window.speakers.day.discovery.pattern.count",
@@ -178930,6 +179510,38 @@
       }
     },
     {
+      "id": "journal.window.speakers.owner.redo.progress.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265646f2e70726f67726573732e6e6f7465",
+      "namespace": "journal.window.speakers.owner.redo.progress",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "required_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "required_quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.speakers.owner.relabel.incomplete",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72656c6162656c2e696e636f6d706c657465",
       "namespace": "journal.window.speakers.owner.relabel",
@@ -179124,6 +179736,38 @@
       ],
       "protected_slots": [],
       "selector": null
+    },
+    {
+      "id": "journal.window.speakers.owner.teach.progress.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e74656163682e70726f67726573732e6e6f7465",
+      "namespace": "journal.window.speakers.owner.teach.progress",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "required_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "required_quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
     },
     {
       "id": "journal.window.speakers.owner.teaching.exhausted.progress",

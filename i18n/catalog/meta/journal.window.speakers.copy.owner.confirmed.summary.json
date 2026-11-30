@@ -1,0 +1,16 @@
+{
+  "description": "One-line summary of what the saved owner voice does on the Speakers overview card.",
+  "context": "Journal window. One-line summary of what the saved owner voice does on the Speakers overview card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5749bd2143a48deb6fdedb1a4f4fdc5d12f9c0a57ba72dfe3e8245806b74be87",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

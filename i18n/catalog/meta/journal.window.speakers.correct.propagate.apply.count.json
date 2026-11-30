@@ -1,0 +1,30 @@
+{
+  "description": "Action button to apply a speaker correction across the counted matching lines.",
+  "context": "Journal window. Action button to apply a speaker correction across the counted matching lines.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "lines_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "lines",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "aff587313c04aaf9cbf7d0cea450ca36790e9172f72c5a38a2f03557af4ebfd2",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "lines_quantity",
+    "type": "cardinal"
+  }
+}

@@ -184,5 +184,11 @@
   "ENT_VOICE_MORE": "journal.window.entities.copy.voice.more",
   "ENT_VOICE_RETRY": "journal.window.entities.copy.voice.retry",
   "ENT_VOICE_CHANGED": "journal.window.entities.copy.voice.changed",
-  "ENT_VOICE_SENTENCE": "journal.window.entities.copy.voice.sentence"
+  "ENT_VOICE_SENTENCE": "journal.window.entities.copy.voice.sentence",
+  "ENT_VOICE_OWNER_NOTICE": "journal.window.entities.copy.voice.owner.notice",
+  "ENT_VOICE_OWNER_OPEN_SPEAKERS": "journal.window.entities.copy.voice.owner.open.speakers",
+  "ENT_VOICE_REMOVE_TITLE": "journal.window.entities.copy.voice.remove.title",
+  "ENT_VOICE_REMOVE_CONFIRM": "journal.window.entities.copy.voice.remove.confirm",
+  "ENT_VOICE_REMOVE_LAST_CONFIRM": "journal.window.entities.copy.voice.remove.last.confirm",
+  "ENT_VOICE_REMOVE_CANCEL": "journal.window.entities.copy.voice.remove.cancel"
 }

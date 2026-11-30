@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button label when keeping a voice sample.",
+  "context": "Journal window. Cancel button label when keeping a voice sample.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d0e395c6c00a3b4370cefa06f35056876bec566fd1be7011184acf344c159fb5",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

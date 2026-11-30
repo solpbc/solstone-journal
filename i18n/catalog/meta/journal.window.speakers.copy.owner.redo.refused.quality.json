@@ -1,0 +1,16 @@
+{
+  "description": "Explanation when updating a saved voice is refused due to sample quality rather than voice mismatch.",
+  "context": "Journal window. Explanation when updating a saved voice is refused due to sample quality rather than voice mismatch.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "da63629fcc95ad725ba936e871e4e10c7bffb94600d9b3e33023b727c8d70d27",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation heading when removing the last voice sample from a person without a displayed name.",
+  "context": "Journal window. Confirmation heading when removing the last voice sample from a person without a displayed name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8d449edd784914e7e9f80119af3be4fcc2fa248a528278bb027f8d3c67e96366",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

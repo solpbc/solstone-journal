@@ -1032,6 +1032,18 @@ journal.window.entities.connections.you.latest.works.with = { $moments_quantity 
        *[other] { $moments } moments together · latest works with ({ $day })
     }
 
+journal.window.entities.copy.voice.owner.notice = your voice is managed on the speakers page, separately from other people's voice samples.
+
+journal.window.entities.copy.voice.owner.open.speakers = open speakers
+
+journal.window.entities.copy.voice.remove.cancel = keep sample
+
+journal.window.entities.copy.voice.remove.confirm = remove sample
+
+journal.window.entities.copy.voice.remove.last.confirm = remove last sample
+
+journal.window.entities.copy.voice.remove.title = remove this voice sample?
+
 journal.window.entities.delete.all.items.gone = { $removed_quantity ->
         [one] it's no longer listed here.
        *[other] they're no longer listed here.
@@ -1700,6 +1712,18 @@ journal.window.entities.voice.heading.count = { $samples_quantity ->
         [one] voice samples ({ $samples })
        *[other] voice samples ({ $samples })
     }
+
+journal.window.entities.voice.remove.body = removes this sample from { $name }'s saved voice for good. past speaker labels stay as they are; future recordings won't use it to match { $name }.
+
+journal.window.entities.voice.remove.body.unnamed = removes this sample from this person's saved voice for good. past speaker labels stay as they are; future recordings won't use it to match them.
+
+journal.window.entities.voice.remove.last.body = removes { $name }'s last voice sample for good. automatic voice matching for { $name } stops until you name their voice again. past speaker labels stay as they are.
+
+journal.window.entities.voice.remove.last.body.unnamed = removes this person's last voice sample for good. automatic voice matching for them stops until you name their voice again. past speaker labels stay as they are.
+
+journal.window.entities.voice.remove.last.title = remove { $name }'s last voice sample?
+
+journal.window.entities.voice.remove.last.title.unnamed = remove this person's last voice sample?
 
 journal.window.entities.voice.sample.sentence = sentence { $sentence_id }
 
@@ -12778,13 +12802,15 @@ journal.window.speakers.copy.anchor.has.voice = in your journal · their voice i
 
 journal.window.speakers.copy.check.name.error = couldn't check this name. try again.
 
-journal.window.speakers.copy.correct.propagate.apply = Apply these changes
+journal.window.speakers.copy.correct.propagate.apply = fix matching lines
 
-journal.window.speakers.copy.correct.propagate.none = Nothing else would change.
+journal.window.speakers.copy.correct.propagate.dismiss = just this line
+
+journal.window.speakers.copy.correct.propagate.none = nothing else would change.
 
 journal.window.speakers.copy.correct.propagate.offer = these two can be looked up across segments to show you what else would change.
 
-journal.window.speakers.copy.correct.scope = This fixes this one statement.
+journal.window.speakers.copy.correct.scope = this line is fixed.
 
 journal.window.speakers.copy.discovery.error = couldn't look for new voices right now.
 
@@ -12916,7 +12942,11 @@ journal.window.speakers.copy.owner.candidate.effect = if it's you, past conversa
 
 journal.window.speakers.copy.owner.candidate.title = is this your voice?
 
+journal.window.speakers.copy.owner.choose.heading = something off with your saved voice?
+
 journal.window.speakers.copy.owner.confirm.label = yes, that's me
+
+journal.window.speakers.copy.owner.confirmed.summary = your journal uses your saved voice to label your lines in past and new conversations.
 
 journal.window.speakers.copy.owner.identity.needed = add your name in settings so your journal can tell which voice is yours.
 
@@ -12926,7 +12956,7 @@ journal.window.speakers.copy.owner.not.ready.needs.more = your journal looks for
 
 journal.window.speakers.copy.owner.not.ready.short.or.mixed = so far your statements are mostly short or mixed with other voices, so teaching your voice helps most.
 
-journal.window.speakers.copy.owner.redo.body = mark statements that are yours, then update your voice. if they don't match your saved voice closely enough, nothing changes.
+journal.window.speakers.copy.owner.redo.body = mark longer statements you spoke, then choose "update my voice". your saved voice changes only if the new lines match closely enough and pass the quality check.
 
 journal.window.speakers.copy.owner.redo.done = your voice is updated
 
@@ -12934,11 +12964,21 @@ journal.window.speakers.copy.owner.redo.label = teach my voice again
 
 journal.window.speakers.copy.owner.redo.not.enough = teach a few more longer statements, then update your voice.
 
-journal.window.speakers.copy.owner.redo.refused = what you taught doesn't match your saved voice closely enough, so your journal kept the saved one. if your voice has changed, remove the saved one on the speakers page, then teach it again.
+journal.window.speakers.copy.owner.redo.refused = the lines you taught don't match the saved voice closely enough, so your journal kept it. if someone else's voice was saved, or your voice changed, remove the saved voice first and teach it again.
+
+journal.window.speakers.copy.owner.redo.refused.quality = the lines you taught weren't consistent enough to replace your saved voice, so your journal kept it. try again with longer lines where only you are speaking.
+
+journal.window.speakers.copy.owner.redo.refused.title = your saved voice wasn't changed
 
 journal.window.speakers.copy.owner.redo.save.label = update my voice
 
+journal.window.speakers.copy.owner.redo.title = teach your voice again
+
 journal.window.speakers.copy.owner.redo.unchanged = your voice already matches what you taught, so nothing changed.
+
+journal.window.speakers.copy.owner.refine.desc = teaching again sharpens it. your saved voice changes only if what you teach matches closely enough and passes the quality check.
+
+journal.window.speakers.copy.owner.refine.title = the saved voice is you, just missed often
 
 journal.window.speakers.copy.owner.reject.label = no, that's not me
 
@@ -12946,15 +12986,19 @@ journal.window.speakers.copy.owner.relabel.done = past conversations now show wh
 
 journal.window.speakers.copy.owner.relabel.scope = activities from today and the last 7 days get their people and story rewritten to match, and older ones stay as written. new conversations show your lines as "you" from now on.
 
-journal.window.speakers.copy.owner.relabel.started = past conversations are being updated to show which lines are yours.
+journal.window.speakers.copy.owner.relabel.started = your voice is saved. your journal is relabeling past conversations across all months now, and you can leave this page.
 
 journal.window.speakers.copy.owner.relabel.waiting = past conversations will update within a day.
+
+journal.window.speakers.copy.owner.replace.desc = remove the saved voice first, then teach yours. automatic speaker labels clear until you teach a new voice.
+
+journal.window.speakers.copy.owner.replace.title = someone else's voice is saved, or you want to start over
 
 journal.window.speakers.copy.owner.reveal.close.label = continue
 
 journal.window.speakers.copy.owner.reveal.title = your voice is confirmed
 
-journal.window.speakers.copy.owner.teach.body = pick longer statements that are yours. they keep your voice separate from other speakers.
+journal.window.speakers.copy.owner.teach.body = tag longer statements you spoke. once they pass the quality check, your voice saves automatically and starts relabeling past conversations across all months.
 
 journal.window.speakers.copy.owner.teach.busy = voice update is busy; try the next statement in a moment
 
@@ -12988,19 +13032,35 @@ journal.window.speakers.copy.owner.teach.start.label = start teaching
 
 journal.window.speakers.copy.owner.teach.title = teach your voice
 
-journal.window.speakers.copy.owner.undo.cancel.label = keep it
+journal.window.speakers.copy.owner.undo.cancel.label = keep saved voice
 
-journal.window.speakers.copy.owner.undo.confirm.body = past conversations go back to unnamed voices. your journal looks for your voice again but won't offer this one. labels you set yourself and people you named stay as they are. activities from today and the last 7 days get their people and story rewritten to match, and older ones stay as written.
+journal.window.speakers.copy.owner.undo.confirm.body = this removes the saved voice for good and clears automatic speaker labels across past conversations, including other people's, until you teach a new voice.
 
-journal.window.speakers.copy.owner.undo.confirm.label = remove my voice
+journal.window.speakers.copy.owner.undo.confirm.label = remove saved voice
+
+journal.window.speakers.copy.owner.undo.confirm.safe = your recordings, labels you set by hand, and other people's saved voices stay intact. teaching your voice next relabels voice-matched lines across all months automatically.
 
 journal.window.speakers.copy.owner.undo.confirm.title = remove your saved voice?
 
-journal.window.speakers.copy.owner.undo.done = past conversations are back to unnamed voices. labels you set yourself and people you named stayed.
+journal.window.speakers.copy.owner.undo.done = the saved voice is removed. teach your voice now and your journal relabels voice-matched lines across all months automatically.
 
 journal.window.speakers.copy.owner.undo.failed = couldn't remove your voice. try again in a moment.
 
-journal.window.speakers.copy.owner.undo.label = remove my voice
+journal.window.speakers.copy.owner.undo.fold.item1 = your journal won't offer the removed voice automatically again.
+
+journal.window.speakers.copy.owner.undo.fold.item2 = names guessed from what was said, without a saved voice, stay cleared unless you redo those days.
+
+journal.window.speakers.copy.owner.undo.fold.item3 = activity write-ups from today and the last 7 days update on their own; older ones stay as written unless you redo those days.
+
+journal.window.speakers.copy.owner.undo.fold.item4 = you don't need to export first: nothing here removes recordings or transcripts, and importing an export adds to your journal rather than rolling it back.
+
+journal.window.speakers.copy.owner.undo.fold.summary = older write-ups, guessed names, and exports
+
+journal.window.speakers.copy.owner.undo.hold.note = only speaker labels are changing; your recordings stay untouched. "teach my voice" is ready when this finishes so relabeling starts right away, and you can leave this page while it runs.
+
+journal.window.speakers.copy.owner.undo.label = remove saved voice
+
+journal.window.speakers.copy.owner.undo.running.heading = clearing automatic speaker labels
 
 journal.window.speakers.copy.play.from.here.label = play from here
 
@@ -13030,13 +13090,53 @@ journal.window.speakers.copy.shelf.no.evidence = nobody else was around this voi
 
 journal.window.speakers.copy.this.is.me = this is me
 
-journal.window.speakers.copy.this.is.me.guidance = your voice is taught separately. teach it in your voice settings.
+journal.window.speakers.copy.this.is.me.guidance = your voice is taught in the "your voice" card on this page, separately from other people's voices.
+
+journal.window.speakers.copy.this.is.me.jump = go to your voice
 
 journal.window.speakers.copy.tr.not.in.new.voices = this voice isn't in new voices yet. it needs to show up a few more times.
 
 journal.window.speakers.copy.undo.done = undone. this voice is back in new voices.
 
 journal.window.speakers.copy.view.voice.samples = view voice samples
+
+journal.window.speakers.correct.propagate.apply.count = { $lines_quantity ->
+        [one] fix 1 more line
+       *[other] fix all { $lines } lines
+    }
+
+journal.window.speakers.correct.propagate.done = { $lines_quantity ->
+        [one] fixed { $lines } more line across { $recordings_quantity ->
+        [one] { $recordings } recording.
+       *[other] { $recordings } recordings.
+    }
+       *[other] fixed { $lines } more lines across { $recordings_quantity ->
+        [one] { $recordings } recording.
+       *[other] { $recordings } recordings.
+    }
+    }
+
+journal.window.speakers.correct.propagate.offer.count = { $lines_quantity ->
+        [one] this line is fixed. { $lines } more line across { $recordings_quantity ->
+        [one] { $recordings } recording
+       *[other] { $recordings } recordings
+    } looks like the same mix-up.
+       *[other] this line is fixed. { $lines } more lines across { $recordings_quantity ->
+        [one] { $recordings } recording
+       *[other] { $recordings } recordings
+    } look like the same mix-up.
+    }
+
+journal.window.speakers.correct.propagate.offer.named = { $lines_quantity ->
+        [one] this line is fixed. { $lines } more line across { $recordings_quantity ->
+        [one] { $recordings } recording
+       *[other] { $recordings } recordings
+    } looks like the same mix-up between { $old_speaker } and { $new_speaker }.
+       *[other] this line is fixed. { $lines } more lines across { $recordings_quantity ->
+        [one] { $recordings } recording
+       *[other] { $recordings } recordings
+    } look like the same mix-up between { $old_speaker } and { $new_speaker }.
+    }
 
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
         [one] { $count } recurring voice pattern doesn't match anyone you've named. listen to a few samples and name them.
@@ -13165,6 +13265,11 @@ journal.window.speakers.owner.recordings.audio.count = { $recordings_quantity ->
        *[other] { $recordings } recordings with audio so far
     }
 
+journal.window.speakers.owner.redo.progress.note = { $required_quantity ->
+        [one] at { $required } longer statement, choose "update my voice". your saved voice changes only if the new lines match closely enough and pass the quality check.
+       *[other] at { $required } longer statements, choose "update my voice". your saved voice changes only if the new lines match closely enough and pass the quality check.
+    }
+
 journal.window.speakers.owner.relabel.incomplete = { $count_quantity ->
         [one] past conversations are updated, except { $count } recording that couldn't be updated.
        *[other] past conversations are updated, except { $count } recordings that couldn't be updated.
@@ -13182,13 +13287,13 @@ journal.window.speakers.owner.relabel.progress = { $completed_quantity ->
     }
 
 journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
-        [one] returning past conversations to unnamed voices: { $completed } of { $total_quantity ->
-        [one] { $total } recording
-       *[other] { $total } recordings
+        [one] clearing automatic speaker labels: { $completed } of { $total_quantity ->
+        [one] { $total } recording updated
+       *[other] { $total } recordings updated
     }
-       *[other] returning past conversations to unnamed voices: { $completed } of { $total_quantity ->
-        [one] { $total } recording
-       *[other] { $total } recordings
+       *[other] clearing automatic speaker labels: { $completed } of { $total_quantity ->
+        [one] { $total } recording updated
+       *[other] { $total } recordings updated
     }
     }
 
@@ -13200,6 +13305,11 @@ journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
     }
 
 journal.window.speakers.owner.status.error = couldn't load owner status: { $detail }
+
+journal.window.speakers.owner.teach.progress.note = { $required_quantity ->
+        [one] tag { $required } longer statement you spoke. once it passes the quality check, your voice saves automatically and starts relabeling past conversations across all months.
+       *[other] tag { $required } longer statements you spoke. once they pass the quality check, your voice saves automatically and starts relabeling past conversations across all months.
+    }
 
 journal.window.speakers.owner.teaching.exhausted.progress = { $statements_quantity ->
         [one] { $statements } of { $required_quantity ->

@@ -1,0 +1,16 @@
+{
+  "description": "Heading when updating a saved voice is refused by the safety check.",
+  "context": "Journal window. Heading when updating a saved voice is refused by the safety check.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2d10ecbbb9bd03ba32837674417ee9ba3c8d303ce917b826ead053c2bfc28a97",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

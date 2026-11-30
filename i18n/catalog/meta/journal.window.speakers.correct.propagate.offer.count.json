@@ -1,0 +1,39 @@
+{
+  "description": "Offer to propagate a speaker correction with exact counts when speaker names are absent.",
+  "context": "Journal window. Offer to propagate a speaker correction with exact counts when speaker names are absent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "lines_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "lines",
+      "type": "string"
+    },
+    {
+      "name": "recordings_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "recordings",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "b3becadc6d76d158344cb63c857c5a2f26358af7db5f7c2a74489a778d96dc41",
+  "max_length": 558,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "lines_quantity",
+    "type": "cardinal"
+  }
+}

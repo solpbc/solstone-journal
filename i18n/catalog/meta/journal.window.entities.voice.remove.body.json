@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation body when removing one voice sample from a named person.",
+  "context": "Journal window. Confirmation body when removing one voice sample from a named person.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cd677349d7136001a74fbe93d11beff9b67b95aaa7d57e03499e3f58b494163a",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

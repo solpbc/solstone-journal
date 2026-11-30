@@ -1,0 +1,16 @@
+{
+  "description": "Title for the refine-voice path on the Speakers overview saved voice card.",
+  "context": "Journal window. Title for the refine-voice path on the Speakers overview saved voice card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "76f3eafa6d547587fbd2a54df8c6c4806ad08fe499e63dd606ca39fd349d1b14",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

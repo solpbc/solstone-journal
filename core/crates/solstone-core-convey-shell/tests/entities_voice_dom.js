@@ -56,13 +56,31 @@ module.exports = async function(manifestDir) {
   check(open.href.startsWith('/app/speakers/20261112#') && !open.href.includes('speaker='),'the recording opens even if its speaker is unknown');
   const button = rows[0].all(n => n.tagName === 'BUTTON')[0];
   await button.click();
-  check(!button.disabled && section.all(n => n.className==='voice-sample-row').length===1,'failure keeps the sample and makes removal retryable');
+  check(calls.filter(c => c.init.method === 'POST').length === 0, 'clicking remove opens confirmation without immediately removing');
+  const confirmBox = rows[0].all(n => n.className === 'voice-sample-confirm')[0];
+  check(confirmBox && !confirmBox.hidden, 'inline confirmation becomes visible on remove click');
+  const cancelBtn = rows[0].all(n => n.classList.contains('voice-sample-confirm-cancel'))[0];
+  const confirmBtn = rows[0].all(n => n.classList.contains('voice-sample-confirm-remove'))[0];
+  check(confirmBtn && confirmBtn.textContent === copy.ENT_VOICE_REMOVE_LAST_CONFIRM, 'single remaining sample uses the last-sample confirm label');
+  await cancelBtn.click();
+  check(confirmBox.hidden && !button.hidden && calls.filter(c => c.init.method === 'POST').length === 0, 'canceling hides confirmation and keeps sample');
+  await button.click();
+  await confirmBtn.click();
+  check(!confirmBtn.disabled && section.all(n => n.className==='voice-sample-row').length===1,'failure keeps the sample and makes removal retryable');
   // An appended page must not invalidate removal controls in earlier pages.
   await context.loadVoiceSamples(entity, 1, true);
-  fail=false; await button.click();
+  fail=false; await confirmBtn.click();
   check(JSON.parse(calls.find(c=>c.init.method==='POST').init.body).key==='selected','only the selected provenance is sent');
   check(section.all(n=>n.className==='voice-sample-row').length===0,'successful removal refreshes the list and count');
   check(section.textContent.includes('(0)'), 'the remaining count is zero');
   check(previewPanel.hidden && previewPanel.children.length===0, 'removing a sample clears the stale merge count and confirmation, requiring a fresh preview');
+
+  // Principal ("You") with zero voiceprints points to the Speakers page instead of showing empty person copy.
+  const owner = { id: 'owner', name: 'Owner', type: 'Person', is_principal: true };
+  context.currentDetailEntity = owner;
+  await context.loadVoiceSamples(owner);
+  const speakersLink = section.all(n => n.tagName === 'A').find(a => a.href === '/app/speakers/#your-voice');
+  check(Boolean(speakersLink), 'owner entity empty voice section points directly to /app/speakers/#your-voice');
+  check(section.textContent.includes(copy.ENT_VOICE_OWNER_NOTICE), 'owner entity shows owner-managed voice notice');
   return cases;
 };

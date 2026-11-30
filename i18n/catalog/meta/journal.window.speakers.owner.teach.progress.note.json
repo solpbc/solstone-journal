@@ -1,0 +1,30 @@
+{
+  "description": "Fresh owner voice teaching explanation with the required statement count.",
+  "context": "Journal window. Fresh owner voice teaching explanation with the required statement count.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "required_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "required",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "c35da3fd5eb1a16af96ba131e7bdc860690f574243834cbfface82ae5ad6a7f9",
+  "max_length": 522,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "required_quantity",
+    "type": "cardinal"
+  }
+}

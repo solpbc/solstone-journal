@@ -1,0 +1,39 @@
+{
+  "description": "Status receipt after applying a propagated speaker correction.",
+  "context": "Journal window. Status receipt after applying a propagated speaker correction.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "lines_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "lines",
+      "type": "string"
+    },
+    {
+      "name": "recordings_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "recordings",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "fb926d26adebec43910fcbccae9662dd37b56808d14a1bf2d2afc833315a3898",
+  "max_length": 479,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "lines_quantity",
+    "type": "cardinal"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Reassurance paragraph in the remove saved voice confirmation explaining what stays safe and how relabeling works next.",
+  "context": "Journal window. Reassurance paragraph in the remove saved voice confirmation explaining what stays safe and how relabeling works next.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f1b50ff3b53d60f73f1a0c60505027a0212a34c0104081b6e62f10744e1afd3a",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

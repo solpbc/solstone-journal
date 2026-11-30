@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label for removing one voice sample.",
+  "context": "Journal window. Confirm button label for removing one voice sample.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4e1ee3e5152380b53a515f9ef2774d3db48a60fa49ee8891e33b7428cd036a43",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

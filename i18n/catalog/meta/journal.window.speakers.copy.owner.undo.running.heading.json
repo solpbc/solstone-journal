@@ -1,0 +1,16 @@
+{
+  "description": "Card heading shown while automatic speaker labels are clearing after removing the saved voice.",
+  "context": "Journal window. Card heading shown while automatic speaker labels are clearing after removing the saved voice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "53021c16bc0f292ea5c1268632babbcdcec907b9dbaa1664f47d2d973da393cc",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

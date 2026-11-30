@@ -1,0 +1,16 @@
+{
+  "description": "Subheading introducing the symptom-led refine vs replace choice on the saved voice card.",
+  "context": "Journal window. Subheading introducing the symptom-led refine vs replace choice on the saved voice card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d90ae83638ee314c927fdba35d29f842babbae6ab6e5cd50b1215c8cff52e1c2",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

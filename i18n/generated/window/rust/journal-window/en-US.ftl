@@ -4800,7 +4800,19 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6d6f7265 
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f70656e = open recording
 
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6e6f74696365 = your voice is managed on the speakers page, separately from other people's voice samples.
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6f70656e2e737065616b657273 = open speakers
+
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f7665 = remove
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e63616e63656c = keep sample
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e636f6e6669726d = remove sample
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e6c6173742e636f6e6669726d = remove last sample
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e7469746c65 = remove this voice sample?
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e7265747279 = try again
 
@@ -6241,6 +6253,18 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e68656164696e672e636
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e696e76616c69642e6b6579 = invalid voice sample key
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f6479 = removes this sample from { $name }'s saved voice for good. past speaker labels stay as they are; future recordings won't use it to match { $name }.
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f64792e756e6e616d6564 = removes this sample from this person's saved voice for good. past speaker labels stay as they are; future recordings won't use it to match them.
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f6479 = removes { $name }'s last voice sample for good. automatic voice matching for { $name } stops until you name their voice again. past speaker labels stay as they are.
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f64792e756e6e616d6564 = removes this person's last voice sample for good. automatic voice matching for them stops until you name their voice again. past speaker labels stay as they are.
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c65 = remove { $name }'s last voice sample?
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c652e756e6e616d6564 = remove this person's last voice sample?
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e73616d706c652e73656e74656e6365 = sentence { $sentence_id }
 
@@ -22690,13 +22714,15 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e616e63686f722e6861732
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636865636b2e6e616d652e6572726f72 = couldn't check this name. try again.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6170706c79 = Apply these changes
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6170706c79 = fix matching lines
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6e6f6e65 = Nothing else would change.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373 = just this line
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6e6f6e65 = nothing else would change.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6f66666572 = these two can be looked up across segments to show you what else would change.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e73636f7065 = This fixes this one statement.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e73636f7065 = this line is fixed.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e646973636f766572792e6572726f72 = couldn't look for new voices right now.
 
@@ -22828,7 +22854,11 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63616e646
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63616e6469646174652e7469746c65 = is this your voice?
 
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63686f6f73652e68656164696e67 = something off with your saved voice?
+
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d2e6c6162656c = yes, that's me
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d65642e73756d6d617279 = your journal uses your saved voice to label your lines in past and new conversations.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e6964656e746974792e6e6565646564 = add your name in settings so your journal can tell which voice is yours.
 
@@ -22838,7 +22868,7 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e6e6f742e7
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e6e6f742e72656164792e73686f72742e6f722e6d69786564 = so far your statements are mostly short or mixed with other voices, so teaching your voice helps most.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e626f6479 = mark statements that are yours, then update your voice. if they don't match your saved voice closely enough, nothing changes.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e626f6479 = mark longer statements you spoke, then choose "update my voice". your saved voice changes only if the new lines match closely enough and pass the quality check.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e646f6e65 = your voice is updated
 
@@ -22846,11 +22876,21 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e6e6f742e656e6f756768 = teach a few more longer statements, then update your voice.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e72656675736564 = what you taught doesn't match your saved voice closely enough, so your journal kept the saved one. if your voice has changed, remove the saved one on the speakers page, then teach it again.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e72656675736564 = the lines you taught don't match the saved voice closely enough, so your journal kept it. if someone else's voice was saved, or your voice changed, remove the saved voice first and teach it again.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7175616c697479 = the lines you taught weren't consistent enough to replace your saved voice, so your journal kept it. try again with longer lines where only you are speaking.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7469746c65 = your saved voice wasn't changed
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e736176652e6c6162656c = update my voice
 
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e7469746c65 = teach your voice again
+
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e756e6368616e676564 = your voice already matches what you taught, so nothing changed.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e64657363 = teaching again sharpens it. your saved voice changes only if what you teach matches closely enough and passes the quality check.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e7469746c65 = the saved voice is you, just missed often
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72656a6563742e6c6162656c = no, that's not me
 
@@ -22858,15 +22898,19 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72656c616
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72656c6162656c2e73636f7065 = activities from today and the last 7 days get their people and story rewritten to match, and older ones stay as written. new conversations show your lines as "you" from now on.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72656c6162656c2e73746172746564 = past conversations are being updated to show which lines are yours.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72656c6162656c2e73746172746564 = your voice is saved. your journal is relabeling past conversations across all months now, and you can leave this page.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72656c6162656c2e77616974696e67 = past conversations will update within a day.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e64657363 = remove the saved voice first, then teach yours. automatic speaker labels clear until you teach a new voice.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e7469746c65 = someone else's voice is saved, or you want to start over
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72657665616c2e636c6f73652e6c6162656c = continue
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72657665616c2e7469746c65 = your voice is confirmed
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e74656163682e626f6479 = pick longer statements that are yours. they keep your voice separate from other speakers.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e74656163682e626f6479 = tag longer statements you spoke. once they pass the quality check, your voice saves automatically and starts relabeling past conversations across all months.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e74656163682e62757379 = voice update is busy; try the next statement in a moment
 
@@ -22900,19 +22944,35 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e746561636
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e74656163682e7469746c65 = teach your voice
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e63616e63656c2e6c6162656c = keep it
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e63616e63656c2e6c6162656c = keep saved voice
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e626f6479 = past conversations go back to unnamed voices. your journal looks for your voice again but won't offer this one. labels you set yourself and people you named stay as they are. activities from today and the last 7 days get their people and story rewritten to match, and older ones stay as written.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e626f6479 = this removes the saved voice for good and clears automatic speaker labels across past conversations, including other people's, until you teach a new voice.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e6c6162656c = remove my voice
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e6c6162656c = remove saved voice
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e73616665 = your recordings, labels you set by hand, and other people's saved voices stay intact. teaching your voice next relabels voice-matched lines across all months automatically.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e7469746c65 = remove your saved voice?
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e646f6e65 = past conversations are back to unnamed voices. labels you set yourself and people you named stayed.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e646f6e65 = the saved voice is removed. teach your voice now and your journal relabels voice-matched lines across all months automatically.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e6661696c6564 = couldn't remove your voice. try again in a moment.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e6c6162656c = remove my voice
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d31 = your journal won't offer the removed voice automatically again.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d32 = names guessed from what was said, without a saved voice, stay cleared unless you redo those days.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d33 = activity write-ups from today and the last 7 days update on their own; older ones stay as written unless you redo those days.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d34 = you don't need to export first: nothing here removes recordings or transcripts, and importing an export adds to your journal rather than rolling it back.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e73756d6d617279 = older write-ups, guessed names, and exports
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465 = only speaker labels are changing; your recordings stay untouched. "teach my voice" is ready when this finishes so relabeling starts right away, and you can leave this page while it runs.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e6c6162656c = remove saved voice
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e72756e6e696e672e68656164696e67 = clearing automatic speaker labels
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e706c61792e66726f6d2e686572652e6c6162656c = play from here
 
@@ -22942,13 +23002,53 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e7368656c662e6e6f2e657
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d65 = this is me
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e67756964616e6365 = your voice is taught separately. teach it in your voice settings.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e67756964616e6365 = your voice is taught in the "your voice" card on this page, separately from other people's voices.
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e6a756d70 = go to your voice
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e74722e6e6f742e696e2e6e65772e766f69636573 = this voice isn't in new voices yet. it needs to show up a few more times.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e756e646f2e646f6e65 = undone. this voice is back in new voices.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e766965772e766f6963652e73616d706c6573 = view voice samples
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74 = { $i18nCategory ->
+    [one] fix 1 more line
+   *[other] fix all { $lines } lines
+}
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65 = { $i18nCategory ->
+    [one] fixed { $lines } more line across { $i18nCategory-recordings_quantity ->
+        [one] { $recordings } recording.
+       *[other] { $recordings } recordings.
+    }
+   *[other] fixed { $lines } more lines across { $i18nCategory-recordings_quantity ->
+        [one] { $recordings } recording.
+       *[other] { $recordings } recordings.
+    }
+}
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74 = { $i18nCategory ->
+    [one] this line is fixed. { $lines } more line across { $i18nCategory-recordings_quantity ->
+        [one] { $recordings } recording
+       *[other] { $recordings } recordings
+    } looks like the same mix-up.
+   *[other] this line is fixed. { $lines } more lines across { $i18nCategory-recordings_quantity ->
+        [one] { $recordings } recording
+       *[other] { $recordings } recordings
+    } look like the same mix-up.
+}
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564 = { $i18nCategory ->
+    [one] this line is fixed. { $lines } more line across { $i18nCategory-recordings_quantity ->
+        [one] { $recordings } recording
+       *[other] { $recordings } recordings
+    } looks like the same mix-up between { $old_speaker } and { $new_speaker }.
+   *[other] this line is fixed. { $lines } more lines across { $i18nCategory-recordings_quantity ->
+        [one] { $recordings } recording
+       *[other] { $recordings } recordings
+    } look like the same mix-up between { $old_speaker } and { $new_speaker }.
+}
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6461792e646973636f766572792e7061747465726e2e636f756e74 = { $i18nCategory ->
     [one] { $count } recurring voice pattern doesn't match anyone you've named. listen to a few samples and name them.
@@ -23163,6 +23263,11 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265636f7264696e677
    *[other] { $recordings } recordings with audio so far
 }
 
+m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265646f2e70726f67726573732e6e6f7465 = { $i18nCategory ->
+    [one] at { $required } longer statement, choose "update my voice". your saved voice changes only if the new lines match closely enough and pass the quality check.
+   *[other] at { $required } longer statements, choose "update my voice". your saved voice changes only if the new lines match closely enough and pass the quality check.
+}
+
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72656c6162656c2e696e636f6d706c657465 = { $i18nCategory ->
     [one] past conversations are updated, except { $count } recording that couldn't be updated.
    *[other] past conversations are updated, except { $count } recordings that couldn't be updated.
@@ -23180,13 +23285,13 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72656c6162656c2e707
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72656c6162656c2e756e646f2e70726f6772657373 = { $i18nCategory ->
-    [one] returning past conversations to unnamed voices: { $completed } of { $i18nCategory-total_quantity ->
-        [one] { $total } recording
-       *[other] { $total } recordings
+    [one] clearing automatic speaker labels: { $completed } of { $i18nCategory-total_quantity ->
+        [one] { $total } recording updated
+       *[other] { $total } recordings updated
     }
-   *[other] returning past conversations to unnamed voices: { $completed } of { $i18nCategory-total_quantity ->
-        [one] { $total } recording
-       *[other] { $total } recordings
+   *[other] clearing automatic speaker labels: { $completed } of { $i18nCategory-total_quantity ->
+        [one] { $total } recording updated
+       *[other] { $total } recordings updated
     }
 }
 
@@ -23198,6 +23303,11 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e73747
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7374617475732e6572726f72 = couldn't load owner status: { $detail }
+
+m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e74656163682e70726f67726573732e6e6f7465 = { $i18nCategory ->
+    [one] tag { $required } longer statement you spoke. once it passes the quality check, your voice saves automatically and starts relabeling past conversations across all months.
+   *[other] tag { $required } longer statements you spoke. once they pass the quality check, your voice saves automatically and starts relabeling past conversations across all months.
+}
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7465616368696e672e6578686175737465642e70726f6772657373 = { $i18nCategory ->
     [one] { $statements } of { $i18nCategory-required_quantity ->

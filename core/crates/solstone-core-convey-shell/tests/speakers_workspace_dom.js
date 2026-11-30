@@ -335,6 +335,115 @@ async function voiceStreamsReadAsLabels(workspace) {
   check(!ownerPanel.innerHTML.replace(/title="[^"]*"/g, '').includes('macos_'), 'no stream name is shown as text');
 }
 
+// Slice 1 behaviors: undo-relabel holds teach button disabled, confirm fold renders,
+// this-is-me preserves owner controls, redo refusal branches by reason, and propagation
+// renders live counts with dismiss control.
+async function ownerVoiceAndPropagationBehaviors(workspace, manifestDir) {
+  const copy = readCopyTable(path.join(manifestDir, 'assets/speakers/copy.json'));
+  const docNodes = new Map();
+  const ownerPanel = new Element(null, 'spkOverviewOwner', 'div');
+  const context = {
+    COPY: copy,
+    TODAY: '20261129',
+    OWNER_MIN: 30,
+    ownerPanel,
+    document: {
+      createElement: (tag) => new Element(null, '', tag),
+      getElementById: (id) => docNodes.get(id) || findById(ownerPanel, id),
+    },
+    escapeHtml: (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
+    ownerNotReadyLine: () => copy.SPK_OWNER_NOT_READY_NEEDS_MORE,
+    loadOwner: () => {},
+    loadQuality: () => {},
+    fetch: () => Promise.resolve({ ok: true }),
+    window: {},
+  };
+  journalContext(context);
+  for (const name of ['speakerCountArgs', 'relabelHtml', 'ownerNotReady', 'ownerUndoAsk', 'renderOverviewThisIsMeGuidance']) {
+    vm.runInContext(functionSource(workspace, name), context);
+  }
+  // 1. Undo clearing holds teach button disabled (keeping its label) and omits build-from-tags.
+  vm.runInContext(`ownerNotReady(${JSON.stringify({
+    status: 'not_ready',
+    can_build_from_tags: true,
+    relabel: { kind: 'undo', state: 'running', completed: 42, total: 100 },
+  })})`, context);
+  const held = findById(ownerPanel, 'spkOwnerTeachHeld');
+  check(held && held.disabled === true, 'undo clearing holds the teach button disabled');
+  check(!findById(ownerPanel, 'spkBuildOwner'), 'undo clearing hides build-from-tags while clearing runs');
+  check(ownerPanel.innerHTML.includes(context.escapeHtml(copy.SPK_OWNER_UNDO_HOLD_NOTE)), 'undo clearing renders the hold reassurance note');
+
+  // 2. renderOverviewThisIsMeGuidance keeps existing ownerPanel content instead of wiping it.
+  const beforeLen = ownerPanel.children.length;
+  ownerPanel.prepend = (node) => { node.parentElement = ownerPanel; ownerPanel.children.unshift(node); };
+  vm.runInContext('renderOverviewThisIsMeGuidance()', context);
+  check(ownerPanel.children.length === beforeLen + 1 && findById(ownerPanel, 'spkOwnerTeachHeld'),
+    'this-is-me guidance prepends a notice without destroying ownerPanel controls');
+
+  // 3. ownerUndoAsk renders the 3-beat confirm with a details fold.
+  ownerPanel.innerHTML = '<div id="spkOwnerConfirmedActions"></div>';
+  vm.runInContext('ownerUndoAsk()', context);
+  check(Boolean(ownerPanel.querySelector('details')), 'remove saved voice confirmation includes a details fold');
+  check(Boolean(findById(ownerPanel, 'spkOwnerUndoConfirm')) && Boolean(findById(ownerPanel, 'spkOwnerUndoCancel')),
+    'remove saved voice confirmation exposes both confirm and cancel controls');
+
+  // 4. submitOwnerRedo branches on result.reason ('centroid_agreement_too_low' vs quality regression).
+  const dayBanner = new Element(null, 'spkOwnerBanner', 'div');
+  let redoResult = { status: 'rejected_regression', reason: 'centroid_agreement_too_low' };
+  const redoCtx = {
+    SPK_COPY: copy,
+    OWNER_MIN: 30,
+    ownerBanner: dayBanner,
+    ownerTeachState: { active: true, redo: true, loading: false, items: [], index: 0, statusData: {} },
+    ownerTeachStartRequested: true,
+    ownerRevealShown: false,
+    ownerRevealPendingSource: null,
+    apiJson: async () => redoResult,
+    checkOwnerStatus: async () => {},
+    renderOwnerTeachSession: () => {},
+    window: { logError() {} },
+  };
+  journalContext(redoCtx);
+  vm.runInContext(functionSource(workspace, 'submitOwnerRedo'), redoCtx);
+  await vm.runInContext('submitOwnerRedo()', redoCtx);
+  check(redoCtx.ownerTeachState.redoRefusal?.kind === 'mismatch',
+    'centroid_agreement_too_low routes to the mismatch refusal branch');
+  redoResult = { status: 'rejected_regression', reason: 'cohesion_regression' };
+  await vm.runInContext('submitOwnerRedo()', redoCtx);
+  check(redoCtx.ownerTeachState.redoRefusal?.kind === 'quality',
+    'cohesion_regression routes to the sample-quality refusal branch');
+
+  // 5. showPropagationOffer renders exact counts and a dismiss button.
+  const statusEl = new Element(null, 'status-7', 'div');
+  const propCtx = {
+    SPK_COPY: copy,
+    statusTimers: {},
+    reviewEntities: [{ entity_id: 'e1', name: 'Sam' }, { entity_id: 'e2', name: 'Maya' }],
+    document: { getElementById: (id) => (id === 'status-7' ? statusEl : null) },
+    escapeHtml: (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
+    propagateCorrection: () => {},
+    clearTimeout: () => {},
+    setTimeout: () => 1,
+    window: {},
+  };
+  journalContext(propCtx);
+  vm.runInContext(functionSource(workspace, 'showPropagationOffer'), propCtx);
+  vm.runInContext(`showPropagationOffer(7, ${JSON.stringify({
+    available: true,
+    statement_count: 14,
+    segment_count: 6,
+    request: { old_speaker: 'e1', new_speaker: 'e2' },
+  })}, { oldName: 'Sam', newName: 'Maya' })`, propCtx);
+  check(statusEl.innerHTML.includes('14') && statusEl.innerHTML.includes('6'),
+    'propagation offer shows exact statement and recording counts');
+  check(statusEl.innerHTML.includes('Sam') && statusEl.innerHTML.includes('Maya'),
+    'propagation offer shows both speaker names when available');
+  const dismissBtn = statusEl.querySelector('.spk-status-secondary');
+  check(Boolean(dismissBtn), 'propagation offer includes a secondary dismiss control');
+  dismissBtn.emit('click');
+  check(statusEl.innerHTML === '', 'dismissing the propagation offer clears the inline banner');
+}
+
 // A voice sample with no setting is named by its stream's label, not its id.
 function sampleFallsBackToTheLabel() {
   const source = fs.readFileSync(path.join(__dirname, '../assets/speakers/who_is_this.js'), 'utf8');
@@ -597,6 +706,7 @@ async function main() {
   await teachingReachesPastDays(workspace);
   await overviewFailuresStayUnavailable(workspace);
   await voiceStreamsReadAsLabels(workspace);
+  await ownerVoiceAndPropagationBehaviors(workspace, manifestDir);
   await statementHandoffResolvesFromThePageContext(workspace);
   sampleFallsBackToTheLabel();
   await selectLandingCases(manifestDir);

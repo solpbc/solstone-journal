@@ -1,0 +1,16 @@
+{
+  "description": "Panel heading when teaching again to sharpen an already saved voice.",
+  "context": "Journal window. Panel heading when teaching again to sharpen an already saved voice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71c04753c71ddcb19456909feae80eabbbe463e7eaf96cd8a19c80109e1f760e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

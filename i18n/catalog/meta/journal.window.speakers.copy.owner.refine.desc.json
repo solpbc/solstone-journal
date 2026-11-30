@@ -1,0 +1,16 @@
+{
+  "description": "Explanation of teaching your saved voice again on the Speakers overview card.",
+  "context": "Journal window. Explanation of teaching your saved voice again on the Speakers overview card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5b9c55d08fdd1c353dcf64673270ab2c32555d5cd0b3b8fffe3ace2b0856de5b",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -2512,6 +2512,12 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .voice-sample-row a { text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; }
 .voice-sample-row button { min-height: 46px; }
 .voice-sample-row .error-message { flex-basis: 100%; }
+.voice-sample-confirm { flex-basis: 100%; padding: 12px 14px; border: 1px solid var(--hairline-2, var(--hairline)); border-radius: 8px; background: var(--paper-2, var(--paper)); }
+.voice-sample-confirm-title { margin: 0 0 6px; font-weight: 700; color: var(--ink); }
+.voice-sample-confirm-body { margin: 0 0 12px; font-size: 14px; color: var(--ink-soft-paper, var(--ink-soft)); }
+.voice-sample-confirm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.voice-owner-notice { margin: 8px 0 12px; color: var(--ink-soft-paper, var(--ink-soft)); }
+.voice-owner-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 </style>
 
 <div class="workspace-content">
@@ -11151,10 +11157,23 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
       panel.appendChild(heading);
     }
     if (!data.total) {
-      const empty = document.createElement('p');
-      empty.textContent = ENT_COPY.ENT_VOICE_EMPTY;
-      panel.appendChild(empty);
+      if (entity.is_principal) {
+        const notice = document.createElement('p');
+        notice.className = 'voice-owner-notice';
+        notice.textContent = ENT_COPY.ENT_VOICE_OWNER_NOTICE;
+        const link = document.createElement('a');
+        link.className = 'btn btn-secondary voice-owner-link';
+        link.href = '/app/speakers/#your-voice';
+        link.textContent = ENT_COPY.ENT_VOICE_OWNER_OPEN_SPEAKERS;
+        panel.append(notice, link);
+      } else {
+        const empty = document.createElement('p');
+        empty.textContent = ENT_COPY.ENT_VOICE_EMPTY;
+        panel.appendChild(empty);
+      }
     }
+    const personName = String(entity.name || '').trim();
+    const isLastSample = Number(data.total || 0) <= 1;
     for (const sample of data.items) {
       const row = document.createElement('div');
       row.className = 'voice-sample-row';
@@ -11185,11 +11204,63 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
       remove.type = 'button';
       remove.className = 'btn btn-secondary';
       remove.textContent = ENT_COPY.ENT_VOICE_REMOVE;
+      const confirmBox = document.createElement('div');
+      confirmBox.className = 'voice-sample-confirm';
+      confirmBox.setAttribute('role', 'group');
+      confirmBox.hidden = true;
+      const confirmTitle = document.createElement('p');
+      confirmTitle.className = 'voice-sample-confirm-title';
+      confirmTitle.textContent = isLastSample
+        ? (personName
+            ? entityWindowText('journal.window.entities.voice.remove.last.title', { name: personName })
+            : window.JournalI18n.render('journal.window.entities.voice.remove.last.title.unnamed'))
+        : ENT_COPY.ENT_VOICE_REMOVE_TITLE;
+      const confirmBody = document.createElement('p');
+      confirmBody.className = 'voice-sample-confirm-body';
+      confirmBody.textContent = isLastSample
+        ? (personName
+            ? entityWindowText('journal.window.entities.voice.remove.last.body', { name: personName })
+            : window.JournalI18n.render('journal.window.entities.voice.remove.last.body.unnamed'))
+        : (personName
+            ? entityWindowText('journal.window.entities.voice.remove.body', { name: personName })
+            : window.JournalI18n.render('journal.window.entities.voice.remove.body.unnamed'));
+      const confirmActions = document.createElement('div');
+      confirmActions.className = 'voice-sample-confirm-actions';
+      const confirmBtn = document.createElement('button');
+      confirmBtn.type = 'button';
+      confirmBtn.className = 'btn btn-danger voice-sample-confirm-remove';
+      confirmBtn.textContent = isLastSample
+        ? ENT_COPY.ENT_VOICE_REMOVE_LAST_CONFIRM
+        : ENT_COPY.ENT_VOICE_REMOVE_CONFIRM;
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn btn-secondary voice-sample-confirm-cancel';
+      cancelBtn.textContent = ENT_COPY.ENT_VOICE_REMOVE_CANCEL;
+      confirmActions.append(confirmBtn, cancelBtn);
+      confirmBox.append(confirmTitle, confirmBody, confirmActions);
       const error = document.createElement('p');
       error.className = 'error-message';
       error.hidden = true;
-      remove.onclick = async () => {
-        remove.disabled = true;
+      const closeConfirm = () => {
+        confirmBox.hidden = true;
+        remove.hidden = false;
+        remove.disabled = false;
+        error.hidden = true;
+        remove.focus?.();
+      };
+      remove.onclick = () => {
+        remove.hidden = true;
+        confirmBox.hidden = false;
+        error.hidden = true;
+        cancelBtn.focus?.();
+      };
+      cancelBtn.onclick = closeConfirm;
+      confirmBox.addEventListener?.('keydown', (ev) => {
+        if (ev.key === 'Escape' && !confirmBtn.disabled) closeConfirm();
+      });
+      confirmBtn.onclick = async () => {
+        confirmBtn.disabled = true;
+        cancelBtn.disabled = true;
         error.hidden = true;
         try {
           const result = await apiJson(`${base}/remove`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({key: sample.key})});
@@ -11198,15 +11269,16 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
           const mergePreview = document.getElementById('journal-detail-merge-preview');
           if (mergePreview) { mergePreview.replaceChildren(); mergePreview.hidden = true; }
           await loadVoiceSamples(entity);
-          if (currentDetailEntity?.id === entity.id) document.getElementById('voice-samples-heading')?.focus();
+          if (currentDetailEntity?.id === entity.id) document.getElementById('voice-samples-heading')?.focus?.();
         } catch (e) {
           if (row.parentNode !== panel || ctx.disposed || currentDetailEntity?.id !== entity.id) return;
           error.textContent = entityErrorMessage(e, ENT_COPY.ENT_VOICE_ERROR);
           error.hidden = false;
-          remove.disabled = false;
+          confirmBtn.disabled = false;
+          cancelBtn.disabled = false;
         }
       };
-      row.append(provenance, open, remove, error);
+      row.append(provenance, open, remove, confirmBox, error);
       panel.appendChild(row);
     }
     if (data.cursor !== null) {

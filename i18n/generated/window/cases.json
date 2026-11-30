@@ -68042,6 +68042,66 @@
         "entry": "render(locale, dotted_id, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.owner.notice\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6e6f74696365",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6e6f74696365_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.owner.notice",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6e6f74696365",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your voice is managed on the speakers page, separately from other people's voice samples.",
+      "message_id": "journal.window.entities.copy.voice.owner.notice",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.owner.notice\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6e6f74696365",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.owner.open.speakers\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6f70656e2e737065616b657273",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6f70656e2e737065616b657273_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.owner.open.speakers",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6f70656e2e737065616b657273",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "open speakers",
+      "message_id": "journal.window.entities.copy.voice.owner.open.speakers",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.owner.open.speakers\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6f70656e2e737065616b657273",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.entities.copy.voice.remove\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f7665",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f7665_plural",
         "gettext_unsigned_quantity": null,
@@ -68062,6 +68122,126 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.remove\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f7665",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.remove.cancel\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e63616e63656c",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e63616e63656c_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.remove.cancel",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e63616e63656c",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "keep sample",
+      "message_id": "journal.window.entities.copy.voice.remove.cancel",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.remove.cancel\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e63616e63656c",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.remove.confirm\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e636f6e6669726d",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e636f6e6669726d_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.remove.confirm",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e636f6e6669726d",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "remove sample",
+      "message_id": "journal.window.entities.copy.voice.remove.confirm",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.remove.confirm\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e636f6e6669726d",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.remove.last.confirm\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e6c6173742e636f6e6669726d",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e6c6173742e636f6e6669726d_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.remove.last.confirm",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e6c6173742e636f6e6669726d",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "remove last sample",
+      "message_id": "journal.window.entities.copy.voice.remove.last.confirm",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.remove.last.confirm\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e6c6173742e636f6e6669726d",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.remove.title\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.remove.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "remove this voice sample?",
+      "message_id": "journal.window.entities.copy.voice.remove.title",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.remove.title\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e7469746c65",
       "target": "classic"
     },
     {
@@ -89366,6 +89546,210 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.invalid.key\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e696e76616c69642e6b6579",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "name",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.body\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f6479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f6479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "name": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "removes this sample from ⁨sample⁩'s saved voice for good. past speaker labels stay as they are; future recordings won't use it to match ⁨sample⁩.",
+      "message_id": "journal.window.entities.voice.remove.body",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.body\", [[\"name\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f6479",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.body.unnamed\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f64792e756e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f64792e756e6e616d6564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.body.unnamed",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f64792e756e6e616d6564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "removes this sample from this person's saved voice for good. past speaker labels stay as they are; future recordings won't use it to match them.",
+      "message_id": "journal.window.entities.voice.remove.body.unnamed",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.body.unnamed\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f64792e756e6e616d6564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "name",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.last.body\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f6479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.last.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f6479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "name": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "removes ⁨sample⁩'s last voice sample for good. automatic voice matching for ⁨sample⁩ stops until you name their voice again. past speaker labels stay as they are.",
+      "message_id": "journal.window.entities.voice.remove.last.body",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.last.body\", [[\"name\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f6479",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.last.body.unnamed\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f64792e756e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f64792e756e6e616d6564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.last.body.unnamed",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f64792e756e6e616d6564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "removes this person's last voice sample for good. automatic voice matching for them stops until you name their voice again. past speaker labels stay as they are.",
+      "message_id": "journal.window.entities.voice.remove.last.body.unnamed",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.last.body.unnamed\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f64792e756e6e616d6564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "name",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.last.title\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.last.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "name": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "remove ⁨sample⁩'s last voice sample?",
+      "message_id": "journal.window.entities.voice.remove.last.title",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.last.title\", [[\"name\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c65",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.last.title.unnamed\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c652e756e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c652e756e6e616d6564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.last.title.unnamed",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c652e756e6e616d6564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "remove this person's last voice sample?",
+      "message_id": "journal.window.entities.voice.remove.last.title.unnamed",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.last.title.unnamed\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c652e756e6e616d6564",
       "target": "classic"
     },
     {
@@ -301124,12 +301508,42 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "Apply these changes",
+      "logical_expected": "fix matching lines",
       "message_id": "journal.window.speakers.copy.correct.propagate.apply",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.correct.propagate.apply\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6170706c79",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.correct.propagate.dismiss\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.correct.propagate.dismiss",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "just this line",
+      "message_id": "journal.window.speakers.copy.correct.propagate.dismiss",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.correct.propagate.dismiss\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373",
       "target": "classic"
     },
     {
@@ -301154,7 +301568,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "Nothing else would change.",
+      "logical_expected": "nothing else would change.",
       "message_id": "journal.window.speakers.copy.correct.propagate.none",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.correct.propagate.none\", [])",
@@ -301214,7 +301628,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "This fixes this one statement.",
+      "logical_expected": "this line is fixed.",
       "message_id": "journal.window.speakers.copy.correct.scope",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.correct.scope\", [])",
@@ -303180,6 +303594,36 @@
         "entry": "render(locale, dotted_id, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.choose.heading\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63686f6f73652e68656164696e67",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63686f6f73652e68656164696e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.choose.heading",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63686f6f73652e68656164696e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "something off with your saved voice?",
+      "message_id": "journal.window.speakers.copy.owner.choose.heading",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.choose.heading\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63686f6f73652e68656164696e67",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.speakers.copy.owner.confirm.label\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d2e6c6162656c",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d2e6c6162656c_plural",
         "gettext_unsigned_quantity": null,
@@ -303200,6 +303644,36 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.confirm.label\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d2e6c6162656c",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.confirmed.summary\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d65642e73756d6d617279",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d65642e73756d6d617279_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.confirmed.summary",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d65642e73756d6d617279",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your journal uses your saved voice to label your lines in past and new conversations.",
+      "message_id": "journal.window.speakers.copy.owner.confirmed.summary",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.confirmed.summary\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d65642e73756d6d617279",
       "target": "classic"
     },
     {
@@ -303344,7 +303818,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "mark statements that are yours, then update your voice. if they don't match your saved voice closely enough, nothing changes.",
+      "logical_expected": "mark longer statements you spoke, then choose \"update my voice\". your saved voice changes only if the new lines match closely enough and pass the quality check.",
       "message_id": "journal.window.speakers.copy.owner.redo.body",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.body\", [])",
@@ -303464,12 +303938,72 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "what you taught doesn't match your saved voice closely enough, so your journal kept the saved one. if your voice has changed, remove the saved one on the speakers page, then teach it again.",
+      "logical_expected": "the lines you taught don't match the saved voice closely enough, so your journal kept it. if someone else's voice was saved, or your voice changed, remove the saved voice first and teach it again.",
       "message_id": "journal.window.speakers.copy.owner.redo.refused",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.refused\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e72656675736564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.redo.refused.quality\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7175616c697479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7175616c697479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.redo.refused.quality",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7175616c697479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the lines you taught weren't consistent enough to replace your saved voice, so your journal kept it. try again with longer lines where only you are speaking.",
+      "message_id": "journal.window.speakers.copy.owner.redo.refused.quality",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.refused.quality\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7175616c697479",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.redo.refused.title\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.redo.refused.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your saved voice wasn't changed",
+      "message_id": "journal.window.speakers.copy.owner.redo.refused.title",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.refused.title\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7469746c65",
       "target": "classic"
     },
     {
@@ -303510,6 +304044,36 @@
         "entry": "render(locale, dotted_id, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.redo.title\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.redo.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "teach your voice again",
+      "message_id": "journal.window.speakers.copy.owner.redo.title",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.title\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e7469746c65",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.speakers.copy.owner.redo.unchanged\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e756e6368616e676564",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e756e6368616e676564_plural",
         "gettext_unsigned_quantity": null,
@@ -303530,6 +304094,66 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.unchanged\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e756e6368616e676564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.refine.desc\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e64657363",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e64657363_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.refine.desc",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e64657363",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "teaching again sharpens it. your saved voice changes only if what you teach matches closely enough and passes the quality check.",
+      "message_id": "journal.window.speakers.copy.owner.refine.desc",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.refine.desc\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e64657363",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.refine.title\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.refine.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the saved voice is you, just missed often",
+      "message_id": "journal.window.speakers.copy.owner.refine.title",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.refine.title\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e7469746c65",
       "target": "classic"
     },
     {
@@ -303644,7 +304268,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "past conversations are being updated to show which lines are yours.",
+      "logical_expected": "your voice is saved. your journal is relabeling past conversations across all months now, and you can leave this page.",
       "message_id": "journal.window.speakers.copy.owner.relabel.started",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.relabel.started\", [])",
@@ -303680,6 +304304,66 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.relabel.waiting\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72656c6162656c2e77616974696e67",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.replace.desc\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e64657363",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e64657363_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.replace.desc",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e64657363",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "remove the saved voice first, then teach yours. automatic speaker labels clear until you teach a new voice.",
+      "message_id": "journal.window.speakers.copy.owner.replace.desc",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.replace.desc\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e64657363",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.replace.title\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.replace.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "someone else's voice is saved, or you want to start over",
+      "message_id": "journal.window.speakers.copy.owner.replace.title",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.replace.title\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e7469746c65",
       "target": "classic"
     },
     {
@@ -303764,7 +304448,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "pick longer statements that are yours. they keep your voice separate from other speakers.",
+      "logical_expected": "tag longer statements you spoke. once they pass the quality check, your voice saves automatically and starts relabeling past conversations across all months.",
       "message_id": "journal.window.speakers.copy.owner.teach.body",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.teach.body\", [])",
@@ -304274,7 +304958,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "keep it",
+      "logical_expected": "keep saved voice",
       "message_id": "journal.window.speakers.copy.owner.undo.cancel.label",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.cancel.label\", [])",
@@ -304304,7 +304988,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "past conversations go back to unnamed voices. your journal looks for your voice again but won't offer this one. labels you set yourself and people you named stay as they are. activities from today and the last 7 days get their people and story rewritten to match, and older ones stay as written.",
+      "logical_expected": "this removes the saved voice for good and clears automatic speaker labels across past conversations, including other people's, until you teach a new voice.",
       "message_id": "journal.window.speakers.copy.owner.undo.confirm.body",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.confirm.body\", [])",
@@ -304334,12 +305018,42 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "remove my voice",
+      "logical_expected": "remove saved voice",
       "message_id": "journal.window.speakers.copy.owner.undo.confirm.label",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.confirm.label\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e6c6162656c",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.confirm.safe\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e73616665",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e73616665_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.confirm.safe",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e73616665",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your recordings, labels you set by hand, and other people's saved voices stay intact. teaching your voice next relabels voice-matched lines across all months automatically.",
+      "message_id": "journal.window.speakers.copy.owner.undo.confirm.safe",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.confirm.safe\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e73616665",
       "target": "classic"
     },
     {
@@ -304394,7 +305108,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "past conversations are back to unnamed voices. labels you set yourself and people you named stayed.",
+      "logical_expected": "the saved voice is removed. teach your voice now and your journal relabels voice-matched lines across all months automatically.",
       "message_id": "journal.window.speakers.copy.owner.undo.done",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.done\", [])",
@@ -304440,6 +305154,186 @@
         "entry": "render(locale, dotted_id, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.fold.item1\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d31",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d31_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.fold.item1",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d31",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your journal won't offer the removed voice automatically again.",
+      "message_id": "journal.window.speakers.copy.owner.undo.fold.item1",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.fold.item1\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d31",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.fold.item2\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d32",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d32_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.fold.item2",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d32",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "names guessed from what was said, without a saved voice, stay cleared unless you redo those days.",
+      "message_id": "journal.window.speakers.copy.owner.undo.fold.item2",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.fold.item2\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d32",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.fold.item3\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d33",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d33_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.fold.item3",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d33",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "activity write-ups from today and the last 7 days update on their own; older ones stay as written unless you redo those days.",
+      "message_id": "journal.window.speakers.copy.owner.undo.fold.item3",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.fold.item3\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d33",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.fold.item4\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d34",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d34_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.fold.item4",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d34",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "you don't need to export first: nothing here removes recordings or transcripts, and importing an export adds to your journal rather than rolling it back.",
+      "message_id": "journal.window.speakers.copy.owner.undo.fold.item4",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.fold.item4\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d34",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.fold.summary\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e73756d6d617279",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e73756d6d617279_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.fold.summary",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e73756d6d617279",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "older write-ups, guessed names, and exports",
+      "message_id": "journal.window.speakers.copy.owner.undo.fold.summary",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.fold.summary\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e73756d6d617279",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.hold.note\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.hold.note",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "only speaker labels are changing; your recordings stay untouched. \"teach my voice\" is ready when this finishes so relabeling starts right away, and you can leave this page while it runs.",
+      "message_id": "journal.window.speakers.copy.owner.undo.hold.note",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.hold.note\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.label\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e6c6162656c",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e6c6162656c_plural",
         "gettext_unsigned_quantity": null,
@@ -304454,12 +305348,42 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "remove my voice",
+      "logical_expected": "remove saved voice",
       "message_id": "journal.window.speakers.copy.owner.undo.label",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.label\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e6c6162656c",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.running.heading\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e72756e6e696e672e68656164696e67",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e72756e6e696e672e68656164696e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.running.heading",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e72756e6e696e672e68656164696e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "clearing automatic speaker labels",
+      "message_id": "journal.window.speakers.copy.owner.undo.running.heading",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.running.heading\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e72756e6e696e672e68656164696e67",
       "target": "classic"
     },
     {
@@ -304904,12 +305828,42 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "your voice is taught separately. teach it in your voice settings.",
+      "logical_expected": "your voice is taught in the \"your voice\" card on this page, separately from other people's voices.",
       "message_id": "journal.window.speakers.copy.this.is.me.guidance",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.this.is.me.guidance\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e67756964616e6365",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.this.is.me.jump\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e6a756d70",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e6a756d70_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.this.is.me.jump",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e6a756d70",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "go to your voice",
+      "message_id": "journal.window.speakers.copy.this.is.me.jump",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.this.is.me.jump\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e6a756d70",
       "target": "classic"
     },
     {
@@ -305000,6 +305954,590 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.view.voice.samples\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e766965772e766f6963652e73616d706c6573",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.apply.count\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.apply.count",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "fix all ⁨sample⁩ lines",
+      "message_id": "journal.window.speakers.correct.propagate.apply.count",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.apply.count\", [[\"lines\", \"sample\"], [\"lines_quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.done\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.done",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "fixed ⁨sample⁩ more lines across ⁨sample⁩ recordings.",
+      "message_id": "journal.window.speakers.correct.propagate.done",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.done\", [[\"lines\", \"sample\"], [\"lines_quantity\", 0], [\"recordings\", \"sample\"], [\"recordings_quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.done\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.done",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "recordings": "sample",
+        "recordings_quantity": 1
+      },
+      "locale": "en-US",
+      "logical_expected": "fixed ⁨sample⁩ more lines across ⁨sample⁩ recording.",
+      "message_id": "journal.window.speakers.correct.propagate.done",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.done\", [[\"lines\", \"sample\"], [\"lines_quantity\", 0], [\"recordings\", \"sample\"], [\"recordings_quantity\", 1]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.done\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65_plural",
+        "gettext_unsigned_quantity": 1,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.done",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "signed_quantity": 1
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 1,
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "fixed ⁨sample⁩ more line across ⁨sample⁩ recordings.",
+      "message_id": "journal.window.speakers.correct.propagate.done",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.done\", [[\"lines\", \"sample\"], [\"lines_quantity\", 1], [\"recordings\", \"sample\"], [\"recordings_quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.count\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.count",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more lines across ⁨sample⁩ recordings look like the same mix-up.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.count",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.count\", [[\"lines\", \"sample\"], [\"lines_quantity\", 0], [\"recordings\", \"sample\"], [\"recordings_quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.count\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.count",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "recordings": "sample",
+        "recordings_quantity": 1
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more lines across ⁨sample⁩ recording look like the same mix-up.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.count",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.count\", [[\"lines\", \"sample\"], [\"lines_quantity\", 0], [\"recordings\", \"sample\"], [\"recordings_quantity\", 1]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.count\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74_plural",
+        "gettext_unsigned_quantity": 1,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.count",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "signed_quantity": 1
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 1,
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more line across ⁨sample⁩ recordings looks like the same mix-up.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.count",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.count\", [[\"lines\", \"sample\"], [\"lines_quantity\", 1], [\"recordings\", \"sample\"], [\"recordings_quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "old_speaker",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "new_speaker",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.named\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.named",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "new_speaker": "sample",
+        "old_speaker": "sample",
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more lines across ⁨sample⁩ recordings look like the same mix-up between ⁨sample⁩ and ⁨sample⁩.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.named",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.named\", [[\"lines\", \"sample\"], [\"lines_quantity\", 0], [\"new_speaker\", \"sample\"], [\"old_speaker\", \"sample\"], [\"recordings\", \"sample\"], [\"recordings_quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "old_speaker",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "new_speaker",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.named\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.named",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "new_speaker": "sample",
+        "old_speaker": "sample",
+        "recordings": "sample",
+        "recordings_quantity": 1
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more lines across ⁨sample⁩ recording look like the same mix-up between ⁨sample⁩ and ⁨sample⁩.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.named",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.named\", [[\"lines\", \"sample\"], [\"lines_quantity\", 0], [\"new_speaker\", \"sample\"], [\"old_speaker\", \"sample\"], [\"recordings\", \"sample\"], [\"recordings_quantity\", 1]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "old_speaker",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "new_speaker",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.named\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564_plural",
+        "gettext_unsigned_quantity": 1,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.named",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "signed_quantity": 1
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 1,
+        "new_speaker": "sample",
+        "old_speaker": "sample",
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more line across ⁨sample⁩ recordings looks like the same mix-up between ⁨sample⁩ and ⁨sample⁩.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.named",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.named\", [[\"lines\", \"sample\"], [\"lines_quantity\", 1], [\"new_speaker\", \"sample\"], [\"old_speaker\", \"sample\"], [\"recordings\", \"sample\"], [\"recordings_quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
       "target": "classic"
     },
     {
@@ -308049,6 +309587,50 @@
       "call_contract": {
         "arguments": [
           {
+            "name": "required_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "required",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.owner.redo.progress.note\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265646f2e70726f67726573732e6e6f7465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265646f2e70726f67726573732e6e6f7465_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.owner.redo.progress.note",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265646f2e70726f67726573732e6e6f7465",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "required": "sample",
+        "required_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "at ⁨sample⁩ longer statements, choose \"update my voice\". your saved voice changes only if the new lines match closely enough and pass the quality check.",
+      "message_id": "journal.window.speakers.owner.redo.progress.note",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.redo.progress.note\", [[\"required\", \"sample\"], [\"required_quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265646f2e70726f67726573732e6e6f7465",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
             "name": "count_quantity",
             "type": "cardinal",
             "value": 0
@@ -308304,7 +309886,7 @@
         "total_quantity": 0
       },
       "locale": "en-US",
-      "logical_expected": "returning past conversations to unnamed voices: ⁨sample⁩ of ⁨sample⁩ recordings",
+      "logical_expected": "clearing automatic speaker labels: ⁨sample⁩ of ⁨sample⁩ recordings updated",
       "message_id": "journal.window.speakers.owner.relabel.undo.progress",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.relabel.undo.progress\", [[\"completed\", \"sample\"], [\"completed_quantity\", 0], [\"total\", \"sample\"], [\"total_quantity\", 0]])",
@@ -308360,7 +309942,7 @@
         "total_quantity": 1
       },
       "locale": "en-US",
-      "logical_expected": "returning past conversations to unnamed voices: ⁨sample⁩ of ⁨sample⁩ recording",
+      "logical_expected": "clearing automatic speaker labels: ⁨sample⁩ of ⁨sample⁩ recording updated",
       "message_id": "journal.window.speakers.owner.relabel.undo.progress",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.relabel.undo.progress\", [[\"completed\", \"sample\"], [\"completed_quantity\", 0], [\"total\", \"sample\"], [\"total_quantity\", 1]])",
@@ -308416,7 +309998,7 @@
         "total_quantity": 0
       },
       "locale": "en-US",
-      "logical_expected": "returning past conversations to unnamed voices: ⁨sample⁩ of ⁨sample⁩ recordings",
+      "logical_expected": "clearing automatic speaker labels: ⁨sample⁩ of ⁨sample⁩ recordings updated",
       "message_id": "journal.window.speakers.owner.relabel.undo.progress",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.relabel.undo.progress\", [[\"completed\", \"sample\"], [\"completed_quantity\", 1], [\"total\", \"sample\"], [\"total_quantity\", 0]])",
@@ -308542,6 +310124,50 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.status.error\", [[\"detail\", \"sample\"]])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7374617475732e6572726f72",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "required_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "required",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.owner.teach.progress.note\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e74656163682e70726f67726573732e6e6f7465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e74656163682e70726f67726573732e6e6f7465_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.owner.teach.progress.note",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e74656163682e70726f67726573732e6e6f7465",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "required": "sample",
+        "required_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "tag ⁨sample⁩ longer statements you spoke. once they pass the quality check, your voice saves automatically and starts relabeling past conversations across all months.",
+      "message_id": "journal.window.speakers.owner.teach.progress.note",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.teach.progress.note\", [[\"required\", \"sample\"], [\"required_quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e74656163682e70726f67726573732e6e6f7465",
       "target": "classic"
     },
     {
@@ -445810,6 +447436,66 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.owner.notice\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6e6f74696365",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6e6f74696365_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.owner.notice",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6e6f74696365",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "your voice is managed on the speakers page, separately from other people's voice samples.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your voice is managed on the speakers page, separately from other people's voice samples.",
+      "message_id": "journal.window.entities.copy.voice.owner.notice",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.owner.notice\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6e6f74696365",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.owner.open.speakers\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6f70656e2e737065616b657273",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6f70656e2e737065616b657273_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.owner.open.speakers",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6f70656e2e737065616b657273",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "open speakers",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "open speakers",
+      "message_id": "journal.window.entities.copy.voice.owner.open.speakers",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.owner.open.speakers\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e6f776e65722e6f70656e2e737065616b657273",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.entities.copy.voice.remove\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f7665",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f7665_plural",
         "gettext_unsigned_quantity": null,
@@ -445830,6 +447516,126 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.remove\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f7665",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.remove.cancel\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e63616e63656c",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e63616e63656c_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.remove.cancel",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e63616e63656c",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "keep sample",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "keep sample",
+      "message_id": "journal.window.entities.copy.voice.remove.cancel",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.remove.cancel\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e63616e63656c",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.remove.confirm\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e636f6e6669726d",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e636f6e6669726d_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.remove.confirm",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e636f6e6669726d",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "remove sample",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "remove sample",
+      "message_id": "journal.window.entities.copy.voice.remove.confirm",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.remove.confirm\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e636f6e6669726d",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.remove.last.confirm\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e6c6173742e636f6e6669726d",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e6c6173742e636f6e6669726d_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.remove.last.confirm",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e6c6173742e636f6e6669726d",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "remove last sample",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "remove last sample",
+      "message_id": "journal.window.entities.copy.voice.remove.last.confirm",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.remove.last.confirm\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e6c6173742e636f6e6669726d",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.copy.voice.remove.title\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.copy.voice.remove.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "remove this voice sample?",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "remove this voice sample?",
+      "message_id": "journal.window.entities.copy.voice.remove.title",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.copy.voice.remove.title\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e766f6963652e72656d6f76652e7469746c65",
       "target": "rust"
     },
     {
@@ -467134,6 +468940,210 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.invalid.key\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e696e76616c69642e6b6579",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "name",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.body\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f6479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f6479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "removes this sample from ⁨sample⁩'s saved voice for good. past speaker labels stay as they are; future recordings won't use it to match ⁨sample⁩.",
+      "folder": null,
+      "inputs": {
+        "name": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "removes this sample from ⁨sample⁩'s saved voice for good. past speaker labels stay as they are; future recordings won't use it to match ⁨sample⁩.",
+      "message_id": "journal.window.entities.voice.remove.body",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.body\", &[(\"name\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f6479",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.body.unnamed\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f64792e756e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f64792e756e6e616d6564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.body.unnamed",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f64792e756e6e616d6564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "removes this sample from this person's saved voice for good. past speaker labels stay as they are; future recordings won't use it to match them.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "removes this sample from this person's saved voice for good. past speaker labels stay as they are; future recordings won't use it to match them.",
+      "message_id": "journal.window.entities.voice.remove.body.unnamed",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.body.unnamed\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e626f64792e756e6e616d6564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "name",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.last.body\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f6479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.last.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f6479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "removes ⁨sample⁩'s last voice sample for good. automatic voice matching for ⁨sample⁩ stops until you name their voice again. past speaker labels stay as they are.",
+      "folder": null,
+      "inputs": {
+        "name": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "removes ⁨sample⁩'s last voice sample for good. automatic voice matching for ⁨sample⁩ stops until you name their voice again. past speaker labels stay as they are.",
+      "message_id": "journal.window.entities.voice.remove.last.body",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.last.body\", &[(\"name\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f6479",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.last.body.unnamed\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f64792e756e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f64792e756e6e616d6564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.last.body.unnamed",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f64792e756e6e616d6564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "removes this person's last voice sample for good. automatic voice matching for them stops until you name their voice again. past speaker labels stay as they are.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "removes this person's last voice sample for good. automatic voice matching for them stops until you name their voice again. past speaker labels stay as they are.",
+      "message_id": "journal.window.entities.voice.remove.last.body.unnamed",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.last.body.unnamed\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e626f64792e756e6e616d6564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "name",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.last.title\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.last.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "remove ⁨sample⁩'s last voice sample?",
+      "folder": null,
+      "inputs": {
+        "name": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "remove ⁨sample⁩'s last voice sample?",
+      "message_id": "journal.window.entities.voice.remove.last.title",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.last.title\", &[(\"name\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c65",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.entities.voice.remove.last.title.unnamed\u0004m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c652e756e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c652e756e6e616d6564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.entities.voice.remove.last.title.unnamed",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c652e756e6e616d6564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "remove this person's last voice sample?",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "remove this person's last voice sample?",
+      "message_id": "journal.window.entities.voice.remove.last.title.unnamed",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.entities.voice.remove.last.title.unnamed\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e656e7469746965732e766f6963652e72656d6f76652e6c6173742e7469746c652e756e6e616d6564",
       "target": "rust"
     },
     {
@@ -678888,16 +680898,46 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "Apply these changes",
+      "expected": "fix matching lines",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "Apply these changes",
+      "logical_expected": "fix matching lines",
       "message_id": "journal.window.speakers.copy.correct.propagate.apply",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.correct.propagate.apply\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6170706c79",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.correct.propagate.dismiss\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.correct.propagate.dismiss",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "just this line",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "just this line",
+      "message_id": "journal.window.speakers.copy.correct.propagate.dismiss",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.correct.propagate.dismiss\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373",
       "target": "rust"
     },
     {
@@ -678918,11 +680958,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "Nothing else would change.",
+      "expected": "nothing else would change.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "Nothing else would change.",
+      "logical_expected": "nothing else would change.",
       "message_id": "journal.window.speakers.copy.correct.propagate.none",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.correct.propagate.none\", &[])",
@@ -678978,11 +681018,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "This fixes this one statement.",
+      "expected": "this line is fixed.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "This fixes this one statement.",
+      "logical_expected": "this line is fixed.",
       "message_id": "journal.window.speakers.copy.correct.scope",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.correct.scope\", &[])",
@@ -680948,6 +682988,36 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.choose.heading\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63686f6f73652e68656164696e67",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63686f6f73652e68656164696e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.choose.heading",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63686f6f73652e68656164696e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "something off with your saved voice?",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "something off with your saved voice?",
+      "message_id": "journal.window.speakers.copy.owner.choose.heading",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.choose.heading\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e63686f6f73652e68656164696e67",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.speakers.copy.owner.confirm.label\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d2e6c6162656c",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d2e6c6162656c_plural",
         "gettext_unsigned_quantity": null,
@@ -680968,6 +683038,36 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.confirm.label\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d2e6c6162656c",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.confirmed.summary\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d65642e73756d6d617279",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d65642e73756d6d617279_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.confirmed.summary",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d65642e73756d6d617279",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "your journal uses your saved voice to label your lines in past and new conversations.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your journal uses your saved voice to label your lines in past and new conversations.",
+      "message_id": "journal.window.speakers.copy.owner.confirmed.summary",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.confirmed.summary\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e636f6e6669726d65642e73756d6d617279",
       "target": "rust"
     },
     {
@@ -681108,11 +683208,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "mark statements that are yours, then update your voice. if they don't match your saved voice closely enough, nothing changes.",
+      "expected": "mark longer statements you spoke, then choose \"update my voice\". your saved voice changes only if the new lines match closely enough and pass the quality check.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "mark statements that are yours, then update your voice. if they don't match your saved voice closely enough, nothing changes.",
+      "logical_expected": "mark longer statements you spoke, then choose \"update my voice\". your saved voice changes only if the new lines match closely enough and pass the quality check.",
       "message_id": "journal.window.speakers.copy.owner.redo.body",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.body\", &[])",
@@ -681228,16 +683328,76 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "what you taught doesn't match your saved voice closely enough, so your journal kept the saved one. if your voice has changed, remove the saved one on the speakers page, then teach it again.",
+      "expected": "the lines you taught don't match the saved voice closely enough, so your journal kept it. if someone else's voice was saved, or your voice changed, remove the saved voice first and teach it again.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "what you taught doesn't match your saved voice closely enough, so your journal kept the saved one. if your voice has changed, remove the saved one on the speakers page, then teach it again.",
+      "logical_expected": "the lines you taught don't match the saved voice closely enough, so your journal kept it. if someone else's voice was saved, or your voice changed, remove the saved voice first and teach it again.",
       "message_id": "journal.window.speakers.copy.owner.redo.refused",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.refused\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e72656675736564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.redo.refused.quality\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7175616c697479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7175616c697479_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.redo.refused.quality",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7175616c697479",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "the lines you taught weren't consistent enough to replace your saved voice, so your journal kept it. try again with longer lines where only you are speaking.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the lines you taught weren't consistent enough to replace your saved voice, so your journal kept it. try again with longer lines where only you are speaking.",
+      "message_id": "journal.window.speakers.copy.owner.redo.refused.quality",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.refused.quality\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7175616c697479",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.redo.refused.title\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.redo.refused.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "your saved voice wasn't changed",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your saved voice wasn't changed",
+      "message_id": "journal.window.speakers.copy.owner.redo.refused.title",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.refused.title\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e726566757365642e7469746c65",
       "target": "rust"
     },
     {
@@ -681278,6 +683438,36 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.redo.title\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.redo.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "teach your voice again",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "teach your voice again",
+      "message_id": "journal.window.speakers.copy.owner.redo.title",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.title\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e7469746c65",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.speakers.copy.owner.redo.unchanged\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e756e6368616e676564",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e756e6368616e676564_plural",
         "gettext_unsigned_quantity": null,
@@ -681298,6 +683488,66 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.redo.unchanged\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265646f2e756e6368616e676564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.refine.desc\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e64657363",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e64657363_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.refine.desc",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e64657363",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "teaching again sharpens it. your saved voice changes only if what you teach matches closely enough and passes the quality check.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "teaching again sharpens it. your saved voice changes only if what you teach matches closely enough and passes the quality check.",
+      "message_id": "journal.window.speakers.copy.owner.refine.desc",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.refine.desc\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e64657363",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.refine.title\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.refine.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "the saved voice is you, just missed often",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the saved voice is you, just missed often",
+      "message_id": "journal.window.speakers.copy.owner.refine.title",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.refine.title\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e726566696e652e7469746c65",
       "target": "rust"
     },
     {
@@ -681408,11 +683658,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "past conversations are being updated to show which lines are yours.",
+      "expected": "your voice is saved. your journal is relabeling past conversations across all months now, and you can leave this page.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "past conversations are being updated to show which lines are yours.",
+      "logical_expected": "your voice is saved. your journal is relabeling past conversations across all months now, and you can leave this page.",
       "message_id": "journal.window.speakers.copy.owner.relabel.started",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.relabel.started\", &[])",
@@ -681448,6 +683698,66 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.relabel.waiting\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e72656c6162656c2e77616974696e67",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.replace.desc\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e64657363",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e64657363_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.replace.desc",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e64657363",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "remove the saved voice first, then teach yours. automatic speaker labels clear until you teach a new voice.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "remove the saved voice first, then teach yours. automatic speaker labels clear until you teach a new voice.",
+      "message_id": "journal.window.speakers.copy.owner.replace.desc",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.replace.desc\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e64657363",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.replace.title\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.replace.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "someone else's voice is saved, or you want to start over",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "someone else's voice is saved, or you want to start over",
+      "message_id": "journal.window.speakers.copy.owner.replace.title",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.replace.title\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e7265706c6163652e7469746c65",
       "target": "rust"
     },
     {
@@ -681528,11 +683838,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "pick longer statements that are yours. they keep your voice separate from other speakers.",
+      "expected": "tag longer statements you spoke. once they pass the quality check, your voice saves automatically and starts relabeling past conversations across all months.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "pick longer statements that are yours. they keep your voice separate from other speakers.",
+      "logical_expected": "tag longer statements you spoke. once they pass the quality check, your voice saves automatically and starts relabeling past conversations across all months.",
       "message_id": "journal.window.speakers.copy.owner.teach.body",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.teach.body\", &[])",
@@ -682038,11 +684348,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "keep it",
+      "expected": "keep saved voice",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "keep it",
+      "logical_expected": "keep saved voice",
       "message_id": "journal.window.speakers.copy.owner.undo.cancel.label",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.cancel.label\", &[])",
@@ -682068,11 +684378,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "past conversations go back to unnamed voices. your journal looks for your voice again but won't offer this one. labels you set yourself and people you named stay as they are. activities from today and the last 7 days get their people and story rewritten to match, and older ones stay as written.",
+      "expected": "this removes the saved voice for good and clears automatic speaker labels across past conversations, including other people's, until you teach a new voice.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "past conversations go back to unnamed voices. your journal looks for your voice again but won't offer this one. labels you set yourself and people you named stay as they are. activities from today and the last 7 days get their people and story rewritten to match, and older ones stay as written.",
+      "logical_expected": "this removes the saved voice for good and clears automatic speaker labels across past conversations, including other people's, until you teach a new voice.",
       "message_id": "journal.window.speakers.copy.owner.undo.confirm.body",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.confirm.body\", &[])",
@@ -682098,16 +684408,46 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "remove my voice",
+      "expected": "remove saved voice",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "remove my voice",
+      "logical_expected": "remove saved voice",
       "message_id": "journal.window.speakers.copy.owner.undo.confirm.label",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.confirm.label\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e6c6162656c",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.confirm.safe\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e73616665",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e73616665_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.confirm.safe",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e73616665",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "your recordings, labels you set by hand, and other people's saved voices stay intact. teaching your voice next relabels voice-matched lines across all months automatically.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your recordings, labels you set by hand, and other people's saved voices stay intact. teaching your voice next relabels voice-matched lines across all months automatically.",
+      "message_id": "journal.window.speakers.copy.owner.undo.confirm.safe",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.confirm.safe\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e636f6e6669726d2e73616665",
       "target": "rust"
     },
     {
@@ -682158,11 +684498,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "past conversations are back to unnamed voices. labels you set yourself and people you named stayed.",
+      "expected": "the saved voice is removed. teach your voice now and your journal relabels voice-matched lines across all months automatically.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "past conversations are back to unnamed voices. labels you set yourself and people you named stayed.",
+      "logical_expected": "the saved voice is removed. teach your voice now and your journal relabels voice-matched lines across all months automatically.",
       "message_id": "journal.window.speakers.copy.owner.undo.done",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.done\", &[])",
@@ -682208,6 +684548,186 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.fold.item1\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d31",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d31_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.fold.item1",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d31",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "your journal won't offer the removed voice automatically again.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your journal won't offer the removed voice automatically again.",
+      "message_id": "journal.window.speakers.copy.owner.undo.fold.item1",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.fold.item1\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d31",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.fold.item2\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d32",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d32_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.fold.item2",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d32",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "names guessed from what was said, without a saved voice, stay cleared unless you redo those days.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "names guessed from what was said, without a saved voice, stay cleared unless you redo those days.",
+      "message_id": "journal.window.speakers.copy.owner.undo.fold.item2",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.fold.item2\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d32",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.fold.item3\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d33",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d33_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.fold.item3",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d33",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "activity write-ups from today and the last 7 days update on their own; older ones stay as written unless you redo those days.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "activity write-ups from today and the last 7 days update on their own; older ones stay as written unless you redo those days.",
+      "message_id": "journal.window.speakers.copy.owner.undo.fold.item3",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.fold.item3\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d33",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.fold.item4\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d34",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d34_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.fold.item4",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d34",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "you don't need to export first: nothing here removes recordings or transcripts, and importing an export adds to your journal rather than rolling it back.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "you don't need to export first: nothing here removes recordings or transcripts, and importing an export adds to your journal rather than rolling it back.",
+      "message_id": "journal.window.speakers.copy.owner.undo.fold.item4",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.fold.item4\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e6974656d34",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.fold.summary\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e73756d6d617279",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e73756d6d617279_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.fold.summary",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e73756d6d617279",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "older write-ups, guessed names, and exports",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "older write-ups, guessed names, and exports",
+      "message_id": "journal.window.speakers.copy.owner.undo.fold.summary",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.fold.summary\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e666f6c642e73756d6d617279",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.hold.note\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.hold.note",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "only speaker labels are changing; your recordings stay untouched. \"teach my voice\" is ready when this finishes so relabeling starts right away, and you can leave this page while it runs.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "only speaker labels are changing; your recordings stay untouched. \"teach my voice\" is ready when this finishes so relabeling starts right away, and you can leave this page while it runs.",
+      "message_id": "journal.window.speakers.copy.owner.undo.hold.note",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.hold.note\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e686f6c642e6e6f7465",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.label\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e6c6162656c",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e6c6162656c_plural",
         "gettext_unsigned_quantity": null,
@@ -682218,16 +684738,46 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "remove my voice",
+      "expected": "remove saved voice",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "remove my voice",
+      "logical_expected": "remove saved voice",
       "message_id": "journal.window.speakers.copy.owner.undo.label",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.label\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e6c6162656c",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.owner.undo.running.heading\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e72756e6e696e672e68656164696e67",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e72756e6e696e672e68656164696e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.owner.undo.running.heading",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e72756e6e696e672e68656164696e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "clearing automatic speaker labels",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "clearing automatic speaker labels",
+      "message_id": "journal.window.speakers.copy.owner.undo.running.heading",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.owner.undo.running.heading\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f776e65722e756e646f2e72756e6e696e672e68656164696e67",
       "target": "rust"
     },
     {
@@ -682668,16 +685218,46 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "your voice is taught separately. teach it in your voice settings.",
+      "expected": "your voice is taught in the \"your voice\" card on this page, separately from other people's voices.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "your voice is taught separately. teach it in your voice settings.",
+      "logical_expected": "your voice is taught in the \"your voice\" card on this page, separately from other people's voices.",
       "message_id": "journal.window.speakers.copy.this.is.me.guidance",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.this.is.me.guidance\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e67756964616e6365",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.copy.this.is.me.jump\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e6a756d70",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e6a756d70_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.copy.this.is.me.jump",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e6a756d70",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "go to your voice",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "go to your voice",
+      "message_id": "journal.window.speakers.copy.this.is.me.jump",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.this.is.me.jump\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e746869732e69732e6d652e6a756d70",
       "target": "rust"
     },
     {
@@ -682768,6 +685348,590 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.copy.view.voice.samples\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e766965772e766f6963652e73616d706c6573",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.apply.count\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.apply.count",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "fix all ⁨sample⁩ lines",
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "fix all ⁨sample⁩ lines",
+      "message_id": "journal.window.speakers.correct.propagate.apply.count",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.apply.count\", &[(\"lines\", Value::String(\"sample\")), (\"lines_quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.done\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.done",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "fixed ⁨sample⁩ more lines across ⁨⁨sample⁩ recordings.⁩",
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "fixed ⁨sample⁩ more lines across ⁨⁨sample⁩ recordings.⁩",
+      "message_id": "journal.window.speakers.correct.propagate.done",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.done\", &[(\"lines\", Value::String(\"sample\")), (\"lines_quantity\", Value::Cardinal(0)), (\"recordings\", Value::String(\"sample\")), (\"recordings_quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.done\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.done",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "fixed ⁨sample⁩ more lines across ⁨⁨sample⁩ recording.⁩",
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "recordings": "sample",
+        "recordings_quantity": 1
+      },
+      "locale": "en-US",
+      "logical_expected": "fixed ⁨sample⁩ more lines across ⁨⁨sample⁩ recording.⁩",
+      "message_id": "journal.window.speakers.correct.propagate.done",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.done\", &[(\"lines\", Value::String(\"sample\")), (\"lines_quantity\", Value::Cardinal(0)), (\"recordings\", Value::String(\"sample\")), (\"recordings_quantity\", Value::Cardinal(1))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.done\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65_plural",
+        "gettext_unsigned_quantity": 1,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.done",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+        "signed_quantity": 1
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "fixed ⁨sample⁩ more line across ⁨⁨sample⁩ recordings.⁩",
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 1,
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "fixed ⁨sample⁩ more line across ⁨⁨sample⁩ recordings.⁩",
+      "message_id": "journal.window.speakers.correct.propagate.done",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.done\", &[(\"lines\", Value::String(\"sample\")), (\"lines_quantity\", Value::Cardinal(1)), (\"recordings\", Value::String(\"sample\")), (\"recordings_quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.count\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.count",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "this line is fixed. ⁨sample⁩ more lines across ⁨⁨sample⁩ recordings⁩ look like the same mix-up.",
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more lines across ⁨⁨sample⁩ recordings⁩ look like the same mix-up.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.count",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.count\", &[(\"lines\", Value::String(\"sample\")), (\"lines_quantity\", Value::Cardinal(0)), (\"recordings\", Value::String(\"sample\")), (\"recordings_quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.count\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.count",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "this line is fixed. ⁨sample⁩ more lines across ⁨⁨sample⁩ recording⁩ look like the same mix-up.",
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "recordings": "sample",
+        "recordings_quantity": 1
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more lines across ⁨⁨sample⁩ recording⁩ look like the same mix-up.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.count",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.count\", &[(\"lines\", Value::String(\"sample\")), (\"lines_quantity\", Value::Cardinal(0)), (\"recordings\", Value::String(\"sample\")), (\"recordings_quantity\", Value::Cardinal(1))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.count\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74_plural",
+        "gettext_unsigned_quantity": 1,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.count",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+        "signed_quantity": 1
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "this line is fixed. ⁨sample⁩ more line across ⁨⁨sample⁩ recordings⁩ looks like the same mix-up.",
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 1,
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more line across ⁨⁨sample⁩ recordings⁩ looks like the same mix-up.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.count",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.count\", &[(\"lines\", Value::String(\"sample\")), (\"lines_quantity\", Value::Cardinal(1)), (\"recordings\", Value::String(\"sample\")), (\"recordings_quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "old_speaker",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "new_speaker",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.named\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.named",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "this line is fixed. ⁨sample⁩ more lines across ⁨⁨sample⁩ recordings⁩ look like the same mix-up between ⁨sample⁩ and ⁨sample⁩.",
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "new_speaker": "sample",
+        "old_speaker": "sample",
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more lines across ⁨⁨sample⁩ recordings⁩ look like the same mix-up between ⁨sample⁩ and ⁨sample⁩.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.named",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.named\", &[(\"lines\", Value::String(\"sample\")), (\"lines_quantity\", Value::Cardinal(0)), (\"new_speaker\", Value::String(\"sample\")), (\"old_speaker\", Value::String(\"sample\")), (\"recordings\", Value::String(\"sample\")), (\"recordings_quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "old_speaker",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "new_speaker",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.named\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.named",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "this line is fixed. ⁨sample⁩ more lines across ⁨⁨sample⁩ recording⁩ look like the same mix-up between ⁨sample⁩ and ⁨sample⁩.",
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 0,
+        "new_speaker": "sample",
+        "old_speaker": "sample",
+        "recordings": "sample",
+        "recordings_quantity": 1
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more lines across ⁨⁨sample⁩ recording⁩ look like the same mix-up between ⁨sample⁩ and ⁨sample⁩.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.named",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.named\", &[(\"lines\", Value::String(\"sample\")), (\"lines_quantity\", Value::Cardinal(0)), (\"new_speaker\", Value::String(\"sample\")), (\"old_speaker\", Value::String(\"sample\")), (\"recordings\", Value::String(\"sample\")), (\"recordings_quantity\", Value::Cardinal(1))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "lines_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "recordings_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "recordings",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "old_speaker",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "new_speaker",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.correct.propagate.offer.named\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564_plural",
+        "gettext_unsigned_quantity": 1,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.correct.propagate.offer.named",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
+        "signed_quantity": 1
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "this line is fixed. ⁨sample⁩ more line across ⁨⁨sample⁩ recordings⁩ looks like the same mix-up between ⁨sample⁩ and ⁨sample⁩.",
+      "folder": null,
+      "inputs": {
+        "lines": "sample",
+        "lines_quantity": 1,
+        "new_speaker": "sample",
+        "old_speaker": "sample",
+        "recordings": "sample",
+        "recordings_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "this line is fixed. ⁨sample⁩ more line across ⁨⁨sample⁩ recordings⁩ looks like the same mix-up between ⁨sample⁩ and ⁨sample⁩.",
+      "message_id": "journal.window.speakers.correct.propagate.offer.named",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.correct.propagate.offer.named\", &[(\"lines\", Value::String(\"sample\")), (\"lines_quantity\", Value::Cardinal(1)), (\"new_speaker\", Value::String(\"sample\")), (\"old_speaker\", Value::String(\"sample\")), (\"recordings\", Value::String(\"sample\")), (\"recordings_quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564",
       "target": "rust"
     },
     {
@@ -685817,6 +688981,50 @@
       "call_contract": {
         "arguments": [
           {
+            "name": "required_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "required",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.owner.redo.progress.note\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265646f2e70726f67726573732e6e6f7465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265646f2e70726f67726573732e6e6f7465_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.owner.redo.progress.note",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265646f2e70726f67726573732e6e6f7465",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "at ⁨sample⁩ longer statements, choose \"update my voice\". your saved voice changes only if the new lines match closely enough and pass the quality check.",
+      "folder": null,
+      "inputs": {
+        "required": "sample",
+        "required_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "at ⁨sample⁩ longer statements, choose \"update my voice\". your saved voice changes only if the new lines match closely enough and pass the quality check.",
+      "message_id": "journal.window.speakers.owner.redo.progress.note",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.redo.progress.note\", &[(\"required\", Value::String(\"sample\")), (\"required_quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7265646f2e70726f67726573732e6e6f7465",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
             "name": "count_quantity",
             "type": "cardinal",
             "value": 0
@@ -686063,7 +689271,7 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "returning past conversations to unnamed voices: ⁨sample⁩ of ⁨⁨sample⁩ recordings⁩",
+      "expected": "clearing automatic speaker labels: ⁨sample⁩ of ⁨⁨sample⁩ recordings updated⁩",
       "folder": null,
       "inputs": {
         "completed": "sample",
@@ -686072,7 +689280,7 @@
         "total_quantity": 0
       },
       "locale": "en-US",
-      "logical_expected": "returning past conversations to unnamed voices: ⁨sample⁩ of ⁨⁨sample⁩ recordings⁩",
+      "logical_expected": "clearing automatic speaker labels: ⁨sample⁩ of ⁨⁨sample⁩ recordings updated⁩",
       "message_id": "journal.window.speakers.owner.relabel.undo.progress",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.relabel.undo.progress\", &[(\"completed\", Value::String(\"sample\")), (\"completed_quantity\", Value::Cardinal(0)), (\"total\", Value::String(\"sample\")), (\"total_quantity\", Value::Cardinal(0))])",
@@ -686119,7 +689327,7 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "returning past conversations to unnamed voices: ⁨sample⁩ of ⁨⁨sample⁩ recording⁩",
+      "expected": "clearing automatic speaker labels: ⁨sample⁩ of ⁨⁨sample⁩ recording updated⁩",
       "folder": null,
       "inputs": {
         "completed": "sample",
@@ -686128,7 +689336,7 @@
         "total_quantity": 1
       },
       "locale": "en-US",
-      "logical_expected": "returning past conversations to unnamed voices: ⁨sample⁩ of ⁨⁨sample⁩ recording⁩",
+      "logical_expected": "clearing automatic speaker labels: ⁨sample⁩ of ⁨⁨sample⁩ recording updated⁩",
       "message_id": "journal.window.speakers.owner.relabel.undo.progress",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.relabel.undo.progress\", &[(\"completed\", Value::String(\"sample\")), (\"completed_quantity\", Value::Cardinal(0)), (\"total\", Value::String(\"sample\")), (\"total_quantity\", Value::Cardinal(1))])",
@@ -686175,7 +689383,7 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "returning past conversations to unnamed voices: ⁨sample⁩ of ⁨⁨sample⁩ recordings⁩",
+      "expected": "clearing automatic speaker labels: ⁨sample⁩ of ⁨⁨sample⁩ recordings updated⁩",
       "folder": null,
       "inputs": {
         "completed": "sample",
@@ -686184,7 +689392,7 @@
         "total_quantity": 0
       },
       "locale": "en-US",
-      "logical_expected": "returning past conversations to unnamed voices: ⁨sample⁩ of ⁨⁨sample⁩ recordings⁩",
+      "logical_expected": "clearing automatic speaker labels: ⁨sample⁩ of ⁨⁨sample⁩ recordings updated⁩",
       "message_id": "journal.window.speakers.owner.relabel.undo.progress",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.relabel.undo.progress\", &[(\"completed\", Value::String(\"sample\")), (\"completed_quantity\", Value::Cardinal(1)), (\"total\", Value::String(\"sample\")), (\"total_quantity\", Value::Cardinal(0))])",
@@ -686310,6 +689518,50 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.status.error\", &[(\"detail\", Value::String(\"sample\"))])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e7374617475732e6572726f72",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "required_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "required",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.speakers.owner.teach.progress.note\u0004m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e74656163682e70726f67726573732e6e6f7465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e74656163682e70726f67726573732e6e6f7465_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.speakers.owner.teach.progress.note",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e74656163682e70726f67726573732e6e6f7465",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "tag ⁨sample⁩ longer statements you spoke. once they pass the quality check, your voice saves automatically and starts relabeling past conversations across all months.",
+      "folder": null,
+      "inputs": {
+        "required": "sample",
+        "required_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "tag ⁨sample⁩ longer statements you spoke. once they pass the quality check, your voice saves automatically and starts relabeling past conversations across all months.",
+      "message_id": "journal.window.speakers.owner.teach.progress.note",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.speakers.owner.teach.progress.note\", &[(\"required\", Value::String(\"sample\")), (\"required_quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e74656163682e70726f67726573732e6e6f7465",
       "target": "rust"
     },
     {

@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label for removing a person's last saved voice sample.",
+  "context": "Journal window. Confirm button label for removing a person's last saved voice sample.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eeeaa410b2835376c46f7bac5b673ebb06e873b6d27394a0ebecc8b3bd5d287a",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
