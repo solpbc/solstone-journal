@@ -1,0 +1,16 @@
+{
+  "description": "Needs-attention notice when the last email syncs in a row stopped before finishing; shown above try again and disconnect. The journal keeps retrying on schedule.",
+  "context": "Journal window, /app/sources/email needs-attention screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b50194695d6d1f9fa3778e29217060fb0d78371644687e5070b614ec3a25dc5a",
+  "max_length": 224,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

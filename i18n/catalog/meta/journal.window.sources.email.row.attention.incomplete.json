@@ -1,0 +1,16 @@
+{
+  "description": "Needs-attention status line on /app/sources/ when the last email syncs in a row stopped before finishing; the journal keeps retrying on schedule.",
+  "context": "Journal window, /app/sources/ overview email row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ea849078b06f1849cb45d97f7bead0f6e94ce196892a89634df4875bc483e502",
+  "max_length": 158,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

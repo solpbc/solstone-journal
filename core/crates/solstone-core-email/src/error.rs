@@ -144,6 +144,26 @@ impl EmailError {
         }
     }
 
+    /// The reason a sync that stopped on this error leaves behind when it
+    /// fails again: a fault no owner action fixes and the next sync retries
+    /// on its own. `None` for an error that already asks for attention, an
+    /// owner cancel, a sync already running, or a key store that is down.
+    #[must_use]
+    pub fn sync_fault_reason(&self) -> Option<&'static str> {
+        if self.attention_reason().is_some() {
+            return None;
+        }
+        match self {
+            Self::NotConnected
+            | Self::Busy
+            | Self::Cancelled
+            | Self::SignInStoreUnavailable
+            | Self::SignInHeldByJournal => None,
+            Self::Unreachable(_) => Some("unreachable"),
+            _ => Some("sync_incomplete"),
+        }
+    }
+
     /// Whether retrying with a fresh connection is safe and expected to recover.
     #[must_use]
     pub fn is_transient(&self) -> bool {

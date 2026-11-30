@@ -529,6 +529,13 @@ pub struct SourceState {
     pub last_checked_at: Option<String>,
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub last_rules_version: u32,
+    /// Syncs in a row that stopped on a fault the next sync retries; reset
+    /// by the next sync that completes.
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub failed_syncs: u32,
+    /// The latest of those faults, as an attention reason.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sync_fault: Option<String>,
 }
 
 fn is_zero_u32(v: &u32) -> bool {

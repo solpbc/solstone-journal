@@ -25510,6 +25510,8 @@ journal.window.sources.email.row.attention.imap = Gmail isn't letting your journ
 
 journal.window.sources.email.row.attention.unreachable = couldn't reach Gmail right now. nothing new is coming in.
 
+journal.window.sources.email.row.attention.incomplete = your last email syncs didn't finish. your journal keeps trying.
+
 journal.window.sources.email.row.fix = fix in email
 
 journal.window.sources.email.row.disconnected = { $quantity ->
@@ -25976,6 +25978,8 @@ journal.window.sources.email.error.tls.untrusted = your local mail server presen
 journal.window.sources.email.error.tls.failed = couldn't establish a secure TLS connection to this mail server. check the server address, port, and connection security, then try again.
 
 journal.window.sources.email.error.imap.unreachable = couldn't reach your mail server right now. check the server address, port, and internet connection, then try again.
+
+journal.window.sources.email.error.sync.incomplete = your last email syncs stopped before they finished. your journal keeps trying on its own, or you can try again now; messages already in your journal stay.
 
 journal.window.sources.email.error.invalid.input = check what you entered and try again.
 

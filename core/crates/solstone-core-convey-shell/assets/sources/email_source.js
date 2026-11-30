@@ -427,6 +427,8 @@
         return imapMode
           ? t('journal.window.sources.email.error.imap.unreachable')
           : t('journal.window.sources.email.error.unreachable');
+      case 'sync_incomplete':
+        return t('journal.window.sources.email.error.sync.incomplete');
       case 'gmail_sign_in_stopped':
         return t('journal.window.sources.email.gmail.stopped.alert');
       case 'invalid_input':
@@ -3254,7 +3256,8 @@
         return;
       }
 
-      // Non-password attention (IMAP blocked, web login, OAuth, TLS, rate limit, unreachable):
+      // Non-password attention (IMAP blocked, web login, OAuth, TLS, rate limit, unreachable,
+      // syncs that keep stopping partway):
       // distinct recovery notice + try again (NO password prompt)
       body.appendChild(frame.renderNotice(doc, {
         tone: 'err',

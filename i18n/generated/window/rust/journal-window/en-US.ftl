@@ -21901,6 +21901,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e707265766
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e726174652e6c696d69746564 = your mail server asked your journal to slow down. wait a few minutes and try again.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e73796e632e696e636f6d706c657465 = your last email syncs stopped before they finished. your journal keeps trying on its own, or you can try again now; messages already in your journal stay.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e746c732e6661696c6564 = couldn't establish a secure TLS connection to this mail server. check the server address, port, and connection security, then try again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e746c732e756e74727573746564 = your local mail server presented a different certificate than the one you trusted. disconnect and reconnect to review and trust the new fingerprint.
@@ -22224,6 +22226,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726561736f6e2e6472616
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e617474656e74696f6e2e67656e6572616c = Gmail needs attention before syncing can resume. nothing new is coming in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e617474656e74696f6e2e696d6170 = Gmail isn't letting your journal read All Mail over IMAP. nothing new is coming in.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e617474656e74696f6e2e696e636f6d706c657465 = your last email syncs didn't finish. your journal keeps trying.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e617474656e74696f6e2e70617373776f7264 = Gmail stopped accepting this app password. nothing new is coming in.
 

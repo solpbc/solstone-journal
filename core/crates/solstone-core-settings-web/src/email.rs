@@ -1088,9 +1088,7 @@ fn spawn_background_sync_with_optional_source(
                 let _ = reconnecting.logout();
             }
             Err(err) => {
-                if let Some(reason) = err.attention_reason() {
-                    let _ = sync::record_attention(&root, reason);
-                }
+                let _ = sync::record_sync_failure(&root, &err);
                 log::warn!("email sync connect failed: {err}");
             }
         }

@@ -522,6 +522,8 @@
         statusText = isImapProvider
           ? t('journal.window.sources.email.imap.row.attention.unreachable')
           : t('journal.window.sources.email.row.attention.unreachable');
+      } else if (reason === 'sync_incomplete') {
+        statusText = t('journal.window.sources.email.row.attention.incomplete');
       } else if (isOAuthReason) {
         statusText = t('journal.window.sources.email.imap.row.attention.oauth');
       } else if (isPasswordReason) {

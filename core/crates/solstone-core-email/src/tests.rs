@@ -1788,6 +1788,142 @@ fn fetch_error_clears_fetching_phase_and_stale_worker_state_reconciles() {
 }
 
 #[test]
+fn syncs_that_keep_stopping_raise_attention_without_pausing_and_a_completed_sync_clears_it() {
+    use crate::imap::{MailboxInfo, WireAudit};
+    use crate::model::{Header, Part};
+    use solstone_core_sign_in_custody::Tier;
+    use std::sync::{Arc, Mutex};
+
+    struct Faulty {
+        inner: Box<dyn ImapSource + Send>,
+        fault: Arc<Mutex<Option<EmailError>>>,
+    }
+    impl ImapSource for Faulty {
+        fn list_mailboxes(&mut self) -> crate::error::Result<Vec<MailboxInfo>> {
+            if let Some(err) = self.fault.lock().unwrap().take() {
+                return Err(err);
+            }
+            self.inner.list_mailboxes()
+        }
+        fn examine_mailbox(
+            &mut self,
+            name: &str,
+            role: crate::folders::FolderRole,
+        ) -> crate::error::Result<MailboxInfo> {
+            self.inner.examine_mailbox(name, role)
+        }
+        fn discover_uids(
+            &mut self,
+            mailbox: &MailboxInfo,
+            min_uid: u32,
+        ) -> crate::error::Result<Vec<u32>> {
+            self.inner.discover_uids(mailbox, min_uid)
+        }
+        fn scan_page(
+            &mut self,
+            mailbox: &MailboxInfo,
+            lo: u32,
+            hi: u32,
+        ) -> crate::error::Result<Vec<Header>> {
+            self.inner.scan_page(mailbox, lo, hi)
+        }
+        fn fetch_texts(
+            &mut self,
+            reqs: &[(&Header, &Part)],
+        ) -> crate::error::Result<Vec<Option<String>>> {
+            self.inner.fetch_texts(reqs)
+        }
+        fn wire_audit(&self) -> WireAudit {
+            self.inner.wire_audit()
+        }
+        fn logout(&mut self) -> crate::error::Result<()> {
+            self.inner.logout()
+        }
+    }
+
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let tz = denver_tz();
+    let now = now_ts();
+    let (stream, handle) = mock_server(sample_mailbox_messages()).spawn();
+    let client = ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    let fault = Arc::new(Mutex::new(None));
+    let mut source = Faulty {
+        inner: Box::new(client),
+        fault: Arc::clone(&fault),
+    };
+    sync::connect_and_verify(
+        root,
+        "maya@example.com",
+        "abcd 1234 efgh 5678",
+        &mut source,
+        now,
+    )
+    .unwrap();
+    sync::run_header_scan(root, &mut source, now, &tz, false).unwrap();
+    sync::save_choice(root, RangePreset::All, MessageType::ALL.to_vec(), now, &tz).unwrap();
+
+    let mut faulted_sync = |err: EmailError| {
+        *fault.lock().unwrap() = Some(err);
+        sync::run_sync(root, &mut source, now, &tz, SyncOptions::default()).unwrap_err();
+        sync::status_snapshot(root, &tz).unwrap()
+    };
+    let scheduled_sync_opens = || {
+        matches!(
+            sync::live_start(root, true, Tier::Hardware, false).unwrap(),
+            sync::LiveStart::Open(_)
+        )
+    };
+
+    // One sync a blip stopped says nothing.
+    let once = faulted_sync(EmailError::Unreachable("connection dropped".into()));
+    assert_eq!(once.attention_reason, None);
+    assert_eq!(once.state, "on");
+    assert!(!sync::needs_attention(root));
+
+    // A second in a row says so, and scheduled syncs keep running.
+    let twice = faulted_sync(EmailError::Unreachable("connection dropped".into()));
+    assert_eq!(twice.attention_reason.as_deref(), Some("unreachable"));
+    assert_eq!(twice.state, "needs_attention");
+    assert!(sync::needs_attention(root));
+    assert!(scheduled_sync_opens());
+
+    // A server that answers but refuses names the sync, not the connection.
+    let refused = faulted_sync(EmailError::Protocol("NO [SERVERBUG] try later".into()));
+    assert_eq!(refused.attention_reason.as_deref(), Some("sync_incomplete"));
+    assert!(scheduled_sync_opens());
+
+    // The next sync that completes clears it.
+    let report = sync::run_sync(root, &mut source, now, &tz, SyncOptions::default()).unwrap();
+    assert!(report.landed_messages > 0);
+    let recovered = sync::status_snapshot(root, &tz).unwrap();
+    assert_eq!(recovered.attention_reason, None);
+    assert_eq!(recovered.state, "on");
+    assert!(!sync::needs_attention(root));
+    let _ = source.logout();
+    let _ = handle.join();
+
+    // A sync that cannot open the mailbox counts the same way; an owner
+    // cancel or a sync already running does not count at all.
+    let unreachable = EmailError::Unreachable("no route to host".into());
+    sync::record_sync_failure(root, &unreachable).unwrap();
+    sync::record_sync_failure(root, &EmailError::Cancelled).unwrap();
+    sync::record_sync_failure(root, &EmailError::Busy).unwrap();
+    assert_eq!(
+        sync::status_snapshot(root, &tz).unwrap().attention_reason,
+        None
+    );
+    sync::record_sync_failure(root, &unreachable).unwrap();
+    assert_eq!(
+        sync::status_snapshot(root, &tz)
+            .unwrap()
+            .attention_reason
+            .as_deref(),
+        Some("unreachable")
+    );
+}
+
+#[test]
 fn steady_noop_scan_skips_decision_rewrite_until_rules_or_uid_changes() {
     let dir = TempDir::new().unwrap();
     let root = dir.path();

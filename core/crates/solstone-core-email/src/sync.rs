@@ -217,7 +217,62 @@ pub fn needs_attention(root: &Path) -> bool {
     }
     store::read_state(root)
         .ok()
-        .is_some_and(|s| s.attention_reason.is_some())
+        .is_some_and(|s| s.attention_reason.is_some() || sync_fault_attention(&s).is_some())
+}
+
+/// Syncs in a row that must stop on a fault before status says so. One sync
+/// that a blip stopped, and the next one finishes, never shows.
+const FAILED_SYNCS_BEFORE_ATTENTION: u32 = 2;
+
+/// Attention for syncs that keep stopping on a fault. Unlike a persisted
+/// `attention_reason`, it does not pause scheduled syncs: the next one that
+/// completes clears it.
+fn sync_fault_attention(state: &SourceState) -> Option<&str> {
+    if state.failed_syncs < FAILED_SYNCS_BEFORE_ATTENTION {
+        return None;
+    }
+    state.sync_fault.as_deref()
+}
+
+/// Record a sync that stopped on `err`: attention it asks for now, or one
+/// more fault in a row.
+pub fn record_sync_failure(root: &Path, err: &EmailError) -> Result<()> {
+    if let Some(reason) = err.attention_reason() {
+        return record_attention(root, reason);
+    }
+    count_sync_fault(root, err)
+}
+
+fn count_sync_fault(root: &Path, err: &EmailError) -> Result<()> {
+    let Some(fault) = err.sync_fault_reason() else {
+        return Ok(());
+    };
+    let mut state = store::read_state(root)?;
+    state.failed_syncs = state.failed_syncs.saturating_add(1);
+    state.sync_fault = Some(fault.to_owned());
+    store::write_state(root, &state)
+}
+
+fn clear_sync_faults(state: &mut SourceState) {
+    state.failed_syncs = 0;
+    state.sync_fault = None;
+}
+
+/// Count a sync that stopped on a fault, or reset the count once one completes.
+fn record_sync_outcome<T>(root: &Path, outcome: &Result<T>) {
+    let recorded = match outcome {
+        Err(err) => count_sync_fault(root, err),
+        Ok(_) => store::read_state(root).and_then(|mut state| {
+            if state.failed_syncs == 0 && state.sync_fault.is_none() {
+                return Ok(());
+            }
+            clear_sync_faults(&mut state);
+            store::write_state(root, &state)
+        }),
+    };
+    if let Err(err) = recorded {
+        log::warn!("email sync could not record how it ended: {err}");
+    }
 }
 
 /// Attention a connected mailbox needs because of where its sign-in stands:
@@ -405,6 +460,7 @@ pub fn connect_and_verify_config(
         SourceState::default()
     };
     state.attention_reason = None;
+    clear_sync_faults(&mut state);
     state.scan_paused = false;
     state.scan_total = total_exists;
     state.folder_cap_warning = folder_cap_warning;
@@ -500,6 +556,7 @@ pub fn disconnect(root: &Path, now: Timestamp) -> Result<()> {
     let mut state = store::read_state(root)?;
     state.phase = "disconnected".to_owned();
     state.attention_reason = None;
+    clear_sync_faults(&mut state);
     state.fetching_active = false;
     state.scan_paused = false;
     store::write_state(root, &state)?;
@@ -1056,6 +1113,8 @@ pub fn run_sync_with_attachments(
     run_sync_with_hooks(root, source, now, zone, opts, on_batch, prepare, None)
 }
 
+/// Run one sync under the source lock and record how it ended: a completed
+/// sync clears the fault count, a sync that stopped on a fault adds to it.
 #[allow(clippy::too_many_arguments)]
 pub fn run_sync_with_hooks(
     root: &Path,
@@ -1072,6 +1131,22 @@ pub fn run_sync_with_hooks(
     } else {
         Some(store::hold_sync_lock(root)?)
     };
+    let outcome = run_sync_locked(root, source, now, zone, opts, on_batch, prepare, on_delete);
+    record_sync_outcome(root, &outcome);
+    outcome
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_sync_locked(
+    root: &Path,
+    source: &mut dyn ImapSource,
+    now: Timestamp,
+    zone: &TimeZone,
+    opts: SyncOptions,
+    on_batch: Option<BatchPublishHook<'_>>,
+    prepare: Option<&AttachmentPreparer<'_>>,
+    on_delete: Option<DeletionReconcileHook<'_>>,
+) -> Result<SyncReport> {
     let _bodies_guard = BodiesCleanup(root);
     let rules_version = opts.rules_version.unwrap_or(RULES_VERSION);
     let stale_before = opts
@@ -1599,7 +1674,8 @@ pub fn status_snapshot_with_activity(
         Some(c) => state
             .attention_reason
             .clone()
-            .or_else(|| sign_in_attention(root, c.auth_mode).map(str::to_owned)),
+            .or_else(|| sign_in_attention(root, c.auth_mode).map(str::to_owned))
+            .or_else(|| sync_fault_attention(&state).map(str::to_owned)),
         None => None,
     };
 
@@ -2220,9 +2296,7 @@ pub fn sync_live_email_with_hooks(
     let initial = match open_source(root, &cfg_reopen) {
         Ok(client) => client,
         Err(err) => {
-            if let Some(reason) = err.attention_reason() {
-                let _ = record_attention(root, reason);
-            }
+            let _ = record_sync_failure(root, &err);
             return Err(err);
         }
     };
