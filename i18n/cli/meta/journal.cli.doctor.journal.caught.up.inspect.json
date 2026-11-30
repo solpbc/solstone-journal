@@ -1,12 +1,12 @@
 {
-  "description": "Journal command-line text for journal caught up open health to see waiting work and any spending confirmation reprocess a.",
-  "context": "Journal command-line text for journal caught up open health to see waiting work and any spending confirmation reprocess a.",
+  "description": "Journal command-line text for journal caught up open status to see waiting work and any spending confirmation reprocess a.",
+  "context": "Journal command-line text for journal caught up open status to see waiting work and any spending confirmation reprocess a.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "cdae50ae353faff2ce93af41367b0ba8f15e2ca92895b735bb5c119ce81ad33f",
+  "source_revision": "5051ef6609de1ff2a218ae5de61aa549f953b64bba60713b2c238abfb28db46f",
   "max_length": 147,
   "risk": "routine",
   "auto_merge": true,

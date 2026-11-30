@@ -202,9 +202,9 @@ journal.cli.doctor.journal.caught.up.unit.version = couldn't read daily unit fil
 
 journal.cli.doctor.journal.caught.up.outside.backlog = daily unit outside the recent backlog on { $day }
 
-journal.cli.doctor.journal.caught.up.inspect = open health to see waiting work and any spending confirmation; reprocess a past day to give it priority after today
+journal.cli.doctor.journal.caught.up.inspect = open status to see waiting work and any spending confirmation; reprocess a past day to give it priority after today
 
-journal.cli.doctor.journal.caught.up.inventory.fix = open health to see waiting work and its next step
+journal.cli.doctor.journal.caught.up.inventory.fix = open status to see waiting work and its next step
 
 journal.cli.doctor.journal.caught.up.repair = re-run { $doctor_command }; check the health logs if it persists
 
@@ -432,7 +432,7 @@ journal.cli.doctor.index.fix.upgrade = update { $brand } to the newest version
 
 journal.cli.doctor.index.fix.warnings = run { $command } and check its warnings
 
-journal.cli.doctor.storage.privacy.choice = other accounts on this computer may be able to read your journal. its folder could not be made private on this drive. you can keep it on this drive or move it to a drive that keeps folders private. to keep it on this drive, choose that on your journal's health page.
+journal.cli.doctor.storage.privacy.choice = other accounts on this computer may be able to read your journal. its folder could not be made private on this drive. you can keep it on this drive or move it to a drive that keeps folders private. to keep it on this drive, choose that on your journal's status page.
 
 journal.cli.doctor.backlog.pending = pending: { $days }
 
@@ -808,7 +808,7 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = unknown date
 
-journal.cli.doctor.backup.details = open backup or health in your journal for details
+journal.cli.doctor.backup.details = open backup or status in your journal for details
 
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
     [one] last successful copy (historical): snapshot { $snapshot } at { $date }, age { $seconds } second; incomplete copy, some files were not copied; present coverage and verification unknown
@@ -1379,12 +1379,12 @@ journal.cli.reprocess.range.plan = { $days_quantity ->
 
 journal.cli.reprocess.range.saved = { $days_quantity ->
     [one] { $segments_quantity ->
-        [one] saved from-scratch requests for { $days } day ({ $segments } segment){ $break }progress is visible in health; today's work goes first
-       *[other] saved from-scratch requests for { $days } day ({ $segments } segments){ $break }progress is visible in health; today's work goes first
+        [one] saved from-scratch requests for { $days } day ({ $segments } segment){ $break }progress is visible in status; today's work goes first
+       *[other] saved from-scratch requests for { $days } day ({ $segments } segments){ $break }progress is visible in status; today's work goes first
     }
    *[other] { $segments_quantity ->
-        [one] saved from-scratch requests for { $days } days ({ $segments } segment){ $break }progress is visible in health; today's work goes first
-       *[other] saved from-scratch requests for { $days } days ({ $segments } segments){ $break }progress is visible in health; today's work goes first
+        [one] saved from-scratch requests for { $days } days ({ $segments } segment){ $break }progress is visible in status; today's work goes first
+       *[other] saved from-scratch requests for { $days } days ({ $segments } segments){ $break }progress is visible in status; today's work goes first
     }
 }
 

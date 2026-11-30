@@ -1874,7 +1874,7 @@ fn caught_up_native_backlog_fixture_states() {
     assert_eq!(
         row.fix.as_deref(),
         Some(
-            "open health to see waiting work and any spending confirmation; reprocess a past day to give it priority after today"
+            "open status to see waiting work and any spending confirmation; reprocess a past day to give it priority after today"
         )
     );
 
