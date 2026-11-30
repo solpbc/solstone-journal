@@ -763,6 +763,16 @@ pub(crate) fn linux_local_prelaunch_verdict(
     }
 }
 
+#[cfg(all(test, feature = "full-tests"))]
+fn observe_truth_with_mlx(
+    shared: &LocalRuntimeShared,
+    config: &LocalTruthConfig,
+    follow: Option<&LocalFollow>,
+    inspect_mlx: impl FnOnce() -> Value,
+) -> super::model::ProviderTruthObservation {
+    observe_truth_with_mlx_and_standby(shared, config, follow, None, inspect_mlx)
+}
+
 fn observe_truth_with_mlx_and_standby(
     shared: &LocalRuntimeShared,
     config: &LocalTruthConfig,
