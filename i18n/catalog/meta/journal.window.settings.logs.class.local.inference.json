@@ -1,0 +1,16 @@
+{
+  "description": "Plain owner label for the local_inference log cleanup class.",
+  "context": "Journal window. Plain owner label for the local_inference log cleanup class.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "df69d5454a38cbc3e2b2811166c9c52691db39febcd6c934b8c92ef8c7576d97",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

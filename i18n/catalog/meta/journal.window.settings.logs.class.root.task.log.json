@@ -1,0 +1,16 @@
+{
+  "description": "Plain owner label for the root_task_log log cleanup class.",
+  "context": "Journal window. Plain owner label for the root_task_log log cleanup class.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eec9edb670442419bac935e69c99f76f7f766c9aec929adb2f30d79ddbe5292c",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

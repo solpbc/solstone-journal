@@ -881,8 +881,12 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.deepStrictEqual(postedConnects[1].extra_owner_aliases, ['maya@work.org']);
 
     // Steady state uses server-neutral copy (never says Gmail)
+    const imapCopy = journalContext({}).JournalI18n;
     assert.ok(h.root.textContent.includes('maya@example.org · 127.0.0.1'), 'host shown in subtitle');
-    assert.ok(h.root.textContent.includes('delete the email on your mail server.'), 'de-Gmailed boundary note');
+    assert.ok(
+      h.root.textContent.includes(imapCopy.render('journal.window.sources.email.imap.steady.boundary1')),
+      'de-Gmailed boundary note',
+    );
     assert.strictEqual(h.root.textContent.includes('Gmail'), false, 'steady IMAP view never mentions Gmail');
 
     // Inline password rotation on IMAP uses { password } and omits Google link

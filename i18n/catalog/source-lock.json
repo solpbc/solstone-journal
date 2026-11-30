@@ -12160,7 +12160,7 @@
     },
     {
       "id": "journal.window.agents.me.off.confirm.body",
-      "source": "e5c4b5bfc2419557026cca71f2b0a08140ebabf197af9133e7829ad3b7a1f2c4",
+      "source": "342e6d49faa533c5aa576098786b4972a7f7377cce4a3bcc853ad0d95f17094e",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -196771,7 +196771,7 @@
     },
     {
       "id": "journal.window.settings.field.label.home.timezone",
-      "source": "17ecbfedfea9ed20c67de869e774e3528e5aa9d1d6b360e9e73d7e1396ff51de",
+      "source": "d1685bb4ef5c4180f9e8497173270b33932474f9b4b995a68dc947075d76ab3b",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -201206,8 +201206,22 @@
       "locales": []
     },
     {
+      "id": "journal.window.settings.logs.class.chronicle.task.log",
+      "source": "c96efca6c810c1b778ead4fae5f0b2521811a93f7c4dbf791cab5853da6046e0",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.settings.logs.class.cogitate.history",
       "source": "5a51e51fdbc80050d48cdcd6e1c16080a22f7d8f3dc5177c27388964a3e35b5a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.settings.logs.class.config.actions",
+      "source": "cdf334bd4b4e141dcad752db28f946aef723d0837b0b3089b408946b3bc26e74",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -201227,8 +201241,29 @@
       "locales": []
     },
     {
+      "id": "journal.window.settings.logs.class.local.inference",
+      "source": "df69d5454a38cbc3e2b2811166c9c52691db39febcd6c934b8c92ef8c7576d97",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.settings.logs.class.oplog.retention",
+      "source": "3fcf23facac64ed01881661db4637ceeac6b1b546322cf2107544fdefd7ff3eb",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.settings.logs.class.pruning.runs",
       "source": "1d95bfd878aa51fc0701c6d8780fd5bd8183deea06867c055dad5ffbe52c166d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.settings.logs.class.root.task.log",
+      "source": "eec9edb670442419bac935e69c99f76f7f766c9aec929adb2f30d79ddbe5292c",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -242249,7 +242284,7 @@
     },
     {
       "id": "journal.window.speakers.copy.owner.undo.hold.note",
-      "source": "d23543a47cfc933efe528bc8fe3b138eea2fd934dd470e3a06bb6f02facc5286",
+      "source": "207b38192a1b9bb16871ecdb34753fbe386d92fff5e31eb35cfdf9a7c1b7b014",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -298700,7 +298735,7 @@
     },
     {
       "id": "journal.window.transcripts.speaker.voice.named.receipt",
-      "source": "aac4a1052122de3609a082dbd589f2fc6faef152aed12f026a4132a94fd85153",
+      "source": "a26dd6c55131afcc93a35011b8a165b0e53ac26a371f6f7051aef10168c8efe2",
       "contract": "e1fccf3b0ca74e4d95aa09bb1e9d57fe8fafc765d522bf116b1831de57a966c4",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []

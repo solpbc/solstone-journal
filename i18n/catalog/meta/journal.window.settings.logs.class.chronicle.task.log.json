@@ -1,0 +1,16 @@
+{
+  "description": "Plain owner label for the chronicle_task_log log cleanup class.",
+  "context": "Journal window. Plain owner label for the chronicle_task_log log cleanup class.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c96efca6c810c1b778ead4fae5f0b2521811a93f7c4dbf791cab5853da6046e0",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

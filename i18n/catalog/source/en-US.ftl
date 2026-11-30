@@ -207,7 +207,7 @@ journal.window.agents.local.taken.addresses.warning = { $quantity ->
 
 journal.window.agents.me.off.confirm.action = turn off solstone.me
 
-journal.window.agents.me.off.confirm.body = any agents on this device, your wifi or VPN, or your own domain keep working. agents outside your network stop reaching your journal, and your journal stays on your own computer. turning this off here changes nothing in the services portal.
+journal.window.agents.me.off.confirm.body = any agents on this device, your wifi or VPN, or your own domain keep working. agents reaching your journal through solstone.me stop connecting, and your journal stays untouched. turning this off here changes nothing in the services portal.
 
 journal.window.agents.me.off.receipt = solstone.me is off. your address and agent pairings are kept.
 
@@ -4772,13 +4772,23 @@ journal.window.settings.logs.class.awareness = background activity logs
 
 journal.window.settings.logs.class.chronicle.health = journal status logs
 
+journal.window.settings.logs.class.chronicle.task.log = daily task logs
+
 journal.window.settings.logs.class.cogitate.history = thinking cache
+
+journal.window.settings.logs.class.config.actions = settings change logs
 
 journal.window.settings.logs.class.facet = facet activity logs
 
 journal.window.settings.logs.class.health.diagnostic = diagnostic logs
 
+journal.window.settings.logs.class.local.inference = local model logs
+
+journal.window.settings.logs.class.oplog.retention = finished operational logs
+
 journal.window.settings.logs.class.pruning.runs = older cleanup logs
+
+journal.window.settings.logs.class.root.task.log = journal task logs
 
 journal.window.settings.logs.class.supervisor = background service logs
 
@@ -13358,7 +13368,7 @@ journal.window.speakers.copy.owner.undo.fold.item4 = you don't need to export fi
 
 journal.window.speakers.copy.owner.undo.fold.summary = older write-ups, guessed names, and exports
 
-journal.window.speakers.copy.owner.undo.hold.note = only speaker labels are changing; your recordings stay untouched. "teach my voice" is ready when this finishes so relabeling starts right away, and you can leave this page while it runs.
+journal.window.speakers.copy.owner.undo.hold.note = "teach my voice" unlocks when this finishes, and you can leave this page while clearing runs.
 
 journal.window.speakers.copy.owner.undo.label = remove saved voice
 
@@ -16087,10 +16097,9 @@ journal.window.transcripts.speaker.offer.fold.summary = what happens to activity
 
 journal.window.transcripts.speaker.offer.title = labeled this line "{ $person_name }"
 
-journal.window.transcripts.speaker.voice.named.receipt = 
-    { $quantity ->
-        [one] named 1 line as "{ $person_name }" and saved this voice. recent activities are updating.
-       *[other] named { $count } lines as "{ $person_name }" and saved this voice. recent activities are updating.
+journal.window.transcripts.speaker.voice.named.receipt = { $quantity ->
+        [one] named 1 line as "{ $person_name }" and saved this voice. any activities from the last 7 days are updating.
+       *[other] named { $count } lines as "{ $person_name }" and saved this voice. any activities from the last 7 days are updating.
     }
 
 journal.window.transcripts.speaker.voice.only.action.counted = 
@@ -17396,7 +17405,7 @@ journal.window.settings.field.label.frames.read.in.detail = frames read in detai
 
 journal.window.settings.field.label.full.name = full name
 
-journal.window.settings.field.label.home.timezone = home timezone
+journal.window.settings.field.label.home.timezone = home time zone
 
 journal.window.settings.field.label.hourly.sync = hourly sync
 

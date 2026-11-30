@@ -1,0 +1,16 @@
+{
+  "description": "Plain owner label for the oplog_retention log cleanup class.",
+  "context": "Journal window. Plain owner label for the oplog_retention log cleanup class.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3fcf23facac64ed01881661db4637ceeac6b1b546322cf2107544fdefd7ff3eb",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

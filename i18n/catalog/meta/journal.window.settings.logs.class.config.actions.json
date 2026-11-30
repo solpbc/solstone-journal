@@ -1,0 +1,16 @@
+{
+  "description": "Plain owner label for the config_actions log cleanup class.",
+  "context": "Journal window. Plain owner label for the config_actions log cleanup class.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cdf334bd4b4e141dcad752db28f946aef723d0837b0b3089b408946b3bc26e74",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

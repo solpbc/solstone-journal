@@ -146688,9 +146688,33 @@
       "selector": null
     },
     {
+      "id": "journal.window.settings.logs.class.chronicle.task.log",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e636c6173732e6368726f6e69636c652e7461736b2e6c6f67",
+      "namespace": "journal.window.settings.logs.class.chronicle.task",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.logs.class.cogitate.history",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e636c6173732e636f6769746174652e686973746f7279",
       "namespace": "journal.window.settings.logs.class.cogitate",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.logs.class.config.actions",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e636c6173732e636f6e6669672e616374696f6e73",
+      "namespace": "journal.window.settings.logs.class.config",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -146724,9 +146748,45 @@
       "selector": null
     },
     {
+      "id": "journal.window.settings.logs.class.local.inference",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e636c6173732e6c6f63616c2e696e666572656e6365",
+      "namespace": "journal.window.settings.logs.class.local",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.logs.class.oplog.retention",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e636c6173732e6f706c6f672e726574656e74696f6e",
+      "namespace": "journal.window.settings.logs.class.oplog",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.logs.class.pruning.runs",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e636c6173732e7072756e696e672e72756e73",
       "namespace": "journal.window.settings.logs.class.pruning",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.logs.class.root.task.log",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e636c6173732e726f6f742e7461736b2e6c6f67",
+      "namespace": "journal.window.settings.logs.class.root.task",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
