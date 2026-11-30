@@ -1108,8 +1108,13 @@ mod tests {
         ));
     }
 
+    static ACTIVE_ATTEMPT_TEST_LOCK: Mutex<()> = Mutex::new(());
+
     #[test]
     fn fastmail_uses_cimd_and_resource_indicator_while_soverin_uses_dcr() {
+        let _guard = ACTIVE_ATTEMPT_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         // 1. Fastmail -> CIMD + RFC 8707 resource=imap.fastmail.com
         let fm_http = ScriptedHttp::new(vec![json_resp(
             200,
@@ -1198,6 +1203,9 @@ mod tests {
 
     #[test]
     fn exchange_persists_oauth_tokens_and_retries_once_on_imap_auth_rejection() {
+        let _guard = ACTIVE_ATTEMPT_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let dir = TempDir::new().unwrap();
         let http = Arc::new(ScriptedHttp::new(vec![
             json_resp(
