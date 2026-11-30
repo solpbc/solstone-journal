@@ -860,6 +860,9 @@ pub fn upsert_detected_experience(
                 })
                 .collect();
 
+            // Keys of activities held by overlapping rows this candidate may not merge into.
+            let mut excluded_keys: BTreeSet<(String, String, String, String)> = BTreeSet::new();
+            let mut eligible: Vec<usize> = Vec::new();
             if !matched_indices.is_empty() {
                 // Muted Experience tombstones keep their activities covered so detection never resurrects them.
                 if matched_indices.iter().any(|&i| rows[i].hidden) {
@@ -872,10 +875,38 @@ pub fn upsert_detected_experience(
                 {
                     return Ok((rows, false, None));
                 }
+                // Any overlap folds in a row detection may replace. A row the owner edited or
+                // shared grows only by a true extension, a candidate holding every activity it
+                // has; anything less would regroup it, so it is left exactly as it is.
+                eligible = matched_indices
+                    .iter()
+                    .copied()
+                    .filter(|&i| {
+                        let row = &rows[i];
+                        shared
+                            .as_ref()
+                            .is_some_and(|shared| detection_may_replace(row, shared))
+                            || row.activities.iter().all(|act| {
+                                incoming_keys.contains(&owned_key(&row.primary_facet, act))
+                            })
+                    })
+                    .collect();
+                if eligible.is_empty() {
+                    for &i in &matched_indices {
+                        excluded_keys.extend(
+                            rows[i]
+                                .activities
+                                .iter()
+                                .map(|act| owned_key(&rows[i].primary_facet, act)),
+                        );
+                    }
+                }
+            }
 
-                // Choose a single canonical target among overlapping unheld auto rows
+            if !eligible.is_empty() {
+                // Choose a single canonical target among the rows this candidate may merge into
                 // (prefer matching candidate_id, then composed, then largest activity count).
-                let primary_idx = *matched_indices
+                let primary_idx = *eligible
                     .iter()
                     .max_by_key(|&&i| {
                         (
@@ -1040,19 +1071,29 @@ pub fn upsert_detected_experience(
             let filtered: Vec<ActivityRef> = activities
                 .into_iter()
                 .filter(|act| {
-                    !rows.iter().any(|existing| {
-                        existing
-                            .owner_holds
-                            .excludes_activity(&existing.primary_facet, act)
-                    })
+                    !excluded_keys.contains(&owned_key(primary_facet, act))
+                        && !rows.iter().any(|existing| {
+                            existing
+                                .owner_holds
+                                .excludes_activity(&existing.primary_facet, act)
+                        })
                 })
                 .collect();
             if filtered.is_empty() {
                 return Ok((rows, false, None));
             }
+            // What is left of a candidate that overlapped only kept rows is its own Experience.
+            let id = if excluded_keys.is_empty() {
+                candidate_id
+            } else {
+                deterministic_experience_id(primary_facet, anchor_day, &filtered)
+            };
+            if rows.iter().any(|existing| existing.id == id) {
+                return Ok((rows, false, None));
+            }
 
             let record = ExperienceRecord {
-                id: candidate_id,
+                id,
                 primary_facet: primary_facet.to_owned(),
                 destination_id: Some(facet_id.to_owned()),
                 anchor_day: anchor_day.to_owned(),
@@ -2588,6 +2629,61 @@ mod tests {
         .unwrap();
         assert!(unchanged.is_none());
         assert!(ids(&dir).contains(&untouched.id));
+    }
+
+    #[test]
+    fn an_edited_row_grows_only_by_a_candidate_holding_all_its_activities() {
+        let dir = test_journal();
+        let edited = detect(
+            &dir,
+            &["a1", "a2"],
+            "2026-03-04T08:00:00",
+            "2026-03-04T09:00:00",
+        );
+        update_experience_direct(
+            dir.path(),
+            "personal",
+            "20260304",
+            &edited.id,
+            ExperienceDirectPatch {
+                title: Some("Mine".to_owned()),
+                summary: None,
+                locations: None,
+                moments: None,
+                release_holds: Vec::new(),
+                note: None,
+            },
+            "owner:update",
+            "2026-03-04T23:10:00Z",
+        )
+        .unwrap();
+
+        // A partial overlap is a regroup: the edited row keeps exactly what it has, and the
+        // candidate's other activities become an Experience of their own.
+        let rest = detect(
+            &dir,
+            &["a2", "a3"],
+            "2026-03-04T08:30:00",
+            "2026-03-04T10:00:00",
+        );
+        assert_ne!(rest.id, edited.id);
+        assert_eq!(rest.activities, vec![act("a3")]);
+        let rows = load_experiences(dir.path(), "personal", "20260304", true).unwrap();
+        let kept = rows.iter().find(|row| row.id == edited.id).unwrap();
+        assert_eq!(kept.activities, vec![act("a1"), act("a2")]);
+        assert_eq!(kept.title, "Mine");
+
+        // A candidate holding all of its activities is a true extension: same id, same words.
+        let grown = detect(
+            &dir,
+            &["a1", "a2", "a4"],
+            "2026-03-04T08:00:00",
+            "2026-03-04T11:00:00",
+        );
+        assert_eq!(grown.id, edited.id);
+        assert_eq!(grown.title, "Mine");
+        assert_eq!(grown.activities, vec![act("a1"), act("a2"), act("a4")]);
+        assert_eq!(ids(&dir), BTreeSet::from([edited.id, rest.id]));
     }
 
     #[test]
