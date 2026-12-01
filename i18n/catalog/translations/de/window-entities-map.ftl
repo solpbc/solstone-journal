@@ -191,6 +191,8 @@ journal.window.entities.copy.conn.horizon.one = Verbindungen aus gemeinsamer Zei
 
 journal.window.entities.copy.conn.index.action = Systemzustand prüfen →
 
+journal.window.entities.copy.conn.index.status.action = Status deines Journals prüfen →
+
 journal.window.entities.copy.conn.index.unavailable = Verbindungen sind gerade nicht verfügbar.
 
 journal.window.entities.copy.conn.kind.chip.words.mentioned = Erwähnungen
@@ -397,6 +399,8 @@ journal.window.entities.copy.faces.suggested.badge = vorgeschlagen
 
 journal.window.entities.copy.faces.suggested.lede = dein Journal hat dieses Gesicht aus deinen Besprechungsaufnahmen gewählt. es bleibt ein Vorschlag, bis du zustimmst.
 
+journal.window.entities.copy.faces.suggested.lede.photos = dein Journal hat dieses Profilbild aus deinen Besprechungen ausgewählt. Es bleibt ein Vorschlag, bis du zustimmst.
+
 journal.window.entities.copy.faces.suggested.title = ist das { $slot1 }?
 
 journal.window.entities.copy.faces.unconfirmed.alt = ein Gesicht aus einer Besprechung, das { $slot1 } sein könnte, nicht bestätigt
@@ -515,11 +519,143 @@ journal.window.entities.copy.voice.more = mehr anzeigen
 
 journal.window.entities.copy.voice.open = Aufnahme öffnen
 
+journal.window.entities.copy.voice.owner.notice = deine Stimme verwaltest du auf der Seite Sprecher, getrennt von den Stimmproben anderer Personen.
+
+journal.window.entities.copy.voice.owner.open.speakers = Sprecher öffnen
+
 journal.window.entities.copy.voice.remove = entfernen
+
+journal.window.entities.copy.voice.remove.cancel = Stimmprobe behalten
+
+journal.window.entities.copy.voice.remove.confirm = Stimmprobe entfernen
+
+journal.window.entities.copy.voice.remove.last.confirm = letzte Stimmprobe entfernen
+
+journal.window.entities.copy.voice.remove.title = diese Stimmprobe entfernen?
 
 journal.window.entities.copy.voice.retry = erneut versuchen
 
 journal.window.entities.copy.voice.sentence = Satz { $slot1 }
+
+journal.window.entities.curation.browse.bridge.add = Hinweise hinzufügen
+
+journal.window.entities.curation.browse.bridge.empty = noch keine Namen in { $facet_name }.
+
+journal.window.entities.curation.browse.bridge.listed =
+    { $quantity ->
+        [one] 1 dieser Namen ist ein Hinweis, der bei der Zuordnung von Momenten zu { $facet_name } hilft.
+       *[other] { $count } dieser Namen sind Hinweise, die bei der Zuordnung von Momenten zu { $facet_name } helfen.
+    }
+
+journal.window.entities.curation.browse.bridge.review = Hinweise prüfen
+
+journal.window.entities.curation.browse.bridge.shared = aus { $facet_name } werden noch keine Namen als Hinweise verwendet.
+
+journal.window.entities.curation.browse.bridge.why = Grund anzeigen
+
+journal.window.entities.curation.facets.add.back = wieder hinzufügen
+
+journal.window.entities.curation.facets.add.back.tip.none = fügt { $entity_name } wieder zu { $facet_name } hinzu
+
+journal.window.entities.curation.facets.add.back.tip.notes =
+    { $quantity ->
+        [one] stellt 1 gespeicherte Notiz aus { $facet_name } wieder her
+       *[other] stellt { $count } gespeicherte Notizen aus { $facet_name } wieder her
+    }
+
+journal.window.entities.curation.facets.add.context = Kontext hinzufügen
+
+journal.window.entities.curation.facets.add.submit = hinzufügen
+
+journal.window.entities.curation.facets.add.trigger = + zu einer Facette hinzufügen
+
+journal.window.entities.curation.facets.clue.pill = Hinweis für { $facet_name }
+
+journal.window.entities.curation.facets.clues.link = Liste der Hinweise
+
+journal.window.entities.curation.facets.context.placeholder = optionale Notiz dazu, wie { $entity_name } mit dieser Facette zusammenhängt
+
+journal.window.entities.curation.facets.edit.context = Kontext bearbeiten
+
+journal.window.entities.curation.facets.keep.out = ausschließen
+
+journal.window.entities.curation.facets.kept.out.label = ausgeschlossen aus:
+
+journal.window.entities.curation.facets.move = verschieben nach…
+
+journal.window.entities.curation.facets.none.active = derzeit in keiner Facette.
+
+journal.window.entities.curation.facets.subtitle = wo { $entity_name } in dein Journal gehört. Wenn eine Facette { $entity_name } als einen ihrer 20 wichtigsten Hinweise verwendet, ist das unten markiert.
+
+journal.window.entities.curation.lifecycle.delete.button = löschen
+
+journal.window.entities.curation.lifecycle.delete.desc = verschiebt { $entity_name } und die gespeicherten Notizen dazu in den Papierkorb. Dort kannst du den Eintrag wiederherstellen, bis er endgültig gelöscht wird. Wenn { $entity_name } an künftigen Tagen auftaucht, kann dein Journal den Eintrag erneut erkennen. Wähle stattdessen Ausblenden, um den Eintrag aus deinem Journal fernzuhalten.
+
+journal.window.entities.curation.lifecycle.delete.hide.instead = stattdessen ausblenden
+
+journal.window.entities.curation.lifecycle.delete.title = in den Papierkorb verschieben
+
+journal.window.entities.curation.lifecycle.heading = ausblenden oder löschen
+
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } ist ausgeblendet. Die Notizen und Erkennungen in den zugehörigen Facetten bleiben in Suche und Hinweisen sowie für verbundene Agenten ausgeblendet, bis du den Eintrag wieder einblendest.
+
+journal.window.entities.curation.lifecycle.hide.button = ausblenden
+
+journal.window.entities.curation.lifecycle.hide.desc = entfernt { $entity_name } aus allen Facetten und Hinweisen. Die Notizen und Erkennungen in den zugehörigen Facetten verschwinden aus der Suche und für verbundene Agenten. Dein Journal bringt den Eintrag nicht zurück und zeigt ihn in diesen Facetten nicht mehr an. Unter Ausgeblendet kannst du ihn jederzeit wieder einblenden.
+
+journal.window.entities.curation.lifecycle.hide.title = im Journal ausblenden
+
+journal.window.entities.curation.lifecycle.unhide.button = wieder einblenden
+
+journal.window.entities.curation.notes.add.facet.label = in
+
+journal.window.entities.curation.notes.add.placeholder = schreib eine Notiz zu { $entity_name }, an die sich dein Journal erinnern soll
+
+journal.window.entities.curation.notes.add.submit = Notiz speichern
+
+journal.window.entities.curation.notes.add.trigger = + Notiz hinzufügen
+
+journal.window.entities.curation.notes.edit.cancel = abbrechen
+
+journal.window.entities.curation.notes.edit.helper = tägliche Aktualisierungen überschreiben keine Notiz, die du bearbeitet hast. Auch wenn ältere Tage erneut gelesen werden, kommt der frühere Wortlaut nicht zurück.
+
+journal.window.entities.curation.notes.edit.save = speichern
+
+journal.window.entities.curation.notes.edited.tag = bearbeitet
+
+journal.window.entities.curation.notes.error.hide = die Notiz konnte nicht ausgeblendet werden. Versuch es erneut.
+
+journal.window.entities.curation.notes.error.move = die Notiz konnte nicht verschoben werden. Versuch es erneut.
+
+journal.window.entities.curation.notes.error.restore = die Notiz konnte nicht wiederhergestellt werden. Versuch es erneut.
+
+journal.window.entities.curation.notes.error.save = die Notiz konnte nicht gespeichert werden. Versuch es erneut.
+
+journal.window.entities.curation.notes.filter.all = alle ({ $count })
+
+journal.window.entities.curation.notes.hidden.restore = wiederherstellen
+
+journal.window.entities.curation.notes.hidden.summary =
+    { $quantity ->
+        [one] 1 ausgeblendete Notiz
+       *[other] { $count } ausgeblendete Notizen
+    }
+
+journal.window.entities.curation.notes.hide.toast = Notiz in Notizen, Suche und Hinweisen ausgeblendet.
+
+journal.window.entities.curation.notes.hide.undo = rückgängig machen
+
+journal.window.entities.curation.notes.menu.edit = bearbeiten
+
+journal.window.entities.curation.notes.menu.hide = Notiz ausblenden
+
+journal.window.entities.curation.notes.menu.label = Notizaktionen
+
+journal.window.entities.curation.notes.menu.move = verschieben nach…
+
+journal.window.entities.curation.notes.move.effect = verschiebt diese Notiz nach { $to_facet }. Wenn { $entity_name } noch nicht in { $to_facet } ist, wird der Eintrag dort ebenfalls hinzugefügt.
+
+journal.window.entities.curation.notes.move.heading = diese Notiz verschieben nach
 
 journal.window.entities.delete.all.items.gone = { $removed_quantity ->
     [one] es ist hier nicht mehr aufgeführt.
@@ -668,6 +804,10 @@ journal.window.entities.detail.last.mentioned.date = Zuletzt erwähnt: { $day }
 
 journal.window.entities.detail.last.mentioned.full.day = Zuletzt erwähnt: { $day }
 
+journal.window.entities.detail.last.message.date = Letzte Nachricht: { $day }
+
+journal.window.entities.detail.last.spoke.or.met.date = Zuletzt gesprochen oder getroffen: { $day }
+
 journal.window.entities.detected.hidden.heading = ausgeblendet in { $facet_name }
 
 journal.window.entities.detected.hidden.in.facet = { $hidden_quantity ->
@@ -693,6 +833,8 @@ journal.window.entities.detected.page.range = { $total_quantity ->
 }
 
 journal.window.entities.detected.unhide.failed = { $entity_name } konnte nicht wieder eingeblendet werden. nichts hat sich geändert.
+
+journal.window.entities.edit.type.leave.person.warning = wenn du einen anderen Typ als Person wählst, werden für diesen Eintrag der automatische Stimmenabgleich und der Gesichtsabgleich für Profilbilder ausgeschaltet. Gespeicherte Proben bleiben in deinem Journal, falls du zurückwechselst.
 
 journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = wenn dein Journal sie später wieder findet, wird sie als neue Entität hinzugefügt.
 
@@ -802,9 +944,17 @@ journal.window.entities.faces.facet.hint = Profilbild für { $entity_name } wäh
 
 journal.window.entities.faces.from.day = aus einer Besprechung am { $day }
 
+journal.window.entities.faces.from.photo.day = aus einem Foto vom { $day }
+
+journal.window.entities.faces.meeting.alt.photos = Profilbild aus einer Besprechung vom { $day }, das { $entity_name } zeigen könnte
+
 journal.window.entities.faces.not.them = nicht { $entity_name }
 
+journal.window.entities.faces.photo.alt = Profilbild aus einem Foto vom { $day }, das { $entity_name } zeigen könnte
+
 journal.window.entities.faces.possible.lede = diese Gesichter aus deinen Besprechungen könnten { $entity_name } sein. keins wird verwendet, bis du eins wählst.
+
+journal.window.entities.faces.possible.lede.photos = diese Profilbilder aus deinen Besprechungen oder Fotos könnten { $entity_name } zeigen. Keines wird verwendet, bis du eines auswählst.
 
 journal.window.entities.faces.possible.title = Profilbild für { $entity_name } wählen
 
@@ -812,9 +962,37 @@ journal.window.entities.faces.suggested.title = ist das { $entity_name }?
 
 journal.window.entities.faces.unconfirmed.alt = ein Gesicht aus einer Besprechung, das { $entity_name } sein könnte, nicht bestätigt
 
+journal.window.entities.faces.unconfirmed.alt.photos = Profilbild aus einer Besprechung oder einem Foto, das { $entity_name } zeigen könnte, unbestätigt
+
 journal.window.entities.facet.detach.confirm = { $entity_name } von { $facet_name } lösen? bleibt in deinem Journal, und du kannst es jederzeit wieder anhängen.
 
+journal.window.entities.facet.detach.confirm.many =
+    { $total_quantity ->
+        [one] { $total } Entität von { $facet_name } trennen? Sie bleibt in deinem Journal und kann jederzeit wieder verknüpft werden.
+       *[other] { $total } Entitäten von { $facet_name } trennen? Sie bleiben in deinem Journal und können jederzeit wieder verknüpft werden.
+    }
+
 journal.window.entities.facet.detach.done = von { $facet_name } gelöst. { $entity_name } ist noch in deinem Journal.
+
+journal.window.entities.facet.detach.set.done =
+    { $total_quantity ->
+        [one] { $total } Entität von { $facet_name } getrennt. Sie ist noch in deinem Journal.
+       *[other] { $total } Entitäten von { $facet_name } getrennt. Sie sind noch in deinem Journal.
+    }
+
+journal.window.entities.facet.detach.set.none = von { $facet_name } konnte nichts getrennt werden.
+
+journal.window.entities.facet.detach.set.part =
+    { $total_quantity ->
+        [one] { $done } von { $total } Entität von { $facet_name } getrennt.
+       *[other] { $done } von { $total } Entitäten von { $facet_name } getrennt.
+    }
+
+journal.window.entities.facet.detach.set.still =
+    { $remaining_quantity ->
+        [one] { $remaining } konnte nicht getrennt werden und bleibt ausgewählt. Du kannst es erneut versuchen.
+       *[other] { $remaining } konnten nicht getrennt werden und bleiben ausgewählt. Du kannst es erneut versuchen.
+    }
 
 journal.window.entities.facet.empty.heading = noch nichts in { $facet_name }.
 
@@ -1036,6 +1214,12 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
 
 journal.window.entities.merge.evidence.meeting.photos = Fotos aus Besprechungen legen nahe, dass diese dieselbe Person sein könnten.
 
+journal.window.entities.merge.evidence.name.variant = ähnlicher Name
+
+journal.window.entities.merge.evidence.same.email = dieselbe E-Mail-Adresse
+
+journal.window.entities.merge.evidence.shared.alias = gemeinsamer Alias
+
 journal.window.entities.merge.keep.done = { $total_quantity ->
     [one] 1 Paar getrennt behalten.
    *[other] { $total } Paare getrennt behalten.
@@ -1096,6 +1280,8 @@ journal.window.entities.merge.pair.confirm.heading = { $pairs_quantity ->
 }
 
 journal.window.entities.merge.preview.direction = { $source_name } geht in { $target_name } auf
+
+journal.window.entities.merge.preview.direction.keep.aka = { $source_name } wird mit { $target_name } zusammengeführt · "{ $source_name }" bleibt als weiterer Name erhalten
 
 journal.window.entities.merge.progress = { $done_quantity ->
     [one] wird zusammengeführt… { $done } von { $total_quantity ->
@@ -1633,7 +1819,15 @@ journal.window.entities.trust.history.suggested.by = vorgeschlagen von { $agent_
 
 journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · auch bekannt als: { $aliases }
 
+journal.window.entities.trust.merge.action.named = mit "{ $target_name }" zusammenführen
+
+journal.window.entities.trust.merge.cancel = getrennt lassen
+
 journal.window.entities.trust.merge.confirm = { $source_name } mit { $target_name } zusammenführen? das lässt sich nicht rückgängig machen.
+
+journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }" mit "{ $target_name }" zusammenführen? Das lässt sich nicht rückgängig machen. "{ $target_name }" bleibt der Name. Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden unter "{ $target_name }" zusammengeführt. "{ $source_name }" bleibt als weiterer Name erhalten.
+
+journal.window.entities.trust.merge.preview.also.joins = Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden unter "{ $target_name }" zusammengeführt. "{ $source_name }" bleibt als weiterer Name erhalten.
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
     [one] Stimmproben hinzugefügt: { $voice_samples } · Stimmproben nach dem Zusammenführen: { $voice_total_quantity ->
@@ -1664,6 +1858,8 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
     }
 }
 
+journal.window.entities.trust.merge.preview.photo.conflict = beide haben ein ausgewähltes Profilbild. Das Bild von "{ $target_name }" bleibt.
+
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
     [one] Aliasse hinzugefügt: { $aliases } · E-Mail-Adressen hinzugefügt: { $emails_quantity ->
         [one] { $emails }
@@ -1674,6 +1870,8 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
        *[other] { $emails }
     }
 }
+
+journal.window.entities.trust.merge.swap.direction = stattdessen "{ $source_name }" als Namen behalten
 
 journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
 
@@ -1796,6 +1994,18 @@ journal.window.entities.voice.heading.count = { $samples_quantity ->
 
 journal.window.entities.voice.invalid.key = ungültiger Stimmprobenschlüssel
 
+journal.window.entities.voice.remove.body = diese Probe wird endgültig aus der gespeicherten Stimme von { $name } entfernt. Frühere Sprecherbezeichnungen bleiben unverändert. In künftigen Aufnahmen wird diese Probe nicht mehr zum Abgleichen von { $name } verwendet.
+
+journal.window.entities.voice.remove.body.unnamed = diese Probe wird endgültig aus der gespeicherten Stimme dieser Person entfernt. Frühere Sprecherbezeichnungen bleiben unverändert. In künftigen Aufnahmen wird diese Probe nicht mehr zum Abgleichen dieser Person verwendet.
+
+journal.window.entities.voice.remove.last.body = die letzte Stimmprobe von { $name } wird endgültig entfernt. Der automatische Stimmenabgleich für { $name } stoppt, bis du der Stimme erneut einen Namen gibst. Frühere Sprecherbezeichnungen bleiben unverändert.
+
+journal.window.entities.voice.remove.last.body.unnamed = die letzte Stimmprobe dieser Person wird endgültig entfernt. Der automatische Stimmenabgleich stoppt, bis du der Stimme erneut einen Namen gibst. Frühere Sprecherbezeichnungen bleiben unverändert.
+
+journal.window.entities.voice.remove.last.title = letzte Stimmprobe von { $name } entfernen?
+
+journal.window.entities.voice.remove.last.title.unnamed = letzte Stimmprobe dieser Person entfernen?
+
 journal.window.entities.voice.sample.sentence = Satz { $sentence_id }
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = getrennt halten fehlgeschlagen. der Vorschlag bleibt auf der Liste.
@@ -1851,6 +2061,10 @@ journal.window.entities.window.state.text.suggested.match = vorgeschlagene Über
 journal.window.entities.window.state.text.try.again = versuch es noch einmal.
 
 journal.window.facets.activities.calendar.scheduled.title = damals in deinem Kalender: { $meeting_title }
+
+journal.window.facets.activities.calendar.standalone.title = in deinem Kalender: { $meeting_title }
+
+journal.window.facets.activities.calendar.standalone.untitled = in deinem Kalender
 
 journal.window.facets.activities.copy.action.correct = das stimmt nicht
 
@@ -1958,6 +2172,10 @@ journal.window.facets.activities.copy.untimed.heading = ohne Uhrzeit
 
 journal.window.facets.activities.copy.updating = wird aktualisiert…
 
+journal.window.facets.activities.edit.scope.helper = bleibt so, wie du es geschrieben hast. Gilt auch für überlappende Aktivitäten in anderen Facetten und aktualisiert deren Zusammenfassungen und die Tagesübersicht dieses Tages.
+
+journal.window.facets.activities.edit.scope.helper.body = bleibt so, wie du es geschrieben hast.
+
 journal.window.facets.activities.empty.facet.day = nichts in { $facet_name } an diesem Tag
 
 journal.window.facets.activities.evidence.duration.minutes = { $quantity ->
@@ -1985,6 +2203,12 @@ journal.window.facets.activities.evidence.show.all.count = { $quantity ->
    *[other] alle { $count } Segmente anzeigen
 }
 
+journal.window.facets.activities.experiences.open = Erlebnis öffnen
+
+journal.window.facets.activities.experiences.part.of = Teil von: { $experience_title }
+
+journal.window.facets.activities.experiences.start = Erlebnis aus dieser Aktivität beginnen
+
 journal.window.facets.activities.hidden.footer.count = { $quantity ->
     [one] { $count } an diesem Tag ausgeblendet
    *[other] { $count } an diesem Tag ausgeblendet
@@ -1994,6 +2218,28 @@ journal.window.facets.activities.hidden.showing.count = { $quantity ->
     [one] ausgeblendete Aktivitäten sichtbar: { $count }
    *[other] ausgeblendete Aktivitäten sichtbar: { $count }
 }
+
+journal.window.facets.activities.hide.group.confirm.action = alle { $count } ausblenden
+
+journal.window.facets.activities.hide.group.confirm.body.multiday =
+    { $others_quantity ->
+        [one] dieser Datensatz ist über { $days } Tage mit 1 weiteren verknüpft. Beim Ausblenden verschwinden alle { $total } aus Ansichten, der Suche und neuen Agentenanfragen. Deine Trainingsdaten bleiben unverändert, und du kannst jederzeit "ausgeblendete anzeigen" einschalten.
+       *[other] dieser Datensatz ist über { $days } Tage mit { $others } weiteren verknüpft. Beim Ausblenden verschwinden alle { $total } aus Ansichten, der Suche und neuen Agentenanfragen. Deine Trainingsdaten bleiben unverändert, und du kannst jederzeit "ausgeblendete anzeigen" einschalten.
+    }
+
+journal.window.facets.activities.hide.group.confirm.body.sameday =
+    { $others_quantity ->
+        [one] dieser Datensatz ist mit 1 weiteren verknüpft. Beim Ausblenden verschwinden alle { $total } aus Ansichten, der Suche und neuen Agentenanfragen. Deine Trainingsdaten bleiben unverändert, und du kannst jederzeit "ausgeblendete anzeigen" einschalten.
+       *[other] dieser Datensatz ist mit { $others } weiteren verknüpft. Beim Ausblenden verschwinden alle { $total } aus Ansichten, der Suche und neuen Agentenanfragen. Deine Trainingsdaten bleiben unverändert, und du kannst jederzeit "ausgeblendete anzeigen" einschalten.
+    }
+
+journal.window.facets.activities.hide.group.confirm.cancel = sichtbar lassen
+
+journal.window.facets.activities.hide.group.confirm.title = alle { $count } Trainingseinträge ausblenden?
+
+journal.window.facets.activities.hide.single.receipt = in Ansichten, der Suche und neuen Agentenanfragen ausgeblendet.
+
+journal.window.facets.activities.hide.single.show.hidden = ausgeblendete anzeigen
 
 journal.window.facets.activities.history.changed.fields = { $field_group ->
    *[title] du hast den Titel geändert
@@ -2017,6 +2263,12 @@ journal.window.facets.activities.history.found.stream = gefunden in Segmenten au
 journal.window.facets.activities.history.remove.description = entfernen: { $recorded_change }
 
 journal.window.facets.activities.history.suggested.agent = vorgeschlagen von { $agent }
+
+journal.window.facets.activities.history.undo.receipt = Änderung rückgängig gemacht. Die Tagesübersicht für diesen Tag wird aktualisiert.
+
+journal.window.facets.activities.history.undo.receipt.body = Änderung rückgängig gemacht.
+
+journal.window.facets.activities.history.undo.subline = macht die Änderung auch für überlappende Aktivitäten rückgängig.
 
 journal.window.facets.activities.line.correction.help = deine Antwort korrigiert nur, wer die ausgewählten Zeilen gesagt hat. die Stimmen bleiben unverändert. geh zu { $speakers_start }Sprecher{ $speakers_end }, um deinem Journal eine Stimme beizubringen oder bekannte Stimmen zu ordnen.
 
@@ -2146,6 +2398,24 @@ journal.window.facets.activities.timeline.item.hidden.source = { $time_range }, 
 journal.window.facets.activities.timeline.item.visible = { $time_range }, { $facet_name }: { $activity_title }
 
 journal.window.facets.activities.timeline.item.visible.source = { $time_range }, { $facet_name }, { $stream_name }: { $activity_title }
+
+journal.window.facets.activities.tip.body = Aktivitäten sind einzelne Zeitabschnitte aus deinen Aufnahmen, Bildschirmbildern, Notizen und Fotos, jeweils in einer Facette. Gehören eine oder mehrere zu einer größeren Geschichte, gruppiert sie dein Journal auch unter Erlebnisse.
+
+journal.window.facets.activities.tip.dismiss = verstanden
+
+journal.window.facets.activities.tip.heading = was Aktivitäten sind
+
+journal.window.facets.activities.tip.schematic.activity = eine Aktivität
+
+journal.window.facets.activities.tip.schematic.activity.sub = Zeitblock in einer Facette
+
+journal.window.facets.activities.tip.schematic.experience = Erlebnis
+
+journal.window.facets.activities.tip.schematic.experience.sub = hier gruppiert, wenn bemerkenswert
+
+journal.window.facets.activities.tip.schematic.segments = Segmente
+
+journal.window.facets.activities.tip.schematic.segments.sub = Aufnahmen, Bildschirmbilder, Fotos
 
 journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = eine Zeile ist der falschen Person zugeordnet
 
@@ -2323,7 +2593,19 @@ journal.window.facets.curation.facet.additional.names = auch in dieser Form gefu
 
 journal.window.facets.curation.facet.create.question = Journalaktivität passt nicht gut zu deinen Facetten. die Facette "{ $facet_name }" erstellen?
 
+journal.window.facets.curation.facet.create.scope = eine neue Facette beginnt leer und füllt sich ab den kommenden Tagen. Frühere Aktivitäten bleiben, wo sie sind. Du kannst die Facette auch später in den Einstellungen erstellen.
+
 journal.window.facets.curation.list.items = { $preceding_items } und { $last_item }
+
+journal.window.facets.curation.pair.combined.receipt = zu einer Stimme zusammengefasst.
+
+journal.window.facets.curation.pair.confirm.action = Stimmen zusammenfassen
+
+journal.window.facets.curation.pair.confirm.body = die Stimmproben werden dauerhaft zu einer Stimme zusammengefasst. In deinen Transkripten und Personen ändert sich jetzt nichts.
+
+journal.window.facets.curation.pair.confirm.cancel = getrennt lassen
+
+journal.window.facets.curation.pair.confirm.title = diese beiden Stimmen zusammenfassen?
 
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = das ist ein Sprecheretikett, kein Name
 
@@ -2669,6 +2951,12 @@ journal.window.facets.curation.suggestions.person.notes.count = { $quantity ->
    *[other] { $count } Notizen
 }
 
+journal.window.facets.curation.suggestions.person.voice.samples.count =
+    { $quantity ->
+        [one] { $count } Stimmprobe
+       *[other] { $count } Stimmproben
+    }
+
 journal.window.facets.curation.suggestions.receipt.accepted.alias = Vorschlag von { $agent_name } angenommen. { $former_name } heißt jetzt auch { $new_name }.
 
 journal.window.facets.curation.suggestions.receipt.accepted.ask = Vorschlag von { $agent_name } angenommen. dein Journal wird noch einmal darüber nachdenken.
@@ -2690,6 +2978,8 @@ journal.window.facets.curation.suggestions.receipt.undone.alias = rückgängig g
 journal.window.facets.curation.suggestions.receipt.undone.rename = rückgängig gemacht. { $new_name } ist wieder { $former_name }.
 
 journal.window.facets.curation.suggestions.retry = erneut versuchen
+
+journal.window.facets.curation.suggestions.same.person.merge.action = mit "{ $kept_name }" zusammenführen
 
 journal.window.facets.curation.suggestions.show.all = jeden Agenten anzeigen
 
@@ -2793,6 +3083,864 @@ journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so 
 journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2 = dein Journal hat nicht geantwortet. vielleicht ist das schon angenommen. ein erneuter Versuch nimmt es nicht doppelt an.
 
 journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = dein Journal denkt noch einmal darüber nach: als etwas, das du angesehen oder angehört hast, ohne Beteiligung anderer.
+
+journal.window.facets.experiences.action.add = hinzufügen
+
+journal.window.facets.experiences.action.back.to.list = zurück zur Liste
+
+journal.window.facets.experiences.action.cancel = abbrechen
+
+journal.window.facets.experiences.action.done = fertig
+
+journal.window.facets.experiences.action.edit = bearbeiten
+
+journal.window.facets.experiences.action.edit.activities = Aktivitäten hinzufügen oder entfernen
+
+journal.window.facets.experiences.action.hide = ausblenden
+
+journal.window.facets.experiences.action.load.more = frühere Erlebnisse laden
+
+journal.window.facets.experiences.action.new = neues Erlebnis
+
+journal.window.facets.experiences.action.open.in.activities = in Aktivitäten öffnen
+
+journal.window.facets.experiences.action.open.photo = Foto öffnen
+
+journal.window.facets.experiences.action.open.transcripts = in Transkripte öffnen
+
+journal.window.facets.experiences.action.remove = entfernen
+
+journal.window.facets.experiences.action.save.changes = Änderungen speichern
+
+journal.window.facets.experiences.action.share = teilen
+
+journal.window.facets.experiences.action.show.hidden = ausgeblendete anzeigen
+
+journal.window.facets.experiences.action.stop.showing.hidden = ausgeblendete nicht mehr anzeigen
+
+journal.window.facets.experiences.action.undo = rückgängig machen
+
+journal.window.facets.experiences.action.unhide = wieder einblenden
+
+journal.window.facets.experiences.activities.cross.helper = zeigt zeitlich nahe Aktivitäten aus anderen Facetten. Dieses Erlebnis bleibt in { $facet_name }.
+
+journal.window.facets.experiences.activities.cross.toggle = Aktivitäten aus anderen Facetten einschließen
+
+journal.window.facets.experiences.activities.heading = Aktivitäten in diesem Erlebnis
+
+journal.window.facets.experiences.activities.included = enthalten
+
+journal.window.facets.experiences.activities.nearby.cross = zeitlich nahe Aktivitäten aus deinen Facetten
+
+journal.window.facets.experiences.activities.nearby.empty.cross = keine weiteren zeitlich nahen Aktivitäten in deinen Facetten.
+
+journal.window.facets.experiences.activities.nearby.empty.facet = keine weiteren zeitlich nahen Aktivitäten in { $facet_name }.
+
+journal.window.facets.experiences.activities.nearby.facet = zeitlich nahe Aktivitäten in { $facet_name }
+
+journal.window.facets.experiences.activities.remove.note = wenn du eine Aktivität entfernst, fügt dein Journal sie nicht automatisch wieder hinzu.
+
+journal.window.facets.experiences.activities.update.error = die Aktivitäten konnten nicht aktualisiert werden. Es wurde nichts geändert.
+
+journal.window.facets.experiences.create.day = Tag
+
+journal.window.facets.experiences.create.error = dieses Erlebnis konnte nicht erstellt werden. Es wurde nichts geändert.
+
+journal.window.facets.experiences.create.facet = Facette
+
+journal.window.facets.experiences.create.fold.summary =
+    { $quantity ->
+        [one] { $count } Aktivität aus { $source }, { $start } bis { $end }
+       *[other] { $count } Aktivitäten aus { $source }, { $start } bis { $end }
+    }
+
+journal.window.facets.experiences.create.heading = neues Erlebnis
+
+journal.window.facets.experiences.create.no.activities = für diesen Tag wurden keine Aktivitäten gefunden.
+
+journal.window.facets.experiences.create.optional.placeholder = frei lassen, damit dein Journal den Text schreibt
+
+journal.window.facets.experiences.create.pick.activities = Aktivitäten zum Gruppieren wählen
+
+journal.window.facets.experiences.create.submit = Erlebnis erstellen
+
+journal.window.facets.experiences.create.summary.optional = Zusammenfassung (optional)
+
+journal.window.facets.experiences.create.title.optional = Titel (optional)
+
+journal.window.facets.experiences.create.validation.pick = wähle mindestens eine Aktivität, um ein Erlebnis zu beginnen.
+
+journal.window.facets.experiences.cue.edited = von dir bearbeitet
+
+journal.window.facets.experiences.cue.hidden = ausgeblendet
+
+journal.window.facets.experiences.cue.shared.by = geteilt von { $name }
+
+journal.window.facets.experiences.day.show.all = alle Tage anzeigen
+
+journal.window.facets.experiences.detail.placeholder = wähle ein Erlebnis, um seine Momente und die zugrunde liegenden Aktivitäten zu lesen.
+
+journal.window.facets.experiences.edit.helper = bearbeitete Felder bleiben so, wie du sie geschrieben hast, solange ihre Aktivitäten in diesem Erlebnis bleiben.
+
+journal.window.facets.experiences.edit.save.error = deine Änderungen konnten nicht gespeichert werden. Es wurde nichts geändert.
+
+journal.window.facets.experiences.empty.all.body = dein Journal gruppiert bemerkenswerte Episoden nach Ende des Tages. Du kannst auch selbst Aktivitäten zu einem Erlebnis gruppieren.
+
+journal.window.facets.experiences.empty.all.heading = noch keine Erlebnisse
+
+journal.window.facets.experiences.empty.day.create = Erlebnis aus den Aktivitäten dieses Tages erstellen
+
+journal.window.facets.experiences.empty.day.heading = keine Erlebnisse von diesem Tag
+
+journal.window.facets.experiences.empty.day.none.body = sobald Aktivitäten für diesen Tag ankommen, erscheinen bemerkenswerte Episoden hier.
+
+journal.window.facets.experiences.empty.day.none.heading = keine Erlebnisse oder Aktivitäten an diesem Tag
+
+journal.window.facets.experiences.empty.day.view.activities = Aktivitäten anzeigen
+
+journal.window.facets.experiences.empty.day.with.activities =
+    { $quantity ->
+        [one] 1 Aktivität bleibt unter Aktivitäten. Dein Journal macht nur aus bemerkenswerten Episoden Erlebnisse. Du kannst auch selbst eines beginnen.
+       *[other] { $count } Aktivitäten bleiben unter Aktivitäten. Dein Journal macht nur aus bemerkenswerten Episoden Erlebnisse. Du kannst auch selbst eines beginnen.
+    }
+
+journal.window.facets.experiences.empty.facet.body = in anderen Facetten kannst du Erlebnisse ansehen.
+
+journal.window.facets.experiences.empty.facet.heading = keine Erlebnisse in { $facet_name }
+
+journal.window.facets.experiences.empty.facet.show.all = alle Facetten anzeigen
+
+journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = der Zugriff der Person wurde entfernt. Dein Journal konnte nicht bestätigen, dass ihre geteilten Erinnerungen aus der Gruppe entfernt wurden. Wähle erneut "entfernen", um den Vorgang abzuschließen.
+
+journal.window.facets.experiences.error.account.cant.make.change.space = dieses Konto kann diese Änderung am Space nicht vornehmen.
+
+journal.window.facets.experiences.error.account.host.returned.different.photo = dein Journal konnte das Foto beim Host deines Atmosphere-Kontos nicht überprüfen.
+
+journal.window.facets.experiences.error.account.member.space = dein Konto gehört nicht zu diesem Space.
+
+journal.window.facets.experiences.error.another.sharing.change.still.progress = eine andere Änderung am Teilen läuft noch.
+
+journal.window.facets.experiences.error.check.experience.being.updated = dein Journal konnte nicht prüfen, ob das Erlebnis gerade aktualisiert wird.
+
+journal.window.facets.experiences.error.choose.between.one.people = wähle eine bis 100 Personen aus.
+
+journal.window.facets.experiences.error.choose.group.name.characters.or.fewer = wähle einen Gruppennamen mit höchstens 120 Zeichen.
+
+journal.window.facets.experiences.error.choose.much.experience.share = wähle, wie viel von diesem Erlebnis du teilen möchtest.
+
+journal.window.facets.experiences.error.choose.one.person.or.give.group.name = wähle eine Person aus oder gib der Gruppe einen Namen.
+
+journal.window.facets.experiences.error.choose.someone.other.than.own.account = wähle eine andere Person als dein eigenes Konto.
+
+journal.window.facets.experiences.error.choose.someone.remove = wähle eine Person zum Entfernen aus.
+
+journal.window.facets.experiences.error.confirm.access.space = dein Journal konnte nicht bestätigen, wer Zugriff auf diesen Space hat.
+
+journal.window.facets.experiences.error.confirm.change.account.host = dein Journal konnte die Änderung beim Host deines Kontos nicht bestätigen.
+
+journal.window.facets.experiences.error.confirm.photo.reached.account.host = dein Journal konnte nicht bestätigen, dass das Foto den Host deines Kontos erreicht hat.
+
+journal.window.facets.experiences.error.confirm.shared.memories.were.removed.link.still.here = dein Journal konnte nicht bestätigen, dass deine geteilten Erinnerungen entfernt wurden. Die Verknüpfung ist noch da.
+
+journal.window.facets.experiences.error.confirm.space.created.try.again.finish.linking = dein Journal konnte nicht bestätigen, ob der Space erstellt wurde. Versuchs erneut, um die Verknüpfung abzuschließen.
+
+journal.window.facets.experiences.error.experience.changed.being.shared = das Erlebnis hat sich während des Teilens geändert.
+
+journal.window.facets.experiences.error.experience.no.visible.activities.share = dieses Erlebnis hat keine sichtbaren Aktivitäten zum Teilen.
+
+journal.window.facets.experiences.error.find.account = dein Journal konnte dieses Konto nicht finden.
+
+journal.window.facets.experiences.error.find.experience = dein Journal konnte dieses Erlebnis nicht finden.
+
+journal.window.facets.experiences.error.find.group.member = dein Journal konnte dieses Gruppenmitglied nicht finden.
+
+journal.window.facets.experiences.error.find.link = dein Journal konnte diese Verknüpfung nicht finden.
+
+journal.window.facets.experiences.error.find.shared.memory = dein Journal konnte diese geteilte Erinnerung nicht finden.
+
+journal.window.facets.experiences.error.finish.request = dein Journal konnte die Anfrage nicht abschließen.
+
+journal.window.facets.experiences.error.finish.signing.out = dein Journal konnte die Abmeldung nicht abschließen.
+
+journal.window.facets.experiences.error.forget.sign = dein Journal konnte deine Anmeldung nicht entfernen.
+
+journal.window.facets.experiences.error.invalid.experience.time = ungültige Uhrzeit für das Erlebnis.
+
+journal.window.facets.experiences.error.invalid.experience.time.range = ungültiger Zeitraum für das Erlebnis.
+
+journal.window.facets.experiences.error.invite.name.shared.memory.space = diese Einladung nennt keinen Space für geteilte Erinnerungen.
+
+journal.window.facets.experiences.error.invite.valid.space.address = diese Einladung enthält keine gültige Space-Adresse.
+
+journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again = ein Element in diesem Erlebnis hat sich geändert. Öffne den Dialog zum Teilen erneut.
+
+journal.window.facets.experiences.error.link.sharing.access = diese Verknüpfung erlaubt kein Teilen.
+
+journal.window.facets.experiences.error.only.person.started.group.change.members = nur die Person, die diese Gruppe erstellt hat, kann ihre Mitglieder ändern.
+
+journal.window.facets.experiences.error.open.connection = dein Journal konnte seine Verbindung nicht öffnen.
+
+journal.window.facets.experiences.error.open.sharing.settings = dein Journal konnte die Einstellungen zum Teilen nicht öffnen.
+
+journal.window.facets.experiences.error.open.sign.callback = die Anmeldung konnte nicht gestartet werden. Versuch, dich erneut anzumelden.
+
+journal.window.facets.experiences.error.page.shared.memories.no.longer.available = diese Seite mit geteilten Erinnerungen ist nicht mehr verfügbar.
+
+journal.window.facets.experiences.error.photo.available = dieses Foto ist in deinem Journal nicht verfügbar.
+
+journal.window.facets.experiences.error.prepare.photo.sharing = dein Journal konnte dieses Foto nicht zum Teilen vorbereiten.
+
+journal.window.facets.experiences.error.read.experience = dein Journal konnte dieses Erlebnis nicht lesen.
+
+journal.window.facets.experiences.error.read.or.save.sharing.settings = dein Journal konnte deine Einstellungen zum Teilen nicht lesen oder speichern.
+
+journal.window.facets.experiences.error.read.received.memories = dein Journal konnte seine empfangenen Erinnerungen nicht lesen.
+
+journal.window.facets.experiences.error.read.selected.photo = dein Journal konnte das ausgewählte Foto nicht lesen.
+
+journal.window.facets.experiences.error.read.share.date = dein Journal konnte das Datum der Freigabe nicht lesen.
+
+journal.window.facets.experiences.error.read.share.settings = dein Journal konnte die Einstellungen der Freigabe nicht lesen.
+
+journal.window.facets.experiences.error.read.sign = dein Journal konnte deine Anmeldung nicht lesen.
+
+journal.window.facets.experiences.error.received.photo.match.shared.memory = ein empfangenes Foto passte nicht zur geteilten Erinnerung.
+
+journal.window.facets.experiences.error.remove.received.copy = dein Journal konnte seine empfangene Kopie nicht entfernen.
+
+journal.window.facets.experiences.error.renew.sign.account.host = dein Journal konnte deine Anmeldung beim Host deines Kontos nicht erneuern.
+
+journal.window.facets.experiences.error.save.received.memory = dein Journal konnte eine empfangene Erinnerung nicht speichern.
+
+journal.window.facets.experiences.error.save.received.photo = dein Journal konnte ein empfangenes Foto nicht speichern.
+
+journal.window.facets.experiences.error.sign.account.you.used.link = melde dich bei dem Konto an, das du für diese Verknüpfung verwendet hast.
+
+journal.window.facets.experiences.error.sign.atmosphere.account.make.change = melde dich bei deinem Atmosphere-Konto an, um diese Änderung vorzunehmen.
+
+journal.window.facets.experiences.error.sign.atmosphere.account.you.used.link.so.finish.removing.shared.copy = melde dich bei dem Atmosphere-Konto an, das du für diese Verknüpfung verwendet hast. Dann kann dein Journal die geteilte Kopie vollständig entfernen.
+
+journal.window.facets.experiences.error.space.exists.confirm.access = der Space ist vorhanden. Dein Journal konnte nicht bestätigen, wer Zugriff hat. Versuchs erneut mit denselben Personen, um die Verknüpfung abzuschließen.
+
+journal.window.facets.experiences.error.space.exists.confirm.group.name = der Space ist vorhanden. Dein Journal konnte den Gruppennamen nicht bestätigen. Versuchs erneut mit demselben Namen und denselben Personen, um die Gruppe fertig einzurichten.
+
+journal.window.facets.experiences.error.space.host.different.access.settings = der Space auf deinem Host hat andere Zugriffseinstellungen.
+
+journal.window.facets.experiences.error.space.publish.access.settings = dieser Space veröffentlicht seine Zugriffseinstellungen nicht.
+
+journal.window.facets.experiences.error.start.sign = dein Journal konnte die Anmeldung nicht starten.
+
+journal.window.facets.experiences.error.start.sign.account.host = dein Journal konnte die Anmeldung bei diesem Kontohost nicht starten.
+
+journal.window.facets.experiences.error.verify.account = dein Journal konnte dieses Konto nicht überprüfen.
+
+journal.window.facets.experiences.error.verify.member.space = dein Journal konnte ein Mitglied dieses Space nicht überprüfen.
+
+journal.window.facets.experiences.error.verify.person.started.space = dein Journal konnte die Person, die diesen Space erstellt hat, nicht überprüfen.
+
+journal.window.facets.experiences.error.verify.read.space = dein Journal konnte nicht überprüfen, wer diesen Space lesen kann.
+
+journal.window.facets.experiences.error.verify.senders.account.name = dein Journal konnte den Kontonamen der sendenden Person nicht überprüfen.
+
+journal.window.facets.experiences.error.verify.shared.memory = dein Journal konnte nicht überprüfen, wer diese Erinnerung geteilt hat.
+
+journal.window.facets.experiences.error.will.retry.confirm.shared.copy.removed = dein Journal konnte die Entfernung nicht bestätigen. Es versucht es erneut.
+
+journal.window.facets.experiences.field.moments = Momente
+
+journal.window.facets.experiences.field.summary = Zusammenfassung
+
+journal.window.facets.experiences.field.time = Uhrzeit
+
+journal.window.facets.experiences.field.time.end = Endzeit
+
+journal.window.facets.experiences.field.title = Titel
+
+journal.window.facets.experiences.field.what.happened = was passiert ist
+
+journal.window.facets.experiences.group.add = Personen über ihren Atmosphere-Handle hinzufügen
+
+journal.window.facets.experiences.group.name = Gruppenname
+
+journal.window.facets.experiences.group.name.help = alle in der Gruppe sehen diesen Namen.
+
+journal.window.facets.experiences.group.roster.note = alle in der Gruppe können sehen, wer noch dabei ist, und hier ihre eigenen Erlebnisse teilen.
+
+journal.window.facets.experiences.group.submit = Gruppe erstellen
+
+journal.window.facets.experiences.group.title = Gruppe erstellen
+
+journal.window.facets.experiences.heading = Erlebnisse
+
+journal.window.facets.experiences.heading.moments = Momente
+
+journal.window.facets.experiences.hidden.banner = du hast dieses Erlebnis ausgeblendet. Es bleibt für die Suche und verbundene Agenten ausgeblendet, bis du es wieder einblendest.
+
+journal.window.facets.experiences.hidden.footer.count =
+    { $quantity ->
+        [one] 1 ausgeblendet
+       *[other] { $count } ausgeblendet
+    }
+
+journal.window.facets.experiences.hidden.showing.count =
+    { $quantity ->
+        [one] 1 ausgeblendetes Erlebnis wird angezeigt
+       *[other] { $count } ausgeblendete Erlebnisse werden angezeigt
+    }
+
+journal.window.facets.experiences.hide.error = dieses Erlebnis konnte nicht ausgeblendet werden. Es wurde nichts geändert.
+
+journal.window.facets.experiences.hide.receipt = in deinen Ansichten, der Suche und für verbundene Agenten ausgeblendet. Die zugrunde liegenden Aktivitäten bleiben unverändert. Du kannst das Erlebnis jederzeit wieder einblenden.
+
+journal.window.facets.experiences.hold.kept = so behalten, wie du es geschrieben hast
+
+journal.window.facets.experiences.hold.release = vom Journal neu schreiben lassen
+
+journal.window.facets.experiences.hold.release.confirm.action.moment = gespeicherten Moment neu schreiben
+
+journal.window.facets.experiences.hold.release.confirm.action.summary = gespeicherte Zusammenfassung neu schreiben
+
+journal.window.facets.experiences.hold.release.confirm.action.title = gespeicherten Titel neu schreiben
+
+journal.window.facets.experiences.hold.release.confirm.body.moment = dadurch wird der von dir gespeicherte Wortlaut des Moments durch eine neue Fassung deines Journals ersetzt. Du kannst diese Änderung nicht rückgängig machen.
+
+journal.window.facets.experiences.hold.release.confirm.body.summary = dadurch wird die von dir gespeicherte Zusammenfassung durch eine neue Fassung deines Journals ersetzt. Du kannst diese Änderung nicht rückgängig machen.
+
+journal.window.facets.experiences.hold.release.confirm.body.title = dadurch wird der von dir gespeicherte Titel durch einen neuen Titel deines Journals ersetzt. Du kannst diese Änderung nicht rückgängig machen.
+
+journal.window.facets.experiences.hold.release.confirm.cancel = meinen Wortlaut behalten
+
+journal.window.facets.experiences.hold.release.confirm.title.moment = dein Journal diesen Moment neu schreiben lassen?
+
+journal.window.facets.experiences.hold.release.confirm.title.summary = dein Journal diese Zusammenfassung neu schreiben lassen?
+
+journal.window.facets.experiences.hold.release.confirm.title.title = dein Journal diesen Titel neu schreiben lassen?
+
+journal.window.facets.experiences.hold.release.receipt.moment = eine neue Fassung des Moments ist in der Warteschlange. Sie wird im Hintergrund erstellt.
+
+journal.window.facets.experiences.hold.release.receipt.summary = eine neue Zusammenfassung ist in der Warteschlange. Sie wird im Hintergrund erstellt.
+
+journal.window.facets.experiences.hold.release.receipt.title = ein neuer Titel ist in der Warteschlange. Er wird im Hintergrund erstellt.
+
+journal.window.facets.experiences.invite.back = zurück zum Teilen von { $title }
+
+journal.window.facets.experiences.invite.body = sende den Link über den Weg, auf dem ihr sonst miteinander sprecht. Er öffnet sich im Journal der anderen Person oder in einer App, die geteilte Erinnerungen liest.
+
+journal.window.facets.experiences.invite.copy = Link kopieren
+
+journal.window.facets.experiences.invite.heading = diesen Link an { $name } senden
+
+journal.window.facets.experiences.invite.more = weitere Möglichkeiten zum Öffnen
+
+journal.window.facets.experiences.invite.more.body = das ist die eigene Adresse des Space. Jedes Journal und jede App, die geteilte Erinnerungen lesen kann, kann ihn von hier öffnen.
+
+journal.window.facets.experiences.invite.privacy = der Link öffnet eine Seite auf solstone.app. Der Teil, der deinen Space bezeichnet, bleibt im Browser der anderen Person, sodass sol pbc ihn nie erfährt.
+
+journal.window.facets.experiences.join.action = beitreten
+
+journal.window.facets.experiences.join.body = was { $name } teilt, siehst du unter "mit dir geteilt". Durch deinen Beitritt werden keine deiner Erlebnisse geteilt.
+
+journal.window.facets.experiences.join.body.someone = was die andere Person teilt, siehst du unter "mit dir geteilt". Durch deinen Beitritt werden keine deiner Erlebnisse geteilt.
+
+journal.window.facets.experiences.join.done = du bist dabei. Was { $name } teilt, erscheint unter "mit dir geteilt".
+
+journal.window.facets.experiences.join.from = diese Einladung kommt von { $account }.
+
+journal.window.facets.experiences.join.later = jetzt nicht
+
+journal.window.facets.experiences.join.open = "mit dir geteilt" öffnen
+
+journal.window.facets.experiences.join.paste.help = füge ein, was dir geschickt wurde. Es beginnt mit { $invite_prefix } oder { $space_prefix }.
+
+journal.window.facets.experiences.join.paste.invalid = das ist weder ein Einladungslink noch eine Space-Adresse. Prüfe, was dir geschickt wurde.
+
+journal.window.facets.experiences.join.paste.label = Einladungslink oder Space-Adresse
+
+journal.window.facets.experiences.join.paste.open = Einladung öffnen
+
+journal.window.facets.experiences.join.shareback = du kannst auch deine Erlebnisse hier mit { $name } teilen, wann immer du möchtest.
+
+journal.window.facets.experiences.join.signin = melde dich zuerst mit deinem Atmosphere-Konto an, um beizutreten.
+
+journal.window.facets.experiences.join.title = { $name } möchte Erlebnisse mit dir teilen
+
+journal.window.facets.experiences.join.title.someone = jemand möchte Erlebnisse mit dir teilen
+
+journal.window.facets.experiences.join.who = in diesem Space
+
+journal.window.facets.experiences.link.close.group = diese Gruppe schließen
+
+journal.window.facets.experiences.link.close.group.body = alles, was du geteilt hast, wird aus der Gruppe entfernt. Niemand kann danach etwas hinzufügen. Kopien, die andere schon haben, bleiben bei ihnen.
+
+journal.window.facets.experiences.link.handle = Atmosphere-Handle der Person
+
+journal.window.facets.experiences.link.handle.help = frag die Person danach. Er sieht aus wie eine Webadresse.
+
+journal.window.facets.experiences.link.handle.placeholder = zum Beispiel rosaline.verona.example
+
+journal.window.facets.experiences.link.leave.group = diese Gruppe verlassen
+
+journal.window.facets.experiences.link.leave.group.body = deine Erlebnisse werden aus der Gruppe entfernt, und du erhältst ihre Erlebnisse nicht mehr. Kopien, die andere schon haben, bleiben bei ihnen.
+
+journal.window.facets.experiences.link.notfound = { $handle } wurde nicht gefunden. Prüfe die Schreibweise mit der Person.
+
+journal.window.facets.experiences.link.shareback = der Person erlauben, hier ebenfalls Erlebnisse zu teilen
+
+journal.window.facets.experiences.link.shareback.help = das Journal oder die App der anderen Person kann zu diesem Space beitragen. So siehst du, was sie teilt.
+
+journal.window.facets.experiences.link.shared.list = was du hier geteilt hast
+
+journal.window.facets.experiences.link.shared.none = noch nichts.
+
+journal.window.facets.experiences.link.title = Person verknüpfen
+
+journal.window.facets.experiences.link.unlink = Verknüpfung mit { $name } aufheben
+
+journal.window.facets.experiences.link.unlink.body = alles, was du mit { $name } geteilt hast, wird aus deinem Space entfernt. Bereits vorhandene Kopien bleiben bei der anderen Person.
+
+journal.window.facets.experiences.load.error = Erlebnisse konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.
+
+journal.window.facets.experiences.loading = Erlebnisse werden geladen...
+
+journal.window.facets.experiences.loading.more = frühere Erlebnisse werden geladen...
+
+journal.window.facets.experiences.media.photo.alt = Foto von diesem Moment
+
+journal.window.facets.experiences.member.add = Person hinzufügen
+
+journal.window.facets.experiences.member.add.help = eine hinzugefügte Person kann alles sehen, was hier bereits geteilt wurde.
+
+journal.window.facets.experiences.member.can.see = kann sehen
+
+journal.window.facets.experiences.member.can.share = kann sehen und teilen
+
+journal.window.facets.experiences.member.heading = in diesem Space
+
+journal.window.facets.experiences.member.remove = entfernen
+
+journal.window.facets.experiences.member.remove.body = die Person erhält keine neuen oder aktualisierten Erlebnisse mehr aus dieser Gruppe. Was sie schon hat, bleibt bei ihr.
+
+journal.window.facets.experiences.member.remove.title = { $name } aus { $group } entfernen?
+
+journal.window.facets.experiences.member.you = du
+
+journal.window.facets.experiences.meta.moments.count =
+    { $quantity ->
+        [one] 1 Moment
+       *[other] { $count } Momente
+    }
+
+journal.window.facets.experiences.meta.photos.count =
+    { $quantity ->
+        [one] 1 Foto
+       *[other] { $count } Fotos
+    }
+
+journal.window.facets.experiences.meta.with = mit { $people }
+
+journal.window.facets.experiences.moment.add = Moment hinzufügen
+
+journal.window.facets.experiences.moment.from = aus { $activity }
+
+journal.window.facets.experiences.moment.move.down = Moment nach unten verschieben
+
+journal.window.facets.experiences.moment.move.up = Moment nach oben verschieben
+
+journal.window.facets.experiences.moment.photo.attach = anhängen
+
+journal.window.facets.experiences.moment.photo.attached = angehängt
+
+journal.window.facets.experiences.moment.photos.empty = an den Aktivitäten dieses Erlebnisses hängen keine Fotos.
+
+journal.window.facets.experiences.moment.photos.label = Fotos in diesem Moment
+
+journal.window.facets.experiences.moment.remove = Moment entfernen
+
+journal.window.facets.experiences.people.account = dein Atmosphere-Konto
+
+journal.window.facets.experiences.people.account.none = zum Teilen verwendest du dein Atmosphere-Konto. Melde dich hier an. Dein Journal behält die Anmeldung.
+
+journal.window.facets.experiences.people.account.renew = melde dich bis { $date } erneut an, um weiter zu teilen.
+
+journal.window.facets.experiences.people.account.signed = angemeldet als { $handle }
+
+journal.window.facets.experiences.people.account.signin = mit Atmosphere anmelden
+
+journal.window.facets.experiences.people.account.signout = abmelden
+
+journal.window.facets.experiences.people.detail.placeholder = wähle eine Person oder Gruppe, um zu sehen, was du mit ihr teilst.
+
+journal.window.facets.experiences.people.empty.groups = noch keine Gruppen.
+
+journal.window.facets.experiences.people.empty.people = noch keine Person verknüpft.
+
+journal.window.facets.experiences.people.groups = Gruppen
+
+journal.window.facets.experiences.people.join.invite = über eine Einladung beitreten
+
+journal.window.facets.experiences.people.link.person = Person verknüpfen
+
+journal.window.facets.experiences.people.people = Personen
+
+journal.window.facets.experiences.people.row.counts = { $sent } geteilt · { $got } erhalten
+
+journal.window.facets.experiences.people.row.counts.group = { $count } Personen · { $sent } geteilt
+
+journal.window.facets.experiences.people.row.invited = eingeladen: { $date }
+
+journal.window.facets.experiences.people.start.group = Gruppe erstellen
+
+journal.window.facets.experiences.people.unbuilt = Personen und Gruppen gibt es in dieser Version noch nicht.
+
+journal.window.facets.experiences.preview.made.from = erstellt aus
+
+journal.window.facets.experiences.preview.parts =
+    { $quantity ->
+        [one] 1 Segment
+       *[other] { $count } Segmente
+    }
+
+journal.window.facets.experiences.preview.with = mit { $names }
+
+journal.window.facets.experiences.prov.parts.hide =
+    { $quantity ->
+        [one] das Segment ausblenden
+       *[other] die Segmente ausblenden
+    }
+
+journal.window.facets.experiences.prov.parts.show =
+    { $quantity ->
+        [one] das Segment anzeigen
+       *[other] die { $count } Segmente anzeigen
+    }
+
+journal.window.facets.experiences.provenance.helper = öffne eine Aktivität, um alle Details zu sehen, oder spring direkt zu einem Transkriptsegment.
+
+journal.window.facets.experiences.provenance.summary =
+    { $quantity ->
+        [one] basiert auf 1 Aktivität
+       *[other] basiert auf { $count } Aktivitäten
+    }
+
+journal.window.facets.experiences.receipt.copied = Link kopiert.
+
+journal.window.facets.experiences.receipt.linked = mit { $name } verknüpft. Sende den Link, damit die Person findet, was du teilst.
+
+journal.window.facets.experiences.receipt.photos.omitted =
+    { $count ->
+        [one] mit { $name } geteilt, ohne eines der von dir ausgewählten Fotos.
+       *[other] mit { $name } geteilt, ohne { $count } der von dir ausgewählten Fotos.
+    }
+
+journal.window.facets.experiences.receipt.saved = gespeichert. { $name } erhält die neue Version.
+
+journal.window.facets.experiences.receipt.shared = mit { $name } geteilt. Wenn sich dieses Erlebnis ändert, wird auch die geteilte Kopie aktualisiert.
+
+journal.window.facets.experiences.receipt.unshared = Freigabe für { $name } aufgehoben.
+
+journal.window.facets.experiences.received.empty.body = wenn eine verknüpfte Person ein Erlebnis teilt, erscheint es hier zusammen mit ihrem Namen.
+
+journal.window.facets.experiences.received.empty.heading = noch nichts mit dir geteilt
+
+journal.window.facets.experiences.received.footer = { $name } hat das geteilt. Änderungen dieser Person erscheinen auch hier.
+
+journal.window.facets.experiences.received.from.group = in { $group }
+
+journal.window.facets.experiences.received.lost = du bist nicht mehr im Space von { $name }. Was du schon hattest, ist noch hier.
+
+journal.window.facets.experiences.received.made.from.help = { $name } hat die Zeitpunkte geteilt. Die jeweiligen Inhalte wurden nicht geteilt.
+
+journal.window.facets.experiences.received.no.reshare = Erlebnisse, die mit dir geteilt wurden, kannst du aus deinem Journal nicht weiterteilen.
+
+journal.window.facets.experiences.received.private = es bleibt von deinen eigenen Erlebnissen getrennt.
+
+journal.window.facets.experiences.received.unbuilt = mit dir geteilte Erlebnisse gibt es in dieser Version noch nicht.
+
+journal.window.facets.experiences.review.activities =
+    { $quantity ->
+        [one] 1 Aktivität
+       *[other] { $count } Aktivitäten
+    }
+
+journal.window.facets.experiences.scope.activities =
+    { $quantity ->
+        [one] 1 Aktivitätstitel mit Zeitangaben
+       *[other] { $count } Aktivitätstitel mit Zeitangaben
+    }
+
+journal.window.facets.experiences.scope.all = alle Facetten
+
+journal.window.facets.experiences.scope.facet = Anzeige: { $facet_name }
+
+journal.window.facets.experiences.scope.moments =
+    { $quantity ->
+        [one] 1 Moment
+       *[other] { $count } Momente
+    }
+
+journal.window.facets.experiences.scope.people =
+    { $quantity ->
+        [one] 1 Person
+       *[other] { $count } Personen
+    }
+
+journal.window.facets.experiences.scope.photos =
+    { $quantity ->
+        [one] 1 Foto
+       *[other] { $count } Fotos
+    }
+
+journal.window.facets.experiences.scope.places =
+    { $quantity ->
+        [one] 1 Ort
+       *[other] { $count } Orte
+    }
+
+journal.window.facets.experiences.shared.action.another = mit einer weiteren Person teilen
+
+journal.window.facets.experiences.shared.action.change = ändern
+
+journal.window.facets.experiences.shared.action.review = prüfen
+
+journal.window.facets.experiences.shared.action.unshare = Freigabe aufheben
+
+journal.window.facets.experiences.shared.heading = geteilt mit
+
+journal.window.facets.experiences.shared.left.out =
+    { $quantity ->
+        [one] 1 ausgelassen
+       *[other] { $count } ausgelassen
+    }
+
+journal.window.facets.experiences.shared.state.ok = auf dem neuesten Stand
+
+journal.window.facets.experiences.shared.state.review = wartet auf deine Prüfung
+
+journal.window.facets.experiences.shared.state.review.body = dein Journal hat { $parts } zu diesem Erlebnis hinzugefügt. Davon geht nichts an { $name }, bis du es geprüft hast.
+
+journal.window.facets.experiences.shared.state.signin = erneut anmelden
+
+journal.window.facets.experiences.shared.state.signin.body = melde dich bei dem Atmosphere-Konto an, das du für diese Verknüpfung verwendet hast, um das Teilen abzuschließen.
+
+journal.window.facets.experiences.shared.state.updating = wird aktualisiert
+
+journal.window.facets.experiences.shared.state.updating.body = dein Journal schreibt Teile dieses Erlebnisses neu. { $name } erhält die neue Fassung, sobald sie fertig ist.
+
+journal.window.facets.experiences.shared.state.waiting = wartet auf das Senden
+
+journal.window.facets.experiences.shared.state.waiting.body = deine Auswahl ist gespeichert. Dein Journal versucht es erneut.
+
+journal.window.facets.experiences.shared.tier.full = Übersicht, Momente, Fotos und Aktivitäten
+
+journal.window.facets.experiences.shared.tier.moments = Übersicht, Momente und Fotos
+
+journal.window.facets.experiences.shared.tier.overview = nur Übersicht
+
+journal.window.facets.experiences.sheet.act.goes = geht an { $name }
+
+journal.window.facets.experiences.sheet.act.goes.heading = ihr Titel, "{ $title }"
+
+journal.window.facets.experiences.sheet.act.goes.parts =
+    { $quantity ->
+        [one] wann ihr Segment begann und endete
+       *[other] wann jedes ihrer { $count } Segmente begann und endete
+    }
+
+journal.window.facets.experiences.sheet.act.goes.times = wann sie stattfand, { $time }
+
+journal.window.facets.experiences.sheet.act.hide = ausblenden, was geteilt wird
+
+journal.window.facets.experiences.sheet.act.show = anzeigen, was geteilt wird
+
+journal.window.facets.experiences.sheet.act.stays = bleibt in deinem Journal
+
+journal.window.facets.experiences.sheet.action.retry = erneut versuchen
+
+journal.window.facets.experiences.sheet.custody = es gelangt aus deinem Journal in dein Atmosphere-Konto, in einen Space für die Personen, denen du Zutritt gibst. sol pbc sieht es nie.
+
+journal.window.facets.experiences.sheet.custody.hosts = Spaces sind nicht Ende-zu-Ende-verschlüsselt. Wer den Host deines Atmosphere-Kontos oder die Hosts der Personen betreibt, mit denen du teilst, kann die dort gespeicherten Inhalte genauso lesen wie deine Beiträge.
+
+journal.window.facets.experiences.sheet.custody.more = wie das funktioniert
+
+journal.window.facets.experiences.sheet.custody.signed = dein Journal schreibt den Datensatz selbst und ist dabei als du angemeldet. Auf dem Weg läuft nichts über sol pbc.
+
+journal.window.facets.experiences.sheet.custody.unshare = wenn du die Freigabe aufhebst, wird der Datensatz aus dem Space entfernt. Die Apps der anderen entfernen ihn bei der nächsten Prüfung. Eine Kopie, die jemand schon hat, kann bei dieser Person bleiben.
+
+journal.window.facets.experiences.sheet.edit.words = anderer Wortlaut? { $edit_start }Erlebnis bearbeiten{ $edit_end }. Änderungen erreichen alle, mit denen du es teilst.
+
+journal.window.facets.experiences.sheet.error.send = es ließ sich nicht bestätigen, ob die Änderung dein Atmosphere-Konto erreicht hat. Deine Auswahl ist noch hier. Versuch es erneut.
+
+journal.window.facets.experiences.sheet.group.activities = Aktivitäten
+
+journal.window.facets.experiences.sheet.group.members =
+    { $quantity ->
+        [one] 1 Person
+       *[other] { $count } Personen
+    }
+
+journal.window.facets.experiences.sheet.group.moments = Momente
+
+journal.window.facets.experiences.sheet.group.people = Personen
+
+journal.window.facets.experiences.sheet.group.photos = Fotos
+
+journal.window.facets.experiences.sheet.group.places = Orte
+
+journal.window.facets.experiences.sheet.named = { $first } wird noch in { $where } genannt.
+
+journal.window.facets.experiences.sheet.named.fix.activity = lass die betreffende Aktivität aus, damit der Name in den Aktivitäten nicht erscheint.
+
+journal.window.facets.experiences.sheet.named.fix.words = bearbeite das Erlebnis, um den Wortlaut zu ändern.
+
+journal.window.facets.experiences.sheet.pane.choose = auswählen
+
+journal.window.facets.experiences.sheet.pane.preview = Vorschau
+
+journal.window.facets.experiences.sheet.person.linked = wird mit dem Atmosphere-Handle der Person geteilt.
+
+journal.window.facets.experiences.sheet.photo.help = Fotos werden ohne Orts- oder Kameradetails geteilt.
+
+journal.window.facets.experiences.sheet.place.help = geteilt wird der Name des Ortes, kein Punkt auf der Karte.
+
+journal.window.facets.experiences.sheet.preview = was { $name } sehen wird
+
+journal.window.facets.experiences.sheet.preview.help = das ist alles, was an { $name } geht. Wie es aussieht, entscheidet die andere App.
+
+journal.window.facets.experiences.sheet.preview.none = was andere sehen werden
+
+journal.window.facets.experiences.sheet.preview.record = Datensatz selbst anzeigen
+
+journal.window.facets.experiences.sheet.review.heading = neu seit dem Teilen
+
+journal.window.facets.experiences.sheet.review.help = dein Journal hat diese Inhalte hinzugefügt. Prüfe, was an { $name } gehen soll. Alles, was du nicht auswählst, bleibt außen vor.
+
+journal.window.facets.experiences.sheet.scope = an { $name } gehen Titel, Zusammenfassung und Zeitpunkt sowie { $parts }.
+
+journal.window.facets.experiences.sheet.scope.left =
+    { $quantity ->
+        [one] 1 ausgelassen.
+       *[other] { $count } ausgelassen.
+    }
+
+journal.window.facets.experiences.sheet.scope.only = an { $name } gehen Titel, Zusammenfassung und Zeitpunkt.
+
+journal.window.facets.experiences.sheet.signin.action = mit Atmosphere anmelden
+
+journal.window.facets.experiences.sheet.signin.body = zum Teilen verwendest du dein Atmosphere-Konto. Dein Journal meldet sich direkt dort an und behält die Anmeldung.
+
+journal.window.facets.experiences.sheet.signin.heading = zum Teilen anmelden
+
+journal.window.facets.experiences.sheet.submit = mit { $name } teilen
+
+journal.window.facets.experiences.sheet.submit.none = teilen
+
+journal.window.facets.experiences.sheet.submit.update = für { $name } speichern
+
+journal.window.facets.experiences.sheet.them = die anderen
+
+journal.window.facets.experiences.sheet.tier = wie viel
+
+journal.window.facets.experiences.sheet.tier.full = Übersicht, Momente, Fotos und Aktivitäten
+
+journal.window.facets.experiences.sheet.tier.full.help.times = fügt die zugrunde liegenden Aktivitäten hinzu: ihren jeweiligen Titel und wann sie und ihre Segmente begonnen und geendet haben. Ihre Inhalte bleiben in deinem Journal.
+
+journal.window.facets.experiences.sheet.tier.moments = Übersicht, Momente und Fotos
+
+journal.window.facets.experiences.sheet.tier.moments.help = fügt jeden Moment und die dafür ausgewählten Fotos hinzu.
+
+journal.window.facets.experiences.sheet.tier.overview = nur Übersicht
+
+journal.window.facets.experiences.sheet.tier.overview.help = Titel, Zusammenfassung und Zeitpunkt sowie Personen und Orte, die du eingeschlossen hast.
+
+journal.window.facets.experiences.sheet.title = dieses Erlebnis teilen
+
+journal.window.facets.experiences.sheet.validation.pick = wähle zuerst, mit wem du teilen möchtest.
+
+journal.window.facets.experiences.sheet.whats.in = was enthalten ist
+
+journal.window.facets.experiences.sheet.whats.in.help = was du auslässt, bleibt auch bei einer Aktualisierung dieses Erlebnisses ausgelassen.
+
+journal.window.facets.experiences.sheet.with = mit
+
+journal.window.facets.experiences.sheet.with.already = bereits geteilt
+
+journal.window.facets.experiences.sheet.with.empty = du hast noch niemanden verknüpft. Verknüpfe eine Person oder erstelle eine Gruppe und teile dann hier mit ihr.
+
+journal.window.facets.experiences.sheet.with.link = Person verknüpfen
+
+journal.window.facets.experiences.sheet.with.unbuilt = Personen und Gruppen lassen sich in dieser Version noch nicht verknüpfen. Du kannst trotzdem wählen, was geteilt würde, und die Vorschau ansehen.
+
+journal.window.facets.experiences.signin.failed = die Anmeldung wurde nicht abgeschlossen. Versuch es erneut oder prüfe deinen Handle oder Host.
+
+journal.window.facets.experiences.signin.open = Anmeldeseite erneut öffnen
+
+journal.window.facets.experiences.signin.paste.body = wenn dein Browser auf einem anderen Computer läuft, kopiere die Adresse, bei der du nach der Anmeldung gelandet bist, auch wenn die Seite nicht lädt. Füge sie hier ein.
+
+journal.window.facets.experiences.signin.paste.label = Adresse, zu der du zurückgeleitet wurdest
+
+journal.window.facets.experiences.signin.paste.more = läuft dein Browser auf einem anderen Computer?
+
+journal.window.facets.experiences.signin.paste.submit = Anmeldung abschließen
+
+journal.window.facets.experiences.signin.waiting = schließe die Anmeldung auf der Seite ab, die sich geöffnet hat. Sobald du fertig bist, geht es hier von selbst weiter.
+
+journal.window.facets.experiences.signin.where.help = optional. Lass das Feld leer, um dich bei { $default_host } anzumelden, oder gib deinen Handle, deine Konto-ID oder die Adresse deines eigenen Hosts ein.
+
+journal.window.facets.experiences.signin.where.label = dein Atmosphere-Handle oder Host
+
+journal.window.facets.experiences.social.error = dein Atmosphere-Konto war nicht erreichbar. Versuch es gleich noch einmal.
+
+journal.window.facets.experiences.source.unknown = unbekannte Quelle
+
+journal.window.facets.experiences.tab.people = Personen und Gruppen
+
+journal.window.facets.experiences.tab.received = mit dir geteilt
+
+journal.window.facets.experiences.tab.yours = deine Erlebnisse
+
+journal.window.facets.experiences.tip.body = ein Erlebnis fasst eine oder mehrere Aktivitäten aus einem bemerkenswerten Gespräch, einem Ausflug oder einem Arbeitsabschnitt zusammen. Andere Aktivitäten bleiben unter Aktivitäten. Du kannst sie auch selbst zu einem Erlebnis gruppieren.
+
+journal.window.facets.experiences.tip.dismiss = verstanden
+
+journal.window.facets.experiences.tip.heading = was Erlebnisse sind
+
+journal.window.facets.experiences.tip.schematic.activities = Aktivitäten (einzelne Zeitabschnitte in einer Facette)
+
+journal.window.facets.experiences.tip.schematic.ex1 = 17:40 Uhr · Lebensmittel einkaufen
+
+journal.window.facets.experiences.tip.schematic.ex2 = 19:15 Uhr · Gespräch beim Abendessen
+
+journal.window.facets.experiences.tip.schematic.ex3 = 19:20 Uhr · Foto vom Tisch
+
+journal.window.facets.experiences.tip.schematic.exp.meta = 2 Momente · 1 Foto
+
+journal.window.facets.experiences.tip.schematic.exp.title = Abendessen mit Leuten aus der Nachbarschaft
+
+journal.window.facets.experiences.tip.schematic.experience = Erlebnis
+
+journal.window.facets.experiences.unhide.error = dieses Erlebnis konnte nicht wieder eingeblendet werden. Es wurde nichts geändert.
+
+journal.window.facets.experiences.unshare.body = es wird aus deinem Space entfernt, und die andere App entfernt es bei der nächsten Prüfung. Eine bereits vorhandene Kopie kann bei der anderen Person bleiben.
+
+journal.window.facets.experiences.unshare.confirm = Freigabe aufheben
+
+journal.window.facets.experiences.unshare.keep = weiter teilen
+
+journal.window.facets.experiences.unshare.title = Freigabe für { $name } aufheben?
+
+journal.window.facets.experiences.updating.create = aus den gewählten Aktivitäten wird ein erster Entwurf geschrieben.
+
+journal.window.facets.experiences.updating.plain = dieses Erlebnis wird anhand seiner Aktivitäten aktualisiert.
+
+journal.window.facets.experiences.updating.with.holds = unbearbeitete Teile werden anhand der Aktivitäten aktualisiert. Deine Änderungen bleiben, solange die zugehörigen Aktivitäten im Erlebnis bleiben.
+
+journal.window.facets.experiences.where.activity = einer Aktivität
+
+journal.window.facets.experiences.where.moment = einem Moment
+
+journal.window.facets.experiences.where.summary = der Zusammenfassung
+
+journal.window.facets.experiences.where.title = dem Titel
 
 journal.window.location.day.area.unnamed = kein Ort mit Namen in der Nähe ({ $area })
 
