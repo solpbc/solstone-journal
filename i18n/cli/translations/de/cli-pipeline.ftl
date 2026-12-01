@@ -1090,21 +1090,21 @@ journal.cli.importer.help.opt.limit = { $indent }--limit LIMIT         Höchstza
 
 journal.cli.importer.help.opt.list.importers = { $indent }--list-importers      Verfügbare Datei-Importer auflisten
 
-journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            Diesen Körper-Import unter keiner Facette einordnen, wie auch immer die gemerkte
+journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            Diesen Import von Körperdaten keiner Facette zuordnen,
 
-journal.cli.importer.help.opt.no.facet.line2 = { $indent }Vorgabe ist
+journal.cli.importer.help.opt.no.facet.line2 = { $indent }unabhängig von der gespeicherten Vorgabe
 
 journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       Anfangs-Offset für das Auflisten der Einträge
 
-journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    Nicht gespeicherte Teile des eingefrorenen Plans eines Audio-Archivs füllen
+journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    Nicht gespeicherte Teile des festen Plans für ein Audioarchiv ergänzen
 
 journal.cli.importer.help.opt.save = { $indent }--save                Mit --sync: neue Dateien herunterladen und importieren (Vorgabe ist der Probelauf)
 
-journal.cli.importer.help.opt.source = { $indent }--source SOURCE       Erforderlich für klassifizierte Formate (ics, Chat-Export, Bild, PDF)
+journal.cli.importer.help.opt.source = { $indent }--source SOURCE       Bei diesen Formaten muss die Quelle angegeben werden (ics, Chat-Export, Bild, PDF)
 
-journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    Zeitzone für Audio-Archive aus Ordnern oder bürgerliche Zeiten (z. B. America/New_York)
+journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    Zeitzone für Audioarchive aus Ordnern oder für Ortszeiten (z. B. America/New_York)
 
-journal.cli.importer.help.opt.timestamp = { $indent }Allgemeine .txt/.md nutzen dies, oder --auto, um einen erkannten Zeitstempel zu übernehmen (--timestamp YYYYMMDD_HHMMSS oder ein Datum und eine Uhrzeit mit Offset, zum Beispiel 2025-11-02T01:30:00-07:00)
+journal.cli.importer.help.opt.timestamp = { $indent }Gib für allgemeine .txt/.md-Dateien --timestamp YYYYMMDD_HHMMSS oder Datum und Uhrzeit mit Offset an, etwa 2025-11-02T01:30:00-07:00. Mit --auto übernimmst du den erkannten Zeitstempel.
 
 journal.cli.importer.help.opt.verbose = { $indent }-v, --verbose         Ausführliche Ausgabe aktivieren
 
@@ -1132,11 +1132,11 @@ journal.cli.importer.list.desc.gemini = Unterhaltungen aus einem Gemini- oder Ba
 
 journal.cli.importer.list.desc.ics = Ereignisse aus ICS-Kalenderdateien oder einem ZIP-Export von Google Calendar importieren
 
-journal.cli.importer.list.desc.image = Ein einzelnes Bild importieren und seinen Inhalt mit Vision beschreiben
+journal.cli.importer.list.desc.image = Ein einzelnes Bild importieren und den Inhalt mit einem Bildmodell beschreiben
 
-journal.cli.importer.list.desc.journal.archive = Ein exportiertes Journal-Archiv in das aktuelle Journal zusammenführen
+journal.cli.importer.list.desc.journal.archive = Ein exportiertes Journalarchiv mit dem aktuellen Journal zusammenführen
 
-journal.cli.importer.list.desc.oura = JSON-Dokumente der Oura API v2 als Vorschau anzeigen (synthetische Fixtures; der Speicherpfad ist eine spätere, freigabepflichtige Phase)
+journal.cli.importer.list.desc.oura = JSON-Dokumente der Oura API v2 als Vorschau anzeigen (synthetische Testdaten; Speichern erst in einer späteren, freigabepflichtigen Phase)
 
 journal.cli.importer.list.desc.strava = Trainings aus einem Strava-Download (gelesen wird nur activities.csv)
 
@@ -1152,7 +1152,7 @@ journal.cli.importer.oura.app.prompt.client.secret = Client-Geheimnis:
 
 journal.cli.importer.oura.app.prompt.intro = dieses Journal ist noch nicht mit einer App verbunden, die du bei Oura registriert hast. so verbindest du eine:
 
-journal.cli.importer.oura.app.prompt.note = sie werden in den Einstellungen dieses Journals behalten und nur genutzt, um die Verbindung zu Oura herzustellen. nichts wird gespeichert, bis Oura ja sagt. so: { $how }
+journal.cli.importer.oura.app.prompt.note = sie werden in den Einstellungen dieses Journals hinterlegt und nur für die Verbindung mit Oura verwendet. gespeichert wird erst, wenn Oura zustimmt. so: { $how }
 
 journal.cli.importer.oura.app.prompt.step1 = { $indent }1. melde dich unter https://cloud.ouraring.com/oauth/applications an und erstelle eine App
 
@@ -1162,17 +1162,17 @@ journal.cli.importer.oura.app.prompt.step3 = { $indent }3. füge unten die Clien
 
 journal.cli.importer.oura.connect.failed.browser = ein Browser konnte hier nicht geöffnet werden. führe das auf dem Computer des Journals aus, nicht über eine entfernte Sitzung.
 
-journal.cli.importer.oura.connect.failed.callback = die Anmeldung von Oura kommt auf Port 8765 zu diesem Computer zurück, und etwas anderes nutzt ihn. schließe das und führe es erneut aus.
+journal.cli.importer.oura.connect.failed.callback = die Anmeldung bei Oura verwendet auf diesem Computer Port 8765, den gerade ein anderes Programm belegt. schließe das Programm und führe den Befehl erneut aus.
 
 journal.cli.importer.oura.connect.failed.declined = Oura hat die Verbindung nicht hergestellt, daher wurde nichts gespeichert.
 
 journal.cli.importer.oura.connect.failed.exchange = Oura hat die Verbindung nicht angenommen, daher wurde nichts gespeichert. prüfe das Client-Geheimnis auf der Seite deiner App bei Oura und führe es erneut aus.
 
-journal.cli.importer.oura.connect.failed.timeout = die Anmeldung bei Oura wurde nicht innerhalb von fünf Minuten abgeschlossen, daher wurde nichts gespeichert. führe es erneut aus, um es noch einmal zu versuchen.
+journal.cli.importer.oura.connect.failed.timeout = die Anmeldung bei Oura wurde nicht innerhalb von fünf Minuten abgeschlossen. es wurde nichts gespeichert. führe den Befehl erneut aus.
 
 journal.cli.importer.plaud.begin.invalid.redirect = ungültige Plaud-Callback-Redirect-URI
 
-journal.cli.importer.plaud.begin.loopback.bind = der lokale Callback-Listener konnte nicht gebunden werden
+journal.cli.importer.plaud.begin.loopback.bind = der lokale Listener für den Anmelderückruf konnte nicht gestartet werden
 
 journal.cli.importer.plaud.begin.random.failed = die Anmeldekennung konnte nicht erzeugt werden
 
@@ -1186,27 +1186,27 @@ journal.cli.importer.plaud.connect.detail.denied = die Anmeldung wurde nicht gen
 
 journal.cli.importer.plaud.connect.detail.exchange.failed = die Anmeldung konnte nicht abgeschlossen werden
 
-journal.cli.importer.plaud.connect.detail.expired = der Anmeldeversuch hat die Zeit überschritten
+journal.cli.importer.plaud.connect.detail.expired = die Zeit für den Anmeldeversuch ist abgelaufen
 
 journal.cli.importer.plaud.connect.detail.storage = die Anmeldung konnte in diesem Journal nicht gespeichert werden
 
 journal.cli.importer.plaud.connect.done = { $provider } ist verbunden, und deine Anmeldung ist in diesem Journal gespeichert.
 
-journal.cli.importer.plaud.connect.done.account = { $provider } ist verbunden als { $account }, und deine Anmeldung ist in diesem Journal gespeichert.
+journal.cli.importer.plaud.connect.done.account = { $provider } ist als { $account } verbunden und deine Anmeldung ist in diesem Journal gespeichert.
 
 journal.cli.importer.plaud.connect.failed = { $provider } konnte nicht verbunden werden: { $detail }
 
-journal.cli.importer.plaud.connect.next = führe { $command } aus, um jetzt Aufnahmen hereinzuholen, oder schalte den stündlichen Abgleich in den Einstellungen ein.
+journal.cli.importer.plaud.connect.next = führe { $command } aus, um Aufnahmen jetzt zu importieren, oder schalte den stündlichen Abgleich in den Einstellungen ein.
 
 journal.cli.importer.plaud.connect.open = öffne diesen Link, um dich mit { $provider } anzumelden:
 
-journal.cli.importer.plaud.connect.retry.url = das war nicht die Anmeldeadresse von { $provider }. füge die vollständige Adresse aus der Adressleiste deines Browsers ein oder schließe sie im Browser ab.
+journal.cli.importer.plaud.connect.retry.url = das war nicht die Anmeldeadresse von { $provider }. füge die vollständige Adresse aus der Adressleiste deines Browsers ein oder schließe die Anmeldung im Browser ab.
 
-journal.cli.importer.plaud.connect.waiting = warte, bis { $provider } die Anmeldung abschließt. wenn dein Browser auf einem anderen Gerät ist, füge die endgültige Adresse aus der Adressleiste ein und drück die Eingabetaste:
+journal.cli.importer.plaud.connect.waiting = die Anmeldung bei { $provider } läuft. wenn du den Browser auf einem anderen Gerät verwendest, füge die endgültige Adresse aus der Adressleiste ein und drücke die Eingabetaste:
 
 journal.cli.importer.plaud.failure.audio.not.ready = der Audio-Download-Link ist noch nicht bereit; beim nächsten Abgleich wird es erneut versucht
 
-journal.cli.importer.plaud.failure.catalogue = Katalog ist fehlgeschlagen
+journal.cli.importer.plaud.failure.catalogue = der Katalog konnte nicht abgerufen werden
 
 journal.cli.importer.plaud.failure.download = Download ist fehlgeschlagen
 
@@ -1226,7 +1226,7 @@ journal.cli.importer.plaud.sync.missing.credential = Plaud-Zugangsdaten sind nic
 
 journal.cli.importer.plaud.sync.operation = Plaud: { $detail }
 
-journal.cli.importer.plaud.sync.state.failed = Plaud-Abgleichsstatus ist fehlgeschlagen: { $message }
+journal.cli.importer.plaud.sync.state.failed = der Status des Plaud-Abgleichs konnte nicht gespeichert werden: { $message }
 
 journal.cli.importer.preview.chatgpt = { $messages } aus einem ChatGPT-Export
 
@@ -1250,7 +1250,7 @@ journal.cli.importer.preview.image.one = 1 Bild ({ $format }, { $width }×{ $hei
 
 journal.cli.importer.registry.archive.error.and.record.failed = { $source }-Import ist fehlgeschlagen: { $error }; der Versuch konnte nicht protokolliert werden: { $record_error }
 
-journal.cli.importer.registry.archive.missing.facts = { $source }-Import ist fehlgeschlagen: fehlende Fakten zum Versuch für { $attempt }
+journal.cli.importer.registry.archive.missing.facts = { $source }-Import ist fehlgeschlagen: die Angaben zu Versuch { $attempt } fehlen
 
 journal.cli.importer.registry.archive.missing.provenance = { $source }-Import ist fehlgeschlagen: fehlende Herkunft für Versuch { $attempt }
 
@@ -1286,7 +1286,7 @@ journal.cli.importer.registry.summary.image = importiert: 1 Bild
 
 journal.cli.importer.registry.summary.pdf = importiert: { $documents }
 
-journal.cli.importer.registry.unconfirmed = { $source }-Import wurde in deinem Journal gespeichert, aber er konnte nicht bestätigen, dass die Einträge für die Suche bereit sind; führe ihn erneut aus
+journal.cli.importer.registry.unconfirmed = der { $source }-Import wurde in deinem Journal gespeichert, aber es ließ sich nicht bestätigen, dass die Einträge in der Suche verfügbar sind; führe den Befehl erneut aus
 
 journal.cli.importer.size.listed.moves = { $quantity ->
     [one] 1 Training, das bereits auf der Aktivitätenseite aufgeführt ist, würde von { $from } zur Facette dieses Imports wechseln
@@ -1301,7 +1301,7 @@ journal.cli.importer.skipped.already = Import übersprungen: diese Datei wurde b
 
 journal.cli.importer.skipped.confirm.date = Import übersprungen: das Datum der Datei muss bestätigt werden; führe ihn erneut aus mit --timestamp oder --auto
 
-journal.cli.importer.skipped.no.date = Import übersprungen: aus der Datei konnte kein Datum gelesen werden; nenne eines mit --timestamp YYYYMMDD_HHMMSS
+journal.cli.importer.skipped.no.date = Import übersprungen: aus der Datei konnte kein Datum gelesen werden; gib mit --timestamp YYYYMMDD_HHMMSS ein Datum an
 
 journal.cli.importer.source.archive.already.present = { $source }-Import hat nichts zusammengeführt: der Archivinhalt ist bereits vorhanden
 
@@ -1323,11 +1323,11 @@ journal.cli.importer.summary.document = importiert: { $documents } über { $days
 
 journal.cli.importer.summary.ics.base = importiert: { $events } über { $days }
 
-journal.cli.importer.summary.ics.over.limit = ; { $count } nicht nach dem Tag aufgeführt, an dem sie stattfinden, über die { $limit } Datumsangaben hinaus, die ein Import aufführt
+journal.cli.importer.summary.ics.over.limit = ; { $count } nicht am jeweiligen Datum aufgeführt, weil das Limit von { $limit } Terminen pro Import überschritten wurde
 
 journal.cli.importer.summary.ics.reason.invalid = { $count } unlesbar
 
-journal.cli.importer.summary.ics.reason.no.change = { $count } ohne Änderungszeit
+journal.cli.importer.summary.ics.reason.no.change = { $count } ohne Änderungszeitstempel
 
 journal.cli.importer.summary.ics.reason.unknown.zone = { $count } in einer unbekannten Zeitzone
 
@@ -1353,15 +1353,15 @@ journal.cli.importer.sync.unknown.backend = Unbekanntes Abgleich-Backend: { $bac
 
 journal.cli.importer.text.failed = Text-Import ist fehlgeschlagen: { $error }
 
-journal.cli.importer.text.unconfirmed = der Text-Import wurde in deinem Journal gespeichert, aber er konnte nicht bestätigen, dass die Einträge für die Suche bereit sind; führe ihn erneut aus
+journal.cli.importer.text.unconfirmed = der Textimport wurde in deinem Journal gespeichert, aber es ließ sich nicht bestätigen, dass die Einträge in der Suche verfügbar sind; führe den Befehl erneut aus
 
 journal.cli.importer.timestamp.confirm = erkannter Zeitstempel { $timestamp }; führe erneut aus mit --timestamp { $timestamp } oder --auto
 
-journal.cli.oauth.callback.failure = die Anmeldung ist nicht fertig. geh zurück zu deinem Journal und versuch es noch einmal
+journal.cli.oauth.callback.failure = Anmeldung nicht abgeschlossen. geh zu deinem Journal zurück und versuch es noch einmal
 
 journal.cli.oauth.callback.success = angemeldet. du kannst diesen Tab schließen und zu deinem Journal zurückgehen
 
-journal.cli.oauth.oura.callback.allowed = du hast es bei Oura erlaubt. du kannst diesen Tab schließen; das Terminal sagt, wenn es verbunden ist.
+journal.cli.oauth.oura.callback.allowed = du hast bei Oura zugestimmt. du kannst diesen Tab schließen. das Terminal meldet die Verbindung.
 
 journal.cli.oauth.oura.callback.declined = Oura wurde nicht verbunden. du kannst diesen Tab schließen.
 
@@ -1439,7 +1439,7 @@ journal.cli.setup.clean.outcome.stopped.failed = saubere Deinstallation nach ein
 
 journal.cli.setup.clean.preflight.census.error = Erfassung der Installationsidentität ist nicht lesbar: { $error }
 
-journal.cli.setup.clean.preflight.census.unreadable = Zensus der Installationsidentität ist unlesbar
+journal.cli.setup.clean.preflight.census.unreadable = Erfassung der Installationsidentität ist nicht lesbar
 
 journal.cli.setup.clean.preflight.config.mismatch = das Journal der Konfiguration passt nicht zur Installationsidentität
 
@@ -1501,7 +1501,7 @@ journal.cli.setup.error.sign.in.windows.only = solstone journal setup: --initial
 
 journal.cli.setup.host.journal.binding.changed = Journal-Bindung geändert
 
-journal.cli.setup.host.packaged.speech.unavailable = Nachweis für gepacktes Gesprochenes nicht verfügbar
+journal.cli.setup.host.packaged.speech.unavailable = Nachweis für mitgelieferte Spracherkennung fehlt
 
 journal.cli.setup.identity.adopted.no.marker = übernommener Datensatz hat keine Übernahme-Markierung
 
@@ -1561,9 +1561,9 @@ journal.cli.setup.identity.provider.app.dir = Basis des Installationsanbieters h
 
 journal.cli.setup.identity.provider.parent = Basis des Installationsanbieters hat kein übergeordnetes Verzeichnis
 
-journal.cli.setup.identity.record.stage.malformed = fehlerhafte Datensatz-Stufe
+journal.cli.setup.identity.record.stage.malformed = fehlerhafte Zwischendatei für den Datensatz
 
-journal.cli.setup.identity.record.stage.stale = veraltete Datensatz-Stufe passt nicht zu ihrem Namen
+journal.cli.setup.identity.record.stage.stale = veraltete Zwischendatei für den Datensatz passt nicht zu ihrem Namen
 
 journal.cli.setup.identity.root.unavailable = Installationswurzel ist nicht verfügbar
 
@@ -1657,7 +1657,7 @@ journal.cli.setup.path.manual = Pfad: ~/.local/bin konnte nicht automatisch zum 
 
 journal.cli.setup.path.windows = Windows-Pakete stellen solstone direkt bereit; kein POSIX-PATH-Wrapper wurde installiert.
 
-journal.cli.setup.plan.brain = würde die Spur des lokalen Anbieters setzen, wenn dieser Computer das lokale Modell ausführen kann, und es bootstrappen, wenn nichts es blockiert
+journal.cli.setup.plan.brain = würde den lokalen Anbieter einstellen, wenn dieser Computer das lokale Modell ausführen kann, und ihn initialisieren, sofern nichts dagegensteht
 
 journal.cli.setup.plan.doctor = würde ausführen: { $binary } journal doctor --readiness
 
@@ -1717,7 +1717,7 @@ journal.cli.setup.wrapper.skip.path = die Login-Dateien der Shell wurden unverä
 
 journal.cli.think.activity.blocked = Aktivität blockiert
 
-journal.cli.think.activity.body.data = diese Aktivität stammt von einem { $provider }-Training, und das sind Körperdaten; darauf läuft nichts weiter.
+journal.cli.think.activity.body.data = diese Aktivität stammt von einem { $provider }-Training und besteht aus Körperdaten; sie wird nicht weiter verarbeitet.
 
 journal.cli.think.activity.day.missing = Tagesdatei der Aktivität fehlt: { $path }
 
@@ -1731,13 +1731,13 @@ journal.cli.think.activity.muted.blocked = Zielfacette ist stummgeschaltet. hebe
 
 journal.cli.think.activity.muted.retry = Zielfacette ist stummgeschaltet. hebe die Stummschaltung auf, um die unfertige Aktivitätsverarbeitung fortzusetzen.
 
-journal.cli.think.activity.owner.field.held = Aktivitätsausgabe ist von dir zurückgehalten
+journal.cli.think.activity.owner.field.held = du hast das Aktivitätsergebnis gesperrt
 
 journal.cli.think.activity.pending = erneuter Aktivitätsversuch ausstehend
 
 journal.cli.think.activity.read.blocked = Facetten-Deklaration konnte nicht gelesen werden. stell den Zugriff wieder her und versuch die blockierte Aktivität erneut mit { $reactivate_flag }.
 
-journal.cli.think.activity.read.retry = die Facetten-Deklaration konnte nicht gelesen werden. die unfertige Aktivität wird automatisch erneut versucht.
+journal.cli.think.activity.read.retry = die Facettendeklaration war nicht lesbar. die Aktivität wird automatisch erneut verarbeitet.
 
 journal.cli.think.activity.record.missing = für diese Einordnung gibt es keinen Aktivitätsdatensatz. nach der Korrektur der Deklaration verarbeite das Quellsegment erneut.
 
@@ -1755,7 +1755,7 @@ journal.cli.think.activity.routing = korrigiere die Deklaration und verarbeite d
 
 journal.cli.think.activity.row.missing = Aktivitätszeile fehlt: { $path }
 
-journal.cli.think.activity.settled = { $facet }/{ $activity } festgeschrieben: diese Aktivität stammt von einem { $provider }-Training, und das sind Körperdaten; darauf läuft nichts weiter.
+journal.cli.think.activity.settled = { $facet }/{ $activity } abgeschlossen: diese Aktivität stammt von einem { $provider }-Training und besteht aus Körperdaten; sie wird nicht weiter verarbeitet.
 
 journal.cli.think.activity.state = Aktivitätszustand nicht gespeichert: { $error }
 
@@ -1771,7 +1771,7 @@ journal.cli.think.activity.work.unreadable = Aktivitätsarbeit { $path } kann ni
 
 journal.cli.think.activity.work.version = nicht unterstützte Version der Aktivitätsarbeit
 
-journal.cli.think.argument.integer = Argument { $option }: ungültiger int-Wert
+journal.cli.think.argument.integer = Argument { $option }: ungültiger Ganzzahlwert
 
 journal.cli.think.argument.unknown = nicht erkannte Argumente: { $argument }
 
@@ -1796,7 +1796,7 @@ journal.cli.think.daily.incomplete.record = { $phase } ({ $units } Tageseinheite
 
 journal.cli.think.daily.inputs.changed = Roheingabe hat sich während der ganztägigen Verarbeitung geändert
 
-journal.cli.think.daily.location.packet = Wiederverwendung des Tagesorts hat kein gespeichertes Paket
+journal.cli.think.daily.location.packet = zur Wiederverwendung des Tagesorts fehlt ein gespeichertes Paket
 
 journal.cli.think.daily.location.read = Tagesort konnte nicht gelesen werden
 
@@ -1850,11 +1850,11 @@ journal.cli.think.log.activity.join = { $command }: verspätetes { $day }/{ $seg
 
 journal.cli.think.log.activity.no.advance = { $command }: { $day }/{ $segment } bringt den laufenden Aktivitätszustand nicht voran
 
-journal.cli.think.log.activity.replay = { $command }: verspätetes { $day }/{ $segment } wird mit dem Tag seines Datenstroms erneut abgespielt
+journal.cli.think.log.activity.replay = { $command }: spätes Segment { $day }/{ $segment } wird mit dem Tag seines Datenstroms erneut verarbeitet
 
 journal.cli.think.log.activity.turn = Aktivitätszustand von { $stream } wird ohne seinen Zug fortgeschrieben: { $error }
 
-journal.cli.think.log.budget = Denkergebnis überschreitet das Datensatzbudget des Betriebsprotokolls
+journal.cli.think.log.budget = Denkergebnis überschreitet die zulässige Größe eines Betriebsprotokolleintrags
 
 journal.cli.think.log.cadence.read = Kadenzzustand konnte nicht geladen werden: { $error }
 
@@ -1949,7 +1949,7 @@ journal.cli.think.markdown.sense.entities = ### Entitäten
 
 journal.cli.think.markdown.sense.facets = ### Facetten
 
-journal.cli.think.markdown.sense.record = ## Sense — { $kind }
+journal.cli.think.markdown.sense.record = ## Sense: { $kind }
 
 journal.cli.think.markdown.sense.speakers = **Sprecher:** { $names }
 
@@ -1957,7 +1957,7 @@ journal.cli.think.markdown.speaker = Sprecher { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · Terminal
 
-journal.cli.think.markdown.terminal.notice = Text, in deinem Terminal angezeigt. das sagt, was sichtbar war, nicht was du gelesen, getippt oder getan hast. Passwörter und andere Geheimnisse zu maskieren ist nach bestem Bemühen; deine Schwärzungsregeln gelten nicht.
+journal.cli.think.markdown.terminal.notice = Text aus deinem Terminal. er zeigt, was sichtbar war, nicht was du gelesen, getippt oder getan hast. Passwörter und andere Geheimnisse werden nach Möglichkeit maskiert. deine Schwärzungsregeln gelten nicht.
 
 journal.cli.think.markdown.topics = Themen
 
@@ -2108,7 +2108,7 @@ journal.cli.think.plan.total.record = Gesamt: { $total } Agenten
 
 journal.cli.think.plan.weekly = Tag { $day } — Wochenagenten
 
-journal.cli.think.preflight.disk = Dein Journal hat auf seiner Platte keinen Platz mehr ({ $detail }). Reparatur: gib auf dieser Platte Platz frei und starte dein Journal dann erneut.
+journal.cli.think.preflight.disk = Auf dem Laufwerk deines Journals ist kein Platz mehr ({ $detail }). Gib dort Platz frei und starte dein Journal neu.
 
 journal.cli.think.preflight.held = { $reason }: { $role_key }{ $role } { $pid_key }{ $pid } { $time_key }{ $started } { $generation_key }{ $generation } { $age_key }{ $age }; nutze den betreuten Pfad oder beende diesen Prozess sauber
 
