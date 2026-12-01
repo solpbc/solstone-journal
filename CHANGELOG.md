@@ -35,6 +35,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the transcripts page, the color key now sits on its own background, so it stays readable against the sky behind it.
+- on the activities page, the button bar under an activity's details no longer lets text show through or beneath it.
 - on a journal with many recordings, the speakers page now loads your voice status faster.
 - recordings added before mid-January 2026 now count when your journal matches voices and updates past conversations after you save or remove your voice. before, they were listed as recordings that couldn't be updated and kept their old labels.
 - on recordings added before mid-January 2026, transcript lines no longer all say "voice sample unavailable".
