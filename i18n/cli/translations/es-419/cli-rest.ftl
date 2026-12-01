@@ -1048,13 +1048,13 @@ journal.cli.grab.header.streams = flujos
 
 journal.cli.grab.header.timestamp = marca de tiempo
 
-journal.cli.grab.level4.empty = No hay fotogramas calificados en el análisis de esta pantalla.
+journal.cli.grab.level4.empty = No hay fotogramas aptos en el análisis de esta pantalla.
 
-journal.cli.grab.level4.footer = Inspeccionar:   { $inspect_command }{ $line_break }Guardar uno:    { $save_one_command }{ $line_break }Guardar varios: { $save_many_command }{ $line_break }{ $line_break }Cómo funciona la extracción:{ $line_break }  La decodificación recorre el video de forma lineal desde el fotograma 0 — saltar es inseguro a la{ $line_break }  tasa de captura de 1 Hz. El costo lo domina el frame_id solicitado más alto, no{ $line_break }  la cantidad. Pedir los ids 7,12,23 cuesta lo mismo que pedir solo el 23.{ $line_break }  Prefiere el modo por lotes cuando quieres más de un fotograma de la misma pantalla.
+journal.cli.grab.level4.footer = Inspeccionar:   { $inspect_command }{ $line_break }Guardar uno:    { $save_one_command }{ $line_break }Guardar varios: { $save_many_command }{ $line_break }{ $line_break }Cómo funciona la extracción:{ $line_break }  El video se decodifica en orden desde el fotograma 0. No es seguro saltar{ $line_break }  a una posición del video con una frecuencia de captura de 1 Hz. El costo{ $line_break }  depende del frame_id más alto, no de cuántos pidas. Pedir los ids 7,12,23 cuesta lo mismo que pedir solo el 23.{ $line_break }  Usa el modo por lotes para extraer varios fotogramas de la misma pantalla.
 
 journal.cli.grab.level4.legacy = 0 fotogramas analizados: el archivo usa el esquema pre-frame_id
 
-journal.cli.grab.level4.missing.video = El modo de guardado no está disponible: { $reason }.{ $line_break }Los metadatos de fotogramas de arriba siguen siendo legibles.{ $line_break }{ $line_break }Inspeccionar: { $command }
+journal.cli.grab.level4.missing.video = El modo de guardado no está disponible: { $reason }.{ $line_break }Todavía puedes consultar los metadatos de fotogramas que aparecen arriba.{ $line_break }{ $line_break }Inspeccionar: { $command }
 
 journal.cli.grab.level5a.footer = Guardar: { $save_command }{ $line_break }Lote: { $batch_command }
 
@@ -1112,21 +1112,21 @@ journal.cli.maintenance.backup.ok = copia de seguridad: ok { $field }{ $snapshot
 
 journal.cli.maintenance.backup.paused = copia de seguridad: omitida. está en pausa, así que no se ejecutó nada. ejecuta `{ $resume }` para reanudarla.
 
-journal.cli.maintenance.backup.prune.error = poda de copia de seguridad: error { $reason_field }{ $reason }
+journal.cli.maintenance.backup.prune.error = depuración de la copia de seguridad: error { $reason_field }{ $reason }
 
-journal.cli.maintenance.backup.prune.error.detail = poda de copia de seguridad: error { $reason_field }{ $reason } { $detail_field }{ $detail }
+journal.cli.maintenance.backup.prune.error.detail = depuración de la copia de seguridad: error { $reason_field }{ $reason } { $detail_field }{ $detail }
 
-journal.cli.maintenance.backup.prune.ok = poda de copia de seguridad: ok
+journal.cli.maintenance.backup.prune.ok = depuración de la copia de seguridad: ok
 
-journal.cli.maintenance.backup.prune.paused = poda de copia de seguridad: omitida. está en pausa, así que no se ejecutó nada. ejecuta `{ $resume }` para reanudarla.
+journal.cli.maintenance.backup.prune.paused = depuración de la copia de seguridad: omitida. está en pausa, así que no se ejecutó nada. reanúdala con `{ $resume }`.
 
-journal.cli.maintenance.backup.prune.skipped = poda de copia de seguridad: omitida
+journal.cli.maintenance.backup.prune.skipped = depuración de la copia de seguridad: omitida
 
 journal.cli.maintenance.backup.skipped = copia de seguridad: omitida
 
 journal.cli.maintenance.backup.superseded = copia de seguridad: la reclamó otro dispositivo; se borró la configuración local. ejecuta `{ $enable }` para configurar una nueva aquí.
 
-journal.cli.maintenance.backup.unavailable = no están disponibles servicios de mantenimiento de la copia de seguridad.
+journal.cli.maintenance.backup.unavailable = no hay servicios de mantenimiento de la copia de seguridad disponibles.
 
 journal.cli.maintenance.backup.usage.offload = uso: { $command } { $id }{ $options }{ $line_break }{ $command } { $id }: error: argumentos no reconocidos: { $args }
 
@@ -1142,21 +1142,21 @@ journal.cli.maintenance.backup.verify.paused = verificación de copia de segurid
 
 journal.cli.maintenance.backup.verify.skipped = verificación de copia de seguridad: omitida
 
-journal.cli.maintenance.description.backup.erase = quitar también de tus copias de seguridad lo que borraste, cuando lo elegiste.
+journal.cli.maintenance.description.backup.erase = quita de tus copias de seguridad lo borrado, si también elegiste quitarlo de ahí.
 
-journal.cli.maintenance.description.backup.offload = trasladar el contenido multimedia en bruto verificado después de la copia de seguridad.
+journal.cli.maintenance.description.backup.offload = traslada contenido multimedia en bruto verificado tras la copia de seguridad.
 
 journal.cli.maintenance.description.backup.prune = aplicar la política de retención de la copia de seguridad cifrada.
 
 journal.cli.maintenance.description.backup.run = ejecutar la copia de seguridad cifrada.
 
-journal.cli.maintenance.description.backup.verify = verificar la relectura de la copia de seguridad cifrada.
+journal.cli.maintenance.description.backup.verify = verifica la copia de seguridad cifrada al volver a leerla.
 
 journal.cli.maintenance.description.faces.backfill = actualizar las sugerencias de foto de perfil a partir de reuniones, incluidas las reuniones pasadas.
 
 journal.cli.maintenance.description.health.mark.raw = listar el contenido multimedia original listo para quitar.
 
-journal.cli.maintenance.description.health.prune.logs = podar registros operativos antiguos.
+journal.cli.maintenance.description.health.prune.logs = depura los registros operativos antiguos.
 
 journal.cli.maintenance.description.retention.owner.voice.originals = terminar de eliminar el audio original de las grabaciones recientes procesadas con "dejar fuera las otras voces" activado.
 
@@ -1164,23 +1164,23 @@ journal.cli.maintenance.description.speakers.backfill.labels = nombrar a los hab
 
 journal.cli.maintenance.description.speakers.backfill.pool = poner al día la lista de voces a partir del audio ya transcrito y luego buscar tu voz.
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = Encuentra pares densos de candidatos a hablante para Sugerencias.
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = Encuentra pares de candidatos a hablante con suficientes muestras para Sugerencias.
 
-journal.cli.maintenance.description.speakers.consolidate.pool = Consolida candidatos densos a hablante.
+journal.cli.maintenance.description.speakers.consolidate.pool = Consolida los candidatos a hablante con suficientes muestras.
 
 journal.cli.maintenance.description.speakers.discover.voices = Actualiza la caché de descubrimiento de voces recurrentes.
 
 journal.cli.maintenance.description.speakers.name.variants = Encuentra variantes de nombre de hablante para Sugerencias.
 
-journal.cli.maintenance.description.trash.erase = terminar los pasos de la papelera que una detención interrumpió y borrar lo que ya esperó sus días.
+journal.cli.maintenance.description.trash.erase = completa las tareas interrumpidas de la papelera y borra lo que ya cumplió el plazo.
 
-journal.cli.maintenance.face.generation = no se admitió la generación del relleno de rostros
+journal.cli.maintenance.face.generation = no se admitió la generación del análisis retrospectivo de rostros
 
-journal.cli.maintenance.face.log.cache = no se guardó la caché de escaneo del relleno de rostros: { $detail }
+journal.cli.maintenance.face.log.cache = no se guardó la caché del análisis retrospectivo de rostros: { $detail }
 
-journal.cli.maintenance.face.log.deferred = se aplazó la recuperación de participación de rostros: { $detail }
+journal.cli.maintenance.face.log.deferred = se aplazó la recuperación de los datos de participación por rostro: { $detail }
 
-journal.cli.maintenance.face.log.failed = no se pudieron rellenar los rostros: { $detail }
+journal.cli.maintenance.face.log.failed = falló el análisis retrospectivo de rostros: { $detail }
 
 journal.cli.maintenance.face.priority = la prioridad del historial de rostros no está disponible: { $error }
 
@@ -1196,7 +1196,7 @@ journal.cli.maintenance.health.mark.entry = { $indent }{ $id }: { $reason }
 
 journal.cli.maintenance.health.mark.refused = { $routine }: no se pudieron listar algunos elementos:
 
-journal.cli.maintenance.health.mark.summary = { $routine }: elementos nuevos: { $new }.{ $line_break }  total acumulado: { $total }.
+journal.cli.maintenance.health.mark.summary = { $routine }: elementos nuevos: { $new }.{ $line_break }  total actual: { $total }.
 
 journal.cli.maintenance.health.mark.unavailable = { $routine }: no se pudo construir la lista: { $error }
 
@@ -1234,47 +1234,47 @@ journal.cli.maintenance.health.prune.missing = el directorio del diario no está
 
 journal.cli.maintenance.health.prune.preview = { $files_quantity ->
     [one] { $dirs_quantity ->
-        [one] { $routine }: podaría { $files } archivo de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podaría { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podaría { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuraría { $files } archivo de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuraría { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuraría { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
     [many] { $dirs_quantity ->
-        [one] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
    *[other] { $dirs_quantity ->
-        [one] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
 }
 
 journal.cli.maintenance.health.prune.queue = se quitó un registro, pero no se pudo poner en cola su actualización de búsqueda: { $error }
 
-journal.cli.maintenance.health.prune.refused = { $routine }: no se pudieron podar algunos registros: { $summary }
+journal.cli.maintenance.health.prune.refused = { $routine }: no se pudieron depurar algunos registros: { $summary }
 
-journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: no se pudieron podar algunos registros: la herramienta de retención rechazó sin nombrar una entrada.
+journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: no se pudieron depurar algunos registros: la herramienta de retención rechazó sin nombrar una entrada.
 
 journal.cli.maintenance.health.prune.result = { $files_quantity ->
     [one] { $dirs_quantity ->
-        [one] { $routine }: podó { $files } archivo de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podó { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podó { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuró { $files } archivo de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuró { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuró { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
     [many] { $dirs_quantity ->
-        [one] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
    *[other] { $dirs_quantity ->
-        [one] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
 }
 
-journal.cli.maintenance.health.prune.unavailable = { $routine }: no se pudieron podar los registros: { $error }
+journal.cli.maintenance.health.prune.unavailable = { $routine }: no se pudieron depurar los registros: { $error }
 
 journal.cli.maintenance.health.prune.undateable = { $indent }error: no se pudo determinar la fecha de retención de la entrada: no se pudo determinar la fecha de retención de la entrada
 
@@ -1296,7 +1296,7 @@ journal.cli.maintenance.list.empty = No se encontraron rutinas de mantenimiento.
 
 journal.cli.maintenance.list.heading.description = DESCRIPCIÓN
 
-journal.cli.maintenance.list.heading.every = CADA
+journal.cli.maintenance.list.heading.every = FRECUENCIA
 
 journal.cli.maintenance.list.heading.id = ID
 
@@ -1318,9 +1318,9 @@ journal.cli.maintenance.missing.run = uso: { $syntax }{ $line_break }{ $command 
 
 journal.cli.maintenance.retention.import.owed = limpieza del audio importado incompleta: { $error }
 
-journal.cli.maintenance.retention.owed = limpieza del original de la voz propia incompleta: { $error }
+journal.cli.maintenance.retention.owed = limpieza del audio original de tu voz incompleta: { $error }
 
-journal.cli.maintenance.retention.summary = { $routine }: eliminación { $deleted }, eliminación sin registro { $deleted_unrecorded }, ya ausentes { $gone }, todavía pendientes { $owed }, conservación definitiva { $refused }, no verificables { $not_provable }, nada pendiente { $not_owed }, omisión por ocupado { $skipped }, eventos ilegibles { $unknown }
+journal.cli.maintenance.retention.summary = { $routine }: eliminados { $deleted }, eliminados sin registro { $deleted_unrecorded }, ya ausentes { $gone }, todavía pendientes { $owed }, se conservan definitivamente { $refused }, no verificables { $not_provable }, nada pendiente { $not_owed }, omitidos por actividad en curso { $skipped }, eventos ilegibles { $unknown }
 
 journal.cli.maintenance.retention.usage = uso: { $id } no admite argumentos.
 
@@ -1354,11 +1354,11 @@ journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = 
 
 journal.cli.maintenance.speakers.error.speaker.candidate.pair.refresh.failed = no se pudieron actualizar los pares de candidatos a hablante: { $error }
 
-journal.cli.maintenance.speakers.error.speaker.label.backfill.failed = no se pudieron rellenar las etiquetas de hablante: { $error }
+journal.cli.maintenance.speakers.error.speaker.label.backfill.failed = no se pudieron agregar las etiquetas de hablante faltantes: { $error }
 
 journal.cli.maintenance.speakers.error.speaker.name.variant.refresh.failed = no se pudieron actualizar las variantes de nombre de hablante: { $error }
 
-journal.cli.maintenance.speakers.not.admitted = no se admitió la generación del descubrimiento de hablantes al entrar en el mantenimiento
+journal.cli.maintenance.speakers.not.admitted = no se admitió la generación de detección de hablantes al iniciar el mantenimiento
 
 journal.cli.maintenance.speakers.usage.backfill.labels = uso: { $command }
 
@@ -1410,7 +1410,7 @@ journal.cli.offload.guidance.changed.retry = el traslado se detuvo porque tu dia
 
 journal.cli.offload.guidance.changed.review = el traslado se detuvo porque tu diario cambió mientras se ejecutaba. no se quitó nada de esta computadora. conserva sus archivos de recuperación y revisa los efectos registrados antes de volver a intentarlo.
 
-journal.cli.offload.guidance.clock = no se pudo confirmar el reloj de la operación.
+journal.cli.offload.guidance.clock = no se pudo confirmar la hora de la operación.
 
 journal.cli.offload.guidance.journal = no se pudo confirmar tu diario. conserva sus archivos de recuperación para revisión.
 
@@ -1434,7 +1434,7 @@ journal.cli.offload.result.budget.satisfied = se marcó suficiente contenido mul
 
 journal.cli.offload.result.confirm.failed = no se pudo confirmar en el traslado que los archivos archivados llegaran realmente a la copia de seguridad
 
-journal.cli.offload.result.confirm.tool.failed = no se pudo completar la revisión que confirma un archivo de la copia del traslado
+journal.cli.offload.result.confirm.tool.failed = no se pudo completar la revisión del archivo del traslado.
 
 journal.cli.offload.result.markable.media.exhausted = ya se revisó cada archivo elegible; ahora no se puede marcar nada más para liberar
 
@@ -1446,7 +1446,7 @@ journal.cli.offload.result.verification.failed = la última verificación de la 
 
 journal.cli.offload.result.verification.missing = todavía no se completó ninguna verificación de la copia de seguridad
 
-journal.cli.offload.result.verification.overdue = la verificación de la copia de seguridad no tuvo éxito lo bastante reciente
+journal.cli.offload.result.verification.overdue = hace demasiado que no se verifica con éxito la copia de seguridad
 
 journal.cli.offload.stopped.archive.cancelled = el traslado se detuvo: se canceló la operación de archivado.
 
@@ -1462,7 +1462,7 @@ journal.cli.offload.stopped.archive.deadline.exceeded = el traslado se detuvo: s
 
 journal.cli.offload.stopped.archive.invalid.credential.expiry = el traslado se detuvo: las credenciales del archivado tienen un vencimiento no válido.
 
-journal.cli.offload.stopped.archive.invalid.selection = el traslado se detuvo: las fuentes del archivado deben ser una selección no vacía de rutas absolutas.
+journal.cli.offload.stopped.archive.invalid.selection = el traslado se detuvo: elige al menos una ruta absoluta para archivar.
 
 journal.cli.offload.stopped.archive.journal.identity.changed = el traslado se detuvo: no se pudo confirmar tu diario.
 
@@ -1472,7 +1472,7 @@ journal.cli.offload.stopped.archive.repository.identity.changed = el traslado se
 
 journal.cli.offload.stopped.archive.repository.identity.invalid = el traslado se detuvo: no se pudo identificar la copia de seguridad.
 
-journal.cli.offload.stopped.archive.snapshot.identity.invalid = el traslado se detuvo: el archivado no devolvió una identidad completa de la instantánea.
+journal.cli.offload.stopped.archive.snapshot.identity.invalid = el traslado se detuvo: el archivado no devolvió el identificador completo de la instantánea.
 
 journal.cli.offload.stopped.archive.source.unavailable = el traslado se detuvo: no se pudieron confirmar los archivos preparados del archivado.
 
@@ -1488,9 +1488,9 @@ journal.cli.offload.stopped.native.start = el traslado se detuvo: se rechazó el
 
 journal.cli.offload.stopped.plan.incomplete = el traslado se detuvo: no terminó la preparación de propuestas.
 
-journal.cli.offload.stopped.planning = el traslado se detuvo: no se pudo preparar sus propuestas.
+journal.cli.offload.stopped.planning = el traslado se detuvo: no se pudieron preparar las propuestas.
 
-journal.cli.offload.stopped.readback = traslado detenido: no se pudo leer la copia de vuelta desde tu copia de seguridad.
+journal.cli.offload.stopped.readback = traslado detenido: no se pudo volver a leer la copia desde tu copia de seguridad.
 
 journal.cli.offload.stopped.readback.credentials.unavailable = traslado detenido: no hay credenciales para leer el archivo de la copia.
 
@@ -1498,17 +1498,17 @@ journal.cli.offload.stopped.readback.incomplete.discovery = traslado detenido: e
 
 journal.cli.offload.stopped.readback.invalid.selection = traslado detenido: el archivo de la copia seleccionado no es válido.
 
-journal.cli.offload.stopped.readback.native.failure = traslado detenido: no se pudo preparar el archivo archivado.
+journal.cli.offload.stopped.readback.native.failure = traslado detenido: no se pudo preparar el archivo de la copia.
 
 journal.cli.offload.stopped.readback.not.configured = traslado detenido: leer archivos archivados no está configurado.
 
-journal.cli.offload.stopped.readback.snapshot.node.unavailable = traslado detenido: no se pudo confirmar el archivo archivado.
+journal.cli.offload.stopped.readback.snapshot.node.unavailable = traslado detenido: no se pudo confirmar el archivo de la copia.
 
 journal.cli.offload.stopped.readback.target.root.changed = traslado detenido: no se pudo preparar el archivo en tu diario.
 
-journal.cli.offload.stopped.readback.tool.changed = traslado detenido: cambió la herramienta de archivado instalada; vuelve a intentarlo.
+journal.cli.offload.stopped.readback.tool.changed = traslado detenido: cambió la herramienta de archivado instalada. vuelve a intentarlo.
 
-journal.cli.offload.stopped.readback.tool.failed = traslado detenido: no se pudo completar la lectura del archivo de la copia.
+journal.cli.offload.stopped.readback.tool.failed = traslado detenido: falló el comando que lee el archivo de la copia.
 
 journal.cli.offload.stopped.readback.tool.unavailable = traslado detenido: la herramienta de archivado instalada no está disponible.
 
@@ -1528,17 +1528,17 @@ journal.cli.offload.stopped.tool.reason = traslado detenido: { $reason }.
 
 journal.cli.offload.stopped.unfinished.work = traslado detenido: tu diario todavía tiene trabajo sin terminar.
 
-journal.cli.reprocess.empty.range = no hay datos de los días { $day } hasta { $through }
+journal.cli.reprocess.empty.range = no hay datos del { $day } al { $through }
 
 journal.cli.reprocess.facet.classification = { $path }: clasificación de faceta no válida
 
 journal.cli.reprocess.facet.utf8 = faceta no { $encoding }
 
-journal.cli.reprocess.help = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }Envía un día pasado del diario para volver a procesarlo{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $day_column }Día pasado en formato { $date_format }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }muestra este mensaje de ayuda y sale{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }Fin inclusivo del rango en formato { $date_format }{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }Pide un reintento de un paso del procesamiento diario que no se pudo completar{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }Faceta de esa unidad; obligatoria cuando la unidad tiene una faceta{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }Fuerza una repetición diaria completa, conservando los marcadores (no{ $line_break }                     marca el día como actualizado){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }Marca el día con datos en bruto nuevos para que el procesamiento diario{ $line_break }                     lo vuelva a poner en cola, y luego impulsa un drenado{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }Lista las salidas diarias pendientes del día o del rango y por qué,{ $line_break }                     sin enviar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }Con { $owed_flag }, informa cada día como estados y conteos: sus{ $line_break }                     marcadores, su cobertura, cuántas salidas diarias tiene y{ $line_break }                     cuántas están pendientes, por causa{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }Activa la salida detallada{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }Activa el registro de depuración
+journal.cli.reprocess.help = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }Envía un día pasado del diario para volver a procesarlo{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $day_column }Día pasado en formato { $date_format }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }muestra este mensaje de ayuda y sale{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }Fin inclusivo del rango en formato { $date_format }{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }Pide un reintento de un paso del procesamiento diario que no se pudo completar{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }Faceta de esa unidad; obligatoria cuando la unidad tiene una faceta{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }Fuerza una repetición diaria completa, conservando los marcadores (no{ $line_break }                     marca el día como actualizado){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }Marca el día con datos en bruto nuevos para que el procesamiento diario{ $line_break }                     lo vuelva a poner en cola y luego solicita al servicio que procese la cola{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }Lista las salidas diarias pendientes del día o del rango y por qué,{ $line_break }                     sin enviar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }Con { $owed_flag }, informa cada día como estados y conteos: sus{ $line_break }                     marcadores, su cobertura, cuántas salidas diarias tiene y{ $line_break }                     cuántas están pendientes, por causa{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }Activa la salida detallada{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }Activa el registro de depuración
 
 journal.cli.reprocess.input.day = día no válido: { $day }
 
-journal.cli.reprocess.intent.busy = otro ejecutor tiene el día solicitado
+journal.cli.reprocess.intent.busy = otro ejecutor tiene a cargo el procesamiento del día solicitado
 
 journal.cli.reprocess.intent.invalid.day = día de trabajo no válido
 
@@ -1562,19 +1562,19 @@ journal.cli.reprocess.path.utf8 = ruta de fuente no { $encoding }
 
 journal.cli.reprocess.range.plan = { $days_quantity ->
     [one] { $segments_quantity ->
-        [one] plan de reprocess from-scratch:{ $break }{ $days } día con datos ({ $segments } segmento) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-        [many] plan de reprocess from-scratch:{ $break }{ $days } día con datos ({ $segments } segmentos) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-       *[other] plan de reprocess from-scratch:{ $break }{ $days } día con datos ({ $segments } segmentos) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [one] plan de reprocesamiento desde cero:{ $break }{ $days } día con datos ({ $segments } segmento) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [many] plan de reprocesamiento desde cero:{ $break }{ $days } día con datos ({ $segments } segmentos) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+       *[other] plan de reprocesamiento desde cero:{ $break }{ $days } día con datos ({ $segments } segmentos) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
     }
     [many] { $segments_quantity ->
-        [one] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmento) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-        [many] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-       *[other] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [one] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmento) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [many] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+       *[other] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
     }
    *[other] { $segments_quantity ->
-        [one] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmento) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-        [many] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-       *[other] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [one] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmento) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [many] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+       *[other] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
     }
 }
 
@@ -1614,13 +1614,13 @@ journal.cli.reprocess.retry.missing = falta la unidad diaria
 
 journal.cli.reprocess.retry.missing.evidence = falta la evidencia conservada
 
-journal.cli.reprocess.retry.no.longer.held = la unidad ya no se conserva
+journal.cli.reprocess.retry.no.longer.held = la unidad ya no está en espera
 
 journal.cli.reprocess.retry.not.daily = no es trabajo diario
 
 journal.cli.reprocess.retry.state = esta unidad diaria no se puede reintentar sin resolver su estado actual
 
-journal.cli.reprocess.schedule.lookback = retrospección de la programación diaria fuera de { $range }
+journal.cli.reprocess.schedule.lookback = el período de revisión de la programación diaria está fuera de { $range }
 
 journal.cli.reprocess.schema.missing = falta la ruta de la indicación del esquema
 
@@ -1688,7 +1688,7 @@ journal.cli.retention.recovery.activity.reserved = esta ubicación está reserva
 
 journal.cli.retention.recovery.path.directory = hay una carpeta donde se esperaba una grabación
 
-journal.cli.retention.recovery.path.invalid = la ubicación no nombra un archivo dentro de tu diario
+journal.cli.retention.recovery.path.invalid = la ubicación no indica un archivo de tu diario
 
 journal.cli.retention.recovery.path.outside = esto no está dentro de tu diario, así que se dejó como estaba
 
@@ -1704,15 +1704,15 @@ journal.cli.retention.recovery.segment.busy = otro proceso está trabajando en e
 
 journal.cli.retention.recovery.segment.gone = este segmento ya se quitó
 
-journal.cli.retention.recovery.segment.live.occupied = se escribió algo nuevo donde estaba este segmento, así que quedó apartado y no se sobrescribió
+journal.cli.retention.recovery.segment.live.occupied = se escribió algo nuevo donde estaba este segmento. el segmento quedó apartado para no sobrescribirlo.
 
-journal.cli.retention.recovery.segment.missing = no hay ese segmento en tu diario
+journal.cli.retention.recovery.segment.missing = no existe ese segmento en tu diario
 
-journal.cli.retention.recovery.segment.staged = este segmento está a medias del retiro y apartado; no se lista con tus otros segmentos hasta que termine
+journal.cli.retention.recovery.segment.staged = la eliminación de este segmento sigue en curso y el segmento está apartado. no aparece junto a tus otros segmentos hasta que termine.
 
 journal.cli.retention.recovery.segment.unconfirmed = no se pudo confirmar que ya no está, así que no se está informando como quitado
 
-journal.cli.retention.recovery.segment.unfinished = un retiro anterior de este segmento no terminó; hay que revisarlo antes de reintentarlo
+journal.cli.retention.recovery.segment.unfinished = no se terminó de quitar este segmento en el intento anterior. revisa lo ocurrido antes de volver a intentarlo.
 
 journal.cli.retention.removal.uncertain = no se pudo completar ni confirmar la eliminación. hace falta una recuperación.
 
@@ -1748,13 +1748,13 @@ journal.cli.schedule.error.state.unreadable = no se puede leer el estado del pro
 
 journal.cli.schedule.header.cmd = COMANDO
 
-journal.cli.schedule.header.every = CADA
+journal.cli.schedule.header.every = FRECUENCIA
 
 journal.cli.schedule.header.last.run = ÚLTIMA EJECUCIÓN
 
 journal.cli.schedule.header.name = NOMBRE
 
-journal.cli.schedule.header.next.due = PRÓXIMA VEZ
+journal.cli.schedule.header.next.due = PRÓXIMA EJECUCIÓN
 
 journal.cli.schedule.tag.disabled = [desactivado]
 
@@ -1800,7 +1800,7 @@ journal.cli.segment.check.directory.missing = falta el directorio
 
 journal.cli.segment.check.forward = cadena hacia adelante
 
-journal.cli.segment.check.index = presencia del índice
+journal.cli.segment.check.index = presencia en el índice
 
 journal.cli.segment.check.index.absent = el índice del diario no está disponible
 
@@ -1842,7 +1842,7 @@ journal.cli.segment.help.top = uso: { $syntax }{ $break }{ $break }Inspecciona y
 
 journal.cli.segment.help.verify = uso: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }argumentos posicionales:{ $break }{ $option_4 }Ruta del segmento: { $example_path }{ $break }{ $break }opciones:{ $break }{ $option_7 }muestra este mensaje de ayuda y sale{ $break }{ $option_8 }Verifica todos los segmentos de un día{ $break }{ $option_9 }Salida como { $json_format }
 
-journal.cli.segment.identity.default = lista de segmentos rechazada: el directorio de flujo llamado "{ $default_stream }" no se puede escribir como identidad de registro: { $path }
+journal.cli.segment.identity.default = lista de segmentos rechazada: el directorio del flujo "{ $default_stream }" no se puede representar como identificador de registro: { $path }
 
 journal.cli.segment.identity.duplicate = lista de segmentos rechazada: varios segmentos comparten el flujo { $stream } y la clave { $key }
 
@@ -1902,7 +1902,7 @@ journal.cli.segment.inspect.talents = Talentos ({ $count }):
 
 journal.cli.segment.inspect.time = Hora:    { $range } ({ $seconds } s)
 
-journal.cli.segment.list.heading.dur = DUR
+journal.cli.segment.list.heading.dur = DURACIÓN
 
 journal.cli.segment.list.heading.files = ARCHIVOS
 
@@ -1924,7 +1924,7 @@ journal.cli.segment.move.directory.created = directorio creado: { $path }
 
 journal.cli.segment.move.directory.exists = El destino { $destination } ya existe; no se hicieron cambios
 
-journal.cli.segment.move.directory.failed = paso 1, no se pudo mover el directorio: { $error }; la fuente y el índice siguen siendo la autoridad
+journal.cli.segment.move.directory.failed = paso 1, no se pudo mover el directorio: { $error }. el origen y el índice siguen siendo las referencias válidas
 
 journal.cli.segment.move.directory.moved = directorio movido: { $source } -> { $destination }
 
@@ -1948,7 +1948,7 @@ journal.cli.segment.move.fail.ambiguous = { $quantity ->
 
 journal.cli.segment.move.fail.events = paso 2, reescritura de eventos inconsistente tras mover: { $detail }
 
-journal.cli.segment.move.fail.health.marker = paso 6, el toque del marcador de estado quedó inconsistente tras mover: { $detail }
+journal.cli.segment.move.fail.health.marker = paso 6, actualización del marcador de estado inconsistente tras el traslado: { $detail }
 
 journal.cli.segment.move.fail.search = paso 5, actualización de búsqueda inconsistente tras mover: no se pudo poner en cola: { $error }
 
@@ -1962,7 +1962,7 @@ journal.cli.segment.move.fail.tail.no.record = paso 4, reparación del final del
 
 journal.cli.segment.move.fail.tail.write = paso 4, reparación del final del flujo inconsistente tras mover: no se pudo completar la publicación atómica
 
-journal.cli.segment.move.markers.touched = se tocaron los marcadores de estado: { $days }
+journal.cli.segment.move.markers.touched = se actualizaron los marcadores de estado: { $days }
 
 journal.cli.segment.move.no.duration = La clave del segmento de origen no tiene duración
 
@@ -1978,11 +1978,11 @@ journal.cli.segment.move.plan.ambiguous = { $quantity ->
    *[other] sucesor por parchear: (ambiguo: { $count } sucesores)
 }
 
-journal.cli.segment.move.plan.events = { $event_file } líneas: { $count }
+journal.cli.segment.move.plan.events = líneas de { $event_file }: { $count }
 
 journal.cli.segment.move.plan.index = fragmentos del índice: { $chunks }
 
-journal.cli.segment.move.plan.index.error = error al leer el índice: { $error } (se intentará eliminar+reindexar; ejecuta: { $index_command })
+journal.cli.segment.move.plan.index.error = error al leer el índice: { $error } (se intentará eliminar la entrada y reindexar; ejecuta: { $index_command })
 
 journal.cli.segment.move.plan.markers = marcadores de estado: { $source_day }, { $destination_day }
 
@@ -1990,7 +1990,7 @@ journal.cli.segment.move.plan.successor = sucesor por parchear: { $path }
 
 journal.cli.segment.move.plan.tail = sucesor por parchear: (ninguno - final del flujo)
 
-journal.cli.segment.move.running = Ejecutando el movimiento...
+journal.cli.segment.move.running = trasladando el segmento...
 
 journal.cli.segment.move.same = El origen y el destino son el mismo
 
@@ -2004,7 +2004,7 @@ journal.cli.segment.move.successor.none = no hay sucesor por parchear (final del
 
 journal.cli.segment.move.successor.patched = sucesor parcheado { $path }
 
-journal.cli.segment.move.talents = { $command } volverá a ejecutar los talentos diarios en los días tocados
+journal.cli.segment.move.talents = { $command } volverá a ejecutar los talentos diarios en los días afectados
 
 journal.cli.segment.move.time.format = Formato de { $to_time_flag } no válido: { $time } (se esperaba { $time_format })
 
@@ -2016,7 +2016,7 @@ journal.cli.segment.relocation.location = la ubicación del segmento no coincide
 
 journal.cli.segment.relocation.marker = no se pudo leer el marcador
 
-journal.cli.segment.status.pass = PASS
+journal.cli.segment.status.pass = CORRECTO
 
 journal.cli.segment.verify.day.result = { $quantity ->
     [one] Resumen: { $passed }/{ $total } revisión superada
@@ -2046,7 +2046,7 @@ journal.cli.share.help.match = uso: { $syntax }{ $line_break }{ $line_break }opc
 
 journal.cli.share.help.package = uso: { $syntax }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }id de entidad, o un nombre o alias único de una persona{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }el día de la actividad{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }la faceta de la actividad{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }el id de la actividad
 
-journal.cli.share.help.root = uso: { $syntax }{ $line_break }{ $line_break }Encuentra actividades compartidas con una persona vinculada y previsualiza lo que se compartiría.{ $line_break }Ambos subcomandos solo leen el diario.{ $line_break }{ $line_break }comandos:{ $line_break }{ $match_command }Lista las actividades del día que coinciden con una persona, una línea { $json } por cada una{ $line_break }{ $package_command }Imprime el paquete de resumen acotado de una actividad que coincide
+journal.cli.share.help.root = uso: { $syntax }{ $line_break }{ $line_break }Encuentra actividades en común con una persona vinculada y previsualiza lo que se compartiría.{ $line_break }Ambos subcomandos solo leen el diario.{ $line_break }{ $line_break }comandos:{ $line_break }{ $match_command }Lista las actividades del día que coinciden con una persona, una línea { $json } por cada una{ $line_break }{ $package_command }Imprime el paquete de resumen acotado de una actividad que coincide
 
 journal.cli.share.parse.argument = { $command }: error: argumento no reconocido '{ $argument }'
 
@@ -2066,9 +2066,9 @@ journal.cli.share.provider.activity.unavailable = resumen de actividad no dispon
 
 journal.cli.share.provider.child.cleanup = { $primary } (limpieza: { $cleanup })
 
-journal.cli.share.provider.child.exit = salida { $code }
+journal.cli.share.provider.child.exit = código de salida { $code }
 
-journal.cli.share.provider.child.exit.signal = salida { $code } señal { $signal }
+journal.cli.share.provider.child.exit.signal = código de salida { $code }, señal { $signal }
 
 journal.cli.share.provider.child.invalid = respuesta del proceso hijo no válida ({ $status }): { $detail }; { $stdin_closed_early_field }{ $early }; { $stdout_field }{ $out }; { $stderr_field }{ $err }
 
