@@ -975,9 +975,9 @@ journal.window.chrome.console.link.label = సిస్టమ్ సందేశ
 
 journal.window.chrome.console.reporting.off = నివేదికలు పంపడం ఆఫ్‌లో ఉంది.
 
-journal.window.chrome.console.summary.load.failed = ఈ పేజీలో కొంతను లోడ్ చేయలేకపోయింది.
+journal.window.chrome.console.summary.load.failed = ఈ పేజీలో కొంత భాగం లోడ్ కాలేదు.
 
-journal.window.chrome.console.summary.request.failed = ఆ అభ్యర్థనను పూర్తి చేయలేకపోయింది.
+journal.window.chrome.console.summary.request.failed = ఆ అభ్యర్థన పూర్తి కాలేదు.
 
 journal.window.chrome.console.summary.unexpected = ఈ పేజీలో ఏదో పని చేయలేదు.
 
@@ -993,13 +993,13 @@ journal.window.chrome.day.zones.all = ఈ రోజు సమయాలు { $zon
 
 journal.window.chrome.day.zones.part = ఈ రోజు కొన్ని సమయాలు { $zones } లో ఉన్నాయి
 
-journal.window.chrome.log.read.failed = ఆ లాగ్‌ను చదవలేకపోయింది. మళ్ళీ ప్రయత్నించడానికి మళ్ళీ లోడ్ చేయండి.
+journal.window.chrome.log.read.failed = ఆ లాగ్‌ను చదవడం కుదరలేదు. పేజీని మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
 
-journal.window.chrome.reload.hint = మళ్ళీ ప్రయత్నించడానికి మళ్ళీ లోడ్ చేయండి.
+journal.window.chrome.reload.hint = పేజీని మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
 
 journal.window.chrome.report.action.cancel = రద్దు చేయండి
 
-journal.window.chrome.report.action.send = సపోర్ట్‌కు కొనసాగించండి
+journal.window.chrome.report.action.send = సపోర్ట్ సైట్‌కి వెళ్లండి
 
 journal.window.chrome.report.app.label = యాప్
 
@@ -1011,7 +1011,7 @@ journal.window.chrome.report.error.code.label = లోపం కోడ్
 
 journal.window.chrome.report.privacy.note = మీరు సపోర్ట్ వెబ్‌సైట్‌లో ఫారం పంపేవరకు ఈ జర్నల్ నుండి ఏదీ వెళ్ళదు.
 
-journal.window.chrome.report.recent.label = ఇటీవలి లోపం లైన్‌లు
+journal.window.chrome.report.recent.label = లాగ్‌లోని ఇటీవలి లోప వివరాలు
 
 journal.window.chrome.report.route.label = మార్గం
 
@@ -1023,7 +1023,7 @@ journal.window.chrome.section.error = ఈ విభాగాన్ని లో�
 
 journal.window.chrome.still.working = ఇంకా పని చేస్తోంది…
 
-journal.window.chrome.unknown.error = ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించడానికి మళ్ళీ లోడ్ చేయండి.
+journal.window.chrome.unknown.error = ఏదో తప్పు జరిగింది. పేజీని మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
 
 journal.window.chrome.view.document.title = { $view ->
     [agents] ఏజెంట్‌లు - journal
@@ -1032,7 +1032,7 @@ journal.window.chrome.view.document.title = { $view ->
     [body] శరీరం - journal
     [curation] సూచనలు - journal
     [entities] ఎంటిటీలు - journal
-    [health] ఆరోగ్యం - journal
+    [health] స్థితి - journal
     [home] హోమ్ - journal
     [import] ఇంపోర్ట్ - journal
     [map] మ్యాప్ - journal
@@ -1052,7 +1052,7 @@ journal.window.chrome.view.document.title = { $view ->
 
 journal.window.chrome.zone.time = { $label } సమయం
 
-journal.window.content.action.heading = ### { $action }, { $actor } చేత
+journal.window.content.action.heading = ### { $actor } చేసిన చర్య: { $action }
 
 journal.window.content.action.parameters = **పారామీటర్లు:**
 
@@ -1076,13 +1076,13 @@ journal.window.content.activity.field.facet = - ఫాసెట్: { $value }
 
 journal.window.content.activity.field.kind = - రకం: { $value }
 
-journal.window.content.activity.field.level = - చివరి పాల్గొన్న సెగ్మెంట్ స్థాయి: { $value }
+journal.window.content.activity.field.level = - చివరిగా చురుకుగా ఉన్న సెగ్మెంట్ స్థాయి: { $value }
 
 journal.window.content.activity.field.time = - సమయం: { $value }
 
 journal.window.content.activity.hidden = - దాచబడింది: అవును
 
-journal.window.content.activity.omitted = ఈ కార్యకలాపంతో సేవ్ అయినదంతా ఈ ఎంట్రీలో ఇమడలేదు. పూర్తి కార్యకలాప నమోదులో అంతా ఉంది.
+journal.window.content.activity.omitted = ఈ కార్యకలాపానికి సేవ్ చేసిన వివరాలన్నీ ఈ ఎంట్రీలో పట్టలేదు. పూర్తి కార్యకలాప నమోదులో అవన్నీ ఉన్నాయి.
 
 journal.window.content.activity.role.attendee = - హాజరైన వారు: { $names }
 
@@ -1102,7 +1102,7 @@ journal.window.content.activity.untitled = శీర్షిక లేని �
 
 journal.window.content.body.attribution = { $source } నమోదు చేసినట్లు
 
-journal.window.content.body.attribution.from = { $source } నమోదు చేసినట్లు, { $by } నుండి
+journal.window.content.body.attribution.from = { $by } నుంచి { $source } నమోదు చేసినట్లు
 
 journal.window.content.body.attribution.values = { $attribution }: { $values }
 
@@ -1136,15 +1136,15 @@ journal.window.content.browser.media.playing.muted = మీడియా ప్�
 
 journal.window.content.browser.page.default = బ్రౌజర్ పేజీ
 
-journal.window.content.browser.tab.age = ట్యాబ్ కనీసం { $duration } తెరిచి ఉంది
+journal.window.content.browser.tab.age = ట్యాబ్ తెరిచి కనీసం { $duration } అయింది
 
 journal.window.content.browser.tab.background = బ్యాక్‌గ్రౌండ్ ట్యాబ్
 
 journal.window.content.browser.tab.front = ముందు ట్యాబ్
 
-journal.window.content.browser.tab.front.focused = ముందు ట్యాబ్, విండో ఫోకస్‌లో ఉంది
+journal.window.content.browser.tab.front.focused = ముందు ట్యాబ్, విండో యాక్టివ్‌గా ఉంది
 
-journal.window.content.browser.tab.front.unfocused = ముందు ట్యాబ్, విండో ఫోకస్‌లో లేదు
+journal.window.content.browser.tab.front.unfocused = ముందు ట్యాబ్, విండో యాక్టివ్‌గా లేదు
 
 journal.window.content.chat.speaker.assistant = అసిస్టెంట్
 
@@ -1156,41 +1156,41 @@ journal.window.content.chat.speaker.you = మీరు
 
 journal.window.content.chat.turn = **{ $speaker }:** { $text }
 
-journal.window.content.desktop.activity.field.app = app: { $value }
+journal.window.content.desktop.activity.field.app = యాప్: { $value }
 
-journal.window.content.desktop.activity.field.app.id = app_id: { $value }
+journal.window.content.desktop.activity.field.app.id = యాప్ ID: { $value }
 
-journal.window.content.desktop.activity.field.capability = capability: { $value }
+journal.window.content.desktop.activity.field.capability = సామర్థ్యం: { $value }
 
-journal.window.content.desktop.activity.field.cwd = cwd: { $value }
+journal.window.content.desktop.activity.field.cwd = వర్కింగ్ డైరెక్టరీ: { $value }
 
-journal.window.content.desktop.activity.field.end = end_ms: { $value }
+journal.window.content.desktop.activity.field.end = ముగింపు (ms): { $value }
 
-journal.window.content.desktop.activity.field.exe = exe: { $value }
+journal.window.content.desktop.activity.field.exe = ఎగ్జిక్యూటబుల్: { $value }
 
-journal.window.content.desktop.activity.field.kind = kind: { $value }
+journal.window.content.desktop.activity.field.kind = రకం: { $value }
 
-journal.window.content.desktop.activity.field.method = method: { $value }
+journal.window.content.desktop.activity.field.method = పద్ధతి: { $value }
 
-journal.window.content.desktop.activity.field.pane.title = pane_title: { $value }
+journal.window.content.desktop.activity.field.pane.title = పేన్ శీర్షిక: { $value }
 
-journal.window.content.desktop.activity.field.path = path: { $value }
+journal.window.content.desktop.activity.field.path = పాత్: { $value }
 
-journal.window.content.desktop.activity.field.session = session: { $value }
+journal.window.content.desktop.activity.field.session = సెషన్: { $value }
 
-journal.window.content.desktop.activity.field.start = start_ms: { $value }
+journal.window.content.desktop.activity.field.start = ప్రారంభం (ms): { $value }
 
-journal.window.content.desktop.activity.field.state = state: { $value }
+journal.window.content.desktop.activity.field.state = స్థితి: { $value }
 
-journal.window.content.desktop.activity.field.status = status: { $value }
+journal.window.content.desktop.activity.field.status = లభ్యత స్థితి: { $value }
 
-journal.window.content.desktop.activity.field.stream = stream: { $value }
+journal.window.content.desktop.activity.field.stream = ప్రవాహం: { $value }
 
-journal.window.content.desktop.activity.field.title = title: { $value }
+journal.window.content.desktop.activity.field.title = శీర్షిక: { $value }
 
 journal.window.content.desktop.activity.field.url = url: { $value }
 
-journal.window.content.desktop.activity.field.window = window: { $value }
+journal.window.content.desktop.activity.field.window = విండో: { $value }
 
 journal.window.content.desktop.activity.heading = డెస్క్‌టాప్ కార్యకలాపం
 
@@ -1198,7 +1198,7 @@ journal.window.content.document.absent = ఈ డాక్యుమెంట్�
 
 journal.window.content.document.asset.unnamed = పేరు లేని అసెట్
 
-journal.window.content.document.detail.applies = వర్తించేది: { $value }
+journal.window.content.document.detail.applies = వర్తించే వారు: { $value }
 
 journal.window.content.document.detail.timing = సమయం: { $value }
 
@@ -1236,7 +1236,7 @@ journal.window.content.event.heading.planned = ### ప్లాన్ చేస�
 
 journal.window.content.event.participants.occurred = **పాల్గొన్న వారు:** { $names }
 
-journal.window.content.event.participants.planned = **ఊహించిన పాల్గొనేవారు:** { $names }
+journal.window.content.event.participants.planned = **హాజరవుతారని భావించిన వారు:** { $names }
 
 journal.window.content.event.time.occurred = **జరిగిన సమయం:** { $start }
 
@@ -1325,7 +1325,7 @@ journal.window.content.raw.screen.participants = **పాల్గొన్న �
 
 journal.window.content.raw.screen.share = **స్క్రీన్ షేర్:**
 
-journal.window.content.raw.screen.share.by = **{ $presenter } చేత స్క్రీన్ షేర్:**
+journal.window.content.raw.screen.share.by = **{ $presenter } షేర్ చేసిన స్క్రీన్:**
 
 journal.window.content.raw.screen.unknown = తెలియదు
 
@@ -1339,7 +1339,7 @@ journal.window.content.screen.entity.default = ఎంటిటీ
 
 journal.window.content.workout.calories = { $kcal } kcal
 
-journal.window.content.workout.distance = { $km } కిలోమీటర్
+journal.window.content.workout.distance = { $km } కి.మీ.
 
 journal.window.content.workout.duration.h = { $hours } గం
 
@@ -1351,33 +1351,33 @@ journal.window.content.workout.elapsed = { $duration } గడిచింది
 
 journal.window.content.workout.elevation = ఎత్తు పెరుగుదల { $m } మీటర్లు
 
-journal.window.content.workout.flag.commute = ప్రయాణం
+journal.window.content.workout.flag.commute = పనికి వెళ్లే లేదా వచ్చే ప్రయాణం
 
 journal.window.content.workout.flag.manual = చేతితో నమోదు చేయబడింది
 
 journal.window.content.workout.heading = ## Strava వ్యాయామం: { $name }
 
-journal.window.content.workout.hr.avg = గుండె రేటు సగటు { $avg } bpm
+journal.window.content.workout.hr.avg = సగటు గుండె రేటు { $avg } bpm
 
-journal.window.content.workout.hr.avg.max = గుండె రేటు సగటు { $avg } bpm, గరిష్ఠం { $max } bpm
+journal.window.content.workout.hr.avg.max = సగటు గుండె రేటు { $avg } bpm, గరిష్ఠం { $max } bpm
 
-journal.window.content.workout.hr.max = గుండె రేటు గరిష్ఠం { $max } bpm
+journal.window.content.workout.hr.max = గరిష్ఠ గుండె రేటు { $max } bpm
 
 journal.window.content.workout.more = Strava నుండి మరిన్ని:
 
-journal.window.content.workout.moving = { $duration } కదిలింది
+journal.window.content.workout.moving = కదలికలో గడిపిన సమయం { $duration }
 
 journal.window.content.workout.name.default = వ్యాయామం
 
-journal.window.content.workout.power.avg = పవర్ సగటు { $avg } W
+journal.window.content.workout.power.avg = సగటు పవర్ { $avg } W
 
-journal.window.content.workout.power.avg.weighted = పవర్ సగటు { $avg } W, వెయిటెడ్ { $weighted } W
+journal.window.content.workout.power.avg.weighted = సగటు పవర్ { $avg } W, వెయిటెడ్ పవర్ { $weighted } W
 
-journal.window.content.workout.power.weighted = పవర్ వెయిటెడ్ { $weighted } W
+journal.window.content.workout.power.weighted = వెయిటెడ్ పవర్ { $weighted } W
 
 journal.window.content.workout.recorded = Strava నమోదు చేసినట్లు: { $details }
 
-journal.window.content.workout.started = { $time } స్టార్ట్ అయింది
+journal.window.content.workout.started = { $time }కు స్టార్ట్ అయింది
 
 journal.window.home.accessible.name.days.of.the.week = వారంలోని రోజులు
 
@@ -1401,7 +1401,7 @@ journal.window.home.action.open.it = దీన్ని తెరవండి �
 
 journal.window.home.action.open.your.week = మీ వారాన్ని తెరవండి →
 
-journal.window.home.action.see.health = ఆరోగ్యం చూడండి →
+journal.window.home.action.see.health = స్థితిని చూడండి →
 
 journal.window.home.action.see.the.run = రన్‌ను చూడండి →
 
@@ -1503,11 +1503,11 @@ journal.window.home.body.activity.line = { $arrangement ->
         [range-distance-recorded-part-removed] { $activity }, { $started_at } నుండి { $ended_at } వరకు, { $distance }, { $source_names } నుండి, దానిలో కొంత తీసివేయబడింది.
     }
 
-journal.window.home.body.sources.and = { $start } మరియు{ $slot1 }{ $slot2 }{ $last }
+journal.window.home.body.sources.and = { $start }{ $slot1 }మరియు{ $slot2 }{ $last }
 
-journal.window.home.body.time.with.day = { $day } నాడు{ $slot1 }{ $time }{ $slot2 }
+journal.window.home.body.time.with.day = { $day }{ $slot1 }నాడు{ $slot2 }{ $time }
 
-journal.window.home.briefing.expected.time = నిన్న సాధారణంగా ఉదయం 10 లోపు రాయబడుతుంది.
+journal.window.home.briefing.expected.time = నిన్నటి సారాంశం సాధారణంగా ఉదయం 10 గంటల్లోపు సిద్ధమవుతుంది.
 
 journal.window.home.briefing.late.hour.count = { $quantity ->
     [one] ఇది { $hours } గం ఆలస్యం.
@@ -1527,11 +1527,11 @@ journal.window.home.connections.events.count = { $quantity ->
 
 journal.window.home.connections.evidence.transcription = “{ $label }” అని ట్రాన్స్క్రైబ్ అయింది
 
-journal.window.home.connections.horizon.day = ఒకే ప్రదేశంలోని సమయం నుండి వచ్చే కనెక్షన్‌లు { $day } వరకే వెనక్కి ఉంటాయి.
+journal.window.home.connections.horizon.day = ఒకే ప్రదేశంలో గడిపిన సమయం ఆధారంగా ఏర్పడిన కనెక్షన్‌లు { $day } వరకే ఉన్నాయి.
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
-    [one] మీ జర్నల్‌లో ఇంకా ఒక ముందటి రోజు ఉంది; ఆ కనెక్షన్‌లు ఇంకా బిల్డ్ కాలేదు.
-    *[other] మీ జర్నల్‌లో { $earlier_days } ముందటి రోజులు ఇంకా ఉన్నాయి; ఆ కనెక్షన్‌లు ఇంకా బిల్డ్ కాలేదు.
+    [one] మీ జర్నల్‌లో ఇంకా ఒక ముందటి రోజు ఉంది; ఆ కనెక్షన్‌లు ఇంకా ఏర్పడలేదు.
+    *[other] మీ జర్నల్‌లో { $earlier_days } ముందటి రోజులు ఇంకా ఉన్నాయి; ఆ కనెక్షన్‌లు ఇంకా ఏర్పడలేదు.
 }
 
 journal.window.home.connections.mentions.count = { $quantity ->
@@ -1550,52 +1550,52 @@ journal.window.home.connections.moments.recent.count = { $quantity ->
 }
 
 journal.window.home.device.last.added.day = { $quantity ->
-    [one] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } రోజు క్రితం.
-    *[other] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } రోజుల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } రోజు క్రితం.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } రోజుల క్రితం.
 }
 
 journal.window.home.device.last.added.hour = { $quantity ->
-    [one] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } గంట క్రితం.
-    *[other] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } గంటల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } గంట క్రితం.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } గంటల క్రితం.
 }
 
 journal.window.home.device.last.added.minute = { $quantity ->
-    [one] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నిమిషం క్రితం.
-    *[other] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నిమిషాల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నిమిషం క్రితం.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నిమిషాల క్రితం.
 }
 
 journal.window.home.device.last.added.month = { $quantity ->
-    [one] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నెల క్రితం.
-    *[other] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నెలల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నెల క్రితం.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నెలల క్రితం.
 }
 
 journal.window.home.device.last.added.second = { $quantity ->
-    [one] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } సెకను క్రితం.
-    *[other] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } సెకన్ల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } సెకను క్రితం.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } సెకన్ల క్రితం.
 }
 
 journal.window.home.device.last.added.week = { $quantity ->
-    [one] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } వారం క్రితం.
-    *[other] solstone యాప్, { $name }, మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } వారాల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } వారం క్రితం.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } వారాల క్రితం.
 }
 
-journal.window.home.device.paired = solstone యాప్,{ $slot1 }{ $name }{ $slot2 } పెయిర్ అయింది.
+journal.window.home.device.paired = { $name }లోని{ $slot1 }solstone యాప్{ $slot2 }పెయిర్ అయింది.
 
-journal.window.home.device.paired.awaiting = solstone యాప్,{ $slot1 }{ $name }{ $slot2 } పెయిర్ అయింది. మీరు దానితో పంచుకున్నది సుమారు 5 నిమిషాలకు ఒకసారి మీ జర్నల్‌కు చేరుతుంది.
+journal.window.home.device.paired.awaiting = { $name }లోని{ $slot1 }solstone యాప్{ $slot2 }పెయిర్ అయింది. మీరు దానితో పంచుకున్నది సుమారు 5 నిమిషాలకు ఒకసారి మీ జర్నల్‌కు చేరుతుంది.
 
 journal.window.home.disclosure.label.review.originals = అసలు ప్రతులను సమీక్షించండి
 
-journal.window.home.disclosure.label.what.this.summary.covers = ఈ సారాంశం దేనికి వర్తిస్తుంది
+journal.window.home.disclosure.label.what.this.summary.covers = ఈ సారాంశంలో ఏముంది
 
 journal.window.home.download.speech.progress = మాట మోడల్ డౌన్‌లోడ్ అవుతోంది · { $downloaded_gb } GB / { $total_gb } GB
 
 journal.window.home.download.thinking.progress = లోకల్ మోడల్ డౌన్‌లోడ్ అవుతోంది · { $downloaded_gb } GB / { $total_gb } GB
 
-journal.window.home.first.segment.arrived = మీ మొదటి సెగ్మెంట్,{ $slot1 }{ $time } నుండి, చేరింది.
+journal.window.home.first.segment.arrived = { $time } నాటి{ $slot1 }మీ మొదటి సెగ్మెంట్ చేరింది.
 
-journal.window.home.first.segment.pending = మీ మొదటి సెగ్మెంట్,{ $slot1 }{ $time } నుండి, చేరింది. ఆలోచన ఇంకా దాన్ని అందుకోలేదు.
+journal.window.home.first.segment.pending = { $time } నాటి{ $slot1 }మీ మొదటి సెగ్మెంట్ చేరింది. ఆలోచన ఇంకా దాన్ని చదవలేదు.
 
-journal.window.home.first.segment.read = మీ మొదటి సెగ్మెంట్,{ $slot1 }{ $time } నుండి, చేరింది, ఆలోచన దాన్ని చదివింది.
+journal.window.home.first.segment.read = { $time } నాటి{ $slot1 }మీ మొదటి సెగ్మెంట్ చేరింది, ఆలోచన దాన్ని చదివింది.
 
 journal.window.home.health.age.just.now = ఇప్పుడే
 
@@ -1606,7 +1606,7 @@ journal.window.home.health.attention.count = { $quantity ->
 
 journal.window.home.health.awaiting.first.headline = మీ పరికరాల్లో ఒకదానిపైన ఉన్న solstone యాప్ ఇంకా మీ జర్నల్‌కు ఏమీ చేర్చలేదు.
 
-journal.window.home.health.backlog.day.needs.help = ఒక జర్నల్ రోజుకు సహాయం కావాలి.
+journal.window.home.health.backlog.day.needs.help = జర్నల్‌లో ఒక రోజుకి మీ సహాయం కావాలి.
 
 journal.window.home.health.device.age = { $device } ({ $age })
 
@@ -1618,48 +1618,48 @@ journal.window.home.health.devices.view = పరికరాలు చూడం�
 
 journal.window.home.health.empty.registry.headline = ఇంకా ఏ పరికరంలోనూ solstone యాప్ నడవడం లేదు. మీ జర్నల్ మొదలుపెట్టడానికి ఒకదాన్ని సెటప్ చేయండి.
 
-journal.window.home.health.no.eligible.headline = ఇప్పుడు మీ పరికరాల్లో ఏదీ మీ జర్నల్‌కు చేర్చేందుకు solstone యాప్ సెటప్ కాలేదు.
+journal.window.home.health.no.eligible.headline = ప్రస్తుతం మీ పరికరాల్లో ఏదానిలోనూ జర్నల్‌కు చేర్చేలా solstone యాప్ సెటప్ కాలేదు.
 
-journal.window.home.health.not.yet.active.headline = solstone యాప్ మీ జర్నల్‌కు చేర్చుతోంది.
+journal.window.home.health.not.yet.active.headline = solstone యాప్ మీ జర్నల్‌కు కంటెంట్ చేర్చుతోంది.
 
 journal.window.home.health.quiet.devices = { $quantity ->
-    [one] { $count } పరికరం ఇటీవల మీ జర్నల్‌కు చేర్చలేదు: { $devices }.
-    *[other] { $count } పరికరాలు ఇటీవల మీ జర్నల్‌కు చేర్చలేదు: { $devices }.
+    [one] { $count } పరికరం ఇటీవల మీ జర్నల్‌కు ఏమీ చేర్చలేదు: { $devices }.
+    *[other] { $count } పరికరాలు ఇటీవల మీ జర్నల్‌కు ఏమీ చేర్చలేదు: { $devices }.
 }
 
 journal.window.home.health.quiet.elapsed.day = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } రోజుగా చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } రోజులుగా చేర్చలేదు.
+    [one] { $device } మీ జర్నల్‌కు { $count } రోజుగా ఏమీ చేర్చలేదు.
+    *[other] { $device } మీ జర్నల్‌కు { $count } రోజులుగా ఏమీ చేర్చలేదు.
 }
 
 journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } గంటగా చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } గంటలుగా చేర్చలేదు.
+    [one] { $device } మీ జర్నల్‌కు { $count } గంటగా ఏమీ చేర్చలేదు.
+    *[other] { $device } మీ జర్నల్‌కు { $count } గంటలుగా ఏమీ చేర్చలేదు.
 }
 
 journal.window.home.health.quiet.elapsed.just.now = { $device } మీ జర్నల్‌కు చివరిసారి చేర్చింది ఇప్పుడే.
 
 journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } నిమిషంగా చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } నిమిషాలుగా చేర్చలేదు.
+    [one] { $device } మీ జర్నల్‌కు { $count } నిమిషంగా ఏమీ చేర్చలేదు.
+    *[other] { $device } మీ జర్నల్‌కు { $count } నిమిషాలుగా ఏమీ చేర్చలేదు.
 }
 
 journal.window.home.health.quiet.elapsed.month = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } నెలగా చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } నెలలుగా చేర్చలేదు.
+    [one] { $device } మీ జర్నల్‌కు { $count } నెలగా ఏమీ చేర్చలేదు.
+    *[other] { $device } మీ జర్నల్‌కు { $count } నెలలుగా ఏమీ చేర్చలేదు.
 }
 
 journal.window.home.health.quiet.elapsed.second = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } సెకనుగా చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } సెకన్లుగా చేర్చలేదు.
+    [one] { $device } మీ జర్నల్‌కు { $count } సెకనుగా ఏమీ చేర్చలేదు.
+    *[other] { $device } మీ జర్నల్‌కు { $count } సెకన్లుగా ఏమీ చేర్చలేదు.
 }
 
 journal.window.home.health.quiet.elapsed.week = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } వారంగా చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } వారాలుగా చేర్చలేదు.
+    [one] { $device } మీ జర్నల్‌కు { $count } వారంగా ఏమీ చేర్చలేదు.
+    *[other] { $device } మీ జర్నల్‌కు { $count } వారాలుగా ఏమీ చేర్చలేదు.
 }
 
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 } ఇటీవల మీ జర్నల్‌కు చేర్చలేదు.
+journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 } ఇటీవల మీ జర్నల్‌కు ఏమీ చేర్చలేదు.
 
 journal.window.home.health.ready = అంతా పని చేస్తోంది
 
@@ -1674,21 +1674,21 @@ journal.window.home.health.upload.devices = { $quantity ->
     *[other] మీ జర్నల్ { $count } పరికరాల నుండి అప్‌లోడ్‌లను అంగీకరించలేకపోయింది: { $devices }.
 }
 
-journal.window.home.held.activity.safety.check = కార్యకలాప ప్రాసెసింగ్ భద్రతా సరిచూపు కోసం నిలిచి ఉంది.
+journal.window.home.held.activity.safety.check = కార్యకలాప ప్రాసెసింగ్ భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
-journal.window.home.held.all.safety.check = వరుసలో ఉన్న పని అంతా భద్రతా సరిచూపు కోసం నిలిచి ఉంది.
+journal.window.home.held.all.safety.check = వరుసలో ఉన్న పని అంతా భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
-journal.window.home.held.daily.safety.check = రోజువారీ ప్రాసెసింగ్ భద్రతా సరిచూపు కోసం నిలిచి ఉంది.
+journal.window.home.held.daily.safety.check = రోజువారీ ప్రాసెసింగ్ భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
-journal.window.home.held.flush.safety.check = కార్యకలాపాలను పూర్తి చేయడం భద్రతా సరిచూపు కోసం నిలిచి ఉంది.
+journal.window.home.held.flush.safety.check = కార్యకలాపాలను పూర్తి చేయడం భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
-journal.window.home.held.queued.safety.check = వరుసలో ఉన్న ప్రాసెసింగ్ భద్రతా సరిచూపు కోసం నిలిచి ఉంది.
+journal.window.home.held.queued.safety.check = వరుసలో ఉన్న ప్రాసెసింగ్ భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
-journal.window.home.held.search.safety.check = సెర్చ్ అప్‌డేట్‌లు భద్రతా సరిచూపు కోసం నిలిచి ఉన్నాయి.
+journal.window.home.held.search.safety.check = సెర్చ్ అప్‌డేట్‌లు భద్రతా తనిఖీ కోసం నిలిచి ఉన్నాయి.
 
-journal.window.home.held.segment.safety.check = సెగ్మెంట్ ప్రాసెసింగ్ భద్రతా సరిచూపు కోసం నిలిచి ఉంది.
+journal.window.home.held.segment.safety.check = సెగ్మెంట్ ప్రాసెసింగ్ భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
-journal.window.home.held.weekly.safety.check = వారపు ప్రతిఫలనం భద్రతా సరిచూపు కోసం నిలిచి ఉంది.
+journal.window.home.held.weekly.safety.check = వారపు ప్రతిఫలనం భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
 journal.window.home.link.label.all.connections = అన్ని కనెక్షన్‌లు →
 
@@ -1696,9 +1696,9 @@ journal.window.home.link.label.cancel.on.the.thinking.page = ఆలోచన ప
 
 journal.window.home.link.label.check.system.health = సిస్టమ్ స్థితి సరిచూడండి →
 
-journal.window.home.link.label.health = ఆరోగ్యం →
+journal.window.home.link.label.health = స్థితి →
 
-journal.window.home.link.label.name.voices.in.speakers = మాట్లాడిన వారిలో గొంతులకు పేరు పెట్టండి →
+journal.window.home.link.label.name.voices.in.speakers = మాట్లాడిన వారి పేజీలో గొంతులకు పేర్లు పెట్టండి →
 
 journal.window.home.link.label.other.agents.and.pairing.codes = ఇతర ఏజెంట్‌లు, పెయిరింగ్ కోడ్‌లు →
 
@@ -1717,24 +1717,24 @@ journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
     } ఆధారంగా.
 }
 
-journal.window.home.narrative.coverage.clock = ఇది ప్రాసెసింగ్ సమయం, కార్యకలాపం జరిగినప్పుడు కాదు.
+journal.window.home.narrative.coverage.clock = ఇది ప్రాసెసింగ్ జరిగిన సమయం. కార్యకలాపం జరిగిన సమయం కాదు.
 
-journal.window.home.narrative.coverage.overlap = ఎంట్రీలు అతివ్యాప్తి కావచ్చు; ఇది రోజంతా సారాంశం కాదు.
+journal.window.home.narrative.coverage.overlap = ఎంట్రీలు ఒకే సమయాన్ని చూపవచ్చు. ఇది రోజంతటి సారాంశం కాదు.
 
-journal.window.home.narrative.coverage.started = ప్రాసెసింగ్ విండో { $start_time } నుండి మొదలవుతుంది.
+journal.window.home.narrative.coverage.started = ప్రాసెసింగ్ సమయ పరిధి { $start_time }కు మొదలవుతుంది.
 
 journal.window.home.narrative.updated.timestamp = { $updated_at } సమయానికి అప్‌డేట్ అయింది
 
-journal.window.home.needs.device.one = { $name }{ $slot1 } మీ జర్నల్‌తో కనెక్ట్ కావడం లేదు.
+journal.window.home.needs.device.one = { $name }{ $slot1 } మీ జర్నల్‌కు డేటా పంపలేకపోతోంది.
 
 journal.window.home.needs.devices.named = { $quantity ->
-    [one] { $count } పరికరం మీ జర్నల్‌తో కనెక్ట్ కావడం లేదు: { $names }.
-    *[other] { $count } పరికరాలు మీ జర్నల్‌తో కనెక్ట్ కావడం లేదు: { $names }.
+    [one] { $count } పరికరం మీ జర్నల్‌కు డేటా పంపలేకపోతోంది: { $names }.
+    *[other] { $count } పరికరాలు మీ జర్నల్‌కు డేటా పంపలేకపోతున్నాయి: { $names }.
 }
 
 journal.window.home.needs.devices.unnamed = { $quantity ->
-    [one] { $count } పరికరం మీ జర్నల్‌తో కనెక్ట్ కావడం లేదు.
-    *[other] { $count } పరికరాలు మీ జర్నల్‌తో కనెక్ట్ కావడం లేదు.
+    [one] { $count } పరికరం మీ జర్నల్‌కు డేటా పంపలేకపోతోంది.
+    *[other] { $count } పరికరాలు మీ జర్నల్‌కు డేటా పంపలేకపోతున్నాయి.
 }
 
 journal.window.home.needs.devices.unnamed.count = { $quantity ->
@@ -1744,21 +1744,21 @@ journal.window.home.needs.devices.unnamed.count = { $quantity ->
 
 journal.window.home.needs.sources.failing = మీ పరికరాల్లో ఒకదానిపైన ఉన్న solstone యాప్{ $slot1 }{ $sources }{ $slot2 } మీ జర్నల్‌కు చేర్చడంలో ఇబ్బంది పడుతోంది.
 
-journal.window.home.needs.voice.candidate.ready = మీ జర్నల్ మీ గొంతును కనుక్కుని ఉండవచ్చు. కొన్ని నమూనాలు ప్లే చేసి, అది మీ గొంతేనా చెప్పండి.
+journal.window.home.needs.voice.candidate.ready = మీ జర్నల్ మీ గొంతును గుర్తించి ఉండవచ్చు. కొన్ని నమూనాలు విని, అది మీ గొంతేనా చెప్పండి.
 
-journal.window.home.needs.voice.damaged = సేవ్ చేసిన మీ గొంతును చదవలేకపోయింది. మాట్లాడిన వారి పేజీలో దాన్ని తీసివేసి, మళ్ళీ నేర్పండి.
+journal.window.home.needs.voice.damaged = సేవ్ చేసిన మీ గొంతు చదవడానికి వీలు లేదు. మాట్లాడిన వారి పేజీలో దాన్ని తీసివేసి, మళ్ళీ నేర్పండి.
 
-journal.window.home.needs.voice.declined.template = మీ గొంతు ఇంకా సెటప్ కాలేదు. { $date }{ $slot1 } తర్వాత మీ జర్నల్ మళ్ళీ వెతుకుతుంది, లేదా మీరు ఇప్పుడు నేర్పవచ్చు.
+journal.window.home.needs.voice.declined.template = మీ గొంతు ఇంకా సెటప్ కాలేదు. { $date }{ $slot1 }తర్వాత మీ జర్నల్ మళ్ళీ వెతుకుతుంది. లేదా ఇప్పుడే నేర్పవచ్చు.
 
-journal.window.home.needs.voice.needs.more.audio = మీ గొంతు ఇంకా సెటప్ కాలేదు. మీ జర్నల్ ప్రతి రోజు దాని కోసం వెతుకుతుంది, లేదా మీరు ఇప్పుడు నేర్పవచ్చు.
+journal.window.home.needs.voice.needs.more.audio = మీ గొంతు ఇంకా సెటప్ కాలేదు. మీ జర్నల్ దాని కోసం రోజూ వెతుకుతుంది. లేదా ఇప్పుడే నేర్పవచ్చు.
 
 journal.window.home.needs.voice.next.look.date = { $weekday }{ $slot1 }{ $month }{ $slot2 }{ $day }
 
-journal.window.home.needs.voice.too.short.or.mixed = మీ గొంతు ఇంకా సెటప్ కాలేదు. ఇప్పటి వరకు మీ మాటలు ఎక్కువగా చిన్నవి, లేదా ఇతర గొంతులతో కలిసి ఉన్నాయి, కాబట్టి నేర్పడం ఎక్కువ ఉపయోగపడుతుంది.
+journal.window.home.needs.voice.too.short.or.mixed = మీ గొంతు ఇంకా సెటప్ కాలేదు. మీ మాటల్లో చాలా వరకు చిన్నవి లేదా ఇతర గొంతులతో కలిసిపోయాయి. అందుకే మీ గొంతును నేర్పడం ఉపయోగపడుతుంది.
 
-journal.window.home.needs.voice.unusable = ఉన్నదాని నుండి మీ గొంతును సెటప్ చేయలేం. మాట్లాడిన వారి పేజీలో నేర్పండి.
+journal.window.home.needs.voice.unusable = ఉన్న నమూనాలతో మీ గొంతును సెటప్ చేయలేం. మాట్లాడిన వారి పేజీలో నేర్పండి.
 
-journal.window.home.night.briefing.not.written = నిన్న రాయబడలేదు.
+journal.window.home.night.briefing.not.written = నిన్నటి సారాంశం రాయలేదు.
 
 journal.window.home.night.gap.additional = { $quantity ->
     [one] …మరియు { $count } ఇంకా పూర్తి కాలేదు.
@@ -1795,7 +1795,7 @@ journal.window.home.night.gap.runs.lost.documents = { $quantity ->
     *[other] { $count } డాక్యుమెంట్ రన్‌లు స్టార్ట్ కాలేదు.
 }
 
-journal.window.home.night.notes.not.written = నిన్న నోట్‌లు అన్నీ రాయబడలేదు.
+journal.window.home.night.notes.not.written = నిన్నటి నోట్‌లన్నీ రాయలేదు.
 
 journal.window.home.night.processing.did.not.finish = రాత్రి ప్రాసెసింగ్‌లో కొంత పూర్తి కాలేదు.
 
@@ -1812,7 +1812,7 @@ journal.window.home.originals.bulk.selection.count = { $quantity ->
     *[other] { $selected_count } ఎంచుకోబడ్డాయి
 }
 
-journal.window.home.originals.bulk.selection.over.cap = { $selected_count } ఎంచుకోబడ్డాయి. ఒక చర్య { $selection_limit } వరకు వర్తిస్తుంది.
+journal.window.home.originals.bulk.selection.over.cap = { $selected_count } ఎంచుకున్నారు. ఒక్కసారి { $selection_limit } వరకు చేయవచ్చు.
 
 journal.window.home.originals.card.page.total = { $quantity ->
     [one] ఈ పేజీలో: 1 అసలు ప్రతి · { $size }
@@ -1821,17 +1821,17 @@ journal.window.home.originals.card.page.total = { $quantity ->
 
 journal.window.home.originals.confirm.bulk.delete.first = ఇది { $original_count } అసలు ప్రతులను తొలగిస్తుంది.
 
-journal.window.home.originals.confirm.bulk.delete.third = వాటితో పాటు మరేమీ ఉండదు.
+journal.window.home.originals.confirm.bulk.delete.third = ఇంకేదీ తొలగించబడదు.
 
-journal.window.home.originals.confirm.bulk.trash.third = అవి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత ట్రాష్ వాటిని తుడిచివేసి, వాటి చోటు తిరిగి వస్తుంది.
+journal.window.home.originals.confirm.bulk.trash.third = అవి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత ట్రాష్ వాటిని తుడిచివేసి, నిల్వలో చోటు ఖాళీ అవుతుంది.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.first = ఇది { $original_count } అసలు ప్రతులను ట్రాష్‌కు తరలిస్తుంది.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = అప్పటి వరకు మీరు వాటిని రీస్టోర్ చేయవచ్చు.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.third = { $days_quantity ->
-    [one] ట్రాష్ 1 రోజు తర్వాత వాటిని తుడిచివేస్తుంది, అప్పుడు వాటి చోటు తిరిగి వస్తుంది.
-    *[other] ట్రాష్ { $retention_days } రోజుల తర్వాత వాటిని తుడిచివేస్తుంది, అప్పుడు వాటి చోటు తిరిగి వస్తుంది.
+    [one] ట్రాష్ 1 రోజు తర్వాత వాటిని తుడిచివేస్తుంది, అప్పుడు నిల్వలో చోటు ఖాళీ అవుతుంది.
+    *[other] ట్రాష్ { $retention_days } రోజుల తర్వాత వాటిని తుడిచివేస్తుంది, అప్పుడు నిల్వలో చోటు ఖాళీ అవుతుంది.
 }
 
 journal.window.home.originals.confirm.delete.action = { $quantity ->
@@ -1859,8 +1859,8 @@ journal.window.home.originals.confirm.delete.named.stream.fourth = దీన్�
 journal.window.home.originals.confirm.delete.named.stream.second = మీ బ్యాకప్‌లో ఒక కాపీ ఉంది, దాన్ని ఇక్కడి నుండి సరిచూడలేం.
 
 journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
-    [one] దీనితో పాటు మరేమీ ఉండదు.
-   *[other] వాటితో పాటు మరేమీ ఉండదు.
+    [one] ఇంకేదీ తొలగించబడదు.
+   *[other] ఇంకేదీ తొలగించబడదు.
 }
 
 journal.window.home.originals.confirm.mixed.delete.first = { $quantity ->
@@ -1873,27 +1873,27 @@ journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
     *[other] వాటిని తొలగించడం అన్‌డూ చేయలేం.
 }
 
-journal.window.home.originals.confirm.mixed.summary = ఇది ఈ అసలు ప్రతుల్లో { $deleted_count } తొలగించి, { $trashed_count } ట్రాష్‌కు తరలిస్తుంది. వాటితో పాటు మరేమీ ఉండదు.
+journal.window.home.originals.confirm.mixed.summary = ఇది ఈ అసలు ప్రతుల్లో { $deleted_count } తొలగించి, { $trashed_count } ట్రాష్‌కు తరలిస్తుంది. ఈ చర్య ఆ అసలు ప్రతులకే పరిమితం.
 
 journal.window.home.originals.confirm.mixed.trash.first = { $quantity ->
-    [one] ట్రాష్‌కు తరలించేది అక్కడ వేచి ఉంటుంది, తర్వాత ట్రాష్ దాన్ని తుడిచివేసి, దాని చోటు తిరిగి వస్తుంది.
-    *[other] ట్రాష్‌కు తరలించేవి అక్కడ వేచి ఉంటాయి, తర్వాత ట్రాష్ వాటిని తుడిచివేసి, వాటి చోటు తిరిగి వస్తుంది.
+    [one] ట్రాష్‌కు తరలించేది అక్కడ వేచి ఉంటుంది, తర్వాత ట్రాష్ దాన్ని తుడిచివేసి, నిల్వలో చోటు ఖాళీ అవుతుంది.
+    *[other] ట్రాష్‌కు తరలించేవి అక్కడ వేచి ఉంటాయి, తర్వాత ట్రాష్ వాటిని తుడిచివేసి, నిల్వలో చోటు ఖాళీ అవుతుంది.
 }
 
 journal.window.home.originals.confirm.mixed.trash.until.erase.first = { $quantity ->
     [one] ట్రాష్‌కు తరలించేది { $days_quantity ->
     [one] 1 రోజు
     *[other] { $retention_days } రోజులు
-    } తర్వాత తుడిచివేయబడుతుంది, అప్పుడు దాని చోటు తిరిగి వస్తుంది.
+    } తర్వాత తుడిచివేయబడుతుంది, అప్పుడు నిల్వలో చోటు ఖాళీ అవుతుంది.
     *[other] ట్రాష్‌కు తరలించేవి { $days_quantity ->
     [one] 1 రోజు
     *[other] { $retention_days } రోజులు
-    } తర్వాత తుడిచివేయబడతాయి, అప్పుడు వాటి చోటు తిరిగి వస్తుంది.
+    } తర్వాత తుడిచివేయబడతాయి, అప్పుడు నిల్వలో చోటు ఖాళీ అవుతుంది.
 }
 
 journal.window.home.originals.confirm.trash.named.stream.third = { $quantity ->
-    [one] ఇది ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత ట్రాష్ దాన్ని తుడిచివేసి, దాని చోటు తిరిగి వస్తుంది.
-    *[other] అవి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత ట్రాష్ వాటిని తుడిచివేసి, వాటి చోటు తిరిగి వస్తుంది.
+    [one] ఇది ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత ట్రాష్ దాన్ని తుడిచివేసి, నిల్వలో చోటు ఖాళీ అవుతుంది.
+    *[other] అవి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత ట్రాష్ వాటిని తుడిచివేసి, నిల్వలో చోటు ఖాళీ అవుతుంది.
 }
 
 journal.window.home.originals.confirm.trash.until.erase.default.stream.first = { $quantity ->
@@ -1915,11 +1915,11 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $
     [one] ట్రాష్ దీన్ని { $days_quantity ->
     [one] 1 రోజు
     *[other] { $retention_days } రోజులు
-    } తర్వాత తుడిచివేస్తుంది, అప్పుడు దాని చోటు తిరిగి వస్తుంది.
+    } తర్వాత తుడిచివేస్తుంది, అప్పుడు నిల్వలో చోటు ఖాళీ అవుతుంది.
     *[other] ట్రాష్ వాటిని { $days_quantity ->
     [one] 1 రోజు
     *[other] { $retention_days } రోజులు
-    } తర్వాత తుడిచివేస్తుంది, అప్పుడు వాటి చోటు తిరిగి వస్తుంది.
+    } తర్వాత తుడిచివేస్తుంది, అప్పుడు నిల్వలో చోటు ఖాళీ అవుతుంది.
 }
 
 journal.window.home.originals.copy.bulk.clear = ఎంపికను క్లియర్ చేయండి
@@ -1928,27 +1928,27 @@ journal.window.home.originals.copy.bulk.delete = ఎంచుకున్నవ�
 
 journal.window.home.originals.copy.bulk.keep = ఎంచుకున్నవి ఉంచుకోండి
 
-journal.window.home.originals.copy.bulk.select.all = ఈ పేజీని ఎంచుకోండి
+journal.window.home.originals.copy.bulk.select.all = ఈ పేజీలో ఉన్నవన్నీ ఎంచుకోండి
 
 journal.window.home.originals.copy.card.empty = మీ కోసం ఏమీ వేచి లేదు.
 
-journal.window.home.originals.copy.card.heading = మీ కోసం వేచి ఉన్న అసలు ప్రతులు
+journal.window.home.originals.copy.card.heading = సమీక్షించాల్సిన అసలు ప్రతులు
 
 journal.window.home.originals.copy.card.loading = అసలు ప్రతులు లోడ్ అవుతున్నాయి…
 
-journal.window.home.originals.copy.card.subhead = తొలగింపుకు గుర్తు పెట్టిన అసలు ఆడియో, వీడియో, మరియు తొలగింపు పూర్తి చేయకుండా వదిలినవి. ఇక్కడ గుర్తు పెట్టినది ఏదీ మీరు చెప్పే వరకు తొలగించబడదు.
+journal.window.home.originals.copy.card.subhead = తొలగించడానికి గుర్తు పెట్టిన అసలు ఆడియో, వీడియో, అలాగే మధ్యలో ఆగిన తొలగింపుల్లో మిగిలినవి ఇక్కడ ఉంటాయి. మీరు చెప్పే వరకు గుర్తు పెట్టినవేవీ తొలగించబడవు.
 
 journal.window.home.originals.copy.card.support = సహాయం కోసం సపోర్ట్‌ను సంప్రదించండి
 
 journal.window.home.originals.copy.card.too.large = ఈ అంశం తొలగింపు వివరాలు ఇక్కడ సమీక్షించడానికి చాలా పెద్దవి.
 
-journal.window.home.originals.copy.card.unavailable = జాబితాను లోడ్ చేయలేకపోయింది.
+journal.window.home.originals.copy.card.unavailable = జాబితా లోడ్ కాలేదు.
 
 journal.window.home.originals.copy.confirm.cancel = రద్దు చేయండి
 
 journal.window.home.originals.copy.confirm.go.trash = ట్రాష్‌కు తరలించండి
 
-journal.window.home.originals.copy.confirm.recover.body = ఇది సగంలో ఆగిన ప్రతి తొలగింపును పూర్తి చేస్తుంది. ఇంకా తొలగించని అసలు ప్రతి తన సెగ్మెంట్‌లోకి తిరిగి వెళ్తుంది. మిగిలినవి తొలగించబడినవే, మరియు మీ నిలుపుదల సెట్టింగ్‌లు గుర్తు పెట్టినవి ట్రాష్‌లో ఉన్నాయి.
+journal.window.home.originals.copy.confirm.recover.body = మధ్యలో ఆగిన తొలగింపులు పూర్తవుతాయి. ఇంకా తొలగించని అసలు ప్రతులు వాటి సెగ్మెంట్‌లోకి తిరిగి వెళ్తాయి. తొలగించినవి తిరిగి రావు. నిలుపుదల సెట్టింగ్‌లు గుర్తు పెట్టినవి ట్రాష్‌లో ఉన్నాయి.
 
 journal.window.home.originals.copy.confirm.recover.go = వాటిని పూర్తి చేయండి
 
@@ -1958,13 +1958,13 @@ journal.window.home.originals.copy.done.clause.halted = అక్కడ ఆగ�
 
 journal.window.home.originals.copy.done.clause.nothing.deleted = ఏమీ తొలగించబడలేదు.
 
-journal.window.home.originals.copy.done.declined.failed = దాన్ని జాబితా నుండి తీసివేయలేకపోయింది, కాబట్టి అది ఉంటుంది. ఏమీ తొలగించబడలేదు.
+journal.window.home.originals.copy.done.declined.failed = దాన్ని జాబితా నుంచి తీసివేయలేకపోయాం. అది జాబితాలోనే ఉంది. ఏమీ తొలగించబడలేదు.
 
 journal.window.home.originals.copy.done.declined.unknown = ఏమీ తొలగించబడలేదు. అది ఇంకా జాబితాలో ఉందో స్పష్టంగా లేదు.
 
-journal.window.home.originals.copy.done.kept.offload = ఇప్పటికి ఉంచబడింది. మీ తర్వాతి బ్యాకప్ తర్వాత తిరిగి వస్తుంది.
+journal.window.home.originals.copy.done.kept.offload = ప్రస్తుతానికి ఉంచాం. మీ తదుపరి బ్యాకప్ తర్వాత జాబితాలో మళ్ళీ కనిపిస్తుంది.
 
-journal.window.home.originals.copy.done.kept.policy = ఇప్పటికి ఉంచబడింది. జాబితాలోని ఈ భాగం మళ్ళీ బిల్డ్ అయిన తర్వాత తిరిగి వస్తుంది.
+journal.window.home.originals.copy.done.kept.policy = ప్రస్తుతానికి ఉంచాం. జాబితాలోని ఈ భాగం మళ్ళీ తయారైనప్పుడు అది కనిపిస్తుంది.
 
 journal.window.home.originals.copy.done.open.trash = ట్రాష్ తెరవండి
 
@@ -1982,7 +1982,7 @@ journal.window.home.originals.copy.done.unknown = ఏమైందో నిర�
 
 journal.window.home.originals.copy.failed.badge = పూర్తి కాలేదు
 
-journal.window.home.originals.copy.failed.body = మీరు మొదలుపెట్టిన తొలగింపు సగంలో ఆగింది. దాన్ని పూర్తి చేస్తే ఇంకా తొలగించని అసలు ప్రతి తిరిగి వస్తుంది, మిగిలినవి తొలగించబడినవే.
+journal.window.home.originals.copy.failed.body = మీరు మొదలుపెట్టిన తొలగింపు మధ్యలో ఆగింది. దాన్ని పూర్తి చేస్తే ఇంకా తొలగించని అసలు ప్రతులు తిరిగి వస్తాయి. తొలగించినవి తిరిగి రావు.
 
 journal.window.home.originals.copy.failed.finish = తొలగింపును పూర్తి చేయండి
 
@@ -2000,7 +2000,7 @@ journal.window.home.originals.copy.operation.stop = తొలగించడం 
 
 journal.window.home.originals.copy.operation.stop.pending = ఆపమని అభ్యర్థిస్తోంది.
 
-journal.window.home.originals.copy.operation.stopping = ఆపమని అభ్యర్థన వచ్చింది. పని పూర్తి కావడానికి వేచి ఉంది.
+journal.window.home.originals.copy.operation.stopping = ఆపమని అభ్యర్థన పంపాం. పని పూర్తయ్యే వరకు వేచి ఉన్నాం.
 
 journal.window.home.originals.copy.operation.submitting = మీ తొలగింపు అభ్యర్థన పంపుతోంది.
 
@@ -2008,7 +2008,7 @@ journal.window.home.originals.copy.operation.unavailable = ఇప్పటి �
 
 journal.window.home.originals.copy.operation.unknown = ఏమి తొలగించబడిందో, ఏమి తొలగించబడలేదో స్పష్టంగా లేదు.
 
-journal.window.home.originals.copy.page.selection = ఎంపిక ఈ పేజీకి వర్తిస్తుంది, మీరు పేజీ మార్చినప్పుడు అది పోతుంది.
+journal.window.home.originals.copy.page.selection = ఎంపిక ఈ పేజీకే వర్తిస్తుంది. పేజీ మార్చితే ఎంపిక రద్దవుతుంది.
 
 journal.window.home.originals.copy.row.delete = అసలు ప్రతులను తొలగించండి
 
@@ -2022,7 +2022,7 @@ journal.window.home.originals.heading.count = { $quantity ->
 journal.window.home.originals.page.item.range = { $total_items } లో { $first_item }–{ $last_item } అంశాలు
 
 journal.window.home.originals.receipt.deleted = { $quantity ->
-    [one] 1 అసలు తొలగించబడింది.
+    [one] 1 అసలు ప్రతి తొలగించబడింది.
     *[other] { $original_count } అసలు ప్రతులు తొలగించబడ్డాయి.
 }
 
@@ -2032,7 +2032,7 @@ journal.window.home.originals.receipt.kept = { $quantity ->
 }
 
 journal.window.home.originals.receipt.moved.to.trash = { $quantity ->
-    [one] 1 అసలు ట్రాష్‌కు తరలించబడింది.
+    [one] 1 అసలు ప్రతి ట్రాష్‌కు తరలించబడింది.
     *[other] { $original_count } అసలు ప్రతులు ట్రాష్‌కు తరలించబడ్డాయి.
 }
 
@@ -2042,8 +2042,8 @@ journal.window.home.originals.receipt.none.deleted = { $quantity ->
 }
 
 journal.window.home.originals.receipt.not.kept = { $quantity ->
-    [one] మరో 1 జాబితా నుండి తీసివేయలేకపోయింది, అందుకే అది ఉంటుంది.
-    *[other] మరో { $remaining_count } జాబితా నుండి తీసివేయలేకపోయింది, అందుకే అవి ఉంటాయి.
+    [one] మరో 1 జాబితా నుండి తీసివేయలేకపోయింది, అందుకే అది జాబితాలోనే ఉంది.
+    *[other] మరో { $remaining_count } జాబితా నుండి తీసివేయలేకపోయింది, అందుకే అవి జాబితాలోనే ఉన్నాయి.
 }
 
 journal.window.home.originals.receipt.not.removed = { $quantity ->
