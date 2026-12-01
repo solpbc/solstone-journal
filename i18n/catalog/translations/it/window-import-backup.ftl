@@ -160,11 +160,12 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
    *[other] { $days } giorni del tuo diario ({ $backup_size }) esistono solo in quel backup.
 }
 
-journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-    [one] { $days } giorno del tuo diario ({ $backup_size }) esiste solo in questo backup. eliminare il backup lo elimina ovunque, per sempre.
-    [many] { $days } di giorni del tuo diario ({ $backup_size }) esistono solo in questo backup. eliminare il backup li elimina ovunque, per sempre.
-   *[other] { $days } giorni del tuo diario ({ $backup_size }) esistono solo in questo backup. eliminare il backup li elimina ovunque, per sempre.
-}
+journal.window.backup.consent.teardown.backup.only.days =
+    { $days_quantity ->
+        [one] questo cancella per sempre il tuo backup, compresi gli originali meno recenti di { $days } giorno ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
+        [many] questo cancella per sempre il tuo backup, compresi gli originali meno recenti di { $days } di giorni ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
+       *[other] questo cancella per sempre il tuo backup, compresi gli originali meno recenti di { $days } giorni ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
+    }
 
 journal.window.backup.copy.action.labels.backup.now = fai il backup ora
 
@@ -176,7 +177,7 @@ journal.window.backup.copy.action.labels.check.cleanup = controlla di nuovo
 
 journal.window.backup.copy.action.labels.cleanup.blocked = non è stato possibile confermare che un'attività del diario si sia fermata. deve fermarsi prima che le azioni di backup continuino.
 
-journal.window.backup.copy.action.labels.cleanup.checking = controllo della disponibilità del backup
+journal.window.backup.copy.action.labels.cleanup.checking = controllo della disponibilità del backup…
 
 journal.window.backup.copy.action.labels.cleanup.contended = prova a controllare di nuovo tra un momento.
 
@@ -198,15 +199,15 @@ journal.window.backup.copy.action.labels.restore = ripristina
 
 journal.window.backup.copy.action.labels.resume = riprendi il backup
 
-journal.window.backup.copy.action.labels.rotate.key = rigenera la chiave di ripristino
+journal.window.backup.copy.action.labels.rotate.key = sostituisci la chiave di ripristino
 
 journal.window.backup.copy.action.labels.save.destination = salva la destinazione
 
-journal.window.backup.copy.action.labels.save.retention = salva la conservazione
+journal.window.backup.copy.action.labels.save.retention = salva le impostazioni di conservazione
 
 journal.window.backup.copy.action.labels.start = inizia
 
-journal.window.backup.copy.action.labels.teardown = disattiva ed elimina il backup
+journal.window.backup.copy.action.labels.teardown = disattiva e cancella il backup
 
 journal.window.backup.copy.action.labels.try.again = riprova
 
@@ -226,7 +227,7 @@ journal.window.backup.copy.destination.edit.confirm.action = usa la nuova destin
 
 journal.window.backup.copy.destination.edit.confirm.days.unavailable = non è possibile controllare ora quanti giorni del tuo diario esistono solo in quel backup.
 
-journal.window.backup.copy.destination.edit.confirm.lead = il tuo backup attuale resta dov'è, intatto. quando cambi, il tuo diario non farà più il backup lì né potrà più essere ripristinato da lì.
+journal.window.backup.copy.destination.edit.confirm.lead = il backup attuale resta intatto dov’è. dopo il cambio, il tuo diario non userà più quella destinazione per i backup o il ripristino.
 
 journal.window.backup.copy.destination.edit.confirm.title = fare il backup in un posto nuovo?
 
@@ -272,7 +273,7 @@ journal.window.backup.copy.destination.field.labels.secret.access.key = chiave d
 
 journal.window.backup.copy.destination.modes.byo.desc = il tuo bucket, le tue credenziali. il predefinito.
 
-journal.window.backup.copy.destination.modes.byo.note = { $slot1 } non è mai nel percorso.
+journal.window.backup.copy.destination.modes.byo.note = { $slot1 } non interviene mai nel processo.
 
 journal.window.backup.copy.destination.modes.byo.title = tuo
 
@@ -280,7 +281,7 @@ journal.window.backup.copy.destination.modes.hosted.cta = configura il backup �
 
 journal.window.backup.copy.destination.modes.hosted.desc = { $slot1 } gestisce per te la parte fuori dal dispositivo.
 
-journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } tiene soltanto una copia cifrata, cifrata sul tuo dispositivo prima di uscire.
+journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } conserva solo una copia che viene cifrata sul tuo dispositivo prima di essere inviata.
 
 journal.window.backup.copy.destination.modes.hosted.title = gestito da { $slot1 }
 
@@ -304,7 +305,7 @@ journal.window.backup.copy.destination.reason.labels.unreachable = non è stato 
 
 journal.window.backup.copy.destination.repository.hint = il repository restic per il tuo bucket, per esempio { $slot1 }
 
-journal.window.backup.copy.educate.stakes = per il ripristino servono due cose: la tua chiave di ripristino e i dettagli del tuo spazio di archiviazione, oppure un accesso al portale dei servizi. se perdi la chiave di ripristino, nessuno può ripristinare il tuo backup. nemmeno { $slot1 }.
+journal.window.backup.copy.educate.stakes = per il ripristino servono la tua chiave di ripristino e, in più, i dati del tuo spazio di archiviazione o l’accesso al portale dei servizi. se perdi la chiave, nessuno può ripristinare il tuo backup. nemmeno { $slot1 }.
 
 journal.window.backup.copy.error.intro = inizia dalla chiave di ripristino. se fallisce ancora, controlla i dettagli della destinazione.
 
@@ -330,7 +331,7 @@ journal.window.backup.copy.intro.subtitle = fai una copia cifrata del tuo diario
 
 journal.window.backup.copy.intro.title = backup cifrato
 
-journal.window.backup.copy.key.clipboard.caveat = copiare mette la tua chiave di ripristino negli appunti. cancellala dopo averla salvata.
+journal.window.backup.copy.key.clipboard.caveat = se copi la chiave di ripristino, finisce negli appunti. svuota gli appunti dopo averla salvata.
 
 journal.window.backup.copy.key.continue = continua
 
@@ -346,9 +347,9 @@ journal.window.backup.copy.key.save.key = salva la chiave di ripristino
 
 journal.window.backup.copy.key.theft.honesty = chiunque abbia la tua chiave di ripristino può leggere tutto ciò che è nel tuo backup. conservala come una password principale.
 
-journal.window.backup.copy.management.destructive.action = disattiva ed elimina il backup
+journal.window.backup.copy.management.destructive.action = disattiva e cancella il backup
 
-journal.window.backup.copy.management.destructive.caption = questo elimina tutto il tuo backup. non verranno creati nuovi backup.
+journal.window.backup.copy.management.destructive.caption = questo cancella il tuo backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto.
 
 journal.window.backup.copy.management.pause.caption = interrompe backup, controlli a campione, pulizia e trasferimento dei contenuti multimediali finché non riprendi. il tuo backup, le chiavi e la cronologia restano come sono.
 
@@ -370,7 +371,7 @@ journal.window.backup.copy.management.retention.labels.monthly = ogni mese
 
 journal.window.backup.copy.management.retention.labels.weekly = ogni settimana
 
-journal.window.backup.copy.management.rotate.key.caption = questo sostituisce la tua chiave di ripristino. la vecchia chiave non funziona più, quindi ogni copia che hai salvato diventa inutile. scrivi quella nuova prima di lasciare questa pagina.
+journal.window.backup.copy.management.rotate.key.caption = la vecchia chiave smette subito di funzionare e non ti serve per crearne una nuova qui. i backup esistenti restano intatti e si aprono con la nuova chiave, senza dover rifare il backup di tutto.
 
 journal.window.backup.copy.management.rotate.key.summary = sostituisci la tua chiave di ripristino
 
@@ -380,7 +381,7 @@ journal.window.backup.copy.management.status.labels.backup.history.note = questo
 
 journal.window.backup.copy.management.status.labels.backup.history.unknown = l'ultimo backup riuscito non è noto.
 
-journal.window.backup.copy.management.status.labels.destination = dove vive il tuo backup
+journal.window.backup.copy.management.status.labels.destination = dove si trova il tuo backup
 
 journal.window.backup.copy.management.status.labels.disabled = disattivo
 
@@ -402,13 +403,13 @@ journal.window.backup.copy.management.status.labels.retention = conservazione
 
 journal.window.backup.copy.management.status.labels.setup = configura la tua chiave di ripristino
 
-journal.window.backup.copy.management.teardown.confirm.prompt = digita delete per confermare
+journal.window.backup.copy.management.teardown.confirm.prompt = digita erase per confermare
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = non è possibile verificare ora che cosa esiste solo in questo backup. eliminare il backup può distruggere giorni del tuo diario che non esistono altrove.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. se ce ne sono, cancellare il backup li cancella per sempre.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = ora non c'è niente che esista solo in questo backup. ogni giorno è ancora sul tuo dispositivo.
+journal.window.backup.copy.management.teardown.gate.zero.lead = questo cancella il tuo backup cifrato e interrompe i nuovi backup. il tuo fornitore di spazio di archiviazione può conservare le versioni precedenti o le copie bloccate finché non le rimuovi da lì. il tuo diario resta intatto.
 
-journal.window.backup.copy.management.teardown.restore.first.action = ripristina tutto prima
+journal.window.backup.copy.management.teardown.restore.first.action = ripristina prima gli originali meno recenti
 
 journal.window.backup.copy.offload.action.error = non è stato possibile finire il trasferimento dei contenuti multimediali. controlla la configurazione, poi riprova.
 
@@ -426,17 +427,17 @@ journal.window.backup.copy.offload.actions.review.originals = rivedi gli origina
 
 journal.window.backup.copy.offload.actions.save = salva i limiti
 
-journal.window.backup.copy.offload.backup.only.label = tenuto solo nel backup
+journal.window.backup.copy.offload.backup.only.label = conservato solo nel backup
 
-journal.window.backup.copy.offload.disable.note = questo si ferma. i giorni già nel tuo backup restano lì, protetti e ripristinabili.
+journal.window.backup.copy.offload.disable.note = gli originali meno recenti non compaiono più nell’elenco dei file da rimuovere. quelli già conservati solo nel backup restano lì, cifrati e pronti per il ripristino in qualsiasi momento.
 
 journal.window.backup.copy.offload.enable.hint = scegli quanto dei contenuti multimediali più vecchi può lasciare questo computer dopo la verifica del backup.
 
 journal.window.backup.copy.offload.invalid.limits = inserisci un numero positivo per ogni limite, poi salva di nuovo.
 
-journal.window.backup.copy.offload.labels.budget.gb = budget dei contenuti multimediali originali
+journal.window.backup.copy.offload.labels.budget.gb = limite per i contenuti multimediali originali
 
-journal.window.backup.copy.offload.labels.budget.short = budget
+journal.window.backup.copy.offload.labels.budget.short = limite
 
 journal.window.backup.copy.offload.labels.days = giorni trasferiti
 
@@ -462,7 +463,7 @@ journal.window.backup.copy.offload.labels.last.verify = ultima verifica
 
 journal.window.backup.copy.offload.labels.projected = su questo computer dopo la rimozione
 
-journal.window.backup.copy.offload.labels.proposed = proposti per lasciare questo computer
+journal.window.backup.copy.offload.labels.proposed = proposta di rimozione da questo computer
 
 journal.window.backup.copy.offload.labels.raw.media = su questo computer
 
@@ -526,11 +527,11 @@ journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = c'è
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.held = il ripristino dei file trasferiti è temporaneamente non disponibile.
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = questa volta non è stato possibile rimettere alcuni contenuti multimediali nel tuo diario e non è stato messo niente al loro posto, quindi riprova più tardi.
+journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = non è stato possibile rimettere alcuni contenuti multimediali nel tuo diario. al loro posto non è finito nulla. riprova più tardi.
 
 journal.window.backup.copy.offload.restore.reason.labels.segment.missing = quel giorno non è più disponibile in locale.
 
-journal.window.backup.copy.offload.restore.reason.labels.timeout = il ripristino dei contenuti multimediali ha impiegato troppo tempo. riprova più tardi.
+journal.window.backup.copy.offload.restore.reason.labels.timeout = il ripristino dei contenuti multimediali è scaduto. riprova più tardi.
 
 journal.window.backup.copy.offload.restore.reason.labels.verification.failed = i contenuti multimediali ripristinati non corrispondevano alla somma di controllo del backup.
 
@@ -564,7 +565,7 @@ journal.window.backup.copy.offload.stakes = dopo questo, il tuo backup tiene l'u
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = durante il trasferimento dei contenuti multimediali non è stato possibile aggiungere i contenuti multimediali più vecchi al backup cifrato.
 
-journal.window.backup.copy.offload.stall.reason.labels.backup.failing = il backup cifrato richiede una copia recente in buono stato prima che il trasferimento dei contenuti multimediali possa partire.
+journal.window.backup.copy.offload.stall.reason.labels.backup.failing = il trasferimento dei contenuti multimediali richiede un backup cifrato recente e riuscito.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = il backup cifrato deve finire la configurazione prima che il trasferimento dei contenuti multimediali possa partire.
 
@@ -576,7 +577,7 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = il trasferimento
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = il trasferimento dei contenuti multimediali si è fermato in modo imprevisto. riprova dopo la manutenzione del backup.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = la verifica del backup non è riuscita. il trasferimento dei contenuti multimediali aspetterà una verifica in buono stato.
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = verifica del backup fallita. il trasferimento dei contenuti multimediali attende una verifica riuscita.
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.missing = la verifica del backup deve essere eseguita prima che il trasferimento dei contenuti multimediali possa iniziare.
 
@@ -608,7 +609,7 @@ journal.window.backup.copy.operation.reason.labels.backup.paused = il backup è 
 
 journal.window.backup.copy.operation.reason.labels.backup.unavailable = non è stato possibile connettersi al servizio di backup. avvialo, poi riprova.
 
-journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = il tuo diario è stato ripristinato, ma non è stato possibile ricostruire la cronologia della salute. il ripristino non è stato concluso.
+journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = il tuo diario è stato ripristinato, ma non si è potuta ricostruire la cronologia dei dati del corpo. il ripristino resta incompleto.
 
 journal.window.backup.copy.operation.reason.labels.broker.error = il backup cifrato non ha restituito impostazioni utilizzabili. riprova tra poco.
 
@@ -646,7 +647,7 @@ journal.window.backup.copy.operation.reason.labels.missing.required.field = comp
 
 journal.window.backup.copy.operation.reason.labels.network.error = non è stato possibile connettersi al portale dei servizi. controlla la connessione, poi riprova.
 
-journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = il registro di ciò che il trasferimento dei contenuti multimediali ha messo nel tuo backup manca o non si può leggere, quindi il backup non è stato modificato. se il tuo diario è stato spostato o copiato, riporta la sua cartella dello stato, poi riprova.
+journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = manca il registro dei contenuti multimediali trasferiti nel backup oppure non si può leggere. il backup è rimasto intatto. se hai spostato o copiato il diario, recupera la cartella health e riprova.
 
 journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = non corrispondeva alla tua chiave di ripristino. reinserisci la chiave dalla copia che hai salvato.
 
@@ -686,7 +687,7 @@ journal.window.backup.copy.phase.labels.tearing.down = disattivazione…
 
 journal.window.backup.copy.restore.expectation = un ripristino grande può richiedere un po'. puoi lasciare aperta questa pagina mentre è in esecuzione.
 
-journal.window.backup.copy.restore.hosted.byo.desc = spazio di archiviazione che porti tu, a cui ti connetti con le credenziali che fornisci.
+journal.window.backup.copy.restore.hosted.byo.desc = il tuo spazio di archiviazione, accessibile con le credenziali che fornisci.
 
 journal.window.backup.copy.restore.hosted.choose.lane = dov'è la copia cifrata da cui stai ripristinando?
 
@@ -710,11 +711,11 @@ journal.window.backup.copy.restore.hosted.popup.preflight.failed = la finestra d
 
 journal.window.backup.copy.restore.hosted.primary = accedi per ripristinare →
 
-journal.window.backup.copy.restore.hosted.reopen = apri di nuovo l'accesso
+journal.window.backup.copy.restore.hosted.reopen = riapri la finestra di accesso
 
 journal.window.backup.copy.restore.hosted.state.b = in attesa che tu approvi il ripristino nel portale dei servizi…
 
-journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } ha eliminato quella copia una volta passati 30 giorni da quando il backup cifrato si è fermato.
+journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } ha eliminato quella copia 30 giorni dopo l’interruzione del backup cifrato.
 
 journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = { $slot1 } non tiene una copia cifrata per l'accesso che hai usato.
 
@@ -788,11 +789,12 @@ journal.window.backup.offload.restore.capacity.expectation = ripristino di { $re
 
 journal.window.backup.offload.restore.day.accessible.name = ripristina questo giorno: { $day }
 
-journal.window.backup.offload.restore.effects = { $files_quantity ->
-    [one] file ripristinati: { $files } · aggiunti a questo computer: { $size }
-    [many] file ripristinati: { $files } · aggiunti a questo computer: { $size }
-   *[other] file ripristinati: { $files } · aggiunti a questo computer: { $size }
-}
+journal.window.backup.offload.restore.effects =
+    { $files_quantity ->
+        [one] file ripristinato: { $files } · dati aggiunti a questo computer: { $size }
+        [many] file ripristinati: { $files } · dati aggiunti a questo computer: { $size }
+       *[other] file ripristinati: { $files } · dati aggiunti a questo computer: { $size }
+    }
 
 journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = un backup non può iniziare perché il servizio in secondo piano del tuo diario non è in esecuzione. avvialo, poi riprova.
 
@@ -908,7 +910,7 @@ journal.window.backup.response.tool.package.mismatch = l'installazione del tuo d
 
 journal.window.backup.response.tool.restart.update = riavvia il tuo diario per finire l'aggiornamento.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = l'OCR dello schermo non è disponibile su questo target.
+journal.window.backup.response.tool.screen.ocr.unavailable = l’OCR dello schermo non è disponibile su questa piattaforma.
 
 journal.window.backup.response.tool.unsafe.path = una parte dell'installazione del tuo diario non è come dovrebbe; reinstalla il tuo diario.
 
@@ -1237,7 +1239,7 @@ journal.window.handoff.spl.private.link.already.enabled.detail = la tua rete pri
 
 journal.window.handoff.spl.private.link.consent.link.prepare.failed.detail = non è stato possibile preparare il link di consenso
 
-journal.window.handoff.spl.relay.rejected.with.status = non è stato possibile finire la configurazione della tua rete privata sul relay (errore { $http_status }).
+journal.window.handoff.spl.relay.rejected.with.status = il relay non ha potuto completare la configurazione della tua rete privata (errore { $http_status }).
 
 journal.window.handoff.spp.expired = l'elaborazione confidenziale non è attiva. il link per attivarla è scaduto prima che finissi nel tuo browser. riattivala per ricominciare.
 
@@ -1263,7 +1265,7 @@ journal.window.import.accessible.name.filter.by.month = filtra per mese
 
 journal.window.import.answer.yes = sì
 
-journal.window.import.apple.export.too.large = questa esportazione è più grande di 4.3 { $slot1 }, il massimo che questa pagina carica. invece, esegui: { $slot2 }
+journal.window.import.apple.export.too.large = questa esportazione supera il limite di caricamento della pagina di 4,3 { $slot1 }. esegui invece: { $slot2 }
 
 journal.window.import.apple.words.cancel.cancel = annulla
 
@@ -1273,7 +1275,7 @@ journal.window.import.apple.words.reading.reading.your.export = lettura della tu
 
 journal.window.import.body.facet.apple.ask.make.body = crea una facetta corpo per i tuoi allenamenti, il sonno e gli altri dati del corpo?
 
-journal.window.import.body.facet.apple.ask.named = archivia i tuoi allenamenti, il sonno e gli altri dati sulla salute sotto la facetta a cui hai dato il nome { $facet_name }?
+journal.window.import.body.facet.apple.ask.named = vuoi archiviare i tuoi allenamenti, il sonno e gli altri dati del corpo nella facetta che hai chiamato { $facet_name }?
 
 journal.window.import.body.facet.apple.ask.unmute = la tua facetta corpo è silenziata. riattivala per i tuoi allenamenti, il sonno e gli altri dati del corpo?
 
@@ -1701,19 +1703,19 @@ journal.window.import.detail.preview.pages.unavailable = { $quantity ->
 
 journal.window.import.detail.preview.recordings = { $recording_quantity ->
     [one] { $day_quantity ->
-        [one] { $recordings } registrazione in { $days } giorno
-        [many] { $recordings } registrazione in { $days } di giorni
-       *[other] { $recordings } registrazione in { $days } giorni
+        [one] { $recordings } segmento in { $days } giorno
+        [many] { $recordings } segmento in { $days } di giorni
+       *[other] { $recordings } segmento in { $days } giorni
     }
     [many] { $day_quantity ->
-        [one] { $recordings } di registrazioni in { $days } giorno
-        [many] { $recordings } di registrazioni in { $days } di giorni
-       *[other] { $recordings } di registrazioni in { $days } giorni
+        [one] { $recordings } di segmenti in { $days } giorno
+        [many] { $recordings } di segmenti in { $days } di giorni
+       *[other] { $recordings } di segmenti in { $days } giorni
     }
    *[other] { $day_quantity ->
-        [one] { $recordings } registrazioni in { $days } giorno
-        [many] { $recordings } registrazioni in { $days } di giorni
-       *[other] { $recordings } registrazioni in { $days } giorni
+        [one] { $recordings } segmenti in { $days } giorno
+        [many] { $recordings } segmenti in { $days } di giorni
+       *[other] { $recordings } segmenti in { $days } giorni
     }
 }
 
@@ -2123,7 +2125,7 @@ journal.window.import.import.view.please.enter.the.path.to.your = Inserisci il p
 
 journal.window.import.import.view.please.select.a.file.to.import = Seleziona un file da importare.
 
-journal.window.import.import.view.recordings.saved = registrazioni salvate
+journal.window.import.import.view.recordings.saved = importazione salvata
 
 journal.window.import.import.view.recordings.saved.processing.continues = registrazioni salvate; l'elaborazione continua
 
@@ -2201,7 +2203,7 @@ journal.window.import.ox.detail.facet.label = in quale facetta devono andare?
 
 journal.window.import.ox.detail.found.heading = che cosa ha trovato il tuo diario
 
-journal.window.import.ox.detail.keep.originals.hint = attivalo se vuoi una copia dei file originali nel tuo diario.
+journal.window.import.ox.detail.keep.originals.hint = vale per questa importazione e per quelle future dello stesso tipo. se disattivi l’opzione, le copie caricate vengono rimosse dal tuo diario dopo la lettura. le importazioni precedenti restano come sono.
 
 journal.window.import.ox.detail.no.facet = nessuna facetta
 
@@ -2469,11 +2471,12 @@ journal.window.import.progress.thinking.held = { $quantity ->
    *[other] { $count } trattenuti — { $health_link_start }rivedi in Salute{ $health_link_end }
 }
 
-journal.window.import.progress.thinking.ready = { $total_quantity ->
-    [one] { $ready } di { $total } registrazione pronta da trovare
-    [many] { $ready } di { $total } di registrazioni pronte da trovare
-   *[other] { $ready } di { $total } registrazioni pronte da trovare
-}
+journal.window.import.progress.thinking.ready =
+    { $total_quantity ->
+        [one] { $ready } su { $total } segmento disponibile nella ricerca
+        [many] { $ready } su { $total } di segmenti disponibili nella ricerca
+       *[other] { $ready } su { $total } segmenti disponibili nella ricerca
+    }
 
 journal.window.import.progress.thinking.unreadable = { $quantity ->
     [one] { $count } che non è stato possibile controllare
@@ -2847,7 +2850,7 @@ journal.window.import.response.preview.archive.other.files = altri file dell'arc
 
 journal.window.import.response.preview.embedded.body = le esportazioni { $slot1 } e i dati { $slot2 } vengono importati da un diario su un computer, quindi non è stato importato niente.
 
-journal.window.import.response.preview.force.day = avviso: file del{ $slot1 }{ $fileday }, una precedente ha usato{ $slot2 }{ $previous }. l'importazione { $slot3 } userà{ $slot4 }{ $planned }. le registrazioni non si spostano.{ $slot5 }
+journal.window.import.response.preview.force.day = avviso: file del{ $slot1 }{ $fileday }, già importato con data{ $slot2 }{ $previous }. con { $slot3 } la data sarà{ $slot4 }{ $planned }. i segmenti esistenti non si spostano.{ $slot5 }
 
 journal.window.import.response.removal.set.failed = non è stato possibile spostarla nel cestino.
 
@@ -3331,7 +3334,7 @@ journal.window.import.visible.text.this.import.couldn.t.be.confirmed = non è st
 
 journal.window.import.visible.text.this.pdf.uses.its.own.dates = questo { $slot1 } usa le sue date. puoi scegliere una data per questo file.
 
-journal.window.import.visible.text.turn.this.on.if.you.want = attiva questo se vuoi una copia locale degli originali nel tuo diario.
+journal.window.import.visible.text.turn.this.on.if.you.want = vale per questa importazione e per quelle future dello stesso tipo. se disattivi l’opzione, le copie caricate vengono rimosse dal tuo diario dopo la lettura. le importazioni precedenti restano come sono.
 
 journal.window.import.visible.text.unconfirmed = non confermato
 
