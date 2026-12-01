@@ -92,7 +92,7 @@ journal.cli.brain.hold.root.changed = cambió la raíz de diario admitida
 
 journal.cli.brain.hold.superseded = la validación de la credencial fue sustituida
 
-journal.cli.brain.hold.unavailable = no está disponible el estado de suspensión de la credencial
+journal.cli.brain.hold.unavailable = no está disponible el estado de suspensión del uso de la credencial
 
 journal.cli.brain.ready.byo = Razonamiento listo: tu propio modelo
 
@@ -258,11 +258,11 @@ journal.cli.brain.writer.credential.authority.is.unreadable = la autoridad de la
 
 journal.cli.brain.writer.credential.binding.authority.could.not.be.read.error = no se pudo leer la autoridad de enlace de la credencial: { $error }
 
-journal.cli.brain.writer.credential.hold.authority.changed = cambió la autoridad de suspensión de la credencial
+journal.cli.brain.writer.credential.hold.authority.changed = cambió la autoridad de suspensión del uso de la credencial
 
-journal.cli.brain.writer.credential.hold.authority.is.not.an.object = la autoridad de suspensión de la credencial no es un objeto
+journal.cli.brain.writer.credential.hold.authority.is.not.an.object = la autoridad de suspensión del uso de la credencial no es un objeto
 
-journal.cli.brain.writer.credential.hold.authority.is.unreadable.error = no se pudo leer la autoridad de suspensión de la credencial: { $error }
+journal.cli.brain.writer.credential.hold.authority.is.unreadable.error = no se pudo leer la autoridad de suspensión del uso de la credencial: { $error }
 
 journal.cli.brain.writer.credential.observation.authority.is.not.an.object = la autoridad de observación de la credencial no es un objeto
 
@@ -648,7 +648,7 @@ journal.cli.describe.pipeline.retry.io.allocate = no se pudo crear el archivo te
 
 journal.cli.describe.pipeline.retry.io.dest.namespace = el espacio de nombres del destino cambió antes de la publicación
 
-journal.cli.describe.pipeline.retry.io.file.kind = la entrada no es un archivo normal
+journal.cli.describe.pipeline.retry.io.file.kind = la entrada no es un archivo regular
 
 journal.cli.describe.pipeline.retry.io.file.reparse = la entrada es un punto de reanálisis
 
@@ -2280,15 +2280,15 @@ journal.cli.speakers.backfill.error.not.found = no se encontró la operación de
 
 journal.cli.speakers.backfill.error.scan = no se pudo escanear el relleno: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = no se admitió la identidad configurada del propietario
+journal.cli.speakers.owner.voice.error.identity.invalid = no se acepta la identidad configurada del propietario
 
-journal.cli.speakers.owner.voice.error.no.candidate = No hay un candidato disponible
+journal.cli.speakers.owner.voice.error.no.candidate = No hay una voz candidata disponible
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = No hay una voz tuya guardada
+journal.cli.speakers.owner.voice.error.no.saved.voice = No hay ninguna muestra guardada de tu voz
 
 journal.cli.speakers.owner.voice.error.stale.candidate = La versión del candidato no coincide, o la generación está desactualizada
 
-journal.cli.speakers.pool.error.centroid.width = el ancho del centroide del conjunto de candidatos no coincide
+journal.cli.speakers.pool.error.centroid.width = la dimensión del centroide del conjunto de candidatos no coincide
 
 journal.cli.speakers.pool.error.lock = no se pudo bloquear el conjunto de candidatos: { $error }
 
