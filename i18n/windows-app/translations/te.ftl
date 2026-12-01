@@ -216,7 +216,7 @@ journal.windows.network.closed.help.windows = ఈ PC లోని solstone య�
 
 journal.windows.network.failed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ తెరిచి ఉందో లేదో మార్చలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.windows.network.not.reachable = పరికరాలు ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ కాలేకపోతున్నాయి.
+journal.windows.network.not.reachable = పరికరాలు ఇప్పుడు మీ జర్నల్‌కు కనెక్ట్ కాలేకపోతున్నాయి.
 
 journal.windows.network.open = మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంది
 
@@ -256,17 +256,17 @@ journal.windows.paired.done = పూర్తి
 
 journal.windows.paired.heading = "{ $label }" ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలదు
 
-journal.windows.paired.heading.unnamed = కొత్త పరికరం ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలదు
+journal.windows.paired.heading.unnamed = కొత్త పరికరం ఇప్పుడు మీ జర్నల్‌కు కనెక్ట్ కాగలదు
 
 journal.windows.paired.note = ఆ పరికరంలో ఇదే మార్క్ కనబడుతుందో సరిచూడండి, తర్వాత అక్కడ సమాధానం ఇవ్వండి. మీరు పెయిరింగ్ చేయలేదా?
 
-journal.windows.paired.note.anywhere = ఆ పరికరంలో ఇదే మార్క్ కనిపిస్తోందో సరిచూడండి. తర్వాత అక్కడే సమాధానం ఇవ్వండి. అది ఎక్కడి నుండైనా మీ జర్నల్‌తో కనెక్ట్ అవ్వగలదు. మీరు పెయిరింగ్ చేయలేదా?
+journal.windows.paired.note.anywhere = ఆ పరికరంలో ఇదే మార్క్ కనిపిస్తుందో సరిచూడండి. తర్వాత అక్కడే సమాధానం ఇవ్వండి. అది ఎక్కడి నుంచైనా మీ జర్నల్‌కు కనెక్ట్ కాగలదు. మీరు పెయిరింగ్ చేయలేదా?
 
 journal.windows.paired.note.this.pc = solstone యాప్ అడిగితే, ఇదే మార్క్ కనబడుతుందో సరిచూడండి, తర్వాత అక్కడ సమాధానం ఇవ్వండి. మీరు పెయిరింగ్ చేయలేదా?
 
 journal.windows.paired.remove.failed = ఈ పరికరం పెయిరింగ్ తీసివేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి, లేదా పరికరాలు కింద దాన్ని తీసివేయండి.
 
-journal.windows.paired.removed = పెయిరింగ్ తీసివేయబడింది. మళ్ళీ పెయిర్ అయ్యే వరకు ఆ పరికరం మీ జర్నల్‌తో కనెక్ట్ కాలేదు.
+journal.windows.paired.removed = పెయిరింగ్ తీసివేయబడింది. మళ్ళీ పెయిర్ అయ్యే వరకు ఆ పరికరం మీ జర్నల్‌తో కనెక్ట్ అవ్వడం సాధ్యం కాదు.
 
 journal.windows.paired.unpair = ఈ పరికరం పెయిరింగ్ తీసివేయండి
 
@@ -405,7 +405,7 @@ journal.windows.unknown = తెలియదు
 
 journal.windows.unnamed.device = పేరు లేని పరికరం
 
-journal.windows.updates.auto.check = అప్‌డేట్‌లను స్వయంచాలకంగా సరిచూడండి
+journal.windows.updates.auto.check = అప్‌డేట్‌ల కోసం స్వయంచాలకంగా సరిచూడండి
 
 journal.windows.updates.auto.download = అప్‌డేట్‌లను బ్యాక్‌గ్రౌండ్‌లో డౌన్‌లోడ్ చేయండి
 
@@ -477,7 +477,7 @@ journal.windows.updates.last.checked = చివరిసారి సరిచ�
 
 journal.windows.updates.month = ప్రతి నెల
 
-journal.windows.updates.never.checked = అప్‌డేట్‌ల కోసం ఎప్పుడూ సరిచూడలేదు
+journal.windows.updates.never.checked = అప్‌డేట్‌ల కోసం ఇప్పటివరకు సరిచూడలేదు
 
 journal.windows.updates.privacy = వినియోగ డేటా ఏదీ పంపబడదు. అప్‌డేట్‌ల కోసం సరిచూస్తే వెర్షన్‌ల జాబితా వస్తుంది. పరిమితులు లేని కనెక్షన్‌లో మాత్రమే బ్యాక్‌గ్రౌండ్ డౌన్‌లోడ్ జరుగుతుంది.
 
