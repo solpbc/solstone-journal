@@ -1717,7 +1717,7 @@ journal.cli.sol.entities.list.no.entities.found = Keine Entitäten gefunden.
 
 journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name } ({ $entity_type }): { $description }
 
-journal.cli.sol.entities.merge.approval = Eine Zusammenführung lässt sich nicht rückgängig machen. Sieh sie dir ohne { $option_commit } in der Vorschau an, dann, sobald du es genehmigst, führe sie erneut mit { $option_commit } { $option_yes } aus.
+journal.cli.sol.entities.merge.approval = Eine Zusammenführung lässt sich nicht rückgängig machen. Zeig die Vorschau ohne { $option_commit } an. Wenn du die Zusammenführung bestätigst, führe den Befehl erneut mit { $option_commit } { $option_yes } aus.
 
 journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
 
@@ -1727,7 +1727,7 @@ journal.cli.sol.entities.merge.failure.default.error.operation.failed = Fehler: 
 
 journal.cli.sol.entities.merge.preview.aliases.added = { $spacing_2 }Aliase hinzugefügt: { $aliases }
 
-journal.cli.sol.entities.merge.preview.emails.added = { $spacing_2 }E-Mails hinzugefügt: { $emails }
+journal.cli.sol.entities.merge.preview.emails.added = { $spacing_2 }E-Mail-Adressen hinzugefügt: { $emails }
 
 journal.cli.sol.entities.merge.preview.facet.links.moved.merged = { $spacing_2 }Facettenverknüpfungen: { $moved } verschoben, { $merged } zusammengeführt
 
@@ -1748,7 +1748,7 @@ journal.cli.sol.entities.merge.preview.speaker.labels.updated.labels.corrections
     }
     }
 
-journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }Diese Vorschau umfasst Alias- und E-Mail-Ergänzungen; die Zusammenführung kann auch Facettenverknüpfungen, Notizen, Sprecherbezeichnungen und Stimmproben ändern.
+journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }Diese Vorschau zeigt, welche Aliase und E-Mail-Adressen hinzukommen würden. Die Zusammenführung kann auch Facettenverknüpfungen, Notizen, Sprecherbezeichnungen und Stimmproben ändern.
 
 journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }Stimmproben verschoben: { $added } hinzugefügt, { $total } insgesamt
 
@@ -1809,7 +1809,7 @@ journal.cli.sol.entities.observe.added.added.moments.for.in = { $quantity ->
    *[other] hinzugefügt. { $count } Momente für '{ $name }' in '{ $facet }'.
     }
 
-journal.cli.sol.entities.observe.your.journal.already.holds.that = dein Journal hält bereits diesen Moment für '{ $resolved_name }'. nichts wurde hinzugefügt.
+journal.cli.sol.entities.observe.your.journal.already.holds.that = dein Journal hat diesen Moment für '{ $resolved_name }' bereits gespeichert. nichts wurde hinzugefügt.
 
 journal.cli.sol.entities.overview.all.network.overview.edges.across.entities = { $quantity ->
     [one] { $entities_quantity ->
@@ -1890,21 +1890,21 @@ journal.cli.sol.entities.review.review.items.ambiguity.card.s = { $quantity ->
     [one] { $ambiguities_quantity ->
         [one] { $candidates_quantity ->
             [one] Prüfungseinträge: { $cards } Mehrdeutigkeitskarte, { $ambiguities } zurückgestellte Mehrdeutigkeit, { $candidates } zurückgestellter Zusammenführungskandidat.
-           *[other] Prüfungseinträge: { $cards } Mehrdeutigkeitskarte, { $ambiguities } zurückgestellte Mehrdeutigkeit, { $candidates } zurückgestellter Zusammenführungskandidat(en).
+           *[other] Prüfungseinträge: { $cards } Mehrdeutigkeitskarte, { $ambiguities } zurückgestellte Mehrdeutigkeit, { $candidates } zurückgestellte Zusammenführungskandidaten.
         }
        *[other] { $candidates_quantity ->
-            [one] Prüfungseinträge: { $cards } Mehrdeutigkeitskarte, { $ambiguities } zurückgestellte Mehrdeutigkeit(en), { $candidates } zurückgestellter Zusammenführungskandidat.
-           *[other] Prüfungseinträge: { $cards } Mehrdeutigkeitskarte, { $ambiguities } zurückgestellte Mehrdeutigkeit(en), { $candidates } zurückgestellter Zusammenführungskandidat(en).
+            [one] Prüfungseinträge: { $cards } Mehrdeutigkeitskarte, { $ambiguities } zurückgestellte Mehrdeutigkeiten, { $candidates } zurückgestellter Zusammenführungskandidat.
+           *[other] Prüfungseinträge: { $cards } Mehrdeutigkeitskarte, { $ambiguities } zurückgestellte Mehrdeutigkeiten, { $candidates } zurückgestellte Zusammenführungskandidaten.
         }
     }
    *[other] { $ambiguities_quantity ->
         [one] { $candidates_quantity ->
-            [one] Prüfungseinträge: { $cards } Mehrdeutigkeitskarte(n), { $ambiguities } zurückgestellte Mehrdeutigkeit, { $candidates } zurückgestellter Zusammenführungskandidat.
-           *[other] Prüfungseinträge: { $cards } Mehrdeutigkeitskarte(n), { $ambiguities } zurückgestellte Mehrdeutigkeit, { $candidates } zurückgestellter Zusammenführungskandidat(en).
+            [one] Prüfungseinträge: { $cards } Mehrdeutigkeitskarten, { $ambiguities } zurückgestellte Mehrdeutigkeit, { $candidates } zurückgestellter Zusammenführungskandidat.
+           *[other] Prüfungseinträge: { $cards } Mehrdeutigkeitskarten, { $ambiguities } zurückgestellte Mehrdeutigkeit, { $candidates } zurückgestellte Zusammenführungskandidaten.
         }
        *[other] { $candidates_quantity ->
-            [one] Prüfungseinträge: { $cards } Mehrdeutigkeitskarte(n), { $ambiguities } zurückgestellte Mehrdeutigkeit(en), { $candidates } zurückgestellter Zusammenführungskandidat.
-           *[other] Prüfungseinträge: { $cards } Mehrdeutigkeitskarte(n), { $ambiguities } zurückgestellte Mehrdeutigkeit(en), { $candidates } zurückgestellter Zusammenführungskandidat(en).
+            [one] Prüfungseinträge: { $cards } Mehrdeutigkeitskarten, { $ambiguities } zurückgestellte Mehrdeutigkeiten, { $candidates } zurückgestellter Zusammenführungskandidat.
+           *[other] Prüfungseinträge: { $cards } Mehrdeutigkeitskarten, { $ambiguities } zurückgestellte Mehrdeutigkeiten, { $candidates } zurückgestellte Zusammenführungskandidaten.
         }
     }
     }
@@ -2044,7 +2044,7 @@ journal.cli.sol.health.backlog.thinking.media.days.incomplete = { $thinking_quan
 
 journal.cli.sol.health.backlog.unavailable = { $space_2 }Status der Segmentanalyse nicht verfügbar
 
-journal.cli.sol.health.consumer = Verbrauchersignale
+journal.cli.sol.health.consumer = Signale der Datenabnehmer
 
 journal.cli.sol.health.coverage.ratio = { $space_2 }{ $coverage_ratio }: { $value }
 
@@ -2070,9 +2070,9 @@ journal.cli.sol.health.notes = Notizen
 
 journal.cli.sol.health.profile.entities.total = { $space_2 }{ $profile_entities_total }: { $value }
 
-journal.cli.sol.health.range = Bereich: { $start } -> { $end }
+journal.cli.sol.health.range = Zeitraum: { $start } -> { $end }
 
-journal.cli.sol.health.silent = Detail stiller Facetten
+journal.cli.sol.health.silent = Details zu stillen Facetten
 
 journal.cli.sol.health.synthesis = Synthese
 
@@ -2088,13 +2088,13 @@ journal.cli.sol.help.command.activities.create = Lege einen neuen synthetischen 
 
 journal.cli.sol.help.command.activities.get = Hol einen Aktivitätsdatensatz anhand der ID.
 
-journal.cli.sol.help.command.activities.list = Liste Aktivitätsdatensätze für einen Tag oder einen inklusiven Tagesbereich auf.
+journal.cli.sol.help.command.activities.list = Liste Aktivitätsdatensätze für einen Tag oder Zeitraum (inklusive Endtag).
 
 journal.cli.sol.help.command.activities.mute = Blende einen Aktivitätsdatensatz aus, ohne ihn zu löschen.
 
 journal.cli.sol.help.command.activities.unmute = Stelle einen zuvor ausgeblendeten Aktivitätsdatensatz wieder her.
 
-journal.cli.sol.help.command.activities.update = Wende ein { $argv }-Flag oder einen { $json }-Patch auf { $stdin } auf einen Aktivitätsdatensatz an.
+journal.cli.sol.help.command.activities.update = Ändere einen Aktivitätsdatensatz per { $argv }-Flag oder { $json }-Patch von { $stdin }.
 
 journal.cli.sol.help.command.awareness.imports = Lies den Status der Importnachverfolgung oder aktualisiere ihn.
 
@@ -2110,7 +2110,7 @@ journal.cli.sol.help.command.body.status = Zeige den Status der importierten Kö
 
 journal.cli.sol.help.command.body.window = Zeige den importierten Körperkontext für ein Zeitfenster.
 
-journal.cli.sol.help.command.entities.accept.merge.candidate = Zeige die Vorschau eines aufgezeichneten Kandidaten für eine Entitätszusammenführung oder nimm ihn an.
+journal.cli.sol.help.command.entities.accept.merge.candidate = Vorschau anzeigen oder erfassten Entitäts-Zusammenführungskandidaten annehmen.
 
 journal.cli.sol.help.command.entities.aka = Füge einer zugeordneten Entität einen Alias hinzu.
 
@@ -2118,7 +2118,7 @@ journal.cli.sol.help.command.entities.ambiguities = Liste prüfbare Mehrdeutigke
 
 journal.cli.sol.help.command.entities.attach = Ordne eine Entität dauerhaft einer Facette zu.
 
-journal.cli.sol.help.command.entities.delete = Verschiebe eine Entität und ihre Facettenverknüpfungen in den Papierkorb; { $erase_flag } löscht sie sofort endgültig. Mit { $erase_flag } entfernt { $from_backups_flag } sie auch aus deinen Sicherungen, und { $not_from_backups_flag } lässt sie dort. Ohne eines von beiden entscheidet die Papierkorbeinstellung.
+journal.cli.sol.help.command.entities.delete = Verschiebe eine Entität samt Facettenverknüpfungen in den Papierkorb. { $erase_flag } löscht sie sofort. Mit { $erase_flag } löscht { $from_backups_flag } sie auch aus deinen Sicherungen. { $not_from_backups_flag } belässt sie dort. Ohne beide gilt die Papierkorbeinstellung.
 
 journal.cli.sol.help.command.entities.detect = Zeichne eine erkannte Entität für einen Tag in einer Facette auf.
 
@@ -2130,13 +2130,13 @@ journal.cli.sol.help.command.entities.history = Zeige aufgezeichnete Verbindungs
 
 journal.cli.sol.help.command.entities.list = Liste Entitäten für eine Facette auf.
 
-journal.cli.sol.help.command.entities.merge = Plane eine Zusammenführung von Entitäten des Journals oder schreibe sie fest.
+journal.cli.sol.help.command.entities.merge = Plane oder vollziehe die Zusammenführung von Journalentitäten.
 
 journal.cli.sol.help.command.entities.merge.candidates = Liste aufgezeichnete Kandidaten für eine Entitätszusammenführung auf.
 
 journal.cli.sol.help.command.entities.move = Verschiebe eine Entität von einer Facette in eine andere.
 
-journal.cli.sol.help.command.entities.network = Zeige aufgezeichnete Verbindungen im Abstand einer Kante für eine Entität.
+journal.cli.sol.help.command.entities.network = Zeige die erfassten direkten Verbindungen einer Entität.
 
 journal.cli.sol.help.command.entities.observations = Liste Beobachtungen für eine zugeordnete Entität auf.
 
@@ -2150,7 +2150,7 @@ journal.cli.sol.help.command.entities.resolve.ambiguity = Löse eine gespeichert
 
 journal.cli.sol.help.command.entities.resolve.ambiguity.group = Löse eine Kartengruppe zur Mehrdeutigkeit für einen Entitätskandidaten auf.
 
-journal.cli.sol.help.command.entities.restore.review = Stelle ein zurückgestelltes Element der Prüfung wieder her oder mache eine automatische Wahl rückgängig.
+journal.cli.sol.help.command.entities.restore.review = Stelle einen zurückgestellten Prüfeintrag wieder her oder widerrufe eine automatische Wahl.
 
 journal.cli.sol.help.command.entities.restore.version = Stelle eine gewöhnliche Version der Identität wieder her.
 
@@ -2182,7 +2182,7 @@ journal.cli.sol.help.command.journal.agents = Liste verfügbare Ausgaben von Age
 
 journal.cli.sol.help.command.journal.facet.create = Lege eine neue Facette an.{ $line_break }{ $line_break }{ $consent_flag } vermerkt im Prüfprotokoll der Facette, dass du das genehmigt hast. Ein{ $line_break }Agent übergibt es, nachdem du eine Änderung genehmigt hast, die der Agent vorgeschlagen hat, nicht für{ $line_break }eine, die du verlangt hast. Es ändert nicht, was angelegt wird.
 
-journal.cli.sol.help.command.journal.facet.delete = Verschiebe eine Facette und alles darin in den Papierkorb, wo sie wiederhergestellt werden kann, bis sie endgültig gelöscht wird.{ $line_break }{ $line_break }{ $yes_flag } ist erforderlich; ohne das Flag verweigert der Befehl. Jedes Löschen wird im{ $line_break }Aktionsprotokoll des Journals als von dir genehmigt vermerkt, und { $consent_flag } wird akzeptiert, ändert aber{ $line_break }nichts.
+journal.cli.sol.help.command.journal.facet.delete = Verschiebe eine Facette samt Inhalt in den Papierkorb. Bis zum endgültigen Löschen kannst du sie wiederherstellen.{ $line_break }{ $line_break }Ohne { $yes_flag } bricht der Befehl ab. Jeder Löschvorgang steht im{ $line_break }Aktionsprotokoll des Journals als von dir genehmigt. Der Befehl akzeptiert { $consent_flag },{ $line_break }aber das ändert nichts.
 
 journal.cli.sol.help.command.journal.facet.mute = Schalte eine Facette stumm (in den Standardlisten ausblenden).
 
@@ -2190,7 +2190,7 @@ journal.cli.sol.help.command.journal.facet.rename = Benenne eine Facette um.{ $l
 
 journal.cli.sol.help.command.journal.facet.show = Zeige die Übersicht der Facette.
 
-journal.cli.sol.help.command.journal.facet.unmute = Hebe die Stummschaltung einer Facette auf (in den Standardlisten anzeigen).
+journal.cli.sol.help.command.journal.facet.unmute = Stummschaltung einer Facette aufheben (in Standardlisten anzeigen).
 
 journal.cli.sol.help.command.journal.facet.update = Aktualisiere die Konfiguration der Facette.
 
@@ -2206,7 +2206,7 @@ journal.cli.sol.help.command.journal.retention.config = Zeige die Aufbewahrungsk
 
 journal.cli.sol.help.command.journal.retention.list = Liste Originalmedien auf, die zur Entfernung bereit sind.
 
-journal.cli.sol.help.command.journal.search = Durchsuche den Index des Journals.{ $line_break }{ $line_break }Verwende 2-4 Inhaltsbegriffe statt Fragen in natürlicher Sprache; Fragewörter{ $line_break }wie { $example_terms } erzeugen Rauschen in diesem Schlüsselwort/{ $bm25 }-Index. Syntax: { $or_operator } für{ $line_break }irgendeinen Begriff, Phrasen in Anführungszeichen für genauen Text und { $wildcard } für Präfixtreffer.{ $line_break }{ $n_flag }/{ $limit_flag } ist das Maximum an Ergebnissen pro Tag. Die Ergebnisse sind nach Tag gruppiert,{ $line_break }die neuesten zuerst, bis zu 20 Tage pro Seite. { $offset_flag } überspringt Tage. { $d_flag }/{ $day_flag } ist ein{ $line_break }genauer Tag und lässt sich nicht mit { $day_from_flag } oder { $day_to_flag } kombinieren. Wenn nichts{ $line_break }jeden Begriff innerhalb der anderen Filter (Facette, Agent, Stream, Zeit-{ $line_break }abschnitt) im ganzen Journal trifft, wird die Antwort mit { $relaxed } markiert und diese{ $line_break }Treffer sind schwächere Übereinstimmungen; dieses Urteil fällt vor dem Datumsfilter, sodass ein{ $line_break }leerer Tag oder Bereich nicht bedeutet, dass der Bereich die Begriffe nie nennt. Erweitere,{ $line_break }indem du Begriffe weglässt, dann { $or_operator }, dann { $wildcard }. { $json_flag } ändert die Ausgabe nicht,{ $line_break }weil sie so oder so { $json } ist.{ $line_break }Lies ein Ergebnis als zuletzt indexiert mit `{ $command }`. Kopiere alle drei Felder aus demselben Ergebnis; verwende seine Anzeige-ID nicht als Dateipfad.
+journal.cli.sol.help.command.journal.search = Durchsuche den Index des Journals.{ $line_break }{ $line_break }Verwende 2-4 Inhaltsbegriffe statt Fragen in natürlicher Sprache; Fragewörter{ $line_break }wie { $example_terms } erzeugen Rauschen in diesem Schlüsselwort/{ $bm25 }-Index. Syntax: { $or_operator } für{ $line_break }irgendeinen Begriff, Phrasen in Anführungszeichen für genauen Text und { $wildcard } für Präfixtreffer.{ $line_break }{ $n_flag }/{ $limit_flag } ist das Maximum an Ergebnissen pro Tag. Die Ergebnisse sind nach Tag gruppiert,{ $line_break }die neuesten zuerst, bis zu 20 Tage pro Seite. { $offset_flag } überspringt Tage. { $d_flag }/{ $day_flag } ist ein{ $line_break }genauer Tag und lässt sich nicht mit { $day_from_flag } oder { $day_to_flag } kombinieren. Wenn nichts{ $line_break }jeden Begriff innerhalb der anderen Filter (Facette, Agent, Stream, Zeitabschnitt{ $line_break }) im ganzen Journal entspricht, wird die Antwort mit { $relaxed } markiert und diese{ $line_break }Treffer passen weniger genau. Die Einstufung erfolgt vor dem Datumsfilter. Ein{ $line_break }leerer Tag oder Zeitraum belegt daher nicht, dass darin keine der Suchwörter vorkommen. Erweitere,{ $line_break }indem du Begriffe weglässt, dann { $or_operator }, dann { $wildcard }. { $json_flag } ändert die Ausgabe nicht,{ $line_break }weil sie so oder so { $json } ist.{ $line_break }Lies ein Ergebnis so, wie es zuletzt indexiert wurde, mit `{ $command }`. Kopiere alle drei Felder aus demselben Ergebnis; verwende seine Anzeige-ID nicht als Dateipfad.
 
 journal.cli.sol.help.command.journal.storage.summary = Zeige die Speicherübersicht des Journals.
 
@@ -2214,7 +2214,7 @@ journal.cli.sol.help.command.link.authorized.clients = Liste jedes autorisierte 
 
 journal.cli.sol.help.command.link.confirm = bestätige die mark deines Journals für einen Link, der darauf wartet
 
-journal.cli.sol.help.command.link.join = nimm an { $solstone } mit einem Kurzcode oder Kopplungs-Link teil
+journal.cli.sol.help.command.link.join = koppel dich per Kurzcode oder Kopplungs-Link mit { $solstone }
 
 journal.cli.sol.help.command.link.list = Gib jedes gekoppelte Gerät mit der Zeit aus, zu der es zuletzt gesehen wurde.
 
@@ -2226,7 +2226,7 @@ journal.cli.sol.help.command.link.local.network.status = Zeige, ob dein Journal 
 
 journal.cli.sol.help.command.link.observer.pause = pausiere verknüpfte Geräte (noch nicht verfügbar).
 
-journal.cli.sol.help.command.link.pair = Starte einen Kopplungs-Link, gib beitrittsbereite Zugangsdaten aus und warte optional.
+journal.cli.sol.help.command.link.pair = Starte einen Kopplungs-Link, gib die Zugangsdaten zum Beitreten aus und warte auf Wunsch.
 
 journal.cli.sol.help.command.link.private.link.disable = Schalte das private Netzwerk aus.
 
@@ -2260,7 +2260,7 @@ journal.cli.sol.help.command.settings.keys.show = Zeige den Status der konfiguri
 
 journal.cli.sol.help.command.settings.keys.validate = Überprüfe alle konfigurierten API-Schlüssel, ohne sie standardmäßig zu speichern.
 
-journal.cli.sol.help.command.settings.processing.set = Setze den Modus der aufgeschobenen Verarbeitung und das Abarbeitungsfenster.
+journal.cli.sol.help.command.settings.processing.set = Lege den Modus und das Zeitfenster für aufgeschobene Verarbeitung fest.
 
 journal.cli.sol.help.command.settings.processing.show = Zeige die wirksamen Einstellungen der aufgeschobenen Verarbeitung.
 
@@ -2274,13 +2274,13 @@ journal.cli.sol.help.command.speakers.attribute.segment = Führe die Sprecherzus
 
 journal.cli.sol.help.command.speakers.backfill = Führe die Sprecherzuschreibung über alle Segmente mit Einbettungen aus.{ $line_break }{ $line_break }Verarbeitet die Segmente vom ältesten her für den schrittweisen Aufbau der Stimmabdrücke.{ $line_break }Überspringt Segmente, die bereits { $labels_file } haben (ein erneuter Lauf ist sicher).
 
-journal.cli.sol.help.command.speakers.backfill.last.seen = Fülle { $last_seen_field } in bestehenden Metadatenzeilen der Stimmabdrücke nach.
+journal.cli.sol.help.command.speakers.backfill.last.seen = Ergänze { $last_seen_field } in vorhandenen Stimmabdruck-Metadaten.
 
 journal.cli.sol.help.command.speakers.backfill.resume = Setze einen unterbrochenen oder fehlgeschlagenen Nachfüllvorgang der Sprecherzuschreibung fort.
 
 journal.cli.sol.help.command.speakers.backfill.status = Zeige den Status eines Nachfüllvorgangs der Sprecherzuschreibung.
 
-journal.cli.sol.help.command.speakers.bootstrap = Lege Stimmabdrücke aus Segmenten mit genau einem Sprecher an.{ $line_break }{ $line_break }Durchsucht das ganze Journal nach Segmenten, in denen { $speakers_file } genau{ $line_break }einen Sprecher nennt. In diesen Segmenten gehören alle Einbettungen, die nicht von dir sind, zu dieser{ $line_break }Person. Speichert sie als Stimmabdrücke und nutzt deinen Zentroid für{ $line_break }die Subtraktion von dir.
+journal.cli.sol.help.command.speakers.bootstrap = Lege Stimmabdrücke aus Segmenten mit genau einem Sprecher an.{ $line_break }{ $line_break }Durchsucht das Journal nach Segmenten, in denen { $speakers_file } nur{ $line_break }einen Sprecher nennt. Alle Einbettungen außer deinen gehören dort dieser Person.{ $line_break }Speichert sie als Stimmabdrücke und nutzt deinen Zentroid,{ $line_break }um deine Stimme herauszurechnen.
 
 journal.cli.sol.help.command.speakers.build.from.tags = Baue den Zentroid deiner Stimme aus überprüften manuellen Markierungen von dir auf.
 
@@ -2306,9 +2306,9 @@ journal.cli.sol.help.command.speakers.identify.operations = Liste geschwärzte V
 
 journal.cli.sol.help.command.speakers.identify.undo = Mache einen festgeschriebenen Vorgang zur Sprecheridentifikation rückgängig.
 
-journal.cli.sol.help.command.speakers.keep.separate.list = Liste zusammengefasste Getrennt-halten-Aussagen zu Sprechern auf.
+journal.cli.sol.help.command.speakers.keep.separate.list = Liste zusammengefasste Regeln auf, um Sprecher getrennt zu halten.
 
-journal.cli.sol.help.command.speakers.link.import = Verknüpfe den Namen einer teilnehmenden Person aus einem Import als Alias mit einer bestehenden Entität.
+journal.cli.sol.help.command.speakers.link.import = Füge einer vorhandenen Entität den Namen aus dem Import als Alias hinzu.
 
 journal.cli.sol.help.command.speakers.merge.names = Führe eine Namensvariante eines Sprechers in eine kanonische Entität zusammen.
 
@@ -2320,9 +2320,9 @@ journal.cli.sol.help.command.speakers.propagate.correction = Zeige die Vorschau 
 
 journal.cli.sol.help.command.speakers.rebuild.owner = Baue den Zentroid deiner Stimme aus den aktuellen manuellen Markierungen von dir neu auf.
 
-journal.cli.sol.help.command.speakers.reject.owner = Lehne die dargestellte Generation des Kandidaten für deine Stimme ab.
+journal.cli.sol.help.command.speakers.reject.owner = Lehne die angezeigte Version des Kandidaten für deine Stimme ab.
 
-journal.cli.sol.help.command.speakers.repair = Repariere Verunreinigung durch Nicht-{ $person_type }-Sprecher, ohne daraus neu zu lernen.{ $line_break }{ $line_break }Untersucht Identitäten und Stimmabdrücke, entfernt Verunreinigung von Stimmabdrücken durch Nicht-{ $person_type },{ $line_break }und aktualisiert die Segmentbezeichnungen mit frischer Zuschreibung im aktuellen Zustand.
+journal.cli.sol.help.command.speakers.repair = Entferne Stimmverunreinigung durch andere Typen als { $person_type }, ohne daraus neu zu lernen.{ $line_break }{ $line_break }Prüft Identitäten und Stimmabdrücke und entfernt Verunreinigungen durch andere Typen als { $person_type }.{ $line_break }Weist Sprecher nach aktuellem Stand neu zu und aktualisiert die Segmentbezeichnungen.
 
 journal.cli.sol.help.command.speakers.repair.resume = Setze einen unterbrochenen oder fehlgeschlagenen Reparaturvorgang für Sprecher fort.
 
@@ -2330,7 +2330,7 @@ journal.cli.sol.help.command.speakers.repair.status = Zeige den Status eines Rep
 
 journal.cli.sol.help.command.speakers.resolve.names = Löse Namensvarianten von Sprechern anhand der Ähnlichkeit von Stimmabdrücken auf.{ $line_break }{ $line_break }Vergleicht die Zentroide der Stimmabdrücke zwischen allen Entitäten. Paare mit einer Kosinus-{ $line_break }Ähnlichkeit > 0.90 werden als dieselbe Person markiert. Eindeutige Varianten{ $line_break }(der Kurzname ist das erste Wort des vollen Namens) werden automatisch zusammengeführt, indem der{ $line_break }Kurzname als Alias an der kanonischen Entität hinzugefügt wird.
 
-journal.cli.sol.help.command.speakers.seed.from.imports = Säe Stimmabdrücke aus Importsegmenten mit sprecherzugeordneten Transkripten.{ $line_break }{ $line_break }Durchsucht Import-Streams nach Segmenten mit sowohl { $transcript_file }{ $line_break }(mit Sprecherbezeichnungen) als auch Audio-Einbettungen. Ordnet jede Einbettung einem Sprecher zu,{ $line_break }über eine zeitbasierte Ausrichtung, gleicht Sprecher mit bestehenden Entitäten ab und speichert{ $line_break }die Einbettungen als Stimmabdrücke mit Schutz vor Verunreinigung durch dich.
+journal.cli.sol.help.command.speakers.seed.from.imports = Lege erste Stimmabdrücke aus Importsegmenten mit zugeordneten Transkripten an.{ $line_break }{ $line_break }Sucht in Import-Streams nach Segmenten mit { $transcript_file },{ $line_break }Sprecherbezeichnungen und Audio-Einbettungen. Ordnet Einbettungen zeitlich Sprechern zu{ $line_break }und gleicht diese mit vorhandenen Entitäten ab. Speichert die Einbettungen als{ $line_break }Stimmabdrücke und prüft, ob sich deine Stimme darunter mischt.
 
 journal.cli.sol.help.command.speakers.sentences = Liste Satz-IDs für eine Quelle der Sprecherprüfung auf.
 
@@ -2449,7 +2449,7 @@ journal.cli.sol.help.section.commands = Befehle:
 
 journal.cli.sol.help.section.options = Optionen:
 
-journal.cli.sol.help.title = { $solstone_name } - dein Journal, von der Befehlszeile
+journal.cli.sol.help.title = { $solstone_name } - dein Journal über die Befehlszeile
 
 journal.cli.sol.help.tools = Werkzeuge
 
@@ -2457,7 +2457,7 @@ journal.cli.sol.import.already.started = bereits gestartet{ $line_break }
 
 journal.cli.sol.import.argument.media = die folgenden Argumente sind erforderlich: media
 
-journal.cli.sol.import.argument.unexpected = unerwartete(s) Argument(e): { $arguments }
+journal.cli.sol.import.argument.unexpected = unerwartete Argumente: { $arguments }
 
 journal.cli.sol.import.argument.unknown = nicht erkannte Argumente: { $token }
 
@@ -2481,7 +2481,7 @@ journal.cli.sol.import.duplicate.imported.unknown = { $solstone_import }: bereit
 
 journal.cli.sol.import.duplicate.skipping = { $solstone_import }: doppelter Import; wird übersprungen{ $line_break }
 
-journal.cli.sol.import.duplicate.staged = { $solstone_import }: bereits als { $import_id } bereitgestellt; wird übersprungen{ $line_break }
+journal.cli.sol.import.duplicate.staged = { $solstone_import }: bereits unter { $import_id } bereitgestellt; wird übersprungen{ $line_break }
 
 journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: bereits als unbekannt bereitgestellt; wird übersprungen{ $line_break }
 
@@ -2542,7 +2542,7 @@ journal.cli.sol.launcher.dangling.mac = { $solstone_name }: der native Symlink d
 
 journal.cli.sol.launcher.dangling.unix = { $solstone_name }: der native Symlink des Starters zeigt ins Leere: { $path }. Installiere { $solstone_name } und { $sibling } neu.
 
-journal.cli.sol.launcher.executable.mac = { $solstone_name }: das native Gegenstück { $sibling } ist nicht ausführbar: { $path }. Installiere die Journal-App neu.
+journal.cli.sol.launcher.executable.mac = { $solstone_name }: die native Datei { $sibling } ist nicht ausführbar: { $path }. Installiere die Journal-App neu.
 
 journal.cli.sol.launcher.executable.unix = { $solstone_name }: das native Gegenstück { $sibling } ist nicht ausführbar: { $path }. Installiere { $solstone_name } und { $sibling } neu.
 
@@ -2568,13 +2568,13 @@ journal.cli.sol.link.bundle.endpoints.objects = { $peer_json } { $local_endpoint
 
 journal.cli.sol.link.bundle.exists = Der Pfad der Zugangsdaten existiert bereits: { $path }. Entferne ihn und führe den Befehl erneut aus, wenn du erneut koppeln willst.
 
-journal.cli.sol.link.bundle.exists.spent = Der Pfad der Zugangsdaten existiert bereits: { $path }. Der Kopplungscode ist jetzt verbraucht; erzeuge einen neuen und führe den Befehl nach dem Entfernen erneut aus.
+journal.cli.sol.link.bundle.exists.spent = Der Pfad für Zugangsdaten existiert bereits: { $path }. Der Kopplungscode ist verbraucht. Entferne den Pfad, erzeuge einen neuen Code und führe den Befehl erneut aus.
 
 journal.cli.sol.link.bundle.files.incomplete = der Dateisatz des Zugangsdaten-Bundles ist unvollständig
 
 journal.cli.sol.link.bundle.files.missing = { $pl }-Bundle-Datei fehlt: { $paths }
 
-journal.cli.sol.link.bundle.home.missing = das Home-Verzeichnis für die Kopplungszugangsdaten dieses Geräts konnte nicht aufgelöst werden.
+journal.cli.sol.link.bundle.home.missing = das Home-Verzeichnis für die Kopplungsdaten dieses Geräts konnte nicht ermittelt werden.
 
 journal.cli.sol.link.bundle.invalid = ungültiges Link-Bundle für das Label '{ $label }' unter { $path }: { $error }. Führe `{ $solstone_link_join }` aus, um dieses Gerät zu koppeln.
 
@@ -2596,13 +2596,13 @@ journal.cli.sol.link.confirm.success = gekoppelt.{ $line_break }
 
 journal.cli.sol.link.confirm.usage.error = Verwendung: { $solstone_link_confirm_h_label_ }{ $line_break }{ $solstone_link_confirm }: Fehler: { $error }{ $line_break }
 
-journal.cli.sol.link.held = wartet darauf, dass du die mark deines Journals bestätigst. nichts, was wartet, geht in dein Journal, bis du das tust.{ $line_break }wenn du bereit bist, führe aus: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
+journal.cli.sol.link.held = die Bestätigung der mark deines Journals steht noch aus. nichts aus der Warteschlange gelangt in dein Journal, bis du die mark bestätigst.{ $line_break }wenn du bereit bist, führe diesen Befehl aus: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
 
 journal.cli.sol.link.join.code.invalid = Der Kopplungscode entsprach keiner akzeptierten Form. Verwende einen Kopplungs-Link wie { $https_go_solstone_app_p }... aus '{ $solstone_call_link_pair }'.
 
 journal.cli.sol.link.join.code.malformed = Fehlerhafter Kopplungs-Link. Verwende den vollständigen Wert { $https_go_solstone_app_p }... aus der Kopplungsausgabe.
 
-journal.cli.sol.link.join.code.nonlocal = Der Kopplungs-Link zeigt auf eine Adresse außerhalb des lokalen Netzwerks, die dieser Beitritt anwählt.
+journal.cli.sol.link.join.code.nonlocal = Der Kopplungs-Link verweist auf eine Adresse außerhalb des lokalen Netzwerks dieses Geräts.
 
 journal.cli.sol.link.join.help = Verwendung: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $h_help }{ $space_5 }diese Hilfe anzeigen und beenden{ $line_break }{ $home_home }{ $space_4 }Empfänger-Basis { $url }{ $line_break }{ $code_code }{ $space_4 }Kopplungs-Link { $url }{ $line_break }{ $as_as_role }{ $space_3 }Optionales Tag, unter dem beigetreten wird{ $line_break }{ $label_label }{ $space_2 }Lokales Zugangsdaten-Label (standardmäßig der Hostname dieses Computers){ $line_break }{ $mark_mark }{ $space_4 }die zwei Wörter der mark, die die Netzwerk-App deines Journals anzeigt.{ $line_break }{ $space_17 }nötig, wenn kein Terminal da ist, um dich zu fragen.{ $line_break }
 
@@ -2612,7 +2612,7 @@ journal.cli.sol.link.join.lock.error = { $solstone_link_join }: Fehler: { $err }
 
 journal.cli.sol.link.join.paired = gekoppelt.{ $line_break }Zugangsdaten: { $path }{ $line_break }
 
-journal.cli.sol.link.join.pairing.unavailable = Die Link-Kopplungsnaht ist nicht verfügbar.{ $line_break }
+journal.cli.sol.link.join.pairing.unavailable = Die Kopplung über einen Link ist nicht verfügbar.{ $line_break }
 
 journal.cli.sol.link.join.required.code = die folgenden Argumente sind erforderlich: { $code }
 
@@ -2706,7 +2706,7 @@ journal.cli.sol.link.response.instance = Kopplungsantwort ohne { $instance_id }
 
 journal.cli.sol.link.response.key = Kopplungsantwort ohne erzeugten Client-Schlüssel
 
-journal.cli.sol.link.serve.bind.failed = kann { $value_127_0_0_1 }{ $port } nicht binden: Binden fehlgeschlagen
+journal.cli.sol.link.serve.bind.failed = { $value_127_0_0_1 }{ $port } konnte nicht gebunden werden
 
 journal.cli.sol.link.serve.bind.in.use = kann { $value_127_0_0_1 }{ $port } nicht binden: Adresse wird bereits verwendet. Ein anderes `{ $solstone_link_serve }` oder Convey verwendet diesen Port möglicherweise bereits.
 
@@ -2714,15 +2714,15 @@ journal.cli.sol.link.serve.bridge.failed = Die Einrichtung der nativen Link-Brü
 
 journal.cli.sol.link.serve.credentials.invalid = Die Link-Zugangsdaten sind ungültig. Führe { $solstone_link_join } vor { $solstone_link_serve } aus.
 
-journal.cli.sol.link.serve.forward.direct = leite { $value_127_0_0_1 }{ $port } -> { $mark } über eine Direktverbindung weiter{ $line_break }
+journal.cli.sol.link.serve.forward.direct = Weiterleitung: { $value_127_0_0_1 }{ $port } -> { $mark } über eine Direktverbindung{ $line_break }
 
-journal.cli.sol.link.serve.forward.direct.unnamed = leite { $value_127_0_0_1 }{ $port } -> dein Journal über eine Direktverbindung weiter{ $line_break }
+journal.cli.sol.link.serve.forward.direct.unnamed = Weiterleitung: { $value_127_0_0_1 }{ $port } -> dein Journal über eine Direktverbindung{ $line_break }
 
-journal.cli.sol.link.serve.forward.either = leite { $value_127_0_0_1 }{ $port } -> { $mark } über Direktverbindung oder Relay weiter{ $line_break }
+journal.cli.sol.link.serve.forward.either = Weiterleitung: { $value_127_0_0_1 }{ $port } -> { $mark } über Direktverbindung oder Relay{ $line_break }
 
-journal.cli.sol.link.serve.forward.either.unnamed = leite { $value_127_0_0_1 }{ $port } -> dein Journal über Direktverbindung oder Relay weiter{ $line_break }
+journal.cli.sol.link.serve.forward.either.unnamed = Weiterleitung: { $value_127_0_0_1 }{ $port } -> dein Journal über Direktverbindung oder Relay{ $line_break }
 
-journal.cli.sol.link.serve.forward.relay = leite { $value_127_0_0_1 }{ $port } -> { $mark } nur über Relay weiter{ $line_break }
+journal.cli.sol.link.serve.forward.relay = Weiterleitung: { $value_127_0_0_1 }{ $port } -> { $mark } nur über Relay{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay.unnamed = leite { $value_127_0_0_1 }{ $port } -> dein Journal nur über Relay weiter{ $line_break }
 
