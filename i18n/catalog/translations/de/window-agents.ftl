@@ -351,11 +351,11 @@ journal.window.agents.connection.pause.attempts.summary = { $quantity ->
        *[other] seitdem { $count }-mal versucht, zuletzt { $attempted_at }
     }
 
-journal.window.agents.connection.pause.description = { $agent_name } bleibt verbunden und behält seine Erinnerungen und Berechtigungen. bis du den Zugriff wieder freigibst, kann er weder dein Journal lesen noch seine Erinnerungen nutzen.
+journal.window.agents.connection.pause.description = { $agent_name } bleibt verbunden und behält seine Erinnerungen und Berechtigungen. bis du den Zugriff fortsetzt, kann er weder dein Journal lesen noch seine Erinnerungen nutzen.
 
 journal.window.agents.connection.pause.named = { $agent_name } pausieren
 
-journal.window.agents.connection.paused.disconnect.instead = wenn du { $agent_name } nicht mehr nutzt, trenne den Agenten, statt ihn wieder zu aktivieren.
+journal.window.agents.connection.paused.disconnect.instead = wenn du { $agent_name } nicht mehr nutzt, trenne den Agenten, statt den Zugriff für ihn fortzusetzen.
 
 journal.window.agents.connection.permissions.change = die Änderung gilt für { $agent_name } ab seiner nächsten Anfrage. bereits laufende Anfragen werden mit den bisherigen Berechtigungen abgeschlossen.
 
@@ -374,7 +374,7 @@ journal.window.agents.connection.request.tool = hat { $tool_name } verwendet
 
 journal.window.agents.connection.request.waiting = noch nichts. frag { $agent_name } etwas, das er in deinem Journal finden kann, und jede Anfrage erscheint hier, sobald sie ankommt.
 
-journal.window.agents.connection.resume.named = { $agent_name } wieder aktivieren
+journal.window.agents.connection.resume.named = Zugriff für { $agent_name } fortsetzen
 
 journal.window.agents.connection.revoke.key.confirmation = diesen Schlüssel widerrufen? was der Agent schon gelesen hat, bleibt bei ihm. seine Aktivität und seine Erinnerungen bleiben in deinem Journal.
 
@@ -1016,7 +1016,7 @@ journal.window.agents.visible.text.it.may.see = es darf sehen
 
 journal.window.agents.visible.text.it.prints.ready.when.it.s = es gibt "ready" aus, wenn es fertig ist.
 
-journal.window.agents.visible.text.it.stays.connected.with.its.memories = der Agent bleibt samt Erinnerungen und Berechtigungen verbunden. bis du ihn wieder aktivierst, kann er weder dein Journal lesen noch seine Erinnerungen nutzen.
+journal.window.agents.visible.text.it.stays.connected.with.its.memories = der Agent bleibt samt Erinnerungen und Berechtigungen verbunden. bis du den Zugriff fortsetzt, kann er weder dein Journal lesen noch seine Erinnerungen nutzen.
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = er gilt einmal und läuft nach 10 Minuten ab.
 
