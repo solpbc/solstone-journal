@@ -1,108 +1,586 @@
-journal.cli.about.os.release.unavailable = informazioni: { $release_file } non disponibile: { $error }
+journal.cli.doctor.context.failed = non è stato possibile risolvere il contesto di doctor: { $error }
 
-journal.cli.about.resource.unavailable = non è stato possibile leggere le informazioni del diario. controlla che il tuo diario sia in esecuzione, poi riprova.
+journal.cli.doctor.help = uso: { $syntax }{ $line_break }{ $line_break }Esegui la diagnostica di { $brand }.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent }{ $help_option }{ $help_gap }mostra questo messaggio di aiuto ed esci{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }stampa ogni risultato di controllo{ $line_break }{ $indent }{ $json_option }{ $json_gap }emetti JSON invece del testo{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }emetti eventi con un JSON per riga invece del testo{ $line_break }{ $indent }{ $port_option }{ $port_gap }porta da sondare (predefinita: { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }esegui la batteria di prontezza della configurazione iniziale{ $line_break }{ $line_break }Se '{ $command }' non è disponibile, compila il doctor nativo da questo checkout:{ $line_break }{ $build_command }
 
-journal.cli.about.usage.journal = uso: { $syntax }
+journal.cli.doctor.usage.argument = uso: { $syntax }{ $line_break }{ $command }: errore: argomento non atteso
 
-journal.cli.about.usage.remote = uso: { $syntax }
+journal.cli.doctor.usage.formats = uso: { $syntax }{ $line_break }{ $command }: errore: { $json_flag } e { $jsonl_flag } sono mutuamente esclusivi
 
-journal.cli.check.disk.error = non è stato possibile verificare lo spazio libero in { $path }: { $message }
+journal.cli.doctor.usage.port = uso: { $syntax }{ $line_break }{ $command }: errore: { $port_flag } richiede un intero
 
-journal.cli.check.disk.free = { $gb } GB liberi in { $path } (ne servono 20 GB)
+journal.cli.doctor.backup.status.unconfigured = backup non configurato
 
-journal.cli.check.disk.low = il diario e i modelli locali hanno bisogno di almeno 20 GB liberi — { $path } ha { $gb } GB
+journal.cli.doctor.backup.status.off = backup disattivo
 
-journal.cli.check.disk.overflow = overflow dello spazio libero
+journal.cli.doctor.backup.status.no.attempt = backup attivo; nessun tentativo registrato
 
-journal.cli.check.feedback = Questo riepilogo dà risultati errati per il tuo computer? Ci farebbe piacere una patch: { $url }
+journal.cli.doctor.backup.status.invalid.settings = stato del backup non disponibile: impostazioni di backup non valide
 
-journal.cli.check.gpu.absent = nessuna GPU utilizzabile trovata — i modelli locali inclusi hanno bisogno di una GPU hardware
+journal.cli.doctor.backup.status.invalid.switch = stato del backup non disponibile: impostazione di attivo/disattivo non valida
 
-journal.cli.check.gpu.absent.linux = nessuna GPU utilizzabile trovata — i modelli locali inclusi hanno bisogno di una GPU hardware con almeno 6 GB
+journal.cli.doctor.backup.status.invalid.pause = stato del backup non disponibile: impostazione di pausa non valida
 
-journal.cli.check.gpu.cuda.integrity = errore di integrità dell'ambiente di esecuzione CUDA
+journal.cli.doctor.backup.status.unavailable.journal = stato del backup non disponibile: diario illeggibile
 
-journal.cli.check.gpu.low.linux = la GPU { $gpu } ha { $gb } GB — i modelli locali inclusi hanno bisogno di almeno 6 GB
+journal.cli.doctor.backup.status.unavailable.settings = stato del backup non disponibile: impostazioni illeggibili
 
-journal.cli.check.gpu.low.windows = la GPU { $gpu } ha { $gb } GB; i modelli locali inclusi hanno bisogno di almeno 6 GB
+journal.cli.doctor.capture.health.inspect = apri { $health_path } per ispezionare ogni dispositivo
 
-journal.cli.check.gpu.nvidia = NVIDIA GPU con { $gb } GB
+journal.cli.doctor.capture.health.active = { $rollup }; l'app di { $brand } su ogni dispositivo che ha aggiunto qualcosa al tuo diario è aggiornata
 
-journal.cli.check.gpu.nvidia.cpu = GPU NVIDIA con { $gb } GB. un modello viene eseguito sulla tua GPU. su questo computer la trascrizione viene eseguita sulla tua CPU
+journal.cli.doctor.capture.health.no.senders = { $rollup }; l'app di { $brand } non ha ancora aggiunto niente al tuo diario
 
-journal.cli.check.gpu.nvidia.low = la GPU NVIDIA ha { $gb } GB — i modelli locali inclusi hanno bisogno di almeno 6 GB
+journal.cli.doctor.capture.health.quiet = { $rollup }; nessun caricamento rifiutato registrato; vedi i dispositivi per gli orari dell'ultima consegna
 
-journal.cli.check.gpu.nvidia.unknown = GPU NVIDIA rilevata, ma non è stato possibile leggerne la memoria. non si sa se la GPU è utilizzabile
+journal.cli.doctor.capture.health.data.unavailable = { $rollup }; attività del dispositivo non disponibile
 
-journal.cli.check.gpu.readiness.unknown = non è stato possibile stabilire se la GPU è utilizzabile: { $error }
+journal.cli.doctor.capture.health.registry.unavailable = { $rollup }; elenco dei dispositivi non disponibile
 
-journal.cli.check.gpu.render.permission = esiste un nodo di render della GPU sotto { $path } ma questo utente non può aprirlo — aggiungiti al gruppo render con `{ $repair }`, poi esci e accedi di nuovo ed esegui di nuovo `{ $command }`
+journal.cli.doctor.client.binding.active = registri dei client attivi={ $records }; non associati=0; fa fede l'associazione per { $certificate_term }
 
-journal.cli.check.gpu.unified = NVIDIA GPU con { $gb } GB (memoria unificata)
+journal.cli.doctor.client.delivery.stall.activity.unavailable = attività del dispositivo non disponibile
 
-journal.cli.check.gpu.unified.cpu = GPU NVIDIA con { $gb } GB (memoria unificata). un modello gira sulla tua GPU. su questo computer la trascrizione gira sulla tua CPU
+journal.cli.doctor.client.delivery.stall.list.unavailable = elenco dei dispositivi non disponibile
 
-journal.cli.check.gpu.unknown = non è stato possibile leggere la memoria GPU. il ragionamento locale richiede almeno 6 GB
+journal.cli.doctor.client.delivery.stall.quiet = nessun caricamento rifiutato registrato; vedi i dispositivi per gli orari dell'ultima consegna
 
-journal.cli.check.gpu.vulkan = GPU Vulkan { $gpu } con { $gb } GB
+journal.cli.doctor.client.delivery.stall.inspect = apri { $health_path } per ispezionare il caricamento rifiutato
 
-journal.cli.check.gpu.vulkan.cpu = GPU Vulkan { $gpu } con { $gb } GB. un modello viene eseguito sulla tua GPU. su questo computer la trascrizione viene eseguita sulla tua CPU
+journal.cli.doctor.client.delivery.stall.no.senders = l'app di { $brand } non ha ancora aggiunto niente al tuo diario
 
-journal.cli.check.gpu.vulkan.incomplete = non è stata trovata alcuna GPU NVIDIA e il controllo Vulkan non è terminato. non si sa se la GPU è utilizzabile
+journal.cli.doctor.client.ingest.health.rejection = dispositivo { $device } con ingresso non riuscito: { $reason }, { $attempts }x da { $since }
 
-journal.cli.check.label.ced = ced
+journal.cli.doctor.client.ingest.health.healthy = nessun dispositivo con ingresso non riuscito
 
-journal.cli.check.label.disk = disco
+journal.cli.doctor.client.ingest.health.repair = aggiorna o riavvia il dispositivo, poi conferma che un caricamento valido risolve il rifiuto
 
-journal.cli.check.label.gpu = gpu
+journal.cli.doctor.client.transport.refusal.healthy = nessun dispositivo ha avuto richieste respinte negli ultimi 7 giorni
 
-journal.cli.check.label.memory = memoria
+journal.cli.doctor.client.transport.refusal.repair = questa è una connessione occupata, non una persa; segnalala se continua a succedere
 
-journal.cli.check.label.platform = piattaforma
+journal.cli.doctor.config.dir.readable.owner.unavailable = non è stato possibile trovare la directory di base dell'utente: { $error }
 
-journal.cli.check.label.ram = ram
+journal.cli.doctor.config.dir.readable.config.writable = la directory personale e di configurazione del servizio sono scrivibili ({ $path })
 
-journal.cli.check.label.rfdetr = rfdetr
+journal.cli.doctor.config.dir.readable.home.missing = la directory personale non esiste: { $path }
 
-journal.cli.check.marker.blocked = [bloccato]
+journal.cli.doctor.config.dir.readable.home.unusable = la directory personale non è leggibile e scrivibile: { $path }
 
-journal.cli.check.marker.ok = [ok]
+journal.cli.doctor.config.dir.readable.config.will.create = la directory personale è scrivibile; l'installazione creerà { $path }
 
-journal.cli.check.marker.unknown = [sconosciuto]
+journal.cli.doctor.config.dir.readable.config.unwritable = la directory di configurazione del servizio non è scrivibile: { $path }
 
-journal.cli.check.marker.warn = [avviso]
+journal.cli.doctor.config.dir.readable.owner.windows = la directory di base dell'utente Windows è leggibile solo su Windows
 
-journal.cli.check.memory.available = memoria totale sufficiente, ma solo { $gb } GB sono liberi ora — chiudi qualche app prima che i modelli locali si carichino
+journal.cli.doctor.config.restore = ripara o ripristina { $config_file } da un backup
 
-journal.cli.check.memory.eligible = { $gb } GB di memoria soddisfano il minimo di 16 GB
+journal.cli.doctor.default.stt.ready.backend = il backend configurato è { $backend }; prontezza di parakeet non applicabile
 
-journal.cli.check.memory.minimum = Apple Silicon ha bisogno di almeno 16 GB di memoria per i modelli locali inclusi (questo Mac ha { $gb } GB)
+journal.cli.doctor.default.stt.ready.download = il modello parakeet { $coreml } non è scaricato — scaricalo con: { $models_command }
 
-journal.cli.check.memory.unknown = non è stato possibile verificare la memoria disponibile
+journal.cli.doctor.default.stt.ready.other.model.ready = modello parakeet pronto in { $path }
 
-journal.cli.check.overall.blocked = Non pronto — questo computer non può ancora eseguire i modelli locali inclusi.
+journal.cli.doctor.default.stt.ready.unsupported = parakeet non supportato su questa piattaforma
 
-journal.cli.check.overall.ready = Pronto. ora installa il diario. consulta { $file }
+journal.cli.doctor.device.day.listing.repair = a un dispositivo che sincronizza quel giorno si dice che il diario non può leggerlo; un'app di { $brand } più vecchia della correzione del 2026-09 lo mostra come non in linea; ispeziona i segmenti della directory del flusso nominata e il loro { $events_file }
 
-journal.cli.check.overall.warning = Quasi pronto (vedi gli avvisi sopra) — puoi installare il diario:  vedi { $file }
+journal.cli.doctor.device.day.listing.fault = giorno { $day } flusso { $stream } dispositivo { $device }: { $reason }
 
-journal.cli.check.platform.apple = Apple Silicon macOS (arm64)
+journal.cli.doctor.device.day.listing.streams.unbound = nessun flusso di dispositivo associato
 
-journal.cli.check.platform.intel = I Mac Intel non sono supportati — usa un Mac Apple Silicon, oppure esegui il diario su Linux supportato.
+journal.cli.doctor.device.day.listing.readable = il diario può leggere gli ultimi { $days } giorni per ogni dispositivo associato
 
-journal.cli.check.platform.linux = Linux ({ $arch })
+journal.cli.doctor.devices.absent = nessun dispositivo registrato
 
-journal.cli.check.platform.unsupported = { $os }/{ $arch } non può ancora eseguire i modelli locali inclusi. le piattaforme supportate sono apple silicon macos, x86_64/aarch64 linux e x86_64/aarch64 windows.
+journal.cli.doctor.devices.unavailable = registri dei dispositivi non disponibili: { $error }
 
-journal.cli.check.platform.windows = Windows ({ $arch })
+journal.cli.doctor.disk.space.package.install = un'installazione da pacchetto viene sostituita sul posto quando si aggiorna, quindi non serve una seconda copia
 
-journal.cli.check.ram.low = { $gb } GB di memoria di sistema sono pochi — consigliati 8 GB o più
+journal.cli.doctor.disk.space.space.inspect = non è stato possibile ispezionare lo spazio libero in { $path }: { $error }
 
-journal.cli.check.ram.total = { $gb } GB di memoria di sistema
+journal.cli.doctor.disk.space.size.unreadable = non è stato possibile misurare l'albero di installazione in { $path }: { $error }
 
-journal.cli.check.ram.unknown = non è stato possibile verificare la memoria di sistema
+journal.cli.doctor.disk.space.root.unresolved = non è stato possibile risolvere la radice di installazione dalla directory bin d'installazione: { $path }
 
-journal.cli.check.title = { $command } — questo computer può eseguire il diario con i modelli locali inclusi?
+journal.cli.doctor.disk.space.space.unreadable = lo spazio libero non è leggibile in { $path }
+
+journal.cli.doctor.disk.space.space.available = { $free_gib } { $gib } liberi sul filesystem che contiene { $path } ({ $required_gib } { $gib } è una seconda copia di questa installazione più un margine)
+
+journal.cli.doctor.disk.space.size.overflow = overflow della dimensione dell'albero di installazione in { $path }
+
+journal.cli.doctor.disk.space.space.low = solo { $free_gib } { $gib } liberi sul filesystem che contiene { $path }; { $required_gib } { $gib } è una seconda copia di questa installazione più un margine
+
+journal.cli.doctor.disk.space.layout.unsupported = la radice di installazione individuata non ha la struttura prevista
+
+journal.cli.doctor.journal.absent = nessun diario locale
+
+journal.cli.doctor.journal.caught.up.coverage.unavailable = non è stato possibile determinare la copertura delle unità giornaliere il { $day }: { $error }
+
+journal.cli.doctor.journal.caught.up.backlog.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere l'arretrato: { $error }
+
+journal.cli.doctor.journal.caught.up.definitions.unavailable = non è stato possibile determinare del tutto; non è stato possibile individuare le definizioni dell'elaborazione giornaliera: { $error }
+
+journal.cli.doctor.journal.caught.up.facets.day.unavailable = non è stato possibile determinare del tutto; non è stato possibile controllare le faccette attive per { $day }: { $error }
+
+journal.cli.doctor.journal.caught.up.chronicle.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere la cronaca: { $error }
+
+journal.cli.doctor.journal.caught.up.chronicle.entry.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere l'elemento della cronaca: { $error }
+
+journal.cli.doctor.journal.caught.up.configs.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere le configurazioni giornaliere: { $error }
+
+journal.cli.doctor.journal.caught.up.units.entry.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere l'elemento dell'unità giornaliera per { $day }: { $error }
+
+journal.cli.doctor.journal.caught.up.units.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere la directory delle unità giornaliere per { $day }: { $error }
+
+journal.cli.doctor.journal.caught.up.facets.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere le faccette: { $error }
+
+journal.cli.doctor.journal.caught.up.unit.invalid = non è stato possibile determinare del tutto; file dell'unità giornaliera malformato { $file_name } il giorno { $day }: { $source }
+
+journal.cli.doctor.journal.caught.up.unit.unreadable = non è stato possibile determinare del tutto; file dell'unità giornaliera illeggibile { $file_name } il giorno { $day }: { $source }
+
+journal.cli.doctor.journal.caught.up.unit.identity = non è stato possibile leggere il file dell'unità giornaliera { $file_name } il giorno { $day }: l'identità del registro non corrisponde al suo percorso
+
+journal.cli.doctor.journal.caught.up.unit.version = non è stato possibile leggere il file dell'unità giornaliera { $file_name } il giorno { $day }: versione del registro non supportata { $version }
+
+journal.cli.doctor.journal.caught.up.outside.backlog = unità giornaliera fuori dall'arretrato recente il { $day }
+
+journal.cli.doctor.journal.caught.up.inspect = apri lo stato per vedere le attività in attesa e le spese da confermare. rielabora un giorno passato per dargli priorità dopo oggi
+
+journal.cli.doctor.journal.caught.up.inventory.fix = apri lo stato per vedere le attività in attesa e il prossimo passo
+
+journal.cli.doctor.journal.caught.up.repair = riesegui { $doctor_command }. se il problema persiste, controlla i registri del tuo diario
+
+journal.cli.doctor.journal.caught.up.inventory.waiting = l'ispezione dell'intero diario non ha ancora riportato
+
+journal.cli.doctor.journal.caught.up.inventory.unavailable = ispezione dell'intero diario non disponibile: { $error }
+
+journal.cli.doctor.journal.dir.writable.parent.unwritable = manca la directory del diario. la directory superiore esistente più vicina non è scrivibile: { $path }
+
+journal.cli.doctor.journal.dir.writable.parent.writable = directory del diario assente; la directory superiore { $path } è scrivibile
+
+journal.cli.doctor.journal.dir.writable.unwritable = directory del diario non scrivibile: { $path }
+
+journal.cli.doctor.journal.dir.writable.writable = directory del diario scrivibile: { $path }
+
+journal.cli.doctor.journal.dir.writable.not.directory = il percorso del diario esiste ma non è una directory: { $path }
+
+journal.cli.doctor.journal.dir.writable.move = sposta o rimuovi { $path }, poi esegui di nuovo
+
+journal.cli.doctor.journal.sources.readable.inspect.folders = controlla le cartelle dei giorni indicate sopra — un nome che non è una data del calendario non è un giorno che il diario può elaborare
+
+journal.cli.doctor.journal.sources.readable.stats.missing = non è stato possibile controllare — nessuna statistica da leggere
+
+journal.cli.doctor.journal.sources.readable.stats.invalid = non è stato possibile controllare — le statistiche non sono leggibili
+
+journal.cli.doctor.journal.sources.readable.stats.predates = non è stato possibile controllare — le statistiche precedono questa versione
+
+journal.cli.doctor.journal.sources.readable.repair.files = ripara il file indicato sopra, poi esegui { $reprocess_command } per ogni giorno elencato che è già terminato
+
+journal.cli.doctor.journal.sources.readable.reprocess = esegui { $reprocess_command } per ogni giorno elencato che è già terminato
+
+journal.cli.doctor.journal.sources.readable.healthy = l'ultima scansione non ha trovato giorni illeggibili
+
+journal.cli.doctor.launchd.stale.plist.invalid = non è stato possibile analizzare il plist: { $plist_error }: { $error }
+
+journal.cli.doctor.launchd.stale.plist.absent = plist di launchd assente
+
+journal.cli.doctor.launchd.stale.plist.target.exists = la destinazione del plist di launchd esiste ({ $path })
+
+journal.cli.doctor.launchd.stale.plist.arguments.missing = al plist manca { $plist_argument }
+
+journal.cli.doctor.launchd.stale.plist.target.missing = il plist punta a un eseguibile assente: { $path }
+
+journal.cli.doctor.launchd.stale.plist.repair = esegui { $uninstall_command }, poi esegui { $install_command } separatamente per reinstallare un servizio headless in secondo piano
+
+journal.cli.doctor.local.bin.solstone.reachable.file.missing = { $path } è assente
+
+journal.cli.doctor.local.bin.solstone.reachable.file.invalid = { $path } non è un file
+
+journal.cli.doctor.local.bin.solstone.reachable.path.ready = { $wrapper_path } è su { $path_variable } in { $path }
+
+journal.cli.doctor.local.bin.solstone.reachable.symlink.ready = { $wrapper_path } è un link simbolico a { $path_variable } { $brand } in { $path }
+
+journal.cli.doctor.local.bin.solstone.reachable.windows.terminal = apri una nuova finestra del terminale e riprova; se { $brand } non si trova ancora, reinstalla il diario
+
+journal.cli.doctor.local.bin.solstone.reachable.path.mismatch = { $path_variable } { $brand } si risolve in { $resolved }, atteso { $expected }
+
+journal.cli.doctor.local.bin.solstone.reachable.windows.path.priority = metti { $install_dir } prima di { $other_dir } sul tuo { $path_variable }
+
+journal.cli.doctor.local.bin.solstone.reachable.path.repair = metti { $bin_dir } prima in { $path_variable } oppure esegui { $setup_command } per aggiornare la destinazione del wrapper gestito
+
+journal.cli.doctor.local.bin.solstone.reachable.windows.repair = reinstalla il diario per ripristinare { $executable }
+
+journal.cli.doctor.local.bin.solstone.reachable.wrapper.install = esegui { $setup_command } per installare il wrapper gestito di { $brand }
+
+journal.cli.doctor.local.bin.solstone.reachable.path.absent = { $brand } non è su { $path_variable }
+
+journal.cli.doctor.local.bin.solstone.reachable.windows.ready = { $brand } è su { $path_variable } in { $path }
+
+journal.cli.doctor.orphan.segment.pdf.repair = aggiungi un { $transcript_file } leggibile accanto all'originale PDF, poi esegui di nuovo { $doctor_command }
+
+journal.cli.doctor.orphan.segment.pdf.clear = tutti gli originali PDF grezzi hanno trascrizioni del documento leggibili
+
+journal.cli.doctor.orphan.segment.pdf.chronicle.unavailable = directory della cronaca non disponibile
+
+journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = il backend configurato non è { $backend_name }; controllo non applicabile
+
+journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = installa l'ambiente di esecuzione di sistema { $openmp } che fornisce { $runtime_file }, poi esegui di nuovo { $doctor_command }
+
+journal.cli.doctor.parakeet.cpp.stt.ready.install = gli artefatti di { $backend_name } non sono installati — recuperali con: { $provider_command }
+
+journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = il binario di { $backend_name } non può avviarsi
+
+journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } non può avviarsi: ambiente di esecuzione { $openmp } non disponibile ({ $runtime_file })
+
+journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } è supportato solo su linux e windows
+
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } pronto (binari e modello installati, server raggiungibile)
+
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } pronto (server e modello corrispondono al pacchetto firmato, server raggiungibile)
+
+journal.cli.doctor.parakeet.cpp.stt.ready.start = { $server } non è raggiungibile — avvia il servizio del diario: { $start_command }
+
+journal.cli.doctor.parakeet.cpp.stt.ready.unreachable = { $server } non raggiungibile: { $error }
+
+journal.cli.doctor.parakeet.cpp.stt.ready.server.missing = { $server } non raggiungibile: il tuo diario è in esecuzione, ma non { $server }
+
+journal.cli.doctor.parakeet.cpp.stt.ready.offline = { $server } non raggiungibile: il tuo diario non è in esecuzione
+
+journal.cli.doctor.path.repair = correggi proprietà/permessi di { $path }
+
+journal.cli.doctor.sense.dispatch.clear = nessun errore di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita
+
+journal.cli.doctor.sense.dispatch.count.out.of.range = lo stato di Sense è incompleto: il conteggio degli errori di smistamento è fuori dal suo intervallo supportato
+
+journal.cli.doctor.sense.dispatch.count.invalid = lo stato di Sense è incompleto: nessun conteggio valido non negativo degli errori di smistamento
+
+journal.cli.doctor.service.absent = nessun servizio del diario in locale
+
+journal.cli.doctor.service.identity.repair.force = esegui { $setup_command } da questa installazione per aggiornare il servizio
+
+journal.cli.doctor.service.identity.repair = esegui { $setup_command } per reinstallare il servizio
+
+journal.cli.doctor.service.identity.target.current = la destinazione del servizio corrisponde all'installazione attuale: { $raw } -> { $path }
+
+journal.cli.doctor.service.identity.windows.current = la destinazione del servizio corrisponde all'installazione attuale: { $command }
+
+journal.cli.doctor.service.identity.windows.mismatch = destinazione del servizio non corrispondente: { $mismatch }
+
+journal.cli.doctor.service.identity.target.mismatch = destinazione del servizio non corrispondente: { $raw } si risolve in { $resolved }, atteso { $expected }
+
+journal.cli.doctor.service.identity.target.absent = l'unità del servizio è malformata: nessuna destinazione eseguibile in { $path }
+
+journal.cli.doctor.service.registration.unreadable = non è stato possibile leggere la registrazione del servizio del diario — { $reason }
+
+journal.cli.doctor.service.running.running = il servizio del diario è in esecuzione
+
+journal.cli.doctor.service.running.unit.failed = l'unità del servizio del diario è fallita
+
+journal.cli.doctor.service.running.registration.no.reader = nessun lettore per la registrazione del servizio
+
+journal.cli.doctor.service.running.pid.invalid = il PID del processo figlio di controllo non è rappresentabile come ID di gruppo di processi
+
+journal.cli.doctor.service.running.logs = esegui { $logs_command }
+
+journal.cli.doctor.service.running.restart = esegui { $restart_command }; se persiste, esegui { $logs_command }
+
+journal.cli.doctor.service.running.start = esegui { $start_command }
+
+journal.cli.doctor.service.running.stopped = servizio installato ma non in esecuzione
+
+journal.cli.doctor.skill.state.link.missing = { $skill } assente in { $path }
+
+journal.cli.doctor.skill.state.link.foreign = { $skill } punta altrove in { $path }
+
+journal.cli.doctor.skill.state.directories.missing = le directory degli skill del router non sono disponibili
+
+journal.cli.doctor.skill.state.checkout.required = lo stato dello skill del router è disponibile solo da un checkout dei sorgenti
+
+journal.cli.doctor.skill.state.links.ready = gli skill del router { $brand }, journal sono installati e correnti
+
+journal.cli.doctor.skill.state.install = esegui { $skills_command }
+
+journal.cli.doctor.skill.state.link.stale = link dello skill del router non aggiornato in { $path }
+
+journal.cli.doctor.supervisor.conflict.clear = nessun conflitto del supervisore di macOS (controllo nativo: solo scansione di programmi di avvio estranei; nessun programma di avvio KeepAlive concorrente trovato)
+
+journal.cli.doctor.supervisor.conflict.unsupported = non supportato su windows
+
+journal.cli.doctor.task.pace.about.cap = un lavoro è in esecuzione da molto; verrà fermato automaticamente se supera il suo cap — nessuna azione necessaria, a meno che non persista
+
+journal.cli.doctor.task.pace.status.unavailable = stato del supervisore non disponibile
+
+journal.cli.doctor.task.pace.healthy = le attività procedono nei tempi previsti
+
+journal.cli.doctor.task.queue.holds.clear = tutti i registri di partizione dei compiti sono puliti
+
+journal.cli.doctor.task.queue.holds.absent = nessun registro di partizione di compiti in corso o trattenuti presente
+
+journal.cli.doctor.unretryable.transcribe.input.clear = 0 registrazioni che il diario non riproverà da solo (handler: { $handler }, { $reason_key }: { $reason_code })
+
+journal.cli.doctor.unretryable.transcribe.input.open = non è possibile aprire { $path }: { $error }
+
+journal.cli.doctor.unretryable.transcribe.input.read = non è possibile leggere { $path }: { $error }
+
+journal.cli.doctor.unretryable.transcribe.input.directory.unreadable = non è possibile leggere la directory del segmento { $path }: { $error }
+
+journal.cli.doctor.unretryable.transcribe.input.entry.unreadable = non è possibile leggere l'elemento del segmento in { $path }: { $error }
+
+journal.cli.doctor.unretryable.transcribe.input.scan.failed = non è stato possibile determinare quante registrazioni il diario non riproverà da solo ({ $reason })
+
+journal.cli.doctor.unretryable.transcribe.input.segments.unreadable = non è stato possibile elencare i segmenti per il giorno { $day }: { $error }
+
+journal.cli.doctor.unretryable.transcribe.input.days.unreadable = non è stato possibile leggere i giorni della cronaca: { $error }
+
+journal.cli.doctor.unretryable.transcribe.input.row.unavailable = impossibile individuare la prima riga in { $path }, oppure supera il limite di byte
+
+journal.cli.doctor.unretryable.transcribe.input.row.large = la prima riga in { $path } supera il limite di byte
+
+journal.cli.doctor.unretryable.transcribe.input.row.json = la prima riga in { $path } non è json valido: { $error }
+
+journal.cli.doctor.unretryable.transcribe.input.row.encoding = la prima riga in { $path } non è utf-8 valido: { $error }
+
+journal.cli.doctor.unretryable.transcribe.input.identity.invalid = identità del segmento non valida in { $path }: { $error }
+
+journal.cli.doctor.unretryable.transcribe.input.handler.missing = al registro di elaborazione in { $path } manca il campo handler
+
+journal.cli.doctor.brain.age.unknown = sconosciuta
+
+journal.cli.doctor.brain.no.component = nessuno
+
+journal.cli.doctor.brain.report = { $headline }; { $state_key }={ $state }; { $reason_key }={ $reason }; { $component_key }={ $component }; { $age_key }={ $age }
+
+journal.cli.doctor.brain.unknown = sconosciuto: stato del ragionamento non disponibile
+
+journal.cli.doctor.brain.unknown.reason = sconosciuto: { $reason }
+
+journal.cli.doctor.index.fix.checking = la ricerca sta controllando questo da sé e ricostruisce se il danno è confermato; esegui { $command } per i dettagli
+
+journal.cli.doctor.index.fix.deletions = la ricerca continua a riprovare queste rimozioni; esegui { $command } per i dettagli
+
+journal.cli.doctor.index.fix.errors = esegui { $command } e controlla i suoi errori
+
+journal.cli.doctor.index.fix.failed.files = la ricerca riprova questi aggiornamenti al suo controllo giornaliero; esegui { $command } per i dettagli
+
+journal.cli.doctor.index.fix.failed.work = la ricerca riprova questo lavoro ogni ora; esegui { $command } per i dettagli
+
+journal.cli.doctor.index.fix.full = esegui { $command }
+
+journal.cli.doctor.index.fix.rebuild = la ricerca ricostruisce il suo indice dal tuo diario una volta confermato il danno; se persiste, esegui { $command }
+
+journal.cli.doctor.index.fix.reset = esegui { $command }
+
+journal.cli.doctor.index.fix.upgrade = aggiorna { $brand } alla versione più recente
+
+journal.cli.doctor.index.fix.warnings = esegui { $command } e controlla i suoi avvisi
+
+journal.cli.doctor.storage.privacy.choice = altri account su questo computer potrebbero leggere il tuo diario. non è stato possibile rendere privata la sua cartella su questa unità. puoi tenerlo qui o spostarlo su un'unità che mantiene private le cartelle. se vuoi tenerlo qui, seleziona l'opzione nella pagina di stato del tuo diario.
+
+journal.cli.doctor.backlog.pending = in sospeso: { $days }
+
+journal.cli.doctor.backlog.stuck = in stallo: { $days }
+
+journal.cli.doctor.backlog.unknown = sconosciuto: { $days }
+
+journal.cli.doctor.device.refusal.count = { $quantity ->
+    [one] il dispositivo { $device } ha avuto una richiesta respinta: { $reason }, { $attempts }x fino a { $last_seen }
+    [many] il dispositivo { $device } ha avuto richieste respinte: { $reason }, { $attempts }x fino a { $last_seen }
+   *[other] il dispositivo { $device } ha avuto richieste respinte: { $reason }, { $attempts }x fino a { $last_seen }
+}
+
+journal.cli.doctor.facet.fix = { $unrouted_quantity ->
+    [one] quel segmento manca dagli elenchi delle attività; controlla le dichiarazioni delle faccette con `{ $doctor_command }` e le esecuzioni sense recenti con `{ $logs_command }`
+    [many] quei segmenti mancano dagli elenchi delle attività; controlla le dichiarazioni delle faccette con `{ $doctor_command }` e le esecuzioni sense recenti con `{ $logs_command }`
+   *[other] quei segmenti mancano dagli elenchi delle attività; controlla le dichiarazioni delle faccette con `{ $doctor_command }` e le esecuzioni sense recenti con `{ $logs_command }`
+}
+
+journal.cli.doctor.facet.no.active = nessun segmento attivo nei giorni più recenti
+
+journal.cli.doctor.facet.routed = { $active_quantity ->
+    [one] { $routed } di { $active } segmento attivo dal { $since } archiviato sotto una faccetta
+    [many] { $routed } di { $active } di segmenti attivi dal { $since } archiviati sotto una faccetta
+   *[other] { $routed } di { $active } segmenti attivi dal { $since } archiviati sotto una faccetta
+}
+
+journal.cli.doctor.facet.unrouted = { $active_quantity ->
+    [one] { $unrouted } di { $active } segmento attivo dal { $since } { $unrouted_quantity ->
+        [one] non è stato assegnato a nessuna faccetta
+        [many] non sono stati assegnati a nessuna faccetta
+       *[other] non sono stati assegnati a nessuna faccetta
+    }
+    [many] { $unrouted } di { $active } di segmenti attivi dal { $since } { $unrouted_quantity ->
+        [one] non è stato assegnato a nessuna faccetta
+        [many] non sono stati assegnati a nessuna faccetta
+       *[other] non sono stati assegnati a nessuna faccetta
+    }
+   *[other] { $unrouted } di { $active } segmenti attivi dal { $since } { $unrouted_quantity ->
+        [one] non è stato assegnato a nessuna faccetta
+        [many] non sono stati assegnati a nessuna faccetta
+       *[other] non sono stati assegnati a nessuna faccetta
+    }
+}
+
+journal.cli.doctor.orphan.pdf.found = { $quantity ->
+    [one] { $count } originale PDF grezzo senza una trascrizione del documento leggibile: { $paths }
+    [many] { $count } di originali PDF grezzi senza una trascrizione del documento leggibile: { $paths }
+   *[other] { $count } originali PDF grezzi senza una trascrizione del documento leggibile: { $paths }
+}
+
+journal.cli.doctor.service.crash.list = ciclo di arresti anomali: { $services }
+
+journal.cli.doctor.service.restart.attempts = { $quantity ->
+    [one] { $name } ({ $attempts } tentativo di riavvio)
+    [many] { $name } ({ $attempts } di tentativi di riavvio)
+   *[other] { $name } ({ $attempts } tentativi di riavvio)
+}
+
+journal.cli.doctor.status.error = ERROR
+
+journal.cli.doctor.status.fail = FAIL
+
+journal.cli.doctor.status.ok = OK
+
+journal.cli.doctor.status.skip = SKIP
+
+journal.cli.doctor.status.warn = WARN
+
+journal.cli.doctor.summary = { $total_quantity ->
+    [one] doctor: { $total } controllo, { $failed } non riusciti, { $warnings } { $warning_quantity ->
+        [one] avviso
+        [many] di avvisi
+       *[other] avvisi
+    }, { $skipped } saltati, { $errors } { $error_quantity ->
+        [one] errore
+        [many] di errori
+       *[other] errori
+    }
+    [many] doctor: { $total } di controlli, { $failed } non riusciti, { $warnings } { $warning_quantity ->
+        [one] avviso
+        [many] di avvisi
+       *[other] avvisi
+    }, { $skipped } saltati, { $errors } { $error_quantity ->
+        [one] errore
+        [many] di errori
+       *[other] errori
+    }
+   *[other] doctor: { $total } controlli, { $failed } non riusciti, { $warnings } { $warning_quantity ->
+        [one] avviso
+        [many] di avvisi
+       *[other] avvisi
+    }, { $skipped } saltati, { $errors } { $error_quantity ->
+        [one] errore
+        [many] di errori
+       *[other] errori
+    }
+}
+
+journal.cli.doctor.transcription.unretryable = { $quantity ->
+    [one] { $count } registrazione che il diario non riproverà da solo ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
+    [many] { $count } di registrazioni che il diario non riproverà da solo ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
+   *[other] { $count } registrazioni che il diario non riproverà da solo ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
+}
+
+journal.cli.doctor.check.deferred = insieme di controlli rinviati: { $set }
+
+journal.cli.doctor.execution.error = esecuzione del controllo non riuscita: { $kind }
+
+journal.cli.doctor.execution.error.detail = esecuzione del controllo non riuscita: { $kind }: { $error }
+
+journal.cli.doctor.platform.unsupported = non supportato su { $platform }
+
+journal.cli.doctor.progress.check = { $seconds } s controlla { $name }
+
+journal.cli.doctor.progress.hash = { $seconds } s verifica { $member }: { $hashed } di { $total } { $megabytes }
+
+journal.cli.doctor.service.conflict.warning = risolvi l'avviso sulla topologia del supervisore di macOS prima di modificare il servizio del diario
+
+journal.cli.doctor.supervisor.conflict.repair = { $quantity ->
+    [one] rimuovi il programma di avvio estraneo che punta a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
+    [many] rimuovi i programmi di avvio estranei che puntano a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
+   *[other] rimuovi i programmi di avvio estranei che puntano a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
+}
+
+journal.cli.doctor.supervisor.conflict.report = { $quantity ->
+    [one] conflitto del supervisore di macOS: { $count } programma di avvio { $keep_alive } estraneo punta a { $app_path }
+    [many] conflitto del supervisore di macOS: { $count } di programmi di avvio { $keep_alive } estranei puntano a { $app_path }
+   *[other] conflitto del supervisore di macOS: { $count } programmi di avvio { $keep_alive } estranei puntano a { $app_path }
+}
+
+journal.cli.doctor.supervisor.conflict.resolve = { $quantity ->
+    [one] risolvi prima il conflitto del supervisore di macOS: rimuovi il programma di avvio estraneo che punta a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
+    [many] risolvi prima il conflitto del supervisore di macOS: rimuovi i programmi di avvio estranei che puntano a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
+   *[other] risolvi prima il conflitto del supervisore di macOS: rimuovi i programmi di avvio estranei che puntano a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
+}
+
+journal.cli.doctor.parakeet.unreachable = { $cause ->
+    [absent] { $server } non raggiungibile: non c'è niente in ascolto
+    [unknown] { $server } non raggiungibile: non è possibile capire se qualcosa è in ascolto
+    [runtime] { $server } non raggiungibile: niente ha risposto
+    [timeout] { $server } non raggiungibile: ha impiegato troppo tempo a rispondere
+   *[transport] { $server } non raggiungibile: la connessione si è interrotta
+}
+
+journal.cli.doctor.sense.dispatch.capped.reason = almeno 99 errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo: { $reason }
+
+journal.cli.doctor.sense.dispatch.capped.unknown = almeno 99 errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo non disponibile
+
+journal.cli.doctor.sense.dispatch.errors.reason = { $quantity ->
+    [one] { $count } errore di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo: { $reason }
+    [many] { $count } di errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo: { $reason }
+   *[other] { $count } errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo: { $reason }
+}
+
+journal.cli.doctor.sense.dispatch.errors.unknown = { $quantity ->
+    [one] { $count } errore di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo non disponibile
+    [many] { $count } di errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo non disponibile
+   *[other] { $count } errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo non disponibile
+}
+
+journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
+    [absent] non è stato possibile confermare lo stato dello smistamento di Sense: nessun processo è in ascolto
+    [unknown] non è stato possibile confermare lo stato dello smistamento di Sense: non si sa se c'è un processo in ascolto
+    [runtime] non è stato possibile confermare lo stato dello smistamento di Sense: nessun processo ha risposto
+    [timeout] non è stato possibile confermare lo stato dello smistamento di Sense: ha impiegato troppo tempo a rispondere
+   *[transport] non è stato possibile confermare lo stato dello smistamento di Sense: la connessione si è interrotta
+}
+
+journal.cli.doctor.service.running.unreachable = { $cause ->
+    [absent] non è stato possibile ottenere uno stato — non c'è niente in ascolto
+    [unknown] non è stato possibile ottenere uno stato — non è possibile capire se qualcosa è in ascolto
+    [runtime] non è stato possibile ottenere uno stato — niente ha risposto
+    [timeout] non è stato possibile ottenere uno stato — ha impiegato troppo tempo a rispondere
+   *[transport] non è stato possibile ottenere uno stato — la connessione si è interrotta
+}
+
+journal.cli.doctor.sources.days.more = { $days }, e altri { $more }
+
+journal.cli.doctor.sources.fold.failed = { $quantity ->
+    [one] { $count } giorno non ha terminato l'elaborazione ({ $days })
+    [many] { $count } di giorni non hanno terminato l'elaborazione ({ $days })
+   *[other] { $count } giorni non hanno terminato l'elaborazione ({ $days })
+}
+
+journal.cli.doctor.sources.statistics.refresh = esegui { $command }. se il problema persiste, controlla i registri del tuo diario
+
+journal.cli.doctor.sources.statistics.stale = non è stato possibile controllare — le statistiche sono vecchie di { $hours } ore
+
+journal.cli.doctor.sources.unreadable = { $quantity ->
+    [one] non è stato possibile scansionare { $count } giorno ({ $days })
+    [many] non è stato possibile scansionare { $count } di giorni ({ $days })
+   *[other] non è stato possibile scansionare { $count } giorni ({ $days })
+}
+
+journal.cli.doctor.sources.unreadable.cause = { $quantity ->
+    [one] non è stato possibile scansionare { $count } giorno ({ $days }): { $day }: { $cause }
+    [many] non è stato possibile scansionare { $count } di giorni ({ $days }): { $day }: { $cause }
+   *[other] non è stato possibile scansionare { $count } giorni ({ $days }): { $day }: { $cause }
+}
+
+journal.cli.doctor.sources.unreadable.undated = { $quantity ->
+    [one] non è stato possibile scansionare { $count } giorno ({ $days }): quel giorno: { $cause }
+    [many] non è stato possibile scansionare { $count } di giorni ({ $days }): quel giorno: { $cause }
+   *[other] non è stato possibile scansionare { $count } giorni ({ $days }): quel giorno: { $cause }
+}
 
 journal.cli.doctor.backlog.band = { $recording_count ->
     [one] banda { $band }: { $recordings } segmento pronto / { $recordings_left } rimanenti, { $outputs } { $output_count ->
@@ -254,8 +732,6 @@ journal.cli.doctor.backlog.inventory.whole.last.clear = { $quantity ->
    *[other] ispezionati { $inspected } di { $total } giorni, da { $oldest } a { $newest }, al { $as_of }; { $bands }; ispezione dell'intero diario; ultimo avanzamento noto
 }
 
-journal.cli.doctor.backlog.pending = in sospeso: { $days }
-
 journal.cli.doctor.backlog.pending.counts = { $pending_count ->
     [one] { $pending } giorno in sospeso, { $stuck } { $stuck_count ->
         [one] giorno
@@ -302,8 +778,6 @@ journal.cli.doctor.backlog.retry.reason = { $name } si è fermato su { $location
 
 journal.cli.doctor.backlog.review.started = { $name } potrebbe aver avviato una modifica di revisione dell'entità ma non ha confermato il completamento su { $location }; risolvi la modifica in corso prima di rielaborare
 
-journal.cli.doctor.backlog.stuck = in stallo: { $days }
-
 journal.cli.doctor.backlog.unfinished = { $activity_count ->
     [one] { $activities } attività su { $days } { $day_count ->
         [one] giorno completato
@@ -321,8 +795,6 @@ journal.cli.doctor.backlog.unfinished = { $activity_count ->
        *[other] giorni completati
     } non è stato possibile finire l'elaborazione
 }
-
-journal.cli.doctor.backlog.unknown = sconosciuto: { $days }
 
 journal.cli.doctor.backlog.unknown.count = { $quantity ->
     [one] non è stato possibile determinare del tutto; { $days } giorno sconosciuto
@@ -402,174 +874,6 @@ journal.cli.doctor.backup.paused.history = hai messo in pausa il backup dal { $d
 
 journal.cli.doctor.backup.snapshot.unknown = sconosciuta
 
-journal.cli.doctor.backup.status.invalid.pause = stato del backup non disponibile: impostazione di pausa non valida
-
-journal.cli.doctor.backup.status.invalid.settings = stato del backup non disponibile: impostazioni di backup non valide
-
-journal.cli.doctor.backup.status.invalid.switch = stato del backup non disponibile: impostazione di attivo/disattivo non valida
-
-journal.cli.doctor.backup.status.no.attempt = backup attivo; nessun tentativo registrato
-
-journal.cli.doctor.backup.status.off = backup disattivo
-
-journal.cli.doctor.backup.status.unavailable.journal = stato del backup non disponibile: diario illeggibile
-
-journal.cli.doctor.backup.status.unavailable.settings = stato del backup non disponibile: impostazioni illeggibili
-
-journal.cli.doctor.backup.status.unconfigured = backup non configurato
-
-journal.cli.doctor.brain.age.unknown = sconosciuta
-
-journal.cli.doctor.brain.no.component = nessuno
-
-journal.cli.doctor.brain.report = { $headline }; { $state_key }={ $state }; { $reason_key }={ $reason }; { $component_key }={ $component }; { $age_key }={ $age }
-
-journal.cli.doctor.brain.unknown = sconosciuto: stato del ragionamento non disponibile
-
-journal.cli.doctor.brain.unknown.reason = sconosciuto: { $reason }
-
-journal.cli.doctor.capture.health.active = { $rollup }; l'app di { $brand } su ogni dispositivo che ha aggiunto qualcosa al tuo diario è aggiornata
-
-journal.cli.doctor.capture.health.data.unavailable = { $rollup }; attività del dispositivo non disponibile
-
-journal.cli.doctor.capture.health.inspect = apri { $health_path } per ispezionare ogni dispositivo
-
-journal.cli.doctor.capture.health.no.senders = { $rollup }; l'app di { $brand } non ha ancora aggiunto niente al tuo diario
-
-journal.cli.doctor.capture.health.quiet = { $rollup }; nessun caricamento rifiutato registrato; vedi i dispositivi per gli orari dell'ultima consegna
-
-journal.cli.doctor.capture.health.registry.unavailable = { $rollup }; elenco dei dispositivi non disponibile
-
-journal.cli.doctor.capture.recent = l'app di { $brand } su { $client } ha aggiunto l'ultima volta { $hours } h fa
-
-journal.cli.doctor.capture.recent.sources = { $quantity ->
-    [one] l'app di { $brand } su { $client } ha aggiunto l'ultima volta { $hours } h fa ({ $sources } richiede attenzione)
-    [many] l'app di { $brand } su { $client } ha aggiunto l'ultima volta { $hours } h fa ({ $sources } richiedono attenzione)
-   *[other] l'app di { $brand } su { $client } ha aggiunto l'ultima volta { $hours } h fa ({ $sources } richiedono attenzione)
-}
-
-journal.cli.doctor.capture.rollup = { $rollup }; { $devices }
-
-journal.cli.doctor.capture.sources = l'app di { $brand } su { $client } ha problemi ad aggiungere { $sources }
-
-journal.cli.doctor.capture.trouble = l'app di { $brand } su { $client } ha problemi ad aggiungere
-
-journal.cli.doctor.capture.trouble.sources = { $quantity ->
-    [one] l'app di { $brand } su { $client } ha problemi ad aggiungere ({ $sources } richiede attenzione)
-    [many] l'app di { $brand } su { $client } ha problemi ad aggiungere ({ $sources } richiedono attenzione)
-   *[other] l'app di { $brand } su { $client } ha problemi ad aggiungere ({ $sources } richiedono attenzione)
-}
-
-journal.cli.doctor.check.deferred = insieme di controlli rinviati: { $set }
-
-journal.cli.doctor.client.binding.active = registri dei client attivi={ $records }; non associati=0; fa fede l'associazione per { $certificate_term }
-
-journal.cli.doctor.client.delivery.stall.activity.unavailable = attività del dispositivo non disponibile
-
-journal.cli.doctor.client.delivery.stall.inspect = apri { $health_path } per ispezionare il caricamento rifiutato
-
-journal.cli.doctor.client.delivery.stall.list.unavailable = elenco dei dispositivi non disponibile
-
-journal.cli.doctor.client.delivery.stall.no.senders = l'app di { $brand } non ha ancora aggiunto niente al tuo diario
-
-journal.cli.doctor.client.delivery.stall.quiet = nessun caricamento rifiutato registrato; vedi i dispositivi per gli orari dell'ultima consegna
-
-journal.cli.doctor.client.ingest.health.healthy = nessun dispositivo con ingresso non riuscito
-
-journal.cli.doctor.client.ingest.health.rejection = dispositivo { $device } con ingresso non riuscito: { $reason }, { $attempts }x da { $since }
-
-journal.cli.doctor.client.ingest.health.repair = aggiorna o riavvia il dispositivo, poi conferma che un caricamento valido risolve il rifiuto
-
-journal.cli.doctor.client.transport.refusal.healthy = nessun dispositivo ha avuto richieste respinte negli ultimi 7 giorni
-
-journal.cli.doctor.client.transport.refusal.repair = questa è una connessione occupata, non una persa; segnalala se continua a succedere
-
-journal.cli.doctor.clients.ledger.unavailable = registro dei client autorizzati non disponibile: { $reason }
-
-journal.cli.doctor.config.dir.readable.config.unwritable = la directory di configurazione del servizio non è scrivibile: { $path }
-
-journal.cli.doctor.config.dir.readable.config.will.create = la directory personale è scrivibile; l'installazione creerà { $path }
-
-journal.cli.doctor.config.dir.readable.config.writable = la directory personale e di configurazione del servizio sono scrivibili ({ $path })
-
-journal.cli.doctor.config.dir.readable.home.missing = la directory personale non esiste: { $path }
-
-journal.cli.doctor.config.dir.readable.home.unusable = la directory personale non è leggibile e scrivibile: { $path }
-
-journal.cli.doctor.config.dir.readable.owner.unavailable = non è stato possibile trovare la directory di base dell'utente: { $error }
-
-journal.cli.doctor.config.dir.readable.owner.windows = la directory di base dell'utente Windows è leggibile solo su Windows
-
-journal.cli.doctor.config.restore = ripara o ripristina { $config_file } da un backup
-
-journal.cli.doctor.context.failed = non è stato possibile risolvere il contesto di doctor: { $error }
-
-journal.cli.doctor.default.stt.ready.backend = il backend configurato è { $backend }; prontezza di parakeet non applicabile
-
-journal.cli.doctor.default.stt.ready.download = il modello parakeet { $coreml } non è scaricato — scaricalo con: { $models_command }
-
-journal.cli.doctor.default.stt.ready.other.model.ready = modello parakeet pronto in { $path }
-
-journal.cli.doctor.default.stt.ready.unsupported = parakeet non supportato su questa piattaforma
-
-journal.cli.doctor.delivery.rejected = il diario ha rifiutato un caricamento da { $client }
-
-journal.cli.doctor.delivery.rejected.sources = { $quantity ->
-    [one] il diario ha rifiutato un caricamento da { $client } ({ $sources } richiede attenzione)
-    [many] il diario ha rifiutato un caricamento da { $client } ({ $sources } richiedono attenzione)
-   *[other] il diario ha rifiutato un caricamento da { $client } ({ $sources } richiedono attenzione)
-}
-
-journal.cli.doctor.device.day.listing.chronicle.error = flussi del dispositivo non disponibili: chronicle illeggibile: { $error }
-
-journal.cli.doctor.device.day.listing.continuity.error = flussi del dispositivo non disponibili: continuità del flusso illeggibile: { $error }
-
-journal.cli.doctor.device.day.listing.continuity.malformed = flussi del dispositivo non disponibili: continuità del flusso illeggibile: il registro di continuità è malformato o non supportato
-
-journal.cli.doctor.device.day.listing.fault = giorno { $day } flusso { $stream } dispositivo { $device }: { $reason }
-
-journal.cli.doctor.device.day.listing.readable = il diario può leggere gli ultimi { $days } giorni per ogni dispositivo associato
-
-journal.cli.doctor.device.day.listing.record.line = flussi del dispositivo non disponibili: registro dei flussi illeggibile: registro di flusso malformato { $record }: dati malformati in { $path } alla riga { $line }
-
-journal.cli.doctor.device.day.listing.record.malformed = flussi del dispositivo non disponibili: registro dei flussi illeggibile: registro di flusso malformato { $record }: dati malformati in { $path }
-
-journal.cli.doctor.device.day.listing.registry.error = flussi del dispositivo non disponibili: registro dei flussi illeggibile: { $error }
-
-journal.cli.doctor.device.day.listing.repair = a un dispositivo che sincronizza quel giorno si dice che il diario non può leggerlo; un'app di { $brand } più vecchia della correzione del 2026-09 lo mostra come non in linea; ispeziona i segmenti della directory del flusso nominata e il loro { $events_file }
-
-journal.cli.doctor.device.day.listing.streams.unbound = nessun flusso di dispositivo associato
-
-journal.cli.doctor.device.refusal.count = { $quantity ->
-    [one] il dispositivo { $device } ha avuto una richiesta respinta: { $reason }, { $attempts }x fino a { $last_seen }
-    [many] il dispositivo { $device } ha avuto richieste respinte: { $reason }, { $attempts }x fino a { $last_seen }
-   *[other] il dispositivo { $device } ha avuto richieste respinte: { $reason }, { $attempts }x fino a { $last_seen }
-}
-
-journal.cli.doctor.devices.absent = nessun dispositivo registrato
-
-journal.cli.doctor.devices.more = { $devices }{ $separator }+{ $extra } in più
-
-journal.cli.doctor.devices.unavailable = registri dei dispositivi non disponibili: { $error }
-
-journal.cli.doctor.disk.space.layout.unsupported = la radice di installazione individuata non ha la struttura prevista
-
-journal.cli.doctor.disk.space.package.install = un'installazione da pacchetto viene sostituita sul posto quando si aggiorna, quindi non serve una seconda copia
-
-journal.cli.doctor.disk.space.root.unresolved = non è stato possibile risolvere la radice di installazione dalla directory bin d'installazione: { $path }
-
-journal.cli.doctor.disk.space.size.overflow = overflow della dimensione dell'albero di installazione in { $path }
-
-journal.cli.doctor.disk.space.size.unreadable = non è stato possibile misurare l'albero di installazione in { $path }: { $error }
-
-journal.cli.doctor.disk.space.space.available = { $free_gib } { $gib } liberi sul filesystem che contiene { $path } ({ $required_gib } { $gib } è una seconda copia di questa installazione più un margine)
-
-journal.cli.doctor.disk.space.space.inspect = non è stato possibile ispezionare lo spazio libero in { $path }: { $error }
-
-journal.cli.doctor.disk.space.space.low = solo { $free_gib } { $gib } liberi sul filesystem che contiene { $path }; { $required_gib } { $gib } è una seconda copia di questa installazione più un margine
-
-journal.cli.doctor.disk.space.space.unreadable = lo spazio libero non è leggibile in { $path }
-
 journal.cli.doctor.durability.action.recovered = non serve alcuna azione: i registri ripristinati restano accanto agli originali e sono elencati qui
 
 journal.cli.doctor.durability.action.refused = il diario non si avvia finché questo non si risolve; ogni riga sopra dice se si risolve dopo il riavvio del computer o se serve aiuto
@@ -642,45 +946,63 @@ journal.cli.doctor.durability.refusal.support = generazione { $generation }: il 
 
 journal.cli.doctor.durability.unresolved = generazione { $generation }: { $reason }
 
+journal.cli.doctor.capture.recent = l'app di { $brand } su { $client } ha aggiunto l'ultima volta { $hours } h fa
+
+journal.cli.doctor.capture.recent.sources = { $quantity ->
+    [one] l'app di { $brand } su { $client } ha aggiunto l'ultima volta { $hours } h fa ({ $sources } richiede attenzione)
+    [many] l'app di { $brand } su { $client } ha aggiunto l'ultima volta { $hours } h fa ({ $sources } richiedono attenzione)
+   *[other] l'app di { $brand } su { $client } ha aggiunto l'ultima volta { $hours } h fa ({ $sources } richiedono attenzione)
+}
+
+journal.cli.doctor.capture.rollup = { $rollup }; { $devices }
+
+journal.cli.doctor.capture.sources = l'app di { $brand } su { $client } ha problemi ad aggiungere { $sources }
+
+journal.cli.doctor.capture.trouble = l'app di { $brand } su { $client } ha problemi ad aggiungere
+
+journal.cli.doctor.capture.trouble.sources = { $quantity ->
+    [one] l'app di { $brand } su { $client } ha problemi ad aggiungere ({ $sources } richiede attenzione)
+    [many] l'app di { $brand } su { $client } ha problemi ad aggiungere ({ $sources } richiedono attenzione)
+   *[other] l'app di { $brand } su { $client } ha problemi ad aggiungere ({ $sources } richiedono attenzione)
+}
+
+journal.cli.doctor.clients.ledger.unavailable = registro dei client autorizzati non disponibile: { $reason }
+
+journal.cli.doctor.delivery.rejected = il diario ha rifiutato un caricamento da { $client }
+
+journal.cli.doctor.delivery.rejected.sources = { $quantity ->
+    [one] il diario ha rifiutato un caricamento da { $client } ({ $sources } richiede attenzione)
+    [many] il diario ha rifiutato un caricamento da { $client } ({ $sources } richiedono attenzione)
+   *[other] il diario ha rifiutato un caricamento da { $client } ({ $sources } richiedono attenzione)
+}
+
+journal.cli.doctor.devices.more = { $devices }{ $separator }+{ $extra } in più
+
 journal.cli.doctor.executable.directory = non è stato possibile determinare la directory dell'eseguibile: { $path }
 
-journal.cli.doctor.execution.error = esecuzione del controllo non riuscita: { $kind }
+journal.cli.doctor.parakeet.phase = { $server } non raggiungibile: il tuo diario riporta il suo stato come { $phase }
 
-journal.cli.doctor.execution.error.detail = esecuzione del controllo non riuscita: { $kind }: { $error }
+journal.cli.doctor.parakeet.phase.checking = { $server } non raggiungibile: il tuo diario riporta il suo stato come controllo
 
-journal.cli.doctor.facet.fix = { $unrouted_quantity ->
-    [one] quel segmento manca dagli elenchi delle attività; controlla le dichiarazioni delle faccette con `{ $doctor_command }` e le esecuzioni sense recenti con `{ $logs_command }`
-    [many] quei segmenti mancano dagli elenchi delle attività; controlla le dichiarazioni delle faccette con `{ $doctor_command }` e le esecuzioni sense recenti con `{ $logs_command }`
-   *[other] quei segmenti mancano dagli elenchi delle attività; controlla le dichiarazioni delle faccette con `{ $doctor_command }` e le esecuzioni sense recenti con `{ $logs_command }`
-}
+journal.cli.doctor.parakeet.reinstall = reinstalla il diario
 
-journal.cli.doctor.facet.no.active = nessun segmento attivo nei giorni più recenti
+journal.cli.doctor.source.default = predefinita
 
-journal.cli.doctor.facet.routed = { $active_quantity ->
-    [one] { $routed } di { $active } segmento attivo dal { $since } archiviato sotto una faccetta
-    [many] { $routed } di { $active } di segmenti attivi dal { $since } archiviati sotto una faccetta
-   *[other] { $routed } di { $active } segmenti attivi dal { $since } archiviati sotto una faccetta
-}
+journal.cli.doctor.speakers.ready = installazione di { $command } pronta
 
-journal.cli.doctor.facet.unrouted = { $active_quantity ->
-    [one] { $unrouted } di { $active } segmento attivo dal { $since } { $unrouted_quantity ->
-        [one] non è stato assegnato a nessuna faccetta
-        [many] non sono stati assegnati a nessuna faccetta
-       *[other] non sono stati assegnati a nessuna faccetta
-    }
-    [many] { $unrouted } di { $active } di segmenti attivi dal { $since } { $unrouted_quantity ->
-        [one] non è stato assegnato a nessuna faccetta
-        [many] non sono stati assegnati a nessuna faccetta
-       *[other] non sono stati assegnati a nessuna faccetta
-    }
-   *[other] { $unrouted } di { $active } segmenti attivi dal { $since } { $unrouted_quantity ->
-        [one] non è stato assegnato a nessuna faccetta
-        [many] non sono stati assegnati a nessuna faccetta
-       *[other] non sono stati assegnati a nessuna faccetta
-    }
-}
+journal.cli.doctor.speakers.unavailable = installazione di { $command } non disponibile
 
-journal.cli.doctor.help = uso: { $syntax }{ $line_break }{ $line_break }Esegui la diagnostica di { $brand }.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent }{ $help_option }{ $help_gap }mostra questo messaggio di aiuto ed esci{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }stampa ogni risultato di controllo{ $line_break }{ $indent }{ $json_option }{ $json_gap }emetti JSON invece del testo{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }emetti eventi con un JSON per riga invece del testo{ $line_break }{ $indent }{ $port_option }{ $port_gap }porta da sondare (predefinita: { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }esegui la batteria di prontezza della configurazione iniziale{ $line_break }{ $line_break }Se '{ $command }' non è disponibile, compila il doctor nativo da questo checkout:{ $line_break }{ $build_command }
+journal.cli.doctor.sync.local = solo questo computer ({ $host })
+
+journal.cli.doctor.sync.peer.legacy = solo questo computer ({ $host }){ $newline }  ultima scrittura da un altro computer: { $writer } (computer in formato precedente { $prefix }...)
+
+journal.cli.doctor.sync.peer.unknown = solo questo computer ({ $host }){ $newline }  ultima scrittura da un altro computer: { $writer } (battito non identificato)
+
+journal.cli.doctor.sync.peer.writer = solo questo computer ({ $host }){ $newline }  ultima scrittura da un altro computer: { $writer } (ID di scrittura { $prefix }... esecuzione { $run })
+
+journal.cli.doctor.tasks.duration = { $task } ({ $seconds } s di { $limit } s di cap)
+
+journal.cli.doctor.tasks.long = in esecuzione da molto: { $tasks }
 
 journal.cli.doctor.holds.partition = partizione trattenuta { $partition }
 
@@ -705,154 +1027,6 @@ journal.cli.doctor.holds.scope.unreadable = non è possibile elencare la directo
 journal.cli.doctor.holds.stray = elemento estraneo non di tipo directory nel percorso delle attività in corso
 
 journal.cli.doctor.holds.unreadable = non è possibile elencare la directory dei trattenuti in corso: { $error }
-
-journal.cli.doctor.index.fix.checking = la ricerca sta controllando questo da sé e ricostruisce se il danno è confermato; esegui { $command } per i dettagli
-
-journal.cli.doctor.index.fix.deletions = la ricerca continua a riprovare queste rimozioni; esegui { $command } per i dettagli
-
-journal.cli.doctor.index.fix.errors = esegui { $command } e controlla i suoi errori
-
-journal.cli.doctor.index.fix.failed.files = la ricerca riprova questi aggiornamenti al suo controllo giornaliero; esegui { $command } per i dettagli
-
-journal.cli.doctor.index.fix.failed.work = la ricerca riprova questo lavoro ogni ora; esegui { $command } per i dettagli
-
-journal.cli.doctor.index.fix.full = esegui { $command }
-
-journal.cli.doctor.index.fix.rebuild = la ricerca ricostruisce il suo indice dal tuo diario una volta confermato il danno; se persiste, esegui { $command }
-
-journal.cli.doctor.index.fix.reset = esegui { $command }
-
-journal.cli.doctor.index.fix.upgrade = aggiorna { $brand } alla versione più recente
-
-journal.cli.doctor.index.fix.warnings = esegui { $command } e controlla i suoi avvisi
-
-journal.cli.doctor.journal.absent = nessun diario locale
-
-journal.cli.doctor.journal.caught.up.backlog.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere l'arretrato: { $error }
-
-journal.cli.doctor.journal.caught.up.chronicle.entry.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere l'elemento della cronaca: { $error }
-
-journal.cli.doctor.journal.caught.up.chronicle.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere la cronaca: { $error }
-
-journal.cli.doctor.journal.caught.up.configs.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere le configurazioni giornaliere: { $error }
-
-journal.cli.doctor.journal.caught.up.coverage.unavailable = non è stato possibile determinare la copertura delle unità giornaliere il { $day }: { $error }
-
-journal.cli.doctor.journal.caught.up.definitions.unavailable = non è stato possibile determinare del tutto; non è stato possibile individuare le definizioni dell'elaborazione giornaliera: { $error }
-
-journal.cli.doctor.journal.caught.up.facets.day.unavailable = non è stato possibile determinare del tutto; non è stato possibile controllare le faccette attive per { $day }: { $error }
-
-journal.cli.doctor.journal.caught.up.facets.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere le faccette: { $error }
-
-journal.cli.doctor.journal.caught.up.inspect = apri lo stato per vedere le attività in attesa e le spese da confermare. rielabora un giorno passato per dargli priorità dopo oggi
-
-journal.cli.doctor.journal.caught.up.inventory.fix = apri lo stato per vedere le attività in attesa e il prossimo passo
-
-journal.cli.doctor.journal.caught.up.inventory.unavailable = ispezione dell'intero diario non disponibile: { $error }
-
-journal.cli.doctor.journal.caught.up.inventory.waiting = l'ispezione dell'intero diario non ha ancora riportato
-
-journal.cli.doctor.journal.caught.up.outside.backlog = unità giornaliera fuori dall'arretrato recente il { $day }
-
-journal.cli.doctor.journal.caught.up.repair = riesegui { $doctor_command }. se il problema persiste, controlla i registri del tuo diario
-
-journal.cli.doctor.journal.caught.up.unit.identity = non è stato possibile leggere il file dell'unità giornaliera { $file_name } il giorno { $day }: l'identità del registro non corrisponde al suo percorso
-
-journal.cli.doctor.journal.caught.up.unit.invalid = non è stato possibile determinare del tutto; file dell'unità giornaliera malformato { $file_name } il giorno { $day }: { $source }
-
-journal.cli.doctor.journal.caught.up.unit.unreadable = non è stato possibile determinare del tutto; file dell'unità giornaliera illeggibile { $file_name } il giorno { $day }: { $source }
-
-journal.cli.doctor.journal.caught.up.unit.version = non è stato possibile leggere il file dell'unità giornaliera { $file_name } il giorno { $day }: versione del registro non supportata { $version }
-
-journal.cli.doctor.journal.caught.up.units.entry.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere l'elemento dell'unità giornaliera per { $day }: { $error }
-
-journal.cli.doctor.journal.caught.up.units.unavailable = non è stato possibile determinare del tutto; non è stato possibile leggere la directory delle unità giornaliere per { $day }: { $error }
-
-journal.cli.doctor.journal.dir.writable.move = sposta o rimuovi { $path }, poi esegui di nuovo
-
-journal.cli.doctor.journal.dir.writable.not.directory = il percorso del diario esiste ma non è una directory: { $path }
-
-journal.cli.doctor.journal.dir.writable.parent.unwritable = manca la directory del diario. la directory superiore esistente più vicina non è scrivibile: { $path }
-
-journal.cli.doctor.journal.dir.writable.parent.writable = directory del diario assente; la directory superiore { $path } è scrivibile
-
-journal.cli.doctor.journal.dir.writable.unwritable = directory del diario non scrivibile: { $path }
-
-journal.cli.doctor.journal.dir.writable.writable = directory del diario scrivibile: { $path }
-
-journal.cli.doctor.journal.sources.readable.healthy = l'ultima scansione non ha trovato giorni illeggibili
-
-journal.cli.doctor.journal.sources.readable.inspect.folders = controlla le cartelle dei giorni indicate sopra — un nome che non è una data del calendario non è un giorno che il diario può elaborare
-
-journal.cli.doctor.journal.sources.readable.repair.files = ripara il file indicato sopra, poi esegui { $reprocess_command } per ogni giorno elencato che è già terminato
-
-journal.cli.doctor.journal.sources.readable.reprocess = esegui { $reprocess_command } per ogni giorno elencato che è già terminato
-
-journal.cli.doctor.journal.sources.readable.stats.invalid = non è stato possibile controllare — le statistiche non sono leggibili
-
-journal.cli.doctor.journal.sources.readable.stats.missing = non è stato possibile controllare — nessuna statistica da leggere
-
-journal.cli.doctor.journal.sources.readable.stats.predates = non è stato possibile controllare — le statistiche precedono questa versione
-
-journal.cli.doctor.launchd.stale.plist.absent = plist di launchd assente
-
-journal.cli.doctor.launchd.stale.plist.arguments.missing = al plist manca { $plist_argument }
-
-journal.cli.doctor.launchd.stale.plist.invalid = non è stato possibile analizzare il plist: { $plist_error }: { $error }
-
-journal.cli.doctor.launchd.stale.plist.repair = esegui { $uninstall_command }, poi esegui { $install_command } separatamente per reinstallare un servizio headless in secondo piano
-
-journal.cli.doctor.launchd.stale.plist.target.exists = la destinazione del plist di launchd esiste ({ $path })
-
-journal.cli.doctor.launchd.stale.plist.target.missing = il plist punta a un eseguibile assente: { $path }
-
-journal.cli.doctor.local.bin.solstone.reachable.file.invalid = { $path } non è un file
-
-journal.cli.doctor.local.bin.solstone.reachable.file.missing = { $path } è assente
-
-journal.cli.doctor.local.bin.solstone.reachable.path.absent = { $brand } non è su { $path_variable }
-
-journal.cli.doctor.local.bin.solstone.reachable.path.mismatch = { $path_variable } { $brand } si risolve in { $resolved }, atteso { $expected }
-
-journal.cli.doctor.local.bin.solstone.reachable.path.ready = { $wrapper_path } è su { $path_variable } in { $path }
-
-journal.cli.doctor.local.bin.solstone.reachable.path.repair = metti { $bin_dir } prima in { $path_variable } oppure esegui { $setup_command } per aggiornare la destinazione del wrapper gestito
-
-journal.cli.doctor.local.bin.solstone.reachable.symlink.ready = { $wrapper_path } è un link simbolico a { $path_variable } { $brand } in { $path }
-
-journal.cli.doctor.local.bin.solstone.reachable.windows.path.priority = metti { $install_dir } prima di { $other_dir } sul tuo { $path_variable }
-
-journal.cli.doctor.local.bin.solstone.reachable.windows.ready = { $brand } è su { $path_variable } in { $path }
-
-journal.cli.doctor.local.bin.solstone.reachable.windows.repair = reinstalla il diario per ripristinare { $executable }
-
-journal.cli.doctor.local.bin.solstone.reachable.windows.terminal = apri una nuova finestra del terminale e riprova; se { $brand } non si trova ancora, reinstalla il diario
-
-journal.cli.doctor.local.bin.solstone.reachable.wrapper.install = esegui { $setup_command } per installare il wrapper gestito di { $brand }
-
-journal.cli.doctor.orphan.pdf.found = { $quantity ->
-    [one] { $count } originale PDF grezzo senza una trascrizione del documento leggibile: { $paths }
-    [many] { $count } di originali PDF grezzi senza una trascrizione del documento leggibile: { $paths }
-   *[other] { $count } originali PDF grezzi senza una trascrizione del documento leggibile: { $paths }
-}
-
-journal.cli.doctor.orphan.segment.pdf.chronicle.unavailable = directory della cronaca non disponibile
-
-journal.cli.doctor.orphan.segment.pdf.clear = tutti gli originali PDF grezzi hanno trascrizioni del documento leggibili
-
-journal.cli.doctor.orphan.segment.pdf.repair = aggiungi un { $transcript_file } leggibile accanto all'originale PDF, poi esegui di nuovo { $doctor_command }
-
-journal.cli.doctor.package.executable.parent = l'eseguibile non ha una directory superiore
-
-journal.cli.doctor.package.layout = non è stato possibile trovare le directory radice dei talenti inclusi nel pacchetto a partire da { $directory }{ $newline }directory superiore esaminata: { $ancestor }{ $newline }possibile percorso site-packages: { $site }{ $newline }possibile checkout ({ $pyproject } + { $git_dir }): { $checkout }{ $newline }file che identificano la struttura di share ({ $bundle }, { $layout }, { $template }): { $install }{ $newline }possibile percorso nel bundle Apple { $journal_payload }: { $embedded }
-
-journal.cli.doctor.package.missing = alla radice dell'installazione { $root } manca la directory { $path }
-
-journal.cli.doctor.package.none = nessuno
-
-journal.cli.doctor.package.target = { $newline }la directory target di Cargo { $target } è fuori da ogni checkout: un binario compilato lì non può trovare il payload, quindi tieni { $target_env } dentro il checkout
-
-journal.cli.doctor.package.unavailable = non è stato possibile individuare le radici dei talenti del pacchetto dalla directory dell'eseguibile { $directory }
 
 journal.cli.doctor.parakeet.coreml.configured = controllo di parakeet non riuscito: la cache installata { $installed } non corrisponde a quella configurata { $configured }
 
@@ -880,261 +1054,27 @@ journal.cli.doctor.parakeet.cpp.pin = al pin di { $parakeet_cpp } manca { $key }
 
 journal.cli.doctor.parakeet.cpp.platform = { $parakeet_cpp } non è supportato su { $os }/{ $arch }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = il backend configurato non è { $backend_name }; controllo non applicabile
+journal.cli.doctor.vad.contract = l'ausiliario { $vad } è partito con stdin chiuso, ma non ha restituito l'errore d'uso previsto (codice { $exit_code }): { $stderr }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = il binario di { $backend_name } non può avviarsi
+journal.cli.doctor.vad.loader = l'ausiliario { $vad } non è riuscito a caricare { $library }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = gli artefatti di { $backend_name } non sono installati — recuperali con: { $provider_command }
+journal.cli.doctor.vad.missing = manca il binario dell'ausiliario { $vad }: { $path }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.offline = { $server } non raggiungibile: il tuo diario non è in esecuzione
+journal.cli.doctor.vad.ready = l'ausiliario { $vad } si avvia (errore d'uso previsto con stdin chiuso)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } pronto (server e modello corrispondono al pacchetto firmato, server raggiungibile)
+journal.cli.doctor.vad.repair.install = reinstalla il diario, poi esegui di nuovo { $doctor_command }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } pronto (binari e modello installati, server raggiungibile)
+journal.cli.doctor.vad.repair.install.app = reinstalla l'app del diario, poi esegui di nuovo { $doctor_command }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = installa l'ambiente di esecuzione di sistema { $openmp } che fornisce { $runtime_file }, poi esegui di nuovo { $doctor_command }
+journal.cli.doctor.vad.repair.restart = riavvia il diario, poi esegui di nuovo { $doctor_command }; se scade ancora il tempo, reinstalla il diario
 
-journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } non può avviarsi: ambiente di esecuzione { $openmp } non disponibile ({ $runtime_file })
+journal.cli.doctor.vad.repair.restart.app = riavvia l'app del diario, poi esegui di nuovo { $doctor_command }; se scade ancora il tempo, reinstalla l'app del diario
 
-journal.cli.doctor.parakeet.cpp.stt.ready.server.missing = { $server } non raggiungibile: il tuo diario è in esecuzione, ma non { $server }
+journal.cli.doctor.vad.spawn = non è stato possibile eseguire l'ausiliario { $vad }: { $cause }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.start = { $server } non è raggiungibile — avvia il servizio del diario: { $start_command }
+journal.cli.doctor.vad.timeout = l'ausiliario { $vad } non è uscito entro { $timeout }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.unreachable = { $server } non raggiungibile: { $error }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } è supportato solo su linux e windows
-
-journal.cli.doctor.parakeet.phase = { $server } non raggiungibile: il tuo diario riporta il suo stato come { $phase }
-
-journal.cli.doctor.parakeet.phase.checking = { $server } non raggiungibile: il tuo diario riporta il suo stato come controllo
-
-journal.cli.doctor.parakeet.reinstall = reinstalla il diario
-
-journal.cli.doctor.parakeet.unreachable = { $cause ->
-    [absent] { $server } non raggiungibile: non c'è niente in ascolto
-    [unknown] { $server } non raggiungibile: non è possibile capire se qualcosa è in ascolto
-    [runtime] { $server } non raggiungibile: niente ha risposto
-    [timeout] { $server } non raggiungibile: ha impiegato troppo tempo a rispondere
-   *[transport] { $server } non raggiungibile: la connessione si è interrotta
-}
-
-journal.cli.doctor.path.repair = correggi proprietà/permessi di { $path }
-
-journal.cli.doctor.platform.unsupported = non supportato su { $platform }
-
-journal.cli.doctor.progress.check = { $seconds } s controlla { $name }
-
-journal.cli.doctor.progress.hash = { $seconds } s verifica { $member }: { $hashed } di { $total } { $megabytes }
-
-journal.cli.doctor.search.log.finished = non è stato possibile leggere l'ultimo controllo di ricerca terminato: { $error }
-
-journal.cli.doctor.search.log.unavailable = stato dell'indice di ricerca non disponibile: { $error }
-
-journal.cli.doctor.search.log.work = non è stato possibile leggere l'elenco dei lavori di ricerca: { $error }
-
-journal.cli.doctor.sense.dispatch.capped.reason = almeno 99 errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo: { $reason }
-
-journal.cli.doctor.sense.dispatch.capped.unknown = almeno 99 errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo non disponibile
-
-journal.cli.doctor.sense.dispatch.clear = nessun errore di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita
-
-journal.cli.doctor.sense.dispatch.count.invalid = lo stato di Sense è incompleto: nessun conteggio valido non negativo degli errori di smistamento
-
-journal.cli.doctor.sense.dispatch.count.out.of.range = lo stato di Sense è incompleto: il conteggio degli errori di smistamento è fuori dal suo intervallo supportato
-
-journal.cli.doctor.sense.dispatch.errors.reason = { $quantity ->
-    [one] { $count } errore di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo: { $reason }
-    [many] { $count } di errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo: { $reason }
-   *[other] { $count } errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo: { $reason }
-}
-
-journal.cli.doctor.sense.dispatch.errors.unknown = { $quantity ->
-    [one] { $count } errore di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo non disponibile
-    [many] { $count } di errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo non disponibile
-   *[other] { $count } errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo non disponibile
-}
-
-journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
-    [absent] non è stato possibile confermare lo stato dello smistamento di Sense: nessun processo è in ascolto
-    [unknown] non è stato possibile confermare lo stato dello smistamento di Sense: non si sa se c'è un processo in ascolto
-    [runtime] non è stato possibile confermare lo stato dello smistamento di Sense: nessun processo ha risposto
-    [timeout] non è stato possibile confermare lo stato dello smistamento di Sense: ha impiegato troppo tempo a rispondere
-   *[transport] non è stato possibile confermare lo stato dello smistamento di Sense: la connessione si è interrotta
-}
-
-journal.cli.doctor.service.absent = nessun servizio del diario in locale
-
-journal.cli.doctor.service.conflict.warning = risolvi l'avviso sulla topologia del supervisore di macOS prima di modificare il servizio del diario
-
-journal.cli.doctor.service.crash.list = ciclo di arresti anomali: { $services }
-
-journal.cli.doctor.service.identity.repair = esegui { $setup_command } per reinstallare il servizio
-
-journal.cli.doctor.service.identity.repair.force = esegui { $setup_command } da questa installazione per aggiornare il servizio
-
-journal.cli.doctor.service.identity.target.absent = l'unità del servizio è malformata: nessuna destinazione eseguibile in { $path }
-
-journal.cli.doctor.service.identity.target.current = la destinazione del servizio corrisponde all'installazione attuale: { $raw } -> { $path }
-
-journal.cli.doctor.service.identity.target.mismatch = destinazione del servizio non corrispondente: { $raw } si risolve in { $resolved }, atteso { $expected }
-
-journal.cli.doctor.service.identity.windows.current = la destinazione del servizio corrisponde all'installazione attuale: { $command }
-
-journal.cli.doctor.service.identity.windows.mismatch = destinazione del servizio non corrispondente: { $mismatch }
-
-journal.cli.doctor.service.registration.unreadable = non è stato possibile leggere la registrazione del servizio del diario — { $reason }
-
-journal.cli.doctor.service.restart.attempts = { $quantity ->
-    [one] { $name } ({ $attempts } tentativo di riavvio)
-    [many] { $name } ({ $attempts } di tentativi di riavvio)
-   *[other] { $name } ({ $attempts } tentativi di riavvio)
-}
-
-journal.cli.doctor.service.running.logs = esegui { $logs_command }
-
-journal.cli.doctor.service.running.pid.invalid = il PID del processo figlio di controllo non è rappresentabile come ID di gruppo di processi
-
-journal.cli.doctor.service.running.registration.no.reader = nessun lettore per la registrazione del servizio
-
-journal.cli.doctor.service.running.restart = esegui { $restart_command }; se persiste, esegui { $logs_command }
-
-journal.cli.doctor.service.running.running = il servizio del diario è in esecuzione
-
-journal.cli.doctor.service.running.start = esegui { $start_command }
-
-journal.cli.doctor.service.running.stopped = servizio installato ma non in esecuzione
-
-journal.cli.doctor.service.running.unit.failed = l'unità del servizio del diario è fallita
-
-journal.cli.doctor.service.running.unreachable = { $cause ->
-    [absent] non è stato possibile ottenere uno stato — non c'è niente in ascolto
-    [unknown] non è stato possibile ottenere uno stato — non è possibile capire se qualcosa è in ascolto
-    [runtime] non è stato possibile ottenere uno stato — niente ha risposto
-    [timeout] non è stato possibile ottenere uno stato — ha impiegato troppo tempo a rispondere
-   *[transport] non è stato possibile ottenere uno stato — la connessione si è interrotta
-}
-
-journal.cli.doctor.skill.state.checkout.required = lo stato dello skill del router è disponibile solo da un checkout dei sorgenti
-
-journal.cli.doctor.skill.state.directories.missing = le directory degli skill del router non sono disponibili
-
-journal.cli.doctor.skill.state.install = esegui { $skills_command }
-
-journal.cli.doctor.skill.state.link.foreign = { $skill } punta altrove in { $path }
-
-journal.cli.doctor.skill.state.link.missing = { $skill } assente in { $path }
-
-journal.cli.doctor.skill.state.link.stale = link dello skill del router non aggiornato in { $path }
-
-journal.cli.doctor.skill.state.links.ready = gli skill del router { $brand }, journal sono installati e correnti
-
-journal.cli.doctor.source.default = predefinita
-
-journal.cli.doctor.sources.days.more = { $days }, e altri { $more }
-
-journal.cli.doctor.sources.fold.failed = { $quantity ->
-    [one] { $count } giorno non ha terminato l'elaborazione ({ $days })
-    [many] { $count } di giorni non hanno terminato l'elaborazione ({ $days })
-   *[other] { $count } giorni non hanno terminato l'elaborazione ({ $days })
-}
-
-journal.cli.doctor.sources.statistics.refresh = esegui { $command }. se il problema persiste, controlla i registri del tuo diario
-
-journal.cli.doctor.sources.statistics.stale = non è stato possibile controllare — le statistiche sono vecchie di { $hours } ore
-
-journal.cli.doctor.sources.unreadable = { $quantity ->
-    [one] non è stato possibile scansionare { $count } giorno ({ $days })
-    [many] non è stato possibile scansionare { $count } di giorni ({ $days })
-   *[other] non è stato possibile scansionare { $count } giorni ({ $days })
-}
-
-journal.cli.doctor.sources.unreadable.cause = { $quantity ->
-    [one] non è stato possibile scansionare { $count } giorno ({ $days }): { $day }: { $cause }
-    [many] non è stato possibile scansionare { $count } di giorni ({ $days }): { $day }: { $cause }
-   *[other] non è stato possibile scansionare { $count } giorni ({ $days }): { $day }: { $cause }
-}
-
-journal.cli.doctor.sources.unreadable.undated = { $quantity ->
-    [one] non è stato possibile scansionare { $count } giorno ({ $days }): quel giorno: { $cause }
-    [many] non è stato possibile scansionare { $count } di giorni ({ $days }): quel giorno: { $cause }
-   *[other] non è stato possibile scansionare { $count } giorni ({ $days }): quel giorno: { $cause }
-}
-
-journal.cli.doctor.speakers.installation.app = l'installazione di { $speakers_name } è incompleta ({ $detail }). Ripara: reinstalla l'app del diario.
-
-journal.cli.doctor.speakers.installation.journal = l'installazione di { $speakers_name } è incompleta ({ $detail }). Ripara: reinstalla il diario.
-
-journal.cli.doctor.speakers.ready = installazione di { $command } pronta
-
-journal.cli.doctor.speakers.reinstall.app = reinstalla l'app del diario
-
-journal.cli.doctor.speakers.unavailable = installazione di { $command } non disponibile
-
-journal.cli.doctor.status.error = ERROR
-
-journal.cli.doctor.status.fail = FAIL
-
-journal.cli.doctor.status.ok = OK
-
-journal.cli.doctor.status.skip = SKIP
-
-journal.cli.doctor.status.warn = WARN
-
-journal.cli.doctor.storage.inspection.log = privacy dell'archiviazione: { $error }
-
-journal.cli.doctor.storage.privacy.choice = altri account su questo computer potrebbero leggere il tuo diario. non è stato possibile rendere privata la sua cartella su questa unità. puoi tenerlo qui o spostarlo su un'unità che mantiene private le cartelle. se vuoi tenerlo qui, seleziona l'opzione nella pagina di stato del tuo diario.
-
-journal.cli.doctor.summary = { $total_quantity ->
-    [one] doctor: { $total } controllo, { $failed } non riusciti, { $warnings } { $warning_quantity ->
-        [one] avviso
-        [many] di avvisi
-       *[other] avvisi
-    }, { $skipped } saltati, { $errors } { $error_quantity ->
-        [one] errore
-        [many] di errori
-       *[other] errori
-    }
-    [many] doctor: { $total } di controlli, { $failed } non riusciti, { $warnings } { $warning_quantity ->
-        [one] avviso
-        [many] di avvisi
-       *[other] avvisi
-    }, { $skipped } saltati, { $errors } { $error_quantity ->
-        [one] errore
-        [many] di errori
-       *[other] errori
-    }
-   *[other] doctor: { $total } controlli, { $failed } non riusciti, { $warnings } { $warning_quantity ->
-        [one] avviso
-        [many] di avvisi
-       *[other] avvisi
-    }, { $skipped } saltati, { $errors } { $error_quantity ->
-        [one] errore
-        [many] di errori
-       *[other] errori
-    }
-}
-
-journal.cli.doctor.supervisor.conflict.clear = nessun conflitto del supervisore di macOS (controllo nativo: solo scansione di programmi di avvio estranei; nessun programma di avvio KeepAlive concorrente trovato)
-
-journal.cli.doctor.supervisor.conflict.repair = { $quantity ->
-    [one] rimuovi il programma di avvio estraneo che punta a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
-    [many] rimuovi i programmi di avvio estranei che puntano a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
-   *[other] rimuovi i programmi di avvio estranei che puntano a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
-}
-
-journal.cli.doctor.supervisor.conflict.report = { $quantity ->
-    [one] conflitto del supervisore di macOS: { $count } programma di avvio { $keep_alive } estraneo punta a { $app_path }
-    [many] conflitto del supervisore di macOS: { $count } di programmi di avvio { $keep_alive } estranei puntano a { $app_path }
-   *[other] conflitto del supervisore di macOS: { $count } programmi di avvio { $keep_alive } estranei puntano a { $app_path }
-}
-
-journal.cli.doctor.supervisor.conflict.resolve = { $quantity ->
-    [one] risolvi prima il conflitto del supervisore di macOS: rimuovi il programma di avvio estraneo che punta a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
-    [many] risolvi prima il conflitto del supervisore di macOS: rimuovi i programmi di avvio estranei che puntano a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
-   *[other] risolvi prima il conflitto del supervisore di macOS: rimuovi i programmi di avvio estranei che puntano a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
-}
-
-journal.cli.doctor.supervisor.conflict.unsupported = non supportato su windows
+journal.cli.doctor.vad.unresolved = non è stato possibile risolvere il percorso dell'ausiliario { $vad }: { $cause }
 
 journal.cli.doctor.sync.directory.required = un discendente della directory piatta non è una directory: { $path }
 
@@ -1178,15 +1118,7 @@ journal.cli.doctor.sync.kind.socket = socket Unix
 
 journal.cli.doctor.sync.kind.symlink = link simbolico
 
-journal.cli.doctor.sync.local = solo questo computer ({ $host })
-
 journal.cli.doctor.sync.path.invalid = percorso della directory piatta non valido { $path }: { $reason }
-
-journal.cli.doctor.sync.peer.legacy = solo questo computer ({ $host }){ $newline }  ultima scrittura da un altro computer: { $writer } (computer in formato precedente { $prefix }...)
-
-journal.cli.doctor.sync.peer.unknown = solo questo computer ({ $host }){ $newline }  ultima scrittura da un altro computer: { $writer } (battito non identificato)
-
-journal.cli.doctor.sync.peer.writer = solo questo computer ({ $host }){ $newline }  ultima scrittura da un altro computer: { $writer } (ID di scrittura { $prefix }... esecuzione { $run })
 
 journal.cli.doctor.sync.reason.disappeared = elemento scomparso durante l'osservazione
 
@@ -1206,97 +1138,23 @@ journal.cli.doctor.sync.unverifiable = Installazione: richiede attenzione{ $newl
 
 journal.cli.doctor.sync.waiting = Installazione: in attesa{ $newline }è stato trovato un battito recente di un'altra esecuzione.{ $newline }l'app di { $brand } è in attesa mentre controlla se quell'attività continua. controllerà di nuovo a breve.
 
-journal.cli.doctor.task.pace.about.cap = un lavoro è in esecuzione da molto; verrà fermato automaticamente se supera il suo cap — nessuna azione necessaria, a meno che non persista
+journal.cli.doctor.package.executable.parent = l'eseguibile non ha una directory superiore
 
-journal.cli.doctor.task.pace.healthy = le attività procedono nei tempi previsti
+journal.cli.doctor.package.layout = non è stato possibile trovare le directory radice dei talenti inclusi nel pacchetto a partire da { $directory }{ $newline }directory superiore esaminata: { $ancestor }{ $newline }possibile percorso site-packages: { $site }{ $newline }possibile checkout ({ $pyproject } + { $git_dir }): { $checkout }{ $newline }file che identificano la struttura di share ({ $bundle }, { $layout }, { $template }): { $install }{ $newline }possibile percorso nel bundle Apple { $journal_payload }: { $embedded }
 
-journal.cli.doctor.task.pace.status.unavailable = stato del supervisore non disponibile
+journal.cli.doctor.package.missing = alla radice dell'installazione { $root } manca la directory { $path }
 
-journal.cli.doctor.task.queue.holds.absent = nessun registro di partizione di compiti in corso o trattenuti presente
+journal.cli.doctor.package.none = nessuno
 
-journal.cli.doctor.task.queue.holds.clear = tutti i registri di partizione dei compiti sono puliti
+journal.cli.doctor.package.target = { $newline }la directory target di Cargo { $target } è fuori da ogni checkout: un binario compilato lì non può trovare il payload, quindi tieni { $target_env } dentro il checkout
 
-journal.cli.doctor.tasks.duration = { $task } ({ $seconds } s di { $limit } s di cap)
+journal.cli.doctor.package.unavailable = non è stato possibile individuare le radici dei talenti del pacchetto dalla directory dell'eseguibile { $directory }
 
-journal.cli.doctor.tasks.long = in esecuzione da molto: { $tasks }
+journal.cli.doctor.speakers.installation.app = l'installazione di { $speakers_name } è incompleta ({ $detail }). Ripara: reinstalla l'app del diario.
 
-journal.cli.doctor.transcription.unretryable = { $quantity ->
-    [one] { $count } registrazione che il diario non riproverà da solo ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
-    [many] { $count } di registrazioni che il diario non riproverà da solo ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
-   *[other] { $count } registrazioni che il diario non riproverà da solo ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
-}
+journal.cli.doctor.speakers.installation.journal = l'installazione di { $speakers_name } è incompleta ({ $detail }). Ripara: reinstalla il diario.
 
-journal.cli.doctor.unretryable.transcribe.input.clear = 0 registrazioni che il diario non riproverà da solo (handler: { $handler }, { $reason_key }: { $reason_code })
-
-journal.cli.doctor.unretryable.transcribe.input.days.unreadable = non è stato possibile leggere i giorni della cronaca: { $error }
-
-journal.cli.doctor.unretryable.transcribe.input.directory.unreadable = non è possibile leggere la directory del segmento { $path }: { $error }
-
-journal.cli.doctor.unretryable.transcribe.input.entry.unreadable = non è possibile leggere l'elemento del segmento in { $path }: { $error }
-
-journal.cli.doctor.unretryable.transcribe.input.handler.missing = al registro di elaborazione in { $path } manca il campo handler
-
-journal.cli.doctor.unretryable.transcribe.input.identity.invalid = identità del segmento non valida in { $path }: { $error }
-
-journal.cli.doctor.unretryable.transcribe.input.open = non è possibile aprire { $path }: { $error }
-
-journal.cli.doctor.unretryable.transcribe.input.read = non è possibile leggere { $path }: { $error }
-
-journal.cli.doctor.unretryable.transcribe.input.row.encoding = la prima riga in { $path } non è utf-8 valido: { $error }
-
-journal.cli.doctor.unretryable.transcribe.input.row.json = la prima riga in { $path } non è json valido: { $error }
-
-journal.cli.doctor.unretryable.transcribe.input.row.large = la prima riga in { $path } supera il limite di byte
-
-journal.cli.doctor.unretryable.transcribe.input.row.unavailable = impossibile individuare la prima riga in { $path }, oppure supera il limite di byte
-
-journal.cli.doctor.unretryable.transcribe.input.scan.failed = non è stato possibile determinare quante registrazioni il diario non riproverà da solo ({ $reason })
-
-journal.cli.doctor.unretryable.transcribe.input.segments.unreadable = non è stato possibile elencare i segmenti per il giorno { $day }: { $error }
-
-journal.cli.doctor.usage.argument = uso: { $syntax }{ $line_break }{ $command }: errore: argomento non atteso
-
-journal.cli.doctor.usage.formats = uso: { $syntax }{ $line_break }{ $command }: errore: { $json_flag } e { $jsonl_flag } sono mutuamente esclusivi
-
-journal.cli.doctor.usage.port = uso: { $syntax }{ $line_break }{ $command }: errore: { $port_flag } richiede un intero
-
-journal.cli.doctor.vad.contract = l'ausiliario { $vad } è partito con stdin chiuso, ma non ha restituito l'errore d'uso previsto (codice { $exit_code }): { $stderr }
-
-journal.cli.doctor.vad.executable = non è stato possibile determinare l'eseguibile attuale dell'ausiliario { $vad }: { $error }
-
-journal.cli.doctor.vad.layout = la ricerca dell'ausiliario { $vad } è fuori dal payload dell'app firmata in esecuzione
-
-journal.cli.doctor.vad.loader = l'ausiliario { $vad } non è riuscito a caricare { $library }
-
-journal.cli.doctor.vad.missing = manca il binario dell'ausiliario { $vad }: { $path }
-
-journal.cli.doctor.vad.parent = l'eseguibile attuale non ha una directory superiore per la ricerca dell'ausiliario { $vad }
-
-journal.cli.doctor.vad.probe.log = sonda dell'ausiliario { $vad } non riuscita: { $error }
-
-journal.cli.doctor.vad.ready = l'ausiliario { $vad } si avvia (errore d'uso previsto con stdin chiuso)
-
-journal.cli.doctor.vad.repair.install = reinstalla il diario, poi esegui di nuovo { $doctor_command }
-
-journal.cli.doctor.vad.repair.install.app = reinstalla l'app del diario, poi esegui di nuovo { $doctor_command }
-
-journal.cli.doctor.vad.repair.restart = riavvia il diario, poi esegui di nuovo { $doctor_command }; se scade ancora il tempo, reinstalla il diario
-
-journal.cli.doctor.vad.repair.restart.app = riavvia l'app del diario, poi esegui di nuovo { $doctor_command }; se scade ancora il tempo, reinstalla l'app del diario
-
-journal.cli.doctor.vad.spawn = non è stato possibile eseguire l'ausiliario { $vad }: { $cause }
-
-journal.cli.doctor.vad.timeout = l'ausiliario { $vad } non è uscito entro { $timeout }
-
-journal.cli.doctor.vad.unresolved = non è stato possibile risolvere il percorso dell'ausiliario { $vad }: { $cause }
-
-journal.cli.doctor.windows.onnx.helper = l'ausiliario { $onnx } non è il membro dichiarato del payload dell'app firmata
-
-journal.cli.doctor.windows.onnx.member = il payload dell'app { $onnx } firmata rifiuta { $member }: { $error }
-
-journal.cli.doctor.windows.onnx.platform = la verifica del pacchetto { $windows } { $onnx } richiede un ambiente di esecuzione { $windows }
-
-journal.cli.doctor.windows.onnx.verification = non è stato possibile verificare il payload dell'app { $onnx } firmata: { $error }
+journal.cli.doctor.speakers.reinstall.app = reinstalla l'app del diario
 
 journal.cli.doctor.windows.parakeet.executable = non è stato possibile determinare l'eseguibile del diario in esecuzione: { $error }
 
@@ -1311,6 +1169,300 @@ journal.cli.doctor.windows.parakeet.platform = La verifica del pacchetto Windows
 journal.cli.doctor.windows.parakeet.root = la directory bin del pacchetto non ha una radice del pacchetto: { $path }
 
 journal.cli.doctor.windows.parakeet.verification = non è stato possibile verificare il payload dell'app { $parakeet_name } firmata: { $error }
+
+journal.cli.doctor.storage.inspection.log = privacy dell'archiviazione: { $error }
+
+journal.cli.doctor.windows.onnx.member = il payload dell'app { $onnx } firmata rifiuta { $member }: { $error }
+
+journal.cli.doctor.windows.onnx.platform = la verifica del pacchetto { $windows } { $onnx } richiede un ambiente di esecuzione { $windows }
+
+journal.cli.doctor.windows.onnx.verification = non è stato possibile verificare il payload dell'app { $onnx } firmata: { $error }
+
+journal.cli.doctor.vad.executable = non è stato possibile determinare l'eseguibile attuale dell'ausiliario { $vad }: { $error }
+
+journal.cli.doctor.vad.layout = la ricerca dell'ausiliario { $vad } è fuori dal payload dell'app firmata in esecuzione
+
+journal.cli.doctor.vad.parent = l'eseguibile attuale non ha una directory superiore per la ricerca dell'ausiliario { $vad }
+
+journal.cli.doctor.vad.probe.log = sonda dell'ausiliario { $vad } non riuscita: { $error }
+
+journal.cli.doctor.windows.onnx.helper = l'ausiliario { $onnx } non è il membro dichiarato del payload dell'app firmata
+
+journal.cli.doctor.search.log.finished = non è stato possibile leggere l'ultimo controllo di ricerca terminato: { $error }
+
+journal.cli.doctor.search.log.unavailable = stato dell'indice di ricerca non disponibile: { $error }
+
+journal.cli.doctor.search.log.work = non è stato possibile leggere l'elenco dei lavori di ricerca: { $error }
+
+journal.cli.about.os.release.unavailable = informazioni: { $release_file } non disponibile: { $error }
+
+journal.cli.about.resource.unavailable = non è stato possibile leggere le informazioni del diario. controlla che il tuo diario sia in esecuzione, poi riprova.
+
+journal.cli.about.usage.journal = uso: { $syntax }
+
+journal.cli.about.usage.remote = uso: { $syntax }
+
+journal.cli.path.home = journal-path non riuscito: non è stato possibile determinare la directory personale
+
+journal.cli.path.utf8 = journal-path non riuscito: codifica { $encoding } non valida nella configurazione
+
+journal.cli.path.create = non è stato possibile creare la directory del diario ({ $source }): { $path }: { $error }
+
+journal.cli.doctor.device.day.listing.chronicle.error = flussi del dispositivo non disponibili: chronicle illeggibile: { $error }
+
+journal.cli.doctor.device.day.listing.continuity.error = flussi del dispositivo non disponibili: continuità del flusso illeggibile: { $error }
+
+journal.cli.doctor.device.day.listing.continuity.malformed = flussi del dispositivo non disponibili: continuità del flusso illeggibile: il registro di continuità è malformato o non supportato
+
+journal.cli.doctor.device.day.listing.record.line = flussi del dispositivo non disponibili: registro dei flussi illeggibile: registro di flusso malformato { $record }: dati malformati in { $path } alla riga { $line }
+
+journal.cli.doctor.device.day.listing.record.malformed = flussi del dispositivo non disponibili: registro dei flussi illeggibile: registro di flusso malformato { $record }: dati malformati in { $path }
+
+journal.cli.doctor.device.day.listing.registry.error = flussi del dispositivo non disponibili: registro dei flussi illeggibile: { $error }
+
+journal.cli.install.archive.binary = { $binary_name } assente dall'archivio compresso
+
+journal.cli.install.archive.digest = { $algorithm } non corrispondente: atteso { $expected }, ottenuto { $actual }
+
+journal.cli.install.archive.download = non è stato possibile scaricare: { $message }
+
+journal.cli.install.archive.host = download da questo host rifiutato: { $host }
+
+journal.cli.install.archive.origin = origine dello scaricamento non disponibile su { $host }: { $message }
+
+journal.cli.install.archive.path = il percorso di una voce dell'archivio compresso è al di fuori della directory di estrazione: { $path }
+
+journal.cli.install.archive.redirect = superato il numero massimo di reindirizzamenti per il download: { $limit }
+
+journal.cli.install.archive.scheme = schema di scaricamento rifiutato per { $host }: { $scheme }
+
+journal.cli.install.archive.size = { $quantity ->
+    [one] dimensione dello scaricamento non corrispondente: atteso { $expected } byte, ottenuto { $actual }
+    [many] dimensione dello scaricamento non corrispondente: atteso { $expected } di byte, ottenuto { $actual }
+   *[other] dimensione dello scaricamento non corrispondente: atteso { $expected } byte, ottenuto { $actual }
+}
+
+journal.cli.install.archive.userinfo = la sezione di autorità dell'URL di download non può contenere informazioni utente (userinfo): { $authority }
+
+journal.cli.install.backend.metal = il backend deve essere "metal" quando è fornito
+
+journal.cli.install.backend.unavailable = il backend locale richiesto non è disponibile su questa piattaforma
+
+journal.cli.install.component.packaged = difetto di build: questo componente viene fornito nel pacchetto, e riprovare non servirà
+
+journal.cli.install.component.unfetched = difetto di build: questa build non scarica questo componente, e riprovare non servirà
+
+journal.cli.install.coreml.asset.digest = discrepanza dell'hash della risorsa parakeet { $coreml } per { $file }: atteso { $expected }, trovato { $found }
+
+journal.cli.install.coreml.asset.incomplete = la risorsa del modello del parlato è incompleta
+
+journal.cli.install.coreml.asset.missing = risorsa parakeet { $coreml } mancante: { $file }; installala con: { $install_command }
+
+journal.cli.install.coreml.asset.read = non è stato possibile leggere { $file }: { $error }
+
+journal.cli.install.coreml.asset.size = discrepanza di dimensione della risorsa parakeet { $coreml } per { $file }: atteso { $expected }, trovato { $found }
+
+journal.cli.install.coreml.attempt.changed = il tentativo di installazione del parlato è cambiato.
+
+journal.cli.install.coreml.cache.directory = la directory della cache della sentinella parakeet { $coreml } ({ $installed }) non corrisponde a quella configurata ({ $configured })
+
+journal.cli.install.coreml.catalog.conflict = le righe del catalogo { $artifact } hanno versioni in conflitto
+
+journal.cli.install.coreml.catalog.empty = nessuna riga del catalogo { $artifact } trovata
+
+journal.cli.install.coreml.catalog.mismatch = discrepanza di versione del catalogo parakeet { $coreml }: trovato { $found }, atteso { $expected }
+
+journal.cli.install.coreml.platform = parakeet { $coreml } è supportato solo su { $host }, non su { $os_name }/{ $arch }
+
+journal.cli.install.coreml.publication.lock = non è stato possibile acquisire il blocco di pubblicazione: { $error }
+
+journal.cli.install.coreml.publish.restore = { $error }; non è stato possibile ripristinare: { $restore }
+
+journal.cli.install.coreml.sentinel.not.ready = la sentinella parakeet { $coreml } non è pronta: { $path }; installala con: { $install_command }
+
+journal.cli.install.coreml.sentinel.removed = la sentinella vigente è stata rimossa prima della pubblicazione
+
+journal.cli.install.cuda.integrity = errore di integrità dell'ambiente di esecuzione cuda
+
+journal.cli.install.disk.insufficient = spazio insufficiente per finire di scaricare il modello
+
+journal.cli.install.fingerprint.artifact = { $field } mancante
+
+journal.cli.install.fingerprint.backend = backend mancante
+
+journal.cli.install.fingerprint.missing = impronta del tentativo mancante
+
+journal.cli.install.fingerprint.runtime = chiave dell'artefatto dell'ambiente di esecuzione mancante
+
+journal.cli.install.hardware.apple.memory = il ragionamento locale richiede almeno { $minimum } di memoria
+
+journal.cli.install.hardware.memory.minimum = { $available_bytes ->
+    [one] { $vram } locale del dispositivo sotto il minimo di { $minimum }: { $available_bytes } byte
+    [many] { $vram } locale del dispositivo sotto il minimo di { $minimum }: { $available_bytes } di byte
+   *[other] { $vram } locale del dispositivo sotto il minimo di { $minimum }: { $available_bytes } byte
+}
+
+journal.cli.install.hardware.memory.unknown = non è stato possibile segnalare la memoria dalla sonda { $vulkan }
+
+journal.cli.install.hardware.no.hardware = nessuna GPU hardware { $vulkan } trovata
+
+journal.cli.install.hardware.probe.required = osservazione della GPU { $vulkan } richiesta su Windows
+
+journal.cli.install.lease.held = il blocco dell'installazione di { $provider } è già in uso
+
+journal.cli.install.lease.regular = il blocco dell'installazione non è un file regolare
+
+journal.cli.install.member.cuda.arch = architettura cuda { $arch } non supportata
+
+journal.cli.install.member.cuda.arch.key = chiave di architettura cuda { $artifact_key } non supportata
+
+journal.cli.install.member.cuda.missing = membro cuda obbligatorio mancante: { $name }
+
+journal.cli.install.member.cuda.regular = il membro cuda obbligatorio non è un file regolare: { $name }
+
+journal.cli.install.member.link.broken = link rotto nella catena per { $name }
+
+journal.cli.install.member.link.cycle = ciclo di link rilevato per { $name }
+
+journal.cli.install.member.link.missing = membro link obbligatorio mancante: { $name }
+
+journal.cli.install.member.link.read = non è stato possibile leggere il link { $name }: { $error }
+
+journal.cli.install.member.link.regular = il link { $name } non si risolve in un file regolare
+
+journal.cli.install.member.link.target = discrepanza della destinazione del link { $name }: atteso { $target }, ottenuto { $found }
+
+journal.cli.install.member.link.type = il membro link obbligatorio non è un collegamento simbolico: { $name }
+
+journal.cli.install.member.link.unreadable = non è stato possibile leggere il link nella catena per { $name }
+
+journal.cli.install.member.regular.missing = membro regolare obbligatorio mancante: { $name }
+
+journal.cli.install.member.regular.type = il membro regolare obbligatorio non è un file regolare: { $name }
+
+journal.cli.install.metal.platform = l'inferenza locale { $metal } non è supportata su { $key }
+
+journal.cli.install.mlx.digest.read = non è stato possibile eseguire { $function } per { $file }: { $error }
+
+journal.cli.install.mlx.directory.explicit = la directory indicata per il modello { $mlx } non esiste: { $path }
+
+journal.cli.install.mlx.directory.invalid = la directory del modello non è una directory: { $path }
+
+journal.cli.install.mlx.directory.override = { $env } non esiste: { $path }
+
+journal.cli.install.mlx.directory.read = non è stato possibile leggere la directory del modello: { $error }
+
+journal.cli.install.mlx.directory.unset = { $env } non è impostato o non è una directory
+
+journal.cli.install.mlx.entry.read = non è stato possibile leggere l'elemento: { $error }
+
+journal.cli.install.mlx.file.digest = discrepanza sha256 per { $file }: atteso { $expected } ottenuto { $actual }
+
+journal.cli.install.mlx.file.missing = file obbligatorio mancante: { $file }
+
+journal.cli.install.mlx.file.regular = non è un file regolare: { $file }
+
+journal.cli.install.mlx.file.size = discrepanza di dimensione per { $file }: atteso { $expected } ottenuto { $actual }
+
+journal.cli.install.mlx.helper.explicit = il programma ausiliario { $mlx } indicato non è valido oppure manca { $library }: { $path }
+
+journal.cli.install.mlx.helper.invalid = il binario dell'ausiliario non è valido: { $path }
+
+journal.cli.install.mlx.helper.missing = eseguibile { $helper } con il bundle di risorse { $library } non trovato
+
+journal.cli.install.mlx.helper.override = { $env } non è valido o manca { $library }: { $path }
+
+journal.cli.install.mlx.input.extra = input aggiuntivo non verificato del modello: { $file }
+
+journal.cli.install.mlx.metadata.read = non è stato possibile leggere i metadati di { $file }: { $error }
+
+journal.cli.install.mlx.override.failed = non è stato possibile verificare la configurazione alternativa di { $mlx }
+
+journal.cli.install.mlx.pins.empty = elenco dei pin vuoto
+
+journal.cli.install.mlx.pins.missing = nessun pin fornito
+
+journal.cli.install.mlx.platform = { $mlx } richiede { $os }
+
+journal.cli.install.mlx.type.read = impossibile determinare il tipo di file: { $error }
+
+journal.cli.install.pin.missing = nessun pin per { $key }
+
+journal.cli.install.registry.artifact.ambiguous = il catalogo ha più artefatti { $unit } corrispondenti
+
+journal.cli.install.registry.artifact.missing = il catalogo non ha un artefatto { $unit } corrispondente
+
+journal.cli.install.registry.platform = nessuna mappatura di piattaforma nel catalogo per { $key }
+
+journal.cli.install.runtime.unavailable = l'app del diario non fornisce questo ambiente di esecuzione locale
+
+journal.cli.install.speech.platform = { $program } non supportato su { $os_name }/{ $arch }
+
+journal.cli.install.staging.binary.parent = il binario non ha una directory superiore
+
+journal.cli.install.staging.bundle.occupied = la destinazione del bundle esiste già: { $path }
+
+journal.cli.install.staging.target.name = la destinazione non ha un nome di file
+
+journal.cli.install.staging.target.parent = la destinazione non ha una directory superiore
+
+journal.cli.install.status.conflict.different.attempt.while.install.in.flight = conflitto dello stato di installazione: tentativo diverso durante un'installazione in corso
+
+journal.cli.install.status.conflict.illegal.install.status.transition = conflitto dello stato di installazione: cambio di stato non consentito
+
+journal.cli.install.status.conflict.install.attempt.id.changed = conflitto dello stato di installazione: l'id del tentativo di installazione è cambiato
+
+journal.cli.install.status.conflict.install.attempt.is.no.longer.in.flight = conflitto dello stato di installazione: il tentativo di installazione non è più in corso
+
+journal.cli.install.status.conflict.install.progress.can.only.be.bumped.for = conflitto dello stato di installazione: l'avanzamento si può aggiornare solo con un'installazione in corso
+
+journal.cli.install.status.conflict.install.target.fingerprint.changed = conflitto dello stato di installazione: l'impronta della destinazione di installazione è cambiata
+
+journal.cli.install.status.conflict.interrupted.attempt.id.does.not.match = conflitto dello stato di installazione: l'id del tentativo interrotto non corrisponde
+
+journal.cli.install.status.conflict.interrupted.target.fingerprint.does.not.match = conflitto dello stato di installazione: l'impronta della destinazione del tentativo interrotto non corrisponde
+
+journal.cli.install.status.conflict.new.in.flight.attempt.reused.attempt.id = conflitto dello stato di installazione: un nuovo tentativo in corso ha riutilizzato l'id del tentativo
+
+journal.cli.install.status.conflict.non.idle.install.status.requires.attempt.id = conflitto dello stato di installazione: uno stato di installazione non inattivo richiede l'id del tentativo
+
+journal.cli.install.status.conflict.only.in.flight.installs.can.be.interrupted = conflitto dello stato di installazione: si possono interrompere solo le installazioni in corso
+
+journal.cli.install.status.conflict.stale.install.status.revision = conflitto dello stato di installazione: revisione dello stato di installazione non aggiornata
+
+journal.cli.install.status.lock = errore del blocco di stato: { $error }
+
+journal.cli.install.status.malformed.file = stato di installazione malformato: { $path }
+
+journal.cli.install.status.malformed.initial.install.attempt.state.must.be.in = stato di installazione malformato: lo stato iniziale del tentativo di installazione deve essere in corso
+
+journal.cli.install.status.malformed.invalid.provider = stato di installazione malformato: stato non valido per { $provider }
+
+journal.cli.install.status.malformed.owner.must.be.an.object.or.null = stato di installazione malformato: owner deve essere un oggetto o null
+
+journal.cli.install.status.malformed.providers = stato di installazione malformato: lo stato di installazione del fornitore deve essere uno di: [{ $listed }]
+
+journal.cli.install.status.malformed.state = stato di installazione malformato: stato di installazione sconosciuto: { $state }
+
+journal.cli.install.terminal.write = l'installazione nativa non è riuscita e non è stato possibile scrivere lo stato
+
+journal.cli.install.windows.digest.absent = il manifest del payload firmato non dichiara l'hash per { $path }
+
+journal.cli.install.windows.executable.location = l'eseguibile del diario in esecuzione non è nella directory bin del pacchetto: { $path }
+
+journal.cli.install.windows.executable.parent = l'eseguibile del diario in esecuzione non ha una directory superiore
+
+journal.cli.install.windows.executable.read = non è stato possibile determinare l'eseguibile del diario in esecuzione: { $error }
+
+journal.cli.install.windows.package.root = la directory bin del pacchetto non ha una radice del pacchetto
+
+journal.cli.install.windows.package.runtime = La verifica del pacchetto di ragionamento locale di Windows richiede un ambiente di esecuzione Windows
+
+journal.cli.install.windows.platform = piattaforma Windows non supportata: { $key }
+
+journal.cli.install.windows.target.different = la destinazione del payload firmato differisce da { $key }
+
+journal.cli.install.windows.target.unsupported = la destinazione del payload firmato non è supportata
 
 journal.cli.host.arguments.invalid = { $command }: errore: argomenti non validi
 
@@ -1734,12 +1886,6 @@ journal.cli.host.health.tasks.empty = Compiti: nessuno{ $line_break }
 
 journal.cli.host.health.timeout = tempo scaduto in attesa dello stato del supervisore (10 s){ $line_break }
 
-journal.cli.host.health.timeout.malformed.frames = { $quantity ->
-    [one] tempo scaduto in attesa dello stato del supervisore (10 s; scartato { $count } frame non valido){ $line_break }
-    [many] tempo scaduto in attesa dello stato del supervisore (10 s; scartati { $count } di frame non validi){ $line_break }
-   *[other] tempo scaduto in attesa dello stato del supervisore (10 s; scartati { $count } frame non validi){ $line_break }
-}
-
 journal.cli.host.health.usage = uso: { $syntax }{ $line_break }
 
 journal.cli.host.heartbeat.error = { $command }: { $detail }
@@ -2068,9 +2214,9 @@ journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mc
 
 journal.cli.host.mcp.permission.places.precision = Dettaglio dei luoghi: { $precision }
 
-journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }dettaglio della posizione quando { $flag } è impostato: { $values } (predefinito: { $default }){ $line_break }
-
 journal.cli.host.mcp.permission.set.help.v2 = uso: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }Imposta che cosa può leggere una connessione.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }una connessione con token bearer, per la sua etichetta{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }una connessione { $term }, per il suo id client{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }con { $flag }, quale concessione, quando un id client ne ha diverse{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }un tipo che questa connessione può leggere (ripeti per ogni tipo){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }solo questa faccetta, per nome; ripeti per altre (predefinito: il diario intero){ $line_break }
+
+journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }dettaglio della posizione quando { $flag } è impostato: { $values } (predefinito: { $default }){ $line_break }
 
 journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = Permesso di lettura { $literal_mcp } impostato per la connessione { $connection } (generazione { $generation }).
 
@@ -3208,157 +3354,277 @@ journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.c
 
 journal.cli.host.windows.service.your.journal.is.ready = il tuo diario è pronto
 
-journal.cli.install.archive.binary = { $binary_name } assente dall'archivio compresso
+journal.cli.check.disk.error = non è stato possibile verificare lo spazio libero in { $path }: { $message }
 
-journal.cli.install.archive.digest = { $algorithm } non corrispondente: atteso { $expected }, ottenuto { $actual }
+journal.cli.check.disk.free = { $gb } GB liberi in { $path } (ne servono 20 GB)
 
-journal.cli.install.archive.download = non è stato possibile scaricare: { $message }
+journal.cli.check.disk.low = il diario e i modelli locali hanno bisogno di almeno 20 GB liberi — { $path } ha { $gb } GB
 
-journal.cli.install.archive.host = download da questo host rifiutato: { $host }
+journal.cli.check.disk.overflow = overflow dello spazio libero
 
-journal.cli.install.archive.origin = origine dello scaricamento non disponibile su { $host }: { $message }
+journal.cli.check.feedback = Questo riepilogo dà risultati errati per il tuo computer? Ci farebbe piacere una patch: { $url }
 
-journal.cli.install.archive.path = il percorso di una voce dell'archivio compresso è al di fuori della directory di estrazione: { $path }
+journal.cli.check.gpu.absent = nessuna GPU utilizzabile trovata — i modelli locali inclusi hanno bisogno di una GPU hardware
 
-journal.cli.install.archive.redirect = superato il numero massimo di reindirizzamenti per il download: { $limit }
+journal.cli.check.gpu.absent.linux = nessuna GPU utilizzabile trovata — i modelli locali inclusi hanno bisogno di una GPU hardware con almeno 6 GB
 
-journal.cli.install.archive.scheme = schema di scaricamento rifiutato per { $host }: { $scheme }
+journal.cli.check.gpu.cuda.integrity = errore di integrità dell'ambiente di esecuzione CUDA
 
-journal.cli.install.archive.size = { $quantity ->
-    [one] dimensione dello scaricamento non corrispondente: atteso { $expected } byte, ottenuto { $actual }
-    [many] dimensione dello scaricamento non corrispondente: atteso { $expected } di byte, ottenuto { $actual }
-   *[other] dimensione dello scaricamento non corrispondente: atteso { $expected } byte, ottenuto { $actual }
+journal.cli.check.gpu.low.linux = la GPU { $gpu } ha { $gb } GB — i modelli locali inclusi hanno bisogno di almeno 6 GB
+
+journal.cli.check.gpu.low.windows = la GPU { $gpu } ha { $gb } GB; i modelli locali inclusi hanno bisogno di almeno 6 GB
+
+journal.cli.check.gpu.nvidia = NVIDIA GPU con { $gb } GB
+
+journal.cli.check.gpu.nvidia.cpu = GPU NVIDIA con { $gb } GB. un modello viene eseguito sulla tua GPU. su questo computer la trascrizione viene eseguita sulla tua CPU
+
+journal.cli.check.gpu.nvidia.low = la GPU NVIDIA ha { $gb } GB — i modelli locali inclusi hanno bisogno di almeno 6 GB
+
+journal.cli.check.gpu.nvidia.unknown = GPU NVIDIA rilevata, ma non è stato possibile leggerne la memoria. non si sa se la GPU è utilizzabile
+
+journal.cli.check.gpu.readiness.unknown = non è stato possibile stabilire se la GPU è utilizzabile: { $error }
+
+journal.cli.check.gpu.render.permission = esiste un nodo di render della GPU sotto { $path } ma questo utente non può aprirlo — aggiungiti al gruppo render con `{ $repair }`, poi esci e accedi di nuovo ed esegui di nuovo `{ $command }`
+
+journal.cli.check.gpu.unified = NVIDIA GPU con { $gb } GB (memoria unificata)
+
+journal.cli.check.gpu.unified.cpu = GPU NVIDIA con { $gb } GB (memoria unificata). un modello gira sulla tua GPU. su questo computer la trascrizione gira sulla tua CPU
+
+journal.cli.check.gpu.unknown = non è stato possibile leggere la memoria GPU. il ragionamento locale richiede almeno 6 GB
+
+journal.cli.check.gpu.vulkan = GPU Vulkan { $gpu } con { $gb } GB
+
+journal.cli.check.gpu.vulkan.cpu = GPU Vulkan { $gpu } con { $gb } GB. un modello viene eseguito sulla tua GPU. su questo computer la trascrizione viene eseguita sulla tua CPU
+
+journal.cli.check.gpu.vulkan.incomplete = non è stata trovata alcuna GPU NVIDIA e il controllo Vulkan non è terminato. non si sa se la GPU è utilizzabile
+
+journal.cli.check.label.ced = ced
+
+journal.cli.check.label.disk = disco
+
+journal.cli.check.label.gpu = gpu
+
+journal.cli.check.label.memory = memoria
+
+journal.cli.check.label.platform = piattaforma
+
+journal.cli.check.label.ram = ram
+
+journal.cli.check.label.rfdetr = rfdetr
+
+journal.cli.check.marker.blocked = [bloccato]
+
+journal.cli.check.marker.ok = [ok]
+
+journal.cli.check.marker.unknown = [sconosciuto]
+
+journal.cli.check.marker.warn = [avviso]
+
+journal.cli.check.memory.available = memoria totale sufficiente, ma solo { $gb } GB sono liberi ora — chiudi qualche app prima che i modelli locali si carichino
+
+journal.cli.check.memory.eligible = { $gb } GB di memoria soddisfano il minimo di 16 GB
+
+journal.cli.check.memory.minimum = Apple Silicon ha bisogno di almeno 16 GB di memoria per i modelli locali inclusi (questo Mac ha { $gb } GB)
+
+journal.cli.check.memory.unknown = non è stato possibile verificare la memoria disponibile
+
+journal.cli.check.overall.blocked = Non pronto — questo computer non può ancora eseguire i modelli locali inclusi.
+
+journal.cli.check.overall.ready = Pronto. ora installa il diario. consulta { $file }
+
+journal.cli.check.overall.warning = Quasi pronto (vedi gli avvisi sopra) — puoi installare il diario:  vedi { $file }
+
+journal.cli.check.platform.apple = Apple Silicon macOS (arm64)
+
+journal.cli.check.platform.intel = I Mac Intel non sono supportati — usa un Mac Apple Silicon, oppure esegui il diario su Linux supportato.
+
+journal.cli.check.platform.linux = Linux ({ $arch })
+
+journal.cli.check.platform.unsupported = { $os }/{ $arch } non può ancora eseguire i modelli locali inclusi. le piattaforme supportate sono apple silicon macos, x86_64/aarch64 linux e x86_64/aarch64 windows.
+
+journal.cli.check.platform.windows = Windows ({ $arch })
+
+journal.cli.check.ram.low = { $gb } GB di memoria di sistema sono pochi — consigliati 8 GB o più
+
+journal.cli.check.ram.total = { $gb } GB di memoria di sistema
+
+journal.cli.check.ram.unknown = non è stato possibile verificare la memoria di sistema
+
+journal.cli.check.title = { $command } — questo computer può eseguire il diario con i modelli locali inclusi?
+
+journal.cli.host.health.timeout.malformed.frames = { $quantity ->
+    [one] tempo scaduto in attesa dello stato del supervisore (10 s; scartato { $count } frame non valido){ $line_break }
+    [many] tempo scaduto in attesa dello stato del supervisore (10 s; scartati { $count } di frame non validi){ $line_break }
+   *[other] tempo scaduto in attesa dello stato del supervisore (10 s; scartati { $count } frame non validi){ $line_break }
 }
 
-journal.cli.install.archive.userinfo = la sezione di autorità dell'URL di download non può contenere informazioni utente (userinfo): { $authority }
+journal.cli.install.status.interrupted = lo scaricamento è stato interrotto
 
-journal.cli.install.backend.metal = il backend deve essere "metal" quando è fornito
+journal.cli.install.windows.payload.missing = mancante{ $line_break }  { $detail }
 
-journal.cli.install.backend.unavailable = il backend locale richiesto non è disponibile su questa piattaforma
+journal.cli.install.windows.payload.not.regular = non è un file regolare{ $line_break }  { $detail }
 
-journal.cli.install.component.packaged = difetto di build: questo componente viene fornito nel pacchetto, e riprovare non servirà
+journal.cli.install.windows.payload.reparse.or.symlink = reparse point o collegamento simbolico{ $line_break }  { $detail }
 
-journal.cli.install.component.unfetched = difetto di build: questa build non scarica questo componente, e riprovare non servirà
+journal.cli.install.windows.payload.unsafe.path = percorso non sicuro{ $line_break }  { $detail }
 
-journal.cli.install.coreml.asset.digest = discrepanza dell'hash della risorsa parakeet { $coreml } per { $file }: atteso { $expected }, trovato { $found }
+journal.cli.install.windows.payload.manifest = manifest{ $line_break }  { $detail }
 
-journal.cli.install.coreml.asset.incomplete = la risorsa del modello del parlato è incompleta
+journal.cli.install.windows.payload.signature = firma{ $line_break }  { $detail }
 
-journal.cli.install.coreml.asset.missing = risorsa parakeet { $coreml } mancante: { $file }; installala con: { $install_command }
+journal.cli.install.windows.payload.schema = schema{ $line_break }  { $detail }
 
-journal.cli.install.coreml.asset.read = non è stato possibile leggere { $file }: { $error }
+journal.cli.install.windows.payload.target = destinazione{ $line_break }  { $detail }
 
-journal.cli.install.coreml.asset.size = discrepanza di dimensione della risorsa parakeet { $coreml } per { $file }: atteso { $expected }, trovato { $found }
+journal.cli.install.windows.payload.source.commit = commit di origine{ $line_break }  { $detail }
 
-journal.cli.install.coreml.attempt.changed = il tentativo di installazione del parlato è cambiato.
+journal.cli.install.windows.payload.lock.digest = cargo-lock-sha256{ $line_break }  { $detail }
 
-journal.cli.install.coreml.cache.directory = la directory della cache della sentinella parakeet { $coreml } ({ $installed }) non corrisponde a quella configurata ({ $configured })
+journal.cli.install.windows.payload.empty = vuoto{ $line_break }  { $detail }
 
-journal.cli.install.coreml.catalog.conflict = le righe del catalogo { $artifact } hanno versioni in conflitto
+journal.cli.install.windows.payload.unsorted.or.duplicate = non ordinato o duplicato{ $line_break }  { $detail }
 
-journal.cli.install.coreml.catalog.empty = nessuna riga del catalogo { $artifact } trovata
+journal.cli.install.windows.payload.case.collision = collisione di maiuscole e minuscole{ $line_break }  { $detail }
 
-journal.cli.install.coreml.catalog.mismatch = discrepanza di versione del catalogo parakeet { $coreml }: trovato { $found }, atteso { $expected }
+journal.cli.install.windows.payload.digest = hash{ $line_break }  { $detail }
 
-journal.cli.install.coreml.platform = parakeet { $coreml } è supportato solo su { $host }, non su { $os_name }/{ $arch }
+journal.cli.install.windows.payload.bytes = byte{ $line_break }  { $detail }
 
-journal.cli.install.coreml.publication.lock = non è stato possibile acquisire il blocco di pubblicazione: { $error }
+journal.cli.install.windows.payload.missing.member = membro mancante{ $line_break }  { $detail }
 
-journal.cli.install.coreml.publish.restore = { $error }; non è stato possibile ripristinare: { $restore }
+journal.cli.install.windows.payload.unexpected.member = membro inatteso{ $line_break }  { $detail }
 
-journal.cli.install.coreml.sentinel.not.ready = la sentinella parakeet { $coreml } non è pronta: { $path }; installala con: { $install_command }
+journal.cli.install.pdfium.windows.executable.read = non è stato possibile determinare l'eseguibile del diario in esecuzione: { $error }
 
-journal.cli.install.coreml.sentinel.removed = la sentinella vigente è stata rimossa prima della pubblicazione
+journal.cli.install.pdfium.windows.executable.parent = l'eseguibile del diario in esecuzione non ha una directory superiore: { $path }
 
-journal.cli.install.cuda.integrity = errore di integrità dell'ambiente di esecuzione cuda
+journal.cli.install.pdfium.windows.executable.location = l'eseguibile del diario in esecuzione non è nella directory bin del pacchetto: { $path }
 
-journal.cli.install.disk.insufficient = spazio insufficiente per finire di scaricare il modello
+journal.cli.install.pdfium.windows.package.root = la directory bin del pacchetto non ha una radice del pacchetto: { $path }
 
-journal.cli.install.fingerprint.artifact = { $field } mancante
+journal.cli.install.pdfium.windows.payload.verify = non è stato possibile verificare il payload firmato dell'app PDF: { $error }
 
-journal.cli.install.fingerprint.backend = backend mancante
+journal.cli.install.pdfium.windows.payload.refuses = il payload firmato dell'app PDF rifiuta { $member }: { $error }
 
-journal.cli.install.fingerprint.missing = impronta del tentativo mancante
+journal.cli.install.pdfium.windows.runtime = La verifica del pacchetto PDF di Windows richiede un ambiente di esecuzione Windows
 
-journal.cli.install.fingerprint.runtime = chiave dell'artefatto dell'ambiente di esecuzione mancante
+journal.cli.install.rfdetr.windows.executable.read = non è stato possibile determinare l'eseguibile del diario in esecuzione: { $error }
 
-journal.cli.install.fit.artifact.local = artefatti del fornitore locale
+journal.cli.install.rfdetr.windows.runtime = La verifica del pacchetto RF-DETR di Windows richiede un ambiente di esecuzione Windows
 
-journal.cli.install.fit.artifact.parakeet = artefatti di parakeet.cpp
+journal.cli.install.rfdetr.windows.executable.parent = l'eseguibile del diario in esecuzione non ha una directory superiore
 
-journal.cli.install.fit.artifact.rfdetr = artefatti di rf-detr.cpp
+journal.cli.install.rfdetr.windows.executable.location = l'eseguibile del diario in esecuzione non è nella directory bin del pacchetto: { $path }
 
-journal.cli.install.fit.check.disk = disco
+journal.cli.install.rfdetr.windows.package.root = la directory bin del pacchetto non ha una radice del pacchetto
 
-journal.cli.install.fit.check.gpu = gpu
+journal.cli.install.rfdetr.windows.detect.failed = rfdetr-cli detect non riuscito
+
+journal.cli.install.rfdetr.windows.result.limit = Il risultato RF-DETR ha superato il suo limite di byte
+
+journal.cli.install.rfdetr.windows.verify.failed = Non è stato possibile verificare il pacchetto RF-DETR di Windows: { $error }
+
+journal.cli.install.rfdetr.probe.failed = verifica del motore di rf-detr non riuscita: { $result }
+
+journal.cli.install.rfdetr.contract.missing = specifica di distribuzione di rf-detr incorporata in fase di compilazione mancante
+
+journal.cli.install.rfdetr.contract.slot = lo slot { $actual } della specifica di distribuzione di rf-detr incorporata in fase di compilazione non corrisponde a { $expected }
+
+journal.cli.install.rfdetr.bundled.missing = risorsa rf-detr inclusa mancante: { $filename }; reinstalla il pacchetto del diario
+
+journal.cli.install.rfdetr.asset.missing = risorsa rf-detr mancante: { $label }
+
+journal.cli.install.rfdetr.size.mismatch = discrepanza di dimensione per { $label }: atteso { $expected }, ottenuto { $actual }
+
+journal.cli.install.rfdetr.sha256.mismatch = discrepanza sha256 per { $label }
+
+journal.cli.install.rfdetr.sidecar.missing = sidecar rf-detr mancante: { $path }
+
+journal.cli.install.rfdetr.sidecar.invalid = sidecar rf-detr non valido: { $path }: { $error }
+
+journal.cli.install.rfdetr.sidecar.mismatch = lo sidecar rf-detr non corrisponde agli artefatti con pin
+
+journal.cli.install.rfdetr.binary.missing = L'archivio compresso estratto non conteneva { $binary }
+
+journal.cli.install.rfdetr.member.outside = il binario rf-detr era fuori dalla radice di estrazione: { $error }
+
+journal.cli.install.rfdetr.member.mismatch = il membro binario rf-detr { $actual } non corrisponde a { $expected }
+
+journal.cli.install.fit.severity.ok = ok
+
+journal.cli.install.fit.severity.warning = avviso
+
+journal.cli.install.fit.severity.blocked = bloccato
+
+journal.cli.install.fit.severity.unknown = sconosciuto
 
 journal.cli.install.fit.check.platform = piattaforma
 
 journal.cli.install.fit.check.ram = ram
 
-journal.cli.install.fit.disk.insufficient = spazio su disco insufficiente per { $requirement } (servono { $required } GB, ci sono { $available } GB liberi)
+journal.cli.install.fit.check.disk = disco
 
-journal.cli.install.fit.disk.insufficient.named = spazio su disco insufficiente per { $requirement } (servono { $required } GB, ci sono { $available } GB liberi): { $known }
+journal.cli.install.fit.check.gpu = gpu
 
-journal.cli.install.fit.disk.insufficient.named.unknown = spazio su disco insufficiente per { $requirement } (servono { $required } GB, ci sono { $available } GB liberi): { $known }; dimensione di scaricamento sconosciuta per { $unknown }
+journal.cli.install.fit.header = { $artifact } controllo di compatibilità: { $overall }
 
-journal.cli.install.fit.disk.insufficient.unknown = spazio su disco insufficiente per { $requirement } (servono { $required } GB, ci sono { $available } GB liberi); dimensione di scaricamento sconosciuta per { $unknown }
+journal.cli.install.fit.row = [{ $severity }] { $name }: { $detail }
 
-journal.cli.install.fit.disk.item.cuda.tarball = CUDA tarball di llama-server
+journal.cli.install.fit.artifact.parakeet = artefatti di parakeet.cpp
 
-journal.cli.install.fit.disk.item.gguf.model = Modello GGUF
+journal.cli.install.fit.artifact.rfdetr = artefatti di rf-detr.cpp
 
-journal.cli.install.fit.disk.item.llama.tarball = tarball di llama-server
+journal.cli.install.fit.artifact.local = artefatti del fornitore locale
 
-journal.cli.install.fit.disk.item.mlx.model = Modello MLX
+journal.cli.install.fit.platform.parakeet.ok = gli artefatti parakeet.cpp con pin sono disponibili per { $key }
 
-journal.cli.install.fit.disk.item.mmproj = mmproj
+journal.cli.install.fit.platform.rfdetr.windows.ok = il payload firmato del pacchetto rf-detr.cpp è supportato per { $os }/{ $arch }
 
-journal.cli.install.fit.disk.item.parakeet.cpu = tarball del server CPU di parakeet
+journal.cli.install.fit.platform.rfdetr.ok = gli artefatti rf-detr.cpp con pin sono disponibili per { $key }
 
-journal.cli.install.fit.disk.item.parakeet.model = modello GGUF di parakeet
+journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cpp richiede darwin/arm64, linux/x86_64 o linux/arm64; ottenuto { $os }/{ $arch }
 
-journal.cli.install.fit.disk.item.parakeet.vulkan = tarball del server parakeet per Vulkan
+journal.cli.install.fit.platform.embedded.ok = l'ambiente di esecuzione locale è incluso nell'app del diario
 
-journal.cli.install.fit.disk.item.rfdetr.cli = binario CLI di rf-detr
+journal.cli.install.fit.platform.embedded.blocked = l'app del diario non fornisce questo ambiente di esecuzione locale
 
-journal.cli.install.fit.disk.item.rfdetr.model = modello GGUF di rf-detr
+journal.cli.install.fit.platform.mlx.ok = L'ambiente di esecuzione MLX è incluso con il diario
 
-journal.cli.install.fit.disk.ok = { $available } GB liberi per { $required } GB { $requirement }
+journal.cli.install.fit.platform.mlx.blocked = MLX richiede macos su Apple silicon; ottenuto { $os }/{ $arch }
 
-journal.cli.install.fit.disk.ok.unknown = { $available } GB liberi; per { $requirement } servono { $required } GB; dimensione di scaricamento sconosciuta per { $unknown }
+journal.cli.install.fit.platform.windows.llama.ok = il payload firmato del pacchetto llama-server è supportato per windows/{ $arch }
 
-journal.cli.install.fit.disk.overflow = overflow nel calcolo dello spazio libero su disco
+journal.cli.install.fit.platform.windows.llama.blocked = llama-server richiede un'architettura windows supportata; ottenuto { $os }/{ $arch }
 
-journal.cli.install.fit.disk.requirement.bundled = installazione delle risorse incluse
+journal.cli.install.fit.platform.llama.ok = l'artefatto llama-server con pin è disponibile per { $key }
 
-journal.cli.install.fit.disk.requirement.downloads = scaricamenti noti
+journal.cli.install.fit.platform.llama.blocked = Nessun artefatto llama-server con pin per la piattaforma { $key }
 
-journal.cli.install.fit.disk.unavailable = non è stato possibile verificare lo spazio su disco disponibile in { $path }: { $error }
+journal.cli.install.fit.ram.unknown = non è stato possibile verificare la memoria disponibile per { $model }
 
-journal.cli.install.fit.disk.unavailable.unknown = non è stato possibile verificare lo spazio su disco disponibile in { $path }: { $error }; dimensione di scaricamento sconosciuta per { $unknown }
+journal.cli.install.fit.ram.ok = la memoria disponibile di { $available } GB soddisfa il requisito di { $required } GB per { $model }
 
-journal.cli.install.fit.disk.unsupported = l'ispezione dello spazio su disco non è supportata su questa piattaforma
+journal.cli.install.fit.ram.insufficient = memoria RAM insufficiente per { $model } (servono { $required } GB disponibili, ci sono { $available } GB disponibili)
+
+journal.cli.install.fit.gpu.cuda.probe.unavailable = Sonda della GPU NVIDIA non disponibile; backend individuato: { $backend }: { $reason }
 
 journal.cli.install.fit.gpu.cuda.memory.unknown = backend individuato: { $backend }: { $reason }; la memoria della GPU è sconosciuta
 
 journal.cli.install.fit.gpu.cuda.ok = CUDA backend selezionato: { $reason }
 
-journal.cli.install.fit.gpu.cuda.ok.cpu = CUDA backend selezionato: { $reason }; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
-
 journal.cli.install.fit.gpu.cuda.ok.unified = CUDA backend selezionato: { $reason }; la valutazione della memoria della GPU usa il valore MemAvailable del sistema
 
+journal.cli.install.fit.gpu.cuda.ok.cpu = CUDA backend selezionato: { $reason }; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
+
 journal.cli.install.fit.gpu.cuda.ok.unified.cpu = CUDA backend selezionato: { $reason }; la valutazione della memoria della GPU usa il valore MemAvailable del sistema; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
-
-journal.cli.install.fit.gpu.cuda.probe.unavailable = Sonda della GPU NVIDIA non disponibile; backend individuato: { $backend }: { $reason }
-
-journal.cli.install.fit.gpu.vulkan.below.bar = GPU { $name } ha { $available } GB; i modelli locali inclusi richiedono almeno 6 GB; backend individuato: { $backend }: { $reason }
-
-journal.cli.install.fit.gpu.vulkan.below.bar.cpu = GPU { $name } ha { $available } GB; i modelli locali inclusi richiedono almeno 6 GB; backend individuato: { $backend }: { $reason }; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
 
 journal.cli.install.fit.gpu.vulkan.eligible = GPU Vulkan selezionata: { $name }; backend individuato: { $backend }: { $reason }
 
 journal.cli.install.fit.gpu.vulkan.eligible.cpu = GPU Vulkan selezionata: { $name }; backend individuato: { $backend }: { $reason }; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
+
+journal.cli.install.fit.gpu.vulkan.below.bar = GPU { $name } ha { $available } GB; i modelli locali inclusi richiedono almeno 6 GB; backend individuato: { $backend }: { $reason }
+
+journal.cli.install.fit.gpu.vulkan.below.bar.cpu = GPU { $name } ha { $available } GB; i modelli locali inclusi richiedono almeno 6 GB; backend individuato: { $backend }: { $reason }; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
 
 journal.cli.install.fit.gpu.vulkan.memory.unknown = Non è stato possibile leggere la memoria della GPU; backend individuato: { $backend }: { $reason }
 
@@ -3366,312 +3632,52 @@ journal.cli.install.fit.gpu.vulkan.no.hardware = nessuna GPU hardware Vulkan sel
 
 journal.cli.install.fit.gpu.vulkan.probe.incomplete = La sonda della GPU Vulkan non è stata completata; backend individuato: { $backend }: { $reason }
 
-journal.cli.install.fit.header = { $artifact } controllo di compatibilità: { $overall }
+journal.cli.install.fit.disk.requirement.downloads = scaricamenti noti
 
-journal.cli.install.fit.platform.embedded.blocked = l'app del diario non fornisce questo ambiente di esecuzione locale
+journal.cli.install.fit.disk.requirement.bundled = installazione delle risorse incluse
 
-journal.cli.install.fit.platform.embedded.ok = l'ambiente di esecuzione locale è incluso nell'app del diario
+journal.cli.install.fit.disk.item.parakeet.model = modello GGUF di parakeet
 
-journal.cli.install.fit.platform.llama.blocked = Nessun artefatto llama-server con pin per la piattaforma { $key }
+journal.cli.install.fit.disk.item.parakeet.cpu = tarball del server CPU di parakeet
 
-journal.cli.install.fit.platform.llama.ok = l'artefatto llama-server con pin è disponibile per { $key }
+journal.cli.install.fit.disk.item.parakeet.vulkan = tarball del server parakeet per Vulkan
 
-journal.cli.install.fit.platform.mlx.blocked = MLX richiede macos su Apple silicon; ottenuto { $os }/{ $arch }
+journal.cli.install.fit.disk.item.rfdetr.model = modello GGUF di rf-detr
 
-journal.cli.install.fit.platform.mlx.ok = L'ambiente di esecuzione MLX è incluso con il diario
+journal.cli.install.fit.disk.item.rfdetr.cli = binario CLI di rf-detr
 
-journal.cli.install.fit.platform.parakeet.ok = gli artefatti parakeet.cpp con pin sono disponibili per { $key }
+journal.cli.install.fit.disk.item.mlx.model = Modello MLX
 
-journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cpp richiede darwin/arm64, linux/x86_64 o linux/arm64; ottenuto { $os }/{ $arch }
+journal.cli.install.fit.disk.item.gguf.model = Modello GGUF
 
-journal.cli.install.fit.platform.rfdetr.ok = gli artefatti rf-detr.cpp con pin sono disponibili per { $key }
+journal.cli.install.fit.disk.item.mmproj = mmproj
 
-journal.cli.install.fit.platform.rfdetr.windows.ok = il payload firmato del pacchetto rf-detr.cpp è supportato per { $os }/{ $arch }
+journal.cli.install.fit.disk.item.cuda.tarball = CUDA tarball di llama-server
 
-journal.cli.install.fit.platform.windows.llama.blocked = llama-server richiede un'architettura windows supportata; ottenuto { $os }/{ $arch }
+journal.cli.install.fit.disk.item.llama.tarball = tarball di llama-server
 
-journal.cli.install.fit.platform.windows.llama.ok = il payload firmato del pacchetto llama-server è supportato per windows/{ $arch }
+journal.cli.install.fit.disk.unavailable = non è stato possibile verificare lo spazio su disco disponibile in { $path }: { $error }
 
-journal.cli.install.fit.ram.insufficient = memoria RAM insufficiente per { $model } (servono { $required } GB disponibili, ci sono { $available } GB disponibili)
+journal.cli.install.fit.disk.unavailable.unknown = non è stato possibile verificare lo spazio su disco disponibile in { $path }: { $error }; dimensione di scaricamento sconosciuta per { $unknown }
 
-journal.cli.install.fit.ram.ok = la memoria disponibile di { $available } GB soddisfa il requisito di { $required } GB per { $model }
+journal.cli.install.fit.disk.insufficient = spazio su disco insufficiente per { $requirement } (servono { $required } GB, ci sono { $available } GB liberi)
 
-journal.cli.install.fit.ram.unknown = non è stato possibile verificare la memoria disponibile per { $model }
+journal.cli.install.fit.disk.insufficient.named = spazio su disco insufficiente per { $requirement } (servono { $required } GB, ci sono { $available } GB liberi): { $known }
 
-journal.cli.install.fit.row = [{ $severity }] { $name }: { $detail }
+journal.cli.install.fit.disk.insufficient.unknown = spazio su disco insufficiente per { $requirement } (servono { $required } GB, ci sono { $available } GB liberi); dimensione di scaricamento sconosciuta per { $unknown }
 
-journal.cli.install.fit.severity.blocked = bloccato
+journal.cli.install.fit.disk.insufficient.named.unknown = spazio su disco insufficiente per { $requirement } (servono { $required } GB, ci sono { $available } GB liberi): { $known }; dimensione di scaricamento sconosciuta per { $unknown }
 
-journal.cli.install.fit.severity.ok = ok
+journal.cli.install.fit.disk.ok = { $available } GB liberi per { $required } GB { $requirement }
 
-journal.cli.install.fit.severity.unknown = sconosciuto
+journal.cli.install.fit.disk.ok.unknown = { $available } GB liberi; per { $requirement } servono { $required } GB; dimensione di scaricamento sconosciuta per { $unknown }
 
-journal.cli.install.fit.severity.warning = avviso
+journal.cli.install.fit.disk.overflow = overflow nel calcolo dello spazio libero su disco
 
-journal.cli.install.hardware.apple.memory = il ragionamento locale richiede almeno { $minimum } di memoria
+journal.cli.install.fit.disk.unsupported = l'ispezione dello spazio su disco non è supportata su questa piattaforma
 
-journal.cli.install.hardware.memory.minimum = { $available_bytes ->
-    [one] { $vram } locale del dispositivo sotto il minimo di { $minimum }: { $available_bytes } byte
-    [many] { $vram } locale del dispositivo sotto il minimo di { $minimum }: { $available_bytes } di byte
-   *[other] { $vram } locale del dispositivo sotto il minimo di { $minimum }: { $available_bytes } byte
-}
+journal.cli.doctor.backlog.backfill.consolidation.failed = aggiornamento delle entità dei giorni meno recenti non riuscito: { $error }
 
-journal.cli.install.hardware.memory.unknown = non è stato possibile segnalare la memoria dalla sonda { $vulkan }
+journal.cli.doctor.backlog.backfill.consolidation.unreadable = impossibile leggere lo stato dell'aggiornamento delle entità dei giorni meno recenti: { $error }
 
-journal.cli.install.hardware.no.hardware = nessuna GPU hardware { $vulkan } trovata
-
-journal.cli.install.hardware.probe.required = osservazione della GPU { $vulkan } richiesta su Windows
-
-journal.cli.install.lease.held = il blocco dell'installazione di { $provider } è già in uso
-
-journal.cli.install.lease.regular = il blocco dell'installazione non è un file regolare
-
-journal.cli.install.member.cuda.arch = architettura cuda { $arch } non supportata
-
-journal.cli.install.member.cuda.arch.key = chiave di architettura cuda { $artifact_key } non supportata
-
-journal.cli.install.member.cuda.missing = membro cuda obbligatorio mancante: { $name }
-
-journal.cli.install.member.cuda.regular = il membro cuda obbligatorio non è un file regolare: { $name }
-
-journal.cli.install.member.link.broken = link rotto nella catena per { $name }
-
-journal.cli.install.member.link.cycle = ciclo di link rilevato per { $name }
-
-journal.cli.install.member.link.missing = membro link obbligatorio mancante: { $name }
-
-journal.cli.install.member.link.read = non è stato possibile leggere il link { $name }: { $error }
-
-journal.cli.install.member.link.regular = il link { $name } non si risolve in un file regolare
-
-journal.cli.install.member.link.target = discrepanza della destinazione del link { $name }: atteso { $target }, ottenuto { $found }
-
-journal.cli.install.member.link.type = il membro link obbligatorio non è un collegamento simbolico: { $name }
-
-journal.cli.install.member.link.unreadable = non è stato possibile leggere il link nella catena per { $name }
-
-journal.cli.install.member.regular.missing = membro regolare obbligatorio mancante: { $name }
-
-journal.cli.install.member.regular.type = il membro regolare obbligatorio non è un file regolare: { $name }
-
-journal.cli.install.metal.platform = l'inferenza locale { $metal } non è supportata su { $key }
-
-journal.cli.install.mlx.digest.read = non è stato possibile eseguire { $function } per { $file }: { $error }
-
-journal.cli.install.mlx.directory.explicit = la directory indicata per il modello { $mlx } non esiste: { $path }
-
-journal.cli.install.mlx.directory.invalid = la directory del modello non è una directory: { $path }
-
-journal.cli.install.mlx.directory.override = { $env } non esiste: { $path }
-
-journal.cli.install.mlx.directory.read = non è stato possibile leggere la directory del modello: { $error }
-
-journal.cli.install.mlx.directory.unset = { $env } non è impostato o non è una directory
-
-journal.cli.install.mlx.entry.read = non è stato possibile leggere l'elemento: { $error }
-
-journal.cli.install.mlx.file.digest = discrepanza sha256 per { $file }: atteso { $expected } ottenuto { $actual }
-
-journal.cli.install.mlx.file.missing = file obbligatorio mancante: { $file }
-
-journal.cli.install.mlx.file.regular = non è un file regolare: { $file }
-
-journal.cli.install.mlx.file.size = discrepanza di dimensione per { $file }: atteso { $expected } ottenuto { $actual }
-
-journal.cli.install.mlx.helper.explicit = il programma ausiliario { $mlx } indicato non è valido oppure manca { $library }: { $path }
-
-journal.cli.install.mlx.helper.invalid = il binario dell'ausiliario non è valido: { $path }
-
-journal.cli.install.mlx.helper.missing = eseguibile { $helper } con il bundle di risorse { $library } non trovato
-
-journal.cli.install.mlx.helper.override = { $env } non è valido o manca { $library }: { $path }
-
-journal.cli.install.mlx.input.extra = input aggiuntivo non verificato del modello: { $file }
-
-journal.cli.install.mlx.metadata.read = non è stato possibile leggere i metadati di { $file }: { $error }
-
-journal.cli.install.mlx.override.failed = non è stato possibile verificare la configurazione alternativa di { $mlx }
-
-journal.cli.install.mlx.pins.empty = elenco dei pin vuoto
-
-journal.cli.install.mlx.pins.missing = nessun pin fornito
-
-journal.cli.install.mlx.platform = { $mlx } richiede { $os }
-
-journal.cli.install.mlx.type.read = impossibile determinare il tipo di file: { $error }
-
-journal.cli.install.pdfium.windows.executable.location = l'eseguibile del diario in esecuzione non è nella directory bin del pacchetto: { $path }
-
-journal.cli.install.pdfium.windows.executable.parent = l'eseguibile del diario in esecuzione non ha una directory superiore: { $path }
-
-journal.cli.install.pdfium.windows.executable.read = non è stato possibile determinare l'eseguibile del diario in esecuzione: { $error }
-
-journal.cli.install.pdfium.windows.package.root = la directory bin del pacchetto non ha una radice del pacchetto: { $path }
-
-journal.cli.install.pdfium.windows.payload.refuses = il payload firmato dell'app PDF rifiuta { $member }: { $error }
-
-journal.cli.install.pdfium.windows.payload.verify = non è stato possibile verificare il payload firmato dell'app PDF: { $error }
-
-journal.cli.install.pdfium.windows.runtime = La verifica del pacchetto PDF di Windows richiede un ambiente di esecuzione Windows
-
-journal.cli.install.pin.missing = nessun pin per { $key }
-
-journal.cli.install.registry.artifact.ambiguous = il catalogo ha più artefatti { $unit } corrispondenti
-
-journal.cli.install.registry.artifact.missing = il catalogo non ha un artefatto { $unit } corrispondente
-
-journal.cli.install.registry.platform = nessuna mappatura di piattaforma nel catalogo per { $key }
-
-journal.cli.install.rfdetr.asset.missing = risorsa rf-detr mancante: { $label }
-
-journal.cli.install.rfdetr.binary.missing = L'archivio compresso estratto non conteneva { $binary }
-
-journal.cli.install.rfdetr.bundled.missing = risorsa rf-detr inclusa mancante: { $filename }; reinstalla il pacchetto del diario
-
-journal.cli.install.rfdetr.contract.missing = specifica di distribuzione di rf-detr incorporata in fase di compilazione mancante
-
-journal.cli.install.rfdetr.contract.slot = lo slot { $actual } della specifica di distribuzione di rf-detr incorporata in fase di compilazione non corrisponde a { $expected }
-
-journal.cli.install.rfdetr.member.mismatch = il membro binario rf-detr { $actual } non corrisponde a { $expected }
-
-journal.cli.install.rfdetr.member.outside = il binario rf-detr era fuori dalla radice di estrazione: { $error }
-
-journal.cli.install.rfdetr.probe.failed = verifica del motore di rf-detr non riuscita: { $result }
-
-journal.cli.install.rfdetr.sha256.mismatch = discrepanza sha256 per { $label }
-
-journal.cli.install.rfdetr.sidecar.invalid = sidecar rf-detr non valido: { $path }: { $error }
-
-journal.cli.install.rfdetr.sidecar.mismatch = lo sidecar rf-detr non corrisponde agli artefatti con pin
-
-journal.cli.install.rfdetr.sidecar.missing = sidecar rf-detr mancante: { $path }
-
-journal.cli.install.rfdetr.size.mismatch = discrepanza di dimensione per { $label }: atteso { $expected }, ottenuto { $actual }
-
-journal.cli.install.rfdetr.windows.detect.failed = rfdetr-cli detect non riuscito
-
-journal.cli.install.rfdetr.windows.executable.location = l'eseguibile del diario in esecuzione non è nella directory bin del pacchetto: { $path }
-
-journal.cli.install.rfdetr.windows.executable.parent = l'eseguibile del diario in esecuzione non ha una directory superiore
-
-journal.cli.install.rfdetr.windows.executable.read = non è stato possibile determinare l'eseguibile del diario in esecuzione: { $error }
-
-journal.cli.install.rfdetr.windows.package.root = la directory bin del pacchetto non ha una radice del pacchetto
-
-journal.cli.install.rfdetr.windows.result.limit = Il risultato RF-DETR ha superato il suo limite di byte
-
-journal.cli.install.rfdetr.windows.runtime = La verifica del pacchetto RF-DETR di Windows richiede un ambiente di esecuzione Windows
-
-journal.cli.install.rfdetr.windows.verify.failed = Non è stato possibile verificare il pacchetto RF-DETR di Windows: { $error }
-
-journal.cli.install.runtime.unavailable = l'app del diario non fornisce questo ambiente di esecuzione locale
-
-journal.cli.install.speech.platform = { $program } non supportato su { $os_name }/{ $arch }
-
-journal.cli.install.staging.binary.parent = il binario non ha una directory superiore
-
-journal.cli.install.staging.bundle.occupied = la destinazione del bundle esiste già: { $path }
-
-journal.cli.install.staging.target.name = la destinazione non ha un nome di file
-
-journal.cli.install.staging.target.parent = la destinazione non ha una directory superiore
-
-journal.cli.install.status.conflict.different.attempt.while.install.in.flight = conflitto dello stato di installazione: tentativo diverso durante un'installazione in corso
-
-journal.cli.install.status.conflict.illegal.install.status.transition = conflitto dello stato di installazione: cambio di stato non consentito
-
-journal.cli.install.status.conflict.install.attempt.id.changed = conflitto dello stato di installazione: l'id del tentativo di installazione è cambiato
-
-journal.cli.install.status.conflict.install.attempt.is.no.longer.in.flight = conflitto dello stato di installazione: il tentativo di installazione non è più in corso
-
-journal.cli.install.status.conflict.install.progress.can.only.be.bumped.for = conflitto dello stato di installazione: l'avanzamento si può aggiornare solo con un'installazione in corso
-
-journal.cli.install.status.conflict.install.target.fingerprint.changed = conflitto dello stato di installazione: l'impronta della destinazione di installazione è cambiata
-
-journal.cli.install.status.conflict.interrupted.attempt.id.does.not.match = conflitto dello stato di installazione: l'id del tentativo interrotto non corrisponde
-
-journal.cli.install.status.conflict.interrupted.target.fingerprint.does.not.match = conflitto dello stato di installazione: l'impronta della destinazione del tentativo interrotto non corrisponde
-
-journal.cli.install.status.conflict.new.in.flight.attempt.reused.attempt.id = conflitto dello stato di installazione: un nuovo tentativo in corso ha riutilizzato l'id del tentativo
-
-journal.cli.install.status.conflict.non.idle.install.status.requires.attempt.id = conflitto dello stato di installazione: uno stato di installazione non inattivo richiede l'id del tentativo
-
-journal.cli.install.status.conflict.only.in.flight.installs.can.be.interrupted = conflitto dello stato di installazione: si possono interrompere solo le installazioni in corso
-
-journal.cli.install.status.conflict.stale.install.status.revision = conflitto dello stato di installazione: revisione dello stato di installazione non aggiornata
-
-journal.cli.install.status.interrupted = lo scaricamento è stato interrotto
-
-journal.cli.install.status.lock = errore del blocco di stato: { $error }
-
-journal.cli.install.status.malformed.file = stato di installazione malformato: { $path }
-
-journal.cli.install.status.malformed.initial.install.attempt.state.must.be.in = stato di installazione malformato: lo stato iniziale del tentativo di installazione deve essere in corso
-
-journal.cli.install.status.malformed.invalid.provider = stato di installazione malformato: stato non valido per { $provider }
-
-journal.cli.install.status.malformed.owner.must.be.an.object.or.null = stato di installazione malformato: owner deve essere un oggetto o null
-
-journal.cli.install.status.malformed.providers = stato di installazione malformato: lo stato di installazione del fornitore deve essere uno di: [{ $listed }]
-
-journal.cli.install.status.malformed.state = stato di installazione malformato: stato di installazione sconosciuto: { $state }
-
-journal.cli.install.terminal.write = l'installazione nativa non è riuscita e non è stato possibile scrivere lo stato
-
-journal.cli.install.windows.digest.absent = il manifest del payload firmato non dichiara l'hash per { $path }
-
-journal.cli.install.windows.executable.location = l'eseguibile del diario in esecuzione non è nella directory bin del pacchetto: { $path }
-
-journal.cli.install.windows.executable.parent = l'eseguibile del diario in esecuzione non ha una directory superiore
-
-journal.cli.install.windows.executable.read = non è stato possibile determinare l'eseguibile del diario in esecuzione: { $error }
-
-journal.cli.install.windows.package.root = la directory bin del pacchetto non ha una radice del pacchetto
-
-journal.cli.install.windows.package.runtime = La verifica del pacchetto di ragionamento locale di Windows richiede un ambiente di esecuzione Windows
-
-journal.cli.install.windows.payload.bytes = byte{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.case.collision = collisione di maiuscole e minuscole{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.digest = hash{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.empty = vuoto{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.lock.digest = cargo-lock-sha256{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.manifest = manifest{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.missing = mancante{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.missing.member = membro mancante{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.not.regular = non è un file regolare{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.reparse.or.symlink = reparse point o collegamento simbolico{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.schema = schema{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.signature = firma{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.source.commit = commit di origine{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.target = destinazione{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.unexpected.member = membro inatteso{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.unsafe.path = percorso non sicuro{ $line_break }  { $detail }
-
-journal.cli.install.windows.payload.unsorted.or.duplicate = non ordinato o duplicato{ $line_break }  { $detail }
-
-journal.cli.install.windows.platform = piattaforma Windows non supportata: { $key }
-
-journal.cli.install.windows.target.different = la destinazione del payload firmato differisce da { $key }
-
-journal.cli.install.windows.target.unsupported = la destinazione del payload firmato non è supportata
-
-journal.cli.path.create = non è stato possibile creare la directory del diario ({ $source }): { $path }: { $error }
-
-journal.cli.path.home = journal-path non riuscito: non è stato possibile determinare la directory personale
-
-journal.cli.path.utf8 = journal-path non riuscito: codifica { $encoding } non valida nella configurazione
+journal.cli.doctor.backlog.backfill.consolidation.fix = risolvi la causa dell'errore qui sopra, rimuovi { $path } se esiste e riavvia il tuo diario per riprovare

@@ -1,3 +1,548 @@
+journal.cli.sol.help.apps = App ({ $invocation }):
+
+journal.cli.sol.help.computer = Questo computer
+
+journal.cli.sol.help.journal = Il tuo diario
+
+journal.cli.sol.help.title = { $solstone_name } - il tuo diario, dalla riga di comando
+
+journal.cli.sol.help.tools = Strumenti
+
+journal.cli.sol.launcher.cycle.mac = { $solstone_name }: rilevato un ciclo di collegamenti simbolici del programma di avvio nativo. Reinstalla l'app del diario.
+
+journal.cli.sol.launcher.cycle.unix = { $solstone_name }: rilevato un ciclo di collegamenti simbolici del programma di avvio nativo. Reinstalla { $solstone_name } e { $sibling }.
+
+journal.cli.sol.launcher.dangling.mac = { $solstone_name }: il collegamento simbolico di avvio punta a una destinazione inesistente: { $path }. Reinstalla l'app del diario.
+
+journal.cli.sol.launcher.dangling.unix = { $solstone_name }: il collegamento simbolico di avvio punta a una destinazione inesistente: { $path }. Reinstalla { $solstone_name } e { $sibling }.
+
+journal.cli.sol.launcher.executable.mac = { $solstone_name }: il file nativo { $sibling } non è eseguibile: { $path }. Reinstalla l'app del diario.
+
+journal.cli.sol.launcher.executable.unix = { $solstone_name }: il file nativo { $sibling } non è eseguibile: { $path }. Reinstalla { $solstone_name } e { $sibling }.
+
+journal.cli.sol.launcher.missing.mac = { $solstone_name }: manca il file nativo { $sibling }: { $path }. Reinstalla l'app del diario.
+
+journal.cli.sol.launcher.missing.unix = { $solstone_name }: manca il file nativo { $sibling }: { $path }. Reinstalla { $solstone_name } e { $sibling }.
+
+journal.cli.sol.moved = '{ $command }' è stato spostato in '{ $journal_command } { $command }'; esegui quello invece.{ $line_break }(i comandi che eseguono il diario su questo computer sono sotto '{ $journal_command }'; vedi '{ $journal_help }'.)
+
+journal.cli.sol.resident.platform = i segnali di arresto non sono disponibili su questa piattaforma
+
+journal.cli.sol.resident.signal = il processo nativo { $solstone_name } non ha potuto configurare il segnale di arresto: { $error }
+
+journal.cli.sol.resident.startup = impossibile completare l'output di avvio del processo nativo di { $solstone_name }: { $error }
+
+journal.cli.sol.root.inspect = risoluzione della radice del progetto nativo { $solstone_name } non riuscita: non è stato possibile ispezionare l'eseguibile corrente: { $error }
+
+journal.cli.sol.root.package = risoluzione della radice del progetto nativo { $solstone_name } non riuscita: non è stato possibile individuare il checkout dei sorgenti o il pacchetto { $solstone_name } installato da { $path }
+
+journal.cli.sol.skills.agent.invalid = { $skill_command }: errore: { $agent_flag } { $agent } non supportato
+
+journal.cli.sol.skills.agent.required = { $skill_command }: errore: { $agent_flag } richiede un valore
+
+journal.cli.sol.skills.argument.invalid = { $skill_command }: errore: argomento { $argument } non riconosciuto
+
+journal.cli.sol.skills.bundle.linked = lo skill in bundle contiene elementi collegati o speciali
+
+journal.cli.sol.skills.cleanup.failed = aggiornamento dei tuoi skill: installato { $path }; pulizia del vecchio skill in { $backup } non riuscita: { $error }
+
+journal.cli.sol.skills.config.decode = errore di decodifica della configurazione del diario: { $kind }
+
+journal.cli.sol.skills.config.not.directory = { $path } non è una directory
+
+journal.cli.sol.skills.copy.special = i file speciali non sono consentiti negli alberi degli skill dell'utente
+
+journal.cli.sol.skills.copy.symlink = i symlink non sono consentiti negli alberi degli skill dell'utente
+
+journal.cli.sol.skills.cwd.failed = { $solstone }: la directory di lavoro degli skill nativi non è disponibile: { $error }. Esegui questo comando da una directory accessibile.
+
+journal.cli.sol.skills.exe.current = non è stato possibile determinare l'eseguibile corrente: { $error }
+
+journal.cli.sol.skills.exe.parent = l'eseguibile corrente non ha una directory superiore
+
+journal.cli.sol.skills.file.utf = { $skill_file } non è un { $encoding } valido: { $error }
+
+journal.cli.sol.skills.home.absolute = il percorso della directory home deve essere assoluto
+
+journal.cli.sol.skills.home.missing = { $solstone }: la home nativa degli skill non è disponibile. Imposta { $home } sulla tua directory home.
+
+journal.cli.sol.skills.identity.census = impossibile leggere l'inventario dei diari: { $detail }
+
+journal.cli.sol.skills.identity.home.must.be.absolute = il percorso della directory home deve essere assoluto
+
+journal.cli.sol.skills.identity.installation.identity.is.unsupported.for.android = l'identità di installazione non è supportata per Android
+
+journal.cli.sol.skills.identity.io.clone.namespace.directory = clonazione della directory dello spazio dei nomi: { $error }
+
+journal.cli.sol.skills.identity.io.clone.namespace.registry = clonazione del registry dello spazio dei nomi: { $error }
+
+journal.cli.sol.skills.identity.io.open.home.directory = apertura della directory home: { $error }
+
+journal.cli.sol.skills.identity.io.open.namespace.directory = apertura della directory dello spazio dei nomi: { $error }
+
+journal.cli.sol.skills.identity.io.open.namespace.registry = apertura del registry dello spazio dei nomi: { $error }
+
+journal.cli.sol.skills.identity.io.read.namespace.registry = lettura del registry dello spazio dei nomi: { $error }
+
+journal.cli.sol.skills.identity.io.stat.storage.directory = stat della directory di storage: { $error }
+
+journal.cli.sol.skills.identity.io.stat.storage.file = stat del file di storage: { $error }
+
+journal.cli.sol.skills.identity.namespace.entry.is.not.lowercase.hex = l'elemento dello spazio dei nomi non è in esadecimale minuscolo
+
+journal.cli.sol.skills.identity.namespace.registry.entries.limit = il registry dello spazio dei nomi supera 1024 elementi
+
+journal.cli.sol.skills.identity.namespace.registry.size.limit = il registry dello spazio dei nomi supera 16 MiB
+
+journal.cli.sol.skills.identity.path.escapes.its.absolute.root = il percorso esce dalla propria radice assoluta
+
+journal.cli.sol.skills.identity.path.must.be.absolute.and.nul.free = il percorso deve essere assoluto e senza NUL
+
+journal.cli.sol.skills.identity.root = non è stato possibile derivare il token radice da { $path }: { $detail }
+
+journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = la directory di storage non ha il modo { $mode }
+
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = la directory di storage non appartiene all'utente corrente
+
+journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = il file di storage non ha il modo { $mode }
+
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = il file di storage non appartiene all'utente corrente
+
+journal.cli.sol.skills.install.done = installato { $agent } { $skill } -> { $path }
+
+journal.cli.sol.skills.journal.absolute = il percorso del diario selezionato deve essere assoluto
+
+journal.cli.sol.skills.journal.resolved = il percorso risolto del diario non è assoluto
+
+journal.cli.sol.skills.operation.error = errore: { $operation } { $path }: { $detail }
+
+journal.cli.sol.skills.owner.base = impossibile impostare la directory di base in { $path }: { $detail }
+
+journal.cli.sol.skills.path.absolute = il percorso deve essere assoluto
+
+journal.cli.sol.skills.path.ancestor.absent = nessuna directory superiore esistente trovata per { $path }
+
+journal.cli.sol.skills.path.canonical = percorso canonico non ricavabile per la directory superiore { $path }: { $error }
+
+journal.cli.sol.skills.path.inspect = ispezione della directory superiore { $path } non riuscita: { $error }
+
+journal.cli.sol.skills.path.overlap = il percorso { $path } si sovrappone al diario protetto
+
+journal.cli.sol.skills.path.resolved.overlap = il percorso risolto della directory superiore { $path } si sovrappone al diario protetto
+
+journal.cli.sol.skills.payload.failed = { $solstone }: la radice del payload degli skill nativi non è disponibile: { $detail }. Reinstalla { $solstone } e { $core }.
+
+journal.cli.sol.skills.payload.project = errore: atteso uno skill di progetto in { $path }
+
+journal.cli.sol.skills.payload.umbrella = errore: atteso uno skill ombrello del pacchetto in { $skill_file } ({ $path })
+
+journal.cli.sol.skills.project.agent = errore: { $agent_flag } { $agent } non è supportato con { $project_flag }; usa { $all_option } o { $claude_option }
+
+journal.cli.sol.skills.project.missing = atteso uno skill di progetto in { $path }
+
+journal.cli.sol.skills.publish.rollback = pubblicazione dello skill non riuscita: { $error }; ripristino non riuscito: { $restore }; percorso del backup: { $path }
+
+journal.cli.sol.skills.registry.unknown = il registry di installazione è sconosciuto
+
+journal.cli.sol.skills.remove.directory = rifiuto di rimuovere ciò che non è una directory
+
+journal.cli.sol.skills.remove.done = rimosso { $agent } { $skill } -> { $path }
+
+journal.cli.sol.skills.remove.retired = rimosso { $agent } { $skill } (skill di prodotto ritirato) -> { $path }
+
+journal.cli.sol.skills.remove.stale = rimosso { $agent } { $skill } (non aggiornato) -> { $path }
+
+journal.cli.sol.skills.remove.symlink = rifiuto di rimuovere ciò che non è un symlink
+
+journal.cli.sol.skills.replace.done = sostituito { $agent } { $skill } -> { $path }
+
+journal.cli.sol.skills.skip.absent = saltato { $agent } { $skill } (niente da rimuovere)
+
+journal.cli.sol.skills.skip.all = nessuna directory di config di agenti di programmazione IA trovata — registrazione degli skill saltata
+
+journal.cli.sol.skills.skip.config = saltato { $agent } (directory di config assente in { $path })
+
+journal.cli.sol.skills.status.absent = { $agent } { $skill } non installato
+
+journal.cli.sol.skills.status.header = agente      skill                stato
+
+journal.cli.sol.skills.status.installed = { $agent } { $skill } installato
+
+journal.cli.sol.skills.subcommand.invalid = { $skill_command }: errore: sottocomando sconosciuto { $command_name }
+
+journal.cli.sol.skills.subcommand.missing = { $skill_command }: errore: sottocomando mancante
+
+journal.cli.sol.skills.symlink.unsupported = creazione di symlink non supportata
+
+journal.cli.sol.skills.target.ineligible = la destinazione non è idonea all'installazione
+
+journal.cli.sol.skills.target.parent = la destinazione non ha una directory superiore
+
+journal.cli.sol.skills.target.preserved = il percorso di destinazione si sovrappone al diario protetto o viene conservato
+
+journal.cli.sol.skills.tree.directory = l'albero degli skill richiede una directory ordinaria
+
+journal.cli.sol.skills.tree.linked = gli elementi collegati non sono consentiti negli alberi degli skill dell'utente
+
+journal.cli.sol.skills.tree.reference = il riferimento allo skill in bundle richiede una directory con un { $skill_file } regolare
+
+journal.cli.sol.skills.tree.special = gli elementi speciali non sono consentiti negli alberi degli skill dell'utente
+
+journal.cli.sol.skills.usage = Uso: { $syntax }
+
+journal.cli.sol.skills.warning.existing = avviso { $agent } { $skill } -> { $path } (contenuto esistente alla destinazione preservato)
+
+journal.cli.sol.skills.warning.retired = avviso { $agent } { $skill } -> { $path } (non corrisponde allo skill { $retired_skill } ritirato; contenuto esistente in { $path } preservato)
+
+journal.cli.sol.skills.warning.stale = avviso { $agent } { $skill } -> { $path } (contenuto esistente preservato alla destinazione non aggiornata)
+
+journal.cli.sol.skills.warnings = Avvisi:
+
+journal.cli.sol.unsupported = Comando nativo { $solstone_name } non supportato.
+
+journal.cli.sol.update.automatic.choice = non è stato possibile salvare la tua scelta.
+
+journal.cli.sol.update.automatic.home = non è stato possibile trovare la tua directory dei dati.
+
+journal.cli.sol.update.automatic.ineligible = questa installazione non si aggiorna da sola. per gli aggiornamenti automatici installa da { $install_url }.
+
+journal.cli.sol.update.automatic.ineligible.generic = questa installazione non può aggiornarsi da sola.
+
+journal.cli.sol.update.automatic.linux = { $automatic_command } funziona su linux.
+
+journal.cli.sol.update.automatic.off = gli aggiornamenti automatici sono disattivi. per aggiornare, esegui { $update_command }.
+
+journal.cli.sol.update.automatic.on = gli aggiornamenti automatici sono attivi. il tuo diario non si riavvia mai da solo; la nuova versione si avvia al prossimo riavvio.
+
+journal.cli.sol.update.automatic.package.add = installato da un pacchetto. per aggiornare tramite il tuo sistema, aggiungi il repository { $brand }: { $package_url }
+
+journal.cli.sol.update.automatic.prefix = il nome della directory di installazione non è utilizzabile in un file di servizio.
+
+journal.cli.sol.update.automatic.run = { $result ->
+    [up-to-date] aggiornamento automatico: aggiornato
+    [installed] aggiornamento automatico: installata una nuova versione
+    [off] aggiornamento automatico: gli aggiornamenti automatici sono disattivi
+    [paused] aggiornamento automatico: fermato dopo due tentativi che non hanno funzionato
+    [held] aggiornamento automatico: gli aggiornamenti sono trattenuti
+    [hold-unknown] aggiornamento automatico: il blocco dell'aggiornamento non si può leggere
+    [offline] aggiornamento automatico: non è stato possibile connettersi al servizio di aggiornamento
+    [metered] aggiornamento automatico: in attesa di una connessione non a consumo
+    [waiting-for-signed-installer] aggiornamento automatico: in attesa della prossima versione
+    [busy] aggiornamento automatico: un altro aggiornamento era in esecuzione
+    [not-eligible] aggiornamento automatico: questa installazione non può aggiornarsi da sola
+   *[failed] aggiornamento automatico: l'aggiornamento non ha funzionato ({ $code })
+}
+
+journal.cli.sol.update.automatic.session = controllo giornaliero degli aggiornamenti non configurato. forse la tua sessione utente systemd non è attiva.
+
+journal.cli.sol.update.automatic.status = { $choice ->
+    [on] aggiornamenti automatici: attivi
+    [off] aggiornamenti automatici: disattivi
+    [unasked] aggiornamenti automatici: non attivati
+   *[paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato
+}
+
+journal.cli.sol.update.automatic.status.checked = { $choice ->
+    [on] aggiornamenti automatici: attivi · ultimo controllo { $date }
+    [off] aggiornamenti automatici: disattivi · ultimo controllo { $date }
+    [unasked] aggiornamenti automatici: non attivati · ultimo controllo { $date }
+   *[paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date }
+}
+
+journal.cli.sol.update.automatic.status.off.result = { $result ->
+    [up-to-date] aggiornamenti automatici: disattivi · aggiornato
+    [installed] aggiornamenti automatici: disattivi · installata una nuova versione
+    [off] aggiornamenti automatici: disattivi · gli aggiornamenti automatici sono disattivi
+    [paused] aggiornamenti automatici: disattivi · fermati dopo due tentativi che non hanno funzionato
+    [held] aggiornamenti automatici: disattivi · gli aggiornamenti sono trattenuti
+    [hold-unknown] aggiornamenti automatici: disattivi · il blocco dell'aggiornamento non si può leggere
+    [offline] aggiornamenti automatici: disattivi · non è stato possibile connettersi al servizio di aggiornamento
+    [metered] aggiornamenti automatici: disattivi · in attesa di una connessione non a consumo
+    [waiting-for-signed-installer] aggiornamenti automatici: disattivi · in attesa della prossima versione
+    [busy] aggiornamenti automatici: disattivi · un altro aggiornamento era in esecuzione
+    [not-eligible] aggiornamenti automatici: disattivi · questa installazione non può aggiornarsi da sola
+   *[failed] aggiornamenti automatici: disattivi · l'aggiornamento non ha funzionato ({ $code })
+}
+
+journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
+    [up-to-date] aggiornamenti automatici: disattivi · ultimo controllo { $date } · aggiornato
+    [installed] aggiornamenti automatici: disattivi · ultimo controllo { $date } · installata una nuova versione
+    [off] aggiornamenti automatici: disattivi · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
+    [paused] aggiornamenti automatici: disattivi · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
+    [held] aggiornamenti automatici: disattivi · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
+    [hold-unknown] aggiornamenti automatici: disattivi · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
+    [offline] aggiornamenti automatici: disattivi · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
+    [metered] aggiornamenti automatici: disattivi · ultimo controllo { $date } · in attesa di una connessione non a consumo
+    [waiting-for-signed-installer] aggiornamenti automatici: disattivi · ultimo controllo { $date } · in attesa della prossima versione
+    [busy] aggiornamenti automatici: disattivi · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
+    [not-eligible] aggiornamenti automatici: disattivi · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
+   *[failed] aggiornamenti automatici: disattivi · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
+}
+
+journal.cli.sol.update.automatic.status.on.result = { $result ->
+    [up-to-date] aggiornamenti automatici: attivi · aggiornato
+    [installed] aggiornamenti automatici: attivi · installata una nuova versione
+    [off] aggiornamenti automatici: attivi · gli aggiornamenti automatici sono disattivi
+    [paused] aggiornamenti automatici: attivi · fermati dopo due tentativi che non hanno funzionato
+    [held] aggiornamenti automatici: attivi · gli aggiornamenti sono trattenuti
+    [hold-unknown] aggiornamenti automatici: attivi · il blocco dell'aggiornamento non si può leggere
+    [offline] aggiornamenti automatici: attivi · non è stato possibile connettersi al servizio di aggiornamento
+    [metered] aggiornamenti automatici: attivi · in attesa di una connessione non a consumo
+    [waiting-for-signed-installer] aggiornamenti automatici: attivi · in attesa della prossima versione
+    [busy] aggiornamenti automatici: attivi · un altro aggiornamento era in esecuzione
+    [not-eligible] aggiornamenti automatici: attivi · questa installazione non può aggiornarsi da sola
+   *[failed] aggiornamenti automatici: attivi · l'aggiornamento non ha funzionato ({ $code })
+}
+
+journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
+    [up-to-date] aggiornamenti automatici: attivi · ultimo controllo { $date } · aggiornato
+    [installed] aggiornamenti automatici: attivi · ultimo controllo { $date } · installata una nuova versione
+    [off] aggiornamenti automatici: attivi · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
+    [paused] aggiornamenti automatici: attivi · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
+    [held] aggiornamenti automatici: attivi · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
+    [hold-unknown] aggiornamenti automatici: attivi · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
+    [offline] aggiornamenti automatici: attivi · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
+    [metered] aggiornamenti automatici: attivi · ultimo controllo { $date } · in attesa di una connessione non a consumo
+    [waiting-for-signed-installer] aggiornamenti automatici: attivi · ultimo controllo { $date } · in attesa della prossima versione
+    [busy] aggiornamenti automatici: attivi · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
+    [not-eligible] aggiornamenti automatici: attivi · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
+   *[failed] aggiornamenti automatici: attivi · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
+}
+
+journal.cli.sol.update.automatic.status.paused.result = { $result ->
+    [up-to-date] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · aggiornato
+    [installed] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · installata una nuova versione
+    [off] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · gli aggiornamenti automatici sono disattivi
+    [paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · fermati dopo due tentativi che non hanno funzionato
+    [held] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · gli aggiornamenti sono trattenuti
+    [hold-unknown] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · il blocco dell'aggiornamento non si può leggere
+    [offline] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · non è stato possibile connettersi al servizio di aggiornamento
+    [metered] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · in attesa di una connessione non a consumo
+    [waiting-for-signed-installer] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · in attesa della prossima versione
+    [busy] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · un altro aggiornamento era in esecuzione
+    [not-eligible] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · questa installazione non può aggiornarsi da sola
+   *[failed] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · l'aggiornamento non ha funzionato ({ $code })
+}
+
+journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
+    [up-to-date] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · aggiornato
+    [installed] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · installata una nuova versione
+    [off] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
+    [paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
+    [held] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
+    [hold-unknown] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
+    [offline] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
+    [metered] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · in attesa di una connessione non a consumo
+    [waiting-for-signed-installer] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · in attesa della prossima versione
+    [busy] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
+    [not-eligible] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
+   *[failed] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
+}
+
+journal.cli.sol.update.automatic.status.unasked.result = { $result ->
+    [up-to-date] aggiornamenti automatici: non attivati · aggiornato
+    [installed] aggiornamenti automatici: non attivati · installata una nuova versione
+    [off] aggiornamenti automatici: non attivati · gli aggiornamenti automatici sono disattivi
+    [paused] aggiornamenti automatici: non attivati · fermati dopo due tentativi che non hanno funzionato
+    [held] aggiornamenti automatici: non attivati · gli aggiornamenti sono trattenuti
+    [hold-unknown] aggiornamenti automatici: non attivati · il blocco dell'aggiornamento non si può leggere
+    [offline] aggiornamenti automatici: non attivati · non è stato possibile connettersi al servizio di aggiornamento
+    [metered] aggiornamenti automatici: non attivati · in attesa di una connessione non a consumo
+    [waiting-for-signed-installer] aggiornamenti automatici: non attivati · in attesa della prossima versione
+    [busy] aggiornamenti automatici: non attivati · un altro aggiornamento era in esecuzione
+    [not-eligible] aggiornamenti automatici: non attivati · questa installazione non può aggiornarsi da sola
+   *[failed] aggiornamenti automatici: non attivati · l'aggiornamento non ha funzionato ({ $code })
+}
+
+journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
+    [up-to-date] aggiornamenti automatici: non attivati · ultimo controllo { $date } · aggiornato
+    [installed] aggiornamenti automatici: non attivati · ultimo controllo { $date } · installata una nuova versione
+    [off] aggiornamenti automatici: non attivati · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
+    [paused] aggiornamenti automatici: non attivati · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
+    [held] aggiornamenti automatici: non attivati · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
+    [hold-unknown] aggiornamenti automatici: non attivati · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
+    [offline] aggiornamenti automatici: non attivati · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
+    [metered] aggiornamenti automatici: non attivati · ultimo controllo { $date } · in attesa di una connessione non a consumo
+    [waiting-for-signed-installer] aggiornamenti automatici: non attivati · ultimo controllo { $date } · in attesa della prossima versione
+    [busy] aggiornamenti automatici: non attivati · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
+    [not-eligible] aggiornamenti automatici: non attivati · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
+   *[failed] aggiornamenti automatici: non attivati · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
+}
+
+journal.cli.sol.update.catalogue.download = non è stato possibile scaricare il catalogo delle versioni.
+
+journal.cli.sol.update.catalogue.key = la chiave della versione in questa build non è leggibile.
+
+journal.cli.sol.update.catalogue.lane = canale di versione sconosciuto: { $lane }
+
+journal.cli.sol.update.catalogue.latest = l'indicatore dell'ultima versione ha un formato non valido.
+
+journal.cli.sol.update.catalogue.pin = il catalogo delle versioni nomina una chiave della versione diversa.
+
+journal.cli.sol.update.catalogue.release = il catalogo delle versioni non corrisponde alla versione richiesta.
+
+journal.cli.sol.update.catalogue.schema.bad.catalogue.revision = il catalogo delle versioni non è valido: revisione del catalogo errata.
+
+journal.cli.sol.update.catalogue.schema.bad.desktop.version = il catalogo delle versioni non è valido: versione desktop errata.
+
+journal.cli.sol.update.catalogue.schema.bad.installer = il catalogo delle versioni non è valido: programma di installazione errato.
+
+journal.cli.sol.update.catalogue.schema.bad.version = il catalogo delle versioni non è valido: versione errata.
+
+journal.cli.sol.update.catalogue.schema.installer.in.an.unsupported.schema = il catalogo delle versioni non è valido: programma di installazione in uno schema non supportato.
+
+journal.cli.sol.update.catalogue.schema.key.id = il catalogo delle versioni non è valido: id della chiave.
+
+journal.cli.sol.update.catalogue.schema.no.journal.version = il catalogo delle versioni non è valido: nessuna versione del diario.
+
+journal.cli.sol.update.catalogue.schema.no.version = il catalogo delle versioni non è valido: nessuna versione.
+
+journal.cli.sol.update.catalogue.schema.not.json = il catalogo delle versioni non è valido: non è json.
+
+journal.cli.sol.update.catalogue.schema.unsupported.protocol = il catalogo delle versioni non è valido: protocollo non supportato.
+
+journal.cli.sol.update.catalogue.schema.unsupported.schema = il catalogo delle versioni non è valido: schema non supportato.
+
+journal.cli.sol.update.catalogue.signature = il catalogo delle versioni non ha superato il controllo della firma.
+
+journal.cli.sol.update.catalogue.version = la versione della piattaforma richiesta non è valida.
+
+journal.cli.sol.update.receipt.claimed.twice = componente { $component } rivendicato sia dalla ricevuta tree sia dalla ricevuta package
+
+journal.cli.sol.update.receipt.duplicate.roles = i componenti journal e cli sono entrambi registrati
+
+journal.cli.sol.update.receipt.incomplete = la ricevuta di installazione è incompleta o non supportata. usa il programma di installazione originale per recuperarla.
+
+journal.cli.sol.update.receipt.key.duplicate = chiave duplicata { $key }
+
+journal.cli.sol.update.receipt.key.outside = chiave fuori dalla sezione
+
+journal.cli.sol.update.receipt.line.invalid = riga malformata: { $line }
+
+journal.cli.sol.update.receipt.line.pair = non è key=value
+
+journal.cli.sol.update.receipt.native.file = il file nativo { $receipt_file } non è un file regolare
+
+journal.cli.sol.update.receipt.native.malformed = formato non valido per il file nativo { $receipt_file }: { $detail }
+
+journal.cli.sol.update.receipt.native.route = il campo route della ricevuta nativa deve valere tree
+
+journal.cli.sol.update.receipt.native.schema = il campo { $schema_field } della ricevuta nativa deve valere 1
+
+journal.cli.sol.update.receipt.native.version = la versione installata non corrisponde al valore di { $journal_field } nella ricevuta
+
+journal.cli.sol.update.receipt.package.file = il file { $config_file } del pacchetto non è un file regolare
+
+journal.cli.sol.update.receipt.package.malformed = formato non valido per { $config_file } del pacchetto: { $detail }
+
+journal.cli.sol.update.receipt.section.duplicate = sezione duplicata [{ $section }]
+
+journal.cli.sol.update.receipt.section.key.duplicate = chiave duplicata { $key } nella sezione [{ $section }]
+
+journal.cli.sol.update.receipt.section.unclosed = intestazione di sezione non chiusa
+
+journal.cli.sol.update.receipt.section.unknown = sezione non riconosciuta in { $config_file }: { $section }
+
+journal.cli.sol.update.receipt.unrecorded = diario da pacchetto, senza il programma di installazione { $brand }. { $update_command } non può ancora aggiornarlo. esegui { $install_command } una volta per verificare i file installati con la versione firmata. poi { $update_command } lo aggiorna.
+
+journal.cli.sol.update.receipt.user.file = il file { $config_file } dell'utente non è un file regolare
+
+journal.cli.sol.update.receipt.user.malformed = formato non valido per { $config_file } dell'utente: { $detail }
+
+journal.cli.sol.update.report.available = è disponibile un aggiornamento.
+
+journal.cli.sol.update.report.available.package.add = è disponibile un aggiornamento. installato da un pacchetto. per aggiornare tramite il tuo sistema, aggiungi il repository { $brand }: { $package_url }
+
+journal.cli.sol.update.report.available.package.configured = è disponibile un aggiornamento. installato da un pacchetto. gli aggiornamenti arrivano tramite il tuo sistema.
+
+journal.cli.sol.update.report.catalogue.invalid = i metadati della versione selezionata non sono validi.
+
+journal.cli.sol.update.report.checkout = questa è una copia di lavoro del codice sorgente. installa il diario pubblicato per aggiornarlo.
+
+journal.cli.sol.update.report.current = il tuo diario è aggiornato.
+
+journal.cli.sol.update.report.current.package.add = il tuo diario è aggiornato. installato da un pacchetto. per aggiornare tramite il tuo sistema, aggiungi il repository { $brand }: { $package_url }
+
+journal.cli.sol.update.report.current.package.configured = il tuo diario è aggiornato. installato da un pacchetto. gli aggiornamenti arrivano tramite il tuo sistema.
+
+journal.cli.sol.update.report.held = gli aggiornamenti sono trattenuti. esegui { $unhold_command } per togliere il blocco.
+
+journal.cli.sol.update.report.hold.changed = il blocco dell'aggiornamento non si può leggere. non è stato cambiato niente.
+
+journal.cli.sol.update.report.hold.off = gli aggiornamenti non sono più trattenuti.
+
+journal.cli.sol.update.report.hold.on = gli aggiornamenti sono trattenuti.
+
+journal.cli.sol.update.report.hold.save = impossibile salvare il blocco dell'aggiornamento. controlla i permessi della tua directory dei dati.
+
+journal.cli.sol.update.report.hold.unreadable = il blocco dell'aggiornamento non si può leggere.
+
+journal.cli.sol.update.report.install.directory = non è stato possibile identificare la directory di installazione.
+
+journal.cli.sol.update.report.installer.arguments = argomenti del programma di installazione non validi.
+
+journal.cli.sol.update.report.installer.failed = l'installazione non è riuscita. usa il programma di installazione originale per il ripristino.
+
+journal.cli.sol.update.report.installer.fetch = non è stato possibile scaricare il programma di installazione.
+
+journal.cli.sol.update.report.installer.run = impossibile eseguire il programma di installazione.
+
+journal.cli.sol.update.report.installer.tookover = aggiornato il tuo diario. ora si aggiorna nella stessa posizione con il programma di installazione { $brand }.
+
+journal.cli.sol.update.report.installer.updated = aggiornato il tuo diario.
+
+journal.cli.sol.update.report.linux = { $update_command } è disponibile su linux.
+
+journal.cli.sol.update.report.mode = questa modalità non è un aggiornamento.
+
+journal.cli.sol.update.report.owner.unknown = metodo di installazione di { $brand } sconosciuto. per aggiornare questa copia usa il programma di installazione originale.
+
+journal.cli.sol.update.report.platform.older = questa build meno recente non corrisponde a una versione della piattaforma. scegli una versione della piattaforma con { $version_flag }.
+
+journal.cli.sol.update.report.rollback.package = questo pacchetto non può installare un diario di versione precedente. nessuna modifica.
+
+journal.cli.sol.update.report.unknown = lo stato dell'aggiornamento è sconosciuto.
+
+journal.cli.sol.update.rollback.epoch = installa la versione attuale o un'altra versione della stessa generazione di aggiornamenti
+
+journal.cli.sol.update.rollback.link = il link della versione attuale è assente o non è leggibile
+
+journal.cli.sol.update.rollback.metadata = i metadati della versione installata non sono leggibili
+
+journal.cli.sol.update.rollback.no.older = nessuna build più vecchia idonea è conservata. scegli una versione della piattaforma con { $version_flag }, o reinstalla la versione attuale.
+
+journal.cli.sol.update.rollback.policy = la versione attuale non ha un criterio di conservazione supportato
+
+journal.cli.sol.update.rollback.range.absent = la versione installata non dichiara quali versioni possono leggere il diario. nessuna modifica.
+
+journal.cli.sol.update.rollback.range.outside = versione scelta fuori dall'intervallo dichiarato per leggere il diario. nessuna modifica.
+
+journal.cli.sol.update.rollback.retained = quella build non è conservata; reinstalla la versione attuale
+
+journal.cli.sol.update.rollback.state = il programma di installazione non può stabilire lo stato del tuo diario. non è stato cambiato niente.
+
+journal.cli.sol.update.rollback.version = la versione di destinazione { $target_version } non è più vecchia di { $installed_version }
+
+journal.cli.sol.update.summary.failure = { $code }: { $message }
+
+journal.cli.sol.update.summary.hold.held = blocco: trattenuto
+
+journal.cli.sol.update.summary.hold.unheld = blocco: non trattenuto
+
+journal.cli.sol.update.summary.hold.unknown = blocco: sconosciuto
+
+journal.cli.sol.update.summary.journal = diario: { $value }
+
+journal.cli.sol.update.summary.lane = canale: { $value }
+
+journal.cli.sol.update.summary.platform = piattaforma: { $value }
+
+journal.cli.sol.update.summary.route = metodo di installazione: { $value }
+
+journal.cli.sol.update.summary.target = disponibile: { $available } (diario { $journal })
+
+journal.cli.sol.usage = Uso: { $syntax }
+
 journal.cli.journal.archive.argument = argomento imprevisto
 
 journal.cli.journal.archive.day.exclusive = { $day_flag } non è combinabile con { $from_flag } o { $to_flag }
@@ -1480,6 +2025,369 @@ journal.cli.journal.root.inspect = radice del progetto del diario nativo non tro
 
 journal.cli.journal.root.package = radice del progetto del diario nativo non trovata: a partire da { $path }, nessun checkout dei sorgenti né pacchetto { $product } installato
 
+journal.cli.sol.help.authority = Fonte: { $path }
+
+journal.cli.sol.help.command.activities.create = Crea un nuovo registro sintetico di attività da flag di { $argv } o da { $json } su { $stdin }.
+
+journal.cli.sol.help.command.activities.get = Recupera un registro di attività per ID.
+
+journal.cli.sol.help.command.activities.list = Elenca le attività di un giorno o di un intervallo con gli estremi inclusi.
+
+journal.cli.sol.help.command.activities.mute = Nascondi un registro di attività senza eliminarlo.
+
+journal.cli.sol.help.command.activities.unmute = Ripristina un registro di attività nascosto in precedenza.
+
+journal.cli.sol.help.command.activities.update = Applica un flag { $argv } o una patch { $json } da { $stdin } a un registro di attività.
+
+journal.cli.sol.help.command.awareness.imports = Leggi o aggiorna lo stato di tracciamento delle importazioni.
+
+journal.cli.sol.help.command.awareness.log = Aggiungi una voce al registro giornaliero di awareness.
+
+journal.cli.sol.help.command.awareness.log.read = Leggi le voci del registro giornaliero di awareness.
+
+journal.cli.sol.help.command.awareness.status = Mostra lo stato attuale di awareness.
+
+journal.cli.sol.help.command.body.day = Mostra i dati del corpo importati per un giorno.
+
+journal.cli.sol.help.command.body.status = Mostra lo stato dei dati del corpo importati.
+
+journal.cli.sol.help.command.body.window = Mostra il contesto del corpo dai dati importati per un intervallo.
+
+journal.cli.sol.help.command.entities.accept.merge.candidate = Mostra l’anteprima o accetta un candidato registrato per l’unione di entità.
+
+journal.cli.sol.help.command.entities.aka = Aggiungi un alias a un'entità associata.
+
+journal.cli.sol.help.command.entities.ambiguities = Elenca le ambiguità da esaminare nella risoluzione delle entità.
+
+journal.cli.sol.help.command.entities.attach = Associa un'entità in modo permanente a una faccetta.
+
+journal.cli.sol.help.command.entities.delete = Sposta un’entità e i suoi collegamenti di faccetta nel cestino. { $erase_flag } la cancella subito. Con { $erase_flag }, { $from_backups_flag } la rimuove anche dai tuoi backup e { $not_from_backups_flag } la lascia lì. Se ometti entrambe le opzioni, vale l’impostazione del cestino.
+
+journal.cli.sol.help.command.entities.detect = Registra in una faccetta l’entità rilevata in un giorno.
+
+journal.cli.sol.help.command.entities.dismiss.merge.candidate = Scarta un candidato registrato per l’unione di entità.
+
+journal.cli.sol.help.command.entities.entity.history = Mostra le versioni persistenti dell’identità (esclusa la cronologia dei legami).
+
+journal.cli.sol.help.command.entities.history = Mostra la prova di connessione registrata per una coppia di entità.
+
+journal.cli.sol.help.command.entities.list = Elenca le entità di una faccetta.
+
+journal.cli.sol.help.command.entities.merge = Pianifica o esegui un'unione di entità del diario.
+
+journal.cli.sol.help.command.entities.merge.candidates = Elenca i candidati registrati per l’unione di entità.
+
+journal.cli.sol.help.command.entities.move = Sposta un'entità da una faccetta a un'altra.
+
+journal.cli.sol.help.command.entities.network = Mostra le connessioni dirette registrate per un’entità.
+
+journal.cli.sol.help.command.entities.observations = Elenca le osservazioni di un'entità associata.
+
+journal.cli.sol.help.command.entities.observe = Aggiungi un'osservazione a un'entità associata.
+
+journal.cli.sol.help.command.entities.overview = Mostra una panoramica globale delle connessioni registrate.
+
+journal.cli.sol.help.command.entities.record.merge.candidate = Registra una proposta di unione tra entità (variante di origine -> entità canonica).
+
+journal.cli.sol.help.command.entities.resolve.ambiguity = Risolvi un’ambiguità salvata o sostituisci la scelta registrata.
+
+journal.cli.sol.help.command.entities.resolve.ambiguity.group = Risolvi un gruppo di schede di ambiguità per un’entità candidata.
+
+journal.cli.sol.help.command.entities.restore.review = Ripristina un elemento di revisione messo da parte o annulla una scelta automatica.
+
+journal.cli.sol.help.command.entities.restore.version = Ripristina una versione normale dell’identità.
+
+journal.cli.sol.help.command.entities.review = Elenca le schede di revisione delle entità raggruppate e gli elementi messi da parte.
+
+journal.cli.sol.help.command.entities.search = Cerca entità per testo, tipo, faccetta o attività.
+
+journal.cli.sol.help.command.entities.sweep.review = Esegui la revisione delle entità secondo i criteri previsti.
+
+journal.cli.sol.help.command.entities.update = Aggiorna la descrizione di un'entità.
+
+journal.cli.sol.help.command.facets.accept = Accetta un candidato di revisione di faccetta.
+
+journal.cli.sol.help.command.facets.dismiss = Ignora un candidato di revisione di faccetta.
+
+journal.cli.sol.help.command.facets.list.candidates = Elenca i candidati di revisione di faccetta registrati.
+
+journal.cli.sol.help.command.health.for.range = Mostra il rapporto di fiducia sui dati del diario per un intervallo di giorni, estremi inclusi.
+
+journal.cli.sol.help.command.health.full = Produci il rapporto di fiducia completo sui dati del diario per un giorno.
+
+journal.cli.sol.help.command.health.pipeline = Richiama { $pipeline_module }. Per i controlli di fiducia sui dati del diario usa `{ $summary_verb }`, `{ $full_verb }` o `{ $for_range_verb }`.
+
+journal.cli.sol.help.command.health.summary = Riepiloga i segnali di fiducia sui dati del diario per un giorno.
+
+journal.cli.sol.help.command.import.top.level = Importa contenuti multimediali attraverso il diario
+
+journal.cli.sol.help.command.journal.agents = Elenca i risultati degli agenti disponibili per un giorno.
+
+journal.cli.sol.help.command.journal.facet.create = Crea una nuova faccetta.{ $line_break }{ $line_break }{ $consent_flag } registra nel registro di audit della faccetta che l'hai approvato. Un{ $line_break }agente lo passa dopo che approvi una modifica che l'agente ha proposto, non per{ $line_break }una che hai chiesto tu. Non cambia ciò che viene creato.
+
+journal.cli.sol.help.command.journal.facet.delete = Sposta la faccetta e il suo contenuto nel cestino. Puoi ripristinarli fino alla cancellazione definitiva.{ $line_break }{ $line_break }Il comando si ferma senza { $yes_flag }. Ogni eliminazione risulta approvata da te{ $line_break }nel registro delle azioni del diario. Il comando accetta { $consent_flag },{ $line_break }che non cambia nulla.
+
+journal.cli.sol.help.command.journal.facet.mute = Silenzia una faccetta (nascondila dagli elenchi predefiniti).
+
+journal.cli.sol.help.command.journal.facet.rename = Rinomina una faccetta.{ $line_break }{ $line_break }{ $consent_flag } registra nel registro di audit della faccetta che l'hai approvato. Un{ $line_break }agente lo passa dopo che approvi una modifica che l'agente ha proposto, non per{ $line_break }una che hai chiesto tu. Non cambia la rinomina.
+
+journal.cli.sol.help.command.journal.facet.show = Mostra il riepilogo della faccetta.
+
+journal.cli.sol.help.command.journal.facet.unmute = Riattiva una faccetta (mostrala negli elenchi predefiniti).
+
+journal.cli.sol.help.command.journal.facet.update = Aggiorna la configurazione della faccetta.
+
+journal.cli.sol.help.command.journal.facets = Elenca le faccette.
+
+journal.cli.sol.help.command.journal.import = Mostra i metadati completi di una singola importazione.
+
+journal.cli.sol.help.command.journal.imports = Elenca le importazioni recenti con i metadati.
+
+journal.cli.sol.help.command.journal.read = Leggi il contenuto completo di un risultato di agente.
+
+journal.cli.sol.help.command.journal.retention.config = Mostra o aggiorna la configurazione di conservazione.
+
+journal.cli.sol.help.command.journal.retention.list = Elenca i contenuti multimediali originali pronti per la rimozione.
+
+journal.cli.sol.help.command.journal.search = Cerca nell'indice del diario.{ $line_break }{ $line_break }Usa 2-4 termini di contenuto invece di domande in linguaggio naturale; le parole di domanda{ $line_break }come { $example_terms } aggiungono rumore in questo indice di parole chiave/{ $bm25 }. Sintassi: { $or_operator } per{ $line_break }qualsiasi termine, frasi tra virgolette per il testo esatto e { $wildcard } per le corrispondenze di prefisso.{ $line_break }{ $n_flag }/{ $limit_flag } è il massimo di risultati per giorno. I risultati sono raggruppati per giorno,{ $line_break }prima i più recenti, fino a 20 giorni per pagina. { $offset_flag } salta i giorni. { $d_flag }/{ $day_flag } è un{ $line_break }giorno esatto e non si può combinare con { $day_from_flag } o { $day_to_flag }. Quando niente{ $line_break }corrisponde a ogni termine dentro gli altri filtri (faccetta, agente, flusso, fascia di{ $line_break }tempo) in tutto il diario, la risposta è marcata { $relaxed } e quei{ $line_break }risultati sono meno pertinenti. La valutazione precede il filtro per data. Un{ $line_break }giorno o intervallo senza risultati non prova che i termini non compaiano lì. Allarga{ $line_break }togliendo termini, poi { $or_operator }, poi { $wildcard }. { $json_flag } non cambia l'uscita{ $line_break }perché è { $json } in ogni caso.{ $line_break }Leggi un risultato com’era all’ultima indicizzazione con `{ $command }`. Copia tutti e tre i campi dallo stesso risultato; non usare il suo ID visualizzato come percorso di file.
+
+journal.cli.sol.help.command.journal.storage.summary = Mostra il riepilogo dello spazio del diario.
+
+journal.cli.sol.help.command.link.authorized.clients = Elenca i certificati client autorizzati: impronta, etichetta e ultimo avvistamento (elenco piatto).
+
+journal.cli.sol.help.command.link.confirm = conferma la marca del diario per un link che la attende
+
+journal.cli.sol.help.command.link.join = unisciti a un { $solstone } con un codice breve o un link di abbinamento
+
+journal.cli.sol.help.command.link.list = Elenca i dispositivi abbinati con l’ora in cui sono stati visti l’ultima volta.
+
+journal.cli.sol.help.command.link.local.network.close = Chiudi il tuo diario ai dispositivi sulla tua rete.
+
+journal.cli.sol.help.command.link.local.network.open = Apri il tuo diario ai dispositivi sulla tua rete.
+
+journal.cli.sol.help.command.link.local.network.status = Mostra se il tuo diario è aperto ai dispositivi sulla tua rete.
+
+journal.cli.sol.help.command.link.observer.pause = metti in pausa i dispositivi collegati (non ancora disponibile).
+
+journal.cli.sol.help.command.link.pair = Avvia un link di abbinamento, mostra le credenziali di accesso e attendi su richiesta.
+
+journal.cli.sol.help.command.link.private.link.disable = Disattiva la rete privata.
+
+journal.cli.sol.help.command.link.private.link.setup = Configura la rete privata.
+
+journal.cli.sol.help.command.link.private.link.status = Mostra lo stato della rete privata.
+
+journal.cli.sol.help.command.link.serve = rendi disponibile il diario abbinato tramite il bridge del link locale
+
+journal.cli.sol.help.command.link.set.label = Imposta o rimuovi la tua etichetta per un dispositivo abbinato.
+
+journal.cli.sol.help.command.link.status = Segnala l'iscrizione, lo stato di { $listen_ws }, il numero di tunnel attivi, l'endpoint del relay.
+
+journal.cli.sol.help.command.link.top.level.status = mostra lo stato del link e la versione osservata del diario remoto
+
+journal.cli.sol.help.command.link.unpair = Revoca l’accesso per un dispositivo abbinato. Al prossimo tentativo fallirà l’handshake { $tls }.
+
+journal.cli.sol.help.command.moved.navigate = Comando spostato in `{ $command }`.
+
+journal.cli.sol.help.command.settings.convey.status = Mostra lo stato della rete di { $convey } e dell'URL del pannello.
+
+journal.cli.sol.help.command.settings.identity.set = Aggiorna la tua identità nel diario.
+
+journal.cli.sol.help.command.settings.identity.show = Mostra la configurazione dell'identità del diario.
+
+journal.cli.sol.help.command.settings.keys.clear = Cancella una chiave API dalla configurazione del diario.
+
+journal.cli.sol.help.command.settings.keys.set = Imposta una chiave API nella configurazione del diario.
+
+journal.cli.sol.help.command.settings.keys.show = Mostra lo stato della chiave API configurata.
+
+journal.cli.sol.help.command.settings.keys.validate = Verifica tutte le chiavi API configurate senza conservarle per impostazione predefinita.
+
+journal.cli.sol.help.command.settings.processing.set = Imposta la modalità differita e la finestra per elaborare i lavori in coda.
+
+journal.cli.sol.help.command.settings.processing.show = Mostra le impostazioni effettive dell'elaborazione differita.
+
+journal.cli.sol.help.command.settings.show = Mostra un riepilogo delle impostazioni del diario.
+
+journal.cli.sol.help.command.settings.transcribe.set.backend = Imposta il backend di trascrizione.
+
+journal.cli.sol.help.command.settings.transcribe.show = Mostra la configurazione del backend di trascrizione.
+
+journal.cli.sol.help.command.speakers.attribute.segment = Esegui l’attribuzione dei parlanti (livelli 1-3) su un segmento.{ $line_break }{ $line_break }Classifica ogni frase riconoscendo la tua voce, con euristiche strutturali{ $line_break }e confronto acustico delle impronte vocali. Può scrivere { $labels_file }{ $line_break }e accumulare impronte vocali ad alta confidenza.
+
+journal.cli.sol.help.command.speakers.backfill = Esegui l'attribuzione dei parlanti su tutti i segmenti con embedding.{ $line_break }{ $line_break }Elabora i segmenti a partire dal più vecchio per costruire le impronte vocali in modo progressivo.{ $line_break }Salta i segmenti che hanno già { $labels_file } (si può eseguire di nuovo senza rischi).
+
+journal.cli.sol.help.command.speakers.backfill.last.seen = Riempi a posteriori { $last_seen_field } sulle righe di metadati delle impronte vocali esistenti.
+
+journal.cli.sol.help.command.speakers.backfill.resume = Riprendi il riempimento a posteriori delle attribuzioni interrotto o fallito.
+
+journal.cli.sol.help.command.speakers.backfill.status = Mostra lo stato del riempimento a posteriori delle attribuzioni.
+
+journal.cli.sol.help.command.speakers.bootstrap = Inizializza le impronte vocali dai segmenti con un solo parlante.{ $line_break }{ $line_break }Cerca in tutto il diario i segmenti in cui { $speakers_file } indica un solo{ $line_break }parlante. In quei segmenti, gli embedding che non sono tuoi sono del parlante.{ $line_break }Li salva come impronte vocali usando il tuo centroide per{ $line_break }sottrarre la tua voce.
+
+journal.cli.sol.help.command.speakers.build.from.tags = Costruisci il centroide della tua voce dai tuoi tag manuali già convalidati.
+
+journal.cli.sol.help.command.speakers.confirm.owner = Conferma il candidato della tua voce nel browser.{ $line_break }{ $line_break }{ $confirm_verb } nativo non salva un centroide. Rivedi e conferma i candidati nel browser su { $speakers_page }.
+
+journal.cli.sol.help.command.speakers.correct = Correggi subito un'attribuzione di parlante.
+
+journal.cli.sol.help.command.speakers.day.segments = Elenca i segmenti di revisione dei parlanti per un giorno.
+
+journal.cli.sol.help.command.speakers.detect = Esegui il rilevamento del candidato della tua voce.
+
+journal.cli.sol.help.command.speakers.discover = Scopri i parlanti sconosciuti che ricorrono tra i segmenti.
+
+journal.cli.sol.help.command.speakers.dismiss.cluster = Nascondi dagli elenchi un cluster appena individuato.
+
+journal.cli.sol.help.command.speakers.dismissals = Elenca le esclusioni consolidate dei cluster di parlanti.
+
+journal.cli.sol.help.command.speakers.identify = Identifica un cluster scoperto di parlanti sconosciuti.
+
+journal.cli.sol.help.command.speakers.identify.operation = Mostra un'operazione di identificazione del parlante oscurata.
+
+journal.cli.sol.help.command.speakers.identify.operations = Elenca le operazioni di identificazione del parlante oscurate.
+
+journal.cli.sol.help.command.speakers.identify.undo = Annulla un'operazione di identificazione del parlante già applicata.
+
+journal.cli.sol.help.command.speakers.keep.separate.list = Elenca le regole consolidate per tenere separati i parlanti.
+
+journal.cli.sol.help.command.speakers.link.import = Collega il nome di un partecipante di un'importazione come alias su un'entità esistente.
+
+journal.cli.sol.help.command.speakers.merge.names = Unisci una variante del nome di un parlante in un'entità canonica.
+
+journal.cli.sol.help.command.speakers.owner.ready = Controlla se va mostrato il risultato del rilevamento della tua voce.
+
+journal.cli.sol.help.command.speakers.presence = Mostra chi era presente vicino alla voce sconosciuta individuata.
+
+journal.cli.sol.help.command.speakers.propagate.correction = Mostra l'anteprima o applica la propagazione della correzione nell'ambito.{ $line_break }{ $line_break }L'inversione usa lo stesso verbo con i due id dei parlanti scambiati.
+
+journal.cli.sol.help.command.speakers.rebuild.owner = Ricostruisci il centroide della tua voce dai tuoi tag manuali attuali.
+
+journal.cli.sol.help.command.speakers.reject.owner = Rifiuta la versione mostrata del candidato per la tua voce.
+
+journal.cli.sol.help.command.speakers.repair = Ripara la contaminazione da parlanti non-{ $person_type } senza riapprendere da essa.{ $line_break }{ $line_break }Esamina identità e impronte vocali, rimuove la contaminazione delle impronte vocali non-{ $person_type },{ $line_break }e aggiorna le etichette dei segmenti con un'attribuzione nuova nello stato attuale.
+
+journal.cli.sol.help.command.speakers.repair.resume = Riprendi un'operazione di riparazione dei parlanti interrotta o non riuscita.
+
+journal.cli.sol.help.command.speakers.repair.status = Mostra lo stato di un'operazione di riparazione dei parlanti.
+
+journal.cli.sol.help.command.speakers.resolve.names = Risolvi le varianti dei nomi dei parlanti con la similarità delle impronte vocali.{ $line_break }{ $line_break }Confronta i centroidi delle impronte vocali tra tutte le entità. Le coppie con similarità del{ $line_break }coseno > 0.90 sono segnalate come la stessa persona. Le varianti non ambigue{ $line_break }(il nome breve è la prima parola del nome completo) vengono unite in automatico aggiungendo il{ $line_break }nome breve come alias sull'entità canonica.
+
+journal.cli.sol.help.command.speakers.seed.from.imports = Crea le prime impronte vocali dai segmenti importati con parlanti identificati.{ $line_break }{ $line_break }Cerca nei flussi importati i segmenti con { $transcript_file },{ $line_break }etichette dei parlanti ed embedding audio. Assegna gli embedding in base ai tempi,{ $line_break }associa i parlanti alle entità esistenti e salva gli embedding come impronte vocali,{ $line_break }con un controllo per evitare che includano la tua voce.
+
+journal.cli.sol.help.command.speakers.sentences = Elenca gli id delle frasi per una fonte di revisione dei parlanti.
+
+journal.cli.sol.help.command.speakers.status = Mostra lo stato del sottosistema dei parlanti come { $json }.
+
+journal.cli.sol.help.command.speakers.suggest = Suggerisci opportunità di cura dei parlanti.
+
+journal.cli.sol.help.command.speakers.tag.owner = Etichetta una frase come la tua voce.
+
+journal.cli.sol.help.command.speakers.wipe = Sposta ogni file di voce dei parlanti nel diario nel cestino.{ $line_break }{ $line_break }Senza { $commit_flag }, stampa un rapporto di ciò che verrebbe spostato. Con{ $line_break }{ $commit_flag }, sposta gli NPZ degli embedding dei segmenti, le etichette/correzioni dei parlanti,{ $line_break }le impronte vocali per entità, i tuoi centroidi, l'istantanea del tuo candidato{ $line_break }e il pool dei candidati nel cestino, dove si possono recuperare finché{ $line_break }non vengono cancellati. { $erase_flag } li cancella subito, invece.{ $line_break }{ $line_break }Con { $erase_flag }, { $from_backups_flag } li rimuove anche dai tuoi backup e{ $line_break }{ $not_from_backups_flag } li lascia lì. Senza nessuno dei due, l'impostazione del cestino{ $line_break }decide.
+
+journal.cli.sol.help.command.status.top.level = Mostra lo stato di rete del diario.
+
+journal.cli.sol.help.command.thinking.clear.local.endpoint = Cancella l'endpoint del fornitore locale BYO.
+
+journal.cli.sol.help.command.thinking.confidential.disable = Disattiva l'elaborazione confidenziale.
+
+journal.cli.sol.help.command.thinking.confidential.enable = Attiva l'elaborazione confidenziale.
+
+journal.cli.sol.help.command.thinking.confidential.recheck = Controlla di nuovo l'elaborazione confidenziale.
+
+journal.cli.sol.help.command.thinking.confidential.status = Mostra lo stato dell'elaborazione confidenziale.
+
+journal.cli.sol.help.command.thinking.keys.clear = Cancella una chiave IA dalla configurazione del diario.
+
+journal.cli.sol.help.command.thinking.keys.set = Imposta una chiave IA nella configurazione del diario.
+
+journal.cli.sol.help.command.thinking.keys.show = Mostra lo stato della chiave IA configurata.
+
+journal.cli.sol.help.command.thinking.keys.validate = Valida le chiavi IA configurate.
+
+journal.cli.sol.help.command.thinking.local.availability = Mostra la disponibilità del modello locale.
+
+journal.cli.sol.help.command.thinking.local.bootstrap = Avvia la configurazione iniziale del modello locale.
+
+journal.cli.sol.help.command.thinking.local.bootstrap.cancel = Annulla la configurazione iniziale del modello locale.
+
+journal.cli.sol.help.command.thinking.local.bootstrap.status = Mostra lo stato della configurazione iniziale locale.
+
+journal.cli.sol.help.command.thinking.local.models = Elenca i modelli locali.
+
+journal.cli.sol.help.command.thinking.local.readiness = Mostra se il fornitore locale è pronto.
+
+journal.cli.sol.help.command.thinking.local.status = Mostra lo stato del fornitore locale.
+
+journal.cli.sol.help.command.thinking.providers.set.active = Imposta il fornitore e il modello usati per tutto il ragionamento.
+
+journal.cli.sol.help.command.thinking.providers.show = Mostra la configurazione del fornitore.
+
+journal.cli.sol.help.command.thinking.set.local.endpoint = Imposta l'endpoint del fornitore locale BYO.
+
+journal.cli.sol.help.command.transcripts.read = Leggi il contenuto della trascrizione per un giorno, un segmento o un intervallo di tempo.
+
+journal.cli.sol.help.command.transcripts.scan = Elenca gli intervalli di copertura della trascrizione per un giorno.
+
+journal.cli.sol.help.command.transcripts.segments = Elenca i segmenti di un giorno.
+
+journal.cli.sol.help.command.transcripts.speakers = Elenca le righe di correzione dei parlanti per un segmento di trascrizione.
+
+journal.cli.sol.help.command.transcripts.stats = Mostra i conteggi giornalieri di copertura della trascrizione per un mese.
+
+journal.cli.sol.help.command.usage = Uso: { $syntax }
+
+journal.cli.sol.help.operation = Operazione: { $operation }
+
+journal.cli.sol.help.parameter = { $shape ->
+    *[count] { $syntax } [conteggio]
+    [multiple] { $syntax } [multiplo]
+    [multiple_count] { $syntax } [multiplo, conteggio]
+    [required] { $syntax } [obbligatorio]
+    [required_count] { $syntax } [obbligatorio, conteggio]
+    [required_multiple] { $syntax } [obbligatorio, multiplo]
+    [required_multiple_count] { $syntax } [obbligatorio, multiplo, conteggio]
+}
+
+journal.cli.sol.help.parameter.default = { $shape ->
+    *[plain] { $syntax } [predefinito: { $default_value }]
+    [count] { $syntax } [predefinito: { $default_value }, conteggio]
+    [multiple] { $syntax } [predefinito: { $default_value }, multiplo]
+    [multiple_count] { $syntax } [predefinito: { $default_value }, multiplo, conteggio]
+    [required] { $syntax } [obbligatorio, predefinito: { $default_value }]
+    [required_count] { $syntax } [obbligatorio, predefinito: { $default_value }, conteggio]
+    [required_multiple] { $syntax } [obbligatorio, predefinito: { $default_value }, multiplo]
+    [required_multiple_count] { $syntax } [obbligatorio, predefinito: { $default_value }, multiplo, conteggio]
+}
+
+journal.cli.sol.help.parameter.default.flag = { $shape ->
+    *[plain] { $syntax } [predefinito: { $default_value }, valore del flag: { $flag_value }]
+    [count] { $syntax } [predefinito: { $default_value }, valore del flag: { $flag_value }, conteggio]
+    [multiple] { $syntax } [predefinito: { $default_value }, valore del flag: { $flag_value }, multiplo]
+    [multiple_count] { $syntax } [predefinito: { $default_value }, valore del flag: { $flag_value }, multiplo, conteggio]
+    [required] { $syntax } [obbligatorio, predefinito: { $default_value }, valore del flag: { $flag_value }]
+    [required_count] { $syntax } [obbligatorio, predefinito: { $default_value }, valore del flag: { $flag_value }, conteggio]
+    [required_multiple] { $syntax } [obbligatorio, predefinito: { $default_value }, valore del flag: { $flag_value }, multiplo]
+    [required_multiple_count] { $syntax } [obbligatorio, predefinito: { $default_value }, valore del flag: { $flag_value }, multiplo, conteggio]
+}
+
+journal.cli.sol.help.parameter.flag = { $shape ->
+    *[plain] { $syntax } [valore del flag: { $flag_value }]
+    [count] { $syntax } [valore del flag: { $flag_value }, conteggio]
+    [multiple] { $syntax } [valore del flag: { $flag_value }, multiplo]
+    [multiple_count] { $syntax } [valore del flag: { $flag_value }, multiplo, conteggio]
+    [required] { $syntax } [obbligatorio, valore del flag: { $flag_value }]
+    [required_count] { $syntax } [obbligatorio, valore del flag: { $flag_value }, conteggio]
+    [required_multiple] { $syntax } [obbligatorio, valore del flag: { $flag_value }, multiplo]
+    [required_multiple_count] { $syntax } [obbligatorio, valore del flag: { $flag_value }, multiplo, conteggio]
+}
+
+journal.cli.sol.help.section.arguments = Argomenti:
+
+journal.cli.sol.help.section.commands = Comandi:
+
+journal.cli.sol.help.section.options = Opzioni:
+
 journal.cli.sol.call.activities.day.invalid = Errore: giorno non valido '{ $value }'
 
 journal.cli.sol.call.activities.day.missing = Errore: il giorno è obbligatorio (passalo come argomento o imposta { $literal_1 }).
@@ -2276,379 +3184,6 @@ journal.cli.sol.health.talent.degraded.outputs.past.day = { $space_2 }{ $talent_
 
 journal.cli.sol.health.talent.run.failures.past.day = { $space_2 }{ $talent_run_failures_24h }: { $value }
 
-journal.cli.sol.help.apps = App ({ $invocation }):
-
-journal.cli.sol.help.authority = Fonte: { $path }
-
-journal.cli.sol.help.command.activities.create = Crea un nuovo registro sintetico di attività da flag di { $argv } o da { $json } su { $stdin }.
-
-journal.cli.sol.help.command.activities.get = Recupera un registro di attività per ID.
-
-journal.cli.sol.help.command.activities.list = Elenca le attività di un giorno o di un intervallo con gli estremi inclusi.
-
-journal.cli.sol.help.command.activities.mute = Nascondi un registro di attività senza eliminarlo.
-
-journal.cli.sol.help.command.activities.unmute = Ripristina un registro di attività nascosto in precedenza.
-
-journal.cli.sol.help.command.activities.update = Applica un flag { $argv } o una patch { $json } da { $stdin } a un registro di attività.
-
-journal.cli.sol.help.command.awareness.imports = Leggi o aggiorna lo stato di tracciamento delle importazioni.
-
-journal.cli.sol.help.command.awareness.log = Aggiungi una voce al registro giornaliero di awareness.
-
-journal.cli.sol.help.command.awareness.log.read = Leggi le voci del registro giornaliero di awareness.
-
-journal.cli.sol.help.command.awareness.status = Mostra lo stato attuale di awareness.
-
-journal.cli.sol.help.command.body.day = Mostra i dati del corpo importati per un giorno.
-
-journal.cli.sol.help.command.body.status = Mostra lo stato dei dati del corpo importati.
-
-journal.cli.sol.help.command.body.window = Mostra il contesto del corpo dai dati importati per un intervallo.
-
-journal.cli.sol.help.command.entities.accept.merge.candidate = Mostra l’anteprima o accetta un candidato registrato per l’unione di entità.
-
-journal.cli.sol.help.command.entities.aka = Aggiungi un alias a un'entità associata.
-
-journal.cli.sol.help.command.entities.ambiguities = Elenca le ambiguità da esaminare nella risoluzione delle entità.
-
-journal.cli.sol.help.command.entities.attach = Associa un'entità in modo permanente a una faccetta.
-
-journal.cli.sol.help.command.entities.delete = Sposta un’entità e i suoi collegamenti di faccetta nel cestino. { $erase_flag } la cancella subito. Con { $erase_flag }, { $from_backups_flag } la rimuove anche dai tuoi backup e { $not_from_backups_flag } la lascia lì. Se ometti entrambe le opzioni, vale l’impostazione del cestino.
-
-journal.cli.sol.help.command.entities.detect = Registra in una faccetta l’entità rilevata in un giorno.
-
-journal.cli.sol.help.command.entities.dismiss.merge.candidate = Scarta un candidato registrato per l’unione di entità.
-
-journal.cli.sol.help.command.entities.entity.history = Mostra le versioni persistenti dell’identità (esclusa la cronologia dei legami).
-
-journal.cli.sol.help.command.entities.history = Mostra la prova di connessione registrata per una coppia di entità.
-
-journal.cli.sol.help.command.entities.list = Elenca le entità di una faccetta.
-
-journal.cli.sol.help.command.entities.merge = Pianifica o esegui un'unione di entità del diario.
-
-journal.cli.sol.help.command.entities.merge.candidates = Elenca i candidati registrati per l’unione di entità.
-
-journal.cli.sol.help.command.entities.move = Sposta un'entità da una faccetta a un'altra.
-
-journal.cli.sol.help.command.entities.network = Mostra le connessioni dirette registrate per un’entità.
-
-journal.cli.sol.help.command.entities.observations = Elenca le osservazioni di un'entità associata.
-
-journal.cli.sol.help.command.entities.observe = Aggiungi un'osservazione a un'entità associata.
-
-journal.cli.sol.help.command.entities.overview = Mostra una panoramica globale delle connessioni registrate.
-
-journal.cli.sol.help.command.entities.record.merge.candidate = Registra una proposta di unione tra entità (variante di origine -> entità canonica).
-
-journal.cli.sol.help.command.entities.resolve.ambiguity = Risolvi un’ambiguità salvata o sostituisci la scelta registrata.
-
-journal.cli.sol.help.command.entities.resolve.ambiguity.group = Risolvi un gruppo di schede di ambiguità per un’entità candidata.
-
-journal.cli.sol.help.command.entities.restore.review = Ripristina un elemento di revisione messo da parte o annulla una scelta automatica.
-
-journal.cli.sol.help.command.entities.restore.version = Ripristina una versione normale dell’identità.
-
-journal.cli.sol.help.command.entities.review = Elenca le schede di revisione delle entità raggruppate e gli elementi messi da parte.
-
-journal.cli.sol.help.command.entities.search = Cerca entità per testo, tipo, faccetta o attività.
-
-journal.cli.sol.help.command.entities.sweep.review = Esegui la revisione delle entità secondo i criteri previsti.
-
-journal.cli.sol.help.command.entities.update = Aggiorna la descrizione di un'entità.
-
-journal.cli.sol.help.command.facets.accept = Accetta un candidato di revisione di faccetta.
-
-journal.cli.sol.help.command.facets.dismiss = Ignora un candidato di revisione di faccetta.
-
-journal.cli.sol.help.command.facets.list.candidates = Elenca i candidati di revisione di faccetta registrati.
-
-journal.cli.sol.help.command.health.for.range = Mostra il rapporto di fiducia sui dati del diario per un intervallo di giorni, estremi inclusi.
-
-journal.cli.sol.help.command.health.full = Produci il rapporto di fiducia completo sui dati del diario per un giorno.
-
-journal.cli.sol.help.command.health.pipeline = Richiama { $pipeline_module }. Per i controlli di fiducia sui dati del diario usa `{ $summary_verb }`, `{ $full_verb }` o `{ $for_range_verb }`.
-
-journal.cli.sol.help.command.health.summary = Riepiloga i segnali di fiducia sui dati del diario per un giorno.
-
-journal.cli.sol.help.command.import.top.level = Importa contenuti multimediali attraverso il diario
-
-journal.cli.sol.help.command.journal.agents = Elenca i risultati degli agenti disponibili per un giorno.
-
-journal.cli.sol.help.command.journal.facet.create = Crea una nuova faccetta.{ $line_break }{ $line_break }{ $consent_flag } registra nel registro di audit della faccetta che l'hai approvato. Un{ $line_break }agente lo passa dopo che approvi una modifica che l'agente ha proposto, non per{ $line_break }una che hai chiesto tu. Non cambia ciò che viene creato.
-
-journal.cli.sol.help.command.journal.facet.delete = Sposta la faccetta e il suo contenuto nel cestino. Puoi ripristinarli fino alla cancellazione definitiva.{ $line_break }{ $line_break }Il comando si ferma senza { $yes_flag }. Ogni eliminazione risulta approvata da te{ $line_break }nel registro delle azioni del diario. Il comando accetta { $consent_flag },{ $line_break }che non cambia nulla.
-
-journal.cli.sol.help.command.journal.facet.mute = Silenzia una faccetta (nascondila dagli elenchi predefiniti).
-
-journal.cli.sol.help.command.journal.facet.rename = Rinomina una faccetta.{ $line_break }{ $line_break }{ $consent_flag } registra nel registro di audit della faccetta che l'hai approvato. Un{ $line_break }agente lo passa dopo che approvi una modifica che l'agente ha proposto, non per{ $line_break }una che hai chiesto tu. Non cambia la rinomina.
-
-journal.cli.sol.help.command.journal.facet.show = Mostra il riepilogo della faccetta.
-
-journal.cli.sol.help.command.journal.facet.unmute = Riattiva una faccetta (mostrala negli elenchi predefiniti).
-
-journal.cli.sol.help.command.journal.facet.update = Aggiorna la configurazione della faccetta.
-
-journal.cli.sol.help.command.journal.facets = Elenca le faccette.
-
-journal.cli.sol.help.command.journal.import = Mostra i metadati completi di una singola importazione.
-
-journal.cli.sol.help.command.journal.imports = Elenca le importazioni recenti con i metadati.
-
-journal.cli.sol.help.command.journal.read = Leggi il contenuto completo di un risultato di agente.
-
-journal.cli.sol.help.command.journal.retention.config = Mostra o aggiorna la configurazione di conservazione.
-
-journal.cli.sol.help.command.journal.retention.list = Elenca i contenuti multimediali originali pronti per la rimozione.
-
-journal.cli.sol.help.command.journal.search = Cerca nell'indice del diario.{ $line_break }{ $line_break }Usa 2-4 termini di contenuto invece di domande in linguaggio naturale; le parole di domanda{ $line_break }come { $example_terms } aggiungono rumore in questo indice di parole chiave/{ $bm25 }. Sintassi: { $or_operator } per{ $line_break }qualsiasi termine, frasi tra virgolette per il testo esatto e { $wildcard } per le corrispondenze di prefisso.{ $line_break }{ $n_flag }/{ $limit_flag } è il massimo di risultati per giorno. I risultati sono raggruppati per giorno,{ $line_break }prima i più recenti, fino a 20 giorni per pagina. { $offset_flag } salta i giorni. { $d_flag }/{ $day_flag } è un{ $line_break }giorno esatto e non si può combinare con { $day_from_flag } o { $day_to_flag }. Quando niente{ $line_break }corrisponde a ogni termine dentro gli altri filtri (faccetta, agente, flusso, fascia di{ $line_break }tempo) in tutto il diario, la risposta è marcata { $relaxed } e quei{ $line_break }risultati sono meno pertinenti. La valutazione precede il filtro per data. Un{ $line_break }giorno o intervallo senza risultati non prova che i termini non compaiano lì. Allarga{ $line_break }togliendo termini, poi { $or_operator }, poi { $wildcard }. { $json_flag } non cambia l'uscita{ $line_break }perché è { $json } in ogni caso.{ $line_break }Leggi un risultato com’era all’ultima indicizzazione con `{ $command }`. Copia tutti e tre i campi dallo stesso risultato; non usare il suo ID visualizzato come percorso di file.
-
-journal.cli.sol.help.command.journal.storage.summary = Mostra il riepilogo dello spazio del diario.
-
-journal.cli.sol.help.command.link.authorized.clients = Elenca i certificati client autorizzati: impronta, etichetta e ultimo avvistamento (elenco piatto).
-
-journal.cli.sol.help.command.link.confirm = conferma la marca del diario per un link che la attende
-
-journal.cli.sol.help.command.link.join = unisciti a un { $solstone } con un codice breve o un link di abbinamento
-
-journal.cli.sol.help.command.link.list = Elenca i dispositivi abbinati con l’ora in cui sono stati visti l’ultima volta.
-
-journal.cli.sol.help.command.link.local.network.close = Chiudi il tuo diario ai dispositivi sulla tua rete.
-
-journal.cli.sol.help.command.link.local.network.open = Apri il tuo diario ai dispositivi sulla tua rete.
-
-journal.cli.sol.help.command.link.local.network.status = Mostra se il tuo diario è aperto ai dispositivi sulla tua rete.
-
-journal.cli.sol.help.command.link.observer.pause = metti in pausa i dispositivi collegati (non ancora disponibile).
-
-journal.cli.sol.help.command.link.pair = Avvia un link di abbinamento, mostra le credenziali di accesso e attendi su richiesta.
-
-journal.cli.sol.help.command.link.private.link.disable = Disattiva la rete privata.
-
-journal.cli.sol.help.command.link.private.link.setup = Configura la rete privata.
-
-journal.cli.sol.help.command.link.private.link.status = Mostra lo stato della rete privata.
-
-journal.cli.sol.help.command.link.serve = rendi disponibile il diario abbinato tramite il bridge del link locale
-
-journal.cli.sol.help.command.link.set.label = Imposta o rimuovi la tua etichetta per un dispositivo abbinato.
-
-journal.cli.sol.help.command.link.status = Segnala l'iscrizione, lo stato di { $listen_ws }, il numero di tunnel attivi, l'endpoint del relay.
-
-journal.cli.sol.help.command.link.top.level.status = mostra lo stato del link e la versione osservata del diario remoto
-
-journal.cli.sol.help.command.link.unpair = Revoca l’accesso per un dispositivo abbinato. Al prossimo tentativo fallirà l’handshake { $tls }.
-
-journal.cli.sol.help.command.moved.navigate = Comando spostato in `{ $command }`.
-
-journal.cli.sol.help.command.settings.convey.status = Mostra lo stato della rete di { $convey } e dell'URL del pannello.
-
-journal.cli.sol.help.command.settings.identity.set = Aggiorna la tua identità nel diario.
-
-journal.cli.sol.help.command.settings.identity.show = Mostra la configurazione dell'identità del diario.
-
-journal.cli.sol.help.command.settings.keys.clear = Cancella una chiave API dalla configurazione del diario.
-
-journal.cli.sol.help.command.settings.keys.set = Imposta una chiave API nella configurazione del diario.
-
-journal.cli.sol.help.command.settings.keys.show = Mostra lo stato della chiave API configurata.
-
-journal.cli.sol.help.command.settings.keys.validate = Verifica tutte le chiavi API configurate senza conservarle per impostazione predefinita.
-
-journal.cli.sol.help.command.settings.processing.set = Imposta la modalità differita e la finestra per elaborare i lavori in coda.
-
-journal.cli.sol.help.command.settings.processing.show = Mostra le impostazioni effettive dell'elaborazione differita.
-
-journal.cli.sol.help.command.settings.show = Mostra un riepilogo delle impostazioni del diario.
-
-journal.cli.sol.help.command.settings.transcribe.set.backend = Imposta il backend di trascrizione.
-
-journal.cli.sol.help.command.settings.transcribe.show = Mostra la configurazione del backend di trascrizione.
-
-journal.cli.sol.help.command.speakers.attribute.segment = Esegui l’attribuzione dei parlanti (livelli 1-3) su un segmento.{ $line_break }{ $line_break }Classifica ogni frase riconoscendo la tua voce, con euristiche strutturali{ $line_break }e confronto acustico delle impronte vocali. Può scrivere { $labels_file }{ $line_break }e accumulare impronte vocali ad alta confidenza.
-
-journal.cli.sol.help.command.speakers.backfill = Esegui l'attribuzione dei parlanti su tutti i segmenti con embedding.{ $line_break }{ $line_break }Elabora i segmenti a partire dal più vecchio per costruire le impronte vocali in modo progressivo.{ $line_break }Salta i segmenti che hanno già { $labels_file } (si può eseguire di nuovo senza rischi).
-
-journal.cli.sol.help.command.speakers.backfill.last.seen = Riempi a posteriori { $last_seen_field } sulle righe di metadati delle impronte vocali esistenti.
-
-journal.cli.sol.help.command.speakers.backfill.resume = Riprendi il riempimento a posteriori delle attribuzioni interrotto o fallito.
-
-journal.cli.sol.help.command.speakers.backfill.status = Mostra lo stato del riempimento a posteriori delle attribuzioni.
-
-journal.cli.sol.help.command.speakers.bootstrap = Inizializza le impronte vocali dai segmenti con un solo parlante.{ $line_break }{ $line_break }Cerca in tutto il diario i segmenti in cui { $speakers_file } indica un solo{ $line_break }parlante. In quei segmenti, gli embedding che non sono tuoi sono del parlante.{ $line_break }Li salva come impronte vocali usando il tuo centroide per{ $line_break }sottrarre la tua voce.
-
-journal.cli.sol.help.command.speakers.build.from.tags = Costruisci il centroide della tua voce dai tuoi tag manuali già convalidati.
-
-journal.cli.sol.help.command.speakers.confirm.owner = Conferma il candidato della tua voce nel browser.{ $line_break }{ $line_break }{ $confirm_verb } nativo non salva un centroide. Rivedi e conferma i candidati nel browser su { $speakers_page }.
-
-journal.cli.sol.help.command.speakers.correct = Correggi subito un'attribuzione di parlante.
-
-journal.cli.sol.help.command.speakers.day.segments = Elenca i segmenti di revisione dei parlanti per un giorno.
-
-journal.cli.sol.help.command.speakers.detect = Esegui il rilevamento del candidato della tua voce.
-
-journal.cli.sol.help.command.speakers.discover = Scopri i parlanti sconosciuti che ricorrono tra i segmenti.
-
-journal.cli.sol.help.command.speakers.dismiss.cluster = Nascondi dagli elenchi un cluster appena individuato.
-
-journal.cli.sol.help.command.speakers.dismissals = Elenca le esclusioni consolidate dei cluster di parlanti.
-
-journal.cli.sol.help.command.speakers.identify = Identifica un cluster scoperto di parlanti sconosciuti.
-
-journal.cli.sol.help.command.speakers.identify.operation = Mostra un'operazione di identificazione del parlante oscurata.
-
-journal.cli.sol.help.command.speakers.identify.operations = Elenca le operazioni di identificazione del parlante oscurate.
-
-journal.cli.sol.help.command.speakers.identify.undo = Annulla un'operazione di identificazione del parlante già applicata.
-
-journal.cli.sol.help.command.speakers.keep.separate.list = Elenca le regole consolidate per tenere separati i parlanti.
-
-journal.cli.sol.help.command.speakers.link.import = Collega il nome di un partecipante di un'importazione come alias su un'entità esistente.
-
-journal.cli.sol.help.command.speakers.merge.names = Unisci una variante del nome di un parlante in un'entità canonica.
-
-journal.cli.sol.help.command.speakers.owner.ready = Controlla se va mostrato il risultato del rilevamento della tua voce.
-
-journal.cli.sol.help.command.speakers.presence = Mostra chi era presente vicino alla voce sconosciuta individuata.
-
-journal.cli.sol.help.command.speakers.propagate.correction = Mostra l'anteprima o applica la propagazione della correzione nell'ambito.{ $line_break }{ $line_break }L'inversione usa lo stesso verbo con i due id dei parlanti scambiati.
-
-journal.cli.sol.help.command.speakers.rebuild.owner = Ricostruisci il centroide della tua voce dai tuoi tag manuali attuali.
-
-journal.cli.sol.help.command.speakers.reject.owner = Rifiuta la versione mostrata del candidato per la tua voce.
-
-journal.cli.sol.help.command.speakers.repair = Ripara la contaminazione da parlanti non-{ $person_type } senza riapprendere da essa.{ $line_break }{ $line_break }Esamina identità e impronte vocali, rimuove la contaminazione delle impronte vocali non-{ $person_type },{ $line_break }e aggiorna le etichette dei segmenti con un'attribuzione nuova nello stato attuale.
-
-journal.cli.sol.help.command.speakers.repair.resume = Riprendi un'operazione di riparazione dei parlanti interrotta o non riuscita.
-
-journal.cli.sol.help.command.speakers.repair.status = Mostra lo stato di un'operazione di riparazione dei parlanti.
-
-journal.cli.sol.help.command.speakers.resolve.names = Risolvi le varianti dei nomi dei parlanti con la similarità delle impronte vocali.{ $line_break }{ $line_break }Confronta i centroidi delle impronte vocali tra tutte le entità. Le coppie con similarità del{ $line_break }coseno > 0.90 sono segnalate come la stessa persona. Le varianti non ambigue{ $line_break }(il nome breve è la prima parola del nome completo) vengono unite in automatico aggiungendo il{ $line_break }nome breve come alias sull'entità canonica.
-
-journal.cli.sol.help.command.speakers.seed.from.imports = Crea le prime impronte vocali dai segmenti importati con parlanti identificati.{ $line_break }{ $line_break }Cerca nei flussi importati i segmenti con { $transcript_file },{ $line_break }etichette dei parlanti ed embedding audio. Assegna gli embedding in base ai tempi,{ $line_break }associa i parlanti alle entità esistenti e salva gli embedding come impronte vocali,{ $line_break }con un controllo per evitare che includano la tua voce.
-
-journal.cli.sol.help.command.speakers.sentences = Elenca gli id delle frasi per una fonte di revisione dei parlanti.
-
-journal.cli.sol.help.command.speakers.status = Mostra lo stato del sottosistema dei parlanti come { $json }.
-
-journal.cli.sol.help.command.speakers.suggest = Suggerisci opportunità di cura dei parlanti.
-
-journal.cli.sol.help.command.speakers.tag.owner = Etichetta una frase come la tua voce.
-
-journal.cli.sol.help.command.speakers.wipe = Sposta ogni file di voce dei parlanti nel diario nel cestino.{ $line_break }{ $line_break }Senza { $commit_flag }, stampa un rapporto di ciò che verrebbe spostato. Con{ $line_break }{ $commit_flag }, sposta gli NPZ degli embedding dei segmenti, le etichette/correzioni dei parlanti,{ $line_break }le impronte vocali per entità, i tuoi centroidi, l'istantanea del tuo candidato{ $line_break }e il pool dei candidati nel cestino, dove si possono recuperare finché{ $line_break }non vengono cancellati. { $erase_flag } li cancella subito, invece.{ $line_break }{ $line_break }Con { $erase_flag }, { $from_backups_flag } li rimuove anche dai tuoi backup e{ $line_break }{ $not_from_backups_flag } li lascia lì. Senza nessuno dei due, l'impostazione del cestino{ $line_break }decide.
-
-journal.cli.sol.help.command.status.top.level = Mostra lo stato di rete del diario.
-
-journal.cli.sol.help.command.thinking.clear.local.endpoint = Cancella l'endpoint del fornitore locale BYO.
-
-journal.cli.sol.help.command.thinking.confidential.disable = Disattiva l'elaborazione confidenziale.
-
-journal.cli.sol.help.command.thinking.confidential.enable = Attiva l'elaborazione confidenziale.
-
-journal.cli.sol.help.command.thinking.confidential.recheck = Controlla di nuovo l'elaborazione confidenziale.
-
-journal.cli.sol.help.command.thinking.confidential.status = Mostra lo stato dell'elaborazione confidenziale.
-
-journal.cli.sol.help.command.thinking.keys.clear = Cancella una chiave IA dalla configurazione del diario.
-
-journal.cli.sol.help.command.thinking.keys.set = Imposta una chiave IA nella configurazione del diario.
-
-journal.cli.sol.help.command.thinking.keys.show = Mostra lo stato della chiave IA configurata.
-
-journal.cli.sol.help.command.thinking.keys.validate = Valida le chiavi IA configurate.
-
-journal.cli.sol.help.command.thinking.local.availability = Mostra la disponibilità del modello locale.
-
-journal.cli.sol.help.command.thinking.local.bootstrap = Avvia la configurazione iniziale del modello locale.
-
-journal.cli.sol.help.command.thinking.local.bootstrap.cancel = Annulla la configurazione iniziale del modello locale.
-
-journal.cli.sol.help.command.thinking.local.bootstrap.status = Mostra lo stato della configurazione iniziale locale.
-
-journal.cli.sol.help.command.thinking.local.models = Elenca i modelli locali.
-
-journal.cli.sol.help.command.thinking.local.readiness = Mostra se il fornitore locale è pronto.
-
-journal.cli.sol.help.command.thinking.local.status = Mostra lo stato del fornitore locale.
-
-journal.cli.sol.help.command.thinking.providers.set.active = Imposta il fornitore e il modello usati per tutto il ragionamento.
-
-journal.cli.sol.help.command.thinking.providers.show = Mostra la configurazione del fornitore.
-
-journal.cli.sol.help.command.thinking.set.local.endpoint = Imposta l'endpoint del fornitore locale BYO.
-
-journal.cli.sol.help.command.transcripts.read = Leggi il contenuto della trascrizione per un giorno, un segmento o un intervallo di tempo.
-
-journal.cli.sol.help.command.transcripts.scan = Elenca gli intervalli di copertura della trascrizione per un giorno.
-
-journal.cli.sol.help.command.transcripts.segments = Elenca i segmenti di un giorno.
-
-journal.cli.sol.help.command.transcripts.speakers = Elenca le righe di correzione dei parlanti per un segmento di trascrizione.
-
-journal.cli.sol.help.command.transcripts.stats = Mostra i conteggi giornalieri di copertura della trascrizione per un mese.
-
-journal.cli.sol.help.command.usage = Uso: { $syntax }
-
-journal.cli.sol.help.computer = Questo computer
-
-journal.cli.sol.help.journal = Il tuo diario
-
-journal.cli.sol.help.operation = Operazione: { $operation }
-
-journal.cli.sol.help.parameter = { $shape ->
-    *[count] { $syntax } [conteggio]
-    [multiple] { $syntax } [multiplo]
-    [multiple_count] { $syntax } [multiplo, conteggio]
-    [required] { $syntax } [obbligatorio]
-    [required_count] { $syntax } [obbligatorio, conteggio]
-    [required_multiple] { $syntax } [obbligatorio, multiplo]
-    [required_multiple_count] { $syntax } [obbligatorio, multiplo, conteggio]
-}
-
-journal.cli.sol.help.parameter.default = { $shape ->
-    *[plain] { $syntax } [predefinito: { $default_value }]
-    [count] { $syntax } [predefinito: { $default_value }, conteggio]
-    [multiple] { $syntax } [predefinito: { $default_value }, multiplo]
-    [multiple_count] { $syntax } [predefinito: { $default_value }, multiplo, conteggio]
-    [required] { $syntax } [obbligatorio, predefinito: { $default_value }]
-    [required_count] { $syntax } [obbligatorio, predefinito: { $default_value }, conteggio]
-    [required_multiple] { $syntax } [obbligatorio, predefinito: { $default_value }, multiplo]
-    [required_multiple_count] { $syntax } [obbligatorio, predefinito: { $default_value }, multiplo, conteggio]
-}
-
-journal.cli.sol.help.parameter.default.flag = { $shape ->
-    *[plain] { $syntax } [predefinito: { $default_value }, valore del flag: { $flag_value }]
-    [count] { $syntax } [predefinito: { $default_value }, valore del flag: { $flag_value }, conteggio]
-    [multiple] { $syntax } [predefinito: { $default_value }, valore del flag: { $flag_value }, multiplo]
-    [multiple_count] { $syntax } [predefinito: { $default_value }, valore del flag: { $flag_value }, multiplo, conteggio]
-    [required] { $syntax } [obbligatorio, predefinito: { $default_value }, valore del flag: { $flag_value }]
-    [required_count] { $syntax } [obbligatorio, predefinito: { $default_value }, valore del flag: { $flag_value }, conteggio]
-    [required_multiple] { $syntax } [obbligatorio, predefinito: { $default_value }, valore del flag: { $flag_value }, multiplo]
-    [required_multiple_count] { $syntax } [obbligatorio, predefinito: { $default_value }, valore del flag: { $flag_value }, multiplo, conteggio]
-}
-
-journal.cli.sol.help.parameter.flag = { $shape ->
-    *[plain] { $syntax } [valore del flag: { $flag_value }]
-    [count] { $syntax } [valore del flag: { $flag_value }, conteggio]
-    [multiple] { $syntax } [valore del flag: { $flag_value }, multiplo]
-    [multiple_count] { $syntax } [valore del flag: { $flag_value }, multiplo, conteggio]
-    [required] { $syntax } [obbligatorio, valore del flag: { $flag_value }]
-    [required_count] { $syntax } [obbligatorio, valore del flag: { $flag_value }, conteggio]
-    [required_multiple] { $syntax } [obbligatorio, valore del flag: { $flag_value }, multiplo]
-    [required_multiple_count] { $syntax } [obbligatorio, valore del flag: { $flag_value }, multiplo, conteggio]
-}
-
-journal.cli.sol.help.section.arguments = Argomenti:
-
-journal.cli.sol.help.section.commands = Comandi:
-
-journal.cli.sol.help.section.options = Opzioni:
-
-journal.cli.sol.help.title = { $solstone_name } - il tuo diario, dalla riga di comando
-
-journal.cli.sol.help.tools = Strumenti
-
 journal.cli.sol.import.already.started = avvio già effettuato{ $line_break }
 
 journal.cli.sol.import.argument.media = i seguenti argomenti sono obbligatori: media
@@ -2738,22 +3273,6 @@ journal.cli.sol.import.task.started = già avviato come compito { $task_id }{ $l
 journal.cli.sol.import.usage.error = uso: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importa i contenuti multimediali tramite il diario{ $line_break }{ $solstone_import }: errore: { $error }{ $line_break }
 
 journal.cli.sol.journal.facet.delete.yes = Errore: usa { $yes } per eliminare una faccetta.
-
-journal.cli.sol.launcher.cycle.mac = { $solstone_name }: rilevato un ciclo di collegamenti simbolici del programma di avvio nativo. Reinstalla l'app del diario.
-
-journal.cli.sol.launcher.cycle.unix = { $solstone_name }: rilevato un ciclo di collegamenti simbolici del programma di avvio nativo. Reinstalla { $solstone_name } e { $sibling }.
-
-journal.cli.sol.launcher.dangling.mac = { $solstone_name }: il collegamento simbolico di avvio punta a una destinazione inesistente: { $path }. Reinstalla l'app del diario.
-
-journal.cli.sol.launcher.dangling.unix = { $solstone_name }: il collegamento simbolico di avvio punta a una destinazione inesistente: { $path }. Reinstalla { $solstone_name } e { $sibling }.
-
-journal.cli.sol.launcher.executable.mac = { $solstone_name }: il file nativo { $sibling } non è eseguibile: { $path }. Reinstalla l'app del diario.
-
-journal.cli.sol.launcher.executable.unix = { $solstone_name }: il file nativo { $sibling } non è eseguibile: { $path }. Reinstalla { $solstone_name } e { $sibling }.
-
-journal.cli.sol.launcher.missing.mac = { $solstone_name }: manca il file nativo { $sibling }: { $path }. Reinstalla l'app del diario.
-
-journal.cli.sol.launcher.missing.unix = { $solstone_name }: manca il file nativo { $sibling }: { $path }. Reinstalla { $solstone_name } e { $sibling }.
 
 journal.cli.sol.link.argument.expected = l'opzione { $option } richiede un argomento
 
@@ -3015,8 +3534,6 @@ journal.cli.sol.link.transport.tls = L'handshake sicuro del link non è riuscito
 
 journal.cli.sol.link.unpaired.instructions = Questo dispositivo non può connettersi al tuo diario con l'abbinamento salvato. Per abbinarlo di nuovo, ferma '{ $solstone_link_serve }', rimuovi la cartella { $path }, esegui '{ $solstone_link_join_code_new_pa }', poi avvia di nuovo '{ $solstone_link_serve }'.{ $line_break }
 
-journal.cli.sol.moved = '{ $command }' è stato spostato in '{ $journal_command } { $command }'; esegui quello invece.{ $line_break }(i comandi che eseguono il diario su questo computer sono sotto '{ $journal_command }'; vedi '{ $journal_help }'.)
-
 journal.cli.sol.moved.navigate = Spostato in `{ $solstone_journal_navigate }` — esegui quello invece.{ $line_break }
 
 journal.cli.sol.profile.cadence = Cadenza:
@@ -3050,178 +3567,6 @@ journal.cli.sol.profile.not.found = profilo non trovato: { $name }
 journal.cli.sol.profile.quiet = gone_quiet_since: { $value }
 
 journal.cli.sol.profile.type = tipo: { $value }
-
-journal.cli.sol.resident.platform = i segnali di arresto non sono disponibili su questa piattaforma
-
-journal.cli.sol.resident.signal = il processo nativo { $solstone_name } non ha potuto configurare il segnale di arresto: { $error }
-
-journal.cli.sol.resident.startup = impossibile completare l'output di avvio del processo nativo di { $solstone_name }: { $error }
-
-journal.cli.sol.root.inspect = risoluzione della radice del progetto nativo { $solstone_name } non riuscita: non è stato possibile ispezionare l'eseguibile corrente: { $error }
-
-journal.cli.sol.root.package = risoluzione della radice del progetto nativo { $solstone_name } non riuscita: non è stato possibile individuare il checkout dei sorgenti o il pacchetto { $solstone_name } installato da { $path }
-
-journal.cli.sol.skills.agent.invalid = { $skill_command }: errore: { $agent_flag } { $agent } non supportato
-
-journal.cli.sol.skills.agent.required = { $skill_command }: errore: { $agent_flag } richiede un valore
-
-journal.cli.sol.skills.argument.invalid = { $skill_command }: errore: argomento { $argument } non riconosciuto
-
-journal.cli.sol.skills.bundle.linked = lo skill in bundle contiene elementi collegati o speciali
-
-journal.cli.sol.skills.cleanup.failed = aggiornamento dei tuoi skill: installato { $path }; pulizia del vecchio skill in { $backup } non riuscita: { $error }
-
-journal.cli.sol.skills.config.decode = errore di decodifica della configurazione del diario: { $kind }
-
-journal.cli.sol.skills.config.not.directory = { $path } non è una directory
-
-journal.cli.sol.skills.copy.special = i file speciali non sono consentiti negli alberi degli skill dell'utente
-
-journal.cli.sol.skills.copy.symlink = i symlink non sono consentiti negli alberi degli skill dell'utente
-
-journal.cli.sol.skills.cwd.failed = { $solstone }: la directory di lavoro degli skill nativi non è disponibile: { $error }. Esegui questo comando da una directory accessibile.
-
-journal.cli.sol.skills.exe.current = non è stato possibile determinare l'eseguibile corrente: { $error }
-
-journal.cli.sol.skills.exe.parent = l'eseguibile corrente non ha una directory superiore
-
-journal.cli.sol.skills.file.utf = { $skill_file } non è un { $encoding } valido: { $error }
-
-journal.cli.sol.skills.home.absolute = il percorso della directory home deve essere assoluto
-
-journal.cli.sol.skills.home.missing = { $solstone }: la home nativa degli skill non è disponibile. Imposta { $home } sulla tua directory home.
-
-journal.cli.sol.skills.identity.census = impossibile leggere l'inventario dei diari: { $detail }
-
-journal.cli.sol.skills.identity.home.must.be.absolute = il percorso della directory home deve essere assoluto
-
-journal.cli.sol.skills.identity.installation.identity.is.unsupported.for.android = l'identità di installazione non è supportata per Android
-
-journal.cli.sol.skills.identity.io.clone.namespace.directory = clonazione della directory dello spazio dei nomi: { $error }
-
-journal.cli.sol.skills.identity.io.clone.namespace.registry = clonazione del registry dello spazio dei nomi: { $error }
-
-journal.cli.sol.skills.identity.io.open.home.directory = apertura della directory home: { $error }
-
-journal.cli.sol.skills.identity.io.open.namespace.directory = apertura della directory dello spazio dei nomi: { $error }
-
-journal.cli.sol.skills.identity.io.open.namespace.registry = apertura del registry dello spazio dei nomi: { $error }
-
-journal.cli.sol.skills.identity.io.read.namespace.registry = lettura del registry dello spazio dei nomi: { $error }
-
-journal.cli.sol.skills.identity.io.stat.storage.directory = stat della directory di storage: { $error }
-
-journal.cli.sol.skills.identity.io.stat.storage.file = stat del file di storage: { $error }
-
-journal.cli.sol.skills.identity.namespace.entry.is.not.lowercase.hex = l'elemento dello spazio dei nomi non è in esadecimale minuscolo
-
-journal.cli.sol.skills.identity.namespace.registry.entries.limit = il registry dello spazio dei nomi supera 1024 elementi
-
-journal.cli.sol.skills.identity.namespace.registry.size.limit = il registry dello spazio dei nomi supera 16 MiB
-
-journal.cli.sol.skills.identity.path.escapes.its.absolute.root = il percorso esce dalla propria radice assoluta
-
-journal.cli.sol.skills.identity.path.must.be.absolute.and.nul.free = il percorso deve essere assoluto e senza NUL
-
-journal.cli.sol.skills.identity.root = non è stato possibile derivare il token radice da { $path }: { $detail }
-
-journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = la directory di storage non ha il modo { $mode }
-
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = la directory di storage non appartiene all'utente corrente
-
-journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = il file di storage non ha il modo { $mode }
-
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = il file di storage non appartiene all'utente corrente
-
-journal.cli.sol.skills.install.done = installato { $agent } { $skill } -> { $path }
-
-journal.cli.sol.skills.journal.absolute = il percorso del diario selezionato deve essere assoluto
-
-journal.cli.sol.skills.journal.resolved = il percorso risolto del diario non è assoluto
-
-journal.cli.sol.skills.operation.error = errore: { $operation } { $path }: { $detail }
-
-journal.cli.sol.skills.owner.base = impossibile impostare la directory di base in { $path }: { $detail }
-
-journal.cli.sol.skills.path.absolute = il percorso deve essere assoluto
-
-journal.cli.sol.skills.path.ancestor.absent = nessuna directory superiore esistente trovata per { $path }
-
-journal.cli.sol.skills.path.canonical = percorso canonico non ricavabile per la directory superiore { $path }: { $error }
-
-journal.cli.sol.skills.path.inspect = ispezione della directory superiore { $path } non riuscita: { $error }
-
-journal.cli.sol.skills.path.overlap = il percorso { $path } si sovrappone al diario protetto
-
-journal.cli.sol.skills.path.resolved.overlap = il percorso risolto della directory superiore { $path } si sovrappone al diario protetto
-
-journal.cli.sol.skills.payload.failed = { $solstone }: la radice del payload degli skill nativi non è disponibile: { $detail }. Reinstalla { $solstone } e { $core }.
-
-journal.cli.sol.skills.payload.project = errore: atteso uno skill di progetto in { $path }
-
-journal.cli.sol.skills.payload.umbrella = errore: atteso uno skill ombrello del pacchetto in { $skill_file } ({ $path })
-
-journal.cli.sol.skills.project.agent = errore: { $agent_flag } { $agent } non è supportato con { $project_flag }; usa { $all_option } o { $claude_option }
-
-journal.cli.sol.skills.project.missing = atteso uno skill di progetto in { $path }
-
-journal.cli.sol.skills.publish.rollback = pubblicazione dello skill non riuscita: { $error }; ripristino non riuscito: { $restore }; percorso del backup: { $path }
-
-journal.cli.sol.skills.registry.unknown = il registry di installazione è sconosciuto
-
-journal.cli.sol.skills.remove.directory = rifiuto di rimuovere ciò che non è una directory
-
-journal.cli.sol.skills.remove.done = rimosso { $agent } { $skill } -> { $path }
-
-journal.cli.sol.skills.remove.retired = rimosso { $agent } { $skill } (skill di prodotto ritirato) -> { $path }
-
-journal.cli.sol.skills.remove.stale = rimosso { $agent } { $skill } (non aggiornato) -> { $path }
-
-journal.cli.sol.skills.remove.symlink = rifiuto di rimuovere ciò che non è un symlink
-
-journal.cli.sol.skills.replace.done = sostituito { $agent } { $skill } -> { $path }
-
-journal.cli.sol.skills.skip.absent = saltato { $agent } { $skill } (niente da rimuovere)
-
-journal.cli.sol.skills.skip.all = nessuna directory di config di agenti di programmazione IA trovata — registrazione degli skill saltata
-
-journal.cli.sol.skills.skip.config = saltato { $agent } (directory di config assente in { $path })
-
-journal.cli.sol.skills.status.absent = { $agent } { $skill } non installato
-
-journal.cli.sol.skills.status.header = agente      skill                stato
-
-journal.cli.sol.skills.status.installed = { $agent } { $skill } installato
-
-journal.cli.sol.skills.subcommand.invalid = { $skill_command }: errore: sottocomando sconosciuto { $command_name }
-
-journal.cli.sol.skills.subcommand.missing = { $skill_command }: errore: sottocomando mancante
-
-journal.cli.sol.skills.symlink.unsupported = creazione di symlink non supportata
-
-journal.cli.sol.skills.target.ineligible = la destinazione non è idonea all'installazione
-
-journal.cli.sol.skills.target.parent = la destinazione non ha una directory superiore
-
-journal.cli.sol.skills.target.preserved = il percorso di destinazione si sovrappone al diario protetto o viene conservato
-
-journal.cli.sol.skills.tree.directory = l'albero degli skill richiede una directory ordinaria
-
-journal.cli.sol.skills.tree.linked = gli elementi collegati non sono consentiti negli alberi degli skill dell'utente
-
-journal.cli.sol.skills.tree.reference = il riferimento allo skill in bundle richiede una directory con un { $skill_file } regolare
-
-journal.cli.sol.skills.tree.special = gli elementi speciali non sono consentiti negli alberi degli skill dell'utente
-
-journal.cli.sol.skills.usage = Uso: { $syntax }
-
-journal.cli.sol.skills.warning.existing = avviso { $agent } { $skill } -> { $path } (contenuto esistente alla destinazione preservato)
-
-journal.cli.sol.skills.warning.retired = avviso { $agent } { $skill } -> { $path } (non corrisponde allo skill { $retired_skill } ritirato; contenuto esistente in { $path } preservato)
-
-journal.cli.sol.skills.warning.stale = avviso { $agent } { $skill } -> { $path } (contenuto esistente preservato alla destinazione non aggiornata)
-
-journal.cli.sol.skills.warnings = Avvisi:
 
 journal.cli.sol.speakers.attribute.segment.accumulated.voiceprints = { $line_break }Impronte vocali accumulate:
 
@@ -3631,347 +3976,30 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
    *[other] totale{ $spacing_14 }: { $files } file ({ $bytes } B)
 }
 
-journal.cli.sol.unsupported = Comando nativo { $solstone_name } non supportato.
-
-journal.cli.sol.update.automatic.choice = non è stato possibile salvare la tua scelta.
-
-journal.cli.sol.update.automatic.home = non è stato possibile trovare la tua directory dei dati.
-
-journal.cli.sol.update.automatic.ineligible = questa installazione non si aggiorna da sola. per gli aggiornamenti automatici installa da { $install_url }.
-
-journal.cli.sol.update.automatic.ineligible.generic = questa installazione non può aggiornarsi da sola.
-
-journal.cli.sol.update.automatic.linux = { $automatic_command } funziona su linux.
-
-journal.cli.sol.update.automatic.off = gli aggiornamenti automatici sono disattivi. per aggiornare, esegui { $update_command }.
-
-journal.cli.sol.update.automatic.on = gli aggiornamenti automatici sono attivi. il tuo diario non si riavvia mai da solo; la nuova versione si avvia al prossimo riavvio.
-
-journal.cli.sol.update.automatic.package.add = installato da un pacchetto. per aggiornare tramite il tuo sistema, aggiungi il repository { $brand }: { $package_url }
-
-journal.cli.sol.update.automatic.prefix = il nome della directory di installazione non è utilizzabile in un file di servizio.
-
-journal.cli.sol.update.automatic.run = { $result ->
-    [up-to-date] aggiornamento automatico: aggiornato
-    [installed] aggiornamento automatico: installata una nuova versione
-    [off] aggiornamento automatico: gli aggiornamenti automatici sono disattivi
-    [paused] aggiornamento automatico: fermato dopo due tentativi che non hanno funzionato
-    [held] aggiornamento automatico: gli aggiornamenti sono trattenuti
-    [hold-unknown] aggiornamento automatico: il blocco dell'aggiornamento non si può leggere
-    [offline] aggiornamento automatico: non è stato possibile connettersi al servizio di aggiornamento
-    [metered] aggiornamento automatico: in attesa di una connessione non a consumo
-    [waiting-for-signed-installer] aggiornamento automatico: in attesa della prossima versione
-    [busy] aggiornamento automatico: un altro aggiornamento era in esecuzione
-    [not-eligible] aggiornamento automatico: questa installazione non può aggiornarsi da sola
-   *[failed] aggiornamento automatico: l'aggiornamento non ha funzionato ({ $code })
-}
-
-journal.cli.sol.update.automatic.session = controllo giornaliero degli aggiornamenti non configurato. forse la tua sessione utente systemd non è attiva.
-
-journal.cli.sol.update.automatic.status = { $choice ->
-    [on] aggiornamenti automatici: attivi
-    [off] aggiornamenti automatici: disattivi
-    [unasked] aggiornamenti automatici: non attivati
-   *[paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato
-}
-
-journal.cli.sol.update.automatic.status.checked = { $choice ->
-    [on] aggiornamenti automatici: attivi · ultimo controllo { $date }
-    [off] aggiornamenti automatici: disattivi · ultimo controllo { $date }
-    [unasked] aggiornamenti automatici: non attivati · ultimo controllo { $date }
-   *[paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date }
-}
-
-journal.cli.sol.update.automatic.status.off.result = { $result ->
-    [up-to-date] aggiornamenti automatici: disattivi · aggiornato
-    [installed] aggiornamenti automatici: disattivi · installata una nuova versione
-    [off] aggiornamenti automatici: disattivi · gli aggiornamenti automatici sono disattivi
-    [paused] aggiornamenti automatici: disattivi · fermati dopo due tentativi che non hanno funzionato
-    [held] aggiornamenti automatici: disattivi · gli aggiornamenti sono trattenuti
-    [hold-unknown] aggiornamenti automatici: disattivi · il blocco dell'aggiornamento non si può leggere
-    [offline] aggiornamenti automatici: disattivi · non è stato possibile connettersi al servizio di aggiornamento
-    [metered] aggiornamenti automatici: disattivi · in attesa di una connessione non a consumo
-    [waiting-for-signed-installer] aggiornamenti automatici: disattivi · in attesa della prossima versione
-    [busy] aggiornamenti automatici: disattivi · un altro aggiornamento era in esecuzione
-    [not-eligible] aggiornamenti automatici: disattivi · questa installazione non può aggiornarsi da sola
-   *[failed] aggiornamenti automatici: disattivi · l'aggiornamento non ha funzionato ({ $code })
-}
-
-journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
-    [up-to-date] aggiornamenti automatici: disattivi · ultimo controllo { $date } · aggiornato
-    [installed] aggiornamenti automatici: disattivi · ultimo controllo { $date } · installata una nuova versione
-    [off] aggiornamenti automatici: disattivi · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
-    [paused] aggiornamenti automatici: disattivi · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
-    [held] aggiornamenti automatici: disattivi · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
-    [hold-unknown] aggiornamenti automatici: disattivi · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
-    [offline] aggiornamenti automatici: disattivi · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
-    [metered] aggiornamenti automatici: disattivi · ultimo controllo { $date } · in attesa di una connessione non a consumo
-    [waiting-for-signed-installer] aggiornamenti automatici: disattivi · ultimo controllo { $date } · in attesa della prossima versione
-    [busy] aggiornamenti automatici: disattivi · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
-    [not-eligible] aggiornamenti automatici: disattivi · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
-   *[failed] aggiornamenti automatici: disattivi · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
-}
-
-journal.cli.sol.update.automatic.status.on.result = { $result ->
-    [up-to-date] aggiornamenti automatici: attivi · aggiornato
-    [installed] aggiornamenti automatici: attivi · installata una nuova versione
-    [off] aggiornamenti automatici: attivi · gli aggiornamenti automatici sono disattivi
-    [paused] aggiornamenti automatici: attivi · fermati dopo due tentativi che non hanno funzionato
-    [held] aggiornamenti automatici: attivi · gli aggiornamenti sono trattenuti
-    [hold-unknown] aggiornamenti automatici: attivi · il blocco dell'aggiornamento non si può leggere
-    [offline] aggiornamenti automatici: attivi · non è stato possibile connettersi al servizio di aggiornamento
-    [metered] aggiornamenti automatici: attivi · in attesa di una connessione non a consumo
-    [waiting-for-signed-installer] aggiornamenti automatici: attivi · in attesa della prossima versione
-    [busy] aggiornamenti automatici: attivi · un altro aggiornamento era in esecuzione
-    [not-eligible] aggiornamenti automatici: attivi · questa installazione non può aggiornarsi da sola
-   *[failed] aggiornamenti automatici: attivi · l'aggiornamento non ha funzionato ({ $code })
-}
-
-journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
-    [up-to-date] aggiornamenti automatici: attivi · ultimo controllo { $date } · aggiornato
-    [installed] aggiornamenti automatici: attivi · ultimo controllo { $date } · installata una nuova versione
-    [off] aggiornamenti automatici: attivi · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
-    [paused] aggiornamenti automatici: attivi · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
-    [held] aggiornamenti automatici: attivi · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
-    [hold-unknown] aggiornamenti automatici: attivi · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
-    [offline] aggiornamenti automatici: attivi · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
-    [metered] aggiornamenti automatici: attivi · ultimo controllo { $date } · in attesa di una connessione non a consumo
-    [waiting-for-signed-installer] aggiornamenti automatici: attivi · ultimo controllo { $date } · in attesa della prossima versione
-    [busy] aggiornamenti automatici: attivi · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
-    [not-eligible] aggiornamenti automatici: attivi · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
-   *[failed] aggiornamenti automatici: attivi · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
-}
-
-journal.cli.sol.update.automatic.status.paused.result = { $result ->
-    [up-to-date] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · aggiornato
-    [installed] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · installata una nuova versione
-    [off] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · gli aggiornamenti automatici sono disattivi
-    [paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · fermati dopo due tentativi che non hanno funzionato
-    [held] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · gli aggiornamenti sono trattenuti
-    [hold-unknown] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · il blocco dell'aggiornamento non si può leggere
-    [offline] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · non è stato possibile connettersi al servizio di aggiornamento
-    [metered] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · in attesa di una connessione non a consumo
-    [waiting-for-signed-installer] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · in attesa della prossima versione
-    [busy] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · un altro aggiornamento era in esecuzione
-    [not-eligible] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · questa installazione non può aggiornarsi da sola
-   *[failed] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · l'aggiornamento non ha funzionato ({ $code })
-}
-
-journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
-    [up-to-date] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · aggiornato
-    [installed] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · installata una nuova versione
-    [off] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
-    [paused] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
-    [held] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
-    [hold-unknown] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
-    [offline] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
-    [metered] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · in attesa di una connessione non a consumo
-    [waiting-for-signed-installer] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · in attesa della prossima versione
-    [busy] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
-    [not-eligible] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
-   *[failed] aggiornamenti automatici: fermati dopo due tentativi che non hanno funzionato · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
-}
-
-journal.cli.sol.update.automatic.status.unasked.result = { $result ->
-    [up-to-date] aggiornamenti automatici: non attivati · aggiornato
-    [installed] aggiornamenti automatici: non attivati · installata una nuova versione
-    [off] aggiornamenti automatici: non attivati · gli aggiornamenti automatici sono disattivi
-    [paused] aggiornamenti automatici: non attivati · fermati dopo due tentativi che non hanno funzionato
-    [held] aggiornamenti automatici: non attivati · gli aggiornamenti sono trattenuti
-    [hold-unknown] aggiornamenti automatici: non attivati · il blocco dell'aggiornamento non si può leggere
-    [offline] aggiornamenti automatici: non attivati · non è stato possibile connettersi al servizio di aggiornamento
-    [metered] aggiornamenti automatici: non attivati · in attesa di una connessione non a consumo
-    [waiting-for-signed-installer] aggiornamenti automatici: non attivati · in attesa della prossima versione
-    [busy] aggiornamenti automatici: non attivati · un altro aggiornamento era in esecuzione
-    [not-eligible] aggiornamenti automatici: non attivati · questa installazione non può aggiornarsi da sola
-   *[failed] aggiornamenti automatici: non attivati · l'aggiornamento non ha funzionato ({ $code })
-}
-
-journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
-    [up-to-date] aggiornamenti automatici: non attivati · ultimo controllo { $date } · aggiornato
-    [installed] aggiornamenti automatici: non attivati · ultimo controllo { $date } · installata una nuova versione
-    [off] aggiornamenti automatici: non attivati · ultimo controllo { $date } · gli aggiornamenti automatici sono disattivi
-    [paused] aggiornamenti automatici: non attivati · ultimo controllo { $date } · fermati dopo due tentativi che non hanno funzionato
-    [held] aggiornamenti automatici: non attivati · ultimo controllo { $date } · gli aggiornamenti sono trattenuti
-    [hold-unknown] aggiornamenti automatici: non attivati · ultimo controllo { $date } · il blocco dell'aggiornamento non si può leggere
-    [offline] aggiornamenti automatici: non attivati · ultimo controllo { $date } · non è stato possibile connettersi al servizio di aggiornamento
-    [metered] aggiornamenti automatici: non attivati · ultimo controllo { $date } · in attesa di una connessione non a consumo
-    [waiting-for-signed-installer] aggiornamenti automatici: non attivati · ultimo controllo { $date } · in attesa della prossima versione
-    [busy] aggiornamenti automatici: non attivati · ultimo controllo { $date } · un altro aggiornamento era in esecuzione
-    [not-eligible] aggiornamenti automatici: non attivati · ultimo controllo { $date } · questa installazione non può aggiornarsi da sola
-   *[failed] aggiornamenti automatici: non attivati · ultimo controllo { $date } · l'aggiornamento non ha funzionato ({ $code })
-}
-
-journal.cli.sol.update.catalogue.download = non è stato possibile scaricare il catalogo delle versioni.
-
-journal.cli.sol.update.catalogue.key = la chiave della versione in questa build non è leggibile.
-
-journal.cli.sol.update.catalogue.lane = canale di versione sconosciuto: { $lane }
-
-journal.cli.sol.update.catalogue.latest = l'indicatore dell'ultima versione ha un formato non valido.
-
-journal.cli.sol.update.catalogue.pin = il catalogo delle versioni nomina una chiave della versione diversa.
-
-journal.cli.sol.update.catalogue.release = il catalogo delle versioni non corrisponde alla versione richiesta.
-
-journal.cli.sol.update.catalogue.schema.bad.catalogue.revision = il catalogo delle versioni non è valido: revisione del catalogo errata.
-
-journal.cli.sol.update.catalogue.schema.bad.desktop.version = il catalogo delle versioni non è valido: versione desktop errata.
-
-journal.cli.sol.update.catalogue.schema.bad.installer = il catalogo delle versioni non è valido: programma di installazione errato.
-
-journal.cli.sol.update.catalogue.schema.bad.version = il catalogo delle versioni non è valido: versione errata.
-
-journal.cli.sol.update.catalogue.schema.installer.in.an.unsupported.schema = il catalogo delle versioni non è valido: programma di installazione in uno schema non supportato.
-
-journal.cli.sol.update.catalogue.schema.key.id = il catalogo delle versioni non è valido: id della chiave.
-
-journal.cli.sol.update.catalogue.schema.no.journal.version = il catalogo delle versioni non è valido: nessuna versione del diario.
-
-journal.cli.sol.update.catalogue.schema.no.version = il catalogo delle versioni non è valido: nessuna versione.
-
-journal.cli.sol.update.catalogue.schema.not.json = il catalogo delle versioni non è valido: non è json.
-
-journal.cli.sol.update.catalogue.schema.unsupported.protocol = il catalogo delle versioni non è valido: protocollo non supportato.
-
-journal.cli.sol.update.catalogue.schema.unsupported.schema = il catalogo delle versioni non è valido: schema non supportato.
-
-journal.cli.sol.update.catalogue.signature = il catalogo delle versioni non ha superato il controllo della firma.
-
-journal.cli.sol.update.catalogue.version = la versione della piattaforma richiesta non è valida.
-
-journal.cli.sol.update.receipt.claimed.twice = componente { $component } rivendicato sia dalla ricevuta tree sia dalla ricevuta package
-
-journal.cli.sol.update.receipt.duplicate.roles = i componenti journal e cli sono entrambi registrati
-
-journal.cli.sol.update.receipt.incomplete = la ricevuta di installazione è incompleta o non supportata. usa il programma di installazione originale per recuperarla.
-
-journal.cli.sol.update.receipt.key.duplicate = chiave duplicata { $key }
-
-journal.cli.sol.update.receipt.key.outside = chiave fuori dalla sezione
-
-journal.cli.sol.update.receipt.line.invalid = riga malformata: { $line }
-
-journal.cli.sol.update.receipt.line.pair = non è key=value
-
-journal.cli.sol.update.receipt.native.file = il file nativo { $receipt_file } non è un file regolare
-
-journal.cli.sol.update.receipt.native.malformed = formato non valido per il file nativo { $receipt_file }: { $detail }
-
-journal.cli.sol.update.receipt.native.route = il campo route della ricevuta nativa deve valere tree
-
-journal.cli.sol.update.receipt.native.schema = il campo { $schema_field } della ricevuta nativa deve valere 1
-
-journal.cli.sol.update.receipt.native.version = la versione installata non corrisponde al valore di { $journal_field } nella ricevuta
-
-journal.cli.sol.update.receipt.package.file = il file { $config_file } del pacchetto non è un file regolare
-
-journal.cli.sol.update.receipt.package.malformed = formato non valido per { $config_file } del pacchetto: { $detail }
-
-journal.cli.sol.update.receipt.section.duplicate = sezione duplicata [{ $section }]
-
-journal.cli.sol.update.receipt.section.key.duplicate = chiave duplicata { $key } nella sezione [{ $section }]
-
-journal.cli.sol.update.receipt.section.unclosed = intestazione di sezione non chiusa
-
-journal.cli.sol.update.receipt.section.unknown = sezione non riconosciuta in { $config_file }: { $section }
-
-journal.cli.sol.update.receipt.unrecorded = diario da pacchetto, senza il programma di installazione { $brand }. { $update_command } non può ancora aggiornarlo. esegui { $install_command } una volta per verificare i file installati con la versione firmata. poi { $update_command } lo aggiorna.
-
-journal.cli.sol.update.receipt.user.file = il file { $config_file } dell'utente non è un file regolare
-
-journal.cli.sol.update.receipt.user.malformed = formato non valido per { $config_file } dell'utente: { $detail }
-
-journal.cli.sol.update.report.available = è disponibile un aggiornamento.
-
-journal.cli.sol.update.report.available.package.add = è disponibile un aggiornamento. installato da un pacchetto. per aggiornare tramite il tuo sistema, aggiungi il repository { $brand }: { $package_url }
-
-journal.cli.sol.update.report.available.package.configured = è disponibile un aggiornamento. installato da un pacchetto. gli aggiornamenti arrivano tramite il tuo sistema.
-
-journal.cli.sol.update.report.catalogue.invalid = i metadati della versione selezionata non sono validi.
-
-journal.cli.sol.update.report.checkout = questa è una copia di lavoro del codice sorgente. installa il diario pubblicato per aggiornarlo.
-
-journal.cli.sol.update.report.current = il tuo diario è aggiornato.
-
-journal.cli.sol.update.report.current.package.add = il tuo diario è aggiornato. installato da un pacchetto. per aggiornare tramite il tuo sistema, aggiungi il repository { $brand }: { $package_url }
-
-journal.cli.sol.update.report.current.package.configured = il tuo diario è aggiornato. installato da un pacchetto. gli aggiornamenti arrivano tramite il tuo sistema.
-
-journal.cli.sol.update.report.held = gli aggiornamenti sono trattenuti. esegui { $unhold_command } per togliere il blocco.
-
-journal.cli.sol.update.report.hold.changed = il blocco dell'aggiornamento non si può leggere. non è stato cambiato niente.
-
-journal.cli.sol.update.report.hold.off = gli aggiornamenti non sono più trattenuti.
-
-journal.cli.sol.update.report.hold.on = gli aggiornamenti sono trattenuti.
-
-journal.cli.sol.update.report.hold.save = impossibile salvare il blocco dell'aggiornamento. controlla i permessi della tua directory dei dati.
-
-journal.cli.sol.update.report.hold.unreadable = il blocco dell'aggiornamento non si può leggere.
-
-journal.cli.sol.update.report.install.directory = non è stato possibile identificare la directory di installazione.
-
-journal.cli.sol.update.report.installer.arguments = argomenti del programma di installazione non validi.
-
-journal.cli.sol.update.report.installer.failed = l'installazione non è riuscita. usa il programma di installazione originale per il ripristino.
-
-journal.cli.sol.update.report.installer.fetch = non è stato possibile scaricare il programma di installazione.
-
-journal.cli.sol.update.report.installer.run = impossibile eseguire il programma di installazione.
-
-journal.cli.sol.update.report.installer.tookover = aggiornato il tuo diario. ora si aggiorna nella stessa posizione con il programma di installazione { $brand }.
-
-journal.cli.sol.update.report.installer.updated = aggiornato il tuo diario.
-
-journal.cli.sol.update.report.linux = { $update_command } è disponibile su linux.
-
-journal.cli.sol.update.report.mode = questa modalità non è un aggiornamento.
-
-journal.cli.sol.update.report.owner.unknown = metodo di installazione di { $brand } sconosciuto. per aggiornare questa copia usa il programma di installazione originale.
-
-journal.cli.sol.update.report.platform.older = questa build meno recente non corrisponde a una versione della piattaforma. scegli una versione della piattaforma con { $version_flag }.
-
-journal.cli.sol.update.report.rollback.package = questo pacchetto non può installare un diario di versione precedente. nessuna modifica.
-
-journal.cli.sol.update.report.unknown = lo stato dell'aggiornamento è sconosciuto.
-
-journal.cli.sol.update.rollback.epoch = installa la versione attuale o un'altra versione della stessa generazione di aggiornamenti
-
-journal.cli.sol.update.rollback.link = il link della versione attuale è assente o non è leggibile
-
-journal.cli.sol.update.rollback.metadata = i metadati della versione installata non sono leggibili
-
-journal.cli.sol.update.rollback.no.older = nessuna build più vecchia idonea è conservata. scegli una versione della piattaforma con { $version_flag }, o reinstalla la versione attuale.
-
-journal.cli.sol.update.rollback.policy = la versione attuale non ha un criterio di conservazione supportato
-
-journal.cli.sol.update.rollback.range.absent = la versione installata non dichiara quali versioni possono leggere il diario. nessuna modifica.
-
-journal.cli.sol.update.rollback.range.outside = versione scelta fuori dall'intervallo dichiarato per leggere il diario. nessuna modifica.
-
-journal.cli.sol.update.rollback.retained = quella build non è conservata; reinstalla la versione attuale
-
-journal.cli.sol.update.rollback.state = il programma di installazione non può stabilire lo stato del tuo diario. non è stato cambiato niente.
-
-journal.cli.sol.update.rollback.version = la versione di destinazione { $target_version } non è più vecchia di { $installed_version }
-
-journal.cli.sol.update.summary.failure = { $code }: { $message }
-
-journal.cli.sol.update.summary.hold.held = blocco: trattenuto
-
-journal.cli.sol.update.summary.hold.unheld = blocco: non trattenuto
-
-journal.cli.sol.update.summary.hold.unknown = blocco: sconosciuto
-
-journal.cli.sol.update.summary.journal = diario: { $value }
-
-journal.cli.sol.update.summary.lane = canale: { $value }
-
-journal.cli.sol.update.summary.platform = piattaforma: { $value }
-
-journal.cli.sol.update.summary.route = metodo di installazione: { $value }
-
-journal.cli.sol.update.summary.target = disponibile: { $available } (diario { $journal })
-
-journal.cli.sol.usage = Uso: { $syntax }
+journal.cli.journal.archive.export.help.v2 = Uso: { $syntax }{ $line_break }{ $line_break }crea un archivio { $token_zip } portatile del tuo diario, con le impostazioni e le credenziali.{ $line_break }esclude i registri di elaborazione, gli indici di ricerca ricostruibili, le cache, i file di blocco e quelli temporanei.{ $line_break }con { $flag_without_processed_media } esclude audio e video elaborati (compreso l'audio importato). Include trascrizioni, riepiloghi, foto, importazioni di altri tipi di file, originali importati conservati e file multimediali non elaborati o con errori di elaborazione.{ $line_break }con un filtro per data include solo i giorni selezionati, senza impostazioni, credenziali, entità, faccette o importazioni.
+
+journal.cli.journal.archive.offload.note = { $days ->
+    [one] nota: { $days } giorno ({ $size }) di registrazioni meno recenti si trova solo nel tuo backup ed è assente da questo { $token_zip }.
+    [many] nota: { $days } di giorni ({ $size }) di registrazioni meno recenti si trovano solo nel tuo backup e sono assenti da questo { $token_zip }.
+   *[other] nota: { $days } giorni ({ $size }) di registrazioni meno recenti si trovano solo nel tuo backup e sono assenti da questo { $token_zip }.
+    }
+
+journal.cli.journal.archive.offload.degraded = avviso: impossibile leggere tutto il registro dell'trasferimento. Alcune registrazioni meno recenti potrebbero trovarsi solo nel tuo backup ed essere assenti da questo { $token_zip }.
+
+journal.cli.journal.archive.omitted.media = { $files ->
+    [one] esclusi { $size } di audio e video elaborati ({ $files } file)
+    [many] esclusi { $size } di audio e video elaborati ({ $files } di file)
+   *[other] esclusi { $size } di audio e video elaborati ({ $files } file)
+    }
+
+journal.cli.journal.archive.skipped.symlinks = { $count ->
+    [one] nota: omesso { $count } link simbolico ({ $paths }). Le esportazioni non seguono i link simbolici.
+    [many] nota: omessi { $count } di link simbolici ({ $paths }). Le esportazioni non seguono i link simbolici.
+   *[other] nota: omessi { $count } link simbolici ({ $paths }). Le esportazioni non seguono i link simbolici.
+    }
+
+journal.cli.journal.archive.skipped.symlinks.more = { $more ->
+    [one] nota: omessi { $count } link simbolici ({ $paths } e altri { $more }). Le esportazioni non seguono i link simbolici.
+    [many] nota: omessi { $count } link simbolici ({ $paths } e altri { $more }). Le esportazioni non seguono i link simbolici.
+   *[other] nota: omessi { $count } link simbolici ({ $paths } e altri { $more }). Le esportazioni non seguono i link simbolici.
+    }
