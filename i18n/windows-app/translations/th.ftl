@@ -82,7 +82,7 @@ journal.windows.error.cli.run = เรียกใช้ { $command } ไม่�
 
 journal.windows.error.download.changed = รายการดาวน์โหลดนั้นไม่ตรงกับที่แสดงอยู่
 
-journal.windows.error.flow.intent = ไม่รู้จักเจตนาของโฟลว์ { $intent }
+journal.windows.error.flow.intent = ไม่รู้จักจุดประสงค์ของลำดับขั้นตอน { $intent }
 
 journal.windows.error.folder.missing = ไม่พบโฟลเดอร์นั้น
 

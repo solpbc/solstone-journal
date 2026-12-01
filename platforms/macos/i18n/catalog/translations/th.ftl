@@ -1,6 +1,6 @@
-journal.mac.admin.terminal.failure.title = เปิดเทอร์มินัลผู้ดูแลระบบไม่ได้
+journal.mac.admin.terminal.failure.title = เปิดเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบไม่ได้
 
-journal.mac.admin.terminal.menu.item.title = เปิดเทอร์มินัลผู้ดูแลระบบ
+journal.mac.admin.terminal.menu.item.title = เปิดเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบ
 
 journal.mac.app.journal = journal
 
@@ -118,12 +118,12 @@ journal.mac.events.completed.duration = ตั้งค่าสำเร็จ 
 
 journal.mac.events.doctor.check = { $space0 }[{ $label }] { $name } - { $detail }
 
-journal.mac.events.doctor.started = เริ่มตรวจวินิจฉัยแล้ว
+journal.mac.events.doctor.started = เริ่มตรวจระบบแล้ว
 
-journal.mac.events.doctor.status = การตรวจวินิจฉัย: { $status }
+journal.mac.events.doctor.status = การตรวจระบบ: { $status }
 
 journal.mac.events.doctor.summary = { $total ->
-   *[other] ตรวจวินิจฉัย { $total } รายการ (ไม่ผ่าน { $failed } รายการ, มีคำเตือน { $warnings } รายการ, ข้าม { $skipped } รายการ)
+   *[other] ตรวจระบบ { $total } รายการ (ไม่ผ่าน { $failed } รายการ, มีคำเตือน { $warnings } รายการ, ข้าม { $skipped } รายการ)
 }
 
 journal.mac.events.done = ขั้นตอน { $step } เสร็จแล้ว ({ $outcome })
@@ -236,11 +236,11 @@ journal.mac.restart.restart.failed.journal.did.not.restart = เริ่มใ�
 
 journal.mac.runtime.bundle.missing = ไม่พบรันไทม์แบบเนทีฟของ journal ที่มาพร้อมแอปใน { $path }
 
-journal.mac.runtime.child.admission.failed = ยืนยันสิทธิ์เริ่มโพรเซสลูกของ journal ไม่ได้
+journal.mac.runtime.child.admission.failed = ยืนยันการตรวจรับโปรเซสลูกของ journal ไม่ได้
 
-journal.mac.runtime.child.containment.pending = กำลังจำกัดขอบเขตโพรเซสลูกของ journal
+journal.mac.runtime.child.containment.pending = กำลังจำกัดขอบเขตโปรเซสลูกของ journal
 
-journal.mac.runtime.child.unconfigured = ยังไม่ได้ตั้งค่าโพรเซสลูกของ journal
+journal.mac.runtime.child.unconfigured = ยังไม่ได้ตั้งค่าโปรเซสลูกของ journal
 
 journal.mac.runtime.couldn.t.get.ready.continuing = เตรียม { $library } ไม่สำเร็จ กำลังดำเนินการต่อ
 
@@ -250,7 +250,7 @@ journal.mac.runtime.installer.readiness.gate.failed = เตรียม journal
 
 journal.mac.runtime.journal.child.breaker.tripped = journal ของคุณหยุดทำงานโดยไม่คาดคิดหลายครั้งภายในหนึ่งนาที
 
-journal.mac.runtime.journal.child.containment.unresolved = journal ของคุณหยุดแล้ว แต่ยืนยันไม่ได้ว่าโพรเซสทั้งหมดปิดแล้ว
+journal.mac.runtime.journal.child.containment.unresolved = journal ของคุณหยุดแล้ว แต่ยืนยันไม่ได้ว่าโปรเซสทั้งหมดปิดแล้ว
 
 journal.mac.runtime.journal.drive.cannot.run = journal ของคุณทำงานบนไดรฟ์นี้ไม่ได้ เพราะไดรฟ์บันทึกไฟล์ในรูปแบบที่ journal ต้องใช้ไม่ได้ ให้ใช้ไดรฟ์ที่ฟอร์แมตสำหรับ mac
 
