@@ -242,7 +242,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::GetEntity,
         wire_name: "get_entity",
         title: "read about a person or project",
-        description: "read what the journal has noted about entities returned by list_entities or get_week: each entity's type and, in that facet, its description, the last day it came up, up to 50 notes per page with notes_total, and its profile pic when allowed and available. pass either reference for one entity or references for up to 12. pass include_photo: false on single or batched calls to omit image bytes while keeping photo.state and photo.resource_uri when allowed and available. pass all_facets: true on single or batched calls to merge deduplicated notes and facet-owned descriptions across every allowed facet that holds the entity (adding facets and facet_descriptions without reading ungranted facets). pass notes_order (\"oldest\", default, or \"newest\") to control note ordering before the 50-note page limit, and pass next_cursor as cursor with a single reference and the same arguments to read later note pages. pass optional day_to (YYYYMMDD or YYYY-MM-DD, inclusive, clamped to today) on either single or batched calls to omit notes dated after day_to before ordering and pagination and keep last_seen on or before day_to (omitting last_seen if nothing dated qualifies); undated notes and undated description fields are returned unchanged, and an allowed entity with no remaining notes still returns with notes: []. each batch item carries its own result or error in input order. if an item reaches the batch size limit, read it separately or in a smaller batch. in a batch, image_content_index identifies each profile pic in content.",
+        description: "read what the journal has noted about entities returned by list_entities or get_week: each entity's type and, in that facet, its description, the last day it came up, up to 100 notes per page (newest first by default) with notes_total, and its profile pic when allowed and available. pass either reference for one entity or references for up to 12. pass include_photo: false on single or batched calls to omit image bytes while keeping photo.state and photo.resource_uri when allowed and available. pass all_facets: true on single or batched calls to merge deduplicated notes and facet-owned descriptions across every allowed facet that holds the entity (adding facets and facet_descriptions without reading ungranted facets). pass notes_order (\"newest\", default, or \"oldest\") to control note ordering before the 100-note page limit, and pass next_cursor as cursor with a single reference and the same arguments to read later note pages. pass optional day_to (YYYYMMDD or YYYY-MM-DD, inclusive, clamped to today) on either single or batched calls to omit notes dated after day_to before ordering and pagination and keep last_seen on or before day_to (omitting last_seen if nothing dated qualifies); undated notes and undated description fields are returned unchanged, and an allowed entity with no remaining notes still returns with notes: []. each batch item carries its own result or error in input order. if an item reaches the batch size limit, read it separately or in a smaller batch. in a batch, image_content_index identifies each profile pic in content.",
         input_schema: entity_input_schema,
         requires: ENTITIES,
         audit_name: solstone_core_mcp_audit::ToolName::GetEntity,
@@ -1132,15 +1132,15 @@ fn entity_input_schema(_context: &SchemaContext<'_>) -> Value {
             },
             "notes_order": {
                 "type": "string",
-                "enum": ["oldest", "newest"],
-                "default": "oldest",
-                "description": "order for returned notes: oldest (default) or newest (most recent dated notes first, undated notes last). works for both reference and references.",
+                "enum": ["newest", "oldest"],
+                "default": "newest",
+                "description": "order for returned notes: newest (default; most recent dated notes first, undated notes last) or oldest. works for both reference and references.",
             },
             "cursor": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": MAX_OPAQUE_REFERENCE_BYTES,
-                "description": "opaque cursor from next_cursor in a previous get_entity call to read the next page of up to 50 notes. pass with the same single reference, day_to, all_facets and notes_order (not with references).",
+                "description": "opaque cursor from next_cursor in a previous get_entity call to read the next page of up to 100 notes. pass with the same single reference, day_to, all_facets and notes_order (not with references).",
             },
         }
     })

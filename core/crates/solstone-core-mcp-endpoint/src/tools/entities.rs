@@ -11,8 +11,8 @@ use super::{
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub(crate) enum EntityNotesOrder {
-    #[default]
     Oldest,
+    #[default]
     Newest,
 }
 
@@ -45,7 +45,7 @@ impl Default for EntityBatchOptions {
         Self {
             include_photo: true,
             all_facets: false,
-            notes_order: EntityNotesOrder::Oldest,
+            notes_order: EntityNotesOrder::default(),
         }
     }
 }
@@ -131,10 +131,10 @@ pub(crate) fn parse_optional_notes_order(
     value: Option<&Value>,
 ) -> Result<EntityNotesOrder, ToolError> {
     let Some(value) = value else {
-        return Ok(EntityNotesOrder::Oldest);
+        return Ok(EntityNotesOrder::default());
     };
     if value.is_null() {
-        return Ok(EntityNotesOrder::Oldest);
+        return Ok(EntityNotesOrder::default());
     }
     let raw = value.as_str().ok_or(ToolError::InvalidInput)?;
     EntityNotesOrder::parse(raw)
@@ -177,7 +177,7 @@ pub(crate) fn validate_get(params: Option<&Value>) -> Result<ValidatedGetEntity,
     let day_to = normalize_day(params.day_to)?;
     let notes_order = match params.notes_order.as_deref() {
         Some(raw) => EntityNotesOrder::parse(raw)?,
-        None => EntityNotesOrder::Oldest,
+        None => EntityNotesOrder::default(),
     };
     if params
         .cursor
@@ -277,27 +277,27 @@ mod tests {
         let default_get = validate_get(Some(&json!({"reference": "ref-1"}))).unwrap();
         assert!(default_get.include_photo);
         assert!(!default_get.all_facets);
-        assert_eq!(default_get.notes_order, EntityNotesOrder::Oldest);
+        assert_eq!(default_get.notes_order, EntityNotesOrder::Newest);
         assert_eq!(default_get.cursor, None);
 
         let custom_get = validate_get(Some(&json!({
             "reference": "ref-1",
             "include_photo": false,
             "all_facets": true,
-            "notes_order": "newest",
+            "notes_order": "oldest",
             "cursor": "cur-1",
         })))
         .unwrap();
         assert!(!custom_get.include_photo);
         assert!(custom_get.all_facets);
-        assert_eq!(custom_get.notes_order, EntityNotesOrder::Newest);
+        assert_eq!(custom_get.notes_order, EntityNotesOrder::Oldest);
         assert_eq!(custom_get.cursor.as_deref(), Some("cur-1"));
 
         assert_eq!(
             validate_get(Some(&json!({"reference": "ref-1", "notes_order": null})))
                 .unwrap()
                 .notes_order,
-            EntityNotesOrder::Oldest
+            EntityNotesOrder::Newest
         );
         for bad in [
             json!({"reference": "ref-1", "include_photo": "false"}),
@@ -316,10 +316,14 @@ mod tests {
 
         assert_eq!(
             parse_optional_notes_order(None),
-            Ok(EntityNotesOrder::Oldest)
+            Ok(EntityNotesOrder::Newest)
         );
         assert_eq!(
             parse_optional_notes_order(Some(&Value::Null)),
+            Ok(EntityNotesOrder::Newest)
+        );
+        assert_eq!(
+            parse_optional_notes_order(Some(&json!("oldest"))),
             Ok(EntityNotesOrder::Oldest)
         );
         assert_eq!(
