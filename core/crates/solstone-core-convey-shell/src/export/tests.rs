@@ -30,7 +30,9 @@ use tower::ServiceExt;
 use zip::ZipArchive;
 
 use super::staging::{ChangeFingerprint, ReadyRecord, RequesterScope, StagingArea};
-use super::{DiskSpaceProbe, ExportClock, ExportService, ROLLING_INACTIVITY_SECS, router};
+use super::{
+    DiskSpaceProbe, ExportClock, ExportService, ROLLING_INACTIVITY_SECS, SystemExportClock, router,
+};
 
 struct MockClock(AtomicI64);
 
@@ -75,6 +77,32 @@ impl DiskSpaceProbe for MockDiskSpace {
             total_bytes: self.total,
         })
     }
+}
+
+/// Measures the staging volume as production does, then reports it empty, so
+/// the tests that drive the production staging path still run the real
+/// measurement but do not fail on how full the host's disk happens to be.
+struct RoomyDiskSpace;
+
+impl DiskSpaceProbe for RoomyDiskSpace {
+    fn read(&self, staging: &StagingArea) -> std::io::Result<JournalDiskSpace> {
+        let measured = staging.disk_space()?;
+        Ok(JournalDiskSpace {
+            free_bytes: measured.free_bytes.max(measured.total_bytes),
+            total_bytes: measured.total_bytes,
+        })
+    }
+}
+
+/// `ExportService::new` with its staging resolved the same way, lazily from
+/// the journal, but with `RoomyDiskSpace` as its disk probe.
+fn production_staging_service(journal_root: &Path) -> ExportService {
+    ExportService::with_fixed_staging(
+        journal_root.to_path_buf(),
+        None,
+        Arc::new(SystemExportClock),
+        Arc::new(RoomyDiskSpace),
+    )
 }
 
 struct NoopHold;
@@ -779,7 +807,7 @@ async fn staging_failure_fails_closed_without_shared_fallback_or_touching_other_
     seed_journal(&journal_b);
 
     // Journal A prepares a real ready export in its own isolated staging directory.
-    let service_a = ExportService::new(journal_a.clone());
+    let service_a = production_staging_service(&journal_a);
     service_a
         .start_job(RequesterScope::Local, ExportMode::Full, false)
         .unwrap();
@@ -1729,7 +1757,7 @@ async fn production_export_discard_export_and_restart_recovery_lifecycle() {
         .join(".journal.export-staging");
 
     // 1. Boot does not create staging dir.
-    let service1 = ExportService::new(journal.clone());
+    let service1 = production_staging_service(&journal);
     assert!(!sibling.exists());
 
     // 2. First export creates private sibling staging dir and prepares a valid ZIP.
@@ -1755,7 +1783,7 @@ async fn production_export_discard_export_and_restart_recovery_lifecycle() {
     // 3. Restart recovery preserves the valid prepared copy and sweeps orphan `.part` files.
     fs::write(sibling.join("interrupted.zip.part"), b"partial").unwrap();
     drop(service1);
-    let recovered = ExportService::new(journal.clone());
+    let recovered = production_staging_service(&journal);
     assert!(!sibling.join("interrupted.zip.part").exists());
     let recovered_state = recovered.state_payload(&RequesterScope::Local);
     assert_eq!(recovered_state["status"], "ready");
@@ -1896,7 +1924,7 @@ async fn probe_measures_volume_without_creating_and_fallback_recovers_and_cleans
         "probing fallback path must not create the fallback directory"
     );
 
-    let service1 = ExportService::new(journal.clone());
+    let service1 = production_staging_service(&journal);
     assert!(!fallback.exists());
     service1
         .start_job(RequesterScope::Local, ExportMode::Full, false)
@@ -1909,7 +1937,7 @@ async fn probe_measures_volume_without_creating_and_fallback_recovers_and_cleans
 
     // Restart recovers prepared copy from temp fallback without unblocking sibling.
     drop(service1);
-    let service2 = ExportService::new(journal.clone());
+    let service2 = production_staging_service(&journal);
     let state2 = service2.state_payload(&RequesterScope::Local);
     assert_eq!(state2["status"], "ready");
     assert_eq!(state2["ready"]["export_id"], id1);

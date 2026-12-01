@@ -270,6 +270,18 @@ mod tests {
     use solstone_core_convey_http::identity::AccessBasis;
     use tower::ServiceExt;
 
+    /// Home issues the journal's own volume adds on this host. The badge route
+    /// reads the real volume through the integrity receipt, and a volume under
+    /// the low-disk floor (`min(20 GB, total / 4)`) adds one amber low-disk
+    /// issue. That is right for an owner, but a CI host with a small temp disk
+    /// would fail these tests on its free space rather than on the badges.
+    fn live_low_disk_issues(journal: &std::path::Path) -> usize {
+        usize::from(
+            solstone_core_system_health::read_journal_disk_status(journal)
+                .is_some_and(|disk| disk.low),
+        )
+    }
+
     #[cfg(feature = "full-tests")]
     #[tokio::test]
     async fn search_badge_keeps_the_last_completed_verdict_until_one_refresh_finishes() {
@@ -368,8 +380,13 @@ mod tests {
                 .expect("body bytes"),
         )
         .expect("json");
-        assert_eq!(body["home"]["issues"], 0);
-        assert!(body["home"]["severity"].is_null());
+        let low_disk = live_low_disk_issues(dir.path());
+        assert_eq!(body["home"]["issues"], low_disk);
+        if low_disk == 0 {
+            assert!(body["home"]["severity"].is_null());
+        } else {
+            assert_eq!(body["home"]["severity"], "amber");
+        }
         assert_eq!(body["curation"], 0);
         assert_eq!(body["import"], 0);
 
@@ -511,7 +528,8 @@ mod tests {
         let resp = app.clone().oneshot(req).await.unwrap();
         let body: Value =
             serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
-        assert_eq!(body["home"]["issues"], 0);
+        let low_disk = live_low_disk_issues(dir.path());
+        assert_eq!(body["home"]["issues"], low_disk);
         assert_eq!(body["home"]["severity"], "amber");
 
         // Urgent integrity finding -> red issue count on home badge.
@@ -549,7 +567,7 @@ mod tests {
         let resp = app.oneshot(req).await.unwrap();
         let body: Value =
             serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
-        assert_eq!(body["home"]["issues"], 1);
+        assert_eq!(body["home"]["issues"], 1 + low_disk);
         assert_eq!(body["home"]["severity"], "red");
     }
 
@@ -592,8 +610,9 @@ mod tests {
         let resp = app.oneshot(req).await.unwrap();
         let body: Value =
             serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
+        let low_disk = live_low_disk_issues(dir.path());
         assert_eq!(body["sources"], 1);
-        assert_eq!(body["home"]["issues"], 1);
+        assert_eq!(body["home"]["issues"], 1 + low_disk);
         assert_eq!(body["home"]["severity"], "amber");
     }
 
@@ -634,8 +653,9 @@ mod tests {
         let body_off: Value =
             serde_json::from_slice(&to_bytes(resp_off.into_body(), usize::MAX).await.unwrap())
                 .unwrap();
+        let low_disk = live_low_disk_issues(dir.path());
         assert_eq!(body_off["sources"], 0);
-        assert_eq!(body_off["home"]["issues"], 0);
+        assert_eq!(body_off["home"]["issues"], low_disk);
 
         fs::write(
             dir.path().join("config/journal.json"),
@@ -655,7 +675,7 @@ mod tests {
             serde_json::from_slice(&to_bytes(resp_on.into_body(), usize::MAX).await.unwrap())
                 .unwrap();
         assert_eq!(body_on["sources"], 1);
-        assert_eq!(body_on["home"]["issues"], 1);
+        assert_eq!(body_on["home"]["issues"], 1 + low_disk);
         assert_eq!(body_on["home"]["severity"], "amber");
 
         // Badge polling must read only `state.json`, never parsing `selection/decisions.json`.
