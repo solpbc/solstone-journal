@@ -1130,7 +1130,7 @@ journal.cli.maintenance.description.health.mark.raw = ဖယ်ရှားန�
 
 journal.cli.maintenance.description.health.prune.logs = လုပ်ဆောင်မှု မှတ်တမ်းအဟောင်းများ ရှင်းပါ။
 
-journal.cli.maintenance.description.retention.owner.voice.originals = "အခြားအသံများ ချန်ထား" ဖွင့်ထားစဉ် စီမံခဲ့သည့် မကြာသေးခင် အသံဖိုင်များ၏ မူရင်းအသံကို အပြီးဖျက်ပါ။
+journal.cli.maintenance.description.retention.owner.voice.originals = "အခြားသူများ၏ အသံများကို ချန်ထား" ဖွင့်ထားစဉ် စီမံခဲ့သည့် မကြာသေးခင် အသံဖိုင်များ၏ မူရင်းအသံကို အပြီးဖျက်ပါ။
 
 journal.cli.maintenance.description.speakers.backfill.labels = ပြောသူ အညွှန်းမပါသေးသော အသံတွင် မော်ဒယ်မသုံးဘဲ ပြောသူအမည် သတ်မှတ်ပါ။
 
