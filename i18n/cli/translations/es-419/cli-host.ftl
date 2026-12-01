@@ -1430,7 +1430,7 @@ journal.cli.host.config.read.wrapper.targets.cannot.read.path.e = solstone journ
 
 journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command = la ubicación del diario cambió mientras este comando esperaba; vuelve a intentar el cambio de carpeta
 
-journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: rechazado: actual es { $current_state } y destino es { $target_state }; indicadores válidos: { $flags }
+journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: acción rechazada. estado actual: { $current_state }; estado de destino: { $target_state }; opciones válidas: { $flags }
 
 journal.cli.host.config.rewrite.preflighted.with.path.not.utf8 = la ruta del diario no es { $literal_1 }
 
@@ -1442,9 +1442,9 @@ journal.cli.host.config.run.move.move.failed.e = solstone journal config: no se 
 
 journal.cli.host.config.run.move.moved.wrapper.updated.service.restarted = el diario se movió; se actualizó el envoltorio; se reinició el servicio.
 
-journal.cli.host.config.run.move.remains.at.target.could.not = el diario sigue en { $target }; no se pudo terminar de guardar la ubicación nueva: { $e }; reintento: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.move.remains.at.target.could.not = el diario sigue en { $target }; no se pudo terminar de guardar la ubicación nueva: { $e }; vuelve a intentarlo: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
-journal.cli.host.config.run.move.remains.at.target.retry.path = el diario sigue en { $target }; reintento: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.move.remains.at.target.retry.path = el diario sigue en { $target }; vuelve a intentarlo: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.move.service.installed.but.not.running = el servicio está instalado, pero no está en ejecución; el diario se movió; se actualizó el envoltorio.
 
@@ -1458,13 +1458,13 @@ journal.cli.host.config.run.switch.cannot.inspect.managed.wrappers = solstone jo
 
 journal.cli.host.config.run.switch.cannot.lock.managed.wrappers = solstone journal config: rechazado: no se pueden bloquear los wrappers administrados: { $error }
 
-journal.cli.host.config.run.switch.could.not.finish.saving.new = no se pudo terminar de guardar la ubicación nueva del diario: { $message }; reintento: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.switch.could.not.finish.saving.new = no se pudo terminar de guardar la ubicación nueva del diario: { $message }; vuelve a intentarlo: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
-journal.cli.host.config.run.switch.could.not.finish.saving.new.journal.path.switch.yes = no se pudo terminar de guardar la ubicación nueva del diario: { $e }; reintento: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.switch.could.not.finish.saving.new.journal.path.switch.yes = no se pudo terminar de guardar la ubicación nueva del diario: { $e }; vuelve a intentarlo: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.switch.could.not.stop.service.before = no se pudo detener el servicio antes de cambiar la carpeta del diario
 
-journal.cli.host.config.run.switch.now.at.target.could.not = tu diario ahora está en { $target }; no se pudo actualizar su servicio: { $error }; reintento: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.switch.now.at.target.could.not = tu diario ahora está en { $target }; no se pudo actualizar su servicio: { $error }; vuelve a intentarlo: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.switch.service.installed.but.not.running = el servicio está instalado, pero no está en ejecución; se actualizó el envoltorio.
 
@@ -1472,29 +1472,29 @@ journal.cli.host.config.run.switch.service.not.installed.wrapper.updated = el se
 
 journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal config: se reescribió el envoltorio a { $target }, pero no se pudo ejecutar el reinicio del servicio del diario ({ $error }); reinicia manualmente
 
-journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: se reescribió el envoltorio a { $target }, pero '{ $literal_1 }' salió con { $code }; investiga y reinicia manualmente
+journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: el envoltorio se reescribió para usar { $target }, pero '{ $literal_1 }' terminó con el código { $code }. investiga la causa y reinicia el servicio manualmente
 
 journal.cli.host.config.run.switch.wrapper.updated.service.restarted = se actualizó el envoltorio; se reinició el servicio.
 
 journal.cli.host.config.run.unsupported.folder.service.action = acción de servicio de la carpeta del diario no compatible
 
-journal.cli.host.config.service.summary.service.installed.and.running.will = servicio: instalado y en ejecución; se detendrá, hará el traslado, reescribirá el envoltorio y se reiniciará
+journal.cli.host.config.service.summary.service.installed.and.running.will = servicio: instalado y en ejecución. se detendrá el servicio, se trasladará el diario, se reescribirá el envoltorio y se reiniciará el servicio
 
-journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = servicio: instalado y en ejecución; reescribirá el envoltorio y se reiniciará
+journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = servicio: instalado y en ejecución. se reescribirá el envoltorio y se reiniciará el servicio
 
-journal.cli.host.config.service.summary.service.installed.but.not.running = servicio: instalado, pero no en ejecución; hará el traslado y reescribirá el envoltorio
+journal.cli.host.config.service.summary.service.installed.but.not.running = servicio: instalado, pero no en ejecución; se trasladará el diario y se reescribirá el envoltorio
 
-journal.cli.host.config.service.summary.service.installed.but.not.running.running.will.rewrite.wrapper = servicio: instalado, pero no en ejecución; reescribirá el envoltorio
+journal.cli.host.config.service.summary.service.installed.but.not.running.running.will.rewrite.wrapper = servicio: instalado, pero no en ejecución; se reescribirá el envoltorio
 
-journal.cli.host.config.service.summary.service.not.installed.will.move = servicio: no instalado; hará el traslado y reescribirá el envoltorio
+journal.cli.host.config.service.summary.service.not.installed.will.move = servicio: no instalado; se trasladará el diario y se reescribirá el envoltorio
 
-journal.cli.host.config.service.summary.service.not.installed.will.rewrite = servicio: no instalado; reescribirá el envoltorio
+journal.cli.host.config.service.summary.service.not.installed.will.rewrite = servicio: no instalado; se reescribirá el envoltorio
 
 journal.cli.host.config.show.next.next = siguiente: { $next }
 
 journal.cli.host.config.show.source.built.in.default = valor predeterminado integrado ({ $literal_1 })
 
-journal.cli.host.config.show.source.source.tree.fallback = alternativa del árbol de código fuente
+journal.cli.host.config.show.source.source.tree.fallback = alternativa basada en el árbol de código fuente
 
 journal.cli.host.config.show.source.user.toml = configuración de usuario ({ $literal_1 })
 
@@ -1508,11 +1508,11 @@ journal.cli.host.config.wrapper.next.move.path.aside.then.run = mueve { $path } 
 
 journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: rechazado: { $wrapper } no es un envoltorio administrado (ejecuta '{ $literal_1 }' desde el checkout del código fuente de solstone para instalar el envoltorio primero)
 
-journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contrato: los bytes del esquema del navegador divergieron de { $literal_1 }
+journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contrato: los bytes del esquema del navegador ya no coinciden con { $literal_1 }
 
 journal.cli.host.contract.build.bundle.cannot.read.browser.schema.path = contrato: no se puede leer el esquema del navegador { $path }: { $error }
 
-journal.cli.host.contract.build.bundle.invalid.json.schema.path = contrato: { $literal_1 } Schema no válido { $path }: { $error }
+journal.cli.host.contract.build.bundle.invalid.json.schema.path = contrato: esquema { $literal_1 } no válido en { $path }: { $error }
 
 journal.cli.host.contract.build.bundle.missing.required.schema.sources.sources = contrato: faltan fuentes de esquema obligatorias: { $sources }
 
@@ -1530,19 +1530,19 @@ journal.cli.host.contract.check.help = uso: { $syntax }{ $line_break }{ $line_br
 
 journal.cli.host.contract.check.usage = uso: { $syntax }{ $line_break }
 
-journal.cli.host.contract.classify.breaking.changes.bundle.malformed = el bundle de solstone journal contract está malformado
+journal.cli.host.contract.classify.breaking.changes.bundle.malformed = el bundle de solstone journal contract tiene un formato incorrecto
 
 journal.cli.host.contract.classify.breaking.changes.format.removed.format = { $format }: formato quitado
 
-journal.cli.host.contract.classify.breaking.changes.format.removed.key.field.field = { $format }: campo clave quitado '{ $field }'
+journal.cli.host.contract.classify.breaking.changes.format.removed.key.field.field = { $format }: se quitó el campo clave '{ $field }'
 
-journal.cli.host.contract.classify.breaking.changes.format.removed.producer.path.path = { $format }: ruta de productor quitada '{ $path }'
+journal.cli.host.contract.classify.breaking.changes.format.removed.producer.path.path = { $format }: se quitó la ruta del productor '{ $path }'
 
 journal.cli.host.contract.discover.schema.sources.path.missing.meta = contrato: { $path }: falta { $contract_meta }
 
 journal.cli.host.contract.fixture.journal.fixture.missing.path = contrato: falta el diario de fixture: { $path }
 
-journal.cli.host.contract.format.errors.invalid.json.schema = { $literal_1 } schema no válido: { $error }
+journal.cli.host.contract.format.errors.invalid.json.schema = esquema { $literal_1 } no válido: { $error }
 
 journal.cli.host.contract.from.root.package.tree.not.found.path = contrato: no se encontró el árbol de paquetes de solstone: { $path }
 
@@ -1558,7 +1558,7 @@ journal.cli.host.contract.metadata.path.missing.metadata.key = contrato: { $path
 
 journal.cli.host.contract.resolve.could.not.inspect.current.executable = contrato: no se pudo inspeccionar el ejecutable actual: { $error }
 
-journal.cli.host.contract.resolve.from.executable.could.not.locate.installed.package = contrato: no se pudo localizar el paquete de solstone instalado ni el checkout del código fuente desde { $path }
+journal.cli.host.contract.resolve.from.executable.could.not.locate.installed.package = contrato: no se encontró el paquete instalado de solstone ni una copia local del código fuente a partir de { $path }
 
 journal.cli.host.contract.run.build.cannot.create.bundle.directory = contrato: no se puede crear el directorio del bundle: { $error }
 
@@ -1598,9 +1598,9 @@ journal.cli.host.contract.walk.four.levels.cannot.read.entry = contrato: no se p
 
 journal.cli.host.contract.walk.schema.files.cannot.read.path = contrato: no se puede leer { $path }: { $error }
 
-journal.cli.host.contract.walk.schema.files.cannot.read.schema.entry = contrato: no se puede leer la entrada del esquema: { $error }
+journal.cli.host.contract.walk.schema.files.cannot.read.schema.entry = contrato: no se pudo leer una entrada del directorio de esquemas: { $error }
 
-journal.cli.host.convey.help = uso: { $syntax }{ $line_break }{ $line_break }interfaz web de { $term }{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Puerto en el que se sirve{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }Activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }Activa el registro de depuración{ $line_break }
+journal.cli.host.convey.help = uso: { $syntax }{ $line_break }{ $line_break }interfaz web de { $term }{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Puerto en el que escucha la interfaz web{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }Activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }Activa el registro de depuración{ $line_break }
 
 journal.cli.host.convey.usage = uso: { $syntax }{ $line_break }
 
@@ -1626,7 +1626,7 @@ journal.cli.host.facet.candidates.run.facet.candidates.root.path.not = solstone 
 
 journal.cli.host.facet.candidates.usage = uso: { $syntax }{ $line_break }
 
-journal.cli.host.grab.help = uso: { $syntax }{ $line_break }{ $line_break }Recorre los fotogramas de pantalla observados y, de forma opcional, escribe las imágenes de los fotogramas.{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }Tokens de ruta: { $path_tokens }{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }Escribe aquí la imagen del fotograma seleccionado ({ $extension }, { $extension_12 }, { $extension_13 } o{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }Reemplaza una ruta de salida existente.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }Emite { $term } en lugar de una tabla o de texto simple.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }Activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }Activa el registro de depuración{ $line_break }
+journal.cli.host.grab.help = uso: { $syntax }{ $line_break }{ $line_break }Recorre los fotogramas de pantalla guardados y, si lo pides, exporta sus imágenes.{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }Tokens de ruta: { $path_tokens }{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }Escribe aquí la imagen del fotograma seleccionado ({ $extension }, { $extension_12 }, { $extension_13 } o{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }Reemplaza el archivo existente en la ruta de salida.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }Muestra { $term } en lugar de una tabla o de texto simple.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }Activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }Activa el registro de depuración{ $line_break }
 
 journal.cli.host.grab.usage = uso: { $syntax }{ $line_break }
 
@@ -1662,7 +1662,7 @@ journal.cli.host.health.held = { $space_2 }retenido { $partition } { $reason }
 
 journal.cli.host.health.help = uso: { $syntax }{ $line_break }{ $line_break }Muestra el estado de los servicios que conserva el supervisor.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }activa la salida de depuración{ $line_break }
 
-journal.cli.host.health.logs.help = uso: { $syntax }{ $line_break }{ $line_break }Ve los registros operativos del servicio.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }cantidad de líneas a mostrar (predeterminado: 5){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }sigue la salida del registro{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }muestra filas en { $argument } o después{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }muestra filas de un servicio{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }muestra filas que coinciden con { $argument_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }activa la salida de depuración{ $line_break }
+journal.cli.host.health.logs.help = uso: { $syntax }{ $line_break }{ $line_break }Consulta los registros operativos del servicio.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }cantidad de líneas a mostrar (predeterminado: 5){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }sigue las nuevas entradas del registro{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }muestra entradas a partir de { $argument }, inclusive{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }muestra filas de un servicio{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }muestra filas que coinciden con { $argument_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }activa la salida de depuración{ $line_break }
 
 journal.cli.host.health.logs.usage = uso: { $syntax }{ $line_break }
 
@@ -1690,7 +1690,7 @@ journal.cli.host.health.rfdetr.ready = el motor de detección de objetos de rf-d
 
 journal.cli.host.health.rfdetr.unsupported = instalación de rf-detr: plataforma no compatible { $os }/{ $arch }; se omiten los recursos de detección de objetos de rf-detr
 
-journal.cli.host.health.runtime = No se puede conectar: el entorno de ejecución del estado no está disponible: { $message }{ $line_break }
+journal.cli.host.health.runtime = No se puede conectar: el entorno de ejecución del diagnóstico de estado no está disponible: { $message }{ $line_break }
 
 journal.cli.host.health.service.days = { $space_2 }{ $name } pid { $pid }{ $space_2 }tiempo activo { $days } d
 
@@ -1710,7 +1710,7 @@ journal.cli.host.health.service.seconds = { $space_2 }{ $name } pid { $pid }{ $s
 
 journal.cli.host.health.services = Servicios:{ $line_break }
 
-journal.cli.host.health.socket.encoding = No se puede conectar: la ruta del socket de callosum no es UTF-8 válido{ $line_break }
+journal.cli.host.health.socket.encoding = No se puede conectar: la ruta del socket de callosum no está codificada en UTF-8 válido{ $line_break }
 
 journal.cli.host.health.socket.inspect = No se puede conectar: el socket de callosum no se puede inspeccionar: { $reason }{ $line_break }
 
@@ -1744,7 +1744,7 @@ journal.cli.host.health.usage = uso: { $syntax }{ $line_break }
 
 journal.cli.host.heartbeat.error = { $command }: { $detail }
 
-journal.cli.host.heartbeat.help = uso: { $syntax }{ $line_break }{ $line_break }Ejecuta una pasada determinista de reparación del estado{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }Ejecuta la revisión completa sin importar la antigüedad{ $line_break }
+journal.cli.host.heartbeat.help = uso: { $syntax }{ $line_break }{ $line_break }Ejecuta el diagnóstico y la reparación deterministas{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }Ejecuta la revisión completa sin importar cuándo se hizo la última revisión{ $line_break }
 
 journal.cli.host.heartbeat.oplog = no se pudo crear el oplog de heartbeat: { $detail }
 
@@ -1758,7 +1758,7 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = no s
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = recursos de parakeet: descargando el modelo { $model } { $literal_4 } ({ $literal_3 }) desde { $literal_2 }. consulta { $literal_1 }.
 
-journal.cli.host.install.models.help = uso: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }instala y verifica, de { $term }, los modelos de { $argument } incluidos ({ $argument_8 } local más recursos incluidos{ $line_break }de { $term_9 }{ $path }). la acción predeterminada revisa los artefactos locales de { $argument_8 } y{ $line_break }los obtiene si faltan; { $flag } vuelve a obtenerlos; { $flag_12 } solo verifica y sale{ $line_break }con un código distinto de cero ante cualquier problema.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }verifica los recursos incluidos y los artefactos locales de { $argument_8 } sin{ $line_break }{ $spaces_24 }obtenerlos.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }ignora si ya está listo y vuelve a obtener{ $path_20 } los artefactos de { $argument_8 }{ $line_break }{ $spaces_24 }locales.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }instala o verifica solo los modelos incluidos necesarios para{ $line_break }{ $spaces_24 }que el diario esté listo; no obtengas proveedores opcionales.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }variante del diario a instalar o verificar. { $literal } respeta{ $line_break }{ $spaces_24 }{ $argument_26 } en { $literal_27 }{ $path_28 }, luego { $literal }detecta.{ $line_break }
+journal.cli.host.install.models.help = uso: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }instala y verifica, de { $term }, los modelos de { $argument } incluidos ({ $argument_8 } local más recursos incluidos{ $line_break }de { $term_9 }{ $path }). la acción predeterminada revisa los artefactos locales de { $argument_8 } y{ $line_break }los obtiene si faltan; { $flag } vuelve a obtenerlos; { $flag_12 } solo verifica y sale{ $line_break }con un código distinto de cero ante cualquier problema.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }verifica los recursos incluidos y los artefactos locales de { $argument_8 } sin{ $line_break }{ $spaces_24 }obtenerlos.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }ignora el estado y repite la descarga{ $path_20 } de los archivos de { $argument_8 }{ $line_break }{ $spaces_24 }locales.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }instala o verifica solo los modelos incluidos necesarios para{ $line_break }{ $spaces_24 }que el diario esté listo; esta opción omite la descarga de archivos de proveedores opcionales.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }variante del diario a instalar o verificar. { $literal } respeta{ $line_break }{ $spaces_24 }{ $argument_26 } en { $literal_27 }{ $path_28 }. si no está configurado, { $literal } detecta la variante automáticamente.{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = instalación de { $literal_1 }: plataforma no compatible { $os }/{ $arch }; se omiten los recursos de detección de objetos de { $literal_1 }
 
@@ -1768,7 +1768,7 @@ journal.cli.host.install.models.install.with.live.progress.parakeet.model.model.
 
 journal.cli.host.install.models.install.with.live.progress.parakeet.setup.download.starting = configuración de parakeet: iniciando la descarga
 
-journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downloading.required.files = configuración de parakeet: descargando los archivos obligatorios { $percent }% ({ $received } / { $total } MB)
+journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downloading.required.files = configuración de parakeet: descargando los archivos necesarios { $percent }% ({ $received } / { $total } MB)
 
 journal.cli.host.install.models.install.with.live.progress.preparing.parakeet.speech.model.model = preparando el modelo de habla de parakeet: { $model_name }
 
@@ -1808,17 +1808,17 @@ journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.v
 
 journal.cli.host.install.models.rfdetr.repair.object.detection.unavailable.repair.or = la detección de objetos no está disponible. repara o reinstala tu diario. { $error }
 
-journal.cli.host.install.models.run.inner.speech.install.already.running.wait = la instalación de habla ya está en ejecución; espera a que termine
+journal.cli.host.install.models.run.inner.speech.install.already.running.wait = la instalación del reconocimiento de voz ya está en curso. espera a que termine
 
 journal.cli.host.install.models.run.inner.with.bundled.asset.verification.failed = falló la verificación de los recursos incluidos: { $error }
 
-journal.cli.host.install.models.run.inner.with.observing.parakeet.install.state.suffix = observando la instalación de parakeet: { $state }{ $suffix }
+journal.cli.host.install.models.run.inner.with.observing.parakeet.install.state.suffix = siguiendo el progreso de la instalación de parakeet: { $state }{ $suffix }
 
 journal.cli.host.install.models.run.inner.with.parakeet.install.already.running.for = la instalación de parakeet ya está en ejecución para un destino distinto
 
 journal.cli.host.install.models.run.inner.with.parakeet.install.failed = falló la instalación de parakeet
 
-journal.cli.host.install.models.run.inner.with.timed.out.observing.parakeet.install = se agotó el tiempo al observar la instalación de parakeet
+journal.cli.host.install.models.run.inner.with.timed.out.observing.parakeet.install = se agotó el tiempo de espera al seguir la instalación de parakeet
 
 journal.cli.host.install.models.usage = uso: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }
 
@@ -1834,17 +1834,17 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } no puede ejecutarse en una mac. una mac transcribe con su modelo { $literal_2 } en su lugar.
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } obtiene dos artefactos en la caché de proveedores de este diario antes de poder ejecutarse, ambos desde { $literal_2 }: el binario del servidor { $literal_3 } ({ $literal_6 }) y el modelo de habla ({ $literal_5 }). consulta { $literal_1 }.
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } descarga dos archivos de { $literal_2 } y los guarda en la caché de proveedores de este diario antes de ejecutarse: el binario del servidor { $literal_3 } ({ $literal_6 }) y el modelo de habla ({ $literal_5 }). consulta { $literal_1 }.
 
-journal.cli.host.install.provider.help = uso: { $syntax }{ $line_break }{ $line_break }Instala o reintenta un entorno de ejecución de proveedor.{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Proveedor a instalar: '{ $literal }' o '{ $literal_7 }'.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }
+journal.cli.host.install.provider.help = uso: { $syntax }{ $line_break }{ $line_break }Instala el entorno de ejecución de un proveedor o vuelve a intentar la instalación.{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Proveedor a instalar: '{ $literal }' o '{ $literal_7 }'.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }
 
-journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = el despacho de la huella local omitió target_fingerprint_sha256
+journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = la solicitud de huella local no incluyó target_fingerprint_sha256
 
 journal.cli.host.install.provider.observe.existing.with.provider.install.already.running.for = la instalación de { $provider } ya está en ejecución para un destino distinto
 
 journal.cli.host.install.provider.observe.existing.with.timed.out.observing.provider.install = se agotó el tiempo al observar la instalación de { $provider }
 
-journal.cli.host.install.provider.progress.line.observing.provider.install.state.suffix = observando la instalación de { $provider }: { $state }{ $suffix }
+journal.cli.host.install.provider.progress.line.observing.provider.install.state.suffix = siguiendo el progreso de la instalación de { $provider }: { $state }{ $suffix }
 
 journal.cli.host.install.provider.run.inner.with.parakeet.already.installed = parakeet ya está instalado
 
@@ -1852,41 +1852,41 @@ journal.cli.host.install.provider.run.inner.with.unsupported.provider.provider.s
 
 journal.cli.host.install.provider.run.local.inner.with.platform.and.target.sha.local.already.installed = local ya está instalado
 
-journal.cli.host.install.provider.unavailable.status.error.could.not.read.persisted.provider = no se pudo leer el estado persistido de la instalación de { $provider }: { $error }
+journal.cli.host.install.provider.unavailable.status.error.could.not.read.persisted.provider = no se pudo leer el estado guardado de la instalación de { $provider }: { $error }
 
 journal.cli.host.install.provider.usage = uso: { $syntax }{ $line_break }
 
-journal.cli.host.installation.executable = no se pudo resolver el ejecutable actual: { $error }
+journal.cli.host.installation.executable = no se pudo determinar la ruta del ejecutable actual: { $error }
 
 journal.cli.host.installation.executable.parent = el ejecutable actual no tiene un directorio contenedor
 
-journal.cli.host.installation.recovery = no se pudo verificar esta instalación.{ $line_break }ejecuta `{ $setup }` para revisarla. si la configuración inicial termina correctamente, vuelve a intentarlo.{ $line_break }detalles: { $detail }
+journal.cli.host.installation.recovery = no se pudo verificar esta instalación.{ $line_break }ejecuta `{ $setup }` para revisarla. si el comando termina correctamente, vuelve a intentarlo.{ $line_break }detalles: { $detail }
 
 journal.cli.host.installation.root = no se pudo resolver la raíz de identidad de la instalación desde { $directory }
 
 journal.cli.host.logs.count = cantidad no válida: { $detail }
 
-journal.cli.host.logs.follow.descriptor = el catálogo falló para { $path }: el descriptor del oplog cambió durante el seguimiento
+journal.cli.host.logs.follow.descriptor = no se pudo catalogar { $path }: el descriptor del oplog cambió mientras se seguía el registro
 
 journal.cli.host.logs.follow.empty = No se encontraron archivos de registro.
 
 journal.cli.host.logs.follow.failed = { $operation } falló para { $path }
 
-journal.cli.host.logs.follow.root = el catálogo falló para { $path }: la raíz del diario no está disponible
+journal.cli.host.logs.follow.root = no se pudo catalogar { $path }: la raíz del diario no está disponible
 
 journal.cli.host.logs.follow.source = { $operation } falló para { $path }: { $source }
 
-journal.cli.host.logs.grep.compile = no se pudo compilar el patrón de regex
+journal.cli.host.logs.grep.compile = no se pudo compilar la expresión regular
 
-journal.cli.host.logs.grep.invalid = patrón de regex no válido en el desplazamiento de byte { $offset }
+journal.cli.host.logs.grep.invalid = expresión regular no válida en la posición de byte { $offset }
 
-journal.cli.host.logs.grep.unsupported = función de regex no compatible '{ $family }' en el desplazamiento de byte { $offset }
+journal.cli.host.logs.grep.unsupported = función no compatible de la expresión regular: '{ $family }' en la posición de byte { $offset }
 
 journal.cli.host.logs.health.error = registros de estado: { $detail }
 
 journal.cli.host.logs.health.usage = { $command }: error: { $detail }
 
-journal.cli.host.logs.service.empty = === registros del servicio === (sin hojas de oplog)
+journal.cli.host.logs.service.empty = === registros del servicio === (no hay archivos oplog)
 
 journal.cli.host.logs.service.error = registros del servicio: { $detail }
 
@@ -1896,7 +1896,7 @@ journal.cli.host.logs.service.operation = { $operation } falló: { $source }
 
 journal.cli.host.logs.service.unsupported = Error: plataforma no compatible '{ $platform }'
 
-journal.cli.host.logs.since.invalid = Tiempo no válido: '{ $input }'. Usa p. ej., { $examples }
+journal.cli.host.logs.since.invalid = Valor de tiempo no válido: '{ $input }'. Usa, por ejemplo, { $examples }
 
 journal.cli.host.logs.since.overflow = Entero de Python demasiado grande para convertirlo a entero de C
 
@@ -1906,7 +1906,7 @@ journal.cli.host.malformed.jsonl.warning.solstone.observe.utils.invalid.json.at.
 
 journal.cli.host.mcp.activity.activity = { $command_solstone_journal_mcp_activity }: { $error }
 
-journal.cli.host.mcp.activity.activity.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_activity } no está compilado en esta compilación
+journal.cli.host.mcp.activity.activity.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_activity } no está incluido en esta compilación
 
 journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_journal_mcp_activity }: resultado desconocido { $value }
 
@@ -1919,9 +1919,9 @@ journal.cli.host.mcp.activity.created = { $space_4 }creado: { $created }
 journal.cli.host.mcp.activity.help = uso: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }Muestra qué pidieron las conexiones y cómo terminó cada solicitud.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }solo una conexión de token de portador, por su etiqueta{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }solo una conexión de { $term }, por su id de cliente{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }con { $flag }, qué concesión, cuando un id de cliente tiene varias{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }solo solicitudes a esta herramienta{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }solo solicitudes que terminaron así{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }desde este día{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }hasta este día, incluido{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }como máximo N solicitudes, de 1 a 1000 (predeterminado: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }imprime { $term_25 }{ $line_break }
 
 journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
-    [one] Ninguna coincidencia en el { $examined } registro examinado; puede haber más hacia atrás.
-    [many] Ninguna coincidencia en los { $examined } registros examinados; puede haber más hacia atrás.
-    *[other] Ninguna coincidencia en los { $examined } registros examinados; puede haber más hacia atrás.
+    [one] No hubo coincidencias en { $examined } registro examinado; puede haber registros anteriores.
+    [many] Ninguna coincidencia en los { $examined } registros examinados; puede haber registros anteriores.
+    *[other] Ninguna coincidencia en los { $examined } registros examinados; puede haber registros anteriores.
     }
 
 journal.cli.host.mcp.activity.no.recorded.mcp.activity.matches = Ninguna actividad registrada de { $literal_mcp } coincide.
@@ -1941,21 +1941,21 @@ journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.we
 journal.cli.host.mcp.activity.request.legacy = { $space_4 }solicitud: (esquema 1: no se registró)
 
 journal.cli.host.mcp.activity.result = { $count_quantity ->
-    [one] { $space_4 }resultado:{ $space_2 }{ $count } resultado, digest { $digest }
-    [many] { $space_4 }resultado:{ $space_2 }{ $count } resultados, digest { $digest }
-    *[other] { $space_4 }resultado:{ $space_2 }{ $count } resultados, digest { $digest }
+    [one] { $space_4 }resultado:{ $space_2 }{ $count } resultado, hash { $digest }
+    [many] { $space_4 }resultado:{ $space_2 }{ $count } resultados, hash { $digest }
+    *[other] { $space_4 }resultado:{ $space_2 }{ $count } resultados, hash { $digest }
     }
 
 journal.cli.host.mcp.activity.result.targets = { $count_quantity ->
-    [one] { $space_4 }resultado:{ $space_2 }{ $count } resultado, digest { $digest }, destinos { $targets }
-    [many] { $space_4 }resultado:{ $space_2 }{ $count } resultados, digest { $digest }, destinos { $targets }
-    *[other] { $space_4 }resultado:{ $space_2 }{ $count } resultados, digest { $digest }, destinos { $targets }
+    [one] { $space_4 }resultado:{ $space_2 }{ $count } resultado, hash { $digest }, destinos { $targets }
+    [many] { $space_4 }resultado:{ $space_2 }{ $count } resultados, hash { $digest }, destinos { $targets }
+    *[other] { $space_4 }resultado:{ $space_2 }{ $count } resultados, hash { $digest }, destinos { $targets }
     }
 
 journal.cli.host.mcp.activity.result.truncated = { $count_quantity ->
-    [one] { $space_4 }resultado:{ $space_2 }{ $count } resultado, digest { $digest }, destinos { $targets }, ...
-    [many] { $space_4 }resultado:{ $space_2 }{ $count } resultados, digest { $digest }, destinos { $targets }, ...
-    *[other] { $space_4 }resultado:{ $space_2 }{ $count } resultados, digest { $digest }, destinos { $targets }, ...
+    [one] { $space_4 }resultado:{ $space_2 }{ $count } resultado, hash { $digest }, destinos { $targets }, ...
+    [many] { $space_4 }resultado:{ $space_2 }{ $count } resultados, hash { $digest }, destinos { $targets }, ...
+    *[other] { $space_4 }resultado:{ $space_2 }{ $count } resultados, hash { $digest }, destinos { $targets }, ...
     }
 
 journal.cli.host.mcp.activity.schema.connection = (esquema 1: no se registró ninguna conexión)
@@ -1967,9 +1967,9 @@ journal.cli.host.mcp.activity.shown.complete = { $shown_quantity ->
     }
 
 journal.cli.host.mcp.activity.shown.partial = { $shown_quantity ->
-    [one] { $shown } registro mostrado de { $examined } examinados (puede haber más hacia atrás). { $counts }
-    [many] { $shown } registros mostrados de { $examined } examinados (puede haber más hacia atrás). { $counts }
-    *[other] { $shown } registros mostrados de { $examined } examinados (puede haber más hacia atrás). { $counts }
+    [one] { $shown } registro mostrado de { $examined } examinados (puede haber registros anteriores). { $counts }
+    [many] { $shown } registros mostrados de { $examined } examinados (puede haber registros anteriores). { $counts }
+    *[other] { $shown } registros mostrados de { $examined } examinados (puede haber registros anteriores). { $counts }
     }
 
 journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
@@ -1982,7 +1982,7 @@ journal.cli.host.mcp.help = uso: { $syntax }{ $line_break }{ $line_break }opcion
 
 journal.cli.host.mcp.local.door.help = uso: { $syntax }{ $line_break }{ $line_break }Ejecuta la conexión para los agentes de esta computadora.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }
 
-journal.cli.host.mcp.local.door.local.door.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_local_door } no está compilado en esta compilación
+journal.cli.host.mcp.local.door.local.door.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_local_door } no está incluido en esta compilación
 
 journal.cli.host.mcp.local.door.mcp.local.door.failed = falló mcp local-door: { $class }
 
@@ -1992,7 +1992,7 @@ journal.cli.host.mcp.oauth.help = uso: { $syntax }{ $line_break }{ $line_break }
 
 journal.cli.host.mcp.oauth.list.help = uso: { $syntax }{ $line_break }{ $line_break }Lista los clientes registrados de { $term }.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }
 
-journal.cli.host.mcp.oauth.oauth.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_oauth } no está compilado en esta compilación
+journal.cli.host.mcp.oauth.oauth.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_oauth } no está incluido en esta compilación
 
 journal.cli.host.mcp.oauth.oauth.revoke.no.such.oauth.client = { $command_solstone_journal_mcp_oauth_revoke }: no existe ese cliente de { $literal_oauth }
 
@@ -2028,13 +2028,13 @@ journal.cli.host.mcp.pairing.generated = Se generó un código de vinculación, 
 
 journal.cli.host.mcp.pairing.help = uso: { $syntax }{ $line_break }{ $line_break }Gestiona el código de vinculación del agente.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }{ $line_break }subcomandos:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_4 }Genera un código de vinculación{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_6 }Revoca el código de vinculación actual{ $line_break }
 
-journal.cli.host.mcp.pairing.pairing.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_pairing } no está compilado en esta compilación
+journal.cli.host.mcp.pairing.pairing.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_pairing } no está incluido en esta compilación
 
 journal.cli.host.mcp.pairing.revoke.help = uso: { $syntax }{ $line_break }{ $line_break }Revoca el código de vinculación actual.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }
 
 journal.cli.host.mcp.permission.categories = Categorías: { $categories }
 
-journal.cli.host.mcp.permission.clear.help = uso: { $syntax }{ $line_break }{ $line_break }Quita el permiso de lectura de una conexión.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }una conexión de token bearer, por su etiqueta{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }una conexión de { $term }, por su id de cliente{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }con { $flag }, qué concesión, cuando un id de cliente tiene varias{ $line_break }
+journal.cli.host.mcp.permission.clear.help = uso: { $syntax }{ $line_break }{ $line_break }Quita el permiso de lectura de una conexión.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }una conexión con token de portador, por su etiqueta{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }una conexión de { $term }, por su id de cliente{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }con { $flag }, indica la concesión si un id de cliente tiene varias{ $line_break }
 
 journal.cli.host.mcp.permission.cleared.permission.for.connection = Se quitó el permiso de la conexión { $connection }.
 
@@ -2052,7 +2052,7 @@ journal.cli.host.mcp.permission.no.permission.was.configured.for.connection = No
 
 journal.cli.host.mcp.permission.permission.clear = { $command_solstone_journal_mcp_permission_clear }: { $error }
 
-journal.cli.host.mcp.permission.permission.management.is.not.compiled.into.this.build = la gestión de { $command_solstone_journal_mcp_permission } no está compilada en esta compilación
+journal.cli.host.mcp.permission.permission.management.is.not.compiled.into.this.build = la gestión de { $command_solstone_journal_mcp_permission } no está incluida en esta compilación
 
 journal.cli.host.mcp.permission.permission.no.permission.configured = Permiso: no hay un permiso configurado
 
@@ -2070,21 +2070,21 @@ journal.cli.host.mcp.permission.places.precision = Detalle de lugares: { $precis
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }detalle de la ubicación cuando se usa { $flag }: { $values } (predeterminado: { $default }){ $line_break }
 
-journal.cli.host.mcp.permission.set.help.v2 = uso: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }Establece qué puede leer una conexión.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }una conexión de token bearer, por su etiqueta{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }una conexión de { $term }, por su id de cliente{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }con { $flag }, qué concesión, cuando un id de cliente tiene varias{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }un tipo que esta conexión puede leer (repite para cada tipo){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }solo esta faceta, por nombre; repite para más (predeterminado: el diario completo){ $line_break }
+journal.cli.host.mcp.permission.set.help.v2 = uso: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }Establece qué puede leer una conexión.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }una conexión con token de portador, por su etiqueta{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }una conexión de { $term }, por su id de cliente{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }con { $flag }, indica la concesión si un id de cliente tiene varias{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }un tipo que esta conexión puede leer (repite para cada tipo){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }solo esta faceta, por nombre; repite para más (predeterminado: el diario completo){ $line_break }
 
 journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = Se estableció el permiso de lectura de { $literal_mcp } para la conexión { $connection } (generación { $generation }).
 
-journal.cli.host.mcp.permission.show.help = uso: { $syntax }{ $line_break }{ $line_break }Muestra los permisos de lectura, de todas las conexiones o de una.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }una conexión de token bearer, por su etiqueta{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }una conexión de { $term }, por su id de cliente{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }con { $flag }, qué concesión, cuando un id de cliente tiene varias{ $line_break }
+journal.cli.host.mcp.permission.show.help = uso: { $syntax }{ $line_break }{ $line_break }Muestra los permisos de lectura, de todas las conexiones o de una.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }una conexión con token de portador, por su etiqueta{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }una conexión de { $term }, por su id de cliente{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }con { $flag }, indica la concesión si un id de cliente tiene varias{ $line_break }
 
-journal.cli.host.mcp.probe.help = uso: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }Invoca una lectura de { $term_8 } como una conexión, sin abrir un puerto.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }una conexión de token bearer, por su etiqueta{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }una conexión de { $term_16 }, por su id de cliente{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }con { $flag_18 }, qué concesión, cuando un id de cliente tiene varias{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }la herramienta que se llama{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }los argumentos de la herramienta, como un objeto de { $term }{ $line_break }
+journal.cli.host.mcp.probe.help = uso: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }Invoca una lectura de { $term_8 } con la identidad de una conexión, sin abrir un puerto.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }una conexión con token de portador, por su etiqueta{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }una conexión de { $term_16 }, por su id de cliente{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }con { $flag_18 }, indica la concesión si un id de cliente tiene varias{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }la herramienta que se llama{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }los argumentos de la herramienta, como un objeto de { $term }{ $line_break }
 
 journal.cli.host.mcp.service.help = uso: { $syntax }{ $line_break }{ $line_break }Ejecuta el endpoint de { $term }.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }
 
 journal.cli.host.mcp.service.mcp.service.failed = falló el servicio de mcp: { $class }
 
-journal.cli.host.mcp.service.service.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_service } no está compilado en esta compilación
+journal.cli.host.mcp.service.service.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_service } no está incluido en esta compilación
 
-journal.cli.host.mcp.status.capability.compiled.in.true = capacidad compilada: verdadero
+journal.cli.host.mcp.status.capability.compiled.in.true = capacidad incluida en la compilación: true
 
 journal.cli.host.mcp.status.capability.disabled = capacidad: desactivada
 
@@ -2104,11 +2104,11 @@ journal.cli.host.mcp.status.local.enabled = puerta local: activada en { $resourc
 
 journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = solo estado de capacidad y configuración de { $literal_mcp }; esto no informa si el servicio está en ejecución.
 
-journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status }: no se pudo leer el registro de tokens bearer: { $error }
+journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status }: no se pudo leer el registro de tokens de portador: { $error }
 
 journal.cli.host.mcp.status.status.could.not.read.mcp.capability.configuration = { $command_solstone_journal_mcp_status }: no se pudo leer la configuración de capacidad de { $literal_mcp }: { $error }
 
-journal.cli.host.mcp.status.status.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_status } no está compilado en esta compilación
+journal.cli.host.mcp.status.status.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_status } no está incluido en esta compilación
 
 journal.cli.host.mcp.status.status.mcp.capability.configuration.is.invalid = { $command_solstone_journal_mcp_status }: la configuración de capacidad de { $literal_mcp } no es válida: { $error }
 
@@ -2116,31 +2116,31 @@ journal.cli.host.mcp.status.token.count = cantidad de tokens: { $count }
 
 journal.cli.host.mcp.status.token.unavailable = cantidad de tokens: no disponible
 
-journal.cli.host.mcp.token.create.help = uso: { $syntax }{ $line_break }{ $line_break }Crea un token bearer para una conexión. El token se muestra una vez.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }un nombre para la conexión a la que corresponde el token{ $line_break }
+journal.cli.host.mcp.token.create.help = uso: { $syntax }{ $line_break }{ $line_break }Crea un token de portador para una conexión. El token se muestra una vez.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }un nombre para la conexión a la que corresponde el token{ $line_break }
 
-journal.cli.host.mcp.token.created.bearer.token.for.label = Se creó un token bearer para la etiqueta { $label }.
+journal.cli.host.mcp.token.created.bearer.token.for.label = Se creó un token de portador para la etiqueta { $label }.
 
 journal.cli.host.mcp.token.grant.before.the.agent.connects.an.agent.that.connected.first = Concede el acceso antes de que el agente se conecte. Un agente que se conectó primero conserva su lista de herramientas anterior hasta que se vuelva a conectar.
 
-journal.cli.host.mcp.token.help = uso: { $syntax }{ $line_break }{ $line_break }Gestiona los tokens bearer de { $term }.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }{ $line_break }subcomandos:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_6 }Crea un token bearer para una conexión{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_8 }Lista los tokens{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_6 }Revoca un token{ $line_break }
+journal.cli.host.mcp.token.help = uso: { $syntax }{ $line_break }{ $line_break }Gestiona los tokens de portador de { $term }.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }{ $line_break }subcomandos:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_6 }Crea un token de portador para una conexión{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_8 }Lista los tokens{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_6 }Revoca un token{ $line_break }
 
 journal.cli.host.mcp.token.list.help = uso: { $syntax }{ $line_break }{ $line_break }Lista la etiqueta de cada token y cuándo se creó.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }
 
-journal.cli.host.mcp.token.revoke.help = uso: { $syntax }{ $line_break }{ $line_break }Revoca el token bearer de una etiqueta.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }la etiqueta del token que se revoca{ $line_break }
+journal.cli.host.mcp.token.revoke.help = uso: { $syntax }{ $line_break }{ $line_break }Revoca el token de portador de una etiqueta.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }la etiqueta del token que se revoca{ $line_break }
 
-journal.cli.host.mcp.token.revoked.bearer.token.for.label = Se revocó el token bearer de la etiqueta { $label }.
+journal.cli.host.mcp.token.revoked.bearer.token.for.label = Se revocó el token de portador de la etiqueta { $label }.
 
 journal.cli.host.mcp.token.save.this.token.now.it.will.not.be.shown.again = Guarda este token ahora. No se volverá a mostrar y no se puede recuperar:
 
-journal.cli.host.mcp.token.token.management.is.not.compiled.into.this.build = la gestión de { $command_solstone_journal_mcp_token } no está compilada en esta compilación
+journal.cli.host.mcp.token.token.management.is.not.compiled.into.this.build = la gestión de { $command_solstone_journal_mcp_token } no está incluida en esta compilación
 
 journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = Hasta que le concedas acceso de lectura, un agente que use este token solo ve { $literal_save_memory } y { $literal_recall_memory }. Para permitirle leer tu diario completo (agrega { $literal_facet } NAME para permitir solo esa faceta):
 
 journal.cli.host.mcp.usage = uso: { $syntax }{ $line_break }
 
-journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: error: { $option } ya no es compatible. Pon la selección de faceta en el { $term } de destino; por ejemplo, { $path }
+journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: error: { $option } ya no es compatible. Pon la selección de faceta en la { $term } de destino; por ejemplo, { $path }
 
-journal.cli.host.navigate.help = uso: { $syntax }{ $line_break }{ $line_break }Navega el navegador a una ruta.{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }ruta de { $term } a la que se navega.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }muestra este mensaje de ayuda y sale{ $line_break }
+journal.cli.host.navigate.help = uso: { $syntax }{ $line_break }{ $line_break }Abre una ruta en el navegador.{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }ruta de { $term } que quieres abrir.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }muestra este mensaje de ayuda y sale{ $line_break }
 
 journal.cli.host.navigate.print.navigation.navigate.path = Navegar: { $path }
 
@@ -2152,9 +2152,9 @@ journal.cli.host.navigate.usage = uso: { $syntax }{ $line_break }
 
 journal.cli.host.open.help = uso: { $syntax }{ $line_break }{ $line_break }abre tu diario en tu navegador con un enlace de un solo uso.{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_10 }página que se abre (predeterminado: /){ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_3 }imprime el enlace de un solo uso en lugar de abrir un navegador{ $line_break }
 
-journal.cli.host.open.mint.could.not.make.link = no se pudo crear un enlace de tu diario: { $error }
+journal.cli.host.open.mint.could.not.make.link = tu diario no pudo crear un enlace: { $error }
 
-journal.cli.host.open.mint.could.not.make.link.try = no se pudo crear un enlace de tu diario. vuelve a intentarlo.
+journal.cli.host.open.mint.could.not.make.link.try = tu diario no pudo crear un enlace. vuelve a intentarlo.
 
 journal.cli.host.open.mint.response.from.could.not.be = no se pudo leer la respuesta de tu diario. vuelve a intentarlo.
 
@@ -2200,7 +2200,7 @@ journal.cli.host.parser.direct.port.value.argument.direct.port.must.be.between.n
 
 journal.cli.host.parser.grab.argument.out.expected.one.argument = { $command }: error: argumento { $flag }: se esperaba un argumento
 
-journal.cli.host.parser.grab.path.tokens.must.be.valid.unicode = { $command }: error: los tokens de ruta deben ser Unicode válido
+journal.cli.host.parser.grab.path.tokens.must.be.valid.unicode = { $command }: error: los tokens de ruta deben estar codificados en Unicode válido
 
 journal.cli.host.parser.grab.unrecognized.arguments.arguments = { $command }: error: argumentos no reconocidos: { $arguments }
 
@@ -2214,7 +2214,7 @@ journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created
 
 journal.cli.host.parser.mcp.invalid.mcp.command.value = { $command }: error: comando de { $term } no válido: { $value }
 
-journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: error: client-id debe ser { $term } válido y no estar vacío
+journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: error: client-id debe estar codificado en { $term } válido y no puede estar vacío
 
 journal.cli.host.parser.mcp.oauth.client.id.expected.exactly.one.client.id.client.id.argument = { $command }: error: se esperaba exactamente un argumento { $flag } { $argument }
 
@@ -2238,7 +2238,7 @@ journal.cli.host.parser.mcp.permission.set.at.least.one.category.is.required = {
 
 journal.cli.host.parser.mcp.permission.set.category.must.be.nonempty = { $command }: error: la categoría no puede estar vacía
 
-journal.cli.host.parser.mcp.permission.set.category.must.be.valid.utf.n8.and.nonempty = { $command }: error: la categoría debe ser { $term } válido y no estar vacía
+journal.cli.host.parser.mcp.permission.set.category.must.be.valid.utf.n8.and.nonempty = { $command }: error: la categoría debe estar codificada en { $term } válido y no puede estar vacía
 
 journal.cli.host.parser.mcp.permission.set.expected.argument.after.category = { $command }: error: se esperaba un argumento después de { $flag }
 
@@ -2252,7 +2252,7 @@ journal.cli.host.parser.mcp.permission.set.facet.name.must.be.valid.utf.n8.and.n
 
 journal.cli.host.parser.mcp.permission.set.places.precision.must.be.nonempty = { $command }: error: la precisión de lugares no puede estar vacía
 
-journal.cli.host.parser.mcp.permission.set.places.precision.must.be.valid.utf.n8.and.nonempty = { $command }: error: la precisión de lugares debe ser { $term } válido y no estar vacía
+journal.cli.host.parser.mcp.permission.set.places.precision.must.be.valid.utf.n8.and.nonempty = { $command }: error: la precisión de lugares debe estar en { $term } válido y no estar vacía
 
 journal.cli.host.parser.mcp.permission.set.places.precision.repeated = { $command }: error: { $flag } solo se puede indicar una vez
 
@@ -2270,7 +2270,7 @@ journal.cli.host.parser.mcp.target.created.cannot.be.used.with.token = { $comman
 
 journal.cli.host.parser.mcp.target.created.timestamp.must.be.nonempty = { $command }: error: la marca de tiempo de creación no puede estar vacía
 
-journal.cli.host.parser.mcp.target.created.timestamp.must.be.valid.utf.n8.and.nonempty = { $command }: error: la marca de tiempo de creación debe ser { $term } válido y no estar vacía
+journal.cli.host.parser.mcp.target.created.timestamp.must.be.valid.utf.n8.and.nonempty = { $command }: error: la marca de tiempo de creación debe estar en { $term } válido y no estar vacía
 
 journal.cli.host.parser.mcp.target.expected.argument.after.created = { $command }: error: se esperaba un argumento después de { $flag }
 
@@ -2280,7 +2280,7 @@ journal.cli.host.parser.mcp.target.expected.argument.after.token = { $command }:
 
 journal.cli.host.parser.mcp.target.oauth.client.id.must.be.nonempty = { $command }: error: el client-id de oauth no puede estar vacío
 
-journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: error: el client-id de oauth debe ser { $term } válido y no estar vacío
+journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: error: el client-id de oauth debe estar en { $term } válido y no estar vacío
 
 journal.cli.host.parser.mcp.target.one.of.token.or.oauth.is.required = { $command }: error: se requiere uno de { $flag } o { $flag_2 }
 
@@ -2288,7 +2288,7 @@ journal.cli.host.parser.mcp.target.specify.either.token.or.oauth.not.both = { $c
 
 journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command }: error: la etiqueta del token no puede estar vacía
 
-journal.cli.host.parser.mcp.target.token.label.must.be.valid.utf.n8.and.nonempty = { $command }: error: la etiqueta del token debe ser { $term } válido y no estar vacía
+journal.cli.host.parser.mcp.target.token.label.must.be.valid.utf.n8.and.nonempty = { $command }: error: la etiqueta del token debe estar en { $term } válido y no estar vacía
 
 journal.cli.host.parser.mcp.target.unexpected.argument.option = { $command }: error: argumento inesperado: { $option }
 
@@ -2298,7 +2298,7 @@ journal.cli.host.parser.mcp.token.invalid.mcp.token.command.value = { $command }
 
 journal.cli.host.parser.mcp.token.label.expected.exactly.one.label.label.argument = { $command }: error: se esperaba exactamente un argumento { $flag } { $argument }
 
-journal.cli.host.parser.mcp.token.label.label.must.be.valid.utf.n8.and.nonempty = { $command }: error: la etiqueta debe ser { $term } válido y no estar vacía
+journal.cli.host.parser.mcp.token.label.label.must.be.valid.utf.n8.and.nonempty = { $command }: error: la etiqueta debe estar en { $term } válido y no estar vacía
 
 journal.cli.host.parser.mcp.token.label.the.following.arguments.are.required.label.label = { $command }: error: los siguientes argumentos son obligatorios: { $flag } { $argument }
 
@@ -2318,7 +2318,7 @@ journal.cli.host.parser.supervisor.argument.direct.port.expected.one.argument = 
 
 journal.cli.host.parser.supervisor.argument.direct.port.invalid.int.value = { $command }: error: argumento { $flag }: entero no válido
 
-journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: error: el día debe tener ocho dígitos ({ $argument }), se recibió { $value }
+journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: error: ingresa una fecha de ocho dígitos ({ $argument }). se recibió { $value }
 
 journal.cli.host.process.admission = falló la admisión del proceso del diario: { $error }
 
@@ -2330,15 +2330,15 @@ journal.cli.host.render.oauth.store.error.no.such.oauth.client = { $command_sols
 
 journal.cli.host.render.supervisor.host.outcome.supervisor.failed.to.boot = no se pudo arrancar el supervisor: { $reason }
 
-journal.cli.host.render.supervisor.host.outcome.supervisor.lifecycle.shutdown.failed.cause.readiness.self.heartbeat.identity = falló el cierre del ciclo de vida del supervisor: cause={ $cause }, readiness={ $readiness }, self_heartbeat={ $self_heartbeat }, identity={ $identity }
+journal.cli.host.render.supervisor.host.outcome.supervisor.lifecycle.shutdown.failed.cause.readiness.self.heartbeat.identity = falló el cierre del supervisor en el ciclo de vida: cause={ $cause }, readiness={ $readiness }, self_heartbeat={ $self_heartbeat }, identity={ $identity }
 
 journal.cli.host.render.token.store.error.token = { $command_solstone_journal_mcp_token } { $operation }: { $error }
 
-journal.cli.host.render.token.store.error.token.a.bearer.token.already.exists.for.label = { $command_solstone_journal_mcp_token } { $operation }: ya existe un token bearer para la etiqueta { $label }
+journal.cli.host.render.token.store.error.token.a.bearer.token.already.exists.for.label = { $command_solstone_journal_mcp_token } { $operation }: ya existe un token de portador para la etiqueta { $label }
 
 journal.cli.host.render.token.store.error.token.invalid.label = { $command_solstone_journal_mcp_token } { $operation }: etiqueta no válida: { $error }
 
-journal.cli.host.render.token.store.error.token.no.bearer.token.exists.for.label = { $command_solstone_journal_mcp_token } { $operation }: no existe un token bearer para la etiqueta { $label }
+journal.cli.host.render.token.store.error.token.no.bearer.token.exists.for.label = { $command_solstone_journal_mcp_token } { $operation }: no existe un token de portador para la etiqueta { $label }
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.failed.to.query.oauth.store = { $command_solstone_journal_mcp }: no se pudo consultar el almacén de oauth: { $e }
 
@@ -2346,7 +2346,7 @@ journal.cli.host.resolve.connection.key.solstone.journal.mcp.failed.to.query.tok
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.multiple.oauth.grants.matched.client.id.specify = { $command_solstone_journal_mcp }: varias concesiones de { $literal_oauth } coincidieron con { $literal_client_id } { $client_id }; indica { $literal_created } { $timestamp_arg }
 
-journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.bearer.token.exists.for.label = { $command_solstone_journal_mcp }: no existe un token bearer para la etiqueta { $label }
+journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.bearer.token.exists.for.label = { $command_solstone_journal_mcp }: no existe un token de portador para la etiqueta { $label }
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.oauth.grant.found.matching.client.id = { $command_solstone_journal_mcp }: no se encontró una concesión de { $literal_oauth } que coincida con { $literal_client_id } { $client_id }
 
@@ -2358,7 +2358,7 @@ journal.cli.host.sense.help = uso: { $syntax }{ $line_break }{ $spaces_20 }{ $sy
 
 journal.cli.host.sense.sense.batch.failed = falló el lote de sense: { $error }
 
-journal.cli.host.sense.sense.parent.loss.admission.failed = falló la admisión de pérdida del padre de sense: { $error }
+journal.cli.host.sense.sense.parent.loss.admission.failed = sense no pudo verificar el inicio supervisado: { $error }
 
 journal.cli.host.sense.service.sense.service.failed = falló el servicio de sense: { $class }
 
@@ -2370,13 +2370,13 @@ journal.cli.host.service.argument.range = error: argumento inesperado '{ $text }
 
 journal.cli.host.service.argument.unexpected = error: argumento inesperado '{ $text }'; pasa el puerto como { $flag } { $argument }
 
-journal.cli.host.service.conflicting.absent.systemd.state = estado ausente de { $systemd } en conflicto
+journal.cli.host.service.conflicting.absent.systemd.state = { $systemd } indica que el servicio no existe, pero los demás datos no coinciden
 
 journal.cli.host.service.could.not.clear.the.service.s.ready.state = no se pudo borrar el estado de listo del servicio: { $error }
 
 journal.cli.host.service.could.not.find.the.solstone.installation.from = no se pudo encontrar la instalación de { $solstone } desde { $path }
 
-journal.cli.host.service.could.not.resolve.journal = no se pudo resolver el diario
+journal.cli.host.service.could.not.resolve.journal = no se pudo determinar la ruta del diario
 
 journal.cli.host.service.could.not.resolve.the.solstone.executable = no se pudo resolver el ejecutable de { $solstone }: { $error }
 
@@ -2384,7 +2384,7 @@ journal.cli.host.service.could.not.verify.the.saved.installation = no se pudo ve
 
 journal.cli.host.service.could.not.verify.the.solstone.installation = no se pudo verificar la instalación de { $solstone }: { $error }
 
-journal.cli.host.service.could.not.verify.the.solstone.setup.storage = no se pudo verificar el almacenamiento de configuración inicial de { $solstone }: { $error }
+journal.cli.host.service.could.not.verify.the.solstone.setup.storage = no se pudo verificar dónde se guarda la configuración de { $solstone }: { $error }
 
 journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = no se pudo confirmar que el servicio usa este diario. ejecuta '{ $setup }' para actualizar la ubicación guardada.
 
@@ -2398,50 +2398,50 @@ journal.cli.host.service.entry.is.not.a.regular.file = la entrada no es un archi
 
 journal.cli.host.service.error.details = error: { $detail }
 
-journal.cli.host.service.executable.parent = el ejecutable del servicio no tiene padre
+journal.cli.host.service.executable.parent = el ejecutable del servicio no tiene un directorio contenedor
 
 journal.cli.host.service.file.absent = { $operation ->
-    [change-journal-folder] se rechazó cambiar la carpeta del diario { $path }: ausente
-    [install] se rechazó instalar el servicio { $path }: ausente
-    [operate] se rechazó operar el servicio { $path }: ausente
-    [restart] se rechazó reiniciar el servicio { $path }: ausente
-    [route-repair] se rechazó reparar la ruta del servicio { $path }: ausente
-    [status] se rechazó el estado del servicio { $path }: ausente
-    [stop] se rechazó detener el servicio { $path }: ausente
-   *[uninstall] se rechazó desinstalar el servicio { $path }: ausente
+    [change-journal-folder] se rechazó cambiar la carpeta del diario ({ $path }): no existe el archivo de servicio
+    [install] se rechazó instalar el servicio ({ $path }): no existe el archivo de servicio
+    [operate] se rechazó operar el servicio ({ $path }): no existe el archivo de servicio
+    [restart] se rechazó reiniciar el servicio ({ $path }): no existe el archivo de servicio
+    [route-repair] se rechazó reparar la configuración de inicio del servicio ({ $path }): no existe el archivo de servicio
+    [status] se rechazó consultar el estado del servicio ({ $path }): no existe el archivo de servicio
+    [stop] se rechazó detener el servicio ({ $path }): no existe el archivo de servicio
+   *[uninstall] se rechazó desinstalar el servicio ({ $path }): no existe el archivo de servicio
 }
 
 journal.cli.host.service.file.foreign = { $operation ->
-    [change-journal-folder] se rechazó cambiar la carpeta del diario { $path }: no se reconoce como un archivo de servicio creado por el diario
-    [install] se rechazó instalar el servicio { $path }: no se reconoce como un archivo de servicio creado por el diario
-    [operate] se rechazó operar el servicio { $path }: no se reconoce como un archivo de servicio creado por el diario
-    [restart] se rechazó reiniciar el servicio { $path }: no se reconoce como un archivo de servicio creado por el diario
-    [route-repair] se rechazó reparar la ruta del servicio { $path }: no se reconoce como un archivo de servicio creado por el diario
-    [status] se rechazó el estado del servicio { $path }: no se reconoce como un archivo de servicio creado por el diario
-    [stop] se rechazó detener el servicio { $path }: no se reconoce como un archivo de servicio creado por el diario
-   *[uninstall] se rechazó desinstalar el servicio { $path }: no se reconoce como un archivo de servicio creado por el diario
+    [change-journal-folder] se rechazó cambiar la carpeta del diario ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
+    [install] se rechazó instalar el servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
+    [operate] se rechazó operar el servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
+    [restart] se rechazó reiniciar el servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
+    [route-repair] se rechazó reparar la configuración de inicio del servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
+    [status] se rechazó consultar el estado del servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
+    [stop] se rechazó detener el servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
+   *[uninstall] se rechazó desinstalar el servicio ({ $path }): el archivo no se reconoce como un archivo de servicio creado por el diario
 }
 
 journal.cli.host.service.file.managed = { $operation ->
-    [change-journal-folder] se rechazó cambiar la carpeta del diario { $path }: gestionado
-    [install] se rechazó instalar el servicio { $path }: gestionado
-    [operate] se rechazó operar el servicio { $path }: gestionado
-    [restart] se rechazó reiniciar el servicio { $path }: gestionado
-    [route-repair] se rechazó reparar la ruta del servicio { $path }: gestionado
-    [status] se rechazó el estado del servicio { $path }: gestionado
-    [stop] se rechazó detener el servicio { $path }: gestionado
-   *[uninstall] se rechazó desinstalar el servicio { $path }: gestionado
+    [change-journal-folder] se rechazó cambiar la carpeta del diario ({ $path }): el archivo de servicio está administrado
+    [install] se rechazó instalar el servicio ({ $path }): el archivo de servicio está administrado
+    [operate] se rechazó operar el servicio ({ $path }): el archivo de servicio está administrado
+    [restart] se rechazó reiniciar el servicio ({ $path }): el archivo de servicio está administrado
+    [route-repair] se rechazó reparar la configuración de inicio del servicio ({ $path }): el archivo de servicio está administrado
+    [status] se rechazó consultar el estado del servicio ({ $path }): el archivo de servicio está administrado
+    [stop] se rechazó detener el servicio ({ $path }): el archivo de servicio está administrado
+   *[uninstall] se rechazó desinstalar el servicio ({ $path }): el archivo de servicio está administrado
 }
 
 journal.cli.host.service.file.unknown = { $operation ->
-    [change-journal-folder] se rechazó cambiar la carpeta del diario { $path }: no se pudo verificar el archivo de servicio: { $cause }
-    [install] se rechazó instalar el servicio { $path }: no se pudo verificar el archivo de servicio: { $cause }
-    [operate] se rechazó operar el servicio { $path }: no se pudo verificar el archivo de servicio: { $cause }
-    [restart] se rechazó reiniciar el servicio { $path }: no se pudo verificar el archivo de servicio: { $cause }
-    [route-repair] se rechazó reparar la ruta del servicio { $path }: no se pudo verificar el archivo de servicio: { $cause }
-    [status] se rechazó el estado del servicio { $path }: no se pudo verificar el archivo de servicio: { $cause }
-    [stop] se rechazó detener el servicio { $path }: no se pudo verificar el archivo de servicio: { $cause }
-   *[uninstall] se rechazó desinstalar el servicio { $path }: no se pudo verificar el archivo de servicio: { $cause }
+    [change-journal-folder] se rechazó cambiar la carpeta del diario ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
+    [install] se rechazó instalar el servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
+    [operate] se rechazó operar el servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
+    [restart] se rechazó reiniciar el servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
+    [route-repair] se rechazó reparar la configuración de inicio del servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
+    [status] se rechazó consultar el estado del servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
+    [stop] se rechazó detener el servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
+   *[uninstall] se rechazó desinstalar el servicio ({ $path }): no se pudo verificar el archivo de servicio: { $cause }
 }
 
 journal.cli.host.service.incomplete.systemd.property.set = conjunto incompleto de propiedades de { $systemd }
@@ -2458,7 +2458,7 @@ journal.cli.host.service.inspect.stale.launchd.unit = inspeccionar la unidad des
 
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = la instalación cambió mientras se esperaba la nueva carpeta del diario
 
-journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } aceptó la solicitud de descarga, pero el servicio sigue presente
+journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } aceptó la solicitud para retirar el servicio, pero el servicio sigue registrado
 
 journal.cli.host.service.launchd.directory.is.not.a.real.directory = el directorio de { $launchd } no es un directorio real
 
@@ -2486,13 +2486,13 @@ journal.cli.host.service.manager.reload.service.after.changing.journal.folder = 
 
 journal.cli.host.service.manager.reload.systemd = no se pudo recargar systemd: { $result }
 
-journal.cli.host.service.manager.reload.systemd.for.route.repair = no se pudo recargar systemd para reparar la ruta: { $result }
+journal.cli.host.service.manager.reload.systemd.for.route.repair = no se pudo recargar systemd para reparar la configuración de inicio del servicio: { $result }
 
-journal.cli.host.service.manager.request.launchd.unload = no se pudo solicitar la descarga de launchd: { $result }
+journal.cli.host.service.manager.request.launchd.unload = no se pudo pedir a launchd que retirara el servicio: { $result }
 
 journal.cli.host.service.manager.restart.service = no se pudo reiniciar el servicio: { $result }
 
-journal.cli.host.service.manager.restart.service.for.route.repair = no se pudo reiniciar el servicio para reparar la ruta: { $result }
+journal.cli.host.service.manager.restart.service.for.route.repair = no se pudo reiniciar el servicio para reparar la configuración de inicio del servicio: { $result }
 
 journal.cli.host.service.manager.start.after.changing.journal.folder = no se pudo iniciar después de cambiar la carpeta del diario: { $result }
 
@@ -2506,9 +2506,9 @@ journal.cli.host.service.manager.stop.service.before.restart = no se pudo detene
 
 journal.cli.host.service.manager.stop.stale.service = no se pudo detener el servicio desactualizado: { $result }
 
-journal.cli.host.service.manager.unload.stale.launchd.service = no se pudo descargar el servicio desactualizado de launchd: { $result }
+journal.cli.host.service.manager.unload.stale.launchd.service = no se pudo retirar el servicio desactualizado de launchd: { $result }
 
-journal.cli.host.service.manager.unload.stale.service = no se pudo descargar el servicio desactualizado: { $result }
+journal.cli.host.service.manager.unload.stale.service = no se pudo retirar el servicio desactualizado: { $result }
 
 journal.cli.host.service.metadata = metadatos: { $error }
 
