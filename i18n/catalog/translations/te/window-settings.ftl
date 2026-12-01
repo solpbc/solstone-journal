@@ -2925,7 +2925,7 @@ journal.window.settings.settings.copy.heading.couldn.t.load.sync.settings = స�
 
 journal.window.settings.settings.copy.heading.couldn.t.load.transcription.settings = ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లను లోడ్ చేయలేకపోయింది
 
-journal.window.settings.settings.copy.heading.couldn.t.load.vision.settings = విజన్ సెట్టింగ్‌లను లోడ్ చేయలేకపోయింది
+journal.window.settings.settings.copy.heading.couldn.t.load.vision.settings = విజన్ సెట్టింగ్‌లు లోడ్ కాలేదు
 
 journal.window.settings.settings.copy.message.click.to.update.facet.bar = ఫాసెట్ బార్ అప్‌డేట్ చేయడానికి క్లిక్ చేయండి
 
@@ -2937,17 +2937,17 @@ journal.window.settings.settings.copy.statustext.currently.list.originals.for.re
 
 journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after.variant2 = ప్రస్తుతం: ప్రాసెస్ తర్వాత తొలగింపు కోసం అసలు ప్రతులను జాబితా చేయడం, మాట లేని ఆడియో తప్ప.
 
-journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = ముఖ డేటా తుడిచివేయలేకపోయింది.
+journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = ముఖ డేటాను తుడిచివేయడం సాధ్యపడలేదు.
 
 journal.window.settings.settings.copy.text.loading.settings = సెట్టింగ్‌లు లోడ్ అవుతున్నాయి…
 
-journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so = ప్రొఫైల్ చిత్ర సూచనలు ఆన్ అయి ఉన్నాయి, అందుకే ఏమీ తుడిచివేయబడలేదు. ముందు వాటిని ఆఫ్ చేయండి.
+journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so = ప్రొఫైల్ చిత్ర సూచనలు ఆన్‌లో ఉన్నాయి కాబట్టి ఏమీ తుడిచివేయలేదు. ముందు వాటిని ఆఫ్ చేయండి.
 
-journal.window.settings.settings.copy.text.your.journal.is.using.face.data = మీ జర్నల్ ఇప్పుడు ముఖ డేటాను వాడుతోంది, అందుకే ఏమీ తుడిచివేయబడలేదు. ఒక నిమిషంలో మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.settings.copy.text.your.journal.is.using.face.data = మీ జర్నల్ ప్రస్తుతం ముఖ డేటాను వాడుతోంది కాబట్టి ఏమీ తుడిచివేయలేదు. ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి.
 
 journal.window.settings.settings.copy.title.reload.to.apply = అమలు కోసం మళ్ళీ లోడ్ చేయండి
 
-journal.window.settings.settings.description.face.data.erased = ముఖ డేటా తుడిచివేయబడింది.
+journal.window.settings.settings.description.face.data.erased = ముఖ డేటా తుడిచివేశారు.
 
 journal.window.settings.settings.description.just.now = ఇప్పుడే
 
@@ -2959,7 +2959,7 @@ journal.window.settings.settings.feedback.add.a.facet.variant2 = + ఫాసె�
 
 journal.window.settings.settings.feedback.add.failed = చేర్చడం విఫలమైంది
 
-journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = { $slot1 } నుండి మీ సమావేశాలను తీసుకువస్తోంది…
+journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = { $slot1 } నుంచి మీ సమావేశాలను ఇంపోర్ట్ చేస్తోంది…
 
 journal.window.settings.settings.feedback.check.now = ఇప్పుడు సరిచూడండి
 
@@ -2973,7 +2973,7 @@ journal.window.settings.settings.feedback.connect = కనెక్ట్ చే
 
 journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the = మార్పును నిర్ధారించలేకపోయింది. నిల్వ చేసిన ఎంపిక చూపబడుతోంది.
 
-journal.window.settings.settings.feedback.couldn.t.load.the.stored.choice = నిల్వ చేసిన ఎంపికను లోడ్ చేయలేకపోయింది. సెట్టింగ్‌లను మళ్ళీ లోడ్ చేసి మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.settings.feedback.couldn.t.load.the.stored.choice = సేవ్ చేసిన ఎంపికను లోడ్ చేయలేకపోయింది. సెట్టింగ్‌లను మళ్లీ లోడ్ చేసి ప్రయత్నించండి.
 
 journal.window.settings.settings.feedback.couldn.t.refresh.storage.settings.showing = నిల్వ సెట్టింగ్‌లను రిఫ్రెష్ చేయలేకపోయింది. చివరిగా తెలిసిన స్థితి చూపిస్తోంది.
 
@@ -2983,7 +2983,7 @@ journal.window.settings.settings.feedback.creation.failed = సృష్టి�
 
 journal.window.settings.settings.feedback.emoji.search.failed = ఎమోజిని లోడ్ చేయలేకపోయింది
 
-journal.window.settings.settings.feedback.enter.a.positive.number.of.days = ధనాత్మక రోజుల సంఖ్యను ఇవ్వండి.
+journal.window.settings.settings.feedback.enter.a.positive.number.of.days = సున్నా కంటే ఎక్కువ రోజుల సంఖ్యను ఇవ్వండి.
 
 journal.window.settings.settings.feedback.error.loading.configuration = కాన్ఫిగరేషన్ లోడ్ లోపం
 
@@ -2997,7 +2997,7 @@ journal.window.settings.settings.feedback.loading.emoji = ఎమోజి లో
 
 journal.window.settings.settings.feedback.loading.icons = ఐకాన్‌లు లోడ్ అవుతున్నాయి…
 
-journal.window.settings.settings.feedback.maximum.of.rules.allowed = గరిష్టంగా 50 నియమాలు అనుమతి ఉంది
+journal.window.settings.settings.feedback.maximum.of.rules.allowed = గరిష్ఠంగా 50 నియమాలు పెట్టవచ్చు
 
 journal.window.settings.settings.feedback.name.is.required = పేరు అవసరం
 
@@ -3011,7 +3011,7 @@ journal.window.settings.settings.feedback.no.icons.available = ఐకాన్�
 
 journal.window.settings.settings.feedback.no.icons.match = సరిపోయే ఐకాన్ లేదు
 
-journal.window.settings.settings.feedback.not.one.emoji = అది ఒకే ఎమోజి కాదు, అందుకే సేవ్ అవలేదు
+journal.window.settings.settings.feedback.not.one.emoji = ఒకే ఎమోజి ఇవ్వలేదు కాబట్టి సేవ్ చేయలేదు
 
 journal.window.settings.settings.feedback.nothing.in.your.journal.was.changed = మీ జర్నల్‌లో ఏమీ మారలేదు.
 
@@ -3021,7 +3021,7 @@ journal.window.settings.settings.feedback.personal.api.key = వ్యక్త�
 
 journal.window.settings.settings.feedback.remove.failed = తీసివేయడం విఫలమైంది
 
-journal.window.settings.settings.feedback.rule.must.be.characters.or.less = నియమం 200 అక్షరాలు లేదా తక్కువ ఉండాలి
+journal.window.settings.settings.feedback.rule.must.be.characters.or.less = నియమంలో గరిష్ఠంగా 200 అక్షరాలు ఉండాలి
 
 journal.window.settings.settings.feedback.save.failed = సేవ్ చేయడం విఫలమైంది
 
@@ -3029,28 +3029,28 @@ journal.window.settings.settings.feedback.update.failed = అప్‌డేట�
 
 journal.window.settings.settings.feedback.use.this.key = ఈ కీని ఉపయోగించండి
 
-journal.window.settings.settings.feedback.validation.error = సరిచూపు లోపం
+journal.window.settings.settings.feedback.validation.error = చెల్లుబాటు తనిఖీలో లోపం
 
-journal.window.settings.settings.feedback.your.journal.will.bring.in.your = { $slot1 } నుండి మీ సమావేశాలను గంటలోపు మీ జర్నల్ తీసుకువస్తుంది.
+journal.window.settings.settings.feedback.your.journal.will.bring.in.your = మీ జర్నల్ గంటలోపు { $slot1 } నుంచి మీ సమావేశాలను ఇంపోర్ట్ చేస్తుంది.
 
 journal.window.settings.speech.left.out.recording.count = { $quantity ->
-        [one] ఈ రోజు మినహాయించబడిన మాట: 1 రికార్డింగ్‌లో { $duration }
-       *[other] ఈ రోజు మినహాయించబడిన మాట: { $recordings } రికార్డింగ్‌లలో { $duration }
+        [one] ఈ రోజు మినహాయించిన మాట: 1 రికార్డింగ్‌లో { $duration }
+       *[other] ఈ రోజు మినహాయించిన మాట: { $recordings } రికార్డింగ్‌లలో { $duration }
     }
 
-journal.window.settings.state.local.endpoint.disclosure = ఇన్‌ఫరెన్స్ మీరు కాన్ఫిగర్ చేసిన endpoint పై నడుస్తుంది; విజన్ కోసం స్క్రీన్ కంటెంట్‌తో సహా, మీ రిక్వెస్ట్‌లు అక్కడికి పంపబడతాయి.
+journal.window.settings.state.local.endpoint.disclosure = మీరు కాన్ఫిగర్ చేసిన endpoint వద్ద ఇన్‌ఫరెన్స్ నడుస్తుంది. విజన్ కోసం స్క్రీన్ కంటెంట్‌తో సహా మీ రిక్వెస్ట్‌లు అక్కడికి వెళ్తాయి.
 
 journal.window.settings.state.stt.detected.memory.template = ఈ కంప్యూటర్‌లో { $slot1 } { $slot2 } ఖాళీ మెమరీ కనిపించింది.
 
 journal.window.settings.state.stt.detected.memory.unknown = ఈ కంప్యూటర్‌లో ఖాళీ మెమరీ కనుగొనలేకపోయింది.
 
-journal.window.settings.state.stt.explicit.local.low.template = ఖాళీ మెమరీ { $slot1 } { $slot2 } కంటే తక్కువ. లోకల్ ట్రాన్స్క్రిప్ట్ ఇంకా నడవగలదు, కానీ అప్పుడు ఈ కంప్యూటర్ నెమ్మదిగా లేదా అస్థిరంగా ఉండవచ్చు.
+journal.window.settings.state.stt.explicit.local.low.template = ఖాళీ మెమరీ { $slot1 } { $slot2 } కంటే తక్కువ. లోకల్ ట్రాన్స్క్రిప్ట్ చేయవచ్చు, కానీ ఈ కంప్యూటర్ నెమ్మదించవచ్చు లేదా అస్థిరంగా మారవచ్చు.
 
-journal.window.settings.state.stt.local.requirements.template = లోకల్ ట్రాన్స్క్రిప్ట్‌కు ఈ పరికరంలోని మోడల్ కోసం (ట్రాన్స్క్రిప్ట్, మాట్లాడిన వారి లేబుల్‌లు, ఓవర్‌ల్యాప్ గుర్తింపు) దాదాపు { $slot1 } { $slot2 } ఖాళీ మెమరీ కావాలి.
+journal.window.settings.state.stt.local.requirements.template = లోకల్ ట్రాన్స్క్రిప్ట్ కోసం పరికరంలోనే నడిచే మోడల్‌కు దాదాపు { $slot1 } { $slot2 } ఖాళీ మెమరీ కావాలి. ఇది ట్రాన్స్క్రిప్ట్ చేస్తుంది, మాట్లాడేవారికి లేబుల్‌లు పెడుతుంది, ఒకేసారి మాట్లాడినప్పుడు గుర్తిస్తుంది.
 
 journal.window.settings.state.stt.local.unsupported = ఈ ప్లాట్‌ఫామ్‌లో లోకల్ ట్రాన్స్క్రిప్ట్ అందుబాటులో లేదు.
 
-journal.window.settings.state.stt.no.local.stt.recovery = లోకల్ ట్రాన్స్క్రిప్ట్ కోసం ఈ కంప్యూటర్‌లో మెమరీ ఖాళీ చేయండి, లేదా మద్దతు ఉన్న ప్లాట్‌ఫామ్ వాడండి. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఎనేబుల్ అయితే, ట్రాన్స్క్రిప్ట్ బదులుగా సేవపై నడుస్తుంది.
+journal.window.settings.state.stt.no.local.stt.recovery = లోకల్ ట్రాన్స్క్రిప్ట్ కోసం ఈ కంప్యూటర్‌లో మెమరీ ఖాళీ చేయండి లేదా మద్దతు ఉన్న ప్లాట్‌ఫామ్ వాడండి. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆన్‌లో ఉంటే, ట్రాన్స్క్రిప్ట్ ఆ సేవలో జరుగుతుంది.
 
 journal.window.settings.storage.day = రోజు
 
@@ -3059,11 +3059,11 @@ journal.window.settings.storage.days = రోజులు
 journal.window.settings.storage.history.read = తొలగింపు చరిత్రను చదవలేకపోయింది.
 
 journal.window.settings.storage.mark.blocked.count = { $quantity ->
-        [one] { $count } సెగ్మెంట్ బ్లాక్ అయింది.
-       *[other] { $count } సెగ్మెంట్‌లు బ్లాక్ అయ్యాయి.
+        [one] { $count } సెగ్మెంట్‌కు ఆటంకం ఉంది.
+       *[other] { $count } సెగ్మెంట్‌లకు ఆటంకం ఉంది.
     }
 
-journal.window.settings.storage.mark.days = చదవలేని క్రానికల్ రోజులు:{ $slot1 }{ $days }.
+journal.window.settings.storage.mark.days = క్రానికల్‌లో చదవలేని రోజులు:{ $slot1 }{ $days }.
 
 journal.window.settings.storage.mark.failure = లోపం:{ $slot1 }{ $detail }
 
@@ -3084,13 +3084,13 @@ journal.window.settings.storage.mark.total = తొలగింపు జాబ�
 journal.window.settings.storage.mark.unchanged.total = జాబితాకు చేర్చడానికి కొత్తది ఏమీ లేదు. తొలగింపు జాబితాలో: { $listed_originals }.
 
 journal.window.settings.storage.media.summary = { $quantity ->
-        [one] రా మీడియాతో { $raw_segments } ఉంది · { $purged_quantity ->
-        [one] { $purged_segments } ప్రూజ్ అయింది
-       *[other] { $purged_segments } ప్రూజ్ అయ్యాయి
+        [one] ప్రాసెస్ చేయని మీడియాతో { $raw_segments } ఉంది · { $purged_quantity ->
+        [one] { $purged_segments } అసలు మీడియా తొలగించారు
+       *[other] { $purged_segments } అసలు మీడియా తొలగించారు
     }
-       *[other] రా మీడియాతో { $raw_segments } ఉన్నాయి · { $purged_quantity ->
-        [one] { $purged_segments } ప్రూజ్ అయింది
-       *[other] { $purged_segments } ప్రూజ్ అయ్యాయి
+       *[other] ప్రాసెస్ చేయని మీడియాతో { $raw_segments } ఉన్నాయి · { $purged_quantity ->
+        [one] { $purged_segments } అసలు మీడియా తొలగించారు
+       *[other] { $purged_segments } అసలు మీడియా తొలగించారు
     }
     }
 
@@ -3138,7 +3138,7 @@ journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $
 
 journal.window.settings.transcribe.memory.detected = ఈ కంప్యూటర్‌లో { $available }{ $slot1 }{ $slot2 } ఖాళీ మెమరీ కనిపించింది.
 
-journal.window.settings.transcribe.memory.requirement = లోకల్ ట్రాన్స్క్రిప్ట్‌కు దాదాపు{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } ఖాళీ మెమరీ కావాలి.
+journal.window.settings.transcribe.memory.requirement = లోకల్ ట్రాన్స్క్రిప్ట్‌కు సుమారు{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } ఖాళీ మెమరీ కావాలి.
 
 journal.window.settings.transcribe.memory.unknown = ఈ కంప్యూటర్‌లో ఖాళీ మెమరీ కనుగొనలేకపోయింది.
 
@@ -3153,13 +3153,13 @@ journal.window.settings.transcribe.runtime.unsupported = మద్దతు ల�
 journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $slot2 }
 
 journal.window.settings.trash.backup.failed.count = { $quantity ->
-        [one] ఈసారి మీ బ్యాకప్‌ల నుండి 1 తుడిచివేసిన అంశాన్ని తీసివేయలేకపోయింది.
-       *[other] ఈసారి మీ బ్యాకప్‌ల నుండి { $erased } తుడిచివేసిన అంశాలను తీసివేయలేకపోయింది.
+        [one] ఈసారి మీ బ్యాకప్‌ల నుండి 1 తుడిచివేసిన అంశాన్ని తీసివేయడం సాధ్యపడలేదు.
+       *[other] ఈసారి మీ బ్యాకప్‌ల నుండి { $erased } తుడిచివేసిన అంశాలను తీసివేయడం సాధ్యపడలేదు.
     }
 
 journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
-        [one] 1 తుడిచివేసిన అంశం మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప.
-       *[other] { $erased } తుడిచివేసిన అంశాలు మీ బ్యాకప్‌ల నుండి తీసివేయబడ్డాయి, వాటిని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప.
+        [one] 1 తుడిచివేసిన అంశం మీ బ్యాకప్‌ల నుండి తీసివేశారు. కొన్ని పాత బ్యాకప్‌లలో అది ఇంకా ఉంది.
+       *[other] { $erased } తుడిచివేసిన అంశాలు మీ బ్యాకప్‌ల నుండి తీసివేశారు. కొన్ని పాత బ్యాకప్‌లలో అవి ఇంకా ఉన్నాయి.
     }
 
 journal.window.settings.trash.backup.refused.count = { $quantity ->
@@ -3177,11 +3177,11 @@ journal.window.settings.trash.backup.running.count = { $quantity ->
     }
 
 journal.window.settings.trash.backup.stays.count = { $quantity ->
-        [one] ఏ బ్యాకప్‌తోనూ 1 తుడిచివేసిన అంశం రీస్టోర్ కాదు, కానీ దాని కాపీలు మీ bucket లో ఉండి ఉంటాయి.
-       *[other] ఏ బ్యాకప్‌తోనూ { $remaining } తుడిచివేసిన అంశాలు రీస్టోర్ కావు, కానీ వాటి కాపీలు మీ bucket లో ఉండి ఉంటాయి.
+        [one] ఏ బ్యాకప్‌తోనూ 1 తుడిచివేసిన అంశం రీస్టోర్ కాదు, కానీ దాని కాపీలు మీ bucketలో ఇంకా ఉన్నాయి.
+       *[other] ఏ బ్యాకప్‌తోనూ { $remaining } తుడిచివేసిన అంశాలు రీస్టోర్ కావు, కానీ వాటి కాపీలు మీ bucketలో ఇంకా ఉన్నాయి.
     }
 
-journal.window.settings.trash.backup.storage.refused = మీ నిల్వ వద్దు అంది, లేదా అవును అని వాటిని ఉంచుకుంది. మీ జర్నల్ వాడే కీ ఫైళ్లను తొలగించలేకపోతే, దానికి ఆ అనుమతి ఇవ్వండి.
+journal.window.settings.trash.backup.storage.refused = మీ స్టోరేజ్ తొలగింపును తిరస్కరించింది లేదా అంగీకరించినా కాపీలను ఉంచింది. మీ జర్నల్ వాడే కీకి ఫైళ్లు తొలగించే అనుమతి లేకపోతే, ఆ అనుమతిని ఇవ్వండి.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
         [one] ఏ బ్యాకప్‌తోనూ 1 తుడిచివేసిన అంశం రీస్టోర్ కాదు. దాని కాపీలు మీ bucket నుండి పోయాయని మీ జర్నల్ నిర్ధారించలేకపోయింది.
@@ -3189,8 +3189,8 @@ journal.window.settings.trash.backup.unknown.count = { $quantity ->
     }
 
 journal.window.settings.trash.backup.waiting.count = { $quantity ->
-        [one] 1 తుడిచివేసిన అంశం మీ బ్యాకప్‌ల నుండి తీసివేయడానికి వేచి ఉంది.
-       *[other] { $waiting } తుడిచివేసిన అంశాలు మీ బ్యాకప్‌ల నుండి తీసివేయడానికి వేచి ఉన్నాయి.
+        [one] 1 తుడిచివేసిన అంశం ఇంకా మీ బ్యాకప్‌ల నుంచి తీసివేయాలి.
+       *[other] { $waiting } తుడిచివేసిన అంశాలు ఇంకా మీ బ్యాకప్‌ల నుంచి తీసివేయాలి.
     }
 
 journal.window.settings.trash.body.span = { $first_day } నుండి { $last_day } వరకు
@@ -3276,8 +3276,8 @@ journal.window.settings.trash.confirm.erase.workout.count = { $quantity ->
     }
 
 journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity ->
-        [one] మీరు ఎంచుకున్న { $facets } ఫాసెట్‌కు ఇప్పుడు మీ జర్నల్‌లో ఒకే పేరుతో మరొకటి ఉంది. రీస్టోర్ చేయడం దాన్ని, దానిలో ఉన్నదంతా, తుడిచివేసి దీన్ని తిరిగి పెడుతుంది.
-       *[other] మీరు ఎంచుకున్న { $facets } ఫాసెట్‌లకు ఒక్కొక్కదానికీ ఇప్పుడు మీ జర్నల్‌లో ఒకే పేరుతో మరొకటి ఉంది. రీస్టోర్ చేయడం వాటిని, వాటిలో ఉన్నదంతా, తుడిచివేసి వీటిని తిరిగి పెడుతుంది.
+        [one] మీరు ఎంచుకున్న { $facets } ఫాసెట్‌కు ఇప్పుడు మీ జర్నల్‌లో ఒకే పేరుతో మరొకటి ఉంది. రీస్టోర్ చేస్తే జర్నల్‌లో అదే పేరుతో ఉన్న ఫాసెట్ దానిలో ఉన్నదంతా సహా తుడిచిపోతుంది. మీరు ఎంచుకున్న ఫాసెట్ దాని స్థానంలోకి వస్తుంది.
+       *[other] మీరు ఎంచుకున్న { $facets } ఫాసెట్‌లకు ఒక్కొక్కదానికీ ఇప్పుడు మీ జర్నల్‌లో ఒకే పేరుతో మరొకటి ఉంది. రీస్టోర్ చేస్తే జర్నల్‌లో అదే పేర్లతో ఉన్న ఫాసెట్‌లు వాటిలో ఉన్నదంతా సహా తుడిచిపోతాయి. మీరు ఎంచుకున్న ఫాసెట్‌లు వాటి స్థానాల్లోకి వస్తాయి.
     }
 
 journal.window.settings.trash.confirm.stretch.held.imports = { $quantity ->
@@ -3291,13 +3291,13 @@ journal.window.settings.trash.confirm.stretch.held.imports.none.kept = { $quanti
     }
 
 journal.window.settings.trash.confirm.waiting.segments.multiple.imports = { $quantity ->
-        [one] ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న, వాటి నుండి వచ్చిన { $segments } సెగ్మెంట్, వాటితో పాటు తుడిచివేయబడుతుంది.
-       *[other] ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న, వాటి నుండి వచ్చిన { $segments } సెగ్మెంట్‌లు, వాటితో పాటు తుడిచివేయబడతాయి.
+        [one] ఆ ఇంపోర్ట్‌ల నుంచి వచ్చి ట్రాష్‌లో విడిగా ఉన్న { $segments } సెగ్మెంట్, వాటితో పాటు తుడిచివేయబడుతుంది.
+       *[other] ఆ ఇంపోర్ట్‌ల నుంచి వచ్చి ట్రాష్‌లో విడిగా ఉన్న { $segments } సెగ్మెంట్‌లు, వాటితో పాటు తుడిచివేయబడతాయి.
     }
 
 journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity ->
-        [one] ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న, దాని నుండి వచ్చిన { $segments } సెగ్మెంట్, దానితో పాటు తుడిచివేయబడుతుంది.
-       *[other] ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న, దాని నుండి వచ్చిన { $segments } సెగ్మెంట్‌లు, దానితో పాటు తుడిచివేయబడతాయి.
+        [one] ఆ ఇంపోర్ట్ నుంచి వచ్చి ట్రాష్‌లో విడిగా ఉన్న { $segments } సెగ్మెంట్, దానితో పాటు తుడిచివేయబడుతుంది.
+       *[other] ఆ ఇంపోర్ట్ నుంచి వచ్చి ట్రాష్‌లో విడిగా ఉన్న { $segments } సెగ్మెంట్‌లు, దానితో పాటు తుడిచివేయబడతాయి.
     }
 
 journal.window.settings.trash.copy.empty.the.trash.is.empty = ట్రాష్ ఖాళీగా ఉంది.
@@ -3306,7 +3306,7 @@ journal.window.settings.trash.copy.loading.loading = లోడ్ అవుత�
 
 journal.window.settings.trash.copy.selectall.select.all = అన్నీ ఎంచుకోండి
 
-journal.window.settings.trash.erase.day = { $erase_day } తుడిచివేస్తుంది
+journal.window.settings.trash.erase.day = తుడిచివేసే తేదీ: { $erase_day }
 
 journal.window.settings.trash.erase.entity.count = { $quantity ->
         [one] మీ జర్నల్ నుండి { $count } ఎంటిటీ తుడిచివేయబడింది.
@@ -3397,8 +3397,8 @@ journal.window.settings.trash.receipt.erased.partial.one.left = { $quantity ->
     }
 
 journal.window.settings.trash.receipt.gone.additional = { $quantity ->
-        [one] మరో { $gone } ఇక ట్రాష్‌లో లేదు.
-       *[other] మరో { $gone } ఇక ట్రాష్‌లో లేవు.
+        [one] మరో { $gone } అంశం ఇప్పుడు ట్రాష్‌లో లేదు.
+       *[other] మరో { $gone } అంశాలు ఇప్పుడు ట్రాష్‌లో లేవు.
     }
 
 journal.window.settings.trash.receipt.recovered.partial.multiple.left = { $quantity ->
@@ -3466,11 +3466,11 @@ journal.window.settings.trash.recover.workout.count = { $quantity ->
 journal.window.settings.trash.refusal.facets.named = ముందు ట్రాష్ నుండి { $facet_name } రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
 
 journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity ->
-        [one] ముందు ట్రాష్ నుండి { $facet_name } మరియు { $other_facets } ఇంకొకటి రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
-       *[other] ముందు ట్రాష్ నుండి { $facet_name } మరియు { $other_facets } ఇంకొన్ని రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
+        [one] ముందు ట్రాష్ నుండి { $facet_name } తో పాటు మరో { $other_facets } ఫాసెట్‌ను రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
+       *[other] ముందు ట్రాష్ నుండి { $facet_name } తో పాటు మరో { $other_facets } ఫాసెట్‌లను రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
     }
 
-journal.window.settings.trash.refusal.facets.named.one.other = ముందు ట్రాష్ నుండి { $facet_name } మరియు 1 ఇంకొకటి రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
+journal.window.settings.trash.refusal.facets.named.one.other = ముందు ట్రాష్ నుంచి { $facet_name }, మరో ఒక ఫాసెట్‌ను రీస్టోర్ చేయండి. తర్వాత దీన్ని రీస్టోర్ చేయండి.
 
 journal.window.settings.trash.refusal.imports.count = { $quantity ->
         [one] ముందు అది గొంతు డేటా తీసివేసిన ఇంపోర్ట్‌ను రీస్టోర్ చేయండి. అది ట్రాష్‌లో ఉంది.
@@ -3480,18 +3480,18 @@ journal.window.settings.trash.refusal.imports.count = { $quantity ->
 journal.window.settings.trash.refusal.people.named = ముందు ట్రాష్ నుండి { $person_name } రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
 
 journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity ->
-        [one] ముందు ట్రాష్ నుండి { $person_name } మరియు { $other_people } ఇంకొకటి రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
-       *[other] ముందు ట్రాష్ నుండి { $person_name } మరియు { $other_people } ఇంకొన్ని రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
+        [one] ముందు ట్రాష్ నుండి { $person_name } తో పాటు మరో { $other_people } వ్యక్తిని రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
+       *[other] ముందు ట్రాష్ నుండి { $person_name } తో పాటు మరో { $other_people } మందిని రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
     }
 
-journal.window.settings.trash.refusal.people.named.one.other = ముందు ట్రాష్ నుండి { $person_name } మరియు 1 ఇంకొకటి రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
+journal.window.settings.trash.refusal.people.named.one.other = ముందు ట్రాష్ నుంచి { $person_name }, మరో ఒక వ్యక్తిని రీస్టోర్ చేయండి. తర్వాత దీన్ని రీస్టోర్ చేయండి.
 
 journal.window.settings.trash.refusal.segments.count = { $quantity ->
         [one] ముందు అది గొంతు డేటా తీసివేసిన సెగ్మెంట్‌ను రీస్టోర్ చేయండి. అది ట్రాష్‌లో ఉంది.
        *[other] ముందు అది గొంతు డేటా తీసివేసిన { $segments } సెగ్మెంట్‌లను రీస్టోర్ చేయండి. అవి ట్రాష్‌లో ఉన్నాయి.
     }
 
-journal.window.settings.trash.row.cleared.day = { $cleared_day } తీసివేయబడింది
+journal.window.settings.trash.row.cleared.day = గొంతు డేటా తీసివేసిన తేదీ: { $cleared_day }
 
 journal.window.settings.trash.row.facets.count = { $quantity ->
         [one] 1 ఫాసెట్‌లో
@@ -3500,9 +3500,9 @@ journal.window.settings.trash.row.facets.count = { $quantity ->
 
 journal.window.settings.trash.row.import.source.trashed = దాని ఇంపోర్ట్, { $import_label }, ట్రాష్‌లో ఉంది. ముందు దాన్ని రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
 
-journal.window.settings.trash.row.merge.destination = { $destination } వైపు జత అయింది
+journal.window.settings.trash.row.merge.destination = { $destination }లో జత అయింది
 
-journal.window.settings.trash.row.merge.destination.live = ఒకే పేరు ఫైల్ రెండు ఫాసెట్‌లలో ఉన్న చోట, జత { $destination } వైపు ఫైల్‌ను ఉంచింది. రీస్టోర్ చేస్తే { $destination } వైపు ఫైల్ తుడిచివేయబడుతుంది, ఆ చోట రెండో ఫాసెట్ ఫైల్ వస్తుంది.
+journal.window.settings.trash.row.merge.destination.live = రెండు ఫాసెట్‌లలో ఒకే పేరుతో ఫైల్ ఉంటే, జత చేసినప్పుడు { $destination }లోని ఫైల్‌ను ఉంచింది. రీస్టోర్ చేస్తే { $destination }లోని ఆ ఫైల్ తుడిచిపోతుంది. దాని స్థానంలో మరో ఫాసెట్‌లోని ఫైల్ వస్తుంది.
 
 journal.window.settings.trash.row.merge.destination.trashed = ఇవి జత అయిన ఫాసెట్, { $destination }, ట్రాష్‌లో ఉంది. ముందు దాన్ని రీస్టోర్ చేయండి, ఆ తర్వాత దీన్ని.
 
@@ -3532,9 +3532,9 @@ journal.window.settings.trash.selection.count = { $quantity ->
 
 journal.window.settings.validation.invalid = చెల్లదు
 
-journal.window.settings.visible.text.a.line.when.you.remove.something = మీరు ఏదైనా తీసివేసినప్పుడు ఒక లైన్, అది ట్రాష్ నుండి తిరిగి వస్తే లేదా తుడిచివేయబడితే మళ్ళీ: అది ఏమిటి, ఎప్పుడు, ఎక్కడ. ఈ చరిత్ర దానిలో ఉన్నదాన్ని ఎప్పుడూ ఉంచదు.
+journal.window.settings.visible.text.a.line.when.you.remove.something = తీసివేసినా, ట్రాష్ నుంచి తిరిగి తెచ్చినా, తుడిచివేసినా ఒక్కోసారి ఒక నమోదు కనిపిస్తుంది. ఏమిటి, ఎప్పుడు, ఎక్కడ అనేవి నమోదవుతాయి. అందులో ఉన్న కంటెంట్‌ను ఈ చరిత్ర ఎప్పుడూ ఉంచదు.
 
-journal.window.settings.visible.text.abort.parakeet.model.work.if.it = ఈ టైమ్‌అవుట్ దాటితే { $slot1 } మోడల్ పనిని అబార్ట్ చేయండి
+journal.window.settings.visible.text.abort.parakeet.model.work.if.it = ఈ సమయం దాటితే { $slot1 } మోడల్ పనిని ఆపండి
 
 journal.window.settings.visible.text.about.this.many.for.each.screen = ప్రతి 5 నిమిషాల రికార్డింగ్‌లో, ప్రతి స్క్రీన్‌కు దాదాపు ఇన్ని. ఎక్కువ ఫ్రేమ్‌లు అంటే ఎక్కువ వివరం, ఎక్కువ టోకెన్‌లు.
 
@@ -3542,11 +3542,11 @@ journal.window.settings.visible.text.action.log = చర్యల లాగ్
 
 journal.window.settings.visible.text.add.activity = కార్యకలాపం చేర్చండి
 
-journal.window.settings.visible.text.agents.you.connect.to.your.journal = మీ జర్నల్‌కు మీరు కనెక్ట్ చేసే ఏజెంట్‌లు ఒక వ్యక్తి ప్రొఫైల్ చిత్రాన్ని అందుకోగలవు, సూచించినది సూచనగా గుర్తుతో వస్తుంది. ప్రతి ఏజెంట్‌కు ప్రొఫైల్ చిత్రాలను మీరు ఆఫ్ చేయవచ్చు. కొన్ని ఫాసెట్‌లను మాత్రమే చూడగల కనెక్ట్ అయిన ఏజెంట్‌కు, అది వాటిలోని సమావేశం నుండి వచ్చినప్పుడు మాత్రమే ఒకటి వస్తుంది.
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = మీరు మీ జర్నల్‌కు కనెక్ట్ చేసే ఏజెంట్‌లకు వ్యక్తుల ప్రొఫైల్ చిత్రాలు అందవచ్చు. సూచించిన చిత్రంపై ఆ గుర్తు ఉంటుంది. మీరు ఒక్కో ఏజెంట్‌కు ప్రొఫైల్ చిత్రాలను ఆఫ్ చేయవచ్చు. కొన్ని ఫాసెట్‌లను మాత్రమే చూడగల ఏజెంట్‌కు ఆ ఫాసెట్‌లలోని సమావేశం నుంచి వచ్చిన చిత్రమే అందుతుంది.
 
 journal.window.settings.visible.text.ai = AI
 
-journal.window.settings.visible.text.all.default.activities.attached = అన్ని డిఫాల్ట్ స్క్రీన్ కార్యకలాపాలు చేర్చబడ్డాయి
+journal.window.settings.visible.text.all.default.activities.attached = డిఫాల్ట్ కార్యకలాపాలన్నీ చేర్చబడ్డాయి
 
 journal.window.settings.visible.text.anyone.using.this.computer.and.any = ఈ కంప్యూటర్‌ను వాడే ఎవరైనా, దానిపై నడిచే ఏ ప్రోగ్రామ్ అయినా, మీ నుండి లింక్ లేకుండా మీ జర్నల్‌ను తెరవగలరు, చదవగలరు, మార్చగలరు.
 
@@ -3554,7 +3554,7 @@ journal.window.settings.visible.text.api.access.comes.with.granola.business = { 
 
 journal.window.settings.visible.text.apps.that.have.their.own.settings = సొంత సెట్టింగ్‌లు ఉన్న యాప్‌లు. ఒకదాన్ని తెరిచి సెటప్ చేయండి, లేదా అది ఎలా పని చేస్తుందో మార్చండి.
 
-journal.window.settings.visible.text.attached.activities = చేర్చిన స్క్రీన్ కార్యకలాపాలు
+journal.window.settings.visible.text.attached.activities = చేర్చిన కార్యకలాపాలు
 
 journal.window.settings.visible.text.audio.is.waiting.set.up.your = ఆడియో వేచి ఉంది. మీ గొంతును మళ్ళీ సెటప్ చేయండి, లేదా దీన్ని ప్రాసెస్ చేయడానికి ఈ మోడ్‌ను ఆఫ్ చేయండి.
 
@@ -3564,13 +3564,13 @@ journal.window.settings.visible.text.background.errors.that.weren.t.shown = న�
 
 journal.window.settings.visible.text.backup = బ్యాకప్
 
-journal.window.settings.visible.text.brief.description.of.yourself.used.in = AI టెంప్లేట్‌లలో వాడే మీ గురించి చిన్న వివరణ
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = AI టెంప్లేట్‌ల కోసం మీ గురించి చిన్న వివరణ
 
 journal.window.settings.visible.text.build.the.list.of.original.media = మీ నిలుపుదల సెట్టింగ్‌ల ప్రకారం తీసివేయడానికి సిద్ధంగా ఉన్న అసలు మీడియాను చూపిస్తుంది. అసలు మీడియా పేజీలో మీరు ఆమోదించే వరకు ఏదీ తీసివేయదు.
 
-journal.window.settings.visible.text.building.the.list = సమీక్షించాల్సిన అసలైన వాటి జాబితా సిద్ధమవుతోంది…
+journal.window.settings.visible.text.building.the.list = సమీక్ష కోసం అసలు ప్రతుల జాబితా సిద్ధం అవుతోంది…
 
-journal.window.settings.visible.text.by.class = క్లాస్ ప్రకారం
+journal.window.settings.visible.text.by.class = రకాన్ని బట్టి
 
 journal.window.settings.visible.text.by.day = రోజు ప్రకారం
 
@@ -3578,7 +3578,7 @@ journal.window.settings.visible.text.categories = వర్గాలు
 
 journal.window.settings.visible.text.checking = సరిచూస్తోంది…
 
-journal.window.settings.visible.text.choose.a.lucide.override.or.keep = { $slot1 } ఓవర్‌రైడ్ ఎంచుకోండి, లేదా ఎమోజిని ఉపయోగిస్తూనే ఉండండి
+journal.window.settings.visible.text.choose.a.lucide.override.or.keep = { $slot1 } నుంచి ఒక ఐకాన్ ఎంచుకోండి లేదా ఎమోజినే వాడండి
 
 journal.window.settings.visible.text.choose.whether.to.keep.your.original = మీ అసలు ఆడియో, వీడియో, స్క్రీన్ ఫ్రేమ్‌లను ఉంచాలా, లేదా ప్రాసెస్ తర్వాత తొలగింపు కోసం జాబితా చేయాలా అని ఎంచుకోండి.
 
@@ -3590,9 +3590,9 @@ journal.window.settings.visible.text.click.to.change.emoji = ఎమోజి మ
 
 journal.window.settings.visible.text.click.to.choose.a.color = రంగు ఎంచుకోవడానికి క్లిక్ చేయండి
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = మూసి ఉంది: ఈ కంప్యూటర్‌లోని మీ ఖాతా మాత్రమే మీ జర్నల్‌ను తెరవగలదు. ఇతర ఖాతాలకు దాని నుండి ఏమీ చూపని పేజీ కనిపిస్తుంది. సేవగా, మరో ఖాతాగా లేదా WSL లోపల నడిచే ప్రోగ్రామ్‌లు దానితో కనెక్ట్ కాలేవు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, మీరు పెయిర్ చేసిన పరికరాలు తమ యాక్సెస్‌ను ఉంచుకుంటాయి. ఈ కంప్యూటర్‌లోని అడ్మినిస్ట్రేటర్ ఇంకా మీ జర్నల్ ఫోల్డర్‌కు చేరగలరు.
+journal.window.settings.visible.text.closed.only.your.account.on.this = మూసి ఉంది: ఈ కంప్యూటర్‌లో మీ ఖాతా నుంచే మీ జర్నల్ తెరవగలరు. ఇతర ఖాతాలకు జర్నల్‌లోని ఏదీ చూపని పేజీ కనిపిస్తుంది. సేవగా, మరో ఖాతా కింద లేదా WSLలో నడిచే ప్రోగ్రామ్‌లకు యాక్సెస్ ఉండదు. కనెక్ట్ చేసిన ఏజెంట్‌లు, పెయిర్ చేసిన పరికరాలకు యాక్సెస్ ఉంటుంది. ఈ కంప్యూటర్ అడ్మినిస్ట్రేటర్ మీ జర్నల్ ఫోల్డర్‌ను ఇంకా యాక్సెస్ చేయగలరు.
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = మూసి ఉంది: బ్రౌజర్‌లో మీ జర్నల్‌ను తెరవడానికి, mac లోని జర్నల్ యాప్ నుండి లేదా solstone journal open నుండి ఒక్కసారి లింక్‌ను ఉపయోగించండి. ఈ కంప్యూటర్‌లోని ఇతర ఖాతాలకు మీ జర్నల్ నుండి ఏమీ చూపని పేజీ కనిపిస్తుంది.
+journal.window.settings.visible.text.closed.to.open.your.journal.in = మూసి ఉంది: బ్రౌజర్‌లో మీ జర్నల్ తెరవాలంటే, macలోని జర్నల్ యాప్ లేదా solstone journal open ఇచ్చే ఒకసారి మాత్రమే వాడగల లింక్‌ను వాడండి. ఈ కంప్యూటర్‌లోని ఇతర ఖాతాలకు జర్నల్‌లోని ఏదీ చూపని పేజీ కనిపిస్తుంది.
 
 journal.window.settings.visible.text.color = రంగు
 
@@ -3600,19 +3600,19 @@ journal.window.settings.visible.text.comma.separated.alternative.names.that.may 
 
 journal.window.settings.visible.text.comma.separated.email.addresses.for.participant = పాల్గొనేవారి గుర్తింపు కోసం కామాతో వేరు చేసిన ఈమెయిల్ చిరునామాలు
 
-journal.window.settings.visible.text.confidential.processing.needs = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ అవసరాలు
+journal.window.settings.visible.text.confidential.processing.needs = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌కు అవసరం
 
 journal.window.settings.visible.text.configure.automatic.syncing.of.material.from = బయటి పరికరాల నుండి సమాచారం స్వయంచాలకంగా సింక్ అయ్యేలా కాన్ఫిగర్ చేయండి.
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = ఇంపోర్ట్‌ల కోసం సేవ టోకెన్‌లను కాన్ఫిగర్ చేయండి. టోకెన్‌లు మీ జర్నల్ కాన్ఫిగ్‌లో నిల్వ ఉంటాయి.
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = ఈ ఫాసెట్ కోసం ఏ స్క్రీన్ కార్యకలాపాలు గమనించబడతాయో కాన్ఫిగర్ చేయండి.
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = ఈ ఫాసెట్ కోసం ఏ కార్యకలాపాలను నమోదు చేయాలో ఎంచుకోండి.
 
 journal.window.settings.visible.text.copied = కాపీ అయింది
 
 journal.window.settings.visible.text.copy = కాపీ చేయండి
 
-journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = ఏ ఎంపిక సేవ్ అయి ఉందో నిర్ధారించలేకపోయింది. సరిచూడటానికి పేజీని మళ్ళీ లోడ్ చేయండి.
+journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = ఏ ఎంపిక సేవ్ అయిందో నిర్ధారించలేం. సరిచూడటానికి పేజీని మళ్లీ లోడ్ చేయండి.
 
 journal.window.settings.visible.text.couldn.t.copy.select.the.text = కాపీ చేయలేకపోయింది. వచనాన్ని ఎంచుకుని కాపీ చేయండి.
 
@@ -3648,11 +3648,11 @@ journal.window.settings.visible.text.derived.content = ఉత్పన్న క
 
 journal.window.settings.visible.text.devices = పరికరాలు
 
-journal.window.settings.visible.text.devices.already.paired.and.agents.already = ఇప్పటికే పెయిర్ అయిన పరికరాలు, ఇప్పటికే కనెక్ట్ అయిన ఏజెంట్‌లు తమ యాక్సెస్‌ను ఉంచుకుంటాయి, కాబట్టి మరో ఖాతా ఒకదాన్ని చేర్చి ఉంటే మీ పరికరాలను, మీ ఏజెంట్‌లను చూడండి.
+journal.window.settings.visible.text.devices.already.paired.and.agents.already = ఇప్పటికే పెయిర్ చేసిన పరికరాలకు, కనెక్ట్ చేసిన ఏజెంట్‌లకు యాక్సెస్ ఉంటుంది. మరో ఖాతా ఏదైనా చేర్చిందేమో తెలుసుకోవడానికి మీ పరికరాలు, ఏజెంట్‌లను సరిచూడండి.
 
 journal.window.settings.visible.text.disabled.for.ignored.categories = విస్మరించిన కేటగిరీలకు డిసేబుల్ అయి ఉంది
 
-journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = డిస్‌కనెక్ట్ చేయడం కొత్త సమావేశాలు లోపలికి రావడాన్ని ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సమావేశాలు ఉండిపోతాయి.
+journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = డిస్‌కనెక్ట్ చేస్తే కొత్త సమావేశాలు ఇంపోర్ట్ కావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సమావేశాలు అలాగే ఉంటాయి.
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = సవరించడానికి డబుల్-క్లిక్ చేయండి, లేదా Enter నొక్కండి
 
@@ -3672,9 +3672,9 @@ journal.window.settings.visible.text.errors = లోపాలు
 
 journal.window.settings.visible.text.facet = ఫాసెట్
 
-journal.window.settings.visible.text.facet.description.appearance.hint = ఇక్కడ ఏమి చెందుతుంది, ఏమి చెందదు అని మీ జర్నల్‌కు చెబుతుంది, అది మీ రోజును ఫాసెట్‌ల మధ్య వర్గీకరించేందుకు. సవరించడానికి డబుల్-క్లిక్ చేయండి, లేదా enter నొక్కండి.
+journal.window.settings.visible.text.facet.description.appearance.hint = ఈ ఫాసెట్‌కు ఏది చెందుతుందో, ఏది చెందదో మీ జర్నల్‌కు చెబుతుంది. దాంతో మీ రోజును ఫాసెట్‌ల వారీగా వర్గీకరిస్తుంది. సవరించడానికి డబుల్-క్లిక్ చేయండి లేదా enter నొక్కండి.
 
-journal.window.settings.visible.text.facet.description.hint = ఇక్కడ ఏమి చెందుతుంది, ఏమి చెందదు అని మీ జర్నల్‌కు చెబుతుంది, అది మీ రోజును ఫాసెట్‌ల మధ్య వర్గీకరించేందుకు.
+journal.window.settings.visible.text.facet.description.hint = ఈ ఫాసెట్‌కు ఏది చెందుతుందో, ఏది చెందదో మీ జర్నల్‌కు చెబుతుంది. దాంతో మీ రోజు కార్యకలాపాలను ఫాసెట్‌ల వారీగా వర్గీకరించగలదు.
 
 journal.window.settings.visible.text.facet.icon.hint = సెట్టింగ్‌లు, కార్యకలాపాలు, హోమ్, ఎంటిటీలు, ఏజెంట్‌లలో కనిపిస్తుంది.
 
@@ -3688,7 +3688,7 @@ journal.window.settings.visible.text.facets.keep.parts.of.your.life.variant2 = �
 
 journal.window.settings.visible.text.failed.to.load.facets = ఫాసెట్‌లను లోడ్ చేయలేకపోయింది.
 
-journal.window.settings.visible.text.from.now.on.after.each.recording = ఇకపై, ప్రతి రికార్డింగ్ ప్రాసెస్ అయిన తర్వాత, మీ జర్నల్ దాని అసలు ఆడియోను శాశ్వతంగా తొలగిస్తుంది. మీ మాటలు, మీరు వాటిని చెప్పిన సమయం, ఎవరు మాట్లాడారో అనేవి ఉంచబడతాయి. మీ కొన్ని మాటలు పట్టుబడకపోవచ్చు, వాటిని తిరిగి తేవడం సాధ్యం కాదు.
+journal.window.settings.visible.text.from.now.on.after.each.recording = ఇకపై ప్రతి రికార్డింగ్‌ను ప్రాసెస్ చేసిన తర్వాత మీ జర్నల్ అసలు ఆడియోను శాశ్వతంగా తొలగిస్తుంది. మీ మాటలు, మీరు వాటిని ఎప్పుడు అన్నారో, ఎవరు మాట్లాడారో ఉంచుతుంది. గుర్తించని మాటలను తిరిగి పొందలేరు.
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = తుడిచివేయబడే ముందు వస్తువులు ట్రాష్‌లో ఎంతసేపు వేచి ఉంటాయి. ఇప్పటికే ట్రాష్‌లో ఉన్నవి తమ తేదీని ఉంచుకుంటాయి.
 
@@ -3700,17 +3700,17 @@ journal.window.settings.visible.text.identity = గుర్తింపు
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = లోకల్ ట్రాన్స్క్రిప్ట్ కోసం ఇన్‌స్టాల్ అయిన { $slot1 } మోడల్ వెర్షన్
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = మీ స్క్రీన్‌లను వివరించేటప్పుడు మోడల్ అనుసరించే సూచనలు. ఈ నియమాలు స్క్రీన్ వచనానికి వర్తించవు. స్క్రీన్ వచనం కొన్ని పాస్‌వర్డ్‌లను, ఇతర రహస్యాలను మాస్క్ చేస్తుంది, కానీ అవి పట్టుబడకపోవచ్చు. నియమం సవరించడానికి డబుల్-క్లిక్ చేయండి.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = స్క్రీన్‌లను వివరించడానికి మోడల్ ఈ నియమాలను వాడుతుంది. ఇవి స్క్రీన్ వచనానికి వర్తించవు. స్క్రీన్ వచనంలో కొన్ని పాస్‌వర్డ్‌లు, ఇతర రహస్యాలు కనిపించకుండా చేస్తుంది, కానీ కొన్ని తప్పిపోవచ్చు. సవరించడానికి నియమంపై డబుల్-క్లిక్ చేయండి.
 
-journal.window.settings.visible.text.it.matches.a.face.to.a = ముఖం పేరు పక్కన ఉన్నప్పుడు, లేదా వారి వీడియో టైల్‌లో ఒంటరిగా ఉన్నప్పుడు మాత్రమే అది ముఖాన్ని ఒక వ్యక్తికి సరిపోల్చుతుంది. మీరు ఎంచుకున్నాకే చిత్రం వారిది.
+journal.window.settings.visible.text.it.matches.a.face.to.a = వ్యక్తి పేరు పక్కన లేదా వారి వీడియో టైల్‌లో ఒంటరిగా కనిపించిన ముఖాన్నే ఆ వ్యక్తితో జత చేస్తుంది. మీరు ఎంచుకున్నాకే ఆ చిత్రం వారి ప్రొఫైల్‌కు చేరుతుంది.
 
 journal.window.settings.visible.text.it.runs.on.this.computer.on = ఇది ఈ కంప్యూటర్‌పై, మీ సమావేశ రికార్డింగ్‌ల ఫ్రేమ్‌లపై నడుస్తుంది.
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = మీ మాటలను మీ జర్నల్‌లో ఉంచుతుంది, ఇతర వ్యక్తులు మాత్రమే మాట్లాడే భాగాలను మినహాయిస్తుంది. ఇతర గొంతులు మిగిలి ఉండవచ్చు, మీ కొన్ని మాటలు పట్టుబడకపోవచ్చు.
 
-journal.window.settings.visible.text.leave.out.other.voices.is.on = "ఇతర గొంతులను మినహాయించండి" ఆన్ అయి ఉంది, కాబట్టి ఇకపై రికార్డింగ్ ప్రాసెస్ అయినాక మీ జర్నల్ ప్రతి రికార్డింగ్ అసలు ఆడియోను తొలగిస్తుంది, ఈ సెట్టింగ్‌లు దాన్ని మార్చవు.
+journal.window.settings.visible.text.leave.out.other.voices.is.on = "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉంది. ఇకపై ప్రతి రికార్డింగ్‌ను ప్రాసెస్ చేసిన తర్వాత మీ జర్నల్ అసలు ఆడియోను తొలగిస్తుంది. ఈ సెట్టింగ్‌లు దాన్ని మార్చవు.
 
-journal.window.settings.visible.text.list.originals.for.removal.after.processing = ప్రాసెసింగ్ తర్వాత తీసివేతకు అసలు ప్రతుల జాబితా
+journal.window.settings.visible.text.list.originals.for.removal.after.processing = ప్రాసెస్ తర్వాత తీసివేయాల్సిన అసలు ప్రతులను జాబితా చేయండి
 
 journal.window.settings.visible.text.lists.original.media.ready.for.removal = మీ నిలుపుదల సెట్టింగ్‌ల ప్రకారం, తీసివేతకు సిద్ధంగా ఉన్న అసలు మీడియాను జాబితా చేస్తుంది.
 
@@ -3728,13 +3728,13 @@ journal.window.settings.visible.text.local.access.is.closed = లోకల్ �
 
 journal.window.settings.visible.text.local.access.is.open = లోకల్ యాక్సెస్ తెరిచి ఉంది.
 
-journal.window.settings.visible.text.local.speech.uses.parakeet = లోకల్ మాట { $slot1 } వాడుతుంది.
+journal.window.settings.visible.text.local.speech.uses.parakeet = లోకల్ మాట గుర్తింపుకు { $slot1 } వాడుతుంది.
 
 journal.window.settings.visible.text.log.retention.is.off.operational.logs = లాగ్ నిలుపుదల ఆఫ్ అయి ఉంది. ఆపరేషన్ లాగ్‌లు నిరవధికంగా ఉంచబడతాయి.
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = మీరు మాత్రమే చదవగలిగే ఎన్‌క్రిప్ట్ చేసిన కాపీ చేయండి
 
-journal.window.settings.visible.text.manage.original.media.retention.and.view = అసలు-మీడియా నిలుపుదల‌ను నిర్వహించండి, నిల్వ వినియోగాన్ని చూడండి.
+journal.window.settings.visible.text.manage.original.media.retention.and.view = అసలు మీడియా నిలుపుదలను నిర్వహించండి, నిల్వ వినియోగాన్ని చూడండి.
 
 journal.window.settings.visible.text.manage.what.ai.models.your.journal = మీ జర్నల్ వాడే AI మోడల్‌లను నిర్వహించండి
 
@@ -3776,11 +3776,11 @@ journal.window.settings.visible.text.no.paired.devices = పెయిర్ అ�
 
 journal.window.settings.visible.text.no.redaction.rules.configured = రిడాక్షన్ నియమాలు ఏవీ కాన్ఫిగర్ కాలేదు
 
-journal.window.settings.visible.text.no.speech.left.out.today = ఈ రోజు మాట ఏదీ మినహాయించబడలేదు
+journal.window.settings.visible.text.no.speech.left.out.today = ఈ రోజు మాట ఏదీ మినహాయించలేదు
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = జాబితాకు చేర్చడానికి కొత్తది ఏమీ లేదు.
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = అది స్టార్ట్ అయినప్పటి నుండి ఈ కంప్యూటర్‌లో ఏదీ బ్రౌజర్ లేకుండా మీ జర్నల్‌కు చేరలేదు.
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = మీ జర్నల్ మొదలైనప్పటి నుంచి ఈ కంప్యూటర్‌లో ఏదీ బ్రౌజర్ లేకుండా దాన్ని యాక్సెస్ చేయలేదు.
 
 journal.window.settings.visible.text.notifications = నోటిఫికేషన్‌లు
 
@@ -3796,7 +3796,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } mac పై నడవదు. "{ $slot2 } - లోకల్ ప్రాసెసింగ్" ఎంచుకోండి, ఈ mac పై{ $slot3 }{ $slot4 }ట్రాన్స్క్రిప్ట్ చేయడానికి.
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } నడవడానికి ముందు ఈ జర్నల్ ప్రొవైడర్ కాష్‌లోకి రెండు ఆర్టిఫ్యాక్ట్‌లను తెస్తుంది,{ $slot2 }{ $slot3 }రెండూ { $slot4 } నుండి: { $slot5 } సర్వర్ బైనరీ ({ $slot6 }){ $slot7 }{ $slot8 }మరియు మాట మోడల్ ({ $slot9 }). { $slot10 } చూడండి. దీనితో ఇన్‌స్టాల్ చేయండి
+journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } నడవడానికి ముందు{ $slot2 }{ $slot3 }ఈ జర్నల్ ప్రొవైడర్ కాష్‌లోకి రెండు ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది. రెండూ { $slot4 } నుంచి వస్తాయి: { $slot5 } సర్వర్ బైనరీ ({ $slot6 }){ $slot7 }{ $slot8 }మరియు మాట మోడల్ ({ $slot9 }). { $slot10 } చూడండి. ఇన్‌స్టాల్ చేయడానికి
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } ఈ పరికరంలో నడుస్తుంది. దాని మాట మోడల్ యాప్‌తో వస్తుంది.
 
@@ -3810,7 +3810,7 @@ journal.window.settings.visible.text.preview = ప్రివ్యూ
 
 journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = టెంప్లేట్‌లలో వాడే సర్వనామాలు (కర్త/కర్మ/స్వాధీనం/ఆత్మార్థకం)
 
-journal.window.settings.visible.text.raw.media = ముడి మీడియా
+journal.window.settings.visible.text.raw.media = ప్రాసెస్ చేయని మీడియా
 
 journal.window.settings.visible.text.reach.your.journal.from.your.other = మీ ఇతర పరికరాల నుండి మీ జర్నల్‌తో కనెక్ట్ అవ్వండి
 
@@ -3842,11 +3842,11 @@ journal.window.settings.visible.text.sync.and.import.plaud.material.every = ప�
 
 journal.window.settings.visible.text.system = { $slot1 }(సిస్టమ్)
 
-journal.window.settings.visible.text.the.face.details.it.uses.to = వ్యక్తులను వేరు చేయడానికి అది వాడే ముఖ వివరాలు మీ జర్నల్‌లో ఉంటాయి. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లకు అవి ఎప్పుడూ పంపబడవు; ప్రొఫైల్ ఫోటో మాత్రమే పంపబడుతుంది.
+journal.window.settings.visible.text.the.face.details.it.uses.to = వ్యక్తులను వేరు చేయడానికి వాడే ముఖ వివరాలు మీ జర్నల్‌లోనే ఉంటాయి. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లకు ఆ వివరాలు ఎప్పుడూ పంపదు. ప్రొఫైల్ చిత్రం మాత్రమే పంపుతుంది.
 
 journal.window.settings.visible.text.the.words.are.saved.but.the = మాటలు సేవ్ అయ్యాయి, కానీ అసలు ఆడియో ఇంకా తొలగించబడలేదు. మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.settings.visible.text.these.programs.reached.your.journal.without = ఈ ప్రోగ్రామ్‌లు అది స్టార్ట్ అయినప్పటి నుండి బ్రౌజర్ లేకుండా మీ జర్నల్‌కు చేరాయి, అవి అప్‌డేట్ అయ్యే వరకు పని చేయడం ఆగుతుంది:
+journal.window.settings.visible.text.these.programs.reached.your.journal.without = మీ జర్నల్ మొదలైనప్పటి నుంచి ఈ ప్రోగ్రామ్‌లు బ్రౌజర్ లేకుండా దాన్ని యాక్సెస్ చేశాయి. అప్‌డేట్ చేసే వరకు అవి పనిచేయవు:
 
 journal.window.settings.visible.text.things.you.delete.wait.here.until = మీరు తొలగించినవి పక్కన ఉన్న తేదీ వరకు ఇక్కడ వేచి ఉంటాయి, ఆపై అవి తుడిచివేయబడతాయి. ఒకదాన్ని రీస్టోర్ చేయడం దాన్ని మీ జర్నల్‌లోకి తిరిగి పెడుతుంది.
 
@@ -3856,7 +3856,7 @@ journal.window.settings.visible.text.this.computer = ఈ కంప్యూట�
 
 journal.window.settings.visible.text.this.device.hasn.t.reported.versions = ఈ పరికరం వెర్షన్‌లను నివేదించలేదు.
 
-journal.window.settings.visible.text.this.erases.every.face.your.journal = ఇది మీ సమావేశ రికార్డింగ్‌లలో మీ జర్నల్ కనుగొన్న ప్రతి ముఖాన్ని, వ్యక్తులకు మీరు ఎంచుకున్న ప్రొఫైల్ ఫోటోలను, ముఖాల గురించి మీ సమాధానాలను, ముఖాల నుండి వచ్చిన జత సూచనలను తుడిచివేస్తుంది, ట్రాష్‌లోని కాపీలతో సహా. దీన్ని వెనక్కి తీసుకోలేరు.
+journal.window.settings.visible.text.this.erases.every.face.your.journal = ఇది మీ సమావేశ రికార్డింగ్‌లలో మీ జర్నల్ కనుగొన్న ప్రతి ముఖాన్ని, వ్యక్తులకు మీరు ఎంచుకున్న ప్రొఫైల్ చిత్రాలను, ముఖాల గురించి మీ సమాధానాలను, ముఖాల నుండి వచ్చిన జత సూచనలను తుడిచివేస్తుంది, ట్రాష్‌లోని కాపీలతో సహా. దీన్ని వెనక్కి తీసుకోలేరు.
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = ఆడియో మీ జర్నల్‌లోకి వచ్చిన తర్వాత ఇది నడుస్తుంది. ఒక రికార్డింగ్ ప్రాసెస్ అయిన తర్వాత, మీ గొంతు ఉన్న భాగాలతో సహా, మీ జర్నల్ దాని అసలు ఆడియోను తొలగిస్తుంది. మీరు దీన్ని ఆన్ చేయడానికి ముందు ప్రాసెస్ అయిన ఆడియో, ఉన్న బ్యాకప్‌లు మారవు. ప్రాసెసింగ్‌కు ముందు చేసిన బ్యాకప్ అసలు ఆడియోను ఇంకా ఉంచుకోవచ్చు.
 
@@ -3868,7 +3868,7 @@ journal.window.settings.visible.text.try.again = మళ్ళీ ప్రయత
 
 journal.window.settings.visible.text.turn.this.on.if.you.want = అసలు ప్రతుల లోకల్ కాపీ మీ జర్నల్‌లో కావాలంటే దీన్ని ఆన్ చేయండి.
 
-journal.window.settings.visible.text.turning.this.off.stops.new.reading = దీన్ని ఆఫ్ చేయడం కొత్త చదవడాన్ని ఆపుతుంది.
+journal.window.settings.visible.text.turning.this.off.stops.new.reading = దీన్ని ఆఫ్ చేస్తే కొత్త కంటెంట్‌ను చదవడం ఆగుతుంది.
 
 journal.window.settings.visible.text.unavailable = అందుబాటులో లేదు
 
@@ -3876,11 +3876,11 @@ journal.window.settings.visible.text.unsupported = మద్దతు లేద�
 
 journal.window.settings.visible.text.use.emoji = ఎమోజి వాడండి
 
-journal.window.settings.visible.text.valid = { $slot1 }✓ సరైనది
+journal.window.settings.visible.text.valid = { $slot1 }✓ చెల్లుతుంది
 
 journal.window.settings.visible.text.what.happens.to.the.audio = ఆడియోకు ఏమి జరుగుతుంది
 
-journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone యాప్ మీ స్క్రీన్ నుండి ఏమి చదువుతుంది, ఎంత దగ్గరగా, మీ జర్నల్‌కు ఏమి చేరుతుంది.
+journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone యాప్ మీ స్క్రీన్‌లో ఏమి చదువుతుంది, ఎంత వివరంగా చదువుతుంది, మీ జర్నల్‌కు ఏమి చేరుతుంది.
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = ఒక ఆడియో భాగంలో మాట కనబడకపోతే, అసలు మీడియాకు మీరు ఎంచుకున్నది ఏదైనా, ప్రతి ప్రవాహం ఓవర్‌రైడ్‌లతో సహా, ప్రాసెసింగ్ తర్వాత అది ఉంచబడుతుందా, లేదా తీసివేతకు జాబితా అవుతుందా అని ఈ సెట్టింగ్ నిర్ణయిస్తుంది. మీరు చెప్పే వరకు ఏదీ తొలగించబడదు.
 
@@ -3896,21 +3896,21 @@ journal.window.settings.visible.text.your.browser.your.programs.and.the = మీ
 
 journal.window.settings.visible.text.your.choice.could.not.be.saved = మీ ఎంపికను సేవ్ చేయడం సాధ్యం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.settings.visible.text.your.full.legal.or.formal.name = మీ పూర్తి చట్టబద్ధమైన లేదా అధికారిక పేరు
+journal.window.settings.visible.text.your.full.legal.or.formal.name = మీ పూర్తి అధికారిక లేదా చట్టపరమైన పేరు
 
-journal.window.settings.visible.text.your.granola.meetings.come.into.your = మీ { $slot1 } సమావేశాలు అవి జరిగిన సమయాల్లో మీ జర్నల్‌లోకి వస్తాయి, వాటి ట్రాన్స్క్రిప్ట్‌లు, నోట్‌లతో. కొత్త, సవరించిన సమావేశాలు గంటలోపు అనుసరిస్తాయి.
+journal.window.settings.visible.text.your.granola.meetings.come.into.your = మీ { $slot1 } సమావేశాలు జరిగిన సమయాలకే మీ జర్నల్‌లో కనిపిస్తాయి. వాటితో పాటు ట్రాన్స్క్రిప్ట్‌లు, నోట్‌లు కూడా వస్తాయి. కొత్తవి, సవరించినవి గంటలోపు చేరతాయి.
 
 journal.window.settings.visible.text.your.identity.information.used.in.ai = AI టెంప్లేట్‌లు, ట్రాన్స్క్రిప్ట్‌లో వాడే మీ గుర్తింపు సమాచారం.
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = మీ జర్నల్ కీని ఉంచుకుంటుంది, { $slot1 } నుండి మీ నోట్‌లను చదవడానికి మాత్రమే దాన్ని వాడుతుంది.
 
-journal.window.settings.visible.text.your.journal.looks.for.faces.in = మీ జర్నల్ మీ సమావేశ రికార్డింగ్‌లలో ముఖాల కోసం వెతుకుతుంది, వాటిలోని వ్యక్తులకు ప్రొఫైల్ ఫోటోను సూచిస్తుంది. చిత్రాన్ని మీరు ఎంచుకుంటారు, లేదా ఏదీ కాదు.
+journal.window.settings.visible.text.your.journal.looks.for.faces.in = మీ జర్నల్ మీ సమావేశ రికార్డింగ్‌లలో ముఖాల కోసం వెతుకుతుంది, వాటిలోని వ్యక్తులకు ప్రొఫైల్ చిత్రాన్ని సూచిస్తుంది. చిత్రాన్ని మీరు ఎంచుకుంటారు, లేదా ఏదీ కాదు.
 
 journal.window.settings.visible.text.your.meetings.stay.in.your.journal = మీ సమావేశాలు మీ జర్నల్‌లో ఉండిపోతాయి, ఏదీ రెండుసార్లు లోపలికి రాదు.
 
 journal.window.settings.visible.text.your.past.meeting.recordings.are.read = మీ గత సమావేశ రికార్డింగ్‌లు, అవి ఇంకా మీ జర్నల్‌లో ఉన్నంతసేపు, బ్యాక్‌గ్రౌండ్‌లో కొద్దికొద్దిగా చదవబడతాయి.
 
-journal.window.settings.visible.text.your.people.their.names.and.your = మీ వ్యక్తులు, వారి పేర్లు, మీ రికార్డింగ్‌లు ఉండిపోతాయి. ఇప్పుడు కంటే ముందు చేసిన బ్యాకప్ ముఖ డేటాను ఇంకా ఉంచుకోవచ్చు.
+journal.window.settings.visible.text.your.people.their.names.and.your = మీ వ్యక్తులు, వారి పేర్లు, మీ రికార్డింగ్‌లు అలాగే ఉంటాయి. ఇంతకు ముందు చేసిన బ్యాకప్‌లో ముఖ డేటా ఇంకా ఉండవచ్చు.
 
 journal.window.settings.vision.category.label.browsing = బ్రౌజింగ్
 
@@ -3944,21 +3944,21 @@ journal.window.settings.vision.category.raise = పెంచండి{ $slot1 }{
 
 journal.window.settings.vision.category.reset = { $label }{ $slot1 }డిఫాల్ట్‌కు{ $slot2 }రీసెట్ చేయండి
 
-journal.window.settings.vision.detail.categories.must.be.an.object = కేటగిరీలు ఒక ఆబ్జెక్ట్ అయి ఉండాలి
+journal.window.settings.vision.detail.categories.must.be.an.object = categories ఒక ఆబ్జెక్ట్ అయి ఉండాలి
 
 journal.window.settings.vision.detail.category.config.must.be.an.object = కేటగిరీ కాన్ఫిగ్ ఒక ఆబ్జెక్ట్ అయి ఉండాలి
 
 journal.window.settings.vision.detail.each.redact.rule.must.be.characters = ప్రతి రిడాక్షన్ నియమం 200 అక్షరాలు లేదా అంతకంటే తక్కువ అయి ఉండాలి
 
-journal.window.settings.vision.detail.extraction = { $name }{ $slot1 }కోసం వెలికితీత{ $slot2 }స్ట్రింగ్ అయి ఉండాలి
+journal.window.settings.vision.detail.extraction = extraction విలువ{ $slot1 }{ $name }{ $slot2 }కు స్ట్రింగ్ అయి ఉండాలి
 
-journal.window.settings.vision.detail.importance = { $name }{ $slot1 }కోసం ఇంపార్టెన్స్ చెల్లదు:{ $slot2 }{ $importance }. వీటిలో ఒకటి అయి ఉండాలి: { $slot3 }
+journal.window.settings.vision.detail.importance = { $slot1 }{ $name }కు ఇంపార్టెన్స్ విలువ చెల్లదు:{ $slot2 }{ $importance }. వీటిలో ఒకటి అయి ఉండాలి: { $slot3 }
 
 journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions 5 నుండి 100 మధ్య పూర్ణాంకం అయి ఉండాలి
 
-journal.window.settings.vision.detail.redact.may.contain.at.most.rules = రిడాక్షన్‌లో గరిష్ఠం 50 నియమాలు ఉండవచ్చు
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redactలో గరిష్ఠంగా 50 నియమాలు ఉండవచ్చు
 
-journal.window.settings.vision.detail.redact.must.be.a.list.of = రిడాక్షన్ స్ట్రింగ్‌ల జాబితా అయి ఉండాలి
+journal.window.settings.vision.detail.redact.must.be.a.list.of = redact స్ట్రింగ్‌ల జాబితా అయి ఉండాలి
 
 journal.window.settings.vision.detail.unknown.category = తెలియని కేటగిరీ:{ $slot1 }{ $name }
 
@@ -3972,13 +3972,13 @@ journal.window.sources.copy.manage.manage.devices = పరికరాలను 
 
 journal.window.sources.copy.nothing.nothing.added.yet = ఇంకా ఏమీ చేర్చబడలేదు
 
-journal.window.sources.copy.pair.pair.a.device = ఒక పరికరాన్ని పెయిరింగ్ చేయండి
+journal.window.sources.copy.pair.pair.a.device = ఒక పరికరాన్ని పెయిర్ చేయండి
 
 journal.window.sources.copy.retry.try.again = మళ్ళీ ప్రయత్నించండి
 
 journal.window.sources.copy.title.sources = మూలాలు
 
-journal.window.sources.lede.when.your.devices.last.added.something = మీ పరికరాలు మీ జర్నల్‌కు చివరిసారి ఏదైనా చేర్చినప్పుడు.
+journal.window.sources.lede.when.your.devices.last.added.something = మీ పరికరాలు చివరిసారిగా మీ జర్నల్‌కు ఏదైనా చేర్చిన సమయం.
 
 journal.window.sources.months.label.april = ఏప్రిల్
 
@@ -4047,9 +4047,9 @@ journal.window.system.health.backlog.age.minute = { $quantity ->
        *[other] { $count } నిమిషాలు
     }
 
-journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = ChatGPT వినియోగ పరిమితి చేరింది. ChatGPT సెట్టింగ్‌లలో వినియోగం, యాప్ పరిమితులు సరిచూడండి
+journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = ChatGPT వినియోగ పరిమితికి చేరారు. వినియోగం, యాప్ పరిమితులను ChatGPT సెట్టింగ్‌లలో సరిచూడండి
 
-journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = ఒక ప్రాసెస్ స్టెప్ పదే పదే విఫలమవుతోంది. మళ్ళీ ప్రయత్నించండి
+journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = ప్రాసెసింగ్‌లో ఒక దశ పదే పదే విఫలమవుతోంది. మళ్లీ ప్రయత్నించండి
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = ఒక సెట్టింగ్ లేదు. మీ జర్నల్ సెటప్‌ను సరిచూడండి
 
@@ -4057,19 +4057,19 @@ journal.window.system.health.backlog.day.confidential.processing.isn.t.active.fo
 
 journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = అసలు ముడి మీడియా లేదు, లేదా పాడైంది. దాన్ని మళ్ళీ ఇంపోర్ట్ చేయండి
 
-journal.window.system.health.backlog.day.repair.has.stalled.try.again = బాగుచేయడం ఇరుక్కుంది. మళ్ళీ ప్రయత్నించండి
+journal.window.system.health.backlog.day.repair.has.stalled.try.again = రిపేర్ ఆగిపోయింది. మళ్లీ ప్రయత్నించండి
 
-journal.window.system.health.backlog.day.repair.is.having.trouble.keeping.up.may.need.a.hand = బాగుచేయడం కొనసాగడంలో ఇబ్బంది పడుతోంది. సహాయం కావచ్చు
+journal.window.system.health.backlog.day.repair.is.having.trouble.keeping.up.may.need.a.hand = రిపేర్ పనిని అందుకోలేకపోతోంది. సహాయం అవసరం కావచ్చు
 
-journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = బాగుచేయడం స్థితి ఇప్పుడు స్పష్టంగా లేదు
+journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = రిపేర్ స్థితి ఇప్పుడు స్పష్టంగా లేదు
 
-journal.window.system.health.backlog.day.repairing.itself.check.back.soon = తనకు తానే బాగుచేసుకుంటోంది. కాసేపట్లో మళ్ళీ సరిచూడండి
+journal.window.system.health.backlog.day.repairing.itself.check.back.soon = రిపేర్ దానంతట అదే జరుగుతోంది. కాసేపట్లో మళ్లీ సరిచూడండి
 
 journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = ChatGPT నుండి సైన్ అవుట్ అయింది. ఆలోచన పేజీలో మళ్ళీ సైన్ ఇన్ చేయండి
 
-journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = AI మోడల్ సమాధానం మొత్తం ఆలోచనలోనే గడిపింది. ఆలోచన పేజీలో మరో మోడల్ ప్రయత్నించండి
+journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = AI మోడల్ సమాధానం మొత్తాన్ని ఆలోచనకే ఉపయోగించింది. ఆలోచన పేజీలో మరో మోడల్‌తో ప్రయత్నించండి
 
-journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = AI ప్రొవైడర్ ఒక అభ్యర్థనను తిరస్కరించింది. మళ్ళీ ప్రయత్నించడం పని చేయదు; ఇది నివేదించాల్సిన డిఫెక్ట్.
+journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = AI ప్రొవైడర్ ఒక అభ్యర్థనను తిరస్కరించింది. మళ్లీ ప్రయత్నించినా ఉపయోగం లేదు. ఈ లోపాన్ని నివేదించండి.
 
 journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.again = AI ప్రొవైడర్‌తో కనెక్ట్ కాలేదు. మళ్ళీ ప్రయత్నించండి
 
@@ -4079,28 +4079,28 @@ journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = స్వయంగా మళ్ళీ ప్రయత్నించడానికి వేచి ఉంది. ఇంకా చర్య అవసరం లేదు
 
-journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = మీ AI ప్రొవైడర్ మీ కీని నిరాకరించింది. ఆలోచన పేజీలో దాన్ని సరిచూడండి
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = మీ AI ప్రొవైడర్ మీ కీని తిరస్కరించింది. ఆలోచన పేజీలో దాన్ని సరిచూడండి
 
 journal.window.system.health.backlog.verdict.age.unknown = చివరి స్థితి అప్‌డేట్‌కు నమ్మదగిన సమయం లేకుండా, మీ జర్నల్ తాజాగా ఉందో లేదో చెప్పలేకపోతోంది.
 
-journal.window.system.health.backlog.verdict.all.caught.up = మీ జర్నల్ అంతా తాజాగా ఉంది.
+journal.window.system.health.backlog.verdict.all.caught.up = మీ జర్నల్‌లో అన్నీ తాజాగా ఉన్నాయి.
 
 journal.window.system.health.backlog.verdict.caught.up = మీ జర్నల్ తాజాగా ఉంది.
 
 journal.window.system.health.backlog.verdict.mixed = { $stuck_quantity ->
         [one] 1 రోజుకు సహాయం కావాలి. { $pending_quantity ->
-                [one] మరో 1 రోజు ఇంకా తాజా అవుతోంది.
-               *[other] మరో { $pending_days } రోజులు ఇంకా తాజా అవుతున్నాయి.
+                [one] మరో 1 రోజు పని ఇంకా కొనసాగుతోంది.
+               *[other] మరో { $pending_days } రోజుల పని ఇంకా కొనసాగుతోంది.
             }
        *[other] { $stuck_days } రోజులకు సహాయం కావాలి. { $pending_quantity ->
-                [one] మరో 1 రోజు ఇంకా తాజా అవుతోంది.
-               *[other] మరో { $pending_days } రోజులు ఇంకా తాజా అవుతున్నాయి.
+                [one] మరో 1 రోజు పని ఇంకా కొనసాగుతోంది.
+               *[other] మరో { $pending_days } రోజుల పని ఇంకా కొనసాగుతోంది.
             }
     }
 
 journal.window.system.health.backlog.verdict.pending = { $quantity ->
-        [one] 1 రోజు ఇంకా తాజా అవుతోంది.
-       *[other] { $count } రోజులు ఇంకా తాజా అవుతున్నాయి.
+        [one] 1 రోజు పని ఇంకా కొనసాగుతోంది.
+       *[other] { $count } రోజుల పని ఇంకా కొనసాగుతోంది.
     }
 
 journal.window.system.health.backlog.verdict.stale.day = { $quantity ->
@@ -4116,59 +4116,59 @@ journal.window.system.health.backlog.verdict.stale.hour = { $quantity ->
 journal.window.system.health.backlog.verdict.stale.unknown = చివరి స్థితి అప్‌డేట్‌కు నమ్మదగిన సమయం లేకుండా, మీ జర్నల్ తాజాగా ఉందో లేదో చెప్పలేకపోతోంది.
 
 journal.window.system.health.backlog.verdict.stuck = { $quantity ->
-        [one] 1 రోజు తప్ప తాజాగా ఉంది, దానికి సహాయం కావాలి.
-       *[other] { $count } రోజులు తప్ప తాజాగా ఉంది, వాటికి సహాయం కావాలి.
+        [one] 1 రోజు పని తప్ప మిగతాదంతా పూర్తయింది. ఆ రోజుకు సహాయం అవసరం.
+       *[other] { $count } రోజుల పని తప్ప మిగతాదంతా పూర్తయింది. ఆ రోజులకు సహాయం అవసరం.
     }
 
 journal.window.system.health.backlog.verdict.unclear.now = మీ జర్నల్ ఇప్పుడు తాజాగా ఉందో లేదో స్పష్టంగా లేదు.
 
 journal.window.system.health.index.behind.count = { $quantity ->
-        [one] వెతకడం మీ జర్నల్‌లోని 1 మార్పుతో తాజా అవుతోంది.
-       *[other] వెతకడం మీ జర్నల్‌లోని { $count } మార్పులతో తాజా అవుతోంది.
+        [one] మీ జర్నల్‌లోని 1 మార్పు ఇంకా సెర్చ్‌లో చేరుతోంది.
+       *[other] మీ జర్నల్‌లోని { $count } మార్పులు ఇంకా సెర్చ్‌లో చేరుతున్నాయి.
     }
 
-journal.window.system.health.index.building = సెర్చ్ ఇంకా బిల్డ్ అవుతోంది.
+journal.window.system.health.index.building = సెర్చ్ ఇంకా సిద్ధమవుతోంది.
 
-journal.window.system.health.index.catching.up = వెతకడం మీ జర్నల్‌తో తాజా అవుతోంది.
+journal.window.system.health.index.catching.up = మీ జర్నల్‌లోని మార్పులు ఇంకా సెర్చ్‌లో చేరుతున్నాయి.
 
-journal.window.system.health.index.check.overdue = వెతకడం రోజువారీ సరిచూపు రెండు రోజులకు పైగా పూర్తి కాలేదు, కాబట్టి కొన్ని మార్పులు వెతకడంలో లేకపోవచ్చు.
+journal.window.system.health.index.check.overdue = రోజువారీ సెర్చ్ తనిఖీ రెండు రోజులకు పైగా పూర్తి కాలేదు. కొన్ని మార్పులు సెర్చ్‌లో కనిపించకపోవచ్చు.
 
-journal.window.system.health.index.classification.stalled = వెతకడం కొన్ని పాత ఎంట్రీలను మీ ఫాసెట్‌లలోకి వర్గీకరించడం ఆపేసింది, బాగుచేయడం కావాలి.
+journal.window.system.health.index.classification.stalled = కొన్ని పాత ఎంట్రీలను సెర్చ్ మీ ఫాసెట్‌లలో వర్గీకరించడం ఆపేసింది. రిపేర్ అవసరం.
 
-journal.window.system.health.index.damage.check = వెతకడం తన ఇండెక్స్‌లో సమస్యను కనుగొంది, దాన్ని సరిచూస్తోంది.
+journal.window.system.health.index.damage.check = సెర్చ్ ఇండెక్స్‌లో సమస్య కనిపించింది. దాన్ని సరిచూస్తోంది.
 
-journal.window.system.health.index.failed.deletions = తీసివేసిన కొన్ని ఎంట్రీలను వెతకడం నుండి తీసివేయలేకపోయింది.
+journal.window.system.health.index.failed.deletions = తీసివేసిన కొన్ని ఎంట్రీలను సెర్చ్ నుంచి తీసివేయలేకపోయింది.
 
-journal.window.system.health.index.failed.files = కొన్ని జర్నల్ అప్‌డేట్‌లను వెతకడంలో చేర్చలేకపోయింది.
+journal.window.system.health.index.failed.files = కొన్ని జర్నల్ అప్‌డేట్‌లను సెర్చ్‌లో చేర్చలేకపోయింది.
 
-journal.window.system.health.index.newer.generation = solstone కొత్త వెర్షన్ చివరిసారి వెతకడాన్ని అప్‌డేట్ చేసింది, కాబట్టి ఈ వెర్షన్ కొత్త మార్పులను దానికి చేర్చదు.
+journal.window.system.health.index.newer.generation = చివరిసారిగా సెర్చ్‌ను అప్‌డేట్ చేసింది solstone కొత్త వెర్షన్. ఈ వెర్షన్ సెర్చ్‌కు కొత్త మార్పులను చేర్చదు.
 
-journal.window.system.health.index.ok = వెతకడం మీ జర్నల్‌తో తాజాగా ఉంది.
+journal.window.system.health.index.ok = మీ జర్నల్‌లోని మార్పులన్నీ సెర్చ్‌లో చేరాయి.
 
-journal.window.system.health.index.queued.unavailable = వెతకడం ఇప్పుడు వరుసలో ఉన్న అప్‌డేట్‌లను సరిచూడలేకపోతోంది.
+journal.window.system.health.index.queued.unavailable = సెర్చ్ ఇప్పుడు వరుసలో ఉన్న అప్‌డేట్‌లను సరిచూడలేకపోతోంది.
 
-journal.window.system.health.index.repair = వెతకడం అప్‌డేట్ కావడం ఆగింది, బాగుచేయడం కావాలి.
+journal.window.system.health.index.repair = సెర్చ్ అప్‌డేట్ కావడం ఆగిపోయింది. రిపేర్ అవసరం.
 
-journal.window.system.health.index.repeated.rebuild = సెర్చ్ ఈ వారం ఒకటికంటే ఎక్కువసార్లు తనను తాను మళ్ళీ బిల్డ్ చేసుకోవాల్సి వచ్చింది, అంటే డిస్క్ పనిచేయకపోవచ్చు.
+journal.window.system.health.index.repeated.rebuild = ఈ వారం సెర్చ్‌ను ఒకటి కంటే ఎక్కువసార్లు మళ్లీ నిర్మించాల్సి వచ్చింది. డిస్క్ పాడవుతోందనడానికి ఇది సూచన కావచ్చు.
 
 journal.window.system.health.index.retained.count = { $quantity ->
-        [one] వెతకడం ఇంకా మీ జర్నల్‌లో లేని 1 ఎంట్రీని చూపిస్తోంది.
-       *[other] వెతకడం ఇంకా మీ జర్నల్‌లో లేని { $count } ఎంట్రీలను చూపిస్తోంది.
+        [one] సెర్చ్ ఇంకా మీ జర్నల్‌లో లేని 1 ఎంట్రీని చూపిస్తోంది.
+       *[other] సెర్చ్ ఇంకా మీ జర్నల్‌లో లేని { $count } ఎంట్రీలను చూపిస్తోంది.
     }
 
-journal.window.system.health.index.unreadable = వెతకడం ఇప్పుడు తన ఇండెక్స్‌ను చదవలేకపోతోంది.
+journal.window.system.health.index.unreadable = సెర్చ్ ఇప్పుడు తన ఇండెక్స్‌ను చదవలేకపోతోంది.
 
-journal.window.system.health.not.yet.engine = ఆలోచన ఎక్కడ జరుగుతుందో మీరు ఎంచుకున్నాక మీ జర్నల్ తాజా కావడం మొదలవుతుంది.
+journal.window.system.health.not.yet.engine = ఆలోచన ఎక్కడ జరుగుతుందో మీరు ఎంచుకున్నాక మీ జర్నల్ పెండింగ్ పనిని మొదలుపెడుతుంది.
 
-journal.window.system.health.not.yet.engine.byo = మీ సొంత మోడల్ సెటప్ అయినాక మీ జర్నల్ తాజా కావడం మొదలవుతుంది.
+journal.window.system.health.not.yet.engine.byo = మీ సొంత మోడల్ సెటప్ అయినాక మీ జర్నల్ పెండింగ్ పనిని మొదలుపెడుతుంది.
 
-journal.window.system.health.not.yet.engine.local = లోకల్ ఆలోచన సెటప్ అయినాక మీ జర్నల్ తాజా కావడం మొదలవుతుంది.
+journal.window.system.health.not.yet.engine.local = లోకల్ ఆలోచన సెటప్ అయినాక మీ జర్నల్ పెండింగ్ పనిని మొదలుపెడుతుంది.
 
-journal.window.system.health.not.yet.engine.spp = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ సెటప్ అయినాక మీ జర్నల్ తాజా కావడం మొదలవుతుంది.
+journal.window.system.health.not.yet.engine.spp = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ సెటప్ అయినాక మీ జర్నల్ పెండింగ్ పనిని మొదలుపెడుతుంది.
 
 journal.window.system.health.not.yet.first.night = మొదటి రాత్రి తర్వాత మీ జర్నల్ తాజాగా ఉందో లేదో మీరు చూస్తారు.
 
-journal.window.system.health.not.yet.search = వెతకడం రాత్రిపూట తాజా అవుతుంది.
+journal.window.system.health.not.yet.search = రాత్రిపూట పెండింగ్ మార్పులు సెర్చ్‌లో చేరతాయి.
 
 journal.window.system.health.unfinished.template.many.days = { $slot1 } కార్యకలాపాల ప్రాసెసింగ్ పూర్తి చేయలేకపోయింది. అతి పాతది: { $slot2 }
 
