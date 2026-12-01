@@ -1456,7 +1456,7 @@ journal.window.speakers.accessible.name.sort.voices = ordina le voci
 
 journal.window.speakers.attribution.attribution.response.a.required.field.is.missing = manca un campo obbligatorio.
 
-journal.window.speakers.attribution.attribution.response.detail.attribution.is.not.medium.confidence = l'attribuzione non è di confidenza media
+journal.window.speakers.attribution.attribution.response.detail.attribution.is.not.medium.confidence = l'attribuzione non ha un livello di confidenza medio
 
 journal.window.speakers.attribution.attribution.response.detail.choose.two.different.speakers = Scegli due parlanti diversi.
 
@@ -1490,7 +1490,7 @@ journal.window.speakers.attribution.attribution.response.detail.request.body.mus
 
 journal.window.speakers.attribution.attribution.response.detail.sentence.embedding.not.found = Embedding della frase non trovato
 
-journal.window.speakers.attribution.attribution.response.detail.sentence.has.no.speaker.assignment.yet = la frase non ha ancora un'assegnazione di parlante
+journal.window.speakers.attribution.attribution.response.detail.sentence.has.no.speaker.assignment.yet = alla frase non è ancora stato assegnato un parlante
 
 journal.window.speakers.attribution.attribution.response.detail.sentence.not.found.in.labels = Frase non trovata nelle etichette
 
@@ -1520,9 +1520,9 @@ journal.window.speakers.attribution.attribution.response.that.segment.or.stream.
 
 journal.window.speakers.attribution.attribution.response.that.sentence.couldn.t.be.found = non è stato possibile trovare quella frase. prova a ricaricare la pagina.
 
-journal.window.speakers.attribution.attribution.response.that.speaker.command.can.t.run = quel comando del parlante non può essere eseguito finché la tua voce di titolare non è configurata.
+journal.window.speakers.attribution.attribution.response.that.speaker.command.can.t.run = quel comando per i parlanti si può eseguire solo dopo aver configurato la tua voce.
 
-journal.window.speakers.attribution.attribution.response.that.speaker.command.couldn.t.run = non è stato possibile eseguire quel comando del parlante perché la tua identità configurata di titolare ha bisogno di attenzione.
+journal.window.speakers.attribution.attribution.response.that.speaker.command.couldn.t.run = il comando per i parlanti non è stato eseguito perché l'identità configurata va controllata.
 
 journal.window.speakers.attribution.attribution.response.that.speaker.command.didn.t.finish = quel comando del parlante non è terminato.
 
@@ -1534,9 +1534,9 @@ journal.window.speakers.attribution.attribution.response.that.speaker.couldn.t.b
 
 journal.window.speakers.attribution.attribution.response.that.speaker.review.couldn.t.be = non è stato possibile caricare quella revisione del parlante.
 
-journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved = non è stato possibile salvare quella voce perché suona troppo come la tua.
+journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved = non è stato possibile salvare quella voce perché somiglia troppo alla tua.
 
-journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = non è stato possibile salvare quella voce perché il riferimento della tua voce di titolare ha bisogno di attenzione.
+journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = non è stato possibile salvare quella voce perché il riferimento della tua voce va controllato.
 
 journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.updated = non è stato possibile aggiornare quella voce in questo momento perché era occupata. riprova tra un momento.
 
@@ -1556,7 +1556,7 @@ journal.window.speakers.button.label.needs.review = da rivedere
 
 journal.window.speakers.button.label.show.sentences.and.details = mostra frasi e dettagli
 
-journal.window.speakers.cli.owner.candidate.guidance = Conferma questo candidato se è la tua voce.
+journal.window.speakers.cli.owner.candidate.guidance = Conferma la voce proposta se è la tua.
 
 journal.window.speakers.cli.suggest.candidate.pair = Coppia di candidati di parlante: similarità { $similarity } ({ $source_intervals } vs { $target_intervals } intervalli)
 
@@ -1604,7 +1604,7 @@ journal.window.speakers.copy.correct.propagate.apply = correggi le righe corrisp
 
 journal.window.speakers.copy.correct.propagate.none = nient'altro cambierebbe.
 
-journal.window.speakers.copy.correct.propagate.offer = questi due si possono cercare attraverso i segmenti per mostrarti cos'altro cambierebbe.
+journal.window.speakers.copy.correct.propagate.offer = puoi cercare queste due persone negli altri segmenti per vedere cos'altro cambierebbe.
 
 journal.window.speakers.copy.correct.scope = questa riga è stata corretta.
 
@@ -1618,9 +1618,9 @@ journal.window.speakers.copy.filter.by.prefix = filtrando per:
 
 journal.window.speakers.copy.filter.no.segments.today = nessun segmento attribuito a questo parlante oggi
 
-journal.window.speakers.copy.grid.activity.one = segmento, tutti nominati
+journal.window.speakers.copy.grid.activity.one = segmento, tutte le voci hanno un nome
 
-journal.window.speakers.copy.grid.activity.other = segmenti, tutti nominati
+journal.window.speakers.copy.grid.activity.other = segmenti, tutte le voci hanno un nome
 
 journal.window.speakers.copy.grid.body = giorni con segmenti ancora da nominare
 
@@ -1638,11 +1638,11 @@ journal.window.speakers.copy.load.error = non è stato possibile caricare questa
 
 journal.window.speakers.copy.near.match.band = già nel tuo diario?
 
-journal.window.speakers.copy.not.now.done = nessuna fretta. aspetta in silenzio nelle voci nuove.
+journal.window.speakers.copy.not.now.done = nessuna fretta. resta tra le voci nuove.
 
-journal.window.speakers.copy.not.person.done = capito, non è una persona. questa verrà lasciata stare e non se ne chiederà più.
+journal.window.speakers.copy.not.person.done = capito, non è una persona. resta da parte e il diario non ti chiederà più di identificarla.
 
-journal.window.speakers.copy.overview.card.last.heard.prefix = ultimo nel tuo diario
+journal.window.speakers.copy.overview.card.last.heard.prefix = ultima volta nel tuo diario
 
 journal.window.speakers.copy.overview.card.samples.label = campioni
 
@@ -1664,11 +1664,11 @@ journal.window.speakers.copy.overview.cohesion.labels.item6 = stabile
 
 journal.window.speakers.copy.overview.cohesion.unmeasured = non ancora misurata
 
-journal.window.speakers.copy.overview.known.voices.empty = nessun'altra voce è stata ancora imparata. quando la stessa voce compare in alcuni segmenti, quella persona apparirà qui. puoi anche etichettare le voci a mano in qualsiasi segmento.
+journal.window.speakers.copy.overview.known.voices.empty = il diario non ha ancora imparato altre voci. se la stessa voce compare in alcuni segmenti, la persona apparirà qui. puoi anche etichettare le voci a mano in qualsiasi segmento.
 
 journal.window.speakers.copy.overview.known.voices.header = voci conosciute
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = la parola accanto a ogni voce mostra con quanta confidenza viene riconosciuta, non quanta ce n'è.
+journal.window.speakers.copy.overview.known.voices.quality.hint = la parola accanto alla voce indica con quanta certezza viene riconosciuta, non quanto audio c'è.
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = recente
 
@@ -1680,7 +1680,7 @@ journal.window.speakers.copy.overview.new.voices.header = voci nuove
 
 journal.window.speakers.copy.overview.owner.build.from.tags.label = salva la mia voce
 
-journal.window.speakers.copy.overview.owner.built.prefix = costruita
+journal.window.speakers.copy.overview.owner.built.prefix = creata
 
 journal.window.speakers.copy.overview.owner.built.unknown = sconosciuto
 
@@ -1708,17 +1708,17 @@ journal.window.speakers.copy.overview.quality.header = qualità della voce
 
 journal.window.speakers.copy.overview.quality.high.label = confidenza alta
 
-journal.window.speakers.copy.overview.quality.margin.label = corrispondenze vocali strette
+journal.window.speakers.copy.overview.quality.margin.label = voci molto simili
 
 journal.window.speakers.copy.overview.quality.medium.label = da controllare
 
 journal.window.speakers.copy.overview.quality.missing.label = segmenti non elaborati
 
-journal.window.speakers.copy.overview.quality.prebootstrap = la tua voce sta ancora imparando
+journal.window.speakers.copy.overview.quality.prebootstrap = il diario sta ancora imparando a riconoscere la tua voce
 
 journal.window.speakers.copy.overview.quality.skipped.label = messo da parte per ora
 
-journal.window.speakers.copy.overview.quality.teaching.zero = nessuna modifica recente dell'insegnamento
+journal.window.speakers.copy.overview.quality.teaching.zero = nessuna modifica recente da voci insegnate
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = ancora senza nome
 
@@ -1734,7 +1734,7 @@ journal.window.speakers.copy.overview.your.voice.learning = non ancora confermat
 
 journal.window.speakers.copy.owner.build.failed = non è stato possibile salvare la tua voce. riprova tra un momento.
 
-journal.window.speakers.copy.owner.candidate.effect = se sei tu, le conversazioni passate mostrano le tue righe come "tu". le attività di oggi e degli ultimi 7 giorni hanno persone e racconto riscritti per corrispondere, e quelle più vecchie restano come sono scritte.
+journal.window.speakers.copy.owner.candidate.effect = se sei tu, le tue righe nei dialoghi passati appaiono come "tu". il diario aggiorna persone e racconto delle attività di oggi e dei 7 giorni scorsi. quelle precedenti restano come sono.
 
 journal.window.speakers.copy.owner.candidate.title = è la tua voce?
 
@@ -1744,7 +1744,7 @@ journal.window.speakers.copy.owner.identity.needed = aggiungi il tuo nome nelle 
 
 journal.window.speakers.copy.owner.identity.needed.label = aggiungi il mio nome
 
-journal.window.speakers.copy.owner.not.ready.needs.more = il tuo diario cerca la tua voce ogni giorno e ti chiede quando ne trova una. puoi anche insegnarla ora.
+journal.window.speakers.copy.owner.not.ready.needs.more = il tuo diario cerca la tua voce ogni giorno. se la trova, te lo chiede. puoi anche insegnargliela ora.
 
 journal.window.speakers.copy.owner.not.ready.short.or.mixed = finora le tue frasi sono per lo più brevi o mescolate con altre voci, quindi insegnare la tua voce aiuta di più.
 
@@ -1766,7 +1766,7 @@ journal.window.speakers.copy.owner.reject.label = no, non sono io
 
 journal.window.speakers.copy.owner.relabel.done = le conversazioni passate ora mostrano quali righe sono tue.
 
-journal.window.speakers.copy.owner.relabel.scope = le attività di oggi e degli ultimi 7 giorni hanno persone e racconto riscritti per corrispondere, e quelle più vecchie restano come sono scritte. le conversazioni nuove mostrano le tue righe come "tu" da ora in poi.
+journal.window.speakers.copy.owner.relabel.scope = il diario aggiorna persone e racconto delle attività di oggi e dei 7 giorni scorsi. quelle precedenti restano come sono. nelle nuove conversazioni le tue righe appaiono come "tu".
 
 journal.window.speakers.copy.owner.relabel.started = la tua voce è stata salvata. il diario sta aggiornando le etichette delle conversazioni passate di tutti i mesi. puoi lasciare questa pagina.
 
@@ -1778,7 +1778,7 @@ journal.window.speakers.copy.owner.reveal.title = la tua voce è confermata
 
 journal.window.speakers.copy.owner.teach.body = contrassegna le frasi più lunghe che hai pronunciato. quando superano il controllo di qualità, la tua voce viene salvata automaticamente e il diario inizia ad aggiornare le etichette delle conversazioni passate di tutti i mesi.
 
-journal.window.speakers.copy.owner.teach.busy = l'aggiornamento della voce è occupato; prova la prossima frase tra un momento
+journal.window.speakers.copy.owner.teach.busy = aggiornamento della voce in corso. tra poco prova con la frase successiva.
 
 journal.window.speakers.copy.owner.teach.empty = niente delle ultime due settimane è ancora pronto da insegnare
 
@@ -1836,19 +1836,19 @@ journal.window.speakers.copy.sample.unavailable = questo campione non è disponi
 
 journal.window.speakers.copy.sample.unverified.evidence = prova non verificata
 
-journal.window.speakers.copy.search.error = non è stato possibile cercare le tue persone. riprova.
+journal.window.speakers.copy.search.error = non è stato possibile cercare tra le persone del tuo diario. riprova.
 
 journal.window.speakers.copy.search.label = qualcun altro
 
-journal.window.speakers.copy.search.placeholder = cerca le tue persone
+journal.window.speakers.copy.search.placeholder = cerca persone nel tuo diario
 
 journal.window.speakers.copy.sheet.title = qualcuno continua a comparire
 
-journal.window.speakers.copy.shelf.candidates = queste persone erano intorno a questa voce:
+journal.window.speakers.copy.shelf.candidates = queste persone compaiono insieme a questa voce:
 
-journal.window.speakers.copy.shelf.mentions = anche nei paraggi, da nomi che compaiono intorno a questa voce:
+journal.window.speakers.copy.shelf.mentions = altri nomi citati insieme a questa voce:
 
-journal.window.speakers.copy.shelf.no.evidence = nessun altro era intorno a questa voce. cerca le tue persone:
+journal.window.speakers.copy.shelf.no.evidence = non compare nessun altro con questa voce. cerca nel diario:
 
 journal.window.speakers.copy.this.is.me = sono io
 
@@ -1867,7 +1867,7 @@ journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
     }
 
 journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
-        [one] voci senza nome in tutto il tuo diario ({ $count })
+        [one] voce senza nome in tutto il tuo diario ({ $count })
        [many] voci senza nome in tutto il tuo diario ({ $count })
        *[other] voci senza nome in tutto il tuo diario ({ $count })
     }
@@ -1878,7 +1878,7 @@ journal.window.speakers.discovery.invalid.embeddings = alcuni campioni di voce s
 
 journal.window.speakers.discovery.labels.busy = non è stato possibile aggiornare le etichette dei parlanti perché un altro aggiornamento è in esecuzione.
 
-journal.window.speakers.discovery.not.ran = ancora niente ha cercato voci nuove. usa "cerca voci nuove" sopra per iniziare.
+journal.window.speakers.discovery.not.ran = la ricerca di voci nuove non è ancora partita. per avviarla, scegli "cerca voci nuove" qui sopra.
 
 journal.window.speakers.discovery.owner.identity.invalid = non è stato possibile avviare la ricerca di voci nuove perché la tua identità configurata di titolare ha bisogno di attenzione.
 
@@ -1897,7 +1897,7 @@ journal.window.speakers.discovery.segment.count = { $count_quantity ->
     }
 
 journal.window.speakers.discovery.unlabeled.count = { $count_quantity ->
-        [one] voci ancora senza nome ({ $count })
+        [one] voce ancora senza nome ({ $count })
        [many] voci ancora senza nome ({ $count })
        *[other] voci ancora senza nome ({ $count })
     }
@@ -1912,7 +1912,7 @@ journal.window.speakers.discovery.voice.changed = quella voce è cambiata da qua
 
 journal.window.speakers.discovery.voice.not.found = non è stato possibile trovare quella voce. prova a ricaricare la pagina.
 
-journal.window.speakers.discovery.voice.owner.unavailable = la tua voce deve essere configurata prima, così non viene nominata come qualcun altro.
+journal.window.speakers.discovery.voice.owner.unavailable = prima configura la tua voce, per evitare che le venga assegnato il nome di qualcun altro.
 
 journal.window.speakers.discovery.voice.principal = la tua voce è configurata a parte, non qui.
 
@@ -1922,7 +1922,7 @@ journal.window.speakers.error.attribution.owner.identity.invalid = non è stato 
 
 journal.window.speakers.error.attribution.state.invalid = non è stato possibile cambiare quell'attribuzione del parlante.
 
-journal.window.speakers.error.change.conflict = quel cambiamento del parlante non può essere eseguito in questo momento.
+journal.window.speakers.error.change.conflict = al momento non puoi applicare quella modifica al parlante.
 
 journal.window.speakers.error.change.not.found = non è stato possibile trovare quel cambiamento del parlante.
 
@@ -1932,7 +1932,7 @@ journal.window.speakers.error.change.recoverable = quel cambiamento del parlante
 
 journal.window.speakers.error.change.repair.required = quel cambiamento del parlante si è fermato a metà e non può ancora terminare.
 
-journal.window.speakers.error.configured.owner.identity.is.not.admitted = l'identità configurata del titolare non è ammessa
+journal.window.speakers.error.configured.owner.identity.is.not.admitted = l'identità del titolare configurata non è accettata
 
 journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Embedding troppo simile alla voce del titolare; non si può salvare
 
@@ -1940,7 +1940,7 @@ journal.window.speakers.error.files.busy = i file dei parlanti sono occupati. ri
 
 journal.window.speakers.error.invalid.day.format = Formato del giorno non valido
 
-journal.window.speakers.error.invalid.limit.offset.parameter = Parametro limite/offset non valido
+journal.window.speakers.error.invalid.limit.offset.parameter = Parametro limit/offset non valido
 
 journal.window.speakers.error.invalid.month.format.expected.yyyymm = Formato del mese non valido, atteso YYYYMM
 
@@ -1954,11 +1954,11 @@ journal.window.speakers.error.one.of.those.values.couldn.t.be.used = non è stat
 
 journal.window.speakers.error.owner.confirm.identity.invalid = non è stato possibile confermare quella voce del titolare perché la tua identità configurata di titolare ha bisogno di attenzione.
 
-journal.window.speakers.error.owner.confirm.review.required = Conferma questo candidato nella pagina dei parlanti del browser.
+journal.window.speakers.error.owner.confirm.review.required = Conferma la voce proposta nella pagina dei parlanti del browser.
 
 journal.window.speakers.error.sentence.not.found = non è stato possibile trovare quella frase.
 
-journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = non è stato possibile caricare la qualità del parlante perché la tua identità configurata di titolare ha bisogno di attenzione.
+journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = impossibile caricare la qualità del riconoscimento perché l'identità configurata va controllata.
 
 journal.window.speakers.error.status.owner.identity.invalid = non è stato possibile caricare lo stato del parlante perché la tua identità configurata di titolare ha bisogno di attenzione.
 
@@ -1984,14 +1984,14 @@ journal.window.speakers.error.wipe.busy = il tuo diario è occupato con le regis
 
 journal.window.speakers.error.wipe.held = non è stato possibile cancellare le tue voci in questo momento, quindi non è stato cancellato niente.
 
-journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = non è stato possibile caricare la tua voce di titolare perché la tua identità configurata di titolare ha bisogno di attenzione.
+journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = non è stato possibile caricare la tua voce perché l'identità configurata va controllata.
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = trova una voce per nome
 
 journal.window.speakers.grid.all.named.count = { $quantity ->
-        [one] 1 segmento, tutto nominato
-       [many] { $count } di segmenti, tutti nominati
-       *[other] { $count } segmenti, tutti nominati
+        [one] 1 segmento, tutte le voci hanno un nome
+       [many] { $count } di segmenti, tutte le voci hanno un nome
+       *[other] { $count } segmenti, tutte le voci hanno un nome
     }
 
 journal.window.speakers.grid.to.name.count = { $quantity ->
@@ -2021,7 +2021,7 @@ journal.window.speakers.known.count.segment.one = { $count }{ $slot1 }segmento
 journal.window.speakers.known.count.segment.other = { $count }{ $slot1 }segmenti
 
 journal.window.speakers.known.placeholder.count = { $count_quantity ->
-        [one] voci che usano ancora un nome segnaposto ({ $count })
+        [one] voce che usa ancora un nome segnaposto ({ $count })
        [many] voci che usano ancora un nome segnaposto ({ $count })
        *[other] voci che usano ancora un nome segnaposto ({ $count })
     }
@@ -2030,7 +2030,7 @@ journal.window.speakers.known.search.empty = nessuna voce nota corrisponde a "{ 
 
 journal.window.speakers.known.show.all.count = { $count_quantity ->
         [one] mostra { $count } voce
-       [many] mostra tutte le { $count } di voci
+       [many] mostra tutte le voci ({ $count })
        *[other] mostra tutte le { $count } voci
     }
 
@@ -2044,17 +2044,17 @@ journal.window.speakers.option.label.assign = assegna…
 
 journal.window.speakers.option.label.correct = correggi…
 
-journal.window.speakers.owner.cooldown.until.day = quella voce non verrà più proposta. il tuo diario cerca di nuovo la tua voce dopo { $retry_day }, oppure puoi insegnarla ora.
+journal.window.speakers.owner.cooldown.until.day = quella voce non verrà più proposta. il tuo diario cercherà di nuovo la tua voce dopo { $retry_day }, oppure puoi insegnargliela ora.
 
 journal.window.speakers.owner.line.labels.error.entity.store.unreadable = le entità del diario non si possono leggere: { $detail }
 
-journal.window.speakers.owner.line.labels.error.file.unreadable = le etichette di riga del titolare del segmento non si possono leggere: { $detail }
+journal.window.speakers.owner.line.labels.error.file.unreadable = non si leggono le etichette che hai dato alle righe del segmento: { $detail }
 
 journal.window.speakers.owner.line.labels.error.line.id.mismatch = la riga { $sentence_id } di { $audio_source } è memorizzata con l'id di frase { $stored }, non con il suo numero di riga
 
 journal.window.speakers.owner.line.labels.error.line.not.found = la riga { $sentence_id } non è una riga di { $audio_source }
 
-journal.window.speakers.owner.line.labels.error.lock = le etichette di riga del titolare sono occupate: { $detail }
+journal.window.speakers.owner.line.labels.error.lock = le etichette che hai dato alle righe sono in uso: { $detail }
 
 journal.window.speakers.owner.line.labels.error.merge.recovery.pending = un'unione di entità interrotta è in attesa di ripristino
 
@@ -2070,11 +2070,11 @@ journal.window.speakers.owner.line.labels.error.person.merged = unione di { $id 
 
 journal.window.speakers.owner.line.labels.error.person.not.found = la persona { $id } non è stata trovata
 
-journal.window.speakers.owner.line.labels.error.segment.unavailable = il segmento non può ricevere etichette di riga del titolare: { $detail }
+journal.window.speakers.owner.line.labels.error.segment.unavailable = il segmento non supporta le etichette che dai alle righe: { $detail }
 
 journal.window.speakers.owner.line.labels.error.source.unsupported = le viste della trascrizione del segmento non concordano su una sola fonte audio (etichette: { $labelled }, pagina della trascrizione: { $transcript_page })
 
-journal.window.speakers.owner.line.labels.error.write = non è stato possibile scrivere le etichette di riga del titolare: { $detail }
+journal.window.speakers.owner.line.labels.error.write = non è stato possibile scrivere le etichette che hai dato alle righe: { $detail }
 
 journal.window.speakers.owner.line.labels.error.wrong.source = le righe di { $requested } non si possono etichettare; la fonte etichettata del segmento è { $labelled }
 
@@ -2186,11 +2186,11 @@ journal.window.speakers.owner.voice.sample.count = { $statements_quantity ->
 
 journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.be.a.non = audio_sha256 deve essere un hash esadecimale non vuoto
 
-journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = Lo stato di consapevolezza non è candidato
+journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = Lo stato di Awareness non è "candidate"
 
 journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = Versione del candidato non corrispondente o generazione obsoleta
 
-journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = l'identità configurata del titolare non è ammessa
+journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = l'identità del titolare configurata non è accettata
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = Formato del giorno non valido
 
@@ -2198,13 +2198,13 @@ journal.window.speakers.owner.write.owner.voice.error.detail.invalid.segment.key
 
 journal.window.speakers.owner.write.owner.voice.error.detail.missing.required.fields = Campi obbligatori mancanti
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = Nessun candidato disponibile
+journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = Nessuna voce proposta disponibile
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = Nessun dato fornito
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = Nessuna voce del titolare è salvata
+journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = La tua voce non è salvata
 
-journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = costruzione del titolare non riuscita
+journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = non è stato possibile creare il tuo profilo vocale
 
 journal.window.speakers.owner.write.owner.voice.error.detail.request.body.must.be.a.json = il corpo della richiesta deve essere un oggetto JSON
 
@@ -2230,9 +2230,9 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = non è stato possibile usare quel segmento o quel flusso.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = quel candidato del parlante non è più attuale.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = quella voce proposta non è più quella attuale.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = non è stato possibile eseguire quel comando del parlante perché la tua identità configurata di titolare ha bisogno di attenzione.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = il comando per i parlanti non è stato eseguito perché l'identità configurata va controllata.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.didn.t.finish = quel comando del parlante non è terminato.
 
@@ -2244,11 +2244,11 @@ journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.doe
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.has.unverified.audio = quel campione del parlante ha una prova audio non verificata.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.not.part = quel campione del parlante non fa parte del candidato attivo.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.not.part = quel campione non fa parte della voce proposta attiva.
 
 journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.updated = non è stato possibile aggiornare quella voce in questo momento perché era occupata. riprova tra un momento.
 
-journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = non c'è una voce salvata da annullare.
+journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = non c'è una voce salvata da rimuovere.
 
 journal.window.speakers.quality.buckets.empty = niente in questo momento: { $empty_categories }
 
@@ -2299,9 +2299,9 @@ journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
     }
 
 journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
-        [one] questa riunione ha { $count } parlante nominato, ma la sua voce non si può ancora far corrispondere. assegnare anche solo poche frasi migliorerà la corrispondenza delle voci per le riunioni future.
-       [many] questa riunione ha { $count } di parlanti nominati, ma le loro voci non si possono ancora far corrispondere. assegnare anche solo poche frasi migliorerà la corrispondenza delle voci per le riunioni future.
-       *[other] questa riunione ha { $count } parlanti nominati, ma le loro voci non si possono ancora far corrispondere. assegnare anche solo poche frasi migliorerà la corrispondenza delle voci per le riunioni future.
+        [one] questa riunione ha { $count } parlante nominato, ma la sua voce non è ancora riconoscibile. assegnare anche solo poche frasi aiuterà a riconoscere le voci per le riunioni future.
+       [many] questa riunione ha { $count } di parlanti nominati, ma le loro voci non sono ancora riconoscibili. assegnare anche solo poche frasi aiuterà a riconoscere le voci per le riunioni future.
+       *[other] questa riunione ha { $count } parlanti nominati, ma le loro voci non sono ancora riconoscibili. assegnare anche solo poche frasi aiuterà a riconoscere le voci per le riunioni future.
     }
 
 journal.window.speakers.segment.review.badge = { $quantity ->
@@ -2442,11 +2442,11 @@ journal.window.speakers.visible.text.no.sentences.match.this.filter = nessuna fr
 
 journal.window.speakers.visible.text.not.yet.identified = non ancora identificato
 
-journal.window.speakers.visible.text.owner.voiceprint = Impronta vocale del titolare
+journal.window.speakers.visible.text.owner.voiceprint = La tua impronta vocale
 
 journal.window.speakers.visible.text.select.a.segment.from.the.list = seleziona un segmento dall'elenco per rivedere le assegnazioni dei parlanti
 
-journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = i parlanti non sono ancora stati identificati. assegna poche frasi per migliorare la corrispondenza delle voci.
+journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = i parlanti non sono ancora stati identificati. assegna qualche frase per migliorare il riconoscimento delle voci.
 
 journal.window.speakers.visible.text.unassigned = non assegnato
 
@@ -2476,11 +2476,11 @@ journal.window.speakers.who.evidence.on.screen = { $count_quantity ->
 
 journal.window.speakers.who.identify.confirm.first.name = sì, è { $first_name }
 
-journal.window.speakers.who.identify.preview.existing.voice = { $person_name } ha già una voce nel tuo diario. questa verrà conservata come un altro modo di suonare.
+journal.window.speakers.who.identify.preview.existing.voice = nel diario c'è già una voce di { $person_name }. questa verrà conservata come un altro modo in cui suona la sua voce.
 
-journal.window.speakers.who.identify.preview.heading = questa voce diventa { $person_name }
+journal.window.speakers.who.identify.preview.heading = questa voce verrà attribuita a { $person_name }
 
-journal.window.speakers.who.identify.receipt.conversations = ogni conversazione con questa voce ora riporta { $person_name }.
+journal.window.speakers.who.identify.receipt.conversations = ogni conversazione con questa voce ora indica { $person_name } come parlante.
 
 journal.window.speakers.who.identify.receipt.heading = la voce di { $person_name } è nel tuo diario ora
 
@@ -2488,7 +2488,7 @@ journal.window.speakers.who.keep.separate.decline = no, è { $person_name }
 
 journal.window.speakers.who.keep.separate.heading = diversa da { $person_name }?
 
-journal.window.speakers.who.keep.separate.reason = { $person_name } è già nel tuo diario. se è un'altra persona, resterà a parte e non ci sarà mai una mescolanza.
+journal.window.speakers.who.keep.separate.reason = { $person_name } è già nel tuo diario. se è un'altra persona, resterà separata e le due non verranno mai confuse.
 
 journal.window.speakers.who.preview.fact.count = { $statements_quantity ->
         [one] { $statements } frase su { $conversations_quantity ->
@@ -2511,21 +2511,21 @@ journal.window.speakers.who.preview.fact.count = { $statements_quantity ->
 journal.window.speakers.who.search.no.person = nessuno nel tuo diario corrisponde a "{ $query }"
 
 journal.window.speakers.who.undo.partial.count = { $restored_quantity ->
-        [one] l'annullamento ha ripristinato parte di questa voce. { $restored } tornati indietro; { $skipped_quantity ->
+        [one] la modifica di questa voce è stata annullata in parte. ripristinati: { $restored }. { $skipped_quantity ->
         [one] { $skipped }
        [many] { $skipped }
        *[other] { $skipped }
-    } rimasti come sono. riprova.
-       [many] l'annullamento ha ripristinato parte di questa voce. { $restored } tornati indietro; { $skipped_quantity ->
+    } invariati. riprova.
+       [many] la modifica di questa voce è stata annullata in parte. ripristinati: { $restored }. { $skipped_quantity ->
         [one] { $skipped }
        [many] { $skipped }
        *[other] { $skipped }
-    } rimasti come sono. riprova.
-       *[other] l'annullamento ha ripristinato parte di questa voce. { $restored } tornati indietro; { $skipped_quantity ->
+    } invariati. riprova.
+       *[other] la modifica di questa voce è stata annullata in parte. ripristinati: { $restored }. { $skipped_quantity ->
         [one] { $skipped }
        [many] { $skipped }
        *[other] { $skipped }
-    } rimasti come sono. riprova.
+    } invariati. riprova.
     }
 
 journal.window.speakers.window.explanation.couldn.t.load.known.voices = non è stato possibile caricare le voci note
@@ -2540,7 +2540,7 @@ journal.window.speakers.window.explanation.couldn.t.reload.segments.showing.the 
 
 journal.window.speakers.window.explanation.look.for.new.voices = cerca voci nuove
 
-journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = la ricerca di voci nuove attende che tu finisca con la voce per cui sei qui.
+journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = la ricerca di voci nuove partirà quando avrai finito di rivedere questa voce.
 
 journal.window.speakers.window.explanation.no.new.voices.are.waiting = non ci sono voci nuove in attesa.
 
@@ -2552,7 +2552,7 @@ journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = 
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = nessun parlante scoperto oggi
 
-journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = niente ha ancora cercato voci nuove.
+journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = la ricerca di voci nuove non è ancora partita.
 
 journal.window.speakers.window.explanation.something.went.wrong.try.again = qualcosa è andato storto. riprova
 
@@ -2588,7 +2588,7 @@ journal.window.speakers.window.state.text.you.identified = hai identificato
 
 journal.window.speakers.wipe.error.not.utf8 = un nome nel tuo diario non si può leggere: { $path }
 
-journal.window.speakers.wipe.error.path = percorso dell'artefatto non riuscito: { $error }
+journal.window.speakers.wipe.error.path = impossibile risolvere il percorso dell'artefatto: { $error }
 
 journal.window.speakers.wipe.error.read = lettura della directory dell'artefatto non riuscita in { $path }: { $source }
 
@@ -2719,9 +2719,9 @@ journal.window.transcripts.body.hours.remaining = { $hours_quantity ->
     }
 
 journal.window.transcripts.body.panel.more.count = { $quantity ->
-        [one] +{ $count } in più nel corpo
-       [many] +{ $count } in più nel corpo
-       *[other] +{ $count } in più nel corpo
+        [one] +{ $count } in più nella sezione corpo
+       [many] +{ $count } in più nella sezione corpo
+       *[other] +{ $count } in più nella sezione corpo
     }
 
 journal.window.transcripts.body.section.brief = sintesi
