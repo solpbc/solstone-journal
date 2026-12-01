@@ -1022,6 +1022,7 @@ fn replay_full_recorded_case(
             {
                 map.remove("pressure");
                 remove_host_capabilities(map);
+                remove_confidential_fallback(map);
                 sha256(canonical_json(&value).as_bytes())
             } else {
                 sha256(&response.3)
@@ -1036,6 +1037,7 @@ fn replay_full_recorded_case(
             {
                 map.remove("pressure");
                 remove_host_capabilities(map);
+                remove_confidential_fallback(map);
                 sha256(canonical_json(&value).as_bytes())
             } else {
                 sha256(
@@ -1056,6 +1058,9 @@ fn replay_full_recorded_case(
                 map.remove("local_capability");
                 map.remove("pressure");
                 remove_host_capabilities(map);
+            }
+            if let Some(map) = value.as_object_mut() {
+                remove_confidential_fallback(map);
             }
             for (path, kind) in case
                 .get("normalized_fields")
@@ -1155,6 +1160,35 @@ fn remove_host_capabilities(map: &mut serde_json::Map<String, Value>) {
         "same_computer_pairing",
     ] {
         assert!(capabilities[field].is_boolean(), "{field} is a host fact");
+    }
+}
+
+fn assert_confidential_fallback_shape(fallback: &Value) {
+    let object = fallback
+        .as_object()
+        .expect("confidential_fallback is an object");
+    assert!(
+        object["prior_provider"].is_null() || object["prior_provider"].is_string(),
+        "prior_provider is null or string"
+    );
+    assert!(
+        object["prior_local_endpoint_set"].is_boolean(),
+        "prior_local_endpoint_set is a bool"
+    );
+    assert!(
+        object["local_speech_available"].is_boolean(),
+        "local_speech_available is a bool"
+    );
+}
+
+fn remove_confidential_fallback(map: &mut serde_json::Map<String, Value>) {
+    if let Some(fallback) = map.remove("confidential_fallback") {
+        assert_confidential_fallback_shape(&fallback);
+    }
+    if let Some(providers) = map.get_mut("providers").and_then(Value::as_object_mut)
+        && let Some(fallback) = providers.remove("confidential_fallback")
+    {
+        assert_confidential_fallback_shape(&fallback);
     }
 }
 

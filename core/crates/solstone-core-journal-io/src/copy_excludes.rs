@@ -54,6 +54,8 @@ pub const COPY_EXCLUDES: &[&str] = &[
     "health/speakers-analyze",
     "health/callosum.pipe-*",
     "health/parakeet-cpp.placement",
+    // Ephemeral host free-memory deferral marker for local speech-to-text.
+    "health/stt-memory-hold.json",
     "health/scheduler.json",
     // The model-call line's waiting tickets belong to this computer's processes.
     "health/model-calls",
