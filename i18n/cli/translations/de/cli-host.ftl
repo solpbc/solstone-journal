@@ -1299,7 +1299,7 @@ journal.cli.host.config.plan.switch = wechseln
 
 journal.cli.host.config.plan.target.path.state = Ziel:  { $path } ({ $state })
 
-journal.cli.host.config.preflight.coordinates.saved.location.not.recognized.or = der gespeicherte Journal-Ort wird nicht erkannt oder konnte nicht gelesen werden; die Einstellungen wurden nicht geändert
+journal.cli.host.config.preflight.coordinates.saved.location.not.recognized.or = der gespeicherte Speicherort des Journals wird nicht erkannt oder konnte nicht gelesen werden; die Einstellungen wurden nicht geändert
 
 journal.cli.host.config.preflight.coordinates.settings.could.not.be.read = deine Einstellungen konnten nicht gelesen werden; die Einstellungen wurden nicht geändert: { $error }
 
@@ -2184,7 +2184,7 @@ journal.cli.host.parser.supervisor.argument.direct.port.expected.one.argument = 
 
 journal.cli.host.parser.supervisor.argument.direct.port.invalid.int.value = { $command }: Fehler: Argument { $flag }: ungültige Ganzzahl
 
-journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: Fehler: das Datum muss acht Ziffern haben ({ $argument}). Eingabe: { $value }
+journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: Fehler: das Datum muss acht Ziffern haben ({ $argument }). Eingabe: { $value }
 
 journal.cli.host.process.admission = Zulassung des Journal-Prozesses fehlgeschlagen: { $error }
 
@@ -2210,11 +2210,11 @@ journal.cli.host.resolve.connection.key.solstone.journal.mcp.failed.to.query.oau
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.failed.to.query.token.store = { $command_solstone_journal_mcp }: die Token-Ablage konnte nicht abgefragt werden: { $e }
 
-journal.cli.host.resolve.connection.key.solstone.journal.mcp.multiple.oauth.grants.matched.client.id.specify = { $command_solstone_journal_mcp }: mehrere { $literal_oauth }-Gewährungen passen zu { $literal_client_id } { $client_id }; gib { $literal_created } { $timestamp_arg } an
+journal.cli.host.resolve.connection.key.solstone.journal.mcp.multiple.oauth.grants.matched.client.id.specify = { $command_solstone_journal_mcp }: mehrere { $literal_oauth }-Autorisierungen passen zu { $literal_client_id } { $client_id }; gib { $literal_created } { $timestamp_arg } an
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.bearer.token.exists.for.label = { $command_solstone_journal_mcp }: für die Beschriftung { $label } gibt es kein Bearer-Token
 
-journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.oauth.grant.found.matching.client.id = { $command_solstone_journal_mcp }: keine { $literal_oauth }-Gewährung gefunden, die zu { $literal_client_id } { $client_id } passt
+journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.oauth.grant.found.matching.client.id = { $command_solstone_journal_mcp }: keine { $literal_oauth }-Autorisierung gefunden, die zu { $literal_client_id } { $client_id } passt
 
 journal.cli.host.schedule.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Geplante Aufgaben anzeigen{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }Ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Debug-Protokollierung aktivieren{ $line_break }
 
@@ -3192,7 +3192,7 @@ journal.cli.install.fit.disk.ok = { $available } GB frei für { $required } GB {
 
 journal.cli.install.fit.disk.ok.unknown = { $available } GB frei; { $requirement } brauchen { $required } GB; unbekannte Downloadgröße für { $unknown }
 
-journal.cli.install.fit.disk.overflow = Überlauf des verfügbaren Speicherplatzes
+journal.cli.install.fit.disk.overflow = Überlauf bei der Berechnung des freien Speicherplatzes
 
 journal.cli.install.fit.disk.requirement.bundled = Installation mitgelieferter Assets
 
@@ -3204,7 +3204,7 @@ journal.cli.install.fit.disk.unavailable.unknown = der verfügbare Speicherplatz
 
 journal.cli.install.fit.disk.unsupported = die Speicherplatzprüfung wird auf dieser Plattform nicht unterstützt
 
-journal.cli.install.fit.gpu.cuda.memory.unknown = ermitteltes backend: { $backend }: { $reason }; der GPU-Arbeitsspeicher ist unbekannt
+journal.cli.install.fit.gpu.cuda.memory.unknown = ermitteltes backend: { $backend }: { $reason }; der GPU-Speicher ist unbekannt
 
 journal.cli.install.fit.gpu.cuda.ok = CUDA-backend ausgewählt: { $reason }
 
@@ -3224,7 +3224,7 @@ journal.cli.install.fit.gpu.vulkan.eligible = Vulkan-GPU ausgewählt: { $name };
 
 journal.cli.install.fit.gpu.vulkan.eligible.cpu = Vulkan-GPU ausgewählt: { $name }; ermitteltes backend: { $backend }: { $reason }; ein Modell läuft auf deiner GPU; die Transkription läuft auf deiner CPU auf diesem Rechner
 
-journal.cli.install.fit.gpu.vulkan.memory.unknown = der GPU-Arbeitsspeicher konnte nicht gelesen werden; ermitteltes backend: { $backend }: { $reason }
+journal.cli.install.fit.gpu.vulkan.memory.unknown = der GPU-Speicher konnte nicht gelesen werden; ermitteltes backend: { $backend }: { $reason }
 
 journal.cli.install.fit.gpu.vulkan.no.hardware = keine Hardware-Vulkan-GPU ausgewählt; ermitteltes backend: { $backend }: { $reason }
 

@@ -594,7 +594,7 @@ journal.window.body.error.hidden.unsaved = diese Änderung konnte nicht gespeich
 
 journal.window.body.error.invalid.request = einer dieser Werte konnte nicht verwendet werden.
 
-journal.window.body.error.limit.integer = limit muss eine ganze Zahl sein
+journal.window.body.error.limit.integer = das Limit muss eine ganze Zahl sein
 
 journal.window.body.error.limit.minimum = limit muss mindestens 1 sein
 
@@ -1019,7 +1019,7 @@ journal.window.chrome.retry = erneut versuchen
 
 journal.window.chrome.section.error = dieser Abschnitt konnte nicht geladen werden
 
-journal.window.chrome.still.working = noch in Arbeit…
+journal.window.chrome.still.working = arbeitet noch…
 
 journal.window.chrome.unknown.error = da ist etwas schiefgelaufen. lade neu und versuch es noch einmal.
 
@@ -1190,7 +1190,7 @@ journal.window.content.desktop.activity.field.url = URL: { $value }
 
 journal.window.content.desktop.activity.field.window = Fenster: { $value }
 
-journal.window.content.desktop.activity.heading = Desktopaktivität
+journal.window.content.desktop.activity.heading = Desktop-Aktivität
 
 journal.window.content.document.absent = Nicht in diesem Dokument angegeben
 
@@ -3522,7 +3522,7 @@ journal.window.shared.status.pane.version.update.installed = v{ $current_version
 
 journal.window.shared.status.pane.visible.text.a.security.update.is.installed.restart = eine Sicherheitsaktualisierung ist installiert. starte dein Journal neu, um sie abzuschließen.
 
-journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = die Suche nach Sicherheitsaktualisierungen ist nicht gelungen.
+journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = es konnte nicht nach Sicherheitsaktualisierungen gesucht werden.
 
 journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = Gerätestatus ist gerade nicht verfügbar.
 

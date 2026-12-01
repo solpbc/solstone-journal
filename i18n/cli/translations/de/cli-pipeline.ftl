@@ -34,7 +34,7 @@ journal.cli.backup.config.invalid.retention.value = Aufbewahrungswerte der Siche
 
 journal.cli.backup.config.invalid.verification.status = Prüfstatus der Sicherung muss { $ok_value }, { $skipped_value } oder { $error_value } sein
 
-journal.cli.backup.config.lock.timeout = Sperre für { $path } konnte nicht binnen { $seconds } s gesetzt werden
+journal.cli.backup.config.lock.timeout = Sperre für { $path } konnte nicht innerhalb von { $seconds } s erlangt werden
 
 journal.cli.backup.config.missing.credential = fehlende Sicherungszugangsdaten: { $key }
 
@@ -204,7 +204,7 @@ journal.cli.backup.payload.recovery.key = { $key_field } fehlt.
 
 journal.cli.backup.payload.repository = Repository fehlt.
 
-journal.cli.backup.payload.unsupported = Nicht unterstütztes Backend.
+journal.cli.backup.payload.unsupported = Nicht unterstütztes Speichertyp.
 
 journal.cli.backup.prune.complete = Ausdünnen gemäß Aufbewahrungsregeln abgeschlossen.
 
@@ -240,7 +240,7 @@ journal.cli.backup.prune.failure.repo.exists = Ausdünnen ist nicht gelungen: es
 
 journal.cli.backup.prune.failure.repo.missing = Ausdünnen ist nicht gelungen: es gibt am Ziel noch keine Sicherung.
 
-journal.cli.backup.prune.failure.repository.unsupported = Ausdünnen fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Backend-Präfix ({ $s3_backend } oder { $b2_backend }).
+journal.cli.backup.prune.failure.repository.unsupported = Ausdünnen fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Speichertyp-Präfix ({ $s3_backend } oder { $b2_backend }).
 
 journal.cli.backup.prune.failure.restic.unavailable = Ausdünnen ist nicht gelungen: das Sicherungsprogramm { $restic_program } ist nicht verfügbar.
 
@@ -400,7 +400,7 @@ journal.cli.backup.rotation.failure.repo.exists = Auswechslung ist nicht gelunge
 
 journal.cli.backup.rotation.failure.repo.missing = Auswechslung ist nicht gelungen: es gibt am Ziel noch keine Sicherung.
 
-journal.cli.backup.rotation.failure.repository.unsupported = Auswechslung fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Backend-Präfix ({ $s3_backend } oder { $b2_backend }).
+journal.cli.backup.rotation.failure.repository.unsupported = Auswechslung fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Speichertyp-Präfix ({ $s3_backend } oder { $b2_backend }).
 
 journal.cli.backup.rotation.failure.restic.unavailable = Auswechslung ist nicht gelungen: das Sicherungsprogramm { $restic_program } ist nicht verfügbar.
 
@@ -444,7 +444,7 @@ journal.cli.backup.run.failure.repo.exists = Sicherung ist nicht gelungen: es gi
 
 journal.cli.backup.run.failure.repo.missing = Sicherung ist nicht gelungen: es gibt am Ziel noch keine Sicherung.
 
-journal.cli.backup.run.failure.repository.unsupported = Sicherung fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Backend-Präfix ({ $s3_backend } oder { $b2_backend }).
+journal.cli.backup.run.failure.repository.unsupported = Sicherung fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Speichertyp-Präfix ({ $s3_backend } oder { $b2_backend }).
 
 journal.cli.backup.run.failure.restic.unavailable = Sicherung ist nicht gelungen: das Sicherungsprogramm { $restic_program } ist nicht verfügbar.
 
@@ -836,7 +836,7 @@ journal.cli.importer.body.facet.ask.existing = deine Trainings, deinen Schlaf un
 
 journal.cli.importer.body.facet.ask.make.body = leg eine Körperfacette für deine Trainings, deinen Schlaf und andere Körperdaten an?
 
-journal.cli.importer.body.facet.ask.unmute = deine Körperfacette ist stummgeschaltet. möchtest du sie für deine Trainings, deinen Schlaf und andere Körperdaten wieder einschalten?
+journal.cli.importer.body.facet.ask.unmute = deine Körperfacette ist stummgeschaltet. für Trainings, Schlaf- und andere Körperdaten wieder einschalten?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
     [one] ein Ja kann bis zu 1 Datensatz, der bereits auf der Aktivitätenseite aufgeführt ist, von { $from } verschieben.
@@ -848,9 +848,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] ein Ja verschiebt { $count } bereits eingeordnete Trainings, von { $from }.
 }
 
-journal.cli.importer.body.facet.no.means.body = wenn du nein sagst, stehen neue Trainings und neuer Schlaf nicht auf der Seite Aktivitäten, und Agenten nur für manche Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
+journal.cli.importer.body.facet.no.means.body = bei nein fehlen neue Trainings und Schlafdaten unter Aktivitäten. Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
 
-journal.cli.importer.body.facet.no.means.strava = wenn du nein sagst, erscheinen neue Trainings nicht auf der Aktivitätenseite. daraus werden keine Personen oder Dinge abgeleitet. Agenten mit Zugriff auf bestimmte Facetten sehen die Trainings nicht. die Suche und die Körper-App zeigen sie weiterhin an.
+journal.cli.importer.body.facet.no.means.strava = bei nein fehlen neue Trainings unter Aktivitäten. daraus entstehen keine Personen oder Dinge, und Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -867,8 +867,8 @@ journal.cli.importer.body.oura.window.conflict = nutze --window-days oder Datums
 journal.cli.importer.body.oura.window.zero = --window-days braucht mindestens einen Tag. nichts wurde gelesen.
 
 journal.cli.importer.body.zones.hours = { $quantity ->
-    [one] 1 Stunde von { $source } kann zur falschen Zeit erscheinen: sie wurde in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } hält.
-   *[other] { $count } Stunden von { $source } können zur falschen Zeit erscheinen: sie wurden in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } hält.
+    [one] 1 Stunde von { $source } kann zur falschen Zeit erscheinen: sie wurde in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } gespeichert hat.
+   *[other] { $count } Stunden von { $source } können zur falschen Zeit erscheinen: sie wurden in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } gespeichert hat.
 }
 
 journal.cli.importer.body.zones.under.hour = Daten aus weniger als einer Stunde von { $source } können zur falschen Zeit angezeigt werden. sie wurden in einer anderen Zeitzone gespeichert als der im Journal für { $source } hinterlegten.
@@ -1142,7 +1142,7 @@ journal.cli.importer.list.desc.strava = Trainings aus einem Strava-Download (gel
 
 journal.cli.importer.list.header = Datei-Importer:
 
-journal.cli.importer.notes.folder.retired = das Importieren eines Ordners mit Notizen gibt es nicht mehr; ein Obsidian-Tresor kommt in dein Journal, wenn du ihn in der solstone-App auf dem Computer einschaltest, auf dem der Tresor liegt
+journal.cli.importer.notes.folder.retired = das Importieren eines Ordners mit Notizen gibt es nicht mehr; ein Obsidian-Vault kommt in dein Journal, wenn du ihn in der solstone-App auf dem Computer einschaltest, auf dem der Vault liegt
 
 journal.cli.importer.oura.app.needed = dieses Journal ist noch nicht mit einer App verbunden, die du bei Oura registriert hast. registriere eine, führe dann `solstone journal importer --connect oura` in einem Terminal aus und füge ihre Client-ID und ihr Client-Geheimnis ein. so: { $how }
 
@@ -1357,7 +1357,7 @@ journal.cli.importer.text.unconfirmed = der Textimport wurde in deinem Journal g
 
 journal.cli.importer.timestamp.confirm = erkannter Zeitstempel { $timestamp }; führe erneut aus mit --timestamp { $timestamp } oder --auto
 
-journal.cli.oauth.callback.failure = Anmeldung nicht abgeschlossen. geh zu deinem Journal zurück und versuch es noch einmal
+journal.cli.oauth.callback.failure = Anmeldung nicht abgeschlossen. zurück zum Journal und erneut versuchen
 
 journal.cli.oauth.callback.success = angemeldet. du kannst diesen Tab schließen und zu deinem Journal zurückgehen
 
@@ -1439,7 +1439,7 @@ journal.cli.setup.clean.outcome.stopped.failed = saubere Deinstallation nach ein
 
 journal.cli.setup.clean.preflight.census.error = Erfassung der Installationsidentität ist nicht lesbar: { $error }
 
-journal.cli.setup.clean.preflight.census.unreadable = Erfassung der Installationsidentität ist nicht lesbar
+journal.cli.setup.clean.preflight.census.unreadable = Verzeichnis der Installationsidentitäten kann nicht gelesen werden
 
 journal.cli.setup.clean.preflight.config.mismatch = das Journal der Konfiguration passt nicht zur Installationsidentität
 
@@ -1967,7 +1967,7 @@ journal.cli.think.outcome.failed = { $command }: { $count } fehlgeschlagen
 
 journal.cli.think.phase.daily.prerequisites = die tägliche Arbeit wartet auf ihre Segmentvoraussetzungen
 
-journal.cli.think.phase.exit = Austritt { $code }
+journal.cli.think.phase.exit = Exit-Code { $code }
 
 journal.cli.think.phase.segment.prerequisites = Segmentvoraussetzungen haben sich geändert
 

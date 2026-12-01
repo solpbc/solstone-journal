@@ -94,11 +94,11 @@ journal.window.health.action.import.retry.from.stage.stage.will.be.available.in 
 
 journal.window.health.action.import.retry.will.be.available.in.a.future.update = Erneuter Importversuch wird in einer künftigen Aktualisierung verfügbar
 
-journal.window.health.action.missing.day = Fehlt { $slot1 }
+journal.window.health.action.missing.day = { $slot1 } fehlt
 
-journal.window.health.action.missing.import.id = Fehlt { $slot1 }
+journal.window.health.action.missing.import.id = { $slot1 } fehlt
 
-journal.window.health.action.missing.unit = Fehlt { $slot1 }
+journal.window.health.action.missing.unit = { $slot1 } fehlt
 
 journal.window.health.action.no.model.is.chosen.yet.choose.one.in.thinking = es ist noch kein Modell gewählt. wähle eins im Denken, dann versuch es noch einmal.
 
@@ -806,7 +806,7 @@ journal.window.health.status.warning.services.retrying = Warnung, Dienste versuc
 
 journal.window.health.status.weekly.reflection = wöchentlicher Rückblick
 
-journal.window.health.status.working = wird gearbeitet…
+journal.window.health.status.working = in Bearbeitung…
 
 journal.window.health.storage.privacy.accept = auf diesem Laufwerk behalten
 
@@ -1262,7 +1262,7 @@ journal.window.health.work.inspection.stale = { $quantity ->
 
 journal.window.notes.transcript.edited = bearbeitet
 
-journal.window.notes.transcript.removed = nicht mehr im Tresor
+journal.window.notes.transcript.removed = nicht mehr im Vault
 
 journal.window.notes.transcript.removed.words = { $quantity ->
     [one] { $count } Wort entfernt.
@@ -1758,7 +1758,7 @@ journal.window.speakers.error.change.recoverable = diese Sprecheränderung wurde
 
 journal.window.speakers.error.change.repair.required = diese Sprecheränderung wurde unterbrochen und kann noch nicht abgeschlossen werden.
 
-journal.window.speakers.error.configured.owner.identity.is.not.admitted = deine eingerichtete Identität wird nicht akzeptiert
+journal.window.speakers.error.configured.owner.identity.is.not.admitted = deine eingerichtete Identität ist nicht zugelassen
 
 journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Einbettung zu ähnlich zur eigenen Stimme; Speichern nicht möglich
 
@@ -1979,7 +1979,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.
 
 journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = Kandidatenversion stimmt nicht überein oder Generation ist veraltet
 
-journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = deine eingerichtete Identität wird nicht akzeptiert
+journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = deine eingerichtete Identität ist nicht zugelassen
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = Ungültiges Tagesformat
 
@@ -2805,7 +2805,7 @@ journal.window.transcripts.kind.audio.and.screen = Audio und Bildschirm
 
 journal.window.transcripts.kind.audio.plus.screen = Audio + Bildschirm
 
-journal.window.transcripts.kind.desktop.activity = Schreibtischaktivität
+journal.window.transcripts.kind.desktop.activity = Desktop-Aktivität
 
 journal.window.transcripts.kind.location = Ort
 
@@ -2816,8 +2816,8 @@ journal.window.transcripts.kind.photos = Fotos
 journal.window.transcripts.link.label.open.full.body.day = alle Körperdaten des Tages öffnen
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
-        [one] dieses Segment hält nur den Ort: 1 Messwert.
-       *[other] dieses Segment hält nur den Ort: { $readings } Messwerte.
+        [one] dieses Segment enthält nur Ortsdaten: 1 Messwert.
+       *[other] dieses Segment enthält nur Ortsdaten: { $readings } Messwerte.
     }
 
 journal.window.transcripts.location.row.readings = { $readings_quantity ->
@@ -3023,7 +3023,7 @@ journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = Mo
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = Rohmedien sind nicht mehr verfügbar
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = nur du kannst angeben, wer diese Zeile gesprochen hat
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = nur du kannst angeben, wer die Zeile gesagt hat
 
 journal.window.transcripts.response.detail.segment.directory.not.found = Segmentverzeichnis nicht gefunden
 
@@ -3073,7 +3073,7 @@ journal.window.transcripts.response.error.that.month.couldn.t.be.used = dieser M
 
 journal.window.transcripts.response.error.that.path.couldn.t.be.used = dieser Pfad konnte nicht verwendet werden.
 
-journal.window.transcripts.response.error.that.request.didn.t.finish = diese Anfrage wurde nicht fertig.
+journal.window.transcripts.response.error.that.request.didn.t.finish = diese Anfrage wurde nicht abgeschlossen.
 
 journal.window.transcripts.response.error.that.segment.or.stream.couldn.t = dieses Segment oder dieser Datenstrom konnte nicht verwendet werden.
 
@@ -3085,7 +3085,7 @@ journal.window.transcripts.response.error.the.end.has.to.be.after = das Ende mus
 
 journal.window.transcripts.response.error.who.said.that.line.couldn.t = wer diese Zeile gesagt hat, konnte nicht gespeichert werden.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = dein Journal konnte dieses Löschen nicht abschließen. lade neu, um zu prüfen.
+journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = dein Journal konnte das Löschen nicht abschließen. lade neu und prüfe den Status.
 
 journal.window.transcripts.response.error.your.journal.couldn.t.move.that = dein Journal konnte das nicht in den Papierkorb verschieben, also wurde nichts gelöscht.
 
@@ -3587,7 +3587,7 @@ journal.window.transcripts.visible.text.loading.screen.entries = Bildschirmeintr
 
 journal.window.transcripts.visible.text.loading.this.day = dieser Tag wird geladen…
 
-journal.window.transcripts.visible.text.location.for.this.day.couldn.t = der Ort für diesen Tag konnte nicht geladen werden.
+journal.window.transcripts.visible.text.location.for.this.day.couldn.t = die Ortsdaten für diesen Tag konnten nicht geladen werden.
 
 journal.window.transcripts.visible.text.no.body.context.in.this.window = kein Körperkontext in diesem Fenster.
 
@@ -3611,7 +3611,7 @@ journal.window.transcripts.visible.text.show.less.output = weniger Ausgabe anzei
 
 journal.window.transcripts.visible.text.sleep = Schlaf
 
-journal.window.transcripts.visible.text.still.working = läuft noch…
+journal.window.transcripts.visible.text.still.working = arbeitet noch…
 
 journal.window.transcripts.visible.text.transcripts = Transkripte
 
@@ -3652,4 +3652,4 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 
 journal.window.transcripts.window.explanation.photos.and.button.presses = Fotos und Knopfdrücke
 
-journal.window.transcripts.window.explanation.this.segment.holds.location.only = dieses Segment hält nur den Ort.
+journal.window.transcripts.window.explanation.this.segment.holds.location.only = dieses Segment enthält nur Ortsdaten.

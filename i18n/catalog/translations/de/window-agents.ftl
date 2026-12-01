@@ -687,9 +687,9 @@ journal.window.agents.permission.places.precision.approx.description = Ortsnamen
 
 journal.window.agents.permission.places.precision.approx.label = ~1-km-Bereiche
 
-journal.window.agents.permission.places.precision.full.description = Ortsnamen, Zeiten und genaue Koordinaten aus deinen Orten, Besuchen und Ortsmesswerten.
+journal.window.agents.permission.places.precision.full.description = Ortsnamen, Zeiten und genaue Koordinaten aus deinen Orten, Besuchen und Standortmesswerten.
 
-journal.window.agents.permission.places.precision.full.label = genaue Orte
+journal.window.agents.permission.places.precision.full.label = genaue Standorte
 
 journal.window.agents.permission.places.precision.heading = Ortsdetails bei aktivierter Option "Orte"
 
@@ -1382,7 +1382,7 @@ journal.window.describe.notification.blocked.provider.key.missing = dein KI-Anbi
 
 journal.window.describe.notification.blocked.title = Bildschirmbeschreibungen warten
 
-journal.window.oauth.callback.failure = die Anmeldung wurde nicht abgeschlossen. geh zurück zu deinem Journal und versuch es erneut
+journal.window.oauth.callback.failure = Anmeldung nicht abgeschlossen. zurück zum Journal und erneut versuchen
 
 journal.window.oauth.callback.success = angemeldet. du kannst diesen Tab schließen und zu deinem Journal zurückgehen
 
@@ -1530,7 +1530,7 @@ journal.window.stats.backlog.repair.fallback = ein Verarbeitungsschritt schlägt
 
 journal.window.stats.backlog.scope = die letzten 30 Tage
 
-journal.window.stats.backlog.stuck.badge = steckt fest
+journal.window.stats.backlog.stuck.badge = hängt fest
 
 journal.window.stats.backlog.stuck.description = manche Tage werden automatisch erneut versucht; andere brauchen deine Hilfe. jeder Tag zeigt seinen aktuellen Status.
 
@@ -1852,7 +1852,7 @@ journal.window.thinking.brain.age.m = { $age } min
 
 journal.window.thinking.brain.age.s = { $age } s
 
-journal.window.thinking.brain.cant.run.local = der Computer deines Journals kann lokales Denken nicht ausführen
+journal.window.thinking.brain.cant.run.local = auf dem Computer deines Journals kann das Denken nicht lokal laufen
 
 journal.window.thinking.brain.register.mismatch = der Messwert des Dienstes{ $slot1 }{ $register }{ $slot2 }weicht vom veröffentlichten Wert ab
 
@@ -1922,7 +1922,7 @@ journal.window.thinking.column.heading.hour = Stunde
 
 journal.window.thinking.column.heading.older.days = ältere Tage
 
-journal.window.thinking.column.heading.recent.days = neuere Tage
+journal.window.thinking.column.heading.recent.days = letzte Tage
 
 journal.window.thinking.column.heading.thoughts = Gedanken
 
@@ -2000,9 +2000,9 @@ journal.window.thinking.copy.correct.the.local.file.access.problem = behebe das 
 
 journal.window.thinking.copy.couldn.t.check = konnte nicht prüfen
 
-journal.window.thinking.copy.couldn.t.check.gpu.memory = GPU-Arbeitsspeicher konnte nicht geprüft werden
+journal.window.thinking.copy.couldn.t.check.gpu.memory = GPU-Speicher konnte nicht geprüft werden
 
-journal.window.thinking.copy.couldn.t.check.gpu.memory.on = GPU-Arbeitsspeicher des Computers deines Journals konnte nicht geprüft werden.
+journal.window.thinking.copy.couldn.t.check.gpu.memory.on = GPU-Speicher des Computers deines Journals konnte nicht geprüft werden.
 
 journal.window.thinking.copy.couldn.t.check.local.setup = die lokale Einrichtung konnte nicht geprüft werden
 
@@ -2022,7 +2022,7 @@ journal.window.thinking.copy.couldn.t.reach.the.endpoint = die Adresse war nicht
 
 journal.window.thinking.copy.couldn.t.reach.your.journal.just = dein Journal war gerade eben nicht erreichbar. wird noch geprüft…
 
-journal.window.thinking.copy.couldn.t.read.gpu.memory.on = GPU-Arbeitsspeicher deines Journal-Computers war nicht lesbar. prüf gleich noch einmal.
+journal.window.thinking.copy.couldn.t.read.gpu.memory.on = GPU-Speicher deines Journal-Computers war nicht lesbar. prüf gleich noch einmal.
 
 journal.window.thinking.copy.couldn.t.refresh.the.local.status = die lokale Statusprüfung konnte nicht aktualisiert werden. es startet keinen Ersatz, bevor die Prüfung zurück ist.
 
@@ -2110,7 +2110,7 @@ journal.window.thinking.copy.local.thinking.is.still.running = lokales Denken l�
 
 journal.window.thinking.copy.local.thinking.is.waiting = lokales Denken wartet
 
-journal.window.thinking.copy.local.thinking.needs.a.compatible.gpu = lokales Denken braucht eine kompatible GPU mit mindestens 6 GB GPU-Arbeitsspeicher.
+journal.window.thinking.copy.local.thinking.needs.a.compatible.gpu = lokales Denken braucht eine kompatible GPU mit mindestens 6 GB GPU-Speicher.
 
 journal.window.thinking.copy.local.thinking.needs.supported.hardware.where = lokales Denken braucht unterstützte Hardware dort, wo dein Journal läuft.
 
@@ -2244,7 +2244,7 @@ journal.window.thinking.copy.that.s.a.different.chatgpt.account = das ist ein an
 
 journal.window.thinking.copy.the.downloaded.files.couldn.t.be = die Downloads konnten nicht überprüft werden. versuch die Einrichtung erneut.
 
-journal.window.thinking.copy.the.gpu.didn.t.have.enough = die GPU hatte nicht genug freien Speicher, um das lokale Modell zu starten.
+journal.window.thinking.copy.the.gpu.didn.t.have.enough = die GPU hatte nicht genug freien GPU-Speicher, um das lokale Modell zu starten.
 
 journal.window.thinking.copy.the.key.stays.in.your.journal = der Schlüssel bleibt in deinem Journal. { $slot1 } richtet ihn nie ein und sieht ihn nie. füg ihn einmal ein. die Verarbeitung nutzt ihn hier.
 
@@ -2252,7 +2252,7 @@ journal.window.thinking.copy.the.local.model.stopped.before.it = das lokale Mode
 
 journal.window.thinking.copy.the.selected.gpu.has.less.than = die gewählte GPU hat weniger als 6 GB GPU-Speicher. lokales Denken braucht mindestens 6 GB.
 
-journal.window.thinking.copy.the.selected.gpu.needs.more.memory = die gewählte GPU braucht mehr Speicher
+journal.window.thinking.copy.the.selected.gpu.needs.more.memory = die gewählte GPU braucht mehr GPU-Speicher
 
 journal.window.thinking.copy.the.services.portal.no.longer.recognizes = das Diensteportal erkennt dieses Journal nicht mehr für die vertrauliche Verarbeitung. schalte sie aus und dann wieder ein.
 
@@ -2354,7 +2354,7 @@ journal.window.thinking.copy.your.journal.can.t.read.its = dein Journal kann sei
 
 journal.window.thinking.copy.your.journal.is.here.choose.how = dein Journal ist hier. wähl unten, wie die Verarbeitung läuft.
 
-journal.window.thinking.copy.your.journal.must.verify.the.service = dein Journal sendet erst, wenn es den Dienst überprüft hat. kann es ihn nicht überprüfen, sendet es nichts.
+journal.window.thinking.copy.your.journal.must.verify.the.service = dein Journal muss den Dienst überprüfen, bevor etwas gesendet wird. wenn es ihn nicht überprüfen kann, sendet es nicht.
 
 journal.window.thinking.copy.your.journal.needs.to.re.check = dein Journal muss den Dienst erneut prüfen, bevor es sendet.
 
@@ -2502,7 +2502,7 @@ journal.window.thinking.label.thinking.events = Denkereignisse
 
 journal.window.thinking.label.tool.calls = Werkzeugaufrufe
 
-journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = dein Journal sendet erst, wenn es den Dienst überprüft hat. kann es ihn nicht überprüfen, sendet es nichts.
+journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = dein Journal muss den Dienst überprüfen, bevor etwas gesendet wird. wenn es ihn nicht überprüfen kann, sendet es nicht.
 
 journal.window.thinking.lane.check.failed.keep.active = die lokale Einrichtung konnte nicht geprüft werden. du kannst { $active_lane } weiter nutzen.
 
@@ -2768,7 +2768,7 @@ journal.window.thinking.section.heading.thoughts.per.hour = Gedanken pro Stunde
 
 journal.window.thinking.section.heading.where.the.thinking.happens = wo das Denken stattfindet
 
-journal.window.thinking.section.heading.your.journal.s.computer.can.t = der Computer deines Journals kann lokales Denken nicht ausführen
+journal.window.thinking.section.heading.your.journal.s.computer.can.t = auf dem Computer deines Journals kann das Denken nicht lokal laufen
 
 journal.window.thinking.status.active = aktiv
 
@@ -2808,7 +2808,7 @@ journal.window.thinking.status.text.pick.one.of.these.or.choose = wähle eines d
 
 journal.window.thinking.status.text.pick.one.use.local.when.it = wähl eine Option: auf dem Computer deines Journals lokal ausführen, vertrauliche Verarbeitung nutzen oder dein eigenes Modell verbinden.
 
-journal.window.thinking.status.text.recent.days = neuere Tage
+journal.window.thinking.status.text.recent.days = letzte Tage
 
 journal.window.thinking.status.text.right.now = gerade jetzt
 
@@ -2860,7 +2860,7 @@ journal.window.thinking.sub.your.journal.s.computer.can.run = der Computer deine
 
 journal.window.thinking.sub.your.journal.s.computer.can.t = der Computer deines Journals kann noch keins ausführen
 
-journal.window.thinking.sub.your.journal.s.computer.can.t.variant2 = der Computer deines Journals kann lokales Denken nicht ausführen
+journal.window.thinking.sub.your.journal.s.computer.can.t.variant2 = auf dem Computer deines Journals kann das Denken nicht lokal laufen
 
 journal.window.thinking.sub.your.journal.s.computer.needs.more = der Computer deines Journals braucht mehr Arbeitsspeicher für lokales Denken
 
@@ -3008,7 +3008,7 @@ journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.
 
 journal.window.thinking.thinking.response.error.or.detail.that.url.needs.to.start.with = diese URL muss mit http:// oder https:// beginnen und einen Host nennen.
 
-journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = diese Einstellungen konnten gerade nicht gespeichert werden. sie waren belegt. versuch es in einem Moment noch einmal.
+journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = die Einstellungen waren belegt und ließen sich gerade nicht speichern. versuch es gleich noch einmal.
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string = der Wert muss eine Zeichenkette sein
 
@@ -3088,7 +3088,7 @@ journal.window.thinking.visible.text.pick = wählen
 
 journal.window.thinking.visible.text.reading.your.journal.s.thinking = das Denken deines Journals wird gelesen…
 
-journal.window.thinking.visible.text.recent.days = neuere Tage
+journal.window.thinking.visible.text.recent.days = letzte Tage
 
 journal.window.thinking.visible.text.run.a.thinking.model.right.in = führ ein Modell fürs Denken direkt in deinem Journal aus.
 
@@ -3196,7 +3196,7 @@ journal.window.thinking.window.explanation.that.run.isn.t.available = dieser Lau
 
 journal.window.thinking.window.explanation.tool.call.did.not.complete = Werkzeugaufruf wurde nicht abgeschlossen
 
-journal.window.thinking.window.explanation.your.journal.s.computer.can.t = der Computer deines Journals kann lokales Denken nicht ausführen
+journal.window.thinking.window.explanation.your.journal.s.computer.can.t = auf dem Computer deines Journals kann das Denken nicht lokal laufen
 
 journal.window.thinking.window.explanation.your.journal.s.computer.can.t.variant2 = der Computer deines Journals kann lokales Denken nicht ausführen. wähle einen anderen Weg, wenn du bereit bist. dein Journal behält alles bis dahin.
 

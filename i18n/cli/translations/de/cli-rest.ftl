@@ -84,15 +84,15 @@ journal.cli.brain.help.root = Verwendung: { $syntax }{ $line_break }{ $line_brea
 
 journal.cli.brain.help.status = Verwendung: { $syntax }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }diese Hilfe anzeigen und beenden{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }{ $json_format } statt einfacher Ausgabe ausgeben
 
-journal.cli.brain.hold.capacity = die Kapazität der Zugangsdatenhaltung ist nicht verfügbar
+journal.cli.brain.hold.capacity = die Kapazität der Zugangsdaten-Sperre ist nicht verfügbar
 
-journal.cli.brain.hold.invalid.provider = nicht unterstützter Anbieter der Zugangsdatenhaltung
+journal.cli.brain.hold.invalid.provider = Anbieter wird von der Zugangsdaten-Sperre nicht unterstützt
 
 journal.cli.brain.hold.root.changed = zugelassene Wurzel des Journals geändert
 
 journal.cli.brain.hold.superseded = die Validierung der Zugangsdaten wurde abgelöst
 
-journal.cli.brain.hold.unavailable = der Zustand der Zugangsdatenhaltung ist nicht verfügbar
+journal.cli.brain.hold.unavailable = der Status der Zugangsdaten-Sperre ist nicht verfügbar
 
 journal.cli.brain.ready.byo = Denken bereit: dein eigenes Modell
 
@@ -258,11 +258,11 @@ journal.cli.brain.writer.credential.authority.is.unreadable = die Zugangsdaten-A
 
 journal.cli.brain.writer.credential.binding.authority.could.not.be.read.error = die Autorität der Zugangsdaten-Bindung konnte nicht gelesen werden: { $error }
 
-journal.cli.brain.writer.credential.hold.authority.changed = Autorität der Zugangsdatenhaltung geändert
+journal.cli.brain.writer.credential.hold.authority.changed = die Sperrinstanz für Zugangsdaten hat sich geändert
 
-journal.cli.brain.writer.credential.hold.authority.is.not.an.object = die Autorität der Zugangsdatenhaltung ist kein Objekt
+journal.cli.brain.writer.credential.hold.authority.is.not.an.object = die Sperrinstanz für Zugangsdaten ist kein Objekt
 
-journal.cli.brain.writer.credential.hold.authority.is.unreadable.error = die Autorität der Zugangsdatenhaltung ist nicht lesbar: { $error }
+journal.cli.brain.writer.credential.hold.authority.is.unreadable.error = die Sperrinstanz für Zugangsdaten ist nicht lesbar: { $error }
 
 journal.cli.brain.writer.credential.observation.authority.is.not.an.object = die Autorität der Zugangsdaten-Beobachtung ist kein Objekt
 
@@ -316,7 +316,7 @@ journal.cli.brain.writer.validation.result.does.not.match.its.credential = Valid
 
 journal.cli.brain.writer.validation.result.is.not.an.object = das Validierungsergebnis ist kein Objekt
 
-journal.cli.depict.admission = die Zulassung des Journal-Prozesses ist fehlgeschlagen: { $detail }
+journal.cli.depict.admission = der Journal-Prozess konnte nicht zugelassen werden: { $detail }
 
 journal.cli.depict.admission.binding.mismatch = Nichtübereinstimmung der Bindung der Startinstallation
 
@@ -2230,13 +2230,13 @@ journal.cli.speakers.backfill.error.scan = Scan des Auffüllens ist fehlgeschlag
 
 journal.cli.speakers.owner.voice.error.identity.invalid = deine eingerichtete Identität ist nicht zugelassen
 
-journal.cli.speakers.owner.voice.error.no.candidate = Kein Kandidat verfügbar
+journal.cli.speakers.owner.voice.error.no.candidate = Keine vorgeschlagene Stimme verfügbar
 
 journal.cli.speakers.owner.voice.error.no.saved.voice = Deine Stimme ist nicht gespeichert
 
 journal.cli.speakers.owner.voice.error.stale.candidate = Kandidatenversion stimmt nicht überein oder Generation ist veraltet
 
-journal.cli.speakers.pool.error.centroid.width = Breite des Schwerpunkts im Kandidatenpool stimmt nicht überein
+journal.cli.speakers.pool.error.centroid.width = Schwerpunkt im Kandidatenpool hat eine andere Dimension
 
 journal.cli.speakers.pool.error.lock = Sperre des Kandidatenpools ist fehlgeschlagen: { $error }
 
@@ -3026,7 +3026,7 @@ journal.cli.top.header.percent = %
 
 journal.cli.top.header.pid = PID
 
-journal.cli.top.header.runtime = Laufdauer
+journal.cli.top.header.runtime = Laufzeit
 
 journal.cli.top.header.service = Dienst
 

@@ -1771,7 +1771,7 @@ journal.window.entities.visible.text.saving = wird gespeichert…
 
 journal.window.entities.visible.text.select.a.facet.to.add.entities = Wähle eine Facette aus, um Entitäten deinem Journal hinzuzufügen.
 
-journal.window.entities.visible.text.still.working = noch in Arbeit…
+journal.window.entities.visible.text.still.working = arbeitet noch…
 
 journal.window.entities.visible.text.they.move.to.hidden.where.you = du findest sie unter "ausgeblendet" und kannst sie dort wieder einblenden. verbundene Agenten haben keinen Zugriff. deine Entität ist nie dabei.
 
@@ -2798,7 +2798,7 @@ journal.window.location.day.area.unnamed = kein Ort mit Namen in der Nähe ({ $a
 
 journal.window.location.day.empty = Ortsdaten wurden gespeichert, aber keinem Messwert ließ sich ein Name zuordnen.
 
-journal.window.location.day.heading = Ort am { $date }
+journal.window.location.day.heading = Ortsdaten vom { $date }
 
 journal.window.location.day.instant = um { $time }
 
@@ -3662,7 +3662,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = ein ausgeblendeter O
 
 journal.window.map.visible.text.a.night.counts.in.an.area = eine Nacht zählt in einem Bereich, wenn ein Besuch dort mindestens zwei Stunden zwischen 22:00 und 06:00 umfasst.
 
-journal.window.map.visible.text.a.place.is.a.spot.your = ein Ort fasst gemeldete Besuche oder Aufenthalte an zwei verschiedenen Tagen zusammen, wenn sie nah genug beieinanderliegen. ungefähre Standortdaten ergeben nie einen Ort.
+journal.window.map.visible.text.a.place.is.a.spot.your = ein Ort fasst gemeldete Besuche oder Aufenthalte an zwei verschiedenen Tagen zusammen, wenn sie nah genug beieinanderliegen. ungefähre Ortsdaten ergeben nie einen Ort.
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = ein Ort bleibt so lange wie ein Segment, aus dem er entstanden ist. löschst du diese Segmente in den Transkripten, verschwinden auch der Ort und sein Name.
 

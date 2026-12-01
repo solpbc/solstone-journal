@@ -878,7 +878,7 @@ journal.cli.journal.facet.trash.io = dein Papierkorb konnte nicht geändert werd
 
 journal.cli.journal.facet.trash.missing = { $item } gibt es so in deinem Journal nicht
 
-journal.cli.journal.facet.trash.unfinished = es ist im Papierkorb. der Vorgang wird dort abgeschlossen
+journal.cli.journal.facet.trash.unfinished = es ist im Papierkorb. das Verschieben wird noch abgeschlossen
 
 journal.cli.journal.facet.trash.unknown = dieser Build kann das nicht wiederherstellen
 

@@ -153,7 +153,7 @@ journal.window.backup.copy.action.labels.cleanup.blocked = es ließ sich nicht b
 
 journal.window.backup.copy.action.labels.cleanup.checking = Verfügbarkeit der Sicherung wird geprüft
 
-journal.window.backup.copy.action.labels.cleanup.contended = versuch in einem Moment noch einmal zu prüfen.
+journal.window.backup.copy.action.labels.cleanup.contended = prüf gleich noch einmal.
 
 journal.window.backup.copy.action.labels.cleanup.waiting = Sicherungsaktionen warten
 
@@ -239,7 +239,7 @@ journal.window.backup.copy.destination.field.labels.b2.application.key = Anwendu
 
 journal.window.backup.copy.destination.field.labels.b2.key.id = Schlüssel-ID
 
-journal.window.backup.copy.destination.field.labels.backend = backend
+journal.window.backup.copy.destination.field.labels.backend = Speichertyp
 
 journal.window.backup.copy.destination.field.labels.repository = Repository
 
@@ -275,7 +275,7 @@ journal.window.backup.copy.destination.reason.labels.repo.missing = Ziel ist err
 
 journal.window.backup.copy.destination.reason.labels.timeout = das Ziel hat zu lange gebraucht, um zu antworten. versuch es gleich noch einmal.
 
-journal.window.backup.copy.destination.reason.labels.unreachable = das Ziel war nicht erreichbar. prüfe den Ort der Sicherung und versuch es noch einmal.
+journal.window.backup.copy.destination.reason.labels.unreachable = das Ziel war nicht erreichbar. prüfe den Speicherort der Sicherung und versuch es noch einmal.
 
 journal.window.backup.copy.destination.repository.hint = das restic-Repository für deinen Bucket, z. B. { $slot1 }
 
@@ -627,7 +627,7 @@ journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = das p
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = an diesem Ziel wurde kein Sicherungs-Repository gefunden.
 
-journal.window.backup.copy.operation.reason.labels.repository.unsupported = das Repository muss mit { $slot1 } oder { $slot2 } beginnen, passend zum Backend, das du gewählt hast (zum Beispiel { $slot3 } oder { $slot4 }).
+journal.window.backup.copy.operation.reason.labels.repository.unsupported = das Repository muss mit { $slot1 } oder { $slot2 } beginnen, passend zum gewählten Speichertyp (zum Beispiel { $slot3 } oder { $slot4 }).
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = die Freigabe hat zu lange gedauert. versuch es noch einmal.
 
@@ -795,9 +795,9 @@ journal.window.backup.response.backup.refusal.detail.nothing.was.saved = nichts 
 
 journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = Sicherung auf eigenem Speicher ist nicht an
 
-journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = Repository muss mit dem Backend-Namen beginnen
+journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = Repository muss mit dem Namen des Speichertyps beginnen
 
-journal.window.backup.response.backup.refusal.detail.unsupported.backend = nicht unterstütztes Backend
+journal.window.backup.response.backup.refusal.detail.unsupported.backend = nicht unterstütztes Speichertyp
 
 journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = nutze den Ablauf zum Vorbereiten der gehosteten Wiederherstellung
 
@@ -811,7 +811,7 @@ journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = dieser
 
 journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = das hat nicht zu deinem Wiederherstellungsschlüssel gepasst.
 
-journal.window.backup.response.backup.refusal.that.request.didn.t.finish = diese Anfrage wurde nicht fertig.
+journal.window.backup.response.backup.refusal.that.request.didn.t.finish = diese Anfrage wurde nicht abgeschlossen.
 
 journal.window.backup.response.backup.refusal.that.s.a.different.repository.confirm = das ist ein anderes Repository. bestätige die Änderung, um es zu verwenden.
 
@@ -1138,7 +1138,7 @@ journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.
 
 journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = der Grund wurde nicht verzeichnet.
 
-journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = das Repository deiner Sicherungseinstellungen beginnt nicht mit { $slot1 } oder { $slot2 } wie sein Backend. Sicherung ist daher gestoppt. ändere das Ziel in ein Repository mit { $slot3 } oder { $slot4 }
+journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = dein Sicherungs-Repository beginnt nicht mit { $slot1 } oder { $slot2 } wie vom Speichertyp verlangt. Sicherung ist daher gestoppt. ändere das Ziel in ein Repository mit { $slot3 } oder { $slot4 }
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = das sind verzeichnete Ergebnisse. sie bestätigen nicht, was an deinem aktuellen Ziel liegt oder ob es überprüft wurde.
 
@@ -1443,9 +1443,9 @@ journal.window.import.consent.removal.again.apple.health.erase = jeder Export au
 
 journal.window.import.consent.removal.again.apple.health.move = jeder Export aus Apple Health hält deinen ganzen Verlauf, also bringt ein erneuter Import davon zurück, was dies löscht.
 
-journal.window.import.consent.removal.again.oura.erase = beim Oura-Abgleich bleibt außen vor, was du hier endgültig löschst. um es zurückzuholen, fordere einen Abgleich für die Tage dieses Imports an.
+journal.window.import.consent.removal.again.oura.erase = der Oura-Abgleich lässt aus, was du hier endgültig löschst. um es zurückzuholen, fordere einen Abgleich für die Tage dieses Imports an.
 
-journal.window.import.consent.removal.again.oura.move = beim Oura-Abgleich bleibt außen vor, was du hier löschst. um es zurückzuholen, fordere einen Abgleich für die Tage dieses Imports an.
+journal.window.import.consent.removal.again.oura.move = der Oura-Abgleich lässt aus, was du hier löschst. um es zurückzuholen, fordere einen Abgleich für die Tage dieses Imports an.
 
 journal.window.import.consent.removal.again.strava.erase = einen Strava-Download erneut zu importieren bringt die Trainings zurück, die dies endgültig löscht.
 
@@ -1589,7 +1589,7 @@ journal.window.import.detail.merge.clock.hours = { $quantity ->
    *[other] { $count } Stunden von { $source } können zur falschen Zeit erscheinen: sie wurden in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } gespeichert hat.
 }
 
-journal.window.import.detail.merge.clock.under.hour = weniger als eine Stunde von { $source } kann zur falschen Zeit erscheinen: sie wurde in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } gespeichert hat.
+journal.window.import.detail.merge.clock.under.hour = Daten aus weniger als einer Stunde von { $source } können zur falschen Zeit angezeigt werden. sie wurden in einer anderen Zeitzone gespeichert als der im Journal für { $source } hinterlegten.
 
 journal.window.import.detail.merge.copied = { $quantity ->
         [one] { $count } kopiert
@@ -1683,7 +1683,7 @@ journal.window.import.guide.apple.health.line1 = hol dir deinen { $slot1 }-Expor
 
 journal.window.import.guide.apple.health.line11 = bevor du importierst
 
-journal.window.import.guide.apple.health.line13 = dieser Import liest Trainings, Schlaf, Achtsamkeitszeit, Herzfrequenz und andere Messwerte, Tagessummen wie Schritte und Distanz sowie Einträge zu Essen und Symptomen. Alles andere bleibt außen vor. die Zusammenfassung nennt die ausgelassenen Datentypen. die importierten Daten bleiben im Journalordner und werden mit ihm kopiert. falls du eine verschlüsselte Sicherung nutzt, enthält sie auch diese Daten. die Exportdatei selbst bleibt nach dem Import nicht erhalten.
+journal.window.import.guide.apple.health.line13 = dieser Import liest Trainings, Schlaf, Achtsamkeitszeit, Herzfrequenz und andere Messwerte, Tagessummen wie Schritte und Distanz sowie Einträge zu Essen und Symptomen. alles Übrige im Export wird ausgelassen. die Zusammenfassung nennt die ausgelassenen Datentypen. die importierten Daten bleiben im Journalordner und werden mit ihm kopiert. falls du eine verschlüsselte Sicherung nutzt, enthält sie auch diese Daten. die Exportdatei selbst bleibt nach dem Import nicht erhalten.
 
 journal.window.import.guide.apple.health.line15 = denselben Export erneut zu importieren bringt nur zurück, was du gelöscht hast, und ein neuerer Export fügt auch hinzu, was neu ist. ein Tag, den du auf der Seite Körper verborgen hast, bleibt verborgen.
 
@@ -2142,7 +2142,7 @@ journal.window.import.ox.discard.not.waiting = der Import wartet nicht mehr auf 
 
 journal.window.import.ox.history.review.link = prüfen und bestätigen
 
-journal.window.import.ox.status.ready.to.review = bereit zur Prüfung
+journal.window.import.ox.status.ready.to.review = bereit zum Prüfen
 
 journal.window.import.ox.tray.attention.badge = braucht Aufmerksamkeit
 

@@ -54,7 +54,7 @@ journal.window.mcp.owner.diagnostic.oauth.directory = das Verzeichnis für { $li
 
 journal.window.mcp.owner.diagnostic.oauth.entry.too.large = der { $literal_oauth }-Speichereintrag überschreitet seine Größenbegrenzung
 
-journal.window.mcp.owner.diagnostic.oauth.invalid.grant = die { $literal_oauth }-Gewährung ist ungültig
+journal.window.mcp.owner.diagnostic.oauth.invalid.grant = die { $literal_oauth }-Autorisierung ist ungültig
 
 journal.window.mcp.owner.diagnostic.oauth.invalid.token = das { $literal_oauth }-Token ist ungültig
 
@@ -178,7 +178,7 @@ journal.window.network.check.pairing.cta = Kopplung prüfen
 
 journal.window.network.client.last.added.at = zuletzt hinzugefügt { $timestamp }
 
-journal.window.network.computer.linux.note = unter Linux kannst du den Link auch als { $filename } speichern und ausführen:
+journal.window.network.computer.linux.note = unter Linux kannst du den Link auch als { $filename } speichern und diesen Befehl ausführen:
 
 journal.window.network.computer.step.one = sende den Kopplungslink unten an diesen Computer und öffne ihn dort
 
@@ -590,9 +590,9 @@ journal.window.network.success.remove.label = dieses Gerät entkoppeln
 
 journal.window.network.success.removed = entkoppelt. das Gerät kann dein Journal nicht erreichen, bis es wieder gekoppelt ist.
 
-journal.window.network.success.verify.note = prüfe auf diesem Gerät, ob es dieselbe mark zeigt, dann antworte dort. hast du es nicht gekoppelt?
+journal.window.network.success.verify.note = prüfe auf dem anderen Gerät, ob es dieselbe mark zeigt, und antworte dann dort. hast du es nicht gekoppelt?
 
-journal.window.network.success.verify.note.anywhere = prüfe auf diesem Gerät, ob es dieselbe mark zeigt, dann antworte dort. es kann dein Journal von überall erreichen. hast du es nicht gekoppelt?
+journal.window.network.success.verify.note.anywhere = prüfe auf dem anderen Gerät, ob es dieselbe mark zeigt, und antworte dann dort. es kann dein Journal von überall erreichen. hast du es nicht gekoppelt?
 
 journal.window.network.success.verify.note.this.computer = wenn die solstone-App dich fragt, prüfe, ob sie dieselbe mark zeigt, und antworte dann dort. hast du es nicht gekoppelt?
 
@@ -1010,7 +1010,7 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = Papierkorb öffnen
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = sie wird sofort aus deinem Journal entfernt. sie ist nicht wiederherstellbar.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = sie verlässt dein Journal jetzt und kann nicht wiederhergestellt werden.
 
 journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = sie kommt jetzt aus deinem Journal in den Papierkorb und wird dann endgültig gelöscht. bis dahin kannst du sie wiederherstellen.
 
