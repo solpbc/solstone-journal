@@ -1301,23 +1301,23 @@ journal.cli.host.config.plan.target.path.state = టార్గెట్:  { $p
 
 journal.cli.host.config.preflight.coordinates.saved.location.not.recognized.or = సేవ్ అయిన జర్నల్ లొకేషన్ గుర్తు తెలియదు లేదా చదవలేకపోయింది; సెట్టింగ్‌లు మారలేదు
 
-journal.cli.host.config.preflight.coordinates.settings.could.not.be.read = మీ సెట్టింగ్‌లు చదవలేకపోయాయి; సెట్టింగ్‌లు మారలేదు: { $error }
+journal.cli.host.config.preflight.coordinates.settings.could.not.be.read = మీ సెట్టింగ్‌లను చదవలేకపోయాం. వాటిలో ఏ మార్పూ చేయలేదు: { $error }
 
 journal.cli.host.config.prepare.folder.relocation.requires.managed.posix = జర్నల్-ఫోల్డర్ తరలింపుకు నిర్వహించే { $literal_1 } ఇన్‌స్టాల్ కావాలి
 
-journal.cli.host.config.read.wrapper.targets.cannot.read.path.e = solstone journal కాన్ఫిగ్: నిరాకరించబడింది: { $path } చదవలేకపోయింది: { $e }
+journal.cli.host.config.read.wrapper.targets.cannot.read.path.e = solstone journal config: నిరాకరించబడింది: { $path } చదవలేకపోయింది: { $e }
 
 journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command = ఈ కమాండ్ వేచి ఉండగా జర్నల్ లొకేషన్ మారింది; ఫోల్డర్ మార్పు మళ్ళీ ప్రయత్నించండి
 
-journal.cli.host.config.refusal.current.current.state.and.target = solstone journal కాన్ఫిగ్: నిరాకరించబడింది: ప్రస్తుతది { $current_state } మరియు టార్గెట్ { $target_state }; సరైన ఫ్లాగ్‌లు: { $flags }
+journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: నిరాకరించబడింది: ప్రస్తుతది { $current_state } మరియు టార్గెట్ { $target_state }; సరైన ఫ్లాగ్‌లు: { $flags }
 
 journal.cli.host.config.rewrite.preflighted.with.path.not.utf8 = జర్నల్ పాత్ { $literal_1 } కాదు
 
-journal.cli.host.config.run.move.could.not.stop.service.before = solstone journal కాన్ఫిగ్: తరలింపు ముందు సర్వీస్ ఆపలేకపోయింది ({ $error })
+journal.cli.host.config.run.move.could.not.stop.service.before = solstone journal config: తరలింపు ముందు సర్వీస్ ఆపలేకపోయింది ({ $error })
 
-journal.cli.host.config.run.move.could.not.stop.service.before.stop.service.before.move = solstone journal కాన్ఫిగ్: తరలింపు ముందు సర్వీస్ ఆపలేకపోయింది
+journal.cli.host.config.run.move.could.not.stop.service.before.stop.service.before.move = solstone journal config: తరలింపు ముందు సర్వీస్ ఆపలేకపోయింది
 
-journal.cli.host.config.run.move.move.failed.e = solstone journal కాన్ఫిగ్: తరలింపు విఫలమైంది: { $e }
+journal.cli.host.config.run.move.move.failed.e = solstone journal config: తరలింపు విఫలమైంది: { $e }
 
 journal.cli.host.config.run.move.moved.wrapper.updated.service.restarted = జర్నల్ తరలింది; ర్యాపర్ అప్‌డేట్ అయింది; సర్వీస్ రీస్టార్ట్ అయింది.
 
@@ -1331,11 +1331,11 @@ journal.cli.host.config.run.move.service.not.installed.moved.wrapper = సర్
 
 journal.cli.host.config.run.move.wrapper.updated.target.but.service = ర్యాపర్ { $target } కు అప్‌డేట్ అయింది కానీ సర్వీస్ స్టార్ట్ విఫలమైంది; మానవీయంగా రీస్టార్ట్ చేయండి
 
-journal.cli.host.config.run.switch.cannot.create.path.e = solstone journal కాన్ఫిగ్: నిరాకరించబడింది: { $path } సృష్టించలేకపోయింది: { $e }
+journal.cli.host.config.run.switch.cannot.create.path.e = solstone journal config: నిరాకరించబడింది: { $path } సృష్టించలేకపోయింది: { $e }
 
-journal.cli.host.config.run.switch.cannot.inspect.managed.wrappers = solstone journal కాన్ఫిగ్: నిరాకరించబడింది: నిర్వహించే ర్యాపర్‌లు పరిశీలించలేకపోయింది: { $error }
+journal.cli.host.config.run.switch.cannot.inspect.managed.wrappers = solstone journal config: నిరాకరించబడింది: నిర్వహించే ర్యాపర్‌లు పరిశీలించలేకపోయింది: { $error }
 
-journal.cli.host.config.run.switch.cannot.lock.managed.wrappers = solstone journal కాన్ఫిగ్: నిరాకరించబడింది: నిర్వహించే ర్యాపర్‌లు లాక్ చేయలేకపోయింది: { $error }
+journal.cli.host.config.run.switch.cannot.lock.managed.wrappers = solstone journal config: నిరాకరించబడింది: నిర్వహించే ర్యాపర్‌లు లాక్ చేయలేకపోయింది: { $error }
 
 journal.cli.host.config.run.switch.could.not.finish.saving.new = కొత్త జర్నల్ లొకేషన్ సేవ్ పూర్తి కాలేదు: { $message }; మళ్ళీ ప్రయత్నం: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
@@ -1349,31 +1349,31 @@ journal.cli.host.config.run.switch.service.installed.but.not.running = సర్
 
 journal.cli.host.config.run.switch.service.not.installed.wrapper.updated = సర్వీస్ ఇన్‌స్టాల్ కాలేదు; ర్యాపర్ అప్‌డేట్ అయింది.
 
-journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal కాన్ఫిగ్: ర్యాపర్ { $target } కు మళ్ళీ రాయబడింది కానీ జర్నల్ సర్వీస్ రీస్టార్ట్ నడవలేదు ({ $error }); మానవీయంగా రీస్టార్ట్ చేయండి
+journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal config: ర్యాపర్ { $target } కు మళ్ళీ రాయబడింది కానీ జర్నల్ సర్వీస్ రీస్టార్ట్ నడవలేదు ({ $error }); మానవీయంగా రీస్టార్ట్ చేయండి
 
-journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal కాన్ఫిగ్: ర్యాపర్ { $target } కు మళ్ళీ రాయబడింది కానీ '{ $literal_1 }' ఎగ్జిట్ { $code }; పరిశీలించి మానవీయంగా రీస్టార్ట్ చేయండి
+journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: ర్యాపర్ { $target } కు మళ్ళీ రాయబడింది కానీ '{ $literal_1 }' ఎగ్జిట్ { $code }; పరిశీలించి మానవీయంగా రీస్టార్ట్ చేయండి
 
 journal.cli.host.config.run.switch.wrapper.updated.service.restarted = ర్యాపర్ అప్‌డేట్ అయింది; సర్వీస్ రీస్టార్ట్ అయింది.
 
 journal.cli.host.config.run.unsupported.folder.service.action = మద్దతు లేని జర్నల్-ఫోల్డర్ సర్వీస్ చర్య
 
-journal.cli.host.config.service.summary.service.installed.and.running.will = సర్వీస్: ఇన్‌స్టాల్ అయి నడుస్తోంది; ఆపి, తరలించి, ర్యాపర్ మళ్ళీ రాసి, రీస్టార్ట్ చేస్తుంది
+journal.cli.host.config.service.summary.service.installed.and.running.will = సర్వీస్: ఇన్‌స్టాల్ అయి నడుస్తోంది. సర్వీస్‌ను ఆపి, జర్నల్‌ను తరలించి, ర్యాపర్‌ను మళ్లీ రాసి, సర్వీస్‌ను రీస్టార్ట్ చేస్తారు
 
-journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = సర్వీస్: ఇన్‌స్టాల్ అయి నడుస్తోంది; ర్యాపర్ మళ్ళీ రాసి, రీస్టార్ట్ చేస్తుంది
+journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = సర్వీస్: ఇన్‌స్టాల్ అయి నడుస్తోంది. ర్యాపర్‌ను మళ్లీ రాసి, సర్వీస్‌ను రీస్టార్ట్ చేస్తారు
 
-journal.cli.host.config.service.summary.service.installed.but.not.running = సర్వీస్: ఇన్‌స్టాల్ అయి ఉంది కానీ నడవడం లేదు; తరలించి ర్యాపర్ మళ్ళీ రాస్తుంది
+journal.cli.host.config.service.summary.service.installed.but.not.running = సర్వీస్: ఇన్‌స్టాల్ అయి ఉంది కానీ నడవడం లేదు; జర్నల్‌ను తరలించి, ర్యాపర్‌ను మళ్లీ రాస్తారు
 
-journal.cli.host.config.service.summary.service.installed.but.not.running.running.will.rewrite.wrapper = సర్వీస్: ఇన్‌స్టాల్ అయి ఉంది కానీ నడవడం లేదు; ర్యాపర్ మళ్ళీ రాస్తుంది
+journal.cli.host.config.service.summary.service.installed.but.not.running.running.will.rewrite.wrapper = సర్వీస్: ఇన్‌స్టాల్ అయి ఉంది కానీ నడవడం లేదు; ర్యాపర్‌ను మళ్లీ రాస్తారు
 
-journal.cli.host.config.service.summary.service.not.installed.will.move = సర్వీస్: ఇన్‌స్టాల్ కాలేదు; తరలించి ర్యాపర్ మళ్ళీ రాస్తుంది
+journal.cli.host.config.service.summary.service.not.installed.will.move = సర్వీస్: ఇన్‌స్టాల్ కాలేదు; జర్నల్‌ను తరలించి, ర్యాపర్‌ను మళ్లీ రాస్తారు
 
-journal.cli.host.config.service.summary.service.not.installed.will.rewrite = సర్వీస్: ఇన్‌స్టాల్ కాలేదు; ర్యాపర్ మళ్ళీ రాస్తుంది
+journal.cli.host.config.service.summary.service.not.installed.will.rewrite = సర్వీస్: ఇన్‌స్టాల్ కాలేదు; ర్యాపర్‌ను మళ్లీ రాస్తారు
 
 journal.cli.host.config.show.next.next = తర్వాత: { $next }
 
 journal.cli.host.config.show.source.built.in.default = బిల్ట్-ఇన్ డిఫాల్ట్ ({ $literal_1 })
 
-journal.cli.host.config.show.source.source.tree.fallback = మూల ట్రీ ఫాల్‌బ్యాక్
+journal.cli.host.config.show.source.source.tree.fallback = సోర్స్ ట్రీ నుంచి తీసుకున్న ప్రత్యామ్నాయ పాత్
 
 journal.cli.host.config.show.source.user.toml = యూజర్ కాన్ఫిగ్ ({ $literal_1 })
 
@@ -1383,15 +1383,15 @@ journal.cli.host.config.state.not.active = యాక్టివ్ కాదు
 
 journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path } ను పక్కకు తరలించండి, తర్వాత solstone మూల చెక్‌అవుట్ నుండి '{ $literal_1 }' నడపండి
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path }ను పక్కకు తరలించండి. ఆపై solstone సోర్స్ చెక్‌అవుట్ నుంచి '{ $literal_1 }' నడపండి
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal కాన్ఫిగ్: నిరాకరించబడింది: { $wrapper } నిర్వహించే ర్యాపర్ కాదు (ర్యాపర్ ముందు ఇన్‌స్టాల్ చేయడానికి solstone మూల చెక్‌అవుట్ నుండి '{ $literal_1 }' నడపండి)
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: నిరాకరించబడింది: { $wrapper } నిర్వహిత ర్యాపర్ కాదు. ముందుగా ర్యాపర్‌ను ఇన్‌స్టాల్ చేయడానికి solstone సోర్స్ చెక్‌అవుట్ నుంచి '{ $literal_1 }' నడపండి
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = ఒప్పందం: బ్రౌజర్ స్కీమా బైట్‌లు { $literal_1 } నుండి వేరయ్యాయి
 
 journal.cli.host.contract.build.bundle.cannot.read.browser.schema.path = ఒప్పందం: బ్రౌజర్ స్కీమా { $path } చదవలేకపోయింది: { $error }
 
-journal.cli.host.contract.build.bundle.invalid.json.schema.path = ఒప్పందం: { $literal_1 } Schema { $path } తప్పు: { $error }
+journal.cli.host.contract.build.bundle.invalid.json.schema.path = ఒప్పందం: చెల్లని { $literal_1 } స్కీమా { $path }: { $error }
 
 journal.cli.host.contract.build.bundle.missing.required.schema.sources.sources = ఒప్పందం: కావాల్సిన స్కీమా మూలాలు లేవు: { $sources }
 
@@ -1401,15 +1401,15 @@ journal.cli.host.contract.build.bundle.path.format.id.must.be = ఒప్పం�
 
 journal.cli.host.contract.build.bundle.schema.must.be.json.object = ఒప్పందం: స్కీమా { $literal_1 } ఆబ్జెక్ట్ అయి ఉండాలి: { $path }
 
-journal.cli.host.contract.build.help = usage: { $syntax }{ $line_break }{ $line_break }జర్నల్ ఒప్పందం బండిల్ బిల్డ్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_15 }రాయకుండా బండిల్ తాజాగా ఉందో సరిచూడండి.{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }ఒప్పందం చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ అయిన ప్యాకేజీ రూట్.{ $line_break }
+journal.cli.host.contract.build.help = usage: { $syntax }{ $line_break }{ $line_break }జర్నల్ ఒప్పందం బండిల్ బిల్డ్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_15 }రాయకుండా బండిల్ తాజాగా ఉందో సరిచూడండి.{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }ఒప్పందం సోర్స్ చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ చేసిన ప్యాకేజీ రూట్.{ $line_break }
 
 journal.cli.host.contract.build.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }బండిల్‌ను మరియు జర్నల్ ఫైల్‌లను వాటి స్కీమాలతో సరిచూడండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }సరిచూడాల్సిన అదనపు జర్నల్ రూట్ (మళ్ళీ ఇవ్వవచ్చు).{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }ఒప్పందం చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ అయిన ప్యాకేజీ రూట్.{ $line_break }
+journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }బండిల్‌ను మరియు జర్నల్ ఫైల్‌లను వాటి స్కీమాలతో సరిచూడండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }సరిచూడాల్సిన అదనపు జర్నల్ రూట్ (మళ్ళీ ఇవ్వవచ్చు).{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }ఒప్పందం సోర్స్ చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ చేసిన ప్యాకేజీ రూట్.{ $line_break }
 
 journal.cli.host.contract.check.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.contract.classify.breaking.changes.bundle.malformed = solstone journal ఒప్పందం బండిల్ ఆకృతి తప్పు
+journal.cli.host.contract.classify.breaking.changes.bundle.malformed = solstone journal contract బండిల్ ఆకృతి తప్పుగా ఉంది
 
 journal.cli.host.contract.classify.breaking.changes.format.removed.format = { $format }: తీసివేసిన ఫార్మాట్
 
@@ -1421,7 +1421,7 @@ journal.cli.host.contract.discover.schema.sources.path.missing.meta = ఒప్�
 
 journal.cli.host.contract.fixture.journal.fixture.missing.path = ఒప్పందం: ఫిక్స్చర్ జర్నల్ లేదు: { $path }
 
-journal.cli.host.contract.format.errors.invalid.json.schema = చెల్లని { $literal_1 } Schema: { $error }
+journal.cli.host.contract.format.errors.invalid.json.schema = చెల్లని { $literal_1 } స్కీమా: { $error }
 
 journal.cli.host.contract.from.root.package.tree.not.found.path = ఒప్పందం: solstone ప్యాకేజీ ట్రీ కనబడలేదు: { $path }
 
@@ -1437,7 +1437,7 @@ journal.cli.host.contract.metadata.path.missing.metadata.key = ఒప్పం�
 
 journal.cli.host.contract.resolve.could.not.inspect.current.executable = ఒప్పందం: ప్రస్తుత ఎగ్జిక్యూటబుల్‌ను పరిశీలించలేకపోయింది: { $error }
 
-journal.cli.host.contract.resolve.from.executable.could.not.locate.installed.package = ఒప్పందం: { $path } నుండి ఇన్‌స్టాల్ అయిన solstone ప్యాకేజీని లేదా మూల చెక్‌అవుట్‌ను కనుగొనలేకపోయింది
+journal.cli.host.contract.resolve.from.executable.could.not.locate.installed.package = ఒప్పందం: { $path } ఆధారంగా ఇన్‌స్టాల్ చేసిన solstone ప్యాకేజీ గానీ సోర్స్ చెక్‌అవుట్ గానీ కనిపించలేదు
 
 journal.cli.host.contract.run.build.cannot.create.bundle.directory = ఒప్పందం: బండిల్ డైరెక్టరీని సృష్టించలేకపోయింది: { $error }
 
@@ -1445,13 +1445,13 @@ journal.cli.host.contract.run.build.cannot.write.path = ఒప్పందం: {
 
 journal.cli.host.contract.run.build.path.stale.run.build = { $path } పాతబడింది; `{ $literal_1 }` నడపండి
 
-journal.cli.host.contract.run.build.wrote.path = { $path } రాసింది
+journal.cli.host.contract.run.build.wrote.path = { $path }కు రాసింది
 
 journal.cli.host.contract.run.check.bundle.artifact.missing.path = ఒప్పందం: బండిల్ ఆర్టిఫ్యాక్ట్ లేదు: { $path }
 
-journal.cli.host.contract.run.check.no.covered.files.found.under = ఒప్పందం: { $path } కింద ఒప్పందం కవరేజ్ ఫైల్‌లు కనబడలేదు
+journal.cli.host.contract.run.check.no.covered.files.found.under = ఒప్పందం: { $path } కింద ఒప్పందం వర్తించే ఫైల్‌లు ఏవీ కనిపించలేదు
 
-journal.cli.host.contract.run.check.tree.not.found.path.expected = ఒప్పందం: జర్నల్ ట్రీ కనబడలేదు: { $path } (ఊహించినది { $expected })
+journal.cli.host.contract.run.check.tree.not.found.path.expected = ఒప్పందం: జర్నల్ ట్రీ కనిపించలేదు: { $path } (ఉండాల్సిన చోటు: { $expected })
 
 journal.cli.host.contract.usage = usage: { $syntax }{ $line_break }
 
@@ -1468,8 +1468,8 @@ journal.cli.host.contract.validate.headered.jsonl.missing.schema.definition = �
 journal.cli.host.contract.validate.json.invalid.json = చెల్లని { $literal_1 }: { $error }
 
 journal.cli.host.contract.validated = { $quantity ->
-    [one] { $display_count } ఒప్పందం కవరేజ్ ఫైల్ { $root } కింద సరిచూడబడింది
-   *[other] { $display_count } ఒప్పందం కవరేజ్ ఫైల్‌లు { $root } కింద సరిచూడబడ్డాయి
+    [one] { $display_count } ఒప్పందం వర్తించే ఫైల్ { $root } కింద సరిచూడబడింది
+   *[other] { $display_count } ఒప్పందం వర్తించే ఫైల్‌లు { $root } కింద సరిచూడబడ్డాయి
 }
 
 journal.cli.host.contract.walk.four.levels.cannot.read.entry = ఒప్పందం: జర్నల్ ఎంట్రీని చదవలేకపోయింది: { $error }
@@ -1478,7 +1478,7 @@ journal.cli.host.contract.walk.schema.files.cannot.read.path = ఒప్పం�
 
 journal.cli.host.contract.walk.schema.files.cannot.read.schema.entry = ఒప్పందం: స్కీమా ఎంట్రీని చదవలేకపోయింది: { $error }
 
-journal.cli.host.convey.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } వెబ్ ఇంటర్‌ఫేస్{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }సర్వ్ చేసే పోర్ట్{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి{ $line_break }
+journal.cli.host.convey.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } వెబ్ ఇంటర్‌ఫేస్{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }వెబ్ ఇంటర్‌ఫేస్ కనెక్షన్‌లను స్వీకరించే పోర్ట్{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి{ $line_break }
 
 journal.cli.host.convey.usage = usage: { $syntax }{ $line_break }
 
@@ -1503,7 +1503,7 @@ journal.cli.host.facet.candidates.run.facet.candidates.root.path.not = solstone 
 
 journal.cli.host.facet.candidates.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.grab.help = usage: { $syntax }{ $line_break }{ $line_break }కనబడిన స్క్రీన్ ఫ్రేమ్‌లను తిరగండి, కావాలంటే ఫ్రేమ్ చిత్రాలు రాయండి.{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }పాత్ టోకెన్‌లు: { $path_tokens }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }ఎంచుకున్న ఫ్రేమ్ చిత్రాన్ని ఇక్కడ రాయండి ({ $extension }, { $extension_12 }, { $extension_13 }, లేదా{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }ఉన్న అవుట్‌పుట్ పాత్‌ను భర్తీ చేయండి.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }పట్టిక లేదా సాదా అవుట్‌పుట్ బదులు { $term } ఎమిట్ చేయండి.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి{ $line_break }
+journal.cli.host.grab.help = usage: { $syntax }{ $line_break }{ $line_break }నమోదైన స్క్రీన్ ఫ్రేమ్‌లను చూడండి. కావాలంటే వాటి చిత్రాలను ఫైల్‌లుగా రాయండి.{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }పాత్ టోకెన్‌లు: { $path_tokens }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }ఎంచుకున్న ఫ్రేమ్ చిత్రాన్ని ఇక్కడ రాయండి ({ $extension }, { $extension_12 }, { $extension_13 }, లేదా{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }అవుట్‌పుట్ పాత్‌లో ఇప్పటికే ఉన్న ఫైల్‌ను భర్తీ చేయండి.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }పట్టిక లేదా సాదా అవుట్‌పుట్ బదులు { $term } ఎమిట్ చేయండి.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి{ $line_break }
 
 journal.cli.host.grab.usage = usage: { $syntax }{ $line_break }
 
@@ -1514,7 +1514,7 @@ journal.cli.host.health.callosum.clients = { $quantity ->
 
 journal.cli.host.health.ced.ready = ced.cpp ధ్వని-ట్యాగ్ ఇంజిన్ మరియు మోడల్ సిద్ధంగా ఉన్నాయి
 
-journal.cli.host.health.ced.unsupported = ced ఇన్‌స్టాల్: మద్దతు లేని ప్లాట్‌ఫామ్ { $os }/{ $arch }; ced ధ్వని-ట్యాగ్ assets దాటవేస్తోంది
+journal.cli.host.health.ced.unsupported = ced ఇన్‌స్టాల్: మద్దతు లేని ప్లాట్‌ఫామ్ { $os }/{ $arch }; ced ధ్వని-ట్యాగ్ Asset ఫైల్‌లను ఇన్‌స్టాల్ చేయడం లేదు
 
 journal.cli.host.health.crash.attempts = { $quantity ->
     [one] { $space_2 }{ $name } { $attempts } రీస్టార్ట్ ప్రయత్నం
@@ -1528,7 +1528,7 @@ journal.cli.host.health.crash.reason = { $quantity ->
 
 journal.cli.host.health.crashed = { $line_break }క్రాష్ అయింది:{ $line_break }
 
-journal.cli.host.health.heartbeat.ok = హృదయ స్పందన: సరే{ $line_break }
+journal.cli.host.health.heartbeat.ok = హృదయ స్పందన: ok{ $line_break }
 
 journal.cli.host.health.heartbeat.stale = { $line_break }హృదయ స్పందన: పాతబడింది ({ $stale })
 
@@ -1556,23 +1556,23 @@ journal.cli.host.health.queue = { $space_2 }వరుసలో { $name } { $coun
 
 journal.cli.host.health.queue.hold = { $space_2 }వరుస-నిలుపు { $reason } { $details }
 
-journal.cli.host.health.rfdetr.assets = ఆబ్జెక్ట్ గుర్తించడం బలహీనంగా ఉంది, ఎందుకంటే దాని RF-DETR assets అందుబాటులో లేవు. స్క్రీన్ వివరణలు కొనసాగుతాయి. RF-DETR assets ను సరిచూడటానికి లేదా బాగుచేయడానికి `{ $command }` వాడండి.
+journal.cli.host.health.rfdetr.assets = ఆబ్జెక్ట్‌లను గుర్తించే సామర్థ్యం తగ్గింది, ఎందుకంటే దాని RF-DETR Asset ఫైల్‌లు అందుబాటులో లేవు. స్క్రీన్ వివరణలు కొనసాగుతాయి. RF-DETR Asset ఫైల్‌లను సరిచూడటానికి లేదా బాగుచేయడానికి `{ $command }` వాడండి.
 
 journal.cli.host.health.rfdetr.package =వస్తువు గుర్తించడం అందుబాటులో లేదు. మీ జర్నల్‌ను బాగుచేయండి లేదా మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
 journal.cli.host.health.rfdetr.ready = rf-detr.cpp ఆబ్జెక్ట్-గుర్తించే ఇంజిన్ మరియు మోడల్ సిద్ధంగా ఉన్నాయి
 
-journal.cli.host.health.rfdetr.unsupported = rf-detr ఇన్‌స్టాల్: మద్దతు లేని ప్లాట్‌ఫామ్ { $os }/{ $arch }; rf-detr ఆబ్జెక్ట్-గుర్తించే assets దాటవేస్తోంది
+journal.cli.host.health.rfdetr.unsupported = rf-detr ఇన్‌స్టాల్: మద్దతు లేని ప్లాట్‌ఫామ్ { $os }/{ $arch }; rf-detr ఆబ్జెక్ట్-గుర్తించే Asset ఫైల్‌లను ఇన్‌స్టాల్ చేయడం లేదు
 
 journal.cli.host.health.runtime = కనెక్ట్ కాలేదు: స్థితి రన్‌టైమ్ అందుబాటులో లేదు: { $message }{ $line_break }
 
-journal.cli.host.health.service.days = { $space_2 }{ $name } pid { $pid }{ $space_2 }అప్‌టైమ్ { $days } రో
+journal.cli.host.health.service.days = { $space_2 }{ $name } pid { $pid }{ $space_2 }అప్‌టైమ్ { $days } రోజులు
 
-journal.cli.host.health.service.days.hours = { $space_2 }{ $name } pid { $pid }{ $space_2 }అప్‌టైమ్ { $days } రో { $hours } గం
+journal.cli.host.health.service.days.hours = { $space_2 }{ $name } pid { $pid }{ $space_2 }అప్‌టైమ్ { $days } రోజులు { $hours } గం
 
-journal.cli.host.health.service.days.hours.minutes = { $space_2 }{ $name } pid { $pid }{ $space_2 }అప్‌టైమ్ { $days } రో { $hours } గం { $minutes } ని
+journal.cli.host.health.service.days.hours.minutes = { $space_2 }{ $name } pid { $pid }{ $space_2 }అప్‌టైమ్ { $days } రోజులు { $hours } గం { $minutes } ని
 
-journal.cli.host.health.service.days.minutes = { $space_2 }{ $name } pid { $pid }{ $space_2 }అప్‌టైమ్ { $days } రో { $minutes } ని
+journal.cli.host.health.service.days.minutes = { $space_2 }{ $name } pid { $pid }{ $space_2 }అప్‌టైమ్ { $days } రోజులు { $minutes } ని
 
 journal.cli.host.health.service.hours = { $space_2 }{ $name } pid { $pid }{ $space_2 }అప్‌టైమ్ { $hours } గం
 
@@ -1584,9 +1584,9 @@ journal.cli.host.health.service.seconds = { $space_2 }{ $name } pid { $pid }{ $s
 
 journal.cli.host.health.services = సర్వీస్‌లు:{ $line_break }
 
-journal.cli.host.health.socket.encoding = కనెక్ట్ కాలేదు: callosum సాకెట్ పాత్ చెల్లిన UTF-8 కాదు{ $line_break }
+journal.cli.host.health.socket.encoding = కనెక్ట్ కాలేదు: callosum సాకెట్ పాత్ సరైన UTF-8లో లేదు{ $line_break }
 
-journal.cli.host.health.socket.inspect = కనెక్ట్ కాలేదు: callosum సాకెట్ పరిశీలించదగినది కాదు: { $reason }{ $line_break }
+journal.cli.host.health.socket.inspect = కనెక్ట్ కాలేదు: callosum సాకెట్‌ను పరిశీలించలేకపోయాం: { $reason }{ $line_break }
 
 journal.cli.host.health.socket.missing = కనెక్ట్ కాలేదు: { $path } వద్ద callosum సాకెట్ కనబడలేదు{ $line_break }
 
@@ -1609,15 +1609,15 @@ journal.cli.host.health.tasks.empty = పనులు: ఏమీ లేవు{ $
 journal.cli.host.health.timeout = సూపర్‌వైజర్ స్థితి కోసం వేచి ఉండగా టైమ్‌అవుట్ అయింది (10 సె){ $line_break }
 
 journal.cli.host.health.timeout.malformed.frames = { $quantity ->
-    [one] సూపర్‌వైజర్ స్థితి కోసం వేచి ఉండగా టైమ్‌అవుట్ అయింది (10 సె; { $count } ఆకృతి తప్పు ఫ్రేమ్ డ్రాప్ అయింది){ $line_break }
-   *[other] సూపర్‌వైజర్ స్థితి కోసం వేచి ఉండగా టైమ్‌అవుట్ అయింది (10 సె; { $count } ఆకృతి తప్పు ఫ్రేమ్‌లు డ్రాప్ అయ్యాయి){ $line_break }
+    [one] సూపర్‌వైజర్ స్థితి కోసం వేచి ఉండగా టైమ్‌అవుట్ అయింది (10 సె; { $count } ఫార్మాట్ తప్పుగా ఉన్న ఫ్రేమ్‌ను విస్మరించింది){ $line_break }
+   *[other] సూపర్‌వైజర్ స్థితి కోసం వేచి ఉండగా టైమ్‌అవుట్ అయింది (10 సె; { $count } ఫార్మాట్ తప్పుగా ఉన్న ఫ్రేమ్‌లను విస్మరించింది){ $line_break }
 }
 
 journal.cli.host.health.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.heartbeat.error = { $command }: { $detail }
 
-journal.cli.host.heartbeat.help = usage: { $syntax }{ $line_break }{ $line_break }నిర్ణయాత్మక స్థితి బాగుచేయడం నడపండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }ఇటీవలితనం చూడకుండా పూర్తి సరిచూపు నడపండి{ $line_break }
+journal.cli.host.heartbeat.help = usage: { $syntax }{ $line_break }{ $line_break }నిర్దిష్ట నియమాలతో స్థితిని తనిఖీ చేసి సమస్యలను బాగుచేయండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }చివరిసారి ఎప్పుడు తనిఖీ చేసినా పూర్తి తనిఖీని నడపండి{ $line_break }
 
 journal.cli.host.heartbeat.oplog = heartbeat oplog సృష్టించలేకపోయింది: { $detail }
 
@@ -1631,9 +1631,9 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = ఇ�
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeet assets: { $model } { $literal_4 } మోడల్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ అవుతోంది. { $literal_1 } చూడండి.
 
-journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }ఇన్‌స్టాల్ చేసి సరిచూడండి { $term } యొక్క బండిల్ { $argument } మోడల్‌లు (లోకల్ { $argument_8 } తో పాటు బండిల్{ $line_break }{ $term_9 }{ $path } assets). డిఫాల్ట్ చర్య లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను సరిచూసి{ $line_break }లేకపోతే తెస్తుంది; { $flag } మళ్ళీ తెస్తుంది; { $flag_12 } సరిచూపు మాత్రమే చేసి నిష్క్రమిస్తుంది{ $line_break }ఏ సమస్యైనా ఉంటే సున్నా కాదు.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }బండిల్ assets మరియు లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను తెచ్చుకోకుండా{ $line_break }{ $spaces_24 }సరిచూడండి.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }సిద్ధతను పట్టించుకోకుండా మళ్ళీ తెచ్చుకోండి{ $path_20 } లోకల్ { $argument_8 }{ $line_break }{ $spaces_24 }ఆర్టిఫ్యాక్ట్‌లు.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }జర్నల్ సిద్ధతకు కావాల్సిన బండిల్ మోడల్‌లను మాత్రమే ఇన్‌స్టాల్ చేయండి లేదా సరిచూడండి{ $line_break }{ $spaces_24 }ఐచ్ఛిక ప్రొవైడర్‌లను తెచ్చుకోకండి.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }ఇన్‌స్టాల్ చేయాల్సిన లేదా సరిచూడాల్సిన జర్నల్ వేరియంట్. { $literal } గౌరవిస్తుంది{ $line_break }{ $spaces_24 }{ $argument_26 } ను { $literal_27 }{ $path_28 } పై, తర్వాత { $literal }గుర్తిస్తుంది.{ $line_break }
+journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }ఇన్‌స్టాల్ చేసి సరిచూడండి { $term } యొక్క బండిల్ { $argument } మోడల్‌లు (లోకల్ { $argument_8 } తో పాటు బండిల్{ $line_break }{ $term_9 }{ $path } assets). డిఫాల్ట్ చర్య లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను సరిచూసి{ $line_break }లేకపోతే తెస్తుంది; { $flag } మళ్ళీ తెస్తుంది; { $flag_12 } సరిచూపు మాత్రమే చేసి నిష్క్రమిస్తుంది{ $line_break }సమస్య ఉంటే నిష్క్రమణ కోడ్ సున్నా కాదు.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }బండిల్ assets మరియు లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను తెచ్చుకోకుండా{ $line_break }{ $spaces_24 }సరిచూడండి.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }సిద్ధతను పట్టించుకోకుండా మళ్ళీ తెచ్చుకోండి{ $path_20 } లోకల్ { $argument_8 }{ $line_break }{ $spaces_24 }ఆర్టిఫ్యాక్ట్‌లు.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }జర్నల్ సిద్ధతకు కావాల్సిన బండిల్ మోడల్‌లను మాత్రమే ఇన్‌స్టాల్ చేయండి లేదా సరిచూడండి{ $line_break }{ $spaces_24 }ఐచ్ఛిక ప్రొవైడర్‌ల ఫైల్‌లను డౌన్‌లోడ్ చేయవద్దు.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }ఇన్‌స్టాల్ చేయాల్సిన లేదా సరిచూడాల్సిన జర్నల్ వేరియంట్. { $literal } ప్రాధాన్యం ఇస్తుంది{ $line_break }{ $spaces_24 }{ $argument_26 } ను { $literal_27 }{ $path_28 } పై, తర్వాత { $literal }గుర్తిస్తుంది.{ $line_break }
 
-journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 } ఇన్‌స్టాల్: మద్దతు లేని ప్లాట్‌ఫామ్ { $os }/{ $arch }; { $literal_1 } ఆబ్జెక్ట్-గుర్తించే assets దాటవేస్తోంది
+journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 } ఇన్‌స్టాల్: మద్దతు లేని ప్లాట్‌ఫామ్ { $os }/{ $arch }; { $literal_1 } ఆబ్జెక్ట్-గుర్తించే Asset ఫైల్‌లను ఇన్‌స్టాల్ చేయడం లేదు
 
 journal.cli.host.install.models.install.with.live.progress.parakeet.model.model.name.percent = parakeet మోడల్ { $model_name }: { $percent }% ({ $received } / { $total } MB)
 
@@ -1681,11 +1681,11 @@ journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.v
 
 journal.cli.host.install.models.rfdetr.repair.object.detection.unavailable.repair.or = ఆబ్జెక్ట్ గుర్తించడం అందుబాటులో లేదు. మీ జర్నల్‌ను బాగుచేయండి లేదా మళ్ళీ ఇన్‌స్టాల్ చేయండి. { $error }
 
-journal.cli.host.install.models.run.inner.speech.install.already.running.wait = మాట ఇన్‌స్టాల్ ఇప్పటికే నడుస్తోంది; అయిపోయే వరకు వేచి ఉండండి
+journal.cli.host.install.models.run.inner.speech.install.already.running.wait = వాయిస్ గుర్తింపు కోసం ఇన్‌స్టాలేషన్ ఇప్పటికే జరుగుతోంది. అది పూర్తయ్యే వరకు వేచి ఉండండి
 
 journal.cli.host.install.models.run.inner.with.bundled.asset.verification.failed = బండిల్ asset సరిచూపు విఫలమైంది: { $error }
 
-journal.cli.host.install.models.run.inner.with.observing.parakeet.install.state.suffix = parakeet ఇన్‌స్టాల్‌ను చూస్తోంది: { $state }{ $suffix }
+journal.cli.host.install.models.run.inner.with.observing.parakeet.install.state.suffix = parakeet ఇన్‌స్టాలేషన్ పురోగతిని గమనిస్తున్నాం: { $state }{ $suffix }
 
 journal.cli.host.install.models.run.inner.with.parakeet.install.already.running.for = parakeet ఇన్‌స్టాల్ వేరే టార్గెట్ కోసం ఇప్పటికే నడుస్తోంది
 
@@ -1697,7 +1697,7 @@ journal.cli.host.install.models.usage = usage: { $syntax }{ $line_break }{ $spac
 
 journal.cli.host.install.provider.dispatch.message.provider.install.failed = { $provider } ఇన్‌స్టాల్ విఫలమైంది
 
-journal.cli.host.install.provider.global.local.model.assets.downloading.llama = లోకల్ మోడల్ assets: { $literal_4 } రన్‌టైమ్ ({ $literal_7 }; { $literal_6 } బిల్డ్ { $literal_5 }-లైసెన్స్ ఉన్న రన్‌టైమ్ కాంపోనెంట్‌లను కూడా మోసుకెళ్తుంది) మరియు మోడల్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ అవుతోంది. { $literal_1 } చూడండి.
+journal.cli.host.install.provider.global.local.model.assets.downloading.llama = లోకల్ మోడల్ assets: { $literal_4 } రన్‌టైమ్ ({ $literal_7 }; { $literal_6 } బిల్డ్ { $literal_5 }-లైసెన్స్ ఉన్న రన్‌టైమ్ కాంపోనెంట్‌లు కూడా ఉన్నాయి) మరియు మోడల్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ అవుతోంది. { $literal_1 } చూడండి.
 
 journal.cli.host.install.provider.global.local.thinking.downloads.model.and = లోకల్ thinking అవసరమైనప్పుడు మోడల్ మరియు విజన్ ప్రొజెక్టర్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ చేస్తుంది. రన్‌టైమ్ జర్నల్‌తో పాటు ఉంటుంది. { $literal_1 } చూడండి.
 
@@ -1717,7 +1717,7 @@ journal.cli.host.install.provider.observe.existing.with.provider.install.already
 
 journal.cli.host.install.provider.observe.existing.with.timed.out.observing.provider.install = { $provider } ఇన్‌స్టాల్‌ను చూస్తూ టైమ్‌అవుట్ అయింది
 
-journal.cli.host.install.provider.progress.line.observing.provider.install.state.suffix = { $provider } ఇన్‌స్టాల్‌ను చూస్తోంది: { $state }{ $suffix }
+journal.cli.host.install.provider.progress.line.observing.provider.install.state.suffix = { $provider } ఇన్‌స్టాలేషన్ పురోగతిని గమనిస్తున్నాం: { $state }{ $suffix }
 
 journal.cli.host.install.provider.run.inner.with.parakeet.already.installed = parakeet ఇప్పటికే ఇన్‌స్టాల్ అయి ఉంది
 
@@ -1729,11 +1729,11 @@ journal.cli.host.install.provider.unavailable.status.error.could.not.read.persis
 
 journal.cli.host.install.provider.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.installation.executable = ప్రస్తుత ఎగ్జిక్యూటబుల్‌ను రిజల్వ్ చేయలేకపోయింది: { $error }
+journal.cli.host.installation.executable = ప్రస్తుతం నడుస్తున్న ప్రోగ్రామ్ పాత్‌ను గుర్తించలేకపోయాం: { $error }
 
 journal.cli.host.installation.executable.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
 
-journal.cli.host.installation.recovery = ఈ ఇన్‌స్టాల్‌ను సరిచూడలేకపోయింది.{ $line_break }సరిచూడటానికి `{ $setup }` నడపండి. సెటప్ విజయవంతంగా అయితే, మళ్ళీ ప్రయత్నించండి.{ $line_break }వివరాలు: { $detail }
+journal.cli.host.installation.recovery = ఈ ఇన్‌స్టాల్‌ను సరిచూడలేకపోయింది.{ $line_break }సరిచూడటానికి `{ $setup }` నడపండి. కమాండ్ విజయవంతంగా పూర్తయితే, మళ్లీ ప్రయత్నించండి.{ $line_break }వివరాలు: { $detail }
 
 journal.cli.host.installation.root = { $directory } నుండి ఇన్‌స్టాల్ గుర్తింపు రూట్‌ను రిజల్వ్ చేయలేకపోయింది
 
@@ -1759,7 +1759,7 @@ journal.cli.host.logs.health.error = స్థితి లాగ్‌లు: {
 
 journal.cli.host.logs.health.usage = { $command }: లోపం: { $detail }
 
-journal.cli.host.logs.service.empty = === సర్వీస్ లాగ్‌లు === (oplog లీఫ్‌లు లేవు)
+journal.cli.host.logs.service.empty = === సర్వీస్ లాగ్‌లు === (oplog ఫైల్‌లు లేవు)
 
 journal.cli.host.logs.service.error = సర్వీస్ లాగ్‌లు: { $detail }
 
@@ -1789,7 +1789,7 @@ journal.cli.host.mcp.activity.bytes = { $space_4 }బైట్‌లు:{ $space
 
 journal.cli.host.mcp.activity.created = { $space_4 }సృష్టించినది: { $created }
 
-journal.cli.host.mcp.activity.help = usage: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }కనెక్షన్‌లు ఏమి అడిగాయి, ప్రతి అభ్యర్థన ఎలా ముగిసింది చూపండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }ఒక bearer టోకెన్ కనెక్షన్ మాత్రమే, దాని లేబుల్‌తో{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }ఒక { $term } కనెక్షన్ మాత్రమే, దాని క్లయింట్ ఐడితో{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }{ $flag } తో, ఒక క్లయింట్ ఐడికి చాలా అనుమతులు ఉన్నప్పుడు ఏది{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }ఈ టూల్‌కు వచ్చిన అభ్యర్థనలు మాత్రమే{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }ఇలా ముగిసిన అభ్యర్థనలు మాత్రమే{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }ఈ రోజు నుండి{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }ఈ రోజు వరకు, ఆ రోజుతో సహా{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }ఎక్కువైతే N అభ్యర్థనలు, 1 నుండి 1000 (డిఫాల్ట్: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }{ $term_25 } ముద్రించండి{ $line_break }
+journal.cli.host.mcp.activity.help = usage: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }కనెక్షన్‌లు ఏమి అడిగాయి, ప్రతి అభ్యర్థన ఎలా ముగిసింది చూపండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }ఒక bearer టోకెన్ కనెక్షన్ మాత్రమే, దాని లేబుల్‌తో{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }ఒక { $term } కనెక్షన్ మాత్రమే, దాని క్లయింట్ ఐడితో{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }{ $flag } తో, ఒక క్లయింట్ ఐడికి చాలా అనుమతులు ఉన్నప్పుడు ఏది{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }ఈ టూల్‌కు వచ్చిన అభ్యర్థనలు మాత్రమే{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }ఇలా ముగిసిన అభ్యర్థనలు మాత్రమే{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }ఇచ్చిన తేదీ నుంచి{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }ఇచ్చిన తేదీ వరకు, ఆ తేదీతో సహా{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }గరిష్ఠంగా N అభ్యర్థనలు, 1 నుండి 1000 (డిఫాల్ట్: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }{ $term_25 } ముద్రించండి{ $line_break }
 
 journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
     [one] సరిచూసిన { $examined } నమోదులో సరిపోలిక లేదు; మరిన్ని వెనుక ఉండవచ్చు.
@@ -1800,7 +1800,7 @@ journal.cli.host.mcp.activity.no.recorded.mcp.activity.matches = నమోదై
 
 journal.cli.host.mcp.activity.origin = { $space_4 }మూలం:{ $space_2 }{ $origin }
 
-journal.cli.host.mcp.activity.raise.limit.or.narrow.day.from.day.to.to.see = మరిన్ని చూడటానికి { $literal_limit } పెంచండి లేదా { $literal_day_from }/{ $literal_day_to } ఇరుకు చేయండి.
+journal.cli.host.mcp.activity.raise.limit.or.narrow.day.from.day.to.to.see = మరిన్ని చూడటానికి { $literal_limit } పెంచండి లేదా { $literal_day_from }/{ $literal_day_to } తేదీల మధ్య పరిధిని తగ్గించండి.
 
 journal.cli.host.mcp.activity.reason = { $space_4 }కారణం:{ $space_2 }{ $reason }
 
@@ -1813,18 +1813,18 @@ journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.we
 journal.cli.host.mcp.activity.request.legacy = { $space_4 }అభ్యర్థన: (స్కీమా 1: నమోదు కాలేదు)
 
 journal.cli.host.mcp.activity.result = { $count_quantity ->
-    [one] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితం, డైజెస్ట్ { $digest }
-   *[other] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితాలు, డైజెస్ట్ { $digest }
+    [one] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితం, Digest { $digest }
+   *[other] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితాలు, Digest { $digest }
 }
 
 journal.cli.host.mcp.activity.result.targets = { $count_quantity ->
-    [one] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితం, డైజెస్ట్ { $digest }, టార్గెట్‌లు { $targets }
-   *[other] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితాలు, డైజెస్ట్ { $digest }, టార్గెట్‌లు { $targets }
+    [one] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితం, Digest { $digest }, టార్గెట్‌లు { $targets }
+   *[other] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితాలు, Digest { $digest }, టార్గెట్‌లు { $targets }
 }
 
 journal.cli.host.mcp.activity.result.truncated = { $count_quantity ->
-    [one] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితం, డైజెస్ట్ { $digest }, టార్గెట్‌లు { $targets }, ...
-   *[other] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితాలు, డైజెస్ట్ { $digest }, టార్గెట్‌లు { $targets }, ...
+    [one] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితం, Digest { $digest }, టార్గెట్‌లు { $targets }, ...
+   *[other] { $space_4 }ఫలితం:{ $space_2 }{ $count } ఫలితాలు, Digest { $digest }, టార్గెట్‌లు { $targets }, ...
 }
 
 journal.cli.host.mcp.activity.schema.connection = (స్కీమా 1: కనెక్షన్ నమోదు కాలేదు)
@@ -1844,7 +1844,7 @@ journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
    *[other] పరిధిలోని { $count } నమోదులు పార్స్ చేయలేకపోయాయి, పైన లెక్కలో లేవు.
 }
 
-journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } endpoint నడపండి{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }ఈ కంప్యూటర్‌లోని ఏజెంట్‌ల కోసం కనెక్షన్ నడపండి{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }{ $term } endpoint స్థితి చూపండి{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term } bearer టోకెన్‌లను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }ఏజెంట్ పెయిరింగ్ కోడ్‌ను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }నమోదైన { $term_16 } క్లయింట్‌లను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }కనెక్షన్ చదివే అనుమతులను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }కనెక్షన్‌లు ఏమి అడిగాయి, ప్రతి అభ్యర్థన ఎలా ముగిసింది చూపండి{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }పోర్ట్ తెరవకుండా ఒక { $term } చదవడం పిలవండి{ $line_break }
+journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } endpoint నడపండి{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }ఈ కంప్యూటర్‌లోని ఏజెంట్‌ల కోసం కనెక్షన్ నడపండి{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }{ $term } endpoint స్థితి చూపండి{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term } bearer టోకెన్‌లను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }ఏజెంట్ పెయిరింగ్ కోడ్‌ను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }నమోదైన { $term_16 } క్లయింట్‌లను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }కనెక్షన్ చదివే అనుమతులను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }కనెక్షన్‌లు ఏమి అడిగాయి, ప్రతి అభ్యర్థన ఎలా ముగిసింది చూపండి{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }పోర్ట్ తెరవకుండా { $term } ద్వారా ఒకసారి చదవండి{ $line_break }
 
 journal.cli.host.mcp.local.door.help = usage: { $syntax }{ $line_break }{ $line_break }ఈ కంప్యూటర్‌లోని ఏజెంట్‌ల కోసం కనెక్షన్ నడపండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }
 
@@ -1886,11 +1886,11 @@ journal.cli.host.mcp.pairing.at.pairing.revoke.no.active.pairing.code.to.revoke 
 
 journal.cli.host.mcp.pairing.at.revoked.the.active.pairing.code = యాక్టివ్ పెయిరింగ్ కోడ్ రివోక్ చేయబడింది.
 
-journal.cli.host.mcp.pairing.at.save.this.now.it.will.not.be.shown.again.and = ఇప్పుడే సేవ్ చేయండి. ఇది మళ్ళీ చూపబడదు, తిరిగి పొందలేరు:
+journal.cli.host.mcp.pairing.at.save.this.now.it.will.not.be.shown.again.and = దీన్ని ఇప్పుడే సేవ్ చేయండి. ఇది మళ్లీ కనిపించదు, తిరిగి పొందలేరు:
 
-journal.cli.host.mcp.pairing.generate.help = usage: { $syntax }{ $line_break }{ $line_break }ఏజెంట్ కోసం పెయిరింగ్ కోడ్ తయారు చేయండి. 10 నిమిషాలు, ఒక్క ఉపయోగం. ఒక్కసారి చూపబడుతుంది.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $flag } { $choices }{ $line_break }{ $spaces_24 }కోడ్ ఎక్కడ పనిచేస్తుంది (డిఫాల్ట్: { $literal }, ఈ కంప్యూటర్‌లోని ఏజెంట్){ $line_break }
+journal.cli.host.mcp.pairing.generate.help = usage: { $syntax }{ $line_break }{ $line_break }ఏజెంట్ కోసం పెయిరింగ్ కోడ్ తయారు చేయండి. కోడ్ 10 నిమిషాల పాటు చెల్లుతుంది, ఒక్కసారే వాడవచ్చు. అది ఒక్కసారే కనిపిస్తుంది.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $flag } { $choices }{ $line_break }{ $spaces_24 }కోడ్ ఎక్కడ పనిచేస్తుంది (డిఫాల్ట్: { $literal }, ఈ కంప్యూటర్‌లోని ఏజెంట్){ $line_break }
 
-journal.cli.host.mcp.pairing.generated = పెయిరింగ్ కోడ్ తయారైంది. 10 నిమిషాలు, ఒక్క ఉపయోగం.
+journal.cli.host.mcp.pairing.generated = పెయిరింగ్ కోడ్ తయారైంది. ఇది 10 నిమిషాల పాటు చెల్లుతుంది, ఒక్కసారే వాడవచ్చు.
 
 journal.cli.host.mcp.pairing.help = usage: { $syntax }{ $line_break }{ $line_break }ఏజెంట్ పెయిరింగ్ కోడ్‌ను నిర్వహించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_4 }పెయిరింగ్ కోడ్ తయారు చేయండి{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_6 }ప్రస్తుత పెయిరింగ్ కోడ్‌ను రివోక్ చేయండి{ $line_break }
 
@@ -1900,9 +1900,9 @@ journal.cli.host.mcp.pairing.revoke.help = usage: { $syntax }{ $line_break }{ $l
 
 journal.cli.host.mcp.permission.categories = వర్గాలు: { $categories }
 
-journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }ఒక కనెక్షన్ చదివే అనుమతిని క్లియర్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }bearer టోకెన్ కనెక్షన్, దాని లేబుల్‌తో{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term } కనెక్షన్, దాని క్లయింట్ ఐడితో{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag } తో, ఒక క్లయింట్ ఐడికి చాలా అనుమతులు ఉన్నప్పుడు ఏది{ $line_break }
+journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }ఒక కనెక్షన్‌కు ఇచ్చిన చదివే అనుమతిని తీసివేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }bearer టోకెన్ కనెక్షన్, దాని లేబుల్‌తో{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term } కనెక్షన్, దాని క్లయింట్ ఐడితో{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag } తో, ఒక క్లయింట్ ఐడికి చాలా అనుమతులు ఉన్నప్పుడు ఏది{ $line_break }
 
-journal.cli.host.mcp.permission.cleared.permission.for.connection = కనెక్షన్ { $connection } అనుమతి క్లియర్ అయింది.
+journal.cli.host.mcp.permission.cleared.permission.for.connection = { $connection } కనెక్షన్‌కు ఇచ్చిన అనుమతిని తీసివేశాం.
 
 journal.cli.host.mcp.permission.connection = కనెక్షన్: { $connection }
 
@@ -1910,7 +1910,7 @@ journal.cli.host.mcp.permission.evaluation = మూల్యాంకనం: { $
 
 journal.cli.host.mcp.permission.generation = జనరేషన్: { $generation }
 
-journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }కనెక్షన్ చదివే అనుమతులను నిర్వహించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }చదివే అనుమతులు చూపండి, ప్రతి కనెక్షన్‌కు లేదా ఒకదానికి{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }ఒక కనెక్షన్ ఏమి చదవవచ్చో పెట్టండి{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }ఒక కనెక్షన్ చదివే అనుమతిని క్లియర్ చేయండి{ $line_break }
+journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }కనెక్షన్ చదివే అనుమతులను నిర్వహించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }చదివే అనుమతులు చూపండి, ప్రతి కనెక్షన్‌కు లేదా ఒకదానికి{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }ఒక కనెక్షన్ ఏమి చదవవచ్చో పెట్టండి{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }ఒక కనెక్షన్‌కు ఇచ్చిన చదివే అనుమతిని తీసివేయండి{ $line_break }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = { $literal_mcp } కనెక్షన్ అనుమతులు కాన్ఫిగర్ కాలేదు.
 
@@ -1936,13 +1936,13 @@ journal.cli.host.mcp.permission.places.precision = ప్రదేశ వివ�
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }{ $flag } ఉన్నప్పుడు ప్రదేశ వివరం: { $values } (డిఫాల్ట్: { $default }){ $line_break }
 
-journal.cli.host.mcp.permission.set.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }ఒక కనెక్షన్ ఏమి చదవవచ్చో పెట్టండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }bearer టోకెన్ కనెక్షన్, దాని లేబుల్‌తో{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }{ $term } కనెక్షన్, దాని క్లయింట్ ఐడితో{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }{ $flag } తో, ఒక క్లయింట్ ఐడికి చాలా అనుమతులు ఉన్నప్పుడు ఏది{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }ఈ కనెక్షన్ చదవగల ఒక రకం (ప్రతి రకానికి మళ్ళీ ఇవ్వండి){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }ఈ ఫాసెట్ మాత్రమే, పేరుతో; మరిన్నింటికి మళ్ళీ ఇవ్వండి (డిఫాల్ట్: జర్నల్ మొత్తం){ $line_break }
+journal.cli.host.mcp.permission.set.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }ఒక కనెక్షన్ ఏమి చదవవచ్చో సెట్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }bearer టోకెన్ కనెక్షన్, దాని లేబుల్‌తో{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }{ $term } కనెక్షన్, దాని క్లయింట్ ఐడితో{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }ఒక క్లయింట్ ఐడీకి ఒకటి కంటే ఎక్కువ అనుమతులు ఉంటే, { $flag }తో దాన్ని ఎంచుకోండి{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }ఈ కనెక్షన్ చదవగల ఒక రకం (ప్రతి రకానికి ఆప్షన్‌ను మళ్లీ ఇవ్వండి){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }ఈ ఫాసెట్ మాత్రమే, పేరుతో; మరిన్ని ఫాసెట్‌ల కోసం ఆప్షన్‌ను మళ్లీ ఇవ్వండి (డిఫాల్ట్: జర్నల్ మొత్తం){ $line_break }
 
-journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = కనెక్షన్ { $connection } కు { $literal_mcp } చదివే అనుమతి పెట్టబడింది (జనరేషన్ { $generation }).
+journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = { $connection } కనెక్షన్‌కు { $literal_mcp } చదివే అనుమతిని సెట్ చేశాం (జనరేషన్ { $generation }).
 
 journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $line_break }చదివే అనుమతులు చూపండి, ప్రతి కనెక్షన్‌కు లేదా ఒకదానికి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }bearer టోకెన్ కనెక్షన్, దాని లేబుల్‌తో{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term } కనెక్షన్, దాని క్లయింట్ ఐడితో{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag } తో, ఒక క్లయింట్ ఐడికి చాలా అనుమతులు ఉన్నప్పుడు ఏది{ $line_break }
 
-journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }పోర్ట్ తెరవకుండా, కనెక్షన్‌గా ఒక { $term_8 } చదవడం పిలవండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }bearer టోకెన్ కనెక్షన్, దాని లేబుల్‌తో{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }{ $term_16 } కనెక్షన్, దాని క్లయింట్ ఐడితో{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }{ $flag_18 } తో, ఒక క్లయింట్ ఐడికి చాలా అనుమతులు ఉన్నప్పుడు ఏది{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }పిలవాల్సిన టూల్{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }టూల్ ఆర్గ్యుమెంట్‌లు, { $term } ఆబ్జెక్ట్‌గా{ $line_break }
+journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }పోర్ట్ తెరవకుండానే, ఎంచుకున్న కనెక్షన్ తరఫున { $term_8 } ద్వారా ఒకసారి చదవండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }bearer టోకెన్ కనెక్షన్, దాని లేబుల్‌తో{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }{ $term_16 } కనెక్షన్, దాని క్లయింట్ ఐడితో{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }{ $flag_18 } తో, ఒక క్లయింట్ ఐడికి చాలా అనుమతులు ఉన్నప్పుడు ఏది{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }పిలవాల్సిన టూల్{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }టూల్ ఆర్గ్యుమెంట్‌లు, { $term } ఆబ్జెక్ట్‌గా{ $line_break }
 
 journal.cli.host.mcp.service.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } endpoint నడపండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }
 
@@ -1952,15 +1952,15 @@ journal.cli.host.mcp.service.service.is.not.compiled.into.this.build = { $comman
 
 journal.cli.host.mcp.status.capability.compiled.in.true = సామర్థ్యం కంపైల్ అయి ఉంది: true
 
-journal.cli.host.mcp.status.capability.disabled = సామర్థ్యం: ఎనేబుల్ కాలేదు
+journal.cli.host.mcp.status.capability.disabled = సామర్థ్యం: ఆఫ్
 
-journal.cli.host.mcp.status.capability.enabled = సామర్థ్యం: ఎనేబుల్ అయి ఉంది
+journal.cli.host.mcp.status.capability.enabled = సామర్థ్యం: ఆన్
 
 journal.cli.host.mcp.status.capability.error = సామర్థ్యం: లోపం
 
 journal.cli.host.mcp.status.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } endpoint స్థితి చూపండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }
 
-journal.cli.host.mcp.status.lan.disabled = lan డోర్: పోర్ట్ { $port } వద్ద ఆఫ్
+journal.cli.host.mcp.status.lan.disabled = lan డోర్: ఆఫ్ (పోర్ట్ { $port })
 
 journal.cli.host.mcp.status.lan.enabled = lan డోర్: పోర్ట్ { $port } వద్ద ఎనేబుల్ అయి ఉంది
 
@@ -1988,23 +1988,23 @@ journal.cli.host.mcp.token.created.bearer.token.for.label = లేబుల్ {
 
 journal.cli.host.mcp.token.grant.before.the.agent.connects.an.agent.that.connected.first = ఏజెంట్ కనెక్ట్ అవ్వకముందే అనుమతి ఇవ్వండి. ముందే కనెక్ట్ అయిన ఏజెంట్ మళ్ళీ కనెక్ట్ అయ్యే వరకు పాత టూల్ జాబితానే ఉంచుకుంటుంది.
 
-journal.cli.host.mcp.token.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } bearer టోకెన్‌లను నిర్వహించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_6 }కనెక్షన్ కోసం bearer టోకెన్ తయారు చేయండి{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_8 }టోకెన్‌ల జాబితా{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_6 }టోకెన్‌ను రివోక్ చేయండి{ $line_break }
+journal.cli.host.mcp.token.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } bearer టోకెన్‌లను నిర్వహించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_6 }కనెక్షన్ కోసం bearer టోకెన్ తయారు చేయండి{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_8 }టోకెన్‌లను జాబితా చేయండి{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_6 }టోకెన్‌ను రివోక్ చేయండి{ $line_break }
 
 journal.cli.host.mcp.token.list.help = usage: { $syntax }{ $line_break }{ $line_break }ప్రతి టోకెన్ లేబుల్‌ను, అది ఎప్పుడు సృష్టించబడిందో జాబితా చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }
 
-journal.cli.host.mcp.token.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }ఒక లేబుల్ bearer టోకెన్‌ను రివోక్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }రివోక్ చేయాల్సిన టోకెన్ లేబుల్{ $line_break }
+journal.cli.host.mcp.token.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }లేబుల్‌తో గుర్తించిన bearer టోకెన్‌ను రివోక్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }రివోక్ చేయాల్సిన టోకెన్ లేబుల్{ $line_break }
 
-journal.cli.host.mcp.token.revoked.bearer.token.for.label = లేబుల్ { $label } bearer టోకెన్ రివోక్ చేయబడింది.
+journal.cli.host.mcp.token.revoked.bearer.token.for.label = { $label } లేబుల్‌తో ఉన్న bearer టోకెన్ రివోక్ అయింది.
 
 journal.cli.host.mcp.token.save.this.token.now.it.will.not.be.shown.again = ఈ టోకెన్‌ను ఇప్పుడే సేవ్ చేయండి. ఇది మళ్ళీ చూపబడదు, తిరిగి పొందలేరు:
 
 journal.cli.host.mcp.token.token.management.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_token } నిర్వహణ ఈ బిల్డ్‌లో కంపైల్ కాలేదు
 
-journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = మీరు దీనికి చదివే అనుమతి ఇచ్చే వరకు, ఈ టోకెన్ వాడే ఏజెంట్ { $literal_save_memory } మరియు { $literal_recall_memory } మాత్రమే చూస్తుంది. మీ జర్నల్ మొత్తం చదవనివ్వడానికి (ఆ ఫాసెట్ మాత్రమే అనుమతించాలంటే { $literal_facet } NAME జోడించండి):
+journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = మీరు ఏజెంట్‌కు చదివే అనుమతి ఇచ్చే వరకు, ఈ టోకెన్ వాడే ఏజెంట్ { $literal_save_memory } మరియు { $literal_recall_memory } మాత్రమే చూడగలదు. మీ జర్నల్ మొత్తం చదవనివ్వడానికి (ఆ ఫాసెట్ మాత్రమే అనుమతించాలంటే { $literal_facet } NAME జోడించండి):
 
 journal.cli.host.mcp.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: లోపం: { $option } కు ఇక మద్దతు లేదు. ఫాసెట్ ఎంపికను గమ్యపు { $term } లో పెట్టండి; ఉదాహరణకు, { $path }
+journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: లోపం: { $option }కు ఇక మద్దతు లేదు. ఫాసెట్ ఎంపికను వెళ్లాల్సిన { $term }లో చేర్చండి; ఉదాహరణకు, { $path }
 
 journal.cli.host.navigate.help = usage: { $syntax }{ $line_break }{ $line_break }బ్రౌజర్‌ను ఒక పాత్‌కు తీసుకెళ్లండి.{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }వెళ్లాల్సిన { $term } పాత్.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }
 
@@ -2016,7 +2016,7 @@ journal.cli.host.navigate.run.navigate.failed.encode.callosum.request = solstone
 
 journal.cli.host.navigate.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.open.help = usage: { $syntax }{ $line_break }{ $line_break }ఒక్కసారి లింక్‌తో మీ జర్నల్‌ను బ్రౌజర్‌లో తెరవండి.{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_10 }తెరవాల్సిన పేజీ (డిఫాల్ట్: /){ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_3 }బ్రౌజర్ తెరవకుండా ఒక్కసారి లింక్‌ను ముద్రించండి{ $line_break }
+journal.cli.host.open.help = usage: { $syntax }{ $line_break }{ $line_break }ఒక్కసారి మాత్రమే వాడగల లింక్‌తో మీ జర్నల్‌ను బ్రౌజర్‌లో తెరవండి.{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_10 }తెరవాల్సిన పేజీ (డిఫాల్ట్: /){ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_3 }బ్రౌజర్ తెరవడానికి బదులుగా, ఒక్కసారి మాత్రమే వాడగల లింక్‌ను చూపండి{ $line_break }
 
 journal.cli.host.open.mint.could.not.make.link = మీ జర్నల్ లింక్ తయారు చేయలేకపోయింది: { $error }
 
@@ -2114,7 +2114,7 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.places.precis
 
 journal.cli.host.parser.mcp.permission.set.facet.name.must.be.nonempty = { $command }: లోపం: ఫాసెట్ పేరు ఖాళీగా ఉండకూడదు
 
-journal.cli.host.parser.mcp.permission.set.facet.name.must.be.valid.utf.n8.and.nonempty = { $command }: లోపం: ఫాసెట్ పేరు సరైన { $term } అయి ఖాళీగా ఉండకూడదు
+journal.cli.host.parser.mcp.permission.set.facet.name.must.be.valid.utf.n8.and.nonempty = { $command }: లోపం: ఫాసెట్ పేరును సరైన { $term }లో ఇవ్వండి. పేరు ఖాళీగా ఉండకూడదు
 
 journal.cli.host.parser.mcp.permission.set.places.precision.must.be.nonempty = { $command }: లోపం: ప్రదేశ వివరం ఖాళీగా ఉండకూడదు
 
@@ -2196,7 +2196,7 @@ journal.cli.host.render.oauth.store.error.no.such.oauth.client = { $command_sols
 
 journal.cli.host.render.supervisor.host.outcome.supervisor.failed.to.boot = సూపర్‌వైజర్ స్టార్ట్ కాలేదు: { $reason }
 
-journal.cli.host.render.supervisor.host.outcome.supervisor.lifecycle.shutdown.failed.cause.readiness.self.heartbeat.identity = సూపర్‌వైజర్ లైఫ్‌సైకిల్ ఆపడం విఫలమైంది: cause={ $cause }, readiness={ $readiness }, self_heartbeat={ $self_heartbeat }, identity={ $identity }
+journal.cli.host.render.supervisor.host.outcome.supervisor.lifecycle.shutdown.failed.cause.readiness.self.heartbeat.identity = లైఫ్‌సైకిల్‌లో సూపర్‌వైజర్‌ను ఆపడం విఫలమైంది: cause={ $cause }, readiness={ $readiness }, self_heartbeat={ $self_heartbeat }, identity={ $identity }
 
 journal.cli.host.render.token.store.error.token = { $command_solstone_journal_mcp_token } { $operation }: { $error }
 
@@ -2210,7 +2210,7 @@ journal.cli.host.resolve.connection.key.solstone.journal.mcp.failed.to.query.oau
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.failed.to.query.token.store = { $command_solstone_journal_mcp }: టోకెన్ డేటా నిల్వ క్వెరీ సాధ్యం కాలేదు: { $e }
 
-journal.cli.host.resolve.connection.key.solstone.journal.mcp.multiple.oauth.grants.matched.client.id.specify = { $command_solstone_journal_mcp }: { $literal_client_id } { $client_id } కు చాలా { $literal_oauth } అనుమతులు సరిపోయాయి; { $literal_created } { $timestamp_arg } ఇవ్వండి
+journal.cli.host.resolve.connection.key.solstone.journal.mcp.multiple.oauth.grants.matched.client.id.specify = { $literal_client_id } { $client_id }కు ఒకటి కంటే ఎక్కువ { $literal_oauth } అనుమతులు సరిపోలాయి. { $literal_created } { $timestamp_arg } ఇవ్వండి ({ $command_solstone_journal_mcp })
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.bearer.token.exists.for.label = { $command_solstone_journal_mcp }: లేబుల్ { $label } కు bearer టోకెన్ లేదు
 
@@ -2220,11 +2220,11 @@ journal.cli.host.schedule.help = usage: { $syntax }{ $line_break }{ $line_break 
 
 journal.cli.host.schedule.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }ఒకే observe ఫైల్ ప్రాసెసర్{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }చూడకుండా, ఒక రోజు ఫైల్‌లను ప్రాసెస్ చేయండి ({ $argument } ఆకృతి){ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }{ $flag } వాడేటప్పుడు ఒకేసారి నడిచే screen-describe పనుల గరిష్టం (డిఫాల్ట్: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }ఉన్న స్క్రీన్ లేదా ఆడియో అవుట్‌పుట్‌లను తొలగించి మళ్ళీ ప్రాసెస్ చేయండి ({ $flag } కావాలి){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }ఒక సెగ్మెంట్‌కు వడపోయండి ({ $argument_19 } ఆకృతి, { $flag } కావాలి){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }ఒక ప్రవాహానికి వడపోయండి ({ $flag } కావాలి){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }మార్పులు చేయకుండా, ఏమి ప్రాసెస్ అవుతుందో చూపండి ({ $flag_14 } తో ఏమి తొలగుతుందో){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి{ $line_break }
+journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }ఒకే observe ఫైల్ ప్రాసెసర్{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }కొత్త ఫైల్‌ల కోసం వేచి ఉండకుండా, ఇచ్చిన తేదీకి చెందిన ఫైల్‌లను ప్రాసెస్ చేయండి ({ $argument } ఆకృతి){ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }{ $flag } వాడేటప్పుడు ఒకేసారి నడిచే screen-describe పనుల గరిష్టం (డిఫాల్ట్: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }ఉన్న స్క్రీన్ లేదా ఆడియో అవుట్‌పుట్‌లను తొలగించి మళ్ళీ ప్రాసెస్ చేయండి ({ $flag } కావాలి){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }ఒక సెగ్మెంట్‌కు వడపోయండి ({ $argument_19 } ఆకృతి, { $flag } కావాలి){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }ఒక ప్రవాహానికి వడపోయండి ({ $flag } కావాలి){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }మార్పులు చేయకుండా, ఏమి ప్రాసెస్ అవుతుందో చూపండి ({ $flag_14 }తో ఏమి తొలగుతుందో){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి{ $line_break }
 
 journal.cli.host.sense.sense.batch.failed = sense బ్యాచ్ విఫలమైంది: { $error }
 
-journal.cli.host.sense.sense.parent.loss.admission.failed = sense పేరెంట్ కోల్పోయిన అంగీకారం విఫలమైంది: { $error }
+journal.cli.host.sense.sense.parent.loss.admission.failed = sense పర్యవేక్షణలో ప్రారంభమయ్యేందుకు అనుమతిని నిర్ధారించలేకపోయింది: { $error }
 
 journal.cli.host.sense.service.sense.service.failed = sense సర్వీస్ విఫలమైంది: { $class }
 
@@ -2236,15 +2236,15 @@ journal.cli.host.service.argument.range = లోపం: ఊహించని �
 
 journal.cli.host.service.argument.unexpected = లోపం: ఊహించని ఆర్గ్యుమెంట్ '{ $text }'; పోర్ట్‌ను { $flag } { $argument } గా ఇవ్వండి
 
-journal.cli.host.service.conflicting.absent.systemd.state = లేని { $systemd } స్థితి సంఘర్షణ
+journal.cli.host.service.conflicting.absent.systemd.state = సర్వీస్ లేదని { $systemd } చెబుతోంది, కానీ మిగతా వివరాలు దానికి సరిపోలడం లేదు
 
 journal.cli.host.service.could.not.clear.the.service.s.ready.state = సర్వీస్ సిద్ధ స్థితిని క్లియర్ చేయలేకపోయింది: { $error }
 
 journal.cli.host.service.could.not.find.the.solstone.installation.from = { $path } నుండి { $solstone } ఇన్‌స్టాల్ కనుగొనలేకపోయింది
 
-journal.cli.host.service.could.not.resolve.journal = journal రిజల్వ్ చేయలేకపోయింది
+journal.cli.host.service.could.not.resolve.journal = జర్నల్ పాత్‌ను గుర్తించలేకపోయాం
 
-journal.cli.host.service.could.not.resolve.the.solstone.executable = { $solstone } ఎగ్జిక్యూటబుల్ రిజల్వ్ చేయలేకపోయింది: { $error }
+journal.cli.host.service.could.not.resolve.the.solstone.executable = { $solstone } ఎగ్జిక్యూటబుల్ పాత్‌ను గుర్తించలేకపోయాం: { $error }
 
 journal.cli.host.service.could.not.verify.the.saved.installation = సేవ్ అయిన ఇన్‌స్టాల్‌ను ధృవీకరించలేకపోయింది: { $error }
 
@@ -2264,63 +2264,63 @@ journal.cli.host.service.entry.is.not.a.regular.file = ఎంట్రీ సా
 
 journal.cli.host.service.error.details = లోపం: { $detail }
 
-journal.cli.host.service.executable.parent = సర్వీస్ ఎగ్జిక్యూటబుల్‌కు పేరెంట్ లేదు
+journal.cli.host.service.executable.parent = సర్వీస్ ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
 
 journal.cli.host.service.file.absent = { $operation ->
-    [change-journal-folder] సర్వీస్ జర్నల్ ఫోల్డర్ మార్పు నిరాకరించింది { $path }: లేదు
-    [install] సర్వీస్ ఇన్‌స్టాల్ నిరాకరించింది { $path }: లేదు
-    [operate] సర్వీస్ ఆపరేట్ నిరాకరించింది { $path }: లేదు
-    [restart] సర్వీస్ రీస్టార్ట్ నిరాకరించింది { $path }: లేదు
-    [route-repair] సర్వీస్ మార్గం బాగుచేయడం నిరాకరించింది { $path }: లేదు
-    [status] సర్వీస్ స్థితి నిరాకరించింది { $path }: లేదు
-    [stop] సర్వీస్ ఆపడం నిరాకరించింది { $path }: లేదు
-    *[uninstall] సర్వీస్ అన్‌ఇన్‌స్టాల్ నిరాకరించింది { $path }: లేదు
+    [change-journal-folder] ఈ చర్యకు అనుమతి లేదు (జర్నల్ ఫోల్డర్ మార్చడం) ({ $path }): సర్వీస్ ఫైల్ లేదు
+    [install] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను ఇన్‌స్టాల్ చేయడం) ({ $path }): సర్వీస్ ఫైల్ లేదు
+    [operate] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను నడపడం) ({ $path }): సర్వీస్ ఫైల్ లేదు
+    [restart] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను రీస్టార్ట్ చేయడం) ({ $path }): సర్వీస్ ఫైల్ లేదు
+    [route-repair] ఈ చర్యకు అనుమతి లేదు (సర్వీస్ ప్రారంభ కాన్ఫిగరేషన్‌ను బాగుచేయడం) ({ $path }): సర్వీస్ ఫైల్ లేదు
+    [status] ఈ చర్యకు అనుమతి లేదు (సర్వీస్ స్థితిని చూడడం) ({ $path }): సర్వీస్ ఫైల్ లేదు
+    [stop] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను ఆపడం) ({ $path }): సర్వీస్ ఫైల్ లేదు
+    *[uninstall] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను అన్‌ఇన్‌స్టాల్ చేయడం) ({ $path }): సర్వీస్ ఫైల్ లేదు
 }
 
 journal.cli.host.service.file.foreign = { $operation ->
-    [change-journal-folder] సర్వీస్ జర్నల్ ఫోల్డర్ మార్పు నిరాకరించింది { $path }: journal సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
-    [install] సర్వీస్ ఇన్‌స్టాల్ నిరాకరించింది { $path }: journal సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
-    [operate] సర్వీస్ ఆపరేట్ నిరాకరించింది { $path }: journal సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
-    [restart] సర్వీస్ రీస్టార్ట్ నిరాకరించింది { $path }: journal సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
-    [route-repair] సర్వీస్ మార్గం బాగుచేయడం నిరాకరించింది { $path }: journal సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
-    [status] సర్వీస్ స్థితి నిరాకరించింది { $path }: journal సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
-    [stop] సర్వీస్ ఆపడం నిరాకరించింది { $path }: journal సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
-    *[uninstall] సర్వీస్ అన్‌ఇన్‌స్టాల్ నిరాకరించింది { $path }: journal సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
+    [change-journal-folder] ఈ చర్యకు అనుమతి లేదు (జర్నల్ ఫోల్డర్ మార్చడం) ({ $path }): ఇది జర్నల్ సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
+    [install] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను ఇన్‌స్టాల్ చేయడం) ({ $path }): ఇది జర్నల్ సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
+    [operate] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను నడపడం) ({ $path }): ఇది జర్నల్ సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
+    [restart] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను రీస్టార్ట్ చేయడం) ({ $path }): ఇది జర్నల్ సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
+    [route-repair] ఈ చర్యకు అనుమతి లేదు (సర్వీస్ ప్రారంభ కాన్ఫిగరేషన్‌ను బాగుచేయడం) ({ $path }): ఇది జర్నల్ సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
+    [status] ఈ చర్యకు అనుమతి లేదు (సర్వీస్ స్థితిని చూడడం) ({ $path }): ఇది జర్నల్ సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
+    [stop] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను ఆపడం) ({ $path }): ఇది జర్నల్ సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
+    *[uninstall] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను అన్‌ఇన్‌స్టాల్ చేయడం) ({ $path }): ఇది జర్నల్ సృష్టించిన సర్వీస్ ఫైల్‌గా గుర్తించబడలేదు
 }
 
 journal.cli.host.service.file.managed = { $operation ->
-    [change-journal-folder] సర్వీస్ జర్నల్ ఫోల్డర్ మార్పు నిరాకరించింది { $path }: నిర్వహణలో ఉంది
-    [install] సర్వీస్ ఇన్‌స్టాల్ నిరాకరించింది { $path }: నిర్వహణలో ఉంది
-    [operate] సర్వీస్ ఆపరేట్ నిరాకరించింది { $path }: నిర్వహణలో ఉంది
-    [restart] సర్వీస్ రీస్టార్ట్ నిరాకరించింది { $path }: నిర్వహణలో ఉంది
-    [route-repair] సర్వీస్ మార్గం బాగుచేయడం నిరాకరించింది { $path }: నిర్వహణలో ఉంది
-    [status] సర్వీస్ స్థితి నిరాకరించింది { $path }: నిర్వహణలో ఉంది
-    [stop] సర్వీస్ ఆపడం నిరాకరించింది { $path }: నిర్వహణలో ఉంది
-    *[uninstall] సర్వీస్ అన్‌ఇన్‌స్టాల్ నిరాకరించింది { $path }: నిర్వహణలో ఉంది
+    [change-journal-folder] ఈ చర్యకు అనుమతి లేదు (జర్నల్ ఫోల్డర్ మార్చడం) ({ $path }): ఇది నిర్వహిత సర్వీస్ ఫైల్
+    [install] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను ఇన్‌స్టాల్ చేయడం) ({ $path }): ఇది నిర్వహిత సర్వీస్ ఫైల్
+    [operate] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను నడపడం) ({ $path }): ఇది నిర్వహిత సర్వీస్ ఫైల్
+    [restart] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను రీస్టార్ట్ చేయడం) ({ $path }): ఇది నిర్వహిత సర్వీస్ ఫైల్
+    [route-repair] ఈ చర్యకు అనుమతి లేదు (సర్వీస్ ప్రారంభ కాన్ఫిగరేషన్‌ను బాగుచేయడం) ({ $path }): ఇది నిర్వహిత సర్వీస్ ఫైల్
+    [status] ఈ చర్యకు అనుమతి లేదు (సర్వీస్ స్థితిని చూడడం) ({ $path }): ఇది నిర్వహిత సర్వీస్ ఫైల్
+    [stop] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను ఆపడం) ({ $path }): ఇది నిర్వహిత సర్వీస్ ఫైల్
+    *[uninstall] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను అన్‌ఇన్‌స్టాల్ చేయడం) ({ $path }): ఇది నిర్వహిత సర్వీస్ ఫైల్
 }
 
 journal.cli.host.service.file.unknown = { $operation ->
-    [change-journal-folder] సర్వీస్ జర్నల్ ఫోల్డర్ మార్పు నిరాకరించింది { $path }: సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయింది: { $cause }
-    [install] సర్వీస్ ఇన్‌స్టాల్ నిరాకరించింది { $path }: సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయింది: { $cause }
-    [operate] సర్వీస్ ఆపరేట్ నిరాకరించింది { $path }: సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయింది: { $cause }
-    [restart] సర్వీస్ రీస్టార్ట్ నిరాకరించింది { $path }: సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయింది: { $cause }
-    [route-repair] సర్వీస్ మార్గం బాగుచేయడం నిరాకరించింది { $path }: సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయింది: { $cause }
-    [status] సర్వీస్ స్థితి నిరాకరించింది { $path }: సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయింది: { $cause }
-    [stop] సర్వీస్ ఆపడం నిరాకరించింది { $path }: సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయింది: { $cause }
-    *[uninstall] సర్వీస్ అన్‌ఇన్‌స్టాల్ నిరాకరించింది { $path }: సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయింది: { $cause }
+    [change-journal-folder] ఈ చర్యకు అనుమతి లేదు (జర్నల్ ఫోల్డర్ మార్చడం) ({ $path }): సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయాం: { $cause }
+    [install] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను ఇన్‌స్టాల్ చేయడం) ({ $path }): సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయాం: { $cause }
+    [operate] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను నడపడం) ({ $path }): సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయాం: { $cause }
+    [restart] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను రీస్టార్ట్ చేయడం) ({ $path }): సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయాం: { $cause }
+    [route-repair] ఈ చర్యకు అనుమతి లేదు (సర్వీస్ ప్రారంభ కాన్ఫిగరేషన్‌ను బాగుచేయడం) ({ $path }): సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయాం: { $cause }
+    [status] ఈ చర్యకు అనుమతి లేదు (సర్వీస్ స్థితిని చూడడం) ({ $path }): సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయాం: { $cause }
+    [stop] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను ఆపడం) ({ $path }): సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయాం: { $cause }
+    *[uninstall] ఈ చర్యకు అనుమతి లేదు (సర్వీస్‌ను అన్‌ఇన్‌స్టాల్ చేయడం) ({ $path }): సర్వీస్ ఫైల్‌ను ధృవీకరించలేకపోయాం: { $cause }
 }
 
 journal.cli.host.service.incomplete.systemd.property.set = { $systemd } ప్రాపర్టీల సమితి అసంపూర్ణం
 
-journal.cli.host.service.inspect.launchd.directory = { $launchd } డైరెక్టరీ పరిశీలించడం: { $error }
+journal.cli.host.service.inspect.launchd.directory = { $launchd } డైరెక్టరీ పరిశీలించలేకపోయాం: { $error }
 
-journal.cli.host.service.inspect.service.directory = సర్వీస్ డైరెక్టరీ పరిశీలించడం: { $error }
+journal.cli.host.service.inspect.service.directory = సర్వీస్ డైరెక్టరీ పరిశీలించలేకపోయాం: { $error }
 
-journal.cli.host.service.inspect.service.health.directory = సర్వీస్ స్థితి డైరెక్టరీ పరిశీలించడం: { $error }
+journal.cli.host.service.inspect.service.health.directory = సర్వీస్ స్థితి డైరెక్టరీ పరిశీలించలేకపోయాం: { $error }
 
-journal.cli.host.service.inspect.service.journal.root = సర్వీస్ జర్నల్ రూట్ పరిశీలించడం: { $error }
+journal.cli.host.service.inspect.service.journal.root = సర్వీస్ జర్నల్ రూట్ పరిశీలించలేకపోయాం: { $error }
 
-journal.cli.host.service.inspect.stale.launchd.unit = పాతబడిన { $launchd } యూనిట్ పరిశీలించడం: { $error }
+journal.cli.host.service.inspect.stale.launchd.unit = పాతబడిన { $launchd } యూనిట్ పరిశీలించలేకపోయాం: { $error }
 
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = కొత్త జర్నల్ ఫోల్డర్ కోసం వేచి ఉండగా ఇన్‌స్టాల్ మారింది
 
@@ -2328,13 +2328,13 @@ journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is 
 
 journal.cli.host.service.launchd.directory.is.not.a.real.directory = { $launchd } డైరెక్టరీ నిజమైన డైరెక్టరీ కాదు
 
-journal.cli.host.service.launchd.observation.was.not.utf = { $launchd } పరిశీలన UTF-8 కాదు
+journal.cli.host.service.launchd.observation.was.not.utf = { $launchd } అవుట్‌పుట్ సరైన UTF-8లో లేదు
 
-journal.cli.host.service.launchd.omitted.or.malformed.arguments = { $launchd } ఆర్గ్యుమెంట్‌లు లేవు లేదా ఆకృతి తప్పు
+journal.cli.host.service.launchd.omitted.or.malformed.arguments = { $launchd } ఆర్గ్యుమెంట్‌లు ఇవ్వలేదు లేదా వాటి ఫార్మాట్ తప్పుగా ఉంది
 
 journal.cli.host.service.launchd.omitted.the.runtime.state = { $launchd } రన్‌టైమ్ స్థితిని ఇవ్వలేదు
 
-journal.cli.host.service.malformed.systemd.property = ఆకృతి తప్పు { $systemd } ప్రాపర్టీ
+journal.cli.host.service.malformed.systemd.property = { $systemd } ప్రాపర్టీ ఫార్మాట్ తప్పుగా ఉంది
 
 journal.cli.host.service.manager.disable.service = సర్వీస్‌ను డిసేబుల్ చేయలేకపోయింది: { $result }
 
@@ -2352,13 +2352,13 @@ journal.cli.host.service.manager.reload.service.after.changing.journal.folder = 
 
 journal.cli.host.service.manager.reload.systemd = systemd ను మళ్ళీ లోడ్ చేయలేకపోయింది: { $result }
 
-journal.cli.host.service.manager.reload.systemd.for.route.repair = మార్గం బాగుచేయడానికి systemd ను మళ్ళీ లోడ్ చేయలేకపోయింది: { $result }
+journal.cli.host.service.manager.reload.systemd.for.route.repair = సర్వీస్ ప్రారంభ కాన్ఫిగరేషన్‌ను బాగుచేయడానికి systemd ను మళ్ళీ లోడ్ చేయలేకపోయింది: { $result }
 
 journal.cli.host.service.manager.request.launchd.unload = launchd అన్‌లోడ్ అభ్యర్థన సాధ్యం కాలేదు: { $result }
 
 journal.cli.host.service.manager.restart.service = సర్వీస్‌ను రీస్టార్ట్ చేయలేకపోయింది: { $result }
 
-journal.cli.host.service.manager.restart.service.for.route.repair = మార్గం బాగుచేయడానికి సర్వీస్‌ను రీస్టార్ట్ చేయలేకపోయింది: { $result }
+journal.cli.host.service.manager.restart.service.for.route.repair = సర్వీస్ ప్రారంభ కాన్ఫిగరేషన్‌ను బాగుచేయడానికి సర్వీస్‌ను రీస్టార్ట్ చేయలేకపోయింది: { $result }
 
 journal.cli.host.service.manager.start.after.changing.journal.folder = జర్నల్ ఫోల్డర్ మార్చిన తర్వాత స్టార్ట్ చేయలేకపోయింది: { $result }
 
@@ -2392,7 +2392,7 @@ journal.cli.host.service.read = చదవడం: { $error }
 
 journal.cli.host.service.ready.timeout = సర్వీస్ 120 సెకన్లలో సిద్ధంగా కాలేదు
 
-journal.cli.host.service.recheck.stale.launchd.unit = పాతబడిన { $launchd } యూనిట్ మళ్ళీ సరిచూపు: { $error }
+journal.cli.host.service.recheck.stale.launchd.unit = పాతబడిన { $launchd } యూనిట్‌ను మళ్లీ తనిఖీ చేయలేకపోయాం: { $error }
 
 journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
     [change-journal-folder] సర్వీస్ జర్నల్ ఫోల్డర్ మార్పు నిరాకరించింది: వేరే యూనిట్ ఈ పేరుకు స్పందిస్తోంది. journal దాన్ని భర్తీ చేయదు. అది ఉద్దేశపూర్వకమైతే, మీరే పూర్తి చేయండి (జర్నల్ ఫోల్డర్ మార్పు) -- Linux మీద: `{ $restart_command }` -- తర్వాత నడుస్తున్న బిల్డ్‌ను `{ $inspect_command }` తో నిర్ధారించండి
