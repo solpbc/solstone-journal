@@ -10,7 +10,7 @@ use solstone_core_journal_io::durability::{ArtifactId, DurabilityClass, artifact
 /// Journal files read under their owning module's policy instead of the
 /// shared durable readers. Other crates may observe these paths without
 /// performing a durable read or repair.
-const OWNER_MANAGED_PATHS: [&str; 4] = [
+const OWNER_MANAGED_PATHS: [&str; 5] = [
     // Provider install status: the installer reads it strictly and leaves a
     // damaged record in place; the thinking status reads it only to tell
     // whether a local model download is under way, and an unreadable record
@@ -29,6 +29,12 @@ const OWNER_MANAGED_PATHS: [&str; 4] = [
     // staged export copies. Export reads fail closed on unreadable or damaged
     // records; no owner intent or journal content is lost.
     "health/trash-erasure-epoch.json",
+    // Ephemeral local speech-to-text free-memory hold marker written by
+    // transcribe on a memory deferral and cleared on the next successful
+    // transcription. Thinking reads it read-only to surface a <24h recovery
+    // banner; an unreadable or missing record reads as no hold and no owner
+    // intent or journal content is lost.
+    "health/stt-memory-hold.json",
 ];
 
 const NO_SEMANTIC_VARIANTS: [ArtifactId; 12] = [
