@@ -557,6 +557,7 @@ fn verify_older_restore_history(provisional: bool) {
                 subtree: root.display().to_string(),
             }),
             &mut || Ok(()),
+            &|_| Ok(()),
             &|path| {
                 assert_eq!(read(path, "notes/changed.md"), "as backed up");
                 Ok((binding.clone(), fixture.destination.clone()))

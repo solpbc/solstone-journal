@@ -1007,6 +1007,36 @@ async fn desktop_hosted_restore_can_retry_a_lost_confirmation_response() {
             .unwrap()
             .is_some()
     );
+    // A retry cannot replace previously recorded history with a smaller set.
+    let pending = crate::hosted_transfer::pending(fixture.retained.clone())
+        .unwrap()
+        .unwrap();
+    let recorded = ["newer-snapshot".to_owned()].into_iter().collect();
+    crate::hosted_transfer::remember(
+        &fixture.retained,
+        &pending.binding,
+        &pending.selection,
+        &recorded,
+    )
+    .unwrap();
+    assert!(
+        crate::hosted_transfer::remember(
+            &fixture.retained,
+            &pending.binding,
+            &pending.selection,
+            &Default::default(),
+        )
+        .is_err()
+    );
+    // Continue the separate lost-response case with its original empty catalog.
+    crate::hosted_transfer::forget(&fixture.retained).unwrap();
+    crate::hosted_transfer::remember(
+        &fixture.retained,
+        &pending.binding,
+        &pending.selection,
+        &Default::default(),
+    )
+    .unwrap();
     let deps = fixture.deps.clone();
     let retained = fixture.retained.clone();
     let result = tokio::task::spawn_blocking(move || {

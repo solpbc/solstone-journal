@@ -1546,9 +1546,6 @@ pub(crate) fn run_recorded(
         if paused.is_some() {
             return Err("restore attempt has already drained".into());
         }
-        if let Some(grant) = grant {
-            hosted_transfer::remember(&root, grant, &recorded_selection)?;
-        }
         paused = Some(drain()?);
         Ok(())
     };
@@ -1563,6 +1560,7 @@ pub(crate) fn run_recorded(
             identity,
             Some(selection),
             &mut pause,
+            &|newer| hosted_transfer::remember(&root, grant, &recorded_selection, newer),
             &|_| hosted_transfer::confirm(deps, &root, grant, &services, &recovery_key),
         ),
         None => restore_mobile_journal(

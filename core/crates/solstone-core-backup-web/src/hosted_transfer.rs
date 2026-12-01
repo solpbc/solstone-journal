@@ -16,6 +16,8 @@ use crate::{BackupWebDeps, fetch_hosted_credentials, operated_destination, valid
 
 #[derive(serde::Deserialize, serde::Serialize)]
 pub(crate) struct PendingGrant {
+    #[serde(default)]
+    newer_snapshots: std::collections::BTreeSet<String>,
     pub binding: HostedBinding,
     pub selection: solstone_core_backup_runtime::restore::MobileSelection,
 }
@@ -37,9 +39,10 @@ pub(crate) fn recorded_source(
 }
 
 pub(crate) fn remember(
-    root: &JournalRoot,
+    root: &Arc<JournalRoot>,
     grant: &HostedBinding,
     selection: &solstone_core_backup_runtime::restore::MobileSelection,
+    newer: &std::collections::BTreeSet<String>,
 ) -> Result<(), String> {
     use solstone_core_journal_io::whole_journal_restore::{
         WholeJournalRestoreReadiness, WholeJournalRestoreSource, read_whole_journal_restore,
@@ -57,7 +60,13 @@ pub(crate) fn remember(
                 && record.subtree == selection.subtree => {}
         _ => return Err("restore_source_mismatch".into()),
     }
+    if let Some(previous) = pending(Arc::clone(root))?
+        && (previous.selection != *selection || !previous.newer_snapshots.is_subset(newer))
+    {
+        return Err("restore_history_changed".into());
+    }
     let bytes = serde_json::to_vec(&PendingGrant {
+        newer_snapshots: newer.clone(),
         binding: grant.clone(),
         selection: selection.clone(),
     })
@@ -74,7 +83,10 @@ pub(crate) fn pending(root: Arc<JournalRoot>) -> Result<Option<PendingGrant>, St
         Err(_) => return Err("destination_admission_failed".into()),
     };
     match directory
-        .read_file_bounded(std::ffi::OsStr::new("hosted-restore.json"), 16 * 1024)
+        .read_file_bounded(
+            std::ffi::OsStr::new("hosted-restore.json"),
+            solstone_core_journal_io::whole_journal_restore::HOSTED_RECOVERY_MAX_BYTES,
+        )
         .map_err(|_| "destination_admission_failed".to_owned())?
     {
         None => Ok(None),

@@ -139,7 +139,6 @@ pub(crate) fn run_provisional(
         if paused.is_some() {
             return Err("destination_admission_failed".to_owned());
         }
-        crate::hosted_transfer::remember(&root, grant, &recorded_selection)?;
         paused = Some(host.drain(&root)?);
         Ok(())
     };
@@ -157,6 +156,7 @@ pub(crate) fn run_provisional(
         },
         Some(selection),
         &mut drain,
+        &|newer| crate::hosted_transfer::remember(&root, grant, &recorded_selection, newer),
         &|_| crate::hosted_transfer::confirm(deps, &root, grant, services, key),
     );
     if matches!(outcome.status.as_str(), "ok" | "degraded") {

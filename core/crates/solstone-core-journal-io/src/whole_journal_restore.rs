@@ -1162,11 +1162,13 @@ fn with_obligation_lock<T>(
 /// record stays separate from the public restore status and from portable copies.
 pub const HOSTED_RECOVERY_FILE: &str = "health/hosted-restore.json";
 
+pub const HOSTED_RECOVERY_MAX_BYTES: usize = 4 * 1024 * 1024;
+
 pub fn write_hosted_restore_access(
     root: &JournalRoot,
     bytes: &[u8],
 ) -> Result<(), WholeJournalRestoreWriteError> {
-    if bytes.len() > 16 * 1024 {
+    if bytes.len() > HOSTED_RECOVERY_MAX_BYTES {
         return Err(WholeJournalRestoreWriteError::Invalid(
             "restore access record too large",
         ));

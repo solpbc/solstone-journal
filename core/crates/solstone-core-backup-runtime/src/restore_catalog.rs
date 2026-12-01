@@ -12,6 +12,7 @@ use crate::ARCHIVE_TAG;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct JournalSnapshot {
     pub id: String,
+    pub lineage_id: String,
     pub time: ZonedDateTime,
     pub path: String,
     /// Regular files in the snapshot, from the summary restic stores with it.
@@ -125,7 +126,15 @@ fn journal_snapshot(entry: &Map<String, Value>) -> Result<JournalSnapshot, Catal
         .get("summary")
         .and_then(|summary| summary.get("total_files_processed"))
         .and_then(Value::as_u64);
+    // Restic rewrites a snapshot ID when a retention tag changes.
+    let lineage_id = entry
+        .get("original")
+        .and_then(Value::as_str)
+        .filter(|original| is_full_lower_hex_id(original))
+        .unwrap_or(&id)
+        .to_owned();
     Ok(JournalSnapshot {
+        lineage_id,
         id,
         time,
         path,

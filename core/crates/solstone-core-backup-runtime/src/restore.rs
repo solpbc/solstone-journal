@@ -480,11 +480,14 @@ pub struct MobileSelection {
     pub subtree: String,
 }
 
+pub type HostedHistory<'a> = dyn Fn(&std::collections::BTreeSet<String>) -> Result<(), String> + 'a;
+
 struct MobileRestore<'a> {
     root: Arc<solstone_core_journal_io::JournalRoot>,
     identity: MobileRestoreIdentity,
     selection: Option<MobileSelection>,
     drain: &'a mut dyn FnMut() -> Result<(), String>,
+    history: Option<&'a HostedHistory<'a>>,
 }
 
 enum RestorePhase {
@@ -698,6 +701,7 @@ pub fn restore_mobile_journal(
             identity,
             selection: Some(selection),
             drain,
+            history: None,
         }),
         None,
     )
@@ -726,6 +730,7 @@ pub fn restore_mobile_latest_journal(
             identity,
             selection: None,
             drain,
+            history: None,
         }),
         None,
     )
@@ -747,6 +752,7 @@ pub fn restore_hosted_with_confirmation(
     identity: MobileRestoreIdentity,
     selection: Option<MobileSelection>,
     drain: &mut dyn FnMut() -> Result<(), String>,
+    history: &HostedHistory<'_>,
     confirm: &ConfirmHostedRestore<'_>,
 ) -> RestoreOutcome {
     restore_journal_with(
@@ -760,6 +766,7 @@ pub fn restore_hosted_with_confirmation(
             identity,
             selection,
             drain,
+            history: Some(history),
         }),
         Some(confirm),
     )
@@ -1283,6 +1290,33 @@ fn restore_journal_with(
         }
     };
     if let Some(record) = obligation.as_mut() {
+        if let Some(history) = mobile.as_ref().and_then(|request| request.history) {
+            let entries = match journal_snapshots(snapshots.json.as_ref()) {
+                Ok(entries) => entries,
+                Err(error) => {
+                    return finish(
+                        journal,
+                        services.clock,
+                        recorder,
+                        error_draft(catalog_reason(error)),
+                    );
+                }
+            };
+            let newer = entries
+                .into_iter()
+                .filter(|entry| entry.time > snapshot.time)
+                .map(|entry| entry.lineage_id)
+                .collect();
+            if let Err(error) = history(&newer) {
+                log::warn!("could not preserve restore history: {error}");
+                return finish(
+                    journal,
+                    services.clock,
+                    recorder,
+                    error_draft(RESTORE_REASON_SNAPSHOT_LIST_FAILED),
+                );
+            }
+        }
         if let Some(request) = mobile.as_mut()
             && let Err(error) = (request.drain)()
         {
@@ -1496,10 +1530,10 @@ fn restore_journal_with(
                     journal_snapshots(snapshots.json.as_ref()).map_err(catalog_reason)?;
                 let current = journal_snapshots(listing.json.as_ref()).map_err(catalog_reason)?;
                 let present: std::collections::HashSet<_> =
-                    current.iter().map(|entry| &entry.id).collect();
+                    current.iter().map(|entry| &entry.lineage_id).collect();
                 if original
                     .iter()
-                    .any(|entry| entry.time > snapshot.time && !present.contains(&entry.id))
+                    .any(|entry| entry.time > snapshot.time && !present.contains(&entry.lineage_id))
                 {
                     return Err(RESTORE_REASON_SNAPSHOT_LIST_FAILED);
                 }
