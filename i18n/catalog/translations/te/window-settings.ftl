@@ -1044,11 +1044,11 @@ journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.
 
 journal.window.settings.consent.settings.feedback.yes.open.it = అవును, తెరవండి
 
-journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = ఏజెంట్ ఇప్పటికే చదివినది వాటి వద్దనే ఉంటుంది.
+journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = ఏజెంట్ ఇప్పటికే చదివినది ఆ ఏజెంట్ వద్దే ఉంటుంది.
 
 journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = ఏజెంట్ ఇప్పటికే చదివినది దాని దగ్గరే ఉంటుంది.
 
-journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = ఇది రీస్టోర్ అవుతూ మధ్యలో ఆగింది. మీ జర్నల్ దాన్ని తిరిగి పెట్టడం పూర్తి చేయడానికి ప్రయత్నిస్తూనే ఉంటుంది.
+journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = రీస్టోర్ మధ్యలో ఆగింది. దాన్ని పూర్తి చేయడానికి మీ జర్నల్ ప్రయత్నిస్తూనే ఉంది.
 
 journal.window.settings.consent.trash.copy.audio.audio = ఆడియో
 
@@ -1056,9 +1056,9 @@ journal.window.settings.consent.trash.copy.backuplink.backup = బ్యాక�
 
 journal.window.settings.consent.trash.copy.body.body.data = శరీర డేటా
 
-journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.after = ఇది అయిన తర్వాత వాటిని రీస్టోర్ చేయలేం.
+journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.after = ఆ తర్వాత వాటిని రీస్టోర్ చేయలేం.
 
-journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = ఇది అయిన తర్వాత దాన్ని రీస్టోర్ చేయలేం.
+journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = ఆ తర్వాత దాన్ని రీస్టోర్ చేయలేం.
 
 journal.window.settings.consent.trash.copy.busy.something.else.is.changing.this.right = ఇప్పుడు వేరేది దీన్ని మారుస్తోంది. ఒక నిమిషం తర్వాత మళ్ళీ ప్రయత్నించండి.
 
@@ -1066,7 +1066,7 @@ journal.window.settings.consent.trash.copy.cancel.cancel = రద్దు చ�
 
 journal.window.settings.consent.trash.copy.confirmempty.empty.the.trash = ట్రాష్‌ను ఖాళీ చేయాలా?
 
-journal.window.settings.consent.trash.copy.detaching.this.stopped.part.way.into.the = ఇది ట్రాష్‌లోకి వెళ్తూ మధ్యలో ఆగింది. మీ జర్నల్ దాన్ని తరలించడం పూర్తి చేయడానికి ప్రయత్నిస్తూనే ఉంటుంది.
+journal.window.settings.consent.trash.copy.detaching.this.stopped.part.way.into.the = ట్రాష్‌లోకి తరలించడం మధ్యలో ఆగింది. దాన్ని పూర్తి చేయడానికి మీ జర్నల్ ప్రయత్నిస్తూనే ఉంది.
 
 journal.window.settings.consent.trash.copy.elsewhere.backups.your.journal.made.while.it = మీ జర్నల్ వేరే ఫోల్డర్‌లో ఉన్నప్పుడు చేసిన బ్యాకప్‌లు అలాగే ఉన్నాయి.
 
@@ -1076,7 +1076,7 @@ journal.window.settings.consent.trash.copy.emptytrash.empty.trash = ట్రా
 
 journal.window.settings.consent.trash.copy.entityhidden.hidden = దాచబడింది
 
-journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = రీస్టోర్ చేయడం దాన్ని దాచబడిన స్థితిలో తిరిగి పెడుతుంది.
+journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = రీస్టోర్ చేసినా అది దాచినట్టే ఉంటుంది.
 
 journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = ఈ పేరుతో మరో ఎంటిటీ ఇప్పుడు మీ జర్నల్‌లో ఉంది. రీస్టోర్ చేయడం దీన్ని దాని పక్కన తిరిగి పెడుతుంది.
 
@@ -1088,9 +1088,9 @@ journal.window.settings.consent.trash.copy.erasenow.erase.now = ఇప్పు�
 
 journal.window.settings.consent.trash.copy.erasingsoon.erasing.soon = త్వరలో తుడిచివేయబడుతుంది
 
-journal.window.settings.consent.trash.copy.error.couldn.t.load.your.trash.reload = మీ ట్రాష్‌ను లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించడానికి పేజీని మళ్ళీ లోడ్ చేయండి.
+journal.window.settings.consent.trash.copy.error.couldn.t.load.your.trash.reload = మీ ట్రాష్‌ను లోడ్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించడానికి పేజీని రీలోడ్ చేయండి.
 
-journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = ఈ పేరుతో మరో ఫాసెట్ ఇప్పుడు మీ జర్నల్‌లో ఉంది. రీస్టోర్ చేయడం దాన్ని, అందులో ఉన్నదంతా సహా, తుడిచివేసి దీన్ని తిరిగి పెడుతుంది.
+journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = మీ జర్నల్‌లో ఇప్పుడు ఇదే పేరుతో మరో ఫాసెట్ ఉంది. దీన్ని రీస్టోర్ చేస్తే ఆ ఫాసెట్‌లోని మొత్తం కంటెంట్‌తో పాటు దాన్నీ తుడిచివేస్తారు.
 
 journal.window.settings.consent.trash.copy.gonemany.those.are.no.longer.in.the = అవి ఇక ట్రాష్‌లో లేవు.
 
@@ -1098,7 +1098,7 @@ journal.window.settings.consent.trash.copy.gonemoreone.more.is.no.longer.in.the 
 
 journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the = అది ఇక ట్రాష్‌లో లేదు.
 
-journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.uses.for = మీ జర్నల్ B2 కోసం వాడే కీ ఫైళ్లను తొలగించలేదు, అందుకే B2 బదులుగా కాపీలను దాచింది. మీరు అక్కడ వాటిని తొలగించే వరకు, లేదా లైఫ్‌సైకిల్ నియమం దాచిన ఫైళ్లను తీసివేసే వరకు, అవి మీ బకెట్‌లో ఉంటాయి.
+journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.uses.for = మీ జర్నల్ వాడే B2 కీకి ఫైళ్లను తొలగించే అనుమతి లేదు. అందుకే B2 కాపీలను దాచింది. మీరు అక్కడ వాటిని తొలగించే వరకు లేదా లైఫ్‌సైకిల్ నియమం దాచిన ఫైళ్లను తీసివేసే వరకు అవి మీ బకెట్‌లోనే ఉంటాయి.
 
 journal.window.settings.consent.trash.copy.imported.things.you.imported = మీరు ఇంపోర్ట్ చేసినవి
 
@@ -1112,7 +1112,7 @@ journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.arc
 
 journal.window.settings.consent.trash.copy.location.location = లొకేషన్
 
-journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = మీ బకెట్ ఫైళ్లు తొలగించబడకుండా లాక్ చేయగలదు, అందుకే ఏ లాక్ అయినా ముగిసే వరకు, మరియు మీరు ఆ వెర్షన్‌లను తొలగించే వరకు లేదా మీ ప్రొవైడర్ సొంత నియమాలు వాటిని తీసివేసే వరకు, కాపీలు అక్కడే ఉంటాయి.
+journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = మీ బకెట్ ఫైళ్లను తొలగించకుండా లాక్ చేయగలదు. లాక్ ముగిశాక మీరు ఆ వెర్షన్‌లను తొలగించే వరకు లేదా మీ ప్రొవైడర్ నియమాల ప్రకారం అవి తొలగే వరకు కాపీలు అక్కడే ఉంటాయి.
 
 journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = మీ జర్నల్‌లో వేరే చోట వాటి నుండి తయారైనవాటిలో కొన్ని ఇంకా వాటిని ప్రస్తావించవచ్చు.
 
@@ -1122,9 +1122,9 @@ journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.yo
 
 journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.your.journal.that = మీ జర్నల్‌లో వేరే చోట దాన్ని ప్రస్తావించేది తుడిచివేయబడదు.
 
-journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = వీటిని లోపలికి జత చేసిన ఫాసెట్ ఇక మీ జర్నల్‌లో లేదు, అందుకే వీటిని రీస్టోర్ చేయలేం.
+journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = వీటిని కలిపిన ఫాసెట్ ఇక మీ జర్నల్‌లో లేదు. అందుకే వీటిని రీస్టోర్ చేయలేం.
 
-journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = రీస్టోర్ చేయడం వీటిని జత వదిలిన చోట, ఏ ఫాసెట్‌కు బయట, తిరిగి పెడుతుంది.
+journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = రీస్టోర్ చేస్తే, జత చేసిన తర్వాత ఇవి ఉన్న చోటికే తిరిగి వస్తాయి. అవి ఏ ఫాసెట్‌లోనూ ఉండవు.
 
 journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = సెగ్మెంట్‌లో దీని చోట వేరే ఫైల్ ఉన్నంత వరకు దీన్ని రీస్టోర్ చేయలేం.
 
@@ -1132,7 +1132,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = ట్రాష్‌లో ఉన్న దాని అసలు మీడియా దానితో కలిసి తుడిచివేయబడుతుంది.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = రీస్టోర్ చేయడం దాన్ని దాని సెగ్మెంట్‌లో తిరిగి పెడుతుంది. మీ నిలుపుదల సెట్టింగ్‌లు దాన్ని ఇంకా గుర్తిస్తే, ఆ జాబితా తర్వాతిసారి మళ్ళీ బిల్డ్ చేసినప్పుడు అది హోమ్ జాబితాలో తిరిగి ఉంటుంది.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = రీస్టోర్ చేస్తే అది తన సెగ్మెంట్‌కు తిరిగి వస్తుంది. నిలుపుదల సెట్టింగ్‌లు దాన్ని ఇంకా గుర్తిస్తే, హోమ్ జాబితాను మళ్లీ తయారు చేసినప్పుడు అది అందులో కనిపిస్తుంది.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = దాని సెగ్మెంట్ ఇక మీ జర్నల్‌లో లేదు, అందుకే దీన్ని రీస్టోర్ చేయలేం.
 
@@ -1162,7 +1162,7 @@ journal.window.settings.consent.trash.copy.redirected.this.facet.s.name.now.lead
 
 journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = రీస్టోర్ చేసి భర్తీ చేయండి
 
-journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = ఈ పేరుతో మరో ఫాసెట్ ఇప్పుడు మీ జర్నల్‌లో ఉంది. రీస్టోర్ చేయడం దాన్ని, అందులో ఉన్నదంతా సహా, తుడిచివేసి దీన్ని తిరిగి పెడుతుంది.
+journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = మీ జర్నల్‌లో ఇప్పుడు ఇదే పేరుతో మరో ఫాసెట్ ఉంది. దీన్ని రీస్టోర్ చేస్తే ఆ ఫాసెట్‌లోని మొత్తం కంటెంట్‌తో పాటు దాన్నీ తుడిచివేస్తారు.
 
 journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = మీరు ఎంచుకున్న 1 ఫాసెట్‌కు ఇప్పుడు మీ జర్నల్‌లో అదే పేరుతో మరొకటి ఉంది. రీస్టోర్ చేయడం దాన్ని, అందులో ఉన్నదంతా సహా, తుడిచివేసి దీన్ని తిరిగి పెడుతుంది.
 
@@ -1170,7 +1170,7 @@ journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = �
 
 journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in = అదే సెగ్మెంట్ మీ జర్నల్‌లో తిరిగి ఉంది. రీస్టోర్ చేయడం ఆ కాపీని భర్తీ చేస్తుంది.
 
-journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = అది లోపలికి తెచ్చినవాటిలో కొన్ని మీ జర్నల్‌లో తిరిగి ఉన్నాయి. రీస్టోర్ చేయడం ఆ కాపీలను భర్తీ చేస్తుంది.
+journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = ఇంపోర్ట్ చేసిన వాటిలో కొన్ని మీ జర్నల్‌లో మళ్లీ ఉన్నాయి. రీస్టోర్ చేస్తే ఆ కాపీలు భర్తీ అవుతాయి.
 
 journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = అదే వ్యాయామం మీ జర్నల్‌లో తిరిగి ఉంది. రీస్టోర్ చేయడం ఆ కాపీని భర్తీ చేస్తుంది.
 
@@ -1180,9 +1180,9 @@ journal.window.settings.consent.trash.copy.settinglabel.also.remove.erased.thing
 
 journal.window.settings.consent.trash.copy.settingmore.how.this.works = ఇది ఎలా పని చేస్తుంది
 
-journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = దాన్ని ఉంచే ప్రతి బ్యాకప్ దాని లేకుండా మళ్ళీ రాయబడుతుంది, తర్వాత అది పట్టిన నిల్వ, మీ నిల్వ అనుమతించిన చోట, క్లియర్ అవుతుంది. ఏ బ్యాకప్ పోదు, మరియు మీరు ఇంకా మీ జర్నల్‌ను వాటిలో దేనికైనా రీస్టోర్ చేయవచ్చు.
+journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = ఆ అంశం ఉన్న ప్రతి బ్యాకప్‌ను అది లేకుండా మళ్లీ రాస్తుంది. మీ నిల్వ అనుమతిస్తే, అది ఆక్రమించిన చోటు ఖాళీ అవుతుంది. ఏ బ్యాకప్ పోదు. వాటిలో దేని నుంచైనా మీ జర్నల్‌ను రీస్టోర్ చేయవచ్చు.
 
-journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = మీ జర్నల్‌లో తుడిచివేయడం ఎప్పుడూ సమయానికే జరుగుతుంది. బ్యాకప్ పాజ్ అయి ఉంటే, లేదా మీ నిల్వకు కనెక్ట్ కాకపోతే, మీ బ్యాకప్‌లు వీలైనప్పుడు అనుసరిస్తాయి.
+journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = మీ జర్నల్‌లో తుడిచివేత ఎప్పుడూ సమయానికే జరుగుతుంది. బ్యాకప్ పాజ్ అయి ఉంటే లేదా నిల్వకు కనెక్ట్ కాలేకపోతే, వీలైనప్పుడు బ్యాకప్‌లలోనూ ఆ అంశాలు తొలగుతాయి.
 
 journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = మీరు ఉంచుకున్నది మీరు తుడిచివేసినదానితో సమానమైతే, అదే ఫైల్ కాపీ వలె, ఆ భాగం మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది.
 
@@ -1192,15 +1192,15 @@ journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.w
 
 journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = ఇది మీ బ్యాకప్ ఇప్పుడు ఉన్న చోటి బ్యాకప్‌లకు వర్తిస్తుంది, ఈ జర్నల్‌ను మీరు రీస్టోర్ చేయడానికి ముందు నుండి ఉంచిన బ్యాకప్‌లు మరియు మీడియా ఆర్కైవ్‌లు సహా. మీడియా ఆర్కైవ్ మీ దగ్గర ఇంకా ఉన్న మీడియాను ఉంచుకుంటుంది.
 
-journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = ఇప్పుడు తుడిచివేయండి ప్రతిసారీ ఎంపికను టిక్ లేకుండా చూపిస్తుంది. ట్రాష్ తన తేదీన తుడిచివేసేది మీ బ్యాకప్‌లలో ఉంటుంది.
+journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = "ఇప్పుడు తుడిచివేయండి" తెరిచిన ప్రతిసారీ ఆ ఎంపికకు టిక్ ఉండదు. నిర్ణయించిన తేదీన ట్రాష్ తుడిచివేసేవి మీ బ్యాకప్‌లలోనే ఉంటాయి.
 
-journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = ఇప్పుడు తుడిచివేయండి టిక్‌తో మొదలవుతుంది, మరియు ట్రాష్ తన తేదీన తుడిచివేసేది మీ బ్యాకప్‌ల నుండి కూడా తీసివేయబడుతుంది.
+journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = "ఇప్పుడు తుడిచివేయండి"లో ఎంపికకు ముందే టిక్ ఉంటుంది. ట్రాష్ నిర్ణీత తేదీన తుడిచివేసేవి బ్యాకప్‌ల నుంచీ తీసివేయబడతాయి.
 
 journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.stay.in = వాటిలోకి క్రమబద్ధం చేసిన సెగ్మెంట్‌లు మీ జర్నల్‌లో ఉంటాయి.
 
 journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = దానిలోకి క్రమబద్ధం చేసిన సెగ్మెంట్‌లు మీ జర్నల్‌లో ఉంటాయి.
 
-journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = అది క్లియర్ అయినప్పుడు ట్రాష్‌లో ఉన్న వ్యక్తులు మరియు సెగ్మెంట్‌లు తమవాటిని ఉంచుకున్నాయి.
+journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = గొంతు డేటాను క్లియర్ చేసినప్పుడు ట్రాష్‌లో ఉన్న వ్యక్తులు, సెగ్మెంట్‌ల గొంతు డేటా అలాగే ఉంది.
 
 journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = రీస్టోర్ చేయడం క్లియర్ చేయబడినదాన్ని తిరిగి పెడుతుంది, అప్పటి నుండి అదే సెగ్మెంట్‌లు మరియు వ్యక్తుల కోసం మళ్ళీ చేసినదాన్ని భర్తీ చేస్తూ, మీరు పేరు పెట్టిన మాట్లాడిన వారు సహా.
 
@@ -1208,7 +1208,7 @@ journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.el
 
 journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = మీ జర్నల్‌లో వేరే చోట దీని నుండి చేసిన సారాంశాలు తుడిచివేయబడవు, మరియు దీన్ని ఇంకా ప్రస్తావించవచ్చు.
 
-journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = మీ బ్యాకప్‌ల నుండి తుడిచివేసినవాటిని తీసివేయడం మధ్యలో ఆగింది. మీ జర్నల్ దాన్ని తనంతట తానే మళ్ళీ చేపడుతుంది.
+journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = తుడిచివేసిన వాటిని మీ బ్యాకప్‌ల నుంచి తీసివేయడం మధ్యలో ఆగింది. మీ జర్నల్ దాన్ని తనంతట తానే కొనసాగిస్తుంది.
 
 journal.window.settings.consent.trash.copy.stretchblocked.part.of.it.comes.from.an = దీనిలో కొంత ట్రాష్‌లో ఉన్న ఇంపోర్ట్ నుండి వస్తుంది. ముందు ఇంపోర్ట్‌ను రీస్టోర్ చేయండి, తర్వాత దీన్ని.
 
@@ -1226,9 +1226,9 @@ journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.impo
 
 journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = దీన్ని రీస్టోర్ చేయలేం, ఎందుకంటే మీ జర్నల్‌లో మరో ఎంటిటీ దీని చోట ఉంది.
 
-journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = కాపీలు పోయాయని నిర్ధారించడానికి మీ బకెట్ వెర్షనింగ్, లైఫ్‌సైకిల్ మరియు లాక్ సెట్టింగ్‌లును సరిచూడండి.
+journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = కాపీలు తొలగాయో లేదో నిర్ధారించడానికి మీ బకెట్ వెర్షనింగ్, లైఫ్‌సైకిల్, లాక్ సెట్టింగ్‌లను సరిచూడండి.
 
-journal.window.settings.consent.trash.copy.versions.your.storage.keeps.earlier.versions.of = మీ నిల్వ తొలగించిన ఫైళ్ల మునుపటి వెర్షన్‌లును ఉంచుకుంటుంది, అందుకే మీరు ఆ వెర్షన్‌లను తొలగించే వరకు లేదా మీ ప్రొవైడర్ సొంత నియమాలు వాటిని తీసివేసే వరకు కాపీలు మీ బకెట్‌లో ఉంటాయి.
+journal.window.settings.consent.trash.copy.versions.your.storage.keeps.earlier.versions.of = మీ నిల్వ తొలగించిన ఫైళ్ల పాత వెర్షన్‌లను ఉంచుతుంది. మీరు ఆ వెర్షన్‌లను తొలగించే వరకు లేదా మీ ప్రొవైడర్ నియమాల ప్రకారం అవి తీసివేయబడే వరకు కాపీలు మీ బకెట్‌లో ఉంటాయి.
 
 journal.window.settings.consent.trash.copy.waitbusy.this.starts.when.the.backup.that = ఇప్పుడు నడుస్తున్న బ్యాకప్ పూర్తయినప్పుడు ఇది మొదలవుతుంది.
 
@@ -1240,9 +1240,9 @@ journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.
 
 journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = బ్యాకప్ పాజ్ అయి ఉంది, కాబట్టి మీరు దాన్ని కొనసాగించాక ఇది జరుగుతుంది.
 
-journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = ముందు, అది గొంతు డేటా క్లియర్ చేసిన సెగ్మెంట్‌లను మరియు ఇంపోర్ట్‌లను రీస్టోర్ చేయండి. అవి ట్రాష్‌లో ఉన్నాయి.
+journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = ముందు, గొంతు డేటాను క్లియర్ చేసిన సెగ్మెంట్‌లను, ఇంపోర్ట్‌లను రీస్టోర్ చేయండి. అవి ట్రాష్‌లో ఉన్నాయి.
 
-journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = ఎందుకు, మరియు మీరు ఏమి చేయవచ్చు
+journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = ఇది ఎందుకు జరిగింది, మీరు ఏం చేయవచ్చు
 
 journal.window.settings.consent.trash.copy.whyonly.why = ఎందుకు
 
@@ -1278,17 +1278,17 @@ journal.window.settings.facet.action.labels.facet.mute.muted.this.facet = ఈ �
 
 journal.window.settings.facet.action.labels.facet.rename.renamed.this.facet = ఈ ఫాసెట్ పేరు మార్చబడింది
 
-journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = ఈ ఫాసెట్ మ్యూట్ తీసివేయబడింది
+journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = ఈ ఫాసెట్‌కు మ్యూట్ తీసివేశారు
 
 journal.window.settings.facet.action.labels.facet.update.updated.this.facet = ఈ ఫాసెట్ అప్‌డేట్ చేయబడింది
 
-journal.window.settings.facet.color.bronze = కంచు
+journal.window.settings.facet.color.bronze = కంచు రంగు
 
-journal.window.settings.facet.color.burnt.orange = కాలిన నారింజ
+journal.window.settings.facet.color.burnt.orange = ముదురు నారింజ రంగు
 
 journal.window.settings.facet.color.dark = ముదురు
 
-journal.window.settings.facet.color.forest = అడవి
+journal.window.settings.facet.color.forest = అడవి ఆకుపచ్చ
 
 journal.window.settings.facet.color.gold.swatch = బంగారు స్వాచ్
 
@@ -1324,15 +1324,15 @@ journal.window.settings.facet.unmute = మ్యూట్ తీసివేయ�
 
 journal.window.settings.facet.unmute.name = మ్యూట్ తీసివేయండి{ $slot1 }{ $title }
 
-journal.window.settings.facets.detail.backups.must.be.true.or.false = బ్యాకప్‌లు true లేదా false అయి ఉండాలి
+journal.window.settings.facets.detail.backups.must.be.true.or.false = "backups" ఫీల్డ్ విలువ true లేదా false అయి ఉండాలి
 
-journal.window.settings.facets.detail.consent.is.required = సమ్మతి అవసరం
+journal.window.settings.facets.detail.consent.is.required = "consent" ఫీల్డ్ తప్పనిసరి
 
-journal.window.settings.facets.detail.consent.must.be.boolean = సమ్మతి boolean అయి ఉండాలి
+journal.window.settings.facets.detail.consent.must.be.boolean = "consent" ఫీల్డ్ విలువ బూలియన్ అయి ఉండాలి
 
-journal.window.settings.facets.detail.consent.must.be.true = సమ్మతి true అయి ఉండాలి
+journal.window.settings.facets.detail.consent.must.be.true = "consent" ఫీల్డ్ విలువ true అయి ఉండాలి
 
-journal.window.settings.facets.detail.erase.must.be.true.or.false = తుడిచివేయడం true లేదా false అయి ఉండాలి
+journal.window.settings.facets.detail.erase.must.be.true.or.false = "erase" ఫీల్డ్ విలువ true లేదా false అయి ఉండాలి
 
 journal.window.settings.facets.detail.invalid.or.existing.facet.title = చెల్లని లేదా ఇప్పటికే ఉన్న ఫాసెట్ శీర్షిక
 
@@ -1396,7 +1396,7 @@ journal.window.settings.field.label.name = పేరు
 
 journal.window.settings.field.label.older.than = కంటే పాతది
 
-journal.window.settings.field.label.open.to.this.computer = ఈ కంప్యూటర్‌కు తెరిచి
+journal.window.settings.field.label.open.to.this.computer = ఈ కంప్యూటర్‌కు తెరిచి ఉంది
 
 journal.window.settings.field.label.operational.logs = ఆపరేషన్ లాగ్‌లు
 
@@ -1406,7 +1406,7 @@ journal.window.settings.field.label.original.media = అసలు మీడి�
 
 journal.window.settings.field.label.personal.api.key = వ్యక్తిగత API కీ
 
-journal.window.settings.field.label.preferred.name = ఇష్టపడే పేరు
+journal.window.settings.field.label.preferred.name = మీరు ఇష్టపడే పేరు
 
 journal.window.settings.field.label.pronouns = సర్వనామాలు
 
@@ -1462,7 +1462,7 @@ journal.window.settings.field.placeholder.search.icons.by.name.or.topic = పే
 
 journal.window.settings.field.placeholder.your.full.name = మీ పూర్తి పేరు
 
-journal.window.settings.field.placeholder.your.preferred.name = మీ ఇష్టపడే పేరు
+journal.window.settings.field.placeholder.your.preferred.name = మీరు ఇష్టపడే పేరు
 
 journal.window.settings.granola.attention.meeting.count = { $quantity ->
         [one] ఇప్పటికే మీ జర్నల్‌లో ఉన్న 1 సమావేశం అక్కడే ఉంటుంది.
@@ -1477,8 +1477,8 @@ journal.window.settings.granola.clock.hours.ago = { $quantity ->
     }
 
 journal.window.settings.granola.clock.minutes.ago = { $quantity ->
-        [one] { $minutes } నిమిషం క్రితం
-       *[other] { $minutes } నిమిషాల క్రితం
+        [one] { $minutes } ని క్రితం
+       *[other] { $minutes } ని క్రితం
     }
 
 journal.window.settings.granola.disconnected.meeting.count = { $quantity ->
@@ -1486,7 +1486,7 @@ journal.window.settings.granola.disconnected.meeting.count = { $quantity ->
        *[other] { $provider } నుండి వచ్చిన { $meetings } సమావేశాలు మీ జర్నల్‌లో ఉంటాయి.
     }
 
-journal.window.settings.granola.disconnected.reconnect = వాటిని తాజాగా ఉంచడానికి మళ్ళీ కనెక్ట్ చేయండి; ఏదీ రెండుసార్లు స్వీకరించబడదు.
+journal.window.settings.granola.disconnected.reconnect = సమావేశాలను తాజాగా ఉంచడానికి మళ్లీ కనెక్ట్ చేయండి. ఏ సమావేశమూ రెండుసార్లు చేరదు.
 
 journal.window.settings.granola.disconnected.status = డిస్‌కనెక్ట్ అయింది.
 
@@ -1494,7 +1494,7 @@ journal.window.settings.granola.guide.connectors = { $connectors } ఎంచు�
 
 journal.window.settings.granola.guide.create.key = { $create_key } క్లిక్ చేయండి, { $personal_notes } టిక్ చేయండి, మరియు { $generate_key } క్లిక్ చేయండి.
 
-journal.window.settings.granola.guide.paste.key = కీని కాపీ చేయండి, దాని మొదలు { $key_prefix }, మరియు దాన్ని కింద పేస్ట్ చేయండి.
+journal.window.settings.granola.guide.paste.key = { $key_prefix }తో మొదలయ్యే కీని కాపీ చేసి కింద పేస్ట్ చేయండి.
 
 journal.window.settings.granola.guide.settings = దిగువ ఎడమ వైపు మీ వర్క్‌స్పేస్ పేరును క్లిక్ చేయండి, తర్వాత { $settings }.
 
@@ -1512,7 +1512,7 @@ journal.window.settings.granola.paste.access = { $slot1 } ఆ కీని త�
 
 journal.window.settings.granola.paste.key = { $slot1 } ఆ కీని అంగీకరించలేదు. దాన్ని { $slot2 } నుండి మళ్ళీ కాపీ చేయండి, లేదా కొత్తది సృష్టించండి.
 
-journal.window.settings.granola.progress.intro = { $source } నుండి మీ సమావేశాన్ని స్వీకరిస్తోంది.
+journal.window.settings.granola.progress.intro = { $source } నుంచి మీ సమావేశాలు ఇంపోర్ట్ అవుతున్నాయి.
 
 journal.window.settings.granola.progress.meeting.count = { $quantity ->
         [one] 1 సమావేశం ఇప్పటివరకు.
@@ -1525,19 +1525,19 @@ journal.window.settings.granola.response.busy = మీ జర్నల్ ఇప
 
 journal.window.settings.granola.response.invalidkey = అది పూర్తి { $slot1 } వ్యక్తిగత API కీ కాదు. దాని మొదలు { $slot2 }.
 
-journal.window.settings.granola.response.key = { $slot1 } ఈ కీని ఇక అంగీకరించదు. అది రివోక్ చేయబడి ఉండవచ్చు, లేదా దాని గడువు తేదీ వచ్చి ఉండవచ్చు. కొనసాగడానికి కొత్త కీని చేర్చండి.
+journal.window.settings.granola.response.key = { $slot1 } ఈ కీని ఇక అంగీకరించదు. కీని రద్దు చేసి ఉండవచ్చు లేదా గడువు ముగిసి ఉండవచ్చు. కొనసాగడానికి కొత్త కీని చేర్చండి.
 
 journal.window.settings.granola.response.limited = { $slot1 } మీ జర్నల్‌ను నెమ్మదించమని అడిగింది. తర్వాతి సరిచూపులో అది మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.settings.granola.response.response = { $slot1 } పంపినదాన్ని మీ జర్నల్ చదవలేకపోయింది. తర్వాతి సరిచూపులో అది మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.settings.granola.response.stopped = సరిచూపు పూర్తి కాకముందే ఆగింది. మీ జర్నల్ తర్వాతి సరిచూపులో దాన్ని మళ్ళీ చేపడుతుంది.
+journal.window.settings.granola.response.stopped = తనిఖీ మధ్యలో ఆగింది. మీ జర్నల్ తదుపరి తనిఖీలో దాన్ని కొనసాగిస్తుంది.
 
-journal.window.settings.granola.response.storage = { $slot1 } నుండి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
+journal.window.settings.granola.response.storage = { $slot1 } నుంచి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ ఉందో సరిచూడండి.
 
 journal.window.settings.granola.response.transcript = { $slot1 } ఒక సమావేశం ట్రాన్స్క్రిప్ట్‌ను చేర్చలేదు. మీ జర్నల్ తర్వాతి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.settings.granola.response.unavailable = { $slot1 } వద్దకు చేరలేకపోయింది. మీ జర్నల్ తర్వాతి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.granola.response.unavailable = { $slot1 } తో కనెక్ట్ కాలేకపోయింది. మీ జర్నల్ తదుపరి తనిఖీలో మళ్లీ ప్రయత్నిస్తుంది.
 
 journal.window.settings.granola.state.words.attention.needs.attention = శ్రద్ధ కావాలి
 
@@ -1579,7 +1579,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = సె
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = అవి బిజీగా ఉన్నాయి కాబట్టి ఆ సెట్టింగ్‌లను ఇప్పుడు సేవ్ చేయలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = ఏదో తప్పు జరిగింది — మళ్ళీ ప్రయత్నించండి, అది కొనసాగితే స్థితి డాష్‌బోర్డ్‌ను సరిచూడండి
+journal.window.settings.http.detail.something.went.wrong.try.again.and = ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి. సమస్య కొనసాగితే స్థితి డాష్‌బోర్డ్‌ను సరిచూడండి.
 
 journal.window.settings.http.facet.not.found.facet.not.found = ఫాసెట్ కనబడలేదు
 
@@ -1591,7 +1591,7 @@ journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t 
 
 journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = ముందు మ్యూట్ తీసివేయండి లేదా మరో ఫాసెట్ చేర్చండి, ఆపై మళ్ళీ ప్రయత్నించండి
 
-journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ అయి లేని కనీసం ఒక ఫాసెట్ కావాలి.
+journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ కాని ఫాసెట్ కనీసం ఒకటి కావాలి.
 
 journal.window.settings.http.missing.request.body.no.data.provided = డేటా ఇవ్వలేదు
 
@@ -1601,7 +1601,7 @@ journal.window.settings.http.missing.required.field.a.required.field.is.missing 
 
 journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = దీన్ని ఆన్ చేయగలిగేది మీరు మాత్రమే.
 
-journal.window.settings.http.owner.voice.consent.required.turn.on.leave.out.other.voices = సెట్టింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్ చేయండి; అది నిర్ధారణ అడుగుతుంది.
+journal.window.settings.http.owner.voice.consent.required.turn.on.leave.out.other.voices = సెట్టింగ్‌లలో ట్రాన్స్క్రిప్ట్ తెరిచి "ఇతర గొంతులను మినహాయించండి" ఆన్ చేయండి. అక్కడ నిర్ధారణ అడుగుతుంది.
 
 journal.window.settings.http.retired.facet.names.unreadable.run.solstone.journal.facet.doctor.fix = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో `{ $slot1 }` నడపండి, ఆపై మళ్ళీ ప్రయత్నించండి
 
@@ -1617,7 +1617,7 @@ journal.window.settings.importance.labels.low.low.priority = తక్కువ 
 
 journal.window.settings.importance.labels.normal.normal = సాధారణం
 
-journal.window.settings.link.label.confidential.setup = కాన్ఫిడెన్షియల్ సెటప్
+journal.window.settings.link.label.confidential.setup = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ సెటప్ చేయండి
 
 journal.window.settings.link.label.facets = ఫాసెట్‌లు
 
@@ -1625,9 +1625,9 @@ journal.window.settings.link.label.set.up.your.voice.first = ముందు మ
 
 journal.window.settings.link.label.settings = సెట్టింగ్‌లు
 
-journal.window.settings.local.access.bookmark.address = బుక్‌మార్క్{ $slot1 }{ $journal_address }{ $slot2 }జర్నల్ యాప్ నుండి లేదా solstone journal open తో మీ జర్నల్‌ను తెరవమని అడిగే పేజీని చూపిస్తుంది. ఈ బ్రౌజర్ మీ జర్నల్ రీస్టార్ట్ అయ్యే వరకు యాక్సెస్ ఉంచుకుంటుంది; మరే ఇతర బ్రౌజర్‌కైనా కొత్త ఒక్కసారి లింక్ కావాలి.
+journal.window.settings.local.access.bookmark.address = { $slot1 }{ $journal_address }{ $slot2 } బుక్‌మార్క్‌ను తెరిస్తే, జర్నల్ యాప్ నుంచి లేదా solstone journal open కమాండ్‌తో మీ జర్నల్‌ను తెరవమని ఒక పేజీ అడుగుతుంది. మీ జర్నల్ రీస్టార్ట్ అయ్యే వరకు ఈ బ్రౌజర్‌కు యాక్సెస్ ఉంటుంది. వేరే బ్రౌజర్‌లో కొత్త ఒక్కసారి లింక్ కావాలి.
 
-journal.window.settings.local.access.open.address = తెరిచి: ఈ కంప్యూటర్ వాడే ఎవరైనా, మరియు దానిపై నడుస్తున్న ఏ ప్రోగ్రామ్ అయినా, మీ జర్నల్‌ను{ $slot1 }{ $journal_address } వద్ద తెరవగలరు.
+journal.window.settings.local.access.open.address = తెరిచి ఉంది: ఈ కంప్యూటర్ వాడే ఎవరైనా, ఇందులో నడిచే ఏ ప్రోగ్రామ్ అయినా మీ జర్నల్‌ను{ $slot1 }{ $journal_address } వద్ద తెరవగలదు.
 
 journal.window.settings.logs.directory.count = { $quantity ->
       [one] { $count } కాష్ డైరెక్టరీ
@@ -1647,7 +1647,7 @@ journal.window.settings.logs.preview.file.and.directory.count = { $quantity ->
       [one] { $files } ఆపరేషన్ లాగ్ ఫైల్ మరియు { $directory_quantity ->
       [one] { $directories } కాష్ డైరెక్టరీ
      *[other] { $directories } కాష్ డైరెక్టరీలు
-    } ({ $bytes } B) తొలగించబడుతుంది.
+    } ({ $bytes } B) తొలగించబడతాయి.
      *[other] { $files } ఆపరేషన్ లాగ్ ఫైల్‌లు మరియు { $directory_quantity ->
       [one] { $directories } కాష్ డైరెక్టరీ
      *[other] { $directories } కాష్ డైరెక్టరీలు
@@ -1663,7 +1663,7 @@ journal.window.settings.logs.result.file.and.directory.count = { $quantity ->
       [one] { $files } ఆపరేషన్ లాగ్ ఫైల్ మరియు { $directory_quantity ->
       [one] { $directories } కాష్ డైరెక్టరీ
      *[other] { $directories } కాష్ డైరెక్టరీలు
-    } ({ $bytes } B) తొలగించబడింది.
+    } ({ $bytes } B) తొలగించబడ్డాయి.
      *[other] { $files } ఆపరేషన్ లాగ్ ఫైల్‌లు మరియు { $directory_quantity ->
       [one] { $directories } కాష్ డైరెక్టరీ
      *[other] { $directories } కాష్ డైరెక్టరీలు
@@ -1704,9 +1704,9 @@ journal.window.settings.option.label.journal.default = జర్నల్ డి
 
 journal.window.settings.option.label.keep.everything = అన్నీ ఉంచడం
 
-journal.window.settings.option.label.list.originals.for.removal.after.n = N రోజుల తర్వాత తీసివేతకు అసలు ప్రతుల జాబితా
+journal.window.settings.option.label.list.originals.for.removal.after.n = N రోజులు గడిచాక, తీసివేత కోసం అసలు ప్రతులను జాబితాలో చేర్చండి
 
-journal.window.settings.option.label.list.originals.for.removal.after.processing = ప్రాసెసింగ్ తర్వాత తీసివేతకు అసలు ప్రతుల జాబితా
+journal.window.settings.option.label.list.originals.for.removal.after.processing = ప్రాసెసింగ్ పూర్తయ్యాక, తీసివేత కోసం అసలు ప్రతులను జాబితాలో చేర్చండి
 
 journal.window.settings.option.label.local.access = లోకల్ యాక్సెస్
 
@@ -1751,11 +1751,11 @@ journal.window.settings.plaud.attention.recordings = { $quantity ->
        *[other] మీ జర్నల్‌లో ఇప్పటికే ఉన్న { $count } రికార్డింగ్‌లు ఉండిపోతాయి.
     }
 
-journal.window.settings.plaud.check.failed = { $provider } సరిచూపును ప్రారంభించలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.plaud.check.failed = { $provider } తనిఖీని ప్రారంభించలేకపోయాం. మళ్లీ ప్రయత్నించండి.
 
 journal.window.settings.plaud.check.started = { $provider } లో కొత్త రికార్డింగ్‌ల కోసం సరిచూస్తోంది...
 
-journal.window.settings.plaud.description = మీ { $provider } రికార్డింగ్‌లు అవి జరిగిన సమయాల్లో ఆడియోగా మీ జర్నల్‌లోకి వస్తాయి. గంటకోసారి సింక్ ఆన్‌లో ఉంటే, కొత్త రికార్డింగ్‌లు గంటలోపు వెంట వస్తాయి.
+journal.window.settings.plaud.description = మీ { $provider } రికార్డింగ్‌లు వాటి అసలు సమయాలతో ఆడియోగా మీ జర్నల్‌లో చేరతాయి. గంటకోసారి సింక్ ఆన్‌లో ఉంటే, కొత్త రికార్డింగ్‌లు గంటలోపు చేరతాయి.
 
 journal.window.settings.plaud.disconnect.failed = { $provider } డిస్‌కనెక్ట్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
@@ -1772,7 +1772,7 @@ journal.window.settings.plaud.fact.account = ఖాతా
 
 journal.window.settings.plaud.fact.recordings = రికార్డింగ్‌లు
 
-journal.window.settings.plaud.load.failed = { $provider } లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించడానికి సింక్ సెట్టింగ్‌లను మళ్ళీ తెరవండి.
+journal.window.settings.plaud.load.failed = { $provider } లోడ్ కాలేదు. మళ్లీ ప్రయత్నించడానికి సింక్ సెట్టింగ్‌లను తెరవండి.
 
 journal.window.settings.plaud.recordings.in.journal = { $count } మీ జర్నల్‌లో
 
@@ -1784,7 +1784,7 @@ journal.window.settings.plaud.response.audio.not.ready = { $provider } లో �
 
 journal.window.settings.plaud.response.auth = { $provider } ఈ సైన్-ఇన్‌ను ఇక అంగీకరించదు. కొనసాగడానికి మళ్ళీ సైన్ ఇన్ చేయండి.
 
-journal.window.settings.plaud.response.busy = మీ జర్నల్ ఇప్పటికే { $provider } సరిచూపులో ఉంది. అది పూర్తయిన తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.plaud.response.busy = మీ జర్నల్ ఇప్పటికే { $provider } కోసం తనిఖీ చేస్తోంది. పూర్తయ్యాక మళ్లీ ప్రయత్నించండి.
 
 journal.window.settings.plaud.response.callback.invalid = అది { $provider } నుండి వచ్చిన సైన్-ఇన్ చిరునామా కాదు. మీ బ్రౌజర్ బార్ నుండి పూర్తి చిరునామాను కాపీ చేసి మళ్ళీ ప్రయత్నించండి.
 
@@ -1798,7 +1798,7 @@ journal.window.settings.plaud.response.signin.unavailable = ఇప్పుడ�
 
 journal.window.settings.plaud.response.storage = { $provider } నుండి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
 
-journal.window.settings.plaud.response.unavailable = { $provider } వద్దకు చేరలేకపోయింది. తర్వాత మళ్ళీ సరిచూడండి, లేదా గంటకోసారి సింక్ ఆన్‌లో ఉంటే మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.plaud.response.unavailable = { $provider } తో కనెక్ట్ కాలేదు. తర్వాత మళ్లీ తనిఖీ చేయండి. గంటకోసారి సింక్ ఆన్‌లో ఉంటే మీ జర్నల్ మళ్లీ ప్రయత్నిస్తుంది.
 
 journal.window.settings.plaud.signin.cancelled = సైన్-ఇన్ రద్దు అయింది.
 
@@ -1824,11 +1824,11 @@ journal.window.settings.removal.backup.operated.storage.sol.pbc.operates = { $sl
 
 journal.window.settings.removal.backup.own.your.own.storage = మీ సొంత నిల్వ
 
-journal.window.settings.removal.copy.empty.nothing.has.been.removed.since.your = ఈ చరిత్రను ఉంచడం మీ జర్నల్ ప్రారంభించినప్పటి నుండి ఏదీ తీసివేయబడలేదు. అంతకు ముందు తీసివేయబడినది జాబితాలో లేదు.
+journal.window.settings.removal.copy.empty.nothing.has.been.removed.since.your = మీ జర్నల్ ఈ చరిత్రను ఉంచడం మొదలుపెట్టినప్పటి నుంచి ఏదీ తీసివేయబడలేదు. అంతకు ముందు తీసివేసినవి ఈ జాబితాలో లేవు.
 
-journal.window.settings.removal.copy.error.couldn.t.load.your.removal.history = మీ తీసివేత చరిత్రను లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించడానికి పేజీని మళ్ళీ లోడ్ చేయండి.
+journal.window.settings.removal.copy.error.couldn.t.load.your.removal.history = మీ తీసివేత చరిత్ర లోడ్ కాలేదు. మళ్లీ ప్రయత్నించడానికి పేజీని రీలోడ్ చేయండి.
 
-journal.window.settings.removal.copy.footall.anything.removed.before.your.journal.started = ఈ చరిత్రను ఉంచడం మీ జర్నల్ ప్రారంభించే ముందు తీసివేయబడినది జాబితాలో లేదు.
+journal.window.settings.removal.copy.footall.anything.removed.before.your.journal.started = మీ జర్నల్ ఈ చరిత్రను ఉంచడం మొదలుపెట్టక ముందు తీసివేసినవి జాబితాలో లేవు.
 
 journal.window.settings.removal.copy.namenotkept.its.name.isn.t.kept = దాని పేరు ఉంచబడదు
 
@@ -1836,818 +1836,818 @@ journal.window.settings.removal.detail.the.selection.couldn.t.be.read = ఎం�
 
 journal.window.settings.removal.history.action.backup.erase = { $presentation ->
        *[none-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
-        [none-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది శరీరంలో
-        [body-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఇంపోర్ట్‌లో
-        [import-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఎంటిటీ‌లలో
-        [entities-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది సెట్టింగ్‌లలో
-        [settings-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది హోమ్‌లో
-        [home-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
+        [body-erasing] శరీరంలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
+        [import-erasing] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
+        [entities-erasing] ఎంటిటీలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
+        [settings-erasing] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
+        [home-erasing] హోమ్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
         [backup-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
-        [backup-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఏజెంట్‌లలో
-        [agents-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కార్యకలాపాలలో
-        [activities-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [backup-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
+        [agents-erasing] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
+        [activities-erasing] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
+        [speakers-erasing] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుండి తీసివేయబడింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుండి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
-       *[none-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
-        [none-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప శరీరంలో
-        [body-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఇంపోర్ట్‌లో
-        [import-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఎంటిటీ‌లలో
-        [entities-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప సెట్టింగ్‌లలో
-        [settings-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప హోమ్‌లో
-        [home-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
-        [backup-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఏజెంట్‌లలో
-        [agents-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప కార్యకలాపాలలో
-        [activities-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప మాట్లాడిన వారిలో
-        [speakers-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప కమాండ్ లైన్ నుండి
-        [cli-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+       *[none-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [none-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [transcripts-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, శరీరంలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [body-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, శరీరంలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, శరీరంలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, శరీరంలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [import-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఎంటిటీలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [entities-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఎంటిటీలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఎంటిటీలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఎంటిటీలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [settings-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, హోమ్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [home-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, హోమ్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, హోమ్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, హోమ్‌లో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [backup-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [agents-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, కార్యకలాపాలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [activities-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, కార్యకలాపాలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, కార్యకలాపాలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, కార్యకలాపాలలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [speakers-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప
+        [cli-erasing] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాత బ్యాకప్‌లు తప్ప, కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, దాన్ని ఇంకా ఉంచుకున్న కొన్ని పాతవి తప్ప. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
-       *[none-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [none-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [transcripts-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది శరీరంలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [body-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది శరీరంలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది శరీరంలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది శరీరంలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఇంపోర్ట్‌లో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [import-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఇంపోర్ట్‌లో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఇంపోర్ట్‌లో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఇంపోర్ట్‌లో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఎంటిటీ‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [entities-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఎంటిటీ‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఎంటిటీ‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఎంటిటీ‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది సెట్టింగ్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [settings-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది సెట్టింగ్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది సెట్టింగ్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది సెట్టింగ్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది హోమ్‌లో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [home-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది హోమ్‌లో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది హోమ్‌లో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది హోమ్‌లో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [backup-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఏజెంట్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [agents-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఏజెంట్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఏజెంట్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది ఏజెంట్‌లలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కార్యకలాపాలలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [activities-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కార్యకలాపాలలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కార్యకలాపాలలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కార్యకలాపాలలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది మాట్లాడిన వారిలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [speakers-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది మాట్లాడిన వారిలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది మాట్లాడిన వారిలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది మాట్లాడిన వారిలో · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కమాండ్ లైన్ నుండి · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది
-        [cli-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కమాండ్ లైన్ నుండి · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కమాండ్ లైన్ నుండి · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది కమాండ్ లైన్ నుండి · మీరు ఉంచుకున్న దానితో సమానమైన భాగం, మీరు ఉంచుకున్న దానిలో భాగంగా ఉంటుంది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+       *[none-plain] మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [none-erasing] మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [none-except] మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [none-both] మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [body-plain] శరీరంలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [body-erasing] శరీరంలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [body-except] శరీరంలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [body-both] శరీరంలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [import-plain] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [import-erasing] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [import-except] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [import-both] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [entities-plain] ఎంటిటీలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [entities-erasing] ఎంటిటీలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [entities-except] ఎంటిటీలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [entities-both] ఎంటిటీలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [settings-plain] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [settings-erasing] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [settings-except] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [settings-both] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [home-plain] హోమ్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [home-erasing] హోమ్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [home-except] హోమ్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [home-both] హోమ్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [backup-plain] మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [backup-erasing] మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [backup-except] మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [backup-both] మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [agents-plain] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [agents-erasing] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [agents-except] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [agents-both] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [activities-plain] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [activities-erasing] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [activities-except] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [activities-both] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [speakers-plain] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [speakers-erasing] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [speakers-except] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [speakers-both] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [cli-plain] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుంచి తీసివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [cli-erasing] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [cli-except] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుంచి తీసివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
+        [cli-both] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుంచి తీసివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు · మీరు ఉంచుకున్న దానితో సరిగ్గా సరిపోయే భాగం, మీరు ఉంచుకున్న దానిలోనే ఉంటుంది.
     }
 
 journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
-       *[none-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు
-        [none-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు శరీరంలో
-        [body-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఇంపోర్ట్‌లో
-        [import-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఎంటిటీ‌లలో
-        [entities-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు సెట్టింగ్‌లలో
-        [settings-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు హోమ్‌లో
-        [home-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు
-        [backup-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఏజెంట్‌లలో
-        [agents-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు కార్యకలాపాలలో
-        [activities-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు మాట్లాడిన వారిలో
-        [speakers-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు కమాండ్ లైన్ నుండి
-        [cli-erasing] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] మీ బ్యాకప్‌ల నుండి తీసివేయబడింది, కానీ కాపీలు నిల్వలో ఉండవచ్చు కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+       *[none-plain] మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [none-erasing] మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [body-erasing] శరీరంలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [import-erasing] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [entities-erasing] ఎంటిటీలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [settings-erasing] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [home-erasing] హోమ్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [backup-erasing] మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [agents-erasing] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [activities-erasing] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [speakers-erasing] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు
+        [cli-erasing] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి మీ బ్యాకప్‌ల నుంచి తీసివేశారు, కానీ నిల్వలో కాపీలు ఇంకా ఉండవచ్చు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.action.backup.off = { $presentation ->
        *[none-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
-        [none-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది శరీరంలో
-        [body-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఇంపోర్ట్‌లో
-        [import-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఎంటిటీ‌లలో
-        [entities-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది సెట్టింగ్‌లలో
-        [settings-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది హోమ్‌లో
-        [home-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
+        [body-erasing] శరీరంలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
+        [import-erasing] ఇంపోర్ట్‌లో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
+        [entities-erasing] ఎంటిటీలలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
+        [settings-erasing] సెట్టింగ్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
+        [home-erasing] హోమ్‌లో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
         [backup-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
-        [backup-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఏజెంట్‌లలో
-        [agents-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది కార్యకలాపాలలో
-        [activities-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [backup-erasing] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
+        [agents-erasing] ఏజెంట్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
+        [activities-erasing] కార్యకలాపాలలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
+        [speakers-erasing] మాట్లాడిన వారిలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి మీరు బ్యాకప్‌ను ఆఫ్ చేసినప్పుడు తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.action.facet.merge = { $presentation ->
        *[none-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది
-        [none-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] మరో ఫాసెట్‌లోకి జత చేయబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] మరో ఫాసెట్‌లోకి జత చేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] మరో ఫాసెట్‌లోకి జత చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] మరో ఫాసెట్‌లోకి జత చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది శరీరంలో
-        [body-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] మరో ఫాసెట్‌లోకి జత చేయబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] మరో ఫాసెట్‌లోకి జత చేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది ఇంపోర్ట్‌లో
-        [import-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] మరో ఫాసెట్‌లోకి జత చేయబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] మరో ఫాసెట్‌లోకి జత చేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది ఎంటిటీ‌లలో
-        [entities-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] మరో ఫాసెట్‌లోకి జత చేయబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] మరో ఫాసెట్‌లోకి జత చేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది సెట్టింగ్‌లలో
-        [settings-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] మరో ఫాసెట్‌లోకి జత చేయబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] మరో ఫాసెట్‌లోకి జత చేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది హోమ్‌లో
-        [home-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] మరో ఫాసెట్‌లోకి జత చేయబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] మరో ఫాసెట్‌లోకి జత చేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది బ్యాకప్‌లో
-        [backup-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] మరో ఫాసెట్‌లోకి జత చేయబడింది బ్యాకప్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] మరో ఫాసెట్‌లోకి జత చేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది ఏజెంట్‌లలో
-        [agents-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] మరో ఫాసెట్‌లోకి జత చేయబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] మరో ఫాసెట్‌లోకి జత చేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది కార్యకలాపాలలో
-        [activities-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] మరో ఫాసెట్‌లోకి జత చేయబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] మరో ఫాసెట్‌లోకి జత చేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] మరో ఫాసెట్‌లోకి జత చేయబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] మరో ఫాసెట్‌లోకి జత చేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] మరో ఫాసెట్‌లోకి జత చేయబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] మరో ఫాసెట్‌లోకి జత చేయబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] మరో ఫాసెట్‌లోకి జత చేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో మరో ఫాసెట్‌లోకి జత చేయబడింది
+        [body-erasing] శరీరంలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది
+        [import-erasing] ఇంపోర్ట్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో మరో ఫాసెట్‌లోకి జత చేయబడింది
+        [entities-erasing] ఎంటిటీలలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది
+        [settings-erasing] సెట్టింగ్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది
+        [home-erasing] హోమ్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] బ్యాకప్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది
+        [backup-erasing] బ్యాకప్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] బ్యాకప్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] బ్యాకప్‌లో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది
+        [agents-erasing] ఏజెంట్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో మరో ఫాసెట్‌లోకి జత చేయబడింది
+        [activities-erasing] కార్యకలాపాలలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో మరో ఫాసెట్‌లోకి జత చేయబడింది
+        [speakers-erasing] మాట్లాడిన వారిలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి మరో ఫాసెట్‌లోకి జత చేయబడింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి మరో ఫాసెట్‌లోకి జత చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి మరో ఫాసెట్‌లోకి జత చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.action.finish.stopped = { $presentation ->
        *[none-plain] తొలగించడం పూర్తయింది
-        [none-erasing] తొలగించడం పూర్తయింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] తొలగించడం పూర్తయింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] తొలగించడం పూర్తయింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] తొలగించడం పూర్తయింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] తొలగించడం పూర్తయింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] తొలగించడం పూర్తయింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] తొలగించడం పూర్తయింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] తొలగించడం పూర్తయింది శరీరంలో
-        [body-erasing] తొలగించడం పూర్తయింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] తొలగించడం పూర్తయింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] తొలగించడం పూర్తయింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] తొలగించడం పూర్తయింది ఇంపోర్ట్‌లో
-        [import-erasing] తొలగించడం పూర్తయింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] తొలగించడం పూర్తయింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] తొలగించడం పూర్తయింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] తొలగించడం పూర్తయింది ఎంటిటీ‌లలో
-        [entities-erasing] తొలగించడం పూర్తయింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] తొలగించడం పూర్తయింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] తొలగించడం పూర్తయింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] తొలగించడం పూర్తయింది సెట్టింగ్‌లలో
-        [settings-erasing] తొలగించడం పూర్తయింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] తొలగించడం పూర్తయింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] తొలగించడం పూర్తయింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] తొలగించడం పూర్తయింది హోమ్‌లో
-        [home-erasing] తొలగించడం పూర్తయింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] తొలగించడం పూర్తయింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] తొలగించడం పూర్తయింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] తొలగించడం పూర్తయింది బ్యాకప్‌లో
-        [backup-erasing] తొలగించడం పూర్తయింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] తొలగించడం పూర్తయింది బ్యాకప్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] తొలగించడం పూర్తయింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] తొలగించడం పూర్తయింది ఏజెంట్‌లలో
-        [agents-erasing] తొలగించడం పూర్తయింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] తొలగించడం పూర్తయింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] తొలగించడం పూర్తయింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] తొలగించడం పూర్తయింది కార్యకలాపాలలో
-        [activities-erasing] తొలగించడం పూర్తయింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] తొలగించడం పూర్తయింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] తొలగించడం పూర్తయింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] తొలగించడం పూర్తయింది మాట్లాడిన వారిలో
-        [speakers-erasing] తొలగించడం పూర్తయింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] తొలగించడం పూర్తయింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] తొలగించడం పూర్తయింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] తొలగించడం పూర్తయింది కమాండ్ లైన్ నుండి
-        [cli-erasing] తొలగించడం పూర్తయింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] తొలగించడం పూర్తయింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] తొలగించడం పూర్తయింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో తొలగించడం పూర్తయింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో తొలగించడం పూర్తయింది
+        [body-erasing] శరీరంలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో తొలగించడం పూర్తయింది
+        [import-erasing] ఇంపోర్ట్‌లో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో తొలగించడం పూర్తయింది
+        [entities-erasing] ఎంటిటీలలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో తొలగించడం పూర్తయింది
+        [settings-erasing] సెట్టింగ్‌లలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో తొలగించడం పూర్తయింది
+        [home-erasing] హోమ్‌లో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] బ్యాకప్‌లో తొలగించడం పూర్తయింది
+        [backup-erasing] బ్యాకప్‌లో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] బ్యాకప్‌లో తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] బ్యాకప్‌లో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో తొలగించడం పూర్తయింది
+        [agents-erasing] ఏజెంట్‌లలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో తొలగించడం పూర్తయింది
+        [activities-erasing] కార్యకలాపాలలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో తొలగించడం పూర్తయింది
+        [speakers-erasing] మాట్లాడిన వారిలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి తొలగించడం పూర్తయింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి తొలగించడం పూర్తయింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి తొలగించడం పూర్తయింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.action.originals.release = { $presentation ->
        *[none-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
-        [none-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది శరీరంలో
-        [body-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఇంపోర్ట్‌లో
-        [import-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఎంటిటీ‌లలో
-        [entities-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది సెట్టింగ్‌లలో
-        [settings-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది హోమ్‌లో
-        [home-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది బ్యాకప్‌లో
-        [backup-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది బ్యాకప్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఏజెంట్‌లలో
-        [agents-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది కార్యకలాపాలలో
-        [activities-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
+        [body-erasing] శరీరంలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
+        [import-erasing] ఇంపోర్ట్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
+        [entities-erasing] ఎంటిటీలలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
+        [settings-erasing] సెట్టింగ్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
+        [home-erasing] హోమ్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] బ్యాకప్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
+        [backup-erasing] బ్యాకప్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] బ్యాకప్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] బ్యాకప్‌లో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
+        [agents-erasing] ఏజెంట్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
+        [activities-erasing] కార్యకలాపాలలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
+        [speakers-erasing] మాట్లాడిన వారిలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి మీరు దాన్ని ఆమోదించిన తర్వాత తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.action.other = { $presentation ->
        *[none-plain] తీసివేయబడింది
-        [none-erasing] తీసివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] తీసివేయబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] తీసివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] తీసివేయబడింది శరీరంలో
-        [body-erasing] తీసివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] తీసివేయబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] తీసివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] తీసివేయబడింది ఇంపోర్ట్‌లో
-        [import-erasing] తీసివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] తీసివేయబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] తీసివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] తీసివేయబడింది ఎంటిటీ‌లలో
-        [entities-erasing] తీసివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] తీసివేయబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] తీసివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] తీసివేయబడింది సెట్టింగ్‌లలో
-        [settings-erasing] తీసివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] తీసివేయబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] తీసివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] తీసివేయబడింది హోమ్‌లో
-        [home-erasing] తీసివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] తీసివేయబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] తీసివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] తీసివేయబడింది బ్యాకప్‌లో
-        [backup-erasing] తీసివేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] తీసివేయబడింది బ్యాకప్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] తీసివేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] తీసివేయబడింది ఏజెంట్‌లలో
-        [agents-erasing] తీసివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] తీసివేయబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] తీసివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] తీసివేయబడింది కార్యకలాపాలలో
-        [activities-erasing] తీసివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] తీసివేయబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] తీసివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] తీసివేయబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] తీసివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] తీసివేయబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] తీసివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] తీసివేయబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] తీసివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] తీసివేయబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] తీసివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో తీసివేయబడింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో తీసివేయబడింది
+        [body-erasing] శరీరంలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో తీసివేయబడింది
+        [import-erasing] ఇంపోర్ట్‌లో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో తీసివేయబడింది
+        [entities-erasing] ఎంటిటీలలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో తీసివేయబడింది
+        [settings-erasing] సెట్టింగ్‌లలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో తీసివేయబడింది
+        [home-erasing] హోమ్‌లో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] బ్యాకప్‌లో తీసివేయబడింది
+        [backup-erasing] బ్యాకప్‌లో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] బ్యాకప్‌లో తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] బ్యాకప్‌లో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో తీసివేయబడింది
+        [agents-erasing] ఏజెంట్‌లలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో తీసివేయబడింది
+        [activities-erasing] కార్యకలాపాలలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో తీసివేయబడింది
+        [speakers-erasing] మాట్లాడిన వారిలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి తీసివేయబడింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.action.segment.delete = { $presentation ->
        *[none-plain] తొలగించబడింది
-        [none-erasing] తొలగించబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] తొలగించబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] తొలగించబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] తొలగించబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] తొలగించబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] తొలగించబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] తొలగించబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] తొలగించబడింది శరీరంలో
-        [body-erasing] తొలగించబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] తొలగించబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] తొలగించబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] తొలగించబడింది ఇంపోర్ట్‌లో
-        [import-erasing] తొలగించబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] తొలగించబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] తొలగించబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] తొలగించబడింది ఎంటిటీ‌లలో
-        [entities-erasing] తొలగించబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] తొలగించబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] తొలగించబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] తొలగించబడింది సెట్టింగ్‌లలో
-        [settings-erasing] తొలగించబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] తొలగించబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] తొలగించబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] తొలగించబడింది హోమ్‌లో
-        [home-erasing] తొలగించబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] తొలగించబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] తొలగించబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] తొలగించబడింది బ్యాకప్‌లో
-        [backup-erasing] తొలగించబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] తొలగించబడింది బ్యాకప్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] తొలగించబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] తొలగించబడింది ఏజెంట్‌లలో
-        [agents-erasing] తొలగించబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] తొలగించబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] తొలగించబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] తొలగించబడింది కార్యకలాపాలలో
-        [activities-erasing] తొలగించబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] తొలగించబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] తొలగించబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] తొలగించబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] తొలగించబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] తొలగించబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] తొలగించబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] తొలగించబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] తొలగించబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] తొలగించబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] తొలగించబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో తొలగించబడింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో తొలగించబడింది
+        [body-erasing] శరీరంలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో తొలగించబడింది
+        [import-erasing] ఇంపోర్ట్‌లో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో తొలగించబడింది
+        [entities-erasing] ఎంటిటీలలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో తొలగించబడింది
+        [settings-erasing] సెట్టింగ్‌లలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో తొలగించబడింది
+        [home-erasing] హోమ్‌లో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] బ్యాకప్‌లో తొలగించబడింది
+        [backup-erasing] బ్యాకప్‌లో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] బ్యాకప్‌లో తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] బ్యాకప్‌లో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో తొలగించబడింది
+        [agents-erasing] ఏజెంట్‌లలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో తొలగించబడింది
+        [activities-erasing] కార్యకలాపాలలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో తొలగించబడింది
+        [speakers-erasing] మాట్లాడిన వారిలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి తొలగించబడింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి తొలగించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి తొలగించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.action.speakers.wipe = { $presentation ->
        *[none-plain] క్లియర్ చేయబడింది
-        [none-erasing] క్లియర్ చేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] క్లియర్ చేయబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] క్లియర్ చేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] క్లియర్ చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] క్లియర్ చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] క్లియర్ చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] క్లియర్ చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] క్లియర్ చేయబడింది శరీరంలో
-        [body-erasing] క్లియర్ చేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] క్లియర్ చేయబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] క్లియర్ చేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] క్లియర్ చేయబడింది ఇంపోర్ట్‌లో
-        [import-erasing] క్లియర్ చేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] క్లియర్ చేయబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] క్లియర్ చేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] క్లియర్ చేయబడింది ఎంటిటీ‌లలో
-        [entities-erasing] క్లియర్ చేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] క్లియర్ చేయబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] క్లియర్ చేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] క్లియర్ చేయబడింది సెట్టింగ్‌లలో
-        [settings-erasing] క్లియర్ చేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] క్లియర్ చేయబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] క్లియర్ చేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] క్లియర్ చేయబడింది హోమ్‌లో
-        [home-erasing] క్లియర్ చేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] క్లియర్ చేయబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] క్లియర్ చేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] క్లియర్ చేయబడింది బ్యాకప్‌లో
-        [backup-erasing] క్లియర్ చేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] క్లియర్ చేయబడింది బ్యాకప్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] క్లియర్ చేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] క్లియర్ చేయబడింది ఏజెంట్‌లలో
-        [agents-erasing] క్లియర్ చేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] క్లియర్ చేయబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] క్లియర్ చేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] క్లియర్ చేయబడింది కార్యకలాపాలలో
-        [activities-erasing] క్లియర్ చేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] క్లియర్ చేయబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] క్లియర్ చేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] క్లియర్ చేయబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] క్లియర్ చేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] క్లియర్ చేయబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] క్లియర్ చేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] క్లియర్ చేయబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] క్లియర్ చేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] క్లియర్ చేయబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] క్లియర్ చేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో క్లియర్ చేయబడింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో క్లియర్ చేయబడింది
+        [body-erasing] శరీరంలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో క్లియర్ చేయబడింది
+        [import-erasing] ఇంపోర్ట్‌లో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో క్లియర్ చేయబడింది
+        [entities-erasing] ఎంటిటీలలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో క్లియర్ చేయబడింది
+        [settings-erasing] సెట్టింగ్‌లలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో క్లియర్ చేయబడింది
+        [home-erasing] హోమ్‌లో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] బ్యాకప్‌లో క్లియర్ చేయబడింది
+        [backup-erasing] బ్యాకప్‌లో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] బ్యాకప్‌లో క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] బ్యాకప్‌లో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో క్లియర్ చేయబడింది
+        [agents-erasing] ఏజెంట్‌లలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో క్లియర్ చేయబడింది
+        [activities-erasing] కార్యకలాపాలలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో క్లియర్ చేయబడింది
+        [speakers-erasing] మాట్లాడిన వారిలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి క్లియర్ చేయబడింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి క్లియర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి క్లియర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
        *[none-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
-        [none-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది శరీరంలో
-        [body-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఇంపోర్ట్‌లో
-        [import-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఎంటిటీ‌లలో
-        [entities-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది సెట్టింగ్‌లలో
-        [settings-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది హోమ్‌లో
-        [home-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది బ్యాకప్‌లో
-        [backup-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది బ్యాకప్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఏజెంట్‌లలో
-        [agents-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది కార్యకలాపాలలో
-        [activities-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
+        [body-erasing] శరీరంలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
+        [import-erasing] ఇంపోర్ట్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
+        [entities-erasing] ఎంటిటీలలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
+        [settings-erasing] సెట్టింగ్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
+        [home-erasing] హోమ్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] బ్యాకప్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
+        [backup-erasing] బ్యాకప్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] బ్యాకప్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] బ్యాకప్‌లో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
+        [agents-erasing] ఏజెంట్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
+        [activities-erasing] కార్యకలాపాలలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
+        [speakers-erasing] మాట్లాడిన వారిలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి "ఇతర గొంతులను మినహాయించండి" ఆన్‌లో ఉన్నందున తీసివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.event.erased = { $presentation ->
        *[none-plain] తుడిచివేయబడింది
-        [none-erasing] తుడిచివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] తుడిచివేయబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] తుడిచివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] తుడిచివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] తుడిచివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] తుడిచివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] తుడిచివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] తుడిచివేయబడింది శరీరంలో
-        [body-erasing] తుడిచివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] తుడిచివేయబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] తుడిచివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] తుడిచివేయబడింది ఇంపోర్ట్‌లో
-        [import-erasing] తుడిచివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] తుడిచివేయబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] తుడిచివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] తుడిచివేయబడింది ఎంటిటీ‌లలో
-        [entities-erasing] తుడిచివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] తుడిచివేయబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] తుడిచివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] తుడిచివేయబడింది సెట్టింగ్‌లలో
-        [settings-erasing] తుడిచివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] తుడిచివేయబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] తుడిచివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] తుడిచివేయబడింది హోమ్‌లో
-        [home-erasing] తుడిచివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] తుడిచివేయబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] తుడిచివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] తుడిచివేయబడింది బ్యాకప్‌లో
-        [backup-erasing] తుడిచివేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] తుడిచివేయబడింది బ్యాకప్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] తుడిచివేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] తుడిచివేయబడింది ఏజెంట్‌లలో
-        [agents-erasing] తుడిచివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] తుడిచివేయబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] తుడిచివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] తుడిచివేయబడింది కార్యకలాపాలలో
-        [activities-erasing] తుడిచివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] తుడిచివేయబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] తుడిచివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] తుడిచివేయబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] తుడిచివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] తుడిచివేయబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] తుడిచివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] తుడిచివేయబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] తుడిచివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] తుడిచివేయబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] తుడిచివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో తుడిచివేయబడింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో తుడిచివేయబడింది
+        [body-erasing] శరీరంలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో తుడిచివేయబడింది
+        [import-erasing] ఇంపోర్ట్‌లో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో తుడిచివేయబడింది
+        [entities-erasing] ఎంటిటీలలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో తుడిచివేయబడింది
+        [settings-erasing] సెట్టింగ్‌లలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో తుడిచివేయబడింది
+        [home-erasing] హోమ్‌లో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] బ్యాకప్‌లో తుడిచివేయబడింది
+        [backup-erasing] బ్యాకప్‌లో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] బ్యాకప్‌లో తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] బ్యాకప్‌లో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో తుడిచివేయబడింది
+        [agents-erasing] ఏజెంట్‌లలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో తుడిచివేయబడింది
+        [activities-erasing] కార్యకలాపాలలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో తుడిచివేయబడింది
+        [speakers-erasing] మాట్లాడిన వారిలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి తుడిచివేయబడింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి తుడిచివేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి తుడిచివేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-       *[none-plain] దాని తేదీన తుడిచివేయబడింది
-        [none-erasing] దాని తేదీన తుడిచివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] దాని తేదీన తుడిచివేయబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] దాని తేదీన తుడిచివేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] దాని తేదీన తుడిచివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] దాని తేదీన తుడిచివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] దాని తేదీన తుడిచివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] దాని తేదీన తుడిచివేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] దాని తేదీన తుడిచివేయబడింది శరీరంలో
-        [body-erasing] దాని తేదీన తుడిచివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] దాని తేదీన తుడిచివేయబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] దాని తేదీన తుడిచివేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] దాని తేదీన తుడిచివేయబడింది ఇంపోర్ట్‌లో
-        [import-erasing] దాని తేదీన తుడిచివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] దాని తేదీన తుడిచివేయబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] దాని తేదీన తుడిచివేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] దాని తేదీన తుడిచివేయబడింది ఎంటిటీ‌లలో
-        [entities-erasing] దాని తేదీన తుడిచివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] దాని తేదీన తుడిచివేయబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] దాని తేదీన తుడిచివేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] దాని తేదీన తుడిచివేయబడింది సెట్టింగ్‌లలో
-        [settings-erasing] దాని తేదీన తుడిచివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] దాని తేదీన తుడిచివేయబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] దాని తేదీన తుడిచివేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] దాని తేదీన తుడిచివేయబడింది హోమ్‌లో
-        [home-erasing] దాని తేదీన తుడిచివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] దాని తేదీన తుడిచివేయబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] దాని తేదీన తుడిచివేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] దాని తేదీన తుడిచివేయబడింది బ్యాకప్‌లో
-        [backup-erasing] దాని తేదీన తుడిచివేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] దాని తేదీన తుడిచివేయబడింది బ్యాకప్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] దాని తేదీన తుడిచివేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] దాని తేదీన తుడిచివేయబడింది ఏజెంట్‌లలో
-        [agents-erasing] దాని తేదీన తుడిచివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] దాని తేదీన తుడిచివేయబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] దాని తేదీన తుడిచివేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] దాని తేదీన తుడిచివేయబడింది కార్యకలాపాలలో
-        [activities-erasing] దాని తేదీన తుడిచివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] దాని తేదీన తుడిచివేయబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] దాని తేదీన తుడిచివేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] దాని తేదీన తుడిచివేయబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] దాని తేదీన తుడిచివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] దాని తేదీన తుడిచివేయబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] దాని తేదీన తుడిచివేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] దాని తేదీన తుడిచివేయబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] దాని తేదీన తుడిచివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] దాని తేదీన తుడిచివేయబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] దాని తేదీన తుడిచివేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+       *[none-plain] నిర్ణయించిన తేదీన తుడిచివేశారు
+        [none-erasing] నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో నిర్ణయించిన తేదీన తుడిచివేశారు
+        [body-erasing] శరీరంలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు
+        [import-erasing] ఇంపోర్ట్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో నిర్ణయించిన తేదీన తుడిచివేశారు
+        [entities-erasing] ఎంటిటీలలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు
+        [settings-erasing] సెట్టింగ్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు
+        [home-erasing] హోమ్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] బ్యాకప్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు
+        [backup-erasing] బ్యాకప్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] బ్యాకప్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] బ్యాకప్‌లో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు
+        [agents-erasing] ఏజెంట్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో నిర్ణయించిన తేదీన తుడిచివేశారు
+        [activities-erasing] కార్యకలాపాలలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో నిర్ణయించిన తేదీన తుడిచివేశారు
+        [speakers-erasing] మాట్లాడిన వారిలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి నిర్ణయించిన తేదీన తుడిచివేశారు
+        [cli-erasing] కమాండ్ లైన్ నుంచి నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి నిర్ణయించిన తేదీన తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి నిర్ణయించిన తేదీన తుడిచివేశారు. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
        *[none-plain] రీస్టోర్ చేయబడింది
-        [none-erasing] రీస్టోర్ చేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] రీస్టోర్ చేయబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] రీస్టోర్ చేయబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] రీస్టోర్ చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] రీస్టోర్ చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] రీస్టోర్ చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] రీస్టోర్ చేయబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] రీస్టోర్ చేయబడింది శరీరంలో
-        [body-erasing] రీస్టోర్ చేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] రీస్టోర్ చేయబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] రీస్టోర్ చేయబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] రీస్టోర్ చేయబడింది ఇంపోర్ట్‌లో
-        [import-erasing] రీస్టోర్ చేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] రీస్టోర్ చేయబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] రీస్టోర్ చేయబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] రీస్టోర్ చేయబడింది ఎంటిటీ‌లలో
-        [entities-erasing] రీస్టోర్ చేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] రీస్టోర్ చేయబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] రీస్టోర్ చేయబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] రీస్టోర్ చేయబడింది సెట్టింగ్‌లలో
-        [settings-erasing] రీస్టోర్ చేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] రీస్టోర్ చేయబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] రీస్టోర్ చేయబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] రీస్టోర్ చేయబడింది హోమ్‌లో
-        [home-erasing] రీస్టోర్ చేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] రీస్టోర్ చేయబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] రీస్టోర్ చేయబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] రీస్టోర్ చేయబడింది బ్యాకప్‌లో
-        [backup-erasing] రీస్టోర్ చేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] రీస్టోర్ చేయబడింది బ్యాకప్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] రీస్టోర్ చేయబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] రీస్టోర్ చేయబడింది ఏజెంట్‌లలో
-        [agents-erasing] రీస్టోర్ చేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] రీస్టోర్ చేయబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] రీస్టోర్ చేయబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] రీస్టోర్ చేయబడింది కార్యకలాపాలలో
-        [activities-erasing] రీస్టోర్ చేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] రీస్టోర్ చేయబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] రీస్టోర్ చేయబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] రీస్టోర్ చేయబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] రీస్టోర్ చేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] రీస్టోర్ చేయబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] రీస్టోర్ చేయబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] రీస్టోర్ చేయబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] రీస్టోర్ చేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] రీస్టోర్ చేయబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] రీస్టోర్ చేయబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో రీస్టోర్ చేయబడింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో రీస్టోర్ చేయబడింది
+        [body-erasing] శరీరంలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో రీస్టోర్ చేయబడింది
+        [import-erasing] ఇంపోర్ట్‌లో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో రీస్టోర్ చేయబడింది
+        [entities-erasing] ఎంటిటీలలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో రీస్టోర్ చేయబడింది
+        [settings-erasing] సెట్టింగ్‌లలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో రీస్టోర్ చేయబడింది
+        [home-erasing] హోమ్‌లో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] బ్యాకప్‌లో రీస్టోర్ చేయబడింది
+        [backup-erasing] బ్యాకప్‌లో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] బ్యాకప్‌లో రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] బ్యాకప్‌లో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో రీస్టోర్ చేయబడింది
+        [agents-erasing] ఏజెంట్‌లలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో రీస్టోర్ చేయబడింది
+        [activities-erasing] కార్యకలాపాలలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో రీస్టోర్ చేయబడింది
+        [speakers-erasing] మాట్లాడిన వారిలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి రీస్టోర్ చేయబడింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి రీస్టోర్ చేయబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి రీస్టోర్ చేయబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.event.trashed = { $presentation ->
        *[none-plain] ట్రాష్‌లోకి తరలించబడింది
-        [none-erasing] ట్రాష్‌లోకి తరలించబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [none-except] ట్రాష్‌లోకి తరలించబడింది, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [none-both] ట్రాష్‌లోకి తరలించబడింది, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-plain] ట్రాష్‌లోకి తరలించబడింది ట్రాన్స్క్రిప్ట్‌లలో
-        [transcripts-erasing] ట్రాష్‌లోకి తరలించబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [transcripts-except] ట్రాష్‌లోకి తరలించబడింది ట్రాన్స్క్రిప్ట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [transcripts-both] ట్రాష్‌లోకి తరలించబడింది ట్రాన్స్క్రిప్ట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-plain] ట్రాష్‌లోకి తరలించబడింది శరీరంలో
-        [body-erasing] ట్రాష్‌లోకి తరలించబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [body-except] ట్రాష్‌లోకి తరలించబడింది శరీరంలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [body-both] ట్రాష్‌లోకి తరలించబడింది శరీరంలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-plain] ట్రాష్‌లోకి తరలించబడింది ఇంపోర్ట్‌లో
-        [import-erasing] ట్రాష్‌లోకి తరలించబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [import-except] ట్రాష్‌లోకి తరలించబడింది ఇంపోర్ట్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [import-both] ట్రాష్‌లోకి తరలించబడింది ఇంపోర్ట్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-plain] ట్రాష్‌లోకి తరలించబడింది ఎంటిటీ‌లలో
-        [entities-erasing] ట్రాష్‌లోకి తరలించబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [entities-except] ట్రాష్‌లోకి తరలించబడింది ఎంటిటీ‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [entities-both] ట్రాష్‌లోకి తరలించబడింది ఎంటిటీ‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-plain] ట్రాష్‌లోకి తరలించబడింది సెట్టింగ్‌లలో
-        [settings-erasing] ట్రాష్‌లోకి తరలించబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [settings-except] ట్రాష్‌లోకి తరలించబడింది సెట్టింగ్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [settings-both] ట్రాష్‌లోకి తరలించబడింది సెట్టింగ్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-plain] ట్రాష్‌లోకి తరలించబడింది హోమ్‌లో
-        [home-erasing] ట్రాష్‌లోకి తరలించబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [home-except] ట్రాష్‌లోకి తరలించబడింది హోమ్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [home-both] ట్రాష్‌లోకి తరలించబడింది హోమ్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-plain] ట్రాష్‌లోకి తరలించబడింది బ్యాకప్‌లో
-        [backup-erasing] ట్రాష్‌లోకి తరలించబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [backup-except] ట్రాష్‌లోకి తరలించబడింది బ్యాకప్‌లో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [backup-both] ట్రాష్‌లోకి తరలించబడింది బ్యాకప్‌లో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-plain] ట్రాష్‌లోకి తరలించబడింది ఏజెంట్‌లలో
-        [agents-erasing] ట్రాష్‌లోకి తరలించబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [agents-except] ట్రాష్‌లోకి తరలించబడింది ఏజెంట్‌లలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [agents-both] ట్రాష్‌లోకి తరలించబడింది ఏజెంట్‌లలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-plain] ట్రాష్‌లోకి తరలించబడింది కార్యకలాపాలలో
-        [activities-erasing] ట్రాష్‌లోకి తరలించబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [activities-except] ట్రాష్‌లోకి తరలించబడింది కార్యకలాపాలలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [activities-both] ట్రాష్‌లోకి తరలించబడింది కార్యకలాపాలలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-plain] ట్రాష్‌లోకి తరలించబడింది మాట్లాడిన వారిలో
-        [speakers-erasing] ట్రాష్‌లోకి తరలించబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [speakers-except] ట్రాష్‌లోకి తరలించబడింది మాట్లాడిన వారిలో, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [speakers-both] ట్రాష్‌లోకి తరలించబడింది మాట్లాడిన వారిలో, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-plain] ట్రాష్‌లోకి తరలించబడింది కమాండ్ లైన్ నుండి
-        [cli-erasing] ట్రాష్‌లోకి తరలించబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ
-        [cli-except] ట్రాష్‌లోకి తరలించబడింది కమాండ్ లైన్ నుండి, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
-        [cli-both] ట్రాష్‌లోకి తరలించబడింది కమాండ్ లైన్ నుండి, అడ్డంగా ఉన్నదాన్ని తుడిచివేస్తూ, మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు తప్ప
+        [none-erasing] ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [none-except] ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [none-both] ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-plain] ట్రాన్స్క్రిప్ట్‌లలో ట్రాష్‌లోకి తరలించబడింది
+        [transcripts-erasing] ట్రాన్స్క్రిప్ట్‌లలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [transcripts-except] ట్రాన్స్క్రిప్ట్‌లలో ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [transcripts-both] ట్రాన్స్క్రిప్ట్‌లలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-plain] శరీరంలో ట్రాష్‌లోకి తరలించబడింది
+        [body-erasing] శరీరంలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [body-except] శరీరంలో ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [body-both] శరీరంలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-plain] ఇంపోర్ట్‌లో ట్రాష్‌లోకి తరలించబడింది
+        [import-erasing] ఇంపోర్ట్‌లో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [import-except] ఇంపోర్ట్‌లో ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [import-both] ఇంపోర్ట్‌లో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-plain] ఎంటిటీలలో ట్రాష్‌లోకి తరలించబడింది
+        [entities-erasing] ఎంటిటీలలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [entities-except] ఎంటిటీలలో ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [entities-both] ఎంటిటీలలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-plain] సెట్టింగ్‌లలో ట్రాష్‌లోకి తరలించబడింది
+        [settings-erasing] సెట్టింగ్‌లలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [settings-except] సెట్టింగ్‌లలో ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [settings-both] సెట్టింగ్‌లలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-plain] హోమ్‌లో ట్రాష్‌లోకి తరలించబడింది
+        [home-erasing] హోమ్‌లో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [home-except] హోమ్‌లో ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [home-both] హోమ్‌లో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-plain] బ్యాకప్‌లో ట్రాష్‌లోకి తరలించబడింది
+        [backup-erasing] బ్యాకప్‌లో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [backup-except] బ్యాకప్‌లో ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [backup-both] బ్యాకప్‌లో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-plain] ఏజెంట్‌లలో ట్రాష్‌లోకి తరలించబడింది
+        [agents-erasing] ఏజెంట్‌లలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [agents-except] ఏజెంట్‌లలో ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [agents-both] ఏజెంట్‌లలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-plain] కార్యకలాపాలలో ట్రాష్‌లోకి తరలించబడింది
+        [activities-erasing] కార్యకలాపాలలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [activities-except] కార్యకలాపాలలో ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [activities-both] కార్యకలాపాలలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-plain] మాట్లాడిన వారిలో ట్రాష్‌లోకి తరలించబడింది
+        [speakers-erasing] మాట్లాడిన వారిలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [speakers-except] మాట్లాడిన వారిలో ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [speakers-both] మాట్లాడిన వారిలో ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-plain] కమాండ్ లైన్ నుంచి ట్రాష్‌లోకి తరలించబడింది
+        [cli-erasing] కమాండ్ లైన్ నుంచి ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు
+        [cli-except] కమాండ్ లైన్ నుంచి ట్రాష్‌లోకి తరలించబడింది. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
+        [cli-both] కమాండ్ లైన్ నుంచి ట్రాష్‌లోకి తరలించబడింది. అడ్డుగా ఉన్నదాన్ని తుడిచివేశారు. మీ జర్నల్‌లో ఇక లేని ఫాసెట్‌ల నోట్‌లు ఇందులో లేవు
     }
 
 journal.window.settings.removal.history.group.backup.count = { $quantity ->
@@ -2691,7 +2691,7 @@ journal.window.settings.removal.history.group.mixed.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.original.count = { $quantity ->
-        [one] { $count } అసలు
+        [one] { $count } అసలు ప్రతి
        *[other] { $count } అసలు ప్రతులు
     }
 
@@ -2706,8 +2706,8 @@ journal.window.settings.removal.history.group.segment.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.speakers.count = { $quantity ->
-        [one] { $count } గొంతుల గురించి మీ జర్నల్ ఉంచుకునేది
-       *[other] { $count } గొంతుల గురించి మీ జర్నల్ ఉంచుకునేవి
+        [one] గొంతుల గురించి మీ జర్నల్ ఉంచిన { $count } అంశం
+       *[other] గొంతుల గురించి మీ జర్నల్ ఉంచిన { $count } అంశాలు
     }
 
 journal.window.settings.removal.history.group.unknown.count = { $quantity ->
@@ -2722,7 +2722,7 @@ journal.window.settings.removal.history.group.workout.count = { $quantity ->
 
 journal.window.settings.removal.history.imported.day = { $imported_day } ఇంపోర్ట్ అయింది
 
-journal.window.settings.removal.history.visible.count = మొత్తం { $total } లో కొత్తవి { $shown } చూపిస్తోంది.
+journal.window.settings.removal.history.visible.count = మొత్తం { $total }లో అత్యంత కొత్తవి { $shown } చూపిస్తున్నాం.
 
 journal.window.settings.removal.kind.backup.backup.copies = బ్యాకప్ కాపీలు
 
@@ -2754,7 +2754,7 @@ journal.window.settings.removal.response.action.failure = మీ జర్నల
 
 journal.window.settings.removal.response.busy = అది ఇప్పటికే రీస్టోర్ అవుతోంది లేదా తుడిచివేయబడుతోంది
 
-journal.window.settings.removal.response.finishing = అది ట్రాష్‌లో ఉంది, ట్రాష్ దాన్ని పక్కన పెట్టడం పూర్తి చేస్తుంది
+journal.window.settings.removal.response.finishing = అది ట్రాష్‌లో ఉంది. అక్కడికి తరలించడం ఇంకా పూర్తవుతోంది.
 
 journal.window.settings.removal.response.gone = అది ఇక ట్రాష్‌లో లేదు
 
@@ -2782,9 +2782,9 @@ journal.window.settings.removal.source.recording.meeting.audio = సమావే
 
 journal.window.settings.removal.source.text.text = వచనం
 
-journal.window.settings.retention.detail.days.must.be.a.positive.integer = రోజులు ధనాత్మక పూర్ణాంకం అయి ఉండాలి
+journal.window.settings.retention.detail.days.must.be.a.positive.integer = "days" ఫీల్డ్ విలువ ధనాత్మక పూర్ణాంకం అయి ఉండాలి
 
-journal.window.settings.retention.detail.enabled.must.be.a.boolean = ఎనేబుల్ బూలియన్ అయి ఉండాలి
+journal.window.settings.retention.detail.enabled.must.be.a.boolean = "enabled" ఫీల్డ్ విలువ బూలియన్ అయి ఉండాలి
 
 journal.window.settings.retention.detail.invalid.days = చెల్లని రోజులు{ $slot1 }{ $name } కోసం
 
@@ -2792,11 +2792,11 @@ journal.window.settings.retention.detail.invalid.mode = చెల్లని �
 
 journal.window.settings.retention.detail.invalid.stream.mode = చెల్లని మోడ్{ $slot1 }{ $name } కోసం:{ $slot2 }{ $mode }
 
-journal.window.settings.retention.detail.journal.logs.must.be.an.object = journal_logs ఆబ్జెక్ట్ అయి ఉండాలి
+journal.window.settings.retention.detail.journal.logs.must.be.an.object = "journal_logs" ఆబ్జెక్ట్ అయి ఉండాలి
 
 journal.window.settings.retention.detail.mark.failure = జాబితాను తయారు చేయలేకపోయింది:{ $slot1 }{ $detail }
 
-journal.window.settings.retention.detail.per.stream.must.be.an.object = per_stream ఆబ్జెక్ట్ అయి ఉండాలి
+journal.window.settings.retention.detail.per.stream.must.be.an.object = "per_stream" ఆబ్జెక్ట్ అయి ఉండాలి
 
 journal.window.settings.retention.detail.request.body.must.be.an.object = రిక్వెస్ట్ బాడీ ఆబ్జెక్ట్ అయి ఉండాలి
 
@@ -2804,13 +2804,13 @@ journal.window.settings.retention.executor.could.not.run = నిలుపుద
 
 journal.window.settings.retention.executor.excess.output = నిలుపుదల టూల్ చాలా ఎక్కువ అవుట్‌పుట్ ఇచ్చింది.
 
-journal.window.settings.retention.executor.join.failed = నిలుపుదల టూల్ నడవలేకపోయింది: పని జాయిన్ విఫలమైంది.
+journal.window.settings.retention.executor.join.failed = నిలుపుదల టూల్ నడవలేదు: పని పూర్తయ్యే వరకు వేచి ఉండటంలో లోపం వచ్చింది.
 
 journal.window.settings.retention.executor.no.stderr = { $slot1 }లేదు { $slot2 }{ $slot3 }
 
 journal.window.settings.retention.executor.override = { $variable }{ $slot1 }సూచించేది{ $slot2 }{ $path }, అది ఎగ్జిక్యూటబుల్ ఫైల్ కాదు
 
-journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }{ $slot2 } లో లేదు. మీ మీడియా తీసివేత ప్రతిదీ దీని గుండా వెళుతుంది, కాబట్టి ఇది లేకుండా ఏదీ తొలగించబడదు. కోర్ బైనరీలను ఇన్‌స్టాల్ చేయండి, లేదా{ $slot3 }{ $variable }{ $slot4 }ను సంపూర్ణ పాత్‌కు సెట్ చేయండి.
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }{ $slot2 }లో లేదు. మీ మీడియాను తీసివేసే ప్రతి చర్య దీనితోనే జరుగుతుంది. ఇది లేకుండా ఏదీ తొలగదు. కోర్ బైనరీలను ఇన్‌స్టాల్ చేయండి లేదా{ $slot3 }{ $variable }{ $slot4 }కు పూర్తి పాత్ సెట్ చేయండి.
 
 journal.window.settings.retention.executor.receipt.not.object = నిలుపుదల టూల్ రిసీట్ ఆబ్జెక్ట్ కాదు.
 

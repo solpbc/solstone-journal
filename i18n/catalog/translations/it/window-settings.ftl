@@ -1028,11 +1028,11 @@ journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.
 
 journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = i segmenti assegnati alla facetta e le entità associate restano nel tuo diario. gli altri riepiloghi restano dove sono e possono ancora menzionarla.
 
-journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = non è stato possibile spostare quella nel cestino
+journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = non è stato possibile spostare la facetta nel cestino
 
-journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = elimina questa facetta?
+journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = eliminare questa facetta?
 
-journal.window.settings.consent.facet.delete.copy.title.erase.this.facet.now = cancella questa facetta ora?
+journal.window.settings.consent.facet.delete.copy.title.erase.this.facet.now = cancellare questa facetta ora?
 
 journal.window.settings.consent.facet.delete.copy.title.moved.to.the.trash = spostata nel cestino
 
@@ -1040,21 +1040,21 @@ journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answ
 
 journal.window.settings.consent.settings.feedback.close.local.access = chiudi l'accesso locale
 
-journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = chiudi l'accesso locale a questo computer?
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = chiudere l'accesso locale a questo computer?
 
 journal.window.settings.consent.settings.feedback.keep.it.closed = tienilo chiuso
 
 journal.window.settings.consent.settings.feedback.keep.it.open = tienilo aperto
 
-journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = apri il tuo diario a tutti su questo computer?
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = aprire il tuo diario a tutti su questo computer?
 
 journal.window.settings.consent.settings.feedback.yes.open.it = sì, aprilo
 
-journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = tutto ciò che un agente ha già letto resta con loro.
+journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = tutto ciò che un agente ha già letto resta con quell'agente.
 
 journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = tutto ciò che un agente ha già letto resta con lui.
 
-journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = questo si è fermato a metà del recupero. il tuo diario continua a provare a finire di rimetterlo.
+journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = il ripristino si è interrotto a metà. il tuo diario continua a tentare di completarlo.
 
 journal.window.settings.consent.trash.copy.audio.audio = audio
 
@@ -1062,17 +1062,17 @@ journal.window.settings.consent.trash.copy.backuplink.backup = backup →
 
 journal.window.settings.consent.trash.copy.body.body.data = dati del corpo
 
-journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.after = non si possono recuperare dopo questo.
+journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.after = dopo questa operazione non si possono più ripristinare.
 
-journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = non si può recuperare dopo questo.
+journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = dopo questa operazione non si può più ripristinare.
 
 journal.window.settings.consent.trash.copy.busy.something.else.is.changing.this.right = qualcos'altro sta cambiando questo in questo momento. riprova tra un minuto.
 
 journal.window.settings.consent.trash.copy.cancel.cancel = annulla
 
-journal.window.settings.consent.trash.copy.confirmempty.empty.the.trash = svuota il cestino?
+journal.window.settings.consent.trash.copy.confirmempty.empty.the.trash = svuotare il cestino?
 
-journal.window.settings.consent.trash.copy.detaching.this.stopped.part.way.into.the = questo si è fermato a metà dello spostamento nel cestino. il tuo diario continua a provare a finire di spostarlo.
+journal.window.settings.consent.trash.copy.detaching.this.stopped.part.way.into.the = lo spostamento nel cestino si è interrotto a metà. il tuo diario continua a tentare di completarlo.
 
 journal.window.settings.consent.trash.copy.elsewhere.backups.your.journal.made.while.it = i backup che il tuo diario ha fatto mentre era in un'altra cartella restano come sono.
 
@@ -1082,9 +1082,9 @@ journal.window.settings.consent.trash.copy.emptytrash.empty.trash = svuota il ce
 
 journal.window.settings.consent.trash.copy.entityhidden.hidden = nascosta
 
-journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = il recupero la rimette nascosta.
+journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = se la ripristini, resta nascosta.
 
-journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = un'altra entità con questo nome è nel tuo diario ora. il recupero rimette questa accanto a quella.
+journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = nel tuo diario c'è già un'altra entità con lo stesso nome. se ripristini questa, le avrai entrambe.
 
 journal.window.settings.consent.trash.copy.erasefailedmany.couldn.t.erase.those.so.they = non è stato possibile cancellarli, quindi sono ancora nel cestino. riprova.
 
@@ -1096,7 +1096,7 @@ journal.window.settings.consent.trash.copy.erasingsoon.erasing.soon = cancellazi
 
 journal.window.settings.consent.trash.copy.error.couldn.t.load.your.trash.reload = non è stato possibile caricare il tuo cestino. ricarica la pagina per riprovare.
 
-journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = un'altra facetta con questo nome è nel tuo diario ora. il recupero la cancella, con tutto ciò che contiene, e rimette questa.
+journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = nel tuo diario c'è già un'altra facetta con lo stesso nome. se ripristini questa, cancellerai l'altra e tutto il suo contenuto.
 
 journal.window.settings.consent.trash.copy.gonemany.those.are.no.longer.in.the = quelli non sono più nel cestino.
 
@@ -1118,7 +1118,7 @@ journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.arc
 
 journal.window.settings.consent.trash.copy.location.location = posizione
 
-journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = il tuo bucket può bloccare i file contro l'eliminazione, quindi le copie restano lì finché ogni blocco non finisce e tu elimini quelle versioni, o le regole del tuo fornitore le rimuovono.
+journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = il tuo bucket può impedire l'eliminazione dei file. le copie restano lì finché il blocco scade e tu elimini quelle versioni o le regole del fornitore le rimuovono.
 
 journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = parte di ciò che è stato fatto a partire da loro altrove nel tuo diario può ancora menzionarli.
 
@@ -1138,7 +1138,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = i suoi contenuti originali nel cestino vengono cancellati con questo.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = il recupero lo rimette nel suo segmento. se le tue impostazioni di conservazione lo contrassegnano ancora, torna nell'elenco di inizio la prossima volta che quell'elenco si ricostruisce.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = il ripristino lo rimette nel suo segmento. se le impostazioni di conservazione lo contrassegnano ancora, riappare nell'elenco di inizio al prossimo aggiornamento.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = il suo segmento non è più nel tuo diario, quindi questo non si può recuperare.
 
@@ -1146,7 +1146,7 @@ journal.window.settings.consent.trash.copy.originalssegmenttrashed.its.segment.i
 
 journal.window.settings.consent.trash.copy.originalsstaysmany.their.segments.and.everything.made.from = i loro segmenti e tutto ciò che è stato fatto a partire da loro non vengono cancellati con loro.
 
-journal.window.settings.consent.trash.copy.originalsstaysone.its.segment.and.everything.made.from = il suo segmento e tutto ciò che è stato fatto a partire da questo non vengono cancellati con questo.
+journal.window.settings.consent.trash.copy.originalsstaysone.its.segment.and.everything.made.from = il suo segmento e tutto ciò che ne è stato ricavato non vengono cancellati con l'elemento.
 
 journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = altre cose nel tuo diario
 
@@ -1166,17 +1166,17 @@ journal.window.settings.consent.trash.copy.recoverstuckone.couldn.t.recover.that
 
 journal.window.settings.consent.trash.copy.redirected.this.facet.s.name.now.leads = il nome di questa facetta ora porta a un'altra facetta, quindi non si può recuperare.
 
-journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = recupera e sostituisci
+journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = ripristina e sostituisci
 
-journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = un'altra facetta con questo nome è nel tuo diario ora. il recupero la cancella, con tutto ciò che contiene, e rimette questa.
+journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = nel tuo diario c'è già un'altra facetta con lo stesso nome. se ripristini questa, cancellerai l'altra e tutto il suo contenuto.
 
-journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = 1 facetta che hai scelto ne ha un'altra con lo stesso nome nel tuo diario ora. il recupero cancella quella, con tutto ciò che contiene, e rimette questa.
+journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = 1 delle facette che hai scelto ha lo stesso nome di un'altra nel tuo diario. se ripristini quella scelta, cancellerai l'altra e tutto il suo contenuto.
 
-journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = recupera e sostituisci?
+journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = ripristinare e sostituire?
 
 journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in = lo stesso segmento è di nuovo nel tuo diario. il recupero sostituisce quella copia.
 
-journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = parte di ciò che questo ha portato dentro è di nuovo nel tuo diario. il recupero sostituisce quelle copie.
+journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = parte di ciò che è stato importato è di nuovo nel tuo diario. il ripristino sostituisce quelle copie.
 
 journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = lo stesso allenamento è di nuovo nel tuo diario. il recupero sostituisce quella copia.
 
@@ -1186,9 +1186,9 @@ journal.window.settings.consent.trash.copy.settinglabel.also.remove.erased.thing
 
 journal.window.settings.consent.trash.copy.settingmore.how.this.works = come funziona
 
-journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = ogni backup che lo contiene viene riscritto senza di esso, poi l'archiviazione che occupava viene svuotata, dove la tua archiviazione lo consente. nessun backup va perso, e puoi ancora ripristinare il tuo diario su ognuno di essi.
+journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = ogni backup che lo contiene viene riscritto senza quell'elemento. lo spazio che occupava viene liberato se la tua archiviazione lo consente. nessun backup va perso. puoi ancora ripristinare il tuo diario da ciascuno.
 
-journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = la cancellazione avviene sempre in tempo nel tuo diario. se il backup è in pausa o non ci si può connettere alla tua archiviazione, i tuoi backup seguono quando possono.
+journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = il tuo diario cancella sempre in tempo. se il backup è in pausa o l'archiviazione è irraggiungibile, la cancellazione dai backup avviene appena possibile.
 
 journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = se qualcosa che hai conservato è identico a ciò che hai cancellato, come una copia dello stesso file, quella parte resta, come parte di ciò che hai conservato.
 
@@ -1198,17 +1198,17 @@ journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.w
 
 journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = questo copre i backup nel luogo in cui il tuo backup si trova ora, compresi i backup conservati da prima che ripristinassi questo diario, e gli archivi multimediali. un archivio multimediale conserva i contenuti multimediali che hai ancora.
 
-journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = cancella ora mostra la scelta non spuntata ogni volta. ciò che il cestino cancella nella sua data resta nei tuoi backup.
+journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = in "cancella ora", la casella si apre sempre deselezionata. ciò che il cestino cancella alla data prevista resta nei tuoi backup.
 
-journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = cancella ora inizia con la scelta spuntata, e ciò che il cestino cancella nella sua data viene rimosso anche dai tuoi backup.
+journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = in "cancella ora" la casella è già selezionata. ciò che il cestino cancella alla data prevista sparisce anche dai tuoi backup.
 
 journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.stay.in = i segmenti classificati in esse restano nel tuo diario.
 
 journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = i segmenti classificati in essa restano nel tuo diario.
 
-journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = le persone e i segmenti che erano nel cestino quando è stato svuotato hanno conservato i propri.
+journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = persone e segmenti nel cestino al momento della rimozione dei dati vocali hanno conservato i loro.
 
-journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = il recupero rimette ciò che è stato svuotato, sostituendo ciò che è stato rifatto da allora per gli stessi segmenti e le stesse persone, compresi i parlanti che hai nominato.
+journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = il ripristino rimette i dati rimossi e sostituisce quelli ricreati nel frattempo per gli stessi segmenti e le stesse persone, inclusi i parlanti a cui hai dato un nome.
 
 journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = i riepiloghi fatti a partire da loro altrove nel tuo diario non vengono cancellati e possono ancora menzionarli.
 
@@ -1222,9 +1222,9 @@ journal.window.settings.consent.trash.copy.stretcherasesone.the.import.it.holds.
 
 journal.window.settings.consent.trash.copy.stretcherasesonenone.the.import.it.holds.is.erased = l'importazione che questo contiene viene cancellata con questo.
 
-journal.window.settings.consent.trash.copy.stretchfinishing.this.is.still.moving.into.the = questo si sta ancora spostando nel cestino. riprova quando ha finito.
+journal.window.settings.consent.trash.copy.stretchfinishing.this.is.still.moving.into.the = lo spostamento nel cestino è ancora in corso. riprova quando è finito.
 
-journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = questo si è fermato a metà dello spostamento nel cestino. il tuo diario continua a provare a finire di spostarlo, e puoi recuperarlo o cancellarlo quando ha finito.
+journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = lo spostamento nel cestino si è interrotto a metà. il tuo diario continua a tentare di completarlo. a quel punto puoi ripristinare o cancellare l'elemento.
 
 journal.window.settings.consent.trash.copy.stretchholdsone.it.holds.an.import.too = questo contiene anche un'importazione.
 
@@ -1242,13 +1242,13 @@ journal.window.settings.consent.trash.copy.waitingownmanyone.the.segment.from.th
 
 journal.window.settings.consent.trash.copy.waitingownoneone.the.segment.from.it.that.waits = il segmento che viene da questo e che aspetta nel cestino da solo viene cancellato con questo.
 
-journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = non è stato possibile connettersi alla tua archiviazione di backup in questo momento. il tuo diario continua a provare.
+journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = il tuo diario non riesce a connettersi allo spazio dei backup. continua a tentare.
 
 journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = il backup è in pausa, quindi questo avviene quando lo riprendi.
 
-journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = recupera prima i segmenti e le importazioni da cui questo ha svuotato i dati vocali. sono nel cestino.
+journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = ripristina prima i segmenti e le importazioni da cui sono stati rimossi i dati vocali. sono nel cestino.
 
-journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = perché, e che cosa puoi fare
+journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = perché succede e cosa puoi fare
 
 journal.window.settings.consent.trash.copy.whyonly.why = perché
 
@@ -1272,7 +1272,7 @@ journal.window.settings.facet.action.labels.activity.update.updated.an.activity 
 
 journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = aggiunto un altro nome
 
-journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = associata un'entità
+journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = allegata un'entità
 
 journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = separata un'entità
 
@@ -1284,7 +1284,7 @@ journal.window.settings.facet.action.labels.facet.mute.muted.this.facet = silenz
 
 journal.window.settings.facet.action.labels.facet.rename.renamed.this.facet = rinominata questa facetta
 
-journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = silenzio tolto a questa facetta
+journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = riattivata questa facetta
 
 journal.window.settings.facet.action.labels.facet.update.updated.this.facet = aggiornata questa facetta
 
@@ -1316,29 +1316,29 @@ journal.window.settings.facet.mute = silenzia
 
 journal.window.settings.facet.mute.name = silenzia{ $slot1 }{ $title }
 
-journal.window.settings.facet.receipt.erase.date = si cancella { $erase_day } a meno che non la recuperi.
+journal.window.settings.facet.receipt.erase.date = si cancella { $erase_day } se non la ripristini.
 
 journal.window.settings.facet.receipt.erase.failed = non è stato possibile cancellare quella facetta
 
 journal.window.settings.facet.receipt.erased = facetta cancellata dal tuo diario
 
-journal.window.settings.facet.receipt.recover.failed = non è stato possibile recuperare quella facetta
+journal.window.settings.facet.receipt.recover.failed = non è stato possibile ripristinare quella facetta
 
-journal.window.settings.facet.receipt.recovered = facetta recuperata
+journal.window.settings.facet.receipt.recovered = facetta ripristinata
 
-journal.window.settings.facet.unmute = togli il silenzio
+journal.window.settings.facet.unmute = riattiva
 
-journal.window.settings.facet.unmute.name = togli il silenzio{ $slot1 }{ $title }
+journal.window.settings.facet.unmute.name = riattiva{ $slot1 }{ $title }
 
-journal.window.settings.facets.detail.backups.must.be.true.or.false = i backup devono essere vero o falso
+journal.window.settings.facets.detail.backups.must.be.true.or.false = il campo "backups" deve essere true o false
 
-journal.window.settings.facets.detail.consent.is.required = il consenso è obbligatorio
+journal.window.settings.facets.detail.consent.is.required = il campo "consent" è obbligatorio
 
-journal.window.settings.facets.detail.consent.must.be.boolean = il consenso deve essere booleano
+journal.window.settings.facets.detail.consent.must.be.boolean = il campo "consent" deve essere booleano
 
-journal.window.settings.facets.detail.consent.must.be.true = il consenso deve essere vero
+journal.window.settings.facets.detail.consent.must.be.true = il campo "consent" deve essere true
 
-journal.window.settings.facets.detail.erase.must.be.true.or.false = la cancellazione deve essere vero o falso
+journal.window.settings.facets.detail.erase.must.be.true.or.false = il campo "erase" deve essere true o false
 
 journal.window.settings.facets.detail.invalid.or.existing.facet.title = titolo di facetta non valido o già esistente
 
@@ -1350,7 +1350,7 @@ journal.window.settings.facets.detail.title.must.start.with.a.letter = Il titolo
 
 journal.window.settings.facets.detail.unknown.lucide.icon = icona { $slot1 } sconosciuta
 
-journal.window.settings.facets.response.delete.busy = non è stato possibile spostare quella facetta nel cestino in questo momento, quindi non è stato eliminato niente.
+journal.window.settings.facets.response.delete.busy = non è stato possibile spostare la facetta nel cestino. non è stato eliminato nulla.
 
 journal.window.settings.field.label.aliases = alias
 
@@ -1434,7 +1434,7 @@ journal.window.settings.field.or.control.label.detection.hints.and.level.guidanc
 
 journal.window.settings.field.or.control.label.key.available.from.system.environment = chiave disponibile dall'ambiente di sistema
 
-journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = chiave configurata (inserisci un nuovo valore per sostituire)
+journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = chiave configurata (inserisci un nuovo valore per sostituirla)
 
 journal.window.settings.field.placeholder.add.a.redaction.rule = aggiungi una regola di oscuramento…
 
@@ -1471,7 +1471,7 @@ journal.window.settings.field.placeholder.your.full.name = il tuo nome completo
 journal.window.settings.field.placeholder.your.preferred.name = il tuo nome preferito
 
 journal.window.settings.granola.attention.meeting.count = { $quantity ->
-    [one] la 1 riunione già nel tuo diario resta.
+    [one] la riunione già nel tuo diario resta.
     [many] le { $meetings } di riunioni già nel tuo diario restano.
    *[other] le { $meetings } riunioni già nel tuo diario restano.
 }
@@ -1486,17 +1486,17 @@ journal.window.settings.granola.clock.hours.ago = { $quantity ->
 
 journal.window.settings.granola.clock.minutes.ago = { $quantity ->
     [one] { $minutes } min fa
-    [many] { $minutes } di min fa
+    [many] { $minutes } min fa
    *[other] { $minutes } min fa
 }
 
 journal.window.settings.granola.disconnected.meeting.count = { $quantity ->
-    [one] la 1 riunione da { $provider } resta nel tuo diario.
+    [one] la riunione da { $provider } resta nel tuo diario.
     [many] le { $meetings } di riunioni da { $provider } restano nel tuo diario.
    *[other] le { $meetings } riunioni da { $provider } restano nel tuo diario.
 }
 
-journal.window.settings.granola.disconnected.reconnect = connetti di nuovo per tenerle aggiornate; non entra niente due volte.
+journal.window.settings.granola.disconnected.reconnect = riconnettiti per tenerle aggiornate. nessuna riunione viene importata due volte.
 
 journal.window.settings.granola.disconnected.status = disconnesso.
 
@@ -1508,7 +1508,7 @@ journal.window.settings.granola.guide.paste.key = copia la chiave, che inizia co
 
 journal.window.settings.granola.guide.settings = clicca sul nome del tuo spazio di lavoro in basso a sinistra, poi su { $settings }.
 
-journal.window.settings.granola.last.added = ultimo aggiunto
+journal.window.settings.granola.last.added = ultima aggiunta
 
 journal.window.settings.granola.last.checked = ultimo controllo
 
@@ -1522,7 +1522,7 @@ journal.window.settings.granola.paste.access = { $slot1 } ha rifiutato quella ch
 
 journal.window.settings.granola.paste.key = { $slot1 } non ha accettato quella chiave. copiala di nuovo da { $slot2 }, o creane una nuova.
 
-journal.window.settings.granola.progress.intro = prendendo le tue riunioni da { $source }.
+journal.window.settings.granola.progress.intro = importazione delle tue riunioni da { $source } in corso.
 
 journal.window.settings.granola.progress.meeting.count = { $quantity ->
     [one] 1 riunione finora.
@@ -1534,9 +1534,9 @@ journal.window.settings.granola.response.access = { $slot1 } ha rifiutato questa
 
 journal.window.settings.granola.response.busy = il tuo diario sta già controllando { $slot1 }. riprova quando finisce.
 
-journal.window.settings.granola.response.invalidkey = questa non è una chiave API personale { $slot1 } completa. inizia con { $slot2 }.
+journal.window.settings.granola.response.invalidkey = questa non è una chiave API personale completa di { $slot1 }. comincia con { $slot2 }.
 
-journal.window.settings.granola.response.key = { $slot1 } non accetta più questa chiave. potrebbe essere stata revocata o aver raggiunto la data di scadenza. aggiungi una nuova chiave per continuare.
+journal.window.settings.granola.response.key = { $slot1 } non accetta più questa chiave. potrebbe essere scaduta o revocata. aggiungine una nuova per continuare.
 
 journal.window.settings.granola.response.limited = { $slot1 } ha chiesto al tuo diario di rallentare. il tuo diario riproverà al prossimo controllo.
 
@@ -1556,7 +1556,7 @@ journal.window.settings.granola.state.words.off.off = disattivo
 
 journal.window.settings.granola.state.words.on.on = attivo
 
-journal.window.settings.granola.state.words.ready.ready.to.set.up = pronto per configurare
+journal.window.settings.granola.state.words.ready.ready.to.set.up = pronto da configurare
 
 journal.window.settings.granola.state.words.setting.up.setting.up = configurazione in corso
 
@@ -1590,7 +1590,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = la con
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = non è stato possibile salvare quelle impostazioni adesso perché erano occupate. riprova tra un momento.
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = qualcosa è andato storto — riprova, e se persiste, controlla il pannello dello stato
+journal.window.settings.http.detail.something.went.wrong.try.again.and = qualcosa è andato storto. riprova. se succede ancora, controlla il pannello dello stato.
 
 journal.window.settings.http.facet.not.found.facet.not.found = Facetta non trovata
 
@@ -1600,7 +1600,7 @@ journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved
 
 journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = non è stato possibile usare uno di quei valori.
 
-journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = togli il silenzio o aggiungi prima un'altra facetta, poi riprova
+journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = prima riattiva o aggiungi un'altra facetta, poi riprova
 
 journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = al tuo diario serve almeno una facetta non silenziata.
 
@@ -1610,13 +1610,13 @@ journal.window.settings.http.missing.request.body.that.request.had.no.data.in = 
 
 journal.window.settings.http.missing.required.field.a.required.field.is.missing = manca un campo obbligatorio.
 
-journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = solo chi tiene il diario può attivarlo.
+journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = solo chi possiede il diario può attivarlo.
 
 journal.window.settings.http.owner.voice.consent.required.turn.on.leave.out.other.voices = attiva "lascia fuori le altre voci" in impostazioni, trascrizione; chiede conferma.
 
 journal.window.settings.http.retired.facet.names.unreadable.run.solstone.journal.facet.doctor.fix = esegui `{ $slot1 }` sul computer su cui si trova il tuo diario, poi riprova
 
-journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.record.of.past = non è stato possibile leggere il registro dei nomi passati delle facette del tuo diario, quindi non è stata aggiunta nessuna facetta.
+journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.record.of.past = l'elenco dei nomi precedenti delle facette del tuo diario non era leggibile. nessuna facetta aggiunta.
 
 journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = non è stato possibile salvare quelle impostazioni.
 
@@ -1628,7 +1628,7 @@ journal.window.settings.importance.labels.low.low.priority = priorità bassa
 
 journal.window.settings.importance.labels.normal.normal = normale
 
-journal.window.settings.link.label.confidential.setup = configurazione iniziale confidenziale
+journal.window.settings.link.label.confidential.setup = configura l'elaborazione confidenziale
 
 journal.window.settings.link.label.facets = facette
 
@@ -1661,7 +1661,7 @@ journal.window.settings.logs.preview.file.and.directory.count = { $quantity ->
         [one] { $directories } directory di cache
         [many] { $directories } di directory di cache
        *[other] { $directories } directory di cache
-    } ({ $bytes } B) verrebbe eliminato.
+    } ({ $bytes } B) verrebbero eliminati.
     [many] { $files } di file di registro operativo e { $directory_quantity ->
         [one] { $directories } directory di cache
         [many] { $directories } di directory di cache
@@ -1685,7 +1685,7 @@ journal.window.settings.logs.result.file.and.directory.count = { $quantity ->
         [one] { $directories } directory di cache
         [many] { $directories } di directory di cache
        *[other] { $directories } directory di cache
-    } ({ $bytes } B) eliminato.
+    } ({ $bytes } B) eliminati.
     [many] { $files } di file di registro operativo e { $directory_quantity ->
         [one] { $directories } directory di cache
         [many] { $directories } di directory di cache
@@ -1734,9 +1734,9 @@ journal.window.settings.option.label.journal.default = predefinito del diario
 
 journal.window.settings.option.label.keep.everything = conserva tutto
 
-journal.window.settings.option.label.list.originals.for.removal.after.n = elenca gli originali da rimuovere dopo N giorni
+journal.window.settings.option.label.list.originals.for.removal.after.n = dopo N giorni, aggiungi gli originali all'elenco per la rimozione
 
-journal.window.settings.option.label.list.originals.for.removal.after.processing = elenca gli originali da rimuovere dopo l'elaborazione
+journal.window.settings.option.label.list.originals.for.removal.after.processing = dopo l'elaborazione, aggiungi gli originali all'elenco per la rimozione
 
 journal.window.settings.option.label.local.access = accesso locale
 
@@ -1786,13 +1786,13 @@ journal.window.settings.plaud.check.failed = non è stato possibile avviare un c
 
 journal.window.settings.plaud.check.started = controllo di { $provider } per nuove registrazioni...
 
-journal.window.settings.plaud.description = le tue registrazioni di { $provider } arrivano nel tuo diario come audio nei momenti in cui sono avvenute. con la sincronizzazione oraria attiva, le nuove registrazioni seguono entro un'ora.
+journal.window.settings.plaud.description = le tue registrazioni di { $provider } entrano nel tuo diario come audio con l'orario originale. se la sincronizzazione oraria è attiva, le nuove registrazioni arrivano entro un'ora.
 
 journal.window.settings.plaud.disconnect.failed = non è stato possibile disconnettere { $provider }. riprova.
 
 journal.window.settings.plaud.disconnect.note = la disconnessione interrompe i controlli futuri e rimuove il tuo accesso da questo diario. le registrazioni già importate restano nel tuo diario.
 
-journal.window.settings.plaud.disconnected.reconnect = accedi di nuovo per far arrivare nuove registrazioni; niente arriva due volte.
+journal.window.settings.plaud.disconnected.reconnect = accedi di nuovo per importare nuove registrazioni. nessuna viene importata due volte.
 
 journal.window.settings.plaud.disconnected.recordings = { $quantity ->
     [one] la registrazione da { $provider } resta nel tuo diario.
@@ -1822,7 +1822,7 @@ journal.window.settings.plaud.response.callback.invalid = quello non era l'indir
 
 journal.window.settings.plaud.response.download = non è stato possibile scaricare una registrazione da { $provider }. controlla di nuovo più tardi, oppure il tuo diario riproverà se la sincronizzazione oraria è attiva.
 
-journal.window.settings.plaud.response.not.connected = accedi con { $provider } prima di controllare le registrazioni.
+journal.window.settings.plaud.response.not.connected = accedi con { $provider } prima di verificare se ci sono registrazioni.
 
 journal.window.settings.plaud.response.signin.denied = { $provider } non ha approvato l'accesso. riprova.
 
@@ -1834,7 +1834,7 @@ journal.window.settings.plaud.response.unavailable = non è stato possibile conn
 
 journal.window.settings.plaud.signin.cancelled = accesso annullato.
 
-journal.window.settings.plaud.signin.failed = non è stato possibile finire di accedere con { $provider }. riprova.
+journal.window.settings.plaud.signin.failed = non è stato possibile completare l'accesso con { $provider }. riprova.
 
 journal.window.settings.plaud.signin.paste.empty = incolla prima l'indirizzo dalla barra del browser.
 
@@ -1854,11 +1854,11 @@ journal.window.settings.redaction.one = { $count }{ $slot1 }regola
 
 journal.window.settings.removal.backup.operated.storage.sol.pbc.operates = archiviazione che { $slot1 } gestisce
 
-journal.window.settings.removal.backup.own.your.own.storage = la tua archiviazione
+journal.window.settings.removal.backup.own.your.own.storage = il tuo spazio di archiviazione
 
 journal.window.settings.removal.copy.empty.nothing.has.been.removed.since.your = non è stato rimosso niente da quando il tuo diario ha iniziato a tenere questa cronologia. ciò che è stato rimosso prima non è in elenco.
 
-journal.window.settings.removal.copy.error.couldn.t.load.your.removal.history = non è stato possibile caricare la tua cronologia delle rimozioni. ricarica la pagina per riprovare.
+journal.window.settings.removal.copy.error.couldn.t.load.your.removal.history = non è stato possibile caricare la cronologia delle rimozioni. ricarica la pagina e riprova.
 
 journal.window.settings.removal.copy.footall.anything.removed.before.your.journal.started = ciò che è stato rimosso prima che il tuo diario iniziasse a tenere questa cronologia non è in elenco.
 
@@ -1891,10 +1891,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, tranne le note in facette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] rimosso in inizio dai tuoi backup
-     [home-erasing] rimosso in inizio dai tuoi backup, cancellando ciò che era d'intralcio
-     [home-except] rimosso in inizio dai tuoi backup, tranne le note in facette che non sono più nel tuo diario
-     [home-both] rimosso in inizio dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] rimosso nella schermata "inizio" dai tuoi backup
+     [home-erasing] rimosso nella schermata "inizio" dai tuoi backup, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella schermata "inizio" dai tuoi backup, tranne le note in facette che non sono più nel tuo diario
+     [home-both] rimosso nella schermata "inizio" dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] rimosso dai tuoi backup
      [backup-erasing] rimosso dai tuoi backup, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, tranne le note in facette che non sono più nel tuo diario
@@ -1942,10 +1942,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in facette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] rimosso in inizio dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
-     [home-erasing] rimosso in inizio dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
-     [home-except] rimosso in inizio dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in facette che non sono più nel tuo diario
-     [home-both] rimosso in inizio dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] rimosso nella schermata "inizio" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
+     [home-erasing] rimosso nella schermata "inizio" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella schermata "inizio" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in facette che non sono più nel tuo diario
+     [home-both] rimosso nella schermata "inizio" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
      [backup-erasing] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in facette che non sono più nel tuo diario
@@ -1969,54 +1969,54 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
     }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
-    *[none-plain] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [none-erasing] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [none-except] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [none-both] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [transcripts-plain] rimosso nelle trascrizioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [transcripts-erasing] rimosso nelle trascrizioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [transcripts-except] rimosso nelle trascrizioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [transcripts-both] rimosso nelle trascrizioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [body-plain] rimosso nel corpo dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [body-erasing] rimosso nel corpo dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [body-except] rimosso nel corpo dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [body-both] rimosso nel corpo dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [import-plain] rimosso nell'importazione dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [import-erasing] rimosso nell'importazione dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [import-except] rimosso nell'importazione dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [import-both] rimosso nell'importazione dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [entities-plain] rimosso nelle entità dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [entities-erasing] rimosso nelle entità dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [entities-except] rimosso nelle entità dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [entities-both] rimosso nelle entità dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [settings-plain] rimosso nelle impostazioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [settings-erasing] rimosso nelle impostazioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [settings-except] rimosso nelle impostazioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [settings-both] rimosso nelle impostazioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] rimosso in inizio dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [home-erasing] rimosso in inizio dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [home-except] rimosso in inizio dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [home-both] rimosso in inizio dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [backup-plain] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [backup-erasing] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [backup-except] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [backup-both] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [agents-plain] rimosso negli agenti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [agents-erasing] rimosso negli agenti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [agents-except] rimosso negli agenti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [agents-both] rimosso negli agenti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [activities-plain] rimosso nelle attività dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [activities-erasing] rimosso nelle attività dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [activities-except] rimosso nelle attività dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [activities-both] rimosso nelle attività dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [speakers-plain] rimosso nei parlanti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [speakers-erasing] rimosso nei parlanti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [speakers-except] rimosso nei parlanti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [speakers-both] rimosso nei parlanti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [cli-plain] rimosso dalla riga di comando dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [cli-erasing] rimosso dalla riga di comando dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio
-     [cli-except] rimosso dalla riga di comando dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, tranne le note in facette che non sono più nel tuo diario
-     [cli-both] rimosso dalla riga di comando dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+    *[none-plain] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [none-erasing] rimosso dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [none-except] rimosso dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [none-both] rimosso dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [transcripts-plain] rimosso nelle trascrizioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [transcripts-erasing] rimosso nelle trascrizioni dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [transcripts-except] rimosso nelle trascrizioni dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [transcripts-both] rimosso nelle trascrizioni dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [body-plain] rimosso nel corpo dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [body-erasing] rimosso nel corpo dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [body-except] rimosso nel corpo dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [body-both] rimosso nel corpo dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [import-plain] rimosso nell'importazione dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [import-erasing] rimosso nell'importazione dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [import-except] rimosso nell'importazione dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [import-both] rimosso nell'importazione dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [entities-plain] rimosso nelle entità dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [entities-erasing] rimosso nelle entità dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [entities-except] rimosso nelle entità dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [entities-both] rimosso nelle entità dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [settings-plain] rimosso nelle impostazioni dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [settings-erasing] rimosso nelle impostazioni dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [settings-except] rimosso nelle impostazioni dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [settings-both] rimosso nelle impostazioni dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [home-plain] rimosso nella schermata "inizio" dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [home-erasing] rimosso nella schermata "inizio" dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [home-except] rimosso nella schermata "inizio" dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [home-both] rimosso nella schermata "inizio" dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [backup-plain] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [backup-erasing] rimosso dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [backup-except] rimosso dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [backup-both] rimosso dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [agents-plain] rimosso negli agenti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [agents-erasing] rimosso negli agenti dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [agents-except] rimosso negli agenti dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [agents-both] rimosso negli agenti dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [activities-plain] rimosso nelle attività dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [activities-erasing] rimosso nelle attività dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [activities-except] rimosso nelle attività dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [activities-both] rimosso nelle attività dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [speakers-plain] rimosso nei parlanti dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [speakers-erasing] rimosso nei parlanti dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [speakers-except] rimosso nei parlanti dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [speakers-both] rimosso nei parlanti dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [cli-plain] rimosso dalla riga di comando dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [cli-erasing] rimosso dalla riga di comando dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [cli-except] rimosso dalla riga di comando dai tuoi backup. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [cli-both] rimosso dalla riga di comando dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle facette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
     }
 
 journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
@@ -2044,10 +2044,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in facette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] rimosso in inizio dai tuoi backup, ma delle copie possono restare in archiviazione
-     [home-erasing] rimosso in inizio dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
-     [home-except] rimosso in inizio dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in facette che non sono più nel tuo diario
-     [home-both] rimosso in inizio dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] rimosso nella schermata "inizio" dai tuoi backup, ma delle copie possono restare in archiviazione
+     [home-erasing] rimosso nella schermata "inizio" dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella schermata "inizio" dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in facette che non sono più nel tuo diario
+     [home-both] rimosso nella schermata "inizio" dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione
      [backup-erasing] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in facette che non sono più nel tuo diario
@@ -2095,10 +2095,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [settings-erasing] eliminato nelle impostazioni quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [settings-except] eliminato nelle impostazioni quando hai disattivato il backup, tranne le note in facette che non sono più nel tuo diario
      [settings-both] eliminato nelle impostazioni quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] eliminato in inizio quando hai disattivato il backup
-     [home-erasing] eliminato in inizio quando hai disattivato il backup, cancellando ciò che era d'intralcio
-     [home-except] eliminato in inizio quando hai disattivato il backup, tranne le note in facette che non sono più nel tuo diario
-     [home-both] eliminato in inizio quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] eliminato nella schermata "inizio" quando hai disattivato il backup
+     [home-erasing] eliminato nella schermata "inizio" quando hai disattivato il backup, cancellando ciò che era d'intralcio
+     [home-except] eliminato nella schermata "inizio" quando hai disattivato il backup, tranne le note in facette che non sono più nel tuo diario
+     [home-both] eliminato nella schermata "inizio" quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] eliminato quando hai disattivato il backup
      [backup-erasing] eliminato quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [backup-except] eliminato quando hai disattivato il backup, tranne le note in facette che non sono più nel tuo diario
@@ -2146,10 +2146,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [settings-erasing] unita nelle impostazioni a un'altra facetta, cancellando ciò che era d'intralcio
      [settings-except] unita nelle impostazioni a un'altra facetta, tranne le note in facette che non sono più nel tuo diario
      [settings-both] unita nelle impostazioni a un'altra facetta, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] unita in inizio a un'altra facetta
-     [home-erasing] unita in inizio a un'altra facetta, cancellando ciò che era d'intralcio
-     [home-except] unita in inizio a un'altra facetta, tranne le note in facette che non sono più nel tuo diario
-     [home-both] unita in inizio a un'altra facetta, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] unita nella schermata "inizio" a un'altra facetta
+     [home-erasing] unita nella schermata "inizio" a un'altra facetta, cancellando ciò che era d'intralcio
+     [home-except] unita nella schermata "inizio" a un'altra facetta, tranne le note in facette che non sono più nel tuo diario
+     [home-both] unita nella schermata "inizio" a un'altra facetta, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] unita nel backup a un'altra facetta
      [backup-erasing] unita nel backup a un'altra facetta, cancellando ciò che era d'intralcio
      [backup-except] unita nel backup a un'altra facetta, tranne le note in facette che non sono più nel tuo diario
@@ -2197,10 +2197,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [settings-erasing] eliminazione terminata nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] eliminazione terminata nelle impostazioni, tranne le note in facette che non sono più nel tuo diario
      [settings-both] eliminazione terminata nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] eliminazione terminata in inizio
-     [home-erasing] eliminazione terminata in inizio, cancellando ciò che era d'intralcio
-     [home-except] eliminazione terminata in inizio, tranne le note in facette che non sono più nel tuo diario
-     [home-both] eliminazione terminata in inizio, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] eliminazione terminata nella schermata "inizio"
+     [home-erasing] eliminazione terminata nella schermata "inizio", cancellando ciò che era d'intralcio
+     [home-except] eliminazione terminata nella schermata "inizio", tranne le note in facette che non sono più nel tuo diario
+     [home-both] eliminazione terminata nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] eliminazione terminata nel backup
      [backup-erasing] eliminazione terminata nel backup, cancellando ciò che era d'intralcio
      [backup-except] eliminazione terminata nel backup, tranne le note in facette che non sono più nel tuo diario
@@ -2248,10 +2248,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [settings-erasing] rimosso nelle impostazioni dopo la tua approvazione, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dopo la tua approvazione, tranne le note in facette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] rimosso in inizio dopo la tua approvazione
-     [home-erasing] rimosso in inizio dopo la tua approvazione, cancellando ciò che era d'intralcio
-     [home-except] rimosso in inizio dopo la tua approvazione, tranne le note in facette che non sono più nel tuo diario
-     [home-both] rimosso in inizio dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] rimosso nella schermata "inizio" dopo la tua approvazione
+     [home-erasing] rimosso nella schermata "inizio" dopo la tua approvazione, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella schermata "inizio" dopo la tua approvazione, tranne le note in facette che non sono più nel tuo diario
+     [home-both] rimosso nella schermata "inizio" dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] rimosso nel backup dopo la tua approvazione
      [backup-erasing] rimosso nel backup dopo la tua approvazione, cancellando ciò che era d'intralcio
      [backup-except] rimosso nel backup dopo la tua approvazione, tranne le note in facette che non sono più nel tuo diario
@@ -2299,10 +2299,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [settings-erasing] rimosso nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni, tranne le note in facette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] rimosso in inizio
-     [home-erasing] rimosso in inizio, cancellando ciò che era d'intralcio
-     [home-except] rimosso in inizio, tranne le note in facette che non sono più nel tuo diario
-     [home-both] rimosso in inizio, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] rimosso nella schermata "inizio"
+     [home-erasing] rimosso nella schermata "inizio", cancellando ciò che era d'intralcio
+     [home-except] rimosso nella schermata "inizio", tranne le note in facette che non sono più nel tuo diario
+     [home-both] rimosso nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] rimosso nel backup
      [backup-erasing] rimosso nel backup, cancellando ciò che era d'intralcio
      [backup-except] rimosso nel backup, tranne le note in facette che non sono più nel tuo diario
@@ -2350,10 +2350,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [settings-erasing] eliminato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] eliminato nelle impostazioni, tranne le note in facette che non sono più nel tuo diario
      [settings-both] eliminato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] eliminato in inizio
-     [home-erasing] eliminato in inizio, cancellando ciò che era d'intralcio
-     [home-except] eliminato in inizio, tranne le note in facette che non sono più nel tuo diario
-     [home-both] eliminato in inizio, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] eliminato nella schermata "inizio"
+     [home-erasing] eliminato nella schermata "inizio", cancellando ciò che era d'intralcio
+     [home-except] eliminato nella schermata "inizio", tranne le note in facette che non sono più nel tuo diario
+     [home-both] eliminato nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] eliminato nel backup
      [backup-erasing] eliminato nel backup, cancellando ciò che era d'intralcio
      [backup-except] eliminato nel backup, tranne le note in facette che non sono più nel tuo diario
@@ -2401,10 +2401,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [settings-erasing] svuotato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] svuotato nelle impostazioni, tranne le note in facette che non sono più nel tuo diario
      [settings-both] svuotato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] svuotato in inizio
-     [home-erasing] svuotato in inizio, cancellando ciò che era d'intralcio
-     [home-except] svuotato in inizio, tranne le note in facette che non sono più nel tuo diario
-     [home-both] svuotato in inizio, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] svuotato nella schermata "inizio"
+     [home-erasing] svuotato nella schermata "inizio", cancellando ciò che era d'intralcio
+     [home-except] svuotato nella schermata "inizio", tranne le note in facette che non sono più nel tuo diario
+     [home-both] svuotato nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] svuotato nel backup
      [backup-erasing] svuotato nel backup, cancellando ciò che era d'intralcio
      [backup-except] svuotato nel backup, tranne le note in facette che non sono più nel tuo diario
@@ -2452,10 +2452,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [settings-erasing] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo, tranne le note in facette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] rimosso in inizio perché "lascia fuori le altre voci" era attivo
-     [home-erasing] rimosso in inizio perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
-     [home-except] rimosso in inizio perché "lascia fuori le altre voci" era attivo, tranne le note in facette che non sono più nel tuo diario
-     [home-both] rimosso in inizio perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] rimosso nella schermata "inizio" perché "lascia fuori le altre voci" era attivo
+     [home-erasing] rimosso nella schermata "inizio" perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella schermata "inizio" perché "lascia fuori le altre voci" era attivo, tranne le note in facette che non sono più nel tuo diario
+     [home-both] rimosso nella schermata "inizio" perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] rimosso nel backup perché "lascia fuori le altre voci" era attivo
      [backup-erasing] rimosso nel backup perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [backup-except] rimosso nel backup perché "lascia fuori le altre voci" era attivo, tranne le note in facette che non sono più nel tuo diario
@@ -2503,10 +2503,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [settings-erasing] cancellato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] cancellato nelle impostazioni, tranne le note in facette che non sono più nel tuo diario
      [settings-both] cancellato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] cancellato in inizio
-     [home-erasing] cancellato in inizio, cancellando ciò che era d'intralcio
-     [home-except] cancellato in inizio, tranne le note in facette che non sono più nel tuo diario
-     [home-both] cancellato in inizio, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] cancellato nella schermata "inizio"
+     [home-erasing] cancellato nella schermata "inizio", cancellando ciò che era d'intralcio
+     [home-except] cancellato nella schermata "inizio", tranne le note in facette che non sono più nel tuo diario
+     [home-both] cancellato nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] cancellato nel backup
      [backup-erasing] cancellato nel backup, cancellando ciò che era d'intralcio
      [backup-except] cancellato nel backup, tranne le note in facette che non sono più nel tuo diario
@@ -2530,54 +2530,54 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     }
 
 journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-    *[none-plain] cancellato nella sua data
-     [none-erasing] cancellato nella sua data, cancellando ciò che era d'intralcio
-     [none-except] cancellato nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [none-both] cancellato nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [transcripts-plain] cancellato nelle trascrizioni nella sua data
-     [transcripts-erasing] cancellato nelle trascrizioni nella sua data, cancellando ciò che era d'intralcio
-     [transcripts-except] cancellato nelle trascrizioni nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [transcripts-both] cancellato nelle trascrizioni nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [body-plain] cancellato nel corpo nella sua data
-     [body-erasing] cancellato nel corpo nella sua data, cancellando ciò che era d'intralcio
-     [body-except] cancellato nel corpo nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [body-both] cancellato nel corpo nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [import-plain] cancellato nell'importazione nella sua data
-     [import-erasing] cancellato nell'importazione nella sua data, cancellando ciò che era d'intralcio
-     [import-except] cancellato nell'importazione nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [import-both] cancellato nell'importazione nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [entities-plain] cancellato nelle entità nella sua data
-     [entities-erasing] cancellato nelle entità nella sua data, cancellando ciò che era d'intralcio
-     [entities-except] cancellato nelle entità nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [entities-both] cancellato nelle entità nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [settings-plain] cancellato nelle impostazioni nella sua data
-     [settings-erasing] cancellato nelle impostazioni nella sua data, cancellando ciò che era d'intralcio
-     [settings-except] cancellato nelle impostazioni nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [settings-both] cancellato nelle impostazioni nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] cancellato in inizio nella sua data
-     [home-erasing] cancellato in inizio nella sua data, cancellando ciò che era d'intralcio
-     [home-except] cancellato in inizio nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [home-both] cancellato in inizio nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [backup-plain] cancellato nel backup nella sua data
-     [backup-erasing] cancellato nel backup nella sua data, cancellando ciò che era d'intralcio
-     [backup-except] cancellato nel backup nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [backup-both] cancellato nel backup nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [agents-plain] cancellato negli agenti nella sua data
-     [agents-erasing] cancellato negli agenti nella sua data, cancellando ciò che era d'intralcio
-     [agents-except] cancellato negli agenti nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [agents-both] cancellato negli agenti nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [activities-plain] cancellato nelle attività nella sua data
-     [activities-erasing] cancellato nelle attività nella sua data, cancellando ciò che era d'intralcio
-     [activities-except] cancellato nelle attività nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [activities-both] cancellato nelle attività nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [speakers-plain] cancellato nei parlanti nella sua data
-     [speakers-erasing] cancellato nei parlanti nella sua data, cancellando ciò che era d'intralcio
-     [speakers-except] cancellato nei parlanti nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [speakers-both] cancellato nei parlanti nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [cli-plain] cancellato dalla riga di comando nella sua data
-     [cli-erasing] cancellato dalla riga di comando nella sua data, cancellando ciò che era d'intralcio
-     [cli-except] cancellato dalla riga di comando nella sua data, tranne le note in facette che non sono più nel tuo diario
-     [cli-both] cancellato dalla riga di comando nella sua data, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+    *[none-plain] cancellato alla data prevista
+     [none-erasing] cancellato alla data prevista, cancellando ciò che era d'intralcio
+     [none-except] cancellato alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [none-both] cancellato alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [transcripts-plain] cancellato nelle trascrizioni alla data prevista
+     [transcripts-erasing] cancellato nelle trascrizioni alla data prevista, cancellando ciò che era d'intralcio
+     [transcripts-except] cancellato nelle trascrizioni alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [transcripts-both] cancellato nelle trascrizioni alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [body-plain] cancellato nel corpo alla data prevista
+     [body-erasing] cancellato nel corpo alla data prevista, cancellando ciò che era d'intralcio
+     [body-except] cancellato nel corpo alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [body-both] cancellato nel corpo alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [import-plain] cancellato nell'importazione alla data prevista
+     [import-erasing] cancellato nell'importazione alla data prevista, cancellando ciò che era d'intralcio
+     [import-except] cancellato nell'importazione alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [import-both] cancellato nell'importazione alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [entities-plain] cancellato nelle entità alla data prevista
+     [entities-erasing] cancellato nelle entità alla data prevista, cancellando ciò che era d'intralcio
+     [entities-except] cancellato nelle entità alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [entities-both] cancellato nelle entità alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [settings-plain] cancellato nelle impostazioni alla data prevista
+     [settings-erasing] cancellato nelle impostazioni alla data prevista, cancellando ciò che era d'intralcio
+     [settings-except] cancellato nelle impostazioni alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [settings-both] cancellato nelle impostazioni alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] cancellato nella schermata "inizio" alla data prevista
+     [home-erasing] cancellato nella schermata "inizio" alla data prevista, cancellando ciò che era d'intralcio
+     [home-except] cancellato nella schermata "inizio" alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [home-both] cancellato nella schermata "inizio" alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [backup-plain] cancellato nel backup alla data prevista
+     [backup-erasing] cancellato nel backup alla data prevista, cancellando ciò che era d'intralcio
+     [backup-except] cancellato nel backup alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [backup-both] cancellato nel backup alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [agents-plain] cancellato negli agenti alla data prevista
+     [agents-erasing] cancellato negli agenti alla data prevista, cancellando ciò che era d'intralcio
+     [agents-except] cancellato negli agenti alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [agents-both] cancellato negli agenti alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [activities-plain] cancellato nelle attività alla data prevista
+     [activities-erasing] cancellato nelle attività alla data prevista, cancellando ciò che era d'intralcio
+     [activities-except] cancellato nelle attività alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [activities-both] cancellato nelle attività alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [speakers-plain] cancellato nei parlanti alla data prevista
+     [speakers-erasing] cancellato nei parlanti alla data prevista, cancellando ciò che era d'intralcio
+     [speakers-except] cancellato nei parlanti alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [speakers-both] cancellato nei parlanti alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [cli-plain] cancellato dalla riga di comando alla data prevista
+     [cli-erasing] cancellato dalla riga di comando alla data prevista, cancellando ciò che era d'intralcio
+     [cli-except] cancellato dalla riga di comando alla data prevista, tranne le note in facette che non sono più nel tuo diario
+     [cli-both] cancellato dalla riga di comando alla data prevista, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
@@ -2605,10 +2605,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [settings-erasing] recuperato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] recuperato nelle impostazioni, tranne le note in facette che non sono più nel tuo diario
      [settings-both] recuperato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] recuperato in inizio
-     [home-erasing] recuperato in inizio, cancellando ciò che era d'intralcio
-     [home-except] recuperato in inizio, tranne le note in facette che non sono più nel tuo diario
-     [home-both] recuperato in inizio, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] recuperato nella schermata "inizio"
+     [home-erasing] recuperato nella schermata "inizio", cancellando ciò che era d'intralcio
+     [home-except] recuperato nella schermata "inizio", tranne le note in facette che non sono più nel tuo diario
+     [home-both] recuperato nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] recuperato nel backup
      [backup-erasing] recuperato nel backup, cancellando ciò che era d'intralcio
      [backup-except] recuperato nel backup, tranne le note in facette che non sono più nel tuo diario
@@ -2656,10 +2656,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [settings-erasing] spostato nelle impostazioni nel cestino, cancellando ciò che era d'intralcio
      [settings-except] spostato nelle impostazioni nel cestino, tranne le note in facette che non sono più nel tuo diario
      [settings-both] spostato nelle impostazioni nel cestino, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
-     [home-plain] spostato in inizio nel cestino
-     [home-erasing] spostato in inizio nel cestino, cancellando ciò che era d'intralcio
-     [home-except] spostato in inizio nel cestino, tranne le note in facette che non sono più nel tuo diario
-     [home-both] spostato in inizio nel cestino, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
+     [home-plain] spostato nella schermata "inizio" nel cestino
+     [home-erasing] spostato nella schermata "inizio" nel cestino, cancellando ciò che era d'intralcio
+     [home-except] spostato nella schermata "inizio" nel cestino, tranne le note in facette che non sono più nel tuo diario
+     [home-both] spostato nella schermata "inizio" nel cestino, cancellando ciò che era d'intralcio, tranne le note in facette che non sono più nel tuo diario
      [backup-plain] spostato nel backup nel cestino
      [backup-erasing] spostato nel backup nel cestino, cancellando ciò che era d'intralcio
      [backup-except] spostato nel backup nel cestino, tranne le note in facette che non sono più nel tuo diario
@@ -2749,9 +2749,9 @@ journal.window.settings.removal.history.group.segment.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.speakers.count = { $quantity ->
-    [one] { $count } che cosa il tuo diario conserva sulle voci
-    [many] { $count } che cosa il tuo diario conserva sulle voci
-   *[other] { $count } che cosa il tuo diario conserva sulle voci
+    [one] { $count } dato sulle voci che il tuo diario conserva
+    [many] { $count } di dati sulle voci che il tuo diario conserva
+   *[other] { $count } dati sulle voci che il tuo diario conserva
     }
 
 journal.window.settings.removal.history.group.unknown.count = { $quantity ->
@@ -2796,11 +2796,11 @@ journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voic
 
 journal.window.settings.removal.kind.workout.workout = allenamento
 
-journal.window.settings.removal.response.action.failure = non è stato possibile finirlo. ricarica il tuo cestino per controllare.
+journal.window.settings.removal.response.action.failure = il tuo diario non ha potuto completare l'operazione. ricarica il cestino per verificare.
 
 journal.window.settings.removal.response.busy = è già in corso il recupero o la cancellazione
 
-journal.window.settings.removal.response.finishing = è nel cestino, che finirà di metterlo via
+journal.window.settings.removal.response.finishing = è nel cestino. lo spostamento deve ancora finire
 
 journal.window.settings.removal.response.gone = non è più nel cestino
 
@@ -2828,9 +2828,9 @@ journal.window.settings.removal.source.recording.meeting.audio = audio della riu
 
 journal.window.settings.removal.source.text.text = testo
 
-journal.window.settings.retention.detail.days.must.be.a.positive.integer = giorni deve essere un intero positivo
+journal.window.settings.retention.detail.days.must.be.a.positive.integer = il campo "days" deve essere un intero positivo
 
-journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled deve essere un booleano
+journal.window.settings.retention.detail.enabled.must.be.a.boolean = il campo "enabled" deve essere booleano
 
 journal.window.settings.retention.detail.invalid.days = Giorni non validi per{ $slot1 }{ $name }
 
@@ -2840,7 +2840,7 @@ journal.window.settings.retention.detail.invalid.stream.mode = Modalità non val
 
 journal.window.settings.retention.detail.journal.logs.must.be.an.object = journal_logs deve essere un oggetto
 
-journal.window.settings.retention.detail.mark.failure = non è stato possibile costruire l'elenco:{ $slot1 }{ $detail }
+journal.window.settings.retention.detail.mark.failure = non è stato possibile creare l'elenco:{ $slot1 }{ $detail }
 
 journal.window.settings.retention.detail.per.stream.must.be.an.object = per_stream deve essere un oggetto
 
@@ -2850,7 +2850,7 @@ journal.window.settings.retention.executor.could.not.run = non è stato possibil
 
 journal.window.settings.retention.executor.excess.output = lo strumento di conservazione ha prodotto troppo output.
 
-journal.window.settings.retention.executor.join.failed = non è stato possibile eseguire lo strumento di conservazione: il join del compito non è riuscito.
+journal.window.settings.retention.executor.join.failed = strumento di conservazione non eseguito: errore nell'attesa dell'attività.
 
 journal.window.settings.retention.executor.no.stderr = { $slot1 }nessun { $slot2 }{ $slot3 }
 
@@ -2874,12 +2874,12 @@ journal.window.settings.retention.executor.stdout.failed = non è stato possibil
 
 journal.window.settings.retention.executor.stdout.unavailable = non è stato possibile eseguire lo strumento di conservazione: { $slot1 } non disponibile.
 
-journal.window.settings.retention.executor.timeout = lo strumento di conservazione non ha finito entro 60s.
+journal.window.settings.retention.executor.timeout = lo strumento di conservazione non ha finito entro 60 s.
 
 journal.window.settings.retention.logs.keep.days = { $quantity ->
-    [one] attualmente: conserva i registri operativi { $days } giorno
-    [many] attualmente: conserva i registri operativi { $days } di giorni
-   *[other] attualmente: conserva i registri operativi { $days } giorni
+    [one] attualmente: conserva i registri operativi per { $days } giorno
+    [many] attualmente: conserva i registri operativi per { $days } di giorni
+   *[other] attualmente: conserva i registri operativi per { $days } giorni
     }
 
 journal.window.settings.retention.originals.after.days.except.silent.audio = { $quantity ->
@@ -2924,7 +2924,7 @@ journal.window.settings.section.heading.clean.up.logs = cancella i registri più
 
 journal.window.settings.section.heading.devices = dispositivi
 
-journal.window.settings.section.heading.erase.all.face.data = cancella tutti i dati del volto?
+journal.window.settings.section.heading.erase.all.face.data = cancellare tutti i dati del volto?
 
 journal.window.settings.section.heading.facets = facette
 
@@ -2942,7 +2942,7 @@ journal.window.settings.section.heading.transcription = trascrizione
 
 journal.window.settings.section.heading.trash = cestino
 
-journal.window.settings.section.heading.turn.on.leave.out.other.voices = attiva "lascia fuori le altre voci"?
+journal.window.settings.section.heading.turn.on.leave.out.other.voices = attivare "lascia fuori le altre voci"?
 
 journal.window.settings.section.heading.vision = visione
 

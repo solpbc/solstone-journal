@@ -83,6 +83,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you choose a large photo library range, including "all of it", the dashboard stays responsive and no longer stalls while bringing photos in.
 - when two email syncs in a row stop before finishing, sources and the email page now say so, and your journal keeps trying on its own. the next sync that finishes clears the notice.
 - every finished import now says "import saved". before, it said "recordings saved", even for documents and images.
+- turning on solstone.me recovers much faster if the first certificate check fails right after your address is set up. once the certificate is ready, the agents page updates within a few seconds, and the certificate step now notes it takes less than a minute.
 
 ### Removed
 

@@ -987,9 +987,9 @@ journal.window.chrome.console.tab.info = Info
 
 journal.window.chrome.console.tab.warnings = Warnungen
 
-journal.window.chrome.day.zones.all = die Zeiten dieses Tags sind in { $zones }
+journal.window.chrome.day.zones.all = die Uhrzeiten dieses Tages werden in { $zones } angezeigt
 
-journal.window.chrome.day.zones.part = einige Uhrzeiten dieses Tages liegen in { $zones }
+journal.window.chrome.day.zones.part = einige Uhrzeiten dieses Tages werden in { $zones } angezeigt
 
 journal.window.chrome.log.read.failed = dieses Protokoll konnte nicht gelesen werden. lade neu und versuch es noch einmal.
 
@@ -997,7 +997,7 @@ journal.window.chrome.reload.hint = neu laden, um es erneut zu versuchen.
 
 journal.window.chrome.report.action.cancel = abbrechen
 
-journal.window.chrome.report.action.send = fortfahren zum Support
+journal.window.chrome.report.action.send = weiter zum Support
 
 journal.window.chrome.report.app.label = App
 
@@ -1019,7 +1019,7 @@ journal.window.chrome.retry = erneut versuchen
 
 journal.window.chrome.section.error = dieser Abschnitt konnte nicht geladen werden
 
-journal.window.chrome.still.working = arbeitet noch…
+journal.window.chrome.still.working = noch in Arbeit…
 
 journal.window.chrome.unknown.error = da ist etwas schiefgelaufen. lade neu und versuch es noch einmal.
 
@@ -1080,7 +1080,7 @@ journal.window.content.activity.field.time = - Zeit: { $value }
 
 journal.window.content.activity.hidden = - Ausgeblendet: ja
 
-journal.window.content.activity.omitted = Nicht alles, was mit dieser Aktivität gespeichert wurde, passte in diesen Eintrag. Der vollständige Datensatz der Aktivität hat alles davon.
+journal.window.content.activity.omitted = Dieser Eintrag zeigt nur einen Teil dessen, was zu dieser Aktivität gespeichert wurde. Im vollständigen Aktivitätseintrag findest du alles.
 
 journal.window.content.activity.role.attendee = - Teilnehmende: { $names }
 
@@ -1126,7 +1126,7 @@ journal.window.content.browser.duration.m = { $minutes } min
 
 journal.window.content.browser.duration.s = { $seconds } s
 
-journal.window.content.browser.language = Sprache { $lang }
+journal.window.content.browser.language = Sprache: { $lang }
 
 journal.window.content.browser.media.playing = Medien werden abgespielt
 
@@ -1138,11 +1138,11 @@ journal.window.content.browser.tab.age = Tab seit mindestens { $duration } offen
 
 journal.window.content.browser.tab.background = Tab im Hintergrund
 
-journal.window.content.browser.tab.front = vorderer Tab
+journal.window.content.browser.tab.front = Tab im Vordergrund
 
-journal.window.content.browser.tab.front.focused = Tab im Vordergrund, Fenster fokussiert
+journal.window.content.browser.tab.front.focused = Tab im Vordergrund, Fenster aktiv
 
-journal.window.content.browser.tab.front.unfocused = vorderer Tab, Fenster nicht fokussiert
+journal.window.content.browser.tab.front.unfocused = Tab im Vordergrund, Fenster inaktiv
 
 journal.window.content.chat.speaker.assistant = Assistent
 
@@ -1190,7 +1190,7 @@ journal.window.content.desktop.activity.field.url = URL: { $value }
 
 journal.window.content.desktop.activity.field.window = Fenster: { $value }
 
-journal.window.content.desktop.activity.heading = Schreibtischaktivität
+journal.window.content.desktop.activity.heading = Desktopaktivität
 
 journal.window.content.document.absent = Nicht in diesem Dokument angegeben
 
@@ -1230,7 +1230,7 @@ journal.window.content.event.created = **Erstellt am:** { $date }
 
 journal.window.content.event.heading.occurred = ### { $kind }: { $title }
 
-journal.window.content.event.heading.planned = ### Geplant { $kind }: { $title }
+journal.window.content.event.heading.planned = ### geplant: { $kind }: { $title }
 
 journal.window.content.event.participants.occurred = **Teilnehmende:** { $names }
 
@@ -1410,7 +1410,7 @@ journal.window.home.action.what.it.fixes = was es behebt ↗
 
 journal.window.home.activity.source.browser = aus deinem Browser
 
-journal.window.home.activity.source.browser.named = von deinem Browser ({ $device })
+journal.window.home.activity.source.browser.named = aus deinem Browser ({ $device })
 
 journal.window.home.activity.source.computer = von deinem Computer
 
@@ -1418,7 +1418,7 @@ journal.window.home.activity.source.computer.named = von deinem Computer ({ $dev
 
 journal.window.home.activity.source.ipad = von deinem iPad
 
-journal.window.home.activity.source.ipad.named = aus deinem iPad ({ $device })
+journal.window.home.activity.source.ipad.named = von deinem iPad ({ $device })
 
 journal.window.home.activity.source.iphone = von deinem iPhone
 
@@ -1430,7 +1430,7 @@ journal.window.home.activity.source.mac.named = von deinem Mac ({ $device })
 
 journal.window.home.activity.source.phone = von deinem Telefon
 
-journal.window.home.activity.source.phone.named = aus deinem Telefon ({ $device })
+journal.window.home.activity.source.phone.named = von deinem Telefon ({ $device })
 
 journal.window.home.activity.source.phrase = von deinem{ $slot1 }{ $kind }
 
@@ -1506,11 +1506,11 @@ journal.window.home.body.sources.and = { $start }{ $slot1 }und{ $slot2 }{ $last 
 
 journal.window.home.body.time.with.day = { $time }{ $slot1 }am{ $slot2 }{ $day }
 
-journal.window.home.briefing.expected.time = gestern ist gewöhnlich bis 10 Uhr vormittags aufgeschrieben.
+journal.window.home.briefing.expected.time = die Zusammenfassung von gestern ist normalerweise bis 10 Uhr fertig.
 
 journal.window.home.briefing.late.hour.count = { $quantity ->
-       [one] es ist { $hours } h zu spät.
-      *[other] es ist { $hours } h zu spät.
+       [one] es ist { $hours } h im Rückstand.
+      *[other] es ist { $hours } h im Rückstand.
     }
 
 journal.window.home.briefing.written.timestamp = geschrieben um { $written_at }
@@ -1526,7 +1526,7 @@ journal.window.home.connections.events.count = { $quantity ->
 
 journal.window.home.connections.evidence.transcription = transkribiert als "{ $label }"
 
-journal.window.home.connections.horizon.day = Verbindungen aus gemeinsamer Zeit am selben Ort reichen nur bis { $day } zurück.
+journal.window.home.connections.horizon.day = Verbindungen durch Aufenthalte am selben Ort reichen nur bis zum { $day } zurück.
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
         [one] ein früherer Tag ist noch in deinem Journal; diese Verbindungen wurden noch nicht aufgebaut.
@@ -1586,13 +1586,13 @@ journal.window.home.disclosure.label.review.originals = Originale prüfen
 
 journal.window.home.disclosure.label.what.this.summary.covers = was diese Zusammenfassung abdeckt
 
-journal.window.home.download.speech.progress = Modell für Gesprochenes wird heruntergeladen · { $downloaded_gb } GB von { $total_gb } GB
+journal.window.home.download.speech.progress = Modell für Spracherkennung wird heruntergeladen · { $downloaded_gb } GB von { $total_gb } GB
 
 journal.window.home.download.thinking.progress = lokales Modell wird heruntergeladen · { $downloaded_gb } GB von { $total_gb } GB
 
 journal.window.home.first.segment.arrived = dein erstes Segment, von{ $slot1 }{ $time }, ist angekommen.
 
-journal.window.home.first.segment.pending = dein erstes Segment, von{ $slot1 }{ $time }, ist angekommen. Denken hat noch nicht damit aufgeholt.
+journal.window.home.first.segment.pending = dein erstes Segment, von{ $slot1 }{ $time }, ist angekommen. Denken hat es noch nicht gelesen.
 
 journal.window.home.first.segment.read = dein erstes Segment, von{ $slot1 }{ $time }, ist angekommen, und Denken hat es gelesen.
 
@@ -1619,7 +1619,7 @@ journal.window.home.health.empty.registry.headline = noch läuft die solstone-Ap
 
 journal.window.home.health.no.eligible.headline = auf keinem deiner Geräte ist die solstone-App gerade eingerichtet, um deinem Journal etwas hinzuzufügen.
 
-journal.window.home.health.not.yet.active.headline = die solstone-App fügt deinem Journal hinzu.
+journal.window.home.health.not.yet.active.headline = die solstone-App fügt deinem Journal Inhalte hinzu.
 
 journal.window.home.health.quiet.devices = { $quantity ->
         [one] { $count } Gerät hat deinem Journal in letzter Zeit nichts hinzugefügt: { $devices }.
@@ -1677,17 +1677,17 @@ journal.window.home.held.activity.safety.check = die Verarbeitung der Aktivität
 
 journal.window.home.held.all.safety.check = alle Arbeit in der Warteschlange ist für eine Sicherheitsprüfung angehalten.
 
-journal.window.home.held.daily.safety.check = die tägliche Verarbeitung ist für eine Sicherheitsprüfung zurückgehalten.
+journal.window.home.held.daily.safety.check = die tägliche Verarbeitung ist für eine Sicherheitsprüfung angehalten.
 
 journal.window.home.held.flush.safety.check = das Abschließen von Aktivitäten ist für eine Sicherheitsprüfung zurückgestellt.
 
-journal.window.home.held.queued.safety.check = Verarbeitung in der Warteschlange ist für eine Sicherheitsprüfung zurückgehalten.
+journal.window.home.held.queued.safety.check = die Verarbeitung in der Warteschlange ist für eine Sicherheitsprüfung angehalten.
 
 journal.window.home.held.search.safety.check = Suchaktualisierungen sind für eine Sicherheitsprüfung ausgesetzt.
 
-journal.window.home.held.segment.safety.check = die Verarbeitung des Segments ist für eine Sicherheitsprüfung zurückgehalten.
+journal.window.home.held.segment.safety.check = die Verarbeitung des Segments ist für eine Sicherheitsprüfung angehalten.
 
-journal.window.home.held.weekly.safety.check = die wöchentliche Rückschau ist für eine Sicherheitsprüfung zurückgehalten.
+journal.window.home.held.weekly.safety.check = die wöchentliche Rückschau ist für eine Sicherheitsprüfung angehalten.
 
 journal.window.home.link.label.all.connections = alle Verbindungen →
 
@@ -1697,7 +1697,7 @@ journal.window.home.link.label.check.system.health = Systemzustand prüfen →
 
 journal.window.home.link.label.health = Zustand →
 
-journal.window.home.link.label.name.voices.in.speakers = Stimmen in Sprechern benennen →
+journal.window.home.link.label.name.voices.in.speakers = Stimmen auf der Seite Sprecher benennen →
 
 journal.window.home.link.label.other.agents.and.pairing.codes = andere Agenten und Kopplungscodes →
 
@@ -1716,7 +1716,7 @@ journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
     } in diesem Stapel.
 }
 
-journal.window.home.narrative.coverage.clock = das ist Verarbeitungszeit, nicht wann die Aktivität passiert ist.
+journal.window.home.narrative.coverage.clock = das ist der Zeitpunkt der Verarbeitung, nicht der Aktivität.
 
 journal.window.home.narrative.coverage.overlap = Einträge können sich überschneiden; das ist keine Zusammenfassung des ganzen Tages.
 
@@ -1745,19 +1745,19 @@ journal.window.home.needs.sources.failing = die solstone-App auf einem deiner Ge
 
 journal.window.home.needs.voice.candidate.ready = dein Journal hat deine Stimme vielleicht gefunden. spiel ein paar Stimmproben ab und sag, ob du es bist.
 
-journal.window.home.needs.voice.damaged = deine gespeicherte Stimme kann nicht gelesen werden. entferne sie auf der Seite Sprecher, dann lern sie erneut an.
+journal.window.home.needs.voice.damaged = deine gespeicherte Stimme ist nicht lesbar. entferne sie auf der Seite Sprecher und lerne sie erneut an.
 
 journal.window.home.needs.voice.declined.template = deine Stimme ist noch nicht eingerichtet. dein Journal schaut nach{ $slot1 }{ $date } erneut, oder du kannst sie jetzt anlernen.
 
 journal.window.home.needs.voice.needs.more.audio = deine Stimme ist noch nicht eingerichtet. dein Journal sucht sie jeden Tag, oder du kannst sie jetzt anlernen.
 
-journal.window.home.needs.voice.next.look.date = { $weekday }{ $slot1 }{ $day }.{ $slot2 }{ $month }
+journal.window.home.needs.voice.next.look.date = { $weekday },{ $slot1 }{ $day }.{ $slot2 }{ $month }
 
 journal.window.home.needs.voice.too.short.or.mixed = deine Stimme ist noch nicht eingerichtet. bisher sind deine Äußerungen meist kurz oder mit anderen Stimmen gemischt, Anlernen hilft deshalb am meisten.
 
 journal.window.home.needs.voice.unusable = deine Stimme lässt sich aus dem Vorhandenen nicht einrichten. lehre sie auf der Seite Sprecher.
 
-journal.window.home.night.briefing.not.written = gestern wurde nicht aufgeschrieben.
+journal.window.home.night.briefing.not.written = die Zusammenfassung von gestern fehlt.
 
 journal.window.home.night.gap.additional = { $quantity ->
         [one] …und { $count } weitere wurden nicht fertig.
@@ -1802,7 +1802,7 @@ journal.window.home.night.review.did.not.finish = die Prüfung über Nacht wurde
 
 journal.window.home.night.status.unavailable = der Verarbeitungsstatus von gestern ist nicht verfügbar.
 
-journal.window.home.night.work.did.not.finish = manche Arbeit über Nacht wurde nicht fertig.
+journal.window.home.night.work.did.not.finish = ein Teil der Arbeit über Nacht wurde nicht abgeschlossen.
 
 journal.window.home.originals.bulk.limit = wähle bis zu { $selection_limit } Elemente auf einmal. nichts wurde gelöscht.
 
@@ -1820,17 +1820,17 @@ journal.window.home.originals.card.page.total = { $quantity ->
 
 journal.window.home.originals.confirm.bulk.delete.first = das löscht { $original_count } Originale.
 
-journal.window.home.originals.confirm.bulk.delete.third = sonst geht nichts mit ihnen.
+journal.window.home.originals.confirm.bulk.delete.third = sonst wird nichts gelöscht.
 
-journal.window.home.originals.confirm.bulk.trash.third = sie warten im Papierkorb, dann löscht der Papierkorb sie endgültig und ihr Speicherplatz kommt zurück.
+journal.window.home.originals.confirm.bulk.trash.third = sie warten im Papierkorb, dann löscht der Papierkorb sie endgültig und der belegte Speicherplatz wird dann frei.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.first = das verschiebt { $original_count } Originale in den Papierkorb.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = du kannst sie bis dahin wiederherstellen.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.third = { $days_quantity ->
-    [one] der Papierkorb löscht sie nach 1 Tag endgültig, und ihr Speicherplatz kommt dann zurück.
-   *[other] der Papierkorb löscht sie nach { $retention_days } Tagen endgültig, und ihr Speicherplatz kommt dann zurück.
+    [one] der Papierkorb löscht sie nach 1 Tag endgültig, und der belegte Speicherplatz wird dann frei.
+   *[other] der Papierkorb löscht sie nach { $retention_days } Tagen endgültig, und der belegte Speicherplatz wird dann frei.
     }
 
 journal.window.home.originals.confirm.delete.action = { $quantity ->
@@ -1858,8 +1858,8 @@ journal.window.home.originals.confirm.delete.named.stream.fourth = das lässt si
 journal.window.home.originals.confirm.delete.named.stream.second = deine Sicherung hat eine Kopie, die von hier nicht geprüft werden kann.
 
 journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
-    [one] es geht nichts anderes damit.
-   *[other] es geht nichts anderes mit ihnen.
+    [one] sonst wird nichts gelöscht.
+   *[other] sonst wird nichts gelöscht.
     }
 
 journal.window.home.originals.confirm.mixed.delete.first = { $quantity ->
@@ -1872,27 +1872,27 @@ journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
    *[other] sie zu löschen lässt sich nicht rückgängig machen.
     }
 
-journal.window.home.originals.confirm.mixed.summary = das löscht { $deleted_count } dieser Originale und verschiebt { $trashed_count } in den Papierkorb. nichts anderes geht mit.
+journal.window.home.originals.confirm.mixed.summary = das löscht { $deleted_count } dieser Originale und verschiebt { $trashed_count } in den Papierkorb. nur diese Originale sind betroffen.
 
 journal.window.home.originals.confirm.mixed.trash.first = { $quantity ->
-    [one] das eine, das in den Papierkorb verschoben wird, wartet dort, dann löscht der Papierkorb es endgültig und sein Platz kommt zurück.
-   *[other] die, die in den Papierkorb verschoben werden, warten dort, dann löscht der Papierkorb sie endgültig und ihr Platz kommt zurück.
+    [one] das eine, das in den Papierkorb verschoben wird, wartet dort, dann löscht der Papierkorb es endgültig und der belegte Speicherplatz wird frei.
+   *[other] die, die in den Papierkorb verschoben werden, warten dort, dann löscht der Papierkorb sie endgültig und der belegte Speicherplatz wird frei.
     }
 
 journal.window.home.originals.confirm.mixed.trash.until.erase.first = { $quantity ->
     [one] das eine, das in den Papierkorb verschoben wird, wird nach { $days_quantity ->
     [one] 1 Tag
    *[other] { $retention_days } Tagen
-    } endgültig gelöscht, und sein Speicherplatz kommt dann zurück.
+    } endgültig gelöscht, und der belegte Speicherplatz wird dann frei.
    *[other] die, die in den Papierkorb verschoben werden, werden nach { $days_quantity ->
     [one] 1 Tag
    *[other] { $retention_days } Tagen
-    } endgültig gelöscht, und ihr Speicherplatz kommt dann zurück.
+    } endgültig gelöscht, und der belegte Speicherplatz wird dann frei.
     }
 
 journal.window.home.originals.confirm.trash.named.stream.third = { $quantity ->
-    [one] es wartet im Papierkorb, dann löscht der Papierkorb es endgültig und sein Speicherplatz kommt zurück.
-   *[other] sie warten im Papierkorb, dann löscht der Papierkorb sie endgültig und ihr Speicherplatz kommt zurück.
+    [one] es wartet im Papierkorb, dann löscht der Papierkorb es endgültig und der belegte Speicherplatz wird dann frei.
+   *[other] sie warten im Papierkorb, dann löscht der Papierkorb sie endgültig und der belegte Speicherplatz wird dann frei.
     }
 
 journal.window.home.originals.confirm.trash.until.erase.default.stream.first = { $quantity ->
@@ -1914,11 +1914,11 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $
     [one] der Papierkorb löscht es nach { $days_quantity ->
     [one] 1 Tag
    *[other] { $retention_days } Tagen
-    } endgültig, und sein Speicherplatz kommt dann zurück.
+    } endgültig, und der belegte Speicherplatz wird dann frei.
    *[other] der Papierkorb löscht sie nach { $days_quantity ->
     [one] 1 Tag
    *[other] { $retention_days } Tagen
-    } endgültig, und ihr Speicherplatz kommt dann zurück.
+    } endgültig, und der belegte Speicherplatz wird dann frei.
     }
 
 journal.window.home.originals.copy.bulk.clear = Auswahl aufheben
@@ -1927,11 +1927,11 @@ journal.window.home.originals.copy.bulk.delete = Ausgewähltes löschen
 
 journal.window.home.originals.copy.bulk.keep = Auswahl behalten
 
-journal.window.home.originals.copy.bulk.select.all = diese Seite auswählen
+journal.window.home.originals.copy.bulk.select.all = alles auf dieser Seite auswählen
 
 journal.window.home.originals.copy.card.empty = nichts wartet auf dich.
 
-journal.window.home.originals.copy.card.heading = Originale, die auf dich warten
+journal.window.home.originals.copy.card.heading = Originale zur Prüfung
 
 journal.window.home.originals.copy.card.loading = Originale werden geladen…
 
@@ -1951,7 +1951,7 @@ journal.window.home.originals.copy.confirm.recover.body = das schließt jede Lö
 
 journal.window.home.originals.copy.confirm.recover.go = sie zu Ende führen
 
-journal.window.home.originals.copy.confirm.recover.heading = die gestoppten Löschungen fertigstellen?
+journal.window.home.originals.copy.confirm.recover.heading = die unterbrochenen Löschungen abschließen?
 
 journal.window.home.originals.copy.done.clause.halted = dort hat es angehalten.
 
@@ -1969,7 +1969,7 @@ journal.window.home.originals.copy.done.open.trash = Papierkorb öffnen
 
 journal.window.home.originals.copy.done.recover.failed = sie konnten nicht fertiggestellt werden. was übrig ist, ist noch da.
 
-journal.window.home.originals.copy.done.recover.unknown = das Zu-Ende-Führen hat aufgehört, bevor sich bestätigen ließ, was geschehen ist. es ist unklar, was abgeschlossen wurde.
+journal.window.home.originals.copy.done.recover.unknown = beim Abschließen kam es zum Abbruch, bevor klar war, was passiert ist. es ist unklar, was abgeschlossen wurde.
 
 journal.window.home.originals.copy.done.recovered = die Löschungen, die angehalten hatten, sind jetzt abgeschlossen.
 

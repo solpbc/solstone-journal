@@ -28,9 +28,13 @@ enum Failure {
     HealthyAri,
     FirstOrderFails,
     Lost201,
+    FirstOrderInvalidCaa,
+    ResumedOrderInvalid,
 }
 struct Client {
     orders: AtomicUsize,
+    order_fetches: AtomicUsize,
+    authz_fetches: AtomicUsize,
     payloads: Mutex<Vec<serde_json::Value>>,
     finalizes: AtomicUsize,
     ari_requests: AtomicUsize,
@@ -119,37 +123,114 @@ impl HttpClient for TestClient {
                                 FAIL_SCHEDULE_WRITE.set(true);
                             }
                             status = 201;
-                            builder = builder.header("location", ORDER);
-                            let mut order = ready_order();
-                            if matches!(client.failure, Failure::HealthyAri) {
-                                let row: RenewalScheduleRecord = serde_json::from_slice(
-                                    &std::fs::read(client.directory.join("renewal.json")).unwrap(),
-                                )
-                                .unwrap();
-                                let aki = base64::engine::general_purpose::STANDARD
-                                    .decode(row.leaf_aki)
+                            if matches!(client.failure, Failure::FirstOrderInvalidCaa)
+                                && attempt == 0
+                            {
+                                builder = builder
+                                    .header("location", "https://ca.example.test/order/invalid-1");
+                                serde_json::json!({
+                                    "status": "pending",
+                                    "identifiers": [{"type": "dns", "value": HOST}],
+                                    "authorizations": ["https://ca.example.test/authz/invalid-1"],
+                                    "finalize": "https://ca.example.test/finalize"
+                                })
+                            } else {
+                                builder = builder.header("location", ORDER);
+                                let mut order = ready_order();
+                                if matches!(client.failure, Failure::HealthyAri) {
+                                    let row: RenewalScheduleRecord = serde_json::from_slice(
+                                        &std::fs::read(client.directory.join("renewal.json"))
+                                            .unwrap(),
+                                    )
                                     .unwrap();
-                                let serial = base64::engine::general_purpose::STANDARD
-                                    .decode(row.leaf_serial)
-                                    .unwrap();
-                                order["replaces"] = CertificateIdentifier::new(
-                                    Der::from_slice(&aki),
-                                    Der::from_slice(&serial),
-                                )
-                                .to_string()
-                                .into();
+                                    let aki = base64::engine::general_purpose::STANDARD
+                                        .decode(row.leaf_aki)
+                                        .unwrap();
+                                    let serial = base64::engine::general_purpose::STANDARD
+                                        .decode(row.leaf_serial)
+                                        .unwrap();
+                                    order["replaces"] = CertificateIdentifier::new(
+                                        Der::from_slice(&aki),
+                                        Der::from_slice(&serial),
+                                    )
+                                    .to_string()
+                                    .into();
+                                }
+                                if matches!(client.failure, Failure::Lost201) {
+                                    // Ordinary reconciliation reuses the accepted Ready order,
+                                    // including its actual replaces field, as Boulder may do.
+                                    order["replaces"] =
+                                        client.payloads.lock().unwrap()[0]["replaces"].clone();
+                                }
+                                order
                             }
-                            if matches!(client.failure, Failure::Lost201) {
-                                // Ordinary reconciliation reuses the accepted Ready order,
-                                // including its actual replaces field, as Boulder may do.
-                                order["replaces"] =
-                                    client.payloads.lock().unwrap()[0]["replaces"].clone();
-                            }
-                            order
                         }
                     }
                 }
-                "/order/1" => ready_order(),
+                "/order/invalid-1" => {
+                    client.order_fetches.fetch_add(1, Ordering::SeqCst);
+                    serde_json::json!({
+                        "status": "invalid",
+                        "identifiers": [{"type": "dns", "value": HOST}],
+                        "authorizations": ["https://ca.example.test/authz/invalid-1"],
+                        "finalize": "https://ca.example.test/finalize"
+                    })
+                }
+                "/authz/invalid-1" => {
+                    let fetch = client.authz_fetches.fetch_add(1, Ordering::SeqCst);
+                    if fetch == 0 {
+                        serde_json::json!({
+                            "status": "pending",
+                            "identifier": {"type": "dns", "value": HOST},
+                            "challenges": [{
+                                "type": "tls-alpn-01",
+                                "url": "https://ca.example.test/challenge/invalid-1",
+                                "token": "synthetic-token-1",
+                                "status": "pending"
+                            }]
+                        })
+                    } else {
+                        serde_json::json!({
+                            "status": "invalid",
+                            "identifier": {"type": "dns", "value": HOST},
+                            "challenges": [{
+                                "type": "tls-alpn-01",
+                                "url": "https://ca.example.test/challenge/invalid-1",
+                                "token": "synthetic-token-1",
+                                "status": "invalid",
+                                "error": {
+                                    "type": "urn:ietf:params:acme:error:caa",
+                                    "status": 403,
+                                    "detail": format!("CAA record for {HOST} forbids issuance")
+                                }
+                            }]
+                        })
+                    }
+                }
+                "/challenge/invalid-1" => serde_json::json!({
+                    "type": "tls-alpn-01",
+                    "url": "https://ca.example.test/challenge/invalid-1",
+                    "token": "synthetic-token-1",
+                    "status": "pending"
+                }),
+                "/order/1" => {
+                    client.order_fetches.fetch_add(1, Ordering::SeqCst);
+                    if matches!(client.failure, Failure::ResumedOrderInvalid) {
+                        serde_json::json!({
+                            "status": "invalid",
+                            "identifiers": [{"type": "dns", "value": HOST}],
+                            "authorizations": [],
+                            "finalize": "https://ca.example.test/finalize",
+                            "error": {
+                                "type": "urn:ietf:params:acme:error:unauthorized",
+                                "status": 403,
+                                "detail": "synthetic invalid resumed order"
+                            }
+                        })
+                    } else {
+                        ready_order()
+                    }
+                }
                 "/finalize" => {
                     client.finalizes.fetch_add(1, Ordering::SeqCst);
                     let row: RenewalScheduleRecord = serde_json::from_slice(
@@ -193,6 +274,8 @@ fn ready_order() -> serde_json::Value {
 fn client(root: &std::path::Path, failure: Failure, response_time: i64) -> Arc<Client> {
     Arc::new(Client {
         orders: AtomicUsize::new(0),
+        order_fetches: AtomicUsize::new(0),
+        authz_fetches: AtomicUsize::new(0),
         payloads: Mutex::new(Vec::new()),
         finalizes: AtomicUsize::new(0),
         ari_requests: AtomicUsize::new(0),
@@ -298,7 +381,7 @@ async fn retained_key_must_be_saved_before_retry_finalizes() {
         &mut rx,
     )
     .await;
-    assert!(matches!(outcome, OrderCompletionOutcome::Failed(_)));
+    assert!(matches!(outcome, OrderCompletionOutcome::Failed(_, _)));
     assert_eq!(client.finalizes.load(Ordering::SeqCst), 1);
 }
 
@@ -730,6 +813,180 @@ async fn lost_replacement_response_survives_restart_and_reconciles_once() {
             .unwrap(),
         key
     );
+    tx.send(true).unwrap();
+    tokio::time::timeout(Duration::from_secs(1), future)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+#[tokio::test(start_paused = true)]
+async fn invalid_order_clears_saved_url_and_retries_once_after_short_backoff() {
+    let now = 1_700_000_000;
+    let _clock = crate::tls::lock_test_clock(Some(now));
+    let _faults = ResetFaults;
+    let temp = tempfile::tempdir().unwrap();
+    let service = service(temp.path());
+    service.set_custom_directory_url(DIR.into());
+    let root = JournalRoot::open(temp.path()).unwrap();
+    let directory = unix::open_tls_state_directory(&root).unwrap();
+    let client = client(temp.path(), Failure::FirstOrderInvalidCaa, now);
+    let key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
+    let (tx, mut rx) = watch::channel(false);
+    let future = run_renewal_lifecycle(RenewalLoopParams {
+        journal_root: None,
+        directory: &directory,
+        environment: McpEndpointCertificateEnvironment::Staging,
+        hostname: HOST,
+        generation: None,
+        account_kid: "https://ca.example.test/account/1".into(),
+        account_key_pkcs8: key.serialize_der(),
+        tls_service: &service,
+        shutdown: &mut rx,
+        http_client: Arc::new(TestClient(Arc::clone(&client))),
+        picker: None,
+    });
+    tokio::pin!(future);
+    assert!(futures::poll!(&mut future).is_pending());
+    assert_eq!(client.orders.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        client.order_fetches.load(Ordering::SeqCst),
+        1,
+        "only the validation refresh fetched the invalid order"
+    );
+    assert_eq!(
+        client.authz_fetches.load(Ordering::SeqCst),
+        2,
+        "invalid order inspected its authorization for the challenge problem"
+    );
+
+    let saved = load_saved_schedule(
+        &directory,
+        McpEndpointCertificateEnvironment::Staging,
+        HOST,
+        None,
+        None,
+    )
+    .unwrap()
+    .unwrap();
+    assert!(
+        saved.order_url.is_none(),
+        "invalid order URL must be cleared immediately instead of resumed after backoff"
+    );
+    assert_eq!(
+        saved.issue_backoff_seconds,
+        Some(INITIAL_NO_LEAF_BACKOFF_SECONDS)
+    );
+    assert_eq!(
+        saved.issue_retry_at,
+        Some(now + INITIAL_NO_LEAF_BACKOFF_SECONDS as i64)
+    );
+
+    // Before the short 5s backoff expires, no retry happens.
+    crate::tls::set_test_now_override(Some(now + 4));
+    tokio::time::advance(Duration::from_secs(4)).await;
+    assert!(futures::poll!(&mut future).is_pending());
+    assert_eq!(client.orders.load(Ordering::SeqCst), 1);
+
+    // At +5s, a fresh order is created immediately (no ResumeOrder on the dead order,
+    // no second 60s backoff).
+    crate::tls::set_test_now_override(Some(now + 5));
+    tokio::time::advance(Duration::from_secs(1)).await;
+    assert!(futures::poll!(&mut future).is_pending());
+    assert_eq!(client.orders.load(Ordering::SeqCst), 2);
+    assert_eq!(
+        client.order_fetches.load(Ordering::SeqCst),
+        1,
+        "dead order URL was never resumed"
+    );
+    assert_eq!(client.finalizes.load(Ordering::SeqCst), 1);
+
+    tx.send(true).unwrap();
+    tokio::time::timeout(Duration::from_secs(1), future)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+#[tokio::test(start_paused = true)]
+async fn execute_order_completion_surfaces_challenge_caa_problem_on_invalid_order() {
+    let _clock = crate::tls::lock_test_clock(Some(1_700_000_000));
+    let _faults = ResetFaults;
+    let temp = tempfile::tempdir().unwrap();
+    let service = service(temp.path());
+    let root = JournalRoot::open(temp.path()).unwrap();
+    let directory = unix::open_tls_state_directory(&root).unwrap();
+    let client = client(temp.path(), Failure::FirstOrderInvalidCaa, 1_700_000_000);
+    let account_key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
+    let account =
+        instant_acme::Account::builder_with_http(Box::new(TestClient(Arc::clone(&client))))
+            .from_parts(
+                "https://ca.example.test/account/1".into(),
+                rustls::pki_types::PrivatePkcs8KeyDer::from(account_key.serialize_der()),
+                DIR.into(),
+            )
+            .await
+            .unwrap();
+    let idents = [instant_acme::Identifier::Dns(HOST.to_owned())];
+    let order = account.new_order(&NewOrder::new(&idents)).await.unwrap();
+    let (_tx, mut rx) = watch::channel(false);
+    let outcome = execute_order_completion(
+        order,
+        &directory,
+        McpEndpointCertificateEnvironment::Staging,
+        HOST,
+        None,
+        &[],
+        &[],
+        None,
+        &service,
+        &mut rx,
+    )
+    .await;
+    let OrderCompletionOutcome::OrderInvalid(detail) = outcome else {
+        panic!("expected OrderInvalid");
+    };
+    assert_eq!(detail.stage, AcmeStage::Validate);
+    assert_eq!(detail.kind, AcmeProblemKind::Caa);
+}
+
+#[tokio::test(start_paused = true)]
+async fn resumed_invalid_order_clears_url_and_creates_fresh_order_without_extra_backoff() {
+    let now = 1_700_000_000;
+    let _clock = crate::tls::lock_test_clock(Some(now));
+    let _faults = ResetFaults;
+    let temp = tempfile::tempdir().unwrap();
+    let service = service(temp.path());
+    service.set_custom_directory_url(DIR.into());
+    let root = JournalRoot::open(temp.path()).unwrap();
+    let directory = unix::open_tls_state_directory(&root).unwrap();
+    persist_schedule(&directory, &service, &schedule()).unwrap();
+    let client = client(temp.path(), Failure::ResumedOrderInvalid, now);
+    let key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
+    let (tx, mut rx) = watch::channel(false);
+    let future = run_renewal_lifecycle(RenewalLoopParams {
+        journal_root: None,
+        directory: &directory,
+        environment: McpEndpointCertificateEnvironment::Staging,
+        hostname: HOST,
+        generation: None,
+        account_kid: "https://ca.example.test/account/1".into(),
+        account_key_pkcs8: key.serialize_der(),
+        tls_service: &service,
+        shutdown: &mut rx,
+        http_client: Arc::new(TestClient(Arc::clone(&client))),
+        picker: None,
+    });
+    tokio::pin!(future);
+    assert!(futures::poll!(&mut future).is_pending());
+    assert_eq!(client.order_fetches.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        client.orders.load(Ordering::SeqCst),
+        1,
+        "resuming an invalid order must immediately clear it and issue a fresh order"
+    );
+    assert_eq!(client.finalizes.load(Ordering::SeqCst), 1);
+
     tx.send(true).unwrap();
     tokio::time::timeout(Duration::from_secs(1), future)
         .await

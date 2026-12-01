@@ -39,8 +39,14 @@ thread_local! {
     pub(crate) static FAIL_SCHEDULE_WRITE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// Initial retry delay for failed issuance (30s).
+/// Initial retry delay for failed renewal or rate-limit / storage fallbacks (30s).
 pub const INITIAL_ISSUE_BACKOFF_SECONDS: u64 = 30;
+
+/// Initial retry delay when no leaf certificate is installed yet (5s).
+/// Scales `5s -> 15s -> 30s -> 60s -> ... -> 1h` so a transient cold-start
+/// race (such as newly published DNS/CAA records) recovers promptly while
+/// still backing off exponentially on persistent failures.
+pub const INITIAL_NO_LEAF_BACKOFF_SECONDS: u64 = 5;
 
 /// Maximum retry delay for failed issuance (1 hour).
 pub const MAX_ISSUE_BACKOFF_SECONDS: u64 = 3600;
@@ -492,7 +498,10 @@ fn ensure_issuance_durable(
     record: &IssuanceRecord,
 ) -> Option<OrderCompletionOutcome> {
     match load_saved_issuance(directory) {
-        Err(_) => Some(OrderCompletionOutcome::Failed(McpEndpointTlsError::State)),
+        Err(_) => Some(OrderCompletionOutcome::Failed(
+            McpEndpointTlsError::State,
+            AcmeFailureDetail::from_kind(AcmeStage::IssuanceCheckpoint, AcmeProblemKind::State),
+        )),
         Ok(Some(saved)) if &saved == record => None,
         Ok(_) => match persist_issuance(directory, record) {
             Ok(()) => None,
@@ -1133,8 +1142,11 @@ pub async fn run_renewal_lifecycle(
 
         match res {
             Ok(acc) => break acc,
-            Err(_e) => {
-                log::error!("failed to connect ACME account");
+            Err(ref e) => {
+                log_acme_failure(
+                    AcmeFailureDetail::from_acme_error(AcmeStage::AccountConnect, e),
+                    false,
+                );
                 tokio::select! {
                     changed = params.shutdown.changed() => {
                         if changed.is_err() || *params.shutdown.borrow() {
@@ -1531,17 +1543,32 @@ pub async fn run_renewal_lifecycle(
                                     deadline
                                 }
                                 None => {
-                                    let persisted = record_issuance_deadline_backoff(
-                                        params.directory,
-                                        params.tls_service,
-                                        &mut sched,
-                                        current_epoch_seconds(),
-                                    );
+                                    let now_ts = current_epoch_seconds();
+                                    let persisted = if sched
+                                        .issue_backoff_seconds
+                                        .is_none_or(|b| b < INITIAL_ISSUE_BACKOFF_SECONDS)
+                                    {
+                                        sched.issue_backoff_seconds =
+                                            Some(INITIAL_ISSUE_BACKOFF_SECONDS);
+                                        sched.issue_retry_at =
+                                            Some(now_ts + INITIAL_ISSUE_BACKOFF_SECONDS as i64);
+                                        persist_schedule(
+                                            params.directory,
+                                            params.tls_service,
+                                            &sched,
+                                        )
+                                    } else {
+                                        record_issuance_deadline_backoff(
+                                            params.directory,
+                                            params.tls_service,
+                                            &mut sched,
+                                            now_ts,
+                                        )
+                                    };
                                     schedule_dirty = persisted.is_err();
-                                    sched.issue_retry_at.unwrap_or(
-                                        current_epoch_seconds()
-                                            + INITIAL_ISSUE_BACKOFF_SECONDS as i64,
-                                    )
+                                    sched
+                                        .issue_retry_at
+                                        .unwrap_or(now_ts + INITIAL_ISSUE_BACKOFF_SECONDS as i64)
                                 }
                             };
                             if let Some(root) = params.journal_root {
@@ -1555,8 +1582,11 @@ pub async fn run_renewal_lifecycle(
                             loop_schedule = Some(sched);
                             continue;
                         }
-                        Err(_e) => {
-                            log::error!("ACME new_order failed");
+                        Err(ref e) => {
+                            log_acme_failure(
+                                AcmeFailureDetail::from_acme_error(AcmeStage::NewOrder, e),
+                                false,
+                            );
                             let persisted = record_issuance_deadline_backoff(
                                 params.directory,
                                 params.tls_service,
@@ -1671,8 +1701,26 @@ pub async fn run_renewal_lifecycle(
                         }
                         continue;
                     }
-                    OrderCompletionOutcome::Failed(e) => {
-                        log::error!("order completion failed");
+                    OrderCompletionOutcome::OrderInvalid(detail) => {
+                        log_acme_order_invalid(detail, false);
+                        clear_saved_order(&mut sched);
+                        let _ = delete_saved_issuance(params.directory);
+                        loop_issuance = None;
+                        let persisted = record_issuance_deadline_backoff(
+                            params.directory,
+                            params.tls_service,
+                            &mut sched,
+                            current_epoch_seconds(),
+                        );
+                        schedule_dirty = persisted.is_err();
+                        if persisted.is_ok() {
+                            loop_schedule = None;
+                        } else {
+                            loop_schedule = Some(sched);
+                        }
+                    }
+                    OrderCompletionOutcome::Failed(e, detail) => {
+                        log_acme_failure(detail, false);
                         let persisted = record_publication_or_issuance_failure(
                             params.directory,
                             params.tls_service,
@@ -1727,20 +1775,35 @@ pub async fn run_renewal_lifecycle(
                             continue;
                         }
                         if order.state().status == OrderStatus::Invalid {
+                            let detail =
+                                match inspect_invalid_order_problem(&mut order, params.shutdown)
+                                    .await
+                                {
+                                    Ok(problem) => AcmeFailureDetail::from_problem(
+                                        AcmeStage::ResumeInvalid,
+                                        problem.as_ref(),
+                                    ),
+                                    Err(()) => return Ok(()),
+                                };
+                            log_acme_order_invalid(detail, true);
                             if let Some(mut sched) = schedule {
                                 clear_saved_order(&mut sched);
                                 let _ = delete_saved_issuance(params.directory);
                                 loop_issuance = None;
-                                let persisted = record_issuance_deadline_backoff(
-                                    params.directory,
-                                    params.tls_service,
-                                    &mut sched,
-                                    current_epoch_seconds(),
-                                );
-                                schedule_dirty = persisted.is_err();
-                                if persisted.is_ok() {
+                                sched.issue_retry_at = None;
+                                if persist_schedule(params.directory, params.tls_service, &sched)
+                                    .is_ok()
+                                {
+                                    schedule_dirty = false;
                                     loop_schedule = None;
                                 } else {
+                                    let _ = record_issuance_deadline_backoff(
+                                        params.directory,
+                                        params.tls_service,
+                                        &mut sched,
+                                        current_epoch_seconds(),
+                                    );
+                                    schedule_dirty = true;
                                     loop_schedule = Some(sched);
                                 }
                             }
@@ -1825,8 +1888,28 @@ pub async fn run_renewal_lifecycle(
                                         continue;
                                     }
                                 }
-                                OrderCompletionOutcome::Failed(e) => {
-                                    log::error!("resumed order completion failed");
+                                OrderCompletionOutcome::OrderInvalid(detail) => {
+                                    log_acme_order_invalid(detail, true);
+                                    if let Some(mut sched) = schedule {
+                                        clear_saved_order(&mut sched);
+                                        let _ = delete_saved_issuance(params.directory);
+                                        loop_issuance = None;
+                                        let persisted = record_issuance_deadline_backoff(
+                                            params.directory,
+                                            params.tls_service,
+                                            &mut sched,
+                                            current_epoch_seconds(),
+                                        );
+                                        schedule_dirty = persisted.is_err();
+                                        if persisted.is_ok() {
+                                            loop_schedule = None;
+                                        } else {
+                                            loop_schedule = Some(sched);
+                                        }
+                                    }
+                                }
+                                OrderCompletionOutcome::Failed(e, detail) => {
+                                    log_acme_failure(detail, true);
                                     if let Some(mut sched) = schedule {
                                         let persisted = record_publication_or_issuance_failure(
                                             params.directory,
@@ -1843,7 +1926,10 @@ pub async fn run_renewal_lifecycle(
                         }
                     }
                     Err(e) => {
-                        log::error!("failed to resume ACME order");
+                        log_acme_failure(
+                            AcmeFailureDetail::from_acme_error(AcmeStage::ResumeFetch, &e),
+                            true,
+                        );
                         if let Some(mut sched) = schedule {
                             let is_definitive_not_found = match e {
                                 instant_acme::Error::Api(ref problem) => {
@@ -1880,12 +1966,374 @@ pub async fn run_renewal_lifecycle(
     }
 }
 
+/// Closed lifecycle stage vocabulary for content-free ACME diagnostics.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum AcmeStage {
+    AccountConnect,
+    NewOrder,
+    ResumeFetch,
+    ResumeInvalid,
+    OrderEntry,
+    LoadIssuance,
+    AuthzFetch,
+    Authorize,
+    ChallengeInstall,
+    ChallengeReady,
+    Validate,
+    Finalize,
+    FinalizePoll,
+    CertificateDownload,
+    CertificateParse,
+    CertificateInstall,
+    IssuanceCheckpoint,
+}
+
+/// Closed RFC 8555 problem and client error vocabulary for content-free ACME
+/// diagnostics. Every log statement emits a single fixed string literal mapped
+/// from these enums, so dynamic wire strings never reach diagnostic egress.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum AcmeProblemKind {
+    Caa,
+    Connection,
+    Dns,
+    Tls,
+    Unauthorized,
+    IncorrectResponse,
+    RateLimited,
+    BadNonce,
+    BadCsr,
+    OrderNotReady,
+    RejectedIdentifier,
+    ServerInternal,
+    Malformed,
+    AccountDoesNotExist,
+    ExternalAccountRequired,
+    Timeout,
+    Transport,
+    Http,
+    Json,
+    Crypto,
+    KeyRejected,
+    InvalidUri,
+    Unsupported,
+    Protocol,
+    MissingTlsAlpn01,
+    UnexpectedStatus,
+    MissingCertificate,
+    State,
+    OtherApi,
+    Unknown,
+}
+
+/// Content-free diagnostic summary for an ACME lifecycle failure.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct AcmeFailureDetail {
+    pub(crate) stage: AcmeStage,
+    pub(crate) kind: AcmeProblemKind,
+}
+
+impl AcmeFailureDetail {
+    const fn from_kind(stage: AcmeStage, kind: AcmeProblemKind) -> Self {
+        Self { stage, kind }
+    }
+
+    fn from_problem(stage: AcmeStage, problem: Option<&instant_acme::Problem>) -> Self {
+        let kind = problem.map_or(AcmeProblemKind::Unknown, classify_acme_problem);
+        Self { stage, kind }
+    }
+
+    fn from_acme_error(stage: AcmeStage, error: &instant_acme::Error) -> Self {
+        let kind = match error {
+            instant_acme::Error::Api(problem) => classify_acme_problem(problem),
+            instant_acme::Error::Timeout(_) => AcmeProblemKind::Timeout,
+            instant_acme::Error::Http(_) => AcmeProblemKind::Http,
+            instant_acme::Error::Json(_) => AcmeProblemKind::Json,
+            instant_acme::Error::Crypto => AcmeProblemKind::Crypto,
+            instant_acme::Error::KeyRejected => AcmeProblemKind::KeyRejected,
+            instant_acme::Error::InvalidUri(_) => AcmeProblemKind::InvalidUri,
+            instant_acme::Error::Unsupported(_) => AcmeProblemKind::Unsupported,
+            instant_acme::Error::Str(_) => AcmeProblemKind::Protocol,
+            instant_acme::Error::Other(inner) => {
+                if inner.is::<tokio::time::error::Elapsed>() {
+                    AcmeProblemKind::Timeout
+                } else {
+                    AcmeProblemKind::Transport
+                }
+            }
+            _ => AcmeProblemKind::Unknown,
+        };
+        Self { stage, kind }
+    }
+}
+
+fn classify_acme_problem_urn(raw: Option<&str>) -> Option<AcmeProblemKind> {
+    let value = raw?.trim();
+    if value.is_empty() {
+        return None;
+    }
+    Some(match value {
+        "urn:ietf:params:acme:error:caa" => AcmeProblemKind::Caa,
+        "urn:ietf:params:acme:error:connection" => AcmeProblemKind::Connection,
+        "urn:ietf:params:acme:error:dns" => AcmeProblemKind::Dns,
+        "urn:ietf:params:acme:error:tls" => AcmeProblemKind::Tls,
+        "urn:ietf:params:acme:error:unauthorized" => AcmeProblemKind::Unauthorized,
+        "urn:ietf:params:acme:error:incorrectResponse" => AcmeProblemKind::IncorrectResponse,
+        "urn:ietf:params:acme:error:rateLimited" => AcmeProblemKind::RateLimited,
+        "urn:ietf:params:acme:error:badNonce" => AcmeProblemKind::BadNonce,
+        "urn:ietf:params:acme:error:badCSR" => AcmeProblemKind::BadCsr,
+        "urn:ietf:params:acme:error:orderNotReady" => AcmeProblemKind::OrderNotReady,
+        "urn:ietf:params:acme:error:rejectedIdentifier" => AcmeProblemKind::RejectedIdentifier,
+        "urn:ietf:params:acme:error:serverInternal" => AcmeProblemKind::ServerInternal,
+        "urn:ietf:params:acme:error:malformed" => AcmeProblemKind::Malformed,
+        "urn:ietf:params:acme:error:accountDoesNotExist" => AcmeProblemKind::AccountDoesNotExist,
+        "urn:ietf:params:acme:error:externalAccountRequired" => {
+            AcmeProblemKind::ExternalAccountRequired
+        }
+        _ => AcmeProblemKind::OtherApi,
+    })
+}
+
+fn classify_acme_problem(problem: &instant_acme::Problem) -> AcmeProblemKind {
+    classify_acme_problem_urn(problem.r#type.as_deref())
+        .or_else(|| {
+            problem
+                .subproblems
+                .iter()
+                .find_map(|sub| classify_acme_problem_urn(sub.r#type.as_deref()))
+        })
+        .unwrap_or(AcmeProblemKind::OtherApi)
+}
+
+fn log_acme_order_invalid(detail: AcmeFailureDetail, resumed: bool) {
+    match (resumed, detail.stage) {
+        (false, AcmeStage::OrderEntry) => log::error!("ACME order invalid: stage=order_entry"),
+        (false, AcmeStage::Authorize) => log::error!("ACME order invalid: stage=authorize"),
+        (false, AcmeStage::Validate) => log::error!("ACME order invalid: stage=validate"),
+        (false, AcmeStage::FinalizePoll) => log::error!("ACME order invalid: stage=finalize_poll"),
+        (false, _) => log::error!("ACME order invalid"),
+        (true, AcmeStage::ResumeInvalid) => log::error!("ACME resumed order invalid: stage=resume"),
+        (true, AcmeStage::OrderEntry) => {
+            log::error!("ACME resumed order invalid: stage=order_entry");
+        }
+        (true, AcmeStage::Authorize) => log::error!("ACME resumed order invalid: stage=authorize"),
+        (true, AcmeStage::Validate) => log::error!("ACME resumed order invalid: stage=validate"),
+        (true, AcmeStage::FinalizePoll) => {
+            log::error!("ACME resumed order invalid: stage=finalize_poll");
+        }
+        (true, _) => log::error!("ACME resumed order invalid"),
+    }
+    log_acme_problem_kind(detail.kind);
+}
+
+fn log_acme_failure(detail: AcmeFailureDetail, resumed: bool) {
+    match (resumed, detail.stage) {
+        (_, AcmeStage::AccountConnect) => log::error!("failed to connect ACME account"),
+        (_, AcmeStage::NewOrder) => log::error!("ACME new_order failed"),
+        (_, AcmeStage::ResumeFetch) => log::error!("failed to resume ACME order"),
+        (false, AcmeStage::LoadIssuance) => {
+            log::error!("order completion failed: stage=load_issuance");
+        }
+        (false, AcmeStage::AuthzFetch) => log::error!("order completion failed: stage=authz_fetch"),
+        (false, AcmeStage::Authorize) => log::error!("order completion failed: stage=authorize"),
+        (false, AcmeStage::ChallengeInstall) => {
+            log::error!("order completion failed: stage=challenge_install");
+        }
+        (false, AcmeStage::ChallengeReady) => {
+            log::error!("order completion failed: stage=challenge_ready");
+        }
+        (false, AcmeStage::Validate) => log::error!("order completion failed: stage=validate"),
+        (false, AcmeStage::Finalize) => log::error!("order completion failed: stage=finalize"),
+        (false, AcmeStage::FinalizePoll) => {
+            log::error!("order completion failed: stage=finalize_poll");
+        }
+        (false, AcmeStage::CertificateDownload) => {
+            log::error!("order completion failed: stage=certificate_download");
+        }
+        (false, AcmeStage::CertificateParse) => {
+            log::error!("order completion failed: stage=certificate_parse");
+        }
+        (false, AcmeStage::CertificateInstall) => {
+            log::error!("order completion failed: stage=certificate_install");
+        }
+        (false, AcmeStage::IssuanceCheckpoint) => {
+            log::error!("order completion failed: stage=issuance_checkpoint");
+        }
+        (false, _) => log::error!("order completion failed"),
+        (true, AcmeStage::LoadIssuance) => {
+            log::error!("resumed order completion failed: stage=load_issuance");
+        }
+        (true, AcmeStage::AuthzFetch) => {
+            log::error!("resumed order completion failed: stage=authz_fetch");
+        }
+        (true, AcmeStage::Authorize) => {
+            log::error!("resumed order completion failed: stage=authorize");
+        }
+        (true, AcmeStage::ChallengeInstall) => {
+            log::error!("resumed order completion failed: stage=challenge_install");
+        }
+        (true, AcmeStage::ChallengeReady) => {
+            log::error!("resumed order completion failed: stage=challenge_ready");
+        }
+        (true, AcmeStage::Validate) => {
+            log::error!("resumed order completion failed: stage=validate");
+        }
+        (true, AcmeStage::Finalize) => {
+            log::error!("resumed order completion failed: stage=finalize");
+        }
+        (true, AcmeStage::FinalizePoll) => {
+            log::error!("resumed order completion failed: stage=finalize_poll");
+        }
+        (true, AcmeStage::CertificateDownload) => {
+            log::error!("resumed order completion failed: stage=certificate_download");
+        }
+        (true, AcmeStage::CertificateParse) => {
+            log::error!("resumed order completion failed: stage=certificate_parse");
+        }
+        (true, AcmeStage::CertificateInstall) => {
+            log::error!("resumed order completion failed: stage=certificate_install");
+        }
+        (true, AcmeStage::IssuanceCheckpoint) => {
+            log::error!("resumed order completion failed: stage=issuance_checkpoint");
+        }
+        (true, _) => log::error!("resumed order completion failed"),
+    }
+    log_acme_problem_kind(detail.kind);
+}
+
+fn log_acme_problem_kind(kind: AcmeProblemKind) {
+    match kind {
+        AcmeProblemKind::Caa => {
+            log::error!("ACME failure detail: problem=urn:ietf:params:acme:error:caa");
+        }
+        AcmeProblemKind::Connection => {
+            log::error!("ACME failure detail: problem=urn:ietf:params:acme:error:connection");
+        }
+        AcmeProblemKind::Dns => {
+            log::error!("ACME failure detail: problem=urn:ietf:params:acme:error:dns");
+        }
+        AcmeProblemKind::Tls => {
+            log::error!("ACME failure detail: problem=urn:ietf:params:acme:error:tls");
+        }
+        AcmeProblemKind::Unauthorized => {
+            log::error!("ACME failure detail: problem=urn:ietf:params:acme:error:unauthorized");
+        }
+        AcmeProblemKind::IncorrectResponse => {
+            log::error!(
+                "ACME failure detail: problem=urn:ietf:params:acme:error:incorrectResponse"
+            );
+        }
+        AcmeProblemKind::RateLimited => {
+            log::error!("ACME failure detail: problem=urn:ietf:params:acme:error:rateLimited");
+        }
+        AcmeProblemKind::BadNonce => {
+            log::error!("ACME failure detail: problem=urn:ietf:params:acme:error:badNonce");
+        }
+        AcmeProblemKind::BadCsr => {
+            log::error!("ACME failure detail: problem=urn:ietf:params:acme:error:badCSR");
+        }
+        AcmeProblemKind::OrderNotReady => {
+            log::error!("ACME failure detail: problem=urn:ietf:params:acme:error:orderNotReady");
+        }
+        AcmeProblemKind::RejectedIdentifier => {
+            log::error!(
+                "ACME failure detail: problem=urn:ietf:params:acme:error:rejectedIdentifier"
+            );
+        }
+        AcmeProblemKind::ServerInternal => {
+            log::error!("ACME failure detail: problem=urn:ietf:params:acme:error:serverInternal");
+        }
+        AcmeProblemKind::Malformed => {
+            log::error!("ACME failure detail: problem=urn:ietf:params:acme:error:malformed");
+        }
+        AcmeProblemKind::AccountDoesNotExist => {
+            log::error!(
+                "ACME failure detail: problem=urn:ietf:params:acme:error:accountDoesNotExist"
+            );
+        }
+        AcmeProblemKind::ExternalAccountRequired => {
+            log::error!(
+                "ACME failure detail: problem=urn:ietf:params:acme:error:externalAccountRequired"
+            );
+        }
+        AcmeProblemKind::Timeout => log::error!("ACME failure detail: kind=timeout"),
+        AcmeProblemKind::Transport => log::error!("ACME failure detail: kind=transport"),
+        AcmeProblemKind::Http => log::error!("ACME failure detail: kind=http"),
+        AcmeProblemKind::Json => log::error!("ACME failure detail: kind=json"),
+        AcmeProblemKind::Crypto => log::error!("ACME failure detail: kind=crypto"),
+        AcmeProblemKind::KeyRejected => log::error!("ACME failure detail: kind=key_rejected"),
+        AcmeProblemKind::InvalidUri => log::error!("ACME failure detail: kind=invalid_uri"),
+        AcmeProblemKind::Unsupported => log::error!("ACME failure detail: kind=unsupported"),
+        AcmeProblemKind::Protocol => log::error!("ACME failure detail: kind=protocol"),
+        AcmeProblemKind::MissingTlsAlpn01 => {
+            log::error!("ACME failure detail: kind=missing_tls_alpn_01");
+        }
+        AcmeProblemKind::UnexpectedStatus => {
+            log::error!("ACME failure detail: kind=unexpected_status");
+        }
+        AcmeProblemKind::MissingCertificate => {
+            log::error!("ACME failure detail: kind=missing_certificate");
+        }
+        AcmeProblemKind::State => log::error!("ACME failure detail: kind=state"),
+        AcmeProblemKind::OtherApi => log::error!("ACME failure detail: problem=other_api"),
+        AcmeProblemKind::Unknown => log::error!("ACME failure detail: kind=unknown"),
+    }
+}
+
+fn first_challenge_problem(
+    challenges: &[instant_acme::Challenge],
+) -> Option<&instant_acme::Problem> {
+    challenges
+        .iter()
+        .find(|c| c.r#type == instant_acme::ChallengeType::TlsAlpn01 && c.error.is_some())
+        .or_else(|| challenges.iter().find(|c| c.error.is_some()))
+        .and_then(|c| c.error.as_ref())
+}
+
+async fn inspect_invalid_order_problem(
+    order: &mut instant_acme::Order,
+    shutdown: &mut watch::Receiver<bool>,
+) -> Result<Option<instant_acme::Problem>, ()> {
+    if let Some(problem) = order.state().error.clone() {
+        return Ok(Some(problem));
+    }
+    if order.state().authorizations.is_empty() {
+        return Ok(None);
+    }
+    let mut authzs = order.authorizations();
+    loop {
+        let mut next_fut = std::pin::pin!(authzs.next());
+        let authz_opt = loop {
+            tokio::select! {
+                changed = shutdown.changed() => {
+                    if changed.is_err() || *shutdown.borrow() {
+                        return Err(());
+                    }
+                    continue;
+                }
+                res = &mut next_fut => break res,
+            }
+        };
+        let Some(authz_res) = authz_opt else {
+            return Ok(None);
+        };
+        match authz_res {
+            Ok(authz) => {
+                if let Some(problem) = first_challenge_problem(&authz.challenges) {
+                    return Ok(Some(problem.clone()));
+                }
+            }
+            Err(_) => return Ok(None),
+        }
+    }
+}
+
 pub enum OrderCompletionOutcome {
     Installed,
     Cancelled,
     CheckpointPending(IssuanceRecord),
     OrderUninstallable { had_replaces: bool },
-    Failed(McpEndpointTlsError),
+    OrderInvalid(AcmeFailureDetail),
+    Failed(McpEndpointTlsError, AcmeFailureDetail),
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1902,12 +2350,21 @@ async fn execute_order_completion(
     shutdown: &mut watch::Receiver<bool>,
 ) -> OrderCompletionOutcome {
     if order.state().status == OrderStatus::Invalid {
-        return OrderCompletionOutcome::Failed(McpEndpointTlsError::State);
+        let detail = match inspect_invalid_order_problem(&mut order, shutdown).await {
+            Ok(problem) => AcmeFailureDetail::from_problem(AcmeStage::OrderEntry, problem.as_ref()),
+            Err(()) => return OrderCompletionOutcome::Cancelled,
+        };
+        return OrderCompletionOutcome::OrderInvalid(detail);
     }
 
     let saved_issuance = match load_saved_issuance(directory) {
         Ok(saved) => saved,
-        Err(_) => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
+        Err(_) => {
+            return OrderCompletionOutcome::Failed(
+                McpEndpointTlsError::State,
+                AcmeFailureDetail::from_kind(AcmeStage::LoadIssuance, AcmeProblemKind::State),
+            );
+        }
     };
     let mut bound_key = if bound_key
         .as_ref()
@@ -1956,25 +2413,58 @@ async fn execute_order_completion(
             };
             let mut authz = match authz_res {
                 Ok(a) => a,
-                Err(_) => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
+                Err(ref e) => {
+                    return OrderCompletionOutcome::Failed(
+                        McpEndpointTlsError::State,
+                        AcmeFailureDetail::from_acme_error(AcmeStage::AuthzFetch, e),
+                    );
+                }
             };
             if authz.status == instant_acme::AuthorizationStatus::Valid {
                 continue;
             }
+            if authz.status != instant_acme::AuthorizationStatus::Pending {
+                let problem = first_challenge_problem(&authz.challenges);
+                return OrderCompletionOutcome::OrderInvalid(AcmeFailureDetail::from_problem(
+                    AcmeStage::Authorize,
+                    problem,
+                ));
+            }
             let mut challenge = match authz.challenge(instant_acme::ChallengeType::TlsAlpn01) {
                 Some(c) => c,
-                None => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
+                None => {
+                    return OrderCompletionOutcome::Failed(
+                        McpEndpointTlsError::State,
+                        AcmeFailureDetail::from_kind(
+                            AcmeStage::Authorize,
+                            AcmeProblemKind::MissingTlsAlpn01,
+                        ),
+                    );
+                }
             };
             let key_auth = challenge.key_authorization();
             let digest_bytes = key_auth.digest();
             let digest: [u8; 32] = match digest_bytes.as_ref().try_into() {
                 Ok(d) => d,
-                Err(_) => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
+                Err(_) => {
+                    return OrderCompletionOutcome::Failed(
+                        McpEndpointTlsError::State,
+                        AcmeFailureDetail::from_kind(AcmeStage::Authorize, AcmeProblemKind::State),
+                    );
+                }
             };
 
             let guard = match tls_service.install_acme_challenge(digest) {
                 Ok(g) => g,
-                Err(e) => return OrderCompletionOutcome::Failed(e),
+                Err(e) => {
+                    return OrderCompletionOutcome::Failed(
+                        e,
+                        AcmeFailureDetail::from_kind(
+                            AcmeStage::ChallengeInstall,
+                            AcmeProblemKind::State,
+                        ),
+                    );
+                }
             };
             challenge_guard = Some(guard);
 
@@ -1990,34 +2480,63 @@ async fn execute_order_completion(
                     res = &mut set_ready_fut => break res,
                 }
             };
-            if ready_res.is_err() {
-                return OrderCompletionOutcome::Failed(McpEndpointTlsError::State);
+            if let Err(ref e) = ready_res {
+                return OrderCompletionOutcome::Failed(
+                    McpEndpointTlsError::State,
+                    AcmeFailureDetail::from_acme_error(AcmeStage::ChallengeReady, e),
+                );
             }
         }
 
         while order.state().status == OrderStatus::Pending {
-            let mut refresh_fut = std::pin::pin!(order.refresh());
-            let refresh_res = loop {
-                tokio::select! {
-                    changed = shutdown.changed() => {
-                        if changed.is_err() || *shutdown.borrow() {
-                            return OrderCompletionOutcome::Cancelled;
+            let (status, order_problem) = {
+                let mut refresh_fut = std::pin::pin!(order.refresh());
+                let refresh_res = loop {
+                    tokio::select! {
+                        changed = shutdown.changed() => {
+                            if changed.is_err() || *shutdown.borrow() {
+                                return OrderCompletionOutcome::Cancelled;
+                            }
+                            continue;
                         }
-                        continue;
+                        res = &mut refresh_fut => break res,
                     }
-                    res = &mut refresh_fut => break res,
+                };
+                match refresh_res {
+                    Ok(state) => (state.status, state.error.clone()),
+                    Err(ref e) => {
+                        return OrderCompletionOutcome::Failed(
+                            McpEndpointTlsError::State,
+                            AcmeFailureDetail::from_acme_error(AcmeStage::Validate, e),
+                        );
+                    }
                 }
             };
-            let state = match refresh_res {
-                Ok(s) => s,
-                Err(_) => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
-            };
-            if state.error.is_some() || state.status == OrderStatus::Invalid {
-                return OrderCompletionOutcome::Failed(McpEndpointTlsError::State);
+            if status == OrderStatus::Invalid || order_problem.is_some() {
+                drop(challenge_guard);
+                if status == OrderStatus::Invalid {
+                    let detail = match order_problem {
+                        Some(ref problem) => {
+                            AcmeFailureDetail::from_problem(AcmeStage::Validate, Some(problem))
+                        }
+                        None => match inspect_invalid_order_problem(&mut order, shutdown).await {
+                            Ok(problem) => AcmeFailureDetail::from_problem(
+                                AcmeStage::Validate,
+                                problem.as_ref(),
+                            ),
+                            Err(()) => return OrderCompletionOutcome::Cancelled,
+                        },
+                    };
+                    return OrderCompletionOutcome::OrderInvalid(detail);
+                }
+                return OrderCompletionOutcome::Failed(
+                    McpEndpointTlsError::State,
+                    AcmeFailureDetail::from_problem(AcmeStage::Validate, order_problem.as_ref()),
+                );
             }
-            if state.status == OrderStatus::Ready
-                || state.status == OrderStatus::Processing
-                || state.status == OrderStatus::Valid
+            if status == OrderStatus::Ready
+                || status == OrderStatus::Processing
+                || status == OrderStatus::Valid
             {
                 break;
             }
@@ -2051,26 +2570,48 @@ async fn execute_order_completion(
                     match rcgen::KeyPair::try_from(der.as_slice()) {
                         Ok(k) => k,
                         Err(_) => {
-                            return OrderCompletionOutcome::Failed(McpEndpointTlsError::State);
+                            return OrderCompletionOutcome::Failed(
+                                McpEndpointTlsError::State,
+                                AcmeFailureDetail::from_kind(
+                                    AcmeStage::Finalize,
+                                    AcmeProblemKind::KeyRejected,
+                                ),
+                            );
                         }
                     }
                 } else {
                     match rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256) {
                         Ok(k) => k,
                         Err(_) => {
-                            return OrderCompletionOutcome::Failed(McpEndpointTlsError::State);
+                            return OrderCompletionOutcome::Failed(
+                                McpEndpointTlsError::State,
+                                AcmeFailureDetail::from_kind(
+                                    AcmeStage::Finalize,
+                                    AcmeProblemKind::Crypto,
+                                ),
+                            );
                         }
                     }
                 }
             };
             let mut params = match rcgen::CertificateParams::new(vec![hostname.to_string()]) {
                 Ok(p) => p,
-                Err(_) => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
+                Err(_) => {
+                    return OrderCompletionOutcome::Failed(
+                        McpEndpointTlsError::State,
+                        AcmeFailureDetail::from_kind(AcmeStage::Finalize, AcmeProblemKind::State),
+                    );
+                }
             };
             params.distinguished_name = rcgen::DistinguishedName::new();
             let csr = match params.serialize_request(&key_pair) {
                 Ok(c) => c,
-                Err(_) => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
+                Err(_) => {
+                    return OrderCompletionOutcome::Failed(
+                        McpEndpointTlsError::State,
+                        AcmeFailureDetail::from_kind(AcmeStage::Finalize, AcmeProblemKind::Crypto),
+                    );
+                }
             };
             let record = IssuanceRecord {
                 environment,
@@ -2101,7 +2642,12 @@ async fn execute_order_completion(
         let bound = bound_key.as_ref().unwrap();
         let csr_der = match bound.csr_der() {
             Ok(c) => c,
-            Err(_) => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
+            Err(_) => {
+                return OrderCompletionOutcome::Failed(
+                    McpEndpointTlsError::State,
+                    AcmeFailureDetail::from_kind(AcmeStage::Finalize, AcmeProblemKind::State),
+                );
+            }
         };
         let mut finalize_fut = std::pin::pin!(order.finalize_csr(&csr_der));
         let finalize_res = loop {
@@ -2115,8 +2661,11 @@ async fn execute_order_completion(
                 res = &mut finalize_fut => break res,
             }
         };
-        if finalize_res.is_err() {
-            return OrderCompletionOutcome::Failed(McpEndpointTlsError::State);
+        if let Err(ref e) = finalize_res {
+            return OrderCompletionOutcome::Failed(
+                McpEndpointTlsError::State,
+                AcmeFailureDetail::from_acme_error(AcmeStage::Finalize, e),
+            );
         }
     }
 
@@ -2128,26 +2677,51 @@ async fn execute_order_completion(
     while order.state().status == OrderStatus::Processing
         || order.state().status == OrderStatus::Ready
     {
-        let mut refresh_fut = std::pin::pin!(order.refresh());
-        let refresh_res = loop {
-            tokio::select! {
-                changed = shutdown.changed() => {
-                    if changed.is_err() || *shutdown.borrow() {
-                        return OrderCompletionOutcome::Cancelled;
+        let (status, order_problem) = {
+            let mut refresh_fut = std::pin::pin!(order.refresh());
+            let refresh_res = loop {
+                tokio::select! {
+                    changed = shutdown.changed() => {
+                        if changed.is_err() || *shutdown.borrow() {
+                            return OrderCompletionOutcome::Cancelled;
+                        }
+                        continue;
                     }
-                    continue;
+                    res = &mut refresh_fut => break res,
                 }
-                res = &mut refresh_fut => break res,
+            };
+            match refresh_res {
+                Ok(state) => (state.status, state.error.clone()),
+                Err(ref e) => {
+                    return OrderCompletionOutcome::Failed(
+                        McpEndpointTlsError::State,
+                        AcmeFailureDetail::from_acme_error(AcmeStage::FinalizePoll, e),
+                    );
+                }
             }
         };
-        let state = match refresh_res {
-            Ok(s) => s,
-            Err(_) => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
-        };
-        if state.error.is_some() || state.status == OrderStatus::Invalid {
-            return OrderCompletionOutcome::Failed(McpEndpointTlsError::State);
+        if status == OrderStatus::Invalid || order_problem.is_some() {
+            if status == OrderStatus::Invalid {
+                let detail = match order_problem {
+                    Some(ref problem) => {
+                        AcmeFailureDetail::from_problem(AcmeStage::FinalizePoll, Some(problem))
+                    }
+                    None => match inspect_invalid_order_problem(&mut order, shutdown).await {
+                        Ok(problem) => AcmeFailureDetail::from_problem(
+                            AcmeStage::FinalizePoll,
+                            problem.as_ref(),
+                        ),
+                        Err(()) => return OrderCompletionOutcome::Cancelled,
+                    },
+                };
+                return OrderCompletionOutcome::OrderInvalid(detail);
+            }
+            return OrderCompletionOutcome::Failed(
+                McpEndpointTlsError::State,
+                AcmeFailureDetail::from_problem(AcmeStage::FinalizePoll, order_problem.as_ref()),
+            );
         }
-        if state.status == OrderStatus::Valid {
+        if status == OrderStatus::Valid {
             break;
         }
         tokio::select! {
@@ -2162,7 +2736,13 @@ async fn execute_order_completion(
     }
 
     if order.state().status != OrderStatus::Valid {
-        return OrderCompletionOutcome::Failed(McpEndpointTlsError::State);
+        return OrderCompletionOutcome::Failed(
+            McpEndpointTlsError::State,
+            AcmeFailureDetail::from_kind(
+                AcmeStage::FinalizePoll,
+                AcmeProblemKind::UnexpectedStatus,
+            ),
+        );
     }
 
     let bound_record = bound_key.as_ref().unwrap().clone();
@@ -2172,7 +2752,15 @@ async fn execute_order_completion(
     let bound = bound_key.as_ref().unwrap();
     let private_key_der = match bound.private_key_der() {
         Ok(k) => k,
-        Err(_) => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
+        Err(_) => {
+            return OrderCompletionOutcome::Failed(
+                McpEndpointTlsError::State,
+                AcmeFailureDetail::from_kind(
+                    AcmeStage::CertificateInstall,
+                    AcmeProblemKind::KeyRejected,
+                ),
+            );
+        }
     };
 
     let mut cert_fut = std::pin::pin!(order.certificate());
@@ -2190,22 +2778,49 @@ async fn execute_order_completion(
 
     let cert_pem = match cert_res {
         Ok(Some(pem)) => pem,
-        _ => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
+        Ok(None) => {
+            return OrderCompletionOutcome::Failed(
+                McpEndpointTlsError::State,
+                AcmeFailureDetail::from_kind(
+                    AcmeStage::CertificateDownload,
+                    AcmeProblemKind::MissingCertificate,
+                ),
+            );
+        }
+        Err(ref e) => {
+            return OrderCompletionOutcome::Failed(
+                McpEndpointTlsError::State,
+                AcmeFailureDetail::from_acme_error(AcmeStage::CertificateDownload, e),
+            );
+        }
     };
 
     let parsed_pems = match pem::parse_many(cert_pem.as_bytes()) {
         Ok(p) => p,
-        Err(_) => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
+        Err(_) => {
+            return OrderCompletionOutcome::Failed(
+                McpEndpointTlsError::State,
+                AcmeFailureDetail::from_kind(AcmeStage::CertificateParse, AcmeProblemKind::State),
+            );
+        }
     };
     let certificate_chain: Vec<Vec<u8>> =
         parsed_pems.into_iter().map(|p| p.into_contents()).collect();
     if certificate_chain.is_empty() {
-        return OrderCompletionOutcome::Failed(McpEndpointTlsError::State);
+        return OrderCompletionOutcome::Failed(
+            McpEndpointTlsError::State,
+            AcmeFailureDetail::from_kind(AcmeStage::CertificateParse, AcmeProblemKind::State),
+        );
     }
 
     let (_, parsed_leaf) = match parse_x509_certificate(&certificate_chain[0]) {
         Ok(l) => l,
-        Err(_) => return OrderCompletionOutcome::Failed(McpEndpointTlsError::State),
+        Err(_) => {
+            return OrderCompletionOutcome::Failed(
+                McpEndpointTlsError::State,
+                AcmeFailureDetail::from_kind(AcmeStage::CertificateParse, AcmeProblemKind::State),
+            );
+        }
     };
     let not_before = parsed_leaf.validity().not_before.timestamp();
     let not_after = parsed_leaf.validity().not_after.timestamp();
@@ -2216,7 +2831,10 @@ async fn execute_order_completion(
         not_before,
         not_after,
     ) {
-        return OrderCompletionOutcome::Failed(e);
+        return OrderCompletionOutcome::Failed(
+            e,
+            AcmeFailureDetail::from_kind(AcmeStage::CertificateInstall, AcmeProblemKind::State),
+        );
     }
 
     let _ = delete_saved_issuance(directory);
@@ -2319,16 +2937,29 @@ fn record_publication_or_issuance_failure(
     record_issuance_deadline_backoff(directory, tls_service, sched, now)
 }
 
+fn next_issue_backoff_seconds(prev: Option<u64>, has_leaf: bool) -> u64 {
+    let initial = if has_leaf {
+        INITIAL_ISSUE_BACKOFF_SECONDS
+    } else {
+        INITIAL_NO_LEAF_BACKOFF_SECONDS
+    };
+    match prev {
+        None | Some(0) => initial,
+        Some(prev) if !has_leaf && prev < INITIAL_ISSUE_BACKOFF_SECONDS => {
+            prev.saturating_mul(3).min(INITIAL_ISSUE_BACKOFF_SECONDS)
+        }
+        Some(prev) => prev.saturating_mul(2).min(MAX_ISSUE_BACKOFF_SECONDS),
+    }
+}
+
 fn record_issuance_deadline_backoff(
     directory: &TlsStateDirectory,
     tls_service: &McpEndpointTlsService,
     sched: &mut RenewalScheduleRecord,
     now: i64,
 ) -> Result<(), McpEndpointTlsError> {
-    let next_backoff = match sched.issue_backoff_seconds {
-        None => INITIAL_ISSUE_BACKOFF_SECONDS,
-        Some(prev) => (prev * 2).min(MAX_ISSUE_BACKOFF_SECONDS),
-    };
+    let has_leaf = !(sched.leaf_aki.is_empty() && sched.leaf_serial.is_empty());
+    let next_backoff = next_issue_backoff_seconds(sched.issue_backoff_seconds, has_leaf);
     sched.issue_backoff_seconds = Some(next_backoff);
     sched.issue_retry_at = Some(now + next_backoff as i64);
     persist_schedule(directory, tls_service, sched)
@@ -2750,5 +3381,54 @@ mod tests {
                 ..
             } if order_url == "https://acme.example/orders/42"
         ));
+    }
+
+    #[test]
+    fn next_issue_backoff_scales_fast_without_leaf_and_standard_with_leaf() {
+        assert_eq!(next_issue_backoff_seconds(None, false), 5);
+        assert_eq!(next_issue_backoff_seconds(Some(0), false), 5);
+        assert_eq!(next_issue_backoff_seconds(Some(5), false), 15);
+        assert_eq!(next_issue_backoff_seconds(Some(15), false), 30);
+        assert_eq!(next_issue_backoff_seconds(Some(30), false), 60);
+        assert_eq!(next_issue_backoff_seconds(Some(2400), false), 3600);
+
+        assert_eq!(next_issue_backoff_seconds(None, true), 30);
+        assert_eq!(next_issue_backoff_seconds(Some(0), true), 30);
+        assert_eq!(next_issue_backoff_seconds(Some(30), true), 60);
+        assert_eq!(next_issue_backoff_seconds(Some(2400), true), 3600);
+    }
+
+    #[test]
+    fn acme_failure_detail_maps_rfc8555_problems_into_closed_vocabulary() {
+        let caa_problem: instant_acme::Problem = serde_json::from_value(serde_json::json!({
+            "type": "urn:ietf:params:acme:error:caa",
+            "status": 403,
+            "detail": "CAA record for secret-host.solstone.me forbids issuance"
+        }))
+        .unwrap();
+        let detail = AcmeFailureDetail::from_problem(AcmeStage::Validate, Some(&caa_problem));
+        assert_eq!(detail.stage, AcmeStage::Validate);
+        assert_eq!(detail.kind, AcmeProblemKind::Caa);
+
+        let url_problem: instant_acme::Problem = serde_json::from_value(serde_json::json!({
+            "type": "https://ca.example/secret-host.solstone.me/error",
+            "status": 400
+        }))
+        .unwrap();
+        let url_detail = AcmeFailureDetail::from_problem(AcmeStage::Validate, Some(&url_problem));
+        assert_eq!(url_detail.kind, AcmeProblemKind::OtherApi);
+
+        let sub_problem: instant_acme::Problem = serde_json::from_value(serde_json::json!({
+            "status": 403,
+            "subproblems": [
+                {
+                    "type": "urn:ietf:params:acme:error:dns",
+                    "detail": "DNS problem for secret-host.solstone.me"
+                }
+            ]
+        }))
+        .unwrap();
+        let sub_detail = AcmeFailureDetail::from_problem(AcmeStage::Validate, Some(&sub_problem));
+        assert_eq!(sub_detail.kind, AcmeProblemKind::Dns);
     }
 }

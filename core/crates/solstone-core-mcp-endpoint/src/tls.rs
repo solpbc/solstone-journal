@@ -77,6 +77,7 @@ pub(crate) struct CertificateStateStore {
 struct McpEndpointCertificateResolver {
     hostname: String,
     ordinary: ArcSwapOption<ActiveOrdinaryCertificate>,
+    ordinary_version: tokio::sync::watch::Sender<u64>,
     challenge: ArcSwapOption<ActiveChallengeCertificate>,
     next_challenge_generation: AtomicU64,
 }
@@ -262,6 +263,10 @@ impl McpEndpointTlsService {
             })
     }
 
+    pub(crate) fn subscribe_ordinary_certificate(&self) -> tokio::sync::watch::Receiver<u64> {
+        self.resolver.ordinary_version.subscribe()
+    }
+
     pub(crate) fn active_ordinary_leaf_der(&self) -> Option<Vec<u8>> {
         let now_ts = current_epoch_seconds();
         let ordinary = self.resolver.ordinary.load_full()?;
@@ -405,6 +410,7 @@ impl McpEndpointTlsService {
             resolver: Arc::new(McpEndpointCertificateResolver {
                 hostname,
                 ordinary: ArcSwapOption::empty(),
+                ordinary_version: tokio::sync::watch::channel(0).0,
                 challenge: ArcSwapOption::empty(),
                 next_challenge_generation: AtomicU64::new(0),
             }),
@@ -458,6 +464,9 @@ impl McpEndpointTlsService {
             .ok_or(McpEndpointTlsError::State)?;
         let active = validate_stored_state(&reopened, &self.resolver.hostname, store.environment)?;
         self.resolver.ordinary.store(Some(Arc::new(active)));
+        self.resolver
+            .ordinary_version
+            .send_modify(|version| *version = version.wrapping_add(1));
         #[cfg(test)]
         if let Some(shutdown) = self
             .test_install_shutdown
@@ -701,6 +710,9 @@ impl McpEndpointTlsService {
                 expires_at: Instant::now() + StdDuration::from_secs(3600),
                 not_after: time::OffsetDateTime::now_utc().unix_timestamp() + 3600,
             })));
+        self.resolver
+            .ordinary_version
+            .send_modify(|version| *version = version.wrapping_add(1));
     }
 }
 

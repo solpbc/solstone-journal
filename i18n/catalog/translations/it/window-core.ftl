@@ -1044,9 +1044,9 @@ journal.window.chrome.console.tab.info = info
 
 journal.window.chrome.console.tab.warnings = avvisi
 
-journal.window.chrome.day.zones.all = gli orari di questo giorno sono su { $zones }
+journal.window.chrome.day.zones.all = gli orari di questo giorno sono indicati in { $zones }
 
-journal.window.chrome.day.zones.part = alcuni orari di questo giorno sono su { $zones }
+journal.window.chrome.day.zones.part = alcuni orari di questo giorno sono indicati in { $zones }
 
 journal.window.chrome.log.read.failed = non è stato possibile leggere quel registro. ricarica per riprovare.
 
@@ -1054,11 +1054,11 @@ journal.window.chrome.reload.hint = ricarica per riprovare.
 
 journal.window.chrome.report.action.cancel = annulla
 
-journal.window.chrome.report.action.send = continua al supporto
+journal.window.chrome.report.action.send = vai al sito di supporto
 
 journal.window.chrome.report.app.label = app
 
-journal.window.chrome.report.button.label = segnala questo
+journal.window.chrome.report.button.label = segnala il problema
 
 journal.window.chrome.report.default.subject = errore di convey
 
@@ -1131,13 +1131,13 @@ journal.window.content.activity.field.facet = - Facetta: { $value }
 
 journal.window.content.activity.field.kind = - Tipo: { $value }
 
-journal.window.content.activity.field.level = - Livello dell'ultimo segmento coinvolto: { $value }
+journal.window.content.activity.field.level = - Livello dell'ultimo segmento attivo: { $value }
 
 journal.window.content.activity.field.time = - Ora: { $value }
 
 journal.window.content.activity.hidden = - Nascosta: sì
 
-journal.window.content.activity.omitted = Non tutto ciò che è stato salvato con questa attività è rientrato in questo elemento. Il registro completo dell'attività ha tutto.
+journal.window.content.activity.omitted = Qui trovi solo una parte di ciò che è stato salvato con questa attività. Nel registro completo dell'attività trovi tutto.
 
 journal.window.content.activity.role.attendee = - Partecipanti: { $names }
 
@@ -1187,7 +1187,7 @@ journal.window.content.browser.language = lingua { $lang }
 
 journal.window.content.browser.media.playing = contenuti multimediali in riproduzione
 
-journal.window.content.browser.media.playing.muted = contenuti multimediali in riproduzione, silenziati
+journal.window.content.browser.media.playing.muted = contenuti multimediali in riproduzione, audio disattivato
 
 journal.window.content.browser.page.default = Pagina del browser
 
@@ -1195,11 +1195,11 @@ journal.window.content.browser.tab.age = scheda aperta da almeno { $duration }
 
 journal.window.content.browser.tab.background = scheda in secondo piano
 
-journal.window.content.browser.tab.front = scheda davanti
+journal.window.content.browser.tab.front = scheda in primo piano
 
-journal.window.content.browser.tab.front.focused = scheda davanti, finestra attiva
+journal.window.content.browser.tab.front.focused = scheda in primo piano, finestra attiva
 
-journal.window.content.browser.tab.front.unfocused = scheda davanti, finestra non attiva
+journal.window.content.browser.tab.front.unfocused = scheda in primo piano, finestra inattiva
 
 journal.window.content.chat.speaker.assistant = Assistente
 
@@ -1261,7 +1261,7 @@ journal.window.content.document.party.unnamed = Parte senza nome
 
 journal.window.content.document.section.assets = Risorse e proprietà
 
-journal.window.content.document.section.conditions = Condizioni e fattori scatenanti
+journal.window.content.document.section.conditions = Condizioni ed eventi che le attivano
 
 journal.window.content.document.section.dates = Date importanti
 
@@ -1315,9 +1315,9 @@ journal.window.content.import.event.untitled = Evento senza titolo
 
 journal.window.content.import.links = Link: { $links }
 
-journal.window.content.import.loc = Posizione { $location }
+journal.window.content.import.loc = Posizione nel libro { $location }
 
-journal.window.content.import.location = Posizione: { $location }
+journal.window.content.import.location = Luogo: { $location }
 
 journal.window.content.import.note.line = Nota: { $content }
 
@@ -1433,7 +1433,7 @@ journal.window.content.workout.power.weighted = potenza ponderata { $weighted } 
 
 journal.window.content.workout.recorded = come risulta su Strava: { $details }
 
-journal.window.content.workout.started = iniziato { $time }
+journal.window.content.workout.started = inizio alle { $time }
 
 journal.window.home.accessible.name.days.of.the.week = giorni della settimana
 
@@ -1513,7 +1513,7 @@ journal.window.home.attention.agent.errors.count = { $quantity ->
    *[other] { $count } errori di agenti oggi. chiedi che cosa è successo
 }
 
-journal.window.home.attention.heading = in attesa di te
+journal.window.home.attention.heading = attende un tuo intervento
 
 journal.window.home.attention.import.complete = importazione completata.
 
@@ -1562,9 +1562,9 @@ journal.window.home.body.activity.line = { $arrangement ->
 
 journal.window.home.body.sources.and = { $start }{ $slot1 }e{ $slot2 }{ $last }
 
-journal.window.home.body.time.with.day = { $time }{ $slot1 }di{ $slot2 }{ $day }
+journal.window.home.body.time.with.day = { $time }{ $slot1 }del{ $slot2 }{ $day }
 
-journal.window.home.briefing.expected.time = ieri di solito è scritto entro le 10 del mattino.
+journal.window.home.briefing.expected.time = di solito il riepilogo di ieri è pronto entro le 10 del mattino.
 
 journal.window.home.briefing.late.hour.count = { $quantity ->
     [one] è in ritardo di 1 h.
@@ -1586,12 +1586,12 @@ journal.window.home.connections.events.count = { $quantity ->
 
 journal.window.home.connections.evidence.transcription = trascritto come "{ $label }"
 
-journal.window.home.connections.horizon.day = i collegamenti dal tempo nello stesso luogo risalgono solo al { $day }.
+journal.window.home.connections.horizon.day = i collegamenti basati sul tempo passato nello stesso luogo risalgono solo al { $day }.
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
-    [one] un giorno precedente è ancora nel tuo diario; quei collegamenti non sono ancora stati costruiti.
-    [many] i { $earlier_days } di giorni precedenti sono ancora nel tuo diario; quei collegamenti non sono ancora stati costruiti.
-   *[other] i { $earlier_days } giorni precedenti sono ancora nel tuo diario; quei collegamenti non sono ancora stati costruiti.
+    [one] un giorno precedente è ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
+    [many] i { $earlier_days } di giorni precedenti sono ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
+   *[other] i { $earlier_days } giorni precedenti sono ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
 }
 
 journal.window.home.connections.mentions.count = { $quantity ->
@@ -1613,39 +1613,39 @@ journal.window.home.connections.moments.recent.count = { $quantity ->
 }
 
 journal.window.home.device.last.added.day = { $quantity ->
-    [one] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } giorno fa.
-    [many] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } di giorni fa.
-   *[other] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } giorni fa.
+    [one] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } giorno fa.
+    [many] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } di giorni fa.
+   *[other] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } giorni fa.
 }
 
 journal.window.home.device.last.added.hour = { $quantity ->
-    [one] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } ora fa.
-    [many] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } di ore fa.
-   *[other] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } ore fa.
+    [one] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } ora fa.
+    [many] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } di ore fa.
+   *[other] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } ore fa.
 }
 
 journal.window.home.device.last.added.minute = { $quantity ->
-    [one] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } minuto fa.
-    [many] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } di minuti fa.
-   *[other] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } minuti fa.
+    [one] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } minuto fa.
+    [many] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } di minuti fa.
+   *[other] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } minuti fa.
 }
 
 journal.window.home.device.last.added.month = { $quantity ->
-    [one] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } mese fa.
-    [many] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } di mesi fa.
-   *[other] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } mesi fa.
+    [one] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } mese fa.
+    [many] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } di mesi fa.
+   *[other] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } mesi fa.
 }
 
 journal.window.home.device.last.added.second = { $quantity ->
-    [one] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } secondo fa.
-    [many] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } di secondi fa.
-   *[other] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } secondi fa.
+    [one] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } secondo fa.
+    [many] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } di secondi fa.
+   *[other] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } secondi fa.
 }
 
 journal.window.home.device.last.added.week = { $quantity ->
-    [one] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } settimana fa.
-    [many] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } di settimane fa.
-   *[other] l'app di solstone su { $name } ha aggiunto l'ultima volta al tuo diario { $count } settimane fa.
+    [one] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } settimana fa.
+    [many] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } di settimane fa.
+   *[other] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } settimane fa.
 }
 
 journal.window.home.device.paired = l'app di solstone su{ $slot1 }{ $name }{ $slot2 }è accoppiata.
@@ -1658,7 +1658,7 @@ journal.window.home.disclosure.label.what.this.summary.covers = che cosa copre q
 
 journal.window.home.download.speech.progress = scaricamento del modello del parlato · { $downloaded_gb } GB di { $total_gb } GB
 
-journal.window.home.download.thinking.progress = scaricamento del modello in locale · { $downloaded_gb } GB di { $total_gb } GB
+journal.window.home.download.thinking.progress = scaricamento del modello locale · { $downloaded_gb } GB di { $total_gb } GB
 
 journal.window.home.first.segment.arrived = il tuo primo segmento, da{ $slot1 }{ $time }, è arrivato.
 
@@ -1690,53 +1690,53 @@ journal.window.home.health.empty.registry.headline = nessun dispositivo esegue a
 
 journal.window.home.health.no.eligible.headline = nessuno dei tuoi dispositivi ha l'app di solstone configurata per aggiungere al tuo diario in questo momento.
 
-journal.window.home.health.not.yet.active.headline = l'app di solstone sta aggiungendo al tuo diario.
+journal.window.home.health.not.yet.active.headline = l'app di solstone sta aggiungendo contenuti al tuo diario.
 
 journal.window.home.health.quiet.devices = { $quantity ->
-    [one] 1 dispositivo non ha aggiunto al tuo diario di recente: { $devices }.
-    [many] { $count } di dispositivi non hanno aggiunto al tuo diario di recente: { $devices }.
-   *[other] { $count } dispositivi non hanno aggiunto al tuo diario di recente: { $devices }.
+    [one] 1 dispositivo non ha aggiunto nulla al tuo diario di recente: { $devices }.
+    [many] { $count } di dispositivi non hanno aggiunto nulla al tuo diario di recente: { $devices }.
+   *[other] { $count } dispositivi non hanno aggiunto nulla al tuo diario di recente: { $devices }.
 }
 
 journal.window.home.health.quiet.elapsed.day = { $quantity ->
-    [one] { $device } non ha aggiunto al tuo diario da { $count } giorno.
-    [many] { $device } non ha aggiunto al tuo diario da { $count } di giorni.
-   *[other] { $device } non ha aggiunto al tuo diario da { $count } giorni.
+    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } giorno.
+    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di giorni.
+   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } giorni.
 }
 
 journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-    [one] { $device } non ha aggiunto al tuo diario da { $count } ora.
-    [many] { $device } non ha aggiunto al tuo diario da { $count } di ore.
-   *[other] { $device } non ha aggiunto al tuo diario da { $count } ore.
+    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } ora.
+    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di ore.
+   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } ore.
 }
 
-journal.window.home.health.quiet.elapsed.just.now = { $device } ha aggiunto al tuo diario l'ultima volta proprio ora.
+journal.window.home.health.quiet.elapsed.just.now = { $device } ha aggiunto qualcosa al tuo diario l'ultima volta proprio ora.
 
 journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-    [one] { $device } non ha aggiunto al tuo diario da { $count } minuto.
-    [many] { $device } non ha aggiunto al tuo diario da { $count } di minuti.
-   *[other] { $device } non ha aggiunto al tuo diario da { $count } minuti.
+    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } minuto.
+    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di minuti.
+   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } minuti.
 }
 
 journal.window.home.health.quiet.elapsed.month = { $quantity ->
-    [one] { $device } non ha aggiunto al tuo diario da { $count } mese.
-    [many] { $device } non ha aggiunto al tuo diario da { $count } di mesi.
-   *[other] { $device } non ha aggiunto al tuo diario da { $count } mesi.
+    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } mese.
+    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di mesi.
+   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } mesi.
 }
 
 journal.window.home.health.quiet.elapsed.second = { $quantity ->
-    [one] { $device } non ha aggiunto al tuo diario da { $count } secondo.
-    [many] { $device } non ha aggiunto al tuo diario da { $count } di secondi.
-   *[other] { $device } non ha aggiunto al tuo diario da { $count } secondi.
+    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } secondo.
+    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di secondi.
+   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } secondi.
 }
 
 journal.window.home.health.quiet.elapsed.week = { $quantity ->
-    [one] { $device } non ha aggiunto al tuo diario da { $count } settimana.
-    [many] { $device } non ha aggiunto al tuo diario da { $count } di settimane.
-   *[other] { $device } non ha aggiunto al tuo diario da { $count } settimane.
+    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } settimana.
+    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di settimane.
+   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } settimane.
 }
 
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }non ha aggiunto al tuo diario di recente.
+journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }non ha aggiunto nulla al tuo diario di recente.
 
 journal.window.home.health.ready = tutto funziona
 
@@ -1752,21 +1752,21 @@ journal.window.home.health.upload.devices = { $quantity ->
    *[other] non è stato possibile accettare nel tuo diario i caricamenti da { $count } dispositivi: { $devices }.
 }
 
-journal.window.home.held.activity.safety.check = l'elaborazione dell'attività è trattenuta per un controllo di sicurezza.
+journal.window.home.held.activity.safety.check = l'elaborazione dell'attività è in sospeso per un controllo di sicurezza.
 
-journal.window.home.held.all.safety.check = tutto il lavoro in coda è trattenuto per un controllo di sicurezza.
+journal.window.home.held.all.safety.check = tutto il lavoro in coda è in sospeso per un controllo di sicurezza.
 
-journal.window.home.held.daily.safety.check = l'elaborazione giornaliera è trattenuta per un controllo di sicurezza.
+journal.window.home.held.daily.safety.check = l'elaborazione giornaliera è in sospeso per un controllo di sicurezza.
 
-journal.window.home.held.flush.safety.check = il completamento delle attività è trattenuto per un controllo di sicurezza.
+journal.window.home.held.flush.safety.check = il completamento delle attività è in sospeso per un controllo di sicurezza.
 
-journal.window.home.held.queued.safety.check = l'elaborazione in coda è trattenuta per un controllo di sicurezza.
+journal.window.home.held.queued.safety.check = l'elaborazione in coda è in sospeso per un controllo di sicurezza.
 
-journal.window.home.held.search.safety.check = l'aggiornamento della ricerca è trattenuto per un controllo di sicurezza.
+journal.window.home.held.search.safety.check = l'aggiornamento della ricerca è in sospeso per un controllo di sicurezza.
 
-journal.window.home.held.segment.safety.check = l'elaborazione del segmento è trattenuta per un controllo di sicurezza.
+journal.window.home.held.segment.safety.check = l'elaborazione del segmento è in sospeso per un controllo di sicurezza.
 
-journal.window.home.held.weekly.safety.check = la riflessione settimanale è trattenuta per un controllo di sicurezza.
+journal.window.home.held.weekly.safety.check = la riflessione settimanale è in sospeso per un controllo di sicurezza.
 
 journal.window.home.link.label.all.connections = tutti i collegamenti →
 
@@ -1776,7 +1776,7 @@ journal.window.home.link.label.check.system.health = controlla lo stato del sist
 
 journal.window.home.link.label.health = stato →
 
-journal.window.home.link.label.name.voices.in.speakers = nomina le voci nei parlanti →
+journal.window.home.link.label.name.voices.in.speakers = dai un nome alle voci nella pagina dei parlanti →
 
 journal.window.home.link.label.other.agents.and.pairing.codes = altri agenti e codici di accoppiamento →
 
@@ -1802,7 +1802,7 @@ journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
     } in questo lotto.
 }
 
-journal.window.home.narrative.coverage.clock = questo è il tempo di elaborazione, non quando è avvenuta l'attività.
+journal.window.home.narrative.coverage.clock = è l'ora dell'elaborazione, non quella dell'attività.
 
 journal.window.home.narrative.coverage.overlap = gli elementi possono sovrapporsi; questo non è un riepilogo dell'intera giornata.
 
@@ -1810,18 +1810,18 @@ journal.window.home.narrative.coverage.started = la finestra di elaborazione ini
 
 journal.window.home.narrative.updated.timestamp = aggiornato a { $updated_at }
 
-journal.window.home.needs.device.one = { $name }{ $slot1 }non si connette al tuo diario.
+journal.window.home.needs.device.one = { $name }{ $slot1 }non riesce a inviare dati al tuo diario.
 
 journal.window.home.needs.devices.named = { $quantity ->
-    [one] { $count } dispositivo non si connette al tuo diario: { $names }.
-    [many] { $count } di dispositivi non si connettono al tuo diario: { $names }.
-   *[other] { $count } dispositivi non si connettono al tuo diario: { $names }.
+    [one] { $count } dispositivo non riesce a inviare dati al tuo diario: { $names }.
+    [many] { $count } di dispositivi non riescono a inviare dati al tuo diario: { $names }.
+   *[other] { $count } dispositivi non riescono a inviare dati al tuo diario: { $names }.
 }
 
 journal.window.home.needs.devices.unnamed = { $quantity ->
-    [one] { $count } dispositivo non si connette al tuo diario.
-    [many] { $count } di dispositivi non si connettono al tuo diario.
-   *[other] { $count } dispositivi non si connettono al tuo diario.
+    [one] { $count } dispositivo non riesce a inviare dati al tuo diario.
+    [many] { $count } di dispositivi non riescono a inviare dati al tuo diario.
+   *[other] { $count } dispositivi non riescono a inviare dati al tuo diario.
 }
 
 journal.window.home.needs.devices.unnamed.count = { $quantity ->
@@ -1834,7 +1834,7 @@ journal.window.home.needs.sources.failing = l'app di solstone su uno dei tuoi di
 
 journal.window.home.needs.voice.candidate.ready = il tuo diario potrebbe aver trovato la tua voce. riproduci qualche campione e di' se sei tu.
 
-journal.window.home.needs.voice.damaged = la tua voce salvata non si può leggere. rimuovila nella pagina dei parlanti, poi insegnala di nuovo.
+journal.window.home.needs.voice.damaged = la tua voce salvata non è leggibile. rimuovila dalla pagina parlanti e insegnala di nuovo al diario.
 
 journal.window.home.needs.voice.declined.template = la tua voce non è ancora configurata. il tuo diario la cerca di nuovo dopo{ $slot1 }{ $date }, oppure puoi insegnarla ora.
 
@@ -1846,7 +1846,7 @@ journal.window.home.needs.voice.too.short.or.mixed = la tua voce non è ancora c
 
 journal.window.home.needs.voice.unusable = la tua voce non si può configurare da ciò che c'è. insegnala nella pagina dei parlanti.
 
-journal.window.home.night.briefing.not.written = ieri non è stato redatto.
+journal.window.home.night.briefing.not.written = il riepilogo di ieri non è stato scritto.
 
 journal.window.home.night.gap.additional = { $quantity ->
     [one] …e { $count } altro non ha finito.
@@ -1903,9 +1903,9 @@ journal.window.home.night.work.did.not.finish = parte del lavoro notturno non è
 journal.window.home.originals.bulk.limit = scegli fino a { $selection_limit } elementi alla volta. non è stato eliminato niente.
 
 journal.window.home.originals.bulk.selection.count = { $quantity ->
-    [one] 1 selezionato
-    [many] { $selected_count } di selezionati
-   *[other] { $selected_count } selezionati
+    [one] 1 elemento selezionato
+    [many] { $selected_count } di elementi selezionati
+   *[other] { $selected_count } elementi selezionati
 }
 
 journal.window.home.originals.bulk.selection.over.cap = { $selected_count } selezionati. un'azione copre fino a { $selection_limit }.
@@ -1918,18 +1918,18 @@ journal.window.home.originals.card.page.total = { $quantity ->
 
 journal.window.home.originals.confirm.bulk.delete.first = questo elimina { $original_count } originali.
 
-journal.window.home.originals.confirm.bulk.delete.third = nient'altro va con loro.
+journal.window.home.originals.confirm.bulk.delete.third = non viene eliminato nient'altro.
 
-journal.window.home.originals.confirm.bulk.trash.third = restano nel cestino, poi il cestino li cancella e il loro spazio torna.
+journal.window.home.originals.confirm.bulk.trash.third = restano nel cestino, poi il cestino li cancella e lo spazio occupato si libera.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.first = questo sposta { $original_count } originali nel cestino.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = puoi ripristinarli fino ad allora.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.third = { $days_quantity ->
-    [one] il cestino li cancella dopo 1 giorno, e il loro spazio torna allora.
-    [many] il cestino li cancella dopo { $retention_days } di giorni, e il loro spazio torna allora.
-   *[other] il cestino li cancella dopo { $retention_days } giorni, e il loro spazio torna allora.
+    [one] il cestino li cancella dopo 1 giorno e lo spazio occupato si libera.
+    [many] il cestino li cancella dopo { $retention_days } di giorni e lo spazio occupato si libera.
+   *[other] il cestino li cancella dopo { $retention_days } giorni e lo spazio occupato si libera.
 }
 
 journal.window.home.originals.confirm.delete.action = { $quantity ->
@@ -1945,9 +1945,9 @@ journal.window.home.originals.confirm.delete.default.stream.first = { $quantity 
 }
 
 journal.window.home.originals.confirm.delete.heading = { $quantity ->
-    [one] elimina questo originale?
-    [many] elimina questi originali?
-   *[other] elimina questi originali?
+    [one] eliminare questo originale?
+    [many] eliminare questi originali?
+   *[other] eliminare questi originali?
 }
 
 journal.window.home.originals.confirm.delete.named.stream.first = { $quantity ->
@@ -1961,9 +1961,9 @@ journal.window.home.originals.confirm.delete.named.stream.fourth = non si può a
 journal.window.home.originals.confirm.delete.named.stream.second = il tuo backup ha una copia che da qui non si può controllare.
 
 journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
-    [one] nient'altro va con questo.
-    [many] nient'altro va con questi.
-   *[other] nient'altro va con questi.
+    [one] non viene eliminato nient'altro.
+    [many] non viene eliminato nient'altro.
+   *[other] non viene eliminato nient'altro.
 }
 
 journal.window.home.originals.confirm.mixed.delete.first = { $quantity ->
@@ -1978,12 +1978,12 @@ journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
    *[other] eliminarli non si può annullare.
 }
 
-journal.window.home.originals.confirm.mixed.summary = questo elimina { $deleted_count } di questi originali e ne sposta { $trashed_count } nel cestino. nient'altro va con loro.
+journal.window.home.originals.confirm.mixed.summary = questo elimina { $deleted_count } di questi originali e ne sposta { $trashed_count } nel cestino. l'operazione riguarda solo questi originali.
 
 journal.window.home.originals.confirm.mixed.trash.first = { $quantity ->
-    [one] quello che viene spostato nel cestino resta lì, poi il cestino lo cancella e il suo spazio torna.
-    [many] quelli che vengono spostati nel cestino restano lì, poi il cestino li cancella e il loro spazio torna.
-   *[other] quelli che vengono spostati nel cestino restano lì, poi il cestino li cancella e il loro spazio torna.
+    [one] quello che viene spostato nel cestino resta lì, poi il cestino lo cancella e lo spazio occupato si libera.
+    [many] quelli che vengono spostati nel cestino restano lì, poi il cestino li cancella e lo spazio occupato si libera.
+   *[other] quelli che vengono spostati nel cestino restano lì, poi il cestino li cancella e lo spazio occupato si libera.
 }
 
 journal.window.home.originals.confirm.mixed.trash.until.erase.first = { $quantity ->
@@ -1991,23 +1991,23 @@ journal.window.home.originals.confirm.mixed.trash.until.erase.first = { $quantit
         [one] dopo 1 giorno
         [many] dopo { $retention_days } di giorni
        *[other] dopo { $retention_days } giorni
-    }, e il suo spazio torna allora.
+    } e lo spazio occupato si libera.
     [many] quelli che vengono spostati nel cestino vengono cancellati { $days_quantity ->
         [one] dopo 1 giorno
         [many] dopo { $retention_days } di giorni
        *[other] dopo { $retention_days } giorni
-    }, e il loro spazio torna allora.
+    } e lo spazio occupato si libera.
    *[other] quelli che vengono spostati nel cestino vengono cancellati { $days_quantity ->
         [one] dopo 1 giorno
         [many] dopo { $retention_days } di giorni
        *[other] dopo { $retention_days } giorni
-    }, e il loro spazio torna allora.
+    } e lo spazio occupato si libera.
 }
 
 journal.window.home.originals.confirm.trash.named.stream.third = { $quantity ->
-    [one] resta nel cestino, poi il cestino lo cancella e il suo spazio torna.
-    [many] restano nel cestino, poi il cestino li cancella e il loro spazio torna.
-   *[other] restano nel cestino, poi il cestino li cancella e il loro spazio torna.
+    [one] resta nel cestino, poi il cestino lo cancella e lo spazio occupato si libera.
+    [many] restano nel cestino, poi il cestino li cancella e lo spazio occupato si libera.
+   *[other] restano nel cestino, poi il cestino li cancella e lo spazio occupato si libera.
 }
 
 journal.window.home.originals.confirm.trash.until.erase.default.stream.first = { $quantity ->
@@ -2033,34 +2033,34 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $
         [one] dopo 1 giorno
         [many] dopo { $retention_days } di giorni
        *[other] dopo { $retention_days } giorni
-    }, e il suo spazio torna allora.
+    } e lo spazio occupato si libera.
     [many] il cestino li cancella { $days_quantity ->
         [one] dopo 1 giorno
         [many] dopo { $retention_days } di giorni
        *[other] dopo { $retention_days } giorni
-    }, e il loro spazio torna allora.
+    } e lo spazio occupato si libera.
    *[other] il cestino li cancella { $days_quantity ->
         [one] dopo 1 giorno
         [many] dopo { $retention_days } di giorni
        *[other] dopo { $retention_days } giorni
-    }, e il loro spazio torna allora.
+    } e lo spazio occupato si libera.
 }
 
 journal.window.home.originals.copy.bulk.clear = azzera la selezione
 
-journal.window.home.originals.copy.bulk.delete = elimina i selezionati
+journal.window.home.originals.copy.bulk.delete = elimina gli elementi selezionati
 
-journal.window.home.originals.copy.bulk.keep = tieni i selezionati
+journal.window.home.originals.copy.bulk.keep = conserva gli elementi selezionati
 
-journal.window.home.originals.copy.bulk.select.all = seleziona questa pagina
+journal.window.home.originals.copy.bulk.select.all = seleziona tutto in questa pagina
 
-journal.window.home.originals.copy.card.empty = non c'è niente che ti aspetti.
+journal.window.home.originals.copy.card.empty = non c'è nulla da fare qui.
 
-journal.window.home.originals.copy.card.heading = originali in attesa di te
+journal.window.home.originals.copy.card.heading = originali da rivedere
 
 journal.window.home.originals.copy.card.loading = caricamento degli originali…
 
-journal.window.home.originals.copy.card.subhead = l'audio e il video originali segnati per l'eliminazione, più ciò che un'eliminazione ha lasciato incompiuto. niente di segnato qui viene eliminato finché non lo dici.
+journal.window.home.originals.copy.card.subhead = audio e video originali segnati per l'eliminazione ed elementi di eliminazioni interrotte. niente di ciò che è segnato viene eliminato senza il tuo assenso.
 
 journal.window.home.originals.copy.card.support = contatta il supporto per un aiuto
 
@@ -2076,7 +2076,7 @@ journal.window.home.originals.copy.confirm.recover.body = questo completa ogni e
 
 journal.window.home.originals.copy.confirm.recover.go = completali
 
-journal.window.home.originals.copy.confirm.recover.heading = completa le eliminazioni che si sono fermate?
+journal.window.home.originals.copy.confirm.recover.heading = completare le eliminazioni interrotte?
 
 journal.window.home.originals.copy.done.clause.halted = si è fermato lì.
 
@@ -2122,7 +2122,7 @@ journal.window.home.originals.copy.operation.running = l'eliminazione è in cors
 
 journal.window.home.originals.copy.operation.stop = interrompi l'eliminazione
 
-journal.window.home.originals.copy.operation.stop.pending = richiesta di interruzione.
+journal.window.home.originals.copy.operation.stop.pending = invio della richiesta di interruzione.
 
 journal.window.home.originals.copy.operation.stopping = interruzione richiesta. in attesa che il lavoro finisca.
 

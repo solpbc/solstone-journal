@@ -711,6 +711,7 @@ async function test(name, body) {
     const {view, click} = await boot(baseState({enabled: true, status: 'turning_on', owner_state: {status: 'turning_on', address_leg: 'done', certificate_leg: 'in_progress', relay_leg: 'waiting'}, ...door({listening: true})}));
     await click({lane: 'me'});
     has(view, 'getting your journal its address');
+    has(view, 'getting a certificate for it (less than a minute). its key never leaves this device.');
     has(view, 'connecting to the relay');
     has(view, '<span class="tag warn">turning on</span>');
   });

@@ -7455,7 +7455,7 @@ journal.window.agents.window.explanation.connecting.to.the.relay = connecting to
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = delete the A record at your DNS host first, then the CAA record, or both together. don't leave the A record pointing at a server you no longer have.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = getting a certificate for it. its key never leaves this device.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = getting a certificate for it (less than a minute). its key never leaves this device.
 
 journal.window.agents.window.explanation.getting.the.certificate.its.key.never = getting the certificate. its key never leaves this device.
 
