@@ -940,7 +940,7 @@ journal.window.agents.trash.copy.open.trash.open.trash = abrir la papelera
 
 journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = sale de tu diario ahora y no se puede recuperar.
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y se queda en la papelera hasta que se borre. puedes recuperarlo hasta entonces.
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y se queda en la papelera. después se borra. puedes recuperarlo hasta entonces.
 
 journal.window.agents.trash.copy.recover.recover = recuperar
 
@@ -1412,7 +1412,7 @@ journal.window.describe.notification.blocked.provider.key.missing = tu proveedor
 
 journal.window.describe.notification.blocked.title = las descripciones de pantalla están en espera
 
-journal.window.oauth.callback.failure = no se completó el inicio de sesión. regresa a tu diario e inténtalo de nuevo
+journal.window.oauth.callback.failure = no se completó el inicio de sesión. regresa a tu diario y vuelve a intentarlo
 
 journal.window.oauth.callback.success = iniciaste sesión. puedes cerrar esta pestaña y volver a tu diario
 
@@ -1894,7 +1894,7 @@ journal.window.thinking.brain.age.m = { $age }m
 
 journal.window.thinking.brain.age.s = { $age }s
 
-journal.window.thinking.brain.cant.run.local = la computadora de tu diario no puede ejecutar el razonamiento local
+journal.window.thinking.brain.cant.run.local = la computadora donde está tu diario no puede ejecutar el razonamiento local
 
 journal.window.thinking.brain.register.mismatch = la medición del servicio{ $slot1 }{ $register }{ $slot2 }no coincide con su valor publicado
 
@@ -2866,7 +2866,7 @@ journal.window.thinking.section.heading.thoughts.per.hour = pensamientos por hor
 
 journal.window.thinking.section.heading.where.the.thinking.happens = dónde ocurre el razonamiento
 
-journal.window.thinking.section.heading.your.journal.s.computer.can.t = la computadora de tu diario no puede ejecutar el razonamiento local
+journal.window.thinking.section.heading.your.journal.s.computer.can.t = la computadora donde está tu diario no puede ejecutar el razonamiento local
 
 journal.window.thinking.status.active = activo
 
@@ -2958,7 +2958,7 @@ journal.window.thinking.sub.your.journal.s.computer.can.run = la computadora de 
 
 journal.window.thinking.sub.your.journal.s.computer.can.t = la computadora de tu diario todavía no puede ejecutar uno
 
-journal.window.thinking.sub.your.journal.s.computer.can.t.variant2 = la computadora de tu diario no puede ejecutar el razonamiento local
+journal.window.thinking.sub.your.journal.s.computer.can.t.variant2 = la computadora donde está tu diario no puede ejecutar el razonamiento local
 
 journal.window.thinking.sub.your.journal.s.computer.needs.more = la computadora de tu diario necesita más memoria para el razonamiento local
 
@@ -3106,7 +3106,7 @@ journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.
 
 journal.window.thinking.thinking.response.error.or.detail.that.url.needs.to.start.with = esa URL tiene que empezar con http:// o https:// y nombrar un host.
 
-journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = no se pudo guardar la configuración porque estaba en uso. inténtalo de nuevo en un momento.
+journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = no se pudo guardar esa configuración ahora mismo porque estaba en uso. vuelve a intentarlo en un momento.
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string = el valor tiene que ser una cadena
 
@@ -3198,7 +3198,7 @@ journal.window.thinking.visible.text.show.all.facets = mostrar todas las facetas
 
 journal.window.thinking.visible.text.show.all.runs = mostrar todas las ejecuciones
 
-journal.window.thinking.visible.text.still.working = todavía trabajando…
+journal.window.thinking.visible.text.still.working = todavía en curso…
 
 journal.window.thinking.visible.text.stored.text = texto almacenado
 
@@ -3294,7 +3294,7 @@ journal.window.thinking.window.explanation.that.run.isn.t.available = esa ejecuc
 
 journal.window.thinking.window.explanation.tool.call.did.not.complete = la llamada de herramienta no se completó
 
-journal.window.thinking.window.explanation.your.journal.s.computer.can.t = la computadora de tu diario no puede ejecutar el razonamiento local
+journal.window.thinking.window.explanation.your.journal.s.computer.can.t = la computadora donde está tu diario no puede ejecutar el razonamiento local
 
 journal.window.thinking.window.explanation.your.journal.s.computer.can.t.variant2 = la computadora de tu diario no puede ejecutar el razonamiento local. elige otra manera cuando quieras. tu diario guarda todo hasta entonces.
 
