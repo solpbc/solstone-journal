@@ -427,9 +427,9 @@ journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness 
 
 journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = ఉపఫోల్డర్లతో సహా నేమ్‌స్పేస్ మార్పుల నిఘా ఫలితం కోసం వేచి ఉండడం ({ $member }): { $detail }
 
-journal.cli.journal.archive.space.overflow = డిస్క్‌లో ఖాళీ స్థలం లెక్కించేటప్పుడు ఓవర్‌ఫ్లో
+journal.cli.journal.archive.space.overflow = డిస్క్ ఖాళీని లెక్కించేటప్పుడు ఓవర్‌ఫ్లో వచ్చింది
 
-journal.cli.journal.archive.space.platform = ఈ ప్లాట్‌ఫామ్‌లో డిస్క్ చోటు పరిశీలనకు మద్దతు లేదు
+journal.cli.journal.archive.space.platform = ఈ ప్లాట్‌ఫామ్‌లో డిస్క్‌లోని ఖాళీ స్థలాన్ని పరిశీలించలేం
 
 journal.cli.journal.archive.summary = ఆర్కైవ్ జత: చేర్చినవి: { $committed }, దాటవేసినవి: { $skipped }, విఫలమైనవి: { $failed }.
 
@@ -878,7 +878,7 @@ journal.cli.journal.facet.trash.io = మీ ట్రాష్‌ను మా�
 
 journal.cli.journal.facet.trash.missing = మీ జర్నల్‌లో అలాంటి { $item } లేదు
 
-journal.cli.journal.facet.trash.unfinished = అది ట్రాష్‌లో ఉంది. అక్కడికి తరలించే పని పూర్తవుతుంది
+journal.cli.journal.facet.trash.unfinished = అది ట్రాష్‌లో ఉంది. అక్కడికి తరలించడం ఇంకా పూర్తవుతోంది.
 
 journal.cli.journal.facet.trash.unknown = ఈ బిల్డ్‌తో దాన్ని రీస్టోర్ చేయడం సాధ్యం కాదు
 
@@ -1213,11 +1213,11 @@ journal.cli.journal.indexer.hidden.week = ఈ వారం పేజీలో �
 
 journal.cli.journal.indexer.hidden.weeks = వారం పేజీలలో ఏమి మినహాయించబడిందో చెప్పలేకపోయింది: { $path } చదవలేకపోయింది
 
-journal.cli.journal.indexer.merge.commit = ఇండెక్స్ సరైనదే. కాంపాక్ట్ చేయడం మాత్రమే మిగిలింది: { $fts } జతను కమిట్ చేయడం సాధ్యం కాలేదు: { $error }
+journal.cli.journal.indexer.merge.commit = ఇండెక్స్ సరైనదే. కాంపాక్ట్ చేయడం మాత్రమే మిగిలింది: { $fts } ఇండెక్స్ భాగాలను కలిపే పనిని కమిట్ చేయడం సాధ్యం కాలేదు: { $error }
 
-journal.cli.journal.indexer.merge.failed = ఇండెక్స్ సరైనదే. కాంపాక్ట్ చేయడం మాత్రమే మిగిలింది: { $fts } జత సాధ్యం కాలేదు: { $error }
+journal.cli.journal.indexer.merge.failed = ఇండెక్స్ సరైనదే. కాంపాక్ట్ చేయడం మాత్రమే మిగిలింది: { $fts } ఇండెక్స్ భాగాలను కలపడం సాధ్యం కాలేదు: { $error }
 
-journal.cli.journal.indexer.merge.start = ఇండెక్స్ సరైనదే. కాంపాక్ట్ చేయడం మాత్రమే మిగిలింది: { $fts } జత ట్రాన్సాక్షన్ ప్రారంభించడం సాధ్యం కాలేదు: { $error }
+journal.cli.journal.indexer.merge.start = ఇండెక్స్ సరైనదే. కాంపాక్ట్ చేయడం మాత్రమే మిగిలింది: { $fts } ఇండెక్స్ భాగాలను కలిపే ట్రాన్సాక్షన్ ప్రారంభించడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.journal.indexer.migration.child = సెగ్మెంట్ సమూహీకరణ మైగ్రేషన్ { $rel_segment } ను ఉంచింది: చైల్డ్ ఫైల్ తాజాది కాదు: { $rel }
 
@@ -1440,7 +1440,7 @@ journal.cli.journal.resolution.home = స్థానిక జర్నల్ �
 
 journal.cli.journal.root.inspect = స్థానిక జర్నల్ ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: ప్రస్తుత ఎగ్జిక్యూటబుల్‌ను పరిశీలించలేకపోయింది: { $error }
 
-journal.cli.journal.root.package = స్థానిక జర్నల్ ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: { $path } నుండి సోర్స్ checkout లేదా ఇన్‌స్టాల్ చేసిన { $product } ప్యాకేజీని కనుగొనలేకపోయింది
+journal.cli.journal.root.package = స్థానిక జర్నల్ ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: { $path } నుండి సోర్స్ చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ చేసిన { $product } ప్యాకేజీని కనుగొనలేకపోయింది
 
 journal.cli.sol.call.activities.day.invalid = లోపం: చెల్లని రోజు '{ $value }'
 
@@ -1628,7 +1628,7 @@ journal.cli.sol.entities.ambiguities.error.status.must.be.open = లోపం: {
 
 journal.cli.sol.entities.ambiguities.from = { $spacing_2 }నుండి: { $sources }
 
-journal.cli.sol.entities.ambiguities.no.entity.ambiguities.found = ఎంటిటీ అయోమయాలు ఏవీ దొరకలేదు.
+journal.cli.sol.entities.ambiguities.no.entity.ambiguities.found = ఎంటిటీ అస్పష్టతలు ఏవీ దొరకలేదు.
 
 journal.cli.sol.entities.ambiguities.scope.tier = { $ambiguity_id }{ $spacing_2 }{ $name }{ $spacing_2 }[{ $status }]{ $spacing_2 }scope={ $scope }{ $spacing_2 }tier={ $tier }
 
@@ -1847,14 +1847,14 @@ journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.m
 
 journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.revision = లోపం: తప్పనిసరి ఆప్షన్ { $option_revision } లేదు
 
-journal.cli.sol.entities.resolve.ambiguity.group.refusing.to.resolve.this.ambiguity = { $option_yes } లేకుండా ఈ అయోమయ సమూహాన్ని పరిష్కరించలేం.
+journal.cli.sol.entities.resolve.ambiguity.group.refusing.to.resolve.this.ambiguity = { $option_yes } లేకుండా ఈ అస్పష్టత సమూహాన్ని పరిష్కరించలేం.
 
 journal.cli.sol.entities.resolve.ambiguity.group.resolved.ambiguities.to = { $quantity ->
-    [one] { $count } అయోమయాన్ని { $entity_id }కు కేటాయించి పరిష్కరించాం.
-   *[other] { $count } అయోమయాలను { $entity_id }కు కేటాయించి పరిష్కరించాం.
+    [one] { $count } అస్పష్టతను { $entity_id }కు కేటాయించి పరిష్కరించాం.
+   *[other] { $count } అస్పష్టతలను { $entity_id }కు కేటాయించి పరిష్కరించాం.
 }
 
-journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = { $option_yes } లేకుండా ఈ అయోమయాన్ని పరిష్కరించలేం.
+journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = { $option_yes } లేకుండా ఈ అస్పష్టతను పరిష్కరించలేం.
 
 journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = { $resolved_at }: { $ambiguity_id }ను { $entity_id }కు కేటాయించి పరిష్కరించాం.
 
@@ -1889,22 +1889,22 @@ journal.cli.sol.entities.restore.version.restored.from.new.history.version = { $
 journal.cli.sol.entities.review.review.items.ambiguity.card.s = { $quantity ->
     [one] { $ambiguities_quantity ->
     [one] { $candidates_quantity ->
-    [one] సమీక్ష అంశాలు: { $cards } అయోమయ కార్డు, { $ambiguities } పక్కన పెట్టిన అయోమయం, { $candidates } పక్కన పెట్టిన జత అభ్యర్థి.
-   *[other] సమీక్ష అంశాలు: { $cards } అయోమయ కార్డు, { $ambiguities } పక్కన పెట్టిన అయోమయం, { $candidates } పక్కన పెట్టిన జత అభ్యర్థులు.
+    [one] సమీక్ష అంశాలు: { $cards } అస్పష్టత కార్డు, { $ambiguities } పక్కన పెట్టిన అస్పష్టత, { $candidates } పక్కన పెట్టిన జత అభ్యర్థి.
+   *[other] సమీక్ష అంశాలు: { $cards } అస్పష్టత కార్డు, { $ambiguities } పక్కన పెట్టిన అస్పష్టత, { $candidates } పక్కన పెట్టిన జత అభ్యర్థులు.
     }
    *[other] { $candidates_quantity ->
-    [one] సమీక్ష అంశాలు: { $cards } అయోమయ కార్డు, { $ambiguities } పక్కన పెట్టిన అయోమయాలు, { $candidates } పక్కన పెట్టిన జత అభ్యర్థి.
-   *[other] సమీక్ష అంశాలు: { $cards } అయోమయ కార్డు, { $ambiguities } పక్కన పెట్టిన అయోమయాలు, { $candidates } పక్కన పెట్టిన జత అభ్యర్థులు.
+    [one] సమీక్ష అంశాలు: { $cards } అస్పష్టత కార్డు, { $ambiguities } పక్కన పెట్టిన అస్పష్టతలు, { $candidates } పక్కన పెట్టిన జత అభ్యర్థి.
+   *[other] సమీక్ష అంశాలు: { $cards } అస్పష్టత కార్డు, { $ambiguities } పక్కన పెట్టిన అస్పష్టతలు, { $candidates } పక్కన పెట్టిన జత అభ్యర్థులు.
     }
     }
    *[other] { $ambiguities_quantity ->
     [one] { $candidates_quantity ->
-    [one] సమీక్ష అంశాలు: { $cards } అయోమయ కార్డులు, { $ambiguities } పక్కన పెట్టిన అయోమయం, { $candidates } పక్కన పెట్టిన జత అభ్యర్థి.
-   *[other] సమీక్ష అంశాలు: { $cards } అయోమయ కార్డులు, { $ambiguities } పక్కన పెట్టిన అయోమయం, { $candidates } పక్కన పెట్టిన జత అభ్యర్థులు.
+    [one] సమీక్ష అంశాలు: { $cards } అస్పష్టత కార్డులు, { $ambiguities } పక్కన పెట్టిన అస్పష్టత, { $candidates } పక్కన పెట్టిన జత అభ్యర్థి.
+   *[other] సమీక్ష అంశాలు: { $cards } అస్పష్టత కార్డులు, { $ambiguities } పక్కన పెట్టిన అస్పష్టత, { $candidates } పక్కన పెట్టిన జత అభ్యర్థులు.
     }
    *[other] { $candidates_quantity ->
-    [one] సమీక్ష అంశాలు: { $cards } అయోమయ కార్డులు, { $ambiguities } పక్కన పెట్టిన అయోమయాలు, { $candidates } పక్కన పెట్టిన జత అభ్యర్థి.
-   *[other] సమీక్ష అంశాలు: { $cards } అయోమయ కార్డులు, { $ambiguities } పక్కన పెట్టిన అయోమయాలు, { $candidates } పక్కన పెట్టిన జత అభ్యర్థులు.
+    [one] సమీక్ష అంశాలు: { $cards } అస్పష్టత కార్డులు, { $ambiguities } పక్కన పెట్టిన అస్పష్టతలు, { $candidates } పక్కన పెట్టిన జత అభ్యర్థి.
+   *[other] సమీక్ష అంశాలు: { $cards } అస్పష్టత కార్డులు, { $ambiguities } పక్కన పెట్టిన అస్పష్టతలు, { $candidates } పక్కన పెట్టిన జత అభ్యర్థులు.
     }
     }
     }
@@ -2060,7 +2060,7 @@ journal.cli.sol.health.index = { $space_2 }search_index: { $state } (పాత�
 
 journal.cli.sol.health.index.activity.at = { $space_2 }{ $index_activity_at }: { $value }
 
-journal.cli.sol.health.intake = తీసుకోలు
+journal.cli.sol.health.intake = స్వీకరణ
 
 journal.cli.sol.health.last.segment.at = { $space_2 }{ $last_segment_at }: { $value }
 
@@ -2114,7 +2114,7 @@ journal.cli.sol.help.command.entities.accept.merge.candidate = నమోదై�
 
 journal.cli.sol.help.command.entities.aka = జోడించిన ఎంటిటీకి అలియాస్ చేర్చండి.
 
-journal.cli.sol.help.command.entities.ambiguities = సమీక్షించగల ఎంటిటీ పరిష్కార అయోమయాలను జాబితా చేయండి.
+journal.cli.sol.help.command.entities.ambiguities = సమీక్షించగల ఎంటిటీ పరిష్కార అస్పష్టతలను జాబితా చేయండి.
 
 journal.cli.sol.help.command.entities.attach = ఒక ఎంటిటీని ఫాసెట్‌కు శాశ్వతంగా జోడించండి.
 
@@ -2146,9 +2146,9 @@ journal.cli.sol.help.command.entities.overview = నమోదైన కనెక
 
 journal.cli.sol.help.command.entities.record.merge.candidate = సూచించిన ఎంటిటీ జతను నమోదు చేయండి (మూల వేరియంట్ -> క్యానానికల్ టార్గెట్).
 
-journal.cli.sol.help.command.entities.resolve.ambiguity = నిల్వ అయిన ఒక అయోమయ ఎంపికను పరిష్కరించండి లేదా భర్తీ చేయండి.
+journal.cli.sol.help.command.entities.resolve.ambiguity = నిల్వ అయిన ఒక అస్పష్టత ఎంపికను పరిష్కరించండి లేదా భర్తీ చేయండి.
 
-journal.cli.sol.help.command.entities.resolve.ambiguity.group = ఒక ఎంటిటీ అభ్యర్థికి అయోమయ కార్డు సమూహాన్ని పరిష్కరించండి.
+journal.cli.sol.help.command.entities.resolve.ambiguity.group = ఒక ఎంటిటీ అభ్యర్థికి అస్పష్టత కార్డు సమూహాన్ని పరిష్కరించండి.
 
 journal.cli.sol.help.command.entities.restore.review = పక్కన పెట్టిన సమీక్ష అంశాన్ని రీస్టోర్ చేయండి లేదా ఆటోమేటిక్ ఎంపికను వెనక్కి తీసుకోండి.
 
@@ -2854,7 +2854,7 @@ journal.cli.sol.resident.startup = స్థానిక { $solstone_name } ప�
 
 journal.cli.sol.root.inspect = స్థానిక { $solstone_name } ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: ప్రస్తుత ఎగ్జిక్యూటబుల్‌ను పరిశీలించలేకపోయింది: { $error }
 
-journal.cli.sol.root.package = స్థానిక { $solstone_name } ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: { $path } నుండి సోర్స్ కోడ్ పని కాపీ లేదా ఇన్‌స్టాల్ అయిన { $solstone_name } ప్యాకేజీని కనుగొనలేకపోయింది
+journal.cli.sol.root.package = స్థానిక { $solstone_name } ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: { $path } నుండి సోర్స్ చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ అయిన { $solstone_name } ప్యాకేజీని కనుగొనలేకపోయింది
 
 journal.cli.sol.skills.agent.invalid = { $skill_command }: లోపం: { $agent_flag } { $agent } కు మద్దతు లేదు
 
@@ -2940,15 +2940,15 @@ journal.cli.sol.skills.owner.base = { $path } వద్ద మీ బేస్ �
 
 journal.cli.sol.skills.path.absolute = పాత్ సంపూర్ణంగా ఉండాలి
 
-journal.cli.sol.skills.path.ancestor.absent = { $path } కు ఉన్న పైస్థాయి డైరెక్టరీ దొరకలేదు
+journal.cli.sol.skills.path.ancestor.absent = { $path } కు ఉన్న పై డైరెక్టరీ దొరకలేదు
 
-journal.cli.sol.skills.path.canonical = పైస్థాయి డైరెక్టరీ { $path } క్యానానికల్ పాత్‌ను రిజల్వ్ చేయలేకపోయింది: { $error }
+journal.cli.sol.skills.path.canonical = పై డైరెక్టరీ { $path } క్యానానికల్ పాత్‌ను రిజల్వ్ చేయలేకపోయింది: { $error }
 
-journal.cli.sol.skills.path.inspect = పైస్థాయి డైరెక్టరీ { $path }ను పరిశీలించడం సాధ్యం కాలేదు: { $error }
+journal.cli.sol.skills.path.inspect = పై డైరెక్టరీ { $path }ను పరిశీలించడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.sol.skills.path.overlap = పాత్ { $path } రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది
 
-journal.cli.sol.skills.path.resolved.overlap = రిజల్వ్ చేసిన పైస్థాయి డైరెక్టరీ పాత్ { $path } రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది
+journal.cli.sol.skills.path.resolved.overlap = రిజల్వ్ చేసిన పై డైరెక్టరీ పాత్ { $path } రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది
 
 journal.cli.sol.skills.payload.failed = { $solstone }: స్థానిక skill‌లు పేలోడ్ రూట్ అందుబాటులో లేదు: { $detail }. { $solstone }, { $core } రెండింటినీ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
@@ -3388,7 +3388,7 @@ journal.cli.sol.update.automatic.run = { $result ->
     [held] స్వయంచాలక అప్‌డేట్: అప్‌డేట్‌లు నిలిచి ఉన్నాయి
     [hold-unknown] స్వయంచాలక అప్‌డేట్: అప్‌డేట్ నిలుపును చదవలేం
     [offline] స్వయంచాలక అప్‌డేట్: అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్: లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [metered] స్వయంచాలక అప్‌డేట్: డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
     [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్: తర్వాతి రిలీజ్ కోసం వేచి ఉంది
     [busy] స్వయంచాలక అప్‌డేట్: మరో అప్‌డేట్ నడుస్తూ ఉండింది
     [not-eligible] స్వయంచాలక అప్‌డేట్: ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
@@ -3419,7 +3419,7 @@ journal.cli.sol.update.automatic.status.off.result = { $result ->
     [held] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
     [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · అప్‌డేట్ నిలుపును చదవలేం
     [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
     [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
     [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · మరో అప్‌డేట్ నడుస్తూ ఉండింది
     [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
@@ -3434,7 +3434,7 @@ journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
     [held] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
     [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
     [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
     [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
     [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
     [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
@@ -3449,7 +3449,7 @@ journal.cli.sol.update.automatic.status.on.result = { $result ->
     [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
     [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · అప్‌డేట్ నిలుపును చదవలేం
     [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
     [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
     [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · మరో అప్‌డేట్ నడుస్తూ ఉండింది
     [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
@@ -3464,7 +3464,7 @@ journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
     [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
     [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
     [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
     [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
     [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
     [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
@@ -3479,7 +3479,7 @@ journal.cli.sol.update.automatic.status.paused.result = { $result ->
     [held] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
     [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · అప్‌డేట్ నిలుపును చదవలేం
     [offline] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
     [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
     [busy] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · మరో అప్‌డేట్ నడుస్తూ ఉండింది
     [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
@@ -3494,7 +3494,7 @@ journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
     [held] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
     [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
     [offline] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
     [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
     [busy] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
     [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
@@ -3509,7 +3509,7 @@ journal.cli.sol.update.automatic.status.unasked.result = { $result ->
     [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
     [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · అప్‌డేట్ నిలుపును చదవలేం
     [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
     [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
     [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · మరో అప్‌డేట్ నడుస్తూ ఉండింది
     [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
@@ -3524,7 +3524,7 @@ journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
     [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
     [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
     [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
     [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
     [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
     [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
@@ -3619,7 +3619,7 @@ journal.cli.sol.update.report.available.package.configured = అప్‌డే�
 
 journal.cli.sol.update.report.catalogue.invalid = ఎంచుకున్న రిలీజ్ మెటాడేటా చెల్లదు.
 
-journal.cli.sol.update.report.checkout = ఇది సోర్స్ కోడ్ పని కాపీ. దాన్ని అప్‌డేట్ చేయడానికి రిలీజ్ అయిన జర్నల్‌ను ఇన్‌స్టాల్ చేయండి.
+journal.cli.sol.update.report.checkout = ఇది సోర్స్ చెక్‌అవుట్. దాన్ని అప్‌డేట్ చేయడానికి రిలీజ్ అయిన జర్నల్‌ను ఇన్‌స్టాల్ చేయండి.
 
 journal.cli.sol.update.report.current = మీ జర్నల్ తాజాగా ఉంది.
 
