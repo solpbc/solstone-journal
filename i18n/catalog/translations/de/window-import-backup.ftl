@@ -141,6 +141,12 @@ journal.window.backup.consent.teardown.backup.only.days =
        *[other] damit löschst du deine Sicherung endgültig, einschließlich { $days } Tagen ({ $backup_size }) mit älteren Originalen, die nur dort liegen. wenn du sie behalten willst, stell sie zuerst wieder her.
     }
 
+journal.window.backup.consent.teardown.hosted.backup.only.days =
+    { $days_quantity ->
+        [one] deine Sicherung wird endgültig gelöscht, einschließlich { $days } Tag ({ $backup_size }) mit älteren Originalen, die nur dort liegen. Stelle sie zuerst wieder her, wenn du sie behalten möchtest. Durch das Löschen hier ändert sich im Diensteportal nichts.
+       *[other] deine Sicherung wird endgültig gelöscht, einschließlich { $days } Tagen ({ $backup_size }) mit älteren Originalen, die nur dort liegen. Stelle sie zuerst wieder her, wenn du sie behalten möchtest. Durch das Löschen hier ändert sich im Diensteportal nichts.
+    }
+
 journal.window.backup.copy.action.labels.backup.now = jetzt eine Sicherung anlegen
 
 journal.window.backup.copy.action.labels.cancel = abbrechen
@@ -156,6 +162,8 @@ journal.window.backup.copy.action.labels.cleanup.checking = Verfügbarkeit der S
 journal.window.backup.copy.action.labels.cleanup.contended = prüf gleich noch einmal.
 
 journal.window.backup.copy.action.labels.cleanup.waiting = Sicherungsaktionen warten
+
+journal.window.backup.copy.action.labels.confirm.rotated.key = neuen Schlüssel bestätigen
 
 journal.window.backup.copy.action.labels.enable = Sicherung einschalten
 
@@ -289,6 +297,8 @@ journal.window.backup.copy.hosted.location.label = Speicher, den { $slot1 } betr
 
 journal.window.backup.copy.hosted.manage.label = deine Sicherung im Diensteportal verwalten →
 
+journal.window.backup.copy.hosted.open.portal = Diensteportal öffnen
+
 journal.window.backup.copy.hosted.setup.hint = damit richtest du die verschlüsselte Sicherung von { $slot1 } ein. aktiviere sie im Diensteportal, das sich öffnet, und komm zurück. dein Journal bleibt auf deinem Gerät. nur die verschlüsselte Kopie geht an den von { $slot2 } betriebenen Speicher. { $slot3 } kann sie nie lesen.
 
 journal.window.backup.copy.intro.bullets.item1 = auf deinem Gerät verschlüsselt, bevor es das Gerät verlässt
@@ -345,6 +355,14 @@ journal.window.backup.copy.management.retention.labels.monthly = monatlich
 
 journal.window.backup.copy.management.retention.labels.weekly = wöchentlich
 
+journal.window.backup.copy.management.rotate.confirm.action = Schlüssel ersetzen
+
+journal.window.backup.copy.management.rotate.confirm.body = dein alter Schlüssel funktioniert sofort nicht mehr. Du brauchst ihn hier nicht, um einen neuen zu erstellen. Deine vorhandenen Sicherungen bleiben erhalten und lassen sich mit dem neuen Schlüssel öffnen, ohne dass du alles erneut sichern musst. Speichere und bestätige den neuen Schlüssel auf dem nächsten Bildschirm, bevor du ihn verlässt.
+
+journal.window.backup.copy.management.rotate.confirm.cancel = aktuellen Schlüssel behalten
+
+journal.window.backup.copy.management.rotate.confirm.title = deinen Wiederherstellungsschlüssel ersetzen?
+
 journal.window.backup.copy.management.rotate.key.caption = dein alter Schlüssel funktioniert sofort nicht mehr. du brauchst ihn nicht, um hier einen neuen zu erstellen. deine vorhandenen Sicherungen bleiben intakt und lassen sich mit dem neuen Schlüssel öffnen, ohne alles erneut zu sichern.
 
 journal.window.backup.copy.management.rotate.key.summary = Wiederherstellungsschlüssel ersetzen
@@ -377,11 +395,23 @@ journal.window.backup.copy.management.status.labels.retention = Aufbewahrung
 
 journal.window.backup.copy.management.status.labels.setup = Wiederherstellungsschlüssel einrichten
 
+journal.window.backup.copy.management.teardown.cancel.action = Sicherung behalten
+
+journal.window.backup.copy.management.teardown.confirm.action = Sicherung endgültig löschen
+
+journal.window.backup.copy.management.teardown.confirm.action.anyway = Sicherung trotzdem endgültig löschen
+
 journal.window.backup.copy.management.teardown.confirm.prompt = tippe zur Bestätigung erase ein
+
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung vorliegen. Falls es welche gibt, werden sie beim Löschen dieser Sicherung endgültig gelöscht. Durch das Löschen hier ändert sich im Diensteportal nichts.
+
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = deine verschlüsselte Sicherung wird endgültig gelöscht. Neue Sicherungen werden gestoppt. Dein Journal bleibt unverändert. Durch das Löschen hier ändert sich im Diensteportal nichts.
 
 journal.window.backup.copy.management.teardown.gate.unavailable.lead = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung liegen. wenn ja, werden sie beim Löschen der Sicherung endgültig gelöscht.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = damit löschst du deine verschlüsselte Sicherung endgültig und stoppst neue Sicherungen. ältere Versionen oder gesperrte Kopien können bei deinem Speicheranbieter bleiben, bis du sie dort entfernst. dein Journal bleibt unverändert.
+
+journal.window.backup.copy.management.teardown.hosted.done = die Sicherung ist ausgeschaltet und endgültig gelöscht. Verwalte die verschlüsselte Sicherung im Diensteportal.
 
 journal.window.backup.copy.management.teardown.restore.first.action = zuerst ältere Originale wiederherstellen
 
@@ -536,6 +566,8 @@ journal.window.backup.copy.offload.result.labels.stalled = nicht abgeschlossen
 journal.window.backup.copy.offload.result.labels.unknown = Ergebnis nicht verfügbar
 
 journal.window.backup.copy.offload.stakes = danach hält deine Sicherung die einzige Kopie deiner älteren Tage. verlierst du deinen Wiederherstellungsschlüssel, holt sie niemand zurück, nicht einmal { $slot1 }.
+
+journal.window.backup.copy.offload.stakes.v2 = die Medienauslagerung überprüft deine Sicherung und listet dann ältere Originale auf der Seite Originale auf. Von diesem Computer wird nichts entfernt, bis du es dort genehmigst. Danach hält deine verschlüsselte Sicherung die einzige Kopie. Nur dein Wiederherstellungsschlüssel kann sie öffnen.
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = die Medienauslagerung konnte ältere Medien nicht zur verschlüsselten Sicherung hinzufügen.
 
@@ -718,6 +750,10 @@ journal.window.backup.erasure.running.count = { $things_quantity ->
     }
 
 journal.window.backup.link.label.backup.details.in.health = Sicherungsdetails im Zustand →
+
+journal.window.backup.link.label.backup.details.in.status = Sicherungsdetails unter Status →
+
+journal.window.backup.link.label.open.export = Export öffnen
 
 journal.window.backup.notice.failure.auth.failed = der Schlüssel deines Journals konnte die Sicherung an deinem Sicherungsziel nicht entsperren. öffne die Sicherung zum Prüfen.
 
@@ -1042,6 +1078,8 @@ journal.window.backup.status.activity.subscription.sentence = { $operation_kind 
        *[approve] Freigabe des Archivs: wartet auf den Abschluss im Diensteportal.
     }
 
+journal.window.backup.status.attempt.earlier.setup = beim letzten protokollierten Versuch wurden für die Sicherung ein anderes Ziel oder andere Zugangsdaten verwendet.
+
 journal.window.backup.status.backup.off = Sicherung ist aus.
 
 journal.window.backup.status.backup.off.superseded = Sicherung ist aus. eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen.
@@ -1074,6 +1112,13 @@ journal.window.backup.status.check.result.date.unknown.sentence = { $outcome ->
        *[could-not-run] konnte nicht laufen, Datum ist nicht bekannt.
     }
 
+journal.window.backup.status.copy.setup =
+    { $state ->
+        [current] diese Kopie wurde mit deinem aktuellen Ziel und deinen aktuellen Zugangsdaten für Sicherungen gespeichert.
+        [earlier] diese Kopie wurde mit einem anderen Ziel oder anderen Zugangsdaten für Sicherungen gespeichert.
+       *[unknown] dein Journal kann nicht feststellen, ob diese Kopie mit deinem aktuellen Ziel und deinen aktuellen Zugangsdaten gespeichert wurde.
+    }
+
 journal.window.backup.status.fact.last.check = letzte Stichprobe
 
 journal.window.backup.status.fact.last.success = letzte erfolgreiche Kopie
@@ -1097,6 +1142,13 @@ journal.window.backup.status.outcome.unknown = ist nicht bekannt
 journal.window.backup.status.paused.label.date = von dir pausiert, { $paused_at }
 
 journal.window.backup.status.paused.on.date = du hast die Sicherung am { $paused_at } pausiert.
+
+journal.window.backup.status.schedule.configuration =
+    { $state ->
+        [scheduled] automatische Sicherungen sind eingeplant.
+        [off] es sind keine automatischen Sicherungen eingeplant.
+       *[unknown] der Zeitplan für automatische Sicherungen ist nicht bekannt.
+    }
 
 journal.window.backup.status.visible.text.technical.details = technische Details
 
@@ -1165,9 +1217,375 @@ journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = Sicher
 
 journal.window.backup.visible.text.loading.backup.settings = Sicherungseinstellungen werden geladen…
 
+journal.window.backup.visible.text.need.a.one.time.portable.zip = brauchst du ein einmaliges, übertragbares ZIP statt regelmäßiger Sicherungen?
+
 journal.window.backup.visible.text.older.files.moved.off.this.computer = ältere Dateien wurden von diesem Computer ausgelagert. deine ganze Sicherung enthält auch, was noch hier ist.
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = eine Sicherung wartet, bis das fertig ist. du kannst diese Seite verlassen.
+
+journal.window.export.action.prepare.full = vollständige Kopie vorbereiten
+
+journal.window.export.action.prepare.light = Kopie ohne verarbeitete Medien vorbereiten
+
+journal.window.export.breakdown.always.excluded = Verarbeitungsprotokolle, neu erstellbare Suchindizes, Zwischenspeicher, Sperrdateien und temporäre Dateien werden ausgelassen.
+
+journal.window.export.breakdown.col.category = Kategorie
+
+journal.window.export.breakdown.col.size = Größe
+
+journal.window.export.breakdown.col.status = in dieser Kopie
+
+journal.window.export.breakdown.counting = wird gezählt…
+
+journal.window.export.breakdown.external.note = bei Quellen, deren Originale du nicht behalten wolltest, sind die vom Journal extrahierten Inhalte und Verweise enthalten.
+
+journal.window.export.breakdown.intro = diese Aufschlüsselung verwendet dieselben Prüfungen wie die Medienauslagerung. Medien werden nicht ausgelassen, wenn sie noch verarbeitet werden, die Verarbeitung fehlgeschlagen ist oder kein bestätigtes Ergebnis vorliegt (ein Transkript, eine Beschreibung oder eine bestätigte leere Aufnahme).
+
+journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
+
+journal.window.export.breakdown.offloaded.note = nicht in diesem Journal gespeichert. Das Auslagerungsprotokoll und die Sicherungseinstellungen bleiben im ZIP.
+
+journal.window.export.breakdown.offloaded.title = bereits nur in der Sicherung
+
+journal.window.export.breakdown.processed.note = { $files } · Transkripte und Beschreibungen bleiben immer erhalten
+
+journal.window.export.breakdown.processed.title = verarbeitete Audio- und Videodaten (auch importierte Audiodaten)
+
+journal.window.export.breakdown.rest.note = { $files } · wird nie ausgelassen
+
+journal.window.export.breakdown.rest.title = alles andere: Transkripte, Zusammenfassungen, Fotos, behaltene Importoriginale, Einstellungen und Zugangsdaten
+
+journal.window.export.breakdown.status.backup = nur in der Sicherung
+
+journal.window.export.breakdown.status.included = enthalten
+
+journal.window.export.breakdown.status.none = keine
+
+journal.window.export.breakdown.status.omitted = ausgelassen
+
+journal.window.export.breakdown.status.unreadable = Protokoll nicht lesbar
+
+journal.window.export.breakdown.summary = was enthalten ist und was ausgelassen wird
+
+journal.window.export.breakdown.unknown = unbekannt
+
+journal.window.export.breakdown.unprocessed.note = { $files } · noch in Verarbeitung, fehlgeschlagen oder nach den Prüfungen deines Journals behalten
+
+journal.window.export.breakdown.unprocessed.title = unverarbeitete, fehlgeschlagene oder zurückgehaltene Medien
+
+journal.window.export.browser.hint = am Speicherort dieser Kopie brauchst du etwa { $size } freien Platz.
+
+journal.window.export.browser.hint.measuring = am Speicherort brauchst du etwa so viel freien Platz, wie die Kopie groß ist.
+
+journal.window.export.browser.started.body = dein Browser oder deine App bestimmt, wo die Datei gespeichert wird und wann der Download fertig ist. Falls er stoppt, setze ihn dort fort oder wähle erneut "Kopie herunterladen", solange diese Kopie bereitsteht.
+
+journal.window.export.browser.started.title = Download gestartet
+
+journal.window.export.busy.other = ein anderes Gerät bereitet gerade eine Kopie deines Journals vor oder lädt sie herunter. Versuch es erneut, sobald es fertig ist.
+
+journal.window.export.cancelled.body = die unvollständige Kopie wurde entfernt und Speicherplatz auf { $drive } freigegeben.
+
+journal.window.export.cancelled.title = Vorbereitung abgebrochen
+
+journal.window.export.check.again = erneut prüfen
+
+journal.window.export.days.count =
+    { $count ->
+        [one] { $count } Tag
+       *[other] { $count } Tage
+    }
+
+journal.window.export.disambig.backup = Sicherung: regelmäßige verschlüsselte Kopien nach Zeitplan. Auf der Seite Sicherung kannst du sie einrichten oder wiederherstellen.
+
+journal.window.export.disambig.export = Export: ein einmaliges, übertragbares ZIP dieses Journals, einschließlich deiner Einstellungen und Zugangsdaten.
+
+journal.window.export.disambig.merge = zusammenführen: übernimm Tage, Entitäten, Facetten und Importe aus einem anderen Journal in dieses. Die Einstellungen und Verbindungen dieses Journals bleiben unverändert. Beginne auf der Seite Import.
+
+journal.window.export.disambig.summary = Export, Sicherung oder Zusammenführen?
+
+journal.window.export.drive.journal = Laufwerk deines Journals
+
+journal.window.export.drive.label.journal = Journal-Laufwerk
+
+journal.window.export.drive.label.temp = temporäres Journal-Laufwerk
+
+journal.window.export.drive.temp = temporäres Laufwerk deines Journals
+
+journal.window.export.err.checksum.action = erneut speichern
+
+journal.window.export.err.checksum.body = die heruntergeladene Datei hat die Prüfung nicht bestanden. Eine vorhandene Datei an diesem Ort blieb unverändert. Versuch, erneut zu speichern.
+
+journal.window.export.err.checksum.title = die gespeicherte Datei stimmt nicht mit der Kopie im Journal überein
+
+journal.window.export.err.copy.unconfirmed.action = aktuelle Kopie prüfen
+
+journal.window.export.err.copy.unconfirmed.body = es ließ sich nicht bestätigen, ob es noch dieselbe vorbereitete Kopie ist. Deshalb wurde die unvollständig gespeicherte Kopie entfernt. Eine vorhandene Datei an diesem Ort blieb unverändert. Prüfe die aktuelle Kopie, bevor du erneut speicherst.
+
+journal.window.export.err.copy.unconfirmed.title = diese vorbereitete Kopie konnte nicht bestätigt werden
+
+journal.window.export.err.dest.write.body = das Laufwerk wurde getrennt oder hat den Schreibvorgang abgelehnt. Dein Fortschritt konnte dort nicht gespeichert werden. Verbinde das Laufwerk erneut oder wähle einen anderen Speicherort.
+
+journal.window.export.err.dest.write.title = Schreiben auf das gewählte Laufwerk nicht abgeschlossen
+
+journal.window.export.err.erased.body = Elemente wurden endgültig aus dem Papierkorb gelöscht. Deshalb wurde auch die zuvor vorbereitete Kopie entfernt. Bereite eine neue Kopie vor, wenn du bereit bist.
+
+journal.window.export.err.erased.title = vorbereitete Kopie nach endgültiger Löschung aus dem Papierkorb entfernt
+
+journal.window.export.err.expired.action = neue Kopie vorbereiten
+
+journal.window.export.err.expired.body = diese Kopie blieb 24 Stunden ungenutzt und wurde entfernt, um Speicherplatz freizugeben. Bereite eine neue Kopie vor, wenn du bereit bist.
+
+journal.window.export.err.expired.title = vorbereitete Kopie abgelaufen
+
+journal.window.export.err.generic.body = die Vorbereitung wurde unterbrochen. Es wurde kein unvollständiges ZIP behalten. Versuche erneut, die Kopie vorzubereiten.
+
+journal.window.export.err.generic.title = diese Kopie konnte nicht vorbereitet werden
+
+journal.window.export.err.no.space.action = "ohne verarbeitete Medien" wählen
+
+journal.window.export.err.no.space.macos = die unvollständige Kopie wurde entfernt und Speicherplatz freigegeben. Versuche es mit einer Kopie ohne verarbeitete Medien oder exportiere aus dem Admin-Terminal der Journal-App auf deinem Mac direkt auf ein externes Laufwerk.
+
+journal.window.export.err.no.space.macos.light = die unvollständige Kopie wurde entfernt und Speicherplatz freigegeben. Gib Speicherplatz auf { $drive } frei oder exportiere aus dem Admin-Terminal der Journal-App auf deinem Mac direkt auf ein externes Laufwerk.
+
+journal.window.export.err.no.space.other = die unvollständige Kopie wurde entfernt und Speicherplatz freigegeben. Versuche es mit einer Kopie ohne verarbeitete Medien oder exportiere aus einem Terminal auf dem Computer deines Journals direkt auf ein externes Laufwerk.
+
+journal.window.export.err.no.space.other.light = die unvollständige Kopie wurde entfernt und Speicherplatz freigegeben. Gib Speicherplatz auf { $drive } frei oder exportiere aus einem Terminal auf dem Computer deines Journals direkt auf ein externes Laufwerk.
+
+journal.window.export.err.no.space.title = auf { $drive } ist kein Platz mehr
+
+journal.window.export.err.revoked.body = dein Journal akzeptiert dieses Gerät nicht mehr. Deshalb wurde die Übertragung gestoppt und die vorbereitete Kopie entfernt. Kopple das Gerät erneut und bereite dann eine neue Kopie vor.
+
+journal.window.export.err.revoked.title = dieses Gerät kann dein Journal nicht erreichen
+
+journal.window.export.err.source.changed.action = erneut vorbereiten
+
+journal.window.export.err.source.changed.body = vor Abschluss des Packens hat sich etwas in deinem Journal geändert. Deshalb wurde kein unvollständiges ZIP behalten. Versuche erneut, die Kopie vorzubereiten.
+
+journal.window.export.err.source.changed.title = dein Journal hat sich beim Packen geändert
+
+journal.window.export.files.count =
+    { $count ->
+        [one] { $count } Datei
+       *[other] { $count } Dateien
+    }
+
+journal.window.export.measure.failed = die Größe deines Journals konnte nicht vollständig ermittelt werden. Prüfe sie erneut, bevor du eine Kopie vorbereitest.
+
+journal.window.export.measuring.initial = Größe deines Journals wird ermittelt…
+
+journal.window.export.measuring.partial = Größe deines Journals wird ermittelt: bisher { $size } über { $days }…
+
+journal.window.export.mode.full.label = vollständige Kopie
+
+journal.window.export.mode.full.restore = wenn du diese Kopie wiederherstellst, bekommst du dein Journal im aktuellen Zustand zurück. Aufnahmen in diesem Journal lassen sich weiterhin abspielen und neu verarbeiten.
+
+journal.window.export.mode.full.summary = alles, was derzeit in diesem Journal ist: deine Tage, Zusammenfassungen, Entitäten, Facetten, Transkripte, Audio- und Videooriginale, Fotos, Importe, Einstellungen und Zugangsdaten.
+
+journal.window.export.mode.group.label = Kopiermodus
+
+journal.window.export.mode.light.label = ohne verarbeitete Medien
+
+journal.window.export.mode.light.restore = du kannst das ausgelassene Audio und Video nur abspielen oder neu verarbeiten, wenn du es auch in deiner Sicherung hast.
+
+journal.window.export.mode.light.summary = behält alle Transkripte, Zusammenfassungen, Entitäten, Facetten und Fotos, alle behaltenen Importoriginale, Importe ohne Medien, unverarbeiteten und fehlgeschlagenen Aufnahmen sowie deine Einstellungen und Zugangsdaten.
+
+journal.window.export.mode.measuring = Größe wird ermittelt…
+
+journal.window.export.mode.measuring.plus = etwa { $size }
+
+journal.window.export.mode.needs.space = braucht mehr Speicherplatz
+
+journal.window.export.mode.savings = lässt { $size } an verarbeiteten Audio- und Videodaten aus
+
+journal.window.export.move.step1 = speichere diese Kopie oder lade sie herunter und bestätige, dass der Vorgang abgeschlossen ist. Aktuelle solstone-Apps prüfen sie, wenn du "Kopie speichern" verwendest. Prüfe andernfalls die SHA-256-Prüfsumme.
+
+journal.window.export.move.step2 = stoppe das alte Journal, bevor du das neue startest. Lass sie nie gleichzeitig laufen.
+
+journal.window.export.move.step3 = entpacke das ZIP auf deinem neuen Computer. Wähle diesen Ordner bei der Ersteinrichtung deines Journals. Prüfe einige der letzten Tage sowie den Netzwerk- und Sicherungsstatus.
+
+journal.window.export.move.step4 = sobald das neue Journal einwandfrei läuft, lösche das temporäre ZIP und nimm die alte Kopie außer Betrieb.
+
+journal.window.export.move.summary = ziehst du mit deinem Journal auf einen neuen Computer um?
+
+journal.window.export.offload.degraded.body = einige ältere Aufnahmen könnten nur in deiner Sicherung liegen und damit in diesem ZIP fehlen. Prüfe die Sicherung, bevor du dieses Journal umziehst oder außer Betrieb nimmst.
+
+journal.window.export.offload.degraded.title = das Auslagerungsprotokoll konnte nicht vollständig gelesen werden
+
+journal.window.export.offload.healthy.body = { $size } an ausgelagerten Aufnahmen liegen weder in diesem Journal noch in diesem ZIP. Die Sicherungseinstellungen und das Auslagerungsprotokoll sind enthalten. Ein wiederhergestelltes Journal kann diese Tage zurückholen, wenn du die Sicherung und den Wiederherstellungsschlüssel hast.
+
+journal.window.export.offload.healthy.link = Tage zuerst aus der Sicherung wiederherstellen
+
+journal.window.export.offload.healthy.title = ältere Aufnahmen von { $days } liegen nur in deiner Sicherung
+
+journal.window.export.offload.paused.body = { $size } an ausgelagerten Aufnahmen liegen weder in diesem Journal noch in diesem ZIP. Deine Sicherung ist gerade pausiert. Setze sie fort oder prüfe sie, bevor du dieses Journal außer Betrieb nimmst.
+
+journal.window.export.offload.paused.title = ältere Aufnahmen von { $days } liegen nur in deiner pausierten Sicherung
+
+journal.window.export.offload.unreachable.body = { $size } an ausgelagerten Aufnahmen liegen weder in diesem Journal noch in diesem ZIP. Weil deine Sicherung gerade nicht erreichbar ist, prüfe sie, bevor du dieses Journal außer Betrieb nimmst.
+
+journal.window.export.offload.unreachable.title = ältere Aufnahmen von { $days } liegen nur in deiner nicht erreichbaren Sicherung
+
+journal.window.export.open.backup = Sicherung öffnen
+
+journal.window.export.preparing.background = dein Journal bereitet die Kopie im Hintergrund vor. Du kannst dieses Fenster schließen oder die Seite verlassen und zurückkommen, wenn die Kopie bereit ist.
+
+journal.window.export.preparing.cancel = Vorbereitung abbrechen
+
+journal.window.export.preparing.cancelling = wird abgebrochen, Speicherplatz wird freigegeben…
+
+journal.window.export.preparing.full = deine vollständige Kopie wird vorbereitet
+
+journal.window.export.preparing.light = deine Kopie ohne verarbeitete Medien wird vorbereitet
+
+journal.window.export.preparing.progress = { $done } von { $total } gepackt · { $files_done } von { $files_total }
+
+journal.window.export.preparing.scanning = dein Journal wird vor dem Packen geprüft…
+
+journal.window.export.preparing.verifying = die vorbereitete Kopie wird geprüft…
+
+journal.window.export.ready.changed.body = du kannst diese Kopie noch herunterladen oder sie verwerfen und eine neue vorbereiten.
+
+journal.window.export.ready.changed.title = dein Journal hat sich geändert, seit diese Kopie vorbereitet wurde
+
+journal.window.export.ready.checksum.copied = kopiert
+
+journal.window.export.ready.checksum.copy = Prüfsumme kopieren
+
+journal.window.export.ready.contents.full = enthalten: { $days }, { $files }, Audio- und Videooriginale in diesem Journal, Fotos, behaltene Importe, Einstellungen und Zugangsdaten.
+
+journal.window.export.ready.contents.light = enthalten: { $days }, { $files }, Transkripte, Zusammenfassungen, Fotos, behaltene Importe, unverarbeitete Medien, Einstellungen und Zugangsdaten. Ausgelassen: { $omitted_size } an verarbeiteten Audio- und Videodaten ({ $omitted_files }).
+
+journal.window.export.ready.contents.summary = Inhalt dieser Kopie prüfen
+
+journal.window.export.ready.credentials = diese Kopie enthält deine Einstellungen und Zugangsdaten. Behandle die gespeicherte Datei wie einen privaten Schlüssel. Verwirf die vorbereitete Kopie, sobald du sie gespeichert hast. Eine ungenutzte Kopie wird nach 24 Stunden ohne Aktivität automatisch entfernt.
+
+journal.window.export.ready.discard = Kopie verwerfen
+
+journal.window.export.ready.discard.active = gerade läuft ein Download. Stoppe die Übertragung zuerst oder warte, bis sie fertig ist, bevor du die Kopie verwirfst.
+
+journal.window.export.ready.discard.keep = behalten
+
+journal.window.export.ready.discard.prompt = diese vorbereitete Kopie verwerfen und { $size } auf { $drive } freigeben?
+
+journal.window.export.ready.discarded.body = { $size } wurden auf { $drive } freigegeben.
+
+journal.window.export.ready.discarded.title = vorbereitete Kopie verworfen
+
+journal.window.export.ready.download = Kopie herunterladen
+
+journal.window.export.ready.meta = { $mode } · { $size } · vorbereitet: { $when }
+
+journal.window.export.ready.save = Kopie speichern…
+
+journal.window.export.ready.title = Kopie bereit
+
+journal.window.export.sized.ago = vor { $minutes } min ermittelt · { $days } · { $files }
+
+journal.window.export.sized.just.now = gerade eben ermittelt · { $days } · { $files }
+
+journal.window.export.space.both.macos = auf { $drive } sind { $free } frei. Selbst die kleinere Kopie braucht etwa { $light }. Gib Speicherplatz auf { $drive } frei oder exportiere aus dem Admin-Terminal der Journal-App auf deinem Mac direkt auf ein externes Laufwerk.
+
+journal.window.export.space.both.other = auf { $drive } sind { $free } frei. Selbst die kleinere Kopie braucht etwa { $light }. Gib Speicherplatz auf { $drive } frei oder exportiere aus einem Terminal auf dem Computer deines Journals direkt auf ein externes Laufwerk.
+
+journal.window.export.space.both.title = nicht genug freier Speicherplatz auf { $drive }
+
+journal.window.export.space.choose.another = anderen Speicherort wählen
+
+journal.window.export.space.cli.macos = wähle im Menü journal der Journal-App auf dem Mac, auf dem dein Journal läuft, "Admin-Terminal öffnen". Führe dort diesen Befehl aus. Er schreibt direkt auf das externe Laufwerk, ohne eine zweite Kopie auf dem Computer deines Journals zwischenzuspeichern:
+
+journal.window.export.space.cli.other = führe den folgenden Befehl in einem Terminal auf dem Computer aus, auf dem dein Journal läuft. Er schreibt direkt auf das externe Laufwerk, ohne eine zweite Kopie auf diesem Computer zwischenzuspeichern:
+
+journal.window.export.space.cli.summary = direkt auf ein externes Laufwerk exportieren
+
+journal.window.export.space.device.desktop.body = diese Kopie ist { $needed } groß. Auf dem Laufwerk sind { $free } frei. Wähle ein anderes Laufwerk oder bereite eine Kopie ohne verarbeitete Medien ({ $light }) vor.
+
+journal.window.export.space.device.desktop.body.light = diese Kopie ist { $needed } groß. Auf dem Laufwerk sind { $free } frei. Wähle ein anderes Laufwerk mit mehr freiem Speicherplatz.
+
+journal.window.export.space.device.desktop.title = nicht genug freier Speicherplatz auf dem gewählten Laufwerk
+
+journal.window.export.space.device.mobile.body = diese Kopie ist { $needed } groß. Auf diesem Gerät sind { $free } frei. Wähle eine Kopie ohne verarbeitete Medien ({ $light }), speichere auf einem externen Laufwerk oder lade die Kopie auf einem Computer herunter.
+
+journal.window.export.space.device.mobile.body.light = diese Kopie ist { $needed } groß. Auf diesem Gerät sind { $free } frei. Gib Speicherplatz frei, speichere auf einem externen Laufwerk oder lade die Kopie auf einem Computer herunter.
+
+journal.window.export.space.device.mobile.title = nicht genug freier Speicherplatz auf diesem Gerät
+
+journal.window.export.space.ok = { $drive }: { $free } frei · diese Kopie braucht etwa { $needed } zur Vorbereitung
+
+journal.window.export.space.switch.light = zu "ohne verarbeitete Medien" wechseln
+
+journal.window.export.space.tight.macos = eine vollständige Kopie braucht etwa { $needed } auf { $drive }. Frei sind { $free }. Du kannst hier eine Kopie ohne verarbeitete Medien ({ $light }) vorbereiten oder eine vollständige Kopie vom Admin-Terminal der Journal-App auf deinem Mac direkt auf ein externes Laufwerk schreiben.
+
+journal.window.export.space.tight.other = eine vollständige Kopie braucht etwa { $needed } auf { $drive }. Frei sind { $free }. Du kannst hier eine Kopie ohne verarbeitete Medien ({ $light }) vorbereiten oder eine vollständige Kopie aus einem Terminal auf dem Computer deines Journals direkt auf ein externes Laufwerk schreiben.
+
+journal.window.export.space.tight.title = nicht genug freier Speicherplatz auf { $drive } für eine vollständige Kopie
+
+journal.window.export.subtitle = bereite ein übertragbares ZIP deines Journals vor, das du behalten oder auf einen anderen Computer mitnehmen kannst.
+
+journal.window.export.title = Export
+
+journal.window.export.transfer.awake = dieser Computer bleibt während des Speicherns wach.
+
+journal.window.export.transfer.cancel = Speichern abbrechen
+
+journal.window.export.transfer.cleanup.body = deine gespeicherte Kopie wurde überprüft. Wenn du die vorbereitete Kopie entfernst, wird Speicherplatz frei, und die zusätzliche Kopie deiner Zugangsdaten wird entfernt.
+
+journal.window.export.transfer.cleanup.discard = vorbereitete Kopie verwerfen
+
+journal.window.export.transfer.cleanup.keep = 24 Stunden behalten
+
+journal.window.export.transfer.cleanup.title = jetzt { $size } auf { $drive } freigeben?
+
+journal.window.export.transfer.destination = Ziel: { $dest }
+
+journal.window.export.transfer.handed.body = prüfe in der App Dateien, ob das Speichern abgeschlossen ist. Verwirf danach hier die vorbereitete Kopie, um Speicherplatz freizugeben.
+
+journal.window.export.transfer.handed.provider.body = prüfe an diesem Speicherort, ob das Speichern abgeschlossen ist. Verwirf danach hier die vorbereitete Kopie, um Speicherplatz freizugeben.
+
+journal.window.export.transfer.handed.provider.title = Kopie an den gewählten Speicherort übergeben
+
+journal.window.export.transfer.handed.title = Kopie an die App Dateien übergeben
+
+journal.window.export.transfer.mobile.keep.open = lass die solstone-App geöffnet, solange große Übertragungen laufen, oder pausiere sie und setze sie später fort.
+
+journal.window.export.transfer.pause = pausieren
+
+journal.window.export.transfer.paused.body = bisher sind { $done } von { $total } gespeichert. Der Fortschritt bleibt auf diesem Gerät erhalten. Es geht an derselben Stelle weiter.
+
+journal.window.export.transfer.paused.disconnected = die Verbindung zu deinem Journal ist abgebrochen. Sobald sie wieder da ist, geht es weiter.
+
+journal.window.export.transfer.paused.relay = auf das Relay gewechselt. Außerhalb deines lokalen Netzwerks dauern große Übertragungen länger.
+
+journal.window.export.transfer.paused.title = Übertragung pausiert
+
+journal.window.export.transfer.progress.lan = { $done } von { $total } · { $rate } · über das lokale Netzwerk
+
+journal.window.export.transfer.progress.plain = { $done } von { $total }
+
+journal.window.export.transfer.progress.relay = { $done } von { $total } · { $rate } · über das Relay
+
+journal.window.export.transfer.resume = Übertragung fortsetzen
+
+journal.window.export.transfer.reveal.explorer = im Datei-Explorer anzeigen
+
+journal.window.export.transfer.reveal.files = in Dateien anzeigen
+
+journal.window.export.transfer.reveal.finder = im Finder anzeigen
+
+journal.window.export.transfer.rolling = diese Kopie bleibt bereit, solange deine Übertragung läuft.
+
+journal.window.export.transfer.saved.body = { $size } gespeichert und mit der Prüfsumme deines Journals abgeglichen.
+
+journal.window.export.transfer.saved.title = Kopie gespeichert und geprüft
+
+journal.window.export.transfer.saving.computer = wird auf diesem Computer gespeichert
+
+journal.window.export.transfer.saving.device = wird auf diesem Gerät gespeichert
+
+journal.window.export.transfer.saving.mac = wird auf diesem Mac gespeichert
+
+journal.window.export.transfer.verifying = gespeicherte Datei wird geprüft…
+
+journal.window.export.try.again = erneut versuchen
 
 journal.window.handoff.sme.already.enabled.detail = solstone.me ist bereits an
 
@@ -1801,6 +2219,18 @@ journal.window.import.guide.journal.archive.line6 = lade die { $slot1 } hier hoc
 
 journal.window.import.guide.journal.archive.line8 = wenn das andere Journal auf einem anderen Rechner ist, lade seine { $slot1 } zuerst von dessen Importbildschirm herunter, dann lade sie hier hoch.
 
+journal.window.import.guide.journal.archive.v2.heading = Export eines anderen Journals zusammenführen
+
+journal.window.import.guide.journal.archive.v2.intro = das Zusammenführen ergänzt dieses Journal und kann nichts auf einen früheren Stand zurücksetzen.
+
+journal.window.import.guide.journal.archive.v2.note = die .zip-Datei ist eine lesbare Kopie deines Journals. Entferne sie nach dem Zusammenführen aus deinen Downloads.
+
+journal.window.import.guide.journal.archive.v2.step1 = öffne im anderen Journal die Seite Export, um eine vollständige .zip-Kopie vorzubereiten.
+
+journal.window.import.guide.journal.archive.v2.step2 = übertrage diese .zip-Datei auf diesen Computer und lade sie unten hoch.
+
+journal.window.import.guide.journal.archive.v2.step3 = wähle "Vorschau", um den Inhalt zu prüfen. Bestätige dann, um ihn mit diesem Journal zusammenzuführen.
+
 journal.window.import.guide.step.number = Schritt { $step_number }
 
 journal.window.import.guide.strava.line1 = hol dir deinen { $slot1 }-Download
@@ -2044,6 +2474,22 @@ journal.window.import.import.view.recordings.saved.processing.continues = Aufnah
 
 journal.window.import.import.view.validation.failed = Validierung ist nicht gelungen
 
+journal.window.import.journal.archive.confirm.action = mit Journal zusammenführen
+
+journal.window.import.journal.archive.confirm.body.days =
+    { $days_quantity ->
+        [one] dadurch kommen { $days } Tag, Personen, Facetten und Importe in dieses Journal. Du kannst das Zusammenführen weder rückgängig machen noch als einzelnen Import entfernen. Die Einstellungen, Verbindungen und die Sicherung dieses Journals bleiben unverändert.
+       *[other] dadurch kommen { $days } Tage, Personen, Facetten und Importe in dieses Journal. Du kannst das Zusammenführen weder rückgängig machen noch als einzelnen Import entfernen. Die Einstellungen, Verbindungen und die Sicherung dieses Journals bleiben unverändert.
+    }
+
+journal.window.import.journal.archive.confirm.body.generic = dadurch kommen Tage, Personen, Facetten und Importe in dieses Journal. Du kannst das Zusammenführen weder rückgängig machen noch als einzelnen Import entfernen. Die Einstellungen, Verbindungen und die Sicherung dieses Journals bleiben unverändert.
+
+journal.window.import.journal.archive.confirm.cancel = getrennt lassen
+
+journal.window.import.journal.archive.confirm.title = diesen Export mit deinem Journal zusammenführen?
+
+journal.window.import.journal.archive.start.merge = Zusammenführen starten
+
 journal.window.import.label.source.obsidian = { $slot1 }
 
 journal.window.import.label.source.oura = { $slot1 }
@@ -2061,6 +2507,8 @@ journal.window.import.link.label.choose.a.source = Quelle wählen →
 journal.window.import.link.label.download.this.journal = dieses Journal herunterladen
 
 journal.window.import.link.label.import.another.source = eine weitere Quelle importieren
+
+journal.window.import.link.label.open.export = Export öffnen
 
 journal.window.import.link.label.see.it.in.the.body.app = in der Körper-App ansehen →
 
@@ -2350,6 +2798,12 @@ journal.window.import.progress.stage.saving = Wird gespeichert…
 journal.window.import.progress.thinking.held = { $quantity ->
         [one] { $count } zurückgehalten — { $health_link_start }unter Zustand prüfen{ $health_link_end }
        *[other] { $count } zurückgehalten — { $health_link_start }unter Zustand prüfen{ $health_link_end }
+    }
+
+journal.window.import.progress.thinking.held.status =
+    { $quantity ->
+        [one] { $count } zurückgehalten · { $health_link_start }unter Status prüfen{ $health_link_end }
+       *[other] { $count } zurückgehalten · { $health_link_start }unter Status prüfen{ $health_link_end }
     }
 
 journal.window.import.progress.thinking.ready =
@@ -3038,6 +3492,64 @@ journal.window.import.strings.uploaded.at.uploaded.at = hochgeladen am
 
 journal.window.import.strings.view.day.view.that.day = diesen Tag ansehen
 
+journal.window.import.switcher.lede = Dateien und Exporte, die du zur Übernahme ausgewählt hast.
+
+journal.window.import.switcher.review.sr = ({ $count } bereit zum Prüfen)
+
+journal.window.import.transfer.action.cancel = abbrechen
+
+journal.window.import.transfer.browser.note = lass diese Seite geöffnet, bis die Übertragung fertig ist. Falls sie stoppt, wähle dieselbe Datei in diesem Browser erneut aus. Dann geht es an derselben Stelle weiter.
+
+journal.window.import.transfer.checking = { $filename } · die vollständige Datei wird geprüft
+
+journal.window.import.transfer.detail.progress = { $filename } · { $sent } von { $total } ({ $percent } %)
+
+journal.window.import.transfer.discard.action = Upload verwerfen
+
+journal.window.import.transfer.discard.body.device = die bisher in dein Journal hochgeladenen { $sent } werden verworfen. Du musst den Upload neu starten. Auf deinem Gerät ({ $device }) ändert sich nichts.
+
+journal.window.import.transfer.discard.body.empty = dieser Upload wird gestoppt. Du musst ihn neu starten. Auf deinem Gerät ändert sich nichts.
+
+journal.window.import.transfer.discard.body.generic = die bisher in dein Journal hochgeladenen { $sent } werden verworfen. Du musst den Upload neu starten. Auf deinem Gerät ändert sich nichts.
+
+journal.window.import.transfer.discard.keep.paused = pausierten Upload behalten
+
+journal.window.import.transfer.discard.keep.uploading = weiter hochladen
+
+journal.window.import.transfer.discard.title = diesen Upload verwerfen?
+
+journal.window.import.transfer.error.expired = dieser unvollständige Import ist nicht mehr offen. Versuchs erneut, um von vorn zu beginnen.
+
+journal.window.import.transfer.error.integrity = die Datei ist nicht unversehrt angekommen. Versuche, sie erneut zu senden.
+
+journal.window.import.transfer.error.no.space = für diese Datei mit { $total } reicht der Platz gerade nicht aus. Gib am Speicherort deines Journals Platz frei oder brich unvollständige Importe ab. Versuchs dann erneut.
+
+journal.window.import.transfer.paused.device.detail = { $filename } · { $sent } von { $total } · hier geht es weiter, sobald dein Gerät ({ $device }) wieder sendet
+
+journal.window.import.transfer.paused.device.heading = pausiert · von deinem Gerät ({ $device })
+
+journal.window.import.transfer.paused.generic.detail = { $filename } · { $sent } von { $total } · hier geht es weiter, sobald wieder gesendet wird
+
+journal.window.import.transfer.paused.generic.heading = pausiert · von einem gekoppelten Gerät
+
+journal.window.import.transfer.paused.other.browser.detail = { $filename } · { $sent } von { $total } · wähle dieselbe Datei in diesem Browser erneut aus, um hier weiterzumachen
+
+journal.window.import.transfer.paused.other.browser.heading = pausiert · von einem Browser
+
+journal.window.import.transfer.paused.retrying.detail = { $filename } · { $sent } von { $total } · versucht es weiter, solange diese Seite geöffnet ist
+
+journal.window.import.transfer.paused.this.browser.detail = { $filename } · { $sent } von { $total } · wähle dieselbe Datei in diesem Browser erneut aus, um hier weiterzumachen
+
+journal.window.import.transfer.paused.this.browser.heading = pausiert · von diesem Browser
+
+journal.window.import.transfer.receiving.browser = Empfang von einem Browser
+
+journal.window.import.transfer.receiving.device = Empfang von deinem Gerät ({ $device })
+
+journal.window.import.transfer.receiving.generic = Empfang von einem gekoppelten Gerät
+
+journal.window.import.transfer.sending.this.browser = wird von diesem Browser gesendet
+
 journal.window.import.unit.record = Datensatz
 
 journal.window.import.unit.records = Datensätze
@@ -3157,6 +3669,8 @@ journal.window.import.visible.text.this.import.could.not.be.confirmed = dieser I
 journal.window.import.visible.text.this.import.couldn.t.be.confirmed = ob dieser Import abgeschlossen ist, ließ sich nicht bestätigen.
 
 journal.window.import.visible.text.this.pdf.uses.its.own.dates = dieses { $slot1 } nutzt eigene Datumsangaben. du kannst ein Datum für diese Datei wählen.
+
+journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = wenn du eine Kopie dieses Journals mitnehmen möchtest, bereite sie auf der Seite Export vor.
 
 journal.window.import.visible.text.turn.this.on.if.you.want = gilt für diesen und für künftige Importe dieser Art. wenn du die Option ausschaltest, werden hochgeladene Kopien nach dem Lesen aus deinem Journal entfernt. frühere Importe bleiben unverändert.
 
@@ -3644,6 +4158,8 @@ journal.window.stored.document.date = **Datum:** { $date } ({ $source })
 journal.window.stored.document.engine.unknown = unbekannt
 
 journal.window.stored.document.extraction = **Extraktion:** { $engine } ({ $pages }): { $text_layer } aus der Textebene, { $model_extracted } vom Modell extrahiert, { $unavailable } nicht verfügbar, { $image_described } mit Bildbeschreibung. { $model_calls }.
+
+journal.window.stored.document.extraction.recognized = **Extraktion:** { $engine } — { $text_layer } mit Textebene, { $recognized } mit Texterkennung, { $model_extracted } per Modell extrahiert, { $unavailable } nicht verfügbar von { $pages }; { $image_described } mit Bildbeschreibung; { $model_calls }
 
 journal.window.stored.document.marker.image.description = > [Bildbeschreibung — vom Modell erzeugt]
 

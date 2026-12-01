@@ -84,6 +84,8 @@ journal.window.agents.activity.reason.permission.changed = die Berechtigung dies
 
 journal.window.agents.activity.reason.person.or.activity = filtern nach Person oder Aktivität braucht die Facetten-Berechtigung
 
+journal.window.agents.activity.reason.read.audio.media = diese Verbindung braucht die Berechtigung, Audio einzuschließen
+
 journal.window.agents.activity.reason.read.body = diese Verbindung hat keine Berechtigung, Körper zu lesen
 
 journal.window.agents.activity.reason.read.calendar = diese Verbindung hat keine Berechtigung, Kalender zu lesen
@@ -108,7 +110,11 @@ journal.window.agents.activity.reason.read.screen.text = diese Verbindung hat ke
 
 journal.window.agents.activity.reason.read.screenshots = diese Verbindung braucht die Berechtigung, Bildschirmfotos einzuschließen
 
+journal.window.agents.activity.reason.read.shared = diese Verbindung hat keine Berechtigung zum Lesen geteilter Erinnerungen
+
 journal.window.agents.activity.reason.read.transcripts = diese Verbindung hat keine Berechtigung, Transkripte zu lesen
+
+journal.window.agents.activity.reason.read.womens.health = diese Verbindung hat keine Berechtigung zum Lesen von Zyklus- und Schwangerschaftsdaten
 
 journal.window.agents.activity.reason.receipt.unconfirmed = es ließ sich nicht bestätigen, ob der Erinnerungsbeleg vorbereitet wurde. versuch denselben Vorgang erneut
 
@@ -228,6 +234,14 @@ journal.window.agents.byo.host.agent.address = Agenten von überall können dein
 journal.window.agents.byo.host.enabling = { $domain } wird eingeschaltet
 
 journal.window.agents.byo.host.ready = { $domain } ist bereit.
+
+journal.window.agents.byo.off.action = Domain ausschalten
+
+journal.window.agents.byo.off.receipt = deine Domain ist ausgeschaltet. Kopplungen und Einstellungen der Agenten bleiben erhalten.
+
+journal.window.agents.byo.off.receipt.undo = wieder einschalten
+
+journal.window.agents.byo.off.scope.note = das Ausschalten stoppt Agenten auf deiner Domain, bis du sie wieder einschaltest. Ihre Kopplungen, deine Domain-Einstellungen und gespeicherte Erinnerungen der Agenten bleiben erhalten.
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = dein Journal hat sein Zertifikat noch nicht.
 
@@ -438,6 +452,44 @@ journal.window.agents.field.label.your.journal.s.address = Adresse deines Journa
 
 journal.window.agents.field.label.your.server.s.ipv4.address = IPv4-Adresse deines Servers
 
+journal.window.agents.ideas.heading = Fragen, die du { $agent_name } stellen kannst
+
+journal.window.agents.ideas.lead = beruht darauf, was dein Journal hält und was { $agent_name } sehen darf.
+
+journal.window.agents.ideas.prompt.chapter = mach aus der letzten Woche in meinem Journal ein kurzes Kapitel mit Zitaten und Links zu jedem Tag.
+
+journal.window.agents.ideas.prompt.entities = wer sind die Personen und was sind die Projekte in meinem Journal? Was hat es jeweils über sie festgehalten?
+
+journal.window.agents.ideas.prompt.people.circles = zeige mir, mit wem ich dieses Jahr die meiste Zeit verbracht habe, geordnet nach Kreisen und mit den Tagen, die wir gemeinsam verbracht haben.
+
+journal.window.agents.ideas.prompt.photos = mach aus den Fotos dieses Jahres eine nach Tagen sortierte Kontaktübersicht mit einer kurzen Zeile pro Foto.
+
+journal.window.agents.ideas.prompt.places.list = liste die Orte und Reisen meines Jahres auf.
+
+journal.window.agents.ideas.prompt.places.map = zeichne eine Karte der Orte, an denen ich dieses Jahr war, mit den Reisen, die ich unternommen habe.
+
+journal.window.agents.ideas.prompt.today = worüber habe ich in letzter Zeit gesprochen, und welche Personen oder Themen kamen dabei vor?
+
+journal.window.agents.ideas.uses.entities = verwendet Entitäten
+
+journal.window.agents.ideas.uses.entities.summaries.transcripts = verwendet Entitäten, Zusammenfassungen und Transkripte
+
+journal.window.agents.ideas.uses.photos = verwendet Fotos
+
+journal.window.agents.ideas.uses.places = verwendet Orte
+
+journal.window.agents.ideas.uses.transcripts = verwendet Transkripte
+
+journal.window.agents.ideas.uses.transcripts.summaries = verwendet Transkripte und Zusammenfassungen
+
+journal.window.agents.lan.on.confirm.action = in meinem WLAN oder VPN öffnen
+
+journal.window.agents.lan.on.confirm.body = wenn du das einschaltest, wird in den Netzwerkeinstellungen auch der Zugriff über das lokale Netzwerk geöffnet. So können sich deine gekoppelten Geräte über WLAN oder VPN verbinden. Agenten brauchen weiterhin einen Kopplungscode.
+
+journal.window.agents.lan.on.confirm.cancel = ausgeschaltet lassen
+
+journal.window.agents.lan.on.confirm.title = Agenten erlauben, sich in deinem WLAN oder VPN zu verbinden?
+
 journal.window.agents.lane.byo = deine eigene Domain
 
 journal.window.agents.lane.local.addresses.closed = die Adressen deines Journals in deinem Netzwerk sind gerade nicht offen.
@@ -476,6 +528,12 @@ journal.window.agents.local.taken.addresses.warning = { $quantity ->
         [one] etwas anderes auf diesem Gerät nutzt diese Adresse. ein Agent, der sie nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einer anderen Anmeldung auf diesem Gerät sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $addresses } geöffnet ist. wenn eine offen ist, schließe sie.
        *[other] etwas anderes auf diesem Gerät nutzt diese Adressen. ein Agent, der eine nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einer anderen Anmeldung auf diesem Gerät sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $addresses } geöffnet ist. wenn eine offen ist, schließe sie.
     }
+
+journal.window.agents.me.off.confirm.action = solstone.me ausschalten
+
+journal.window.agents.me.off.confirm.body = Agenten auf diesem Gerät, in deinem WLAN oder VPN oder auf deiner eigenen Domain funktionieren weiter. Agenten, die dein Journal über solstone.me erreichen, verbinden sich nicht mehr. Dein Journal bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.agents.me.off.receipt = solstone.me ist ausgeschaltet. Deine Adresse und die Kopplungen deiner Agenten bleiben erhalten.
 
 journal.window.agents.memories.agent.heading = Erinnerungen von { $agent_name }
 
@@ -631,6 +689,10 @@ journal.window.agents.permission.facet.many = { $categories }{ $slot1 }in{ $slot
 
 journal.window.agents.permission.facet.one = { $categories }{ $slot1 }in{ $slot2 }{ $count }{ $slot3 }gewählter Facette
 
+journal.window.agents.permission.kind.audio.media.description = dieser Agent kann Audioausschnitte aus deinen Transkripten anfordern, sofern dein Journal die Aufnahme noch hat. Benötigt Zugriff auf Transkripte.
+
+journal.window.agents.permission.kind.audio.media.label = Audio einschließen
+
 journal.window.agents.permission.kind.body.description = Messwerte, Schlaf, Trainings, Achtsamkeitssitzungen und was du eingetragen hast, etwa Essen oder Symptome, importiert aus Apps und Geräten wie Apple Health, Oura oder Strava, mit ihren Werten und allen Notizen, die du dazu geschrieben hast.
 
 journal.window.agents.permission.kind.body.label = Körper
@@ -679,9 +741,21 @@ journal.window.agents.permission.kind.screenshots.description = dieser Agent kan
 
 journal.window.agents.permission.kind.screenshots.label = Bildschirmfotos einschließen
 
+journal.window.agents.permission.kind.shared.description = Erlebnisse, die andere in einem Space mit dir geteilt haben, auch wenn dieser Agent nur bestimmte Facetten lesen darf.
+
+journal.window.agents.permission.kind.shared.label = geteilte Erinnerungen
+
+journal.window.agents.permission.kind.transactions.description = Belege, Bestellungen, Buchungen, Zahlungen und Überweisungen.
+
+journal.window.agents.permission.kind.transactions.label = Transaktionen
+
 journal.window.agents.permission.kind.transcripts.description = laut gesprochene Wörter, Details daraus und die Notizen, die eine Besprechungs-App dazu behält.
 
 journal.window.agents.permission.kind.transcripts.label = Transkripte
+
+journal.window.agents.permission.kind.womens.health.description = Menstruationszyklus, Fruchtbarkeit, Schwangerschaft und zugehörige Einträge aus deinen Körperquellen. Benötigt Zugriff auf Körper.
+
+journal.window.agents.permission.kind.womens.health.label = Zyklus und Schwangerschaft
 
 journal.window.agents.permission.places.precision.approx.description = Ortsnamen, Zeiten und ungefähr 1 km große Rasterzellen statt genauer Koordinaten.
 
@@ -1480,6 +1554,24 @@ journal.window.oauth.wrong.code = dieser Code stimmt nicht überein. gib ihn noc
 
 journal.window.sol.link.capability.runtime.unavailable = die Journal-App stellt diese lokale Laufzeitumgebung nicht bereit
 
+journal.window.sol.link.fit.blocked.gpu.absent = dieser Computer hat keine unterstützte GPU für lokales Denken. Deshalb ist hier dein eigenes Modell vorausgewählt.
+
+journal.window.sol.link.fit.blocked.gpu.memory = dieser Computer hat { $gb } GB GPU-Speicher. Lokales Denken braucht eine GPU mit mindestens 6 GB. Deshalb ist hier dein eigenes Modell vorausgewählt.
+
+journal.window.sol.link.fit.blocked.mac.memory = dieser Mac hat { $gb } GB Arbeitsspeicher. Lokales Denken braucht mindestens 16 GB. Deshalb ist hier dein eigenes Modell vorausgewählt.
+
+journal.window.sol.link.fit.blocked.platform = lokales Denken ist auf diesem Computer nicht verfügbar. Deshalb ist hier dein eigenes Modell vorausgewählt.
+
+journal.window.sol.link.fit.tight.cpu.transcription = lokales Denken läuft hier. Parallel dazu läuft die Transkription von Gesprochenem auf deiner CPU. Dein eigenes Modell ist vorausgewählt, um diesen Computer zu entlasten. Du kannst auch lokales Denken wählen und die Verarbeitung unter Denken für Ruhezeiten einplanen.
+
+journal.window.sol.link.fit.tight.gpu.vram = dieser Computer hat { $gb } GB GPU-Speicher. Lokales Denken läuft hier, belegt aber mehrere GB Speicher, solange es aktiv ist. Dein eigenes Modell ist vorausgewählt, um diesen Computer zu entlasten. Du kannst auch lokales Denken wählen und die Verarbeitung unter Denken für Ruhezeiten einplanen.
+
+journal.window.sol.link.fit.tight.low.ram = dieser Computer hat { $gb } GB Arbeitsspeicher. Lokales Denken belegt mehrere GB Arbeitsspeicher, solange es aktiv ist. Dein eigenes Modell ist vorausgewählt, um diesen Computer zu entlasten. Du kannst auch lokales Denken wählen und die Verarbeitung unter Denken für Ruhezeiten einplanen.
+
+journal.window.sol.link.fit.tight.mac.available = dieser Mac hat gerade { $gb } GB freien Arbeitsspeicher. Lokales Denken belegt mehrere GB Arbeitsspeicher, solange es aktiv ist. Dein eigenes Modell ist vorausgewählt, um diesen Computer zu entlasten. Du kannst auch lokales Denken wählen und die Verarbeitung unter Denken für Ruhezeiten einplanen.
+
+journal.window.sol.link.fit.tight.mac.gb = dieser Mac hat { $gb } GB Arbeitsspeicher. Lokales Denken läuft hier, belegt aber mehrere GB Arbeitsspeicher, solange es aktiv ist. Dein eigenes Modell ist vorausgewählt, um diesen Computer zu entlasten. Du kannst auch lokales Denken wählen und die Verarbeitung unter Denken für Ruhezeiten einplanen.
+
 journal.window.stats.accessible.name.day.token.activity.rollup = 30-Tage-Überblick der Token-Aktivität
 
 journal.window.stats.accessible.name.generate.and.cogitate.comparison = Vergleich: Generieren und Nachdenken
@@ -1493,6 +1585,8 @@ journal.window.stats.accessible.name.selected.token.day = gewählter Tag für di
 journal.window.stats.activities.accessible = Balkendiagramm der Aktivitätszahlen über die letzten 30 Tage
 
 journal.window.stats.activities.empty = noch keine Aktivitätsdaten
+
+journal.window.stats.backlog.action.contrast = "jetzt verarbeiten" schließt ausstehende Arbeit ab. "Zusammenfassungen neu schreiben" erstellt die Zusammenfassungen des Tages neu.
 
 journal.window.stats.backlog.automatic = die Verarbeitung läuft automatisch weiter, der neueste Tag zuerst.
 
@@ -1519,7 +1613,13 @@ journal.window.stats.backlog.reason.sensed = entgegengenommen, noch nicht durchd
 
 journal.window.stats.backlog.reason.unattempted = noch nicht angesehen
 
+journal.window.stats.backlog.redo.cancel = so lassen
+
 journal.window.stats.backlog.redo.confirm = die Texte für diesen Tag neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben erhalten. Aktivitäten, Erlebnisse, Zusammenfassungen und die Tagesübersicht werden mit dem gewählten Modell neu geschrieben.
+
+journal.window.stats.backlog.redo.confirm.day = Zusammenfassungen für { $day } neu schreiben? Deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben unverändert. Die Aktivitäten, Erlebnisse, Zusammenfassungen und die Tagesübersicht für diesen Tag werden mit deinem gewählten Modell neu erstellt.
+
+journal.window.stats.backlog.redo.confirm.day.own.key = Zusammenfassungen für { $day } neu schreiben? Deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben unverändert. Die Aktivitäten, Erlebnisse, Zusammenfassungen und die Tagesübersicht für diesen Tag werden mit deinem gewählten Modell neu erstellt. Das kann bei deinem Anbieter zusätzliche Kosten verursachen.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
         [one] { $count } Schritt übrig
@@ -1597,6 +1697,8 @@ journal.window.stats.chart.inspection.empty = { $day }: 0
 journal.window.stats.chart.inspection.label = Tag
 
 journal.window.stats.empty.processing.link = { $heading_start }noch keine Statistiken. { $heading_end }prüf den Verarbeitungsstatus in { $health_start }Zustand{ $health_end }.
+
+journal.window.stats.empty.processing.status.link = { $heading_start }noch keine Statistiken. { $heading_end }prüfe die Verarbeitung unter { $health_start }Status{ $health_end }.
 
 journal.window.stats.facets.accessible = Balkendiagramm der Facettenverteilung über die letzten 30 Tage
 
@@ -1916,7 +2018,37 @@ journal.window.thinking.button.label.try.starting.local.again = lokales Denken e
 
 journal.window.thinking.button.label.turn.on.local = lokal einschalten
 
+journal.window.thinking.byo.clear.key.confirm.action = Schlüssel löschen
+
+journal.window.thinking.byo.clear.key.confirm.body = das löscht den gespeicherten Schlüssel für { $provider } aus deinem Journal. Neues Denken pausiert, bis du einen Schlüssel hinzufügst oder eine andere Einrichtung wählst. Was schon in deinem Journal ist, bleibt unverändert. Der Schlüssel wird bei { $provider } nicht widerrufen.
+
+journal.window.thinking.byo.clear.key.confirm.cancel = Schlüssel behalten
+
+journal.window.thinking.byo.clear.key.confirm.title = deinen Schlüssel für { $provider } löschen?
+
 journal.window.thinking.chatgpt.account.signed.in = bei ChatGPT als { $account_email } angemeldet
+
+journal.window.thinking.chatgpt.model.lightness = ein kleineres, schnelleres Modell eignet sich gut für tägliche Zusammenfassungen im Journal und schont dein Nutzungskontingent. Die Einstellung, das Modell länger denken zu lassen, ist standardmäßig ausgeschaltet.
+
+journal.window.thinking.chatgpt.signout.confirm.action = abmelden
+
+journal.window.thinking.chatgpt.signout.confirm.body = das Denken pausiert, bis du dich wieder anmeldest oder eine andere Einrichtung wählst. Die Verknüpfung mit ChatGPT bleibt für eine erneute Anmeldung bestehen. Was schon in deinem Journal ist, bleibt unverändert.
+
+journal.window.thinking.chatgpt.signout.confirm.cancel = angemeldet bleiben
+
+journal.window.thinking.chatgpt.signout.confirm.title = bei ChatGPT abmelden?
+
+journal.window.thinking.chatgpt.unlink.confirm.action = Kontoverknüpfung aufheben
+
+journal.window.thinking.chatgpt.unlink.confirm.body = das Denken pausiert, und die Verknüpfung mit deinem ChatGPT-Konto wird sofort aufgehoben, selbst wenn du den nächsten Anmelde-Tab schließt. Wähle "abmelden", wenn du die Verknüpfung für eine erneute Anmeldung behalten willst.
+
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = die Verknüpfung mit deinem ChatGPT-Konto wird sofort aufgehoben, selbst wenn du den nächsten Anmelde-Tab schließt. Wähle "abmelden", wenn du die Verknüpfung für eine erneute Anmeldung behalten willst.
+
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = die Verknüpfung mit deinem ChatGPT-Konto wird sofort aufgehoben, selbst wenn du den nächsten Anmelde-Tab schließt.
+
+journal.window.thinking.chatgpt.unlink.confirm.cancel = Verknüpfung behalten
+
+journal.window.thinking.chatgpt.unlink.confirm.title = Verknüpfung mit diesem ChatGPT-Konto aufheben?
 
 journal.window.thinking.column.heading.hour = Stunde
 
@@ -1929,6 +2061,60 @@ journal.window.thinking.column.heading.thoughts = Gedanken
 journal.window.thinking.confidential.attestation.checked = vertrauliche Verarbeitung ist bereit · erreichbar { $checked_at }
 
 journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
+
+journal.window.thinking.confidential.off.body.chatgpt.local.speech = für neues Denken wird wieder dein ChatGPT-Konto verwendet. Die Transkription von Audio läuft wieder auf dem Computer deines Journals, sobald lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.chatgpt.no.speech = für neues Denken wird wieder dein ChatGPT-Konto verwendet. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.chatgpt.pause.speech = für neues Denken wird wieder dein ChatGPT-Konto verwendet. Die Transkription von Audio pausiert, bis die vertrauliche Verarbeitung wieder an oder lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.endpoint.local.speech = für neues Denken wird wieder deine eigene Adresse verwendet. Die Transkription von Audio läuft wieder auf dem Computer deines Journals, sobald lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.endpoint.no.speech = für neues Denken wird wieder deine eigene Adresse verwendet. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.endpoint.pause.speech = für neues Denken wird wieder deine eigene Adresse verwendet. Die Transkription von Audio pausiert, bis die vertrauliche Verarbeitung wieder an oder lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.key.local.speech = für neues Denken wird wieder dein Schlüssel für { $provider } verwendet. Die Transkription von Audio läuft wieder auf dem Computer deines Journals, sobald lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.key.no.speech = für neues Denken wird wieder dein Schlüssel für { $provider } verwendet. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.key.pause.speech = für neues Denken wird wieder dein Schlüssel für { $provider } verwendet. Die Transkription von Audio pausiert, bis die vertrauliche Verarbeitung wieder an oder lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.local.local.speech = für neues Denken wird wieder dein lokales Modell verwendet. Die Transkription von Audio läuft wieder auf dem Computer deines Journals, sobald lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.local.no.speech = für neues Denken wird wieder dein lokales Modell verwendet. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.local.pause.speech = für neues Denken wird wieder dein lokales Modell verwendet. Die Transkription von Audio pausiert, bis die vertrauliche Verarbeitung wieder an oder lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.pause.local.speech = neues Denken pausiert, bis du eine andere Art des Denkens wählst. Die Transkription von Audio läuft wieder auf dem Computer deines Journals, sobald lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.pause.no.speech = neues Denken pausiert, bis du eine andere Art des Denkens wählst. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.pause.pause.speech = neues Denken pausiert, bis du ein Modell wählst oder die vertrauliche Verarbeitung wieder einschaltest. Die Transkription von Audio pausiert, bis die vertrauliche Verarbeitung wieder an oder lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.confirm.action.endpoint = ausschalten und eigene Adresse verwenden
+
+journal.window.thinking.confidential.off.confirm.action.local = ausschalten und lokales Modell verwenden
+
+journal.window.thinking.confidential.off.confirm.action.pause = ausschalten und Denken pausieren
+
+journal.window.thinking.confidential.off.confirm.action.provider = ausschalten und { $provider } verwenden
+
+journal.window.thinking.confidential.off.confirm.keep = eingeschaltet lassen
+
+journal.window.thinking.confidential.off.confirm.title = vertrauliche Verarbeitung ausschalten?
+
+journal.window.thinking.confidential.off.receipt.chatgpt = vertrauliche Verarbeitung ist ausgeschaltet. Für neues Denken wird dein ChatGPT-Konto verwendet.
+
+journal.window.thinking.confidential.off.receipt.endpoint = vertrauliche Verarbeitung ist ausgeschaltet. Für neues Denken wird deine eigene Adresse verwendet.
+
+journal.window.thinking.confidential.off.receipt.key = vertrauliche Verarbeitung ist ausgeschaltet. Für neues Denken wird dein Schlüssel für { $provider } verwendet.
+
+journal.window.thinking.confidential.off.receipt.local = vertrauliche Verarbeitung ist ausgeschaltet. Für neues Denken wird dein lokales Modell verwendet.
+
+journal.window.thinking.confidential.off.receipt.pause = vertrauliche Verarbeitung ist ausgeschaltet. Das Denken pausiert, bis du ein Modell wählst.
+
+journal.window.thinking.confidential.open.portal = Diensteportal öffnen
 
 journal.window.thinking.confidential.status.unreachable = nicht erreichbar
 
@@ -2382,6 +2568,14 @@ journal.window.thinking.disclosure.label.processing.details = Details zur Verarb
 
 journal.window.thinking.disclosure.label.show.the.numbers = Zahlen anzeigen
 
+journal.window.thinking.endpoint.clear.confirm.action = Adresse löschen
+
+journal.window.thinking.endpoint.clear.confirm.body = die Einstellungen deiner Adresse werden entfernt. Das Denken wechselt zurück zum lokalen Modell oder pausiert, wenn kein lokales Modell eingerichtet ist. Was schon in deinem Journal ist, bleibt unverändert.
+
+journal.window.thinking.endpoint.clear.confirm.cancel = Adresse behalten
+
+journal.window.thinking.endpoint.clear.confirm.title = deine eigene Adresse löschen?
+
 journal.window.thinking.endpoint.model.image.checking = es wird geprüft, ob { $model_name } Bilder liest…
 
 journal.window.thinking.endpoint.model.image.not.read = endpoint gespeichert, aber { $model_name } hat die Farbe eines Testbildes nicht genannt, also können Bildschirm- und Fotobeschreibungen scheitern oder falsch herauskommen. wenn es Bilder lesen soll, versuch ein anderes Modell und speichere dann erneut.
@@ -2405,6 +2599,10 @@ journal.window.thinking.error.confidential.platform = vertrauliche Verarbeitung 
 journal.window.thinking.error.generic = da ist etwas schiefgelaufen. versuch es erneut. falls das Problem bleibt, prüf die Zustandsübersicht.
 
 journal.window.thinking.error.save = die Einstellungen konnten nicht gespeichert werden. versuch es erneut. falls das Problem bleibt, prüf die Zustandsübersicht.
+
+journal.window.thinking.error.status.generic = etwas ist schiefgegangen. Versuch es erneut. Wenn es wieder passiert, prüfe den Status deines Journals.
+
+journal.window.thinking.error.status.save = diese Einstellungen konnten nicht gespeichert werden. Versuch es erneut. Wenn es wieder passiert, prüfe den Status deines Journals.
 
 journal.window.thinking.error.the.pace.read.stopped.before.it.finished = das Denktempo konnte nicht zu Ende ermittelt werden
 
@@ -2522,6 +2720,22 @@ journal.window.thinking.lane.egress.when.it.s.on.the.thinking = ist es an, verl�
 
 journal.window.thinking.lane.endpoint.check = prüfe den endpoint in { $active_lane }, dann versuch es noch einmal.
 
+journal.window.thinking.lane.fact.byo.computer = kein lokales Modell fürs Denken · Spracherkennung bleibt lokal
+
+journal.window.thinking.lane.fact.byo.where = der Anbieter oder die Adresse deiner Wahl
+
+journal.window.thinking.lane.fact.computer.label = auf dem Computer deines Journals
+
+journal.window.thinking.lane.fact.confidential.computer = kein lokales Modell fürs Denken
+
+journal.window.thinking.lane.fact.confidential.where = vertrauliche GPUs, betrieben von sol pbc
+
+journal.window.thinking.lane.fact.local.computer = belegt im Betrieb mehrere GB Arbeitsspeicher · Spracherkennung bleibt lokal
+
+journal.window.thinking.lane.fact.local.where = bleibt auf dem Computer deines Journals
+
+journal.window.thinking.lane.fact.where.label = wo das Denken läuft
+
 journal.window.thinking.lane.heading.confidential.processing = vertrauliche Verarbeitung
 
 journal.window.thinking.lane.label.byo.short = eigene Einrichtung
@@ -2535,6 +2749,14 @@ journal.window.thinking.lane.label.your.own.model = dein eigenes Modell
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } führt das Modell selbst auf vertraulichen GPUs in Microsoft Azure aus. die Hardware schirmt die verarbeiteten Daten vom Cloud-Host ab. kein KI-Drittanbieter ist beteiligt.
 
 journal.window.thinking.lane.retry.or.use.active = versuch es noch einmal, oder nutze { $active_lane }.
+
+journal.window.thinking.lane.schedule.display = Ruhezeiten · bei ausgeschaltetem Bildschirm
+
+journal.window.thinking.lane.schedule.paused = Ruhezeiten · pausiert
+
+journal.window.thinking.lane.schedule.realtime = läuft sofort
+
+journal.window.thinking.lane.schedule.window = Ruhezeiten · { $start } bis { $end }
 
 journal.window.thinking.lane.sub.on.your.journal.s.computer = auf dem Computer deines Journals
 
@@ -2556,7 +2778,37 @@ journal.window.thinking.local.download.quantity = { $received }{ $slot1 }{ $slot
 
 journal.window.thinking.local.hardware.gpu.required = der Computer deines Journals kann noch kein lokales Modell ausführen. er braucht eine unterstützte GPU.
 
+journal.window.thinking.local.install.button.sized = lokales Modell installieren ({ $size })
+
+journal.window.thinking.local.install.note.sized = dabei werden etwa { $size } auf den Computer deines Journals heruntergeladen. Das Denken wechselt dadurch nicht automatisch. Das Modell kann nicht aus deinem Journal heraus entfernt werden.
+
+journal.window.thinking.local.install.note.unsized = dabei wird das lokale Modell auf den Computer deines Journals heruntergeladen. Das Denken wechselt dadurch nicht automatisch. Das Modell kann nicht aus deinem Journal heraus entfernt werden.
+
 journal.window.thinking.local.requirements.or.own.model = { $requirements_link } oder verwend { $own_model_button }
+
+journal.window.thinking.local.standby.battery.pill = im Batteriebetrieb
+
+journal.window.thinking.local.standby.battery.reason = das lokale Modell bleibt entladen, bis der Computer deines Journals am Stromnetz hängt.
+
+journal.window.thinking.local.standby.battery.verdict = im Batteriebetrieb pausiert
+
+journal.window.thinking.local.standby.deferred.pill = Ruhezeiten
+
+journal.window.thinking.local.standby.deferred.reason = das lokale Modell wird entladen, um Arbeitsspeicher freizuhalten. Zu Beginn der Ruhezeit wird es automatisch geladen.
+
+journal.window.thinking.local.standby.deferred.verdict = wartet auf Ruhezeiten
+
+journal.window.thinking.local.standby.idle.pill = in Bereitschaft
+
+journal.window.thinking.local.standby.idle.reason = das lokale Modell hat seinen Arbeitsspeicher freigegeben, nachdem alles verarbeitet war. Sobald neue Arbeit ankommt, lädt es automatisch.
+
+journal.window.thinking.local.standby.idle.verdict = im Leerlauf entladen
+
+journal.window.thinking.local.standby.paused.pill = pausiert
+
+journal.window.thinking.local.standby.paused.reason = schalte unten mindestens eine Regel für Ruhezeiten ein. Sonst bleibt die Verarbeitung pausiert.
+
+journal.window.thinking.local.standby.paused.verdict = Verarbeitung in Ruhezeiten pausiert
 
 journal.window.thinking.local.status.endpoint = endpoint
 
@@ -2647,7 +2899,37 @@ journal.window.thinking.pace.typical.level = typisch { $level }
 
 journal.window.thinking.pace.unfinished.share = { $share } von dem, was dein Journal ausgeführt hat
 
+journal.window.thinking.pressure.dismiss = verwerfen
+
+journal.window.thinking.pressure.local.body = mehrere Läufe des lokalen Denkens wurden zuletzt nicht abgeschlossen. Du kannst die Verarbeitung auf Ruhezeiten verschieben, zu einer Option außerhalb dieses Computers wechseln oder dein Journal auf einem anderen Computer betreiben.
+
+journal.window.thinking.pressure.local.heading = lokales Denken beansprucht den Computer deines Journals stark
+
+journal.window.thinking.pressure.local.primary = Ruhezeiten einplanen
+
+journal.window.thinking.pressure.local.secondary = Optionen außerhalb dieses Computers anzeigen
+
+journal.window.thinking.pressure.local.tertiary = anderen Computer verwenden
+
+journal.window.thinking.pressure.stt.body.fallback = die lokale Transkription pausiert, bis Arbeitsspeicher frei wird. Deine Aufnahmen sind sicher und werden dann nachgeholt. Du kannst auch die vertrauliche Verarbeitung öffnen, um sie auf einem anderen Computer zu transkribieren.
+
+journal.window.thinking.pressure.stt.body.measured = die lokale Transkription pausiert, weil der freie Arbeitsspeicher unter { $floor } GB gefallen ist ({ $available } GB frei). Deine Aufnahmen sind sicher und werden nachgeholt, sobald Arbeitsspeicher frei wird. Du kannst auch die vertrauliche Verarbeitung öffnen, um sie auf einem anderen Computer zu transkribieren.
+
+journal.window.thinking.pressure.stt.heading = Transkription wartet auf Arbeitsspeicher
+
+journal.window.thinking.pressure.stt.primary = vertrauliche Verarbeitung öffnen
+
+journal.window.thinking.pressure.stt.secondary = Journal auf einen anderen Computer umziehen
+
 journal.window.thinking.provider.local = Lokal
+
+journal.window.thinking.response.error.confidential.off.status = die vertrauliche Verarbeitung konnte nicht ausgeschaltet werden. Versuch es erneut. Wenn es wieder passiert, prüfe den Status deines Journals.
+
+journal.window.thinking.response.error.confidential.on.status = die vertrauliche Verarbeitung konnte nicht eingeschaltet werden. Versuch es erneut. Wenn es wieder passiert, prüfe den Status deines Journals.
+
+journal.window.thinking.response.error.key.check.status = dein Schlüssel konnte nicht geprüft werden. Versuch es erneut. Wenn es wieder passiert, prüfe den Status deines Journals.
+
+journal.window.thinking.response.error.log.unconfirmed.status = deine Änderung wurde gespeichert, aber dein Journal konnte den Protokolleintrag nicht bestätigen. Prüfe den Status deines Journals.
 
 journal.window.thinking.runs.all.completed = { $runs_quantity ->
         [one] { $runs_count } Lauf an diesem Tag abgeschlossen.
@@ -2750,6 +3032,54 @@ journal.window.thinking.runs.total = { $runs_quantity ->
        *[other] { $runs_count } Läufe
     }
 
+journal.window.thinking.schedule.awake.mac.desktop = dein Journal verarbeitet in diesem Zeitfenster nur, solange dein Mac wach ist. Öffne die Systemeinstellungen, wähle "Energie" und aktiviere "Kein automatisches Aktivieren des Ruhezustands bei ausgeschaltetem Display". Wenn der Mac im Hintergrund kurz aufwacht, hält dein Journal die Arbeit des Modells zurück.
+
+journal.window.thinking.schedule.awake.mac.laptop = dein Journal verarbeitet in diesem Zeitfenster nur, solange dein Mac wach ist. Öffne die Systemeinstellungen, wähle "Batterie", dann "Optionen", und aktiviere "Kein automatisches Aktivieren des Ruhezustands im Netzbetrieb bei ausgeschaltetem Display". Das funktioniert im Netzbetrieb bei geöffnetem Deckel. Wenn der Mac im Hintergrund kurz aufwacht, hält dein Journal die Arbeit des Modells zurück.
+
+journal.window.thinking.schedule.awake.other = dein Journal verarbeitet in diesem Zeitfenster nur, solange der Computer deines Journals wach bleibt.
+
+journal.window.thinking.schedule.battery.label = Verarbeitung im Batteriebetrieb pausieren
+
+journal.window.thinking.schedule.battery.note = hält das Denken zurück und entlädt das lokale Modell, bis der Computer deines Journals am Stromnetz hängt.
+
+journal.window.thinking.schedule.display.label = wenn das Display ausgeschaltet ist
+
+journal.window.thinking.schedule.display.sub = wartet zwei Minuten, nachdem das Display ausgeschaltet wurde, bevor die Verarbeitung beginnt.
+
+journal.window.thinking.schedule.display.windows = Windows kann noch nicht erkennen, wann das Display ausgeschaltet ist.
+
+journal.window.thinking.schedule.heading = wann dein Journal verarbeitet
+
+journal.window.thinking.schedule.intro = halte den Computer deines Journals tagsüber ruhig, indem du die Verarbeitung auf Ruhezeiten verschiebst oder das lokale Modell entlädst, sobald alles verarbeitet ist.
+
+journal.window.thinking.schedule.mode.deferred.label = nur in Ruhezeiten
+
+journal.window.thinking.schedule.mode.deferred.sub = Verarbeitung zurückhalten, bis eine der folgenden Regeln zutrifft.
+
+journal.window.thinking.schedule.mode.realtime.label = sofort
+
+journal.window.thinking.schedule.mode.realtime.sub = neue Aufnahmen und Bildschirmbilder verarbeiten, sobald sie ankommen.
+
+journal.window.thinking.schedule.no.active.rule = schalte mindestens eine Regel für Ruhezeiten ein. Sonst bleibt die Verarbeitung pausiert.
+
+journal.window.thinking.schedule.save = Zeitplan speichern
+
+journal.window.thinking.schedule.save.error = der Zeitplan konnte nicht gespeichert werden. Versuch es erneut.
+
+journal.window.thinking.schedule.saved = Zeitplan gespeichert.
+
+journal.window.thinking.schedule.unload.label = lokales Modell entladen, wenn kein Denken läuft
+
+journal.window.thinking.schedule.unload.note = gibt den Arbeitsspeicher des lokalen Modells nach 10 Minuten im Leerlauf oder außerhalb der Ruhezeiten frei. Bei Bedarf wird das Modell automatisch wieder geladen.
+
+journal.window.thinking.schedule.window.from = von
+
+journal.window.thinking.schedule.window.label = in einem täglichen Zeitfenster
+
+journal.window.thinking.schedule.window.same.time = Beginn und Ende müssen verschieden sein. Sonst bleibt das Zeitfenster geschlossen.
+
+journal.window.thinking.schedule.window.to = bis
+
 journal.window.thinking.section.heading.claude = Claude
 
 journal.window.thinking.section.heading.gemini = Gemini
@@ -2769,6 +3099,34 @@ journal.window.thinking.section.heading.thoughts.per.hour = Gedanken pro Stunde
 journal.window.thinking.section.heading.where.the.thinking.happens = wo das Denken stattfindet
 
 journal.window.thinking.section.heading.your.journal.s.computer.can.t = auf dem Computer deines Journals kann das Denken nicht lokal laufen
+
+journal.window.thinking.setup.spare.body = du kannst dein Journal auch auf einem übrigen Desktop-Computer oder einem Computer betreiben, der immer eingeschaltet ist. Von hier stellst du die Verbindung über dein Netzwerk her. Schließe die Ersteinrichtung zuerst hier ab oder installiere solstone direkt auf dem anderen Computer.
+
+journal.window.thinking.setup.spare.summary = dein Journal lieber auf einem anderen Computer betreiben?
+
+journal.window.thinking.spare.footer.link = Journal auf einem anderen Computer betreiben →
+
+journal.window.thinking.spare.footer.prompt = möchtest du deinen Alltagscomputer ganz entlasten?
+
+journal.window.thinking.spare.heading = dein Journal auf einem anderen Computer betreiben
+
+journal.window.thinking.spare.intro = dein Journal kann auf einem älteren Desktop-Computer oder einem dauerhaft eingeschalteten Computer zu Hause laufen. Dein Alltagscomputer bleibt entlastet und verbindet sich über dein Netzwerk. Dein Journal bleibt privat und gehört nur dir.
+
+journal.window.thinking.spare.step1.action = Sicherung öffnen
+
+journal.window.thinking.spare.step1.body = schalte die verschlüsselte Sicherung ein und speichere deinen Wiederherstellungsschlüssel, damit dein Verlauf beim Umzug mitkommt.
+
+journal.window.thinking.spare.step1.heading = 1. dieses Journal sichern
+
+journal.window.thinking.spare.step2.action = Installationsanleitung öffnen
+
+journal.window.thinking.spare.step2.body = installiere solstone auf dem anderen Computer und wähle bei der Ersteinrichtung "aus einer Sicherung wiederherstellen".
+
+journal.window.thinking.spare.step2.heading = 2. solstone auf dem anderen Computer installieren
+
+journal.window.thinking.spare.step3.body = sobald der andere Computer läuft, öffne dort Netzwerk und kopple deinen Alltagscomputer. So kannst du über dein Netzwerk im Journal lesen, darin suchen und Dinge mit ihm teilen.
+
+journal.window.thinking.spare.step3.heading = 3. deinen Alltagscomputer koppeln
 
 journal.window.thinking.status.active = aktiv
 

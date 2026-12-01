@@ -446,6 +446,42 @@ journal.window.body.document.tally.count.recorder.range = { $quantity ->
    *[other] { $name }: { $count } Intervalle, { $start } bis { $end } ({ $recorder })
 }
 
+journal.window.body.document.tally.count.value.plain.at =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Intervall, { $start }
+       *[other] { $name }: { $value }, { $count } Intervalle, { $start }
+    }
+
+journal.window.body.document.tally.count.value.plain.count =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Intervall
+       *[other] { $name }: { $value }, { $count } Intervalle
+    }
+
+journal.window.body.document.tally.count.value.plain.range =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Intervall, { $start } bis { $end }
+       *[other] { $name }: { $value }, { $count } Intervalle, { $start } bis { $end }
+    }
+
+journal.window.body.document.tally.count.value.recorder.at =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Intervall, { $start } ({ $recorder })
+       *[other] { $name }: { $value }, { $count } Intervalle, { $start } ({ $recorder })
+    }
+
+journal.window.body.document.tally.count.value.recorder.count =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Intervall ({ $recorder })
+       *[other] { $name }: { $value }, { $count } Intervalle ({ $recorder })
+    }
+
+journal.window.body.document.tally.count.value.recorder.range =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Intervall, { $start } bis { $end } ({ $recorder })
+       *[other] { $name }: { $value }, { $count } Intervalle, { $start } bis { $end } ({ $recorder })
+    }
+
 journal.window.body.document.tally.logged.owner.at = { $quantity ->
     [one] { $name }: { $count } Eintrag, { $start } (von dir eingetragen)
    *[other] { $name }: { $count } Einträge, { $start } (von dir eingetragen)
@@ -536,6 +572,42 @@ journal.window.body.document.tally.reading.recorder.range = { $quantity ->
    *[other] { $name }: { $count } Messwerte, { $start } bis { $end } ({ $recorder })
 }
 
+journal.window.body.document.tally.reading.value.plain.at =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Messung, { $start }
+       *[other] { $name }: { $value }, { $count } Messungen, { $start }
+    }
+
+journal.window.body.document.tally.reading.value.plain.count =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Messung
+       *[other] { $name }: { $value }, { $count } Messungen
+    }
+
+journal.window.body.document.tally.reading.value.plain.range =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Messung, { $start } bis { $end }
+       *[other] { $name }: { $value }, { $count } Messungen, { $start } bis { $end }
+    }
+
+journal.window.body.document.tally.reading.value.recorder.at =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Messung, { $start } ({ $recorder })
+       *[other] { $name }: { $value }, { $count } Messungen, { $start } ({ $recorder })
+    }
+
+journal.window.body.document.tally.reading.value.recorder.count =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Messung ({ $recorder })
+       *[other] { $name }: { $value }, { $count } Messungen ({ $recorder })
+    }
+
+journal.window.body.document.tally.reading.value.recorder.range =
+    { $quantity ->
+       [one] { $name }: { $value }, { $count } Messung, { $start } bis { $end } ({ $recorder })
+       *[other] { $name }: { $value }, { $count } Messungen, { $start } bis { $end } ({ $recorder })
+    }
+
 journal.window.body.document.tally.stage.plain.at = { $quantity ->
     [one] Schlafphase { $name }: { $count } Intervall, { $start }
    *[other] Schlafphase { $name }: { $count } Intervalle, { $start }
@@ -565,6 +637,42 @@ journal.window.body.document.tally.stage.recorder.range = { $quantity ->
     [one] Schlafphase { $name }: { $count } Intervall, { $start } bis { $end } ({ $recorder })
    *[other] Schlafphase { $name }: { $count } Intervalle, { $start } bis { $end } ({ $recorder })
 }
+
+journal.window.body.document.tally.stage.value.plain.at =
+    { $quantity ->
+       [one] Schlafphase { $name }: { $value }, { $count } Intervall, { $start }
+       *[other] Schlafphase { $name }: { $value }, { $count } Intervalle, { $start }
+    }
+
+journal.window.body.document.tally.stage.value.plain.count =
+    { $quantity ->
+       [one] Schlafphase { $name }: { $value }, { $count } Intervall
+       *[other] Schlafphase { $name }: { $value }, { $count } Intervalle
+    }
+
+journal.window.body.document.tally.stage.value.plain.range =
+    { $quantity ->
+       [one] Schlafphase { $name }: { $value }, { $count } Intervall, { $start } bis { $end }
+       *[other] Schlafphase { $name }: { $value }, { $count } Intervalle, { $start } bis { $end }
+    }
+
+journal.window.body.document.tally.stage.value.recorder.at =
+    { $quantity ->
+       [one] Schlafphase { $name }: { $value }, { $count } Intervall, { $start } ({ $recorder })
+       *[other] Schlafphase { $name }: { $value }, { $count } Intervalle, { $start } ({ $recorder })
+    }
+
+journal.window.body.document.tally.stage.value.recorder.count =
+    { $quantity ->
+       [one] Schlafphase { $name }: { $value }, { $count } Intervall ({ $recorder })
+       *[other] Schlafphase { $name }: { $value }, { $count } Intervalle ({ $recorder })
+    }
+
+journal.window.body.document.tally.stage.value.recorder.range =
+    { $quantity ->
+       [one] Schlafphase { $name }: { $value }, { $count } Intervall, { $start } bis { $end } ({ $recorder })
+       *[other] Schlafphase { $name }: { $value }, { $count } Intervalle, { $start } bis { $end } ({ $recorder })
+    }
 
 journal.window.body.document.words.owner = in deinen Worten: { $words }
 
@@ -632,6 +740,8 @@ journal.window.body.grid.source.apple = { $date } · { $slot1 }
 journal.window.body.grid.source.apple.oura = { $date } · { $slot1 } und { $slot2 }
 
 journal.window.body.grid.source.apple.strava = { $date } · { $slot1 } und { $slot2 }
+
+journal.window.body.grid.source.list = { $date } · { $sources }
 
 journal.window.body.grid.source.oura = { $date } · { $slot1 }
 
@@ -1048,6 +1158,32 @@ journal.window.chrome.view.document.title = { $view ->
        *[other] { $fallback_label } - journal
     }
 
+journal.window.chrome.view.status.document.title =
+    { $view ->
+       [agents] Agenten - journal
+       [activities] Aktivitäten - journal
+       [backup] Sicherung - journal
+       [body] Körper - journal
+       [curation] Vorschläge - journal
+       [entities] Entitäten - journal
+       [health] Status - journal
+       [home] Start - journal
+       [import] Import - journal
+       [map] Karte - journal
+       [more] mehr - journal
+       [network] Netzwerk - journal
+       [search] Suche - journal
+       [settings] Einstellungen - journal
+       [sources] Quellen - journal
+       [speakers] Sprecher - journal
+       [stats] Statistiken - journal
+       [support] Support - journal
+       [thinking] Denken - journal
+       [transcripts] Transkripte - journal
+       [year] Jahr - journal
+       *[other] { $fallback_label } - journal
+    }
+
 journal.window.chrome.zone.time = { $label }-Zeit
 
 journal.window.content.action.heading = ### { $action } von { $actor }
@@ -1390,17 +1526,23 @@ journal.window.home.account.tab.yesterday = gestern
 
 journal.window.home.action.all.of.todays.activities = alle Aktivitäten von heute →
 
+journal.window.home.action.all.of.yesterdays.activities = alle Aktivitäten von gestern
+
 journal.window.home.action.check.status = Status prüfen
 
 journal.window.home.action.copy = kopieren
 
 journal.window.home.action.how.this.was.written = wie das geschrieben wurde →
 
+journal.window.home.action.open.experiences = Erlebnisse öffnen
+
 journal.window.home.action.open.it = es öffnen →
 
 journal.window.home.action.open.your.week = deine Woche öffnen →
 
 journal.window.home.action.see.health = Zustand ansehen →
+
+journal.window.home.action.see.status = Status anzeigen →
 
 journal.window.home.action.see.the.run = den Lauf ansehen →
 
@@ -1689,9 +1831,79 @@ journal.window.home.held.segment.safety.check = die Verarbeitung des Segments is
 
 journal.window.home.held.weekly.safety.check = die wöchentliche Rückschau ist für eine Sicherheitsprüfung angehalten.
 
+journal.window.home.integrity.incomplete.days =
+    { $quantity ->
+       [one] Integritätsprüfung bei { $checked } von { $total } Tag gestoppt.
+       *[other] Integritätsprüfung bei { $checked } von { $total } Tagen gestoppt.
+    }
+
+journal.window.home.integrity.incomplete.unreadable =
+    { $quantity ->
+       [one] 1 Tag konnte bei der Integritätsprüfung nicht gelesen werden.
+       *[other] { $count } Tage konnten bei der Integritätsprüfung nicht gelesen werden.
+    }
+
+journal.window.home.integrity.issue.checksum.mismatch =
+    { $quantity ->
+       [one] 1 Originaldatei auf dem Laufwerk hat sich geändert.
+       *[other] { $count } Originaldateien auf dem Laufwerk haben sich geändert.
+    }
+
+journal.window.home.integrity.issue.damaged.core =
+    { $quantity ->
+       [one] 1 Datei mit Journal-Datensätzen konnte nicht gelesen werden.
+       *[other] { $count } Dateien mit Journal-Datensätzen konnten nicht gelesen werden.
+    }
+
+journal.window.home.integrity.issue.damaged.transcript =
+    { $quantity ->
+       [one] 1 gespeichertes Transkript oder 1 Protokolldatei enthält beschädigte Zeilen.
+       *[other] { $count } gespeicherte Transkripte oder Protokolldateien enthalten beschädigte Zeilen.
+    }
+
+journal.window.home.integrity.issue.heal.recurrence = dein Journal musste sich diese Woche mehr als einmal selbst reparieren.
+
+journal.window.home.integrity.issue.low.disk = am Speicherort deines Journals wird der Platz knapp.
+
+journal.window.home.integrity.issue.missing.original =
+    { $quantity ->
+       [one] in 1 Segment fehlt eine Originaldatei, ohne dass eine Löschung vermerkt ist.
+       *[other] in { $count } Segmenten fehlen Originaldateien, ohne dass eine Löschung vermerkt ist.
+    }
+
+journal.window.home.integrity.issue.quarantined.ingest =
+    { $quantity ->
+       [one] 1 eingehende Datei wurde beiseitegelegt.
+       *[other] { $count } eingehende Dateien wurden beiseitegelegt.
+    }
+
+journal.window.home.integrity.issue.search = die Suche konnte ihre Aktualisierung nicht abschließen.
+
+journal.window.home.integrity.issue.search.check.overdue = die tägliche Prüfung der Suche wurde in letzter Zeit nicht abgeschlossen.
+
+journal.window.home.integrity.issue.search.edges.failed = die Verbindungen für die Suche konnten nicht vollständig aktualisiert werden.
+
+journal.window.home.integrity.issue.search.newer.generation = die Suche braucht eine neuere Version des Journals, um sich zu aktualisieren.
+
+journal.window.home.integrity.issue.search.prune.guarded = die Suche hält noch Einträge zu entfernten Tagen.
+
+journal.window.home.integrity.issue.search.repeated.rebuild = die Suche musste sich diese Woche mehr als einmal neu aufbauen.
+
+journal.window.home.integrity.issue.zero.byte =
+    { $quantity ->
+       [one] 1 Originaldatei auf dem Laufwerk ist leer.
+       *[other] { $count } Originaldateien auf dem Laufwerk sind leer.
+    }
+
+journal.window.home.integrity.not.checked.yet = es wurde noch keine Integritätsprüfung ausgeführt.
+
+journal.window.home.integrity.unavailable = die letzte Integritätsprüfung konnte nicht gelesen werden.
+
 journal.window.home.link.label.all.connections = alle Verbindungen →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = abbrechen auf der Seite Denken →
+
+journal.window.home.link.label.check.journal.status = Status deines Journals prüfen →
 
 journal.window.home.link.label.check.system.health = Systemzustand prüfen →
 
@@ -2131,6 +2343,74 @@ journal.window.home.setup.phone.download = hol dir solstone auf dein Telefon unt
 
 journal.window.home.setup.speech.package.repair = repariere die Journal-App oder installiere sie neu, dann starte dein Journal neu.
 
+journal.window.home.shape.duplicates.count =
+    { $quantity ->
+       [one] 1 mögliches Duplikat
+       *[other] { $count } mögliche Duplikate
+    }
+
+journal.window.home.shape.heading = bereit zum Gestalten
+
+journal.window.home.shape.originals.count =
+    { $quantity ->
+       [one] 1 Original zu prüfen
+       *[other] { $count } Originale zu prüfen
+    }
+
+journal.window.home.shape.suggestions.count =
+    { $quantity ->
+       [one] 1 Vorschlag zu prüfen
+       *[other] { $count } Vorschläge zu prüfen
+    }
+
+journal.window.home.shape.voice.candidate = prüfen, ob das deine Stimme ist
+
+journal.window.home.shape.voice.teach = deine Stimme beibringen
+
+journal.window.home.status.backup.attention = die verschlüsselte Sicherung braucht Aufmerksamkeit.
+
+journal.window.home.status.backup.auth.failed = der Sicherungsschlüssel konnte dein Sicherungsziel nicht öffnen. Prüfe die Sicherung unter Status.
+
+journal.window.home.status.device.active = { $device } · { $relative }
+
+journal.window.home.status.device.awaiting = { $device } · wartet auf den ersten Upload
+
+journal.window.home.status.device.quiet = { $device } · seit { $age } ruhig
+
+journal.window.home.status.device.turned.away = { $device } · Uploads abgewiesen
+
+journal.window.home.status.devices.none = es sind noch keine Geräte gekoppelt.
+
+journal.window.home.status.devices.pair = Gerät koppeln
+
+journal.window.home.status.headline.quiet = vorerst alles ruhig
+
+journal.window.home.status.headline.ready.empty = dein Journal ist bereit
+
+journal.window.home.status.headline.uncertain = gerade lässt sich nicht alles bestätigen
+
+journal.window.home.status.import.action = prüfen und bestätigen
+
+journal.window.home.status.import.more.count =
+    { $quantity ->
+       [one] 1 weiterer
+       *[other] { $count } weitere
+    }
+
+journal.window.home.status.import.ready = { $source } · bereit zum Prüfen
+
+journal.window.home.status.import.swept.note = dein Journal entfernt die wartende Kopie eine Stunde nach ihrer Ankunft.
+
+journal.window.home.status.import.waiting.note = bereit zum Prüfen vor dem Start.
+
+journal.window.home.status.search.attention = die Suche braucht Aufmerksamkeit.
+
+journal.window.home.status.service.restarting = { $service } wird immer wieder gestoppt und neu gestartet.
+
+journal.window.home.status.service.stopped = { $service } wurde gestoppt und ist nicht von selbst neu gestartet.
+
+journal.window.home.status.transcripts.today = heutige Transkripte anzeigen
+
 journal.window.home.text.backup.status.is.unavailable = Status der Sicherung ist nicht verfügbar.
 
 journal.window.home.text.no.time.measured = keine Zeit gemessen
@@ -2203,6 +2483,8 @@ journal.window.home.today.duration.minute.count = { $quantity ->
        [one] { $minutes } min
       *[other] { $minutes } min
     }
+
+journal.window.home.today.experiences.note = Erlebnisse von heute werden gruppiert, sobald der Tag zu Ende ist.
 
 journal.window.home.today.facets.measured.count = { $quantity ->
         [one] Zeit in jeder Facette · gemessen für { $measured_count } von 1 Aktivität
@@ -2361,6 +2643,12 @@ journal.window.home.week.cell.nothing.shared = nichts in deinem Journal
 
 journal.window.home.week.cell.unreadable = ließ sich nicht lesen
 
+journal.window.home.week.day.activities.summary =
+    { $quantity ->
+       [one] Aktivitäten an diesem Tag (1)
+       *[other] Aktivitäten an diesem Tag ({ $count })
+    }
+
 journal.window.home.week.day.long.friday = Freitag
 
 journal.window.home.week.day.long.monday = Montag
@@ -2374,6 +2662,8 @@ journal.window.home.week.day.long.thursday = Donnerstag
 journal.window.home.week.day.long.tuesday = Dienstag
 
 journal.window.home.week.day.long.wednesday = Mittwoch
+
+journal.window.home.week.day.open.activities = in Aktivitäten öffnen
 
 journal.window.home.week.day.short.fri = Fr
 
@@ -2394,6 +2684,8 @@ journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }und{ $slot2 }{ $last }
 
 journal.window.home.week.days.from = von{ $slot1 }{ $days }.
+
+journal.window.home.week.days.heading = Tag für Tag
 
 journal.window.home.week.days.unreadable = etwas von{ $slot1 }{ $days }{ $slot2 }konnte nicht gelesen werden.
 
@@ -2521,6 +2813,10 @@ journal.window.home.window.explanation.your.first.day.shows.here.by = dein erste
 
 journal.window.home.window.explanation.your.journal.s.computer.can.t = auf dem Computer deines Journals kann das Denken nicht lokal laufen
 
+journal.window.home.yesterday.activities.heading = Aktivitäten
+
+journal.window.home.yesterday.experiences.heading = Erlebnisse
+
 journal.window.loading.activities = Aktivitäten werden geladen…
 
 journal.window.loading.agents = Agenten werden geladen…
@@ -2558,6 +2854,8 @@ journal.window.loading.sources = Quellen werden geladen…
 journal.window.loading.speakers = Sprecher werden geladen…
 
 journal.window.loading.stats = Statistiken werden geladen…
+
+journal.window.loading.status = Status wird geladen…
 
 journal.window.loading.support = Support wird geladen…
 
@@ -2644,6 +2942,58 @@ journal.window.more.pin.action.unpin = { $view ->
        *[other] { $view_name } von der Seitenleiste losheften
     }
 
+journal.window.more.pin.status.action.pin =
+    { $view ->
+       [agents] Agenten an die Seitenleiste anheften
+       [activities] Aktivitäten an die Seitenleiste anheften
+       [backup] Sicherung an die Seitenleiste anheften
+       [body] Körper an die Seitenleiste anheften
+       [curation] Vorschläge an die Seitenleiste anheften
+       [entities] Entitäten an die Seitenleiste anheften
+       [health] Status an die Seitenleiste anheften
+       [home] Start an die Seitenleiste anheften
+       [import] Import an die Seitenleiste anheften
+       [map] Karte an die Seitenleiste anheften
+       [more] Mehr an die Seitenleiste anheften
+       [network] Netzwerk an die Seitenleiste anheften
+       [search] Suche an die Seitenleiste anheften
+       [settings] Einstellungen an die Seitenleiste anheften
+       [sources] Quellen an die Seitenleiste anheften
+       [speakers] Sprecher an die Seitenleiste anheften
+       [stats] Statistiken an die Seitenleiste anheften
+       [support] Support an die Seitenleiste anheften
+       [thinking] Denken an die Seitenleiste anheften
+       [transcripts] Transkripte an die Seitenleiste anheften
+       [year] Jahr an die Seitenleiste anheften
+       *[other] { $view_name } an die Seitenleiste anheften
+    }
+
+journal.window.more.pin.status.action.unpin =
+    { $view ->
+       [agents] Agenten von der Seitenleiste losheften
+       [activities] Aktivitäten von der Seitenleiste losheften
+       [backup] Sicherung von der Seitenleiste losheften
+       [body] Körper von der Seitenleiste losheften
+       [curation] Vorschläge von der Seitenleiste losheften
+       [entities] Entitäten von der Seitenleiste losheften
+       [health] Status von der Seitenleiste losheften
+       [home] Start von der Seitenleiste losheften
+       [import] Import von der Seitenleiste losheften
+       [map] Karte von der Seitenleiste losheften
+       [more] Mehr von der Seitenleiste losheften
+       [network] Netzwerk von der Seitenleiste losheften
+       [search] Suche von der Seitenleiste losheften
+       [settings] Einstellungen von der Seitenleiste losheften
+       [sources] Quellen von der Seitenleiste losheften
+       [speakers] Sprecher von der Seitenleiste losheften
+       [stats] Statistiken von der Seitenleiste losheften
+       [support] Support von der Seitenleiste losheften
+       [thinking] Denken von der Seitenleiste losheften
+       [transcripts] Transkripte von der Seitenleiste losheften
+       [year] Jahr von der Seitenleiste losheften
+       *[other] { $view_name } von der Seitenleiste losheften
+    }
+
 journal.window.more.review.count = { $quantity ->
         [one] { $count } zum Prüfen
        *[other] { $count } zum Prüfen
@@ -2676,6 +3026,44 @@ journal.window.more.window.explanation.set.it.up.and.keep.it = richte es ein und
 journal.window.more.window.explanation.what.your.journal.keeps = was dein Journal behält
 
 journal.window.more.window.explanation.your.days.as.your.journal.holds = deine Tage, wie dein Journal sie festhält
+
+journal.window.pin.offer.action.pin =
+    { $view ->
+       [body] Körper anheften
+       [map] Karte anheften
+       [speakers] Sprecher anheften
+       *[other] { $view_name } anheften
+    }
+
+journal.window.pin.offer.body.text = dein Journal hat jetzt Einträge unter Körper.
+
+journal.window.pin.offer.experiences.text = dein Journal hat jetzt Erlebnisse.
+
+journal.window.pin.offer.import.apple.text = dein Apple Health-Export hat Einträge zu Körper hinzugefügt.
+
+journal.window.pin.offer.import.strava.text = dein Strava-Export hat Einträge zu Körper hinzugefügt.
+
+journal.window.pin.offer.map.location.text = dein Journal hat jetzt Ortsdaten unter Karte.
+
+journal.window.pin.offer.map.text = dein Journal hat jetzt Orte unter Karte.
+
+journal.window.pin.offer.not.now = jetzt nicht
+
+journal.window.pin.offer.open.body = Körper öffnen
+
+journal.window.pin.offer.pinned =
+    { $view ->
+       [body] Körper ist angeheftet.
+       [map] Karte ist angeheftet.
+       [speakers] Sprecher ist angeheftet.
+       *[other] { $view_name } ist angeheftet.
+    }
+
+journal.window.pin.offer.speakers.named.text = dein Journal hat jetzt Stimmen unter Sprecher.
+
+journal.window.pin.offer.speakers.text = dein Journal hat jetzt Stimmen unter Sprecher, die du benennen kannst.
+
+journal.window.pin.offer.undo = rückgängig machen
 
 journal.window.search.agent.action = Aktion
 
@@ -2755,6 +3143,46 @@ journal.window.search.agent.story = Geschichte
 
 journal.window.search.agent.topics = Themen
 
+journal.window.search.banner.absent = dein Journal hat seinen Suchindex noch nicht erstellt.
+
+journal.window.search.banner.absent.waiting =
+    { $waiting_quantity ->
+       [one] dein Journal hat seinen Suchindex noch nicht erstellt (1 Eintrag wartet).
+       *[other] dein Journal hat seinen Suchindex noch nicht erstellt ({ $waiting } Einträge warten).
+    }
+
+journal.window.search.banner.behind = die Suche ist noch nicht auf dem Stand deines Journals. Einige Ergebnisse können veraltet sein.
+
+journal.window.search.banner.behind.changes =
+    { $changes_quantity ->
+       [one] die Suche holt 1 Änderung nach. Einige Ergebnisse können daher veraltet sein.
+       *[other] die Suche holt { $changes } Änderungen nach. Einige Ergebnisse können daher veraltet sein.
+    }
+
+journal.window.search.banner.build.action = Suchindex erstellen
+
+journal.window.search.banner.failing = es gibt ein Problem mit dem Suchindex. Ergebnisse können unvollständig oder nicht verfügbar sein.
+
+journal.window.search.banner.open.status = Status öffnen
+
+journal.window.search.banner.rebuilding = Suchindex wird erstellt…
+
+journal.window.search.banner.rebuilding.progress = Suchindex wird erstellt… ({ $indexed } von { $discovered } Einträgen indiziert)
+
+journal.window.search.banner.rebuilding.waiting =
+    { $waiting_quantity ->
+       [one] Suchindex wird erstellt… (1 Eintrag wartet)
+       *[other] Suchindex wird erstellt… ({ $waiting } Einträge warten)
+    }
+
+journal.window.search.banner.unreadable = der Suchindex konnte nicht gelesen werden. Die Suche ist gerade nicht verfügbar.
+
+journal.window.search.banner.update.action = jetzt aktualisieren
+
+journal.window.search.banner.update.busy = wird aktualisiert…
+
+journal.window.search.banner.update.failed = die Aktualisierung des Suchindex konnte nicht gestartet werden. Versuch es erneut.
+
 journal.window.search.count.results.across.days = { $match_quantity ->
     [one] { $day_quantity ->
         [one] { $match_count } Treffer über { $day_count } Tag.
@@ -2820,6 +3248,10 @@ journal.window.search.message.assistant = Assistent
 journal.window.search.message.everyone = alle
 
 journal.window.search.message.meta = { $sender } an { $recipients }
+
+journal.window.search.message.meta.subject = { $base } · { $subject }
+
+journal.window.search.message.sender.subject = { $sender } · { $subject }
 
 journal.window.search.message.unknown = Unbekannt
 
@@ -3270,6 +3702,8 @@ journal.window.shared.import.item.kind.conversation = Gespräch
 
 journal.window.shared.import.item.kind.document = Dokument
 
+journal.window.shared.import.item.kind.message = Nachricht
+
 journal.window.shared.import.item.kind.messages = Nachrichten
 
 journal.window.shared.import.item.kind.note = Notiz
@@ -3285,6 +3719,8 @@ journal.window.shared.import.item.label = { $kind } · { $source }
 journal.window.shared.import.item.source.chatgpt = ChatGPT
 
 journal.window.shared.import.item.source.claude = Claude
+
+journal.window.shared.import.item.source.email = E-Mail
 
 journal.window.shared.import.item.source.evernote = Evernote
 
@@ -3558,6 +3994,8 @@ journal.window.shared.status.pane.visible.text.update.status.unknown = Aktualisi
 
 journal.window.shared.status.pane.visible.text.view.device.health = Gerätezustand ansehen →
 
+journal.window.shared.status.pane.visible.text.view.device.status = Gerätestatus anzeigen →
+
 journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = ein Gerät hat deinem Journal in letzter Zeit nichts hinzugefügt.
 
 journal.window.shared.status.pane.window.explanation.a.device.needs.attention = ein Gerät braucht Aufmerksamkeit
@@ -3608,6 +4046,12 @@ journal.window.shared.websocket.title.connection.lost = Verbindung verloren
 
 journal.window.shared.websocket.title.reconnected = wieder verbunden
 
+journal.window.shell.badge.attention = ({ $count } brauchen Aufmerksamkeit)
+
+journal.window.shell.badge.review = ({ $count } zu prüfen)
+
+journal.window.shell.badge.uncertain = (Status unbestätigt)
+
 journal.window.shell.connecting = wird verbunden…
 
 journal.window.shell.error.pinned.must.be.a.boolean = pinned muss ein boolescher Wert sein
@@ -3644,6 +4088,8 @@ journal.window.shell.guard.host.detail = Host nicht erlaubt
 
 journal.window.shell.guard.origin.detail = ursprungsübergreifende Anfrage
 
+journal.window.shell.guard.read.only = dieses Journal ist schreibgeschützt.
+
 journal.window.shell.guard.site.denied = die Web-App deines Journals hat diese Anfrage abgewiesen, weil sie von einer anderen Website kam.
 
 journal.window.shell.guard.site.detail = seitenübergreifende Anfrage
@@ -3669,6 +4115,12 @@ journal.window.shell.pin.error.invalid = diese Einstellung konnte nicht gespeich
 journal.window.shell.pin.error.save = deine Einstellungen konnten nicht gespeichert werden.
 
 journal.window.shell.presentation.banner = PRÄSENTATION — mit Umschalt+P beenden
+
+journal.window.shell.rail.group.keeps = dein Journal
+
+journal.window.shell.rail.group.runs = betreiben
+
+journal.window.shell.rail.group.shape = gestalten
 
 journal.window.shell.redirect.instruction = Du solltest automatisch zur Ziel-URL weitergeleitet werden: { $destination_link }. Falls nicht, klick den Link.
 
@@ -3699,6 +4151,10 @@ journal.window.shell.version = Version
 journal.window.shell.version.unknown = Version unbekannt
 
 journal.window.shell.views = Ansichten
+
+journal.window.status.report.failed = Statusbericht fehlgeschlagen
+
+journal.window.status.report.unavailable = Statusbericht nicht verfügbar
 
 journal.window.view.activities.date.count = { $quantity ->
         [one] 1 Aktivität
@@ -3757,6 +4213,24 @@ journal.window.view.entities.description = Personen, Firmen, Projekte und Werkze
 journal.window.view.entities.label = Entitäten
 
 journal.window.view.entities.source = Namen, die dein Journal in seinen Inhalten gefunden hat
+
+journal.window.view.experiences.date.count =
+    { $quantity ->
+       [one] 1 Erlebnis
+       *[other] { $count } Erlebnisse
+    }
+
+journal.window.view.experiences.description = bemerkenswerte Episoden und Momente, gruppiert aus deinen Aktivitäten
+
+journal.window.view.experiences.label = Erlebnisse
+
+journal.window.view.experiences.source = aus deinen Aktivitäten vom Journal gruppiert oder von dir begonnen
+
+journal.window.view.export.description = ein übertragbares ZIP deines Journals zum Behalten oder für den Umzug auf einen anderen Computer vorbereiten
+
+journal.window.view.export.label = Export
+
+journal.window.view.export.source = alles, was derzeit in diesem Journal ist
 
 journal.window.view.health.description = ob dein Journal mithält: Verarbeitung, Geräte, Fehler
 
@@ -3840,6 +4314,8 @@ journal.window.view.stats.label = Statistiken
 
 journal.window.view.stats.source = die Zählungen deines Journals
 
+journal.window.view.status.label = Status
+
 journal.window.view.support.description = eine Meldung erstellen oder ihren Status verfolgen
 
 journal.window.view.support.label = Support
@@ -3876,6 +4352,8 @@ journal.window.view.year.source = aus den Inhalten deines Journals gezählt
 journal.window.year.copy.days.days = Tage
 
 journal.window.year.copy.days.lede.each.square.is.a.day.colored = jedes Quadrat ist ein Tag, gefärbt nach der Anzahl, die du unten wählst.
+
+journal.window.year.copy.days.lede.experiences = jedes Quadrat steht für einen Tag und ist je nach Anzahl der Erlebnisse eingefärbt. Wähle einen Tag, um ihn unter Erlebnisse zu öffnen.
 
 journal.window.year.copy.empty.action.see.your.sources = deine Quellen ansehen
 
@@ -3945,9 +4423,15 @@ journal.window.year.source.or.date.unit.label.activities = Aktivitäten
 
 journal.window.year.source.or.date.unit.label.activity = Aktivität
 
+journal.window.year.source.or.date.unit.label.experience = Erlebnis
+
+journal.window.year.source.or.date.unit.label.experiences = Erlebnisse
+
 journal.window.year.source.or.date.unit.label.location = Ort
 
 journal.window.year.source.or.date.unit.label.no.activities = keine Aktivitäten
+
+journal.window.year.source.or.date.unit.label.no.experiences = keine Erlebnisse
 
 journal.window.year.source.or.date.unit.label.no.location = kein Ort
 
