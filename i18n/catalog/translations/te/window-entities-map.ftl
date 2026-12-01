@@ -26,7 +26,7 @@ journal.window.entities.button.label.hide = దాచండి
 
 journal.window.entities.button.label.next = తర్వాత
 
-journal.window.entities.button.label.previous = వెనక్కి
+journal.window.entities.button.label.previous = మునుపటి
 
 journal.window.entities.button.label.save.changes = మార్పులు సేవ్ చేయండి
 
