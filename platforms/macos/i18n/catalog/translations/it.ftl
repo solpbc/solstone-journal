@@ -6,13 +6,13 @@ journal.mac.app.journal = journal
 
 journal.mac.backup.setup.hint = il backup tiene al sicuro il tuo diario. configuralo dal tuo diario.
 
-journal.mac.connection.invalid.response = l'app del diario non è riuscita a leggere ciò che è tornato dal tuo diario.
+journal.mac.connection.invalid.response = l'app del diario non è riuscita a leggere la risposta del tuo diario.
 
 journal.mac.connection.link.failed = l'app del diario non è riuscita ad aprire il tuo diario nel tuo browser. riprova.
 
 journal.mac.connection.refused = l'app del diario non è riuscita a connettersi al tuo diario su questo mac.
 
-journal.mac.connection.timed.out = l'app del diario ha atteso troppo a lungo il tuo diario. riprova.
+journal.mac.connection.timed.out = l'app del diario ha atteso troppo a lungo una risposta dal tuo diario. riprova.
 
 journal.mac.connection.unavailable = il tuo diario non è ancora pronto per l'app del diario. riprova tra poco.
 
@@ -32,7 +32,7 @@ journal.mac.devices.detail.network.paired = { $network } · { $activity } · acc
 
 journal.mac.devices.detail.paired = { $activity } · accoppiato { $date }
 
-journal.mac.devices.empty.body = accoppia un dispositivo e entra nel tuo diario.
+journal.mac.devices.empty.body = accoppia un dispositivo per collegarlo al tuo diario.
 
 journal.mac.devices.empty.title = ancora nessun dispositivo
 
@@ -44,11 +44,11 @@ journal.mac.devices.link.expired.title = link scaduto
 
 journal.mac.devices.loading = caricamento dei dispositivi...
 
-journal.mac.devices.model.last.seen = visto l'ultima volta { $time }
+journal.mac.devices.model.last.seen = ultima attività rilevata { $time }
 
-journal.mac.devices.model.last.seen.just.now = visto l'ultima volta proprio ora
+journal.mac.devices.model.last.seen.just.now = ultima attività rilevata proprio ora
 
-journal.mac.devices.model.last.seen.unknown = visto l'ultima volta: sconosciuto
+journal.mac.devices.model.last.seen.unknown = ultima attività rilevata: sconosciuta
 
 journal.mac.devices.model.never.connected = mai connesso
 
@@ -82,7 +82,7 @@ journal.mac.devices.paired.unpair = disaccoppia questo dispositivo
 
 journal.mac.devices.pairing.code = codice di accoppiamento
 
-journal.mac.devices.pairing.failed.title = non è stato possibile aprire l'accoppiamento
+journal.mac.devices.pairing.failed.title = non è stato possibile aprire la schermata di accoppiamento
 
 journal.mac.devices.pairing.instructions = scansiona questo codice oppure apri il link sul dispositivo che vuoi accoppiare.
 
@@ -94,7 +94,7 @@ journal.mac.devices.pairing.title = accoppia un dispositivo
 
 journal.mac.devices.pane.title = dispositivi
 
-journal.mac.devices.peer.journals.header = diari pari
+journal.mac.devices.peer.journals.header = diari collegati
 
 journal.mac.devices.remove = rimuovi
 
@@ -430,7 +430,7 @@ journal.mac.window.model.blocked = bloccato
 
 journal.mac.window.model.devices = dispositivi
 
-journal.mac.window.model.healthy = in buono stato
+journal.mac.window.model.healthy = in esecuzione
 
 journal.mac.window.model.home = inizio
 

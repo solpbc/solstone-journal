@@ -6,13 +6,13 @@ journal.mac.app.journal = journal
 
 journal.mac.backup.setup.hint = la copia de seguridad mantiene tu diario a salvo. configúrala desde tu diario.
 
-journal.mac.connection.invalid.response = la app del diario no pudo leer lo que volvió de tu diario.
+journal.mac.connection.invalid.response = la app del diario no pudo leer la respuesta de tu diario.
 
 journal.mac.connection.link.failed = la app del diario no pudo abrir tu diario en tu navegador. vuelve a intentarlo.
 
 journal.mac.connection.refused = la app del diario no pudo conectarse a tu diario en esta mac.
 
-journal.mac.connection.timed.out = la app del diario esperó demasiado a tu diario. vuelve a intentarlo.
+journal.mac.connection.timed.out = la app del diario esperó demasiado por una respuesta. vuelve a intentarlo.
 
 journal.mac.connection.unavailable = tu diario todavía no está listo para la app del diario. vuelve a intentarlo en un momento.
 
@@ -48,7 +48,7 @@ journal.mac.devices.model.last.seen = visto por última vez { $time }
 
 journal.mac.devices.model.last.seen.just.now = visto por última vez justo ahora
 
-journal.mac.devices.model.last.seen.unknown = visto por última vez desconocido
+journal.mac.devices.model.last.seen.unknown = última actividad: se desconoce
 
 journal.mac.devices.model.never.connected = nunca se conectó
 
@@ -66,23 +66,23 @@ journal.mac.devices.open.fresh.link = abrir un enlace nuevo
 
 journal.mac.devices.paired.done = listo
 
-journal.mac.devices.paired.heading = "{ $label }" ya puede conectar con tu diario
+journal.mac.devices.paired.heading = "{ $label }" ya puede conectarse con tu diario
 
-journal.mac.devices.paired.heading.unnamed = un dispositivo nuevo ahora puede conectar con tu diario
+journal.mac.devices.paired.heading.unnamed = un dispositivo nuevo ya puede conectarse con tu diario
 
 journal.mac.devices.paired.note = en ese dispositivo, revisa que muestre esta misma marca y responde ahí. ¿no lo vinculaste?
 
-journal.mac.devices.paired.note.anywhere = en ese dispositivo, revisa que muestre esta misma marca y responde ahí. puede conectar con tu diario desde cualquier lugar. ¿no lo vinculaste?
+journal.mac.devices.paired.note.anywhere = en ese dispositivo, revisa que muestre esta misma marca y responde ahí. puede conectarse con tu diario desde cualquier lugar. ¿no lo vinculaste?
 
 journal.mac.devices.paired.remove.failed = no se pudo desvincular este dispositivo. vuelve a intentarlo, o quítalo en dispositivos.
 
-journal.mac.devices.paired.removed = desvinculado. el dispositivo no puede conectar con tu diario hasta que se vuelva a vincular.
+journal.mac.devices.paired.removed = desvinculado. el dispositivo no puede conectarse con tu diario hasta que se vuelva a vincular.
 
 journal.mac.devices.paired.unpair = desvincular este dispositivo
 
 journal.mac.devices.pairing.code = código de vinculación
 
-journal.mac.devices.pairing.failed.title = no se pudo abrir la vinculación
+journal.mac.devices.pairing.failed.title = no se pudo abrir la pantalla de vinculación
 
 journal.mac.devices.pairing.instructions = escanea este código o abre el enlace en el dispositivo que quieres vincular.
 
@@ -94,7 +94,7 @@ journal.mac.devices.pairing.title = vincular un dispositivo
 
 journal.mac.devices.pane.title = dispositivos
 
-journal.mac.devices.peer.journals.header = diarios pares
+journal.mac.devices.peer.journals.header = diarios conectados
 
 journal.mac.devices.remove = quitar
 
@@ -138,7 +138,7 @@ journal.mac.events.failed = la configuración inicial falló
 
 journal.mac.events.failed.step = la configuración inicial falló en { $failed_step }
 
-journal.mac.events.malformed = [evento malformado] { $raw }
+journal.mac.events.malformed = [evento con formato incorrecto] { $raw }
 
 journal.mac.events.ok = ok
 
@@ -430,7 +430,7 @@ journal.mac.window.model.blocked = bloqueado
 
 journal.mac.window.model.devices = dispositivos
 
-journal.mac.window.model.healthy = en buen estado
+journal.mac.window.model.healthy = en ejecución
 
 journal.mac.window.model.home = inicio
 

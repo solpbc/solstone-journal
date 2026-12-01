@@ -4,9 +4,9 @@ journal.mac.admin.terminal.menu.item.title = Admin-Terminal öffnen
 
 journal.mac.app.journal = journal
 
-journal.mac.backup.setup.hint = eine Sicherung hält dein Journal sicher. richte sie von deinem Journal aus ein.
+journal.mac.backup.setup.hint = eine Sicherung schützt dein Journal. richte sie von deinem Journal aus ein.
 
-journal.mac.connection.invalid.response = die Journal-App konnte nicht lesen, was von deinem Journal zurückkam.
+journal.mac.connection.invalid.response = die Journal-App konnte die Antwort deines Journals nicht lesen.
 
 journal.mac.connection.link.failed = die Journal-App konnte dein Journal nicht in deinem Browser öffnen. versuch es noch einmal.
 
@@ -32,7 +32,7 @@ journal.mac.devices.detail.network.paired = { $network } · { $activity } · gek
 
 journal.mac.devices.detail.paired = { $activity } · gekoppelt { $date }
 
-journal.mac.devices.empty.body = kopple ein Gerät, und es tritt deinem Journal bei.
+journal.mac.devices.empty.body = kopple ein Gerät, dann ist es mit deinem Journal verbunden.
 
 journal.mac.devices.empty.title = noch keine Geräte
 
@@ -48,7 +48,7 @@ journal.mac.devices.model.last.seen = zuletzt gesehen { $time }
 
 journal.mac.devices.model.last.seen.just.now = zuletzt gesehen gerade eben
 
-journal.mac.devices.model.last.seen.unknown = zuletzt gesehen unbekannt
+journal.mac.devices.model.last.seen.unknown = zuletzt gesehen: unbekannt
 
 journal.mac.devices.model.never.connected = nie verbunden
 
@@ -70,9 +70,9 @@ journal.mac.devices.paired.heading = "{ $label }" kann dein Journal jetzt erreic
 
 journal.mac.devices.paired.heading.unnamed = ein neues Gerät kann dein Journal jetzt erreichen
 
-journal.mac.devices.paired.note = prüfe auf diesem Gerät, ob es dieselbe mark zeigt, dann antworte dort. hast du es nicht gekoppelt?
+journal.mac.devices.paired.note = prüfe auf dem anderen Gerät, ob es dieselbe mark zeigt, und antworte dann dort. hast du es nicht gekoppelt?
 
-journal.mac.devices.paired.note.anywhere = prüfe auf diesem Gerät, ob es dieselbe mark zeigt, dann antworte dort. es kann dein Journal von überall erreichen. hast du es nicht gekoppelt?
+journal.mac.devices.paired.note.anywhere = prüfe auf dem anderen Gerät, ob es dieselbe mark zeigt, und antworte dann dort. es kann dein Journal von überall erreichen. hast du es nicht gekoppelt?
 
 journal.mac.devices.paired.remove.failed = dieses Gerät konnte nicht entkoppelt werden. versuch es noch einmal, oder entferne es unter Geräte.
 
@@ -137,7 +137,7 @@ journal.mac.events.failed = Ersteinrichtung fehlgeschlagen
 
 journal.mac.events.failed.step = Ersteinrichtung fehlgeschlagen bei { $failed_step }
 
-journal.mac.events.malformed = [malformed event] fehlerhaftes Ereignis { $raw }
+journal.mac.events.malformed = [fehlerhaftes Ereignis] { $raw }
 
 journal.mac.events.ok = ok
 
@@ -159,9 +159,9 @@ journal.mac.events.step.indexed = Schritt { $index }/{ $total }: { $step }
 
 journal.mac.events.unknown = unbekannt
 
-journal.mac.events.unparseable = [unparseable line] nicht auswertbare Zeile { $raw }
+journal.mac.events.unparseable = [nicht auswertbare Zeile] { $raw }
 
-journal.mac.events.unrecognized = [unrecognized event] unbekanntes Ereignis { $raw }
+journal.mac.events.unrecognized = [unbekanntes Ereignis] { $raw }
 
 journal.mac.events.warn = Warnung
 
@@ -285,7 +285,7 @@ journal.mac.settings.couldn.t.copy.select.the.text.and.copy.it = das Kopieren is
 
 journal.mac.settings.disk.used = belegter Speicherplatz
 
-journal.mac.settings.health = Zustand
+journal.mac.settings.health = Status
 
 journal.mac.settings.launch.the.journal.when.you.log.in = das Journal starten, wenn du dich anmeldest
 
@@ -429,7 +429,7 @@ journal.mac.window.model.blocked = blockiert
 
 journal.mac.window.model.devices = Geräte
 
-journal.mac.window.model.healthy = in Ordnung
+journal.mac.window.model.healthy = läuft
 
 journal.mac.window.model.home = Start
 
