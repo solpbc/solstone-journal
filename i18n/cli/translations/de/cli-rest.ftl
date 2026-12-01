@@ -2054,9 +2054,9 @@ journal.cli.share.provider.model.unconfigured = Es ist noch kein Modell ausgewä
 
 journal.cli.share.provider.person.absent = keine Person in diesem Journal heißt '{ $query }'
 
-journal.cli.share.provider.person.ambiguous = '{ $query }' benennt mehr als eine Person ({ $people }); verwende eine Entitäts-ID
+journal.cli.share.provider.person.ambiguous = '{ $query }' bezeichnet mehr als eine Person ({ $people }); verwende eine Entitäts-ID
 
-journal.cli.share.provider.presence.unavailable = Anwesenheitsprüfung nicht verfügbar: { $detail }
+journal.cli.share.provider.presence.unavailable = Prüfung auf Anwesenheit nicht verfügbar: { $detail }
 
 journal.cli.share.provider.segment.unavailable = Segmentzusammenfassung nicht verfügbar: { $detail }
 
@@ -2064,7 +2064,7 @@ journal.cli.share.provider.talent.invalid = Talent '{ $talent }' gab ungültiges
 
 journal.cli.share.provider.talent.prepare = Talent '{ $talent }': { $detail }
 
-journal.cli.share.provider.talent.timeout.numeric = Konfiguration '{ $talent }' deklariert { $timeout_s_field } nichtnumerisch
+journal.cli.share.provider.talent.timeout.numeric = Konfiguration '{ $talent }': { $timeout_s_field } ist keine Zahl
 
 journal.cli.share.provider.talent.timeout.range = Konfiguration '{ $talent }' deklariert { $timeout_s_field } außerhalb des unterstützten Bereichs
 
@@ -2072,7 +2072,7 @@ journal.cli.share.provider.talent.tokens = Talent '{ $talent }' deklariert { $ma
 
 journal.cli.share.provider.talent.type = nicht unterstützter Talent-Typ: { $kind }
 
-journal.cli.share.provider.talent.unfinished = Talent '{ $talent }' wurde nicht fertig: { $outcome }
+journal.cli.share.provider.talent.unfinished = Talent '{ $talent }' wurde nicht abgeschlossen: { $outcome }
 
 journal.cli.share.startup.failed = { $command } ist fehlgeschlagen: { $detail }
 
@@ -2082,15 +2082,15 @@ journal.cli.share.startup.runtime.parent = Worker-Programmdatei hat kein überge
 
 journal.cli.share.startup.runtime.root = Installationswurzel konnte nicht aus dem Verzeichnis der Programmdatei aufgelöst werden: { $path }
 
-journal.cli.share.startup.sibling.missing = { $command } ist fehlgeschlagen: gleichgeordnete Programmdatei { $path } fehlt
+journal.cli.share.startup.sibling.missing = { $command } fehlgeschlagen: Programmdatei { $path } im selben Verzeichnis fehlt
 
-journal.cli.share.startup.sibling.parent = { $command } ist fehlgeschlagen: aktuelle Programmdatei hat kein übergeordnetes Verzeichnis
+journal.cli.share.startup.sibling.parent = { $command } fehlgeschlagen: aktuelle Programmdatei ohne übergeordnetes Verzeichnis
 
 journal.cli.share.transport.child.inspect = Kindprozess vor dem Beenden untersuchen: { $detail }
 
-journal.cli.share.transport.child.reap = Kindprozess einsammeln: { $detail }
+journal.cli.share.transport.child.reap = Exitstatus des Kindprozesses abholen: { $detail }
 
-journal.cli.share.transport.child.retry = Kindprozess erneut einsammeln: { $detail }
+journal.cli.share.transport.child.retry = Exitstatus des Kindprozesses erneut abholen: { $detail }
 
 journal.cli.share.transport.child.terminate = Kindprozess beenden: { $detail }
 
@@ -2110,7 +2110,7 @@ journal.cli.share.transport.field.strings = { $field } darf nur Zeichenketten en
 
 journal.cli.share.transport.object = Datensatz muss ein { $json }-Objekt sein
 
-journal.cli.share.transport.outcome = Ergebnis der Antwort ist nicht unterstützt
+journal.cli.share.transport.outcome = Ergebnis der Antwort wird nicht unterstützt
 
 journal.cli.share.transport.pipe.missing = Leitung { $pipe } ist nicht verfügbar
 
@@ -2118,13 +2118,13 @@ journal.cli.share.transport.request.empty = { $contents } darf nicht leer sein
 
 journal.cli.share.transport.request.overflow = { $overflow } erfordert, dass der erste Inhaltsteil Text ist
 
-journal.cli.share.transport.schema = Schema des Datensatzes ist nicht unterstützt
+journal.cli.share.transport.schema = Schema des Datensatzes wird nicht unterstützt
 
 journal.cli.share.transport.stdout.limit = { $stdout } abgeschnitten bei { $limit } Bytes
 
 journal.cli.share.transport.usage = { $usage } ist erforderlich
 
-journal.cli.share.transport.worker.channel = Abschlusskanal des Pipe-Workers: { $detail }
+journal.cli.share.transport.worker.channel = Kanal für das Ende des Pipe-Workers: { $detail }
 
 journal.cli.share.transport.worker.join = Join des { $pipe }-Workers: Thread-Panic
 
@@ -2140,7 +2140,7 @@ journal.cli.share.usage.package = Verwendung: { $syntax }
 
 journal.cli.share.usage.root = Verwendung: { $syntax }
 
-journal.cli.social.failed = der Abschluss ist nicht gelungen: { $detail }
+journal.cli.social.failed = konnte nicht abgeschlossen werden: { $detail }
 
 journal.cli.social.follow.done = du folgst dem Space, den { $sharer } mit dir geteilt hat.
 
@@ -2161,8 +2161,8 @@ journal.cli.social.receive.removed = { $activity_quantity ->
 }
 
 journal.cli.social.receive.updated = { $activity_quantity ->
-    [one] { $sharer } hat { $activities } Aktivität aktualisiert, die mit dir geteilt wurde.
-   *[other] { $sharer } hat { $activities } Aktivitäten aktualisiert, die mit dir geteilt wurden.
+    [one] { $sharer } hat { $activities } Aktivität aktualisiert, die diese Person mit dir geteilt hat.
+   *[other] { $sharer } hat { $activities } Aktivitäten aktualisiert, die diese Person mit dir geteilt hat.
 }
 
 journal.cli.social.resolve.done = { $account } ist { $did }, gehostet bei { $host }.
@@ -2208,9 +2208,9 @@ journal.cli.social.sync.updated = { $activity_quantity ->
    *[other] { $activities } geteilte Aktivitäten aktualisiert.
 }
 
-journal.cli.social.unshare.done = das Teilen dieser Aktivität wurde beendet, und sie ist aus jedem Space verschwunden, in dem du sie geteilt hast.
+journal.cli.social.unshare.done = diese Aktivität wird nicht mehr geteilt und ist aus allen Spaces verschwunden, in denen du sie geteilt hast.
 
-journal.cli.social.unshare.unknown = diese Aktivität ist nicht geteilt.
+journal.cli.social.unshare.unknown = diese Aktivität wird nicht geteilt.
 
 journal.cli.social.usage = Verwendung: { $syntax }{ $line_break }{ $line_break }teile eine Aktivität aus deinem Journal mit Personen, die du auswählst, über einen Space auf deinem eigenen atproto-Konto, und folge Spaces, die andere mit dir teilen. dein Journal hält, was sie teilen, getrennt von deinen eigenen Erinnerungen. nur Entwicklungs-Builds.
 
@@ -2232,7 +2232,7 @@ journal.cli.speakers.owner.voice.error.identity.invalid = deine eingerichtete Id
 
 journal.cli.speakers.owner.voice.error.no.candidate = Kein Kandidat verfügbar
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = Keine Stimme von dir ist gespeichert
+journal.cli.speakers.owner.voice.error.no.saved.voice = Deine Stimme ist nicht gespeichert
 
 journal.cli.speakers.owner.voice.error.stale.candidate = Kandidatenversion stimmt nicht überein oder Generation ist veraltet
 
@@ -2248,9 +2248,9 @@ journal.cli.speakers.pool.refusal.days.unreadable = Aufholen der Stimmenliste ab
 
 journal.cli.speakers.pool.refusal.format.unsupported = Aufholen der Stimmenliste abgelehnt: die Stimmenliste ist in einem Format, zu dem diese Version nichts hinzufügen kann
 
-journal.cli.speakers.pool.refusal.lock.timeout = Aufholen der Stimmenliste abgelehnt: Zeitüberschreitung der Stimmenlisten-Sperre
+journal.cli.speakers.pool.refusal.lock.timeout = Aufholen der Stimmenliste abgelehnt: Wartezeit auf die Sperre abgelaufen
 
-journal.cli.speakers.pool.refusal.lock.timeout.kept = Aufholen der Stimmenliste abgelehnt: Zeitüberschreitung der Stimmenlisten-Sperre; was hinzugefügt wurde, wird behalten
+journal.cli.speakers.pool.refusal.lock.timeout.kept = Aufholen der Stimmenliste abgelehnt: Wartezeit auf die Sperre abgelaufen; neue Einträge bleiben erhalten
 
 journal.cli.speakers.pool.refusal.pool.unreadable = Aufholen der Stimmenliste abgelehnt: Stimmenliste konnte nicht gelesen werden
 
@@ -2264,7 +2264,7 @@ journal.cli.speakers.pool.refusal.progress.unreadable = Aufholen der Stimmenlist
 
 journal.cli.speakers.pool.refusal.progress.write.failed = Aufholen der Stimmenliste abgelehnt: Fortschrittsdatei des Aufholens konnte nicht geschrieben werden
 
-journal.cli.speakers.pool.refusal.progress.write.failed.kept = Aufholen der Stimmenliste abgelehnt: Fortschrittsdatei des Aufholens konnte nicht geschrieben werden; was hinzugefügt wurde, wird behalten
+journal.cli.speakers.pool.refusal.progress.write.failed.kept = Aufholen der Stimmenliste abgelehnt: Fortschrittsdatei nicht schreibbar; hinzugefügte Einträge bleiben erhalten
 
 journal.cli.stats.arguments = Verwendung: { $syntax }{ $line_break }{ $command }: Fehler: unbekannte Argumente: { $argument }
 
@@ -2288,13 +2288,13 @@ journal.cli.stats.cause.write = Fehler beim atomaren Schreiben des Journals: { $
 
 journal.cli.stats.configuration = Fehler beim Laden der Tageskonfiguration des Journals: { $error }
 
-journal.cli.stats.day.cache = Speichern des Tages-Zwischenspeichers für { $day } ist fehlgeschlagen: { $error }
+journal.cli.stats.day.cache = Tagescache für { $day } konnte nicht gespeichert werden: { $error }
 
-journal.cli.stats.enumerate = Fehler beim Aufzählen der Journaltage: { $error }
+journal.cli.stats.enumerate = Fehler beim Auflisten der Journaltage: { $error }
 
 journal.cli.stats.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Ein { $brand }-Journal scannen und Statistiken erzeugen{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }diese Hilfe anzeigen und beenden{ $line_break }{ $indent_2 }{ $no_cache_option }{ $gap_5 }Zwischenspeichern pro Tag deaktivieren (erneutes Scannen aller Tage erzwingen){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }ausführliche Ausgabe einschalten{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }Debug-Protokollierung einschalten
 
-journal.cli.stats.overrides = Validierung der Statistiken ist fehlgeschlagen: Talent-Überschreibungen konnten nicht aus { $path } gelesen werden
+journal.cli.stats.overrides = Statistikprüfung fehlgeschlagen: Talent-Überschreibungen aus { $path } konnten nicht gelesen werden
 
 journal.cli.stats.publication.durable = veröffentlicht; Dauerhaftigkeit ungewiss: { $source }
 
@@ -2308,11 +2308,11 @@ journal.cli.stats.tokens.directory = Lesen des Token-Verzeichnisses ist fehlgesc
 
 journal.cli.stats.tokens.json = Ungültiger Token { $json_format } in { $path }: { $error }
 
-journal.cli.stats.tokens.load = Laden des Token-Zwischenspeichers für { $path } ist fehlgeschlagen: { $error }
+journal.cli.stats.tokens.load = Token-Cache für { $path } konnte nicht geladen werden: { $error }
 
 journal.cli.stats.tokens.read = Lesen des Tokens für { $path } ist fehlgeschlagen: { $error }
 
-journal.cli.stats.tokens.save = Speichern des Token-Zwischenspeichers für { $path } ist fehlgeschlagen: { $error }
+journal.cli.stats.tokens.save = Token-Cache für { $path } konnte nicht gespeichert werden: { $error }
 
 journal.cli.stats.validate = Fehler beim Validieren von { $filename }: { $error }
 
@@ -2333,7 +2333,7 @@ journal.cli.streams.header.name = Name
 
 journal.cli.streams.header.segment = Letztes Segment
 
-journal.cli.streams.header.sequence = Nr.
+journal.cli.streams.header.sequence = Seq.
 
 journal.cli.streams.header.type = Typ
 
@@ -2375,7 +2375,7 @@ journal.cli.streams.repair.malformed = { $stream }: fehlerhafter Datenstrom-Date
 
 journal.cli.streams.repair.missing = { $stream }: kein Datenstrom-Datensatz unter { $path }; unverändert
 
-journal.cli.streams.repair.write.failed = { $stream }: { $path } konnte nicht geschrieben werden: die atomare Veröffentlichung ist nicht gelungen
+journal.cli.streams.repair.write.failed = { $stream }: Schreibfehler bei { $path }: atomare Veröffentlichung fehlgeschlagen
 
 journal.cli.streams.segments.error = Segmente konnten nicht aufgelistet werden: { $error }
 
@@ -2411,13 +2411,13 @@ journal.cli.talent.compose.settings = die Journal-Konfiguration konnte nicht gel
 
 journal.cli.talent.config.access.retired = Prompt '{ $talent }' setzt das ausgemusterte Feld { $access_tier }
 
-journal.cli.talent.config.activities = Aktivitätsgeplanter Prompt '{ $talent }' muss eine nicht leere { $activities }-Liste haben (Aktivitätstypen zum Zuordnen, oder { $all_types } für alle Typen).
+journal.cli.talent.config.activities = Für Aktivitäten geplanter Prompt '{ $talent }' braucht eine nicht leere { $activities }-Liste (passende Aktivitätstypen oder { $all_types } für alle Typen).
 
 journal.cli.talent.config.budget.invalid = Prompt '{ $talent }' hat für { $max_output_tokens } den ungültigen Wert { $value }. Erwartet wird eine positive ganze Zahl, gemessen am mitgelieferten Modell.
 
-journal.cli.talent.config.budget.required = Prompt '{ $talent }' fehlt das erforderliche { $max_output_tokens }. Miss seine größte Ausgabe am mitgelieferten Modell und deklariere das 1,5-Fache davon, auf ein Vielfaches von 256 aufgerundet.
+journal.cli.talent.config.budget.required = Beim Prompt '{ $talent }' fehlt das Pflichtfeld { $max_output_tokens }. Miss die größte Ausgabe mit dem mitgelieferten Modell und gib das 1,5-Fache an, aufgerundet auf ein Vielfaches von 256.
 
-journal.cli.talent.config.budget.retired = Prompt '{ $talent }' deklariert das ausgemusterte Feld { $thinking_budget }. Denken wird nur in Denken gesetzt, für das eigene Modell des Eigentümers.
+journal.cli.talent.config.budget.retired = Prompt '{ $talent }' deklariert das ausgemusterte Feld { $thinking_budget }. Denken stellst du nur in Denken und nur für dein eigenes Modell ein.
 
 journal.cli.talent.config.cwd.retired = Prompt '{ $talent }' setzt das ausgemusterte Feld { $cwd }
 
@@ -2425,13 +2425,13 @@ journal.cli.talent.config.frontmatter = das Frontmatter aus { $path } konnte nic
 
 journal.cli.talent.config.output.required = Prompt '{ $talent }' hat type={ $generate }, aber das erforderliche Feld { $output } fehlt.
 
-journal.cli.talent.config.priority = Geplanter Prompt '{ $talent }' fehlt das erforderliche Feld { $priority }. Alle Prompts mit { $schedule } müssen eine ausdrückliche Priorität deklarieren.
+journal.cli.talent.config.priority = Beim geplanten Prompt '{ $talent }' fehlt das Pflichtfeld { $priority }. Alle Prompts mit { $schedule } müssen eine Priorität ausdrücklich angeben.
 
 journal.cli.talent.config.read = { $path } konnte nicht gelesen werden: { $error }
 
 journal.cli.talent.config.stat = stat für { $path } ist fehlgeschlagen: { $error }
 
-journal.cli.talent.config.stem = Talent-Dateiname hat keinen { $encoding }-Stamm: { $path }
+journal.cli.talent.config.stem = Dateiname des Talents hat keinen Basisnamen in { $encoding }: { $path }
 
 journal.cli.talent.config.type.invalid = Prompt '{ $talent }' hat den ungültigen Typ { $value }. Erwartet wird { $generate }.
 
@@ -2463,7 +2463,7 @@ journal.cli.talent.daily.commit.suggest = Zustand des Entitätsvorschlags erwart
 
 journal.cli.talent.daily.commit.text = Textausgabe erwartet
 
-journal.cli.talent.daily.facet.changed = Konflikt: besitzende Facette hat sich nach der Prompt-Vorbereitung geändert
+journal.cli.talent.daily.facet.changed = Konflikt: die zuständige Facette hat sich nach der Prompt-Vorbereitung geändert
 
 journal.cli.talent.daily.facet.identity = eingefrorene Facettenidentität fehlt
 
@@ -2519,11 +2519,11 @@ journal.cli.talent.daily.owner.name.matches.multiple = Konflikt: Hochstufung { $
 
 journal.cli.talent.daily.owner.no.usable.entity.id = Konflikt: Hochstufung { $name } hat keine verwendbare Entitäts-ID
 
-journal.cli.talent.daily.owner.owning.facet.changed.absent = Konflikt: besitzende Facette existiert nicht mehr
+journal.cli.talent.daily.owner.owning.facet.changed.absent = Konflikt: die zuständige Facette existiert nicht mehr
 
-journal.cli.talent.daily.owner.owning.facet.changed.invalid = Konflikt: besitzende Facette hat keine gültige stabile Identität
+journal.cli.talent.daily.owner.owning.facet.changed.invalid = Konflikt: die zuständige Facette hat keine gültige stabile Identität
 
-journal.cli.talent.daily.owner.owning.facet.changed.replaced = Konflikt: besitzende Facette wurde nach der Vorbereitung ersetzt
+journal.cli.talent.daily.owner.owning.facet.changed.replaced = Konflikt: die zuständige Facette wurde nach der Vorbereitung ersetzt
 
 journal.cli.talent.daily.owner.principal.grant.refused.exists = Konflikt: ein Journal-Eigentümer existiert bereits, daher ist diese Person nicht markiert
 
@@ -2625,7 +2625,7 @@ journal.cli.talent.error.passages.value = Verwendung: { $syntax }{ $line_break }
 
 journal.cli.talent.error.root.choice = Verwendung: { $syntax }{ $line_break }{ $program }: Fehler: Argument { $subcommand }: ungültige Auswahl: '{ $value }' (wähle aus { $choices })
 
-journal.cli.talent.error.root.encoding = Verwendung: { $syntax }{ $line_break }{ $program }: Fehler: Argumente sind nicht gültig als { $encoding }
+journal.cli.talent.error.root.encoding = Verwendung: { $syntax }{ $line_break }{ $program }: Fehler: Argumente sind nicht gültig in { $encoding } kodiert
 
 journal.cli.talent.error.root.unknown = Verwendung: { $syntax }{ $line_break }{ $program }: Fehler: unbekannte Argumente: { $arguments }
 
@@ -2670,7 +2670,7 @@ journal.cli.talent.hook.briefing.date.overflow = Datumsüberlauf des Briefings
 
 journal.cli.talent.hook.briefing.failed = der Vor-Hook des Morgen-Briefings ist fehlgeschlagen: { $error }
 
-journal.cli.talent.hook.budget = die vorbereitete Anfrage passt nicht in das Eingabe-Budget der Untergrenze
+journal.cli.talent.hook.budget = die vorbereitete Anfrage überschreitet das Eingabelimit des Basismodus
 
 journal.cli.talent.hook.daily.lookback = Rückblick des Tageszeitplans außerhalb von { $range }
 
@@ -2770,7 +2770,7 @@ journal.cli.talent.list.header.title = TITEL
 
 journal.cli.talent.list.tag.disabled = deaktiviert
 
-journal.cli.talent.list.tag.fail = NICHT GELUNGEN
+journal.cli.talent.list.tag.fail = FEHLER
 
 journal.cli.talent.list.visible = { $count ->
     [one] { $count } Prompt ({ $hidden } deaktiviert und ausgeblendet, { $disabled_flag } verwenden)
@@ -2813,7 +2813,7 @@ journal.cli.talent.passages.generate = Quellpassagen konnten generate nicht erre
 
 journal.cli.talent.passages.generate.missing = Quellpassagen konnten generate nicht erreichen: fehlende benachbarte Programmdatei { $path }
 
-journal.cli.talent.passages.generate.parent = Quellpassagen konnten generate nicht erreichen: die aktuelle Programmdatei hat kein übergeordnetes Verzeichnis
+journal.cli.talent.passages.generate.parent = Quellpassagen: generate nicht erreichbar, aktuelle Programmdatei ohne übergeordnetes Verzeichnis
 
 journal.cli.talent.passages.incomplete = einige Quelleneinheiten haben keine Passagen; sieh dir das Ergebnis jeder Einheit an
 
@@ -2853,7 +2853,7 @@ journal.cli.talent.path.escape = { $relative } verlässt die Journal-Wurzel (auf
 
 journal.cli.talent.path.unreadable = der Journal-Pfad ist nicht lesbar
 
-journal.cli.talent.prepare.configuration.name.declares.an.invalid.mobile.local.timeout = die Konfiguration '{ $name }' deklariert { $timeout } als ungültig
+journal.cli.talent.prepare.configuration.name.declares.an.invalid.mobile.local.timeout = Konfiguration '{ $name }' enthält einen ungültigen Wert für { $timeout }
 
 journal.cli.talent.prepare.invalid.config.must.have.type.day.or.prompt = Ungültige Konfiguration: { $type }, { $day } oder { $prompt } muss vorhanden sein
 
@@ -2878,7 +2878,7 @@ journal.cli.talent.prepare.segment.missing = { $count ->
 
 journal.cli.talent.prepare.talent.name.declares.field.in.frontmatter = das Talent '{ $name }' deklariert '{ $field }' im Frontmatter; Anbieter und Modell des Denkens werden nur in Denken konfiguriert
 
-journal.cli.talent.prepare.talent.name.declares.outbound.approval.in.frontmatter = das Talent '{ $name }' deklariert { $outbound_approval } im Frontmatter; dieses Feld gibt es nur in der Startkonfiguration und es darf nicht aus einer Talent-Definition kommen
+journal.cli.talent.prepare.talent.name.declares.outbound.approval.in.frontmatter = Talent '{ $name }' deklariert { $outbound_approval } im Frontmatter; dieses Feld ist nur in der Startkonfiguration erlaubt und in Talent-Definitionen unzulässig
 
 journal.cli.talent.prepare.talent.name.not.found = Talent '{ $name }' nicht gefunden
 
@@ -2886,7 +2886,7 @@ journal.cli.talent.prepare.talent.request.missing.name = der Talent-Anfrage fehl
 
 journal.cli.talent.preview.all.lines = (verwende { $full_flag }, um alle { $count } Zeilen zu sehen)
 
-journal.cli.talent.preview.banner = Vorschau dessen, was dieses Talent senden würde. Dieselbe Zusammenstellung, die ein echter Lauf verwendet; das Modell wird nicht aufgerufen.
+journal.cli.talent.preview.banner = Vorschau dessen, was dieses Talent senden würde. Sie wird wie bei einem echten Lauf erstellt, ohne Modellaufruf.
 
 journal.cli.talent.preview.effective = Effektiver Prompt für: { $talent }
 
@@ -2905,7 +2905,7 @@ journal.cli.talent.preview.omitted.legacy = ... ({ $count } Zeilen ausgelassen)
 
 journal.cli.talent.preview.prestep = Die Prompt-Vorschau kann dieses Talent nicht zusammenstellen: eine erforderliche Vorstufe ist nicht verfügbar.
 
-journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = Wähle eine abgeschlossene Aktivität der Person, nicht einen anticipated- oder cogitate-Datensatz.
+journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = Wähle eine deiner abgeschlossenen Aktivitäten und keinen anticipated- oder cogitate-Datensatz.
 
 journal.cli.talent.preview.recovery.choose.a.talent.configured.for.this.activity.kind = Wähle ein Talent, das für diese Aktivitätsart konfiguriert ist.
 
@@ -2917,7 +2917,7 @@ journal.cli.talent.preview.recovery.choose.a.talent.whose.required.pre.step.is.a
 
 journal.cli.talent.preview.recovery.choose.a.talent.whose.schedule.is.activity = Wähle ein Talent, dessen Zeitplan { $schedule } ist
 
-journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = Wähle eine Aktivitäts-ID, die im angeforderten Tag und in der angeforderten Facette gespeichert ist.
+journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = Wähle eine Aktivitäts-ID aus dem angegebenen Tag und der angegebenen Facette.
 
 journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = Wähle eine Aktivität mit mindestens einem Segment.
 
@@ -2927,7 +2927,7 @@ journal.cli.talent.preview.recovery.correct.the.activity.preview.input.then.retr
 
 journal.cli.talent.preview.recovery.correct.the.talent.configuration.detail = Korrigiere die Talent-Konfiguration: { $detail }
 
-journal.cli.talent.preview.recovery.make.the.selected.activity.and.talent.eligible.then.retry = Mache die ausgewählte Aktivität und das ausgewählte Talent zulässig und versuch es dann noch einmal.
+journal.cli.talent.preview.recovery.make.the.selected.activity.and.talent.eligible.then.retry = Mach die gewählte Aktivität und das Talent zulässig und versuch es noch einmal.
 
 journal.cli.talent.preview.recovery.make.the.selected.talent.eligible.then.retry = Mache das ausgewählte Talent zulässig und versuch es dann noch einmal.
 
@@ -2941,13 +2941,13 @@ journal.cli.talent.preview.recovery.remove.duplicate.records.with.this.id.in.the
 
 journal.cli.talent.preview.recovery.repair.the.activity.span.so.every.segment.is.a.non.empty.str = Repariere die Aktivitätsspanne, sodass jedes Segment eine nicht leere Zeichenkette ist.
 
-journal.cli.talent.preview.recovery.restore.a.readable.activity.record.file.then.retry.detail = Stelle eine lesbare Datei des Aktivitätsdatensatzes wieder her und versuch es dann noch einmal: { $detail }
+journal.cli.talent.preview.recovery.restore.a.readable.activity.record.file.then.retry.detail = Stell eine lesbare Aktivitätsdatei wieder her und versuch es noch einmal: { $detail }
 
-journal.cli.talent.preview.recovery.restore.a.readable.segment.directory.then.retry.detail = Stelle ein lesbares Segmentverzeichnis wieder her und versuch es dann noch einmal: { $detail }
+journal.cli.talent.preview.recovery.restore.a.readable.segment.directory.then.retry.detail = Stell ein lesbares Segmentverzeichnis wieder her und versuch es noch einmal: { $detail }
 
 journal.cli.talent.preview.recovery.restore.readable.segment.directories.then.retry.detail = Stelle lesbare Segmentverzeichnisse wieder her und versuch es dann noch einmal: { $detail }
 
-journal.cli.talent.preview.recovery.restore.the.selected.activity.segment.then.retry = Stelle das ausgewählte Aktivitätssegment wieder her und versuch es dann noch einmal.
+journal.cli.talent.preview.recovery.restore.the.selected.activity.segment.then.retry = Stell das gewählte Aktivitätssegment wieder her und versuch es noch einmal.
 
 journal.cli.talent.preview.skipped = Dieses Talent würde nicht laufen: { $reason }
 
@@ -2966,9 +2966,9 @@ journal.cli.talent.show.missing.path = Prompt nicht gefunden: { $talent }{ $line
 
 journal.cli.talent.show.variables = Variablen:
 
-journal.cli.talent.startup.executable = das Talent ist fehlgeschlagen: die aktuelle Programmdatei konnte nicht untersucht werden: { $error }
+journal.cli.talent.startup.executable = Talent fehlgeschlagen: aktuelle Programmdatei konnte nicht untersucht werden: { $error }
 
-journal.cli.talent.startup.package = das Talent ist fehlgeschlagen: das installierte Paket { $package } konnte nicht gefunden werden
+journal.cli.talent.startup.package = Talent fehlgeschlagen: installiertes Paket { $package } konnte nicht gefunden werden
 
 journal.cli.talent.work.duration = ungültige Work-Quelldauer: { $error }
 
@@ -2994,11 +2994,11 @@ journal.cli.top.crashed.heading.crashed = Abgestürzt:
 
 journal.cli.top.crashed.retrying = { $name } (Wird erneut versucht; Versuche: { $attempts })
 
-journal.cli.top.error.apply = das Anwenden des Terminals ist fehlgeschlagen: { $detail }
+journal.cli.top.error.apply = Rohmodus des Terminals konnte nicht aktiviert werden: { $detail }
 
 journal.cli.top.error.journal.config = Journal-Konfiguration: { $detail }
 
-journal.cli.top.error.screen = der Eintritt in den Terminalbildschirm ist fehlgeschlagen: { $detail }
+journal.cli.top.error.screen = Wechsel zum alternativen Terminalbildschirm fehlgeschlagen: { $detail }
 
 journal.cli.top.error.stdin.not.tty = stdin ist kein Terminal
 
@@ -3026,7 +3026,7 @@ journal.cli.top.header.percent = %
 
 journal.cli.top.header.pid = PID
 
-journal.cli.top.header.runtime = Laufzeit
+journal.cli.top.header.runtime = Laufdauer
 
 journal.cli.top.header.service = Dienst
 
@@ -3036,7 +3036,7 @@ journal.cli.top.header.uptime = Betriebszeit
 
 journal.cli.top.malformed.events = fehlerhafte Ereignisse: { $count } ({ $reason })
 
-journal.cli.top.observe.describe = beschreiben
+journal.cli.top.observe.describe = Beschreibung
 
 journal.cli.top.observe.idle = [LEERLAUF]
 
@@ -3055,7 +3055,7 @@ journal.cli.top.observe.tmux.captures = { $quantity ->
     *[other] { $count } Bildschirmbilder
     }
 
-journal.cli.top.observe.transcribe = transkribieren
+journal.cli.top.observe.transcribe = Transkription
 
 journal.cli.top.observe.voice = Stimme { $hits }
 
@@ -3080,7 +3080,7 @@ journal.cli.top.think.agents = { $total_quantity ->
     *[other] { $completed }/{ $total } Läufe
     }
 
-journal.cli.top.think.last.failed = { $failed } nicht gelungen
+journal.cli.top.think.last.failed = fehlgeschlagen: { $failed }
 
 journal.cli.top.think.last.prefix = Zuletzt: { $success } ok
 
