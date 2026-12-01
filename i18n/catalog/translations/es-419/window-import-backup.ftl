@@ -1329,9 +1329,9 @@ journal.window.import.body.facet.apple.ask.named = ¿guardar tus entrenamientos,
 
 journal.window.import.body.facet.apple.ask.unmute = tu faceta del cuerpo está silenciada. ¿la vuelves a activar para tus entrenamientos, tu sueño y otros datos del cuerpo?
 
-journal.window.import.body.facet.apple.files.named = esto archiva todo lo de esta exportación bajo { $facet_name }, incluso lo que ya está en la página de actividades. la vista previa dice cuántos de esos podrían moverse, como máximo.
+journal.window.import.body.facet.apple.files.named = esta exportación se archiva en { $facet_name }, incluidas las actividades que ya aparecen en la página de actividades. la vista previa indica cuántas podrían cambiar de faceta como máximo.
 
-journal.window.import.body.facet.apple.no.means = si dices que no, los entrenamientos nuevos y el sueño no se listan en la página de actividades, y los agentes limitados a algunas facetas no los verán. la búsqueda y la app del cuerpo siguen mostrándolos.
+journal.window.import.body.facet.apple.no.means = si dices que no, los entrenamientos nuevos y los datos de sueño no aparecen en actividades ni llegan a agentes limitados a ciertas facetas. sí aparecen en la búsqueda y la app del cuerpo.
 
 journal.window.import.body.facet.apple.none.hint = los entrenamientos y el sueño nuevos de esta importación no aparecen en la página de actividades, y los agentes limitados a algunas facetas no los ven. la búsqueda y la app del cuerpo sí los muestran.
 
@@ -1343,45 +1343,45 @@ journal.window.import.body.facet.shared.ask.named = ¿archivar tus entrenamiento
 
 journal.window.import.body.facet.shared.ask.unmute = tu faceta del cuerpo está silenciada. ¿la vuelves a activar para tus entrenamientos?
 
-journal.window.import.body.facet.shared.files.named = esto archiva cada entrenamiento de esta descarga bajo { $facet_name }, incluso los que ya están en la página de actividades. la vista previa dice cuántos de esos se moverían.
+journal.window.import.body.facet.shared.files.named = todos los entrenamientos de esta descarga se archivan en { $facet_name }, incluso los que ya aparecen en la página de actividades. la vista previa indica cuántos cambiarían de faceta.
 
 journal.window.import.body.facet.shared.heading = faceta
 
 journal.window.import.body.facet.shared.no = no
 
-journal.window.import.body.facet.shared.no.means = si dices que no, los entrenamientos nuevos no se listan en la página de actividades, no salen personas ni cosas de ellos, y los agentes limitados a algunas facetas no los verán. la búsqueda y la app del cuerpo siguen mostrándolos.
+journal.window.import.body.facet.shared.no.means = si dices que no, los nuevos entrenamientos no aparecen en actividades ni generan personas o cosas. los agentes con acceso a ciertas facetas no los ven. sí aparecen en la búsqueda y la app del cuerpo.
 
-journal.window.import.body.facet.shared.none.hint = los entrenamientos nuevos de esta importación no aparecen en la página de actividades, no salen personas ni cosas de ellos, y los agentes limitados a algunas facetas no los ven. la búsqueda y la app del cuerpo sí los muestran.
+journal.window.import.body.facet.shared.none.hint = los nuevos entrenamientos de esta importación no aparecen en actividades ni generan personas o cosas. los agentes con acceso a ciertas facetas no los ven. sí aparecen en la búsqueda y la app del cuerpo.
 
 journal.window.import.body.facet.shared.none.option = sin faceta
 
-journal.window.import.body.facet.shared.offer.changed = la pregunta de la faceta cambió después de que la viste, así que tu respuesta no se guardó. la tarjeta ahora muestra en qué quedó.
+journal.window.import.body.facet.shared.offer.changed = la pregunta sobre la faceta cambió desde que la viste y tu respuesta no se guardó. la tarjeta muestra cómo quedó.
 
 journal.window.import.body.facet.shared.this.import = faceta para esta importación
 
-journal.window.import.body.facet.shared.unanswered = responde primero la pregunta de la faceta y luego previsualiza otra vez.
+journal.window.import.body.facet.shared.unanswered = responde primero la pregunta sobre la faceta y vuelve a abrir la vista previa.
 
 journal.window.import.body.facet.shared.yes = sí
 
 journal.window.import.body.history.busy = { $reason }{ $slot1 }cuando termine, importa la exportación otra vez.
 
-journal.window.import.body.history.carried = se detuvo antes de terminar. lo continuó tu importación de{ $slot1 }{ $time }.
+journal.window.import.body.history.carried = se detuvo antes de terminar. tu importación de{ $slot1 }{ $time } retomó el trabajo.
 
-journal.window.import.body.history.carried.running = se detuvo antes de terminar. lo continuó tu importación de{ $slot1 }{ $time }, que está en curso ahora.
+journal.window.import.body.history.carried.running = se detuvo antes de terminar. tu importación de{ $slot1 }{ $time } retomó el trabajo y sigue en curso.
 
-journal.window.import.body.history.followed.done = se detuvo antes de terminar. tu importación de{ $slot1 }{ $time }{ $slot2 }se ejecutó después de ella.
+journal.window.import.body.history.followed.done = se detuvo antes de terminar. tu importación de{ $slot1 }{ $time }{ $slot2 }se ejecutó después.
 
 journal.window.import.body.history.followed.running = se detuvo antes de terminar. tu importación de{ $slot1 }{ $time }{ $slot2 }está en curso ahora.
 
-journal.window.import.body.history.partly.saved.many = { $count }{ $slot1 }partes de tu diario no terminaron de guardarse. importar otra vez cualquier exportación de { $slot2 } las vuelve a intentar.
+journal.window.import.body.history.partly.saved.many = quedaron sin guardar { $count }{ $slot1 }partes de tu diario. vuelve a importar cualquier exportación de { $slot2 } para reintentar.
 
-journal.window.import.body.history.partly.saved.one = 1 parte de tu diario no terminó de guardarse. importar otra vez cualquier exportación de { $slot1 } la vuelve a intentar.
+journal.window.import.body.history.partly.saved.one = quedó sin guardar 1 parte de tu diario. vuelve a importar cualquier exportación de { $slot1 } para reintentar.
 
-journal.window.import.body.history.partly.saved.unknown = algunas partes de tu diario no terminaron de guardarse. importar otra vez cualquier exportación de { $slot1 } las vuelve a intentar.
+journal.window.import.body.history.partly.saved.unknown = quedaron sin guardar partes de tu diario. vuelve a importar cualquier exportación de { $slot1 } para reintentar.
 
 journal.window.import.body.history.stopped.default = se detuvo antes de terminar. importa la exportación otra vez para terminar.
 
-journal.window.import.body.history.time.label = { $month }{ $slot1 }{ $day },{ $slot2 }{ $clock }
+journal.window.import.body.history.time.label = { $day } de{ $slot1 }{ $month },{ $slot2 }{ $clock }
 
 journal.window.import.body.label.didnt.start = no se inició
 
@@ -1409,19 +1409,19 @@ journal.window.import.body.status.reason.disk.full = el disco de la computadora 
 
 journal.window.import.body.status.reason.export.incomplete = esta exportación parece incompleta, así que no se guardó nada. expórtala otra vez desde { $slot1 } e importa la copia nueva.
 
-journal.window.import.body.status.reason.export.too.large = esta exportación se descomprime en más de 68.7 { $slot1 }, lo máximo que lee una importación.
+journal.window.import.body.status.reason.export.too.large = al descomprimirla, esta exportación supera los 68.7 { $slot1 }, el límite por importación.
 
 journal.window.import.body.status.reason.export.unreadable = no se pudo leer esta exportación. expórtala otra vez desde { $slot1 } e importa la copia nueva.
 
-journal.window.import.body.status.reason.facet = la faceta elegida para esto está silenciada o ya no está, así que no se trajo nada.
+journal.window.import.body.status.reason.facet = la faceta elegida está silenciada o ya no existe, así que no se importó nada.
 
-journal.window.import.body.status.reason.go.ahead = no tenía tu visto bueno, así que no se trajo nada.
+journal.window.import.body.status.reason.go.ahead = no autorizaste esta importación, así que no se importó nada.
 
 journal.window.import.body.status.reason.no.room = no había espacio en la computadora donde corre tu diario para empezarla, así que no se trajo nada. libera espacio y luego importa la exportación otra vez.
 
 journal.window.import.body.status.reason.not.started = no empezó, así que no se trajo nada.
 
-journal.window.import.body.status.reason.not.this.import = esta importación no contiene esa exportación, así que no se trajo nada.
+journal.window.import.body.status.reason.not.this.import = esta importación no contiene esa exportación, así que no se importó nada.
 
 journal.window.import.body.status.reason.other = se detuvo antes de terminar.
 
@@ -1457,9 +1457,9 @@ journal.window.import.column.heading.entries = entradas
 
 journal.window.import.column.heading.file = archivo
 
-journal.window.import.column.heading.imported.at = importado el
+journal.window.import.column.heading.imported.at = fecha de importación
 
-journal.window.import.column.heading.imported.to = importado a
+journal.window.import.column.heading.imported.to = día en el diario
 
 journal.window.import.column.heading.source = fuente
 
@@ -1467,17 +1467,17 @@ journal.window.import.column.heading.status = estado
 
 journal.window.import.consent.import.removal.erasenow.erase.now = borrar ahora
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = las entidades detectadas también lo sueltan, y las muestras de voz que vengan de esto salen de tus voces conocidas. las entidades que cuidas se quedan, y lo que tu diario escribió sobre ellas puede seguir mencionándolo.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = las entidades detectadas se desvinculan de la importación y se quitan de tus voces conocidas las muestras de esa importación. las entidades que cuidas quedan. tu diario todavía puede mencionarla en lo que escribió sobre ellas.
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = las entidades detectadas también lo sueltan, y las muestras de voz que vengan de esto salen de tus voces conocidas. las entidades que cuidas no se borran, y lo que tu diario escribió sobre ellas puede seguir mencionándolo.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = las entidades detectadas se desvinculan de la importación y se quitan de tus voces conocidas las muestras de esa importación. las entidades que cuidas no se borran. tu diario todavía puede mencionarla en lo que escribió sobre ellas.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = las entidades detectadas también los sueltan, y las muestras de voz que vengan de ellos salen de tus voces conocidas. las entidades que cuidas se quedan, y lo que tu diario escribió sobre ellas puede seguir mencionándolos.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = las entidades detectadas pierden el vínculo y se quitan sus muestras de voz de tus voces conocidas. las entidades que cuidas se quedan, y lo que tu diario escribió sobre ellas puede seguir mencionándolas.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = las entidades detectadas también los sueltan, y las muestras de voz que vengan de ellos salen de tus voces conocidas. las entidades que cuidas no se borran, y lo que tu diario escribió sobre ellas puede seguir mencionándolos.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = las entidades detectadas pierden el vínculo y se quitan sus muestras de voz de tus voces conocidas. las entidades que cuidas no se borran, y lo que tu diario escribió sobre ellas puede seguir mencionándolas.
 
-journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = esto borra lo propio de la importación:
+journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = se borra lo que pertenece solo a esta importación:
 
-journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = esto mueve lo propio de la importación:
+journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = se mueve lo que pertenece solo a esta importación:
 
 journal.window.import.consent.import.removal.movetotrash.move.to.trash = mover a la papelera
 
@@ -1501,7 +1501,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = parte de lo que trajo puede quedarse y no borrarse, porque una importación anterior de tu diario lo trajo primero. queda con esa importación.
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = las actividades hechas a partir de esto lo sueltan ahora, y los relatos de sus días y semanas salen de la búsqueda. tu diario luego vuelve a escribirlos a partir de lo que queda, con el razonamiento que elegiste.
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = las actividades derivadas se desvinculan de la importación. los relatos diarios y semanales correspondientes salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = las actividades, los resúmenes y las entidades hechos a partir de esto en otra parte de tu diario no se borran y todavía pueden mencionarlo.
 
@@ -1511,7 +1511,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = las actividades, los resúmenes y las entidades hechas a partir de ellos en otra parte de tu diario se quedan donde están y pueden seguir mencionándolos.
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = las actividades hechas a partir de ellos los sueltan ahora, y los relatos de sus días y semanas salen de la búsqueda. tu diario luego los reescribe desde lo que queda, con el razonamiento que elegiste.
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = las actividades derivadas se desvinculan de estas importaciones. los relatos diarios y semanales salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
 
 journal.window.import.consent.import.removal.title.delete.this.import = ¿eliminar esta importación?
 
@@ -1525,9 +1525,9 @@ journal.window.import.consent.removal.again.apple.health.erase = cada exportaci�
 
 journal.window.import.consent.removal.again.apple.health.move = cada exportación de Apple Health guarda todo tu historial, así que importarla otra vez vuelve a traer lo que esto elimina.
 
-journal.window.import.consent.removal.again.oura.erase = una sincronización de Oura deja fuera lo que esto borra. una que pidas, de los días que cubrió, lo vuelve a traer.
+journal.window.import.consent.removal.again.oura.erase = la sincronización de Oura omite lo que borres aquí. para recuperarlo, solicita una sincronización para los días que abarcó la importación.
 
-journal.window.import.consent.removal.again.oura.move = una sincronización de Oura deja fuera lo que esto elimina. una que pidas, de los días que cubrió, lo vuelve a traer.
+journal.window.import.consent.removal.again.oura.move = la sincronización de Oura omite lo que elimines aquí. para recuperarlo, solicita una sincronización para los días que abarcó la importación.
 
 journal.window.import.consent.removal.again.strava.erase = importar otra vez una descarga de Strava vuelve a traer los entrenamientos que esto borra.
 
@@ -1563,11 +1563,10 @@ journal.window.import.content.fallback.image = Importación de imagen
 
 journal.window.import.content.fallback.note = Nota
 
-journal.window.import.content.month.heading.count =
-    { $quantity ->
-    [one] { $month } { $year }, { $count } elemento
-    [many] { $month } { $year }, { $count } elementos
-   *[other] { $month } { $year }, { $count } elementos
+journal.window.import.content.month.heading.count = { $quantity ->
+    [one] { $month } de { $year }, { $count } elemento
+    [many] { $month } de { $year }, { $count } de elementos
+   *[other] { $month } de { $year }, { $count } elementos
     }
 
 journal.window.import.content.speaker.assistant = Asistente
@@ -1645,28 +1644,25 @@ journal.window.import.detail.count.files =
    *[other] { $count } archivos
     }
 
-journal.window.import.detail.duration.completed.day =
-    { $quantity ->
-    [one] completado en { $count } día
-    [many] completado en { $count } días
-   *[other] completado en { $count } días
+journal.window.import.detail.duration.completed.day = { $quantity ->
+    [one] completada en { $count } día
+    [many] completada en { $count } días
+   *[other] completada en { $count } días
     }
 
-journal.window.import.detail.duration.completed.hour =
-    { $quantity ->
-    [one] completado en { $count } hora
-    [many] completado en { $count } horas
-   *[other] completado en { $count } horas
+journal.window.import.detail.duration.completed.hour = { $quantity ->
+    [one] completada en { $count } hora
+    [many] completada en { $count } horas
+   *[other] completada en { $count } horas
     }
 
-journal.window.import.detail.duration.completed.minute =
-    { $quantity ->
-    [one] completado en { $count } minuto
-    [many] completado en { $count } minutos
-   *[other] completado en { $count } minutos
+journal.window.import.detail.duration.completed.minute = { $quantity ->
+    [one] completada en { $count } minuto
+    [many] completada en { $count } minutos
+   *[other] completada en { $count } minutos
     }
 
-journal.window.import.detail.duration.completed.short = completado en menos de un minuto
+journal.window.import.detail.duration.completed.short = completada en menos de un minuto
 
 journal.window.import.detail.duration.elapsed.day =
     { $quantity ->
@@ -1729,11 +1725,10 @@ journal.window.import.detail.merge.errored =
    *[other] { $count } con error
     }
 
-journal.window.import.detail.merge.links.left.out =
-    { $quantity ->
-    [one] { $count } enlace de entidad dejado fuera
-    [many] { $count } enlaces de entidades dejados fuera
-   *[other] { $count } enlaces de entidades dejados fuera
+journal.window.import.detail.merge.links.left.out = { $quantity ->
+    [one] { $count } enlace de entidad omitido
+    [many] { $count } enlaces de entidades omitidos
+   *[other] { $count } enlaces de entidades omitidos
     }
 
 journal.window.import.detail.merge.merged =
@@ -1743,9 +1738,9 @@ journal.window.import.detail.merge.merged =
    *[other] { $count } se fusionaron
     }
 
-journal.window.import.detail.merge.owner.collision = este diario pertenece a { $journal_owner }, y el diario importado marca a { $archive_owner } como su propietario. el propietario de este diario no cambia; la otra persona entró como una entidad normal.
+journal.window.import.detail.merge.owner.collision = este diario pertenece a { $journal_owner }, y el diario importado identifica a { $archive_owner } como su propietario. el propietario de este diario no cambia; la otra persona entró como una entidad normal.
 
-journal.window.import.detail.merge.owner.collision.staged = este diario pertenece a { $journal_owner }, y el diario importado marca a { $archive_owner } como su propietario. el propietario de este diario no cambia; la otra persona quedó preparada y no se agregó.
+journal.window.import.detail.merge.owner.collision.staged = este diario pertenece a { $journal_owner }, y el diario importado identifica a { $archive_owner } como su propietario. el propietario de este diario no cambia; la otra persona quedó preparada y no se agregó.
 
 journal.window.import.detail.merge.skipped =
     { $quantity ->
@@ -1754,11 +1749,10 @@ journal.window.import.detail.merge.skipped =
    *[other] { $count } se omitieron
     }
 
-journal.window.import.detail.merge.staged =
-    { $quantity ->
-    [one] { $count } preparado
-    [many] { $count } preparado
-   *[other] { $count } preparado
+journal.window.import.detail.merge.staged = { $quantity ->
+    [one] { $count } preparada
+    [many] { $count } preparadas
+   *[other] { $count } preparadas
     }
 
 journal.window.import.detail.merge.staged.omitted =
@@ -1826,7 +1820,7 @@ journal.window.import.guide.apple.health.line1 = obtén tu exportación de { $sl
 
 journal.window.import.guide.apple.health.line11 = antes de importar
 
-journal.window.import.guide.apple.health.line13 = esta importación lee entrenamientos, sueño, tiempo de atención plena, frecuencia cardíaca y otras lecturas, totales diarios como pasos y distancia, y entradas registradas como comida y síntomas. todo lo demás de la exportación queda fuera, y el resumen nombra los otros tipos de registros que omitió. se conserva en la carpeta de tu diario, así que va adonde se copie esa carpeta, y la copia de seguridad cifrada, si la usas, la incluye. la exportación en sí no se conserva después de la importación.
+journal.window.import.guide.apple.health.line13 = esta importación lee entrenamientos, sueño, tiempo de atención plena, frecuencia cardíaca y otras mediciones, totales diarios como pasos y distancia, y datos registrados como comidas y síntomas. el resumen enumera los demás tipos de datos que se omiten. los datos importados se guardan en la carpeta de tu diario. si copias la carpeta o usas una copia de seguridad cifrada, se incluyen. el archivo de exportación no se conserva después de importar.
 
 journal.window.import.guide.apple.health.line15 = importar la misma exportación otra vez solo vuelve a traer lo que eliminaste, y una exportación más nueva también agrega lo nuevo. un día que ocultaste en la página del cuerpo sigue oculto.
 
@@ -1934,7 +1928,7 @@ journal.window.import.guide.ics.line9 = abre la app { $slot1 } en tu Mac
 
 journal.window.import.guide.journal.archive.line1 = mover un diario
 
-journal.window.import.guide.journal.archive.line3 = en el diario que quieres mover, abre su pantalla de importación.
+journal.window.import.guide.journal.archive.line3 = abre la pantalla de importación del diario que quieres mover.
 
 journal.window.import.guide.journal.archive.line4 = elige { $slot1 } y selecciona { $slot2 }.
 
@@ -1952,7 +1946,7 @@ journal.window.import.guide.strava.line10 = la descarga puede ser grande, porque
 
 journal.window.import.guide.strava.line12 = antes de importar
 
-journal.window.import.guide.strava.line14 = estos entrenamientos se conservan en la carpeta de tu diario, así que van adonde se copie esa carpeta, y la copia de seguridad cifrada, si la usas, los incluye. tu descarga de { $slot1 } en sí no se conserva después de la importación.
+journal.window.import.guide.strava.line14 = los entrenamientos quedan en la carpeta de tu diario. se copian con la carpeta y se incluyen si usas una copia de seguridad cifrada. el archivo que descargaste de { $slot1 } no se conserva después de importar.
 
 journal.window.import.guide.strava.line3 = inicia sesión en strava.com en una computadora. { $slot1 } solo ofrece la descarga en su sitio web, no en su app
 
@@ -2008,18 +2002,16 @@ journal.window.import.handoff.sending = enviando { $name }
 
 journal.window.import.handoff.waiting = en espera de enviar { $name }
 
-journal.window.import.history.archive.left.out =
-    { $quantity ->
-    [one] { $count } miembro quedó afuera
-    [many] { $count } miembros quedaron afuera
-   *[other] { $count } miembros quedaron afuera
+journal.window.import.history.archive.left.out = { $quantity ->
+    [one] { $count } entrada del archivo omitida
+    [many] { $count } entradas del archivo omitidas
+   *[other] { $count } entradas del archivo omitidas
     }
 
-journal.window.import.history.archive.processing =
-    { $quantity ->
-    [one] { $count } en espera de procesar
-    [many] { $count } en espera de procesar
-   *[other] { $count } en espera de procesar
+journal.window.import.history.archive.processing = { $quantity ->
+    [one] { $count } pendiente de procesar
+    [many] { $count } pendientes de procesar
+   *[other] { $count } pendientes de procesar
     }
 
 journal.window.import.history.archive.rejected =
@@ -2076,22 +2068,21 @@ journal.window.import.history.count.summary =
     }
     }
 
-journal.window.import.history.load.more.count =
-    { $total_quantity ->
+journal.window.import.history.load.more.count = { $total_quantity ->
     [one] { $shown_quantity ->
-        [one] cargar más ({ $shown_count } de { $total_count } mostrada)
-        [many] cargar más ({ $shown_count } de { $total_count } mostradas)
-       *[other] cargar más ({ $shown_count } de { $total_count } mostradas)
+        [one] cargar más ({ $shown_count } de { $total_count } a la vista)
+        [many] cargar más ({ $shown_count } de { $total_count } a la vista)
+       *[other] cargar más ({ $shown_count } de { $total_count } a la vista)
     }
     [many] { $shown_quantity ->
-        [one] cargar más ({ $shown_count } de { $total_count } mostrada)
-        [many] cargar más ({ $shown_count } de { $total_count } mostradas)
-       *[other] cargar más ({ $shown_count } de { $total_count } mostradas)
+        [one] cargar más ({ $shown_count } de { $total_count } a la vista)
+        [many] cargar más ({ $shown_count } de { $total_count } a la vista)
+       *[other] cargar más ({ $shown_count } de { $total_count } a la vista)
     }
    *[other] { $shown_quantity ->
-        [one] cargar más ({ $shown_count } de { $total_count } mostrada)
-        [many] cargar más ({ $shown_count } de { $total_count } mostradas)
-       *[other] cargar más ({ $shown_count } de { $total_count } mostradas)
+        [one] cargar más ({ $shown_count } de { $total_count } a la vista)
+        [many] cargar más ({ $shown_count } de { $total_count } a la vista)
+       *[other] cargar más ({ $shown_count } de { $total_count } a la vista)
     }
     }
 
@@ -2141,7 +2132,7 @@ journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = 
 
 journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = siguen en la papelera. puedes volver a intentarlo desde ahí.
 
-journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = los segmentos suyos que esperan por su cuenta en la papelera se borran con ella.
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = si alguno de sus segmentos ya estaba por separado en la papelera, también se borra.
 
 journal.window.import.import.delete.copy.opentrash.open.trash = abrir la papelera
 
@@ -2159,13 +2150,13 @@ journal.window.import.import.delete.copy.select.select = seleccionar
 
 journal.window.import.import.delete.copy.selectall.select.all = seleccionar todo
 
-journal.window.import.import.delete.copy.title.couldn.t.erase.those = no se pudieron borrar esos
+journal.window.import.import.delete.copy.title.couldn.t.erase.those = no se pudieron borrar estas importaciones
 
-journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = no se pudo mover eso a la papelera
+journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = no se pudo mover la importación a la papelera
 
-journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = no se pudieron mover esos a la papelera
+journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = no se pudieron mover las importaciones a la papelera
 
-journal.window.import.import.delete.copy.title.couldn.t.recover.those = no se pudieron recuperar esos
+journal.window.import.import.delete.copy.title.couldn.t.recover.those = no se pudieron recuperar estas importaciones
 
 journal.window.import.import.delete.copy.title.moved.to.the.trash = se movió a la papelera
 
@@ -2173,7 +2164,7 @@ journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = tu d
 
 journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = los entrenamientos que trajo
 
-journal.window.import.import.source.names.audio.archive.audio.archive = paquete de audio
+journal.window.import.import.source.names.audio.archive.audio.archive = archivo comprimido de audio
 
 journal.window.import.import.source.names.audio.audio.folder = carpeta de audio
 
@@ -2193,7 +2184,7 @@ journal.window.import.import.source.names.text.text = texto
 
 journal.window.import.import.view.choose.the.time.zone.in.the = elige la zona horaria en los nombres de las grabaciones, o escribe el nombre del archivo de manifiesto.
 
-journal.window.import.import.view.could.not.read.the.archive.size = no se pudo leer el tamaño del paquete
+journal.window.import.import.view.could.not.read.the.archive.size = no se pudo leer el tamaño del archivo comprimido
 
 journal.window.import.import.view.could.not.read.the.import.size = no se pudo leer el tamaño de la importación
 
@@ -2267,7 +2258,7 @@ journal.window.import.ox.detail.context.hint = una nota breve sobre qué es esto
 
 journal.window.import.ox.detail.context.label = contexto (opcional)
 
-journal.window.import.ox.detail.discard.body = esto quita de tu diario el archivo que no se inició. todavía no se importó nada.
+journal.window.import.ox.detail.discard.body = se quita de tu diario el archivo en espera. todavía no se ha importado nada.
 
 journal.window.import.ox.detail.discard.button = descartar la copia en espera
 
@@ -2279,7 +2270,7 @@ journal.window.import.ox.detail.discard.title = ¿descartar esta copia en espera
 
 journal.window.import.ox.detail.expired.badge = vencida
 
-journal.window.import.ox.detail.expired.body = esta copia en espera se quitó después de una hora sin empezar.
+journal.window.import.ox.detail.expired.body = se quitó la copia en espera porque pasó una hora sin iniciar la importación.
 
 journal.window.import.ox.detail.expired.recovery = si lo agregaste desde una app de solstone, abre la importación ahí para enviarlo de nuevo, o vuelve a las importaciones para elegir el archivo otra vez.
 
@@ -2295,9 +2286,9 @@ journal.window.import.ox.detail.no.facet = sin faceta
 
 journal.window.import.ox.detail.nothing.new = nada nuevo para traer de este archivo.
 
-journal.window.import.ox.detail.space.available = necesita unos { $need } · { $free } libres donde vive tu diario
+journal.window.import.ox.detail.space.available = se necesitan unos { $need } · hay { $free } libres donde está tu diario
 
-journal.window.import.ox.detail.space.insufficient = no hay suficiente espacio libre donde vive tu diario para traer esto. libera espacio ahí y vuelve a intentarlo.
+journal.window.import.ox.detail.space.insufficient = falta espacio donde está tu diario para hacer esta importación. libera espacio ahí y vuelve a intentarlo.
 
 journal.window.import.ox.detail.try.preview.again = reintentar la vista previa
 
@@ -2315,7 +2306,7 @@ journal.window.import.ox.discard.not.waiting = la importación ya no está en es
 
 journal.window.import.ox.history.review.link = revisar y confirmar
 
-journal.window.import.ox.status.ready.to.review = disponible para revisar
+journal.window.import.ox.status.ready.to.review = lista para revisar
 
 journal.window.import.ox.tray.attention.badge = necesita atención
 
@@ -2359,11 +2350,10 @@ journal.window.import.preview.apple.daily.totals.label =
    *[other] totales diarios
     }
 
-journal.window.import.preview.apple.left.out =
-    { $quantity ->
-    [one] { $count } otro tipo quedó afuera, nombrado en el resumen
-    [many] { $count } otros tipos quedaron afuera, nombrados en el resumen
-   *[other] { $count } otros tipos quedaron afuera, nombrados en el resumen
+journal.window.import.preview.apple.left.out = { $quantity ->
+    [one] { $count } tipo adicional omitido (ver resumen)
+    [many] { $count } tipos adicionales omitidos (ver resumen)
+   *[other] { $count } tipos adicionales omitidos (ver resumen)
     }
 
 journal.window.import.preview.apple.logged =
@@ -2450,11 +2440,10 @@ journal.window.import.preview.archive.days =
    *[other] { $count } días
     }
 
-journal.window.import.preview.archive.left.out =
-    { $quantity ->
-    [one] { $count } quedó afuera
-    [many] { $count } quedaron afuera
-   *[other] { $count } quedaron afuera
+journal.window.import.preview.archive.left.out = { $quantity ->
+    [one] { $count } omitido
+    [many] { $count } omitidos
+   *[other] { $count } omitidos
     }
 
 journal.window.import.preview.archive.recording.bytes =
@@ -2487,7 +2476,7 @@ journal.window.import.preview.skipped =
    *[other] { $count } se omitieron
     }
 
-journal.window.import.preview.storage.available = necesita unos { $needed } libres, y { $free } está libre
+journal.window.import.preview.storage.available = se requieren unos { $needed } libres. hay { $free } disponibles
 
 journal.window.import.preview.workouts.move.listed =
     { $quantity ->
@@ -2496,11 +2485,10 @@ journal.window.import.preview.workouts.move.listed =
    *[other] { $count } entrenamientos que ya están en la página de actividades se moverían a la faceta de esta importación desde { $sources }
     }
 
-journal.window.import.progress.archive.left.out =
-    { $quantity ->
-    [one] { $count } quedó afuera
-    [many] { $count } quedaron afuera
-   *[other] { $count } quedaron afuera
+journal.window.import.progress.archive.left.out = { $quantity ->
+    [one] { $count } omitido
+    [many] { $count } omitidos
+   *[other] { $count } omitidos
     }
 
 journal.window.import.progress.archive.processed =
@@ -2582,11 +2570,10 @@ journal.window.import.progress.repeat.image = importar otra imagen
 
 journal.window.import.progress.stage.saving = Guardando…
 
-journal.window.import.progress.thinking.held =
-    { $quantity ->
-    [one] { $count } quedó aparte — { $health_link_start }revisar en Health{ $health_link_end }
-    [many] { $count } quedaron aparte — { $health_link_start }revisar en Health{ $health_link_end }
-   *[other] { $count } quedaron aparte — { $health_link_start }revisar en Health{ $health_link_end }
+journal.window.import.progress.thinking.held = { $quantity ->
+    [one] { $count } en pausa — { $health_link_start }revisar en Estado{ $health_link_end }
+    [many] { $count } en pausa — { $health_link_start }revisar en Estado{ $health_link_end }
+   *[other] { $count } en pausa — { $health_link_start }revisar en Estado{ $health_link_end }
     }
 
 journal.window.import.progress.thinking.ready =
@@ -2614,7 +2601,7 @@ journal.window.import.progress.time.elapsed = { $elapsed_time } transcurrido
 
 journal.window.import.progress.time.hours.minutes = { $hours } h { $minutes } min
 
-journal.window.import.progress.time.minutes.seconds = { $minutes }m { $seconds }s
+journal.window.import.progress.time.minutes.seconds = { $minutes } min { $seconds } s
 
 journal.window.import.progress.time.seconds = { $seconds } s
 
@@ -2828,18 +2815,16 @@ journal.window.import.removal.shared.move =
    *[other] en { $shared_days } días, parte de lo que trajo se queda, porque una importación anterior de tu diario lo trajo primero. va con esa importación.
     }
 
-journal.window.import.removal.waiting.many.imports =
-    { $quantity ->
-    [one] el segmento de ellas que espera por su cuenta en la papelera se borra con ellas.
-    [many] los { $waiting_segments } segmentos de ellas que esperan por su cuenta en la papelera se borran con ellas.
-   *[other] los { $waiting_segments } segmentos de ellas que esperan por su cuenta en la papelera se borran con ellas.
+journal.window.import.removal.waiting.many.imports = { $quantity ->
+    [one] el segmento de ellas que ya estaba por separado en la papelera se borra con ellas.
+    [many] los { $waiting_segments } segmentos de ellas que ya estaban por separado en la papelera se borran con ellas.
+   *[other] los { $waiting_segments } segmentos de ellas que ya estaban por separado en la papelera se borran con ellas.
     }
 
-journal.window.import.removal.waiting.one.import =
-    { $quantity ->
-    [one] el segmento de ella que espera por su cuenta en la papelera se borra con ella.
-    [many] los { $waiting_segments } segmentos de ella que esperan por su cuenta en la papelera se borran con ella.
-   *[other] los { $waiting_segments } segmentos de ella que esperan por su cuenta en la papelera se borran con ella.
+journal.window.import.removal.waiting.one.import = { $quantity ->
+    [one] el segmento de ella que ya estaba por separado en la papelera se borra con ella.
+    [many] los { $waiting_segments } segmentos de ella que ya estaban por separado en la papelera se borran con ella.
+   *[other] los { $waiting_segments } segmentos de ella que ya estaban por separado en la papelera se borran con ella.
     }
 
 journal.window.import.response.apple.insufficient.space = esta importación necesita unos{ $slot1 }{ $need }{ $slot2 }libres, y este disco tiene{ $slot3 }{ $free }{ $slot4 }libres, como lo informa el sistema. libera unos{ $slot5 }{ $difference } y luego iníciala.
@@ -2854,11 +2839,11 @@ journal.window.import.response.error.something.changed.so.choose.the.source = al
 
 journal.window.import.response.error.that.action.isn.t.available.in = esa acción no está disponible en el estado actual.
 
-journal.window.import.response.error.that.archive.couldn.t.be.previewed = no se pudo hacer la vista previa de ese paquete.
+journal.window.import.response.error.that.archive.couldn.t.be.previewed = no se pudo abrir la vista previa del archivo comprimido.
 
-journal.window.import.response.error.that.delete.couldn.t.be.read = no se pudo leer esa eliminación, así que no se eliminó nada.
+journal.window.import.response.error.that.delete.couldn.t.be.read = no se pudo leer la solicitud de eliminación. no se eliminó nada.
 
-journal.window.import.response.error.that.file.is.too.large.to = ese archivo es demasiado grande para traerlo.
+journal.window.import.response.error.that.file.is.too.large.to = ese archivo es demasiado grande para importarlo.
 
 journal.window.import.response.error.that.file.isn.t.available = ese archivo no está disponible.
 
@@ -2876,7 +2861,7 @@ journal.window.import.response.error.that.imported.content.couldn.t.be = no se p
 
 journal.window.import.response.error.the.import.could.not.be.prepared = no se pudo preparar la importación.
 
-journal.window.import.response.error.there.are.no.files.to.bring = no hay archivos para traer.
+journal.window.import.response.error.there.are.no.files.to.bring = no hay archivos para importar.
 
 journal.window.import.response.error.there.is.nothing.new.in.this = no hay nada nuevo para importar en esta fuente.
 
