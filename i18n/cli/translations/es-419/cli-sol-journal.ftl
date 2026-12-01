@@ -2,15 +2,15 @@ journal.cli.journal.archive.argument = argumento inesperado
 
 journal.cli.journal.archive.day.exclusive = { $day_flag } no se puede combinar con { $from_flag } ni con { $to_flag }
 
-journal.cli.journal.archive.day.invalid = { $token_day } debe ser una fecha { $token_yyyymmdd } real
+journal.cli.journal.archive.day.invalid = { $token_day } debe ser una fecha válida en formato { $token_yyyymmdd }
 
 journal.cli.journal.archive.day.required = { $day_flag } requiere { $token_yyyymmdd }
 
-journal.cli.journal.archive.encode.finish.body = cuerpo de cierre del archivo comprimido: { $detail }
+journal.cli.journal.archive.encode.finish.body = cierre del cuerpo del archivo comprimido: { $detail }
 
-journal.cli.journal.archive.encode.finish.finalize = cierre final del archivo comprimido: { $detail }
+journal.cli.journal.archive.encode.finish.finalize = finalización del archivo comprimido: { $detail }
 
-journal.cli.journal.archive.encode.member = escritura del archivo comprimido { $member }: { $detail }
+journal.cli.journal.archive.encode.member = escritura de la entrada { $member } en el archivo comprimido: { $detail }
 
 journal.cli.journal.archive.encode.metadata = metadatos no válidos del archivo comprimido { $field } { $value }: { $reason }
 
@@ -18,9 +18,9 @@ journal.cli.journal.archive.encode.source = origen del archivo comprimido: { $de
 
 journal.cli.journal.archive.encode.write = escritura del archivo comprimido: { $detail }
 
-journal.cli.journal.archive.encode.writer = escritor del archivo comprimido no válido: { $reason }
+journal.cli.journal.archive.encode.writer = destino de escritura del archivo comprimido no válido: { $reason }
 
-journal.cli.journal.archive.export.help = Uso: { $syntax }{ $line_break }{ $line_break }crea un { $token_zip } de tu diario, con la configuración y las credenciales.{ $line_break }quedan afuera los registros de procesamiento, los índices que se pueden reconstruir, las cachés, los bloqueos y los archivos temporales.{ $line_break }con un filtro de fecha, solo se incluyen los días elegidos.
+journal.cli.journal.archive.export.help = Uso: { $syntax }{ $line_break }{ $line_break }crea un { $token_zip } de tu diario con configuración y credenciales.{ $line_break }excluye registros de procesamiento, índices reconstruibles, cachés, bloqueos y archivos temporales.{ $line_break }con filtro de fechas, solo incluye los días elegidos.
 
 journal.cli.journal.archive.exports.unsafe = directorio de exportaciones no seguro: { $path }
 
@@ -34,9 +34,9 @@ journal.cli.journal.archive.fact.archive.output.has.no.parent = la salida del ar
 
 journal.cli.journal.archive.fact.archive.output.must.be.one.file.name = la salida del archivo comprimido debe ser un solo nombre de archivo
 
-journal.cli.journal.archive.fact.archive.output.parent.is.missing.or.unsafe = falta el directorio padre de la salida del archivo comprimido, o no es seguro
+journal.cli.journal.archive.fact.archive.output.parent.is.missing.or.unsafe = falta el directorio padre del archivo comprimido o no es seguro
 
-journal.cli.journal.archive.fact.archive.output.path.is.not.valid.utf8 = la ruta de salida del archivo comprimido no es { $token_utf_8 } válido
+journal.cli.journal.archive.fact.archive.output.path.is.not.valid.utf8 = la ruta de salida del archivo comprimido no está en { $token_utf_8 } válido
 
 journal.cli.journal.archive.fact.archive.output.uses.an.unsupported.prefix = la salida del archivo comprimido usa un prefijo no compatible
 
@@ -46,11 +46,11 @@ journal.cli.journal.archive.fact.block.device = dispositivo de bloques
 
 journal.cli.journal.archive.fact.character.device = dispositivo de caracteres
 
-journal.cli.journal.archive.fact.could.not.determine.writer.position = no se pudo determinar la posición del escritor
+journal.cli.journal.archive.fact.could.not.determine.writer.position = no se pudo determinar la posición de escritura
 
-journal.cli.journal.archive.fact.could.not.read.writer.flags = no se pudieron leer los flags del escritor
+journal.cli.journal.archive.fact.could.not.read.writer.flags = no se pudieron leer los indicadores de escritura
 
-journal.cli.journal.archive.fact.could.not.stat.writer = no se pudo hacer stat del escritor
+journal.cli.journal.archive.fact.could.not.stat.writer = no se pudo ejecutar stat sobre el destino de escritura
 
 journal.cli.journal.archive.fact.directory = directorio
 
@@ -66,13 +66,13 @@ journal.cli.journal.archive.fact.must.be.empty = debe estar vacío
 
 journal.cli.journal.archive.fact.must.be.opened.for.writing = debe estar abierto para escritura
 
-journal.cli.journal.archive.fact.must.be.positioned.at.the.start = debe estar al inicio
+journal.cli.journal.archive.fact.must.be.positioned.at.the.start = debe estar al principio del archivo
 
 journal.cli.journal.archive.fact.must.be.valid.utf8 = debe ser { $token_utf_8 } válido
 
-journal.cli.journal.archive.fact.must.name.one.normal.file.leaf = debe nombrar una sola hoja de archivo normal
+journal.cli.journal.archive.fact.must.name.one.normal.file.leaf = la ruta debe terminar en un nombre de archivo válido
 
-journal.cli.journal.archive.fact.must.not.be.opened.in.append.mode = no debe estar abierto en modo de adición
+journal.cli.journal.archive.fact.must.not.be.opened.in.append.mode = no debe estar abierto en modo de escritura al final
 
 journal.cli.journal.archive.fact.must.resolve.to.an.absolute.path = debe resolverse en una ruta absoluta
 
@@ -80,15 +80,15 @@ journal.cli.journal.archive.fact.other = otro
 
 journal.cli.journal.archive.fact.regular.file = archivo regular
 
-journal.cli.journal.archive.fact.relative.archive.output.requires.an.absolute.cwd = la salida relativa del archivo comprimido requiere un directorio de trabajo absoluto
+journal.cli.journal.archive.fact.relative.archive.output.requires.an.absolute.cwd = una ruta de salida relativa exige un directorio de trabajo absoluto
 
 journal.cli.journal.archive.fact.socket = socket
 
 journal.cli.journal.archive.fact.symlink = enlace simbólico
 
-journal.cli.journal.archive.fact.utf8.member.path.exceeds.zip.u16.byte.limit = la ruta del miembro en { $token_utf_8 } supera el límite de bytes { $token_u16 } de { $token_zip }
+journal.cli.journal.archive.fact.utf8.member.path.exceeds.zip.u16.byte.limit = la ruta { $token_utf_8 } de la entrada supera el límite de bytes { $token_u16 } de { $token_zip }
 
-journal.cli.journal.archive.from.invalid = { $token_from } debe ser una fecha { $token_yyyymmdd } real
+journal.cli.journal.archive.from.invalid = { $token_from } debe ser una fecha válida en formato { $token_yyyymmdd }
 
 journal.cli.journal.archive.from.required = { $from_flag } requiere { $token_yyyymmdd }
 
@@ -106,7 +106,7 @@ journal.cli.journal.archive.import.compressed = { $count ->
    *[other] el archivo comprimido { $path } es de { $bytes } bytes; el máximo es { $maximum }
 }
 
-journal.cli.journal.archive.import.coordinate = coordenada de grabación planificada no válida
+journal.cli.journal.archive.import.coordinate = coordenada no válida para el segmento previsto
 
 journal.cli.journal.archive.import.directory.remains = queda el directorio
 
@@ -128,7 +128,7 @@ journal.cli.journal.archive.import.facet = falló la fusión de la faceta { $fac
 
 journal.cli.journal.archive.import.handling = al manejar { $path }: { $detail }
 
-journal.cli.journal.archive.import.hidden.archive = no se pueden leer los días ocultos de datos del cuerpo de este archivo comprimido, así que este archivo comprimido no se puede importar
+journal.cli.journal.archive.import.hidden.archive = no se pueden leer los días ocultos de datos del cuerpo, así que no se puede importar el archivo comprimido
 
 journal.cli.journal.archive.import.hidden.details = { $detail }; { $warning }
 
@@ -144,7 +144,7 @@ journal.cli.journal.archive.import.invalid = archivo comprimido no válido { $pa
 
 journal.cli.journal.archive.import.kind = el tipo no coincide en { $relative }
 
-journal.cli.journal.archive.import.legacy = un archivo { $token_tgz } o { $token_tar_gz } no es compatible. si es un archivo comprimido de transferencia antiguo, vuelve a exportar ese día como { $token_zip } desde el diario de origen y fusiona ese, o fusiona este archivo en un diario nuevo y vacío en una versión { $token_2_x } anterior, exporta ese diario como { $token_zip } y fusiona ese { $token_zip } en tu diario
+journal.cli.journal.archive.import.legacy = no se admite el formato { $token_tgz } ni { $token_tar_gz }. Si es un archivo comprimido de transferencia antiguo, vuelve a exportar ese día como { $token_zip } desde el diario de origen y fusiónalo con tu diario. También puedes fusionar este archivo con un diario nuevo y vacío en una versión { $token_2_x } anterior, exportar ese diario como { $token_zip } y fusionar ese { $token_zip } con tu diario
 
 journal.cli.journal.archive.import.lock = falló el bloqueo de fusión del archivo comprimido en { $path }: { $detail }
 
@@ -152,7 +152,7 @@ journal.cli.journal.archive.import.log = falló la escritura del registro de dec
 
 journal.cli.journal.archive.import.magic = firma no reconocida del archivo comprimido
 
-journal.cli.journal.archive.import.marker = falló la actualización del marcador del flujo después de publicar el contenido del archivo comprimido: { $detail }; el contenido publicado no se revirtió
+journal.cli.journal.archive.import.marker = se aplicó el contenido del archivo comprimido, pero no se pudo actualizar el marcador del flujo: { $detail }. El contenido aplicado no se revirtió
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -162,23 +162,23 @@ journal.cli.journal.archive.import.missing = no se encontró el archivo comprimi
 
 journal.cli.journal.archive.import.name = nombre de ruta ausente o que no es { $token_utf_8 }
 
-journal.cli.journal.archive.import.owner = espera a quien lo tiene, o inspecciona o quita solo los metadatos del propietario en { $path } que estén verificados como desactualizados
+journal.cli.journal.archive.import.owner = espera a que se libere el bloqueo. Solo revisa o quita los metadatos del titular en { $path } si verificaste que están desactualizados
 
 journal.cli.journal.archive.import.path.encoding = { $path } no es { $token_utf_8 }
 
 journal.cli.journal.archive.import.path.outside = { $path } está fuera del diario
 
-journal.cli.journal.archive.import.publish = falló la publicación de la fusión del archivo comprimido: { $detail }
+journal.cli.journal.archive.import.publish = no se pudo aplicar la fusión del archivo comprimido: { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = este diario fusionó '{ $source_id }' en '{ $survivor }', y las fusiones no se pueden deshacer, así que este archivo comprimido no se puede importar
 
-journal.cli.journal.archive.import.redirect.facet = este diario tenía una faceta llamada '{ $facet }' que se fusionó o a la que se le cambió el nombre, y ese nombre lleva allí ahora, así que este archivo comprimido no se puede importar
+journal.cli.journal.archive.import.redirect.facet = la faceta '{ $facet }' de este diario se fusionó con otra o cambió de nombre. Ese nombre ahora apunta a otra faceta, así que no se puede importar el archivo comprimido
 
 journal.cli.journal.archive.import.segment = falló la fusión del segmento en { $path }: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = el segmento apareció antes de la publicación del archivo comprimido
+journal.cli.journal.archive.import.segment.appeared = el segmento apareció antes de aplicar el archivo comprimido
 
-journal.cli.journal.archive.import.segment.changed = cambió el segmento publicado del archivo comprimido
+journal.cli.journal.archive.import.segment.changed = cambió un segmento que se incorporó desde el archivo comprimido
 
 journal.cli.journal.archive.import.segment.symlink = enlace simbólico en el segmento
 
@@ -194,9 +194,9 @@ journal.cli.journal.archive.import.symlink = enlace simbólico
 
 journal.cli.journal.archive.import.traversal = ruta absoluta o con recorrido hacia arriba
 
-journal.cli.journal.archive.import.unambiguous = el archivo comprimido no tiene una raíz del diario sin ambigüedad
+journal.cli.journal.archive.import.unambiguous = no se identifica una raíz única del diario en el archivo comprimido
 
-journal.cli.journal.archive.import.undo = { $detail }; deshacer incompleto: { $failures }
+journal.cli.journal.archive.import.undo = { $detail }; reversión incompleta: { $failures }
 
 journal.cli.journal.archive.import.undo.coordinate = coordenada { $relative }: { $detail }
 
@@ -204,7 +204,7 @@ journal.cli.journal.archive.import.undo.restore = restaurar { $relative }: { $de
 
 journal.cli.journal.archive.import.undo.rewrite = reescribir el mapa de identidad: { $detail }
 
-journal.cli.journal.archive.import.undo.unlink = desenlazar { $relative }: { $detail }
+journal.cli.journal.archive.import.undo.unlink = eliminar { $relative }: { $detail }
 
 journal.cli.journal.archive.import.unimplemented = import-sources: no implementado: { $module }
 
@@ -258,7 +258,7 @@ journal.cli.journal.archive.publish.cleanup = limpiar el archivo temporal del ar
 
 journal.cli.journal.archive.publish.createtemp = crear el archivo temporal del archivo comprimido: { $detail }
 
-journal.cli.journal.archive.publish.publish = publicar el archivo comprimido: { $detail }
+journal.cli.journal.archive.publish.publish = guardar el archivo comprimido en su destino: { $detail }
 
 journal.cli.journal.archive.publish.syncdirectory = sincronizar el directorio del archivo comprimido: { $detail }
 
@@ -270,11 +270,11 @@ journal.cli.journal.archive.root.name = la raíz del diario no tiene nombre de a
 
 journal.cli.journal.archive.root.parent = la raíz del diario no tiene directorio padre
 
-journal.cli.journal.archive.scratch.name = no se pudo asignar un archivo temporal de trabajo exclusivo del archivo comprimido
+journal.cli.journal.archive.scratch.name = no se pudo reservar un archivo temporal exclusivo para el archivo comprimido
 
 journal.cli.journal.archive.skipped = { $token_solstone_journal_archive_export }: elementos de nivel superior omitidos: { $skipped }
 
-journal.cli.journal.archive.source.budget = raíz del diario no compatible { $path }: el origen del archivo comprimido supera el cupo de inventario que admite
+journal.cli.journal.archive.source.budget = raíz del diario no admitida { $path }: el origen del archivo comprimido supera el límite de inventario
 
 journal.cli.journal.archive.source.changed = cambió el origen del diario en { $member }
 
@@ -286,7 +286,7 @@ journal.cli.journal.archive.source.io.member = { $operation } { $member }: { $de
 
 journal.cli.journal.archive.source.io.open.journal.directory.for.listing = abrir el directorio del diario para listarlo: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.directory.for.listing.member = abrir el directorio del diario para listarlo { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.journal.directory.for.listing.member = abrir el directorio { $member } del diario para listar su contenido: { $detail }
 
 journal.cli.journal.archive.source.io.open.journal.directory.member = abrir el directorio del diario { $member }: { $detail }
 
@@ -294,9 +294,9 @@ journal.cli.journal.archive.source.io.open.journal.file = abrir el archivo del d
 
 journal.cli.journal.archive.source.io.open.journal.file.member = abrir el archivo del diario { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.open.retained.journal.root = abrir la raíz conservada del diario: { $detail }
+journal.cli.journal.archive.source.io.open.retained.journal.root = abrir la raíz del diario a partir de su descriptor: { $detail }
 
-journal.cli.journal.archive.source.io.open.retained.journal.root.member = abrir la raíz conservada del diario { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.retained.journal.root.member = abrir la raíz del diario a partir de su descriptor para { $member }: { $detail }
 
 journal.cli.journal.archive.source.io.read.inventoried.file = leer el archivo inventariado: { $detail }
 
@@ -344,33 +344,33 @@ journal.cli.journal.archive.source.required = { $token_source } es obligatorio
 
 journal.cli.journal.archive.source.unsafe = elemento del diario no seguro { $member }: { $kind }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = armar el testigo recursivo del espacio de nombres: { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = iniciar la supervisión recursiva de nombres: { $detail }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = armar el testigo recursivo del espacio de nombres { $member }: { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = iniciar la supervisión recursiva de nombres ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = tomar prestada la raíz admitida del diario: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = usar el descriptor de la raíz validada del diario: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = tomar prestada la raíz admitida del diario { $member }: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = usar el descriptor de la raíz validada del diario ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = tomar prestado el watch del espacio de nombres de la raíz admitida del diario: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = usar el descriptor de supervisión de la raíz validada del diario: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = tomar prestado el watch del espacio de nombres de la raíz admitida del diario { $member }: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = usar el descriptor de supervisión de la raíz validada del diario ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = cancelar el testigo recursivo del espacio de nombres: { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = cancelar la supervisión recursiva de nombres: { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = cancelar el testigo recursivo del espacio de nombres { $member }: { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = cancelar la supervisión recursiva de nombres ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = revisar el testigo recursivo del espacio de nombres: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = revisar la supervisión recursiva de nombres: { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = revisar el testigo recursivo del espacio de nombres { $member }: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = revisar la supervisión recursiva de nombres ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = crear el evento del testigo recursivo del espacio de nombres: { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = crear el evento de supervisión recursiva de nombres: { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = crear el evento del testigo recursivo del espacio de nombres { $member }: { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = crear el evento de supervisión recursiva de nombres ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = vaciar el testigo recursivo del espacio de nombres: { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = recoger el resultado final de la supervisión recursiva de nombres: { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = vaciar el testigo recursivo del espacio de nombres { $member }: { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = recoger el resultado final de la supervisión recursiva de nombres ({ $member }): { $detail }
 
 journal.cli.journal.archive.source.windows.list.retained.directory = listar el directorio conservado: { $detail }
 
@@ -408,31 +408,31 @@ journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.
 
 journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity.member = volver a verificar la identidad del directorio relativo conservado { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer = dimensionar el búfer de lectura verificada: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer = calcular el tamaño del búfer de lectura verificada: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = dimensionar el búfer de lectura verificada { $member }: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = calcular el tamaño del búfer de lectura verificada de { $member }: { $detail }
 
 journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open = rastrear la apertura del listado del directorio relativo conservado: { $detail }
 
 journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open.member = rastrear la apertura del listado del directorio relativo conservado { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = raíz del diario no compatible { $path }: armar el testigo recursivo del espacio de nombres
+journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = raíz del diario no admitida { $path }: iniciar la supervisión recursiva de nombres
 
-journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = raíz del diario no compatible { $path }: cancelar el testigo recursivo del espacio de nombres
+journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = raíz del diario no admitida { $path }: cancelar la supervisión recursiva de nombres
 
-journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = raíz del diario no compatible { $path }: revisar el testigo recursivo del espacio de nombres
+journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = raíz del diario no admitida { $path }: revisar la supervisión recursiva de nombres
 
-journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = raíz del diario no compatible { $path }: vaciar el testigo recursivo del espacio de nombres
+journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = raíz del diario no admitida { $path }: recoger el resultado final de la supervisión recursiva de nombres
 
-journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = raíz del diario no compatible { $path }: esperar el testigo recursivo del espacio de nombres
+journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = raíz del diario no admitida { $path }: esperar el resultado de la supervisión recursiva de nombres
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = esperar el testigo recursivo del espacio de nombres: { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = esperar el resultado de la supervisión recursiva de nombres: { $detail }
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = esperar el testigo recursivo del espacio de nombres { $member }: { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = esperar el resultado de la supervisión recursiva de nombres ({ $member }): { $detail }
 
-journal.cli.journal.archive.space.overflow = desbordamiento del espacio en disco disponible
+journal.cli.journal.archive.space.overflow = desbordamiento al calcular el espacio disponible en disco
 
-journal.cli.journal.archive.space.platform = la inspección del espacio en disco no es compatible con esta plataforma
+journal.cli.journal.archive.space.platform = esta plataforma no admite revisar el espacio en disco
 
 journal.cli.journal.archive.summary = Fusión del archivo comprimido: { $committed } aplicados, { $skipped } omitidos, { $failed } fallidos.
 
@@ -444,19 +444,19 @@ journal.cli.journal.archive.target.invalid = salida del archivo comprimido no v�
 
 journal.cli.journal.archive.target.io = falló { $operation } para { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.open.archive.output.filesystem.root = no se pudo abrir la raíz del sistema de archivos de la salida del archivo comprimido para { $path }: { $detail }
+journal.cli.journal.archive.target.io.open.archive.output.filesystem.root = no se pudo abrir la raíz del sistema de archivos para la salida { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.open.archive.output.parent = no se pudo abrir el directorio padre de la salida del archivo comprimido para { $path }: { $detail }
+journal.cli.journal.archive.target.io.open.archive.output.parent = no se pudo abrir el directorio padre de la ruta de salida { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = no se pudo conservar el directorio padre admitido de la salida del archivo comprimido para { $path }: { $detail }
+journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = no se pudo conservar el descriptor del directorio padre validado de { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.revalidate.admitted.archive.output.parent = no se pudo volver a validar el directorio padre admitido de la salida del archivo comprimido para { $path }: { $detail }
+journal.cli.journal.archive.target.io.revalidate.admitted.archive.output.parent = no se pudo volver a validar el directorio padre ya admitido para { $path }: { $detail }
 
 journal.cli.journal.archive.target.io.stat.admitted.archive.output.parent = no se pudo hacer stat del directorio padre admitido de la salida del archivo comprimido para { $path }: { $detail }
 
 journal.cli.journal.archive.target.io.stat.archive.output.filesystem.root = no se pudo hacer stat de la raíz del sistema de archivos de la salida del archivo comprimido para { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.stat.archive.output.final.name = no se pudo hacer stat del nombre final de la salida del archivo comprimido para { $path }: { $detail }
+journal.cli.journal.archive.target.io.stat.archive.output.final.name = no se pudo ejecutar stat sobre el nombre de salida definitivo de { $path }: { $detail }
 
 journal.cli.journal.archive.target.io.stat.archive.output.parent = no se pudo hacer stat del directorio padre de la salida del archivo comprimido para { $path }: { $detail }
 
@@ -464,7 +464,7 @@ journal.cli.journal.archive.target.io.stat.opened.archive.output.parent = no se 
 
 journal.cli.journal.archive.target.io.stat.retained.archive.output.parent = no se pudo hacer stat del directorio padre conservado de la salida del archivo comprimido para { $path }: { $detail }
 
-journal.cli.journal.archive.target.unsafe = la salida del archivo comprimido es un { $kind } no seguro: { $path }
+journal.cli.journal.archive.target.unsafe = salida no segura del archivo comprimido ({ $kind }): { $path }
 
 journal.cli.journal.archive.target.windows.changed = cambió la salida del archivo comprimido: { $path }
 
@@ -474,11 +474,11 @@ journal.cli.journal.archive.target.windows.unsafe = salida no segura del archivo
 
 journal.cli.journal.archive.temp.name = no se pudo asignar un nombre temporal único para el archivo comprimido
 
-journal.cli.journal.archive.to.invalid = { $token_to } debe ser una fecha { $token_yyyymmdd } real
+journal.cli.journal.archive.to.invalid = { $token_to } debe ser una fecha válida en formato { $token_yyyymmdd }
 
 journal.cli.journal.archive.to.required = { $to_flag } requiere { $token_yyyymmdd }
 
-journal.cli.journal.archive.zero.write = el escritor del archivo comprimido devolvió cero bytes en una escritura que no estaba vacía
+journal.cli.journal.archive.zero.write = se escribieron cero bytes en el archivo comprimido pese a que había datos
 
 journal.cli.journal.facet.argument.ios = no está disponible en { $platform }
 
@@ -502,13 +502,13 @@ journal.cli.journal.facet.doctor.collision.heading = Colisiones de archivos regu
 
 journal.cli.journal.facet.doctor.empty = Nada que informar.
 
-journal.cli.journal.facet.doctor.failed.heading = Facetas huérfanas fallidas
+journal.cli.journal.facet.doctor.failed.heading = Facetas huérfanas que no se pudieron adoptar
 
 journal.cli.journal.facet.doctor.fix.ios = { $fix_flag } no está disponible en { $platform }
 
 journal.cli.journal.facet.doctor.folders.hidden = Las carpetas cuyo nombre empieza con un punto nunca son facetas, así que se ignoran estas declaraciones de faceta: { $folders }
 
-journal.cli.journal.facet.doctor.group.ambiguous = { $members }: con nombre parecido a { $facets }; cambia el nombre de la carpeta para que coincida con una y luego ejecútalo con { $adopt_flag } { $merge_flag }
+journal.cli.journal.facet.doctor.group.ambiguous = { $members }: nombre parecido a { $facets }. Renombra la carpeta para que coincida con una y vuelve a ejecutar con { $adopt_flag } { $merge_flag }
 
 journal.cli.journal.facet.doctor.group.damaged = { $members }: con nombre parecido a { $facets }, cuya { $declaration } hay que reparar primero
 
@@ -518,15 +518,15 @@ journal.cli.journal.facet.doctor.history.failed = falló la revisión del regist
 
 journal.cli.journal.facet.doctor.history.merged = { $name } se fusionó en { $destination }
 
-journal.cli.journal.facet.doctor.history.recorded = Nombres de facetas retiradas registrados en los registros de acciones:
+journal.cli.journal.facet.doctor.history.recorded = Nombres de facetas retiradas registrados según los registros de acciones:
 
 journal.cli.journal.facet.doctor.history.renamed = { $name } se renombró a { $destination }
 
-journal.cli.journal.facet.doctor.history.reused = A estas facetas se les cambió el nombre o se fusionaron antes, y sus nombres se dieron después a una faceta nueva, así que el material más antiguo que las nombra no se puede distinguir. No se cambió nada: { $names }
+journal.cli.journal.facet.doctor.history.reused = Estas facetas se renombraron o fusionaron, y sus nombres se usaron para una nueva. Ya no se pueden distinguir las referencias antiguas. No se cambió nada: { $names }
 
 journal.cli.journal.facet.doctor.history.unknown = Los registros de acciones mencionan estos nombres, pero no a dónde fueron: { $names }. Si algún material todavía nombra uno, regístralo con { $retire_arguments } o { $deleted_flag }.
 
-journal.cli.journal.facet.doctor.history.unrecorded = Nombres de facetas que los registros de acciones muestran como retirados, pero que no están registrados (ejecútalo con { $fix_flag } para registrarlos):
+journal.cli.journal.facet.doctor.history.unrecorded = Nombres de facetas retiradas según los registros de acciones, aún sin registrar (ejecuta con { $fix_flag } para registrarlos):
 
 journal.cli.journal.facet.doctor.leftovers.failed = no se pudieron leer las carpetas sobrantes de la fusión: { $error }
 
@@ -598,7 +598,7 @@ journal.cli.journal.facet.doctor.orphans.count = { $count ->
 
 journal.cli.journal.facet.doctor.orphans.heading = Facetas huérfanas:
 
-journal.cli.journal.facet.doctor.orphans.held = Los registros de acciones muestran que estos nombres de faceta se retiraron, así que sus carpetas no se registran; ejecútalo con { $fix_flag } para registrarlos: { $folders }
+journal.cli.journal.facet.doctor.orphans.held = Los registros de acciones indican que estos nombres de faceta se retiraron. Sus carpetas no se registran. Usa { $fix_flag } para registrar los nombres: { $folders }
 
 journal.cli.journal.facet.doctor.orphans.none = No se encontraron facetas huérfanas.
 
@@ -606,9 +606,9 @@ journal.cli.journal.facet.doctor.orphans.retired = Estas carpetas tienen conteni
 
 journal.cli.journal.facet.doctor.queue.failed = la reparación terminó, pero no se pudo poner en cola su actualización de búsqueda: { $error }
 
-journal.cli.journal.facet.doctor.reference = - { $name }: { $count } ({ $first } a { $last })
+journal.cli.journal.facet.doctor.reference = - { $name }: { $count } (de { $first } a { $last })
 
-journal.cli.journal.facet.doctor.references.command = Para que una vuelva a poder encontrarse, ejecuta: { $retire_command }
+journal.cli.journal.facet.doctor.references.command = Para recuperar el acceso: { $retire_command }
 
 journal.cli.journal.facet.doctor.references.failed = falló la revisión de referencias: { $error }
 
@@ -616,7 +616,7 @@ journal.cli.journal.facet.doctor.references.missing = Hay segmentos que nombran 
 
 journal.cli.journal.facet.doctor.registered.none = No se registró ninguna faceta huérfana.
 
-journal.cli.journal.facet.doctor.registration.failed = se registró { $slug }, pero no se pudo escribir su registro: { $error }
+journal.cli.journal.facet.doctor.registration.failed = se registró { $slug }, pero no se pudo guardar su registro: { $error }
 
 journal.cli.journal.facet.doctor.repair.failed = no se pudieron reparar los nombres de facetas retiradas: { $error }
 
@@ -632,37 +632,37 @@ journal.cli.journal.facet.doctor.repairs.failed = falló la reparación de una o
 
 journal.cli.journal.facet.doctor.repairs.failed.count = { $repaired ->
     [one] { $failed_orphans ->
-        [one] { $repaired } faceta huérfana reparada; { $failed_orphans } faceta huérfana falló. Ejecuta '{ $rescan_command }' para actualizar el índice.
-        [many] { $repaired } faceta huérfana reparada; { $failed_orphans } facetas huérfanas fallaron. Ejecuta '{ $rescan_command }' para actualizar el índice.
-       *[other] { $repaired } faceta huérfana reparada; { $failed_orphans } facetas huérfanas fallaron. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        [one] { $repaired } faceta huérfana reparada; falló la reparación de { $failed_orphans } faceta huérfana. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        [many] { $repaired } faceta huérfana reparada; falló la reparación de { $failed_orphans } facetas huérfanas. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        *[other] { $repaired } faceta huérfana reparada; falló la reparación de { $failed_orphans } facetas huérfanas. Ejecuta '{ $rescan_command }' para actualizar el índice.
         }
     [many] { $failed_orphans ->
-        [one] { $repaired } facetas huérfanas reparadas; { $failed_orphans } faceta huérfana falló. Ejecuta '{ $rescan_command }' para actualizar el índice.
-        [many] { $repaired } facetas huérfanas reparadas; { $failed_orphans } facetas huérfanas fallaron. Ejecuta '{ $rescan_command }' para actualizar el índice.
-       *[other] { $repaired } facetas huérfanas reparadas; { $failed_orphans } facetas huérfanas fallaron. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        [one] { $repaired } facetas huérfanas reparadas; falló la reparación de { $failed_orphans } faceta huérfana. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        [many] { $repaired } facetas huérfanas reparadas; falló la reparación de { $failed_orphans } facetas huérfanas. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        *[other] { $repaired } facetas huérfanas reparadas; falló la reparación de { $failed_orphans } facetas huérfanas. Ejecuta '{ $rescan_command }' para actualizar el índice.
         }
-   *[other] { $failed_orphans ->
-        [one] { $repaired } facetas huérfanas reparadas; { $failed_orphans } faceta huérfana falló. Ejecuta '{ $rescan_command }' para actualizar el índice.
-        [many] { $repaired } facetas huérfanas reparadas; { $failed_orphans } facetas huérfanas fallaron. Ejecuta '{ $rescan_command }' para actualizar el índice.
-       *[other] { $repaired } facetas huérfanas reparadas; { $failed_orphans } facetas huérfanas fallaron. Ejecuta '{ $rescan_command }' para actualizar el índice.
+    *[other] { $failed_orphans ->
+        [one] { $repaired } facetas huérfanas reparadas; falló la reparación de { $failed_orphans } faceta huérfana. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        [many] { $repaired } facetas huérfanas reparadas; falló la reparación de { $failed_orphans } facetas huérfanas. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        *[other] { $repaired } facetas huérfanas reparadas; falló la reparación de { $failed_orphans } facetas huérfanas. Ejecuta '{ $rescan_command }' para actualizar el índice.
         }
     }
 
 journal.cli.journal.facet.doctor.repairs.maintenance.count = { $repaired ->
     [one] { $merges ->
-        [one] { $repaired } faceta huérfana reparada; { $merges } fusión se aplicó, pero informó un fallo de mantenimiento después de aplicarse. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
-        [many] { $repaired } faceta huérfana reparada; { $merges } fusiones se aplicaron, pero informaron un fallo de mantenimiento después de aplicarse. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
-       *[other] { $repaired } faceta huérfana reparada; { $merges } fusiones se aplicaron, pero informaron un fallo de mantenimiento después de aplicarse. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        [one] { $repaired } faceta huérfana reparada; se aplicó { $merges } fusión con un fallo de mantenimiento posterior. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        [many] { $repaired } faceta huérfana reparada; se aplicaron { $merges } fusiones con un fallo de mantenimiento posterior. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        *[other] { $repaired } faceta huérfana reparada; se aplicaron { $merges } fusiones con un fallo de mantenimiento posterior. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
         }
     [many] { $merges ->
-        [one] { $repaired } facetas huérfanas reparadas; { $merges } fusión se aplicó, pero informó un fallo de mantenimiento después de aplicarse. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
-        [many] { $repaired } facetas huérfanas reparadas; { $merges } fusiones se aplicaron, pero informaron un fallo de mantenimiento después de aplicarse. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
-       *[other] { $repaired } facetas huérfanas reparadas; { $merges } fusiones se aplicaron, pero informaron un fallo de mantenimiento después de aplicarse. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        [one] { $repaired } facetas huérfanas reparadas; se aplicó { $merges } fusión con un fallo de mantenimiento posterior. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        [many] { $repaired } facetas huérfanas reparadas; se aplicaron { $merges } fusiones con un fallo de mantenimiento posterior. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        *[other] { $repaired } facetas huérfanas reparadas; se aplicaron { $merges } fusiones con un fallo de mantenimiento posterior. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
         }
-   *[other] { $merges ->
-        [one] { $repaired } facetas huérfanas reparadas; { $merges } fusión se aplicó, pero informó un fallo de mantenimiento después de aplicarse. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
-        [many] { $repaired } facetas huérfanas reparadas; { $merges } fusiones se aplicaron, pero informaron un fallo de mantenimiento después de aplicarse. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
-       *[other] { $repaired } facetas huérfanas reparadas; { $merges } fusiones se aplicaron, pero informaron un fallo de mantenimiento después de aplicarse. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
+    *[other] { $merges ->
+        [one] { $repaired } facetas huérfanas reparadas; se aplicó { $merges } fusión con un fallo de mantenimiento posterior. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        [many] { $repaired } facetas huérfanas reparadas; se aplicaron { $merges } fusiones con un fallo de mantenimiento posterior. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
+        *[other] { $repaired } facetas huérfanas reparadas; se aplicaron { $merges } fusiones con un fallo de mantenimiento posterior. Consulta 'Fallos de mantenimiento de fusiones aplicadas' más arriba. Ejecuta '{ $rescan_command }' para actualizar el índice.
         }
     }
 
@@ -682,9 +682,9 @@ journal.cli.journal.facet.doctor.search.skipped = La búsqueda no se actualizó,
 
 journal.cli.journal.facet.doctor.twins.heading = Carpetas con nombre parecido a una faceta que tienes:
 
-journal.cli.journal.facet.doctor.twins.merge = Estas nunca se registran junto a ella. Ejecútalo con { $adopt_flag } { $merge_flag } para fusionarlas en ella; una fusión es permanente, y un archivo que las dos tienen conserva la copia de la faceta.
+journal.cli.journal.facet.doctor.twins.merge = Estas carpetas nunca se registran junto a la faceta. Usa { $adopt_flag } { $merge_flag } para fusionarlas con ella. La fusión es permanente. Si ambas tienen un archivo, se conserva la copia de la faceta.
 
-journal.cli.journal.facet.doctor.twins.preview = Para ver primero qué traería una: { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
+journal.cli.journal.facet.doctor.twins.preview = Para ver primero qué aportaría la carpeta: { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
 
 journal.cli.journal.facet.doctor.unclear.heading = Carpetas dejadas como están
 
@@ -722,7 +722,7 @@ journal.cli.journal.facet.link.ids.exhausted = las notas se quedaron sin número
 
 journal.cli.journal.facet.link.invalid.name = '{ $name }' no se puede usar como id de entidad
 
-journal.cli.journal.facet.link.not.file = { $path } es una carpeta o un enlace, no un archivo, así que no se combinó nada
+journal.cli.journal.facet.link.not.file = { $path } es una carpeta o un enlace simbólico en vez de un archivo. No se combinó nada
 
 journal.cli.journal.facet.link.observation.corrupt = observación corrupta en { $source }: { $detail }
 
@@ -734,9 +734,9 @@ journal.cli.journal.facet.link.repair.destination = la carpeta de '{ $id }' en l
 
 journal.cli.journal.facet.link.repair.named = la carpeta de '{ $id }' en la faceta '{ $facet }' tiene otra entidad o no se puede leer, así que no se cambió nada; ejecuta '{ $doctor_command }' para ver qué hay que reparar
 
-journal.cli.journal.facet.link.successor.missing = no se encuentra la entidad a la que se unió
+journal.cli.journal.facet.link.successor.missing = no se encuentra la entidad resultante de la fusión
 
-journal.cli.journal.facet.log.action.queue = no se pudo poner en cola la actualización de búsqueda del registro de acciones: { $error }
+journal.cli.journal.facet.log.action.queue = no se pudo encolar la actualización de búsqueda del registro de acciones: { $error }
 
 journal.cli.journal.facet.log.detections.queue = las detecciones de faceta no quedaron en cola para la búsqueda facet={ $facet } cause={ $error }
 
@@ -752,7 +752,7 @@ journal.cli.journal.facet.merge.argument.invalid = { $source_argument } o { $des
 
 journal.cli.journal.facet.merge.argument.source = { $source_argument } es obligatorio
 
-journal.cli.journal.facet.merge.cleanup.failed = la fusión terminó, pero no se pudieron quitar sus carpetas sobrantes: { $error }; ejecuta '{ $repair_command }' para recogerlas
+journal.cli.journal.facet.merge.cleanup.failed = la fusión terminó, pero no se pudieron quitar las carpetas sobrantes: { $error }. Ejecuta '{ $repair_command }' para ocuparte de ellas
 
 journal.cli.journal.facet.merge.collisions.kept = Las dos facetas tenían estos archivos. '{ $destination }' conservó su propia copia; la copia de '{ $source }' se conservó, y '{ $repair_command }' la mueve a la papelera:
 
@@ -784,7 +784,7 @@ journal.cli.journal.facet.merge.preview.fields = Campos de entidad en los que '{
 
 journal.cli.journal.facet.merge.preview.files = Archivos que las dos facetas tienen y que no se pueden combinar. '{ $destination }' conservaría su propia copia, y la copia de '{ $source }' iría a la papelera:
 
-journal.cli.journal.facet.merge.preview.heading = Prueba en seco, no se cambió nada. Fusionar '{ $source }' en '{ $destination }' perdería:
+journal.cli.journal.facet.merge.preview.heading = Simulación: no se cambió nada. Esto se perdería al fusionar '{ $source }' con '{ $destination }':
 
 journal.cli.journal.facet.merge.preview.notes = { $count ->
     [one] { $count } nota recibiría un número nuevo, después de las notas que ya están.
@@ -794,17 +794,17 @@ journal.cli.journal.facet.merge.preview.notes = { $count ->
 
 journal.cli.journal.facet.merge.preview.records = Registros que se descartarían porque se conserva un registro distinto con el mismo id (se conserva el primer registro de cada id, leyendo '{ $destination }' primero):
 
-journal.cli.journal.facet.merge.preview.settings = La configuración de la { $declaration } de '{ $source }', que no se trasladaría.
+journal.cli.journal.facet.merge.preview.settings = La configuración del archivo { $declaration } de '{ $source }' no se trasladaría.
 
 journal.cli.journal.facet.merge.queue.failed = la reparación terminó, pero no se pudo poner en cola su actualización de búsqueda: { $error }
 
-journal.cli.journal.facet.merge.scratch.failed = la prueba en seco no pudo quitar su copia temporal de trabajo { $path }: { $error }; no se cambió nada más, y esa carpeta se puede eliminar
+journal.cli.journal.facet.merge.scratch.failed = no se pudo quitar la copia temporal { $path } de la simulación: { $error }. No se cambió nada más y puedes eliminar esa carpeta
 
 journal.cli.journal.facet.merge.source.absent = '{ $source }' no es una faceta
 
 journal.cli.journal.facet.merge.source.declared = '{ $source }' es una faceta declarada, no una carpeta huérfana
 
-journal.cli.journal.facet.merge.source.only = '{ $source }' es la única faceta que no está silenciada, y un diario conserva al menos una; quita el silencio de '{ $destination }' primero
+journal.cli.journal.facet.merge.source.only = '{ $source }' es la única faceta sin silenciar y un diario conserva al menos una. Primero desactiva el silencio de '{ $destination }'
 
 journal.cli.journal.facet.merge.source.retired = '{ $source }' es un nombre de faceta retirado
 
@@ -832,7 +832,7 @@ journal.cli.journal.facet.record.declaration.missing = falta la declaración de 
 
 journal.cli.journal.facet.record.declaration.unreadable = no se pudo leer la declaración de la faceta: { $detail }
 
-journal.cli.journal.facet.record.id.duplicate = hay un identificador de faceta bien formado duplicado que ya está en el disco: { $id }
+journal.cli.journal.facet.record.id.duplicate = identificador de faceta válido que ya existe en el disco: { $id }
 
 journal.cli.journal.facet.record.id.entropy = no se pudieron obtener bytes aleatorios para el identificador: { $error }
 
@@ -844,13 +844,13 @@ journal.cli.journal.facet.record.malformed.activity = no se pueden leer las defi
 
 journal.cli.journal.facet.record.malformed.observation = observación mal formada { $source } línea { $line }: { $reason }
 
-journal.cli.journal.facet.record.marker.invalid = el marcador de finalización de la reparación del enlace de entidad de la faceta está vacío o mal formado: { $path }
+journal.cli.journal.facet.record.marker.invalid = el marcador de fin de reparación del enlace de entidad de la faceta está vacío o mal formado: { $path }
 
 journal.cli.journal.facet.record.minimum = la faceta '{ $facet }' es la única faceta activada; un diario conserva al menos una
 
 journal.cli.journal.facet.record.missing.names = falta el objeto { $names_field }
 
-journal.cli.journal.facet.record.name.retired = el nombre de faceta '{ $name }' perteneció a una faceta que se fusionó o a la que se le cambió el nombre, y ahora lleva a ella
+journal.cli.journal.facet.record.name.retired = el nombre de faceta '{ $name }' pertenecía a una faceta que se fusionó o cambió de nombre, y ahora apunta a ella
 
 journal.cli.journal.facet.record.not.object = no es un objeto { $json_format }
 
@@ -876,7 +876,7 @@ journal.cli.journal.facet.record.source.snapshot = instantánea capturada
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } necesita { $name_argument } y después { $into_facet } o { $deleted_flag }
 
-journal.cli.journal.facet.retire.deleted = Se registró '{ $name }' como eliminado. la búsqueda se está poniendo al día.
+journal.cli.journal.facet.retire.deleted = Se registró '{ $name }' como nombre eliminado. la búsqueda se está poniendo al día.
 
 journal.cli.journal.facet.retire.encoding = los nombres deben ser { $encoding }
 
@@ -1400,7 +1400,7 @@ journal.cli.journal.indexer.status.check.overdue = última revisión de búsqued
 
 journal.cli.journal.indexer.status.failure = fallo: { $reason }
 
-journal.cli.journal.indexer.status.health = estado: { $state } ({ $description })
+journal.cli.journal.indexer.status.health = estado del indexador: { $state } ({ $description })
 
 journal.cli.journal.indexer.status.queued = en cola: { $queued }
 
@@ -2300,11 +2300,11 @@ journal.cli.sol.help.command.awareness.log.read = Leer entradas del registro dia
 
 journal.cli.sol.help.command.awareness.status = Mostrar el estado actual de conciencia.
 
-journal.cli.sol.help.command.body.day = Mostrar un día de datos de salud importados.
+journal.cli.sol.help.command.body.day = Mostrar un día de datos del cuerpo importados.
 
-journal.cli.sol.help.command.body.status = Mostrar el estado de los datos de salud importados.
+journal.cli.sol.help.command.body.status = Mostrar el estado de los datos del cuerpo importados.
 
-journal.cli.sol.help.command.body.window = Mostrar el contexto de salud importado para una ventana de tiempo.
+journal.cli.sol.help.command.body.window = Mostrar el contexto del cuerpo importado para un intervalo de tiempo.
 
 journal.cli.sol.help.command.entities.accept.merge.candidate = Previsualizar o aceptar un candidato de fusión de entidades registrado.
 
@@ -2582,7 +2582,7 @@ journal.cli.sol.help.command.transcripts.read = Leer el contenido de la transcri
 
 journal.cli.sol.help.command.transcripts.scan = Listar los rangos de cobertura de la transcripción de un día.
 
-journal.cli.sol.help.command.transcripts.segments = Listar los segmentos de grabación de un día.
+journal.cli.sol.help.command.transcripts.segments = Listar los segmentos de un día.
 
 journal.cli.sol.help.command.transcripts.speakers = Listar las filas de corrección de hablante de un segmento de transcripción.
 
