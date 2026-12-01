@@ -2268,7 +2268,7 @@ journal.window.home.visible.text.only.this.week.changes.the.memory = ఈ వా�
 
 journal.window.home.visible.text.opens.where.it.came.from.so = మూలంలోనే తెరుచుకుంటుంది, అక్కడే మీరు సరిచూడవచ్చు.
 
-journal.window.home.visible.text.previous = వెనక్కి
+journal.window.home.visible.text.previous = మునుపటి
 
 journal.window.home.visible.text.say.a.sentence.out.loud = ఒక వాక్యం బిగ్గరగా చెప్పండి
 
@@ -3120,7 +3120,7 @@ journal.window.shared.date.nav.accessible.name.next = తర్వాత
 
 journal.window.shared.date.nav.accessible.name.next.day = తర్వాతి రోజు
 
-journal.window.shared.date.nav.accessible.name.previous = వెనక్కి
+journal.window.shared.date.nav.accessible.name.previous = మునుపటి
 
 journal.window.shared.date.nav.accessible.name.previous.day = మునుపటి రోజు
 
