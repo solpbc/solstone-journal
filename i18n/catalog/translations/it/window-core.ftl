@@ -4259,3 +4259,482 @@ journal.window.year.view.empty = niente da mostrare qui per il { $year }.
 journal.window.year.year.invalid = non è stato possibile usare quell'anno.
 
 journal.window.year.year.invalid.detail = Anno non valido. Usa il formato YYYY
+
+journal.window.search.message.meta.subject = { $base } · { $subject }
+
+journal.window.search.message.sender.subject = { $sender } · { $subject }
+
+journal.window.shared.import.item.kind.message = messaggio
+
+journal.window.shared.import.item.source.email = email
+
+journal.window.shell.guard.read.only = questo diario è in sola lettura.
+
+journal.window.body.document.tally.count.value.plain.at = { $quantity ->
+    [one] { $name }: { $value }, { $count } intervallo, { $start }
+    [many] { $name }: { $value }, { $count } di intervalli, { $start }
+   *[other] { $name }: { $value }, { $count } intervalli, { $start }
+    }
+
+journal.window.body.document.tally.count.value.plain.count = { $quantity ->
+    [one] { $name }: { $value }, { $count } intervallo
+    [many] { $name }: { $value }, { $count } di intervalli
+   *[other] { $name }: { $value }, { $count } intervalli
+    }
+
+journal.window.body.document.tally.count.value.plain.range = { $quantity ->
+    [one] { $name }: { $value }, { $count } intervallo, da { $start } a { $end }
+    [many] { $name }: { $value }, { $count } di intervalli, da { $start } a { $end }
+   *[other] { $name }: { $value }, { $count } intervalli, da { $start } a { $end }
+    }
+
+journal.window.body.document.tally.count.value.recorder.at = { $quantity ->
+    [one] { $name }: { $value }, { $count } intervallo, { $start } ({ $recorder })
+    [many] { $name }: { $value }, { $count } di intervalli, { $start } ({ $recorder })
+   *[other] { $name }: { $value }, { $count } intervalli, { $start } ({ $recorder })
+    }
+
+journal.window.body.document.tally.count.value.recorder.count = { $quantity ->
+    [one] { $name }: { $value }, { $count } intervallo ({ $recorder })
+    [many] { $name }: { $value }, { $count } di intervalli ({ $recorder })
+   *[other] { $name }: { $value }, { $count } intervalli ({ $recorder })
+    }
+
+journal.window.body.document.tally.count.value.recorder.range = { $quantity ->
+    [one] { $name }: { $value }, { $count } intervallo, da { $start } a { $end } ({ $recorder })
+    [many] { $name }: { $value }, { $count } di intervalli, da { $start } a { $end } ({ $recorder })
+   *[other] { $name }: { $value }, { $count } intervalli, da { $start } a { $end } ({ $recorder })
+    }
+
+journal.window.body.document.tally.reading.value.plain.at = { $quantity ->
+    [one] { $name }: { $value }, { $count } misurazione, { $start }
+    [many] { $name }: { $value }, { $count } di misurazioni, { $start }
+   *[other] { $name }: { $value }, { $count } misurazioni, { $start }
+    }
+
+journal.window.body.document.tally.reading.value.plain.count = { $quantity ->
+    [one] { $name }: { $value }, { $count } misurazione
+    [many] { $name }: { $value }, { $count } di misurazioni
+   *[other] { $name }: { $value }, { $count } misurazioni
+    }
+
+journal.window.body.document.tally.reading.value.plain.range = { $quantity ->
+    [one] { $name }: { $value }, { $count } misurazione, da { $start } a { $end }
+    [many] { $name }: { $value }, { $count } di misurazioni, da { $start } a { $end }
+   *[other] { $name }: { $value }, { $count } misurazioni, da { $start } a { $end }
+    }
+
+journal.window.body.document.tally.reading.value.recorder.at = { $quantity ->
+    [one] { $name }: { $value }, { $count } misurazione, { $start } ({ $recorder })
+    [many] { $name }: { $value }, { $count } di misurazioni, { $start } ({ $recorder })
+   *[other] { $name }: { $value }, { $count } misurazioni, { $start } ({ $recorder })
+    }
+
+journal.window.body.document.tally.reading.value.recorder.count = { $quantity ->
+    [one] { $name }: { $value }, { $count } misurazione ({ $recorder })
+    [many] { $name }: { $value }, { $count } di misurazioni ({ $recorder })
+   *[other] { $name }: { $value }, { $count } misurazioni ({ $recorder })
+    }
+
+journal.window.body.document.tally.reading.value.recorder.range = { $quantity ->
+    [one] { $name }: { $value }, { $count } misurazione, da { $start } a { $end } ({ $recorder })
+    [many] { $name }: { $value }, { $count } di misurazioni, da { $start } a { $end } ({ $recorder })
+   *[other] { $name }: { $value }, { $count } misurazioni, da { $start } a { $end } ({ $recorder })
+    }
+
+journal.window.body.document.tally.stage.value.plain.at = { $quantity ->
+    [one] fase del sonno { $name }: { $value }, { $count } intervallo, { $start }
+    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, { $start }
+   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, { $start }
+    }
+
+journal.window.body.document.tally.stage.value.plain.count = { $quantity ->
+    [one] fase del sonno { $name }: { $value }, { $count } intervallo
+    [many] fase del sonno { $name }: { $value }, { $count } di intervalli
+   *[other] fase del sonno { $name }: { $value }, { $count } intervalli
+    }
+
+journal.window.body.document.tally.stage.value.plain.range = { $quantity ->
+    [one] fase del sonno { $name }: { $value }, { $count } intervallo, da { $start } a { $end }
+    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, da { $start } a { $end }
+   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, da { $start } a { $end }
+    }
+
+journal.window.body.document.tally.stage.value.recorder.at = { $quantity ->
+    [one] fase del sonno { $name }: { $value }, { $count } intervallo, { $start } ({ $recorder })
+    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, { $start } ({ $recorder })
+   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, { $start } ({ $recorder })
+    }
+
+journal.window.body.document.tally.stage.value.recorder.count = { $quantity ->
+    [one] fase del sonno { $name }: { $value }, { $count } intervallo ({ $recorder })
+    [many] fase del sonno { $name }: { $value }, { $count } di intervalli ({ $recorder })
+   *[other] fase del sonno { $name }: { $value }, { $count } intervalli ({ $recorder })
+    }
+
+journal.window.body.document.tally.stage.value.recorder.range = { $quantity ->
+    [one] fase del sonno { $name }: { $value }, { $count } intervallo, da { $start } a { $end } ({ $recorder })
+    [many] fase del sonno { $name }: { $value }, { $count } di intervalli, da { $start } a { $end } ({ $recorder })
+   *[other] fase del sonno { $name }: { $value }, { $count } intervalli, da { $start } a { $end } ({ $recorder })
+    }
+
+journal.window.body.grid.source.list = { $date } · { $sources }
+
+journal.window.shell.rail.group.keeps = il tuo diario
+
+journal.window.shell.rail.group.shape = da sistemare
+
+journal.window.shell.rail.group.runs = in esecuzione
+
+journal.window.shell.badge.attention = ({ $count } richiedono attenzione)
+
+journal.window.shell.badge.review = ({ $count } da rivedere)
+
+journal.window.shell.badge.uncertain = (stato non confermato)
+
+journal.window.pin.offer.body.text = ora il tuo diario contiene voci in corpo.
+
+journal.window.pin.offer.map.text = ora il tuo diario contiene luoghi in mappa.
+
+journal.window.pin.offer.map.location.text = ora il tuo diario contiene posizioni in mappa.
+
+journal.window.pin.offer.speakers.text = ora il tuo diario contiene voci a cui dare un nome in parlanti.
+
+journal.window.pin.offer.speakers.named.text = ora il tuo diario contiene voci in parlanti.
+
+journal.window.pin.offer.import.apple.text = l'esportazione da Apple Health ha aggiunto voci in corpo.
+
+journal.window.pin.offer.import.strava.text = l'esportazione da Strava ha aggiunto voci in corpo.
+
+journal.window.pin.offer.open.body = apri corpo
+
+journal.window.pin.offer.not.now = non ora
+
+journal.window.pin.offer.undo = annulla
+
+journal.window.pin.offer.action.pin = { $view ->
+    [body] fissa corpo
+    [map] fissa mappa
+    [speakers] fissa parlanti
+   *[other] fissa { $view_name }
+    }
+
+journal.window.pin.offer.pinned = { $view ->
+    [body] corpo è nella barra laterale.
+    [map] mappa è nella barra laterale.
+    [speakers] parlanti è nella barra laterale.
+   *[other] { $view_name } è nella barra laterale.
+    }
+
+journal.window.view.status.label = stato
+
+journal.window.chrome.view.status.document.title = { $view ->
+    [agents] agenti - journal
+    [activities] attività - journal
+    [backup] backup - journal
+    [body] corpo - journal
+    [curation] suggerimenti - journal
+    [entities] entità - journal
+    [health] stato - journal
+    [home] inizio - journal
+    [import] importa - journal
+    [map] mappa - journal
+    [more] altro - journal
+    [network] rete - journal
+    [search] cerca - journal
+    [settings] impostazioni - journal
+    [sources] fonti - journal
+    [speakers] parlanti - journal
+    [stats] statistiche - journal
+    [support] supporto - journal
+    [thinking] ragionamento - journal
+    [transcripts] trascrizioni - journal
+    [year] anno - journal
+   *[other] { $fallback_label } - journal
+    }
+
+journal.window.more.pin.status.action.pin = { $view ->
+    [agents] fissa agenti nella barra laterale
+    [activities] fissa attività nella barra laterale
+    [backup] fissa backup nella barra laterale
+    [body] fissa corpo nella barra laterale
+    [curation] fissa suggerimenti nella barra laterale
+    [entities] fissa entità nella barra laterale
+    [health] fissa stato nella barra laterale
+    [home] fissa inizio nella barra laterale
+    [import] fissa importa nella barra laterale
+    [map] fissa mappa nella barra laterale
+    [more] fissa altro nella barra laterale
+    [network] fissa rete nella barra laterale
+    [search] fissa cerca nella barra laterale
+    [settings] fissa impostazioni nella barra laterale
+    [sources] fissa fonti nella barra laterale
+    [speakers] fissa parlanti nella barra laterale
+    [stats] fissa statistiche nella barra laterale
+    [support] fissa supporto nella barra laterale
+    [thinking] fissa ragionamento nella barra laterale
+    [transcripts] fissa trascrizioni nella barra laterale
+    [year] fissa anno nella barra laterale
+   *[other] fissa { $view_name } nella barra laterale
+    }
+
+journal.window.more.pin.status.action.unpin = { $view ->
+    [agents] togli agenti dalla barra laterale
+    [activities] togli attività dalla barra laterale
+    [backup] togli backup dalla barra laterale
+    [body] togli corpo dalla barra laterale
+    [curation] togli suggerimenti dalla barra laterale
+    [entities] togli entità dalla barra laterale
+    [health] togli stato dalla barra laterale
+    [home] togli inizio dalla barra laterale
+    [import] togli importa dalla barra laterale
+    [map] togli mappa dalla barra laterale
+    [more] togli altro dalla barra laterale
+    [network] togli rete dalla barra laterale
+    [search] togli cerca dalla barra laterale
+    [settings] togli impostazioni dalla barra laterale
+    [sources] togli fonti dalla barra laterale
+    [speakers] togli parlanti dalla barra laterale
+    [stats] togli statistiche dalla barra laterale
+    [support] togli supporto dalla barra laterale
+    [thinking] togli ragionamento dalla barra laterale
+    [transcripts] togli trascrizioni dalla barra laterale
+    [year] togli anno dalla barra laterale
+   *[other] togli { $view_name } dalla barra laterale
+    }
+
+journal.window.loading.status = caricamento dello stato…
+
+journal.window.shared.status.pane.visible.text.view.device.status = vedi lo stato del dispositivo →
+
+journal.window.search.banner.absent.waiting = { $waiting_quantity ->
+    [one] il tuo diario non ha ancora creato il suo indice di ricerca (1 elemento in attesa).
+    [many] il tuo diario non ha ancora creato il suo indice di ricerca ({ $waiting } di elementi in attesa).
+   *[other] il tuo diario non ha ancora creato il suo indice di ricerca ({ $waiting } elementi in attesa).
+    }
+
+journal.window.search.banner.absent = il tuo diario non ha ancora creato il suo indice di ricerca.
+
+journal.window.search.banner.build.action = crea l'indice di ricerca
+
+journal.window.search.banner.rebuilding = creazione dell'indice di ricerca…
+
+journal.window.search.banner.rebuilding.progress = creazione dell'indice di ricerca… ({ $indexed } elementi indicizzati su { $discovered })
+
+journal.window.search.banner.rebuilding.waiting = { $waiting_quantity ->
+    [one] creazione dell'indice di ricerca… (1 elemento in attesa)
+    [many] creazione dell'indice di ricerca… ({ $waiting } di elementi in attesa)
+   *[other] creazione dell'indice di ricerca… ({ $waiting } elementi in attesa)
+    }
+
+journal.window.search.banner.behind.changes = { $changes_quantity ->
+    [one] la ricerca si sta aggiornando con 1 modifica, quindi alcuni risultati potrebbero non essere ancora aggiornati.
+    [many] la ricerca si sta aggiornando con { $changes } di modifiche, quindi alcuni risultati potrebbero non essere ancora aggiornati.
+   *[other] la ricerca si sta aggiornando con { $changes } modifiche, quindi alcuni risultati potrebbero non essere ancora aggiornati.
+    }
+
+journal.window.search.banner.behind = la ricerca non è ancora al passo con il tuo diario, quindi alcuni risultati potrebbero non essere aggiornati.
+
+journal.window.search.banner.update.action = aggiorna ora
+
+journal.window.search.banner.update.busy = aggiornamento…
+
+journal.window.search.banner.update.failed = impossibile avviare l'aggiornamento dell'indice di ricerca. riprova.
+
+journal.window.search.banner.failing = l'indice di ricerca ha un problema, quindi i risultati potrebbero essere incompleti o non disponibili.
+
+journal.window.search.banner.unreadable = impossibile leggere l'indice di ricerca. al momento la ricerca non è disponibile.
+
+journal.window.search.banner.open.status = apri stato
+
+journal.window.home.action.see.status = vedi lo stato →
+
+journal.window.home.link.label.check.journal.status = controlla lo stato del diario →
+
+journal.window.home.status.backup.auth.failed = la chiave del backup non ha potuto aprire la destinazione del backup. controlla il backup nella pagina stato.
+
+journal.window.home.status.backup.attention = il backup cifrato richiede attenzione.
+
+journal.window.home.status.search.attention = la ricerca richiede attenzione.
+
+journal.window.home.status.headline.quiet = tutto tranquillo per ora
+
+journal.window.home.status.headline.ready.empty = il tuo diario è pronto
+
+journal.window.home.status.headline.uncertain = al momento non è possibile confermare tutto
+
+journal.window.home.status.devices.none = non hai ancora abbinato alcun dispositivo.
+
+journal.window.home.status.devices.pair = abbina un dispositivo
+
+journal.window.home.status.device.active = { $device } · { $relative }
+
+journal.window.home.status.device.quiet = { $device } · nessuna attività da { $age }
+
+journal.window.home.status.device.awaiting = { $device } · in attesa del primo caricamento
+
+journal.window.home.status.device.turned.away = { $device } · caricamenti rifiutati
+
+journal.window.home.status.transcripts.today = vedi le trascrizioni di oggi
+
+journal.window.home.status.service.stopped = { $service } si è interrotto e non si è riavviato da solo.
+
+journal.window.home.status.service.restarting = { $service } continua a interrompersi e a riavviarsi.
+
+journal.window.home.status.import.ready = { $source } · da rivedere
+
+journal.window.home.status.import.swept.note = il tuo diario rimuove la copia in attesa un'ora dopo che è arrivata.
+
+journal.window.home.status.import.waiting.note = da rivedere prima di iniziare.
+
+journal.window.home.status.import.action = rivedi e conferma
+
+journal.window.home.status.import.more.count = { $quantity ->
+    [one] 1 in più
+    [many] { $count } in più
+   *[other] { $count } in più
+    }
+
+journal.window.home.shape.heading = da sistemare
+
+journal.window.home.shape.originals.count = { $quantity ->
+    [one] 1 originale da rivedere
+    [many] { $count } di originali da rivedere
+   *[other] { $count } originali da rivedere
+    }
+
+journal.window.home.shape.suggestions.count = { $quantity ->
+    [one] 1 suggerimento da rivedere
+    [many] { $count } di suggerimenti da rivedere
+   *[other] { $count } suggerimenti da rivedere
+    }
+
+journal.window.home.shape.duplicates.count = { $quantity ->
+    [one] 1 possibile duplicato
+    [many] { $count } di possibili duplicati
+   *[other] { $count } possibili duplicati
+    }
+
+journal.window.home.shape.voice.teach = insegna al diario a riconoscere la tua voce
+
+journal.window.home.shape.voice.candidate = controlla se questa voce è la tua
+
+journal.window.status.report.failed = rapporto sullo stato non riuscito
+
+journal.window.status.report.unavailable = rapporto sullo stato non disponibile
+
+journal.window.home.integrity.not.checked.yet = non è ancora stato eseguito alcun controllo di integrità.
+
+journal.window.home.integrity.incomplete.days = { $quantity ->
+    [one] controllo di integrità interrotto dopo { $checked } giorno su { $total }.
+    [many] controllo di integrità interrotto dopo { $checked } giorni su { $total }.
+   *[other] controllo di integrità interrotto dopo { $checked } giorni su { $total }.
+    }
+
+journal.window.home.integrity.incomplete.unreadable = { $quantity ->
+    [one] impossibile leggere 1 giorno durante il controllo di integrità.
+    [many] impossibile leggere { $count } di giorni durante il controllo di integrità.
+   *[other] impossibile leggere { $count } giorni durante il controllo di integrità.
+    }
+
+journal.window.home.integrity.unavailable = impossibile leggere l'ultimo controllo di integrità.
+
+journal.window.home.integrity.issue.damaged.transcript = { $quantity ->
+    [one] 1 file di trascrizione o di registro salvato contiene righe danneggiate.
+    [many] { $count } di file di trascrizione o di registro salvati contengono righe danneggiate.
+   *[other] { $count } file di trascrizione o di registro salvati contengono righe danneggiate.
+    }
+
+journal.window.home.integrity.issue.missing.original = { $quantity ->
+    [one] in 1 segmento manca un file originale senza traccia di eliminazione.
+    [many] in { $count } di segmenti mancano file originali senza traccia di eliminazione.
+   *[other] in { $count } segmenti mancano file originali senza traccia di eliminazione.
+    }
+
+journal.window.home.integrity.issue.zero.byte = { $quantity ->
+    [one] 1 file originale è vuoto sul disco.
+    [many] { $count } di file originali sono vuoti sul disco.
+   *[other] { $count } file originali sono vuoti sul disco.
+    }
+
+journal.window.home.integrity.issue.checksum.mismatch = { $quantity ->
+    [one] 1 file originale è cambiato sul disco.
+    [many] { $count } di file originali sono cambiati sul disco.
+   *[other] { $count } file originali sono cambiati sul disco.
+    }
+
+journal.window.home.integrity.issue.quarantined.ingest = { $quantity ->
+    [one] 1 file in arrivo è stato messo da parte.
+    [many] { $count } di file in arrivo sono stati messi da parte.
+   *[other] { $count } file in arrivo sono stati messi da parte.
+    }
+
+journal.window.home.integrity.issue.damaged.core = { $quantity ->
+    [one] impossibile leggere 1 file dei registri del diario.
+    [many] impossibile leggere { $count } di file dei registri del diario.
+   *[other] impossibile leggere { $count } file dei registri del diario.
+    }
+
+journal.window.home.integrity.issue.heal.recurrence = il tuo diario ha dovuto ripararsi più di una volta questa settimana.
+
+journal.window.home.integrity.issue.low.disk = lo spazio dove tieni il diario sta finendo.
+
+journal.window.home.integrity.issue.search = la ricerca non ha potuto completare l'aggiornamento.
+
+journal.window.home.integrity.issue.search.prune.guarded = la ricerca conserva ancora voci di giorni rimossi.
+
+journal.window.home.integrity.issue.search.edges.failed = impossibile completare l'aggiornamento dei collegamenti per la ricerca.
+
+journal.window.home.integrity.issue.search.newer.generation = per aggiornare la ricerca serve una versione più recente del diario.
+
+journal.window.home.integrity.issue.search.repeated.rebuild = la ricerca ha dovuto ricostruirsi più di una volta questa settimana.
+
+journal.window.home.integrity.issue.search.check.overdue = il controllo giornaliero della ricerca non si è concluso di recente.
+
+journal.window.home.action.all.of.yesterdays.activities = tutte le attività di ieri
+
+journal.window.home.action.open.experiences = apri esperienze
+
+journal.window.home.today.experiences.note = le esperienze di oggi vengono raggruppate al termine della giornata.
+
+journal.window.home.week.day.activities.summary = { $quantity ->
+    [one] attività di questo giorno (1)
+    [many] attività di questo giorno ({ $count })
+   *[other] attività di questo giorno ({ $count })
+    }
+
+journal.window.home.week.day.open.activities = apri in attività
+
+journal.window.home.week.days.heading = giorno per giorno
+
+journal.window.home.yesterday.activities.heading = attività
+
+journal.window.home.yesterday.experiences.heading = esperienze
+
+journal.window.pin.offer.experiences.text = ora il tuo diario contiene esperienze.
+
+journal.window.view.experiences.date.count = { $quantity ->
+    [one] 1 esperienza
+    [many] { $count } di esperienze
+   *[other] { $count } esperienze
+    }
+
+journal.window.view.experiences.description = episodi e momenti significativi raggruppati a partire dalle tue attività
+
+journal.window.view.experiences.label = esperienze
+
+journal.window.view.experiences.source = raggruppate dal tuo diario a partire dalle tue attività, o avviate da te
+
+journal.window.year.copy.days.lede.experiences = ogni quadrato è un giorno, colorato in base al numero di esperienze. scegli un giorno per aprirlo in esperienze.
+
+journal.window.year.source.or.date.unit.label.experience = esperienza
+
+journal.window.year.source.or.date.unit.label.experiences = esperienze
+
+journal.window.year.source.or.date.unit.label.no.experiences = nessuna esperienza
+
+journal.window.view.export.label = esporta
+
+journal.window.view.export.description = prepara uno ZIP portatile del tuo diario da conservare o spostare su un altro computer
+
+journal.window.view.export.source = tutto quello che si trova ora in questo diario
