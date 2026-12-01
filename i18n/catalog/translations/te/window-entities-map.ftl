@@ -2543,20 +2543,20 @@ journal.window.facets.curation.response.pair.below.threshold = అభ్యర�
 
 journal.window.facets.curation.response.pair.rejected = నిరాకరించిన అభ్యర్థిని జత చేయలేం
 
-journal.window.facets.curation.response.speaker.busy.detail = మాట్లాడిన వారి సూచనలు బిజీగా ఉన్నాయి; మళ్ళీ ప్రయత్నించండి
+journal.window.facets.curation.response.speaker.busy.detail = మాట్లాడిన వారి సూచనలపై పని జరుగుతోంది. మళ్ళీ ప్రయత్నించండి
 
 journal.window.facets.curation.review.total = { $quantity ->
     [one] సమీక్షించాల్సిన { $count } సూచన. మొదలుపెట్టడానికి ఒక సమూహాన్ని ఎంచుకోండి.
    *[other] సమీక్షించాల్సిన { $count } సూచనలు. మొదలుపెట్టడానికి ఒక సమూహాన్ని ఎంచుకోండి.
 }
 
-journal.window.facets.curation.speaker.merge.question = "{ $source_name }" మరియు "{ $target_name }" ఒకే మాట్లాడిన వారు కావచ్చు. వారిని జత చేయాలా?
+journal.window.facets.curation.speaker.merge.question = "{ $source_name }" మరియు "{ $target_name }" పేర్లు ఒకే వ్యక్తివి కావచ్చు. వారిని జత చేయాలా?
 
 journal.window.facets.curation.status.text.journal = జర్నల్
 
 journal.window.facets.curation.status.text.please.select.at.least.one.question = పరిష్కరించడానికి కనీసం ఒక ప్రశ్నను ఎంచుకోండి.
 
-journal.window.facets.curation.status.text.restore.to.review = సమీక్షకు రీస్టోర్ చేయండి
+journal.window.facets.curation.status.text.restore.to.review = మళ్ళీ సమీక్షకు పంపండి
 
 journal.window.facets.curation.suggestion.display.text.another.change.is.in.progress.try = మరో మార్పు జరుగుతోంది. కొద్ది సేపట్లో మళ్ళీ ప్రయత్నించండి.
 
@@ -2570,19 +2570,19 @@ journal.window.facets.curation.suggestion.display.text.facet.suggestions = ఫ�
 
 journal.window.facets.curation.suggestion.display.text.names.to.clarify = స్పష్టం చేయాల్సిన పేర్లు
 
-journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices = సాధ్యమైన నకలు గొంతులు
+journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices = ఒకే గొంతు మళ్ళీ నమోదై ఉండవచ్చు
 
 journal.window.facets.curation.suggestion.display.text.show.more = మరిన్ని చూపండి
 
-journal.window.facets.curation.suggestion.display.text.this.suggestion.or.one.of.its = ఈ సూచన లేదా దాని సరిపోయేవాటిలో ఒకటి ఇక అందుబాటులో లేదు. సూచనలు రిఫ్రెష్ చేయండి.
+journal.window.facets.curation.suggestion.display.text.this.suggestion.or.one.of.its = ఈ సూచన లేదా దీనికి సరిపోలిన వాటిలో ఒకటి ఇక అందుబాటులో లేదు. సూచనలను రిఫ్రెష్ చేయండి.
 
 journal.window.facets.curation.suggestions.accept = అంగీకరించండి
 
-journal.window.facets.curation.suggestions.account.attributed.agent = { $agent_name } రాసినట్టు మీ వృత్తాంతం
+journal.window.facets.curation.suggestions.account.attributed.agent = మీ వృత్తాంతం, { $agent_name } రాసినట్లుగా
 
 journal.window.facets.curation.suggestions.basis.agent.journal.shows = { $agent_name } దీన్ని మీ జర్నల్‌లో గమనించిందని చెబుతోంది
 
-journal.window.facets.curation.suggestions.basis.agent.my.own.work = { $agent_name } దీన్ని నేరుగా తెలుసు అని చెబుతోంది
+journal.window.facets.curation.suggestions.basis.agent.my.own.work = { $agent_name } తనకు ఇది నేరుగా తెలుసని చెబుతోంది
 
 journal.window.facets.curation.suggestions.basis.agent.outside.source = { $agent_name } దీన్ని మీ జర్నల్ బయట కనుగొందని చెబుతోంది
 
@@ -2608,11 +2608,11 @@ journal.window.facets.curation.suggestions.edit = సవరించండి
 
 journal.window.facets.curation.suggestions.edit.name.label = పేరు
 
-journal.window.facets.curation.suggestions.filter.empty.agent = { $agent_name } నుండి ఏదీ వేచి లేదు.
+journal.window.facets.curation.suggestions.filter.empty.agent = { $agent_name } నుంచి పెండింగ్‌లో ఏదీ లేదు.
 
 journal.window.facets.curation.suggestions.filter.only.agent = { $agent_name } నుండి మాత్రమే.
 
-journal.window.facets.curation.suggestions.group = మీ ఏజెంట్‌లు నుండి
+journal.window.facets.curation.suggestions.group = మీ ఏజెంట్‌ల నుంచి
 
 journal.window.facets.curation.suggestions.keep.name = వాడాల్సిన పేరు
 
@@ -2639,7 +2639,7 @@ journal.window.facets.curation.suggestions.lines.assigned.unknown = { $quantity 
    *[other] { $speaker_start }మీకు తెలియని ఎవరో{ $speaker_end } ఈ { $count } పంక్తులు చెప్పారు
 }
 
-journal.window.facets.curation.suggestions.name.alias = { $former_name }, ఇలా కూడా { $new_name }
+journal.window.facets.curation.suggestions.name.alias = { $former_name } అనే వ్యక్తిని { $new_name } అని కూడా పిలుస్తారు
 
 journal.window.facets.curation.suggestions.name.change = { $former_name } → { $new_name }
 
@@ -2666,15 +2666,15 @@ journal.window.facets.curation.suggestions.person.notes.count = { $quantity ->
    *[other] { $count } నోట్‌లు
 }
 
-journal.window.facets.curation.suggestions.receipt.accepted.alias = { $agent_name } సూచన అంగీకరించబడింది. { $former_name } ఇప్పుడు { $new_name } అని కూడా పిలవబడుతుంది.
+journal.window.facets.curation.suggestions.receipt.accepted.alias = { $agent_name } సూచన అంగీకరించబడింది. ఇకపై { $former_name } అనే వ్యక్తిని { $new_name } అని కూడా పిలుస్తారు.
 
-journal.window.facets.curation.suggestions.receipt.accepted.ask = { $agent_name } సూచన అంగీకరించబడింది. మీ జర్నల్ దీన్ని మళ్ళీ ఆలోచిస్తుంది.
+journal.window.facets.curation.suggestions.receipt.accepted.ask = { $agent_name } సూచన అంగీకరించబడింది. మీ జర్నల్ దీని గురించి మళ్ళీ ఆలోచిస్తుంది.
 
-journal.window.facets.curation.suggestions.receipt.accepted.ask.unconfirmed = { $agent_name } సూచన అంగీకరించి సేవ్ చేయబడింది, కాని దీన్ని మళ్ళీ ఆలోచిస్తుందని మీ జర్నల్ నిర్ధారించలేకపోయింది.
+journal.window.facets.curation.suggestions.receipt.accepted.ask.unconfirmed = { $agent_name } సూచన అంగీకరించి సేవ్ చేయబడింది, కాని దీని గురించి మళ్ళీ ఆలోచిస్తుందని మీ జర్నల్ నిర్ధారించలేకపోయింది.
 
 journal.window.facets.curation.suggestions.receipt.accepted.merged.people = { $agent_name } సూచన అంగీకరించబడింది. { $merged_name } మరియు { $kept_name } ఇప్పుడు ఒకే వ్యక్తి, పేరు { $kept_name }.
 
-journal.window.facets.curation.suggestions.receipt.accepted.partial = ఈ కార్యకలాపం కోసం { $agent_name } సూచన అంగీకరించబడింది. మరికొన్ని కార్యకలాపాలు అప్‌డేట్ చేయలేకపోయాయి.
+journal.window.facets.curation.suggestions.receipt.accepted.partial = ఈ కార్యకలాపానికి { $agent_name } సూచన అంగీకరించబడింది. మరికొన్ని కార్యకలాపాలను అప్‌డేట్ చేయలేకపోయాం.
 
 journal.window.facets.curation.suggestions.receipt.accepted.rename = { $agent_name } సూచన అంగీకరించబడింది. { $former_name } ఇప్పుడు { $new_name }.
 
@@ -2708,16 +2708,17 @@ journal.window.facets.curation.suggestions.suggested = సూచన
 
 journal.window.facets.curation.suggestions.then = మీరు అంగీకరిస్తే
 
-journal.window.facets.curation.suggestions.then.account.days = మీ జర్నల్ ఈ కార్యకలాపం గురించి మీ వృత్తాంతంతో మళ్ళీ ఆలోచిస్తుంది, మరియు { $affected_days } గురించి.
+journal.window.facets.curation.suggestions.then.account.days = మీ వృత్తాంతాన్ని పరిగణనలోకి తీసుకుని మీ జర్నల్ ఈ కార్యకలాపం గురించి, అలాగే { $affected_days } గురించి మళ్ళీ ఆలోచిస్తుంది.
 
-journal.window.facets.curation.suggestions.then.activities.days = { $quantity ->
-    [one] మీ జర్నల్ ఈ కార్యకలాపం గురించి మళ్ళీ ఆలోచిస్తుంది, మరియు { $affected_days } గురించి.
-   *[other] మీ జర్నల్ ఈ { $count } కార్యకలాపాల గురించి మళ్ళీ ఆలోచిస్తుంది, మరియు { $affected_days } గురించి.
+journal.window.facets.curation.suggestions.then.activities.days = 
+    { $quantity ->
+    [one] మీ జర్నల్ ఈ కార్యకలాపం గురించి, అలాగే { $affected_days } గురించి మళ్ళీ ఆలోచిస్తుంది.
+   *[other] మీ జర్నల్ ఈ { $count } కార్యకలాపాల గురించి, అలాగే { $affected_days } గురించి మళ్ళీ ఆలోచిస్తుంది.
 }
 
-journal.window.facets.curation.suggestions.then.alias.name = మీ జర్నల్ ఈ వ్యక్తిని { $new_name } అని కూడా పిలుస్తుంది. ముందటి వెర్షన్ వెర్షన్ చరిత్రలో ఉంటుంది, అక్కడ మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
+journal.window.facets.curation.suggestions.then.alias.name = మీ జర్నల్ ఈ వ్యక్తిని { $new_name } అని కూడా పిలుస్తుంది. మునుపటి వెర్షన్ వెర్షన్ చరిత్రలోనే ఉంటుంది. అక్కడ దాన్ని రీస్టోర్ చేయవచ్చు.
 
-journal.window.facets.curation.suggestions.then.merge.people = మీ జర్నల్ { $kept_name } అనే ఒక వ్యక్తిని ఉంచుకుంటుంది, { $merged_name } అని కూడా, మరియు { $merged_name } కు జోడించినదంతా వారిపైకి తరలిస్తుంది. జతను అన్‌డూ చేయలేం.
+journal.window.facets.curation.suggestions.then.merge.people = మీ జర్నల్ { $kept_name } పేరుతో ఒకే వ్యక్తిని ఉంచుతుంది. { $merged_name } కూడా ఆ వ్యక్తి పేరుగా ఉంటుంది. { $merged_name } పేరుతో జతగా ఉన్నవన్నీ ఆ వ్యక్తికి తరలిస్తుంది. ఈ జతను అన్‌డూ చేయలేం.
 
 journal.window.facets.curation.suggestions.then.retain.previous.name = ఇకపై మీ జర్నల్ ఈ వ్యక్తిని { $new_name } అని పిలుస్తుంది. { $former_name } వెర్షన్ చరిత్రలో ఉంటుంది, అక్కడ మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
 
@@ -2745,25 +2746,25 @@ journal.window.facets.curation.visible.text.source = మూలం:
 
 journal.window.facets.curation.visible.text.stream = ప్రవాహం:
 
-journal.window.facets.curation.window.explanation.a.close.spelling.match.was.chosen = దగ్గరి స్పెల్లింగ్ సరిపోవడం స్వయంచాలకంగా ఎంచుకోబడింది
+journal.window.facets.curation.window.explanation.a.close.spelling.match.was.chosen = స్పెల్లింగ్ దగ్గరగా ఉండటంతో స్వయంచాలకంగా ఎంచుకుంది
 
 journal.window.facets.curation.window.explanation.couldn.t.accept.that.so.nothing = దాన్ని అంగీకరించలేకపోయింది, కాబట్టి ఏమీ మారలేదు. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.curation.window.explanation.couldn.t.load.what.your.agents = మీ ఏజెంట్‌లు సూచించినది లోడ్ చేయలేకపోయింది.
 
-journal.window.facets.curation.window.explanation.couldn.t.undo.that.because.you = దాన్ని అన్‌డూ చేయలేకపోయింది, ఎందుకంటే ఆ తర్వాత మీరు దాన్ని మార్చారు. మీ మార్పు ఉంటుంది.
+journal.window.facets.curation.window.explanation.couldn.t.undo.that.because.you = మీరు ఆ తర్వాత దాన్ని మార్చారు కాబట్టి అన్‌డూ చేయలేకపోయాం. మీ మార్పు అలాగే ఉంటుంది.
 
 journal.window.facets.curation.window.explanation.earlier.from.your.agents = మీ ఏజెంట్‌ల నుండి ముందటివి
 
 journal.window.facets.curation.window.explanation.merge.them.into.one.person = వారిని ఒకే వ్యక్తిగా జత చేయండి
 
-journal.window.facets.curation.window.explanation.possible.duplicate.speaker.names = సాధ్యమైన నకలు మాట్లాడిన వారి పేర్లు
+journal.window.facets.curation.window.explanation.possible.duplicate.speaker.names = ఒకటే కావచ్చని గుర్తించిన మాట్లాడిన వారి పేర్లు
 
 journal.window.facets.curation.window.explanation.saved.for.some.activities = కొన్ని కార్యకలాపాలకు సేవ్ అయింది
 
 journal.window.facets.curation.window.explanation.that.didn.t.go.through.try = అది జరగలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.facets.curation.window.explanation.the.names.have.little.in.common = పేర్లకు ఉమ్మడి తక్కువ
+journal.window.facets.curation.window.explanation.the.names.have.little.in.common = పేర్ల మధ్య పోలిక తక్కువగా ఉంది
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = సూచించిన ఎంటిటీ ఇక ఇక్కడ లేదు
 
@@ -2773,9 +2774,9 @@ journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right =
 
 journal.window.facets.curation.window.explanation.this.was.a.recording.or.video = ఇది ప్లే అవుతున్న రికార్డింగ్ లేదా వీడియో
 
-journal.window.facets.curation.window.explanation.undone.but.your.journal.couldn.t = అన్‌డూ అయింది, కాని దీన్ని మళ్ళీ ఆలోచిస్తుందని మీ జర్నల్ నిర్ధారించలేకపోయింది.
+journal.window.facets.curation.window.explanation.undone.but.your.journal.couldn.t = అన్‌డూ అయింది, కాని దీని గురించి మళ్ళీ ఆలోచిస్తుందని మీ జర్నల్ నిర్ధారించలేకపోయింది.
 
-journal.window.facets.curation.window.explanation.undone.your.journal.will.think.about = అన్‌డూ అయింది. ఆ మార్పు లేకుండా మీ జర్నల్ దీన్ని మళ్ళీ ఆలోచిస్తుంది.
+journal.window.facets.curation.window.explanation.undone.your.journal.will.think.about = అన్‌డూ అయింది. ఆ మార్పు లేకుండా మీ జర్నల్ దీని గురించి మళ్ళీ ఆలోచిస్తుంది.
 
 journal.window.facets.curation.window.explanation.what.you.accept.is.kept.as = మీరు అంగీకరించింది మీ సొంత వృత్తాంతంగా ఉంచబడుతుంది.
 
@@ -2785,11 +2786,11 @@ journal.window.facets.curation.window.explanation.you.kept.them.separate = మ�
 
 journal.window.facets.curation.window.explanation.your.account.of.it = దాని గురించి మీ వృత్తాంతం
 
-journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so = మీ జర్నల్ సమాధానం ఇవ్వలేదు, కాబట్టి ఇది ఇప్పటికే పూర్తి కావచ్చు. మళ్ళీ ప్రయత్నిస్తే రెండుసార్లు జరగదు.
+journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so = మీ జర్నల్ స్పందించలేదు. పని ఇప్పటికే పూర్తయి ఉండవచ్చు. మళ్ళీ ప్రయత్నించినా రెండుసార్లు జరగదు.
 
 journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2 = మీ జర్నల్ సమాధానం ఇవ్వలేదు, కాబట్టి ఇది ఇప్పటికే అంగీకరించబడి ఉండవచ్చు. మళ్ళీ ప్రయత్నిస్తే రెండుసార్లు అంగీకరించదు.
 
-journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = మీరు చూసిన లేదా విన్న దానిగా, వేరే ఎవరూ పాల్గొనకుండా, మీ జర్నల్ దీన్ని మళ్ళీ ఆలోచిస్తుంది.
+journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = మీరు చూసిన లేదా విన్న దానిగా, వేరే ఎవరూ పాల్గొనకుండా, మీ జర్నల్ దీని గురించి మళ్ళీ ఆలోచిస్తుంది.
 
 journal.window.location.day.area.unnamed = దగ్గర పేరున్న పట్టణం లేదు ({ $area })
 
@@ -2814,9 +2815,10 @@ journal.window.location.day.readings.area = { $quantity ->
    *[other] కొలతలు { $area }, { $when }: { $device } నుండి { $count } కొలతలు.
 }
 
-journal.window.location.day.readings.area.approximate = { $quantity ->
-    [one] కొలతలు { $area }, { $when }: { $device } నుండి { $count } సుమారు కొలత.
-   *[other] కొలతలు { $area }, { $when }: { $device } నుండి { $count } సుమారు కొలతలు.
+journal.window.location.day.readings.area.approximate = 
+    { $quantity ->
+    [one] కొలతలు { $area }, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలత.
+   *[other] కొలతలు { $area }, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలతలు.
 }
 
 journal.window.location.day.readings.unlocated = { $quantity ->
@@ -2824,12 +2826,13 @@ journal.window.location.day.readings.unlocated = { $quantity ->
    *[other] కొలతలు, { $when }: { $device } నుండి { $count } కొలతలు.
 }
 
-journal.window.location.day.readings.unlocated.approximate = { $quantity ->
-    [one] కొలతలు, { $when }: { $device } నుండి { $count } సుమారు కొలత.
-   *[other] కొలతలు, { $when }: { $device } నుండి { $count } సుమారు కొలతలు.
+journal.window.location.day.readings.unlocated.approximate = 
+    { $quantity ->
+    [one] కొలతలు, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలత.
+   *[other] కొలతలు, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలతలు.
 }
 
-journal.window.location.day.stay = మీ జర్నల్ { $device } నుండి { $count } కొలతల నుండి తేల్చిన ఆగిన చోటు { $location }: మొదటి కొలత { $first }, చివరి { $last }.
+journal.window.location.day.stay = { $device } పంపిన { $count } కొలతల ఆధారంగా మీ జర్నల్ తేల్చిన ఆగిన చోటు { $location }: మొదటి కొలత { $first }, చివరిది { $last }.
 
 journal.window.location.day.visit = { $device } నివేదించిన సందర్శన { $location }: { $arrival }, { $departure }.
 
@@ -2839,43 +2842,43 @@ journal.window.map.accessible.name.location.accuracy = లొకేషన్ ఖ
 
 journal.window.map.accessible.name.map = మ్యాప్
 
-journal.window.map.accessible.name.map.of.the.records.listed.here = ఇక్కడ జాబితాలో ఉన్న నమోదుల మ్యాప్, పట్టణాలు మరియు సరిహద్దులతో
+journal.window.map.accessible.name.map.of.the.records.listed.here = ఇక్కడి నమోదుల మ్యాప్. పట్టణాలు, సరిహద్దులు కూడా ఉన్నాయి
 
-journal.window.map.accessible.name.more.of.your.location = మీ లొకేషన్‌లో మరిన్ని
+journal.window.map.accessible.name.more.of.your.location = మీ లొకేషన్ చరిత్రలో మరిన్ని వివరాలు
 
 journal.window.map.accessible.name.other.weeks.and.this.month = ఇతర వారాలు మరియు ఈ నెల
 
 journal.window.map.accessible.name.the.day.in.order = రోజు, క్రమంలో
 
-journal.window.map.accessible.name.the.stops.across.the.day.shown = రోజంతా ఆగిన చోట్లు, కింద జాబితాలో చూపబడ్డాయి
+journal.window.map.accessible.name.the.stops.across.the.day.shown = రోజంతా మీరు ఆగిన చోట్లు కింది జాబితాలో ఉన్నాయి
 
 journal.window.map.accessible.name.visits.and.stays.across.the.day = రోజంతా సందర్శనలు మరియు ఆగిన చోట్లు
 
 journal.window.map.accessible.name.zoom = జూమ్
 
-journal.window.map.accessible.name.zoom.in = జూమ్ దగ్గరకు
+journal.window.map.accessible.name.zoom.in = జూమ్ పెంచండి
 
-journal.window.map.accessible.name.zoom.out = జూమ్ దూరంగా
+journal.window.map.accessible.name.zoom.out = జూమ్ తగ్గించండి
 
 journal.window.map.accuracy.download.button = { $size } డౌన్‌లోడ్ చేయండి
 
-journal.window.map.accuracy.download.explanation = ఇది{ $slot1 }{ $size }{ $slot2 }{ $slot3 } నుండి, అందరికీ ఒకే డౌన్‌లోడ్, కాబట్టి దీన్ని తెచ్చుకోవడం మీరు ఎక్కడ ఉన్నారో ఏమీ చెప్పదు. పేర్లు మీ కంప్యూటర్‌లో లుకప్ అవుతాయి.
+journal.window.map.accuracy.download.explanation = డౌన్‌లోడ్ పరిమాణం{ $slot1 }{ $size }{ $slot2 }(మూలం: { $slot3 }). అందరికీ ఇదే డౌన్‌లోడ్. దీన్ని డౌన్‌లోడ్ చేయడం వల్ల మీరు ఎక్కడ ఉన్నారో తెలియదు. పేర్ల కోసం మీ కంప్యూటర్‌లోనే వెతుకుతుంది.
 
 journal.window.map.accuracy.download.progress = లొకేషన్ ఖచ్చితత్వం డౌన్‌లోడ్ అవుతోంది:{ $slot1 }{ $total }{ $slot2 }లో{ $slot3 }{ $received }. డౌన్‌లోడ్ అవుతున్నప్పుడు మీరు మీ జర్నల్ వాడవచ్చు.
 
-journal.window.map.accuracy.explanation.names = మీ ఫోన్ నివేదించే సందర్శనకు, మీ ఫోన్ దోష పరిధిలోని ప్రదేశాల పేరు పెట్టబడుతుంది: "{ $slot1 } దగ్గర".
+journal.window.map.accuracy.explanation.names = మీ ఫోన్ నివేదించిన సందర్శనకు, ఫోన్ దోష పరిధిలోని ప్రదేశాల ఆధారంగా పేరు పెడుతుంది: "{ $slot1 } దగ్గర".
 
-journal.window.map.accuracy.explanation.outlines = మీ ఫోన్ నివేదించే సందర్శనకు, అది ఉన్న భవనం, పార్క్ లేదా క్యాంపస్ పేరు, మరియు మీ ఫోన్ దోష పరిధిలోని ప్రదేశాల పేరు పెట్టబడుతుంది: "{ $slot1 } వద్ద", "{ $slot2 } దగ్గర".
+journal.window.map.accuracy.explanation.outlines = మీ ఫోన్ నివేదించిన సందర్శనకు, అది జరిగిన భవనం, పార్క్ లేదా క్యాంపస్‌, అలాగే ఫోన్ దోష పరిధిలోని ప్రదేశాల ఆధారంగా పేరు పెడుతుంది: "{ $slot1 } వద్ద", "{ $slot2 } దగ్గర".
 
-journal.window.map.accuracy.offered.names = లొకేషన్ ఖచ్చితత్వంతో, మీ ఫోన్ నివేదించే సందర్శనకు మీ ఫోన్ దోష పరిధిలోని ప్రదేశాల పేరు పెట్టబడుతుంది: "{ $slot1 } దగ్గర".
+journal.window.map.accuracy.offered.names = లొకేషన్ ఖచ్చితత్వం ఉంటే, ఫోన్ దోష పరిధిలోని ప్రదేశాల ఆధారంగా మీ ఫోన్ నివేదించిన సందర్శనకు పేరు పెడుతుంది: "{ $slot1 } దగ్గర".
 
-journal.window.map.accuracy.offered.outlines = లొకేషన్ ఖచ్చితత్వంతో, మీ ఫోన్ నివేదించే సందర్శనకు, అది ఉన్న భవనం, పార్క్ లేదా క్యాంపస్ పేరు, మరియు మీ ఫోన్ దోష పరిధిలోని ప్రదేశాల పేరు పెట్టబడుతుంది: "{ $slot1 } వద్ద", "{ $slot2 } దగ్గర".
+journal.window.map.accuracy.offered.outlines = లొకేషన్ ఖచ్చితత్వం ఉంటే, మీ ఫోన్ నివేదించిన సందర్శనకు, అది జరిగిన భవనం, పార్క్ లేదా క్యాంపస్‌, అలాగే ఫోన్ దోష పరిధిలోని ప్రదేశాల ఆధారంగా పేరు పెడుతుంది: "{ $slot1 } వద్ద", "{ $slot2 } దగ్గర".
 
-journal.window.map.accuracy.remove.effect = { $storage } ఖాళీ అవుతుంది; పేర్లు దగ్గరి పట్టణానికి మళ్ళీ వెళ్తాయి.
+journal.window.map.accuracy.remove.effect = { $storage } ఖాళీ అవుతుంది. పేర్ల కోసం మళ్ళీ దగ్గరి పట్టణం పేరునే వాడుతుంది.
 
-journal.window.map.accuracy.status.verification.unavailable = ఇన్‌స్టాల్ అయిన ఖచ్చితత్వ ప్యాక్‌లు ధృవీకరించలేకపోయాయి
+journal.window.map.accuracy.status.verification.unavailable = ఇన్‌స్టాల్ చేసిన ఖచ్చితత్వ ప్యాక్‌లను ధృవీకరించలేకపోయింది
 
-journal.window.map.accuracy.storage.insufficient = తగినంత ఖాళీ చోటు లేదు: లొకేషన్ ఖచ్చితత్వానికి { $required_storage } ఖాళీ కావాలి, మరియు మిగిలేందుకు కొంత చోటు.
+journal.window.map.accuracy.storage.insufficient = తగినంత ఖాళీ లేదు. లొకేషన్ ఖచ్చితత్వానికి { $required_storage } కంటే కొంచెం ఎక్కువ ఖాళీ కావాలి.
 
 journal.window.map.accuracy.update.available = లొకేషన్ ఖచ్చితత్వం ఆన్‌లో ఉంది. updates.solstone.app నుండి కొత్త డౌన్‌లోడ్ సిద్ధంగా ఉంది: { $size }.
 
@@ -2905,7 +2908,7 @@ journal.window.map.button.label.clear = క్లియర్ చేయండి
 
 journal.window.map.button.label.download.again = మళ్ళీ డౌన్‌లోడ్ చేయండి
 
-journal.window.map.button.label.fit = సరిపెట్టండి
+journal.window.map.button.label.fit = మ్యాప్‌ను సరిపెట్టండి
 
 journal.window.map.button.label.remove.location.accuracy = లొకేషన్ ఖచ్చితత్వం తీసివేయండి
 
@@ -2915,31 +2918,33 @@ journal.window.map.button.label.show.on.the.map = మ్యాప్‌లో �
 
 journal.window.map.button.label.update = అప్‌డేట్ చేయండి
 
-journal.window.map.calendar.day.name = { $state ->
+journal.window.map.calendar.day.name = 
+    { $state ->
     [stops] { $date }, ఆగిన చోట్లు
     [elsewhere] { $date }, వేరే చోట ఆగిన చోట్లు: { $places }
     [no-stops] { $date }, ఆగిన చోట్లు లేవు
-    [no-location] { $date }, లొకేషన్ ఉంచబడలేదు
+    [no-location] { $date }, లొకేషన్ నిల్వ కాలేదు
     [unreadable] { $date }, లొకేషన్ చదవలేకపోయింది
-    [kept] { $date }, లొకేషన్ ఉంచబడింది
+    [kept] { $date }, లొకేషన్ నిల్వ అయింది
    *[unknown] { $date }, { $state_label }
 }
 
-journal.window.map.calendar.day.name.selected = { $state ->
+journal.window.map.calendar.day.name.selected = 
+    { $state ->
     [stops] { $date }, ఆగిన చోట్లు, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
     [elsewhere] { $date }, వేరే చోట ఆగిన చోట్లు: { $places }, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
     [no-stops] { $date }, ఆగిన చోట్లు లేవు, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
-    [no-location] { $date }, లొకేషన్ ఉంచబడలేదు, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
+    [no-location] { $date }, లొకేషన్ నిల్వ కాలేదు, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
     [unreadable] { $date }, లొకేషన్ చదవలేకపోయింది, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
-    [kept] { $date }, లొకేషన్ ఉంచబడింది, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
+    [kept] { $date }, లొకేషన్ నిల్వ అయింది, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
    *[unknown] { $date }, { $state_label }, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
 }
 
 journal.window.map.calendar.group.accessible.name = { $month }{ $slot1 }రోజులు. రోజుల మధ్య వెళ్ళడానికి బాణం కీలు వాడండి.
 
-journal.window.map.calendar.location.kept = లొకేషన్ ఉంచబడింది
+journal.window.map.calendar.location.kept = లొకేషన్ నిల్వ అయింది
 
-journal.window.map.calendar.location.none = లొకేషన్ ఉంచబడలేదు
+journal.window.map.calendar.location.none = లొకేషన్ నిల్వ కాలేదు
 
 journal.window.map.calendar.stops.elsewhere = వేరే చోట ఆగిన చోట్లు
 
@@ -2990,17 +2995,17 @@ journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }నుండి{ $slot2 }{ $last } వరకు
 
-journal.window.map.day.location.none = { $date } నుండి మీ జర్నల్‌లో లొకేషన్ లేదు. లొకేషన్ పాజ్ అయి ఉండవచ్చు లేదా ఆఫ్‌లో ఉండవచ్చు, లేదా ఫోన్ మీ జర్నల్‌కు చేరకపోయి ఉండవచ్చు. ఏది అని మీ జర్నల్‌కు తెలియదు.
+journal.window.map.day.location.none = { $date } నాటి లొకేషన్ మీ జర్నల్‌లో లేదు. లొకేషన్ పాజ్ అయి ఉండవచ్చు, ఆఫ్‌లో ఉండవచ్చు, లేదా ఫోన్ మీ జర్నల్‌కు కనెక్ట్ కాలేకపోయి ఉండవచ్చు. ఏది జరిగిందో మీ జర్నల్ తెలుసుకోలేదు.
 
 journal.window.map.device.android.phone = { $slot1 } ఫోన్
 
 journal.window.map.device.android.tablet = { $slot1 } టాబ్లెట్
 
-journal.window.map.device.detail.tier.balanced = solstone యాప్‌లో వివరం స్థాయి: { $level_start }ప్రదేశాలు + రాకపోకలు{ $level_end }.
+journal.window.map.device.detail.tier.balanced = solstone యాప్‌లో వివరాల స్థాయి: { $level_start }ప్రదేశాలు + రాకపోకలు{ $level_end }.
 
-journal.window.map.device.detail.tier.full = solstone యాప్‌లో వివరం స్థాయి: { $level_start }పూర్తి చిత్రం{ $level_end }.
+journal.window.map.device.detail.tier.full = solstone యాప్‌లో వివరాల స్థాయి: { $level_start }పూర్తి చిత్రం{ $level_end }.
 
-journal.window.map.device.detail.tier.light = solstone యాప్‌లో వివరం స్థాయి: { $level_start }ప్రదేశాలు మాత్రమే{ $level_end }.
+journal.window.map.device.detail.tier.light = solstone యాప్‌లో వివరాల స్థాయి: { $level_start }ప్రదేశాలు మాత్రమే{ $level_end }.
 
 journal.window.map.device.from = { $device }{ $slot1 }నుండి
 
@@ -3032,61 +3037,69 @@ journal.window.map.device.from.watch = మీ వాచ్ నుండి
 
 journal.window.map.device.from.watch.named = మీ వాచ్ ({ $device_name }) నుండి
 
-journal.window.map.device.interrupted.android.phone = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
+journal.window.map.device.interrupted.android.phone = 
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
 }
 
-journal.window.map.device.interrupted.android.phone.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
+journal.window.map.device.interrupted.android.phone.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
 
-journal.window.map.device.interrupted.android.tablet = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
+journal.window.map.device.interrupted.android.tablet = 
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
 }
 
-journal.window.map.device.interrupted.android.tablet.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
+journal.window.map.device.interrupted.android.tablet.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
 
-journal.window.map.device.interrupted.ipad = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ ipad చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ ipad చెప్పింది.
+journal.window.map.device.interrupted.ipad = 
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ ipad చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ ipad చెప్పింది.
 }
 
-journal.window.map.device.interrupted.ipad.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ ipad చెప్పింది.
+journal.window.map.device.interrupted.ipad.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ ipad చెప్పింది.
 
-journal.window.map.device.interrupted.iphone = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ iphone చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ iphone చెప్పింది.
+journal.window.map.device.interrupted.iphone = 
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ iphone చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ iphone చెప్పింది.
 }
 
-journal.window.map.device.interrupted.iphone.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ iphone చెప్పింది.
+journal.window.map.device.interrupted.iphone.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ iphone చెప్పింది.
 
-journal.window.map.device.interrupted.phone = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
+journal.window.map.device.interrupted.phone = 
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
 }
 
-journal.window.map.device.interrupted.phone.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
+journal.window.map.device.interrupted.phone.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
 
-journal.window.map.device.interrupted.tablet = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
+journal.window.map.device.interrupted.tablet = 
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
 }
 
-journal.window.map.device.interrupted.tablet.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
+journal.window.map.device.interrupted.tablet.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
 
-journal.window.map.device.interrupted.unknown = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
+journal.window.map.device.interrupted.unknown = 
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
 }
 
-journal.window.map.device.interrupted.unknown.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
+journal.window.map.device.interrupted.unknown.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
 
-journal.window.map.device.interrupted.watch = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
+journal.window.map.device.interrupted.watch = 
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
 }
 
-journal.window.map.device.interrupted.watch.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
+journal.window.map.device.interrupted.watch.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
 
 journal.window.map.device.phone = ఫోన్
 
@@ -3094,29 +3107,29 @@ journal.window.map.device.possessive = మీ{ $slot1 }{ $device }
 
 journal.window.map.device.possessive.named = మీ{ $slot1 }{ $device }{ $slot2 }({ $name })
 
-journal.window.map.device.precision.off = మీ { $device } లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off = మీ { $device } లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.android.phone = మీ android ఫోన్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.android.phone = మీ android ఫోన్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.android.tablet = మీ android టాబ్లెట్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.android.tablet = మీ android టాబ్లెట్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.ipad = మీ ipad లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.ipad = మీ ipad లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.iphone = మీ iphone లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.iphone = మీ iphone లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.phone = మీ ఫోన్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.phone = మీ ఫోన్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.tablet = మీ టాబ్లెట్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.tablet = మీ టాబ్లెట్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.watch = మీ వాచ్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.watch = మీ వాచ్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
 journal.window.map.device.stay.android.phone = మీ android ఫోన్ కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
 journal.window.map.device.stay.android.phone.named = మీ android ఫోన్ ({ $device_name }) కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
-journal.window.map.device.stay.android.tablet = మీ android tablet కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
+journal.window.map.device.stay.android.tablet = మీ android టాబ్లెట్ కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
-journal.window.map.device.stay.android.tablet.named = మీ android tablet ({ $device_name }) కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
+journal.window.map.device.stay.android.tablet.named = మీ android టాబ్లెట్ ({ $device_name }) కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
 journal.window.map.device.stay.ipad = మీ ipad కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
@@ -3140,13 +3153,13 @@ journal.window.map.device.stay.watch.named = మీ వాచ్ ({ $device_name
 
 journal.window.map.device.tablet = టాబ్లెట్
 
-journal.window.map.device.visit.android.phone = మీ android phone నివేదించిన సందర్శన
+journal.window.map.device.visit.android.phone = మీ android ఫోన్ నివేదించిన సందర్శన
 
-journal.window.map.device.visit.android.phone.named = మీ android phone ({ $device_name }) నివేదించిన సందర్శన
+journal.window.map.device.visit.android.phone.named = మీ android ఫోన్ ({ $device_name }) నివేదించిన సందర్శన
 
-journal.window.map.device.visit.android.tablet = మీ android tablet నివేదించిన సందర్శన
+journal.window.map.device.visit.android.tablet = మీ android టాబ్లెట్ నివేదించిన సందర్శన
 
-journal.window.map.device.visit.android.tablet.named = మీ android tablet ({ $device_name }) నివేదించిన సందర్శన
+journal.window.map.device.visit.android.tablet.named = మీ android టాబ్లెట్ ({ $device_name }) నివేదించిన సందర్శన
 
 journal.window.map.device.visit.ipad = మీ ipad నివేదించిన సందర్శన
 
@@ -3168,7 +3181,7 @@ journal.window.map.device.visit.watch = మీ వాచ్ నివేది�
 
 journal.window.map.device.visit.watch.named = మీ వాచ్ ({ $device_name }) నివేదించిన సందర్శన
 
-journal.window.map.disclosure.label.how.places.are.worked.out = ప్రదేశాలు ఎలా తేల్చబడతాయి
+journal.window.map.disclosure.label.how.places.are.worked.out = ప్రదేశాలను ఎలా గుర్తిస్తారు
 
 journal.window.map.disclosure.label.how.the.month.is.drawn = నెల ఎలా గీయబడుతుంది
 
@@ -3178,7 +3191,7 @@ journal.window.map.disclosure.label.licences = లైసెన్స్‌లు
 
 journal.window.map.disclosure.label.why.these.words = ఈ మాటలు ఎందుకు
 
-journal.window.map.entry.area.town.reason = { $town } ఈ ప్రాంతానికి బాగా నిలిచే పట్టణం, { $distance_km } km దూరంలో ఉంది.
+journal.window.map.entry.area.town.reason = ఈ ప్రాంతాన్ని సూచించడానికి { $town } అన్నింటికంటే సరైన పట్టణం. అది { $distance_km } km దూరంలో ఉంది.
 
 journal.window.map.entry.lines.unreadable = { $quantity ->
     [one] మీ జర్నల్ చదవలేకపోయిన { $count } లైన్
@@ -3191,30 +3204,31 @@ journal.window.map.entry.open.arrival = { $departure } వరకు, రాక �
 
 journal.window.map.entry.open.departure = { $arrival } నుండి, బయలుదేరడం నివేదించబడలేదు
 
-journal.window.map.entry.precision.approximate = సుమారు
+journal.window.map.entry.precision.approximate = ఉజ్జాయింపు
 
 journal.window.map.entry.readings.within = ఇక్కడి ప్రతి కొలత, దాని దోష పరిధితో సహా, { $area } లోపల ఉంది.
 
 journal.window.map.entry.reported.visit = { $device }{ $slot1 }నివేదించిన{ $slot2 }సందర్శన
 
-journal.window.map.entry.stay.margin.inside.place = ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపల పడతాయి, అదంతా { $place } లోపల ఉంది.
+journal.window.map.entry.stay.margin.inside.place = ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపలే ఉన్నాయి, అదంతా { $place } లోపల ఉంది.
 
-journal.window.map.entry.stay.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపల పడతాయి.
+journal.window.map.entry.stay.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపలే ఉన్నాయి.
 
-journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపల పడతాయి.
+journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపలే ఉన్నాయి.
 
-journal.window.map.entry.stay.precise.reason = { $quantity ->
+journal.window.map.entry.stay.precise.reason = 
+    { $quantity ->
     [one] ఈ ఆగిన చోటుకు { $count } ఖచ్చితమైన కొలత జాబితాలో ఉంది.
-   *[other] మీ జర్నల్ ఈ ఆగిన చోటును { $count } ఖచ్చితమైన కొలతల నుండి తేల్చింది. అవి మొదటిది నుండి 100 m లోపల కనీసం ఐదు నిమిషాలు ఉన్నాయి. దీని సమయాలు వాటిలో మొదటిది, చివరిది.
+   *[other] మీ జర్నల్ ఈ ఆగిన చోటును { $count } ఖచ్చితమైన కొలతల నుండి తేల్చింది. అవి మొదటిది నుండి 100 m లోపల కనీసం ఐదు నిమిషాలు ఉన్నాయి. దీని ప్రారంభం, ముగింపు మొదటి, చివరి కొలతల సమయాలే.
 }
 
 journal.window.map.entry.stay.recorded.device = { $device } కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
-journal.window.map.entry.stay.within = ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ { $area } లోపల పడతాయి.
+journal.window.map.entry.stay.within = ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ { $area } లోపలే ఉన్నాయి.
 
-journal.window.map.entry.time.arrival = చేరింది{ $slot1 }{ $time }
+journal.window.map.entry.time.arrival = రాక:{ $slot1 }{ $time }
 
-journal.window.map.entry.time.departure = బయలుదేరింది{ $slot1 }{ $time }
+journal.window.map.entry.time.departure = బయలుదేరిన సమయం:{ $slot1 }{ $time }
 
 journal.window.map.entry.time.missing.arrival = రాక తెలియదు
 
@@ -3225,17 +3239,17 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] ట్రాన్స్క్రిప్ట్‌లలో తెరవండి: { $count } సెగ్మెంట్‌లు
 }
 
-journal.window.map.entry.visit.margin.inside.place = మీ ఫోన్ మిమ్మల్ని { $margin_meters } m లోపల ఉంచింది, అదంతా { $place } లోపల ఉంది.
+journal.window.map.entry.visit.margin.inside.place = మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది, అదంతా { $place } లోపల ఉంది.
 
-journal.window.map.entry.visit.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; మీ ఫోన్ మిమ్మల్ని { $margin_meters } m లోపల ఉంచింది.
+journal.window.map.entry.visit.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది.
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; మీ ఫోన్ మిమ్మల్ని { $margin_meters } m లోపల ఉంచింది.
+journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది.
 
-journal.window.map.entry.visit.margin.too.wide = మీ ఫోన్ మిమ్మల్ని { $margin_meters } m లోపల ఉంచింది, భవనానికి లేదా దగ్గరి ప్రదేశాలకు పేరు పెట్టడానికి చాలా వెడల్పు.
+journal.window.map.entry.visit.margin.too.wide = మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది. భవనాన్ని లేదా దగ్గరి ప్రదేశాలను గుర్తించడానికి ఆ పరిధి చాలా పెద్దది.
 
 journal.window.map.entry.visit.within = మీ ఫోన్ స్థానం, దాని దోష పరిధితో సహా, { $area } లోపల ఉంది.
 
-journal.window.map.field.label.call.it = దీన్ని పిలవండి
+journal.window.map.field.label.call.it = ఈ ప్రదేశానికి పేరు పెట్టండి
 
 journal.window.map.field.label.hide.this.place = ఈ ప్రదేశాన్ని దాచండి
 
@@ -3245,13 +3259,13 @@ journal.window.map.heading.couldn.t.open.this.day.s = ఈ రోజు లొక
 
 journal.window.map.heading.no.location.in.your.journal.yet = మీ జర్నల్‌లో ఇంకా లొకేషన్ లేదు
 
-journal.window.map.heading.no.location.kept.for.this.day = ఈ రోజుకు లొకేషన్ ఉంచబడలేదు
+journal.window.map.heading.no.location.kept.for.this.day = ఆ రోజుకు లొకేషన్ నిల్వ కాలేదు
 
 journal.window.map.label.about.km = సుమారు 1 km
 
-journal.window.map.leaflet.zoom.in = దగ్గరకు జూమ్ చేయండి
+journal.window.map.leaflet.zoom.in = జూమ్ పెంచండి
 
-journal.window.map.leaflet.zoom.out = దూరంగా జూమ్ చేయండి
+journal.window.map.leaflet.zoom.out = జూమ్ తగ్గించండి
 
 journal.window.map.link.label.next.month = తర్వాతి నెల
 
@@ -3331,41 +3345,48 @@ journal.window.map.month.area.live.days = { $quantity ->
    *[other] { $name }, ఈ నెలలో { $count } రోజులు
 }
 
-journal.window.map.month.area.open.stops = { $quantity ->
-    [one] 1 సందర్శనకు రాక లేదా బయలుదేరడం లేదు, కాబట్టి దాని సమయం గంటల్లో లేదా రాత్రుల్లో లేదు. దాని రోజు ఇంకా లెక్క.
-   *[other] { $count } సందర్శనలకు రాక లేదా బయలుదేరడం లేదు, కాబట్టి వాటి సమయం గంటల్లో లేదా రాత్రుల్లో లేదు. వాటి రోజులు ఇంకా లెక్క.
+journal.window.map.month.area.open.stops = 
+    { $quantity ->
+    [one] 1 సందర్శనకు రాక లేదా బయలుదేరిన సమయం తెలియదు. అందువల్ల దాని వ్యవధి గంటలు లేదా రాత్రుల లెక్కలో చేరదు. ఆ రోజు మాత్రం లెక్కలో చేరుతుంది.
+   *[other] { $count } సందర్శనలకు రాక లేదా బయలుదేరిన సమయం తెలియదు. అందువల్ల వాటి వ్యవధి గంటలు లేదా రాత్రుల లెక్కలో చేరదు. ఆ రోజులు మాత్రం లెక్కలో చేరుతాయి.
 }
 
 journal.window.map.month.area.size = { $size } వెడల్పు ప్రాంతం
 
-journal.window.map.month.areas.list.region = { $quantity ->
-    [one] { $count } ప్రాంతం { $area }, ఎక్కువ రోజులు ముందు.
-   *[other] { $count } ప్రాంతాలు { $area }, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.region = 
+    { $quantity ->
+    [one] { $count } ప్రాంతం { $area }, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $count } ప్రాంతాలు { $area }, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.region.home = { $quantity ->
-    [one] { $area } చుట్టూ { $count } ప్రాంతం, ఎక్కువ రోజులు ముందు.
-   *[other] { $area } చుట్టూ { $count } ప్రాంతాలు, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.region.home = 
+    { $quantity ->
+    [one] { $area } చుట్టూ { $count } ప్రాంతం, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $area } చుట్టూ { $count } ప్రాంతాలు, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.region.shared = { $quantity ->
-    [one] { $count } ప్రాంతం { $area }, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
-   *[other] { $count } ప్రాంతాలు { $area }, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.region.shared = 
+    { $quantity ->
+    [one] { $count } ప్రాంతం { $area }, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $count } ప్రాంతాలు { $area }, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.region.shared.home = { $quantity ->
-    [one] { $area } చుట్టూ { $count } ప్రాంతం, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
-   *[other] { $area } చుట్టూ { $count } ప్రాంతాలు, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.region.shared.home = 
+    { $quantity ->
+    [one] { $area } చుట్టూ { $count } ప్రాంతం, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $area } చుట్టూ { $count } ప్రాంతాలు, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.trip = { $quantity ->
-    [one] { $date } ప్రయాణంలో { $count } ప్రాంతం, ఎక్కువ రోజులు ముందు.
-   *[other] { $date } ప్రయాణంలో { $count } ప్రాంతాలు, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.trip = 
+    { $quantity ->
+    [one] { $date } ప్రయాణంలో { $count } ప్రాంతం, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $date } ప్రయాణంలో { $count } ప్రాంతాలు, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.trip.shared = { $quantity ->
-    [one] { $date } ప్రయాణంలో { $count } ప్రాంతం, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
-   *[other] { $date } ప్రయాణంలో { $count } ప్రాంతాలు, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.trip.shared = 
+    { $quantity ->
+    [one] { $date } ప్రయాణంలో { $count } ప్రాంతం, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $date } ప్రయాణంలో { $count } ప్రాంతాలు, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
 journal.window.map.month.areas.live.zoom = { $quantity ->
@@ -3390,11 +3411,12 @@ journal.window.map.month.areas.show.all = { $quantity ->
 
 journal.window.map.month.choice.trip = { $date }{ $slot1 }ప్రయాణంలో{ $slot2 }
 
-journal.window.map.month.day.location.none = మీ జర్నల్‌లో{ $slot1 }{ $date } నుండి లొకేషన్ లేదు. లొకేషన్ పాజ్ అయి ఉండవచ్చు, లేదా ఆఫ్ అయి ఉండవచ్చు, లేదా ఫోన్ మీ జర్నల్‌కు చేరకపోయి ఉండవచ్చు. మీ జర్నల్‌కు ఏది అనేది తెలియదు.
+journal.window.map.month.day.location.none = { $date }{ $slot1 }నాటి లొకేషన్ మీ జర్నల్‌లో లేదు. లొకేషన్ పాజ్ అయి ఉండవచ్చు లేదా ఆఫ్‌లో ఉండవచ్చు. లేదా ఫోన్ మీ జర్నల్‌కు కనెక్ట్ కాలేకపోయి ఉండవచ్చు. కారణమేదో మీ జర్నల్‌కు తెలియదు.
 
-journal.window.map.month.day.stay.readings = { $quantity ->
-    [one] ఈ ఆగిన చోటుకు మీ ఫోన్ నుండి { $count } కొలత జాబితాలో ఉంది
-   *[other] మీ ఫోన్ కొలతల్లో { $count } నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
+journal.window.map.month.day.stay.readings = 
+    { $quantity ->
+    [one] ఈ ఆగిన చోటుకు మీ ఫోన్ పంపిన { $count } కొలత జాబితాలో ఉంది
+   *[other] మీ ఫోన్ పంపిన { $count } కొలతల ఆధారంగా మీ జర్నల్ తేల్చిన ఆగిన చోటు
 }
 
 journal.window.map.month.days.show.fewer = తక్కువ రోజులు చూపండి
@@ -3403,7 +3425,7 @@ journal.window.map.month.explanation.midnight = { $month }{ $slot1 }లోపల
 
 journal.window.map.month.heading = { $month }{ $slot1 }{ $year }
 
-journal.window.map.month.live.areas.all = ప్రతి ప్రాంతం చూపిస్తోంది
+journal.window.map.month.live.areas.all = అన్ని ప్రాంతాలను చూపుతోంది
 
 journal.window.map.month.live.choice.none = ఏమీ ఎంచుకోలేదు
 
@@ -3415,9 +3437,10 @@ journal.window.map.month.live.showing.home = { $area } చుట్టూ చూ
 
 journal.window.map.month.live.zoom.amount = జూమ్{ $slot1 }{ $zoom }
 
-journal.window.map.month.location.gaps = { $quantity ->
-    [one] { $count } రోజున లొకేషన్ ఉంచబడలేదు.
-   *[other] { $count } రోజుల్లో లొకేషన్ ఉంచబడలేదు.
+journal.window.map.month.location.gaps = 
+    { $quantity ->
+    [one] { $count } రోజున లొకేషన్ నిల్వ కాలేదు.
+   *[other] { $count } రోజుల్లో లొకేషన్ నిల్వ కాలేదు.
 }
 
 journal.window.map.month.map.area.summary = { $shaded_quantity ->
@@ -3430,25 +3453,27 @@ journal.window.map.month.map.area.summary.home = { $shaded_quantity ->
    *[other] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు. అవే ప్రాంతాలు ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్నాయి.
 }
 
-journal.window.map.month.map.group.summary = { $shaded_quantity ->
+journal.window.map.month.map.group.summary = 
+    { $shaded_quantity ->
     [one] { $area_quantity ->
-        [one] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని ఉంచుతోంది.
-       *[other] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను ఉంచుతోంది.
+        [one] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని కలిగి ఉంది.
+       *[other] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను కలిగి ఉంది.
     }
    *[other] { $area_quantity ->
-        [one] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని ఉంచుతున్నాయి.
-       *[other] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను ఉంచుతున్నాయి.
+        [one] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని కలిగి ఉన్నాయి.
+       *[other] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను కలిగి ఉన్నాయి.
     }
 }
 
-journal.window.map.month.map.group.summary.home = { $shaded_quantity ->
+journal.window.map.month.map.group.summary.home = 
+    { $shaded_quantity ->
     [one] { $area_quantity ->
-        [one] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని ఉంచుతోంది.
-       *[other] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను ఉంచుతోంది.
+        [one] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని కలిగి ఉంది.
+       *[other] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను కలిగి ఉంది.
     }
    *[other] { $area_quantity ->
-        [one] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని ఉంచుతున్నాయి.
-       *[other] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను ఉంచుతున్నాయి.
+        [one] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని కలిగి ఉన్నాయి.
+       *[other] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను కలిగి ఉన్నాయి.
     }
 }
 
@@ -3459,27 +3484,31 @@ journal.window.map.month.readings.undrawn = { $quantity ->
    *[other] గీయలేదు: { $count } కొలతలు.
 }
 
-journal.window.map.month.stops.calendar = { $stops_quantity ->
-    [one] { $days_in_month } లో { $days_with_stops } రోజుకు ఆగిన చోట్లు ఉన్నాయి
-   *[other] { $days_in_month } లో { $days_with_stops } రోజులకు ఆగిన చోట్లు ఉన్నాయి
+journal.window.map.month.stops.calendar = 
+    { $stops_quantity ->
+    [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజున ఆగిన చోట్లు ఉన్నాయి
+   *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు ఉన్నాయి
 }
 
-journal.window.map.month.stops.glance = { $stops_quantity ->
-    [one] { $days_in_month } లో { $days_with_stops } రోజుకు ఆగిన చోట్లు ఉన్నాయి.
-   *[other] { $days_in_month } లో { $days_with_stops } రోజులకు ఆగిన చోట్లు ఉన్నాయి.
+journal.window.map.month.stops.glance = 
+    { $stops_quantity ->
+    [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజున ఆగిన చోట్లు ఉన్నాయి.
+   *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు ఉన్నాయి.
 }
 
-journal.window.map.month.stops.glance.home.days = { $stops_quantity ->
-    [one] { $days_in_month } లో { $days_with_stops } రోజుకు ఆగిన చోట్లు ఉన్నాయి: { $home_days } { $home_area } చుట్టూ.
-   *[other] { $days_in_month } లో { $days_with_stops } రోజులకు ఆగిన చోట్లు ఉన్నాయి: { $home_days } { $home_area } చుట్టూ.
+journal.window.map.month.stops.glance.home.days = 
+    { $stops_quantity ->
+    [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజున ఆగిన చోట్లు ఉన్నాయి: { $home_days } { $home_area } చుట్టూ.
+   *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు ఉన్నాయి: { $home_days } { $home_area } చుట్టూ.
 }
 
-journal.window.map.month.stops.glance.trips.days = { $trip_quantity ->
-    [one] { $days_in_month } లో { $days_with_stops } రోజులకు ఆగిన చోట్లు { $stops_quantity ->
+journal.window.map.month.stops.glance.trips.days = 
+    { $trip_quantity ->
+    [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు { $stops_quantity ->
         [one] ఉంది
        *[other] ఉన్నాయి
     }: { $home_days } { $home_area } చుట్టూ, మరియు 50 km కంటే దూరంగా { $trips } ప్రయాణం.
-   *[other] { $days_in_month } లో { $days_with_stops } రోజులకు ఆగిన చోట్లు { $stops_quantity ->
+   *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు { $stops_quantity ->
         [one] ఉంది
        *[other] ఉన్నాయి
     }: { $home_days } { $home_area } చుట్టూ, మరియు 50 km కంటే దూరంగా { $trips } ప్రయాణాలు.
@@ -3495,7 +3524,7 @@ journal.window.map.month.stops.undrawn.wide = { $quantity ->
    *[other] { $count } ఆగిన చోట్లు, దోష పరిధి 500 m కంటే ఎక్కువ లేదా నివేదించబడలేదు
 }
 
-journal.window.map.month.strip.faded.bar = మసక బార్‌కు రాక లేదా బయలుదేరడం లేదు.
+journal.window.map.month.strip.faded.bar = మసక బార్‌లో రాక లేదా బయలుదేరిన సమయం లేదు.
 
 journal.window.map.month.strip.visits.and.stays = నిండిన బార్‌లు మీ ఫోన్ నివేదించిన సందర్శనలు; అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
 
@@ -3560,9 +3589,10 @@ journal.window.map.place.recorded.dates.single = { $quantity ->
    *[other] ఇక్కడ { $count } తేదీల్లో సందర్శనలు లేదా ఆగిన చోట్లు, { $date }.
 }
 
-journal.window.map.place.recorded.nights = { $quantity ->
-    [one] { $count } రాత్రి, ఇక్కడి సందర్శన లేదా ఆగిన చోటు 22:00 నుండి 06:00 మధ్య కనీసం రెండు గంటలు వర్తిస్తుంది.
-   *[other] { $count } రాత్రులు, ఇక్కడి సందర్శన లేదా ఆగిన చోటు 22:00 నుండి 06:00 మధ్య కనీసం రెండు గంటలు వర్తిస్తుంది.
+journal.window.map.place.recorded.nights = 
+    { $quantity ->
+    [one] { $count } రాత్రి, 22:00 నుంచి 06:00 మధ్య ఇక్కడ సందర్శన లేదా ఆగిన సమయం కనీసం రెండు గంటలు.
+   *[other] { $count } రాత్రుల్లో, 22:00 నుంచి 06:00 మధ్య ఇక్కడ సందర్శన లేదా ఆగిన సమయం కనీసం రెండు గంటలు.
 }
 
 journal.window.map.place.visibility.hidden = · దాచబడింది
@@ -3587,7 +3617,7 @@ journal.window.map.response.day.invalid.detail = రోజు దొరకలే
 
 journal.window.map.response.edit.alias = { $slot1 } { $slot2 }, { $slot3 } లేదా { $slot4 } అయి ఉండాలి
 
-journal.window.map.response.edit.body = Body ఒక { $slot1 } ఆబ్జెక్ట్ అయి ఉండాలి
+journal.window.map.response.edit.body = అభ్యర్థన బాడీ ఒక { $slot1 } ఆబ్జెక్ట్ అయి ఉండాలి
 
 journal.window.map.response.edit.failed = ఆ మార్పు సేవ్ చేయలేకపోయింది.
 
@@ -3607,7 +3637,7 @@ journal.window.map.response.place.unknown.detail = ప్రదేశం దొ�
 
 journal.window.map.section.heading.areas.this.month = ఈ నెల ప్రాంతాలు
 
-journal.window.map.section.heading.day.by.day = రోజు రోజుకు
+journal.window.map.section.heading.day.by.day = రోజువారీ వివరాలు
 
 journal.window.map.section.heading.deleting.any.of.this = వీటిలో దేన్నైనా తొలగించడం
 
@@ -3631,69 +3661,69 @@ journal.window.map.text.loading.this.day.s.location = ఈ రోజు లొక
 
 journal.window.map.text.loading.your.journal.s.location = మీ జర్నల్ లొకేషన్ లోడ్ అవుతోంది…
 
-journal.window.map.visible.text.a.hidden.place.is.off.the = దాచబడిన ప్రదేశం మ్యాప్ బయట ఉంటుంది, మరియు మీరు ప్రతి రోజు ఎక్కడ ఉన్నారో మీ జర్నల్ రాసేది దాన్ని మినహాయిస్తుంది: శోధనలో, కనెక్ట్ అయి ఉన్న ఏజెంట్‌లకు, మరియు కార్యకలాపాల్లో. కొత్త రోజువారీ బ్రీఫింగ్‌లు కూడా దాన్ని మినహాయిస్తాయి.
+journal.window.map.visible.text.a.hidden.place.is.off.the = దాచిన ప్రదేశం మ్యాప్‌లో కనిపించదు. మీరు ఏ రోజు ఎక్కడ ఉన్నారో జర్నల్ రాసేటప్పుడు ఈ ప్రదేశాన్ని శోధనలో, కనెక్ట్ అయిన ఏజెంట్‌లకు, కార్యకలాపాల్లో మినహాయిస్తుంది. కొత్త రోజువారీ బ్రీఫింగ్‌లలోనూ మినహాయిస్తుంది.
 
-journal.window.map.visible.text.a.night.counts.in.an.area = ఒక ప్రాంతంలో రాత్రి లెక్క, అక్కడి సందర్శన 22:00 నుండి 06:00 మధ్య కనీసం రెండు గంటలు వర్తించినప్పుడు.
+journal.window.map.visible.text.a.night.counts.in.an.area = ఒక ప్రాంతంలో సందర్శన 22:00 నుంచి 06:00 మధ్య కనీసం రెండు గంటలు ఉంటే, అక్కడ ఒక రాత్రి లెక్కలోకి వస్తుంది.
 
-journal.window.map.visible.text.a.place.is.a.spot.your = ప్రదేశం అంటే ఒక చోటు. మీ ఫోన్ రెండు వేరు తేదీల్లో అక్కడ సందర్శన నివేదించింది, లేదా అక్కడ ఉంది, ఒకే చోటు కావడానికి అంత దగ్గరగా. సుమారు లొకేషన్ వల్ల ఎప్పుడూ ప్రదేశం రాదు.
+journal.window.map.visible.text.a.place.is.a.spot.your = రెండు వేర్వేరు తేదీల్లో ఫోన్ నివేదించిన సందర్శనలు లేదా ఆగిన చోట్లు ఒకే చోటుగా పరిగణించేంత దగ్గరగా ఉంటే అది ఒక ప్రదేశం. ఉజ్జాయింపు లొకేషన్‌తో ప్రదేశం ఏర్పడదు.
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = ప్రదేశం, అది వచ్చిన సెగ్మెంట్ ఉన్నంత వరకు ఉంటుంది. ఆ సెగ్మెంట్‌లను ట్రాన్స్క్రిప్ట్‌లలో తొలగిస్తే ప్రదేశం, దాని పేరు కూడా, పోతాయి.
+journal.window.map.visible.text.a.place.lasts.as.long.as = ప్రదేశం ఏర్పడటానికి ఉపయోగించిన సెగ్మెంట్ ఉన్నంతకాలం ప్రదేశం ఉంటుంది. ఆ సెగ్మెంట్‌లను ట్రాన్స్క్రిప్ట్‌లలో తొలగిస్తే ప్రదేశం, దాని పేరు కూడా పోతాయి.
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = ప్రదేశం రెండు లేదా అంతకంటే ఎక్కువ తేదీల సందర్శనలు లేదా ఆగిన చోట్ల నుండి మొదలవుతుంది. అవన్నీ ఒకదానికొకటి 50 m లోపల, మరే ప్రదేశం నుండీ 100 m కంటే ఎక్కువ. తర్వాత దాని 50 m లోపల వచ్చేవి దానిలో కలుస్తాయి. దోష పరిధి 50 m కంటే ఎక్కువ ఉన్న ఆగిన చోటు లేదా సందర్శన ఎప్పుడూ ఒకదాన్ని చేయదు, కలవదు.
+journal.window.map.visible.text.a.place.starts.from.visits.or = కనీసం రెండు తేదీల్లో సందర్శనలు లేదా ఆగిన చోట్లు ఒకదానికొకటి 50 m లోపల, మరే ప్రదేశం నుంచైనా 100 m కంటే ఎక్కువ దూరంలో ఉంటే ప్రదేశం ఏర్పడుతుంది. తరువాత 50 m లోపలివి దానిలో చేరతాయి. దోష పరిధి 50 m దాటితే అవి ప్రదేశాన్ని ఏర్పరచవు, దానిలో చేరవు.
 
-journal.window.map.visible.text.a.place.you.hid.isn.t = మీరు దాచిన ప్రదేశం గీయబడదు. దాని సందర్శనలు ప్రతి రోజు జాబితాలో ఇంకా చూపబడతాయి.
+journal.window.map.visible.text.a.place.you.hid.isn.t = మీరు దాచిన ప్రదేశం మ్యాప్‌లో కనిపించదు. దాని సందర్శనలు ఆయా రోజుల జాబితాల్లో కనిపిస్తాయి.
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = ఆగిన చోటు ఖచ్చితమైన కొలతల నుండి తేల్చబడుతుంది. అవి ఒకదాని నుండి మరొకదానికి ఐదు నిమిషాల కంటే ఎక్కువ తేడా లేదు, మొదటిది నుండి 100 m లోపల కనీసం ఐదు నిమిషాలు ఉన్నాయి. సుమారు కొలతల నుండి ఎప్పుడూ ఆగిన చోటు రాదు. దీని సమయాలు మొదటి కొలత, చివరి కొలత.
+journal.window.map.visible.text.a.stay.is.worked.out.from = వరుసగా తీసిన ఖచ్చితమైన కొలతలకు మధ్య ఐదు నిమిషాలకు మించకుండా, మొదటి కొలతకు 100 m లోపల కనీసం ఐదు నిమిషాలు ఉంటే ఆగిన చోటు తేలుతుంది. ఉజ్జాయింపు కొలతలతో అది తేలదు. మొదటి, చివరి కొలతల సమయాలే ప్రారంభం, ముగింపు.
 
-journal.window.map.visible.text.a.stop.at.one.of.your = మీ ప్రదేశాల్లో ఒకదాని వద్ద ఉన్న ఆగిన చోటు, ఆ ప్రదేశం ఉన్న చోటే గీయబడుతుంది, కాబట్టి ఒక ప్రదేశం రెండు ప్రాంతాల మధ్య చీలదు. దోష పరిధి నివేదించబడని, లేదా 500 m కంటే ఎక్కువ ఉన్న, ఆగిన చోటు గీయబడదు. ఆగిన చోట్ల మధ్య సమయం కూడా గీయబడదు.
+journal.window.map.visible.text.a.stop.at.one.of.your = మీ ప్రదేశాల్లో ఎక్కడైనా ఆగితే మ్యాప్‌లో అక్కడే చూపుతుంది. అందువల్ల ఒక ప్రదేశం రెండు ప్రాంతాలుగా విడిపోదు. దోష పరిధి తెలియకపోతే లేదా 500 m దాటితే ఆగిన చోటు కనిపించదు. ఆగిన చోట్ల మధ్య సమయమూ కనిపించదు.
 
 journal.window.map.visible.text.also.in.this.area = ఈ ప్రాంతంలో ఇంకా
 
-journal.window.map.visible.text.checking.location.accuracy.before.using.it = దీన్ని వాడే ముందు లొకేషన్ ఖచ్చితత్వం సరిచూస్తోంది. మీ జర్నల్‌ను మీరు వాడుతూనే ఉండవచ్చు.
+journal.window.map.visible.text.checking.location.accuracy.before.using.it = లొకేషన్ ఖచ్చితత్వాన్ని వాడే ముందు సరిచూస్తోంది. మీరు మీ జర్నల్ వాడుతూనే ఉండవచ్చు.
 
 journal.window.map.visible.text.days.here = ఇక్కడి రోజులు
 
 journal.window.map.visible.text.days.with.a.stop = ఆగిన చోటు ఉన్న రోజులు
 
-journal.window.map.visible.text.each.area.is.about.km.across = ప్రతి ప్రాంతం సుమారు 1 km వెడల్పు, లోపలి ఆగిన చోట్లను ఉంచుతుంది: మీ ఫోన్ నివేదించిన సందర్శనలు, మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
+journal.window.map.visible.text.each.area.is.about.km.across = ప్రతి ప్రాంతం దాదాపు 1 km వెడల్పు. ఇందులో ఆగిన చోట్లు కనిపిస్తాయి: మీ ఫోన్ నివేదించిన సందర్శనలు, మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = పైన ఉన్న ప్రతి నమోదు ట్రాన్స్క్రిప్ట్‌లలో తెరుచుకుంటుంది. అక్కడ దాని సెగ్మెంట్‌లను మీరు మిగతావాటిలాగే తొలగిస్తారు. తొలగించిన సెగ్మెంట్ ఈ చూపు నుండి, శోధన నుండి వెళ్ళిపోతుంది.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = పైనున్న నమోదులన్నీ ట్రాన్స్క్రిప్ట్‌లలో తెరవవచ్చు. అక్కడ వాటి సెగ్మెంట్‌లను మిగతావాటిలాగే తొలగించండి. తొలగించిన సెగ్మెంట్ ఇక్కడా శోధనలోనూ కనిపించదు.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = నిండిన బార్‌లు మీ ఫోన్ నివేదించిన సందర్శనలు; అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లు. ప్రతి కొలత ప్రతి రోజు పేజీలో ఉంటుంది.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = నిండిన బార్‌లు మీ ఫోన్ నివేదించిన సందర్శనలు; అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లు. ప్రతి కొలత అది నమోదైన రోజు పేజీలో ఉంటుంది.
 
-journal.window.map.visible.text.for.readings.the.times.are.the = కొలతలకు, సమయాలు వరుసలో మొదటి కొలత, చివరి కొలత. అవి మీరు ఎక్కడైనా ఎంతసేపు ఉన్నారో చెప్పవు.
+journal.window.map.visible.text.for.readings.the.times.are.the = వరుసలో చూపే సమయాలు మొదటి, చివరి కొలతలవి. మీరు ఎక్కడ ఎంతసేపు ఉన్నారో అవి చెప్పవు.
 
 journal.window.map.visible.text.hidden = దాచబడింది
 
 journal.window.map.visible.text.hours.are.shown.for.one.area = గంటలు ఒకేసారి ఒక ప్రాంతానికి చూపబడతాయి, రెండు చివరలు తెలిసిన సమయానికి మాత్రమే. ప్రాంతాల మధ్య అవి కలపబడవు, ఎందుకంటే రెండు నివేదికలు ఒకే గంటను రెండు ప్రాంతాల్లో పెట్టవచ్చు.
 
-journal.window.map.visible.text.hours.with.both.ends.known = రెండు చివరలు తెలిసిన గంటలు
+journal.window.map.visible.text.hours.with.both.ends.known = ప్రారంభం, ముగింపు తెలిసిన గంటలు
 
 journal.window.map.visible.text.location.accuracy.is.on = లొకేషన్ ఖచ్చితత్వం ఆన్.
 
 journal.window.map.visible.text.location.accuracy.is.unavailable = లొకేషన్ ఖచ్చితత్వం అందుబాటులో లేదు.
 
-journal.window.map.visible.text.location.may.have.been.paused.or = లొకేషన్ పాజ్ అయి ఉండవచ్చు, లేదా ఆఫ్ అయి ఉండవచ్చు, లేదా ఫోన్ మీ జర్నల్‌కు చేరకపోయి ఉండవచ్చు. మీ జర్నల్‌కు ఏది అనేది తెలియదు.
+journal.window.map.visible.text.location.may.have.been.paused.or = లొకేషన్ పాజ్ అయి ఉండవచ్చు లేదా ఆఫ్‌లో ఉండవచ్చు. లేదా ఫోన్ మీ జర్నల్‌కు కనెక్ట్ కాలేకపోయి ఉండవచ్చు. కారణమేదో జర్నల్‌కు తెలియదు.
 
-journal.window.map.visible.text.location.was.kept.this.day.but = ఈ రోజు లొకేషన్ ఉంచబడింది, కానీ ఆగిన చోట్లు లేవు.
+journal.window.map.visible.text.location.was.kept.this.day.but = ఆ రోజు లొకేషన్ నిల్వ అయింది, కానీ ఆగిన చోట్లు లేవు.
 
 journal.window.map.visible.text.named.features.only.streets.not.shown = పేరు ఉన్న ఫీచర్‌లు మాత్రమే; వీధులు చూపబడవు.
 
 journal.window.map.visible.text.nights = రాత్రులు
 
-journal.window.map.visible.text.no.location.kept.for.this.day = ఈ రోజుకు లొకేషన్ ఉంచబడలేదు.
+journal.window.map.visible.text.no.location.kept.for.this.day = ఈ రోజుకు లొకేషన్ నిల్వ కాలేదు.
 
-journal.window.map.visible.text.no.location.kept.for.this.month = ఈ నెలకు లొకేషన్ ఉంచబడలేదు.
+journal.window.map.visible.text.no.location.kept.for.this.month = ఈ నెలకు లొకేషన్ నిల్వ కాలేదు.
 
 journal.window.map.visible.text.no.places.yet = ఇంకా ప్రదేశాలు లేవు.
 
-journal.window.map.visible.text.no.stops.to.draw.this.month = ఈ నెల గీయడానికి ఆగిన చోట్లు లేవు.
+journal.window.map.visible.text.no.stops.to.draw.this.month = ఈ నెల మ్యాప్‌లో చూపడానికి ఆగిన చోట్లు లేవు.
 
 journal.window.map.visible.text.not.drawn.here = ఇక్కడ గీయలేదు:
 
 journal.window.map.visible.text.nothing.drawn.here = · ఇక్కడ ఏమీ గీయలేదు
 
-journal.window.map.visible.text.on.the.map.a.run.of = మ్యాప్‌పై ఖచ్చితమైన కొలతల వరుస, మధ్య కొలత వద్ద ఒక చుక్కగా కనిపిస్తుంది, కాబట్టి రోజు మార్గంగా కనబడదు. జాబితా ప్రతి కొలతను లెక్కిస్తుంది.
+journal.window.map.visible.text.on.the.map.a.run.of = ఖచ్చితమైన కొలతల వరుసను మ్యాప్‌లో మధ్య కొలత దగ్గర ఒక చుక్కగా చూపుతుంది. దాంతో ఆ రోజు ఒక మార్గంలా కనిపించదు. జాబితా ప్రతి కొలతనూ లెక్కిస్తుంది.
 
 journal.window.map.visible.text.saved = సేవ్ అయింది.
 
@@ -3707,37 +3737,37 @@ journal.window.map.visible.text.stops.in.order = ఆగిన చోట్లు
 
 journal.window.map.visible.text.that.change.couldn.t.be.saved = ఆ మార్పు సేవ్ చేయలేకపోయింది.
 
-journal.window.map.visible.text.the.shade.counts.days.not.hours = మసక రోజులను లెక్కిస్తుంది, గంటలను కాదు. ఒక రోజు ఒక ప్రాంతంలో ఒకసారి లెక్క, నివేదికలు ఎన్ని ఉన్నా. రాక లేదా బయలుదేరడం తెలియనప్పుడు కూడా సందర్శన తన రోజుకు లెక్క.
+journal.window.map.visible.text.the.shade.counts.days.not.hours = రంగు గంటల్ని కాదు, రోజుల్ని సూచిస్తుంది. ఎన్ని నివేదికలున్నా ఒక్కో ప్రాంతంలో రోజుకు ఒక్కసారే లెక్క. రాక లేదా బయలుదేరిన సమయం తెలియకున్నా సందర్శన జరిగిన రోజు లెక్కలోకి వస్తుంది.
 
-journal.window.map.visible.text.the.stops.your.journal.holds.for = ఈ నెలకు మీ జర్నల్ ఉంచుకున్న ఆగిన చోట్లు. ప్రతి ప్రాంతం, దానిలో ఆగిన చోటు ఉన్న రోజుల సంఖ్యతో మసక అవుతుంది.
+journal.window.map.visible.text.the.stops.your.journal.holds.for = ఈ నెల మీ జర్నల్‌లో నిల్వైన ఆగిన చోట్లు. ప్రాంతం రంగు అక్కడ ఆగిన రోజుల సంఖ్యను సూచిస్తుంది.
 
 journal.window.map.visible.text.there.s.no.street.map.a = వీధి మ్యాప్ లేదు. వీధి మ్యాప్ ఒక మ్యాప్ సేవ నుండి ముక్క ముక్కగా లోడ్ అవుతుంది, సరైన ముక్క అడిగితే ఆ సేవకు మీరు ఎక్కడ ఉన్నారో తెలుస్తుంది.
 
 journal.window.map.visible.text.there.s.no.street.map.the = వీధి మ్యాప్ లేదు. పేర్లు మీ జర్నల్‌తో వచ్చినవి, లేదా మీరు డౌన్‌లోడ్ చేసినవి. ఏ మ్యాప్ సేవనూ ఏమీ అడగదు.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = సందర్శనను లేదా ఆగిన చోటును తీసివేయడానికి, దాని రోజును తెరిచి, ట్రాన్స్క్రిప్ట్‌లలో దాని సెగ్మెంట్‌లను తొలగించండి. ప్రదేశం, అది వచ్చిన సెగ్మెంట్ ఉన్నంత వరకు ఉంటుంది.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = సందర్శనను లేదా ఆగిన చోటును తీసివేయాలంటే ఆ రోజును తెరిచి, ట్రాన్స్క్రిప్ట్‌లలో దాని సెగ్మెంట్‌లను తొలగించండి. ప్రదేశం ఏర్పడటానికి ఉపయోగించిన సెగ్మెంట్ ఉన్నంతకాలం అది ఉంటుంది.
 
-journal.window.map.visible.text.what.you.call.a.place.a = మీరు ప్రదేశాన్ని ఏమని పిలుస్తారో, పేరు గానీ ఇల్లు గానీ పని గానీ, శోధనలో వాడబడుతుంది, మీ జర్నల్ సొంత ఆలోచనలో కూడా. మీ జర్నల్ అంతటా ట్రాన్స్క్రిప్ట్‌లు చూడగల ఏజెంట్ దాన్ని చదవగలదు.
+journal.window.map.visible.text.what.you.call.a.place.a = ప్రదేశానికి మీరు పెట్టిన పేరు, అది ఇల్లు లేదా పని అయినా, శోధనలో, మీ జర్నల్ సొంత ఆలోచనలో వాడుతుంది. మీ జర్నల్ మొత్తంలోని ట్రాన్స్క్రిప్ట్‌లను చూసే అనుమతి ఉన్న ఏజెంట్ ఆ పేరును చదవగలదు.
 
 journal.window.map.visible.text.where = ఎక్కడ
 
 journal.window.map.visible.text.where.starts.around.the.area.with = "ఎక్కడ" ఎక్కువ రోజులున్న ప్రాంతం చుట్టూ మొదలవుతుంది: దాని 50 km లోపల ప్రతి ఆగిన చోటు. అంతకంటే దూరంగా ఆగిన చోటు ఉన్న రోజుల వరుస ఒక ప్రయాణం, దాని తేదీల పేరుతో.
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can = లొకేషన్ ఖచ్చితత్వంతో, సందర్శన మీ ఫోన్ దోష పరిధి లోపల ఉన్న ప్రదేశాలను "దగ్గర" అనవచ్చు. ప్రతి నమోదు అది అలా ఎందుకు ఉందో చెబుతుంది.
+journal.window.map.visible.text.with.location.accuracy.a.visit.can = లొకేషన్ ఖచ్చితత్వం ఉంటే, ఫోన్ దోష పరిధిలోని ప్రదేశాల "దగ్గర" అని సందర్శనను చూపవచ్చు. ఆ పేరు ఎలా వచ్చిందో ప్రతి నమోదు చెబుతుంది.
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = లొకేషన్ ఖచ్చితత్వంతో, మీ ఫోన్ దోష పరిధి అంతా ఒక ప్రదేశం అవుట్‌లైన్ లోపల ఉన్నప్పుడు సందర్శన ఆ ప్రదేశాన్ని "వద్ద" అనవచ్చు, ఆ పరిధి లోపల ఉన్న ప్రదేశాలను "దగ్గర" అనవచ్చు. "లో" అంటే పరిధి అంతా పెద్ద అవుట్‌లైన్ లోపల ఉండటం, నివాస ప్రాంతం లేదా పట్టణం. ప్రతి నమోదు అది అలా ఎందుకు ఉందో చెబుతుంది.
+journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = లొకేషన్ ఖచ్చితత్వం ఉంటే, ఫోన్ దోష పరిధి అంతా ఒక ప్రదేశం అవుట్‌లైన్‌లో ఉన్నప్పుడు సందర్శన ఆ ప్రదేశం "వద్ద" అని కనిపిస్తుంది. ఆ పరిధిలోని ప్రదేశాలు "దగ్గర" అని కనిపిస్తాయి. పరిధి అంతా బస్తీ లేదా పట్టణం వంటి పెద్ద అవుట్‌లైన్‌లో ఉంటే "లో" అని కనిపిస్తుంది. ప్రతి నమోదు పేరుకు కారణం చెబుతుంది.
 
-journal.window.map.visible.text.without.it.a.visit.is.named = అది లేకుండా, సందర్శనకు దగ్గరి పట్టణం పేరు పెట్టబడుతుంది.
+journal.window.map.visible.text.without.it.a.visit.is.named = ఆ ఖచ్చితత్వం లేకపోతే, సందర్శనకు దగ్గరి పట్టణం పేరు వస్తుంది.
 
-journal.window.map.visible.text.without.location.accuracy.each.reading.is = లొకేషన్ ఖచ్చితత్వం లేకుండా, ప్రతి కొలతకు దాని ప్రాంతానికి బాగా నిలిచే పట్టణం పేరు. అది మీరు ఉన్న పట్టణం కాకపోవచ్చు. అందుకే అది "దగ్గర" అంటుంది.
+journal.window.map.visible.text.without.location.accuracy.each.reading.is = లొకేషన్ ఖచ్చితత్వం లేకపోతే, కొలతకు ఆ ప్రాంతాన్ని సూచించే పట్టణం పేరు వస్తుంది. మీరు ఉన్న పట్టణం అదే కాకపోవచ్చు. అందుకే "దగ్గర" అని కనిపిస్తుంది.
 
-journal.window.map.visible.text.you.can.name.a.place.call = మీరు ఒక ప్రదేశానికి పేరు పెట్టవచ్చు, దీన్ని ఇల్లు లేదా పని అని పిలవవచ్చు, లేదా దాచవచ్చు. దాచడం దాని 50 m లోపల ఉన్నదంతా మ్యాప్ బయట ఉంచుతుంది, మరియు మీరు ప్రతి రోజు ఎక్కడ ఉన్నారో మీ జర్నల్ రాసేది దాన్ని మినహాయిస్తుంది. ఇక్కడి రోజు జాబితా దాన్ని ఇంకా చూపిస్తుంది.
+journal.window.map.visible.text.you.can.name.a.place.call = ప్రదేశానికి పేరు పెట్టవచ్చు, ఇల్లు లేదా పని అనవచ్చు, లేదా దాచవచ్చు. దాచితే దాని చుట్టూ 50 m లోపల ఉన్నదేదీ మ్యాప్‌లో కనిపించదు. రోజూ మీరు ఎక్కడ ఉన్నారో రాసేటప్పుడు జర్నల్ దాన్ని మినహాయిస్తుంది. ఆ రోజు జాబితాలో మాత్రం కనిపిస్తుంది.
 
-journal.window.map.visible.text.your.journal.couldn.t.read.the = ఈ రోజు ఉంచిన లొకేషన్‌ను మీ జర్నల్ చదవలేకపోయింది.
+journal.window.map.visible.text.your.journal.couldn.t.read.the = ఆ రోజు నిల్వ చేసిన లొకేషన్‌ను మీ జర్నల్ చదవలేకపోయింది.
 
-journal.window.map.visible.text.your.journal.draws.this.from.the = మీ జర్నల్ దీన్ని మీ ఫోన్ పంపిన కొలతల నుండి గీస్తుంది, మీ జర్నల్‌తో వచ్చిన పేర్ల నుండి, లేదా మీరు డౌన్‌లోడ్ చేసిన పేర్ల నుండి. ఏ మ్యాప్ సేవనూ ఏమీ అడగదు.
+journal.window.map.visible.text.your.journal.draws.this.from.the = మీ ఫోన్ పంపిన కొలతలు, జర్నల్‌తో వచ్చిన లేదా మీరు డౌన్‌లోడ్ చేసిన పేర్లతో జర్నల్ ఈ మ్యాప్‌ను గీస్తుంది. ఏ మ్యాప్ సేవకూ అభ్యర్థన పంపదు.
 
-journal.window.map.visible.text.your.phone.often.reports.an.arrival = మీ ఫోన్ తరచు ముందు రాకను, తర్వాత సందర్శన మొత్తాన్ని నివేదిస్తుంది. రెండు నివేదికలు ఒక సందర్శన.
+journal.window.map.visible.text.your.phone.often.reports.an.arrival = మీ ఫోన్ తరచు ముందు రాకను, తర్వాత సందర్శన మొత్తాన్ని నివేదిస్తుంది. రెండు నివేదికలూ ఒకే సందర్శనకు సంబంధించినవి.
 
 journal.window.map.week.heading = { $date }{ $slot1 }వారం
 
@@ -3754,7 +3784,7 @@ journal.window.map.window.explanation.a.stay.your.journal.worked.out = మీ �
 
 journal.window.map.window.explanation.a.visit.your.phone.reported = మీ ఫోన్ నివేదించిన సందర్శన
 
-journal.window.map.window.explanation.approximate.location.each.reading.is.only = సుమారు లొకేషన్: ప్రతి కొలత కొన్ని కిలోమీటర్‌ల లోపల మాత్రమే సరిపోతుంది, పట్టణానికి పేరు పెట్టడానికి చాలు, భవనానికి కాదు.
+journal.window.map.window.explanation.approximate.location.each.reading.is.only = ఉజ్జాయింపు లొకేషన్: ప్రతి కొలతలో కొన్ని కిలోమీటర్ల తేడా ఉండవచ్చు. పట్టణం గుర్తించడానికి అది చాలు, భవనం గుర్తించడానికి కాదు.
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = క్యాలెండర్‌లో ఒక రోజు ఎంచుకోండి.
 
@@ -3770,7 +3800,7 @@ journal.window.map.window.explanation.location.accuracy.couldn.t.be.downloaded =
 
 journal.window.map.window.explanation.location.accuracy.couldn.t.be.saved = లొకేషన్ ఖచ్చితత్వం మీ జర్నల్ ఫోల్డర్‌లో సేవ్ చేయలేకపోయింది.
 
-journal.window.map.window.explanation.location.accuracy.failed.its.file.check = లొకేషన్ ఖచ్చితత్వం ఫైల్ సరిచూపు దాటలేదు. దాన్ని వాడే ముందు మళ్ళీ డౌన్‌లోడ్ చేయండి.
+journal.window.map.window.explanation.location.accuracy.failed.its.file.check = లొకేషన్ ఖచ్చితత్వం ఫైల్‌ను సరిచూసినప్పుడు లోపం కనిపించింది. వాడే ముందు మళ్ళీ డౌన్‌లోడ్ చేయండి.
 
 journal.window.map.window.explanation.location.comes.from.the.solstone.app = లొకేషన్ మీ ఫోన్‌లోని solstone యాప్ నుండి వస్తుంది, మీరు అక్కడ దాన్ని ఆన్ చేసిన తర్వాత. అది స్వీకరించేదంతా మీ జర్నల్‌లోకి వెళ్తుంది, రోజు రోజుకు ఇక్కడ కనిపిస్తుంది.
 
@@ -3786,14 +3816,14 @@ journal.window.map.window.explanation.open.it.in.transcripts.to.see = దాన�
 
 journal.window.map.window.explanation.the.area.with.the.most.days = అత్యధిక రోజులున్న ప్రాంతం
 
-journal.window.map.window.explanation.this.trip.s.busiest.area = ఈ ప్రయాణంలో అత్యధికంగా ఉన్న ప్రాంతం
+journal.window.map.window.explanation.this.trip.s.busiest.area = ఈ ప్రయాణంలో అత్యధిక రోజులున్న ప్రాంతం
 
 journal.window.map.window.explanation.this.version.of.your.journal.has = మీ జర్నల్ ఈ వెర్షన్‌లో లొకేషన్ ఖచ్చితత్వం డౌన్‌లోడ్ లేదు.
 
 journal.window.map.window.explanation.tied.for.the.most.days = అత్యధిక రోజులకు సమానం
 
-journal.window.map.window.explanation.where.two.reports.cover.the.same = రెండు నివేదికలు ఒకే సమయాన్ని కప్పే చోట, గంటలు ఆ సమయాన్ని ఒకసారి లెక్కిస్తాయి.
+journal.window.map.window.explanation.where.two.reports.cover.the.same = రెండు నివేదికల్లో ఒకే సమయం ఉంటే, గంటల లెక్కలో ఆ సమయం ఒక్కసారే చేరుతుంది.
 
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = మీ జర్నల్ ఈ రోజు లొకేషన్‌లోని కొంత భాగాన్ని చదవలేకపోయింది.
 
-journal.window.map.window.explanation.your.watch.gives.only.approximate.location = మీ వాచ్ సుమారు లొకేషన్ మాత్రమే ఇస్తుంది, కాబట్టి దాని కొలతలు పట్టణాన్ని పేరు పెడతాయి, భవనాన్ని కాదు.
+journal.window.map.window.explanation.your.watch.gives.only.approximate.location = మీ వాచ్ ఉజ్జాయింపు లొకేషన్ మాత్రమే ఇస్తుంది. దాని కొలతలు పట్టణాన్ని గుర్తిస్తాయి, భవనాన్ని కాదు.
