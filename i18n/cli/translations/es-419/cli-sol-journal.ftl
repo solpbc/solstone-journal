@@ -1762,17 +1762,17 @@ journal.cli.sol.entities.list.no.entities.found = No se encontraron entidades.
 
 journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name } ({ $entity_type }): { $description }
 
-journal.cli.sol.entities.merge.approval = Una fusión no se puede deshacer. Previsualízala sin { $option_commit } y, cuando el propietario lo apruebe, vuelve a ejecutarla con { $option_commit } { $option_yes }.
+journal.cli.sol.entities.merge.approval = La fusión no se puede deshacer. Previsualízala sin { $option_commit }. Cuando el propietario apruebe la fusión, vuelve a ejecutar el comando con { $option_commit } { $option_yes }.
 
 journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
 
-journal.cli.sol.entities.merge.candidates.no.merge.candidates.found = No se encontraron candidatos de fusión.
+journal.cli.sol.entities.merge.candidates.no.merge.candidates.found = No se encontraron candidatos para fusionar.
 
 journal.cli.sol.entities.merge.failure.default.error.operation.failed = Error: la operación falló
 
 journal.cli.sol.entities.merge.preview.aliases.added = { $spacing_2 }alias agregados: { $aliases }
 
-journal.cli.sol.entities.merge.preview.emails.added = { $spacing_2 }correos agregados: { $emails }
+journal.cli.sol.entities.merge.preview.emails.added = { $spacing_2 }direcciones de correo electrónico agregadas: { $emails }
 
 journal.cli.sol.entities.merge.preview.facet.links.moved.merged = { $spacing_2 }enlaces de faceta: { $moved } movidos, { $merged } fusionados
 
@@ -1800,7 +1800,7 @@ journal.cli.sol.entities.merge.preview.speaker.labels.updated.labels.corrections
     }
     }
 
-journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }Esta vista previa cubre las adiciones de alias y de correos; la fusión también puede cambiar enlaces de faceta, notas, etiquetas de hablante y muestras de voz.
+journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }Esta vista previa muestra los alias y las direcciones de correo electrónico que se agregarían. La fusión también puede cambiar los enlaces de faceta, las notas, las etiquetas de hablante y las muestras de voz.
 
 journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }muestras de voz movidas: { $added } agregadas, { $total } en total
 
@@ -1843,17 +1843,17 @@ journal.cli.sol.entities.network.seen.seen = seen={ $day }
 journal.cli.sol.entities.observation.error.couldn.t.read.the.moments = no se pudieron leer los momentos guardados para '{ $name }': la línea { $line_str } del archivo no es válida. no se cambió nada.
 
 journal.cli.sol.entities.observations.newest.moments.for.in.newest.first = { $quantity ->
-    [one] { $total } momento para '{ $name }' en '{ $facet }', el más reciente primero:
-    [many] { $total } momentos para '{ $name }' en '{ $facet }', el más reciente primero:
-   *[other] { $total } momentos para '{ $name }' en '{ $facet }', el más reciente primero:
+    [one] { $total } momento para '{ $name }' en '{ $facet }', de más reciente a más antiguo:
+    [many] { $total } momentos para '{ $name }' en '{ $facet }', de más reciente a más antiguo:
+   *[other] { $total } momentos para '{ $name }' en '{ $facet }', de más reciente a más antiguo:
     }
 
 journal.cli.sol.entities.observations.nothing.with.yet = nada con { $resolved_name } todavía.
 
 journal.cli.sol.entities.observations.oldest.moments.for.in.oldest.first = { $quantity ->
-    [one] { $total } momento para '{ $name }' en '{ $facet }', el más antiguo primero:
-    [many] { $total } momentos para '{ $name }' en '{ $facet }', el más antiguo primero:
-   *[other] { $total } momentos para '{ $name }' en '{ $facet }', el más antiguo primero:
+    [one] { $total } momento para '{ $name }' en '{ $facet }', de más antiguo a más reciente:
+    [many] { $total } momentos para '{ $name }' en '{ $facet }', de más antiguo a más reciente:
+   *[other] { $total } momentos para '{ $name }' en '{ $facet }', de más antiguo a más reciente:
     }
 
 journal.cli.sol.entities.observations.partial.most.recent.showing.the.most.recent.of = se muestran los { $shown } más recientes de { $total } momentos para '{ $name }'. agrega { $option_all } para verlos todos.
@@ -1861,10 +1861,10 @@ journal.cli.sol.entities.observations.partial.most.recent.showing.the.most.recen
 journal.cli.sol.entities.observations.partial.oldest.showing.the.oldest.of.moments = se muestran los { $shown } más antiguos de { $total } momentos para '{ $name }'. agrega { $option_all } para verlos todos.
 
 journal.cli.sol.entities.observe.added.added.moments.for.in = { $quantity ->
-    [one] agregado. { $count } momento para '{ $name }' en '{ $facet }'.
-    [many] agregado. { $count } momentos para '{ $name }' en '{ $facet }'.
-   *[other] agregado. { $count } momentos para '{ $name }' en '{ $facet }'.
-    }
+    [one] Se agregó. { $count } momento para '{ $name }' en '{ $facet }'.
+    [many] Se agregó. { $count } momentos para '{ $name }' en '{ $facet }'.
+   *[other] Se agregó. { $count } momentos para '{ $name }' en '{ $facet }'.
+}
 
 journal.cli.sol.entities.observe.your.journal.already.holds.that = tu diario ya guarda ese momento para '{ $resolved_name }'. no se agregó nada.
 
@@ -1910,9 +1910,9 @@ journal.cli.sol.entities.overview.no.recorded.connections.in.the = No hay conexi
 
 journal.cli.sol.entities.overview.type = type={ $entity_type }
 
-journal.cli.sol.entities.record.merge.candidate.merge.candidate.recorded = candidato de fusión registrado: { $source } -> { $target }
+journal.cli.sol.entities.record.merge.candidate.merge.candidate.recorded = candidato para fusionar registrado: { $source } -> { $target }
 
-journal.cli.sol.entities.record.merge.candidate.merge.candidate.updated.status = candidato de fusión actualizado: { $source } -> { $target } (estado: { $status })
+journal.cli.sol.entities.record.merge.candidate.merge.candidate.updated.status = candidato para fusionar actualizado: { $source } -> { $target } (estado: { $status })
 
 journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.member = Error: falta la opción obligatoria { $option_member_id }
 
@@ -1921,20 +1921,20 @@ journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.r
 journal.cli.sol.entities.resolve.ambiguity.group.refusing.to.resolve.this.ambiguity = No se resuelve este grupo de ambigüedades sin { $option_yes }.
 
 journal.cli.sol.entities.resolve.ambiguity.group.resolved.ambiguities.to = { $quantity ->
-    [one] Se resolvió { $count } ambigüedad hacia { $entity_id }.
-    [many] Se resolvieron { $count } ambigüedades hacia { $entity_id }.
-   *[other] Se resolvieron { $count } ambigüedades hacia { $entity_id }.
-    }
+    [one] Se resolvió { $count } ambigüedad al asignarla a { $entity_id }.
+    [many] Se resolvieron { $count } ambigüedades al asignarlas a { $entity_id }.
+   *[other] Se resolvieron { $count } ambigüedades al asignarlas a { $entity_id }.
+}
 
 journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = No se resuelve esta ambigüedad sin { $option_yes }.
 
-journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = Se resolvió { $ambiguity_id } hacia { $entity_id } en { $resolved_at }.
+journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = Se resolvió { $ambiguity_id } al asignarla a { $entity_id } ({ $resolved_at }).
 
 journal.cli.sol.entities.resolve.day.error.day.is.required.pass = Error: el día es obligatorio (pásalo como argumento o define { $literal_sol_day }).
 
 journal.cli.sol.entities.resolve.error.error.entity.is.hidden = Error: la entidad '{ $blocked_name }' está oculta.
 
-journal.cli.sol.entities.resolve.error.error.entity.not.found.did = Error: no se encontró la entidad '{ $entity }'. ¿Quisiste decir: { $names }?
+journal.cli.sol.entities.resolve.error.error.entity.not.found.did = Error: no se encontró la entidad '{ $entity }'. ¿Te referías a alguna de estas? { $names }
 
 journal.cli.sol.entities.resolve.error.error.entity.not.found.in = Error: no se encontró la entidad '{ $entity }' en la faceta '{ $facet }'.
 
@@ -2028,9 +2028,9 @@ journal.cli.sol.entities.search.index.stale = El índice de búsqueda de entidad
 
 journal.cli.sol.entities.search.index.unavailable = El índice de búsqueda de entidades no está disponible. Ejecuta `{ $command }` y vuelve a intentarlo.
 
-journal.cli.sol.entities.sweep.review.completed.entity.review.sweep = Barrido de revisión de entidades completado.
+journal.cli.sol.entities.sweep.review.completed.entity.review.sweep = Se completó la revisión de entidades.
 
-journal.cli.sol.entities.sweep.review.refusing.to.run.review.sweep = No se ejecuta el barrido de revisión sin { $option_yes }.
+journal.cli.sol.entities.sweep.review.refusing.to.run.review.sweep = No se ejecutará la revisión sin { $option_yes }.
 
 journal.cli.sol.entities.update.entity.updated = Entidad '{ $resolved_name }' actualizada.
 
@@ -2240,7 +2240,7 @@ journal.cli.sol.health.backlog.thinking.media.days.incomplete = { $thinking_quan
 
 journal.cli.sol.health.backlog.unavailable = { $space_2 }Estado del análisis de segmentos no disponible
 
-journal.cli.sol.health.consumer = Señales de consumo
+journal.cli.sol.health.consumer = Señales de los componentes que usan los datos
 
 journal.cli.sol.health.coverage.ratio = { $space_2 }{ $coverage_ratio }: { $value }
 
@@ -2256,7 +2256,7 @@ journal.cli.sol.health.index = { $space_2 }search_index: { $state } (desactualiz
 
 journal.cli.sol.health.index.activity.at = { $space_2 }{ $index_activity_at }: { $value }
 
-journal.cli.sol.health.intake = Ingesta
+journal.cli.sol.health.intake = Recepción
 
 journal.cli.sol.health.last.segment.at = { $space_2 }{ $last_segment_at }: { $value }
 
@@ -2278,13 +2278,13 @@ journal.cli.sol.health.talent.run.failures.past.day = { $space_2 }{ $talent_run_
 
 journal.cli.sol.help.apps = Aplicaciones ({ $invocation }):
 
-journal.cli.sol.help.authority = Autoridad: { $path }
+journal.cli.sol.help.authority = Fuente: { $path }
 
 journal.cli.sol.help.command.activities.create = Crear un registro de actividad sintética nuevo a partir de los flags de { $argv } o de { $json } en { $stdin }.
 
 journal.cli.sol.help.command.activities.get = Obtener un registro de actividad por ID.
 
-journal.cli.sol.help.command.activities.list = Listar los registros de actividad de un día o de un rango de días inclusivo.
+journal.cli.sol.help.command.activities.list = Listar los registros de actividad de un día o un rango con ambas fechas incluidas.
 
 journal.cli.sol.help.command.activities.mute = Ocultar un registro de actividad sin eliminarlo.
 
@@ -2294,17 +2294,17 @@ journal.cli.sol.help.command.activities.update = Aplicar un flag de { $argv } o 
 
 journal.cli.sol.help.command.awareness.imports = Leer o actualizar el estado del seguimiento de importaciones.
 
-journal.cli.sol.help.command.awareness.log = Agregar una entrada al registro diario de conciencia.
+journal.cli.sol.help.command.awareness.log = Agregar una entrada al registro diario de awareness.
 
-journal.cli.sol.help.command.awareness.log.read = Leer entradas del registro diario de conciencia.
+journal.cli.sol.help.command.awareness.log.read = Leer las entradas del registro diario de awareness.
 
-journal.cli.sol.help.command.awareness.status = Mostrar el estado actual de conciencia.
+journal.cli.sol.help.command.awareness.status = Mostrar el estado actual de awareness.
 
 journal.cli.sol.help.command.body.day = Mostrar un día de datos del cuerpo importados.
 
 journal.cli.sol.help.command.body.status = Mostrar el estado de los datos del cuerpo importados.
 
-journal.cli.sol.help.command.body.window = Mostrar el contexto del cuerpo importado para un intervalo de tiempo.
+journal.cli.sol.help.command.body.window = Mostrar el contexto importado del cuerpo en un intervalo de tiempo.
 
 journal.cli.sol.help.command.entities.accept.merge.candidate = Previsualizar o aceptar un candidato de fusión de entidades registrado.
 
@@ -2314,7 +2314,7 @@ journal.cli.sol.help.command.entities.ambiguities = Listar ambigüedades de reso
 
 journal.cli.sol.help.command.entities.attach = Asociar una entidad de forma permanente a una faceta.
 
-journal.cli.sol.help.command.entities.delete = Mover una entidad y sus enlaces de faceta a la papelera; { $erase_flag } la borra de inmediato. Con { $erase_flag }, { $from_backups_flag } también la quita de tus copias de seguridad y { $not_from_backups_flag } la deja ahí. Sin ninguna de las dos, lo decide el ajuste de la papelera.
+journal.cli.sol.help.command.entities.delete = Mover una entidad y sus enlaces de faceta a la papelera. { $erase_flag } la borra al instante. Con { $erase_flag }, { $from_backups_flag } también la borra de tus copias de seguridad y { $not_from_backups_flag } la conserva allí. Si omites ambas opciones, se aplica el ajuste de la papelera.
 
 journal.cli.sol.help.command.entities.detect = Registrar una entidad detectada para un día en una faceta.
 
@@ -2332,7 +2332,7 @@ journal.cli.sol.help.command.entities.merge.candidates = Listar candidatos de fu
 
 journal.cli.sol.help.command.entities.move = Mover una entidad de una faceta a otra.
 
-journal.cli.sol.help.command.entities.network = Mostrar las conexiones registradas a un salto de una entidad.
+journal.cli.sol.help.command.entities.network = Mostrar las conexiones directas registradas de una entidad.
 
 journal.cli.sol.help.command.entities.observations = Listar observaciones de una entidad asociada.
 
@@ -2348,13 +2348,13 @@ journal.cli.sol.help.command.entities.resolve.ambiguity.group = Resolver un grup
 
 journal.cli.sol.help.command.entities.restore.review = Restaurar un elemento de revisión apartado o deshacer una elección automática.
 
-journal.cli.sol.help.command.entities.restore.version = Restaurar una versión de identidad ordinaria.
+journal.cli.sol.help.command.entities.restore.version = Restaurar una versión normal de la identidad.
 
 journal.cli.sol.help.command.entities.review = Listar tarjetas de revisión de entidades agrupadas y elementos apartados.
 
 journal.cli.sol.help.command.entities.search = Buscar entidades por texto, tipo, faceta o actividad.
 
-journal.cli.sol.help.command.entities.sweep.review = Ejecutar el barrido de la política de revisión de entidades.
+journal.cli.sol.help.command.entities.sweep.review = Ejecutar la revisión de entidades según la política.
 
 journal.cli.sol.help.command.entities.update = Actualizar la descripción de una entidad.
 
@@ -2368,25 +2368,25 @@ journal.cli.sol.help.command.health.for.range = Generar el informe de confianza 
 
 journal.cli.sol.help.command.health.full = Generar el informe completo de confianza de los datos del diario para un día.
 
-journal.cli.sol.help.command.health.pipeline = Envoltura delgada alrededor de { $pipeline_module }. Para las revisiones de confianza de los datos del diario usa `{ $summary_verb }` / `{ $full_verb }` / `{ $for_range_verb }`.
+journal.cli.sol.help.command.health.pipeline = Llama a { $pipeline_module }. Para revisar la confianza en los datos del diario, usa `{ $summary_verb }`, `{ $full_verb }` o `{ $for_range_verb }`.
 
 journal.cli.sol.help.command.health.summary = Resumir las señales de confianza de los datos del diario para un día.
 
 journal.cli.sol.help.command.import.top.level = Importar contenido multimedia a través del diario
 
-journal.cli.sol.help.command.journal.agents = Listar las salidas de agente disponibles para un día.
+journal.cli.sol.help.command.journal.agents = Listar los resultados de agentes disponibles para un día.
 
-journal.cli.sol.help.command.journal.facet.create = Crear una faceta nueva.{ $line_break }{ $line_break }{ $consent_flag } registra en el registro de auditoría de la faceta que el propietario lo aprobó. Un{ $line_break }agente lo pasa después de que el propietario aprueba un cambio que el agente propuso, no para{ $line_break }uno que el propietario pidió. No cambia lo que se crea.
+journal.cli.sol.help.command.journal.facet.create = Crear una faceta.{ $line_break }{ $line_break }{ $consent_flag } deja constancia de tu aprobación en el registro de auditoría.{ $line_break }El agente usa esta opción si apruebas un cambio que te propuso,{ $line_break }no si le pediste el cambio. Esto no cambia lo que se crea.
 
-journal.cli.sol.help.command.journal.facet.delete = Mover una faceta y todo lo que contiene a la papelera, de donde se puede recuperar hasta que se borre.{ $line_break }{ $line_break }{ $yes_flag } es obligatorio; sin él, el comando se niega. Cada eliminación queda registrada en{ $line_break }el registro de acciones del diario como aprobada por el propietario, y { $consent_flag } se acepta pero no cambia{ $line_break }nada.
+journal.cli.sol.help.command.journal.facet.delete = Mover una faceta y todo su contenido a la papelera, donde se puede recuperar hasta el borrado definitivo.{ $line_break }{ $line_break }El comando requiere { $yes_flag }. Cada eliminación figura en{ $line_break }el registro de acciones del diario como aprobada por ti. El comando acepta { $consent_flag }, pero{ $line_break }esta opción no cambia nada.
 
 journal.cli.sol.help.command.journal.facet.mute = Silenciar una faceta (ocultarla de los listados predeterminados).
 
-journal.cli.sol.help.command.journal.facet.rename = Renombrar una faceta.{ $line_break }{ $line_break }{ $consent_flag } registra en el registro de auditoría de la faceta que el propietario lo aprobó. Un{ $line_break }agente lo pasa después de que el propietario aprueba un cambio que el agente propuso, no para{ $line_break }uno que el propietario pidió. No cambia el cambio de nombre.
+journal.cli.sol.help.command.journal.facet.rename = Renombrar una faceta.{ $line_break }{ $line_break }{ $consent_flag } deja constancia de tu aprobación en el registro de auditoría.{ $line_break }El agente usa esta opción si apruebas un cambio que te propuso,{ $line_break }no si le pediste el cambio. Esto no afecta el cambio de nombre.
 
 journal.cli.sol.help.command.journal.facet.show = Mostrar el resumen de la faceta.
 
-journal.cli.sol.help.command.journal.facet.unmute = Quitar el silencio de una faceta (mostrarla en los listados predeterminados).
+journal.cli.sol.help.command.journal.facet.unmute = Quitar el silencio de una faceta (mostrarla en las listas por defecto).
 
 journal.cli.sol.help.command.journal.facet.update = Actualizar la configuración de la faceta.
 
@@ -2396,23 +2396,23 @@ journal.cli.sol.help.command.journal.import = Mostrar los metadatos completos de
 
 journal.cli.sol.help.command.journal.imports = Listar las importaciones recientes con sus metadatos.
 
-journal.cli.sol.help.command.journal.read = Leer el contenido completo de una salida de agente.
+journal.cli.sol.help.command.journal.read = Leer el contenido completo de un resultado de agente.
 
 journal.cli.sol.help.command.journal.retention.config = Mostrar o actualizar la configuración de retención.
 
 journal.cli.sol.help.command.journal.retention.list = Listar el contenido multimedia original listo para quitar.
 
-journal.cli.sol.help.command.journal.search = Buscar en el índice del diario.{ $line_break }{ $line_break }Usa de 2 a 4 términos de contenido en lugar de preguntas en lenguaje natural; las palabras de pregunta{ $line_break }como { $example_terms } agregan ruido en este índice de palabras clave/{ $bm25 }. Sintaxis: { $or_operator } para{ $line_break }cualquier término, frases entre comillas para el texto exacto y { $wildcard } para coincidencias de prefijo.{ $line_break }{ $n_flag }/{ $limit_flag } es el máximo de resultados por día. Los resultados se agrupan por día,{ $line_break }el más reciente primero, hasta 20 días por página. { $offset_flag } omite días. { $d_flag }/{ $day_flag } es un{ $line_break }día exacto y no se puede combinar con { $day_from_flag } ni { $day_to_flag }. Cuando nada{ $line_break }coincide con todos los términos dentro de los otros filtros (faceta, agente, flujo, tramo de{ $line_break }tiempo) en todo el diario, la respuesta se marca { $relaxed } y esos{ $line_break }aciertos son coincidencias más débiles; ese juicio ocurre antes del filtro de fecha, así que un{ $line_break }día vacío o un rango vacío no significa que el rango nunca mencione los términos. Amplía{ $line_break }quitando términos, luego { $or_operator } y luego { $wildcard }. { $json_flag } no cambia la salida{ $line_break }porque es { $json } de cualquier modo.{ $line_break }Lee un resultado tal como se indexó por última vez con `{ $command }`. Copia los tres campos del mismo resultado; no uses su id de presentación como ruta de archivo.
+journal.cli.sol.help.command.journal.search = Buscar en el índice del diario.{ $line_break }{ $line_break }Usa de 2 a 4 términos de contenido en lugar de preguntas en lenguaje natural; las palabras de pregunta{ $line_break }como { $example_terms } agregan ruido en este índice de palabras clave/{ $bm25 }. Sintaxis: { $or_operator } para{ $line_break }cualquier término, frases entre comillas para el texto exacto y { $wildcard } para coincidencias de prefijo.{ $line_break }{ $n_flag }/{ $limit_flag } es el máximo de resultados por día. Los resultados se agrupan por día,{ $line_break }el más reciente primero, hasta 20 días por página. { $offset_flag } omite días. { $d_flag }/{ $day_flag } es un{ $line_break }día exacto y no se puede combinar con { $day_from_flag } ni { $day_to_flag }. Cuando nada{ $line_break }coincide con todos los términos dentro de los otros filtros (faceta, agente, flujo, tramo de{ $line_break }tiempo) en todo el diario, la respuesta se marca { $relaxed } y esos{ $line_break }resultados coinciden menos con la búsqueda. Esto se determina antes de filtrar por fecha. Un{ $line_break }día o rango sin resultados no implica que ahí no aparezcan los términos. Amplía{ $line_break }quitando términos, luego { $or_operator } y luego { $wildcard }. { $json_flag } no cambia la salida{ $line_break }porque es { $json } de cualquier modo.{ $line_break }Lee un resultado tal como se indexó por última vez con `{ $command }`. Copia los tres campos del mismo resultado; no uses su ID que se muestra como ruta de archivo.
 
 journal.cli.sol.help.command.journal.storage.summary = Mostrar el resumen de almacenamiento del diario.
 
-journal.cli.sol.help.command.link.authorized.clients = Listar cada certificado de cliente autorizado: huella, etiqueta, última vez que se vio (vista plana).
+journal.cli.sol.help.command.link.authorized.clients = Listar certificados de cliente autorizados: huella digital, etiqueta y última aparición (lista plana).
 
 journal.cli.sol.help.command.link.confirm = confirmar la marca del diario para un enlace que la espera
 
 journal.cli.sol.help.command.link.join = unirse a un { $solstone } con un código corto o un enlace de vinculación
 
-journal.cli.sol.help.command.link.list = Imprimir cada dispositivo vinculado con la última vez que se vio.
+journal.cli.sol.help.command.link.list = Mostrar cada dispositivo vinculado y cuándo se vio por última vez.
 
 journal.cli.sol.help.command.link.local.network.close = Cerrar tu diario a los dispositivos de tu red.
 
@@ -2422,7 +2422,7 @@ journal.cli.sol.help.command.link.local.network.status = Mostrar si tu diario es
 
 journal.cli.sol.help.command.link.observer.pause = pausar dispositivos vinculados (todavía no disponible).
 
-journal.cli.sol.help.command.link.pair = Iniciar un enlace de vinculación, imprimir credenciales listas para unirse y, de forma opcional, esperar.
+journal.cli.sol.help.command.link.pair = Iniciar un enlace de vinculación, mostrar credenciales para unirse y esperar si se solicita.
 
 journal.cli.sol.help.command.link.private.link.disable = Desactivar la red privada.
 
@@ -2430,21 +2430,21 @@ journal.cli.sol.help.command.link.private.link.setup = Configurar la red privada
 
 journal.cli.sol.help.command.link.private.link.status = Mostrar el estado de la red privada.
 
-journal.cli.sol.help.command.link.serve = servir un diario vinculado por el puente de enlace local
+journal.cli.sol.help.command.link.serve = dar acceso a un diario vinculado mediante el puente de enlace local
 
-journal.cli.sol.help.command.link.set.label = Definir o quitar la etiqueta del propietario para un dispositivo vinculado.
+journal.cli.sol.help.command.link.set.label = Asignar o quitar tu etiqueta para un dispositivo vinculado.
 
-journal.cli.sol.help.command.link.status = Informar la inscripción, el estado de { $listen_ws }, la cantidad de túneles activos y el punto de conexión del relé.
+journal.cli.sol.help.command.link.status = Mostrar registro, estado de { $listen_ws }, total de túneles activos y dirección del servidor de retransmisión.
 
 journal.cli.sol.help.command.link.top.level.status = mostrar el estado del enlace y la versión observada del diario remoto
 
-journal.cli.sol.help.command.link.unpair = Revocar un dispositivo vinculado. La próxima reconexión desde ese dispositivo falla en el saludo { $tls }.
+journal.cli.sol.help.command.link.unpair = Revocar el acceso de un dispositivo vinculado. Su próximo intento de conexión fallará en la negociación { $tls }.
 
 journal.cli.sol.help.command.moved.navigate = Se movió a `{ $command }`.
 
 journal.cli.sol.help.command.settings.convey.status = Mostrar el estado de la red de { $convey } y de la URL del panel.
 
-journal.cli.sol.help.command.settings.identity.set = Actualizar la identidad del propietario del diario.
+journal.cli.sol.help.command.settings.identity.set = Actualizar tu identidad en el diario.
 
 journal.cli.sol.help.command.settings.identity.show = Mostrar la configuración de identidad del diario.
 
@@ -2456,7 +2456,7 @@ journal.cli.sol.help.command.settings.keys.show = Mostrar el estado de las clave
 
 journal.cli.sol.help.command.settings.keys.validate = Validar todas las claves de API configuradas sin guardar de manera predeterminada.
 
-journal.cli.sol.help.command.settings.processing.set = Definir el modo de procesamiento diferido y la ventana de vaciado.
+journal.cli.sol.help.command.settings.processing.set = Configurar el modo de procesamiento diferido y el horario para vaciar la cola.
 
 journal.cli.sol.help.command.settings.processing.show = Mostrar la configuración efectiva del procesamiento diferido.
 
@@ -2466,7 +2466,7 @@ journal.cli.sol.help.command.settings.transcribe.set.backend = Definir el backen
 
 journal.cli.sol.help.command.settings.transcribe.show = Mostrar la configuración del backend de transcripción.
 
-journal.cli.sol.help.command.speakers.attribute.segment = Ejecutar la atribución de hablante (capas 1-3) en un solo segmento.{ $line_break }{ $line_break }Clasifica cada oración con la detección del propietario, heurísticas estructurales{ $line_break }y la coincidencia acústica de huellas de voz. De forma opcional escribe { $labels_file }{ $line_break }y acumula huellas de voz de alta confianza.
+journal.cli.sol.help.command.speakers.attribute.segment = Atribuir hablantes (capas 1-3) en un segmento.{ $line_break }{ $line_break }Clasifica cada oración al detectar tu voz, usar heurísticas de estructura{ $line_break }y cotejar huellas de voz. Puede escribir { $labels_file }{ $line_break }y acumular huellas de voz de alta confianza.
 
 journal.cli.sol.help.command.speakers.backfill = Ejecutar la atribución de hablante en todos los segmentos con vectores.{ $line_break }{ $line_break }Procesa los segmentos del más antiguo al más reciente para construir las huellas de voz de forma progresiva.{ $line_break }Omite los segmentos que ya tienen { $labels_file } (se puede volver a ejecutar).
 
@@ -2476,47 +2476,47 @@ journal.cli.sol.help.command.speakers.backfill.resume = Reanudar una operación 
 
 journal.cli.sol.help.command.speakers.backfill.status = Mostrar el estado de una operación de relleno de atribución de hablante.
 
-journal.cli.sol.help.command.speakers.bootstrap = Inicializar huellas de voz a partir de segmentos de un solo hablante.{ $line_break }{ $line_break }Recorre todo el diario en busca de segmentos donde { $speakers_file } lista exactamente{ $line_break }un hablante. En esos segmentos, todos los vectores que no son del propietario pertenecen a ese{ $line_break }hablante. Los guarda como huellas de voz usando el centroide del propietario para{ $line_break }restar al propietario.
+journal.cli.sol.help.command.speakers.bootstrap = Crear huellas de voz a partir de segmentos con un solo hablante.{ $line_break }{ $line_break }Busca en todo el diario segmentos donde { $speakers_file } indica{ $line_break }un solo hablante. Los vectores de esos segmentos que no son de tu voz son{ $line_break }de ese hablante. Los guarda como huellas de voz usando tu centroide{ $line_break }para restar tu voz.
 
-journal.cli.sol.help.command.speakers.build.from.tags = Construir el centroide de voz del propietario a partir de etiquetas manuales del propietario validadas.
+journal.cli.sol.help.command.speakers.build.from.tags = Construir el centroide de tu voz con etiquetas manuales validadas que identifican tu voz.
 
-journal.cli.sol.help.command.speakers.confirm.owner = Confirmar en el navegador el candidato de voz del propietario.{ $line_break }{ $line_break }El { $confirm_verb } nativo no guarda un centroide. Revisa y confirma los candidatos en el navegador en { $speakers_page }.
+journal.cli.sol.help.command.speakers.confirm.owner = Confirmar en el navegador la voz candidata a ser la tuya.{ $line_break }{ $line_break }El comando { $confirm_verb } no guarda un centroide. Revisa y confirma las voces candidatas en { $speakers_page } desde el navegador.
 
 journal.cli.sol.help.command.speakers.correct = Corregir de inmediato una atribución de hablante.
 
 journal.cli.sol.help.command.speakers.day.segments = Listar los segmentos de revisión de hablante de un día.
 
-journal.cli.sol.help.command.speakers.detect = Ejecutar la detección del candidato de voz del propietario.
+journal.cli.sol.help.command.speakers.detect = Buscar una voz candidata que coincida con la tuya.
 
 journal.cli.sol.help.command.speakers.discover = Descubrir hablantes desconocidos que se repiten entre segmentos.
 
 journal.cli.sol.help.command.speakers.dismiss.cluster = Descartar un clúster de descubrimiento actual de las superficies de listado.
 
-journal.cli.sol.help.command.speakers.dismissals = Listar los descartes de clústeres de hablante que quedaron plegados.
+journal.cli.sol.help.command.speakers.dismissals = Listar los descartes consolidados de clústeres de hablantes.
 
 journal.cli.sol.help.command.speakers.identify = Identificar un clúster de hablante desconocido que se descubrió.
 
-journal.cli.sol.help.command.speakers.identify.operation = Mostrar una operación de identificación de hablante censurada.
+journal.cli.sol.help.command.speakers.identify.operation = Mostrar una operación de identificación de hablante con datos ocultos.
 
-journal.cli.sol.help.command.speakers.identify.operations = Listar operaciones de identificación de hablante censuradas.
+journal.cli.sol.help.command.speakers.identify.operations = Listar operaciones de identificación de hablante con datos ocultos.
 
 journal.cli.sol.help.command.speakers.identify.undo = Deshacer una operación de identificación de hablante aplicada.
 
-journal.cli.sol.help.command.speakers.keep.separate.list = Listar las afirmaciones de mantener separados a hablantes que quedaron plegadas.
+journal.cli.sol.help.command.speakers.keep.separate.list = Listar las reglas consolidadas para mantener separados a los hablantes.
 
 journal.cli.sol.help.command.speakers.link.import = Asociar el nombre de un participante de una importación como alias de una entidad existente.
 
 journal.cli.sol.help.command.speakers.merge.names = Fusionar una variante de nombre de hablante en una entidad canónica.
 
-journal.cli.sol.help.command.speakers.owner.ready = Revisar si la detección de la voz del propietario debe mostrarse a la persona.
+journal.cli.sol.help.command.speakers.owner.ready = Revisar si se te debe mostrar la detección de tu voz.
 
 journal.cli.sol.help.command.speakers.presence = Mostrar quién estaba cerca de un clúster de voz desconocida que se descubrió.
 
-journal.cli.sol.help.command.speakers.propagate.correction = Previsualizar o aplicar la propagación acotada de una corrección.{ $line_break }{ $line_break }Para revertir se usa el mismo verbo con los dos id de hablante intercambiados.
+journal.cli.sol.help.command.speakers.propagate.correction = Previsualizar o propagar una corrección dentro de un alcance.{ $line_break }{ $line_break }Para revertirla, usa el mismo comando con los dos ID de hablante intercambiados.
 
-journal.cli.sol.help.command.speakers.rebuild.owner = Reconstruir el centroide de voz del propietario a partir de las etiquetas manuales actuales del propietario.
+journal.cli.sol.help.command.speakers.rebuild.owner = Reconstruir el centroide de tu voz con las etiquetas manuales actuales que la identifican.
 
-journal.cli.sol.help.command.speakers.reject.owner = Rechazar la generación presentada del candidato de voz del propietario.
+journal.cli.sol.help.command.speakers.reject.owner = Rechazar la versión mostrada de la voz candidata a ser la tuya.
 
 journal.cli.sol.help.command.speakers.repair = Reparar la contaminación de hablantes que no son { $person_type } sin volver a aprender de ella.{ $line_break }{ $line_break }Revisa identidades y huellas de voz, quita la contaminación de huellas de voz que no son { $person_type }{ $line_break }y actualiza las etiquetas de segmento con una atribución nueva según el estado actual.
 
@@ -2526,7 +2526,7 @@ journal.cli.sol.help.command.speakers.repair.status = Mostrar el estado de una o
 
 journal.cli.sol.help.command.speakers.resolve.names = Resolver variantes de nombre de hablante usando la similitud de huellas de voz.{ $line_break }{ $line_break }Compara los centroides de huellas de voz entre todas las entidades. Los pares con similitud de coseno{ $line_break }mayor que 0.90 se marcan como la misma persona. Las variantes sin ambigüedad{ $line_break }(el nombre corto es la primera palabra del nombre completo) se fusionan solas al agregar el{ $line_break }nombre corto como alias de la entidad canónica.
 
-journal.cli.sol.help.command.speakers.seed.from.imports = Sembrar huellas de voz a partir de segmentos importados con transcripciones atribuidas a un hablante.{ $line_break }{ $line_break }Recorre los flujos de importación en busca de segmentos que tengan { $transcript_file }{ $line_break }(con etiquetas de hablante) y vectores de audio. Asigna cada vector a un hablante{ $line_break }por alineación en el tiempo, empareja los hablantes con entidades existentes y guarda{ $line_break }los vectores como huellas de voz con protección contra la contaminación del propietario.
+journal.cli.sol.help.command.speakers.seed.from.imports = Crear huellas de voz a partir de segmentos importados con hablantes identificados.{ $line_break }{ $line_break }Busca segmentos de flujos de importación que tengan { $transcript_file }{ $line_break }con etiquetas de hablante y vectores de audio. Asigna los vectores a cada hablante{ $line_break }por tiempo y relaciona cada hablante con una entidad existente.{ $line_break }Guarda los vectores como huellas de voz con un control para evitar mezclar tu voz.
 
 journal.cli.sol.help.command.speakers.sentences = Listar los id de oración de una fuente de revisión de hablante.
 
@@ -2534,9 +2534,9 @@ journal.cli.sol.help.command.speakers.status = Mostrar el estado del subsistema 
 
 journal.cli.sol.help.command.speakers.suggest = Sugerir oportunidades de curaduría de hablantes.
 
-journal.cli.sol.help.command.speakers.tag.owner = Etiquetar una oración como la voz del propietario.
+journal.cli.sol.help.command.speakers.tag.owner = Etiquetar una oración como tu voz.
 
-journal.cli.sol.help.command.speakers.wipe = Mover todos los archivos de voz de hablante del diario a la papelera.{ $line_break }{ $line_break }Sin { $commit_flag }, imprime un informe de lo que se movería. Con{ $line_break }{ $commit_flag }, mueve los NPZ de vectores de segmento, las etiquetas y correcciones de hablante,{ $line_break }las huellas de voz de cada entidad, los centroides del propietario, la instantánea del candidato del propietario{ $line_break }y el conjunto de candidatos a la papelera, de donde se pueden recuperar hasta{ $line_break }que se borren. { $erase_flag } los borra de inmediato en su lugar.{ $line_break }{ $line_break }Con { $erase_flag }, { $from_backups_flag } también los quita de tus copias de seguridad y{ $line_break }{ $not_from_backups_flag } los deja ahí. Sin ninguna de las dos, lo decide el ajuste de{ $line_break }la papelera.
+journal.cli.sol.help.command.speakers.wipe = Mover a la papelera todos los archivos de voz de hablantes del diario.{ $line_break }{ $line_break }Sin { $commit_flag }, muestra qué movería. Con{ $line_break }{ $commit_flag }, mueve los NPZ de vectores de segmentos, las etiquetas y correcciones de hablante,{ $line_break }las huellas de voz por entidad, tus centroides, la instantánea de tu voz candidata{ $line_break }y el conjunto de candidatos. Puedes recuperarlos de la papelera hasta{ $line_break }el borrado definitivo. En cambio, { $erase_flag } los borra al instante.{ $line_break }{ $line_break }Con { $erase_flag }, { $from_backups_flag } también los borra de tus copias de seguridad y{ $line_break }{ $not_from_backups_flag } los conserva allí. Si omites ambas opciones,{ $line_break }se aplica el ajuste de la papelera.
 
 journal.cli.sol.help.command.status.top.level = Mostrar el estado de red del diario.
 
@@ -2653,7 +2653,7 @@ journal.cli.sol.import.already.started = ya iniciado{ $line_break }
 
 journal.cli.sol.import.argument.media = los siguientes argumentos son obligatorios: media
 
-journal.cli.sol.import.argument.unexpected = argumento(s) inesperado(s): { $arguments }
+journal.cli.sol.import.argument.unexpected = argumentos inesperados: { $arguments }
 
 journal.cli.sol.import.argument.unknown = argumentos no reconocidos: { $token }
 
@@ -2737,25 +2737,25 @@ journal.cli.sol.import.task.started = ya iniciado como tarea { $task_id }{ $line
 
 journal.cli.sol.import.usage.error = uso: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importar contenido multimedia a través del diario{ $line_break }{ $solstone_import }: error: { $error }{ $line_break }
 
-journal.cli.sol.journal.facet.delete.yes = Error: { $yes } es obligatorio para eliminar una faceta.
+journal.cli.sol.journal.facet.delete.yes = Error: usa { $yes } para eliminar una faceta.
 
 journal.cli.sol.launcher.cycle.mac = { $solstone_name }: se detectó un ciclo de enlaces simbólicos del lanzador nativo. Vuelve a instalar la app del diario.
 
 journal.cli.sol.launcher.cycle.unix = { $solstone_name }: se detectó un ciclo de enlaces simbólicos del lanzador nativo. Vuelve a instalar { $solstone_name } y { $sibling }.
 
-journal.cli.sol.launcher.dangling.mac = { $solstone_name }: el enlace simbólico del lanzador nativo está colgante: { $path }. Vuelve a instalar la app del diario.
+journal.cli.sol.launcher.dangling.mac = { $solstone_name }: falta el destino del enlace simbólico del lanzador nativo: { $path }. Vuelve a instalar la app del diario.
 
-journal.cli.sol.launcher.dangling.unix = { $solstone_name }: el enlace simbólico del lanzador nativo está colgante: { $path }. Vuelve a instalar { $solstone_name } y { $sibling }.
+journal.cli.sol.launcher.dangling.unix = { $solstone_name }: falta el destino del enlace simbólico del lanzador nativo: { $path }. Vuelve a instalar { $solstone_name } y { $sibling }.
 
-journal.cli.sol.launcher.executable.mac = { $solstone_name }: el hermano nativo { $sibling } no es ejecutable: { $path }. Vuelve a instalar la app del diario.
+journal.cli.sol.launcher.executable.mac = { $solstone_name }: no se puede ejecutar el binario nativo { $sibling }: { $path }. Vuelve a instalar la app del diario.
 
-journal.cli.sol.launcher.executable.unix = { $solstone_name }: el hermano nativo { $sibling } no es ejecutable: { $path }. Vuelve a instalar { $solstone_name } y { $sibling }.
+journal.cli.sol.launcher.executable.unix = { $solstone_name }: no se puede ejecutar el binario nativo { $sibling }: { $path }. Vuelve a instalar { $solstone_name } y { $sibling }.
 
-journal.cli.sol.launcher.missing.mac = { $solstone_name }: falta el hermano nativo { $sibling }: { $path }. Vuelve a instalar la app del diario.
+journal.cli.sol.launcher.missing.mac = { $solstone_name }: falta el binario nativo { $sibling }: { $path }. Vuelve a instalar la app del diario.
 
-journal.cli.sol.launcher.missing.unix = { $solstone_name }: falta el hermano nativo { $sibling }: { $path }. Vuelve a instalar { $solstone_name } y { $sibling }.
+journal.cli.sol.launcher.missing.unix = { $solstone_name }: falta el binario nativo { $sibling }: { $path }. Vuelve a instalar { $solstone_name } y { $sibling }.
 
-journal.cli.sol.link.argument.expected = argumento { $option }: se esperaba un argumento
+journal.cli.sol.link.argument.expected = la opción { $option } requiere un valor
 
 journal.cli.sol.link.argument.unrecognized = argumentos no reconocidos: { $unknown }
 
@@ -2773,13 +2773,13 @@ journal.cli.sol.link.bundle.endpoints.objects = las entradas de { $peer_json } {
 
 journal.cli.sol.link.bundle.exists = La ruta de credenciales ya existe: { $path }. Quítala y vuelve a ejecutar si vas a vincular de nuevo.
 
-journal.cli.sol.link.bundle.exists.spent = La ruta de credenciales ya existe: { $path }. El código de vinculación ya se usó; genera uno nuevo y vuelve a ejecutar después de quitarla.
+journal.cli.sol.link.bundle.exists.spent = La ruta de credenciales ya existe: { $path }. El código de vinculación ya se usó. Quita esa ruta, genera un código nuevo y vuelve a ejecutar el comando.
 
 journal.cli.sol.link.bundle.files.incomplete = el conjunto de archivos del paquete de credenciales está incompleto
 
 journal.cli.sol.link.bundle.files.missing = falta el archivo de paquete { $pl }: { $paths }
 
-journal.cli.sol.link.bundle.home.missing = no se pudo resolver el directorio de inicio para las credenciales de vinculación de este dispositivo.
+journal.cli.sol.link.bundle.home.missing = no se pudo encontrar la carpeta de inicio para las credenciales de vinculación de este dispositivo.
 
 journal.cli.sol.link.bundle.invalid = paquete de vinculación no válido para la etiqueta '{ $label }' en { $path }: { $error }. Ejecuta `{ $solstone_link_join }` para vincular este dispositivo.
 
@@ -2801,9 +2801,9 @@ journal.cli.sol.link.confirm.success = vinculado.{ $line_break }
 
 journal.cli.sol.link.confirm.usage.error = uso: { $solstone_link_confirm_h_label_ }{ $line_break }{ $solstone_link_confirm }: error: { $error }{ $line_break }
 
-journal.cli.sol.link.held = esperando a que confirmes la marca de tu diario. nada de lo que espera entra en tu diario hasta que lo hagas.{ $line_break }cuando estés listo, ejecuta: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
+journal.cli.sol.link.held = falta que confirmes la marca de tu diario. nada de lo que está en espera entrará a tu diario hasta que la confirmes.{ $line_break }cuando quieras hacerlo, ejecuta: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
 
-journal.cli.sol.link.join.code.invalid = El código de vinculación no coincide con una forma aceptada. Usa un enlace de vinculación como { $https_go_solstone_app_p }... de '{ $solstone_call_link_pair }'.
+journal.cli.sol.link.join.code.invalid = El formato del código de vinculación no es válido. Usa un enlace como { $https_go_solstone_app_p }... que te da '{ $solstone_call_link_pair }'.
 
 journal.cli.sol.link.join.code.malformed = Enlace de vinculación mal formado. Usa el valor completo { $https_go_solstone_app_p }... de la salida de la vinculación.
 
@@ -2841,31 +2841,31 @@ journal.cli.sol.link.label.start = { $label } no debe empezar con '.'
 
 journal.cli.sol.link.label.traversal = { $label } no debe contener '..'
 
-journal.cli.sol.link.mark.ask.identified = ¿coincide con tu diario? escribe { $yes } o { $no }:
+journal.cli.sol.link.mark.ask.identified = ¿coincide con la marca de tu diario? escribe { $yes } o { $no }:
 
 journal.cli.sol.link.mark.ask.unavailable = escribe { $continue } para vincular de todos modos, o { $cancel } para detener:
 
-journal.cli.sol.link.mark.confirm.cancel = se canceló la vinculación. consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo cuando estés listo.{ $line_break }
+journal.cli.sol.link.mark.confirm.cancel = se canceló la vinculación. consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo cuando quieras volver a intentarlo.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.mismatch = no vinculado.{ $line_break }dijiste que esta marca no coincide con la que muestra tu diario, así que esta computadora no está vinculada. puede que hayas pegado el enlace equivocado, o algo no está bien. consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo, o escribe a { $support_solstone_app } y te ayudamos.{ $line_break }
+journal.cli.sol.link.mark.confirm.mismatch = no se vinculó.{ $line_break }dijiste que esta marca no coincide con la que muestra tu diario, así que esta computadora no está vinculada. puede que hayas pegado el enlace equivocado, o algo no está bien. consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo, o escribe a { $support_solstone_app } y te ayudamos.{ $line_break }
 
 journal.cli.sol.link.mark.confirm.terminal = { $solstone_link_confirm } no puede preguntarte aquí por la marca de tu diario. ejecútalo en una terminal, o da las dos palabras de la marca con { $mark_word_word }.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.unavailable = esta computadora no pudo determinar la marca del diario, así que las palabras que diste no se pueden comparar. esperando a que confirmes la marca de tu diario. nada de lo que espera entra en tu diario hasta que lo hagas. ejecuta { $solstone_link_confirm } en una terminal para decidirlo tú.{ $line_break }
+journal.cli.sol.link.mark.confirm.unavailable = esta computadora no pudo determinar la marca del diario, así que no se pueden comparar las palabras que ingresaste. falta que confirmes la marca de tu diario. nada de lo que está en espera entrará a tu diario hasta que la confirmes. ejecuta { $solstone_link_confirm } en una terminal para decidirlo tú.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.wrong = no vinculado.{ $line_break }las palabras de la marca que diste no coinciden con la marca del diario, así que esta computadora no está vinculada. revisa las palabras, consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo.{ $line_break }
+journal.cli.sol.link.mark.confirm.wrong = no se vinculó.{ $line_break }las palabras de la marca que diste no coinciden con la marca del diario, así que esta computadora no está vinculada. revisa las palabras, consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo.{ $line_break }
 
-journal.cli.sol.link.mark.join.cancel = se canceló la vinculación. nada de lo que esta computadora ha guardado fue a ese diario por este enlace. consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo cuando estés listo.{ $line_break }
+journal.cli.sol.link.mark.join.cancel = se canceló la vinculación. nada de lo que guardó esta computadora llegó a ese diario por este enlace. para intentarlo de nuevo, consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join }.{ $line_break }
 
-journal.cli.sol.link.mark.join.mismatch = no vinculado.{ $line_break }dijiste que esta marca no coincide con la que muestra tu diario, así que esta computadora no está vinculada, y nada de lo que ha guardado fue a ese diario por este enlace. puede que hayas pegado el enlace equivocado, o algo no está bien. consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo, o escribe a { $support_solstone_app } y te ayudamos.{ $line_break }
+journal.cli.sol.link.mark.join.mismatch = no se vinculó.{ $line_break }dijiste que esta marca no coincide con la que muestra tu diario, así que esta computadora no está vinculada, y nada de lo que ha guardado fue a ese diario por este enlace. puede que hayas pegado el enlace equivocado, o algo no está bien. consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo, o escribe a { $support_solstone_app } y te ayudamos.{ $line_break }
 
 journal.cli.sol.link.mark.join.unverifiable = no se pudo verificar.{ $line_break }esta computadora no pudo determinar la marca del diario, así que las palabras que diste no se pueden comparar. esta computadora no está vinculada, y nada de lo que ha guardado fue a ese diario por este enlace. consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } en una terminal para decidirlo tú.{ $line_break }
 
-journal.cli.sol.link.mark.join.wrong = no vinculado.{ $line_break }las palabras de la marca que diste no coinciden con la marca del diario, así que esta computadora no está vinculada, y nada de lo que ha guardado fue a ese diario por este enlace. revisa las palabras, consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo.{ $line_break }
+journal.cli.sol.link.mark.join.wrong = no se vinculó.{ $line_break }las palabras de la marca que diste no coinciden con la marca del diario, así que esta computadora no está vinculada, y nada de lo que ha guardado fue a ese diario por este enlace. revisa las palabras, consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo.{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: { $spoken }{ $line_break }{ $line_break }tu diario muestra esta misma marca en su app de red. debe coincidir, exactamente.{ $line_break }¿coincide con tu diario? escribe { $yes } o { $no }:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: { $spoken }{ $line_break }{ $line_break }tu diario muestra esta misma marca en su app de red. debe coincidir, exactamente.{ $line_break }¿coincide con la marca de tu diario? escribe { $yes } o { $no }:{ $line_break }
 
-journal.cli.sol.link.mark.prompt.unavailable = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: no disponible en este momento{ $line_break }{ $line_break }no se pudo verificar.{ $line_break }esta computadora no pudo determinar la marca de tu diario, así que no hay nada que comparar. { $continue } solo si estás seguro de que el enlace vino de tu diario.{ $line_break }escribe { $continue } para vincular de todos modos, o { $cancel } para detener:{ $line_break }
+journal.cli.sol.link.mark.prompt.unavailable = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: no disponible en este momento{ $line_break }{ $line_break }no se pudo verificar.{ $line_break }esta computadora no pudo determinar la marca de tu diario, así que no hay nada que comparar. { $continue } solo si tienes la certeza de que el enlace salió de tu diario.{ $line_break }escribe { $continue } para vincular de todos modos, o { $cancel } para detener:{ $line_break }
 
 journal.cli.sol.link.mark.terminal.required = { $solstone_link_join } no puede preguntarte aquí por la marca de tu diario. ejecútalo en una terminal, o da las dos palabras de la marca con { $mark_word_word }.{ $line_break }
 
@@ -2873,7 +2873,7 @@ journal.cli.sol.link.mark.usage = indica las dos palabras de la marca de tu diar
 
 journal.cli.sol.link.pair.closed = La vinculación falló: la ventana de vinculación está cerrada o vencida. Genera un código de vinculación nuevo y vuelve a intentarlo.
 
-journal.cli.sol.link.pair.enrollment = El relé rechazó la inscripción del dispositivo ({ $endpoint } { $http } { $status }).
+journal.cli.sol.link.pair.enrollment = El servidor de retransmisión rechazó la inscripción del dispositivo ({ $endpoint } { $http } { $status }).
 
 journal.cli.sol.link.pair.failed = La vinculación falló ({ $code }). Genera un código de vinculación nuevo y vuelve a intentarlo.
 
@@ -2881,23 +2881,23 @@ journal.cli.sol.link.pair.listener = No se pudo conectar con el receptor de vinc
 
 journal.cli.sol.link.pair.rejected = La vinculación falló ({ $http } { $status }): la ventana de vinculación está cerrada o el código ya se usó.
 
-journal.cli.sol.link.relay.abnormal = La conexión del relé se cerró de forma anómala. Vuelve a intentarlo o usa { $direct } en { $lan_vpn }.
+journal.cli.sol.link.relay.abnormal = La conexión del servidor de retransmisión se cerró de forma anómala. Vuelve a intentarlo o usa { $direct } en { $lan_vpn }.
 
-journal.cli.sol.link.relay.closed = La ventana de vinculación del relé está cerrada. Vuelve a ejecutar { $solstone_link_join } con un código nuevo.
+journal.cli.sol.link.relay.closed = La ventana de vinculación del servidor de retransmisión está cerrada. Vuelve a ejecutar { $solstone_link_join } con un código nuevo.
 
-journal.cli.sol.link.relay.offline = el relé informa que tu diario está sin conexión. inicia el diario o usa { $direct } en lan/vpn.
+journal.cli.sol.link.relay.offline = el servidor de retransmisión informa que tu diario está sin conexión. inicia el diario o usa { $direct } en lan/vpn.
 
-journal.cli.sol.link.relay.overflow = El relé está sobrecargado de momento. Vuelve a intentarlo o usa { $direct } en { $lan_vpn }.
+journal.cli.sol.link.relay.overflow = El servidor de retransmisión está sobrecargado de momento. Vuelve a intentarlo o usa { $direct } en { $lan_vpn }.
 
-journal.cli.sol.link.relay.stalled = La conexión del relé se detuvo. Vuelve a intentarlo o usa { $direct } en { $lan_vpn }.
+journal.cli.sol.link.relay.stalled = La conexión del servidor de retransmisión se detuvo. Vuelve a intentarlo o usa { $direct } en { $lan_vpn }.
 
-journal.cli.sol.link.relay.unauthorized = el relé rechazó el token de este dispositivo. vuelve a ejecutar { $solstone_link_join } para este dispositivo.
+journal.cli.sol.link.relay.unauthorized = el servidor de retransmisión rechazó el token de este dispositivo. vuelve a ejecutar { $solstone_link_join } para este dispositivo.
 
-journal.cli.sol.link.relay.unknown = el relé no conoce este diario. vuelve a ejecutar { $solstone_link_join }.
+journal.cli.sol.link.relay.unknown = el servidor de retransmisión no conoce este diario. vuelve a ejecutar { $solstone_link_join }.
 
-journal.cli.sol.link.relay.unpaid = La cuenta del relé no está disponible. Revisa el estado del servicio o de la cuenta del relé, o usa { $direct }.
+journal.cli.sol.link.relay.unpaid = La cuenta del servidor de retransmisión no está disponible. Revisa el estado del servicio o de la cuenta del servidor de retransmisión, o usa { $direct }.
 
-journal.cli.sol.link.relay.upgrade = El relé rechazó la actualización a WebSocket. Revisa { $relay_url } y vuelve a intentarlo.
+journal.cli.sol.link.relay.upgrade = El servidor de retransmisión rechazó la actualización a WebSocket. Revisa { $relay_url } y vuelve a intentarlo.
 
 journal.cli.sol.link.response.attestation = A la respuesta de vinculación le falta { $home_attestation }
 
@@ -2911,11 +2911,11 @@ journal.cli.sol.link.response.instance = A la respuesta de vinculación le falta
 
 journal.cli.sol.link.response.key = A la respuesta de vinculación le falta la clave de cliente generada
 
-journal.cli.sol.link.serve.bind.failed = no se puede reservar { $value_127_0_0_1 }{ $port }: falló la reserva
+journal.cli.sol.link.serve.bind.failed = no se pudo abrir el puerto en { $value_127_0_0_1 }{ $port }
 
 journal.cli.sol.link.serve.bind.in.use = no se puede reservar { $value_127_0_0_1 }{ $port }: la dirección ya está en uso. Puede que otro `{ $solstone_link_serve }` o Convey ya esté usando ese puerto.
 
-journal.cli.sol.link.serve.bridge.failed = Falló la configuración del puente nativo del enlace antes de servir. Vuelve a intentarlo después de volver a instalar { $solstone_core }.
+journal.cli.sol.link.serve.bridge.failed = No se pudo configurar el puente nativo de vinculación antes de iniciar el servicio. Reinstala { $solstone_core } y vuelve a intentarlo.
 
 journal.cli.sol.link.serve.credentials.invalid = Las credenciales de vinculación no son válidas. Ejecuta { $solstone_link_join } antes de { $solstone_link_serve }.
 
@@ -2923,11 +2923,11 @@ journal.cli.sol.link.serve.forward.direct = reenviando { $value_127_0_0_1 }{ $po
 
 journal.cli.sol.link.serve.forward.direct.unnamed = reenviando { $value_127_0_0_1 }{ $port } -> tu diario por conexión directa{ $line_break }
 
-journal.cli.sol.link.serve.forward.either = reenviando { $value_127_0_0_1 }{ $port } -> { $mark } por conexión directa o por el relé{ $line_break }
+journal.cli.sol.link.serve.forward.either = reenviando { $value_127_0_0_1 }{ $port } -> { $mark } por conexión directa o por el servidor de retransmisión{ $line_break }
 
-journal.cli.sol.link.serve.forward.either.unnamed = reenviando { $value_127_0_0_1 }{ $port } -> tu diario por conexión directa o por el relé{ $line_break }
+journal.cli.sol.link.serve.forward.either.unnamed = reenviando { $value_127_0_0_1 }{ $port } -> tu diario por conexión directa o por el servidor de retransmisión{ $line_break }
 
-journal.cli.sol.link.serve.forward.relay = reenviando { $value_127_0_0_1 }{ $port } -> { $mark } solo por el relé{ $line_break }
+journal.cli.sol.link.serve.forward.relay = reenviando { $value_127_0_0_1 }{ $port } -> { $mark } solo por el servidor de retransmisión{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay.unnamed = reenviando { $value_127_0_0_1 }{ $port } -> tu diario solo por el relé{ $line_break }
 
