@@ -72,6 +72,7 @@ impl Drop for Worker {
 }
 
 struct CopyRunner {
+    catalogs: Mutex<std::collections::VecDeque<String>>,
     root: PathBuf,
     copies: AtomicUsize,
     saw_record: AtomicBool,
@@ -129,7 +130,15 @@ impl ToolRunner for CopyRunner {
             Some("snapshots") => Ok(if self.wrong_key {
                 output(12, "")
             } else {
-                output(0, journal_catalog())
+                output(
+                    0,
+                    self.catalogs
+                        .lock()
+                        .unwrap()
+                        .pop_front()
+                        .as_deref()
+                        .unwrap_or(journal_catalog()),
+                )
             }),
             Some("restore") => {
                 self.copies.fetch_add(1, Ordering::SeqCst);
@@ -156,6 +165,7 @@ impl ToolRunner for CopyRunner {
                 Ok(output(0, restore_summary()))
             }
             Some("check") => Ok(output(self.check_exit, "")),
+            Some("tag" | "unlock") => Ok(output(0, "")),
             other => Err(io::Error::other(format!(
                 "unexpected fixture command {other:?}"
             ))),
@@ -293,6 +303,7 @@ impl Fixture {
             },
         );
         let runner = Arc::new(CopyRunner {
+            catalogs: Default::default(),
             root: root.path().to_owned(),
             copies: AtomicUsize::new(0),
             saw_record: AtomicBool::new(false),
@@ -981,10 +992,30 @@ async fn desktop_hosted_restore_can_retry_a_lost_confirmation_response() {
         broker_endpoint: fixture.deps.portal_base.clone(),
         ..crate::test_support::hosted_binding()
     };
+    let initial = journal_catalog().to_owned();
+    let mut with_newer: Vec<Value> = serde_json::from_str(&initial).unwrap();
+    let mut newer = with_newer[0].clone();
+    let newer_id = "a".repeat(64);
+    newer["time"] = json!("2026-01-02T00:00:00Z");
+    newer["id"] = json!(newer_id);
+    with_newer.push(newer);
+    let original = serde_json::to_string(&with_newer).unwrap();
+    with_newer[1]["original"] = json!(newer_id);
+    with_newer[1]["id"] = json!("b".repeat(64));
+    let retagged = serde_json::to_string(&with_newer).unwrap();
+    *fixture.runner.catalogs.lock().unwrap() = [
+        initial.clone(),
+        original,
+        initial,
+        retagged.clone(),
+        retagged,
+    ]
+    .into();
     let key = crate::test_support::RECOVERY_KEY;
     let script = Arc::new(HttpScript::with_responses(vec![
         Ok(credentials_response()),
         Err(solstone_core_backup_runtime::hosted_runtime::HttpError::Timeout),
+        Ok(credentials_response()),
         Ok(credentials_response()),
         Ok(solstone_core_backup_runtime::hosted_runtime::HttpResponse {
             status: 200,
@@ -1007,36 +1038,25 @@ async fn desktop_hosted_restore_can_retry_a_lost_confirmation_response() {
             .unwrap()
             .is_some()
     );
-    // A retry cannot replace previously recorded history with a smaller set.
-    let pending = crate::hosted_transfer::pending(fixture.retained.clone())
-        .unwrap()
-        .unwrap();
-    let recorded = ["newer-snapshot".to_owned()].into_iter().collect();
-    crate::hosted_transfer::remember(
-        &fixture.retained,
-        &pending.binding,
-        &pending.selection,
-        &recorded,
-    )
+    // The newer snapshot disappears from the first retry's listing. The restore
+    // stays pending. Returning its retagged descendant permits the next retry.
+    let deps = fixture.deps.clone();
+    let retained = fixture.retained.clone();
+    let result = tokio::task::spawn_blocking(move || {
+        let body = serde_json::to_vec(&json!({"recovery_key": key})).unwrap();
+        crate::recover_recorded_journal_with(&deps, &body, &mut || {
+            crate::EmbeddedRestoreLifecycle::drain(&Lifecycle, &retained)
+        })
+    })
+    .await
     .unwrap();
+    assert_eq!(fixture.resumes.load(Ordering::SeqCst), 0);
     assert!(
-        crate::hosted_transfer::remember(
-            &fixture.retained,
-            &pending.binding,
-            &pending.selection,
-            &Default::default(),
-        )
-        .is_err()
+        crate::hosted_transfer::pending(fixture.retained.clone())
+            .unwrap()
+            .is_some()
     );
-    // Continue the separate lost-response case with its original empty catalog.
-    crate::hosted_transfer::forget(&fixture.retained).unwrap();
-    crate::hosted_transfer::remember(
-        &fixture.retained,
-        &pending.binding,
-        &pending.selection,
-        &Default::default(),
-    )
-    .unwrap();
+    assert_eq!(result, Err("snapshot_list_failed".into()));
     let deps = fixture.deps.clone();
     let retained = fixture.retained.clone();
     let result = tokio::task::spawn_blocking(move || {
