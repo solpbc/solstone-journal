@@ -234,7 +234,7 @@ journal.cli.brain.writer.brain.prerequisite.evidence.is.unsafe = विश्ल
 
 journal.cli.brain.writer.brain.record.changed.during.inspection = निरीक्षण के दौरान विश्लेषण का रिकॉर्ड बदल गया।
 
-journal.cli.brain.writer.brain.refresh.checking.marker.is.absent = विश्लेषण रीफ़्रेश की जाँच का निशान मौजूद नहीं है।
+journal.cli.brain.writer.brain.refresh.checking.marker.is.absent = विश्लेषण रीफ़्रेश की जाँच का संकेतक मौजूद नहीं है।
 
 journal.cli.brain.writer.brain.refresh.permit.expired = विश्लेषण रीफ़्रेश करने की अनुमति की अवधि खत्म हो गई।
 
@@ -244,7 +244,7 @@ journal.cli.brain.writer.brain.refresh.revision.changed = विश्लेष�
 
 journal.cli.brain.writer.brain.refresh.run.id.changed = विश्लेषण रीफ़्रेश रन की ID बदल गई।
 
-journal.cli.brain.writer.brain.runtime.failure.marker.changed = विश्लेषण की रनटाइम विफलता का निशान बदल गया।
+journal.cli.brain.writer.brain.runtime.failure.marker.changed = विश्लेषण की रनटाइम विफलता का संकेतक बदल गया।
 
 journal.cli.brain.writer.configuration.rejection.changed.after.publication = प्रकाशन के बाद कॉन्फ़िगरेशन अस्वीकृति बदल गई।
 
@@ -368,11 +368,11 @@ journal.cli.depict.admission.handle.invalid = ट्रांसफ़र कि
 
 journal.cli.depict.admission.identity.io.local.folder = ज्ञात फ़ोल्डर { $local_data } का पाथ पता करना: { $error }
 
-journal.cli.depict.admission.identity.io.marker.clone = अपनाने का निशान कॉपी करना: { $error }
+journal.cli.depict.admission.identity.io.marker.clone = अपनाने का संकेतक कॉपी करना: { $error }
 
-journal.cli.depict.admission.identity.io.marker.read = अपनाने का निशान पढ़ना: { $error }
+journal.cli.depict.admission.identity.io.marker.read = अपनाने का संकेतक पढ़ना: { $error }
 
-journal.cli.depict.admission.identity.io.marker.stat = अपनाने के निशान का stat: { $error }
+journal.cli.depict.admission.identity.io.marker.stat = अपनाने के संकेतक का stat: { $error }
 
 journal.cli.depict.admission.identity.io.namespace.read = नेमस्पेस डायरेक्टरी पढ़ना: { $error }
 
@@ -396,13 +396,13 @@ journal.cli.depict.admission.identity.io.storage.open = स्टोरेज �
 
 journal.cli.depict.admission.identity.local.encoding = ज्ञात फ़ोल्डर { $local_data } का पाथ मान्य { $utf } में नहीं है।
 
-journal.cli.depict.admission.identity.marker.content = अपनाने के निशान की सामग्री अमान्य है।
+journal.cli.depict.admission.identity.marker.content = अपनाने के संकेतक की सामग्री अमान्य है।
 
-journal.cli.depict.admission.identity.marker.missing = कमिट किए गए रिकॉर्ड में अपनाने का निशान नहीं है।
+journal.cli.depict.admission.identity.marker.missing = कमिट किए गए रिकॉर्ड में अपनाने का संकेतक नहीं है।
 
-journal.cli.depict.admission.identity.marker.orphan = अपनाने के निशान का कोई संबंधित रिकॉर्ड नहीं है।
+journal.cli.depict.admission.identity.marker.orphan = अपनाने के संकेतक का कोई संबंधित रिकॉर्ड नहीं है।
 
-journal.cli.depict.admission.identity.marker.size = अपनाने के निशान का आकार अमान्य है।
+journal.cli.depict.admission.identity.marker.size = अपनाने के संकेतक का आकार अमान्य है।
 
 journal.cli.depict.admission.identity.namespace.child = नेमस्पेस में अज्ञात चाइल्ड प्रविष्टि
 
@@ -442,7 +442,7 @@ journal.cli.depict.admission.identity.tombstoned = इंस्टॉलेश�
 
 journal.cli.depict.admission.nonce = लॉन्च एंडपॉइंट का nonce अमान्य है।
 
-journal.cli.depict.admission.obsolete = { $windows } लॉन्च का निशान अप्रचलित है।
+journal.cli.depict.admission.obsolete = { $windows } लॉन्च का संकेतक अप्रचलित है।
 
 journal.cli.depict.admission.offer.mismatch = लॉन्च ऑफ़र का स्रोत रिकॉर्ड मेल नहीं खाता।
 
@@ -1216,7 +1216,7 @@ journal.cli.maintenance.list.heading.every = अंतराल
 
 journal.cli.maintenance.list.heading.id = ID
 
-journal.cli.maintenance.list.heading.runtime = चलने की अधिकतम अवधि
+journal.cli.maintenance.list.heading.runtime = चलने में लगने वाला अधिकतम समय
 
 journal.cli.maintenance.list.heading.status = स्थिति
 
@@ -1455,7 +1455,7 @@ journal.cli.reprocess.facet.classification = { $path }: पहलू का व�
 
 journal.cli.reprocess.facet.utf8 = पहलू { $encoding } में नहीं है।
 
-journal.cli.reprocess.help = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }जर्नल का बीता दिन फिर प्रोसेस करने के लिए भेजें{ $line_break }{ $line_break }क्रम से दिए जाने वाले तर्क:{ $line_break }{ $day_column }बीता दिन { $date_format } फ़ॉर्मैट में{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }शामिल किया जाने वाला आखिरी दिन, { $date_format } फ़ॉर्मैट में{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }दैनिक प्रोसेसिंग का एक विफल चरण फिर चलाने का अनुरोध करें{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }उस इकाई का पहलू। इकाई का पहलू हो तो यह ज़रूरी है।{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }निशान कायम रखकर पूरे दिन की प्रोसेसिंग फिर चलाएँ (दिन को{ $line_break }                     अपडेट हुआ चिह्नित नहीं करता){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }दिन में नया मूल डेटा चिह्नित करें, ताकि दैनिक प्रोसेसिंग उसे{ $line_break }                     फिर कतार में लगाए, फिर कतार चलाने का संकेत दें{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }दिन या अवधि के बाकी दैनिक आउटपुट और उनके कारण दिखाएँ,{ $line_break }                     बिना कोई काम भेजे{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } के साथ हर दिन की स्थिति और संख्या बताएँ:{ $line_break }                     निशान, कवरेज, बने हुए दैनिक आउटपुट और{ $line_break }                     बाकी आउटपुट की कारणवार गिनती{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }विस्तृत आउटपुट चालू करें{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }डीबग लॉगिंग चालू करें
+journal.cli.reprocess.help = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }जर्नल का बीता दिन फिर प्रोसेस करने के लिए भेजें{ $line_break }{ $line_break }क्रम से दिए जाने वाले तर्क:{ $line_break }{ $day_column }बीता दिन { $date_format } फ़ॉर्मैट में{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }शामिल किया जाने वाला आखिरी दिन, { $date_format } फ़ॉर्मैट में{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }दैनिक प्रोसेसिंग का एक विफल चरण फिर चलाने का अनुरोध करें{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }उस इकाई का पहलू। इकाई का पहलू हो तो यह ज़रूरी है।{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }संकेतक कायम रखकर पूरे दिन की प्रोसेसिंग फिर चलाएँ (दिन को{ $line_break }                     अपडेट हुआ चिह्नित नहीं करता){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }दिन में नया मूल डेटा चिह्नित करें, ताकि दैनिक प्रोसेसिंग उसे{ $line_break }                     फिर कतार में लगाए, फिर कतार चलाने का संकेत दें{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }दिन या अवधि के बाकी दैनिक आउटपुट और उनके कारण दिखाएँ,{ $line_break }                     बिना कोई काम भेजे{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } के साथ हर दिन की स्थिति और संख्या बताएँ:{ $line_break }                     संकेतक, कवरेज, बने हुए दैनिक आउटपुट और{ $line_break }                     बाकी आउटपुट की कारणवार गिनती{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }विस्तृत आउटपुट चालू करें{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }डीबग लॉगिंग चालू करें
 
 journal.cli.reprocess.input.day = अमान्य दिन: { $day }
 
@@ -1832,7 +1832,7 @@ journal.cli.segment.move.directory.failed = चरण 1 में डायर�
 
 journal.cli.segment.move.directory.moved = डायरेक्टरी ले जाई गई: { $source } -> { $destination }
 
-journal.cli.segment.move.dry = [बिना बदलाव के पूर्वावलोकन] कोई बदलाव नहीं किया गया।
+journal.cli.segment.move.dry = [बिना बदलाव के प्रीव्यू] कोई बदलाव नहीं किया गया।
 
 journal.cli.segment.move.events.none = फिर लिखने के लिए { $event_file } नहीं है।
 
@@ -1850,7 +1850,7 @@ journal.cli.segment.move.fail.ambiguous = { $quantity ->
 
 journal.cli.segment.move.fail.events = स्थानांतरण के बाद चरण 2 में इवेंट फिर लिखने का नतीजा असंगत है: { $detail }
 
-journal.cli.segment.move.fail.health.marker = स्थानांतरण के बाद चरण 6 में सिस्टम की स्थिति के निशान अपडेट करने का नतीजा असंगत है: { $detail }
+journal.cli.segment.move.fail.health.marker = स्थानांतरण के बाद चरण 6 में सिस्टम की स्थिति के संकेतक अपडेट करने का नतीजा असंगत है: { $detail }
 
 journal.cli.segment.move.fail.search = स्थानांतरण के बाद चरण 5 में सर्च अपडेट असंगत है: सर्च अपडेट कतार में नहीं जोड़ा जा सका: { $error }
 
@@ -1864,7 +1864,7 @@ journal.cli.segment.move.fail.tail.no.record = स्थानांतरण �
 
 journal.cli.segment.move.fail.tail.write = स्थानांतरण के बाद चरण 4 में डेटा स्ट्रीम के आखिरी खंड की मरम्मत असंगत है: एक साथ पूरा प्रकाशन विफल रहा।
 
-journal.cli.segment.move.markers.touched = सिस्टम की स्थिति के निशान अपडेट हुए: { $days }
+journal.cli.segment.move.markers.touched = सिस्टम की स्थिति के संकेतक अपडेट हुए: { $days }
 
 journal.cli.segment.move.no.duration = स्रोत खंड की कुंजी में अवधि नहीं है।
 
@@ -1885,7 +1885,7 @@ journal.cli.segment.move.plan.index = इंडेक्स के हिस्�
 
 journal.cli.segment.move.plan.index.error = इंडेक्स पढ़ने में त्रुटि: { $error } (हटाकर फिर इंडेक्स बनाने की कोशिश होगी। चलाएँ: { $index_command })
 
-journal.cli.segment.move.plan.markers = सिस्टम की स्थिति के निशान: { $source_day }, { $destination_day }
+journal.cli.segment.move.plan.markers = सिस्टम की स्थिति के संकेतक: { $source_day }, { $destination_day }
 
 journal.cli.segment.move.plan.successor = बदलने के लिए अगला खंड: { $path }
 
@@ -1915,7 +1915,7 @@ journal.cli.segment.relocation.deleted = खंड को उसके माल
 
 journal.cli.segment.relocation.location = खंड की जगह तय स्थानांतरण से मेल नहीं खाती।
 
-journal.cli.segment.relocation.marker = निशान नहीं पढ़ा जा सका।
+journal.cli.segment.relocation.marker = संकेतक नहीं पढ़ा जा सका।
 
 journal.cli.segment.status.pass = पास
 
@@ -2280,7 +2280,7 @@ journal.cli.streams.header.sequence = क्रम
 
 journal.cli.streams.header.type = प्रकार
 
-journal.cli.streams.help = इस्तेमाल: { $syntax }{ $paragraph }डेटा स्ट्रीम की पहचान देखें और उसका प्रबंधन करें{ $paragraph }क्रम से दिए जाने वाले तर्क:{ $break }{ $indent }{ $name_input }{ $name_space }देखने के लिए डेटा स्ट्रीम का नाम (सभी स्ट्रीम की सूची के लिए खाली छोड़ें){ $paragraph }विकल्प:{ $break }{ $indent }{ $help_input }{ $help_space }यह मदद दिखाकर बाहर निकलें{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }हर खंड के निशान से डेटा स्ट्रीम की स्थिति फिर बनाएँ{ $break }{ $indent }{ $verbose_input }{ $verbose_space }विस्तृत आउटपुट चालू करें{ $break }{ $indent }{ $debug_input }{ $debug_space }डीबग लॉगिंग चालू करें
+journal.cli.streams.help = इस्तेमाल: { $syntax }{ $paragraph }डेटा स्ट्रीम की पहचान देखें और उसका प्रबंधन करें{ $paragraph }क्रम से दिए जाने वाले तर्क:{ $break }{ $indent }{ $name_input }{ $name_space }देखने के लिए डेटा स्ट्रीम का नाम (सभी स्ट्रीम की सूची के लिए खाली छोड़ें){ $paragraph }विकल्प:{ $break }{ $indent }{ $help_input }{ $help_space }यह मदद दिखाकर बाहर निकलें{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }हर खंड के संकेतक से डेटा स्ट्रीम की स्थिति फिर बनाएँ{ $break }{ $indent }{ $verbose_input }{ $verbose_space }विस्तृत आउटपुट चालू करें{ $break }{ $indent }{ $debug_input }{ $debug_space }डीबग लॉगिंग चालू करें
 
 journal.cli.streams.inspect.malformed = डेटा स्ट्रीम { $path } नहीं पढ़ी जा सकी: रिकॉर्ड का फ़ॉर्मैट गलत है।
 
@@ -2288,9 +2288,9 @@ journal.cli.streams.inspect.not.found = डेटा स्ट्रीम न�
 
 journal.cli.streams.list.error = डेटा स्ट्रीम की सूची नहीं बन सकी: { $error }
 
-journal.cli.streams.marker.sequence = निशान { $path } पढ़ने योग्य नहीं है: क्रम अमान्य है।
+journal.cli.streams.marker.sequence = संकेतक { $path } पढ़ने योग्य नहीं है: क्रम अमान्य है।
 
-journal.cli.streams.marker.unreadable = निशान { $path } पढ़ने योग्य नहीं है: निशान पढ़ा नहीं जा सका।
+journal.cli.streams.marker.unreadable = संकेतक { $path } पढ़ने योग्य नहीं है: संकेतक पढ़ा नहीं जा सका।
 
 journal.cli.streams.rebuild.empty = { $segment_quantity ->
     [one] कोई डेटा स्ट्रीम नहीं मिली ({ $segments } खंड की जाँच हुई)
@@ -2310,7 +2310,7 @@ journal.cli.streams.rebuild.result = { $stream_quantity ->
 
 journal.cli.streams.record.malformed = डेटा स्ट्रीम का रिकॉर्ड { $path } नहीं पढ़ा जा सका: रिकॉर्ड का फ़ॉर्मैट गलत है।
 
-journal.cli.streams.repair.ahead = { $stream }: डेटा स्ट्रीम की स्थिति का क्रम निशानों से आगे है। कोई बदलाव नहीं हुआ।
+journal.cli.streams.repair.ahead = { $stream }: डेटा स्ट्रीम की स्थिति का क्रम संकेतकों से आगे है। कोई बदलाव नहीं हुआ।
 
 journal.cli.streams.repair.locked = { $stream }: { $path } लॉक नहीं हो सका। कोई बदलाव नहीं हुआ।
 
@@ -2829,7 +2829,7 @@ journal.cli.talent.prepare.talent.request.missing.name = प्रोसेस�
 
 journal.cli.talent.preview.all.lines = (सभी { $count } पंक्तियाँ देखने के लिए { $full_flag } इस्तेमाल करें)
 
-journal.cli.talent.preview.banner = प्रोसेसिंग में जो भेजा जाता, उसका पूर्वावलोकन। सामग्री असली रन की तरह तैयार होती है। मॉडल को नहीं बुलाया जाता।
+journal.cli.talent.preview.banner = प्रोसेसिंग में जो भेजा जाता, उसका प्रीव्यू। सामग्री असली रन की तरह तैयार होती है। मॉडल को नहीं बुलाया जाता।
 
 journal.cli.talent.preview.effective = { $talent } के लिए इस्तेमाल होने वाला प्रॉम्प्ट:
 
@@ -2837,7 +2837,7 @@ journal.cli.talent.preview.empty = (खाली)
 
 journal.cli.talent.preview.instruction = निर्देश
 
-journal.cli.talent.preview.no.day = कोई दिन नहीं दिया गया, इसलिए इस पूर्वावलोकन में किसी दिन के खंड नहीं हैं। खंड जोड़ने के लिए { $day_flag } { $day_format } दें।
+journal.cli.talent.preview.no.day = कोई दिन नहीं दिया गया, इसलिए इस प्रीव्यू में किसी दिन के खंड नहीं हैं। खंड जोड़ने के लिए { $day_flag } { $day_format } दें।
 
 journal.cli.talent.preview.omitted = { $count ->
     [one] … ({ $count } पंक्ति छोड़ी गई)
@@ -2846,7 +2846,7 @@ journal.cli.talent.preview.omitted = { $count ->
 
 journal.cli.talent.preview.omitted.legacy = … (छोड़ी गई पंक्तियाँ: { $count })
 
-journal.cli.talent.preview.prestep = प्रॉम्प्ट का पूर्वावलोकन इस प्रोसेसिंग काम की सामग्री तैयार नहीं कर सका। एक ज़रूरी शुरुआती चरण उपलब्ध नहीं है।
+journal.cli.talent.preview.prestep = प्रॉम्प्ट का प्रीव्यू इस प्रोसेसिंग काम की सामग्री तैयार नहीं कर सका। एक ज़रूरी शुरुआती चरण उपलब्ध नहीं है।
 
 journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = जर्नल के मालिक की पूरी हो चुकी गतिविधि चुनें। अपेक्षित गतिविधि या cogitate रिकॉर्ड नहीं चलेगा।
 
@@ -2866,7 +2866,7 @@ journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorde
 
 journal.cli.talent.preview.recovery.choose.either.activity.or.segment.not.both = { $activity_flag } या { $segment_flag } में से सिर्फ़ एक चुनें।
 
-journal.cli.talent.preview.recovery.correct.the.activity.preview.input.then.retry.detail = गतिविधि के पूर्वावलोकन का इनपुट ठीक करें, फिर कोशिश करें: { $detail }
+journal.cli.talent.preview.recovery.correct.the.activity.preview.input.then.retry.detail = गतिविधि के प्रीव्यू का इनपुट ठीक करें, फिर कोशिश करें: { $detail }
 
 journal.cli.talent.preview.recovery.correct.the.talent.configuration.detail = प्रोसेसिंग के काम की कॉन्फ़िगरेशन ठीक करें: { $detail }
 
@@ -2969,7 +2969,7 @@ journal.cli.top.header.percent = %
 
 journal.cli.top.header.pid = PID
 
-journal.cli.top.header.runtime = चलने का समय
+journal.cli.top.header.runtime = चलने में लगा समय
 
 journal.cli.top.header.service = सेवा
 
