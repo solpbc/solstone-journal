@@ -50,7 +50,7 @@ journal.cli.backup.config.teardown.recovery.read = no se pudo leer el registro d
 
 journal.cli.backup.config.teardown.recovery.write = no se pudo guardar el registro de recuperación al desactivar la copia.
 
-journal.cli.backup.config.unsupported.backend = backend de copia de seguridad no admitido
+journal.cli.backup.config.unsupported.backend = tipo de almacenamiento para la copia de seguridad no admitido
 
 journal.cli.backup.destination.backend.prefix = El repositorio debe empezar con { $backend }: (por ejemplo { $example }).
 
@@ -194,7 +194,7 @@ journal.cli.backup.pause.complete = copia de seguridad en pausa. ejecuta `{ $com
 
 journal.cli.backup.pause.off = la copia de seguridad está desactivada, así que no hay nada que pausar.
 
-journal.cli.backup.payload.backend = Falta el backend.
+journal.cli.backup.payload.backend = Falta el tipo de almacenamiento.
 
 journal.cli.backup.payload.credential = Falta la credencial: { $key }.
 
@@ -204,7 +204,7 @@ journal.cli.backup.payload.recovery.key = Falta { $key_field }.
 
 journal.cli.backup.payload.repository = Falta el repositorio.
 
-journal.cli.backup.payload.unsupported = Backend no admitido.
+journal.cli.backup.payload.unsupported = Tipo de almacenamiento no admitido.
 
 journal.cli.backup.prune.complete = Limpieza según la política de retención completada.
 
@@ -240,7 +240,7 @@ journal.cli.backup.prune.failure.repo.exists = Falló la limpieza: ya hay una co
 
 journal.cli.backup.prune.failure.repo.missing = Falló la limpieza: todavía no hay una copia de seguridad en el destino.
 
-journal.cli.backup.prune.failure.repository.unsupported = Falló la limpieza: el repositorio de tu configuración no tiene el prefijo de su backend ({ $s3_backend } o { $b2_backend }).
+journal.cli.backup.prune.failure.repository.unsupported = Falló la limpieza: el repositorio de tu configuración no tiene el prefijo de su tipo de almacenamiento ({ $s3_backend } o { $b2_backend }).
 
 journal.cli.backup.prune.failure.restic.unavailable = Falló la limpieza: el programa de copia de seguridad { $restic_program } no está disponible.
 
@@ -400,7 +400,7 @@ journal.cli.backup.rotation.failure.repo.exists = La rotación falló: ya hay un
 
 journal.cli.backup.rotation.failure.repo.missing = La rotación falló: todavía no hay una copia de seguridad en el destino.
 
-journal.cli.backup.rotation.failure.repository.unsupported = La rotación falló: el repositorio de tu configuración no tiene el prefijo de su backend ({ $s3_backend } o { $b2_backend }).
+journal.cli.backup.rotation.failure.repository.unsupported = La rotación falló: el repositorio de tu configuración no tiene el prefijo de su tipo de almacenamiento ({ $s3_backend } o { $b2_backend }).
 
 journal.cli.backup.rotation.failure.restic.unavailable = La rotación falló: el programa de copia de seguridad { $restic_program } no está disponible.
 
@@ -444,7 +444,7 @@ journal.cli.backup.run.failure.repo.exists = La copia de seguridad falló: ya ha
 
 journal.cli.backup.run.failure.repo.missing = La copia de seguridad falló: todavía no hay una copia de seguridad en el destino.
 
-journal.cli.backup.run.failure.repository.unsupported = La copia de seguridad falló: el repositorio de tu configuración no tiene el prefijo de su backend ({ $s3_backend } o { $b2_backend }).
+journal.cli.backup.run.failure.repository.unsupported = La copia de seguridad falló: el repositorio de tu configuración no tiene el prefijo de su tipo de almacenamiento ({ $s3_backend } o { $b2_backend }).
 
 journal.cli.backup.run.failure.restic.unavailable = La copia de seguridad falló: el programa de copia de seguridad { $restic_program } no está disponible.
 
@@ -870,9 +870,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] si dices que sí, se moverán { $count } entrenamientos que ya están en { $from }.
 }
 
-journal.cli.importer.body.facet.no.means.body = si dices que no, los nuevos entrenamientos y datos de sueño no aparecerán en la página de actividades. los agentes con acceso limitado a ciertas facetas no los verán. la búsqueda y la app del cuerpo seguirán mostrándolos.
+journal.cli.importer.body.facet.no.means.body = si dices que no, los nuevos entrenamientos y datos de sueño no aparecen en actividades. los agentes limitados a ciertas facetas no los verán. la búsqueda y la app del cuerpo sí los muestran.
 
-journal.cli.importer.body.facet.no.means.strava = si dices que no, los nuevos entrenamientos no aparecerán en la página de actividades. de ellos no se extraerán personas ni cosas, y los agentes con acceso limitado a ciertas facetas no los verán. la búsqueda y la app del cuerpo seguirán mostrándolos.
+journal.cli.importer.body.facet.no.means.strava = si dices que no, los nuevos entrenamientos no aparecen en actividades ni se extraen personas o cosas de ellos. los agentes limitados a ciertas facetas no los verán. la búsqueda y la app del cuerpo sí los muestran.
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -1036,9 +1036,9 @@ journal.cli.importer.count.source.byte = { $quantity ->
 
 journal.cli.importer.count.tile =
     { $quantity ->
-        [one] 1 mosaico
-        [many] { $count } mosaicos
-       *[other] { $count } mosaicos
+        [one] 1 bloque de audio
+        [many] { $count } bloques de audio
+       *[other] { $count } bloques de audio
     }
 
 journal.cli.importer.count.total.page = { $quantity ->
@@ -1161,7 +1161,7 @@ journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       Posició
 
 journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    Completar las partes sin guardar del plan ya fijado para un archivo comprimido de audio
 
-journal.cli.importer.help.opt.save = { $indent }--save                Con --sync: descargar e importar archivos nuevos (por defecto, solo se hace una prueba)
+journal.cli.importer.help.opt.save = { $indent }--save                Con --sync: descargar e importar archivos nuevos (por defecto, se hace una simulación)
 
 journal.cli.importer.help.opt.source = { $indent }--source SOURCE       Obligatorio para indicar el tipo de fuente (ics, exportación de chat, imagen, PDF)
 
@@ -1507,7 +1507,7 @@ journal.cli.setup.clean.outcome.stopped.failed = la desinstalación limpia se de
 
 journal.cli.setup.clean.preflight.census.error = no se pudo leer el inventario de identidad de la instalación: { $error }
 
-journal.cli.setup.clean.preflight.census.unreadable = no se pudo leer el inventario de identidad de la instalación
+journal.cli.setup.clean.preflight.census.unreadable = el censo de identidad de la instalación es ilegible
 
 journal.cli.setup.clean.preflight.config.mismatch = el journal de la configuración no coincide con la identidad de la instalación
 
@@ -1729,7 +1729,7 @@ journal.cli.setup.plan.brain = configuraría el proveedor local si esta computad
 
 journal.cli.setup.plan.doctor = ejecutaría: { $binary } journal doctor --readiness
 
-journal.cli.setup.plan.heading.dry.run = ensayo de la configuración inicial:
+journal.cli.setup.plan.heading.dry.run = simulación de la configuración inicial:
 
 journal.cli.setup.plan.heading.explain = plan de la configuración inicial:
 
@@ -1843,7 +1843,7 @@ journal.cli.think.argument.integer = argumento { $option }: valor entero no vál
 
 journal.cli.think.argument.unknown = argumentos no reconocidos: { $argument }
 
-journal.cli.think.argument.value = argumento { $option }: se esperaba un argumento
+journal.cli.think.argument.value = la opción { $option } requiere un valor
 
 journal.cli.think.cancelled = se canceló el razonamiento
 
@@ -2068,7 +2068,7 @@ journal.cli.think.outcome.failed = { $command }: { $count } fallidos
 
 journal.cli.think.phase.daily.prerequisites = el trabajo diario está en espera de los prerrequisitos de su segmento
 
-journal.cli.think.phase.exit = salida { $code }
+journal.cli.think.phase.exit = código de salida { $code }
 
 journal.cli.think.phase.segment.prerequisites = cambiaron los prerrequisitos del segmento
 
@@ -3035,7 +3035,7 @@ journal.cli.transcribe.error.writer.output.path.has.no.parent = la ruta de salid
 
 journal.cli.transcribe.error.writer.output.paths.must.be.nonempty = las rutas de salida no deben estar vacías
 
-journal.cli.transcribe.error.writer.payload.finite = los datos de la incrustación tienen un valor no finito en la fila { $row }, columna { $column }
+journal.cli.transcribe.error.writer.payload.finite = los datos de la representación vectorial tienen un valor no finito en la fila { $row }, columna { $column }
 
 journal.cli.transcribe.error.writer.payload.format.must.be.raw.f32le.row.major.v1 = { $code_payload_format } debe ser { $code_raw_f32le_row_major_v1 }
 
@@ -3185,7 +3185,7 @@ journal.cli.transcribe.feed.pool.write = falló la escritura del conjunto de can
 
 journal.cli.transcribe.feed.read = no se pudo leer la transcripción: { $detail }
 
-journal.cli.transcribe.feed.unreadable = no se pudo leer la transcripción completa o las incrustaciones
+journal.cli.transcribe.feed.unreadable = no se pudo leer la transcripción completa o las representaciones vectoriales
 
 journal.cli.transcribe.file.failed = { $file }: falló la transcripción ({ $reason }); detalles: { $output }
 
