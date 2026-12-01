@@ -104,6 +104,12 @@ journal.cli.check.ram.unknown = Arbeitsspeicher konnte nicht überprüft werden
 
 journal.cli.check.title = { $command } — kann dieser Computer das Journal mit den mitgelieferten lokalen Modellen ausführen?
 
+journal.cli.doctor.backlog.backfill.consolidation.failed = Entitäten im älteren Verlauf konnten nicht aktualisiert werden: { $error }
+
+journal.cli.doctor.backlog.backfill.consolidation.fix = behebe den Fehler oben, entferne { $path }, falls vorhanden, und starte dein Journal neu, um es erneut zu versuchen
+
+journal.cli.doctor.backlog.backfill.consolidation.unreadable = Status der Entitätsaktualisierung im älteren Verlauf konnte nicht gelesen werden: { $error }
+
 journal.cli.doctor.backlog.band = { $recording_count ->
     [one] Zeitraum { $band }: { $recordings } Segment bereit / { $recordings_left } übrig, { $outputs } tägliche { $output_count ->
         [one] Ausgabe

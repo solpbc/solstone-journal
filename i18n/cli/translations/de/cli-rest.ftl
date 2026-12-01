@@ -1426,6 +1426,10 @@ journal.cli.offload.result.verification.missing = noch keine Überprüfung der S
 
 journal.cli.offload.result.verification.overdue = die letzte erfolgreiche Überprüfung der Sicherung liegt zu weit zurück
 
+journal.cli.offload.stopped.archive.activity.busy = Auslagerung gestoppt: eine andere Sicherung oder Wiederherstellung läuft bereits.
+
+journal.cli.offload.stopped.archive.activity.unavailable = Auslagerung gestoppt: Sicherung oder Wiederherstellung konnte nicht vorbereitet werden.
+
 journal.cli.offload.stopped.archive.cancelled = die Auslagerung wurde gestoppt: der Archivvorgang wurde abgebrochen.
 
 journal.cli.offload.stopped.archive.clock.changed = die Auslagerung wurde gestoppt: die Archivuhr ist rückwärts gegangen.
@@ -1455,6 +1459,8 @@ journal.cli.offload.stopped.archive.snapshot.identity.invalid = die Auslagerung 
 journal.cli.offload.stopped.archive.source.unavailable = die Auslagerung wurde gestoppt: die vorbereiteten Archivdateien konnten nicht bestätigt werden.
 
 journal.cli.offload.stopped.archive.tool.unavailable = die Auslagerung wurde gestoppt: ein Archivwerkzeug ist nicht verfügbar.
+
+journal.cli.offload.stopped.archive.unresolved.activity = Auslagerung gestoppt: in deinem Journal ist eine Sicherung oder Wiederherstellung noch offen.
 
 journal.cli.offload.stopped.creation = die Auslagerung wurde gestoppt: das Erstellen von Vorschlägen wurde nicht abgeschlossen.
 

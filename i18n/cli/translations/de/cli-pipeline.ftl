@@ -526,6 +526,8 @@ journal.cli.client.error.detail = Fehler: { $detail }
 
 journal.cli.client.error.malformed = die Antwort des Journals konnte nicht gelesen werden.
 
+journal.cli.client.error.not.set.up = dein Journal ist noch nicht eingerichtet. schließe die Ersteinrichtung ab und versuch es dann erneut.
+
 journal.cli.client.error.timeout = Das Journal hat nicht rechtzeitig geantwortet.
 
 journal.cli.client.error.unreachable = dein Journal war über { $http } nicht erreichbar.

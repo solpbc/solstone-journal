@@ -22,6 +22,8 @@ journal.cli.journal.archive.encode.writer = ungültiger Archivschreiber: { $reas
 
 journal.cli.journal.archive.export.help = Verwendung: { $syntax }{ $line_break }{ $line_break }erstelle ein { $token_zip } deines Journals, einschließlich Einstellungen und Zugangsdaten.{ $line_break }Verarbeitungsprotokolle, neu aufbaubare Indizes und Zwischenspeicher, Sperren und temporäre Dateien werden ausgelassen.{ $line_break }mit einem Datumsfilter sind nur die ausgewählten Tage enthalten.
 
+journal.cli.journal.archive.export.help.v2 = Aufruf: { $syntax }{ $line_break }{ $line_break }erstelle ein übertragbares { $token_zip } deines Journals mit Einstellungen und Zugangsdaten.{ $line_break }Verarbeitungsprotokolle, neu erstellbare Suchindizes, Zwischenspeicher, Sperrdateien und temporäre Dateien werden ausgelassen.{ $line_break }mit { $flag_without_processed_media } werden verarbeitete Audio- und Videodaten (auch importierte Audiodaten) ausgelassen. Transkripte, Zusammenfassungen, Fotos, Importe ohne Medien, behaltene Importoriginale und unverarbeitete oder fehlgeschlagene Medien bleiben enthalten.{ $line_break }mit einem Datumsfilter sind nur die gewählten Tage enthalten (ohne Einstellungen, Zugangsdaten, Entitäten, Facetten oder Importe).
+
 journal.cli.journal.archive.exports.unsafe = unsicheres Exportverzeichnis: { $path }
 
 journal.cli.journal.archive.fact.archive.output.contains.a.null.byte = die Archivausgabe enthält ein Nullbyte
@@ -243,6 +245,20 @@ journal.cli.journal.archive.negative.identity = die Identität des Ursprungs ist
 
 journal.cli.journal.archive.negative.size = die Größe der regulären Datei ist negativ
 
+journal.cli.journal.archive.offload.degraded = Warnung: das Protokoll der Auslagerung konnte nicht vollständig gelesen werden. Manche älteren Aufnahmen sind möglicherweise nur in deiner Sicherung und fehlen in diesem { $token_zip }.
+
+journal.cli.journal.archive.offload.note =
+    { $days ->
+        [one] Hinweis: ältere Aufnahmen von { $days } Tag ({ $size }) sind nur in deiner Sicherung und fehlen in diesem { $token_zip }.
+       *[other] Hinweis: ältere Aufnahmen von { $days } Tagen ({ $size }) sind nur in deiner Sicherung und fehlen in diesem { $token_zip }.
+    }
+
+journal.cli.journal.archive.omitted.media =
+    { $files ->
+        [one] { $size } an verarbeiteten Audio- und Videodaten ausgelassen ({ $files } Datei)
+       *[other] { $size } an verarbeiteten Audio- und Videodaten ausgelassen ({ $files } Dateien)
+    }
+
 journal.cli.journal.archive.out.required = { $out_flag } erfordert { $token_path }
 
 journal.cli.journal.archive.output.parent = die Archivausgabe hat kein übergeordnetes Verzeichnis
@@ -270,6 +286,18 @@ journal.cli.journal.archive.root.parent = die Journal-Wurzel hat kein übergeord
 journal.cli.journal.archive.scratch.name = eine exklusive Scratch-Datei für das Archiv konnte nicht bereitgestellt werden
 
 journal.cli.journal.archive.skipped = { $token_solstone_journal_archive_export }: übersprungene Einträge der obersten Ebene: { $skipped }
+
+journal.cli.journal.archive.skipped.symlinks =
+    { $count ->
+        [one] Hinweis: { $count } symbolische Verknüpfung übersprungen ({ $paths }). Exporte folgen keinen symbolischen Verknüpfungen.
+       *[other] Hinweis: { $count } symbolische Verknüpfungen übersprungen ({ $paths }). Exporte folgen keinen symbolischen Verknüpfungen.
+    }
+
+journal.cli.journal.archive.skipped.symlinks.more =
+    { $more ->
+        [one] Hinweis: { $count } symbolische Verknüpfungen übersprungen ({ $paths } und { $more } weitere). Exporte folgen keinen symbolischen Verknüpfungen.
+       *[other] Hinweis: { $count } symbolische Verknüpfungen übersprungen ({ $paths } und { $more } weitere). Exporte folgen keinen symbolischen Verknüpfungen.
+    }
 
 journal.cli.journal.archive.source.budget = nicht unterstütztes Journal-Stammverzeichnis { $path }: die Quelle überschreitet das Inventarlimit
 
