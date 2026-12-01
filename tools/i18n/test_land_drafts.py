@@ -833,6 +833,230 @@ class LandDraftsTests(unittest.TestCase):
         for v in violations:
             self.assertIn("changed casing", v)
 
+    def test_thai_no_spaces_fixed_terms_placeholders_and_other_plural(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("land_drafts", LAND_DRAFTS)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        terms = list(mod.DEFAULT_FIXED_TERMS) + ["custom-mark"]
+
+        # Spaceless Thai around fixed marks, bracket tags, and placeholders passes.
+        self.assertEqual(
+            mod.check_fixed_terms(
+                {
+                    "a": "a = open solstone on your phone",
+                    "b": "b = made by sol pbc for you",
+                    "c": "c = visit solstone.me for details",
+                    "d": "d = share with vit today",
+                    "e": "e = open solstone { $version } now",
+                    "f": "f = in writing: [1]solstone[/1] is lowercase.",
+                    "g": "g = ask custom-mark for help",
+                },
+                {
+                    "a": "a = เปิดsolstoneบนโทรศัพท์ของคุณ",
+                    "b": "b = สร้างโดยsol pbcเพื่อคุณ",
+                    "c": "c = เยี่ยมชมsolstone.meเพื่อดูรายละเอียด",
+                    "d": "d = แชร์ด้วยvitวันนี้",
+                    "e": "e = เปิดsolstone{ $version }ตอนนี้",
+                    "f": "f = ในงานเขียน:[1]solstone[/1]เป็นตัวพิมพ์เล็กเสมอ",
+                    "g": "g = ถามcustom-markเพื่อขอความช่วยเหลือ",
+                },
+                terms,
+            ),
+            [],
+        )
+
+        # Wrong casing or domain-only substitution in spaceless Thai is caught.
+        bad_th = mod.check_fixed_terms(
+            {
+                "a": "a = open solstone on your phone",
+                "b": "b = made by sol pbc for you",
+                "c": "c = share with vit today",
+                "d": "d = open solstone on your phone",
+            },
+            {
+                "a": "a = เปิดSolstoneบนโทรศัพท์ของคุณ",
+                "b": "b = สร้างโดยSol pbcเพื่อคุณ",
+                "c": "c = แชร์ด้วยVitวันนี้",
+                "d": "d = เปิดsolstone.appบนโทรศัพท์ของคุณ",
+            },
+            terms,
+        )
+        self.assertEqual(len(bad_th), 4, bad_th)
+        self.assertIn("changed casing", bad_th[0])
+        self.assertIn("changed casing", bad_th[1])
+        self.assertIn("changed casing", bad_th[2])
+        self.assertIn("missing in draft", bad_th[3])
+
+        # End-to-end verify + land with spaceless Thai placeholders and `other`-only cardinal.
+        with tempfile.TemporaryDirectory(prefix="test-land-thai-") as tmp_str:
+            tmp = Path(tmp_str)
+            remote, seed, revs = init_sample_repo(self.compiler, tmp)
+            clone = tmp / "clone-th"
+            run(["git", "clone", str(remote), str(clone)])
+            run(["git", "config", "user.name", "Unit"], cwd=clone)
+            run(["git", "config", "user.email", "unit@example.invalid"], cwd=clone)
+
+            manifest = tmp / "manifest-th.json"
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "unit": "th-unit",
+                        "messages": [
+                            {"id": "link.test.a1", "risk": "routine", "source_revision": revs["link.test.a1"]},
+                            {"id": "link.test.b1", "risk": "routine", "source_revision": revs["link.test.b1"]},
+                            {"id": "link.test.b2", "risk": "consent", "source_revision": revs["link.test.b2"]},
+                            {"id": "link.test.terms", "risk": "legal", "source_revision": revs["link.test.terms"]},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            jsonl = tmp / "th.jsonl"
+            jsonl.write_text(
+                "\n".join(
+                    [
+                        json.dumps({"id": "link.test.a1", "status": "drafted", "reason": None, "flags": [], "note": ""}),
+                        json.dumps({"id": "link.test.b1", "status": "drafted", "reason": None, "flags": [], "note": ""}),
+                        json.dumps({"id": "link.test.b2", "status": "drafted", "reason": None, "flags": [], "note": ""}),
+                        json.dumps({"id": "link.test.terms", "status": "excluded", "reason": "legal", "flags": [], "note": ""}),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            # Reject `[one]` branch on Thai cardinal.
+            bad_plural_ftl = tmp / "th-bad-plural.ftl"
+            bad_plural_ftl.write_text(
+                "link.test.a1 = เปิดsolstoneบนโทรศัพท์\n"
+                "link.test.b1 = { $count ->\n"
+                "    [one] เชื่อมต่อแล้ว{ $count }อุปกรณ์\n"
+                "   *[other] เชื่อมต่อแล้ว{ $count }อุปกรณ์\n"
+                "}\n"
+                "link.test.b2 = ดูรายละเอียดที่solstone.meได้เลย\n",
+                encoding="utf-8",
+            )
+            proc_bad_plural = run(
+                [
+                    "python3",
+                    str(LAND_DRAFTS),
+                    "verify",
+                    "--compiler",
+                    str(self.compiler),
+                    "--locale",
+                    "th",
+                    "--catalog",
+                    str(clone / "i18n/catalog"),
+                    "--manifest",
+                    str(manifest),
+                    "--ftl",
+                    str(bad_plural_ftl),
+                    "--drafts-jsonl",
+                    str(jsonl),
+                ],
+                check=False,
+            )
+            self.assertNotEqual(proc_bad_plural.returncode, 0)
+            self.assertIn("cardinal-branch-unreachable", proc_bad_plural.stderr)
+
+            # Reject extra/unknown placeholder adjacent to Thai text.
+            bad_ph_ftl = tmp / "th-bad-ph.ftl"
+            bad_ph_ftl.write_text(
+                "link.test.a1 = เปิดsolstoneบนโทรศัพท์{ $extra }\n"
+                "link.test.b1 = { $count ->\n"
+                "   *[other] เชื่อมต่อแล้ว{ $count }อุปกรณ์\n"
+                "}\n"
+                "link.test.b2 = ดูรายละเอียดที่solstone.meได้เลย\n",
+                encoding="utf-8",
+            )
+            proc_bad_ph = run(
+                [
+                    "python3",
+                    str(LAND_DRAFTS),
+                    "verify",
+                    "--compiler",
+                    str(self.compiler),
+                    "--locale",
+                    "th",
+                    "--catalog",
+                    str(clone / "i18n/catalog"),
+                    "--manifest",
+                    str(manifest),
+                    "--ftl",
+                    str(bad_ph_ftl),
+                    "--drafts-jsonl",
+                    str(jsonl),
+                ],
+                check=False,
+            )
+            self.assertNotEqual(proc_bad_ph.returncode, 0)
+            self.assertIn("argument-parity", proc_bad_ph.stderr)
+
+            # Valid spaceless Thai verifies across all targets and lands cleanly.
+            good_ftl = tmp / "th-good.ftl"
+            good_ftl.write_text(
+                "link.test.a1 = เปิดsolstoneบนโทรศัพท์\n"
+                "link.test.b1 = { $count ->\n"
+                "   *[other] เชื่อมต่อแล้ว{ $count }อุปกรณ์\n"
+                "}\n"
+                "link.test.b2 = ดูรายละเอียดที่solstone.meได้เลย\n",
+                encoding="utf-8",
+            )
+            v_res = run(
+                [
+                    "python3",
+                    str(LAND_DRAFTS),
+                    "verify",
+                    "--compiler",
+                    str(self.compiler),
+                    "--locale",
+                    "th",
+                    "--catalog",
+                    str(clone / "i18n/catalog"),
+                    "--manifest",
+                    str(manifest),
+                    "--ftl",
+                    str(good_ftl),
+                    "--drafts-jsonl",
+                    str(jsonl),
+                    "--check-targets",
+                    "esm,rust,classic,android,apple,gettext",
+                ]
+            )
+            v_json = json.loads(v_res.stdout)
+            self.assertTrue(v_json["production_byte_identical"])
+            self.assertEqual(v_json["drafted"], 3)
+            self.assertEqual(v_json["excluded_by_reason"], {"legal": 1})
+
+            l_res = run(
+                [
+                    "python3",
+                    str(LAND_DRAFTS),
+                    "land",
+                    "--repo",
+                    str(clone),
+                    "--compiler",
+                    str(self.compiler),
+                    "--locale",
+                    "th",
+                    "--entry",
+                    f"i18n/catalog:{manifest}:{good_ftl}:{jsonl}",
+                    "--message",
+                    "i18n(th): land test thai draft",
+                ]
+            )
+            self.assertEqual(json.loads(l_res.stdout)["status"], "pushed")
+            run(["git", "pull", "--ff-only", "origin", "main"], cwd=seed)
+            st = json.loads(
+                run(
+                    [str(self.compiler), "status", str(seed / "i18n/catalog"), "--locale", "th", "--json"]
+                ).stdout
+            )
+            self.assertEqual(st["fresh"], ["link.test.a1", "link.test.b1", "link.test.b2"])
+            self.assertEqual(st["stale"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

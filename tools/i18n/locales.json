@@ -171,6 +171,17 @@
       "android_qualifier": "te",
       "webextension_folder": "te",
       "description": "Telugu draft translation; excluded from production."
+    },
+    {
+      "tag": "th",
+      "tier": "draft",
+      "purpose": "ordinary",
+      "development": "released",
+      "production": "withheld",
+      "cardinal": "other",
+      "android_qualifier": "th",
+      "webextension_folder": "th",
+      "description": "Thai draft translation; excluded from production."
     }
   ],
   "namespaces": [
@@ -247,7 +258,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -298,7 +310,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -308,7 +321,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -318,7 +332,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -328,7 +343,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -338,7 +354,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -348,7 +365,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -358,7 +376,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -368,7 +387,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -378,7 +398,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -388,7 +409,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -398,7 +420,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -408,7 +431,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -418,7 +442,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -428,7 +453,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -438,7 +464,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -448,7 +475,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     },
     {
@@ -458,7 +486,8 @@
         "es-419",
         "de",
         "it",
-        "te"
+        "te",
+        "th"
       ]
     }
   ]

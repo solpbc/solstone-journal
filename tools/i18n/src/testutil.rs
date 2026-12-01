@@ -2414,6 +2414,7 @@ fn test_es_419_registry_and_formatting_locale() {
         ("de", "en", "de", "de"),
         ("it", "one-many", "it", "it"),
         ("te", "en", "te", "te"),
+        ("th", "other", "th", "th"),
     ] {
         let entry = reg
             .locales
@@ -2470,13 +2471,159 @@ fn test_es_419_registry_and_formatting_locale() {
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
-        for tag in ["es-419", "de", "it", "te"] {
+        for tag in ["es-419", "de", "it", "te", "th"] {
             assert!(
                 dev.iter().any(|l| l == tag),
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
             );
         }
     }
+}
+
+#[test]
+fn test_thai_other_plural_family_no_space_placeholders_and_targets() {
+    let cat = build_draft_test_catalog("thai_other_plural");
+    let prod_before = unique_temp_dir("thai_prod_before");
+    let prod_after = unique_temp_dir("thai_prod_after");
+    let dev_out = unique_temp_dir("thai_dev_out");
+    let _ = fs::remove_dir_all(&prod_before);
+    let _ = fs::remove_dir_all(&prod_after);
+    let _ = fs::remove_dir_all(&dev_out);
+
+    assert_eq!(
+        crate::cli::run(vec![
+            "i18n-catalog".into(),
+            "targets".into(),
+            cat.to_str().unwrap().into(),
+            "--channel".into(),
+            "production".into(),
+            "--target".into(),
+            "esm".into(),
+            "--out".into(),
+            prod_before.to_str().unwrap().into(),
+        ]),
+        0
+    );
+
+    // Thai (`other` family) rejects `[one]` on a cardinal select.
+    fs::write(
+        cat.join("translations/th.ftl"),
+        "link.test.count = { $count ->\n    [one] เชื่อมต่อแล้ว{ $count }อุปกรณ์\n   *[other] เชื่อมต่อแล้ว{ $count }อุปกรณ์\n}\n",
+    )
+    .unwrap();
+    let th_one_bad =
+        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("th")).unwrap_err();
+    assert!(
+        th_one_bad.iter().any(|f| f.locale == "th"
+            && f.message_id == "link.test.count"
+            && f.rule == "cardinal-branch-unreachable"),
+        "expected th to reject [one], got {th_one_bad:?}"
+    );
+
+    // Thai (`other` family) still requires the select wrapper on a cardinal message.
+    fs::write(
+        cat.join("translations/th.ftl"),
+        "link.test.count = เชื่อมต่อแล้ว{ $count }อุปกรณ์\n",
+    )
+    .unwrap();
+    let th_bare_bad =
+        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("th")).unwrap_err();
+    assert!(
+        th_bare_bad.iter().any(|f| f.locale == "th"
+            && f.message_id == "link.test.count"
+            && f.rule == "selector-shape"),
+        "expected th bare cardinal to fail selector-shape, got {th_bare_bad:?}"
+    );
+
+    // Valid Thai with spaceless text around fixed brand marks and placeholders + single `*[other]`.
+    fs::write(
+        cat.join("translations/th.ftl"),
+        "link.test.hello = เปิดsolstoneบนโทรศัพท์\nlink.test.count = { $count ->\n   *[other] เชื่อมต่อแล้ว{ $count }อุปกรณ์\n}\n",
+    )
+    .unwrap();
+    assert_eq!(
+        crate::cli::run(vec![
+            "i18n-catalog".into(),
+            "lock".into(),
+            cat.to_str().unwrap().into(),
+            "--acknowledge".into(),
+            "th".into(),
+        ]),
+        0
+    );
+
+    assert_eq!(
+        crate::cli::run(vec![
+            "i18n-catalog".into(),
+            "targets".into(),
+            cat.to_str().unwrap().into(),
+            "--channel".into(),
+            "development".into(),
+            "--locale".into(),
+            "th".into(),
+            "--target".into(),
+            "esm".into(),
+            "--target".into(),
+            "rust".into(),
+            "--target".into(),
+            "classic".into(),
+            "--target".into(),
+            "android".into(),
+            "--target".into(),
+            "apple".into(),
+            "--target".into(),
+            "gettext".into(),
+            "--out".into(),
+            dev_out.to_str().unwrap().into(),
+        ]),
+        0
+    );
+    let th_esm = fs::read_to_string(dev_out.join("esm/link-host/th.ftl")).unwrap();
+    assert!(th_esm.contains("เปิดsolstoneบนโทรศัพท์"));
+    assert!(th_esm.contains("เชื่อมต่อแล้ว{ NUMBER($count, useGrouping: 0) }อุปกรณ์"));
+    assert!(
+        dev_out
+            .join("android/link-host/values-th/strings.xml")
+            .is_file()
+    );
+    let th_xcstrings = fs::read_to_string(dev_out.join("apple/link-host.xcstrings")).unwrap();
+    assert!(th_xcstrings.contains("\"th\":"));
+    assert!(th_xcstrings.contains("เปิดsolstoneบนโทรศัพท์"));
+    let th_po = fs::read_to_string(dev_out.join("gettext/link-host/th.po")).unwrap();
+    assert!(th_po.contains("nplurals=1; plural=(0);"));
+
+    // Production output stays byte-identical with Thai registered and drafted.
+    assert_eq!(
+        crate::cli::run(vec![
+            "i18n-catalog".into(),
+            "targets".into(),
+            cat.to_str().unwrap().into(),
+            "--channel".into(),
+            "production".into(),
+            "--target".into(),
+            "esm".into(),
+            "--out".into(),
+            prod_after.to_str().unwrap().into(),
+        ]),
+        0
+    );
+    for rel in [
+        "esm/link-host/api.mjs",
+        "esm/link-host/catalogs.mjs",
+        "esm/link-host/en-US.ftl",
+        "cases.json",
+    ] {
+        assert_eq!(
+            fs::read(prod_before.join(rel)).unwrap(),
+            fs::read(prod_after.join(rel)).unwrap(),
+            "production byte drift in {rel}"
+        );
+    }
+
+    let _ = fs::remove_dir_all(&cat);
+    let _ = fs::remove_dir_all(&prod_before);
+    let _ = fs::remove_dir_all(&prod_after);
+    let _ = fs::remove_dir_all(&dev_out);
 }
 
 #[test]
