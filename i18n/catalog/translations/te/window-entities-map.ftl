@@ -2710,7 +2710,7 @@ journal.window.facets.curation.suggestions.then = మీరు అంగీక�
 
 journal.window.facets.curation.suggestions.then.account.days = మీ వృత్తాంతాన్ని పరిగణనలోకి తీసుకుని మీ జర్నల్ ఈ కార్యకలాపం గురించి, అలాగే { $affected_days } గురించి మళ్ళీ ఆలోచిస్తుంది.
 
-journal.window.facets.curation.suggestions.then.activities.days = 
+journal.window.facets.curation.suggestions.then.activities.days =
     { $quantity ->
     [one] మీ జర్నల్ ఈ కార్యకలాపం గురించి, అలాగే { $affected_days } గురించి మళ్ళీ ఆలోచిస్తుంది.
    *[other] మీ జర్నల్ ఈ { $count } కార్యకలాపాల గురించి, అలాగే { $affected_days } గురించి మళ్ళీ ఆలోచిస్తుంది.
@@ -2815,7 +2815,7 @@ journal.window.location.day.readings.area = { $quantity ->
    *[other] కొలతలు { $area }, { $when }: { $device } నుండి { $count } కొలతలు.
 }
 
-journal.window.location.day.readings.area.approximate = 
+journal.window.location.day.readings.area.approximate =
     { $quantity ->
     [one] కొలతలు { $area }, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలత.
    *[other] కొలతలు { $area }, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలతలు.
@@ -2826,7 +2826,7 @@ journal.window.location.day.readings.unlocated = { $quantity ->
    *[other] కొలతలు, { $when }: { $device } నుండి { $count } కొలతలు.
 }
 
-journal.window.location.day.readings.unlocated.approximate = 
+journal.window.location.day.readings.unlocated.approximate =
     { $quantity ->
     [one] కొలతలు, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలత.
    *[other] కొలతలు, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలతలు.
@@ -2918,7 +2918,7 @@ journal.window.map.button.label.show.on.the.map = మ్యాప్‌లో �
 
 journal.window.map.button.label.update = అప్‌డేట్ చేయండి
 
-journal.window.map.calendar.day.name = 
+journal.window.map.calendar.day.name =
     { $state ->
     [stops] { $date }, ఆగిన చోట్లు
     [elsewhere] { $date }, వేరే చోట ఆగిన చోట్లు: { $places }
@@ -2929,7 +2929,7 @@ journal.window.map.calendar.day.name =
    *[unknown] { $date }, { $state_label }
 }
 
-journal.window.map.calendar.day.name.selected = 
+journal.window.map.calendar.day.name.selected =
     { $state ->
     [stops] { $date }, ఆగిన చోట్లు, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
     [elsewhere] { $date }, వేరే చోట ఆగిన చోట్లు: { $places }, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
@@ -3037,7 +3037,7 @@ journal.window.map.device.from.watch = మీ వాచ్ నుండి
 
 journal.window.map.device.from.watch.named = మీ వాచ్ ({ $device_name }) నుండి
 
-journal.window.map.device.interrupted.android.phone = 
+journal.window.map.device.interrupted.android.phone =
     { $quantity ->
     [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
    *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
@@ -3045,7 +3045,7 @@ journal.window.map.device.interrupted.android.phone =
 
 journal.window.map.device.interrupted.android.phone.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
 
-journal.window.map.device.interrupted.android.tablet = 
+journal.window.map.device.interrupted.android.tablet =
     { $quantity ->
     [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
    *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
@@ -3053,7 +3053,7 @@ journal.window.map.device.interrupted.android.tablet =
 
 journal.window.map.device.interrupted.android.tablet.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
 
-journal.window.map.device.interrupted.ipad = 
+journal.window.map.device.interrupted.ipad =
     { $quantity ->
     [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ ipad చెప్పింది.
    *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ ipad చెప్పింది.
@@ -3061,7 +3061,7 @@ journal.window.map.device.interrupted.ipad =
 
 journal.window.map.device.interrupted.ipad.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ ipad చెప్పింది.
 
-journal.window.map.device.interrupted.iphone = 
+journal.window.map.device.interrupted.iphone =
     { $quantity ->
     [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ iphone చెప్పింది.
    *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ iphone చెప్పింది.
@@ -3069,7 +3069,7 @@ journal.window.map.device.interrupted.iphone =
 
 journal.window.map.device.interrupted.iphone.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ iphone చెప్పింది.
 
-journal.window.map.device.interrupted.phone = 
+journal.window.map.device.interrupted.phone =
     { $quantity ->
     [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
    *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
@@ -3077,7 +3077,7 @@ journal.window.map.device.interrupted.phone =
 
 journal.window.map.device.interrupted.phone.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
 
-journal.window.map.device.interrupted.tablet = 
+journal.window.map.device.interrupted.tablet =
     { $quantity ->
     [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
    *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
@@ -3085,7 +3085,7 @@ journal.window.map.device.interrupted.tablet =
 
 journal.window.map.device.interrupted.tablet.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
 
-journal.window.map.device.interrupted.unknown = 
+journal.window.map.device.interrupted.unknown =
     { $quantity ->
     [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
    *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
@@ -3093,7 +3093,7 @@ journal.window.map.device.interrupted.unknown =
 
 journal.window.map.device.interrupted.unknown.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
 
-journal.window.map.device.interrupted.watch = 
+journal.window.map.device.interrupted.watch =
     { $quantity ->
     [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
    *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
@@ -3216,7 +3216,7 @@ journal.window.map.entry.stay.margin.near.place = { $place } { $distance_meters 
 
 journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపలే ఉన్నాయి.
 
-journal.window.map.entry.stay.precise.reason = 
+journal.window.map.entry.stay.precise.reason =
     { $quantity ->
     [one] ఈ ఆగిన చోటుకు { $count } ఖచ్చితమైన కొలత జాబితాలో ఉంది.
    *[other] మీ జర్నల్ ఈ ఆగిన చోటును { $count } ఖచ్చితమైన కొలతల నుండి తేల్చింది. అవి మొదటిది నుండి 100 m లోపల కనీసం ఐదు నిమిషాలు ఉన్నాయి. దీని ప్రారంభం, ముగింపు మొదటి, చివరి కొలతల సమయాలే.
@@ -3345,7 +3345,7 @@ journal.window.map.month.area.live.days = { $quantity ->
    *[other] { $name }, ఈ నెలలో { $count } రోజులు
 }
 
-journal.window.map.month.area.open.stops = 
+journal.window.map.month.area.open.stops =
     { $quantity ->
     [one] 1 సందర్శనకు రాక లేదా బయలుదేరిన సమయం తెలియదు. అందువల్ల దాని వ్యవధి గంటలు లేదా రాత్రుల లెక్కలో చేరదు. ఆ రోజు మాత్రం లెక్కలో చేరుతుంది.
    *[other] { $count } సందర్శనలకు రాక లేదా బయలుదేరిన సమయం తెలియదు. అందువల్ల వాటి వ్యవధి గంటలు లేదా రాత్రుల లెక్కలో చేరదు. ఆ రోజులు మాత్రం లెక్కలో చేరుతాయి.
@@ -3353,37 +3353,37 @@ journal.window.map.month.area.open.stops =
 
 journal.window.map.month.area.size = { $size } వెడల్పు ప్రాంతం
 
-journal.window.map.month.areas.list.region = 
+journal.window.map.month.areas.list.region =
     { $quantity ->
     [one] { $count } ప్రాంతం { $area }, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
    *[other] { $count } ప్రాంతాలు { $area }, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.region.home = 
+journal.window.map.month.areas.list.region.home =
     { $quantity ->
     [one] { $area } చుట్టూ { $count } ప్రాంతం, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
    *[other] { $area } చుట్టూ { $count } ప్రాంతాలు, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.region.shared = 
+journal.window.map.month.areas.list.region.shared =
     { $quantity ->
     [one] { $count } ప్రాంతం { $area }, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
    *[other] { $count } ప్రాంతాలు { $area }, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.region.shared.home = 
+journal.window.map.month.areas.list.region.shared.home =
     { $quantity ->
     [one] { $area } చుట్టూ { $count } ప్రాంతం, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
    *[other] { $area } చుట్టూ { $count } ప్రాంతాలు, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.trip = 
+journal.window.map.month.areas.list.trip =
     { $quantity ->
     [one] { $date } ప్రయాణంలో { $count } ప్రాంతం, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
    *[other] { $date } ప్రయాణంలో { $count } ప్రాంతాలు, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.trip.shared = 
+journal.window.map.month.areas.list.trip.shared =
     { $quantity ->
     [one] { $date } ప్రయాణంలో { $count } ప్రాంతం, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
    *[other] { $date } ప్రయాణంలో { $count } ప్రాంతాలు, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
@@ -3413,7 +3413,7 @@ journal.window.map.month.choice.trip = { $date }{ $slot1 }ప్రయాణం�
 
 journal.window.map.month.day.location.none = { $date }{ $slot1 }నాటి లొకేషన్ మీ జర్నల్‌లో లేదు. లొకేషన్ పాజ్ అయి ఉండవచ్చు లేదా ఆఫ్‌లో ఉండవచ్చు. లేదా ఫోన్ మీ జర్నల్‌కు కనెక్ట్ కాలేకపోయి ఉండవచ్చు. కారణమేదో మీ జర్నల్‌కు తెలియదు.
 
-journal.window.map.month.day.stay.readings = 
+journal.window.map.month.day.stay.readings =
     { $quantity ->
     [one] ఈ ఆగిన చోటుకు మీ ఫోన్ పంపిన { $count } కొలత జాబితాలో ఉంది
    *[other] మీ ఫోన్ పంపిన { $count } కొలతల ఆధారంగా మీ జర్నల్ తేల్చిన ఆగిన చోటు
@@ -3437,7 +3437,7 @@ journal.window.map.month.live.showing.home = { $area } చుట్టూ చూ
 
 journal.window.map.month.live.zoom.amount = జూమ్{ $slot1 }{ $zoom }
 
-journal.window.map.month.location.gaps = 
+journal.window.map.month.location.gaps =
     { $quantity ->
     [one] { $count } రోజున లొకేషన్ నిల్వ కాలేదు.
    *[other] { $count } రోజుల్లో లొకేషన్ నిల్వ కాలేదు.
@@ -3453,7 +3453,7 @@ journal.window.map.month.map.area.summary.home = { $shaded_quantity ->
    *[other] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు. అవే ప్రాంతాలు ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్నాయి.
 }
 
-journal.window.map.month.map.group.summary = 
+journal.window.map.month.map.group.summary =
     { $shaded_quantity ->
     [one] { $area_quantity ->
         [one] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని కలిగి ఉంది.
@@ -3465,7 +3465,7 @@ journal.window.map.month.map.group.summary =
     }
 }
 
-journal.window.map.month.map.group.summary.home = 
+journal.window.map.month.map.group.summary.home =
     { $shaded_quantity ->
     [one] { $area_quantity ->
         [one] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని కలిగి ఉంది.
@@ -3484,25 +3484,25 @@ journal.window.map.month.readings.undrawn = { $quantity ->
    *[other] గీయలేదు: { $count } కొలతలు.
 }
 
-journal.window.map.month.stops.calendar = 
+journal.window.map.month.stops.calendar =
     { $stops_quantity ->
     [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజున ఆగిన చోట్లు ఉన్నాయి
    *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు ఉన్నాయి
 }
 
-journal.window.map.month.stops.glance = 
+journal.window.map.month.stops.glance =
     { $stops_quantity ->
     [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజున ఆగిన చోట్లు ఉన్నాయి.
    *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు ఉన్నాయి.
 }
 
-journal.window.map.month.stops.glance.home.days = 
+journal.window.map.month.stops.glance.home.days =
     { $stops_quantity ->
     [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజున ఆగిన చోట్లు ఉన్నాయి: { $home_days } { $home_area } చుట్టూ.
    *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు ఉన్నాయి: { $home_days } { $home_area } చుట్టూ.
 }
 
-journal.window.map.month.stops.glance.trips.days = 
+journal.window.map.month.stops.glance.trips.days =
     { $trip_quantity ->
     [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు { $stops_quantity ->
         [one] ఉంది
@@ -3589,7 +3589,7 @@ journal.window.map.place.recorded.dates.single = { $quantity ->
    *[other] ఇక్కడ { $count } తేదీల్లో సందర్శనలు లేదా ఆగిన చోట్లు, { $date }.
 }
 
-journal.window.map.place.recorded.nights = 
+journal.window.map.place.recorded.nights =
     { $quantity ->
     [one] { $count } రాత్రి, 22:00 నుంచి 06:00 మధ్య ఇక్కడ సందర్శన లేదా ఆగిన సమయం కనీసం రెండు గంటలు.
    *[other] { $count } రాత్రుల్లో, 22:00 నుంచి 06:00 మధ్య ఇక్కడ సందర్శన లేదా ఆగిన సమయం కనీసం రెండు గంటలు.

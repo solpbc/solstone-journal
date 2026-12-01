@@ -2624,19 +2624,19 @@ journal.window.facets.curation.suggestions.kind.what.happened = was tatsächlich
 
 journal.window.facets.curation.suggestions.kind.who.said.it = wer es gesagt hat
 
-journal.window.facets.curation.suggestions.lines.assigned.named = 
+journal.window.facets.curation.suggestions.lines.assigned.named =
     { $quantity ->
     [one] { $speaker } hat diese Zeile gesprochen
    *[other] { $speaker } hat diese { $count } Zeilen gesprochen
 }
 
-journal.window.facets.curation.suggestions.lines.assigned.owner = 
+journal.window.facets.curation.suggestions.lines.assigned.owner =
     { $quantity ->
     [one] { $speaker_start }du{ $speaker_end } hast diese Zeile gesprochen
    *[other] { $speaker_start }du{ $speaker_end } hast diese { $count } Zeilen gesprochen
 }
 
-journal.window.facets.curation.suggestions.lines.assigned.unknown = 
+journal.window.facets.curation.suggestions.lines.assigned.unknown =
     { $quantity ->
     [one] { $speaker_start }eine dir unbekannte Person{ $speaker_end } hat diese Zeile gesprochen
    *[other] { $speaker_start }eine dir unbekannte Person{ $speaker_end } hat diese { $count } Zeilen gesprochen
@@ -2918,7 +2918,7 @@ journal.window.map.button.label.show.on.the.map = auf der Karte anzeigen
 
 journal.window.map.button.label.update = aktualisieren
 
-journal.window.map.calendar.day.name = 
+journal.window.map.calendar.day.name =
     { $state ->
     [stops] { $date }, Halte
     [elsewhere] { $date }, Halte anderswo: { $places }
@@ -2929,7 +2929,7 @@ journal.window.map.calendar.day.name =
    *[unknown] { $date }, { $state_label }
 }
 
-journal.window.map.calendar.day.name.selected = 
+journal.window.map.calendar.day.name.selected =
     { $state ->
     [stops] { $date }, Halte, hat einen Halt im gewählten Bereich
     [elsewhere] { $date }, Halte anderswo: { $places }, hat einen Halt im gewählten Bereich
@@ -3036,7 +3036,7 @@ journal.window.map.device.from.watch = von deiner Uhr
 
 journal.window.map.device.from.watch.named = von deiner Uhr ({ $device_name })
 
-journal.window.map.device.interrupted.android.phone = 
+journal.window.map.device.interrupted.android.phone =
     { $quantity ->
     [one] dein Android-Telefon hat gemeldet, dass die Ortung einmal an diesem Tag unterbrochen wurde.
    *[other] dein Android-Telefon hat gemeldet, dass die Ortung { $count }-mal an diesem Tag unterbrochen wurde.
@@ -3044,7 +3044,7 @@ journal.window.map.device.interrupted.android.phone =
 
 journal.window.map.device.interrupted.android.phone.twice = dein Android-Telefon hat gemeldet, dass die Ortung an diesem Tag zweimal unterbrochen wurde.
 
-journal.window.map.device.interrupted.android.tablet = 
+journal.window.map.device.interrupted.android.tablet =
     { $quantity ->
     [one] dein Android-Tablet hat gemeldet, dass die Ortung einmal an diesem Tag unterbrochen wurde.
    *[other] dein Android-Tablet hat gemeldet, dass die Ortung { $count }-mal an diesem Tag unterbrochen wurde.
@@ -3052,7 +3052,7 @@ journal.window.map.device.interrupted.android.tablet =
 
 journal.window.map.device.interrupted.android.tablet.twice = dein Android-Tablet hat gemeldet, dass die Ortung an diesem Tag zweimal unterbrochen wurde.
 
-journal.window.map.device.interrupted.ipad = 
+journal.window.map.device.interrupted.ipad =
     { $quantity ->
     [one] dein iPad hat gemeldet, dass die Ortung einmal an diesem Tag unterbrochen wurde.
    *[other] dein iPad hat gemeldet, dass die Ortung { $count }-mal an diesem Tag unterbrochen wurde.
@@ -3060,7 +3060,7 @@ journal.window.map.device.interrupted.ipad =
 
 journal.window.map.device.interrupted.ipad.twice = dein iPad hat gemeldet, dass die Ortung an diesem Tag zweimal unterbrochen wurde.
 
-journal.window.map.device.interrupted.iphone = 
+journal.window.map.device.interrupted.iphone =
     { $quantity ->
     [one] dein iPhone hat gemeldet, dass die Ortung einmal an diesem Tag unterbrochen wurde.
    *[other] dein iPhone hat gemeldet, dass die Ortung { $count }-mal an diesem Tag unterbrochen wurde.
@@ -3068,7 +3068,7 @@ journal.window.map.device.interrupted.iphone =
 
 journal.window.map.device.interrupted.iphone.twice = dein iPhone hat gemeldet, dass die Ortung an diesem Tag zweimal unterbrochen wurde.
 
-journal.window.map.device.interrupted.phone = 
+journal.window.map.device.interrupted.phone =
     { $quantity ->
     [one] dein Telefon hat gemeldet, dass die Ortung einmal an diesem Tag unterbrochen wurde.
    *[other] dein Telefon hat gemeldet, dass die Ortung { $count }-mal an diesem Tag unterbrochen wurde.
@@ -3076,7 +3076,7 @@ journal.window.map.device.interrupted.phone =
 
 journal.window.map.device.interrupted.phone.twice = dein Telefon hat gemeldet, dass die Ortung an diesem Tag zweimal unterbrochen wurde.
 
-journal.window.map.device.interrupted.tablet = 
+journal.window.map.device.interrupted.tablet =
     { $quantity ->
     [one] dein Tablet hat gemeldet, dass die Ortung einmal an diesem Tag unterbrochen wurde.
    *[other] dein Tablet hat gemeldet, dass die Ortung { $count }-mal an diesem Tag unterbrochen wurde.
@@ -3084,7 +3084,7 @@ journal.window.map.device.interrupted.tablet =
 
 journal.window.map.device.interrupted.tablet.twice = dein Tablet hat gemeldet, dass die Ortung an diesem Tag zweimal unterbrochen wurde.
 
-journal.window.map.device.interrupted.unknown = 
+journal.window.map.device.interrupted.unknown =
     { $quantity ->
     [one] dein { $device } hat gemeldet, dass die Ortung einmal an diesem Tag unterbrochen wurde.
    *[other] dein { $device } hat gemeldet, dass die Ortung { $count }-mal an diesem Tag unterbrochen wurde.
@@ -3092,7 +3092,7 @@ journal.window.map.device.interrupted.unknown =
 
 journal.window.map.device.interrupted.unknown.twice = dein { $device } hat gemeldet, dass die Ortung an diesem Tag zweimal unterbrochen wurde.
 
-journal.window.map.device.interrupted.watch = 
+journal.window.map.device.interrupted.watch =
     { $quantity ->
     [one] deine Uhr hat gemeldet, dass die Ortung einmal an diesem Tag unterbrochen wurde.
    *[other] deine Uhr hat gemeldet, dass die Ortung { $count }-mal an diesem Tag unterbrochen wurde.
@@ -3215,7 +3215,7 @@ journal.window.map.entry.stay.margin.near.place = { $place } ist { $distance_met
 
 journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) ist { $distance_meters } m entfernt; diese Messwerte liegen, mit ihren Fehlerspannen, alle im Umkreis von { $margin_meters } m um ihren Mittelpunkt.
 
-journal.window.map.entry.stay.precise.reason = 
+journal.window.map.entry.stay.precise.reason =
     { $quantity ->
     [one] { $count } genauer Messwert ist für diesen Aufenthalt aufgeführt.
    *[other] dein Journal hat diesen Aufenthalt aus { $count } genauen Messwerten ermittelt, die mindestens fünf Minuten lang höchstens 100 m vom ersten Messwert entfernt lagen. Beginn und Ende sind die Zeiten des ersten und des letzten Messwerts.
@@ -3317,7 +3317,7 @@ journal.window.map.month.area.distance.first = { $direction ->
     [south-east] { $distance } km südöstlich des ersten aufgeführten Bereichs
 }
 
-journal.window.map.month.area.distance.month = 
+journal.window.map.month.area.distance.month =
     { $direction ->
    *[east] { $distance } km östlich des Bereichs mit den meisten Tagen
     [north-east] { $distance } km nordöstlich des Bereichs mit den meisten Tagen
@@ -3329,7 +3329,7 @@ journal.window.map.month.area.distance.month =
     [south-east] { $distance } km südöstlich des Bereichs mit den meisten Tagen
 }
 
-journal.window.map.month.area.distance.trip = 
+journal.window.map.month.area.distance.trip =
     { $direction ->
    *[east] { $distance } km östlich des Bereichs mit den meisten Tagen dieser Reise
     [north-east] { $distance } km nordöstlich des Bereichs mit den meisten Tagen dieser Reise
@@ -3346,7 +3346,7 @@ journal.window.map.month.area.live.days = { $quantity ->
    *[other] { $name }, { $count } Tage in diesem Monat
 }
 
-journal.window.map.month.area.open.stops = 
+journal.window.map.month.area.open.stops =
     { $quantity ->
     [one] bei 1 Besuch fehlt die Ankunft oder die Abreise, deshalb zählt die Dauer weder zu den Stunden noch zu den Nächten. der Tag zählt trotzdem.
    *[other] bei { $count } Besuchen fehlt eine Ankunft oder eine Abreise, deshalb zählt ihre Dauer weder zu den Stunden noch zu den Nächten. die Tage zählen trotzdem.
@@ -3354,37 +3354,37 @@ journal.window.map.month.area.open.stops =
 
 journal.window.map.month.area.size = ein Bereich { $size } breit
 
-journal.window.map.month.areas.list.region = 
+journal.window.map.month.areas.list.region =
     { $quantity ->
     [one] { $count } Bereich { $area }, nach Anzahl der Tage absteigend sortiert.
    *[other] { $count } Bereiche { $area }, nach Anzahl der Tage absteigend sortiert.
 }
 
-journal.window.map.month.areas.list.region.home = 
+journal.window.map.month.areas.list.region.home =
     { $quantity ->
     [one] { $count } Bereich um { $area }, nach Anzahl der Tage absteigend sortiert.
    *[other] { $count } Bereiche um { $area }, nach Anzahl der Tage absteigend sortiert.
 }
 
-journal.window.map.month.areas.list.region.shared = 
+journal.window.map.month.areas.list.region.shared =
     { $quantity ->
     [one] { $count } Bereich { $area }, alle in { $region }, nach Anzahl der Tage absteigend sortiert.
    *[other] { $count } Bereiche { $area }, alle in { $region }, nach Anzahl der Tage absteigend sortiert.
 }
 
-journal.window.map.month.areas.list.region.shared.home = 
+journal.window.map.month.areas.list.region.shared.home =
     { $quantity ->
     [one] { $count } Bereich um { $area }, alle in { $region }, nach Anzahl der Tage absteigend sortiert.
    *[other] { $count } Bereiche um { $area }, alle in { $region }, nach Anzahl der Tage absteigend sortiert.
 }
 
-journal.window.map.month.areas.list.trip = 
+journal.window.map.month.areas.list.trip =
     { $quantity ->
     [one] { $count } Bereich auf der Reise vom { $date }, nach Anzahl der Tage absteigend sortiert.
    *[other] { $count } Bereiche auf der Reise vom { $date }, nach Anzahl der Tage absteigend sortiert.
 }
 
-journal.window.map.month.areas.list.trip.shared = 
+journal.window.map.month.areas.list.trip.shared =
     { $quantity ->
     [one] { $count } Bereich auf der Reise vom { $date }, alle in { $region }, nach Anzahl der Tage absteigend sortiert.
    *[other] { $count } Bereiche auf der Reise vom { $date }, alle in { $region }, nach Anzahl der Tage absteigend sortiert.
@@ -3437,7 +3437,7 @@ journal.window.map.month.live.showing.home = rund um { $area } wird angezeigt
 
 journal.window.map.month.live.zoom.amount = gezoomt{ $slot1 }{ $zoom }
 
-journal.window.map.month.location.gaps = 
+journal.window.map.month.location.gaps =
     { $quantity ->
     [one] an { $count } Tag wurden keine Ortsdaten gespeichert.
    *[other] an { $count } Tagen wurden keine Ortsdaten gespeichert.
@@ -3477,7 +3477,7 @@ journal.window.map.month.map.group.summary.home = { $shaded_quantity ->
 
 journal.window.map.month.map.nothing.drawn = hier nichts dargestellt
 
-journal.window.map.month.readings.undrawn = 
+journal.window.map.month.readings.undrawn =
     { $quantity ->
     [one] nicht dargestellt: { $count } Messwert.
    *[other] nicht dargestellt: { $count } Messwerte.
@@ -3569,19 +3569,19 @@ journal.window.map.place.named.link = ein Ort, den du "{ $name }" genannt hast
 
 journal.window.map.place.named.reason = du hast diesen Ort "{ $name }" genannt.
 
-journal.window.map.place.recorded.dates = 
+journal.window.map.place.recorded.dates =
     { $quantity ->
     [one] Besuche oder Aufenthalte hier an { $count } Tag.
    *[other] Besuche oder Aufenthalte hier an { $count } Tagen.
 }
 
-journal.window.map.place.recorded.dates.range = 
+journal.window.map.place.recorded.dates.range =
     { $quantity ->
     [one] Besuche oder Aufenthalte hier an { $count } Tag, { $first } bis { $last }.
    *[other] Besuche oder Aufenthalte hier an { $count } Tagen. { $first } bis { $last }.
 }
 
-journal.window.map.place.recorded.dates.single = 
+journal.window.map.place.recorded.dates.single =
     { $quantity ->
     [one] Besuche oder Aufenthalte hier an { $count } Tag, { $date }.
    *[other] Besuche oder Aufenthalte hier an { $count } Tagen. { $date }.

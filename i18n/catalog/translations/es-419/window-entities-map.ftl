@@ -3039,21 +3039,21 @@ journal.window.facets.curation.suggestions.kind.what.happened = qué pasó en re
 
 journal.window.facets.curation.suggestions.kind.who.said.it = quién lo dijo
 
-journal.window.facets.curation.suggestions.lines.assigned.named = 
+journal.window.facets.curation.suggestions.lines.assigned.named =
     { $quantity ->
     [one] { $speaker } dijo esta línea
     [many] { $speaker } dijo estas { $count } líneas
    *[other] { $speaker } dijo estas { $count } líneas
 }
 
-journal.window.facets.curation.suggestions.lines.assigned.owner = 
+journal.window.facets.curation.suggestions.lines.assigned.owner =
     { $quantity ->
     [one] { $speaker_start }tú{ $speaker_end } dijiste esta línea
     [many] { $speaker_start }tú{ $speaker_end } dijiste estas { $count } líneas
    *[other] { $speaker_start }tú{ $speaker_end } dijiste estas { $count } líneas
 }
 
-journal.window.facets.curation.suggestions.lines.assigned.unknown = 
+journal.window.facets.curation.suggestions.lines.assigned.unknown =
     { $quantity ->
     [one] { $speaker_start }alguien que no conoces{ $speaker_end } dijo esta línea
     [many] { $speaker_start }alguien que no conoces{ $speaker_end } dijo estas { $count } líneas
@@ -3478,7 +3478,7 @@ journal.window.map.device.from.watch = de tu reloj
 
 journal.window.map.device.from.watch.named = de tu reloj ({ $device_name })
 
-journal.window.map.device.interrupted.android.phone = 
+journal.window.map.device.interrupted.android.phone =
     { $quantity ->
         [one] tu teléfono android reportó que se interrumpió el registro de ubicación una vez ese día.
         [many] tu teléfono android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
@@ -3487,7 +3487,7 @@ journal.window.map.device.interrupted.android.phone =
 
 journal.window.map.device.interrupted.android.phone.twice = tu teléfono android reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.android.tablet = 
+journal.window.map.device.interrupted.android.tablet =
     { $quantity ->
         [one] tu tableta android reportó que se interrumpió el registro de ubicación una vez ese día.
         [many] tu tableta android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
@@ -3496,7 +3496,7 @@ journal.window.map.device.interrupted.android.tablet =
 
 journal.window.map.device.interrupted.android.tablet.twice = tu tableta android reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.ipad = 
+journal.window.map.device.interrupted.ipad =
     { $quantity ->
         [one] tu ipad reportó que se interrumpió el registro de ubicación una vez ese día.
         [many] tu ipad reportó que se interrumpió el registro de ubicación { $count } veces ese día.
@@ -3505,7 +3505,7 @@ journal.window.map.device.interrupted.ipad =
 
 journal.window.map.device.interrupted.ipad.twice = tu ipad reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.iphone = 
+journal.window.map.device.interrupted.iphone =
     { $quantity ->
         [one] tu iphone reportó que se interrumpió el registro de ubicación una vez ese día.
         [many] tu iphone reportó que se interrumpió el registro de ubicación { $count } veces ese día.
@@ -3514,7 +3514,7 @@ journal.window.map.device.interrupted.iphone =
 
 journal.window.map.device.interrupted.iphone.twice = tu iphone reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.phone = 
+journal.window.map.device.interrupted.phone =
     { $quantity ->
         [one] tu teléfono reportó que se interrumpió el registro de ubicación una vez ese día.
         [many] tu teléfono reportó que se interrumpió el registro de ubicación { $count } veces ese día.
@@ -3523,7 +3523,7 @@ journal.window.map.device.interrupted.phone =
 
 journal.window.map.device.interrupted.phone.twice = tu teléfono reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.tablet = 
+journal.window.map.device.interrupted.tablet =
     { $quantity ->
         [one] tu tableta reportó que se interrumpió el registro de ubicación una vez ese día.
         [many] tu tableta reportó que se interrumpió el registro de ubicación { $count } veces ese día.
@@ -3532,7 +3532,7 @@ journal.window.map.device.interrupted.tablet =
 
 journal.window.map.device.interrupted.tablet.twice = tu tableta reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.unknown = 
+journal.window.map.device.interrupted.unknown =
     { $quantity ->
         [one] tu { $device } reportó que se interrumpió el registro de ubicación una vez ese día.
         [many] tu { $device } reportó que se interrumpió el registro de ubicación { $count } veces ese día.
@@ -3541,7 +3541,7 @@ journal.window.map.device.interrupted.unknown =
 
 journal.window.map.device.interrupted.unknown.twice = tu { $device } reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.watch = 
+journal.window.map.device.interrupted.watch =
     { $quantity ->
         [one] tu reloj reportó que se interrumpió el registro de ubicación una vez ese día.
         [many] tu reloj reportó que se interrumpió el registro de ubicación { $count } veces ese día.
@@ -3667,7 +3667,7 @@ journal.window.map.entry.stay.margin.near.place = { $place } está a { $distance
 
 journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro.
 
-journal.window.map.entry.stay.precise.reason = 
+journal.window.map.entry.stay.precise.reason =
     { $quantity ->
         [one] { $count } lectura precisa está listada para esta estancia.
         [many] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron a no más de 100 m de la primera durante al menos cinco minutos. las horas de inicio y fin son las de la primera y la última lectura.
@@ -3777,7 +3777,7 @@ journal.window.map.month.area.distance.first =
         [south-east] { $distance } km al sureste de la primera área de la lista
     }
 
-journal.window.map.month.area.distance.month = 
+journal.window.map.month.area.distance.month =
     { $direction ->
        *[east] { $distance } km al este del área con más días
         [north-east] { $distance } km al noreste del área con más días
@@ -3789,7 +3789,7 @@ journal.window.map.month.area.distance.month =
         [south-east] { $distance } km al sureste del área con más días
     }
 
-journal.window.map.month.area.distance.trip = 
+journal.window.map.month.area.distance.trip =
     { $direction ->
        *[east] { $distance } km al este del área con más días de este viaje
         [north-east] { $distance } km al noreste del área con más días de este viaje
@@ -3808,7 +3808,7 @@ journal.window.map.month.area.live.days =
        *[other] { $name }, { $count } días este mes
     }
 
-journal.window.map.month.area.open.stops = 
+journal.window.map.month.area.open.stops =
     { $quantity ->
     [one] falta la hora de llegada o de salida de 1 visita. su duración no suma horas ni noches, pero el día sí cuenta.
     [many] falta la hora de llegada o de salida de { $count } visitas. su duración no suma horas ni noches, pero sus días sí cuentan.
@@ -3937,7 +3937,7 @@ journal.window.map.month.map.area.summary.home =
        *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho. las mismas áreas están listadas en áreas de este mes.
     }
 
-journal.window.map.month.map.group.summary = 
+journal.window.map.month.map.group.summary =
     { $shaded_quantity ->
         [one] { $area_quantity ->
         [one] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene el { $areas } área listada en áreas de este mes.
@@ -3956,7 +3956,7 @@ journal.window.map.month.map.group.summary =
     }
     }
 
-journal.window.map.month.map.group.summary.home = 
+journal.window.map.month.map.group.summary.home =
     { $shaded_quantity ->
         [one] { $area_quantity ->
         [one] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene el { $areas } área listada en áreas de este mes.
