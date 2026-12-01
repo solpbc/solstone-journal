@@ -1245,21 +1245,21 @@ journal.window.import.body.facet.apple.ask.make.body = leg eine Körperfacette f
 
 journal.window.import.body.facet.apple.ask.named = leg deine Trainings, deinen Schlaf und andere Körperdaten unter der Facette ab, die du { $facet_name } genannt hast?
 
-journal.window.import.body.facet.apple.ask.unmute = deine Körperfacette ist stummgeschaltet. schalte sie für deine Trainings, Schlaf und andere Körperdaten wieder ein?
+journal.window.import.body.facet.apple.ask.unmute = deine Körperfacette ist stummgeschaltet. für Trainings, Schlaf- und andere Körperdaten wieder einschalten?
 
 journal.window.import.body.facet.apple.files.named = das legt alles in diesem Export unter { $facet_name } ab, auch was schon auf der Seite Aktivitäten steht. die Vorschau sagt, wie viele davon sich höchstens verschieben könnten.
 
-journal.window.import.body.facet.apple.no.means = wenn du nein sagst, stehen neue Trainings und neuer Schlaf nicht auf der Seite Aktivitäten, und Agenten nur für manche Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
+journal.window.import.body.facet.apple.no.means = bei nein fehlen neue Trainings und Schlafdaten unter Aktivitäten. Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
 
-journal.window.import.body.facet.apple.none.hint = neue Trainings und neuer Schlaf in diesem Import stehen nicht auf der Seite Aktivitäten, und Agenten nur für manche Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
+journal.window.import.body.facet.apple.none.hint = neue Trainings und Schlafdaten aus diesem Import fehlen unter Aktivitäten. Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
 
 journal.window.import.body.facet.shared.answer.failed = deine Antwort konnte nicht gespeichert werden. versuch es noch einmal.
 
-journal.window.import.body.facet.shared.ask.make.body = leg eine Körperfacette für deine Trainings an?
+journal.window.import.body.facet.shared.ask.make.body = eine Körperfacette für deine Trainings anlegen?
 
-journal.window.import.body.facet.shared.ask.named = leg deine Trainings unter der Facette ab, die du { $facet_name } genannt hast?
+journal.window.import.body.facet.shared.ask.named = deine Trainings in der Facette ablegen, die du { $facet_name } genannt hast?
 
-journal.window.import.body.facet.shared.ask.unmute = deine Körperfacette ist stummgeschaltet. schalte sie für deine Trainings wieder ein?
+journal.window.import.body.facet.shared.ask.unmute = deine Körperfacette ist stummgeschaltet. für deine Trainings wieder einschalten?
 
 journal.window.import.body.facet.shared.files.named = das legt jedes Training in diesem Download unter { $facet_name } ab, auch solche, die schon auf der Seite Aktivitäten stehen. die Vorschau sagt, wie viele davon sich verschieben würden.
 
@@ -1267,9 +1267,9 @@ journal.window.import.body.facet.shared.heading = Facette
 
 journal.window.import.body.facet.shared.no = nein
 
-journal.window.import.body.facet.shared.no.means = wenn du nein sagst, stehen neue Trainings nicht auf der Seite Aktivitäten, keine Personen oder Dinge kommen aus ihnen, und Agenten nur für manche Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
+journal.window.import.body.facet.shared.no.means = bei nein fehlen neue Trainings unter Aktivitäten. daraus entstehen keine Personen oder Dinge, und Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
 
-journal.window.import.body.facet.shared.none.hint = neue Trainings in diesem Import stehen nicht auf der Seite Aktivitäten, keine Personen oder Dinge kommen aus ihnen, und Agenten nur für manche Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
+journal.window.import.body.facet.shared.none.hint = neue Trainings aus diesem Import fehlen unter Aktivitäten. daraus entstehen keine Personen oder Dinge, und Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
 
 journal.window.import.body.facet.shared.none.option = keine Facette
 
@@ -1291,11 +1291,11 @@ journal.window.import.body.history.followed.done = gestoppt, bevor es fertig war
 
 journal.window.import.body.history.followed.running = gestoppt, bevor es fertig war. dein Import von{ $slot1 }{ $time }{ $slot2 }läuft jetzt.
 
-journal.window.import.body.history.partly.saved.many = { $count }{ $slot1 }Teile deines Journals wurden nicht fertig gespeichert. jeder erneute { $slot2 }-Import versucht sie.
+journal.window.import.body.history.partly.saved.many = { $count }{ $slot1 }Teile deines Journals blieben ungespeichert. mit einem neuen { $slot2 }-Import versuchst du es erneut.
 
-journal.window.import.body.history.partly.saved.one = 1 Teil deines Journals wurde nicht fertig gespeichert. jeder erneute { $slot1 }-Import versucht ihn.
+journal.window.import.body.history.partly.saved.one = 1 Teil deines Journals blieb ungespeichert. mit einem neuen { $slot1 }-Import versuchst du es erneut.
 
-journal.window.import.body.history.partly.saved.unknown = einige Teile deines Journals wurden nicht fertig gespeichert. jeder erneute { $slot1 }-Import versucht sie.
+journal.window.import.body.history.partly.saved.unknown = einige Teile deines Journals blieben ungespeichert. mit einem neuen { $slot1 }-Import versuchst du es erneut.
 
 journal.window.import.body.history.stopped.default = es wurde gestoppt, bevor es fertig war. importiere den Export erneut, um fertig zu werden.
 
@@ -1311,11 +1311,11 @@ journal.window.import.body.label.saved = gespeichert
 
 journal.window.import.body.label.stopped = gestoppt
 
-journal.window.import.body.phase.words.place.sorting.what.it.read = sortiert, was es gelesen hat
+journal.window.import.body.phase.words.place.sorting.what.it.read = gelesene Daten werden sortiert
 
 journal.window.import.body.phase.words.repair.checking.what.an.earlier.import.left = wird geprüft, was ein früherer Import hinterlassen hat
 
-journal.window.import.body.phase.words.retry.trying.again.what.didn.t.save = versucht erneut, was nicht gespeichert wurde
+journal.window.import.body.phase.words.retry.trying.again.what.didn.t.save = ungespeicherte Teile werden erneut gespeichert
 
 journal.window.import.body.phase.words.scan.reading.your.export = dein Export wird gelesen
 
@@ -1323,11 +1323,11 @@ journal.window.import.body.phase.words.write.saving = wird gespeichert
 
 journal.window.import.body.status.reason.busy = ein anderer { $slot1 }-Import lief bereits, daher ist dieser nicht gestartet.
 
-journal.window.import.body.status.reason.disk.full = die Festplatte auf dem Computer, auf dem dein Journal läuft, ist vollgelaufen, bevor es fertig war.
+journal.window.import.body.status.reason.disk.full = der Import konnte nicht fertig werden: Auf dem Computer mit deinem Journal ist die Festplatte voll.
 
 journal.window.import.body.status.reason.export.incomplete = dieser Export wirkt unvollständig, daher wurde nichts davon gespeichert. exportiere ihn erneut aus { $slot1 } und importiere die neue Kopie.
 
-journal.window.import.body.status.reason.export.too.large = dieser Export entpackt sich auf mehr als 68.7 { $slot1 }, das meiste, was ein Import liest.
+journal.window.import.body.status.reason.export.too.large = entpackt ist dieser Export größer als 68,7 { $slot1 }. das ist die Obergrenze pro Import.
 
 journal.window.import.body.status.reason.export.unreadable = dieser Export konnte nicht gelesen werden. exportiere ihn erneut aus { $slot1 } und importiere die neue Kopie.
 
@@ -1355,9 +1355,9 @@ journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }schaff Platz 
 
 journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }importiere den Export erneut, um fertig zu werden.
 
-journal.window.import.body.status.upload.limit.mac = dieser Export ist größer als 4.3 { $slot1 }, das meiste, was diese Seite hochlädt. wähle stattdessen in der Journal-App im Menü journal Admin-Terminal öffnen und führe aus: { $slot2 }
+journal.window.import.body.status.upload.limit.mac = dieser Export überschreitet das Uploadlimit von 4,3 { $slot1 }. wähle in der App journal im Menü journal „Admin-Terminal öffnen“ und führe Folgendes aus: { $slot2 }
 
-journal.window.import.body.status.upload.limit.other = dieser Export ist größer als 4.3 { $slot1 }, das meiste, was diese Seite hochlädt. führe stattdessen von einem Terminal auf dem Computer, auf dem dein Journal läuft, aus: { $slot2 }
+journal.window.import.body.status.upload.limit.other = dieser Export überschreitet das Uploadlimit von 4,3 { $slot1 }. führe stattdessen im Terminal auf dem Computer mit deinem Journal Folgendes aus: { $slot2 }
 
 journal.window.import.button.label.check.status = Status prüfen
 
@@ -1365,7 +1365,7 @@ journal.window.import.button.label.choose.folder = Ordner wählen
 
 journal.window.import.button.label.next = weiter
 
-journal.window.import.button.label.prev = vorige
+journal.window.import.button.label.prev = zurück
 
 journal.window.import.button.label.preview.import = Importvorschau
 
@@ -1375,9 +1375,9 @@ journal.window.import.column.heading.entries = Einträge
 
 journal.window.import.column.heading.file = Datei
 
-journal.window.import.column.heading.imported.at = importiert am
+journal.window.import.column.heading.imported.at = Importzeitpunkt
 
-journal.window.import.column.heading.imported.to = importiert nach
+journal.window.import.column.heading.imported.to = Tag im Journal
 
 journal.window.import.column.heading.source = Quelle
 
@@ -1385,23 +1385,23 @@ journal.window.import.column.heading.status = Status
 
 journal.window.import.consent.import.removal.erasenow.erase.now = jetzt endgültig löschen
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = erkannte Entitäten lassen es auch los, und Stimmproben daraus verlassen deine bekannten Stimmen. die Entitäten, die du pflegst, bleiben, und was dein Journal über sie geschrieben hat, kann es noch erwähnen.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = erkannte Entitäten verlieren den Bezug zu diesem Import. Stimmproben daraus werden aus deinen bekannten Stimmen entfernt. die Entitäten, die du pflegst, bleiben. in Texten, die dein Journal über sie geschrieben hat, kann der Import weiter vorkommen.
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = erkannte Entitäten lassen es auch los, und Stimmproben daraus verlassen deine bekannten Stimmen. Entitäten, die du pflegst, werden nicht endgültig gelöscht, und was dein Journal über sie schrieb, kann es noch erwähnen.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = erkannte Entitäten verlieren den Bezug zu diesem Import. Stimmproben daraus werden aus deinen bekannten Stimmen entfernt. die Entitäten, die du pflegst, werden nicht endgültig gelöscht. in Texten, die dein Journal über sie geschrieben hat, kann der Import weiter vorkommen.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = erkannte Entitäten lassen sie auch los, und Stimmproben aus ihnen verlassen deine bekannten Stimmen. die Entitäten, die du pflegst, bleiben, und was dein Journal über sie geschrieben hat, kann sie noch erwähnen.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = erkannte Entitäten verlieren den Bezug zu diesen Importen. Stimmproben daraus werden aus deinen bekannten Stimmen entfernt. die Entitäten, die du pflegst, bleiben, und was dein Journal über sie geschrieben hat, kann sie noch erwähnen.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = erkannte Entitäten lassen sie auch los, und Stimmproben aus ihnen verlassen deine bekannten Stimmen. Entitäten, die du pflegst, werden nicht endgültig gelöscht, und was dein Journal über sie schrieb, kann sie noch erwähnen.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = erkannte Entitäten verlieren den Bezug zu diesen Importen. Stimmproben daraus werden aus deinen bekannten Stimmen entfernt. Entitäten, die du pflegst, werden nicht endgültig gelöscht, und was dein Journal über sie schrieb, kann sie noch erwähnen.
 
-journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = dies löscht endgültig das Eigene des Imports:
+journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = das wird aus diesem Import endgültig gelöscht:
 
-journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = dies verschiebt das Eigene des Imports:
+journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = das wird verschoben, weil es nur zu diesem Import gehört:
 
 journal.window.import.consent.import.removal.movetotrash.move.to.trash = in den Papierkorb verschieben
 
-journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = dies löscht endgültig je Import die eigenen Segmente, jede Originaldatei, die er behalten hat, und seine Zeile in deinem Importverlauf.
+journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = endgültig gelöscht werden die eigenen Segmente jedes Imports, die jeweils behaltene Originaldatei und der Eintrag im Importverlauf.
 
-journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = dies verschiebt je Import die eigenen Segmente, jede Originaldatei, die er behalten hat, und seine Zeile in deinem Importverlauf.
+journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = verschoben werden die eigenen Segmente jedes Imports, die jeweils behaltene Originaldatei und der Eintrag im Importverlauf.
 
 journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = es verlässt dein Journal jetzt und kann nicht wiederhergestellt werden.
 
@@ -1419,7 +1419,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = einiges, was es hereingeholt hat, kann bleiben und wird nicht endgültig gelöscht, weil ein früherer Import in deinem Journal es zuerst hereingeholt hat. es bleibt bei diesem Import.
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = Aktivitäten, die daraus erstellt wurden, lassen es jetzt los, und die Berichte seiner Tage und Wochen verlassen die Suche. dein Journal schreibt diese dann aus dem, was bleibt, neu, mit dem Denken, das du gewählt hast.
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = die daraus erstellten Aktivitäten verlieren den Bezug zum Import. Tages- und Wochenberichte dazu erscheinen nicht mehr in der Suche. dein Journal schreibt sie mit dem gewählten Denken aus den übrigen Daten neu.
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = Aktivitäten, Zusammenfassungen und Entitäten daraus, anderswo in deinem Journal, werden nicht endgültig gelöscht und können es noch erwähnen.
 
@@ -1429,7 +1429,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = Aktivitäten, Zusammenfassungen und Entitäten, die anderswo in deinem Journal aus ihnen erstellt wurden, bleiben, wo sie sind, und können sie noch erwähnen.
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = aus ihnen erstellte Aktivitäten lassen sie jetzt los, und die Berichte ihrer Tage und Wochen verlassen die Suche. dein Journal schreibt diese dann aus dem, was bleibt, neu, mit dem Denken, das du gewählt hast.
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = die daraus erstellten Aktivitäten verlieren den Bezug zu den Importen. Tages- und Wochenberichte dazu erscheinen nicht mehr in der Suche. dein Journal schreibt sie mit dem gewählten Denken aus den übrigen Daten neu.
 
 journal.window.import.consent.import.removal.title.delete.this.import = diesen Import löschen?
 
@@ -1443,9 +1443,9 @@ journal.window.import.consent.removal.again.apple.health.erase = jeder Export au
 
 journal.window.import.consent.removal.again.apple.health.move = jeder Export aus Apple Health hält deinen ganzen Verlauf, also bringt ein erneuter Import davon zurück, was dies löscht.
 
-journal.window.import.consent.removal.again.oura.erase = ein Oura-Abgleich lässt aus, was dies endgültig löscht. einer, den du für die Tage anforderst, die er abdeckte, bringt es zurück.
+journal.window.import.consent.removal.again.oura.erase = beim Oura-Abgleich bleibt außen vor, was du hier endgültig löschst. um es zurückzuholen, fordere einen Abgleich für die Tage dieses Imports an.
 
-journal.window.import.consent.removal.again.oura.move = ein Oura-Abgleich lässt aus, was dies löscht. einer, den du für die Tage anforderst, die er abdeckte, bringt es zurück.
+journal.window.import.consent.removal.again.oura.move = beim Oura-Abgleich bleibt außen vor, was du hier löschst. um es zurückzuholen, fordere einen Abgleich für die Tage dieses Imports an.
 
 journal.window.import.consent.removal.again.strava.erase = einen Strava-Download erneut zu importieren bringt die Trainings zurück, die dies endgültig löscht.
 
@@ -1585,11 +1585,11 @@ journal.window.import.detail.merge.body.days.hidden = { $quantity ->
 }
 
 journal.window.import.detail.merge.clock.hours = { $quantity ->
-    [one] 1 Stunde von { $source } kann zur falschen Zeit erscheinen: sie wurde in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } hält.
-   *[other] { $count } Stunden von { $source } können zur falschen Zeit erscheinen: sie wurden in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } hält.
+    [one] 1 Stunde von { $source } kann zur falschen Zeit erscheinen: sie wurde in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } gespeichert hat.
+   *[other] { $count } Stunden von { $source } können zur falschen Zeit erscheinen: sie wurden in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } gespeichert hat.
 }
 
-journal.window.import.detail.merge.clock.under.hour = weniger als eine Stunde von { $source } kann zur falschen Zeit erscheinen: sie wurde in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } hält.
+journal.window.import.detail.merge.clock.under.hour = weniger als eine Stunde von { $source } kann zur falschen Zeit erscheinen: sie wurde in einer anderen Zeitzone gespeichert als diejenige, die dieses Journal für { $source } gespeichert hat.
 
 journal.window.import.detail.merge.copied = { $quantity ->
         [one] { $count } kopiert
@@ -1618,7 +1618,7 @@ journal.window.import.detail.merge.merged = { $quantity ->
 
 journal.window.import.detail.merge.owner.collision = dieses Journal gehört { $journal_owner }, und das importierte Journal markiert { $archive_owner } als die Person, der es gehört. wem dieses Journal gehört, ändert sich nicht; die andere Person kam als normale Entität herein.
 
-journal.window.import.detail.merge.owner.collision.staged = dieses Journal gehört { $journal_owner }, und das importierte Journal markiert { $archive_owner } als die Person, der es gehört. wem dieses Journal gehört, ändert sich nicht; die andere Person wurde vorgemerkt und nicht hinzugefügt.
+journal.window.import.detail.merge.owner.collision.staged = dieses Journal gehört { $journal_owner }. im importierten Journal ist { $archive_owner } als Eigentümer eingetragen. wem dieses Journal gehört, bleibt unverändert. die andere Person wurde vorgemerkt und nicht hinzugefügt.
 
 journal.window.import.detail.merge.skipped = { $quantity ->
         [one] { $count } übersprungen
@@ -1645,11 +1645,11 @@ journal.window.import.detail.preview.pages.unavailable = { $quantity ->
 journal.window.import.detail.preview.recordings = { $recording_quantity ->
         [one] { $day_quantity ->
                 [one] { $recordings } Segment an { $days } Tag
-               *[other] { $recordings } Segment an { $days } Tage
+               *[other] { $recordings } Segment an { $days } Tagen
             }
        *[other] { $day_quantity ->
                 [one] { $recordings } Segmente an { $days } Tag
-               *[other] { $recordings } Segmente an { $days } Tage
+               *[other] { $recordings } Segmente an { $days } Tagen
             }
     }
 
@@ -1683,17 +1683,17 @@ journal.window.import.guide.apple.health.line1 = hol dir deinen { $slot1 }-Expor
 
 journal.window.import.guide.apple.health.line11 = bevor du importierst
 
-journal.window.import.guide.apple.health.line13 = dieser Import liest Trainings, Schlaf, Achtsamkeitszeit, Herzfrequenz und andere Messwerte, tägliche Summen wie Schritte und Distanz sowie eingetragene Einträge wie Essen und Symptome. alles andere im Export ist ausgelassen, und die Zusammenfassung nennt die anderen Arten von Datensätzen, die er übersprungen hat. es wird in deinem Journalordner behalten, geht also mit, wohin dieser Ordner kopiert wird, und die verschlüsselte Sicherung schließt es ein, wenn du sie nutzt. der Export selbst wird nach dem Import nicht behalten.
+journal.window.import.guide.apple.health.line13 = dieser Import liest Trainings, Schlaf, Achtsamkeitszeit, Herzfrequenz und andere Messwerte, Tagessummen wie Schritte und Distanz sowie Einträge zu Essen und Symptomen. Alles andere bleibt außen vor. die Zusammenfassung nennt die ausgelassenen Datentypen. die importierten Daten bleiben im Journalordner und werden mit ihm kopiert. falls du eine verschlüsselte Sicherung nutzt, enthält sie auch diese Daten. die Exportdatei selbst bleibt nach dem Import nicht erhalten.
 
 journal.window.import.guide.apple.health.line15 = denselben Export erneut zu importieren bringt nur zurück, was du gelöscht hast, und ein neuerer Export fügt auch hinzu, was neu ist. ein Tag, den du auf der Seite Körper verborgen hast, bleibt verborgen.
 
 journal.window.import.guide.apple.health.line3 = auf deinem iPhone öffne die { $slot1 }-App
 
-journal.window.import.guide.apple.health.line4 = tippe auf { $slot1 }, dann dein Foto oder deine Initialen oben rechts
+journal.window.import.guide.apple.health.line4 = tippe auf { $slot1 }, dann auf dein Foto oder deine Initialen oben rechts
 
 journal.window.import.guide.apple.health.line5 = tippe auf { $slot1 }, dann auf { $slot2 }. ein langer Verlauf kann eine Weile dauern, lass die App also offen, bis sie fertig ist
 
-journal.window.import.guide.apple.health.line6 = sende { $slot1 } an diesen Computer. { $slot2 } an einen Mac, oder es in Dateien speichern und hierher kopieren, beides funktioniert
+journal.window.import.guide.apple.health.line6 = sende { $slot1 } an diesen Computer. du kannst { $slot2 } für einen Mac nutzen oder die Datei in „Dateien“ sichern und hierher kopieren
 
 journal.window.import.guide.apple.health.line7 = lade es hier hoch
 
@@ -1791,7 +1791,7 @@ journal.window.import.guide.ics.line9 = öffne die { $slot1 }-App auf deinem Mac
 
 journal.window.import.guide.journal.archive.line1 = ein Journal verschieben
 
-journal.window.import.guide.journal.archive.line3 = auf dem Journal, das du verschieben willst, öffne seinen Importbildschirm.
+journal.window.import.guide.journal.archive.line3 = öffne den Importbildschirm des Journals, das du verschieben willst.
 
 journal.window.import.guide.journal.archive.line4 = wähle { $slot1 } und wähle { $slot2 }.
 
@@ -1809,7 +1809,7 @@ journal.window.import.guide.strava.line10 = der Download kann groß sein, denn e
 
 journal.window.import.guide.strava.line12 = bevor du importierst
 
-journal.window.import.guide.strava.line14 = diese Trainings werden in deinem Journalordner behalten, gehen also mit, wohin dieser Ordner kopiert wird, und wenn du die verschlüsselte Sicherung nutzt, schließt sie die Trainings ein. dein { $slot1 }-Download selbst wird nach dem Import nicht behalten.
+journal.window.import.guide.strava.line14 = deine Trainings bleiben im Journalordner und werden mit ihm kopiert. nutzt du eine verschlüsselte Sicherung, sind sie darin enthalten. die von { $slot1 } geladene Datei bleibt nach dem Import nicht erhalten.
 
 journal.window.import.guide.strava.line3 = melde dich bei strava.com auf einem Computer an. { $slot1 } bietet den Download nur auf seiner Website an, nicht in seiner App
 
@@ -1866,8 +1866,8 @@ journal.window.import.handoff.sending = sendet { $name }
 journal.window.import.handoff.waiting = wartet darauf, { $name } zu senden
 
 journal.window.import.history.archive.left.out = { $quantity ->
-        [one] { $count } Mitglied ausgelassen
-       *[other] { $count } Mitglieder ausgelassen
+        [one] { $count } Archiveintrag ausgelassen
+       *[other] { $count } Archiveinträge ausgelassen
     }
 
 journal.window.import.history.archive.processing = { $quantity ->
@@ -1968,7 +1968,7 @@ journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = 
 
 journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = sie sind noch im Papierkorb. du kannst es von dort noch einmal versuchen.
 
-journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = alle seine Segmente, die für sich im Papierkorb warten, werden mit ihm endgültig gelöscht.
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = Segmente des Imports, die schon einzeln im Papierkorb liegen, werden ebenfalls endgültig gelöscht.
 
 journal.window.import.import.delete.copy.opentrash.open.trash = Papierkorb öffnen
 
@@ -2050,9 +2050,9 @@ journal.window.import.label.source.oura = { $slot1 }
 
 journal.window.import.label.source.plaud = { $slot1 }
 
-journal.window.import.link.label.back.to.imports = ← zurück zu Importen
+journal.window.import.link.label.back.to.imports = ← zurück zu den Importen
 
-journal.window.import.link.label.back.to.sources = ← zurück zu Quellen
+journal.window.import.link.label.back.to.sources = ← zurück zu den Quellen
 
 journal.window.import.link.label.browse.what.was.imported = durchsehen, was importiert wurde →
 
@@ -2086,7 +2086,7 @@ journal.window.import.owner.message.check.your.import.history.before.trying = pr
 
 journal.window.import.owner.title.upload.interrupted = Hochladen unterbrochen
 
-journal.window.import.ox.detail.back.to.imports = zurück zu Importen
+journal.window.import.ox.detail.back.to.imports = zurück zu den Importen
 
 journal.window.import.ox.detail.checking = wird geprüft, was in { $name } ist…
 
@@ -2094,7 +2094,7 @@ journal.window.import.ox.detail.context.hint = eine kurze Notiz, worum es geht, 
 
 journal.window.import.ox.detail.context.label = Kontext (optional)
 
-journal.window.import.ox.detail.discard.body = das entfernt die noch nicht gestartete Datei aus deinem Journal. noch ist nichts importiert.
+journal.window.import.ox.detail.discard.body = damit entfernst du die wartende Datei aus deinem Journal. es wurde noch nichts importiert.
 
 journal.window.import.ox.detail.discard.button = wartende Kopie verwerfen
 
@@ -2106,7 +2106,7 @@ journal.window.import.ox.detail.discard.title = diese wartende Kopie verwerfen?
 
 journal.window.import.ox.detail.expired.badge = abgelaufen
 
-journal.window.import.ox.detail.expired.body = diese wartende Kopie wurde nach einer Stunde entfernt, ohne dass sie gestartet wurde.
+journal.window.import.ox.detail.expired.body = diese wartende Kopie wurde nach einer Stunde entfernt, weil der Import noch nicht begonnen hatte.
 
 journal.window.import.ox.detail.expired.recovery = wenn du es aus einer solstone-App hinzugefügt hast, öffne dort den Import, um es erneut zu senden, oder geh zurück zu den Importen und wähle die Datei erneut.
 
@@ -2122,7 +2122,7 @@ journal.window.import.ox.detail.no.facet = keine Facette
 
 journal.window.import.ox.detail.nothing.new = nichts Neues aus dieser Datei hereinzuholen.
 
-journal.window.import.ox.detail.space.available = braucht etwa { $need } · { $free } frei, wo dein Journal liegt
+journal.window.import.ox.detail.space.available = etwa { $need } benötigt · { $free } am Speicherort deines Journals frei
 
 journal.window.import.ox.detail.space.insufficient = nicht genug freier Speicher, wo dein Journal liegt, um das hereinzuholen. mach dort Speicher frei und versuch es noch einmal.
 
@@ -2142,7 +2142,7 @@ journal.window.import.ox.discard.not.waiting = der Import wartet nicht mehr auf 
 
 journal.window.import.ox.history.review.link = prüfen und bestätigen
 
-journal.window.import.ox.status.ready.to.review = bereit zum Prüfen
+journal.window.import.ox.status.ready.to.review = bereit zur Prüfung
 
 journal.window.import.ox.tray.attention.badge = braucht Aufmerksamkeit
 
@@ -2164,7 +2164,7 @@ journal.window.import.ox.tray.review.detail = in deinem Journal gespeichert. Vor
 
 journal.window.import.ox.tray.review.heading = wartet auf deine Prüfung
 
-journal.window.import.ox.tray.sending.device = sendet von deinem { $device }…
+journal.window.import.ox.tray.sending.device = wird von deinem { $device } gesendet…
 
 journal.window.import.ox.tray.sending.generic = wird an dein Journal gesendet…
 
@@ -2208,8 +2208,8 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
     }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-        [one] ja sagen kann bis zu { $count } Datensatz, der schon auf der Seite Aktivitäten aufgeführt ist, in die Facette dieses Imports verschieben
-       *[other] ja sagen kann bis zu { $count } Datensätze, die schon auf der Seite Aktivitäten aufgeführt sind, in die Facette dieses Imports verschieben
+        [one] wenn du ja sagst, kann bis zu { $count } Datensatz aus der Aktivitätenansicht in die Facette dieses Imports wechseln
+       *[other] wenn du ja sagst, können bis zu { $count } Datensätze aus der Aktivitätenansicht in die Facette dieses Imports wechseln
     }
 
 journal.window.import.preview.apple.nights = { $quantity ->
@@ -2274,7 +2274,7 @@ journal.window.import.preview.skipped = { $quantity ->
        *[other] { $count } übersprungen
     }
 
-journal.window.import.preview.storage.available = braucht etwa { $needed } frei, und { $free } ist frei
+journal.window.import.preview.storage.available = etwa { $needed } freier Speicher nötig, { $free } verfügbar
 
 journal.window.import.preview.workouts.move.listed = { $quantity ->
         [one] { $count } Training, das schon auf der Seite Aktivitäten aufgeführt ist, würde von { $sources } in die Facette dieses Imports wechseln
@@ -2339,7 +2339,7 @@ journal.window.import.progress.items.ratio = { $total_quantity ->
        *[other] { $processed }/{ $total } Elemente
     }
 
-journal.window.import.progress.reading.source = liest { $source }…
+journal.window.import.progress.reading.source = { $source } wird gelesen…
 
 journal.window.import.progress.repeat.document = ein weiteres Dokument importieren
 
@@ -2348,8 +2348,8 @@ journal.window.import.progress.repeat.image = ein weiteres Bild importieren
 journal.window.import.progress.stage.saving = Wird gespeichert…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-        [one] { $count } zurückgehalten — { $health_link_start }auf Gesundheit prüfen{ $health_link_end }
-       *[other] { $count } zurückgehalten — { $health_link_start }auf Gesundheit prüfen{ $health_link_end }
+        [one] { $count } zurückgehalten — { $health_link_start }unter Zustand prüfen{ $health_link_end }
+       *[other] { $count } zurückgehalten — { $health_link_start }unter Zustand prüfen{ $health_link_end }
     }
 
 journal.window.import.progress.thinking.ready =
@@ -2515,23 +2515,23 @@ journal.window.import.removal.receipt.still = { $quantity ->
     }
 
 journal.window.import.removal.shared.erase = { $quantity ->
-        [one] an 1 Tag bleibt ein Teil von dem, was er hereingeholt hat, und wird nicht endgültig gelöscht, weil ein früherer Import in deinem Journal es zuerst hereingeholt hat. es bleibt bei diesem Import.
-       *[other] an { $shared_days } Tagen bleibt ein Teil von dem, was er hereingeholt hat, und wird nicht endgültig gelöscht, weil ein früherer Import in deinem Journal es zuerst hereingeholt hat. es bleibt bei diesem Import.
+        [one] an einem Tag bleibt ein Teil der importierten Daten erhalten, ohne endgültig gelöscht zu werden. ein früherer Import hat sie zuerst in dein Journal gebracht. sie gehören weiter zu diesem früheren Import.
+       *[other] an { $shared_days } Tagen bleibt ein Teil der importierten Daten erhalten, ohne endgültig gelöscht zu werden. ein früherer Import hat sie zuerst in dein Journal gebracht. sie gehören weiter zu diesem früheren Import.
     }
 
 journal.window.import.removal.shared.move = { $quantity ->
-        [one] an 1 Tag bleibt ein Teil von dem, was er hereingeholt hat, weil ein früherer Import in deinem Journal es zuerst hereingeholt hat. es bleibt bei diesem Import.
-       *[other] an { $shared_days } Tagen bleibt ein Teil von dem, was er hereingeholt hat, weil ein früherer Import in deinem Journal es zuerst hereingeholt hat. es bleibt bei diesem Import.
+        [one] an einem Tag bleibt ein Teil der importierten Daten erhalten. ein früherer Import hat sie zuerst in dein Journal gebracht. sie gehören weiter zu diesem früheren Import.
+       *[other] an { $shared_days } Tagen bleibt ein Teil der importierten Daten erhalten. ein früherer Import hat sie zuerst in dein Journal gebracht. sie gehören weiter zu diesem früheren Import.
     }
 
 journal.window.import.removal.waiting.many.imports = { $quantity ->
-        [one] das Segment von ihnen, das für sich im Papierkorb wartet, wird mit ihnen endgültig gelöscht.
-       *[other] die { $waiting_segments } Segmente von ihnen, die für sich im Papierkorb warten, werden mit ihnen endgültig gelöscht.
+        [one] das Segment von ihnen, das bereits einzeln im Papierkorb liegt, wird mit ihnen endgültig gelöscht.
+       *[other] die { $waiting_segments } Segmente von ihnen, die bereits einzeln im Papierkorb liegen, werden mit ihnen endgültig gelöscht.
     }
 
 journal.window.import.removal.waiting.one.import = { $quantity ->
-        [one] das Segment von ihm, das für sich im Papierkorb wartet, wird mit ihm endgültig gelöscht.
-       *[other] die { $waiting_segments } Segmente von ihm, die für sich im Papierkorb warten, werden mit ihm endgültig gelöscht.
+        [one] das Segment von ihm, das bereits einzeln im Papierkorb liegt, wird mit ihm endgültig gelöscht.
+       *[other] die { $waiting_segments } Segmente von ihm, die bereits einzeln im Papierkorb liegen, werden mit ihm endgültig gelöscht.
     }
 
 journal.window.import.response.apple.insufficient.space = dieser Import braucht etwa{ $slot1 }{ $need }{ $slot2 }frei, und diese Festplatte hat{ $slot3 }{ $free }{ $slot4 }frei, wie das System es meldet. gib etwa{ $slot5 }{ $difference } frei, dann starte ihn.
@@ -2548,9 +2548,9 @@ journal.window.import.response.error.that.action.isn.t.available.in = diese Akti
 
 journal.window.import.response.error.that.archive.couldn.t.be.previewed = die Vorschau dieses Archivs ist nicht gelungen.
 
-journal.window.import.response.error.that.delete.couldn.t.be.read = dieses Löschen konnte nicht gelesen werden, also wurde nichts gelöscht.
+journal.window.import.response.error.that.delete.couldn.t.be.read = die Löschanfrage war nicht lesbar. es wurde nichts gelöscht.
 
-journal.window.import.response.error.that.file.is.too.large.to = diese Datei ist zu groß, um sie hereinzuholen.
+journal.window.import.response.error.that.file.is.too.large.to = diese Datei ist zu groß für den Import.
 
 journal.window.import.response.error.that.file.isn.t.available = diese Datei ist nicht verfügbar.
 
@@ -2568,7 +2568,7 @@ journal.window.import.response.error.that.imported.content.couldn.t.be = das Les
 
 journal.window.import.response.error.the.import.could.not.be.prepared = die Vorbereitung des Imports ist nicht gelungen.
 
-journal.window.import.response.error.there.are.no.files.to.bring = es gibt keine Dateien zum Hereinholen.
+journal.window.import.response.error.there.are.no.files.to.bring = es gibt keine Dateien zum Importieren.
 
 journal.window.import.response.error.there.is.nothing.new.in.this = in dieser Quelle gibt es nichts Neues zu importieren.
 
