@@ -153,6 +153,8 @@
     let state = null;
     let enableOp = null;
     let enablePollTimer = null;
+    let turningPollTimer = null;
+    let turningPollBusy = false;
     let lastEnableView = '';
     let route = {name: 'home'};
     let lane = null;
@@ -1436,6 +1438,7 @@
         else trail.push({key: now, opener: hadKey, row: route.name === 'connection' ? rowKey(route.connection?.kind, route.connection?.id) : null});
         drawnRoute = now;
       }
+      syncTurningPoll();
       if (!held) return;
       const dialogs = view.querySelectorAll('[role="dialog"]');
       const top = dialogs[dialogs.length - 1] || null;
@@ -1580,6 +1583,35 @@
 
     function enableViewKey(op) { const { elapsed_ms, ...stable } = op || {}; return JSON.stringify(stable); }
     function scheduleEnablePoll() { ctx.clearTimeout(enablePollTimer); enablePollTimer = ctx.setTimeout(pollEnable, 1500); }
+    function shouldFastPollTurning() {
+      return Boolean(
+        !ctx.disposed &&
+        state &&
+        route.name === 'home' &&
+        !dialog &&
+        meState() === 'turning' &&
+        state.owner_state?.certificate_leg !== 'not_this_week'
+      );
+    }
+    function syncTurningPoll() {
+      if (!shouldFastPollTurning() || document.hidden) {
+        ctx.clearTimeout(turningPollTimer);
+        turningPollTimer = null;
+        return;
+      }
+      if (turningPollTimer !== null || turningPollBusy) return;
+      turningPollTimer = ctx.setTimeout(pollTurning, 2000);
+    }
+    async function pollTurning() {
+      turningPollTimer = null;
+      if (!shouldFastPollTurning() || document.hidden) return;
+      turningPollBusy = true;
+      try { await reload(true); }
+      finally {
+        turningPollBusy = false;
+        syncTurningPoll();
+      }
+    }
     async function pollEnable() {
       try {
         const res = await api('/app/agents/api/enable');
@@ -1811,6 +1843,8 @@
     ctx.on(window, 'popstate', () => { if (window.location.pathname === ownPath) closeDialogsForMove(); });
     agentsHooks = {recoverMemory};
     ctx.onDispose(() => {
+      ctx.clearTimeout(turningPollTimer);
+      turningPollTimer = null;
       if (agentsHooks?.recoverMemory === recoverMemory) agentsHooks = null;
       // A dialog may have held the rest of the page inert.
       window.ConveyModalLayer?.reconcile?.();
@@ -1825,7 +1859,7 @@
         api('/app/agents/api/byo/dns-check', ownerOptions('POST')).then(res => { byoDnsResult = res; if (lane === 'byo' && !dialog) render(); }).catch(() => {});
       }
       if (pending()) pollEnable();
-      else if ((state?.enabled && state?.status !== 'on') || (state?.local_door && !state.local_door.listening) || state?.lan_door?.enabled || state?.byo?.enabled) reload(true);
+      else if (!turningPollBusy && ((state?.enabled && state?.status !== 'on') || (state?.local_door && !state.local_door.listening) || state?.lan_door?.enabled || state?.byo?.enabled)) reload(true);
     }, 20000);
   }
 

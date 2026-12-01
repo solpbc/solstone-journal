@@ -858,6 +858,68 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(p.reads('/app/agents/api/state').length === before + 4, 'each "check again" asks of its own');
   });
 
+  await test('solstone.me turning on polls every 2 s, stops once on, skips fast poll while rate-limited, and leaves clean', async () => {
+    let current = agentsState({
+      enabled: true,
+      status: 'turning_on',
+      owner_state: { status: 'turning_on', address: 'k7q2m9xa.solstone.me', address_leg: 'done', certificate_leg: 'in_progress', relay_leg: 'waiting' },
+    });
+    const answers = journal({ 'GET /app/agents/api/state': () => current });
+    const p = await boot(env, '/app/agents/', { answers });
+    const before = p.reads('/app/agents/api/state').length;
+    p.clock.advance(2000);
+    await settle();
+    assert.strictEqual(p.reads('/app/agents/api/state').length, before + 1, 'polls after 2 s while turning on');
+    current = agentsState({
+      enabled: true,
+      status: 'on',
+      address: 'k7q2m9xa.solstone.me',
+      owner_state: { status: 'on', address: 'k7q2m9xa.solstone.me', address_leg: 'done', certificate_leg: 'done', relay_leg: 'done' },
+    });
+    p.clock.advance(2000);
+    await settle();
+    assert.strictEqual(p.reads('/app/agents/api/state').length, before + 2, 'polls again and sees on');
+    p.clock.advance(10000);
+    await settle();
+    assert.strictEqual(p.reads('/app/agents/api/state').length, before + 2, 'fast poll stops once solstone.me is on');
+
+    // Rate-limited turning_on does not fast-poll every 2 s.
+    const limitedAnswers = journal({
+      'GET /app/agents/api/state': agentsState({
+        enabled: true,
+        status: 'turning_on',
+        owner_state: { status: 'turning_on', address: 'k7q2m9xa.solstone.me', address_leg: 'done', certificate_leg: 'not_this_week', relay_leg: 'waiting' },
+      }),
+    });
+    const p2 = await boot(env, '/app/agents/', { answers: limitedAnswers });
+    const limitedBefore = p2.reads('/app/agents/api/state').length;
+    p2.clock.advance(6000);
+    await settle();
+    assert.strictEqual(p2.reads('/app/agents/api/state').length, limitedBefore, 'rate-limited turning_on waits for the 20 s poll');
+
+    // Leaving while turning_on clears the fast poll timer and asks no more.
+    const turningAnswers = journal({
+      'GET /app/agents/api/state': agentsState({
+        enabled: true,
+        status: 'turning_on',
+        owner_state: { status: 'turning_on', address: 'k7q2m9xa.solstone.me', address_leg: 'done', certificate_leg: 'in_progress', relay_leg: 'waiting' },
+      }),
+    });
+    const p3 = makePage(env, '/app/agents/', { answers: turningAnswers });
+    p3.loadScript();
+    p3.place();
+    const baseTimers = p3.clock.live();
+    await p3.mount();
+    assert.ok(p3.clock.live() > baseTimers, 'fast poll timer is live while turning on');
+    const askedBeforeLeave = p3.reads('/app/agents/api/state').length;
+    p3.leave();
+    await settle();
+    assert.strictEqual(p3.clock.live(), baseTimers, 'leaving while turning on clears every timer');
+    p3.clock.advance(6000);
+    await settle();
+    assert.strictEqual(p3.reads('/app/agents/api/state').length, askedBeforeLeave, 'no poll after leaving');
+  });
+
   await test('dispose leaves no listener, timer, poll, read or global, even with a dialog and both polls running, and agents mounts again', async () => {
     // A solstone.me sign-up waiting for the owner's approval: the enable poll runs.
     const answers = journal({ 'GET /app/agents/api/enable': { operation: { phase: 'waiting', portal_url: 'https://services.example/consent' } } });

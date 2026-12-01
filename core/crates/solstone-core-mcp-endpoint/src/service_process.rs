@@ -209,6 +209,7 @@ async fn run_endpoint_topology(
     };
     let (tls, forwarder_session) = tunnel.into_service_parts();
     let tls = Arc::new(tls);
+    let cert_changes = tls.subscribe_ordinary_certificate();
     let endpoint_address = tls.authorized_hostname().to_owned();
     crate::owner_state::write_mcp_owner_state(
         &journal_root,
@@ -255,30 +256,14 @@ async fn run_endpoint_topology(
     let state_root = journal_root.clone();
     let state_tls = Arc::clone(&tls);
     let state_address = endpoint_address.clone();
-    let mut state_shutdown = shutdown_receive.clone();
-    tasks.spawn(async move {
-        loop {
-            tokio::select! {
-                changed = state_shutdown.changed() => {
-                    if changed.is_err() || *state_shutdown.borrow_and_update() { return Ok(()); }
-                }
-                () = tokio::time::sleep(std::time::Duration::from_secs(3)) => {
-                    let active = state_tls.ordinary_certificate_is_active();
-                    let current_state = crate::owner_state::read_mcp_owner_state(&state_root);
-                    if keeps_stored_state(current_state.as_ref(), active, jiff::Timestamp::now()) {
-                        continue;
-                    }
-                    crate::owner_state::write_mcp_owner_state(
-                        &state_root,
-                        if active { "on" } else { "turning_on" },
-                        Some(&state_address),
-                        if active { ("done", "done", "done") } else { ("done", "in_progress", "waiting") },
-                        if active { None } else { Some(crate::owner_state::OwnerDetail::Retrying) },
-                    );
-                }
-            }
-        }
-    });
+    let state_shutdown = shutdown_receive.clone();
+    tasks.spawn(run_owner_state_writer(
+        state_root,
+        state_tls,
+        state_address,
+        cert_changes,
+        state_shutdown,
+    ));
     let listener_shutdown = shutdown_receive.clone();
     let listener_root = Arc::new(journal_root);
     let server_root = Arc::clone(&listener_root);
@@ -431,6 +416,51 @@ pub(crate) fn first_connect_on_carrier_error(
     }
 }
 
+async fn run_owner_state_writer(
+    state_root: PathBuf,
+    state_tls: Arc<crate::tls::McpEndpointTlsService>,
+    state_address: String,
+    mut cert_changes: watch::Receiver<u64>,
+    mut state_shutdown: watch::Receiver<bool>,
+) -> Result<(), McpServiceError> {
+    loop {
+        tokio::select! {
+            changed = state_shutdown.changed() => {
+                if changed.is_err() || *state_shutdown.borrow_and_update() {
+                    return Ok(());
+                }
+            }
+            changed = cert_changes.changed() => {
+                if changed.is_err() {
+                    return Ok(());
+                }
+                let _ = *cert_changes.borrow_and_update();
+            }
+            () = tokio::time::sleep(std::time::Duration::from_secs(3)) => {}
+        }
+        let active = state_tls.ordinary_certificate_is_active();
+        let current_state = crate::owner_state::read_mcp_owner_state(&state_root);
+        if keeps_stored_state(current_state.as_ref(), active, jiff::Timestamp::now()) {
+            continue;
+        }
+        crate::owner_state::write_mcp_owner_state(
+            &state_root,
+            if active { "on" } else { "turning_on" },
+            Some(&state_address),
+            if active {
+                ("done", "done", "done")
+            } else {
+                ("done", "in_progress", "waiting")
+            },
+            if active {
+                None
+            } else {
+                Some(crate::owner_state::OwnerDetail::Retrying)
+            },
+        );
+    }
+}
+
 /// A subscription hold outlives its `next_attempt_at` by the longest a retry can
 /// take (ten seconds for the account request, ten for the bridge) plus one state
 /// writer tick, so the writer does not report the address as open while that
@@ -559,7 +589,7 @@ mod tests {
 
     use super::{
         FirstConnectAction, McpServiceError, acquire_tunnel, capability_enabled,
-        first_connect_on_carrier_error, keeps_stored_state,
+        first_connect_on_carrier_error, keeps_stored_state, run_owner_state_writer,
     };
     use crate::bridge_carrier::{McpBridgeCarrierError, RegistrationHold};
     use crate::owner_state::read_mcp_owner_state;
@@ -922,5 +952,76 @@ mod tests {
                 FirstConnectAction::ExitTunnel
             );
         }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn owner_state_flips_to_on_immediately_when_certificate_activates() {
+        let journal = enabled_journal();
+        let journal_root = Arc::new(
+            solstone_core_journal_io::journal_root::JournalRoot::open(journal.path())
+                .expect("journal root"),
+        );
+        let hostname = "aaaqeaye.solstone.me";
+        let tls = Arc::new(
+            crate::tls::McpEndpointTlsService::for_authorized_hostname(
+                journal_root,
+                hostname.to_owned(),
+                solstone_core_journal_config::McpEndpointCertificateEnvironment::Staging,
+                false,
+            )
+            .expect("tls service"),
+        );
+        let cert_changes = tls.subscribe_ordinary_certificate();
+        crate::owner_state::write_mcp_owner_state(
+            journal.path(),
+            "turning_on",
+            Some(hostname),
+            ("done", "in_progress", "waiting"),
+            None,
+        );
+        let (shutdown_tx, shutdown_rx) = watch::channel(false);
+        let writer = tokio::spawn(run_owner_state_writer(
+            journal.path().to_path_buf(),
+            Arc::clone(&tls),
+            hostname.to_owned(),
+            cert_changes,
+            shutdown_rx,
+        ));
+        settle().await;
+        assert_eq!(
+            read_mcp_owner_state(journal.path())
+                .expect("turning_on state")
+                .status,
+            "turning_on"
+        );
+
+        let now = time::OffsetDateTime::now_utc().unix_timestamp();
+        let key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).expect("key");
+        let mut params = rcgen::CertificateParams::new(vec![hostname.to_owned()]).expect("params");
+        params.use_authority_key_identifier_extension = true;
+        params.not_before =
+            time::OffsetDateTime::from_unix_timestamp(now - 60).expect("not_before");
+        params.not_after =
+            time::OffsetDateTime::from_unix_timestamp(now + 3600).expect("not_after");
+        let cert = params.self_signed(&key).expect("self signed");
+        tls.install_ordinary_certificate(
+            vec![cert.der().to_vec()],
+            key.serialize_der(),
+            now - 60,
+            now + 3600,
+        )
+        .expect("install certificate");
+
+        // No 3-second clock advance: certificate activation wakes the writer immediately.
+        settle().await;
+        let state = read_mcp_owner_state(journal.path()).expect("on state");
+        assert_eq!(state.status, "on");
+        assert_eq!(state.address_leg, "done");
+        assert_eq!(state.certificate_leg, "done");
+        assert_eq!(state.relay_leg, "done");
+        assert!(state.detail.is_none());
+
+        shutdown_tx.send_replace(true);
+        assert_eq!(writer.await.expect("writer join"), Ok(()));
     }
 }
