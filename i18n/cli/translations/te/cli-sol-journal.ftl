@@ -1717,7 +1717,7 @@ journal.cli.sol.entities.list.no.entities.found = ఎంటిటీలు ఏ�
 
 journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name } ({ $entity_type }): { $description }
 
-journal.cli.sol.entities.merge.approval = జతను అన్‌డూ చేయలేం. { $option_commit } లేకుండా ప్రివ్యూ చూడండి, తర్వాత మీరు ఆమోదించాక { $option_commit } { $option_yes } తో మళ్ళీ రన్ చేయండి.
+journal.cli.sol.entities.merge.approval = జత చేసిన తర్వాత దాన్ని వెనక్కి తీసుకోలేం. { $option_commit } లేకుండా ప్రివ్యూ చూడండి. మీరు జతను ఆమోదించిన తర్వాత, { $option_commit } { $option_yes } ఆప్షన్‌లతో కమాండ్‌ను మళ్ళీ రన్ చేయండి.
 
 journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
 
@@ -1727,7 +1727,7 @@ journal.cli.sol.entities.merge.failure.default.error.operation.failed = లో�
 
 journal.cli.sol.entities.merge.preview.aliases.added = { $spacing_2 }చేర్చిన అలియాస్‌లు: { $aliases }
 
-journal.cli.sol.entities.merge.preview.emails.added = { $spacing_2 }చేర్చిన ఈమెయిల్‌లు: { $emails }
+journal.cli.sol.entities.merge.preview.emails.added = { $spacing_2 }చేర్చిన ఈమెయిల్ చిరునామాలు: { $emails }
 
 journal.cli.sol.entities.merge.preview.facet.links.moved.merged = { $spacing_2 }ఫాసెట్ లింక్‌లు: { $moved } తరలించబడ్డాయి, { $merged } జత అయ్యాయి
 
@@ -1748,9 +1748,9 @@ journal.cli.sol.entities.merge.preview.speaker.labels.updated.labels.corrections
     }
     }
 
-journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }ఈ ప్రివ్యూ అలియాస్ మరియు ఈమెయిల్ చేర్పులకు వర్తిస్తుంది; జత ఫాసెట్ లింక్‌లు, నోట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, మరియు గొంతు నమూనాలను కూడా మార్చవచ్చు.
+journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }ఏ అలియాస్‌లు, ఈమెయిల్ చిరునామాలు చేరతాయో ఈ ప్రివ్యూ చూపిస్తుంది. జత వల్ల ఫాసెట్ లింక్‌లు, నోట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, గొంతు నమూనాలు కూడా మారవచ్చు.
 
-journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }తరలించిన గొంతు నమూనాలు: { $added } చేర్చబడ్డాయి, మొత్తం { $total }
+journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }తరలించిన గొంతు నమూనాలు: చేర్చినవి { $added }, మొత్తం { $total }
 
 journal.cli.sol.entities.move.entity.error.facet.from.does.not = లోపం: ఫాసెట్ '{ $from_facet }' ({ $option_from }) లేదు.
 
@@ -1765,8 +1765,8 @@ journal.cli.sol.entities.neighbor.kinds = kinds={ $kinds }
 journal.cli.sol.entities.neighbor.score = score={ $score }
 
 journal.cli.sol.entities.network.all.recorded.connections.for = { $quantity ->
-    [one] { $total } నమోదు అయిన కనెక్షన్ { $entity_id } కోసం:
-   *[other] { $total } నమోదు అయిన కనెక్షన్‌లు { $entity_id } కోసం:
+    [one] { $entity_id } కోసం నమోదైన { $total } కనెక్షన్:
+   *[other] { $entity_id } కోసం నమోదైన { $total } కనెక్షన్‌లు:
     }
 
 journal.cli.sol.entities.network.directed.both.directed.out.in = directed=out:{ $out_count }, in:{ $in_count }
@@ -1776,17 +1776,17 @@ journal.cli.sol.entities.network.directed.in.directed.in = directed=in:{ $in_cou
 journal.cli.sol.entities.network.directed.out.directed.out = directed=out:{ $out_count }
 
 journal.cli.sol.entities.network.limited.recorded.connections.for.showing = { $quantity ->
-    [one] { $total } నమోదు అయిన కనెక్షన్ { $entity_id } కోసం ({ $shown } చూపిస్తోంది):
-   *[other] { $total } నమోదు అయిన కనెక్షన్‌లు { $entity_id } కోసం ({ $shown } చూపిస్తోంది):
+    [one] { $entity_id } కోసం నమోదైన { $total } కనెక్షన్ (చూపిస్తున్నవి { $shown }):
+   *[other] { $entity_id } కోసం నమోదైన { $total } కనెక్షన్‌లు (చూపిస్తున్నవి { $shown }):
     }
 
-journal.cli.sol.entities.network.no.recorded.connections.for = { $entity_id } కోసం నమోదు అయిన కనెక్షన్‌లు లేవు.
+journal.cli.sol.entities.network.no.recorded.connections.for = { $entity_id } కోసం నమోదైన కనెక్షన్‌లు లేవు.
 
 journal.cli.sol.entities.network.seen.range.seen = seen={ $first }..{ $last }
 
 journal.cli.sol.entities.network.seen.seen = seen={ $day }
 
-journal.cli.sol.entities.observation.error.couldn.t.read.the.moments = '{ $name }' కోసం సేవ్ చేసిన క్షణాలు చదవలేకపోయింది: ఫైల్‌లోని పంక్తి { $line_str } చెల్లుబాటు కాదు. ఏమీ మారలేదు.
+journal.cli.sol.entities.observation.error.couldn.t.read.the.moments = '{ $name }' కోసం సేవ్ చేసిన క్షణాలను చదవలేకపోయాం: ఫైల్‌లో { $line_str }వ పంక్తి చెల్లదు. ఏ మార్పూ జరగలేదు.
 
 journal.cli.sol.entities.observations.newest.moments.for.in.newest.first = { $quantity ->
     [one] '{ $facet }' లో '{ $name }' కోసం { $total } క్షణం, కొత్తవి ముందు:
@@ -1809,7 +1809,7 @@ journal.cli.sol.entities.observe.added.added.moments.for.in = { $quantity ->
    *[other] చేర్చబడింది. '{ $facet }' లో '{ $name }' కోసం { $count } క్షణాలు.
     }
 
-journal.cli.sol.entities.observe.your.journal.already.holds.that = మీ జర్నల్ '{ $resolved_name }' కోసం ఆ క్షణాన్ని ఇప్పటికే ఉంచుకుంటుంది. ఏమీ చేర్చబడలేదు.
+journal.cli.sol.entities.observe.your.journal.already.holds.that = '{ $resolved_name }' కోసం ఆ క్షణం ఇప్పటికే మీ జర్నల్‌లో ఉంది. కొత్తగా ఏదీ చేర్చలేదు.
 
 journal.cli.sol.entities.overview.all.network.overview.edges.across.entities = { $quantity ->
     [one] { $entities_quantity ->
@@ -1826,20 +1826,20 @@ journal.cli.sol.entities.overview.kinds = రకాలు: { $kinds }
 
 journal.cli.sol.entities.overview.limited.network.overview.edges.across.entities = { $quantity ->
     [one] { $entities_quantity ->
-    [one] నెట్‌వర్క్ అవలోకనం: { $entities } ఎంటిటీ అంతటా { $edges } ఎడ్జ్ ({ $shown } చూపిస్తోంది):
-   *[other] నెట్‌వర్క్ అవలోకనం: { $entities } ఎంటిటీల అంతటా { $edges } ఎడ్జ్ ({ $shown } చూపిస్తోంది):
+    [one] నెట్‌వర్క్ అవలోకనం: { $entities } ఎంటిటీ అంతటా { $edges } ఎడ్జ్ (చూపిస్తున్నవి { $shown }):
+   *[other] నెట్‌వర్క్ అవలోకనం: { $entities } ఎంటిటీల అంతటా { $edges } ఎడ్జ్ (చూపిస్తున్నవి { $shown }):
     }
    *[other] { $entities_quantity ->
-    [one] నెట్‌వర్క్ అవలోకనం: { $entities } ఎంటిటీ అంతటా { $edges } ఎడ్జ్‌లు ({ $shown } చూపిస్తోంది):
-   *[other] నెట్‌వర్క్ అవలోకనం: { $entities } ఎంటిటీల అంతటా { $edges } ఎడ్జ్‌లు ({ $shown } చూపిస్తోంది):
+    [one] నెట్‌వర్క్ అవలోకనం: { $entities } ఎంటిటీ అంతటా { $edges } ఎడ్జ్‌లు (చూపిస్తున్నవి { $shown }):
+   *[other] నెట్‌వర్క్ అవలోకనం: { $entities } ఎంటిటీల అంతటా { $edges } ఎడ్జ్‌లు (చూపిస్తున్నవి { $shown }):
     }
     }
 
-journal.cli.sol.entities.overview.no.recorded.connections.in.the = ఎడ్జ్ ఇండెక్స్‌లో నమోదు అయిన కనెక్షన్‌లు లేవు.
+journal.cli.sol.entities.overview.no.recorded.connections.in.the = ఎడ్జ్ ఇండెక్స్‌లో నమోదైన కనెక్షన్‌లు లేవు.
 
 journal.cli.sol.entities.overview.type = type={ $entity_type }
 
-journal.cli.sol.entities.record.merge.candidate.merge.candidate.recorded = జత అభ్యర్థి నమోదు అయింది: { $source } -> { $target }
+journal.cli.sol.entities.record.merge.candidate.merge.candidate.recorded = జత అభ్యర్థి నమోదైంది: { $source } -> { $target }
 
 journal.cli.sol.entities.record.merge.candidate.merge.candidate.updated.status = జత అభ్యర్థి అప్‌డేట్ అయింది: { $source } -> { $target } (స్థితి: { $status })
 
@@ -1847,16 +1847,16 @@ journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.m
 
 journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.revision = లోపం: తప్పనిసరి ఆప్షన్ { $option_revision } లేదు
 
-journal.cli.sol.entities.resolve.ambiguity.group.refusing.to.resolve.this.ambiguity = { $option_yes } లేకుండా ఈ అయోమయ సమూహాన్ని పరిష్కరించడం నిరాకరించబడుతోంది.
+journal.cli.sol.entities.resolve.ambiguity.group.refusing.to.resolve.this.ambiguity = { $option_yes } లేకుండా ఈ అయోమయ సమూహాన్ని పరిష్కరించలేం.
 
 journal.cli.sol.entities.resolve.ambiguity.group.resolved.ambiguities.to = { $quantity ->
-    [one] { $entity_id } కు { $count } అయోమయం పరిష్కరించబడింది.
-   *[other] { $entity_id } కు { $count } అయోమయాలు పరిష్కరించబడ్డాయి.
-    }
+    [one] { $count } అయోమయాన్ని { $entity_id }కు కేటాయించి పరిష్కరించాం.
+   *[other] { $count } అయోమయాలను { $entity_id }కు కేటాయించి పరిష్కరించాం.
+}
 
-journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = { $option_yes } లేకుండా ఈ అయోమయాన్ని పరిష్కరించడం నిరాకరించబడుతోంది.
+journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = { $option_yes } లేకుండా ఈ అయోమయాన్ని పరిష్కరించలేం.
 
-journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = { $ambiguity_id } { $resolved_at } వద్ద { $entity_id } కు పరిష్కరించబడింది.
+journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = { $resolved_at }: { $ambiguity_id }ను { $entity_id }కు కేటాయించి పరిష్కరించాం.
 
 journal.cli.sol.entities.resolve.day.error.day.is.required.pass = లోపం: రోజు కావాలి (ఆర్గ్యుమెంట్‌గా ఇవ్వండి లేదా { $literal_sol_day } పెట్టండి).
 
@@ -1878,11 +1878,11 @@ journal.cli.sol.entities.restore.review.error.missing.required.option.target = �
 
 journal.cli.sol.entities.restore.review.error.target.must.be.ambiguity = లోపం: { $literal_target } ambiguity లేదా merge_candidate అయి ఉండాలి
 
-journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = { $option_yes } లేకుండా సమీక్ష అంశాన్ని రీస్టోర్ చేయడం నిరాకరించబడుతోంది.
+journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = { $option_yes } లేకుండా సమీక్ష అంశాన్ని రీస్టోర్ చేయలేం.
 
 journal.cli.sol.entities.restore.review.restored.review.item = సమీక్ష అంశం { $target } రీస్టోర్ అయింది.
 
-journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = { $option_yes } లేకుండా ఈ గుర్తింపు వెర్షన్‌ను రీస్టోర్ చేయడం నిరాకరించబడుతోంది.
+journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = { $option_yes } లేకుండా ఈ గుర్తింపు వెర్షన్‌ను రీస్టోర్ చేయలేం.
 
 journal.cli.sol.entities.restore.version.restored.from.new.history.version = { $version_id } నుండి { $entity_id } రీస్టోర్ అయింది; కొత్త చరిత్ర వెర్షన్ { $version }.
 
@@ -1909,7 +1909,7 @@ journal.cli.sol.entities.review.review.items.ambiguity.card.s = { $quantity ->
     }
     }
 
-journal.cli.sol.entities.search.activity.unreadable = గుర్తించిన ఎంటిటీ కార్యకలాపం చదవలేనిది. `{ $command }` రన్ చేయండి, నివేదించిన నమోదును బాగుచేయండి, మళ్ళీ ప్రయత్నించండి.
+journal.cli.sol.entities.search.activity.unreadable = గుర్తించిన ఎంటిటీ కార్యకలాపాన్ని చదవలేకపోయాం. `{ $command }` రన్ చేయండి. చూపించిన నమోదును సరిచేసి మళ్ళీ ప్రయత్నించండి.
 
 journal.cli.sol.entities.search.entities = { $quantity ->
     [one] { $count } ఎంటిటీ:
@@ -1918,15 +1918,15 @@ journal.cli.sol.entities.search.entities = { $quantity ->
 
 journal.cli.sol.entities.search.facets = { $spacing_4 }ఫాసెట్‌లు: { $facets }
 
-journal.cli.sol.entities.search.index.busy = ఇండెక్స్ జరుగుతున్నంత వరకు ఎంటిటీ వెతకడం అందుబాటులో లేదు. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+journal.cli.sol.entities.search.index.busy = ఇండెక్సింగ్ జరుగుతున్నప్పుడు ఎంటిటీల కోసం వెతకలేరు. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
 journal.cli.sol.entities.search.index.stale = ఎంటిటీ సెర్చ్ ఇండెక్స్ పాతబడింది. `{ $command }` రన్ చేసి మళ్ళీ ప్రయత్నించండి.
 
 journal.cli.sol.entities.search.index.unavailable = ఎంటిటీ సెర్చ్ ఇండెక్స్ అందుబాటులో లేదు. `{ $command }` రన్ చేసి మళ్ళీ ప్రయత్నించండి.
 
-journal.cli.sol.entities.sweep.review.completed.entity.review.sweep = ఎంటిటీ సమీక్ష స్వీప్ పూర్తయింది.
+journal.cli.sol.entities.sweep.review.completed.entity.review.sweep = ఎంటిటీల సమీక్ష పూర్తయింది.
 
-journal.cli.sol.entities.sweep.review.refusing.to.run.review.sweep = { $option_yes } లేకుండా సమీక్ష స్వీప్ రన్ చేయడం నిరాకరించబడుతోంది.
+journal.cli.sol.entities.sweep.review.refusing.to.run.review.sweep = { $option_yes } లేకుండా సమీక్షను రన్ చేయలేం.
 
 journal.cli.sol.entities.update.entity.updated = ఎంటిటీ '{ $resolved_name }' అప్‌డేట్ అయింది.
 
@@ -2044,7 +2044,7 @@ journal.cli.sol.health.backlog.thinking.media.days.incomplete = { $thinking_quan
 
 journal.cli.sol.health.backlog.unavailable = { $space_2 }సెగ్మెంట్ విశ్లేషణ స్థితి అందుబాటులో లేదు
 
-journal.cli.sol.health.consumer = కన్స్యూమర్ సంకేతాలు
+journal.cli.sol.health.consumer = డేటాను వాడే భాగాల సంకేతాలు
 
 journal.cli.sol.health.coverage.ratio = { $space_2 }{ $coverage_ratio }: { $value }
 
@@ -2082,7 +2082,7 @@ journal.cli.sol.health.talent.run.failures.past.day = { $space_2 }{ $talent_run_
 
 journal.cli.sol.help.apps = యాప్‌లు ({ $invocation }):
 
-journal.cli.sol.help.authority = అథారిటీ: { $path }
+journal.cli.sol.help.authority = మూలం: { $path }
 
 journal.cli.sol.help.command.activities.create = { $argv } ఫ్లాగ్‌ల నుండి లేదా { $stdin } పై ఉన్న { $json } నుండి కొత్త సింథటిక్ కార్యకలాప నమోదును సృష్టించండి.
 
@@ -2094,7 +2094,7 @@ journal.cli.sol.help.command.activities.mute = కార్యకలాప న�
 
 journal.cli.sol.help.command.activities.unmute = ముందు దాచిన కార్యకలాప నమోదును రీస్టోర్ చేయండి.
 
-journal.cli.sol.help.command.activities.update = ఒక కార్యకలాప నమోదుకు { $argv } ఫ్లాగ్ లేదా { $stdin } { $json } ప్యాచ్‌ను అమలు చేయండి.
+journal.cli.sol.help.command.activities.update = { $argv } ఫ్లాగ్ లేదా { $stdin } నుంచి వచ్చే { $json } ప్యాచ్‌తో ఒక కార్యకలాప నమోదును మార్చండి.
 
 journal.cli.sol.help.command.awareness.imports = ఇంపోర్ట్ ట్రాకింగ్ స్థితిని చదవండి లేదా అప్‌డేట్ చేయండి.
 
@@ -2110,7 +2110,7 @@ journal.cli.sol.help.command.body.status = ఇంపోర్ట్ చేసి
 
 journal.cli.sol.help.command.body.window = నిర్ణీత సమయ వ్యవధికి ఇంపోర్ట్ చేసిన శరీర సందర్భాన్ని చూపండి.
 
-journal.cli.sol.help.command.entities.accept.merge.candidate = నమోదు అయిన ఒక ఎంటిటీ జత అభ్యర్థిని ప్రివ్యూ చూడండి లేదా అంగీకరించండి.
+journal.cli.sol.help.command.entities.accept.merge.candidate = నమోదైన ఎంటిటీ జత అభ్యర్థి ప్రివ్యూ చూడండి లేదా ఆ అభ్యర్థిని అంగీకరించండి.
 
 journal.cli.sol.help.command.entities.aka = జోడించిన ఎంటిటీకి అలియాస్ చేర్చండి.
 
@@ -2118,31 +2118,31 @@ journal.cli.sol.help.command.entities.ambiguities = సమీక్షించ�
 
 journal.cli.sol.help.command.entities.attach = ఒక ఎంటిటీని ఫాసెట్‌కు శాశ్వతంగా జోడించండి.
 
-journal.cli.sol.help.command.entities.delete = ఎంటిటీని మరియు దాని ఫాసెట్ లింక్‌లను ట్రాష్‌కు తరలించండి; { $erase_flag } దాన్ని వెంటనే తుడిచివేస్తుంది. { $erase_flag } తో, { $from_backups_flag } దాన్ని మీ బ్యాకప్‌ల నుండి కూడా తీసివేస్తుంది మరియు { $not_from_backups_flag } దాన్ని అక్కడే ఉంచుతుంది. రెండూ లేకుంటే ట్రాష్ సెట్టింగ్ నిర్ణయిస్తుంది.
+journal.cli.sol.help.command.entities.delete = ఎంటిటీని, దాని ఫాసెట్ లింక్‌లను ట్రాష్‌కు తరలించండి. { $erase_flag } దాన్ని వెంటనే తొలగిస్తుంది. { $erase_flag }తో { $from_backups_flag } మీ బ్యాకప్‌ల నుంచీ దాన్ని తొలగిస్తుంది. { $not_from_backups_flag } అక్కడే ఉంచుతుంది. ఆ రెండు ఆప్షన్‌లూ ఇవ్వకపోతే ట్రాష్ సెట్టింగ్ వర్తిస్తుంది.
 
 journal.cli.sol.help.command.entities.detect = ఒక ఫాసెట్‌లో ఒక రోజుకు గుర్తించిన ఎంటిటీని నమోదు చేయండి.
 
-journal.cli.sol.help.command.entities.dismiss.merge.candidate = నమోదు అయిన ఒక ఎంటిటీ జత అభ్యర్థిని వదిలివేయండి.
+journal.cli.sol.help.command.entities.dismiss.merge.candidate = నమోదైన ఎంటిటీ జత అభ్యర్థిని వదిలివేయండి.
 
 journal.cli.sol.help.command.entities.entity.history = నిలిచే గుర్తింపు వెర్షన్‌లను చూపండి (సంబంధ చరిత్ర కాదు).
 
-journal.cli.sol.help.command.entities.history = ఒక ఎంటిటీ జంటకు నమోదు అయిన కనెక్షన్ ఆధారాన్ని చూపండి.
+journal.cli.sol.help.command.entities.history = ఒక ఎంటిటీ జంటకు నమోదైన కనెక్షన్ ఆధారాన్ని చూపండి.
 
 journal.cli.sol.help.command.entities.list = ఒక ఫాసెట్‌కు ఎంటిటీలను జాబితా చేయండి.
 
-journal.cli.sol.help.command.entities.merge = జర్నల్-ఎంటిటీ జతను ప్లాన్ చేయండి లేదా కమిట్ చేయండి.
+journal.cli.sol.help.command.entities.merge = జర్నల్ ఎంటిటీల జతను ప్లాన్ చేయండి లేదా అమలు చేయండి.
 
-journal.cli.sol.help.command.entities.merge.candidates = నమోదు అయిన ఎంటిటీ జత అభ్యర్థులను జాబితా చేయండి.
+journal.cli.sol.help.command.entities.merge.candidates = నమోదైన ఎంటిటీ జత అభ్యర్థులను జాబితా చేయండి.
 
 journal.cli.sol.help.command.entities.move = ఒక ఎంటిటీని ఒక ఫాసెట్ నుండి మరో ఫాసెట్‌కు తరలించండి.
 
-journal.cli.sol.help.command.entities.network = ఒక ఎంటిటీకి ఒక హాప్ నమోదు అయిన కనెక్షన్‌లను చూపండి.
+journal.cli.sol.help.command.entities.network = ఒక ఎంటిటీకి నమోదైన ప్రత్యక్ష కనెక్షన్‌లను చూపండి.
 
 journal.cli.sol.help.command.entities.observations = జోడించిన ఎంటిటీకి పరిశీలనలను జాబితా చేయండి.
 
 journal.cli.sol.help.command.entities.observe = జోడించిన ఎంటిటీకి పరిశీలనను చేర్చండి.
 
-journal.cli.sol.help.command.entities.overview = నమోదు అయిన కనెక్షన్‌ల మొత్తం అవలోకనం చూపండి.
+journal.cli.sol.help.command.entities.overview = నమోదైన కనెక్షన్‌ల మొత్తం అవలోకనం చూపండి.
 
 journal.cli.sol.help.command.entities.record.merge.candidate = సూచించిన ఎంటిటీ జతను నమోదు చేయండి (మూల వేరియంట్ -> క్యానానికల్ టార్గెట్).
 
@@ -2150,7 +2150,7 @@ journal.cli.sol.help.command.entities.resolve.ambiguity = నిల్వ అయ
 
 journal.cli.sol.help.command.entities.resolve.ambiguity.group = ఒక ఎంటిటీ అభ్యర్థికి అయోమయ కార్డు సమూహాన్ని పరిష్కరించండి.
 
-journal.cli.sol.help.command.entities.restore.review = పక్కన పెట్టిన ఒక సమీక్ష అంశాన్ని రీస్టోర్ చేయండి లేదా స్వయంచాలక ఎంపికను అన్‌డూ చేయండి.
+journal.cli.sol.help.command.entities.restore.review = పక్కన పెట్టిన సమీక్ష అంశాన్ని రీస్టోర్ చేయండి లేదా ఆటోమేటిక్ ఎంపికను వెనక్కి తీసుకోండి.
 
 journal.cli.sol.help.command.entities.restore.version = ఒక సాధారణ గుర్తింపు వెర్షన్‌ను రీస్టోర్ చేయండి.
 
@@ -2158,7 +2158,7 @@ journal.cli.sol.help.command.entities.review = సమూహంగా ఉన్�
 
 journal.cli.sol.help.command.entities.search = వచనం, రకం, ఫాసెట్, లేదా కార్యకలాపం ద్వారా ఎంటిటీలను వెతకండి.
 
-journal.cli.sol.help.command.entities.sweep.review = ఎంటిటీ సమీక్ష విధాన స్వీప్‌ను రన్ చేయండి.
+journal.cli.sol.help.command.entities.sweep.review = విధానం ప్రకారం ఎంటిటీల సమీక్షను రన్ చేయండి.
 
 journal.cli.sol.help.command.entities.update = ఎంటిటీ వివరణను అప్‌డేట్ చేయండి.
 
@@ -2172,7 +2172,7 @@ journal.cli.sol.help.command.health.for.range = రెండు చివరల�
 
 journal.cli.sol.help.command.health.full = ఒక రోజుకు పూర్తి జర్నల్-డేటా నమ్మక నివేదికను రూపొందించండి.
 
-journal.cli.sol.help.command.health.pipeline = { $pipeline_module } చుట్టూ సన్నని ర్యాపర్. జర్నల్-డేటా నమ్మక సరిచూపులకు `{ $summary_verb }` / `{ $full_verb }` / `{ $for_range_verb }` వాడండి.
+journal.cli.sol.help.command.health.pipeline = ఇది { $pipeline_module }ను పిలుస్తుంది. జర్నల్ డేటాపై నమ్మక తనిఖీలకు `{ $summary_verb }`, `{ $full_verb }` లేదా `{ $for_range_verb }` వాడండి.
 
 journal.cli.sol.help.command.health.summary = ఒక రోజు జర్నల్-డేటా నమ్మక సంకేతాలను సారాంశం చేయండి.
 
@@ -2186,7 +2186,7 @@ journal.cli.sol.help.command.journal.facet.delete = ఫాసెట్‌ను 
 
 journal.cli.sol.help.command.journal.facet.mute = ఫాసెట్‌ను మ్యూట్ చేయండి (డిఫాల్ట్ జాబితాల నుండి దాచండి).
 
-journal.cli.sol.help.command.journal.facet.rename = ఫాసెట్ పేరు మార్చండి.{ $line_break }{ $line_break }{ $consent_flag } ఫాసెట్ ఆడిట్ లాగ్‌లో మీరు దీన్ని ఆమోదించారని నమోదు చేస్తుంది. ఏజెంట్{ $line_break }దీన్ని, తాను సూచించిన మార్పును మీరు ఆమోదించిన తర్వాత ఇస్తుంది, మీరు{ $line_break }అడిగిన దానికి కాదు. పేరు మార్పు మారదు.
+journal.cli.sol.help.command.journal.facet.rename = ఫాసెట్ పేరు మార్చండి.{ $line_break }{ $line_break }{ $consent_flag } ఫాసెట్ ఆడిట్ లాగ్‌లో మీరు దీన్ని ఆమోదించారని నమోదు చేస్తుంది. ఏజెంట్{ $line_break }దీన్ని, తాను సూచించిన మార్పును మీరు ఆమోదించిన తర్వాత ఇస్తుంది, మీరు{ $line_break }అడిగిన దానికి కాదు. ఈ ఆప్షన్ పేరు మార్చే విధానాన్ని ప్రభావితం చేయదు.
 
 journal.cli.sol.help.command.journal.facet.show = ఫాసెట్ సారాంశం చూపండి.
 
@@ -2210,7 +2210,7 @@ journal.cli.sol.help.command.journal.search = జర్నల్ ఇండెక
 
 journal.cli.sol.help.command.journal.storage.summary = జర్నల్ నిల్వ సారాంశం చూపండి.
 
-journal.cli.sol.help.command.link.authorized.clients = ప్రతి అనుమతించబడిన క్లయింట్ సర్టిఫికేట్‌ను జాబితా చేయండి: ఫింగర్‌ప్రింట్, లేబుల్, చివరిసారి కనబడింది (ఫ్లాట్ వ్యూ).
+journal.cli.sol.help.command.link.authorized.clients = అనుమతించిన క్లయింట్ సర్టిఫికేట్‌లు: ఫింగర్‌ప్రింట్, లేబుల్, చివరిసారి చూసిన సమయం (ఫ్లాట్ వ్యూ).
 
 journal.cli.sol.help.command.link.confirm = దాని కోసం వేచి ఉన్న లింక్‌కు జర్నల్ మార్క్‌ను నిర్ధారించండి
 
@@ -2226,7 +2226,7 @@ journal.cli.sol.help.command.link.local.network.status = మీ జర్నల�
 
 journal.cli.sol.help.command.link.observer.pause = లింక్ అయిన పరికరాలను పాజ్ చేయండి (ఇంకా అందుబాటులో లేదు).
 
-journal.cli.sol.help.command.link.pair = పెయిరింగ్ లింక్‌ను స్టార్ట్ చేయండి, చేరడానికి సిద్ధమైన క్రెడెన్షియల్స్‌ను చూపండి, ఐచ్ఛికంగా వేచి ఉండండి.
+journal.cli.sol.help.command.link.pair = పెయిరింగ్ లింక్‌ను మొదలుపెట్టి, చేరడానికి క్రెడెన్షియల్స్ చూపండి. కావాలంటే వేచి ఉండండి.
 
 journal.cli.sol.help.command.link.private.link.disable = ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయండి.
 
@@ -2242,7 +2242,7 @@ journal.cli.sol.help.command.link.status = చేరిక, { $listen_ws } స�
 
 journal.cli.sol.help.command.link.top.level.status = లింక్ స్థితిని మరియు కనబడిన రిమోట్ జర్నల్ వెర్షన్‌ను చూపండి
 
-journal.cli.sol.help.command.link.unpair = పెయిర్ అయిన పరికరాన్ని రివోక్ చేయండి. ఆ పరికరం నుండి తర్వాతి మళ్ళీ కనెక్ట్ అవ్వడం { $tls } హ్యాండ్‌షేక్ వద్ద విఫలమవుతుంది.
+journal.cli.sol.help.command.link.unpair = పెయిర్ అయిన పరికరం యాక్సెస్‌ను రద్దు చేయండి. అది మళ్ళీ కనెక్ట్ అయినప్పుడు { $tls } హ్యాండ్‌షేక్ విఫలమవుతుంది.
 
 journal.cli.sol.help.command.moved.navigate = `{ $command }` కు తరలించబడింది.
 
@@ -2260,15 +2260,15 @@ journal.cli.sol.help.command.settings.keys.show = సెట్ చేసిన A
 
 journal.cli.sol.help.command.settings.keys.validate = సెట్ చేసిన API కీలన్నిటినీ డిఫాల్ట్‌గా సేవ్ చేయకుండా సరిచూడండి.
 
-journal.cli.sol.help.command.settings.processing.set = వాయిదా ప్రాసెసింగ్ విధానం, ఖాళీ చేసే విండో సెట్ చేయండి.
+journal.cli.sol.help.command.settings.processing.set = వాయిదా ప్రాసెసింగ్ మోడ్, క్యూలోని పనులు పూర్తి చేసే సమయం సెట్ చేయండి.
 
-journal.cli.sol.help.command.settings.processing.show = అమలులో ఉన్న వాయిదా ప్రాసెసింగ్ సెట్టింగ్‌లు చూపండి.
+journal.cli.sol.help.command.settings.processing.show = అమలులో ఉన్న వాయిదా ప్రాసెసింగ్ సెట్టింగ్‌లను చూపండి.
 
 journal.cli.sol.help.command.settings.show = జర్నల్ సెట్టింగ్‌ల సారాంశం చూపండి.
 
-journal.cli.sol.help.command.settings.transcribe.set.backend = ట్రాన్స్క్రిప్ట్ backend సెట్ చేయండి.
+journal.cli.sol.help.command.settings.transcribe.set.backend = ట్రాన్స్క్రిప్ట్ backendను సెట్ చేయండి.
 
-journal.cli.sol.help.command.settings.transcribe.show = ట్రాన్స్క్రిప్ట్ backend కాన్ఫిగ్ చూపండి.
+journal.cli.sol.help.command.settings.transcribe.show = ట్రాన్స్క్రిప్ట్ backend కాన్ఫిగ్‌ను చూపండి.
 
 journal.cli.sol.help.command.speakers.attribute.segment = ఒక సెగ్మెంట్‌పై మాట్లాడిన వారి ఆపాదింపు (లేయర్‌లు 1-3) రన్ చేయండి.{ $line_break }{ $line_break }ప్రతి వాక్యాన్ని మిమ్మల్ని గుర్తించడం, నిర్మాణాత్మక హ్యూరిస్టిక్‌లు,{ $line_break }ధ్వని వాయిస్‌ప్రింట్ సరిపోలికతో వర్గీకరిస్తుంది. కావాలంటే { $labels_file } రాస్తుంది,{ $line_break }అధిక విశ్వాసం ఉన్న వాయిస్‌ప్రింట్‌లను చేరుస్తుంది.
 
@@ -2280,7 +2280,7 @@ journal.cli.sol.help.command.speakers.backfill.resume = అంతరాయం �
 
 journal.cli.sol.help.command.speakers.backfill.status = మాట్లాడిన వారి ఆపాదింపు బ్యాక్‌ఫిల్ ఆపరేషన్ స్థితి చూపండి.
 
-journal.cli.sol.help.command.speakers.bootstrap = ఒకే మాట్లాడిన వారు ఉన్న సెగ్మెంట్‌ల నుండి వాయిస్‌ప్రింట్‌లను బూట్‌స్ట్రాప్ చేయండి.{ $line_break }{ $line_break }{ $speakers_file } సరిగ్గా ఒక మాట్లాడిన వారిని{ $line_break }పేర్కొనే సెగ్మెంట్‌ల కోసం మొత్తం జర్నల్‌ను స్కాన్ చేస్తుంది. ఆ సెగ్మెంట్‌ల్లో మీవి కాని ఎంబెడ్డింగ్‌లన్నీ ఆ{ $line_break }మాట్లాడిన వారివి. మిమ్మల్ని తీసివేయడానికి మీ సెంట్రాయిడ్‌ను వాడి{ $line_break }వాటిని వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
+journal.cli.sol.help.command.speakers.bootstrap = ఒక్కరే మాట్లాడిన సెగ్మెంట్‌ల నుంచి వాయిస్‌ప్రింట్‌లను బూట్‌స్ట్రాప్ చేయండి.{ $line_break }{ $line_break }{ $speakers_file } ఒక్కరినే సూచించిన సెగ్మెంట్‌ల కోసం{ $line_break }జర్నల్ మొత్తాన్ని స్కాన్ చేస్తుంది. వాటిలో మీవి కాని ఎంబెడ్డింగ్‌లు ఆ వ్యక్తివి.{ $line_break }మీ గొంతును తీసివేయడానికి మీ సెంట్రాయిడ్‌ను వాడుతుంది.{ $line_break }ఆ ఎంబెడ్డింగ్‌లను వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
 
 journal.cli.sol.help.command.speakers.build.from.tags = సరిచూసిన మాన్యువల్ మీ ట్యాగ్‌ల నుండి మీ గొంతు సెంట్రాయిడ్‌ను బిల్డ్ చేయండి.
 
@@ -2294,9 +2294,9 @@ journal.cli.sol.help.command.speakers.detect = మీ గొంతు అభ్�
 
 journal.cli.sol.help.command.speakers.discover = సెగ్మెంట్‌ల్లో మళ్ళీ కనిపించే తెలియని మాట్లాడిన వారిని కనుగొనండి.
 
-journal.cli.sol.help.command.speakers.dismiss.cluster = ప్రస్తుత కనుగొన్న క్లస్టర్‌ను జాబితా ఉపరితలాల నుండి వదిలివేయండి.
+journal.cli.sol.help.command.speakers.dismiss.cluster = కనుగొన్న క్లస్టర్‌ను ప్రస్తుత జాబితాల నుంచి దాచండి.
 
-journal.cli.sol.help.command.speakers.dismissals = మడతపెట్టిన మాట్లాడిన వారి క్లస్టర్ వదిలివేతల జాబితా.
+journal.cli.sol.help.command.speakers.dismissals = మాట్లాడిన వారి క్లస్టర్‌లను దాచిన నిర్ణయాల సారాంశాన్ని చూపండి.
 
 journal.cli.sol.help.command.speakers.identify = కనుగొన్న తెలియని మాట్లాడిన వారి క్లస్టర్‌ను గుర్తించండి.
 
@@ -2306,7 +2306,7 @@ journal.cli.sol.help.command.speakers.identify.operations = రిడాక్�
 
 journal.cli.sol.help.command.speakers.identify.undo = కమిట్ చేసిన మాట్లాడిన వారి గుర్తింపు ఆపరేషన్‌ను అన్‌డూ చేయండి.
 
-journal.cli.sol.help.command.speakers.keep.separate.list = మడతపెట్టిన మాట్లాడిన వారి విడిగా-ఉంచు ప్రతిపాదనల జాబితా.
+journal.cli.sol.help.command.speakers.keep.separate.list = మాట్లాడిన వారిని విడిగా ఉంచే నియమాల సారాంశాన్ని చూపండి.
 
 journal.cli.sol.help.command.speakers.link.import = ఇంపోర్ట్‌లో పాల్గొన్న వారి పేరును ఉన్న ఎంటిటీపై ఇలా కూడా గా లింక్ చేయండి.
 
@@ -2316,11 +2316,11 @@ journal.cli.sol.help.command.speakers.owner.ready = మీ గొంతు గ�
 
 journal.cli.sol.help.command.speakers.presence = కనుగొన్న తెలియని గొంతు క్లస్టర్ చుట్టూ ఎవరు ఉన్నారో చూపండి.
 
-journal.cli.sol.help.command.speakers.propagate.correction = స్కోప్ ఉన్న దిద్దుబాటు వ్యాప్తిని ప్రివ్యూ చూడండి లేదా అమలు చేయండి.{ $line_break }{ $line_break }తిరగవేత అదే క్రియను వాడుతుంది, రెండు మాట్లాడిన వారి ఐడిలు మార్చి.
+journal.cli.sol.help.command.speakers.propagate.correction = నిర్దిష్ట స్కోప్‌లో దిద్దుబాటు వ్యాప్తిని ప్రివ్యూ చూడండి లేదా అమలు చేయండి.{ $line_break }{ $line_break }దాన్ని వెనక్కి తీసుకోవడానికి మాట్లాడిన ఇద్దరి ఐడీలను తారుమారు చేసి అదే కమాండ్‌ను వాడండి.
 
 journal.cli.sol.help.command.speakers.rebuild.owner = ప్రస్తుత మాన్యువల్ మీ ట్యాగ్‌ల నుండి మీ గొంతు సెంట్రాయిడ్‌ను మళ్ళీ బిల్డ్ చేయండి.
 
-journal.cli.sol.help.command.speakers.reject.owner = చూపిన మీ గొంతు అభ్యర్థి జనరేషన్‌ను నిరాకరించండి.
+journal.cli.sol.help.command.speakers.reject.owner = మీ గొంతు అభ్యర్థికి చూపిన వెర్షన్‌ను తిరస్కరించండి.
 
 journal.cli.sol.help.command.speakers.repair = { $person_type } కాని మాట్లాడిన వారి కలుషితాన్ని దాని నుండి మళ్ళీ నేర్చుకోకుండా బాగుచేయండి.{ $line_break }{ $line_break }గుర్తింపులను, వాయిస్‌ప్రింట్‌లను పరిశీలిస్తుంది, { $person_type } కాని వాయిస్‌ప్రింట్ కలుషితాన్ని తీసివేస్తుంది,{ $line_break }ప్రస్తుత స్థితిలో కొత్త ఆపాదింపుతో సెగ్మెంట్ లేబుల్‌లను అప్‌డేట్ చేస్తుంది.
 
@@ -2328,9 +2328,9 @@ journal.cli.sol.help.command.speakers.repair.resume = అంతరాయం క�
 
 journal.cli.sol.help.command.speakers.repair.status = మాట్లాడిన వారి బాగుచేయడం ఆపరేషన్ స్థితి చూపండి.
 
-journal.cli.sol.help.command.speakers.resolve.names = వాయిస్‌ప్రింట్ సారూప్యతతో మాట్లాడిన వారి పేరు రూపాంతరాలను రిజల్వ్ చేయండి.{ $line_break }{ $line_break }ఎంటిటీలన్నిటి మధ్య వాయిస్‌ప్రింట్ సెంట్రాయిడ్‌లను పోల్చుతుంది. కొసైన్{ $line_break }సారూప్యత > 0.90 ఉన్న జంటలు ఒకే వ్యక్తిగా ఫ్లాగ్ చేయబడతాయి. సందిగ్ధం లేని రూపాంతరాలు{ $line_break }(చిన్న పేరు పూర్తి పేరు మొదటి పదం) చిన్న పేరును క్యానానికల్ ఎంటిటీపై ఇలా కూడా{ $line_break }గా చేర్చి స్వయంగా జత అవుతాయి.
+journal.cli.sol.help.command.speakers.resolve.names = వాయిస్‌ప్రింట్ సారూప్యతతో మాట్లాడిన వారి పేరు రూపాంతరాలను రిజల్వ్ చేయండి.{ $line_break }{ $line_break }ఎంటిటీలన్నిటి మధ్య వాయిస్‌ప్రింట్ సెంట్రాయిడ్‌లను పోల్చుతుంది. కొసైన్{ $line_break }సారూప్యత > 0.90 ఉన్న జంటలు ఒకే వ్యక్తిగా ఫ్లాగ్ చేయబడతాయి. సందిగ్ధం లేని రూపాంతరాలు{ $line_break }(చిన్న పేరు పూర్తి పేరు మొదటి పదం) చిన్న పేరును క్యానానికల్ ఎంటిటీకి ‘ఇలా కూడా’ పేరుగా చేర్చడం ద్వారా{ $line_break }ఆటోమేటిక్‌గా జత అవుతాయి.
 
-journal.cli.sol.help.command.speakers.seed.from.imports = మాట్లాడిన వారు ఆపాదించిన ట్రాన్స్క్రిప్ట్‌లు ఉన్న ఇంపోర్ట్ సెగ్మెంట్‌ల నుండి వాయిస్‌ప్రింట్‌లను సీడ్ చేయండి.{ $line_break }{ $line_break }{ $transcript_file }{ $line_break }(మాట్లాడిన వారి లేబుల్‌లతో) మరియు ఆడియో ఎంబెడ్డింగ్‌లు రెండూ ఉన్న సెగ్మెంట్‌ల కోసం ఇంపోర్ట్ ప్రవాహాలను స్కాన్ చేస్తుంది. ప్రతి ఎంబెడ్డింగ్‌ను సమయం ఆధారిత అమరిక ద్వారా ఒక మాట్లాడిన వారికి{ $line_break }మ్యాప్ చేస్తుంది, మాట్లాడిన వారిని ఉన్న ఎంటిటీలతో సరిపోల్చుతుంది, ఎంబెడ్డింగ్‌లను{ $line_break }మీ కలుషితం గార్డ్‌తో వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
+journal.cli.sol.help.command.speakers.seed.from.imports = మాట్లాడిన వారి లేబుల్‌లు ఉన్న ఇంపోర్ట్ సెగ్మెంట్‌ల నుంచి మొదటి వాయిస్‌ప్రింట్‌లను రూపొందించండి.{ $line_break }{ $line_break }ఇంపోర్ట్ ప్రవాహాల్లో { $transcript_file }{ $line_break }(మాట్లాడిన వారి లేబుల్‌లతో), ఆడియో ఎంబెడ్డింగ్‌లు ఉన్న సెగ్మెంట్‌లను వెతుకుతుంది.{ $line_break }సమయాల ఆధారంగా ఎంబెడ్డింగ్‌లను మాట్లాడిన వారికి కేటాయించి, ఉన్న ఎంటిటీలతో సరిపోలుస్తుంది.{ $line_break }మీ గొంతు కలవకుండా తనిఖీ చేసి వాటిని వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
 
 journal.cli.sol.help.command.speakers.sentences = ఒక మాట్లాడిన వారి సమీక్ష మూలానికి వాక్య ఐడిల జాబితా.
 
@@ -2392,7 +2392,7 @@ journal.cli.sol.help.command.transcripts.speakers = ఒక ట్రాన్స
 
 journal.cli.sol.help.command.transcripts.stats = ఒక నెల రోజువారీ ట్రాన్స్క్రిప్ట్ కవరేజ్ సంఖ్యలు చూపండి.
 
-journal.cli.sol.help.command.usage = Usage: { $syntax }
+journal.cli.sol.help.command.usage = వాడే విధానం: { $syntax }
 
 journal.cli.sol.help.computer = ఈ కంప్యూటర్
 
@@ -2457,7 +2457,7 @@ journal.cli.sol.import.already.started = ఇప్పటికే స్టా�
 
 journal.cli.sol.import.argument.media = ఈ కింది ఆర్గ్యుమెంట్‌లు అవసరం: media
 
-journal.cli.sol.import.argument.unexpected = ఊహించని ఆర్గ్యుమెంట్(లు): { $arguments }
+journal.cli.sol.import.argument.unexpected = ఊహించని ఆర్గ్యుమెంట్‌లు: { $arguments }
 
 journal.cli.sol.import.argument.unknown = గుర్తించని ఆర్గ్యుమెంట్‌లు: { $token }
 
@@ -2485,7 +2485,7 @@ journal.cli.sol.import.duplicate.staged = { $solstone_import }: ఇప్పట�
 
 journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: ఇప్పటికే తెలియనిదిగా స్టేజ్ చేయబడింది; దాటవేస్తోంది{ $line_break }
 
-journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }జర్నల్ ద్వారా మీడియా ఇంపోర్ట్ చేయండి{ $line_break }
+journal.cli.sol.import.help = వాడే విధానం: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }జర్నల్ ద్వారా మీడియా ఇంపోర్ట్ చేయండి{ $line_break }
 
 journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` కు జర్నల్ హోస్ట్ అవసరం. ఇక్కడ `{ $timestamp }` వాడండి లేదా `{ $solstone_journal_importer }` రన్ చేయండి.
 
@@ -2530,7 +2530,7 @@ journal.cli.sol.import.task.queued = వరుసలో ప్రాసెసి
 
 journal.cli.sol.import.task.started = ఇప్పటికే పని { $task_id } గా స్టార్ట్ అయింది{ $line_break }
 
-journal.cli.sol.import.usage.error = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }జర్నల్ ద్వారా మీడియా ఇంపోర్ట్ చేయండి{ $line_break }{ $solstone_import }: లోపం: { $error }{ $line_break }
+journal.cli.sol.import.usage.error = వాడే విధానం: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }జర్నల్ ద్వారా మీడియా ఇంపోర్ట్ చేయండి{ $line_break }{ $solstone_import }: లోపం: { $error }{ $line_break }
 
 journal.cli.sol.journal.facet.delete.yes = లోపం: ఫాసెట్‌ను తొలగించడానికి { $yes } అవసరం.
 
@@ -2538,19 +2538,19 @@ journal.cli.sol.launcher.cycle.mac = { $solstone_name }: స్థానిక �
 
 journal.cli.sol.launcher.cycle.unix = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ సైకిల్ గుర్తించబడింది. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.sol.launcher.dangling.mac = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ ఎక్కడికీ చూపడం లేదు: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.sol.launcher.dangling.mac = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ సూచించే ఫైల్ లేదు: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.sol.launcher.dangling.unix = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ ఎక్కడికీ చూపడం లేదు: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.sol.launcher.dangling.unix = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ సూచించే ఫైల్ లేదు: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.sol.launcher.executable.mac = { $solstone_name }: స్థానిక { $sibling } సిబ్లింగ్ ఎగ్జిక్యూటబుల్ కాదు: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.sol.launcher.executable.mac = { $solstone_name }: స్థానిక { $sibling } ఫైల్‌ను రన్ చేయలేం: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.sol.launcher.executable.unix = { $solstone_name }: స్థానిక { $sibling } సిబ్లింగ్ ఎగ్జిక్యూటబుల్ కాదు: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.sol.launcher.executable.unix = { $solstone_name }: స్థానిక { $sibling } ఫైల్‌ను రన్ చేయలేం: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.sol.launcher.missing.mac = { $solstone_name }: స్థానిక { $sibling } సిబ్లింగ్ లేదు: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.sol.launcher.missing.mac = { $solstone_name }: స్థానిక { $sibling } ఫైల్ లేదు: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.sol.launcher.missing.unix = { $solstone_name }: స్థానిక { $sibling } సిబ్లింగ్ లేదు: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.sol.launcher.missing.unix = { $solstone_name }: స్థానిక { $sibling } ఫైల్ లేదు: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.sol.link.argument.expected = ఆర్గ్యుమెంట్ { $option }: ఒక ఆర్గ్యుమెంట్ కావాలి
+journal.cli.sol.link.argument.expected = { $option } ఆప్షన్‌కు ఒక విలువ ఇవ్వండి
 
 journal.cli.sol.link.argument.unrecognized = గుర్తించని ఆర్గ్యుమెంట్‌లు: { $unknown }
 
@@ -2568,13 +2568,13 @@ journal.cli.sol.link.bundle.endpoints.objects = { $peer_json } { $local_endpoint
 
 journal.cli.sol.link.bundle.exists = క్రెడెన్షియల్స్ పాత్ ఇప్పటికే ఉంది: { $path }. మళ్ళీ పెయిరింగ్ చేస్తే దాన్ని తీసివేసి మళ్ళీ రన్ చేయండి.
 
-journal.cli.sol.link.bundle.exists.spent = క్రెడెన్షియల్స్ పాత్ ఇప్పటికే ఉంది: { $path }. పెయిరింగ్ కోడ్ ఇప్పుడు వాడివేయబడింది; కొత్తది జనరేట్ చేసి, దాన్ని తీసివేసిన తర్వాత మళ్ళీ రన్ చేయండి.
+journal.cli.sol.link.bundle.exists.spent = క్రెడెన్షియల్స్ పాత్ ఇప్పటికే ఉంది: { $path }. పెయిరింగ్ కోడ్‌ను ఇప్పటికే వాడారు. ఆ పాత్‌ను తీసివేసి, కొత్త కోడ్‌ను జనరేట్ చేసి, కమాండ్‌ను మళ్ళీ రన్ చేయండి.
 
 journal.cli.sol.link.bundle.files.incomplete = క్రెడెన్షియల్ బండిల్ ఫైల్ సమితి అసంపూర్ణంగా ఉంది
 
 journal.cli.sol.link.bundle.files.missing = { $pl } బండిల్ ఫైల్ లేదు: { $paths }
 
-journal.cli.sol.link.bundle.home.missing = ఈ పరికరం పెయిరింగ్ క్రెడెన్షియల్స్ కోసం హోమ్ డైరెక్టరీని రిజల్వ్ చేయలేకపోయింది.
+journal.cli.sol.link.bundle.home.missing = ఈ పరికరం పెయిరింగ్ క్రెడెన్షియల్స్ కోసం హోమ్ డైరెక్టరీని కనుగొనలేకపోయాం.
 
 journal.cli.sol.link.bundle.invalid = '{ $label }' లేబుల్‌కు { $path } వద్ద లింక్ బండిల్ చెల్లదు: { $error }. ఈ పరికరాన్ని పెయిరింగ్ చేయడానికి `{ $solstone_link_join }` రన్ చేయండి.
 
@@ -2590,11 +2590,11 @@ journal.cli.sol.link.confirm.done = మీ జర్నల్ మార్క్
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: లోపం: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }దాని కోసం వేచి ఉన్న లింక్‌కు జర్నల్ మార్క్‌ను నిర్ధారించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $h_help }{ $space_5 }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ $line_break }{ $label_label }{ $space_2 }లింక్ బండిల్ లేబుల్ (ఒక్క పెయిర్ అయిన లింక్‌కు డిఫాల్ట్){ $line_break }{ $mark_mark }{ $space_4 }మీ జర్నల్ నెట్‌వర్క్ యాప్ చూపే మార్క్‌లోని రెండు పదాలు.{ $line_break }{ $space_17 }మిమ్మల్ని అడగడానికి టర్మినల్ లేనప్పుడు అవసరం.{ $line_break }
+journal.cli.sol.link.confirm.help = వాడే విధానం: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }దాని కోసం వేచి ఉన్న లింక్‌కు జర్నల్ మార్క్‌ను నిర్ధారించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $h_help }{ $space_5 }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ $line_break }{ $label_label }{ $space_2 }లింక్ బండిల్ లేబుల్ (ఒక్క పెయిర్ అయిన లింక్‌కు డిఫాల్ట్){ $line_break }{ $mark_mark }{ $space_4 }మీ జర్నల్ నెట్‌వర్క్ యాప్ చూపే మార్క్‌లోని రెండు పదాలు.{ $line_break }{ $space_17 }మిమ్మల్ని అడగడానికి టర్మినల్ లేనప్పుడు అవసరం.{ $line_break }
 
 journal.cli.sol.link.confirm.success = పెయిర్ అయింది.{ $line_break }
 
-journal.cli.sol.link.confirm.usage.error = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $solstone_link_confirm }: లోపం: { $error }{ $line_break }
+journal.cli.sol.link.confirm.usage.error = వాడే విధానం: { $solstone_link_confirm_h_label_ }{ $line_break }{ $solstone_link_confirm }: లోపం: { $error }{ $line_break }
 
 journal.cli.sol.link.held = మీ జర్నల్ మార్క్‌ను మీరు నిర్ధారించే వరకు వేచి ఉంది. వేచి ఉన్నది ఏదీ, మీరు అలా చేసే వరకు మీ జర్నల్‌లోకి వెళ్ళదు.{ $line_break }మీరు సిద్ధంగా ఉన్నప్పుడు, రన్ చేయండి: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
 
@@ -2602,9 +2602,9 @@ journal.cli.sol.link.join.code.invalid = పెయిరింగ్ కోడ�
 
 journal.cli.sol.link.join.code.malformed = ఆకృతి తప్పు అయిన పెయిరింగ్ లింక్. పెయిరింగ్ అవుట్‌పుట్ నుండి పూర్తి { $https_go_solstone_app_p }... విలువను వాడండి.
 
-journal.cli.sol.link.join.code.nonlocal = పెయిరింగ్ లింక్, ఈ చేరిక డయల్ చేసే లోకల్ నెట్‌వర్క్‌కు బయటి చిరునామాను చూపుతుంది.
+journal.cli.sol.link.join.code.nonlocal = పెయిరింగ్ లింక్ ఈ పరికరం లోకల్ నెట్‌వర్క్‌కు బయట ఉన్న చిరునామాను సూచిస్తోంది.
 
-journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $h_help }{ $space_5 }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ $line_break }{ $home_home }{ $space_4 }స్వీకరించే బేస్ { $url }{ $line_break }{ $code_code }{ $space_4 }పెయిరింగ్ లింక్ { $url }{ $line_break }{ $as_as_role }{ $space_3 }చేరడానికి ఐచ్ఛిక ట్యాగ్{ $line_break }{ $label_label }{ $space_2 }లోకల్ క్రెడెన్షియల్స్ లేబుల్ (ఈ కంప్యూటర్ హోస్ట్‌నేమ్‌కు డిఫాల్ట్){ $line_break }{ $mark_mark }{ $space_4 }మీ జర్నల్ నెట్‌వర్క్ యాప్ చూపే మార్క్‌లోని రెండు పదాలు.{ $line_break }{ $space_17 }మిమ్మల్ని అడగడానికి టర్మినల్ లేనప్పుడు అవసరం.{ $line_break }
+journal.cli.sol.link.join.help = వాడే విధానం: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $h_help }{ $space_5 }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ $line_break }{ $home_home }{ $space_4 }స్వీకరించే బేస్ { $url }{ $line_break }{ $code_code }{ $space_4 }పెయిరింగ్ లింక్ { $url }{ $line_break }{ $as_as_role }{ $space_3 }చేరడానికి ఐచ్ఛిక ట్యాగ్{ $line_break }{ $label_label }{ $space_2 }లోకల్ క్రెడెన్షియల్స్ లేబుల్ (ఈ కంప్యూటర్ హోస్ట్‌నేమ్‌కు డిఫాల్ట్){ $line_break }{ $mark_mark }{ $space_4 }మీ జర్నల్ నెట్‌వర్క్ యాప్ చూపే మార్క్‌లోని రెండు పదాలు.{ $line_break }{ $space_17 }మిమ్మల్ని అడగడానికి టర్మినల్ లేనప్పుడు అవసరం.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = చెల్లని పాత్ర; వీటిలో ఒకటి కావాలి: { $phone }, { $observer }{ $line_break }
 
@@ -2612,7 +2612,7 @@ journal.cli.sol.link.join.lock.error = { $solstone_link_join }: లోపం: { 
 
 journal.cli.sol.link.join.paired = పెయిర్ అయింది.{ $line_break }క్రెడెన్షియల్స్: { $path }{ $line_break }
 
-journal.cli.sol.link.join.pairing.unavailable = లింక్ పెయిరింగ్ అతుకు అందుబాటులో లేదు.{ $line_break }
+journal.cli.sol.link.join.pairing.unavailable = లింక్ ద్వారా పెయిరింగ్ అందుబాటులో లేదు.{ $line_break }
 
 journal.cli.sol.link.join.required.code = ఈ ఆర్గ్యుమెంట్‌లు అవసరం: { $code }
 
@@ -2622,7 +2622,7 @@ journal.cli.sol.link.join.target.host = పెయిరింగ్ లింక
 
 journal.cli.sol.link.join.target.port = పెయిరింగ్ లింక్ టార్గెట్‌లో పేర్కొన్న పోర్ట్ లేదు.
 
-journal.cli.sol.link.join.usage.error = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $solstone_link_join }: లోపం: { $error }{ $line_break }
+journal.cli.sol.link.join.usage.error = వాడే విధానం: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $solstone_link_join }: లోపం: { $error }{ $line_break }
 
 journal.cli.sol.link.label.character = { $label } లో అక్షరాలు, సంఖ్యలు, '-', '_', '.' మాత్రమే ఉండవచ్చు
 
@@ -2638,7 +2638,7 @@ journal.cli.sol.link.label.traversal = { $label } లో '..' ఉండకూడ
 
 journal.cli.sol.link.mark.ask.identified = ఇది మీ జర్నల్‌తో సరిపోతుందా? { $yes } లేదా { $no } టైప్ చేయండి:
 
-journal.cli.sol.link.mark.ask.unavailable = ఎలాగైనా పెయిరింగ్ చేయడానికి { $continue } టైప్ చేయండి, లేదా ఆపడానికి { $cancel }:
+journal.cli.sol.link.mark.ask.unavailable = అయినా పెయిరింగ్ చేయడానికి { $continue } టైప్ చేయండి, లేదా ఆపడానికి { $cancel }:
 
 journal.cli.sol.link.mark.confirm.cancel = పెయిరింగ్ రద్దు అయింది. మీ జర్నల్ నుండి కొత్త పెయిరింగ్ లింక్ తీసుకుని, మీరు సిద్ధంగా ఉన్నప్పుడు { $solstone_link_join } మళ్ళీ రన్ చేయండి.{ $line_break }
 
@@ -2660,7 +2660,7 @@ journal.cli.sol.link.mark.join.wrong = పెయిర్ కాలేదు.{ $
 
 journal.cli.sol.link.mark.prompt.identified = ఇంకో అడుగు: మీ జర్నల్ మార్క్‌ను సరిచూడండి.{ $line_break }{ $line_break }{ $space_2 }మీ జర్నల్ మార్క్: { $spoken }{ $line_break }{ $line_break }మీ జర్నల్ ఈ మార్క్‌నే తన నెట్‌వర్క్ యాప్‌లో చూపుతుంది. అది సరిగ్గా సరిపోవాలి.{ $line_break }ఇది మీ జర్నల్‌తో సరిపోతుందా? { $yes } లేదా { $no } టైప్ చేయండి:{ $line_break }
 
-journal.cli.sol.link.mark.prompt.unavailable = ఇంకో అడుగు: మీ జర్నల్ మార్క్‌ను సరిచూడండి.{ $line_break }{ $line_break }{ $space_2 }మీ జర్నల్ మార్క్: ఇప్పుడు అందుబాటులో లేదు{ $line_break }{ $line_break }ధృవీకరించలేకపోయింది.{ $line_break }ఈ కంప్యూటర్ మీ జర్నల్ మార్క్‌ను తేల్చలేకపోయింది, కాబట్టి పోల్చడానికి ఏమీ లేదు. లింక్ మీ జర్నల్ నుండి వచ్చిందని మీకు ఖచ్చితంగా తెలిస్తేనే { $continue }.{ $line_break }ఎలాగైనా పెయిరింగ్ చేయడానికి { $continue } టైప్ చేయండి, లేదా ఆపడానికి { $cancel }:{ $line_break }
+journal.cli.sol.link.mark.prompt.unavailable = ఇంకో అడుగు: మీ జర్నల్ మార్క్‌ను సరిచూడండి.{ $line_break }{ $line_break }{ $space_2 }మీ జర్నల్ మార్క్: ఇప్పుడు అందుబాటులో లేదు{ $line_break }{ $line_break }ధృవీకరించలేకపోయింది.{ $line_break }ఈ కంప్యూటర్ మీ జర్నల్ మార్క్‌ను తేల్చలేకపోయింది, కాబట్టి పోల్చడానికి ఏమీ లేదు. లింక్ మీ జర్నల్ నుండి వచ్చిందని మీకు ఖచ్చితంగా తెలిస్తేనే { $continue }.{ $line_break }అయినా పెయిరింగ్ చేయడానికి { $continue } టైప్ చేయండి, లేదా ఆపడానికి { $cancel }:{ $line_break }
 
 journal.cli.sol.link.mark.terminal.required = { $solstone_link_join } ఇక్కడ మీ జర్నల్ మార్క్ గురించి మిమ్మల్ని అడగలేదు. దాన్ని టర్మినల్‌లో రన్ చేయండి, లేదా మార్క్‌లోని రెండు పదాలను { $mark_word_word } తో ఇవ్వండి.{ $line_break }
 
@@ -2706,7 +2706,7 @@ journal.cli.sol.link.response.instance = పెయిర్ సమాధాన�
 
 journal.cli.sol.link.response.key = పెయిర్ సమాధానంలో జనరేట్ అయిన క్లయింట్ కీ లేదు
 
-journal.cli.sol.link.serve.bind.failed = { $value_127_0_0_1 }{ $port } బైండ్ చేయలేం: బైండ్ విఫలమైంది
+journal.cli.sol.link.serve.bind.failed = { $value_127_0_0_1 }{ $port }కు బైండ్ చేయలేకపోయాం
 
 journal.cli.sol.link.serve.bind.in.use = { $value_127_0_0_1 }{ $port } బైండ్ చేయలేం: చిరునామా ఇప్పటికే వాడుకలో ఉంది. మరో `{ $solstone_link_serve }` లేదా Convey ఆ పోర్ట్‌ను ఇప్పటికే వాడుతూ ఉండవచ్చు.
 
@@ -2714,9 +2714,9 @@ journal.cli.sol.link.serve.bridge.failed = సర్వ్ చేయడాని
 
 journal.cli.sol.link.serve.credentials.invalid = లింక్ క్రెడెన్షియల్స్ చెల్లవు. { $solstone_link_serve } కంటే ముందు { $solstone_link_join } రన్ చేయండి.
 
-journal.cli.sol.link.serve.forward.direct = { $value_127_0_0_1 }{ $port } ను -> { $mark } కు నేరుగా కనెక్షన్ ద్వారా ఫార్వార్డ్ చేస్తోంది{ $line_break }
+journal.cli.sol.link.serve.forward.direct = { $value_127_0_0_1 }{ $port } -> { $mark }: నేరుగా కనెక్ట్ చేసి ఫార్వార్డ్ చేస్తోంది{ $line_break }
 
-journal.cli.sol.link.serve.forward.direct.unnamed = { $value_127_0_0_1 }{ $port } ను -> మీ జర్నల్‌కు నేరుగా కనెక్షన్ ద్వారా ఫార్వార్డ్ చేస్తోంది{ $line_break }
+journal.cli.sol.link.serve.forward.direct.unnamed = { $value_127_0_0_1 }{ $port } -> మీ జర్నల్: నేరుగా కనెక్ట్ చేసి ఫార్వార్డ్ చేస్తోంది{ $line_break }
 
 journal.cli.sol.link.serve.forward.either = { $value_127_0_0_1 }{ $port } ను -> { $mark } కు నేరుగా లేదా రిలే ద్వారా ఫార్వార్డ్ చేస్తోంది{ $line_break }
 
