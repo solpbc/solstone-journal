@@ -1,0 +1,5277 @@
+journal.window.automatic.update.notice.paused.body = journal ของคุณติดตั้งการอัปเดตไม่สำเร็จ 2 ครั้งติดกัน จึงหยุดลองติดตั้ง รุ่นที่คุณใช้อยู่ยังทำงานต่อไป
+
+journal.window.automatic.update.notice.paused.title = หยุดอัปเดตอัตโนมัติแล้ว
+
+journal.window.host.disk.back.title = ดิสก์ของ journal ของคุณมีพื้นที่ว่างอีกครั้ง
+
+journal.window.host.disk.low.message = เพิ่มพื้นที่ว่างในดิสก์
+
+journal.window.host.disk.low.title = พื้นที่ในดิสก์ของ journal ของคุณใกล้เต็ม
+
+journal.window.local.access.consent.needed = เมื่อเปิดการเข้าถึงภายในเครื่อง ทุกบัญชีและทุกโปรแกรมบนเครื่องนี้จะเปิด journal ของคุณได้โดยไม่ต้องขออนุญาต ยืนยันเพื่อเปิดใช้
+
+journal.window.local.access.heading = เปิด journal ของคุณ
+
+journal.window.local.access.instruction.other = เปิด journal ของคุณจากแอป journal บน mac หรือเรียกใช้ { $open_command } ในเทอร์มินัล
+
+journal.window.local.access.instruction.windows = หาก journal นี้เป็นของคุณ ให้เปิดจากแอป journal หรือเรียกใช้ { $open_command } ในเทอร์มินัล
+
+journal.window.local.access.invalid.open = ระบุว่าจะเปิดการเข้าถึงภายในเครื่องหรือไม่: { $slot1 } หรือ { $slot2 }
+
+journal.window.local.access.link.expired = ลิงก์นี้ถูกใช้แล้วหรือหมดอายุแล้ว
+
+journal.window.local.access.save.failed = บันทึกตัวเลือกของคุณไม่ได้ ลองอีกครั้ง
+
+journal.window.local.access.unavailable = ต้องใช้การเชื่อมต่อส่วนตัวของ journal ของคุณบนเครื่องนี้จึงจะเปลี่ยนตัวเลือกได้ ตอนนี้การเชื่อมต่อยังไม่ทำงาน การเข้าถึงภายในเครื่องจะยังเปิดอยู่จนกว่าจะเชื่อมต่อได้
+
+journal.window.not.found.detail = เซิร์ฟเวอร์ไม่พบ URL ที่ขอ หากคุณพิมพ์ URL เอง ให้ตรวจสอบการสะกดแล้วลองอีกครั้ง
+
+journal.window.not.found.heading = ไม่พบหน้า
+
+journal.window.not.found.title = 404 ไม่พบหน้า
+
+journal.window.security.notice.device.body = แอป solstone บนอุปกรณ์นั้นยังไม่ได้รับการแก้ไขด้านความปลอดภัย อัปเดตเป็นรุ่น { $version } ขึ้นไป
+
+journal.window.security.notice.device.named.title = มีอัปเดตความปลอดภัยสำหรับแอป solstone บน "{ $device_name }"
+
+journal.window.security.notice.device.unnamed.title = มีอัปเดตความปลอดภัยสำหรับแอป solstone บนอุปกรณ์เครื่องหนึ่งของคุณ
+
+journal.window.security.notice.journal.title = มีอัปเดตความปลอดภัยสำหรับ journal ของคุณ
+
+journal.window.security.notice.restart.title = เริ่มระบบใหม่เพื่ออัปเดตความปลอดภัยให้เสร็จ
+
+journal.window.settings.accessible.name.close = ปิด
+
+journal.window.settings.accessible.name.close.add.custom.activity = ปิดหน้าต่างเพิ่มกิจกรรมที่กำหนดเอง
+
+journal.window.settings.accessible.name.close.add.facet = ปิดหน้าต่างเพิ่ม facet
+
+journal.window.settings.accessible.name.facet.settings = การตั้งค่า facet
+
+journal.window.settings.accessible.name.icon.picker.tabs = ประเภทไอคอน
+
+journal.window.settings.accessible.name.settings.section = ส่วนการตั้งค่า
+
+journal.window.settings.accessible.name.settings.sections = ส่วนการตั้งค่าทั้งหมด
+
+journal.window.settings.activities.detail.either.id.or.name.is.required = ต้องระบุ id หรือ name
+
+journal.window.settings.activities.detail.icon.must.be.a.lucide.name = ไอคอนต้องเป็นชื่อใน { $slot1 } ให้ส่งอีโมจิในช่อง emoji
+
+journal.window.settings.activities.detail.invalid.priority = ลำดับความสำคัญไม่ถูกต้อง
+
+journal.window.settings.activities.detail.name.is.required.for.custom.activities = ต้องระบุชื่อกิจกรรมที่กำหนดเอง
+
+journal.window.settings.activity.default.add = คลิกเพื่อเพิ่ม
+
+journal.window.settings.activity.default.ai.conversation.description = สนทนากับผู้ช่วย AI เช่น ChatGPT, Claude และ Gemini
+
+journal.window.settings.activity.default.ai.conversation.name = สนทนากับ AI
+
+journal.window.settings.activity.default.appointment.description = นัดหมายในปฏิทินของคุณ
+
+journal.window.settings.activity.default.appointment.name = นัดหมาย
+
+journal.window.settings.activity.default.browsing.description = ท่องเว็บ ค้นคว้า และอ่านออนไลน์
+
+journal.window.settings.activity.default.browsing.name = ท่องเว็บ
+
+journal.window.settings.activity.default.call.description = การโทรที่คุณวางแผนไว้
+
+journal.window.settings.activity.default.call.name = การโทร
+
+journal.window.settings.activity.default.celebration.description = งานฉลองในปฏิทิน
+
+journal.window.settings.activity.default.celebration.name = งานฉลอง
+
+journal.window.settings.activity.default.coding.description = เขียนโปรแกรม ตรวจทานโค้ด และแก้บั๊ก
+
+journal.window.settings.activity.default.coding.name = เขียนโค้ด
+
+journal.window.settings.activity.default.deadline.description = กำหนดส่งงานที่คุณกำลังทำอยู่
+
+journal.window.settings.activity.default.deadline.name = กำหนดส่ง
+
+journal.window.settings.activity.default.design.description = ใช้เครื่องมือออกแบบและแก้ไขภาพ
+
+journal.window.settings.activity.default.design.name = ออกแบบ
+
+journal.window.settings.activity.default.doctor.appointment.description = นัดพบแพทย์ในปฏิทินของคุณ
+
+journal.window.settings.activity.default.doctor.appointment.name = นัดพบแพทย์
+
+journal.window.settings.activity.default.email.description = อ่านและเขียนอีเมล
+
+journal.window.settings.activity.default.email.name = อีเมล
+
+journal.window.settings.activity.default.errand.description = ธุระที่คุณวางแผนจะทำ
+
+journal.window.settings.activity.default.errand.name = ธุระ
+
+journal.window.settings.activity.default.event.description = กิจกรรมที่คุณวางแผนจะเข้าร่วม
+
+journal.window.settings.activity.default.event.name = กิจกรรม
+
+journal.window.settings.activity.default.gaming.description = เกมและความบันเทิง
+
+journal.window.settings.activity.default.gaming.name = เล่นเกม
+
+journal.window.settings.activity.default.media.description = ดูหรือฟังรายการ พอดแคสต์ และสื่อที่บันทึกไว้
+
+journal.window.settings.activity.default.media.name = สื่อ
+
+journal.window.settings.activity.default.meeting.description = วิดีโอคอล การประชุมแบบพบกัน และการประชุมใหญ่
+
+journal.window.settings.activity.default.meeting.name = ประชุม
+
+journal.window.settings.activity.default.messaging.description = แชต ใช้ Slack หรือ Discord และส่งข้อความ
+
+journal.window.settings.activity.default.messaging.name = ส่งข้อความ
+
+journal.window.settings.activity.default.music.description = ฟังเพลงและเสียง
+
+journal.window.settings.activity.default.music.name = ดนตรี
+
+journal.window.settings.activity.default.planning.description = จัดตาราง ดูแลปฏิทิน เตรียมประชุม และวางวาระ
+
+journal.window.settings.activity.default.planning.name = วางแผน
+
+journal.window.settings.activity.default.productivity.description = สเปรดชีต สไลด์ และการจัดการงาน
+
+journal.window.settings.activity.default.productivity.name = งานเอกสารและจัดการงาน
+
+journal.window.settings.activity.default.reading.description = หนังสือ PDF บทความ ข้อความที่ไฮไลต์ และเอกสาร
+
+journal.window.settings.activity.default.reading.name = อ่าน
+
+journal.window.settings.activity.default.reminder.description = เตือนเรื่องที่กำลังจะมาถึง
+
+journal.window.settings.activity.default.reminder.name = การเตือน
+
+journal.window.settings.activity.default.social.description = ดูและโต้ตอบบนโซเชียลมีเดีย
+
+journal.window.settings.activity.default.social.name = โซเชียลมีเดีย
+
+journal.window.settings.activity.default.terminal.description = ใช้บรรทัดคำสั่งและเชลล์
+
+journal.window.settings.activity.default.terminal.name = เทอร์มินัล
+
+journal.window.settings.activity.default.travel.description = การเดินทางที่คุณวางแผนไว้
+
+journal.window.settings.activity.default.travel.name = การเดินทาง
+
+journal.window.settings.activity.default.video.description = ดูวิดีโอและเนื้อหาสตรีมบนหน้าจอ
+
+journal.window.settings.activity.default.video.name = วิดีโอ
+
+journal.window.settings.activity.default.writing.description = เอกสาร โน้ต และงานเขียนขนาดยาว
+
+journal.window.settings.activity.default.writing.name = เขียน
+
+journal.window.settings.activity.icon.placeholder = เช่น 🔬
+
+journal.window.settings.button.label.about = เกี่ยวกับ
+
+journal.window.settings.button.label.activities = กิจกรรม
+
+journal.window.settings.button.label.activity.log = บันทึกกิจกรรม
+
+journal.window.settings.button.label.add = + เพิ่ม
+
+journal.window.settings.button.label.add.activity = เพิ่มกิจกรรม
+
+journal.window.settings.button.label.add.custom.activity = + เพิ่มกิจกรรมที่กำหนดเอง
+
+journal.window.settings.button.label.add.variant2 = เพิ่ม
+
+journal.window.settings.button.label.appearance = รูปลักษณ์
+
+journal.window.settings.button.label.apply = ใช้
+
+journal.window.settings.button.label.apply.color = ใช้สี
+
+journal.window.settings.button.label.apply.icon = ใช้ไอคอน
+
+journal.window.settings.button.label.build.the.list = แสดงรายการไฟล์ต้นฉบับให้ตรวจทาน
+
+journal.window.settings.button.label.cancel = ยกเลิก
+
+journal.window.settings.button.label.change = เปลี่ยน
+
+journal.window.settings.button.label.check.now = ตรวจสอบตอนนี้
+
+journal.window.settings.button.label.clean.up.logs = ลบบันทึกการทำงานเก่า
+
+journal.window.settings.button.label.connect = เชื่อมต่อ
+
+journal.window.settings.button.label.copy = คัดลอก
+
+journal.window.settings.button.label.delete.logs = ลบบันทึกการทำงานเก่า
+
+journal.window.settings.button.label.disconnect = ตัดการเชื่อมต่อ
+
+journal.window.settings.button.label.done = เสร็จสิ้น
+
+journal.window.settings.button.label.emoji = อีโมจิ
+
+journal.window.settings.button.label.erase.face.data = ลบข้อมูลใบหน้า…
+
+journal.window.settings.button.label.erase.face.data.variant2 = ลบข้อมูลใบหน้า
+
+journal.window.settings.button.label.facets = facet
+
+journal.window.settings.button.label.guide = คู่มือ
+
+journal.window.settings.button.label.icons = ไอคอน
+
+journal.window.settings.button.label.load.older = โหลดรายการเก่า
+
+journal.window.settings.button.label.local.access = การเข้าถึงภายในเครื่อง
+
+journal.window.settings.button.label.mute = ปิดเสียง facet
+
+journal.window.settings.button.label.no.icon = ไม่มีไอคอน
+
+journal.window.settings.button.label.no.icon.dot.only = ไม่มีไอคอน (แสดงเฉพาะจุด)
+
+journal.window.settings.button.label.preview = ดูตัวอย่าง
+
+journal.window.settings.button.label.profile = โปรไฟล์
+
+journal.window.settings.button.label.show.older = แสดงรายการเก่า
+
+journal.window.settings.button.label.storage = พื้นที่จัดเก็บ
+
+journal.window.settings.button.label.sync = ซิงก์
+
+journal.window.settings.button.label.transcription = การถอดเสียง
+
+journal.window.settings.button.label.trash = ถังขยะ
+
+journal.window.settings.button.label.try.again = ลองอีกครั้ง
+
+journal.window.settings.button.label.turn.on = เปิดใช้
+
+journal.window.settings.button.label.use.a.new.key = ใช้คีย์ใหม่
+
+journal.window.settings.button.label.use.emoji.instead = ใช้อีโมจิแทน
+
+journal.window.settings.button.label.vision = การวิเคราะห์ภาพ
+
+journal.window.settings.clues.add.add.back = เพิ่มกลับ
+
+journal.window.settings.clues.add.already.here = อยู่ใน { $facet_name } แล้ว
+
+journal.window.settings.clues.add.also.add = เพิ่มใน { $facet_name } ด้วย
+
+journal.window.settings.clues.add.button = + เพิ่มชื่อ
+
+journal.window.settings.clues.add.create = เพิ่ม "{ $name }" ใน { $facet_name }
+
+journal.window.settings.clues.add.hint = ชื่อที่อยู่ใน { $facet_name } เท่านั้นใช้เป็นเบาะแสได้ทันที แม้ยังไม่มีโน้ต
+
+journal.window.settings.clues.add.in.other.notes = { $quantity ->
+       *[other] ตอนนี้ { $name } อยู่ใน { $other_facet } (โน้ต { $count } รายการ)
+    }
+
+journal.window.settings.clues.add.in.other.plain = ตอนนี้ { $name } อยู่ใน { $other_facet }
+
+journal.window.settings.clues.add.kept.out.here = เว้นไว้จาก { $facet_name } แล้ว
+
+journal.window.settings.clues.add.move.here = ย้ายมาที่นี่
+
+journal.window.settings.clues.add.placeholder = ค้นหาชื่อที่มีอยู่หรือพิมพ์ชื่อใหม่
+
+journal.window.settings.clues.add.type.label = ประเภท
+
+journal.window.settings.clues.appearance.bridge.add = เพิ่มเบาะแส
+
+journal.window.settings.clues.appearance.bridge.empty = ยังไม่ได้เชื่อมโยงชื่อใดกับ facet นี้
+
+journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
+       *[other] journal ของคุณอ่านคำอธิบายนี้และชื่อจาก facet นี้ { $count } ชื่อเป็นเบาะแสในการจัดช่วงเวลา
+    }
+
+journal.window.settings.clues.appearance.bridge.review = ตรวจทานเบาะแส
+
+journal.window.settings.clues.appearance.bridge.shared = { $quantity ->
+       *[other] ยังไม่ได้ใช้ชื่อจาก facet นี้เป็นเบาะแส เพราะโน้ตของชื่อที่อยู่หลาย facet มีอยู่ที่นี่ไม่เกินครึ่งของโน้ตทั้งหมดใน facet ที่ใช้งาน
+    }
+
+journal.window.settings.clues.appearance.bridge.why = ดูเหตุผล
+
+journal.window.settings.clues.banner.added = เพิ่ม { $entity_name } ใน { $facet_name } แล้ว
+
+journal.window.settings.clues.banner.dismiss = ปิด
+
+journal.window.settings.clues.banner.kept.out.many = เว้นชื่อ { $count } ชื่อไว้จาก { $facet_name } แล้ว
+
+journal.window.settings.clues.banner.kept.out.one = เว้น { $entity_name } ไว้จาก { $facet_name } แล้ว
+
+journal.window.settings.clues.banner.moved.many = ย้ายชื่อ { $count } ชื่อไปยัง { $to_facet } และเว้นไว้จาก { $from_facet } แล้ว
+
+journal.window.settings.clues.banner.moved.one = ย้าย { $entity_name } ไปยัง { $to_facet } และเว้นไว้จาก { $from_facet } แล้ว
+
+journal.window.settings.clues.banner.moved.up = { $quantity ->
+       *[other] ขยับขึ้นมาอยู่ใน { $cap } อันดับแรก { $count } ชื่อ
+    }
+
+journal.window.settings.clues.banner.neighbor = { $quantity ->
+       *[other] มีชื่อ { $count } ชื่อเพิ่มในเบาะแสของ { $other_facet } แล้ว
+    }
+
+journal.window.settings.clues.banner.partial = อัปเดต { $done } จาก { $total } รายการใน { $facet_name } แล้ว เปลี่ยนไม่ได้ { $failed } รายการและยังเลือกไว้ให้ลองอีกครั้ง
+
+journal.window.settings.clues.banner.review = ตรวจทาน { $facet_name }
+
+journal.window.settings.clues.card.add.desc = เพิ่มคำอธิบาย
+
+journal.window.settings.clues.card.edit.desc = แก้ไขคำอธิบาย
+
+journal.window.settings.clues.card.manage = ตรวจทานเบาะแส
+
+journal.window.settings.clues.card.meta.empty = ยังไม่มีชื่อ
+
+journal.window.settings.clues.card.meta.listed = { $quantity ->
+       *[other] เบาะแส { $listed } จาก { $cap }
+    }
+
+journal.window.settings.clues.card.meta.listed.waiting = เบาะแส { $listed } จาก { $cap } · รออยู่ { $waiting }
+
+journal.window.settings.clues.card.meta.none.shared = เบาะแส 0 จาก { $cap } · อยู่หลาย facet { $shared } ชื่อ
+
+journal.window.settings.clues.card.shift.added = +{ $count } ชื่อในรายการ
+
+journal.window.settings.clues.detail.desc.edit = แก้ไข
+
+journal.window.settings.clues.detail.desc.empty = ยังไม่มีคำอธิบาย เพิ่มคำอธิบายเพื่อช่วยให้ journal ของคุณแยก "{ $facet_name }" จาก facet อื่น
+
+journal.window.settings.clues.detail.desc.label = คำอธิบายที่อ่านพร้อมเบาะแสเหล่านี้
+
+journal.window.settings.clues.detail.heading = เบาะแส
+
+journal.window.settings.clues.detail.intro = เมื่อจัดช่วงเวลาลงใน facet journal ของคุณจะอ่านคำอธิบายของ facet นี้และชื่อด้านล่างไม่เกิน 20 ชื่อ เพิ่มชื่อที่ควรอยู่ใน { $facet_name } ย้ายชื่อที่อยู่ผิดไปยัง facet ที่เหมาะสม หรือเว้นชื่อที่ไม่ควรอยู่ที่นี่
+
+journal.window.settings.clues.filter.placeholder = กรองชื่อใน { $facet_name }
+
+journal.window.settings.clues.keepout.body.many.none = ชื่อเหล่านี้ยังอยู่ใน journal ของคุณ และ journal จะไม่เพิ่มกลับเข้า { $facet_name } เอง คุณเพิ่มแต่ละชื่อกลับได้ภายหลังจากหน้าเอนทิตีของชื่อนั้น
+
+journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
+       *[other] ชื่อเหล่านี้ยังอยู่ใน journal ของคุณ และ journal จะไม่เพิ่มกลับเข้า { $facet_name } เอง โน้ตของชื่อเหล่านี้ใน { $facet_name } จำนวน { $notes } รายการจะไม่แสดงใน { $facet_name } หรือเบาะแสของ facet นี้ และยังเก็บไว้หากคุณเพิ่มชื่อกลับภายหลัง
+    }
+
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } ยังอยู่ใน journal ของคุณ และ journal จะไม่เพิ่มชื่อนี้กลับเข้า { $facet_name } เอง คุณเพิ่มกลับได้ทุกเมื่อจากหน้าเอนทิตีของชื่อนี้
+
+journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
+       *[other] { $entity_name } ยังอยู่ใน journal ของคุณ และ journal จะไม่เพิ่มชื่อนี้กลับเข้า { $facet_name } เอง โน้ตของชื่อนี้ใน { $facet_name } จำนวน { $count } รายการจะไม่แสดงใน { $facet_name } หรือเบาะแสของ facet นี้ และยังเก็บไว้หากคุณเพิ่มชื่อกลับภายหลัง
+    }
+
+journal.window.settings.clues.keepout.heading.many = เว้นชื่อ { $count } ชื่อไว้จาก { $facet_name } หรือไม่?
+
+journal.window.settings.clues.keepout.heading.one = เว้น { $entity_name } ไว้จาก { $facet_name } หรือไม่?
+
+journal.window.settings.clues.keepout.rescue.button = ย้ายโน้ตไปยัง facet อื่น
+
+journal.window.settings.clues.keepout.rescue.prompt = ต้องการเก็บโน้ตเหล่านั้นไว้ใน facet อื่นแทนหรือไม่?
+
+journal.window.settings.clues.keepout.submit = เว้นไว้จาก { $facet_name }
+
+journal.window.settings.clues.list.count = { $listed } จาก { $cap }
+
+journal.window.settings.clues.list.heading = ชื่อที่ใช้เป็นเบาะแส
+
+journal.window.settings.clues.list.sub = เมื่อชื่อเหล่านี้ปรากฏในวันของคุณ จะช่วยจัดช่วงเวลาเข้า { $facet_name }
+
+journal.window.settings.clues.move.dest.label = ย้ายจาก { $from_facet } ไปยัง
+
+journal.window.settings.clues.move.effect.many.none = ย้ายชื่อ { $entities } ชื่อเข้า { $to_facet } และเว้นไว้จาก { $from_facet } นับจากนี้
+
+journal.window.settings.clues.move.effect.many.notes = { $quantity ->
+       *[other] ย้ายชื่อ { $entities } ชื่อพร้อมโน้ตใน { $from_facet } จำนวน { $notes } รายการเข้า { $to_facet } และเว้นชื่อเหล่านั้นไว้จาก { $from_facet } นับจากนี้
+    }
+
+journal.window.settings.clues.move.effect.one.none = ย้าย { $entity_name } เข้า { $to_facet } และเว้นไว้จาก { $from_facet } นับจากนี้
+
+journal.window.settings.clues.move.effect.one.notes = { $quantity ->
+       *[other] ย้าย { $entity_name } พร้อมโน้ตของชื่อนี้ใน { $from_facet } จำนวน { $count } รายการเข้า { $to_facet } และเว้นชื่อนี้ไว้จาก { $from_facet } นับจากนี้
+    }
+
+journal.window.settings.clues.move.heading.many = ย้ายชื่อ { $count } ชื่อไปยัง facet อื่น
+
+journal.window.settings.clues.move.heading.one = ย้าย { $entity_name } ไปยัง facet อื่น
+
+journal.window.settings.clues.move.submit = ย้ายไปยัง { $to_facet }
+
+journal.window.settings.clues.overview.heading = journal ของคุณแยก facet ออกจากกันอย่างไร
+
+journal.window.settings.clues.overview.intro = เมื่อจัดช่วงเวลาลงใน facet journal ของคุณจะอ่านคำอธิบายของแต่ละ facet ที่ใช้งานและชื่อที่ส่วนใหญ่อยู่ใน facet นั้นไม่เกิน 20 ชื่อ ชื่อที่กระจายหลาย facet โดยไม่มีที่หลักจะถูกเว้นไว้ เพื่อไม่ให้เครื่องมือหรือคนที่อยู่หลาย facet ทำให้จัดช่วงเวลาผิดที่
+
+journal.window.settings.clues.owner.footnote = ชื่อของคุณจะไม่อยู่ในรายการนี้ เพราะไม่ได้ช่วยแยก facet ออกจากกัน
+
+journal.window.settings.clues.ripple.enters.many = เข้า { $cap } อันดับแรกของ { $other_facet }: { $names }
+
+journal.window.settings.clues.ripple.enters.one = เข้า { $cap } อันดับแรกของ { $other_facet }: { $name } ({ $reason })
+
+journal.window.settings.clues.ripple.heading = เบาะแสของคุณจะเปลี่ยนอย่างไร
+
+journal.window.settings.clues.ripple.hint.many = หากมีชื่อที่ไม่ควรอยู่ใน { $other_facet } คุณตรวจทาน { $other_facet } ต่อได้ทันที
+
+journal.window.settings.clues.ripple.hint.one = หากชื่อนี้ไม่ควรอยู่ใน { $other_facet } คุณตรวจทาน { $other_facet } ต่อได้ทันที
+
+journal.window.settings.clues.ripple.leaves = ออกจาก { $cap } อันดับแรกของ { $facet_name }: { $names }
+
+journal.window.settings.clues.ripple.moves.up = ขยับขึ้นมาอยู่ใน { $cap } อันดับแรกของ { $facet_name }: { $names }
+
+journal.window.settings.clues.ripple.none = เบาะแส { $cap } อันดับแรกของทุก facet คงเดิม
+
+journal.window.settings.clues.ripple.reason.majority = จากโน้ตของชื่อนี้ { $remaining_total } รายการใน facet ที่ยังใช้งาน จะอยู่ใน { $other_facet } { $other_notes } รายการ
+
+journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } จะเป็น facet เดียวที่ยังใช้งานและมีชื่อนี้
+
+journal.window.settings.clues.ripple.reason.only.note = { $other_facet } จะเก็บโน้ตเพียงรายการเดียวของชื่อนี้ในบรรดา facet ที่ยังใช้งาน
+
+journal.window.settings.clues.ripple.waiting = เข้ารายการรอของ { $other_facet } (ถัดจากอันดับ { $cap }): { $names }
+
+journal.window.settings.clues.row.hide.split = ซ่อนการกระจายโน้ต
+
+journal.window.settings.clues.row.keep.out = เว้นไว้
+
+journal.window.settings.clues.row.majority.notes = { $quantity ->
+       *[other] มีโน้ตที่นี่ { $here } จาก { $total } รายการ
+    }
+
+journal.window.settings.clues.row.move = ย้าย
+
+journal.window.settings.clues.row.only.here.none = อยู่ที่นี่เท่านั้น · ยังไม่มีโน้ต
+
+journal.window.settings.clues.row.only.here.notes = { $quantity ->
+       *[other] อยู่ที่นี่เท่านั้น · โน้ต { $count } รายการ
+    }
+
+journal.window.settings.clues.row.see.split = ดูการกระจายโน้ต
+
+journal.window.settings.clues.rules.actions = การย้ายหรือเว้นชื่อไว้: การย้ายชื่อจะย้ายโน้ตของชื่อนั้นจาก facet นี้ไปยัง facet ที่คุณเลือกและเว้นชื่อไว้จากที่นี่ การเว้นชื่อจะนำชื่อออกจาก facet นี้และเบาะแสของมันโดยไม่ลบประวัติ และ journal ของคุณจะไม่เพิ่มชื่อนั้นกลับมาที่นี่เอง
+
+journal.window.settings.clues.rules.excluded = ไม่แสดงชื่อของคุณ ชื่อที่ซ่อน ชื่อที่คุณเว้นไว้จาก facet และ facet ที่ปิดเสียง และจะไม่นับโน้ตของ facet ที่ปิดเสียงในยอดรวมของชื่อที่อยู่หลาย facet
+
+journal.window.settings.clues.rules.multi = ชื่อที่อยู่ใน facet ที่ใช้งานหลายแห่งจะแสดงเฉพาะใน facet ที่เก็บโน้ตของชื่อนั้นเกินครึ่งของโน้ตที่เก็บไว้ใน facet ที่ใช้งานทั้งหมด หากจำนวนเท่ากันหรือยังไม่มีโน้ต ชื่อนั้นจะไม่เป็นเบาะแสใน facet ใด
+
+journal.window.settings.clues.rules.mute = ไม่ต้องการใช้ facet นี้กับวันต่อ ๆ ไปแล้วหรือ? การปิดเสียงจะเก็บประวัติเดิมไว้ หยุดจัดช่วงเวลาใหม่เข้าที่นี่ และไม่ให้โน้ตที่นี่กีดกันชื่อที่อยู่ใน facet อื่นที่ใช้งานจากการเป็นเบาะแส
+
+journal.window.settings.clues.rules.order = เรียงตามจำนวนโน้ตที่เก็บใน facet นั้นจากมากไปน้อย ตามด้วยโน้ตล่าสุด แล้วจึงตามชื่อ แสดงแค่ 20 ชื่อแรก ส่วนที่เหลือนับจำนวนเท่านั้น
+
+journal.window.settings.clues.rules.single = อยู่ใน facet ที่ใช้งานเพียงแห่งเดียว: ใช้ได้เสมอ แม้ยังไม่มีโน้ต
+
+journal.window.settings.clues.rules.trigger = journal ของคุณเลือกเบาะแส 20 รายการนี้อย่างไร
+
+journal.window.settings.clues.section.desc = facet ช่วยแยกส่วนต่าง ๆ ของชีวิตคุณออกจากกัน journal ของคุณจะจัดช่วงเวลาแต่ละวันลงใน facet ที่ใช้งาน โดยใช้คำอธิบายของแต่ละ facet และชื่อที่เป็นเบาะแสไม่เกิน 20 ชื่อ
+
+journal.window.settings.clues.select.all = เลือกทั้งหมดที่แสดง
+
+journal.window.settings.clues.select.button = เลือก
+
+journal.window.settings.clues.select.count = { $quantity ->
+       *[other] เลือกแล้ว { $count } รายการ
+    }
+
+journal.window.settings.clues.select.done = เสร็จสิ้น
+
+journal.window.settings.clues.select.keep.out = เว้นไว้
+
+journal.window.settings.clues.select.move = ย้ายไปยัง…
+
+journal.window.settings.clues.shared.listed.in = { $quantity ->
+       *[other] เบาะแสของ { $other_facet } (ที่นั่นมีโน้ต { $other_notes } จาก { $total } รายการ · ที่นี่มี { $here } รายการ)
+    }
+
+journal.window.settings.clues.shared.none = อยู่ใน { $facets } ด้วย · ยังไม่มีโน้ต
+
+journal.window.settings.clues.shared.open = เปิด { $other_facet }
+
+journal.window.settings.clues.shared.summary = { $quantity ->
+       *[other] มีชื่อ { $count } ชื่อใน { $facet_name } ที่ไม่ได้ใช้เป็นเบาะแสที่นี่
+    }
+
+journal.window.settings.clues.shared.tied = อยู่ใน { $facets } · ไม่ใช้เป็นเบาะแสที่ใด
+
+journal.window.settings.clues.shared.waiting.in = { $quantity ->
+       *[other] รอต่อจากอันดับ { $cap } ใน { $other_facet } (ที่นั่นมีโน้ต { $other_notes } จาก { $total } รายการ · ที่นี่มี { $here } รายการ)
+    }
+
+journal.window.settings.clues.state.empty = ยังไม่มีชื่อใน { $facet_name } เพิ่มคน โครงการ หรือเครื่องมือสำคัญด้านบนเพื่อให้ facet นี้ใช้เป็นเบาะแสได้ทันที หรือให้ journal ของคุณเพิ่มเมื่อพบชื่อเหล่านั้นในแต่ละวัน
+
+journal.window.settings.clues.state.error.body = โหลดรายการเบาะแสจาก journal ของคุณไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.clues.state.error.heading = โหลดเบาะแสไม่ได้
+
+journal.window.settings.clues.state.loading = กำลังอ่านชื่อที่ journal ของคุณใช้เป็นเบาะแส…
+
+journal.window.settings.clues.state.muted = ปิดเสียง { $facet_name } ไว้ journal ของคุณจะไม่จัดช่วงเวลาใหม่ลงใน facet ที่ปิดเสียงและจะไม่นับโน้ตจาก facet เหล่านั้นเมื่อเลือกเบาะแสให้ facet อื่น เปิดเสียงอีกครั้งด้านบนเพื่อกลับมาใช้งาน
+
+journal.window.settings.clues.state.no.match = ไม่พบชื่อที่ตรงกับ "{ $query }"
+
+journal.window.settings.clues.state.retry = ลองอีกครั้ง
+
+journal.window.settings.clues.state.shared.only = ยังไม่มีชื่อที่ใช้เป็นเบาะแสที่นี่ เพราะโน้ตของชื่อที่กระจายหลาย facet ใน { $facet_name } มีอยู่ที่นี่ไม่เกินครึ่งของโน้ตใน facet ที่ใช้งาน เพิ่มชื่อที่อยู่เฉพาะใน { $facet_name } หรือย้ายชื่อที่อยู่ผิดจาก facet อื่นมาที่นี่
+
+journal.window.settings.clues.state.single.facet = ตอนนี้คุณมี facet ที่ใช้งานเพียงแห่งเดียว หากเพิ่มอีก facet journal ของคุณจะอ่านคำอธิบายและชื่อที่เป็นเบาะแสไม่เกิน 20 ชื่อของแต่ละ facet เพื่อแยกออกจากกัน
+
+journal.window.settings.clues.tab.clues = เบาะแส
+
+journal.window.settings.clues.tab.telling.apart = การแยก facet ออกจากกัน
+
+journal.window.settings.clues.tab.your.facets = facet ของคุณ
+
+journal.window.settings.clues.waiting.next = รายการถัดไปเมื่อมีที่ว่างด้านบน: { $names }
+
+journal.window.settings.clues.waiting.note = journal ของคุณอ่านเพียง { $cap } ชื่อแรกเป็นเบาะแส การย้ายหรือเว้นชื่อที่อยู่ผิดไว้ที่นี่ช่วยไม่ให้ชื่อที่ไม่ต้องการขยับขึ้นมาเมื่อคุณจัด { $cap } อันดับแรก
+
+journal.window.settings.clues.waiting.summary = { $quantity ->
+       *[other] และอีก { $count } รายการรอต่อจากอันดับ { $cap }
+    }
+
+journal.window.settings.config.detail.also.removing.erased.things.from.backups = ตัวเลือกนำสิ่งที่ลบถาวรแล้วออกจากข้อมูลสำรองด้วยต้องเป็นเปิดหรือปิด
+
+journal.window.settings.config.detail.backend = แบ็กเอนด์ไม่ถูกต้อง:{ $slot1 }{ $backend } ต้องเป็นค่าใดค่าหนึ่งใน:{ $slot2 }{ $allowed }
+
+journal.window.settings.config.detail.erase.window.days = จำนวนวันก่อนลบจากถังขยะต้องเป็นจำนวนเต็มในช่วง{ $slot1 }{ $min }{ $slot2 }ถึง{ $slot3 }{ $max }
+
+journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled ต้องเป็นค่าบูลีน
+
+journal.window.settings.config.detail.home.timezone.must.be.a.name = เขตเวลาที่บ้านต้องเป็นชื่อ เช่น { $slot1 }
+
+journal.window.settings.config.detail.macos.backend = แบ็กเอนด์ไม่ถูกต้อง: { $slot1 } ใช้บน mac ไม่ได้ ให้ใช้ { $slot2 }
+
+journal.window.settings.config.detail.no.section.specified = ไม่ได้ระบุส่วน
+
+journal.window.settings.config.detail.owner.name.must.not.be.a = ชื่อเจ้าของต้องไม่ใช่พาธ
+
+journal.window.settings.config.detail.photo.suggestions.run.only.in.a = ระบบแนะนำรูปโปรไฟล์ทำงานเฉพาะใน journal บนคอมพิวเตอร์
+
+journal.window.settings.config.detail.processing.condition.enabled.boolean = { $name }.enabled ต้องเป็นค่าบูลีน
+
+journal.window.settings.config.detail.processing.condition.not.object = { $name } ต้องเป็นออบเจ็กต์
+
+journal.window.settings.config.detail.processing.gate.not.object = เงื่อนไขการประมวลผลต้องเป็นออบเจ็กต์
+
+journal.window.settings.config.detail.processing.history.confirmed.boolean = history_confirmed ใน processing ต้องเป็นค่าบูลีน
+
+journal.window.settings.config.detail.processing.mode.invalid = โหมดการประมวลผลต้องเป็น realtime หรือ deferred
+
+journal.window.settings.config.detail.processing.not.object = processing ต้องเป็นออบเจ็กต์
+
+journal.window.settings.config.detail.processing.pause.on.battery.boolean = pause_on_battery ใน processing ต้องเป็นค่าบูลีน
+
+journal.window.settings.config.detail.processing.time.window.format = time_window.{ $key } ต้องอยู่ในรูปแบบ HH:MM
+
+journal.window.settings.config.detail.processing.unload.when.idle.boolean = unload_when_idle ใน processing ต้องเป็นค่าบูลีน
+
+journal.window.settings.config.detail.providers.byo.thinking.budget.must.be = providers.byo_thinking_budget ต้องเป็นค่าใดค่าหนึ่ง: 0, 8192, 16384, 32768
+
+journal.window.settings.config.detail.request.must.be.an.object = คำขอต้องเป็นออบเจ็กต์
+
+journal.window.settings.config.detail.section.must.be.an.object = ส่วนนี้ต้องเป็นออบเจ็กต์
+
+journal.window.settings.config.detail.transcribe.boolean = { $field }{ $slot1 }ต้องเป็นค่าบูลีน
+
+journal.window.settings.config.detail.transcribe.parakeet.cpp.device.must.be = transcribe.parakeet-cpp.device ต้องเป็น auto หรือ cpu
+
+journal.window.settings.config.detail.unknown.section = ไม่รู้จักส่วน:{ $slot1 }{ $section }
+
+journal.window.settings.consent.facet.delete.copy.back.back = ย้อนกลับ
+
+journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = มีอีกงานกำลังเปลี่ยนรายการนี้ ลองอีกครั้งในอีกสักครู่
+
+journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = ลบ facet นี้
+
+journal.window.settings.consent.facet.delete.copy.cancel.cancel = ยกเลิก
+
+journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = ลบถาวรตอนนี้
+
+journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = รายการนี้ไม่อยู่ใน journal ของคุณแล้ว
+
+journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = journal ของคุณต้องมี facet ที่ไม่ได้ปิดเสียงอย่างน้อยหนึ่งรายการ
+
+journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = journal ของคุณต้องมี facet ที่ไม่ได้ปิดเสียงอย่างน้อยหนึ่งรายการ หากจะลบรายการนี้ ให้เปิดเสียงหรือเพิ่ม facet อื่นก่อน
+
+journal.window.settings.consent.facet.delete.copy.lead.this.erases.everything.in.the.facet = การดำเนินการนี้จะลบทุกอย่างใน facet อย่างถาวร:
+
+journal.window.settings.consent.facet.delete.copy.lead.this.moves.everything.in.the.facet = การดำเนินการนี้จะย้ายทุกอย่างใน facet:
+
+journal.window.settings.consent.facet.delete.copy.list.its.activity.log = บันทึกกิจกรรมของ facet
+
+journal.window.settings.consent.facet.delete.copy.list.its.settings.and.the.activities.it = การตั้งค่าและกิจกรรมที่ facet มองหา
+
+journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.and.what = กิจกรรมที่ facet พบและข้อความที่เขียนเกี่ยวกับกิจกรรมเหล่านั้น
+
+journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = โน้ตที่ facet เก็บเกี่ยวกับเอนทิตีของ facet
+
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = รายการนี้อาจกลับเข้า journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = รายการนี้อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = รายการนี้อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = รายการนี้กลับเข้า journal ของคุณแล้ว
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = รายการนี้อยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = รายการนี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = รายการนี้ยังอยู่ใน journal ของคุณ
+
+journal.window.settings.consent.facet.delete.copy.movetotrash.move.to.trash = ย้ายไปถังขยะ
+
+journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.this = facet ใหม่ที่คุณตั้งชื่อนี้จะเก็บช่วงเหล่านั้น
+
+journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = เปิดถังขยะ
+
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = รายการนี้จะออกจาก journal ของคุณทันทีและจะกู้คืนไม่ได้
+
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น
+
+journal.window.settings.consent.facet.delete.copy.recover.recover = กู้คืน
+
+journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = หากกู้คืน ข้อมูลที่เข้ามาใน journal ของคุณระหว่างที่ facet นี้อยู่ในถังขยะจะไม่ถูกจัดเข้า facet นี้ และช่วงที่เคยอยู่ร่วมกับ facet อื่นอาจไม่กลับมา
+
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = ช่วงที่จัดเข้า facet นี้และเอนทิตีที่เชื่อมโยงกับมันยังอยู่ใน journal ของคุณ สรุปส่วนอื่นใน journal จะไม่ถูกลบถาวรและอาจยังกล่าวถึง facet นี้
+
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = ช่วงที่จัดเข้า facet นี้และเอนทิตีที่เชื่อมโยงกับมันยังอยู่ใน journal ของคุณ สรุปส่วนอื่นใน journal ยังอยู่ที่เดิมและอาจยังกล่าวถึง facet นี้
+
+journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = ย้ายรายการนั้นไปถังขยะไม่ได้
+
+journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = ลบ facet นี้หรือไม่?
+
+journal.window.settings.consent.facet.delete.copy.title.erase.this.facet.now = ลบ facet นี้ถาวรตอนนี้หรือไม่?
+
+journal.window.settings.consent.facet.delete.copy.title.moved.to.the.trash = ย้ายไปถังขยะแล้ว
+
+journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer = journal ของคุณไม่ตอบ
+
+journal.window.settings.consent.settings.feedback.close.local.access = ปิดการเข้าถึงภายในเครื่อง
+
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = ปิดการเข้าถึงจากภายในคอมพิวเตอร์เครื่องนี้หรือไม่?
+
+journal.window.settings.consent.settings.feedback.keep.it.closed = ปิดต่อไป
+
+journal.window.settings.consent.settings.feedback.keep.it.open = เปิดไว้
+
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = เปิด journal ของคุณให้ทุกคนบนคอมพิวเตอร์เครื่องนี้เข้าถึงหรือไม่?
+
+journal.window.settings.consent.settings.feedback.yes.open.it = ใช่ เปิดเลย
+
+journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = สิ่งที่เอเจนต์อ่านไปแล้วจะยังอยู่กับเอเจนต์เหล่านั้น
+
+journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = สิ่งที่เอเจนต์อ่านไปแล้วจะยังอยู่กับเอเจนต์นั้น
+
+journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = การกู้คืนรายการนี้หยุดกลางคัน journal ของคุณจะลองกู้คืนต่อจนเสร็จ
+
+journal.window.settings.consent.trash.copy.audio.audio = เสียง
+
+journal.window.settings.consent.trash.copy.backuplink.backup = ข้อมูลสำรอง →
+
+journal.window.settings.consent.trash.copy.body.body.data = ข้อมูลร่างกาย
+
+journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.after = หลังจากนี้จะกู้คืนรายการเหล่านี้ไม่ได้
+
+journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = หลังจากนี้จะกู้คืนรายการนี้ไม่ได้
+
+journal.window.settings.consent.trash.copy.busy.something.else.is.changing.this.right = มีอีกงานกำลังเปลี่ยนรายการนี้ ลองอีกครั้งในอีกสักครู่
+
+journal.window.settings.consent.trash.copy.cancel.cancel = ยกเลิก
+
+journal.window.settings.consent.trash.copy.confirmempty.empty.the.trash = ล้างถังขยะหรือไม่?
+
+journal.window.settings.consent.trash.copy.detaching.this.stopped.part.way.into.the = การย้ายรายการนี้ไปถังขยะหยุดกลางคัน journal ของคุณจะลองย้ายต่อจนเสร็จ
+
+journal.window.settings.consent.trash.copy.elsewhere.backups.your.journal.made.while.it = ข้อมูลสำรองที่ journal ของคุณสร้างขณะอยู่ในโฟลเดอร์อื่นจะคงอยู่ตามเดิม
+
+journal.window.settings.consent.trash.copy.emptyfailed.couldn.t.empty.the.trash.what = ล้างถังขยะไม่ได้ รายการที่แสดงยังอยู่ในถังขยะ ลองอีกครั้ง
+
+journal.window.settings.consent.trash.copy.emptytrash.empty.trash = ล้างถังขยะ
+
+journal.window.settings.consent.trash.copy.entityhidden.hidden = ซ่อนอยู่
+
+journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = เมื่อกู้คืน รายการนี้จะยังซ่อนอยู่
+
+journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = ตอนนี้มีเอนทิตีชื่อเดียวกันใน journal ของคุณแล้ว เมื่อกู้คืน รายการนี้จะกลับมาอยู่คู่กับรายการนั้น
+
+journal.window.settings.consent.trash.copy.erasefailedmany.couldn.t.erase.those.so.they = ลบรายการเหล่านั้นถาวรไม่ได้ จึงยังอยู่ในถังขยะ ลองอีกครั้ง
+
+journal.window.settings.consent.trash.copy.erasefailedone.couldn.t.erase.that.so.it = ลบรายการนั้นถาวรไม่ได้ จึงยังอยู่ในถังขยะ ลองอีกครั้ง
+
+journal.window.settings.consent.trash.copy.erasenow.erase.now = ลบถาวรตอนนี้
+
+journal.window.settings.consent.trash.copy.erasingsoon.erasing.soon = จะลบถาวรเร็ว ๆ นี้
+
+journal.window.settings.consent.trash.copy.error.couldn.t.load.your.trash.reload = โหลดถังขยะของคุณไม่ได้ โหลดหน้าใหม่เพื่อลองอีกครั้ง
+
+journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = ตอนนี้มี facet ชื่อเดียวกันใน journal ของคุณแล้ว หากกู้คืน จะลบ facet ที่มีอยู่และทุกอย่างในนั้นถาวร แล้วนำรายการนี้กลับมา
+
+journal.window.settings.consent.trash.copy.gonemany.those.are.no.longer.in.the = รายการเหล่านั้นไม่อยู่ในถังขยะแล้ว
+
+journal.window.settings.consent.trash.copy.gonemoreone.more.is.no.longer.in.the = อีก 1 รายการไม่อยู่ในถังขยะแล้ว
+
+journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the = รายการนั้นไม่อยู่ในถังขยะแล้ว
+
+journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.uses.for = คีย์ที่ journal ของคุณใช้กับ B2 ลบไฟล์ไม่ได้ B2 จึงซ่อนสำเนาไว้แทน สำเนายังอยู่ในบักเก็ตจนกว่าคุณจะลบที่นั่นหรือกฎวงจรชีวิตจะลบไฟล์ที่ซ่อน
+
+journal.window.settings.consent.trash.copy.imported.things.you.imported = สิ่งที่คุณนำเข้า
+
+journal.window.settings.consent.trash.copy.importgone.its.import.is.no.longer.in = ชุดนำเข้าของรายการนี้ไม่อยู่ใน journal ของคุณแล้ว จึงกู้คืนรายการนี้ไม่ได้
+
+journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from.the.trash = กู้คืนชุดนำเข้าของรายการนี้จากถังขยะก่อน แล้วจึงกู้คืนรายการนี้
+
+journal.window.settings.consent.trash.copy.importtrashed.its.import.is.in.the.trash = ชุดนำเข้าของรายการนี้อยู่ในถังขยะ กู้คืนชุดนำเข้าก่อน แล้วจึงกู้คืนรายการนี้
+
+journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = สื่อที่ journal ของคุณเก็บถาวรก่อนเริ่มระบุตำแหน่งของแต่ละไฟล์ไม่สามารถนำออกจากไฟล์เก็บถาวรได้อย่างปลอดภัย จึงยังเก็บอยู่ในนั้น
+
+journal.window.settings.consent.trash.copy.location.location = ตำแหน่ง
+
+journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = บักเก็ตของคุณอาจล็อกไฟล์ให้ลบไม่ได้ สำเนาจึงยังอยู่จนกว่าล็อกจะสิ้นสุดและคุณลบเวอร์ชันเหล่านั้น หรือกฎของผู้ให้บริการนำออก
+
+journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = สิ่งที่สร้างจากรายการเหล่านั้นในส่วนอื่นของ journal ของคุณบางส่วนอาจยังกล่าวถึงรายการเหล่านั้น
+
+journal.window.settings.consent.trash.copy.madeone.some.of.what.was.made.from = สิ่งที่สร้างจากรายการนี้ในส่วนอื่นของ journal ของคุณบางส่วนอาจยังกล่าวถึงรายการนี้
+
+journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.your.journal.that = สิ่งที่อยู่ในส่วนอื่นของ journal ของคุณและกล่าวถึงรายการเหล่านั้นจะไม่ถูกลบถาวร
+
+journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.your.journal.that = สิ่งที่อยู่ในส่วนอื่นของ journal ของคุณและกล่าวถึงรายการนี้จะไม่ถูกลบถาวร
+
+journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = facet ที่รวมรายการเหล่านี้เข้าไปไม่อยู่ใน journal ของคุณแล้ว จึงกู้คืนรายการเหล่านี้ไม่ได้
+
+journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = การกู้คืนจะนำรายการเหล่านี้กลับไปยังตำแหน่งที่การรวมทิ้งไว้ โดยไม่อยู่ใน facet ใด
+
+journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = กู้คืนรายการนี้ไม่ได้ตราบใดที่มีไฟล์อื่นอยู่แทนที่ในช่วงนั้น
+
+journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash = สื่อต้นฉบับของรายการเหล่านั้นที่อยู่ในถังขยะจะถูกลบถาวรพร้อมกัน
+
+journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = สื่อต้นฉบับของรายการนี้ที่อยู่ในถังขยะจะถูกลบถาวรพร้อมกัน
+
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = การกู้คืนจะนำไฟล์กลับไปยังช่วงเดิม หากการตั้งค่าการเก็บรักษายังทำเครื่องหมายไฟล์ไว้ ไฟล์จะกลับไปอยู่ในรายการบนหน้าหลักเมื่อสร้างรายการนั้นใหม่
+
+journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = ช่วงของรายการนี้ไม่อยู่ใน journal ของคุณแล้ว จึงกู้คืนรายการนี้ไม่ได้
+
+journal.window.settings.consent.trash.copy.originalssegmenttrashed.its.segment.is.in.the.trash = ช่วงของรายการนี้อยู่ในถังขยะ กู้คืนช่วงก่อน แล้วจึงกู้คืนรายการนี้
+
+journal.window.settings.consent.trash.copy.originalsstaysmany.their.segments.and.everything.made.from = ช่วงของรายการเหล่านั้นและทุกอย่างที่สร้างจากรายการเหล่านั้นจะไม่ถูกลบถาวรไปด้วย
+
+journal.window.settings.consent.trash.copy.originalsstaysone.its.segment.and.everything.made.from = ช่วงของรายการนี้และทุกอย่างที่สร้างจากรายการนี้จะไม่ถูกลบถาวรไปด้วย
+
+journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = สิ่งอื่น ๆ ใน journal ของคุณ
+
+journal.window.settings.consent.trash.copy.range.choose.a.number.from.to = เลือกตัวเลขตั้งแต่ 1 ถึง 30
+
+journal.window.settings.consent.trash.copy.recordingintrash.recover.its.segment.from.the.trash = กู้คืนช่วงของรายการนี้จากถังขยะก่อน แล้วจึงกู้คืนรายการนี้
+
+journal.window.settings.consent.trash.copy.recover.recover = กู้คืน
+
+journal.window.settings.consent.trash.copy.recoverfailedmany.couldn.t.recover.those.so.they = กู้คืนรายการเหล่านั้นไม่ได้ จึงยังอยู่ในถังขยะ ลองอีกครั้ง
+
+journal.window.settings.consent.trash.copy.recoverfailedone.couldn.t.recover.that.so.it = กู้คืนรายการนั้นไม่ได้ จึงยังอยู่ในถังขยะ ลองอีกครั้ง
+
+journal.window.settings.consent.trash.copy.recoverstuckmany.couldn.t.recover.those.so.they = กู้คืนรายการเหล่านั้นไม่ได้ จึงยังอยู่ในถังขยะ
+
+journal.window.settings.consent.trash.copy.recoverstuckone.couldn.t.recover.that.so.it = กู้คืนรายการนั้นไม่ได้ จึงยังอยู่ในถังขยะ
+
+journal.window.settings.consent.trash.copy.redirected.this.facet.s.name.now.leads = ตอนนี้ชื่อของ facet นี้ชี้ไปยัง facet อื่น จึงกู้คืนไม่ได้
+
+journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = กู้คืนและแทนที่
+
+journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = ตอนนี้มี facet ชื่อเดียวกันใน journal ของคุณแล้ว หากกู้คืน จะลบ facet ที่มีอยู่และทุกอย่างในนั้นถาวร แล้วนำรายการนี้กลับมา
+
+journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = facet ที่คุณเลือก 1 รายการมีชื่อซ้ำกับ facet ที่อยู่ใน journal ของคุณตอนนี้ หากกู้คืน จะลบ facet ที่มีอยู่และทุกอย่างในนั้นถาวร แล้วนำรายการที่เลือกนี้กลับมา
+
+journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = กู้คืนและแทนที่หรือไม่?
+
+journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in = ช่วงเดียวกันกลับมาอยู่ใน journal ของคุณแล้ว หากกู้คืน จะแทนที่สำเนานั้น
+
+journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = ข้อมูลบางส่วนที่การนำเข้านี้นำเข้ามากลับมาอยู่ใน journal ของคุณแล้ว หากกู้คืน จะแทนที่สำเนาเหล่านั้น
+
+journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = การออกกำลังกายรายการเดียวกันกลับมาอยู่ใน journal ของคุณแล้ว หากกู้คืน จะแทนที่สำเนานั้น
+
+journal.window.settings.consent.trash.copy.screen.screen = หน้าจอ
+
+journal.window.settings.consent.trash.copy.settinglabel.also.remove.erased.things.from.your = นำสิ่งที่ลบถาวรแล้วออกจากข้อมูลสำรองของคุณด้วย
+
+journal.window.settings.consent.trash.copy.settingmore.how.this.works = วิธีการทำงาน
+
+journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = ระบบจะเขียนข้อมูลสำรองแต่ละชุดที่มีรายการนี้ขึ้นใหม่โดยไม่นำรายการนี้ไปด้วย จากนั้นจะคืนพื้นที่ที่รายการนี้ใช้หากพื้นที่จัดเก็บรองรับ ข้อมูลสำรองทุกชุดยังอยู่ และคุณยังกู้คืน journal เป็นชุดใดก็ได้
+
+journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = การลบถาวรใน journal ของคุณเกิดขึ้นตรงเวลาเสมอ หากพักการสำรองข้อมูลไว้หรือเข้าถึงพื้นที่จัดเก็บไม่ได้ ข้อมูลสำรองจะได้รับการจัดการตามเมื่อทำได้
+
+journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = ถ้าคุณเก็บสิ่งที่เหมือนกับที่ลบถาวรไว้ เช่น สำเนาของไฟล์เดียวกัน ส่วนนั้นยังอยู่ในสิ่งที่คุณเก็บ
+
+journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = การลบนี้ไม่ครอบคลุมตำแหน่งที่เคยเก็บข้อมูลสำรอง ข้อมูลสำรองที่ journal ของคุณสร้างขณะอยู่ในโฟลเดอร์อื่น สื่อที่เก็บถาวรก่อน journal ระบุตำแหน่งของแต่ละไฟล์ สำเนาที่อุปกรณ์อื่นของคุณสร้าง หรือสิ่งที่ลบถาวรไปก่อน journal จะลบแบบนี้ได้
+
+journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = ข้อความที่ journal เขียนถึงรายการนั้นไว้ในสิ่งที่คุณเก็บ เช่น รายละเอียดของบุคคล อาจยังอยู่ในข้อมูลสำรองที่สร้างก่อนลบถาวร
+
+journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = ครอบคลุมข้อมูลสำรองในตำแหน่งปัจจุบัน รวมถึงข้อมูลสำรองที่เก็บไว้ก่อนกู้คืน journal นี้และไฟล์เก็บสื่อถาวร ไฟล์เก็บสื่อถาวรจะเก็บสื่อที่คุณยังมี
+
+journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = เมื่อเลือก "ลบถาวรตอนนี้" ตัวเลือกนี้จะไม่ถูกเลือกไว้ทุกครั้ง สิ่งที่ถังขยะลบเมื่อถึงกำหนดจะยังอยู่ในข้อมูลสำรอง
+
+journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = เมื่อเลือก "ลบถาวรตอนนี้" ตัวเลือกนี้จะถูกเลือกไว้แต่แรก และสิ่งที่ถังขยะลบเมื่อถึงกำหนดจะถูกนำออกจากข้อมูลสำรองด้วย
+
+journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.stay.in = ช่วงที่จัดเข้าในรายการเหล่านั้นยังอยู่ใน journal ของคุณ
+
+journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = ช่วงที่จัดเข้าในรายการนี้ยังอยู่ใน journal ของคุณ
+
+journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = บุคคลและช่วงที่อยู่ในถังขยะตอนที่ล้างข้อมูลยังคงมีข้อมูลของตนอยู่
+
+journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = การกู้คืนจะนำข้อมูลที่ล้างไปกลับมาและแทนที่ข้อมูลที่ทำขึ้นใหม่หลังจากนั้นสำหรับช่วงและบุคคลเดิม รวมถึงผู้พูดที่คุณระบุชื่อ
+
+journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = สรุปที่สร้างจากรายการเหล่านั้นในส่วนอื่นของ journal ของคุณจะไม่ถูกลบถาวร และอาจยังกล่าวถึงรายการเหล่านั้น
+
+journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = สรุปที่สร้างจากรายการนี้ในส่วนอื่นของ journal ของคุณจะไม่ถูกลบถาวร และอาจยังกล่าวถึงรายการนี้
+
+journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = การนำสิ่งที่ลบถาวรแล้วออกจากข้อมูลสำรองหยุดกลางคัน journal ของคุณจะทำต่อเอง
+
+journal.window.settings.consent.trash.copy.stretchblocked.part.of.it.comes.from.an = รายการนี้บางส่วนมาจากชุดนำเข้าที่อยู่ในถังขยะ กู้คืนชุดนำเข้าก่อน แล้วจึงกู้คืนรายการนี้
+
+journal.window.settings.consent.trash.copy.stretcherasesone.the.import.it.holds.and.the = ชุดนำเข้าที่รายการนี้เก็บและไฟล์ที่เก็บไว้จะถูกลบถาวรพร้อมรายการนี้
+
+journal.window.settings.consent.trash.copy.stretcherasesonenone.the.import.it.holds.is.erased = ชุดนำเข้าที่รายการนี้เก็บจะถูกลบถาวรพร้อมรายการนี้
+
+journal.window.settings.consent.trash.copy.stretchfinishing.this.is.still.moving.into.the = รายการนี้กำลังถูกย้ายไปถังขยะ ลองอีกครั้งเมื่อเสร็จ
+
+journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = การย้ายรายการนี้ไปถังขยะหยุดกลางคัน journal ของคุณจะลองย้ายต่อจนเสร็จ จากนั้นคุณกู้คืนหรือลบถาวรได้
+
+journal.window.settings.consent.trash.copy.stretchholdsone.it.holds.an.import.too = รายการนี้เก็บชุดนำเข้าด้วย
+
+journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = กู้คืนชุดนำเข้าที่เป็นต้นทางของส่วนหนึ่งในรายการนี้ก่อน ชุดนำเข้านั้นอยู่ในถังขยะ
+
+journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = กู้คืนรายการนี้ไม่ได้ เพราะมีเอนทิตีอื่นใน journal ของคุณอยู่แทนที่
+
+journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = ตรวจสอบการเก็บเวอร์ชัน วงจรชีวิต และการล็อกของบักเก็ตเพื่อให้แน่ใจว่าสำเนาถูกลบแล้ว
+
+journal.window.settings.consent.trash.copy.versions.your.storage.keeps.earlier.versions.of = พื้นที่จัดเก็บของคุณเก็บไฟล์ที่ลบแล้วในเวอร์ชันก่อนหน้า สำเนาจึงยังอยู่ในบักเก็ตจนกว่าคุณจะลบเวอร์ชันเหล่านั้นหรือกฎของผู้ให้บริการนำออก
+
+journal.window.settings.consent.trash.copy.waitbusy.this.starts.when.the.backup.that = การดำเนินการนี้จะเริ่มเมื่อสำรองข้อมูลรอบปัจจุบันเสร็จ
+
+journal.window.settings.consent.trash.copy.waitingownmanyone.the.segment.from.them.that.waits = ช่วงจากรายการเหล่านั้นที่อยู่แยกในถังขยะจะถูกลบถาวรพร้อมรายการเหล่านั้น
+
+journal.window.settings.consent.trash.copy.waitingownoneone.the.segment.from.it.that.waits = ช่วงจากรายการนี้ที่อยู่แยกในถังขยะจะถูกลบถาวรพร้อมรายการนี้
+
+journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = ตอนนี้ journal ของคุณเข้าถึงพื้นที่เก็บข้อมูลสำรองไม่ได้ จะลองต่อไป
+
+journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = พักการสำรองข้อมูลอยู่ การดำเนินการนี้จะเกิดขึ้นเมื่อคุณเริ่มสำรองข้อมูลต่อ
+
+journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = กู้คืนช่วงและชุดนำเข้าที่ถูกล้างข้อมูลเสียงก่อน ทั้งสองอย่างอยู่ในถังขยะ
+
+journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = สาเหตุและสิ่งที่คุณทำได้
+
+journal.window.settings.consent.trash.copy.whyonly.why = สาเหตุ
+
+journal.window.settings.credentials.environment.unconfigured = ยังไม่ได้ตั้งค่า{ $slot1 }{ $environment_variable }
+
+journal.window.settings.disclosure.label.how.this.works = วิธีการทำงาน
+
+journal.window.settings.disclosure.label.how.to.find.it = วิธีค้นหา
+
+journal.window.settings.disclosure.label.how.to.get.your.key = วิธีรับคีย์ของคุณ
+
+journal.window.settings.disclosure.label.installation.and.licenses = การติดตั้งและสัญญาอนุญาต
+
+journal.window.settings.faces.state.off.note = ซ่อนรูปโปรไฟล์และหยุดค้นหาใบหน้าใหม่แล้ว ไม่มีอะไรถูกลบถาวร คุณเปิดอีกครั้งได้ทุกเมื่อเพื่อแสดงรูปอีกครั้ง
+
+journal.window.settings.faces.state.on.note = การปิดจะซ่อนรูปโปรไฟล์ที่เลือกไว้ทั่วทั้ง journal ของคุณและหยุดค้นหาใบหน้าใหม่ โดยไม่มีการลบถาวร
+
+journal.window.settings.facet.action.labels.activity.add.added.an.activity = เพิ่มกิจกรรมแล้ว
+
+journal.window.settings.facet.action.labels.activity.create.created.an.activity = สร้างกิจกรรมแล้ว
+
+journal.window.settings.facet.action.labels.activity.remove.removed.an.activity = นำกิจกรรมออกแล้ว
+
+journal.window.settings.facet.action.labels.activity.update.updated.an.activity = อัปเดตกิจกรรมแล้ว
+
+journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = เพิ่มชื่ออื่นแล้ว
+
+journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = เชื่อมโยงเอนทิตีแล้ว
+
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = ยกเลิกการเชื่อมโยงเอนทิตีแล้ว
+
+journal.window.settings.facet.action.labels.entity.update.updated.an.entity = อัปเดตเอนทิตีแล้ว
+
+journal.window.settings.facet.action.labels.facet.create.created.this.facet = สร้าง facet นี้แล้ว
+
+journal.window.settings.facet.action.labels.facet.mute.muted.this.facet = ปิดเสียง facet นี้แล้ว
+
+journal.window.settings.facet.action.labels.facet.rename.renamed.this.facet = เปลี่ยนชื่อ facet นี้แล้ว
+
+journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = เปิดเสียง facet นี้แล้ว
+
+journal.window.settings.facet.action.labels.facet.update.updated.this.facet = อัปเดต facet นี้แล้ว
+
+journal.window.settings.facet.color.bronze = สีบรอนซ์
+
+journal.window.settings.facet.color.burnt.orange = สีส้มไหม้
+
+journal.window.settings.facet.color.dark = เข้ม
+
+journal.window.settings.facet.color.forest = สีเขียวป่า
+
+journal.window.settings.facet.color.gold.swatch = ตัวอย่างสีทอง
+
+journal.window.settings.facet.color.gold.warning = สีทองสำหรับคำเตือน
+
+journal.window.settings.facet.color.olive.swatch = ตัวอย่างสีเขียวมะกอก
+
+journal.window.settings.facet.color.orange.gold = สีส้มทอง
+
+journal.window.settings.facet.color.orange.green = สีส้มเขียว
+
+journal.window.settings.facet.color.orange.swatch = ตัวอย่างสีส้ม
+
+journal.window.settings.facet.color.success = สำเร็จ
+
+journal.window.settings.facet.color.warning = คำเตือน
+
+journal.window.settings.facet.mute = ปิดเสียง
+
+journal.window.settings.facet.mute.name = ปิดเสียง{ $slot1 }{ $title }
+
+journal.window.settings.facet.mute.scope.note = เก็บประวัติและโน้ตเดิมไว้ หยุดจัดช่วงเวลาใหม่ลงใน facet นี้ และซ่อนจากมุมมองเริ่มต้นและเบาะแส
+
+journal.window.settings.facet.mute.toast = ปิดเสียง "{ $facet }" แล้ว ประวัติและโน้ตเดิมยังอยู่ และจะไม่จัดช่วงเวลาใหม่ลงที่นี่
+
+journal.window.settings.facet.mute.toast.unmute = เปิดเสียง
+
+journal.window.settings.facet.receipt.erase.date = จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+
+journal.window.settings.facet.receipt.erase.failed = ลบ facet นั้นถาวรไม่ได้
+
+journal.window.settings.facet.receipt.erased = ลบ facet ออกจาก journal ของคุณถาวรแล้ว
+
+journal.window.settings.facet.receipt.recover.failed = กู้คืน facet นั้นไม่ได้
+
+journal.window.settings.facet.receipt.recovered = กู้คืน facet แล้ว
+
+journal.window.settings.facet.unmute = เปิดเสียง
+
+journal.window.settings.facet.unmute.name = เปิดเสียง{ $slot1 }{ $title }
+
+journal.window.settings.facets.detail.backups.must.be.true.or.false = backups ต้องเป็น true หรือ false
+
+journal.window.settings.facets.detail.consent.is.required = ต้องให้ความยินยอม
+
+journal.window.settings.facets.detail.consent.must.be.boolean = consent ต้องเป็นค่าบูลีน
+
+journal.window.settings.facets.detail.consent.must.be.true = consent ต้องเป็น true
+
+journal.window.settings.facets.detail.erase.must.be.true.or.false = erase ต้องเป็น true หรือ false
+
+journal.window.settings.facets.detail.invalid.or.existing.facet.title = ชื่อ facet ไม่ถูกต้องหรือมีอยู่แล้ว
+
+journal.window.settings.facets.detail.new.name.is.required = ต้องระบุ new_name
+
+journal.window.settings.facets.detail.title.is.required = ต้องระบุชื่อเรื่อง
+
+journal.window.settings.facets.detail.title.must.start.with.a.letter = ชื่อเรื่องต้องขึ้นต้นด้วยตัวอักษร
+
+journal.window.settings.facets.detail.unknown.lucide.icon = ไม่รู้จักไอคอน { $slot1 } นี้
+
+journal.window.settings.facets.response.delete.busy = ตอนนี้ย้าย facet นั้นไปถังขยะไม่ได้ จึงยังไม่มีอะไรถูกลบ
+
+journal.window.settings.field.label.aliases = ชื่ออื่น
+
+journal.window.settings.field.label.audio.with.no.speech = เสียงที่ไม่มีคำพูด
+
+journal.window.settings.field.label.backend = แบ็กเอนด์
+
+journal.window.settings.field.label.bio = ประวัติโดยย่อ
+
+journal.window.settings.field.label.color = สี
+
+journal.window.settings.field.label.custom.color = สีที่กำหนดเอง:
+
+journal.window.settings.field.label.description = คำอธิบาย
+
+journal.window.settings.field.label.device = อุปกรณ์
+
+journal.window.settings.field.label.email.addresses = ที่อยู่อีเมล
+
+journal.window.settings.field.label.erase.after = ลบถาวรหลังจาก
+
+journal.window.settings.field.label.frames.read.in.detail = เฟรมที่อ่านอย่างละเอียด
+
+journal.window.settings.field.label.full.name = ชื่อเต็ม
+
+journal.window.settings.field.label.home.timezone = เขตเวลาที่บ้าน
+
+journal.window.settings.field.label.hourly.sync = ซิงก์ทุกชั่วโมง
+
+journal.window.settings.field.label.icon = ไอคอน
+
+journal.window.settings.field.label.icon.emoji = ไอคอน (อีโมจิ)
+
+journal.window.settings.field.label.instructions = คำแนะนำ
+
+journal.window.settings.field.label.keep.audio.with.no.speech = เก็บเสียงที่ไม่มีคำพูด
+
+journal.window.settings.field.label.keep.originals = เก็บไฟล์ต้นฉบับ
+
+journal.window.settings.field.label.leave.out.other.voices = เว้นเสียงของคนอื่น
+
+journal.window.settings.field.label.log.retention = การเก็บรักษาบันทึกการทำงาน
+
+journal.window.settings.field.label.lucide.icon = ไอคอน lucide
+
+journal.window.settings.field.label.model.version = รุ่นของโมเดล
+
+journal.window.settings.field.label.name = ชื่อ
+
+journal.window.settings.field.label.older.than = เก่ากว่า
+
+journal.window.settings.field.label.open.to.this.computer = เปิดให้เข้าถึงจากเครื่องนี้
+
+journal.window.settings.field.label.operational.logs = บันทึกการทำงาน
+
+journal.window.settings.field.label.or.paste.any.emoji = หรือวางอีโมจิใดก็ได้
+
+journal.window.settings.field.label.original.media = สื่อต้นฉบับ
+
+journal.window.settings.field.label.personal.api.key = คีย์ API ส่วนตัว
+
+journal.window.settings.field.label.preferred.name = ชื่อที่ต้องการให้เรียก
+
+journal.window.settings.field.label.pronouns = คำสรรพนาม
+
+journal.window.settings.field.label.search.emoji = ค้นหาอีโมจิ
+
+journal.window.settings.field.label.search.icons = ค้นหาไอคอน
+
+journal.window.settings.field.label.speech.processing = การประมวลผลคำพูด
+
+journal.window.settings.field.label.stream.filter.optional = ตัวกรองสตรีมข้อมูล (ไม่บังคับ)
+
+journal.window.settings.field.label.suggest.profile.pics.from.meetings.and.photos = รูปโปรไฟล์จากการประชุมและรูปภาพ
+
+journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = รูปโปรไฟล์จากการประชุมของคุณ
+
+journal.window.settings.field.label.timeout.seconds = เวลารอก่อนหมดเวลา (วินาที)
+
+journal.window.settings.field.or.control.label.days = วัน
+
+journal.window.settings.field.or.control.label.detection.hints.and.level.guidance = คำใบ้สำหรับการตรวจหาและคำแนะนำเรื่องระดับ
+
+journal.window.settings.field.or.control.label.key.available.from.system.environment = ใช้คีย์จากสภาพแวดล้อมของระบบได้
+
+journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = ตั้งค่าคีย์แล้ว (ป้อนค่าใหม่เพื่อแทนที่)
+
+journal.window.settings.field.placeholder.add.a.redaction.rule = เพิ่มกฎการปกปิดข้อมูล…
+
+journal.window.settings.field.placeholder.brief.description.of.this.activity = คำอธิบายสั้น ๆ ของกิจกรรมนี้
+
+journal.window.settings.field.placeholder.custom = กำหนดเอง
+
+journal.window.settings.field.placeholder.detection.hints.and.level.guidance.for = คำใบ้สำหรับการตรวจหาและคำแนะนำเรื่องระดับสำหรับโมเดล
+
+journal.window.settings.field.placeholder.e.g.a.software.engineer.interested = เช่น วิศวกรซอฟต์แวร์ที่สนใจ AI
+
+journal.window.settings.field.placeholder.e.g.america.new.york = เช่น { $slot1 }
+
+journal.window.settings.field.placeholder.e.g.nickname1.nickname2 = เช่น ชื่อเล่น1, ชื่อเล่น2
+
+journal.window.settings.field.placeholder.e.g.research = เช่น งานวิจัย
+
+journal.window.settings.field.placeholder.e.g.work.company.com.personal = เช่น { $slot1 }, { $slot2 }
+
+journal.window.settings.field.placeholder.enter.access.token = ป้อนโทเคนเข้าถึง
+
+journal.window.settings.field.placeholder.facet.description.example = เช่น งานลูกค้า acme: ประชุม ตรวจทานโค้ด ออกใบแจ้งหนี้ ไม่นับอีเมลส่วนตัว
+
+journal.window.settings.field.placeholder.paste.emoji = วางอีโมจิ
+
+journal.window.settings.field.placeholder.search.by.name.or.tag = ค้นหาด้วยชื่อหรือแท็ก
+
+journal.window.settings.field.placeholder.search.emoji.by.keyword = ค้นหาอีโมจิด้วยคำสำคัญ...
+
+journal.window.settings.field.placeholder.search.icons.by.name.or.topic = ค้นหาไอคอนด้วยชื่อหรือหัวข้อ...
+
+journal.window.settings.field.placeholder.your.full.name = ชื่อเต็มของคุณ
+
+journal.window.settings.field.placeholder.your.preferred.name = ชื่อที่คุณต้องการให้เรียก
+
+journal.window.settings.garmin.attention.kept.days = { $quantity ->
+       *[other] ข้อมูล { $garmin } จำนวน { $days } วันยังอยู่ใน journal ของคุณ
+    }
+
+journal.window.settings.garmin.attention.kept.none = ไม่มีอะไรใน journal ของคุณเปลี่ยนแปลง
+
+journal.window.settings.garmin.attention.key.hint = คีย์ { $garmin } หมดอายุหลัง 30, 90 หรือ 180 วัน หรือ 1 ปี หรือหยุดทำงานหากคุณสร้างคีย์ใหม่ที่อื่น เพราะ { $garmin } ให้ใช้คีย์ที่ใช้งานอยู่ได้หนึ่งคีย์ต่อบัญชี
+
+journal.window.settings.garmin.description = ข้อมูลการออกกำลังกาย การนอน HRV อัตราการเต้นของหัวใจ { $body_battery } ความเครียด SpO2 น้ำหนัก จำนวนก้าว และบันทึกการดื่มน้ำ รอบเดือน และโภชนาการจาก { $garmin_connect } ของคุณจะเข้ามาใน journal ของคุณโดยอัตโนมัติผ่านคีย์ API ส่วนตัวของคุณ
+
+journal.window.settings.garmin.disconnect.failed = ตัดการเชื่อมต่อกับ { $garmin } ไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.garmin.disconnect.note = การตัดการเชื่อมต่อจะหยุดรับข้อมูลใหม่จาก { $garmin } สิ่งที่อยู่ใน journal ของคุณแล้วจะยังอยู่ทั้งหมด
+
+journal.window.settings.garmin.disconnected.days = { $quantity ->
+       *[other] ตัดการเชื่อมต่อแล้ว ข้อมูล { $garmin } จำนวน { $days } วันยังอยู่ใน journal ของคุณ เชื่อมต่ออีกครั้งเพื่อซิงก์ต่อ โดยจะไม่รับข้อมูลซ้ำ
+    }
+
+journal.window.settings.garmin.expires.label = หมดอายุวันที่
+
+journal.window.settings.garmin.expires.note = หากป้อนวันที่ที่คุณเลือกใน { $garmin_connect } journal ของคุณจะแจ้งที่นี่และในแหล่งข้อมูลล่วงหน้า 1 สัปดาห์ หากไม่ป้อน จะยังแจ้งในช่วง 24 ชั่วโมงสุดท้าย
+
+journal.window.settings.garmin.expiring.on = คีย์ API ส่วนตัวของ { $garmin } จะหมดอายุวันที่ { $date } สร้างคีย์ใหม่ใน { $link } แล้วเลือก "ใช้คีย์ใหม่" ด้านล่างก่อนการซิงก์จะหยุด
+
+journal.window.settings.garmin.expiring.soon = คีย์ API ส่วนตัวของ { $garmin } จะหมดอายุเร็ว ๆ นี้ สร้างคีย์ใหม่ใน { $link } แล้วเลือก "ใช้คีย์ใหม่" ด้านล่างก่อนการซิงก์จะหยุด
+
+journal.window.settings.garmin.facet.one.time.note = เลือกได้ครั้งเดียว เพื่อกำหนด facet เริ่มต้นสำหรับข้อมูลร่างกายจาก Garmin และการนำเข้าข้อมูลร่างกายอื่น ๆ ในอนาคต หลังจากนี้เปลี่ยนในการตั้งค่าไม่ได้ หากไม่เลือก facet ข้อมูลร่างกายใหม่จะแสดงเฉพาะในการค้นหาและหน้าร่างกาย โดยไม่อยู่ในกิจกรรมและเอเจนต์ที่จำกัดตาม facet
+
+journal.window.settings.garmin.facet.use.named = ใช้ facet "{ $facet }"
+
+journal.window.settings.garmin.facet.use.none = ไม่ใช้ facet
+
+journal.window.settings.garmin.facts.data.label = อยู่ใน journal ของคุณ
+
+journal.window.settings.garmin.facts.data.none = ยังไม่มี
+
+journal.window.settings.garmin.facts.days = { $quantity ->
+       *[other] { $days } วัน
+    }
+
+journal.window.settings.garmin.facts.days.and.workouts = { $days_text } และ { $workouts_text }
+
+journal.window.settings.garmin.facts.expires.label = คีย์หมดอายุ
+
+journal.window.settings.garmin.facts.workouts = { $quantity ->
+       *[other] การออกกำลังกาย { $workouts } ครั้ง
+    }
+
+journal.window.settings.garmin.guide.intro = { $garmin } ให้สร้างคีย์ API ส่วนตัวที่ใช้งานได้หนึ่งคีย์ต่อบัญชี การสร้างคีย์ใหม่ที่อื่นจะทำให้คีย์ที่นี่ใช้ไม่ได้ { $garmin } แสดงคีย์เพียงครั้งเดียว และคีย์จะหมดอายุหลัง 30, 90 หรือ 180 วัน หรือ 1 ปี
+
+journal.window.settings.garmin.guide.link.label = การตั้งค่า Personal API ของ { $garmin_connect }
+
+journal.window.settings.garmin.guide.scope.note = Personal API ของ { $garmin } ไม่มี Training Readiness, Training Status หรืออุณหภูมิผิวหนัง และ journal ของคุณไม่ดาวน์โหลดไฟล์ FIT ดิบ ข้อมูลเหล่านี้จึงไม่เข้ามาใน journal ของคุณ
+
+journal.window.settings.garmin.guide.step.create = ยอมรับข้อกำหนด Personal API ของ { $garmin } เลือกระยะเวลาก่อนหมดอายุ (สูงสุด 1 ปี) แล้วสร้างคีย์
+
+journal.window.settings.garmin.guide.step.open = เปิด { $link } แล้วลงชื่อเข้าใช้บัญชี { $garmin_connect } ของคุณ
+
+journal.window.settings.garmin.guide.step.paste = คัดลอกคีย์ที่ขึ้นต้นด้วย { $key_prefix } ทันที แล้ววางด้านล่าง
+
+journal.window.settings.garmin.key.empty = วางคีย์ API ส่วนตัวจาก { $garmin_connect } ก่อน
+
+journal.window.settings.garmin.key.note = journal ของคุณเก็บคีย์และเชื่อมต่อกับ { $garmin_connect } โดยตรง
+
+journal.window.settings.garmin.key.save.failed = บันทึกคีย์ไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.garmin.load.failed = โหลด { $garmin } ไม่ได้ เปิดหน้าซิงก์ใหม่เพื่อลองอีกครั้ง
+
+journal.window.settings.garmin.paste.access = { $slot1 } ปฏิเสธคีย์นั้น ตรวจสอบคีย์ API ส่วนตัวใน { $slot2 } หรือสร้างคีย์ใหม่
+
+journal.window.settings.garmin.paste.key = { $slot1 } ไม่ยอมรับคีย์นั้น คัดลอกจาก { $slot2 } อีกครั้ง หรือสร้างคีย์ใหม่
+
+journal.window.settings.garmin.progress.days = { $quantity ->
+       *[other] กำลังนำเข้าข้อมูล { $garmin } ของคุณ ตอนนี้มีข้อมูลใน journal ของคุณแล้ว { $days } วัน
+    }
+
+journal.window.settings.garmin.progress.earlier = กำลังนำเข้าประวัติเก่าจาก { $garmin }
+
+journal.window.settings.garmin.progress.queued = journal ของคุณจะเริ่มนำเข้าข้อมูล { $garmin } ของคุณในอีกสักครู่
+
+journal.window.settings.garmin.progress.reached = กำลังนำเข้าประวัติเก่าจาก { $garmin } ย้อนไปถึง { $day } แล้ว
+
+journal.window.settings.garmin.progress.starting = กำลังนำเข้าข้อมูล { $garmin } ของคุณ เริ่มจากสัปดาห์ล่าสุด
+
+journal.window.settings.garmin.replace.note = ข้อมูล { $garmin } ของคุณยังอยู่ใน journal ของคุณระหว่างเปลี่ยนคีย์
+
+journal.window.settings.garmin.response.access = { $slot1 } ปฏิเสธคีย์นี้ ตรวจสอบคีย์ใน { $slot2 } หรือเพิ่มคีย์ใหม่เพื่อทำต่อ
+
+journal.window.settings.garmin.response.busy = journal ของคุณกำลังตรวจสอบ { $slot1 } อยู่ ลองอีกครั้งเมื่อเสร็จ
+
+journal.window.settings.garmin.response.invalidexpiry = ป้อนวันหมดอายุในรูปแบบ { $slot1 } หรือเว้นว่างไว้
+
+journal.window.settings.garmin.response.invalidkey = คีย์ API ส่วนตัวของ { $slot1 } ไม่ครบ คีย์ต้องขึ้นต้นด้วย { $slot2 }
+
+journal.window.settings.garmin.response.invalidrange = ป้อนช่วงวันที่ที่ถูกต้อง โดยให้สิ้นสุดวันนี้หรือก่อนหน้านี้
+
+journal.window.settings.garmin.response.key = { $slot1 } ไม่ยอมรับคีย์นี้แล้ว คีย์อาจหมดอายุ ถูกเพิกถอน หรือถูกแทนที่ด้วยคีย์ใหม่ เพิ่มคีย์ใหม่เพื่อทำต่อ
+
+journal.window.settings.garmin.response.keyexpiring = คีย์ { $slot1 } ของคุณใกล้หมดอายุ สร้างคีย์ใหม่ใน { $slot2 } แล้วเพิ่มที่นี่เพื่อให้ซิงก์ต่อเนื่อง
+
+journal.window.settings.garmin.response.limited = { $slot1 } ขอให้ journal ของคุณลดความถี่ลง ระบบจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
+
+journal.window.settings.garmin.response.mobileunavailable = ซิงก์ { $slot1 } ได้บนคอมพิวเตอร์ แต่ใช้บนโทรศัพท์ไม่ได้
+
+journal.window.settings.garmin.response.notconnected = ยังไม่ได้เชื่อมต่อ { $slot1 }
+
+journal.window.settings.garmin.response.response = { $slot1 } ส่งข้อมูลที่ journal ของคุณอ่านไม่ได้ ระบบจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
+
+journal.window.settings.garmin.response.stopped = การตรวจสอบหยุดก่อนเสร็จ journal ของคุณจะทำต่อเมื่อตรวจสอบรอบถัดไป
+
+journal.window.settings.garmin.response.storage = journal ของคุณบันทึกข้อมูลจาก { $slot1 } ไม่ได้ ตรวจสอบว่าคอมพิวเตอร์เครื่องนี้มีพื้นที่ว่าง
+
+journal.window.settings.garmin.response.unavailable = เข้าถึง { $slot1 } ไม่ได้ journal ของคุณจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
+
+journal.window.settings.garmin.run.deletefailed = journal ของคุณย้ายการซิงก์รอบนั้นไปถังขยะไม่ได้
+
+journal.window.settings.garmin.run.deleteheld = ตอนนี้ย้ายการซิงก์รอบนั้นไปถังขยะไม่ได้ ลองอีกครั้งเมื่อการตรวจสอบหรือการนำออกเสร็จ
+
+journal.window.settings.garmin.run.invalidrequest = ย้ายการซิงก์รอบนั้นไปถังขยะไม่ได้ โหลดใหม่แล้วลองอีกครั้ง
+
+journal.window.settings.garmin.run.notfound = การซิงก์ { $slot1 } รอบนั้นไม่อยู่ใน journal ของคุณ
+
+journal.window.settings.garmin.runs.modal.recovery = คุณกู้คืนได้จากถังขยะในการตั้งค่าก่อนระบบจะลบถาวร การตรวจสอบตามรอบทุกชั่วโมงจะไม่นำรายการที่นำออกกลับมาเอง
+
+journal.window.settings.garmin.runs.modal.scope = ระบบจะย้ายไปถังขยะเฉพาะสิ่งที่การซิงก์รอบนี้นำเข้ามาเอง สิ่งที่รอบอื่นหรือแหล่งข้อมูลอื่นนำเข้ายังอยู่ใน journal ของคุณ
+
+journal.window.settings.garmin.runs.modal.shared = { $quantity ->
+       *[other] ในช่วงนี้มีข้อมูลจากการซิงก์ { $garmin } รอบอื่นด้วย { $count } วัน ข้อมูลจากรอบอื่นจะยังอยู่
+    }
+
+journal.window.settings.garmin.runs.modal.title = ย้ายการซิงก์รอบนี้ไปถังขยะหรือไม่?
+
+journal.window.settings.garmin.runs.move.to.trash = ย้ายไปถังขยะ
+
+journal.window.settings.garmin.runs.note = แต่ละแถวคือการซิงก์หนึ่งรอบที่เพิ่มหรืออัปเดตข้อมูล { $garmin } เมื่อย้ายรอบใดไปถังขยะ จะนำออกเฉพาะสิ่งที่รอบนั้นนำเข้ามาเอง
+
+journal.window.settings.garmin.runs.open.trash = เปิดถังขยะ
+
+journal.window.settings.garmin.runs.receipt.failed = ย้ายการซิงก์รอบนั้นไปถังขยะไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.garmin.runs.receipt.moved = ย้ายการซิงก์ { $garmin } รอบนั้นไปถังขยะแล้ว
+
+journal.window.settings.garmin.runs.receipt.moved.erases = ย้ายการซิงก์ { $garmin } รอบนั้นไปถังขยะแล้ว ระบบจะลบถาวรวันที่ { $date } หากคุณไม่กู้คืน
+
+journal.window.settings.garmin.runs.receipt.recover.failed = กู้คืนการซิงก์รอบนั้นจากที่นี่ไม่ได้ เปิดถังขยะเพื่อลองอีกครั้ง
+
+journal.window.settings.garmin.runs.receipt.recovered = กู้คืนการซิงก์ { $garmin } รอบนั้นแล้ว
+
+journal.window.settings.garmin.runs.rows = { $quantity ->
+       *[other] { $count } รายการ
+    }
+
+journal.window.settings.garmin.runs.summary = { $quantity ->
+       *[other] รอบการซิงก์ ({ $count })
+    }
+
+journal.window.settings.garmin.runs.synced.on = ซิงก์เมื่อ { $day }
+
+journal.window.settings.granola.attention.meeting.count = { $quantity ->
+       *[other] การประชุม { $meetings } รายการที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+    }
+
+journal.window.settings.granola.checking.now = กำลังตรวจสอบ…
+
+journal.window.settings.granola.clock.hours.ago = { $quantity ->
+       *[other] { $hours } ชั่วโมงที่แล้ว
+    }
+
+journal.window.settings.granola.clock.minutes.ago = { $quantity ->
+       *[other] { $minutes } นาทีที่แล้ว
+    }
+
+journal.window.settings.granola.disconnected.meeting.count = { $quantity ->
+       *[other] การประชุม { $meetings } รายการจาก { $provider } จะยังอยู่ใน journal ของคุณ
+    }
+
+journal.window.settings.granola.disconnected.reconnect = เชื่อมต่ออีกครั้งเพื่อให้ข้อมูลเป็นปัจจุบัน จะไม่นำเข้าซ้ำ
+
+journal.window.settings.granola.disconnected.status = ตัดการเชื่อมต่อแล้ว
+
+journal.window.settings.granola.guide.connectors = เลือก { $connectors } แล้วเลือก { $personal_keys } ใต้ API
+
+journal.window.settings.granola.guide.create.key = คลิก { $create_key } เลือกช่อง { $personal_notes } แล้วคลิก { $generate_key }
+
+journal.window.settings.granola.guide.paste.key = คัดลอกคีย์ที่ขึ้นต้นด้วย { $key_prefix } แล้ววางด้านล่าง
+
+journal.window.settings.granola.guide.settings = คลิกชื่อพื้นที่ทำงานของคุณที่มุมซ้ายล่าง แล้วเลือก { $settings }
+
+journal.window.settings.granola.last.added = เพิ่มล่าสุด
+
+journal.window.settings.granola.last.checked = ตรวจสอบล่าสุด
+
+journal.window.settings.granola.meetings = การประชุม
+
+journal.window.settings.granola.meetings.in.journal = การประชุม{ $slot1 }{ $count } รายการใน journal ของคุณ
+
+journal.window.settings.granola.meetings.none = ยังไม่มี
+
+journal.window.settings.granola.paste.access = { $slot1 } ปฏิเสธคีย์นั้น การเข้าถึง API ต้องใช้ { $slot2 } หรือ Enterprise และใน Enterprise ผู้ดูแลอาจต้องอนุญาตให้ใช้
+
+journal.window.settings.granola.paste.key = { $slot1 } ไม่ยอมรับคีย์นั้น คัดลอกจาก { $slot2 } อีกครั้ง หรือสร้างคีย์ใหม่
+
+journal.window.settings.granola.progress.intro = กำลังนำเข้าการประชุมของคุณจาก { $source }
+
+journal.window.settings.granola.progress.meeting.count = { $quantity ->
+       *[other] ตอนนี้มีการประชุมแล้ว { $meetings } รายการ
+    }
+
+journal.window.settings.granola.response.access = { $slot1 } ปฏิเสธคีย์นี้ การเข้าถึง API ต้องใช้ { $slot2 } หรือ Enterprise และใน Enterprise ผู้ดูแลปิดได้
+
+journal.window.settings.granola.response.busy = journal ของคุณกำลังตรวจสอบ { $slot1 } อยู่ ลองอีกครั้งเมื่อเสร็จ
+
+journal.window.settings.granola.response.invalidkey = คีย์ API ส่วนตัวของ { $slot1 } ไม่ครบ คีย์ต้องขึ้นต้นด้วย { $slot2 }
+
+journal.window.settings.granola.response.key = { $slot1 } ไม่ยอมรับคีย์นี้แล้ว คีย์อาจถูกเพิกถอนหรือหมดอายุ เพิ่มคีย์ใหม่เพื่อทำต่อ
+
+journal.window.settings.granola.response.limited = { $slot1 } ขอให้ journal ของคุณลดความถี่ลง ระบบจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
+
+journal.window.settings.granola.response.response = { $slot1 } ส่งข้อมูลที่ journal ของคุณอ่านไม่ได้ ระบบจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
+
+journal.window.settings.granola.response.stopped = การตรวจสอบหยุดก่อนเสร็จ journal ของคุณจะทำต่อเมื่อตรวจสอบรอบถัดไป
+
+journal.window.settings.granola.response.storage = journal ของคุณบันทึกข้อมูลจาก { $slot1 } ไม่ได้ ตรวจสอบว่าคอมพิวเตอร์เครื่องนี้มีพื้นที่ว่าง
+
+journal.window.settings.granola.response.transcript = { $slot1 } ไม่ได้ส่งข้อความถอดเสียงของการประชุมหนึ่งรายการ journal ของคุณจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
+
+journal.window.settings.granola.response.unavailable = เข้าถึง { $slot1 } ไม่ได้ journal ของคุณจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
+
+journal.window.settings.granola.state.words.attention.needs.attention = ต้องตรวจสอบ
+
+journal.window.settings.granola.state.words.off.off = ปิด
+
+journal.window.settings.granola.state.words.on.on = เปิด
+
+journal.window.settings.granola.state.words.ready.ready.to.set.up = พร้อมตั้งค่า
+
+journal.window.settings.granola.state.words.setting.up.setting.up = กำลังตั้งค่า
+
+journal.window.settings.group.label.ai = AI
+
+journal.window.settings.group.label.data = ข้อมูล
+
+journal.window.settings.group.label.devices = อุปกรณ์
+
+journal.window.settings.group.label.help = ความช่วยเหลือ
+
+journal.window.settings.group.label.identity = ตัวตน
+
+journal.window.settings.group.label.overview = ภาพรวม
+
+journal.window.settings.group.label.this.computer = คอมพิวเตอร์เครื่องนี้
+
+journal.window.settings.http.activity.not.found.activity.not.found.in.facet = ไม่พบกิจกรรมใน facet
+
+journal.window.settings.http.activity.not.found.that.activity.isn.t.in.the = กิจกรรมนั้นไม่อยู่ใน facet
+
+journal.window.settings.http.activity.protected.cannot.remove.always.on.activity = นำกิจกรรมที่เปิดตลอดออกไม่ได้
+
+journal.window.settings.http.activity.protected.that.activity.couldn.t.be.removed = นำกิจกรรมนั้นออกไม่ได้
+
+journal.window.settings.http.activity.settings.unavailable.the.saved.settings.were.left.unchanged = การตั้งค่าที่บันทึกไว้ยังคงเดิม
+
+journal.window.settings.http.activity.settings.unavailable.those.activity.settings.couldn.t.be = อ่านการตั้งค่ากิจกรรมเหล่านั้นไม่ได้
+
+journal.window.settings.http.config.busy.settings.configuration.is.busy = กำลังใช้งานการกำหนดค่าอยู่
+
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = ตอนนี้บันทึกการตั้งค่าเหล่านั้นไม่ได้เพราะกำลังถูกใช้งาน ลองอีกครั้งในอีกสักครู่
+
+journal.window.settings.http.detail.something.went.wrong.try.again.and = เกิดข้อผิดพลาด ลองอีกครั้ง หากยังเกิดอยู่ ให้ตรวจสอบแดชบอร์ดสถานะระบบ
+
+journal.window.settings.http.detail.status = เกิดข้อผิดพลาด ลองอีกครั้ง หากยังเกิดอยู่ ให้ตรวจสอบสถานะ journal
+
+journal.window.settings.http.facet.not.found.facet.not.found = ไม่พบ facet
+
+journal.window.settings.http.facet.not.found.that.facet.isn.t.in.your = facet นั้นไม่อยู่ใน journal ของคุณ
+
+journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = บันทึกการตั้งค่านั้นไม่ได้เพราะมีค่าหนึ่งไม่ถูกต้อง
+
+journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = มีค่าหนึ่งที่ใช้ไม่ได้
+
+journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = เปิดเสียงหรือเพิ่ม facet อื่นก่อน แล้วลองอีกครั้ง
+
+journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = journal ของคุณต้องมี facet ที่ไม่ได้ปิดเสียงอย่างน้อยหนึ่งรายการ
+
+journal.window.settings.http.missing.request.body.no.data.provided = ไม่ได้ส่งข้อมูล
+
+journal.window.settings.http.missing.request.body.that.request.had.no.data.in = คำขอนั้นไม่มีข้อมูล
+
+journal.window.settings.http.missing.required.field.a.required.field.is.missing = ขาดฟิลด์ที่ต้องระบุ
+
+journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = เฉพาะเจ้าของ journal เท่านั้นที่เปิดใช้ได้
+
+journal.window.settings.http.owner.voice.consent.required.turn.on.leave.out.other.voices = เปิด "เว้นเสียงของคนอื่น" ในการตั้งค่า "การถอดเสียง" ระบบจะขอให้ยืนยัน
+
+journal.window.settings.http.retired.facet.names.unreadable.run.solstone.journal.facet.doctor.fix = เรียกใช้ `{ $slot1 }` บนคอมพิวเตอร์ที่มี journal ของคุณ แล้วลองอีกครั้ง
+
+journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.record.of.past = อ่านบันทึกชื่อ facet เดิมของ journal ของคุณไม่ได้ จึงยังไม่ได้เพิ่ม facet
+
+journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = บันทึกการตั้งค่าเหล่านั้นไม่ได้
+
+journal.window.settings.importance.labels.high.high.priority = ความสำคัญสูง
+
+journal.window.settings.importance.labels.ignore.ignored = ข้าม
+
+journal.window.settings.importance.labels.low.low.priority = ความสำคัญต่ำ
+
+journal.window.settings.importance.labels.normal.normal = ปกติ
+
+journal.window.settings.link.label.confidential.setup = ตั้งค่า confidential processing
+
+journal.window.settings.link.label.facets = facet
+
+journal.window.settings.link.label.open.export = เปิดหน้าส่งออก
+
+journal.window.settings.link.label.set.up.your.voice.first = ตั้งค่าเสียงของคุณก่อน
+
+journal.window.settings.link.label.settings = การตั้งค่า
+
+journal.window.settings.local.access.bookmark.address = บุ๊กมาร์กที่ชี้ไปยัง{ $slot1 }{ $journal_address }{ $slot2 }จะแสดงหน้าที่ให้เปิด journal ของคุณจากแอป journal หรือใช้ solstone journal open เบราว์เซอร์นี้จะเข้าถึงได้จนกว่า journal ของคุณจะเริ่มใหม่ เบราว์เซอร์อื่นต้องใช้ลิงก์แบบใช้ครั้งเดียวลิงก์ใหม่
+
+journal.window.settings.local.access.open.address = เปิดอยู่: ทุกคนที่ใช้คอมพิวเตอร์เครื่องนี้และทุกโปรแกรมที่ทำงานบนเครื่องสามารถเปิด journal ของคุณได้ที่{ $slot1 }{ $journal_address }
+
+journal.window.settings.logs.class.awareness = บันทึกกิจกรรมเบื้องหลัง
+
+journal.window.settings.logs.class.chronicle.health = บันทึกสถานะ journal
+
+journal.window.settings.logs.class.chronicle.task.log = บันทึกงานรายวัน
+
+journal.window.settings.logs.class.cogitate.history = แคชการคิด
+
+journal.window.settings.logs.class.config.actions = บันทึกการเปลี่ยนการตั้งค่า
+
+journal.window.settings.logs.class.facet = บันทึกกิจกรรมของ facet
+
+journal.window.settings.logs.class.health.diagnostic = บันทึกการวินิจฉัย
+
+journal.window.settings.logs.class.local.inference = บันทึกโมเดลบนเครื่อง
+
+journal.window.settings.logs.class.oplog.retention = บันทึกการทำงานที่เสร็จแล้ว
+
+journal.window.settings.logs.class.pruning.runs = บันทึกการล้างรายการเก่า
+
+journal.window.settings.logs.class.root.task.log = บันทึกงานของ journal
+
+journal.window.settings.logs.class.supervisor = บันทึกบริการเบื้องหลัง
+
+journal.window.settings.logs.class.talent.day.index = บันทึกการคิดรายวัน
+
+journal.window.settings.logs.class.talent.run = บันทึกการคิดแต่ละรอบ
+
+journal.window.settings.logs.class.tokens = บันทึกการใช้โทเคน
+
+journal.window.settings.logs.directory.count = { $quantity ->
+       *[other] โฟลเดอร์แคช { $count } โฟลเดอร์
+    }
+
+journal.window.settings.logs.file.count = { $quantity ->
+       *[other] { $count } ไฟล์
+    }
+
+journal.window.settings.logs.fold.body = บันทึกการวินิจฉัยและบริการ บันทึกงาน บันทึกกิจกรรมของ facet ประวัติการตั้งค่า บันทึกการใช้โทเคน บันทึกและแคชการคิด และบันทึกการทำงานอื่น ๆ
+
+journal.window.settings.logs.fold.summary = สิ่งที่จะถูกลบถาวรพร้อมบันทึกเก่า
+
+journal.window.settings.logs.no.deletions = ไม่มีการลบ
+
+journal.window.settings.logs.preview = ดูตัวอย่าง
+
+journal.window.settings.logs.preview.file.and.directory.count = { $quantity ->
+       *[other] จะลบบันทึกการทำงาน { $files } ไฟล์และ { $directory_quantity ->
+           *[other] โฟลเดอร์แคช { $directories } โฟลเดอร์
+        } ({ $bytes } B)
+    }
+
+journal.window.settings.logs.preview.retention.compacted.count = { $quantity ->
+       *[other] จะย่อบันทึกการเก็บรักษา { $lines } บรรทัด ({ $bytes } B)
+    }
+
+journal.window.settings.logs.result.file.and.directory.count = { $quantity ->
+       *[other] ลบบันทึกการทำงาน { $files } ไฟล์และ { $directory_quantity ->
+           *[other] โฟลเดอร์แคช { $directories } โฟลเดอร์
+        } แล้ว ({ $bytes } B)
+    }
+
+journal.window.settings.logs.result.retention.compacted.count = { $quantity ->
+       *[other] ย่อบันทึกการเก็บรักษา { $lines } บรรทัดแล้ว ({ $bytes } B)
+    }
+
+journal.window.settings.logs.skipped.count = { $quantity ->
+       *[other] ข้าม { $count } รายการ
+    }
+
+journal.window.settings.maintenance.time.invalid = เลือกชั่วโมงและนาที
+
+journal.window.settings.maintenance.time.label = เวลาบำรุงรักษาประจำวัน
+
+journal.window.settings.maintenance.time.zone = ใช้เขตเวลาของ journal ของคุณ
+
+journal.window.settings.option.label.about = เกี่ยวกับ
+
+journal.window.settings.option.label.all.streams = ทุกสตรีมข้อมูล
+
+journal.window.settings.option.label.auto.detect.best.available.runtime = อัตโนมัติ - เลือกสภาพแวดล้อมการทำงานที่ดีที่สุดที่ใช้ได้
+
+journal.window.settings.option.label.auto.use.gpu.if.available.else = อัตโนมัติ - ใช้ { $slot1 } หากใช้ได้ มิฉะนั้นใช้ { $slot2 }
+
+journal.window.settings.option.label.confidential.processing = confidential processing
+
+journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - บังคับให้ใช้ตัวประมวลผล
+
+journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - บังคับให้ทำงานบน { $slot2 }
+
+journal.window.settings.option.label.facets = facet
+
+journal.window.settings.option.label.guide = คู่มือ
+
+journal.window.settings.option.label.high = สูง
+
+journal.window.settings.option.label.journal.default = ค่าเริ่มต้นของ journal
+
+journal.window.settings.option.label.keep.everything = เก็บทั้งหมด
+
+journal.window.settings.option.label.list.originals.for.removal.after.n = แสดงรายการต้นฉบับที่จะนำออกหลัง N วัน
+
+journal.window.settings.option.label.list.originals.for.removal.after.processing = แสดงรายการต้นฉบับที่จะนำออกหลังประมวลผล
+
+journal.window.settings.option.label.local.access = การเข้าถึงภายในเครื่อง
+
+journal.window.settings.option.label.local.model = โมเดลบนเครื่อง
+
+journal.window.settings.option.label.low = ต่ำ
+
+journal.window.settings.option.label.normal = ปกติ
+
+journal.window.settings.option.label.profile = โปรไฟล์
+
+journal.window.settings.option.label.select.pronouns = เลือกคำสรรพนาม…
+
+journal.window.settings.option.label.storage = พื้นที่จัดเก็บ
+
+journal.window.settings.option.label.support = ขอความช่วยเหลือ
+
+journal.window.settings.option.label.sync = ซิงก์
+
+journal.window.settings.option.label.transcription = การถอดเสียง
+
+journal.window.settings.option.label.trash = ถังขยะ
+
+journal.window.settings.option.label.use.global.default = ใช้ค่าเริ่มต้นส่วนกลาง
+
+journal.window.settings.option.label.v3.parakeet.tdt.b = v3 - { $slot1 } 0.6B
+
+journal.window.settings.option.label.vision = การวิเคราะห์ภาพ
+
+journal.window.settings.plaud.action.finish = ลงชื่อเข้าใช้ให้เสร็จ
+
+journal.window.settings.plaud.action.open.again = เปิดหน้าลงชื่อเข้าใช้ { $provider } อีกครั้ง
+
+journal.window.settings.plaud.action.paste.link = วางที่อยู่สำหรับลงชื่อเข้าใช้แทน
+
+journal.window.settings.plaud.action.sign.in = ลงชื่อเข้าใช้ด้วย { $provider }
+
+journal.window.settings.plaud.action.sign.in.again = ลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.settings.plaud.attention.recordings = { $quantity ->
+       *[other] ไฟล์เสียง { $count } ไฟล์ที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+    }
+
+journal.window.settings.plaud.check.failed = เริ่มตรวจสอบ { $provider } ไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.plaud.check.started = กำลังตรวจสอบไฟล์เสียงใหม่ใน { $provider }...
+
+journal.window.settings.plaud.description = ไฟล์ที่คุณบันทึกใน { $provider } จะเข้ามาใน journal ของคุณเป็นไฟล์เสียงตามเวลาที่บันทึก เมื่อเปิดซิงก์ทุกชั่วโมง ไฟล์ใหม่จะตามมาภายในหนึ่งชั่วโมง
+
+journal.window.settings.plaud.disconnect.failed = ตัดการเชื่อมต่อกับ { $provider } ไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.plaud.disconnect.note = การตัดการเชื่อมต่อจะหยุดตรวจสอบในอนาคตและล้างข้อมูลการลงชื่อเข้าใช้ของคุณจาก journal นี้ ไฟล์เสียงที่นำเข้าแล้วจะยังอยู่ใน journal ของคุณ
+
+journal.window.settings.plaud.disconnected.reconnect = ลงชื่อเข้าใช้อีกครั้งเพื่อนำเข้าไฟล์เสียงใหม่ จะไม่นำเข้าซ้ำ
+
+journal.window.settings.plaud.disconnected.recordings = { $quantity ->
+       *[other] ไฟล์เสียง { $count } ไฟล์จาก { $provider } จะยังอยู่ใน journal ของคุณ
+    }
+
+journal.window.settings.plaud.fact.account = บัญชี
+
+journal.window.settings.plaud.fact.recordings = ไฟล์เสียง
+
+journal.window.settings.plaud.load.failed = โหลด { $provider } ไม่ได้ เปิดการตั้งค่าซิงก์ใหม่เพื่อลองอีกครั้ง
+
+journal.window.settings.plaud.recordings.in.journal = ไฟล์เสียง { $count } ไฟล์ใน journal ของคุณ
+
+journal.window.settings.plaud.recordings.none = ยังไม่มี
+
+journal.window.settings.plaud.response.attempt.expired = การลงชื่อเข้าใช้ครั้งนั้นหมดเวลา เริ่มลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.settings.plaud.response.audio.not.ready = ไฟล์เสียงใน { $provider } ยังไม่พร้อมให้ดาวน์โหลด ตรวจสอบอีกครั้งภายหลัง หรือ journal ของคุณจะลองใหม่เองหากเปิดซิงก์ทุกชั่วโมง
+
+journal.window.settings.plaud.response.auth = { $provider } ไม่ยอมรับการลงชื่อเข้าใช้นี้แล้ว ลงชื่อเข้าใช้อีกครั้งเพื่อทำต่อ
+
+journal.window.settings.plaud.response.busy = journal ของคุณกำลังตรวจสอบ { $provider } อยู่ ลองอีกครั้งเมื่อเสร็จ
+
+journal.window.settings.plaud.response.callback.invalid = ที่อยู่นั้นไม่ใช่ที่อยู่สำหรับลงชื่อเข้าใช้จาก { $provider } คัดลอกที่อยู่เต็มจากแถบที่อยู่ของเบราว์เซอร์แล้วลองอีกครั้ง
+
+journal.window.settings.plaud.response.download = ดาวน์โหลดไฟล์เสียงจาก { $provider } ไม่ได้ ตรวจสอบอีกครั้งภายหลัง หรือ journal ของคุณจะลองใหม่เองหากเปิดซิงก์ทุกชั่วโมง
+
+journal.window.settings.plaud.response.not.connected = ลงชื่อเข้าใช้ด้วย { $provider } ก่อนตรวจสอบไฟล์เสียง
+
+journal.window.settings.plaud.response.signin.denied = { $provider } ไม่อนุมัติการลงชื่อเข้าใช้ ลองอีกครั้ง
+
+journal.window.settings.plaud.response.signin.unavailable = ตอนนี้เริ่มลงชื่อเข้าใช้ { $provider } ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง
+
+journal.window.settings.plaud.response.storage = journal ของคุณบันทึกข้อมูลจาก { $provider } ไม่ได้ ตรวจสอบว่าคอมพิวเตอร์เครื่องนี้มีพื้นที่ว่าง
+
+journal.window.settings.plaud.response.unavailable = เข้าถึง { $provider } ไม่ได้ ตรวจสอบอีกครั้งภายหลัง หรือ journal ของคุณจะลองใหม่เองหากเปิดซิงก์ทุกชั่วโมง
+
+journal.window.settings.plaud.signin.cancelled = ยกเลิกการลงชื่อเข้าใช้แล้ว
+
+journal.window.settings.plaud.signin.failed = ลงชื่อเข้าใช้ด้วย { $provider } ไม่สำเร็จ ลองอีกครั้ง
+
+journal.window.settings.plaud.signin.paste.empty = วางที่อยู่จากแถบที่อยู่ของเบราว์เซอร์ก่อน
+
+journal.window.settings.plaud.signin.paste.help = หลังจากอนุมัติใน { $provider } แล้ว ให้คัดลอกที่อยู่เต็มจากแถบที่อยู่ของเบราว์เซอร์มาวางที่นี่
+
+journal.window.settings.plaud.signin.paste.placeholder = วางที่อยู่จากแถบที่อยู่ของเบราว์เซอร์
+
+journal.window.settings.plaud.signin.waiting = ลงชื่อเข้าใช้ด้วย { $provider } ในเบราว์เซอร์ให้เสร็จ
+
+journal.window.settings.plaud.state.connected = เชื่อมต่อแล้ว
+
+journal.window.settings.plaud.state.signing.in = กำลังลงชื่อเข้าใช้
+
+journal.window.settings.redaction.many = กฎ{ $slot1 }{ $count } ข้อ
+
+journal.window.settings.redaction.one = กฎ{ $slot1 }{ $count } ข้อ
+
+journal.window.settings.removal.backup.operated.storage.sol.pbc.operates = พื้นที่จัดเก็บที่ { $slot1 } ดำเนินการ
+
+journal.window.settings.removal.backup.own.your.own.storage = พื้นที่จัดเก็บของคุณเอง
+
+journal.window.settings.removal.copy.empty.nothing.has.been.removed.since.your = ยังไม่มีการนำออกตั้งแต่ journal ของคุณเริ่มเก็บประวัตินี้ สิ่งที่นำออกก่อนหน้านั้นจะไม่อยู่ในรายการ
+
+journal.window.settings.removal.copy.error.couldn.t.load.your.removal.history = โหลดประวัติการนำออกของคุณไม่ได้ โหลดหน้าใหม่เพื่อลองอีกครั้ง
+
+journal.window.settings.removal.copy.footall.anything.removed.before.your.journal.started = สิ่งที่นำออกก่อน journal ของคุณเริ่มเก็บประวัตินี้จะไม่อยู่ในรายการ
+
+journal.window.settings.removal.copy.namenotkept.its.name.isn.t.kept = ไม่ได้เก็บชื่อไว้
+
+journal.window.settings.removal.detail.the.selection.couldn.t.be.read = อ่านรายการที่เลือกไม่ได้
+
+journal.window.settings.removal.history.action.backup.erase = { $presentation ->
+       *[none-plain] นำออกจากข้อมูลสำรองของคุณแล้ว
+       [none-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย
+       [body-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า
+       [import-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี
+       [entities-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า
+       [settings-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก
+       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] นำออกจากข้อมูลสำรองของคุณแล้ว
+       [backup-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์
+       [agents-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม
+       [activities-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด
+       [speakers-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง
+       [cli-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
+       *[none-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [none-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [none-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [none-both] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [transcripts-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [transcripts-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [transcripts-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [transcripts-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [body-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [body-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [body-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [body-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [import-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [import-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [import-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [import-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [entities-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [entities-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [entities-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [entities-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [settings-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [settings-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [settings-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [settings-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [backup-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [backup-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [backup-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [backup-both] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [agents-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [agents-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [agents-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [agents-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [activities-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [activities-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [activities-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [activities-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [speakers-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [speakers-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [speakers-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [speakers-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [cli-plain] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [cli-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [cli-except] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [cli-both] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+    }
+
+journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
+       *[none-plain] นำออกจากข้อมูลสำรองของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [none-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [none-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [none-both] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [transcripts-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [transcripts-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [transcripts-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [transcripts-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [body-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [body-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [body-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [body-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [import-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [import-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [import-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [import-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [entities-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [entities-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [entities-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [entities-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [settings-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [settings-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [settings-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [settings-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [backup-plain] นำออกจากข้อมูลสำรองของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [backup-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [backup-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [backup-both] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [agents-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [agents-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [agents-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [agents-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [activities-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [activities-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [activities-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [activities-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [speakers-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [speakers-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [speakers-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [speakers-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [cli-plain] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [cli-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [cli-except] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [cli-both] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+    }
+
+journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
+       *[none-plain] นำออกจากข้อมูลสำรองของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [none-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [none-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [none-both] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [transcripts-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [transcripts-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [transcripts-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [transcripts-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [body-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [body-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [body-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [body-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [import-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [import-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [import-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [import-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [entities-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [entities-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [entities-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [entities-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [settings-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [settings-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [settings-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [settings-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [backup-plain] นำออกจากข้อมูลสำรองของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [backup-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [backup-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [backup-both] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [agents-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [agents-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [agents-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [agents-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [activities-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [activities-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [activities-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [activities-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [speakers-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [speakers-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [speakers-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [speakers-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [cli-plain] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [cli-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [cli-except] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [cli-both] นำออกจากข้อมูลสำรองของคุณแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+    }
+
+journal.window.settings.removal.history.action.backup.off = { $presentation ->
+       *[none-plain] ลบเมื่อคุณปิดการสำรองข้อมูล
+       [none-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] ลบเมื่อคุณปิดการสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] ลบเมื่อคุณปิดการสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าร่างกาย
+       [body-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้านำเข้า
+       [import-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าเอนทิตี
+       [entities-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] ลบเมื่อคุณปิดการสำรองข้อมูล ในการตั้งค่า
+       [settings-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าหลัก
+       [home-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] ลบเมื่อคุณปิดการสำรองข้อมูล
+       [backup-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] ลบเมื่อคุณปิดการสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] ลบเมื่อคุณปิดการสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าเอเจนต์
+       [agents-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้ากิจกรรม
+       [activities-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าผู้พูด
+       [speakers-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] ลบเมื่อคุณปิดการสำรองข้อมูล จากบรรทัดคำสั่ง
+       [cli-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] ลบเมื่อคุณปิดการสำรองข้อมูล จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] ลบเมื่อคุณปิดการสำรองข้อมูล จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.action.facet.merge = { $presentation ->
+       *[none-plain] รวมเข้า facet อื่นแล้ว
+       [none-erasing] รวมเข้า facet อื่นแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] รวมเข้า facet อื่นแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] รวมเข้า facet อื่นแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] รวมเข้า facet อื่นแล้ว ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] รวมเข้า facet อื่นแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] รวมเข้า facet อื่นแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] รวมเข้า facet อื่นแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] รวมเข้า facet อื่นแล้ว ในหน้าร่างกาย
+       [body-erasing] รวมเข้า facet อื่นแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] รวมเข้า facet อื่นแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] รวมเข้า facet อื่นแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] รวมเข้า facet อื่นแล้ว ในหน้านำเข้า
+       [import-erasing] รวมเข้า facet อื่นแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] รวมเข้า facet อื่นแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] รวมเข้า facet อื่นแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] รวมเข้า facet อื่นแล้ว ในหน้าเอนทิตี
+       [entities-erasing] รวมเข้า facet อื่นแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] รวมเข้า facet อื่นแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] รวมเข้า facet อื่นแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] รวมเข้า facet อื่นแล้ว ในการตั้งค่า
+       [settings-erasing] รวมเข้า facet อื่นแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] รวมเข้า facet อื่นแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] รวมเข้า facet อื่นแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] รวมเข้า facet อื่นแล้ว ในหน้าหลัก
+       [home-erasing] รวมเข้า facet อื่นแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] รวมเข้า facet อื่นแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] รวมเข้า facet อื่นแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] รวมเข้า facet อื่นแล้ว ในหน้าสำรองข้อมูล
+       [backup-erasing] รวมเข้า facet อื่นแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] รวมเข้า facet อื่นแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] รวมเข้า facet อื่นแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] รวมเข้า facet อื่นแล้ว ในหน้าเอเจนต์
+       [agents-erasing] รวมเข้า facet อื่นแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] รวมเข้า facet อื่นแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] รวมเข้า facet อื่นแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] รวมเข้า facet อื่นแล้ว ในหน้ากิจกรรม
+       [activities-erasing] รวมเข้า facet อื่นแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] รวมเข้า facet อื่นแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] รวมเข้า facet อื่นแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] รวมเข้า facet อื่นแล้ว ในหน้าผู้พูด
+       [speakers-erasing] รวมเข้า facet อื่นแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] รวมเข้า facet อื่นแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] รวมเข้า facet อื่นแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] รวมเข้า facet อื่นแล้ว จากบรรทัดคำสั่ง
+       [cli-erasing] รวมเข้า facet อื่นแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] รวมเข้า facet อื่นแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] รวมเข้า facet อื่นแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.action.finish.stopped = { $presentation ->
+       *[none-plain] ลบเสร็จแล้ว
+       [none-erasing] ลบเสร็จแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] ลบเสร็จแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] ลบเสร็จแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] ลบเสร็จแล้ว ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] ลบเสร็จแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] ลบเสร็จแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] ลบเสร็จแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] ลบเสร็จแล้ว ในหน้าร่างกาย
+       [body-erasing] ลบเสร็จแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] ลบเสร็จแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] ลบเสร็จแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] ลบเสร็จแล้ว ในหน้านำเข้า
+       [import-erasing] ลบเสร็จแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] ลบเสร็จแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] ลบเสร็จแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] ลบเสร็จแล้ว ในหน้าเอนทิตี
+       [entities-erasing] ลบเสร็จแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] ลบเสร็จแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] ลบเสร็จแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] ลบเสร็จแล้ว ในการตั้งค่า
+       [settings-erasing] ลบเสร็จแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] ลบเสร็จแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] ลบเสร็จแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ลบเสร็จแล้ว ในหน้าหลัก
+       [home-erasing] ลบเสร็จแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ลบเสร็จแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ลบเสร็จแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] ลบเสร็จแล้ว ในหน้าสำรองข้อมูล
+       [backup-erasing] ลบเสร็จแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] ลบเสร็จแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] ลบเสร็จแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] ลบเสร็จแล้ว ในหน้าเอเจนต์
+       [agents-erasing] ลบเสร็จแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] ลบเสร็จแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] ลบเสร็จแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] ลบเสร็จแล้ว ในหน้ากิจกรรม
+       [activities-erasing] ลบเสร็จแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] ลบเสร็จแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] ลบเสร็จแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] ลบเสร็จแล้ว ในหน้าผู้พูด
+       [speakers-erasing] ลบเสร็จแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] ลบเสร็จแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] ลบเสร็จแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] ลบเสร็จแล้ว จากบรรทัดคำสั่ง
+       [cli-erasing] ลบเสร็จแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] ลบเสร็จแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] ลบเสร็จแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
+       *[other] นำออกเพราะถูกลบในกล่องจดหมายของคุณ
+    }
+
+journal.window.settings.removal.history.action.originals.release = { $presentation ->
+       *[none-plain] นำออกหลังจากที่คุณอนุมัติ
+       [none-erasing] นำออกหลังจากที่คุณอนุมัติ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] นำออกหลังจากที่คุณอนุมัติ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] นำออกหลังจากที่คุณอนุมัติ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] นำออกหลังจากที่คุณอนุมัติ ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] นำออกหลังจากที่คุณอนุมัติ ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้าร่างกาย
+       [body-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] นำออกหลังจากที่คุณอนุมัติ ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] นำออกหลังจากที่คุณอนุมัติ ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้านำเข้า
+       [import-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] นำออกหลังจากที่คุณอนุมัติ ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] นำออกหลังจากที่คุณอนุมัติ ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้าเอนทิตี
+       [entities-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] นำออกหลังจากที่คุณอนุมัติ ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] นำออกหลังจากที่คุณอนุมัติ ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] นำออกหลังจากที่คุณอนุมัติ ในการตั้งค่า
+       [settings-erasing] นำออกหลังจากที่คุณอนุมัติ ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] นำออกหลังจากที่คุณอนุมัติ ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] นำออกหลังจากที่คุณอนุมัติ ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้าหลัก
+       [home-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] นำออกหลังจากที่คุณอนุมัติ ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] นำออกหลังจากที่คุณอนุมัติ ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้าสำรองข้อมูล
+       [backup-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] นำออกหลังจากที่คุณอนุมัติ ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] นำออกหลังจากที่คุณอนุมัติ ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้าเอเจนต์
+       [agents-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] นำออกหลังจากที่คุณอนุมัติ ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] นำออกหลังจากที่คุณอนุมัติ ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้ากิจกรรม
+       [activities-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] นำออกหลังจากที่คุณอนุมัติ ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] นำออกหลังจากที่คุณอนุมัติ ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้าผู้พูด
+       [speakers-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] นำออกหลังจากที่คุณอนุมัติ ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] นำออกหลังจากที่คุณอนุมัติ ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] นำออกหลังจากที่คุณอนุมัติ จากบรรทัดคำสั่ง
+       [cli-erasing] นำออกหลังจากที่คุณอนุมัติ จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] นำออกหลังจากที่คุณอนุมัติ จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] นำออกหลังจากที่คุณอนุมัติ จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.action.other = { $presentation ->
+       *[none-plain] นำออกแล้ว
+       [none-erasing] นำออกแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] นำออกแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] นำออกแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] นำออกแล้ว ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] นำออกแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] นำออกแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] นำออกแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] นำออกแล้ว ในหน้าร่างกาย
+       [body-erasing] นำออกแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] นำออกแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] นำออกแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] นำออกแล้ว ในหน้านำเข้า
+       [import-erasing] นำออกแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] นำออกแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] นำออกแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] นำออกแล้ว ในหน้าเอนทิตี
+       [entities-erasing] นำออกแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] นำออกแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] นำออกแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] นำออกแล้ว ในการตั้งค่า
+       [settings-erasing] นำออกแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] นำออกแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] นำออกแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] นำออกแล้ว ในหน้าหลัก
+       [home-erasing] นำออกแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] นำออกแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] นำออกแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] นำออกแล้ว ในหน้าสำรองข้อมูล
+       [backup-erasing] นำออกแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] นำออกแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] นำออกแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] นำออกแล้ว ในหน้าเอเจนต์
+       [agents-erasing] นำออกแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] นำออกแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] นำออกแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] นำออกแล้ว ในหน้ากิจกรรม
+       [activities-erasing] นำออกแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] นำออกแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] นำออกแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] นำออกแล้ว ในหน้าผู้พูด
+       [speakers-erasing] นำออกแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] นำออกแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] นำออกแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] นำออกแล้ว จากบรรทัดคำสั่ง
+       [cli-erasing] นำออกแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] นำออกแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] นำออกแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.action.segment.delete = { $presentation ->
+       *[none-plain] ลบแล้ว
+       [none-erasing] ลบแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] ลบแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] ลบแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] ลบแล้ว ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] ลบแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] ลบแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] ลบแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] ลบแล้ว ในหน้าร่างกาย
+       [body-erasing] ลบแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] ลบแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] ลบแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] ลบแล้ว ในหน้านำเข้า
+       [import-erasing] ลบแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] ลบแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] ลบแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] ลบแล้ว ในหน้าเอนทิตี
+       [entities-erasing] ลบแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] ลบแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] ลบแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] ลบแล้ว ในการตั้งค่า
+       [settings-erasing] ลบแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] ลบแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] ลบแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ลบแล้ว ในหน้าหลัก
+       [home-erasing] ลบแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ลบแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ลบแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] ลบแล้ว ในหน้าสำรองข้อมูล
+       [backup-erasing] ลบแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] ลบแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] ลบแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] ลบแล้ว ในหน้าเอเจนต์
+       [agents-erasing] ลบแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] ลบแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] ลบแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] ลบแล้ว ในหน้ากิจกรรม
+       [activities-erasing] ลบแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] ลบแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] ลบแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] ลบแล้ว ในหน้าผู้พูด
+       [speakers-erasing] ลบแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] ลบแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] ลบแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] ลบแล้ว จากบรรทัดคำสั่ง
+       [cli-erasing] ลบแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] ลบแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] ลบแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.action.speakers.wipe = { $presentation ->
+       *[none-plain] ล้างแล้ว
+       [none-erasing] ล้างแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] ล้างแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] ล้างแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] ล้างแล้ว ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] ล้างแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] ล้างแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] ล้างแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] ล้างแล้ว ในหน้าร่างกาย
+       [body-erasing] ล้างแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] ล้างแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] ล้างแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] ล้างแล้ว ในหน้านำเข้า
+       [import-erasing] ล้างแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] ล้างแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] ล้างแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] ล้างแล้ว ในหน้าเอนทิตี
+       [entities-erasing] ล้างแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] ล้างแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] ล้างแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] ล้างแล้ว ในการตั้งค่า
+       [settings-erasing] ล้างแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] ล้างแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] ล้างแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ล้างแล้ว ในหน้าหลัก
+       [home-erasing] ล้างแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ล้างแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ล้างแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] ล้างแล้ว ในหน้าสำรองข้อมูล
+       [backup-erasing] ล้างแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] ล้างแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] ล้างแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] ล้างแล้ว ในหน้าเอเจนต์
+       [agents-erasing] ล้างแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] ล้างแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] ล้างแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] ล้างแล้ว ในหน้ากิจกรรม
+       [activities-erasing] ล้างแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] ล้างแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] ล้างแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] ล้างแล้ว ในหน้าผู้พูด
+       [speakers-erasing] ล้างแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] ล้างแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] ล้างแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] ล้างแล้ว จากบรรทัดคำสั่ง
+       [cli-erasing] ล้างแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] ล้างแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] ล้างแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
+       *[none-plain] นำออกเพราะเปิด "เว้นเสียงของคนอื่น"
+       [none-erasing] นำออกเพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] นำออกเพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] นำออกเพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] นำออก ในหน้าข้อความถอดเสียง เพราะเปิด "เว้นเสียงของคนอื่น"
+       [transcripts-erasing] นำออก ในหน้าข้อความถอดเสียง เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] นำออก ในหน้าข้อความถอดเสียง เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] นำออก ในหน้าข้อความถอดเสียง เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] นำออก ในหน้าร่างกาย เพราะเปิด "เว้นเสียงของคนอื่น"
+       [body-erasing] นำออก ในหน้าร่างกาย เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] นำออก ในหน้าร่างกาย เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] นำออก ในหน้าร่างกาย เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] นำออก ในหน้านำเข้า เพราะเปิด "เว้นเสียงของคนอื่น"
+       [import-erasing] นำออก ในหน้านำเข้า เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] นำออก ในหน้านำเข้า เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] นำออก ในหน้านำเข้า เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] นำออก ในหน้าเอนทิตี เพราะเปิด "เว้นเสียงของคนอื่น"
+       [entities-erasing] นำออก ในหน้าเอนทิตี เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] นำออก ในหน้าเอนทิตี เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] นำออก ในหน้าเอนทิตี เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] นำออก ในการตั้งค่า เพราะเปิด "เว้นเสียงของคนอื่น"
+       [settings-erasing] นำออก ในการตั้งค่า เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] นำออก ในการตั้งค่า เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] นำออก ในการตั้งค่า เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] นำออก ในหน้าหลัก เพราะเปิด "เว้นเสียงของคนอื่น"
+       [home-erasing] นำออก ในหน้าหลัก เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] นำออก ในหน้าหลัก เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] นำออก ในหน้าหลัก เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] นำออก ในหน้าสำรองข้อมูล เพราะเปิด "เว้นเสียงของคนอื่น"
+       [backup-erasing] นำออก ในหน้าสำรองข้อมูล เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] นำออก ในหน้าสำรองข้อมูล เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] นำออก ในหน้าสำรองข้อมูล เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] นำออก ในหน้าเอเจนต์ เพราะเปิด "เว้นเสียงของคนอื่น"
+       [agents-erasing] นำออก ในหน้าเอเจนต์ เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] นำออก ในหน้าเอเจนต์ เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] นำออก ในหน้าเอเจนต์ เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] นำออก ในหน้ากิจกรรม เพราะเปิด "เว้นเสียงของคนอื่น"
+       [activities-erasing] นำออก ในหน้ากิจกรรม เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] นำออก ในหน้ากิจกรรม เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] นำออก ในหน้ากิจกรรม เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] นำออก ในหน้าผู้พูด เพราะเปิด "เว้นเสียงของคนอื่น"
+       [speakers-erasing] นำออก ในหน้าผู้พูด เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] นำออก ในหน้าผู้พูด เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] นำออก ในหน้าผู้พูด เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] นำออก จากบรรทัดคำสั่ง เพราะเปิด "เว้นเสียงของคนอื่น"
+       [cli-erasing] นำออก จากบรรทัดคำสั่ง เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] นำออก จากบรรทัดคำสั่ง เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] นำออก จากบรรทัดคำสั่ง เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.event.erased = { $presentation ->
+       *[none-plain] ลบถาวรแล้ว
+       [none-erasing] ลบถาวรแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] ลบถาวรแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] ลบถาวรแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] ลบถาวรแล้ว ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] ลบถาวรแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] ลบถาวรแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] ลบถาวรแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] ลบถาวรแล้ว ในหน้าร่างกาย
+       [body-erasing] ลบถาวรแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] ลบถาวรแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] ลบถาวรแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] ลบถาวรแล้ว ในหน้านำเข้า
+       [import-erasing] ลบถาวรแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] ลบถาวรแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] ลบถาวรแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] ลบถาวรแล้ว ในหน้าเอนทิตี
+       [entities-erasing] ลบถาวรแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] ลบถาวรแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] ลบถาวรแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] ลบถาวรแล้ว ในการตั้งค่า
+       [settings-erasing] ลบถาวรแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] ลบถาวรแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] ลบถาวรแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ลบถาวรแล้ว ในหน้าหลัก
+       [home-erasing] ลบถาวรแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ลบถาวรแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ลบถาวรแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] ลบถาวรแล้ว ในหน้าสำรองข้อมูล
+       [backup-erasing] ลบถาวรแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] ลบถาวรแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] ลบถาวรแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] ลบถาวรแล้ว ในหน้าเอเจนต์
+       [agents-erasing] ลบถาวรแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] ลบถาวรแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] ลบถาวรแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] ลบถาวรแล้ว ในหน้ากิจกรรม
+       [activities-erasing] ลบถาวรแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] ลบถาวรแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] ลบถาวรแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] ลบถาวรแล้ว ในหน้าผู้พูด
+       [speakers-erasing] ลบถาวรแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] ลบถาวรแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] ลบถาวรแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] ลบถาวรแล้ว จากบรรทัดคำสั่ง
+       [cli-erasing] ลบถาวรแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] ลบถาวรแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] ลบถาวรแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
+       *[none-plain] ลบถาวรเมื่อถึงกำหนด
+       [none-erasing] ลบถาวรเมื่อถึงกำหนด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] ลบถาวรเมื่อถึงกำหนด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] ลบถาวรเมื่อถึงกำหนด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] ลบถาวรเมื่อถึงกำหนด ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] ลบถาวรเมื่อถึงกำหนด ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] ลบถาวรเมื่อถึงกำหนด ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] ลบถาวรเมื่อถึงกำหนด ในหน้าร่างกาย
+       [body-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] ลบถาวรเมื่อถึงกำหนด ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] ลบถาวรเมื่อถึงกำหนด ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] ลบถาวรเมื่อถึงกำหนด ในหน้านำเข้า
+       [import-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] ลบถาวรเมื่อถึงกำหนด ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] ลบถาวรเมื่อถึงกำหนด ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] ลบถาวรเมื่อถึงกำหนด ในหน้าเอนทิตี
+       [entities-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] ลบถาวรเมื่อถึงกำหนด ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] ลบถาวรเมื่อถึงกำหนด ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] ลบถาวรเมื่อถึงกำหนด ในการตั้งค่า
+       [settings-erasing] ลบถาวรเมื่อถึงกำหนด ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] ลบถาวรเมื่อถึงกำหนด ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] ลบถาวรเมื่อถึงกำหนด ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ลบถาวรเมื่อถึงกำหนด ในหน้าหลัก
+       [home-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ลบถาวรเมื่อถึงกำหนด ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ลบถาวรเมื่อถึงกำหนด ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] ลบถาวรเมื่อถึงกำหนด ในหน้าสำรองข้อมูล
+       [backup-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] ลบถาวรเมื่อถึงกำหนด ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] ลบถาวรเมื่อถึงกำหนด ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] ลบถาวรเมื่อถึงกำหนด ในหน้าเอเจนต์
+       [agents-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] ลบถาวรเมื่อถึงกำหนด ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] ลบถาวรเมื่อถึงกำหนด ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] ลบถาวรเมื่อถึงกำหนด ในหน้ากิจกรรม
+       [activities-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] ลบถาวรเมื่อถึงกำหนด ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] ลบถาวรเมื่อถึงกำหนด ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] ลบถาวรเมื่อถึงกำหนด ในหน้าผู้พูด
+       [speakers-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] ลบถาวรเมื่อถึงกำหนด ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] ลบถาวรเมื่อถึงกำหนด ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] ลบถาวรเมื่อถึงกำหนด จากบรรทัดคำสั่ง
+       [cli-erasing] ลบถาวรเมื่อถึงกำหนด จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] ลบถาวรเมื่อถึงกำหนด จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] ลบถาวรเมื่อถึงกำหนด จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.event.recovered = { $presentation ->
+       *[none-plain] กู้คืนแล้ว
+       [none-erasing] กู้คืนแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] กู้คืนแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] กู้คืนแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] กู้คืนแล้ว ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] กู้คืนแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] กู้คืนแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] กู้คืนแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] กู้คืนแล้ว ในหน้าร่างกาย
+       [body-erasing] กู้คืนแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] กู้คืนแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] กู้คืนแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] กู้คืนแล้ว ในหน้านำเข้า
+       [import-erasing] กู้คืนแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] กู้คืนแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] กู้คืนแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] กู้คืนแล้ว ในหน้าเอนทิตี
+       [entities-erasing] กู้คืนแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] กู้คืนแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] กู้คืนแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] กู้คืนแล้ว ในการตั้งค่า
+       [settings-erasing] กู้คืนแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] กู้คืนแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] กู้คืนแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] กู้คืนแล้ว ในหน้าหลัก
+       [home-erasing] กู้คืนแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] กู้คืนแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] กู้คืนแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] กู้คืนแล้ว ในหน้าสำรองข้อมูล
+       [backup-erasing] กู้คืนแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] กู้คืนแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] กู้คืนแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] กู้คืนแล้ว ในหน้าเอเจนต์
+       [agents-erasing] กู้คืนแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] กู้คืนแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] กู้คืนแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] กู้คืนแล้ว ในหน้ากิจกรรม
+       [activities-erasing] กู้คืนแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] กู้คืนแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] กู้คืนแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] กู้คืนแล้ว ในหน้าผู้พูด
+       [speakers-erasing] กู้คืนแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] กู้คืนแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] กู้คืนแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] กู้คืนแล้ว จากบรรทัดคำสั่ง
+       [cli-erasing] กู้คืนแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] กู้คืนแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] กู้คืนแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.event.trashed = { $presentation ->
+       *[none-plain] ย้ายไปถังขยะแล้ว
+       [none-erasing] ย้ายไปถังขยะแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร
+       [none-except] ย้ายไปถังขยะแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [none-both] ย้ายไปถังขยะแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-plain] ย้ายไปถังขยะแล้ว ในหน้าข้อความถอดเสียง
+       [transcripts-erasing] ย้ายไปถังขยะแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [transcripts-except] ย้ายไปถังขยะแล้ว ในหน้าข้อความถอดเสียง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [transcripts-both] ย้ายไปถังขยะแล้ว ในหน้าข้อความถอดเสียง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-plain] ย้ายไปถังขยะแล้ว ในหน้าร่างกาย
+       [body-erasing] ย้ายไปถังขยะแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร
+       [body-except] ย้ายไปถังขยะแล้ว ในหน้าร่างกาย ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [body-both] ย้ายไปถังขยะแล้ว ในหน้าร่างกาย โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-plain] ย้ายไปถังขยะแล้ว ในหน้านำเข้า
+       [import-erasing] ย้ายไปถังขยะแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [import-except] ย้ายไปถังขยะแล้ว ในหน้านำเข้า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [import-both] ย้ายไปถังขยะแล้ว ในหน้านำเข้า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-plain] ย้ายไปถังขยะแล้ว ในหน้าเอนทิตี
+       [entities-erasing] ย้ายไปถังขยะแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร
+       [entities-except] ย้ายไปถังขยะแล้ว ในหน้าเอนทิตี ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [entities-both] ย้ายไปถังขยะแล้ว ในหน้าเอนทิตี โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-plain] ย้ายไปถังขยะแล้ว ในการตั้งค่า
+       [settings-erasing] ย้ายไปถังขยะแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
+       [settings-except] ย้ายไปถังขยะแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [settings-both] ย้ายไปถังขยะแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ย้ายไปถังขยะแล้ว ในหน้าหลัก
+       [home-erasing] ย้ายไปถังขยะแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ย้ายไปถังขยะแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ย้ายไปถังขยะแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-plain] ย้ายไปถังขยะแล้ว ในหน้าสำรองข้อมูล
+       [backup-erasing] ย้ายไปถังขยะแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
+       [backup-except] ย้ายไปถังขยะแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [backup-both] ย้ายไปถังขยะแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-plain] ย้ายไปถังขยะแล้ว ในหน้าเอเจนต์
+       [agents-erasing] ย้ายไปถังขยะแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [agents-except] ย้ายไปถังขยะแล้ว ในหน้าเอเจนต์ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [agents-both] ย้ายไปถังขยะแล้ว ในหน้าเอเจนต์ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-plain] ย้ายไปถังขยะแล้ว ในหน้ากิจกรรม
+       [activities-erasing] ย้ายไปถังขยะแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร
+       [activities-except] ย้ายไปถังขยะแล้ว ในหน้ากิจกรรม ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [activities-both] ย้ายไปถังขยะแล้ว ในหน้ากิจกรรม โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-plain] ย้ายไปถังขยะแล้ว ในหน้าผู้พูด
+       [speakers-erasing] ย้ายไปถังขยะแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร
+       [speakers-except] ย้ายไปถังขยะแล้ว ในหน้าผู้พูด ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [speakers-both] ย้ายไปถังขยะแล้ว ในหน้าผู้พูด โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-plain] ย้ายไปถังขยะแล้ว จากบรรทัดคำสั่ง
+       [cli-erasing] ย้ายไปถังขยะแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร
+       [cli-except] ย้ายไปถังขยะแล้ว จากบรรทัดคำสั่ง ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [cli-both] ย้ายไปถังขยะแล้ว จากบรรทัดคำสั่ง โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.settings.removal.history.group.backup.count = { $quantity ->
+       *[other] สำเนาข้อมูลสำรอง { $count } ชุด
+    }
+
+journal.window.settings.removal.history.group.detected.entities.count = { $quantity ->
+       *[other] เอนทิตีที่ตรวจพบ { $count } รายการ
+    }
+
+journal.window.settings.removal.history.group.email.attachment.count = { $quantity ->
+       *[other] ไฟล์แนบ { $count } ไฟล์
+    }
+
+journal.window.settings.removal.history.group.email.count = { $quantity ->
+       *[other] อีเมล { $count } ฉบับ
+    }
+
+journal.window.settings.removal.history.group.email.with.attachments.count = { $quantity ->
+       *[other] อีเมล { $count } ฉบับและ { $files_quantity ->
+           *[other] ไฟล์แนบ { $files } ไฟล์
+        }
+    }
+
+journal.window.settings.removal.history.group.entity.count = { $quantity ->
+       *[other] เอนทิตี { $count } รายการ
+    }
+
+journal.window.settings.removal.history.group.facet.count = { $quantity ->
+       *[other] facet { $count } รายการ
+    }
+
+journal.window.settings.removal.history.group.facet.file.count = { $quantity ->
+       *[other] ไฟล์จากการรวม facet { $count } ไฟล์
+    }
+
+journal.window.settings.removal.history.group.import.count = { $quantity ->
+       *[other] ชุดนำเข้า { $count } ชุด
+    }
+
+journal.window.settings.removal.history.group.memory.count = { $quantity ->
+       *[other] ความทรงจำที่เอเจนต์บันทึกไว้ { $count } รายการ
+    }
+
+journal.window.settings.removal.history.group.mixed.count = { $quantity ->
+       *[other] { $count } รายการ
+    }
+
+journal.window.settings.removal.history.group.original.count = { $quantity ->
+       *[other] ไฟล์ต้นฉบับ { $count } ไฟล์
+    }
+
+journal.window.settings.removal.history.group.originals.count = { $quantity ->
+       *[other] สื่อต้นฉบับจาก { $count } ช่วง
+    }
+
+journal.window.settings.removal.history.group.quarantined.ingest.count = { $quantity ->
+       *[other] ไฟล์ที่ส่งเข้ามาและถูกพักไว้ { $count } ไฟล์
+    }
+
+journal.window.settings.removal.history.group.segment.count = { $quantity ->
+       *[other] { $count } ช่วง
+    }
+
+journal.window.settings.removal.history.group.speakers.count = { $quantity ->
+       *[other] ข้อมูลเกี่ยวกับเสียงที่ journal ของคุณเก็บไว้ { $count } รายการ
+    }
+
+journal.window.settings.removal.history.group.unknown.count = { $quantity ->
+       *[other] รายการอื่น { $count } รายการ
+    }
+
+journal.window.settings.removal.history.group.workout.count = { $quantity ->
+       *[other] การออกกำลังกาย { $count } ครั้ง
+    }
+
+journal.window.settings.removal.history.imported.day = นำเข้าเมื่อ { $imported_day }
+
+journal.window.settings.removal.history.visible.count = แสดง { $shown } รายการใหม่ล่าสุดจาก { $total } รายการ
+
+journal.window.settings.removal.kind.backup.backup.copies = สำเนาข้อมูลสำรอง
+
+journal.window.settings.removal.kind.detected.entities.detected.entity = เอนทิตีที่ตรวจพบ
+
+journal.window.settings.removal.kind.email = อีเมล
+
+journal.window.settings.removal.kind.email.attachment = ไฟล์แนบ
+
+journal.window.settings.removal.kind.entity.entity = เอนทิตี
+
+journal.window.settings.removal.kind.facet.facet = facet
+
+journal.window.settings.removal.kind.facet.file.files.from.a.facet.merge = ไฟล์จากการรวม facet
+
+journal.window.settings.removal.kind.fallback.label.something.else = อย่างอื่น
+
+journal.window.settings.removal.kind.import.import = ชุดนำเข้า
+
+journal.window.settings.removal.kind.memory.memory.an.agent.saved = ความทรงจำที่เอเจนต์บันทึกไว้
+
+journal.window.settings.removal.kind.original.original.media = สื่อต้นฉบับ
+
+journal.window.settings.removal.kind.originals.original.media = สื่อต้นฉบับ
+
+journal.window.settings.removal.kind.quarantined.ingest = ไฟล์ที่ส่งเข้ามาและถูกพักไว้
+
+journal.window.settings.removal.kind.segment.segment = ช่วง
+
+journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices = ข้อมูลเกี่ยวกับเสียงที่ journal ของคุณเก็บไว้
+
+journal.window.settings.removal.kind.workout.workout = การออกกำลังกาย
+
+journal.window.settings.removal.response.action.failure = journal ของคุณทำรายการนั้นไม่เสร็จ โหลดถังขยะใหม่เพื่อตรวจสอบ
+
+journal.window.settings.removal.response.busy = กำลังกู้คืนหรือลบรายการนั้นถาวรอยู่
+
+journal.window.settings.removal.response.finishing = รายการนี้อยู่ในถังขยะ ระบบจะย้ายให้เสร็จ
+
+journal.window.settings.removal.response.gone = รายการนั้นไม่อยู่ในถังขยะแล้ว
+
+journal.window.settings.removal.response.missing = ไม่มี{ $slot1 }{ $kind }{ $slot2 }ดังกล่าวใน journal ของคุณ
+
+journal.window.settings.removal.response.unavailable = เปลี่ยนแปลงถังขยะของคุณไม่ได้
+
+journal.window.settings.removal.response.unreadable = อ่านถังขยะของคุณไม่ได้
+
+journal.window.settings.removal.source.audio.archive.audio.archive = ไฟล์เก็บเสียงถาวร
+
+journal.window.settings.removal.source.audio.audio = เสียง
+
+journal.window.settings.removal.source.document.document = เอกสาร
+
+journal.window.settings.removal.source.ics.calendar = ปฏิทิน
+
+journal.window.settings.removal.source.image.image = รูปภาพ
+
+journal.window.settings.removal.source.journal.archive.journal = journal
+
+journal.window.settings.removal.source.quick.quick.import = นำเข้าด่วน
+
+journal.window.settings.removal.source.recording.meeting.audio = เสียงการประชุม
+
+journal.window.settings.removal.source.text.text = ข้อความ
+
+journal.window.settings.retention.detail.days.must.be.a.positive.integer = days ต้องเป็นจำนวนเต็มบวก
+
+journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled ต้องเป็นค่าบูลีน
+
+journal.window.settings.retention.detail.invalid.days = จำนวนวันไม่ถูกต้องสำหรับ{ $slot1 }{ $name }
+
+journal.window.settings.retention.detail.invalid.mode = โหมดไม่ถูกต้อง:{ $slot1 }{ $mode }
+
+journal.window.settings.retention.detail.invalid.stream.mode = โหมดสำหรับ{ $slot1 }{ $name } ไม่ถูกต้อง:{ $slot2 }{ $mode }
+
+journal.window.settings.retention.detail.journal.logs.must.be.an.object = journal_logs ต้องเป็นออบเจ็กต์
+
+journal.window.settings.retention.detail.mark.failure = สร้างรายการไม่ได้:{ $slot1 }{ $detail }
+
+journal.window.settings.retention.detail.per.stream.must.be.an.object = per_stream ต้องเป็นออบเจ็กต์
+
+journal.window.settings.retention.detail.request.body.must.be.an.object = เนื้อหาคำขอต้องเป็นออบเจ็กต์
+
+journal.window.settings.retention.executor.could.not.run = เรียกใช้เครื่องมือจัดการการเก็บรักษาไม่ได้:{ $slot1 }{ $detail }
+
+journal.window.settings.retention.executor.excess.output = เครื่องมือจัดการการเก็บรักษาส่งผลลัพธ์มากเกินไป
+
+journal.window.settings.retention.executor.join.failed = เรียกใช้เครื่องมือจัดการการเก็บรักษาไม่ได้: รอผลจากงานไม่สำเร็จ
+
+journal.window.settings.retention.executor.no.stderr = { $slot1 }ไม่มี { $slot2 }{ $slot3 }
+
+journal.window.settings.retention.executor.override = { $variable }{ $slot1 }ชี้ไปที่{ $slot2 }{ $path } ซึ่งไม่ใช่ไฟล์ที่เรียกใช้ได้
+
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }ไม่อยู่ใน { $slot2 } การนำสื่อของเจ้าของออกทุกครั้งต้องผ่านโปรแกรมนี้ จึงไม่มีการลบหากขาดโปรแกรมนี้ ติดตั้งไบนารีหลักหรือตั้ง{ $slot3 }{ $variable }{ $slot4 }เป็นพาธแบบสัมบูรณ์
+
+journal.window.settings.retention.executor.receipt.not.object = หลักฐานจากเครื่องมือจัดการการเก็บรักษาไม่ใช่ออบเจ็กต์
+
+journal.window.settings.retention.executor.receipt.rejected = เครื่องมือจัดการการเก็บรักษาถูกปฏิเสธ (รหัสออก{ $slot1 }{ $code }):{ $slot2 }{ $receipt }
+
+journal.window.settings.retention.executor.receipt.unreadable = เครื่องมือจัดการการเก็บรักษาไม่ได้ให้หลักฐานที่อ่านได้ (รหัสออก{ $slot1 }{ $code }):{ $slot2 }{ $detail }
+
+journal.window.settings.retention.executor.refused.without.entry = เครื่องมือจัดการการเก็บรักษาปฏิเสธโดยไม่ระบุรายการ
+
+journal.window.settings.retention.executor.stderr.failed = เรียกใช้เครื่องมือจัดการการเก็บรักษาไม่ได้: ตัวอ่าน { $slot1 } ทำงานไม่สำเร็จ
+
+journal.window.settings.retention.executor.stderr.unavailable = เรียกใช้เครื่องมือจัดการการเก็บรักษาไม่ได้: ใช้ { $slot1 } ไม่ได้
+
+journal.window.settings.retention.executor.stdout.failed = เรียกใช้เครื่องมือจัดการการเก็บรักษาไม่ได้: ตัวอ่าน { $slot1 } ทำงานไม่สำเร็จ
+
+journal.window.settings.retention.executor.stdout.unavailable = เรียกใช้เครื่องมือจัดการการเก็บรักษาไม่ได้: ใช้ { $slot1 } ไม่ได้
+
+journal.window.settings.retention.executor.timeout = เครื่องมือจัดการการเก็บรักษาทำงานไม่เสร็จภายใน 60 วินาที
+
+journal.window.settings.retention.logs.keep.days = { $quantity ->
+       *[other] ตอนนี้เก็บบันทึกการทำงาน { $days } วัน
+    }
+
+journal.window.settings.retention.originals.after.days.except.silent.audio = { $quantity ->
+       *[other] ตอนนี้จะแสดงรายการต้นฉบับเพื่อนำออกหลัง { $days } วัน ยกเว้นเสียงที่ไม่มีคำพูด
+    }
+
+journal.window.settings.retention.originals.after.days.include.silent.audio = { $quantity ->
+       *[other] ตอนนี้จะแสดงรายการต้นฉบับเพื่อนำออกหลัง { $days } วัน และแสดงรายการเสียงที่ไม่มีคำพูดหลังประมวลผล
+    }
+
+journal.window.settings.retention.unknown.error = ข้อผิดพลาดที่ไม่ทราบสาเหตุ
+
+journal.window.settings.save.failed = บันทึกไม่สำเร็จ
+
+journal.window.settings.save.not.saved = ยังไม่ได้บันทึก
+
+journal.window.settings.section.heading.about = เกี่ยวกับ
+
+journal.window.settings.section.heading.activities = กิจกรรม
+
+journal.window.settings.section.heading.activity.log = บันทึกกิจกรรม
+
+journal.window.settings.section.heading.add.a.facet = เพิ่ม facet
+
+journal.window.settings.section.heading.add.custom.activity = เพิ่มกิจกรรมที่กำหนดเอง
+
+journal.window.settings.section.heading.appearance = รูปลักษณ์
+
+journal.window.settings.section.heading.build.the.list = แสดงรายการไฟล์ต้นฉบับให้ตรวจทาน
+
+journal.window.settings.section.heading.choose.an.icon = เลือกไอคอน
+
+journal.window.settings.section.heading.choose.lucide.icon = เลือกไอคอน lucide
+
+journal.window.settings.section.heading.choose.theme.color = เลือกสีธีม
+
+journal.window.settings.section.heading.clean.up.logs = ลบบันทึกการทำงานเก่า
+
+journal.window.settings.section.heading.devices = อุปกรณ์
+
+journal.window.settings.section.heading.erase.all.face.data = ลบข้อมูลใบหน้าทั้งหมดถาวรหรือไม่?
+
+journal.window.settings.section.heading.facets = facet
+
+journal.window.settings.section.heading.guide = คู่มือ
+
+journal.window.settings.section.heading.local.access = การเข้าถึงภายในเครื่อง
+
+journal.window.settings.section.heading.profile = โปรไฟล์
+
+journal.window.settings.section.heading.removal.history = ประวัติการนำออก
+
+journal.window.settings.section.heading.sync = ซิงก์
+
+journal.window.settings.section.heading.transcription = การถอดเสียง
+
+journal.window.settings.section.heading.trash = ถังขยะ
+
+journal.window.settings.section.heading.turn.on.leave.out.other.voices = เปิด "เว้นเสียงของคนอื่น" หรือไม่?
+
+journal.window.settings.section.heading.vision = การวิเคราะห์ภาพ
+
+journal.window.settings.section.heading.your.original.media.audio.video.screen = สื่อต้นฉบับของคุณ (เสียง วิดีโอ เฟรมภาพหน้าจอ)
+
+journal.window.settings.settings.action.failure.failed.to.add.facet = เพิ่ม facet ไม่สำเร็จ
+
+journal.window.settings.settings.action.failure.failed.to.load.facets = โหลด facet ไม่สำเร็จ
+
+journal.window.settings.settings.action.failure.speech.processing.was.not.confirmed = ยังไม่ได้ยืนยันการประมวลผลคำพูด
+
+journal.window.settings.settings.content.cleanup.complete = ล้างรายการเสร็จแล้ว
+
+journal.window.settings.settings.content.no.description = ไม่มีคำอธิบาย
+
+journal.window.settings.settings.content.no.description.set = ยังไม่ได้ตั้งคำอธิบาย
+
+journal.window.settings.settings.content.no.instructions = ไม่มีคำแนะนำ
+
+journal.window.settings.settings.content.save.failed = บันทึกไม่สำเร็จ
+
+journal.window.settings.settings.content.unknown.error = ข้อผิดพลาดที่ไม่ทราบสาเหตุ
+
+journal.window.settings.settings.copy.heading.couldn.t.load.settings = โหลดการตั้งค่าไม่ได้
+
+journal.window.settings.settings.copy.heading.couldn.t.load.storage.settings = โหลดการตั้งค่าพื้นที่จัดเก็บไม่ได้
+
+journal.window.settings.settings.copy.heading.couldn.t.load.sync.settings = โหลดการตั้งค่าซิงก์ไม่ได้
+
+journal.window.settings.settings.copy.heading.couldn.t.load.transcription.settings = โหลดการตั้งค่าการถอดเสียงไม่ได้
+
+journal.window.settings.settings.copy.heading.couldn.t.load.vision.settings = โหลดการตั้งค่าการวิเคราะห์ภาพไม่ได้
+
+journal.window.settings.settings.copy.message.click.to.update.facet.bar = คลิกเพื่ออัปเดตแถบ facet
+
+journal.window.settings.settings.copy.statustext.currently.keep.everything = ตอนนี้เก็บทั้งหมด
+
+journal.window.settings.settings.copy.statustext.currently.keep.everything.except.audio.with = ตอนนี้เก็บทั้งหมด ยกเว้นเสียงที่ไม่มีคำพูด
+
+journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after = ตอนนี้จะแสดงรายการต้นฉบับเพื่อนำออกหลังประมวลผล
+
+journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after.variant2 = ตอนนี้จะแสดงรายการต้นฉบับเพื่อนำออกหลังประมวลผล ยกเว้นเสียงที่ไม่มีคำพูด
+
+journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = ลบข้อมูลใบหน้าถาวรไม่ได้
+
+journal.window.settings.settings.copy.text.loading.settings = กำลังโหลดการตั้งค่า…
+
+journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so = การแนะนำรูปโปรไฟล์ยังเปิดอยู่ จึงไม่ได้ลบอะไรถาวร ให้ปิดการแนะนำก่อน
+
+journal.window.settings.settings.copy.text.your.journal.is.using.face.data = journal ของคุณกำลังใช้ข้อมูลใบหน้า จึงไม่ได้ลบอะไรถาวร ลองอีกครั้งในอีกสักครู่
+
+journal.window.settings.settings.copy.title.reload.to.apply = โหลดใหม่เพื่อให้มีผล
+
+journal.window.settings.settings.description.face.data.erased = ลบข้อมูลใบหน้าถาวรแล้ว
+
+journal.window.settings.settings.description.just.now = เมื่อสักครู่
+
+journal.window.settings.settings.description.there.was.no.face.data.to = ไม่มีข้อมูลใบหน้าให้ลบถาวร
+
+journal.window.settings.settings.feedback.add.a.facet = เพิ่ม facet
+
+journal.window.settings.settings.feedback.add.a.facet.variant2 = + เพิ่ม facet
+
+journal.window.settings.settings.feedback.add.failed = เพิ่มไม่สำเร็จ
+
+journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = กำลังนำเข้าการประชุมของคุณจาก { $slot1 }…
+
+journal.window.settings.settings.feedback.check.now = ตรวจสอบตอนนี้
+
+journal.window.settings.settings.feedback.checking = กำลังตรวจสอบ…
+
+journal.window.settings.settings.feedback.checking.the.key = กำลังตรวจสอบคีย์…
+
+journal.window.settings.settings.feedback.cleanup.failed = ล้างรายการไม่สำเร็จ
+
+journal.window.settings.settings.feedback.connect = เชื่อมต่อ
+
+journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the = ยืนยันการเปลี่ยนแปลงไม่ได้ กำลังแสดงตัวเลือกที่เก็บไว้
+
+journal.window.settings.settings.feedback.couldn.t.load.the.stored.choice = โหลดตัวเลือกที่เก็บไว้ไม่ได้ โหลดการตั้งค่าใหม่เพื่อลองอีกครั้ง
+
+journal.window.settings.settings.feedback.couldn.t.refresh.storage.settings.showing = รีเฟรชการตั้งค่าพื้นที่จัดเก็บไม่ได้ กำลังแสดงสถานะล่าสุดที่ทราบ
+
+journal.window.settings.settings.feedback.couldn.t.save.the.key.try = บันทึกคีย์ไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.settings.feedback.creation.failed = สร้างไม่สำเร็จ
+
+journal.window.settings.settings.feedback.emoji.search.failed = โหลดอีโมจิไม่ได้
+
+journal.window.settings.settings.feedback.enter.a.positive.number.of.days = ป้อนจำนวนวันเป็นค่าบวก
+
+journal.window.settings.settings.feedback.error.loading.configuration = โหลดการกำหนดค่าไม่ได้
+
+journal.window.settings.settings.feedback.icon.search.failed = ค้นหาไอคอนไม่สำเร็จ
+
+journal.window.settings.settings.feedback.invalid.input = ข้อมูลที่ป้อนไม่ถูกต้อง
+
+journal.window.settings.settings.feedback.load.failed = โหลดไม่สำเร็จ
+
+journal.window.settings.settings.feedback.loading.emoji = กำลังโหลดอีโมจิ...
+
+journal.window.settings.settings.feedback.loading.icons = กำลังโหลดไอคอน…
+
+journal.window.settings.settings.feedback.maximum.of.rules.allowed = ใส่กฎได้ไม่เกิน 50 ข้อ
+
+journal.window.settings.settings.feedback.name.is.required = ต้องระบุชื่อ
+
+journal.window.settings.settings.feedback.new.personal.api.key = คีย์ API ส่วนตัวใหม่
+
+journal.window.settings.settings.feedback.no.emoji.available = ไม่มีอีโมจิให้เลือก
+
+journal.window.settings.settings.feedback.no.emoji.match = ไม่พบอีโมจิที่ตรงกัน
+
+journal.window.settings.settings.feedback.no.icons.available = ไม่มีไอคอนให้เลือก
+
+journal.window.settings.settings.feedback.no.icons.match = ไม่พบไอคอนที่ตรงกัน
+
+journal.window.settings.settings.feedback.not.one.emoji = ค่าที่ป้อนไม่ใช่อีโมจิหนึ่งตัว จึงไม่ได้บันทึก
+
+journal.window.settings.settings.feedback.nothing.in.your.journal.was.changed = ไม่มีอะไรใน journal ของคุณเปลี่ยนแปลง
+
+journal.window.settings.settings.feedback.paste.your.personal.api.key.from = วางคีย์ API ส่วนตัวจาก { $slot1 } ก่อน
+
+journal.window.settings.settings.feedback.personal.api.key = คีย์ API ส่วนตัว
+
+journal.window.settings.settings.feedback.remove.failed = นำออกไม่สำเร็จ
+
+journal.window.settings.settings.feedback.rule.must.be.characters.or.less = กฎต้องยาวไม่เกิน 200 อักขระ
+
+journal.window.settings.settings.feedback.save.failed = บันทึกไม่สำเร็จ
+
+journal.window.settings.settings.feedback.update.failed = อัปเดตไม่สำเร็จ
+
+journal.window.settings.settings.feedback.use.this.key = ใช้คีย์นี้
+
+journal.window.settings.settings.feedback.validation.error = ตรวจสอบค่าไม่ผ่าน
+
+journal.window.settings.settings.feedback.your.journal.will.bring.in.your = journal ของคุณจะนำเข้าการประชุมของคุณจาก { $slot1 } ภายในหนึ่งชั่วโมง
+
+journal.window.settings.speech.left.out.recording.count = { $quantity ->
+       *[other] คำพูดที่เว้นไว้วันนี้: { $duration } จากไฟล์เสียง { $recordings } ไฟล์
+    }
+
+journal.window.settings.state.local.endpoint.disclosure = โมเดลประมวลผลที่ปลายทางที่คุณตั้งไว้ ระบบส่งคำขอของคุณไปที่นั่น รวมถึงเนื้อหาบนหน้าจอสำหรับการวิเคราะห์ภาพ
+
+journal.window.settings.state.stt.detected.memory.template = ตรวจพบหน่วยความจำว่าง { $slot1 } { $slot2 } บนเครื่องนี้
+
+journal.window.settings.state.stt.detected.memory.unknown = ตรวจหาหน่วยความจำว่างบนเครื่องนี้ไม่ได้
+
+journal.window.settings.state.stt.explicit.local.low.template = หน่วยความจำว่างต่ำกว่า { $slot1 } { $slot2 } ยังถอดเสียงบนเครื่องได้ แต่ระหว่างนั้นเครื่องอาจช้าหรือทำงานไม่เสถียร
+
+journal.window.settings.state.stt.local.requirements.template = การถอดเสียงบนเครื่องต้องใช้หน่วยความจำว่างประมาณ { $slot1 } { $slot2 } สำหรับโมเดลบนเครื่อง (ถอดเสียง ระบุผู้พูด และตรวจหาคำพูดทับซ้อน)
+
+journal.window.settings.state.stt.local.unsupported = ถอดเสียงบนเครื่องไม่ได้บนแพลตฟอร์มนี้
+
+journal.window.settings.state.stt.no.local.stt.recovery = เพิ่มหน่วยความจำว่างบนเครื่องนี้หรือใช้แพลตฟอร์มที่รองรับเพื่อถอดเสียงบนเครื่อง หากเปิด confidential processing ระบบจะถอดเสียงบนบริการแทน
+
+journal.window.settings.storage.day = วัน
+
+journal.window.settings.storage.days = วัน
+
+journal.window.settings.storage.history.read = อ่านประวัติการนำออกไม่ได้
+
+journal.window.settings.storage.mark.blocked.count = { $quantity ->
+       *[other] ดำเนินการไม่ได้ { $count } ช่วง
+    }
+
+journal.window.settings.storage.mark.days = วันที่ในบันทึกที่อ่านไม่ได้:{ $slot1 }{ $days }
+
+journal.window.settings.storage.mark.failure = ข้อผิดพลาด:{ $slot1 }{ $detail }
+
+journal.window.settings.storage.mark.new = รายการใหม่:{ $slot1 }{ $count }
+
+journal.window.settings.storage.mark.no.media.count = { $quantity ->
+       *[other] ไม่มีสื่อต้นฉบับใน { $count } ช่วง
+    }
+
+journal.window.settings.storage.mark.not.ready.count = { $quantity ->
+       *[other] ยังไม่พร้อม { $count } ช่วง
+    }
+
+journal.window.settings.storage.mark.review.link = { $count_quantity ->
+       *[other] ตรวจทานไฟล์ต้นฉบับ { $count } ไฟล์
+    }
+
+journal.window.settings.storage.mark.summary.added = { $added_quantity ->
+       *[other] เพิ่ม { $added } รายการแล้ว { $total_quantity ->
+           *[other] ไฟล์ต้นฉบับ { $total } ไฟล์พร้อมให้ตรวจทานในหน้าไฟล์ต้นฉบับ
+        }
+    }
+
+journal.window.settings.storage.mark.total = อยู่ในรายการนำออก:{ $slot1 }{ $count }
+
+journal.window.settings.storage.mark.unchanged.total = ไม่มีรายการใหม่ให้เพิ่ม อยู่ในรายการนำออก: { $listed_originals }
+
+journal.window.settings.storage.media.summary = { $quantity ->
+       *[other] มีสื่อดิบ { $raw_segments } ช่วง · { $purged_quantity ->
+           *[other] ลบสื่อดิบแล้ว { $purged_segments } ช่วง
+        }
+    }
+
+journal.window.settings.storage.originals.missing.link = { $missing_quantity ->
+       *[other] หายไป { $missing } รายการโดยไม่มีบันทึกการลบ
+    }
+
+journal.window.settings.storage.originals.summary = { $quantity ->
+       *[other] มีต้นฉบับ { $raw } ช่วง · { $purged_quantity ->
+           *[other] นำต้นฉบับออกแล้ว { $purged } ช่วง
+        }
+    }
+
+journal.window.settings.storage.originals.zero.byte.link = เปิดหน้าสถานะ
+
+journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
+       *[other] มี { $count } ช่วงที่ไฟล์ต้นฉบับบนดิสก์มีขนาด 0 ไบต์
+    }
+
+journal.window.settings.storage.retention.keep.all = เก็บทั้งหมด
+
+journal.window.settings.storage.retention.safe.note = ข้อความถอดเสียง คำอธิบายหน้าจอ กิจกรรม สรุป และความทรงจำจะยังอยู่ครบ ระบบจะไม่นำอะไรออกจากคอมพิวเตอร์เครื่องนี้จนกว่าคุณจะอนุมัติในหน้าไฟล์ต้นฉบับ
+
+journal.window.settings.storage.storage.config = อ่านการตั้งค่าพื้นที่จัดเก็บไม่ได้
+
+journal.window.settings.storage.storage.measure = วัดการใช้พื้นที่จัดเก็บไม่ได้ การตั้งค่าการเก็บรักษาของคุณยังใช้ได้
+
+journal.window.settings.storage.warning.disk = ใช้พื้นที่ดิสก์แล้ว{ $slot1 }{ $current }% (เกณฑ์:{ $slot2 }{ $threshold }%) คุณปรับการตั้งค่าการเก็บรักษาหรือเลือก "แสดงรายการไฟล์ต้นฉบับให้ตรวจทาน" เพื่อดูสื่อต้นฉบับที่พร้อมนำออกได้
+
+journal.window.settings.storage.warning.media = สื่อดิบใช้พื้นที่{ $slot1 }{ $current }{ $slot2 }{ $slot3 } (เกณฑ์:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }) คุณปรับการตั้งค่าการเก็บรักษาหรือเลือก "แสดงรายการไฟล์ต้นฉบับให้ตรวจทาน" เพื่อดูสื่อต้นฉบับที่พร้อมนำออกได้
+
+journal.window.settings.storage.warning.no.automatic.removal = journal ของคุณตั้งให้เก็บสื่อต้นฉบับไว้เสมอ จึงไม่เพิ่มรายการใดโดยอัตโนมัติ
+
+journal.window.settings.stream.override.description = กำหนดโหมดการเก็บรักษาแยกตามสตรีมข้อมูลแทนค่ากลาง
+
+journal.window.settings.stream.override.label = การตั้งค่าแยกตามสตรีมข้อมูล
+
+journal.window.settings.stream.override.many = การตั้งค่าแยก{ $slot1 }{ $count } รายการ
+
+journal.window.settings.stream.override.one = การตั้งค่าแยก{ $slot1 }{ $count } รายการ
+
+journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enabled ต้องเป็นค่าบูลีน
+
+journal.window.settings.sync.detail.plaud.must.be.an.object = plaud ต้องเป็นออบเจ็กต์
+
+journal.window.settings.sync.email.description = เชื่อมต่อและจัดการอีเมลในแหล่งข้อมูล
+
+journal.window.settings.sync.email.open = เปิดในแหล่งข้อมูล
+
+journal.window.settings.sync.email.title = อีเมล
+
+journal.window.settings.timezone.save.action = บันทึกเขตเวลา
+
+journal.window.settings.timezone.saved.receipt = ตั้งเขตเวลาที่บ้านเป็น { $tz } แล้ว กำลังอัปเดตวันที่ในปฏิทินและเวลาที่ใช้ค้นหาในเบื้องหลัง
+
+journal.window.settings.timezone.scope.generic = เมื่อบันทึก ระบบจะปรับวันที่ของกิจกรรมในปฏิทินที่อยู่ใน journal ของคุณแล้วและเวลาที่ใช้ค้นหาให้ตรงกับเขตเวลาที่เลือก รวมทั้งเลื่อนเวลาบำรุงรักษาประจำวัน โดยไม่นำอะไรออก
+
+journal.window.settings.timezone.scope.named = เมื่อบันทึก ระบบจะปรับวันที่ของกิจกรรมในปฏิทินที่อยู่ใน journal ของคุณแล้วและเวลาที่ใช้ค้นหาให้ตรงกับ { $tz } รวมทั้งเลื่อนเวลาบำรุงรักษาประจำวัน โดยไม่นำอะไรออก
+
+journal.window.settings.tooltip.double.click.to.edit = ดับเบิลคลิกเพื่อแก้ไข
+
+journal.window.settings.tooltip.double.click.to.edit.instructions = ดับเบิลคลิกเพื่อแก้ไขคำแนะนำ
+
+journal.window.settings.tooltip.remove = นำออก
+
+journal.window.settings.tooltip.show.token = แสดงโทเคน
+
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = รู้จำคำพูดบนเครื่องผ่าน { $slot1 }: ใช้โปรแกรมช่วย { $slot2 } บน mac และเซิร์ฟเวอร์ { $slot3 } บน linux และ windows
+
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = รู้จำคำพูดบนเครื่องผ่านเซิร์ฟเวอร์ { $slot1 } (mudler/{ $slot2 }) บน linux และ windows บน linux คำสั่ง `{ $slot3 }` จะดาวน์โหลดเซิร์ฟเวอร์และโมเดลคำพูด บน windows ทั้งสองอย่างมาพร้อม journal
+
+journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } ทำงานบนอุปกรณ์นี้ด้วยโมเดลคำพูดที่มาพร้อมแอป
+
+journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } - ประมวลผลบนเครื่อง
+
+journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.linux.and.windows = { $slot1 } - ประมวลผลบนเครื่อง (linux และ windows)
+
+journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - ประมวลผลบนเครื่อง
+
+journal.window.settings.transcribe.memory.detected = ตรวจพบหน่วยความจำว่าง { $available }{ $slot1 }{ $slot2 } บนเครื่องนี้
+
+journal.window.settings.transcribe.memory.requirement = การถอดเสียงบนเครื่องต้องใช้หน่วยความจำว่างประมาณ{ $slot1 }{ $floor }{ $slot2 }{ $slot3 }
+
+journal.window.settings.transcribe.memory.unknown = ตรวจหาหน่วยความจำว่างบนเครื่องนี้ไม่ได้
+
+journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
+
+journal.window.settings.transcribe.runtime.macos.coreml.helper = โปรแกรมช่วย { $slot1 } { $slot2 }
+
+journal.window.settings.transcribe.runtime.on.device.parakeet.tdt = { $slot1 } บนอุปกรณ์นี้
+
+journal.window.settings.transcribe.runtime.unsupported = ไม่รองรับ
+
+journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $slot2 }
+
+journal.window.settings.trash.backup.failed.count = { $quantity ->
+       *[other] ครั้งนี้นำสิ่งที่ลบถาวรแล้วออกจากข้อมูลสำรองของคุณไม่ได้ { $erased } รายการ
+    }
+
+journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
+       *[other] นำสิ่งที่ลบถาวรแล้ว { $erased } รายการออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการเหล่านั้น
+    }
+
+journal.window.settings.trash.backup.refused.count = { $quantity ->
+       *[other] ข้อมูลสำรองทุกชุดกู้คืนสิ่งที่ลบถาวรแล้ว { $remaining } รายการนี้ไม่ได้ แต่พื้นที่จัดเก็บของคุณยังไม่ได้ลบสำเนา
+    }
+
+journal.window.settings.trash.backup.retry.clock = journal ของคุณจะลองอีกครั้งเวลา { $time }
+
+journal.window.settings.trash.backup.retry.later = journal ของคุณจะลองอีกครั้งภายหลัง
+
+journal.window.settings.trash.backup.running.count = { $quantity ->
+       *[other] กำลังนำสิ่งที่ลบถาวรแล้ว { $erased } รายการออกจากข้อมูลสำรองของคุณ…
+    }
+
+journal.window.settings.trash.backup.stays.count = { $quantity ->
+       *[other] ข้อมูลสำรองทุกชุดกู้คืนสิ่งที่ลบถาวรแล้ว { $remaining } รายการนี้ไม่ได้ แต่สำเนายังอยู่ในบักเก็ตของคุณ
+    }
+
+journal.window.settings.trash.backup.storage.refused = พื้นที่จัดเก็บปฏิเสธการลบ หรือยอมรับแต่ยังเก็บสำเนาไว้ หากคีย์ที่ journal ของคุณใช้ลบไฟล์ไม่ได้ ให้เพิ่มสิทธิ์นั้นให้คีย์
+
+journal.window.settings.trash.backup.unknown.count = { $quantity ->
+       *[other] ข้อมูลสำรองทุกชุดกู้คืนสิ่งที่ลบถาวรแล้ว { $remaining } รายการนี้ไม่ได้ journal ของคุณยืนยันไม่ได้ว่าสำเนาหายไปจากบักเก็ตแล้ว
+    }
+
+journal.window.settings.trash.backup.waiting.count = { $quantity ->
+       *[other] สิ่งที่ลบถาวรแล้ว { $waiting } รายการกำลังรอนำออกจากข้อมูลสำรองของคุณ
+    }
+
+journal.window.settings.trash.body.span = { $first_day } ถึง { $last_day }
+
+journal.window.settings.trash.confirm.empty.entity.count = { $quantity ->
+       *[other] หลังจากนี้จะกู้คืนเอนทิตี { $count } รายการไม่ได้
+    }
+
+journal.window.settings.trash.confirm.empty.facet.count = { $quantity ->
+       *[other] หลังจากนี้จะกู้คืน facet { $count } รายการไม่ได้
+    }
+
+journal.window.settings.trash.confirm.empty.generic.count = { $quantity ->
+       *[other] หลังจากนี้จะกู้คืน { $count } รายการไม่ได้
+    }
+
+journal.window.settings.trash.confirm.empty.import.count = { $quantity ->
+       *[other] หลังจากนี้จะกู้คืนชุดนำเข้า { $count } ชุดไม่ได้
+    }
+
+journal.window.settings.trash.confirm.empty.memory.count = { $quantity ->
+       *[other] หลังจากนี้จะกู้คืนความทรงจำ { $count } รายการไม่ได้
+    }
+
+journal.window.settings.trash.confirm.empty.segment.count = { $quantity ->
+       *[other] หลังจากนี้จะกู้คืน { $count } ช่วงไม่ได้
+    }
+
+journal.window.settings.trash.confirm.empty.stretch.count = { $quantity ->
+       *[other] หลังจากนี้จะกู้คืนช่วงเวลา { $count } ช่วงไม่ได้
+    }
+
+journal.window.settings.trash.confirm.empty.workout.count = { $quantity ->
+       *[other] หลังจากนี้จะกู้คืนการออกกำลังกาย { $count } ครั้งไม่ได้
+    }
+
+journal.window.settings.trash.confirm.erase.entity.count = { $quantity ->
+       *[other] ลบเอนทิตี { $count } รายการถาวรตอนนี้หรือไม่?
+    }
+
+journal.window.settings.trash.confirm.erase.facet.count = { $quantity ->
+       *[other] ลบ facet { $count } รายการถาวรตอนนี้หรือไม่?
+    }
+
+journal.window.settings.trash.confirm.erase.generic.count = { $quantity ->
+       *[other] ลบ { $count } รายการถาวรตอนนี้หรือไม่?
+    }
+
+journal.window.settings.trash.confirm.erase.import.count = { $quantity ->
+       *[other] ลบชุดนำเข้า { $count } ชุดถาวรตอนนี้หรือไม่?
+    }
+
+journal.window.settings.trash.confirm.erase.memory.count = { $quantity ->
+       *[other] ลบความทรงจำ { $count } รายการถาวรตอนนี้หรือไม่?
+    }
+
+journal.window.settings.trash.confirm.erase.segment.count = { $quantity ->
+       *[other] ลบ { $count } ช่วงถาวรตอนนี้หรือไม่?
+    }
+
+journal.window.settings.trash.confirm.erase.stretch.count = { $quantity ->
+       *[other] ลบช่วงเวลา { $count } ช่วงถาวรตอนนี้หรือไม่?
+    }
+
+journal.window.settings.trash.confirm.erase.workout.count = { $quantity ->
+       *[other] ลบการออกกำลังกาย { $count } ครั้งถาวรตอนนี้หรือไม่?
+    }
+
+journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity ->
+       *[other] facet ที่คุณเลือก { $facets } รายการมีชื่อซ้ำกับ facet ที่อยู่ใน journal ของคุณตอนนี้ หากกู้คืน จะลบ facet ที่มีอยู่และทุกอย่างในนั้นถาวร แล้วนำรายการที่เลือกกลับมา
+    }
+
+journal.window.settings.trash.confirm.stretch.held.imports = { $quantity ->
+       *[other] ชุดนำเข้า { $imports } ชุดที่รายการนี้เก็บและไฟล์ที่ชุดเหล่านั้นเก็บไว้จะถูกลบถาวรพร้อมรายการนี้
+    }
+
+journal.window.settings.trash.confirm.stretch.held.imports.none.kept = { $quantity ->
+       *[other] ชุดนำเข้า { $imports } ชุดที่รายการนี้เก็บจะถูกลบถาวรพร้อมรายการนี้
+    }
+
+journal.window.settings.trash.confirm.waiting.segments.multiple.imports = { $quantity ->
+       *[other] ช่วงจากรายการเหล่านั้นที่อยู่แยกในถังขยะ { $segments } ช่วงจะถูกลบถาวรพร้อมรายการเหล่านั้น
+    }
+
+journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity ->
+       *[other] ช่วงจากรายการนี้ที่อยู่แยกในถังขยะ { $segments } ช่วงจะถูกลบถาวรพร้อมรายการนี้
+    }
+
+journal.window.settings.trash.copy.empty.the.trash.is.empty = ถังขยะว่าง
+
+journal.window.settings.trash.copy.loading.loading = กำลังโหลด…
+
+journal.window.settings.trash.copy.selectall.select.all = เลือกทั้งหมด
+
+journal.window.settings.trash.erase.day = จะลบถาวรวันที่ { $erase_day }
+
+journal.window.settings.trash.erase.entity.count = { $quantity ->
+       *[other] ลบเอนทิตี { $count } รายการจาก journal ของคุณถาวรแล้ว
+    }
+
+journal.window.settings.trash.erase.facet.count = { $quantity ->
+       *[other] ลบ facet { $count } รายการจาก journal ของคุณถาวรแล้ว
+    }
+
+journal.window.settings.trash.erase.generic.count = { $quantity ->
+       *[other] ลบ { $count } รายการจาก journal ของคุณถาวรแล้ว
+    }
+
+journal.window.settings.trash.erase.import.count = { $quantity ->
+       *[other] ลบชุดนำเข้า { $count } ชุดจาก journal ของคุณถาวรแล้ว
+    }
+
+journal.window.settings.trash.erase.memory.count = { $quantity ->
+       *[other] ลบความทรงจำ { $count } รายการจาก journal ของคุณถาวรแล้ว
+    }
+
+journal.window.settings.trash.erase.segment.count = { $quantity ->
+       *[other] ลบ { $count } ช่วงจาก journal ของคุณถาวรแล้ว
+    }
+
+journal.window.settings.trash.erase.stretch.count = { $quantity ->
+       *[other] ลบช่วงเวลา { $count } ช่วงจาก journal ของคุณถาวรแล้ว
+    }
+
+journal.window.settings.trash.erase.workout.count = { $quantity ->
+       *[other] ลบการออกกำลังกาย { $count } ครั้งจาก journal ของคุณถาวรแล้ว
+    }
+
+journal.window.settings.trash.kind.label.entity.entity = เอนทิตี
+
+journal.window.settings.trash.kind.label.facet.facet = facet
+
+journal.window.settings.trash.kind.label.facet.file.files.a.facet.merge.left.out = ไฟล์ที่เว้นไว้จากการรวม facet
+
+journal.window.settings.trash.kind.label.facet.file.unfinished.files.from.a.facet.merge.that = ไฟล์จากการรวม facet ที่ไม่เสร็จ
+
+journal.window.settings.trash.kind.label.import.import = ชุดนำเข้า
+
+journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = ความทรงจำที่เอเจนต์บันทึกไว้
+
+journal.window.settings.trash.kind.label.originals.audio.original.audio = เสียงต้นฉบับ
+
+journal.window.settings.trash.kind.label.originals.original.media = สื่อต้นฉบับ
+
+journal.window.settings.trash.kind.label.originals.screen.original.screen.media = สื่อหน้าจอต้นฉบับ
+
+journal.window.settings.trash.kind.label.quarantined.ingest = ไฟล์ที่ส่งเข้ามาและถูกพักไว้
+
+journal.window.settings.trash.kind.label.segment.segment = ช่วง
+
+journal.window.settings.trash.kind.label.speakers.what.your.journal.keeps.about.voices = ข้อมูลเกี่ยวกับเสียงที่ journal ของคุณเก็บไว้
+
+journal.window.settings.trash.kind.label.stretch.stretch.of.time = ช่วงเวลา
+
+journal.window.settings.trash.kind.label.workout.workout = การออกกำลังกาย
+
+journal.window.settings.trash.receipt.erased.partial.multiple.left = { $quantity ->
+       *[other] ลบถาวรแล้ว { $erased } จาก { $selected_quantity ->
+           *[other] { $selected }
+        } รายการ รายการอื่นลบถาวรไม่ได้และยังอยู่ในถังขยะ
+    }
+
+journal.window.settings.trash.receipt.erased.partial.one.left = { $quantity ->
+       *[other] ลบถาวรแล้ว { $erased } จาก { $selected_quantity ->
+           *[other] { $selected }
+        } รายการ อีกหนึ่งรายการลบถาวรไม่ได้และยังอยู่ในถังขยะ
+    }
+
+journal.window.settings.trash.receipt.gone.additional = { $quantity ->
+       *[other] อีก { $gone } รายการไม่อยู่ในถังขยะแล้ว
+    }
+
+journal.window.settings.trash.receipt.recovered.partial.multiple.left = { $quantity ->
+       *[other] กู้คืนแล้ว { $recovered } จาก { $selected_quantity ->
+           *[other] { $selected }
+        } รายการ รายการอื่นกู้คืนไม่ได้และยังอยู่ในถังขยะ
+    }
+
+journal.window.settings.trash.receipt.recovered.partial.one.left = { $quantity ->
+       *[other] กู้คืนแล้ว { $recovered } จาก { $selected_quantity ->
+           *[other] { $selected }
+        } รายการ อีกหนึ่งรายการกู้คืนไม่ได้และยังอยู่ในถังขยะ
+    }
+
+journal.window.settings.trash.recover.entity.count = { $quantity ->
+       *[other] กู้คืนเอนทิตี { $count } รายการแล้ว
+    }
+
+journal.window.settings.trash.recover.facet.count = { $quantity ->
+       *[other] กู้คืน facet { $count } รายการแล้ว
+    }
+
+journal.window.settings.trash.recover.generic.count = { $quantity ->
+       *[other] กู้คืน { $count } รายการแล้ว
+    }
+
+journal.window.settings.trash.recover.import.count = { $quantity ->
+       *[other] กู้คืนชุดนำเข้า { $count } ชุดแล้ว
+    }
+
+journal.window.settings.trash.recover.memory.count = { $quantity ->
+       *[other] กู้คืนความทรงจำ { $count } รายการแล้ว
+    }
+
+journal.window.settings.trash.recover.segment.count = { $quantity ->
+       *[other] กู้คืน { $count } ช่วงแล้ว
+    }
+
+journal.window.settings.trash.recover.stretch.count = { $quantity ->
+       *[other] กู้คืนช่วงเวลา { $count } ช่วงแล้ว
+    }
+
+journal.window.settings.trash.recover.workout.count = { $quantity ->
+       *[other] กู้คืนการออกกำลังกาย { $count } ครั้งแล้ว
+    }
+
+journal.window.settings.trash.refusal.facets.named = กู้คืน { $facet_name } จากถังขยะก่อน แล้วจึงกู้คืนรายการนี้
+
+journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity ->
+       *[other] กู้คืน { $facet_name } และอีก { $other_facets } รายการจากถังขยะก่อน แล้วจึงกู้คืนรายการนี้
+    }
+
+journal.window.settings.trash.refusal.facets.named.one.other = กู้คืน { $facet_name } และอีก 1 รายการจากถังขยะก่อน แล้วจึงกู้คืนรายการนี้
+
+journal.window.settings.trash.refusal.imports.count = { $quantity ->
+       *[other] กู้คืนชุดนำเข้า { $imports } ชุดที่ถูกล้างข้อมูลเสียงก่อน ชุดนำเข้าเหล่านั้นอยู่ในถังขยะ
+    }
+
+journal.window.settings.trash.refusal.people.named = กู้คืน { $person_name } จากถังขยะก่อน แล้วจึงกู้คืนรายการนี้
+
+journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity ->
+       *[other] กู้คืน { $person_name } และอีก { $other_people } คนจากถังขยะก่อน แล้วจึงกู้คืนรายการนี้
+    }
+
+journal.window.settings.trash.refusal.people.named.one.other = กู้คืน { $person_name } และอีก 1 คนจากถังขยะก่อน แล้วจึงกู้คืนรายการนี้
+
+journal.window.settings.trash.refusal.segments.count = { $quantity ->
+       *[other] กู้คืน { $segments } ช่วงที่ถูกล้างข้อมูลเสียงก่อน ช่วงเหล่านั้นอยู่ในถังขยะ
+    }
+
+journal.window.settings.trash.replace.item.body.dated = ระบบจะลบสำเนาที่อยู่ใน journal ของคุณตอนนี้ถาวร แล้วนำสำเนาที่ลงถังขยะเมื่อ { $day } มาแทน การเปลี่ยนแปลงตั้งแต่นั้นจะหายไป
+
+journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
+       *[other] เมื่อกู้คืน ระบบจะแทนที่สำเนา { $count } รายการที่อยู่ใน journal ของคุณแบบถาวร การเปลี่ยนแปลงตั้งแต่นั้นจะหายไป
+    }
+
+journal.window.settings.trash.replace.item.body.undated = ระบบจะลบสำเนาที่อยู่ใน journal ของคุณตอนนี้ถาวร แล้วนำสำเนาจากถังขยะมาแทน การเปลี่ยนแปลงตั้งแต่นั้นจะหายไป
+
+journal.window.settings.trash.replace.item.title.many = แทนที่สำเนาเหล่านี้ใน journal ของคุณหรือไม่?
+
+journal.window.settings.trash.replace.item.title.one = แทนที่สำเนานี้ใน journal ของคุณหรือไม่?
+
+journal.window.settings.trash.replace.keep.newer = เก็บสิ่งที่อยู่ใน journal ของคุณไว้
+
+journal.window.settings.trash.row.cleared.day = ล้างข้อมูลเมื่อ { $cleared_day }
+
+journal.window.settings.trash.row.facets.count = { $quantity ->
+       *[other] อยู่ใน facet { $facets } รายการ
+    }
+
+journal.window.settings.trash.row.import.source.trashed = ชุดนำเข้าของรายการนี้ ({ $import_label }) อยู่ในถังขยะ กู้คืนชุดนั้นก่อน แล้วจึงกู้คืนรายการนี้
+
+journal.window.settings.trash.row.merge.destination = รวมเข้า { $destination } แล้ว
+
+journal.window.settings.trash.row.merge.destination.live = เมื่อทั้งสอง facet มีไฟล์ชื่อเดียวกัน การรวมจะเก็บไฟล์ของ { $destination } ไว้ การกู้คืนจะลบไฟล์ของ { $destination } ถาวรและนำไฟล์จาก facet อื่นมาแทน
+
+journal.window.settings.trash.row.merge.destination.trashed = facet ที่รวมรายการเหล่านี้เข้าไป ({ $destination }) อยู่ในถังขยะ กู้คืน facet นั้นก่อน แล้วจึงกู้คืนรายการเหล่านี้
+
+journal.window.settings.trash.row.segment.count = { $quantity ->
+       *[other] { $segments } ช่วง
+    }
+
+journal.window.settings.trash.row.stretch.blocked.by.import = รายการนี้บางส่วนมาจาก { $import_label } ซึ่งเป็นชุดนำเข้าในถังขยะ กู้คืนชุดนั้นก่อน แล้วจึงกู้คืนรายการนี้
+
+journal.window.settings.trash.row.stretch.held.import.label = รายการนี้เก็บ { $import_label } และไฟล์ที่ชุดนำเข้านั้นเก็บไว้ด้วย
+
+journal.window.settings.trash.row.stretch.held.imports = { $quantity ->
+       *[other] รายการนี้เก็บชุดนำเข้า { $imports } ชุดและไฟล์ที่ชุดเหล่านั้นเก็บไว้ด้วย
+    }
+
+journal.window.settings.trash.row.stretch.held.imports.none.kept = { $quantity ->
+       *[other] รายการนี้เก็บชุดนำเข้า { $imports } ชุดด้วย
+    }
+
+journal.window.settings.trash.selection.count = { $quantity ->
+       *[other] เลือกแล้ว { $selected } รายการ
+    }
+
+journal.window.settings.validation.invalid = ไม่ถูกต้อง
+
+journal.window.settings.visible.text.a.line.when.you.remove.something = แสดงหนึ่งบรรทัดเมื่อคุณนำสิ่งใดออก และแสดงอีกครั้งเมื่อกู้คืนจากถังขยะหรือถูกลบถาวร ระบุว่าเป็นอะไร เกิดขึ้นเมื่อไรและที่ไหน ประวัตินี้ไม่เก็บเนื้อหาภายในรายการ
+
+journal.window.settings.visible.text.abort.parakeet.model.work.if.it = หยุดการทำงานของโมเดล { $slot1 } หากเกินเวลาที่กำหนด
+
+journal.window.settings.visible.text.about.this.many.for.each.screen = ประมาณเท่านี้ต่อหน้าจอในการบันทึกแต่ละครั้งที่ยาว 5 นาที เฟรมมากขึ้นให้รายละเอียดและใช้โทเคนมากขึ้น
+
+journal.window.settings.visible.text.action.log = บันทึกการดำเนินการ
+
+journal.window.settings.visible.text.add.activity = เพิ่มกิจกรรม
+
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = เอเจนต์ที่คุณเชื่อมต่อกับ journal ของคุณรับรูปโปรไฟล์ของบุคคลได้ รูปที่ระบบแนะนำจะมีป้ายกำกับว่าเป็นรูปแนะนำ คุณปิดรูปโปรไฟล์แยกตามเอเจนต์ได้ เอเจนต์ที่เชื่อมต่อและเห็นได้เพียงบาง facet จะได้รับรูปเฉพาะเมื่อรูปมาจากการประชุมใน facet เหล่านั้น
+
+journal.window.settings.visible.text.ai = AI
+
+journal.window.settings.visible.text.all.default.activities.attached = เชื่อมโยงกิจกรรมเริ่มต้นทั้งหมดแล้ว
+
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = ทุกคนที่ใช้คอมพิวเตอร์เครื่องนี้และทุกโปรแกรมที่ทำงานบนเครื่องจะเปิด journal ของคุณ อ่านและแก้ไขได้โดยไม่ต้องใช้ลิงก์จากคุณ
+
+journal.window.settings.visible.text.api.access.comes.with.granola.business = การเข้าถึง API รวมอยู่ใน { $slot1 } และ Enterprise แต่ไม่มีใน { $slot2 }
+
+journal.window.settings.visible.text.apps.that.have.their.own.settings = แอปที่มีการตั้งค่าของตัวเอง เปิดแอปเพื่อตั้งค่าหรือเปลี่ยนวิธีทำงาน
+
+journal.window.settings.visible.text.attached.activities = กิจกรรมที่เชื่อมโยง
+
+journal.window.settings.visible.text.audio.is.waiting.set.up.your = เสียงกำลังรอ ตั้งค่าเสียงของคุณอีกครั้ง หรือปิดโหมดนี้เพื่อประมวลผล
+
+journal.window.settings.visible.text.automatically.sync.and.import.material.from = ซิงก์ไฟล์เสียงของคุณจาก { $slot1 } โดยอัตโนมัติทุกชั่วโมง
+
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = ข้อผิดพลาดในเบื้องหลังที่ไม่ได้แสดงเป็นการแจ้งเตือน
+
+journal.window.settings.visible.text.backup = สำรองข้อมูล
+
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = คำอธิบายสั้น ๆ เกี่ยวกับตัวคุณที่ใช้ในเทมเพลต AI
+
+journal.window.settings.visible.text.build.the.list.of.original.media = แสดงรายการสื่อต้นฉบับที่พร้อมนำออกตามการตั้งค่าการเก็บรักษาของคุณ ระบบจะไม่นำอะไรออกจนกว่าคุณจะอนุมัติในหน้าไฟล์ต้นฉบับ
+
+journal.window.settings.visible.text.building.the.list = กำลังจัดรายการไฟล์ต้นฉบับให้ตรวจทาน…
+
+journal.window.settings.visible.text.by.class = ตามประเภท
+
+journal.window.settings.visible.text.by.day = ตามวัน
+
+journal.window.settings.visible.text.categories = หมวดหมู่
+
+journal.window.settings.visible.text.checking = กำลังตรวจสอบ…
+
+journal.window.settings.visible.text.choose.a.lucide.override.or.keep = เลือกไอคอน { $slot1 } มาใช้แทน หรือใช้อีโมจิต่อไป
+
+journal.window.settings.visible.text.choose.whether.to.keep.your.original = เลือกว่าจะเก็บเสียง วิดีโอ และเฟรมภาพหน้าจอต้นฉบับไว้ หรือแสดงรายการเพื่อนำออกหลังประมวลผล
+
+journal.window.settings.visible.text.clean.up.operational.logs.older.than = ลบบันทึกการทำงานที่เก่ากว่าจำนวนวันที่กำหนด สื่อต้นฉบับและ journal ของคุณจะไม่ได้รับผลกระทบ
+
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = ลบบันทึกการทำงานและประวัติเก่าถาวรโดยไม่ผ่านถังขยะ ไฟล์ที่บันทึกไว้ ข้อความถอดเสียง กิจกรรม สรุป และประวัติการนำออกของคุณจะคงเดิม
+
+journal.window.settings.visible.text.click.to.change.emoji = คลิกเพื่อเปลี่ยนอีโมจิ
+
+journal.window.settings.visible.text.click.to.choose.a.color = คลิกเพื่อเลือกสี
+
+journal.window.settings.visible.text.closed.only.your.account.on.this = ปิดอยู่: เฉพาะบัญชีของคุณบนคอมพิวเตอร์เครื่องนี้เท่านั้นที่เปิด journal ของคุณได้ บัญชีอื่นเห็นหน้าที่ไม่แสดงข้อมูลจาก journal โปรแกรมที่ทำงานเป็นบริการ ใช้บัญชีอื่น หรืออยู่ใน WSL จะเข้าถึงไม่ได้ เอเจนต์ที่เชื่อมต่อและอุปกรณ์ที่จับคู่แล้วยังมีสิทธิ์เดิม ผู้ดูแลคอมพิวเตอร์เครื่องนี้ยังเข้าถึงโฟลเดอร์ journal ของคุณได้
+
+journal.window.settings.visible.text.closed.to.open.your.journal.in = ปิดอยู่: หากจะเปิด journal ของคุณในเบราว์เซอร์ ให้ใช้ลิงก์แบบใช้ครั้งเดียวจากแอป journal บน mac หรือจากคำสั่ง solstone journal open บัญชีอื่นบนคอมพิวเตอร์เครื่องนี้เห็นหน้าที่ไม่แสดงข้อมูลจาก journal ของคุณ
+
+journal.window.settings.visible.text.color = สี
+
+journal.window.settings.visible.text.comma.separated.alternative.names.that.may = ชื่ออื่นที่อาจปรากฏในข้อความถอดเสียง คั่นด้วยจุลภาค
+
+journal.window.settings.visible.text.comma.separated.email.addresses.for.participant = ที่อยู่อีเมลสำหรับตรวจหาผู้เข้าร่วม คั่นด้วยจุลภาค
+
+journal.window.settings.visible.text.confidential.processing.needs = สิ่งที่ confidential processing ต้องใช้
+
+journal.window.settings.visible.text.configure.automatic.syncing.of.material.from = ตั้งค่าให้ซิงก์ข้อมูลจากอุปกรณ์ภายนอกโดยอัตโนมัติ
+
+journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = ตั้งค่าโทเคนบริการสำหรับการนำเข้า ระบบเก็บโทเคนไว้ในการกำหนดค่าของ journal ของคุณ
+
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = กำหนดกิจกรรมที่จะตรวจหาสำหรับ facet นี้
+
+journal.window.settings.visible.text.copied = คัดลอกแล้ว
+
+journal.window.settings.visible.text.copy = คัดลอก
+
+journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = ยืนยันไม่ได้ว่าบันทึกตัวเลือกใดไว้ โหลดหน้าใหม่เพื่อตรวจสอบ
+
+journal.window.settings.visible.text.couldn.t.copy.select.the.text = คัดลอกไม่ได้ เลือกข้อความแล้วคัดลอก
+
+journal.window.settings.visible.text.couldn.t.disconnect.granola.try.again = ตัดการเชื่อมต่อกับ { $slot1 } ไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.visible.text.couldn.t.load.devices.try.again = โหลดอุปกรณ์ไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.visible.text.couldn.t.load.granola.reopen.sync = โหลด { $slot1 } ไม่ได้ เปิดการตั้งค่าซิงก์ใหม่เพื่อลองอีกครั้ง
+
+journal.window.settings.visible.text.couldn.t.load.your.versions.try = โหลดรายการเวอร์ชันของคุณไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.visible.text.currently.keep.audio.with.no.speech = ตอนนี้เก็บเสียงที่ไม่มีคำพูด
+
+journal.window.settings.visible.text.currently.keep.everything = ตอนนี้เก็บทั้งหมด
+
+journal.window.settings.visible.text.currently.keep.operational.logs.days = ตอนนี้เก็บบันทึกการทำงาน 30 วัน
+
+journal.window.settings.visible.text.currently.keep.operational.logs.indefinitely = ตอนนี้เก็บบันทึกการทำงานโดยไม่มีกำหนด
+
+journal.window.settings.visible.text.currently.list.audio.with.no.speech = ตอนนี้จะแสดงรายการเสียงที่ไม่มีคำพูดเพื่อนำออกหลังประมวลผล
+
+journal.window.settings.visible.text.currently.list.audio.with.no.speech.variant2 = ตอนนี้จะแสดงรายการเสียงที่ไม่มีคำพูดเพื่อนำออกหลังประมวลผล
+
+journal.window.settings.visible.text.customize.how.this.facet.appears.in = ปรับรูปลักษณ์ของ facet นี้ในหน้าจอ
+
+journal.window.settings.visible.text.data = ข้อมูล
+
+journal.window.settings.visible.text.days = วัน
+
+journal.window.settings.visible.text.deleting = กำลังลบ…
+
+journal.window.settings.visible.text.derived.content = เนื้อหาที่สร้างจากข้อมูลต้นทาง
+
+journal.window.settings.visible.text.devices = อุปกรณ์
+
+journal.window.settings.visible.text.devices.already.paired.and.agents.already = อุปกรณ์ที่จับคู่และเอเจนต์ที่เชื่อมต่อแล้วจะยังเข้าถึงได้ ตรวจสอบรายการอุปกรณ์และเอเจนต์ของคุณ เผื่อบัญชีอื่นเพิ่มไว้
+
+journal.window.settings.visible.text.disabled.for.ignored.categories = ปิดใช้สำหรับหมวดหมู่ที่ข้าม
+
+journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = การตัดการเชื่อมต่อจะหยุดนำเข้าการประชุมใหม่ การประชุมที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.settings.visible.text.double.click.or.press.enter.to = ดับเบิลคลิกหรือกด Enter เพื่อแก้ไข
+
+journal.window.settings.visible.text.emoji = อีโมจิ
+
+journal.window.settings.visible.text.error = ข้อผิดพลาด
+
+journal.window.settings.visible.text.error.loading.activities = โหลดกิจกรรมไม่ได้
+
+journal.window.settings.visible.text.error.loading.categories = โหลดหมวดหมู่ไม่ได้
+
+journal.window.settings.visible.text.error.loading.logs = โหลดบันทึกไม่ได้
+
+journal.window.settings.visible.text.error.variant2 = ข้อผิดพลาด
+
+journal.window.settings.visible.text.errors = ข้อผิดพลาด
+
+journal.window.settings.visible.text.export = ส่งออก
+
+journal.window.settings.visible.text.faces.photos.clear.body = ระบบจะลบข้อมูลใบหน้าทั้งหมดที่ journal ของคุณพบในไฟล์บันทึกการประชุมและรูปภาพ รูปโปรไฟล์ที่คุณเลือกให้บุคคล คำตอบเกี่ยวกับใบหน้า และคำแนะนำให้รวมรายการที่มาจากใบหน้า รวมถึงสำเนาในถังขยะด้วย การลบนี้ย้อนกลับไม่ได้
+
+journal.window.settings.visible.text.faces.photos.clear.stays = บุคคลและชื่อของบุคคลเหล่านั้น ไฟล์ที่บันทึกไว้ และรูปภาพของคุณจะยังอยู่ ข้อมูลสำรองที่ทำไว้ก่อนหน้านี้อาจยังมีข้อมูลใบหน้า
+
+journal.window.settings.visible.text.faces.photos.description = journal ของคุณจะค้นหาใบหน้าในไฟล์บันทึกการประชุมและรูปภาพ เชื่อมโยงคนที่รู้จักจากการประชุมกับรูปภาพเหล่านั้น และแนะนำรูปโปรไฟล์ให้แต่ละคน คุณเลือกภาพหรือไม่เลือกเลยก็ได้
+
+journal.window.settings.visible.text.faces.photos.how.agents = เอเจนต์ที่คุณเชื่อมต่อกับ journal ของคุณรับรูปโปรไฟล์ของบุคคลได้ รูปที่ระบบแนะนำจะมีป้ายกำกับว่าเป็นรูปแนะนำ คุณปิดรูปโปรไฟล์แยกตามเอเจนต์ได้ เอเจนต์ที่เชื่อมต่อและเห็นได้เพียงบาง facet จะได้รับรูปเฉพาะเมื่อรูปมาจากการประชุมหรือรูปภาพใน facet เหล่านั้น
+
+journal.window.settings.visible.text.faces.photos.how.matching = ในการประชุม ระบบจับคู่ใบหน้ากับบุคคลเฉพาะเมื่อใบหน้าอยู่ข้างชื่อหรืออยู่คนเดียวในไทล์วิดีโอของคนคนนั้น ในรูปภาพ ระบบจะเทียบเฉพาะกับบุคคลที่ journal ของคุณรู้จักจากการประชุมแล้ว เมื่อเปิดรูปภาพ ระบบจะตรวจรูปที่คนอื่นถ่ายใกล้ช่วงเวลาของคุณและมีการเก็บหรือแชร์ไว้ด้วย เพื่อตัดสินว่าจะนำเข้าหรือไม่ รูปจะเป็นของบุคคลนั้นเมื่อคุณเลือกเท่านั้น
+
+journal.window.settings.visible.text.faces.photos.how.pace = ระบบจะอ่านไฟล์บันทึกการประชุมย้อนหลังทีละน้อยในเบื้องหลังตราบที่ไฟล์ยังอยู่ใน journal ของคุณ และตรวจรูปภาพเมื่อเข้ามา
+
+journal.window.settings.visible.text.faces.photos.how.runs = ระบบทำงานบนเครื่องที่เก็บ journal ของคุณ ใช้เฟรมจากไฟล์บันทึกการประชุมและรูปภาพที่ journal ตรวจหรือเก็บ
+
+journal.window.settings.visible.text.facet = facet
+
+journal.window.settings.visible.text.facet.description.appearance.hint = บอก journal ของคุณว่าสิ่งใดควรหรือไม่ควรอยู่ที่นี่ เพื่อจัดสิ่งที่เกิดขึ้นในแต่ละวันลงใน facet ต่าง ๆ ดับเบิลคลิกหรือกด Enter เพื่อแก้ไข
+
+journal.window.settings.visible.text.facet.description.hint = บอก journal ของคุณว่าสิ่งใดควรหรือไม่ควรอยู่ที่นี่ เพื่อจัดสิ่งที่เกิดขึ้นในแต่ละวันลงใน facet ต่าง ๆ
+
+journal.window.settings.visible.text.facet.icon.hint = แสดงในการตั้งค่า กิจกรรม หน้าหลัก เอนทิตี และเอเจนต์
+
+journal.window.settings.visible.text.facet.no.description.detail.note = เพิ่มคำอธิบายเพื่อช่วยให้ journal ของคุณแยก "{ $facet_name }" จาก facet อื่น
+
+journal.window.settings.visible.text.facet.no.description.list.hint = ยังไม่มีคำอธิบาย เพิ่มคำอธิบายเพื่อช่วยให้ journal ของคุณแยก facet นี้จากรายการอื่น
+
+journal.window.settings.visible.text.facets.keep.parts.of.your.life = facet แยกส่วนต่าง ๆ ของชีวิตคุณใน journal เดียว
+
+journal.window.settings.visible.text.facets.keep.parts.of.your.life.variant2 = facet แยกส่วนต่าง ๆ ของชีวิตคุณใน journal เดียว เช่น งานและบ้าน โดยไม่ต้องมี journal สองชุด
+
+journal.window.settings.visible.text.failed.to.load.facets = โหลด facet ไม่สำเร็จ
+
+journal.window.settings.visible.text.from.now.on.after.each.recording = จากนี้ หลังประมวลผลไฟล์ที่บันทึกแต่ละไฟล์ journal ของคุณจะลบเสียงต้นฉบับถาวร ระบบจะเก็บคำพูดของคุณ เวลาที่พูด และข้อมูลว่าใครกำลังพูด คำพูดของคุณบางส่วนอาจตกหล่นและกู้คืนไม่ได้
+
+journal.window.settings.visible.text.how.long.things.wait.in.the = ระยะเวลาที่สิ่งต่าง ๆ อยู่ในถังขยะก่อนถูกลบถาวร รายการที่อยู่ในถังขยะแล้วจะใช้วันที่เดิม
+
+journal.window.settings.visible.text.how.much.each.kind.of.screen = หน้าจอแต่ละประเภทมีความสำคัญเพียงใด และโมเดลใช้คำแนะนำใดเมื่ออ่านหน้าจอ ดับเบิลคลิกคำแนะนำเพื่อแก้ไข
+
+journal.window.settings.visible.text.iana.timezone.identifier = รหัสเขตเวลา { $slot1 }
+
+journal.window.settings.visible.text.identity = ตัวตน
+
+journal.window.settings.visible.text.installed.parakeet.model.version.for.local = รุ่นโมเดล { $slot1 } ที่ติดตั้งสำหรับถอดเสียงบนเครื่อง
+
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = คำแนะนำที่โมเดลใช้เมื่ออธิบายหน้าจอของคุณ กฎเหล่านี้ไม่ใช้กับข้อความบนหน้าจอ ระบบปิดบังรหัสผ่านและข้อมูลลับบางส่วนในข้อความบนหน้าจอ แต่อาจปิดบังได้ไม่ครบ ดับเบิลคลิกกฎเพื่อแก้ไข
+
+journal.window.settings.visible.text.it.matches.a.face.to.a = ระบบจับคู่ใบหน้ากับบุคคลเฉพาะเมื่อใบหน้าอยู่ข้างชื่อหรืออยู่คนเดียวในไทล์วิดีโอของคนคนนั้น รูปจะเป็นของบุคคลนั้นเมื่อคุณเลือกเท่านั้น
+
+journal.window.settings.visible.text.it.runs.on.this.computer.on = ระบบทำงานบนคอมพิวเตอร์เครื่องนี้ โดยใช้เฟรมจากไฟล์บันทึกการประชุมของคุณ
+
+journal.window.settings.visible.text.keeps.your.words.in.your.journal = เก็บคำพูดของคุณไว้ใน journal ของคุณและเว้นช่วงเวลาที่มีเพียงคนอื่นพูด เสียงคนอื่นอาจยังหลงเหลือและคำพูดของคุณบางส่วนอาจตกหล่น
+
+journal.window.settings.visible.text.leave.out.other.voices.is.on = เปิด "เว้นเสียงของคนอื่น" อยู่ จากนี้ journal ของคุณจะลบเสียงต้นฉบับของไฟล์ที่บันทึกแต่ละไฟล์เมื่อประมวลผลเสร็จ การตั้งค่าเหล่านี้จะไม่เปลี่ยนการทำงานนี้
+
+journal.window.settings.visible.text.list.originals.for.removal.after.processing = แสดงรายการต้นฉบับที่จะนำออกหลังประมวลผล
+
+journal.window.settings.visible.text.lists.original.media.ready.for.removal = แสดงรายการสื่อต้นฉบับที่พร้อมนำออกตามการตั้งค่าการเก็บรักษาของคุณ
+
+journal.window.settings.visible.text.loading = กำลังโหลด…
+
+journal.window.settings.visible.text.loading.settings = กำลังโหลดการตั้งค่า…
+
+journal.window.settings.visible.text.loading.storage.settings = กำลังโหลดการตั้งค่าพื้นที่จัดเก็บ…
+
+journal.window.settings.visible.text.loading.your.facets = กำลังโหลด facet ของคุณ…
+
+journal.window.settings.visible.text.loading.your.versions = กำลังโหลดรายการเวอร์ชันของคุณ...
+
+journal.window.settings.visible.text.local.access.is.closed = ปิดการเข้าถึงภายในเครื่องอยู่
+
+journal.window.settings.visible.text.local.access.is.open = เปิดการเข้าถึงภายในเครื่องอยู่
+
+journal.window.settings.visible.text.local.speech.uses.parakeet = การประมวลผลคำพูดบนเครื่องใช้ { $slot1 }
+
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = ปิดการจำกัดเวลาเก็บบันทึกอยู่ บันทึกการทำงานจะเก็บไว้โดยไม่มีกำหนด
+
+journal.window.settings.visible.text.make.an.encrypted.copy.only.you = สร้างสำเนาที่เข้ารหัสซึ่งคุณเท่านั้นที่อ่านได้
+
+journal.window.settings.visible.text.manage.original.media.retention.and.view = จัดการการเก็บรักษาสื่อต้นฉบับและดูการใช้พื้นที่จัดเก็บ
+
+journal.window.settings.visible.text.manage.what.ai.models.your.journal = จัดการโมเดล AI ที่ journal ของคุณใช้
+
+journal.window.settings.visible.text.manually.clean.up.operational.logs.older = ดูตัวอย่างและลบบันทึกการทำงานที่เก่ากว่าจำนวนวันที่คุณเลือกถาวร
+
+journal.window.settings.visible.text.measuring.storage.use.you.can.edit = กำลังวัดการใช้พื้นที่จัดเก็บ… คุณแก้ไขการตั้งค่าการเก็บรักษาระหว่างนี้ได้
+
+journal.window.settings.visible.text.muted = ปิดเสียงอยู่
+
+journal.window.settings.visible.text.network = เครือข่าย
+
+journal.window.settings.visible.text.newest.first = ใหม่สุดก่อน
+
+journal.window.settings.visible.text.no.actions.logged = ไม่มีบันทึกการดำเนินการ
+
+journal.window.settings.visible.text.no.activities.attached.yet = ยังไม่มีกิจกรรมที่เชื่อมโยง
+
+journal.window.settings.visible.text.no.activities.attached.yet.add.activities = ยังไม่มีกิจกรรมที่เชื่อมโยง เพิ่มกิจกรรมด้านล่าง
+
+journal.window.settings.visible.text.no.categories = ไม่มีหมวดหมู่
+
+journal.window.settings.visible.text.no.description = ไม่มีคำอธิบาย
+
+journal.window.settings.visible.text.no.description.set = ยังไม่ได้ตั้งคำอธิบาย
+
+journal.window.settings.visible.text.no.description.set.variant2 = ยังไม่ได้ตั้งคำอธิบาย
+
+journal.window.settings.visible.text.no.extraction.guidance = ไม่มีคำแนะนำการสกัดข้อมูล
+
+journal.window.settings.visible.text.no.facets.yet = ยังไม่มี facet
+
+journal.window.settings.visible.text.no.icon = ไม่มีไอคอน
+
+journal.window.settings.visible.text.no.instructions = ไม่มีคำแนะนำ
+
+journal.window.settings.visible.text.no.operational.logs.to.clean.up = ไม่มีบันทึกการทำงานให้ล้าง
+
+journal.window.settings.visible.text.no.paired.devices = ไม่มีอุปกรณ์ที่จับคู่แล้ว
+
+journal.window.settings.visible.text.no.redaction.rules.configured = ยังไม่ได้ตั้งกฎการปกปิดข้อมูล
+
+journal.window.settings.visible.text.no.speech.left.out.today = วันนี้ไม่มีคำพูดที่ถูกเว้นไว้
+
+journal.window.settings.visible.text.nothing.new.to.add.to.the = ไม่มีรายการใหม่ให้เพิ่ม
+
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = นับตั้งแต่ journal ของคุณเริ่มทำงาน ยังไม่มีสิ่งใดบนคอมพิวเตอร์เครื่องนี้เข้าถึงได้โดยไม่ผ่านเบราว์เซอร์
+
+journal.window.settings.visible.text.notifications = การแจ้งเตือน
+
+journal.window.settings.visible.text.open = เปิด ›
+
+journal.window.settings.visible.text.open.the.granola.app.on.your = เปิดแอป { $slot1 } บนคอมพิวเตอร์ของคุณ
+
+journal.window.settings.visible.text.optional = (ไม่บังคับ)
+
+journal.window.settings.visible.text.overview = ภาพรวม
+
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } และโมเดลคำพูดมาพร้อม journal และทำงานบน{ $slot2 }{ $slot3 }ตัวประมวลผลของคอมพิวเตอร์คุณ จึงไม่ต้องติดตั้งเพิ่ม ดู { $slot4 }
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ใช้บน mac ไม่ได้ เลือก "{ $slot2 } - ประมวลผลบนเครื่อง" เพื่อ{ $slot3 }{ $slot4 }ถอดเสียงบน mac เครื่องนี้
+
+journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = ก่อน{ $slot2 }{ $slot3 }ทำงาน { $slot1 } จะดาวน์โหลดไฟล์สองรายการจาก { $slot4 } มาไว้ในแคชของผู้ให้บริการใน journal นี้ ได้แก่ ไบนารีเซิร์ฟเวอร์ { $slot5 } ({ $slot6 }){ $slot7 }{ $slot8 }และโมเดลคำพูด ({ $slot9 }) ดู { $slot10 } ติดตั้งด้วย
+
+journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } ทำงานบนอุปกรณ์นี้ โมเดลคำพูดมาพร้อมแอป
+
+journal.window.settings.visible.text.personal.notes.covers.the.notes.you = "Personal notes" ครอบคลุมโน้ตที่คุณเป็นเจ้าของและโน้ตที่แชร์กับคุณ ใน { $slot1 } ผู้ดูแลอาจต้องอนุญาตให้เข้าถึง API ก่อน
+
+journal.window.settings.visible.text.platform.default = ค่าเริ่มต้นของแพลตฟอร์ม:
+
+journal.window.settings.visible.text.preferred.name.or.nickname.to.be = ชื่อที่ต้องการให้เรียกหรือชื่อเล่นที่ใช้เรียกคุณ
+
+journal.window.settings.visible.text.preview = ดูตัวอย่าง
+
+journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = คำสรรพนามสำหรับใช้ในเทมเพลต (ประธาน/กรรม/แสดงความเป็นเจ้าของ/สะท้อนกลับ)
+
+journal.window.settings.visible.text.raw.media = สื่อดิบ
+
+journal.window.settings.visible.text.reach.your.journal.from.your.other = เข้าถึง journal ของคุณจากอุปกรณ์อื่นของคุณ
+
+journal.window.settings.visible.text.recent.actions.and.changes.to.this = การดำเนินการและการเปลี่ยนแปลงล่าสุดของ facet นี้
+
+journal.window.settings.visible.text.redaction.rules = กฎการปกปิดข้อมูล
+
+journal.window.settings.visible.text.results = ผลลัพธ์
+
+journal.window.settings.visible.text.retry = ลองอีกครั้ง
+
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = สภาพแวดล้อมการทำงานที่ต้องการสำหรับ { $slot1 } บนโฮสต์นี้
+
+journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = สภาพแวดล้อมการทำงานที่ต้องการสำหรับเซิร์ฟเวอร์ { $slot1 } บนโฮสต์นี้
+
+journal.window.settings.visible.text.saved = บันทึกแล้ว
+
+journal.window.settings.visible.text.see.in.health = ดูในสถานะระบบ ›
+
+journal.window.settings.visible.text.see.in.status = ดูในสถานะ ›
+
+journal.window.settings.visible.text.segments = ช่วง
+
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = แบ็กเอนด์แปลงคำพูดเป็นข้อความและการตั้งค่าการประมวลผล
+
+journal.window.settings.visible.text.speech.to.text.engine.to.use = ระบบแปลงคำพูดเป็นข้อความสำหรับถอดเสียง
+
+journal.window.settings.visible.text.storage.use.couldn.t.be.measured = วัดการใช้พื้นที่จัดเก็บไม่ได้ การตั้งค่าการเก็บรักษาของคุณยังใช้ได้{ $slot1 }
+
+journal.window.settings.visible.text.sync.and.import.plaud.material.every = ซิงก์ไฟล์เสียงจาก { $slot1 } ทุกชั่วโมง
+
+journal.window.settings.visible.text.system = { $slot1 }(ระบบ)
+
+journal.window.settings.visible.text.take.a.portable.copy.of.your.journal = นำสำเนา journal ของคุณไปใช้ที่อื่น หรือย้าย journal ไปยังคอมพิวเตอร์เครื่องอื่น
+
+journal.window.settings.visible.text.the.face.details.it.uses.to = รายละเอียดใบหน้าที่ใช้แยกบุคคลจะอยู่ใน journal ของคุณ ระบบจะไม่ส่งรายละเอียดเหล่านั้นให้เอเจนต์ที่คุณเชื่อมต่อ โดยส่งได้เฉพาะรูปโปรไฟล์
+
+journal.window.settings.visible.text.the.words.are.saved.but.the = บันทึกคำพูดไว้แล้ว แต่ยังไม่ได้ลบเสียงต้นฉบับ journal ของคุณจะลองอีกครั้ง
+
+journal.window.settings.visible.text.these.programs.reached.your.journal.without = โปรแกรมต่อไปนี้เข้าถึง journal ของคุณโดยไม่ผ่านเบราว์เซอร์ตั้งแต่เริ่มทำงาน และจะหยุดทำงานจนกว่าจะอัปเดต:
+
+journal.window.settings.visible.text.things.you.delete.wait.here.until = สิ่งที่คุณลบจะอยู่ที่นี่จนถึงวันที่ระบุข้างรายการ แล้วจึงถูกลบถาวร เมื่อกู้คืน รายการจะกลับไปอยู่ใน journal ของคุณ
+
+journal.window.settings.visible.text.thinking = การคิด
+
+journal.window.settings.visible.text.this.computer = คอมพิวเตอร์เครื่องนี้
+
+journal.window.settings.visible.text.this.device.hasn.t.reported.versions = อุปกรณ์นี้ยังไม่ได้รายงานเวอร์ชัน
+
+journal.window.settings.visible.text.this.erases.every.face.your.journal = ระบบจะลบข้อมูลทุกใบหน้าที่ journal ของคุณพบในไฟล์บันทึกการประชุม รูปโปรไฟล์ที่คุณเลือกให้บุคคล คำตอบเกี่ยวกับใบหน้า และคำแนะนำให้รวมรายการที่มาจากใบหน้า รวมถึงสำเนาในถังขยะด้วย การลบนี้ย้อนกลับไม่ได้
+
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = โหมดนี้ทำงานหลังเสียงมาถึง journal ของคุณ เมื่อประมวลผลไฟล์เสร็จ journal จะลบเสียงต้นฉบับรวมถึงส่วนที่มีเสียงคุณ เสียงที่ประมวลผลก่อนเปิดโหมดและข้อมูลสำรองที่มีอยู่จะคงเดิม ข้อมูลสำรองที่สร้างก่อนประมวลผลอาจยังมีเสียงต้นฉบับ
+
+journal.window.settings.visible.text.this.setting.could.not.be.read = อ่านการตั้งค่านี้ไม่ได้ ลองอีกครั้งในอีกสักครู่
+
+journal.window.settings.visible.text.to.erase.the.face.data.your = หากต้องการลบข้อมูลใบหน้าถาวร ให้ปิดตัวเลือกนี้ก่อน แล้วเลือก "ลบข้อมูลใบหน้า"
+
+journal.window.settings.visible.text.try.again = ลองอีกครั้ง
+
+journal.window.settings.visible.text.turn.this.on.if.you.want = เปิดตัวเลือกนี้หากต้องการเก็บสำเนาต้นฉบับไว้ใน journal บนเครื่องของคุณ
+
+journal.window.settings.visible.text.turning.this.off.stops.new.reading = ปิดตัวเลือกนี้เพื่อหยุดอ่านข้อมูลใหม่
+
+journal.window.settings.visible.text.unavailable = ใช้งานไม่ได้
+
+journal.window.settings.visible.text.unsupported = ไม่รองรับ
+
+journal.window.settings.visible.text.use.emoji = ใช้อีโมจิ
+
+journal.window.settings.visible.text.valid = { $slot1 }✓ ใช้ได้
+
+journal.window.settings.visible.text.want.a.copy.before.trimming.original.media = ต้องการสำเนาก่อนลดปริมาณสื่อต้นฉบับหรือไม่?
+
+journal.window.settings.visible.text.what.happens.to.the.audio = เกิดอะไรขึ้นกับเสียง
+
+journal.window.settings.visible.text.what.the.solstone.app.reads.from = แอป solstone อ่านอะไรจากหน้าจอของคุณ อ่านละเอียดแค่ไหน และอะไรไปถึง journal ของคุณ
+
+journal.window.settings.visible.text.when.no.speech.is.found.in = เมื่อไม่พบคำพูดในเสียง การตั้งค่านี้จะกำหนดว่าจะเก็บเสียงไว้หรือแสดงรายการเพื่อนำออกหลังประมวลผล โดยมีผลเหนือการตั้งค่าสื่อต้นฉบับและค่าที่ตั้งแยกตามสตรีมข้อมูล ระบบจะไม่ลบอะไรจนกว่าคุณจะอนุญาต
+
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = กำหนดว่าบัญชีอื่นและโปรแกรมบนคอมพิวเตอร์เครื่องนี้เปิด journal ของคุณโดยไม่ใช้ลิงก์จากคุณได้หรือไม่
+
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = กำหนดว่าบัญชีอื่นและโปรแกรมบนคอมพิวเตอร์เครื่องนี้เปิด journal ของคุณได้หรือไม่
+
+journal.window.settings.visible.text.you.can.change.all.of.these.later = คุณเปลี่ยนทั้งหมดนี้ได้ภายหลัง
+
+journal.window.settings.visible.text.you.can.change.both.later = คุณเปลี่ยนทั้งสองอย่างได้ภายหลัง
+
+journal.window.settings.visible.text.your.browser.your.programs.and.the = เบราว์เซอร์ โปรแกรม และเอเจนต์ที่คุณเชื่อมต่อจะยังทำงานต่อได้ โปรแกรมที่ทำงานเป็นบริการ ใช้บัญชีอื่น หรืออยู่ใน WSL จะเข้าไม่ถึง journal ของคุณ
+
+journal.window.settings.visible.text.your.choice.could.not.be.saved = บันทึกตัวเลือกของคุณไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.visible.text.your.full.legal.or.formal.name = ชื่อเต็มตามกฎหมายหรือชื่อทางการของคุณ
+
+journal.window.settings.visible.text.your.granola.meetings.come.into.your = การประชุมของคุณจาก { $slot1 } จะเข้ามาใน journal ของคุณตามเวลาที่เกิดขึ้น พร้อมข้อความถอดเสียงและโน้ต การประชุมใหม่และที่แก้ไขจะตามมาภายในหนึ่งชั่วโมง
+
+journal.window.settings.visible.text.your.identity.information.used.in.ai = ข้อมูลตัวตนของคุณที่ใช้ในเทมเพลต AI และการถอดเสียง
+
+journal.window.settings.visible.text.your.journal.keeps.the.key.and = journal ของคุณเก็บคีย์และใช้เพื่ออ่านโน้ตของคุณจาก { $slot1 } เท่านั้น
+
+journal.window.settings.visible.text.your.journal.looks.for.faces.in = journal ของคุณค้นหาใบหน้าในไฟล์บันทึกการประชุมและแนะนำรูปโปรไฟล์ให้บุคคลในนั้น คุณเลือกภาพหรือไม่เลือกเลยก็ได้
+
+journal.window.settings.visible.text.your.meetings.stay.in.your.journal = การประชุมของคุณจะยังอยู่ใน journal ของคุณ และจะไม่นำเข้าซ้ำ
+
+journal.window.settings.visible.text.your.past.meeting.recordings.are.read = ระบบจะอ่านไฟล์บันทึกการประชุมย้อนหลังทีละน้อยในเบื้องหลังตราบที่ไฟล์ยังอยู่ใน journal ของคุณ
+
+journal.window.settings.visible.text.your.people.their.names.and.your = บุคคลและชื่อของบุคคลเหล่านั้น รวมถึงไฟล์ที่บันทึกไว้ของคุณจะยังอยู่ ข้อมูลสำรองที่สร้างก่อนหน้านี้อาจยังมีข้อมูลใบหน้า
+
+journal.window.settings.vision.category.label.browsing = ท่องเว็บ
+
+journal.window.settings.vision.category.label.calendar = ปฏิทิน
+
+journal.window.settings.vision.category.label.code = โค้ด
+
+journal.window.settings.vision.category.label.gaming = เล่นเกม
+
+journal.window.settings.vision.category.label.media = สื่อ
+
+journal.window.settings.vision.category.label.meeting = การประชุม
+
+journal.window.settings.vision.category.label.messaging = ส่งข้อความ
+
+journal.window.settings.vision.category.label.productivity = งานเอกสารและจัดการงาน
+
+journal.window.settings.vision.category.label.reading = อ่าน
+
+journal.window.settings.vision.category.label.social = โซเชียลมีเดีย
+
+journal.window.settings.vision.category.label.terminal = เทอร์มินัล
+
+journal.window.settings.vision.category.lower = ลดระดับ{ $slot1 }{ $label }
+
+journal.window.settings.vision.category.many = หมวดหมู่{ $slot1 }{ $count } หมวด
+
+journal.window.settings.vision.category.one = หมวดหมู่{ $slot1 }{ $count } หมวด
+
+journal.window.settings.vision.category.raise = เพิ่มระดับ{ $slot1 }{ $label }
+
+journal.window.settings.vision.category.reset = คืนค่า{ $slot1 }{ $label }{ $slot2 }เป็นค่าเริ่มต้น
+
+journal.window.settings.vision.detail.categories.must.be.an.object = categories ต้องเป็นออบเจ็กต์
+
+journal.window.settings.vision.detail.category.config.must.be.an.object = การกำหนดค่าหมวดหมู่ต้องเป็นออบเจ็กต์
+
+journal.window.settings.vision.detail.each.redact.rule.must.be.characters = กฎการปกปิดข้อมูลแต่ละข้อต้องยาวไม่เกิน 200 อักขระ
+
+journal.window.settings.vision.detail.extraction = การสกัดข้อมูลของ{ $slot1 }{ $name }{ $slot2 }ต้องเป็นสตริง
+
+journal.window.settings.vision.detail.importance = ความสำคัญของ{ $slot1 }{ $name } ไม่ถูกต้อง:{ $slot2 }{ $importance } ต้องเป็นค่าใดค่าหนึ่งใน: { $slot3 }
+
+journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions ต้องเป็นจำนวนเต็มตั้งแต่ 5 ถึง 100
+
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact มีกฎได้ไม่เกิน 50 ข้อ
+
+journal.window.settings.vision.detail.redact.must.be.a.list.of = redact ต้องเป็นรายการสตริง
+
+journal.window.settings.vision.detail.unknown.category = ไม่รู้จักหมวดหมู่:{ $slot1 }{ $name }
+
+journal.window.sources.copy.empty.no.devices.are.paired.yet = ยังไม่มีอุปกรณ์ที่จับคู่
+
+journal.window.sources.copy.error.this.didn.t.load = โหลดรายการนี้ไม่ได้
+
+journal.window.sources.copy.import.import.files.from.other.apps = นำเข้าไฟล์จากแอปอื่น
+
+journal.window.sources.copy.manage.manage.devices = จัดการอุปกรณ์
+
+journal.window.sources.copy.nothing.nothing.added.yet = ยังไม่มีการเพิ่มรายการ
+
+journal.window.sources.copy.pair.pair.a.device = จับคู่อุปกรณ์
+
+journal.window.sources.copy.retry.try.again = ลองอีกครั้ง
+
+journal.window.sources.copy.title.sources = แหล่งข้อมูล
+
+journal.window.sources.email.attention.password.alert = Gmail ไม่ยอมรับรหัสผ่านแอปนี้แล้ว การเปลี่ยนรหัสผ่าน Google จะเพิกถอนรหัสผ่านแอปโดยอัตโนมัติ สร้างรหัสผ่านแอปใหม่ใน Google และบันทึกที่นี่เพื่อซิงก์ต่อ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.attention.password.field = รหัสผ่านแอปใหม่
+
+journal.window.sources.email.attention.password.save = บันทึกรหัสผ่านใหม่
+
+journal.window.sources.email.attention.password.saved = บันทึกรหัสผ่านแอปใหม่แล้ว
+
+journal.window.sources.email.choose.confirm = { $quantity ->
+       *[other] นำเข้าข้อความ { $count } ข้อความ
+    }
+
+journal.window.sources.email.choose.estimate.gloss1 = ข้อความที่ส่งใกล้กันจะอยู่ในช่วงเดียวกัน
+
+journal.window.sources.email.choose.estimate.gloss2.before = อีเมลเก่าจะประมวลผลจากใหม่ไปเก่า หลังจากกิจกรรมของวันนี้ คุณพักหรือทำต่อได้ทุกเมื่อในหน้า
+
+journal.window.sources.email.choose.estimate.gloss2.link = สถานะ
+
+journal.window.sources.email.choose.estimate.zero = ช่วงเก่า 0 ช่วง · วันย้อนหลัง 0 วัน · งานคิดย้อนหลัง 0 งาน
+
+journal.window.sources.email.choose.folder.cap = Gmail ส่งยอดที่เป็นตัวเลขกลมพอดี ซึ่งอาจเป็นขีดจำกัดของโฟลเดอร์ IMAP หากดูเหมือนว่าอีเมลที่ส่งไปนานแล้วหายไป ให้ตรวจการตั้งค่า Gmail ใน "การส่งต่อและ POP/IMAP"
+
+journal.window.sources.email.choose.heading = เลือกสิ่งที่จะนำเข้า
+
+journal.window.sources.email.choose.left.out.note = ระบบจะข้ามรายการเหล่านี้โดยอัตโนมัติและจะไม่เก็บเนื้อหาข้อความของรายการเหล่านี้
+
+journal.window.sources.email.choose.left.out.summary = เว้นไว้โดยอัตโนมัติ { $count } ข้อความ
+
+journal.window.sources.email.choose.range.count = { $quantity ->
+       *[other] { $count } ข้อความ
+    }
+
+journal.window.sources.email.choose.range.delta = { $quantity ->
+       *[other] +{ $count } ข้อความ
+    }
+
+journal.window.sources.email.choose.range.helper = หลังเริ่มแล้ว ข้อความที่ส่งใหม่ตามประเภทที่คุณเลือกจะเข้ามาเอง คุณเปลี่ยนตัวเลือกนี้ได้ภายหลัง
+
+journal.window.sources.email.choose.range.none.count = ข้อความเก่า 0 ข้อความ
+
+journal.window.sources.email.choose.summary = สแกนข้อความในกล่องจดหมายของคุณแล้ว { $scanned } ข้อความ นำเข้าข้อความที่ส่งตั้งแต่ { $earliest } ถึงวันนี้ได้ { $eligible } ข้อความ และเว้นไว้ { $left_out } ข้อความ
+
+journal.window.sources.email.choose.summary.no.leftout = สแกนข้อความในกล่องจดหมายของคุณแล้ว { $scanned } ข้อความ นำเข้าข้อความที่ส่งตั้งแต่ { $earliest } ถึงวันนี้ได้ { $eligible } ข้อความ
+
+journal.window.sources.email.choose.summary.no.sent = สแกนข้อความในกล่องจดหมายของคุณแล้ว { $scanned } ข้อความ ยังไม่มีข้อความที่ส่งแล้วพร้อมให้นำเข้า
+
+journal.window.sources.email.choose.types.heading = ประเภทข้อความ
+
+journal.window.sources.email.choose.types.validation = เลือกข้อความอย่างน้อยหนึ่งประเภท
+
+journal.window.sources.email.connect.field.email = ที่อยู่ Gmail
+
+journal.window.sources.email.connect.field.password = รหัสผ่านแอป
+
+journal.window.sources.email.connect.guide.heading = สร้างรหัสผ่านแอป Google
+
+journal.window.sources.email.connect.guide.step1.after = แล้วลงชื่อเข้าใช้บัญชี Google ของคุณ
+
+journal.window.sources.email.connect.guide.step1.link = เปิดหน้ารหัสผ่านแอป Google
+
+journal.window.sources.email.connect.guide.step2 = ป้อนชื่อ เช่น "solstone" แล้วเลือกสร้าง
+
+journal.window.sources.email.connect.guide.step3 = คัดลอกรหัสผ่าน 16 อักขระมาวางด้านล่าง มีช่องว่างได้
+
+journal.window.sources.email.connect.help.body = Google กำหนดให้เปิดการยืนยันแบบ 2 ขั้นตอนก่อนสร้างรหัสผ่านแอป Google ยังปิดรหัสผ่านแอปสำหรับบัญชีที่ใช้เฉพาะคีย์ความปลอดภัย บัญชีที่ใช้โปรแกรมการปกป้องขั้นสูง และบัญชีที่ทำงานหรือสถานศึกษาบางบัญชีที่จัดการผ่าน Google Workspace การเชื่อมต่อ Gmail ผ่าน IMAP ต้องใช้รหัสผ่านแอป
+
+journal.window.sources.email.connect.help.body.offer = Google กำหนดให้เปิดการยืนยันแบบ 2 ขั้นตอนก่อนสร้างรหัสผ่านแอป Google ยังปิดรหัสผ่านแอปสำหรับบัญชีที่ใช้เฉพาะคีย์ความปลอดภัย บัญชีที่ใช้โปรแกรมการปกป้องขั้นสูง และบัญชีที่ทำงานหรือสถานศึกษาบางบัญชีที่จัดการผ่าน Google Workspace การเชื่อมต่อผ่าน IMAP ต้องใช้รหัสผ่านแอป ลองใช้ "ลงชื่อเข้าใช้ด้วย Google" ด้านบนแทน (โปรแกรมการปกป้องขั้นสูงและบัญชี Google Workspace บางบัญชีอาจยังบล็อกแอปของบุคคลที่สาม)
+
+journal.window.sources.email.connect.help.summary = ไม่เห็นรหัสผ่านแอปใน Google หรือ?
+
+journal.window.sources.email.connect.imap.advanced.summary = การตั้งค่าเซิร์ฟเวอร์เพิ่มเติม
+
+journal.window.sources.email.connect.imap.cert.fingerprint = SHA-256 ของใบรับรอง: { $fingerprint }
+
+journal.window.sources.email.connect.imap.cert.notice = เซิร์ฟเวอร์ IMAP ภายในเครื่องนี้แสดงใบรับรองที่ระบบไม่เชื่อถือโดยค่าเริ่มต้น ตรวจว่าค่าลายนิ้วมือ SHA-256 ด้านล่างตรงกับบริดจ์ในเครื่องหรือเซิร์ฟเวอร์อีเมลของคุณก่อนเชื่อถือใบรับรอง
+
+journal.window.sources.email.connect.imap.cert.trust = เชื่อถือใบรับรองในเครื่องนี้และเชื่อมต่อ
+
+journal.window.sources.email.connect.imap.field.aliases = ที่อยู่อื่นที่คุณใช้ส่ง
+
+journal.window.sources.email.connect.imap.field.email = ที่อยู่อีเมล
+
+journal.window.sources.email.connect.imap.field.host = เซิร์ฟเวอร์ IMAP
+
+journal.window.sources.email.connect.imap.field.password = รหัสผ่านหรือรหัสผ่านแอป
+
+journal.window.sources.email.connect.imap.field.port = พอร์ต
+
+journal.window.sources.email.connect.imap.field.sent = ชื่อโฟลเดอร์จดหมายที่ส่งแล้ว (หากตรวจไม่พบ)
+
+journal.window.sources.email.connect.imap.field.tls = ความปลอดภัยของการเชื่อมต่อ
+
+journal.window.sources.email.connect.imap.field.username = ชื่อที่ใช้ลงชื่อเข้า IMAP (หากต่างจากอีเมล)
+
+journal.window.sources.email.connect.imap.placeholder.aliases = ที่อยู่อีเมลคั่นด้วยจุลภาค
+
+journal.window.sources.email.connect.imap.placeholder.email = you@example.com
+
+journal.window.sources.email.connect.imap.placeholder.host = imap.example.com
+
+journal.window.sources.email.connect.imap.placeholder.password = ป้อนรหัสผ่าน IMAP ของคุณ
+
+journal.window.sources.email.connect.imap.placeholder.sent = เว้นว่างเพื่อตรวจหาโดยอัตโนมัติ
+
+journal.window.sources.email.connect.imap.placeholder.username = เว้นว่างเพื่อใช้ที่อยู่อีเมลของคุณ
+
+journal.window.sources.email.connect.imap.tls.implicit = TLS (พอร์ต 993)
+
+journal.window.sources.email.connect.imap.tls.starttls = STARTTLS (พอร์ต 143)
+
+journal.window.sources.email.connect.imap.trust.bullet1 = journal ของคุณใช้คำสั่ง IMAP แบบอ่านอย่างเดียวเพื่อสแกนส่วนหัวในโฟลเดอร์อีเมลของคุณก่อน จากนั้นจะอ่านเฉพาะข้อความที่คุณเลือก
+
+journal.window.sources.email.connect.imap.trust.bullet2 = ระบบจะข้ามโฟลเดอร์ฉบับร่าง ถังขยะ และจดหมายขยะโดยอัตโนมัติ ระบบเก็บคำที่คุณเขียน ข้อความที่คุณตอบกลับ ข้อความที่คุณส่งต่อ (แต่ละอย่างมีขีดจำกัดขนาด) และชื่อไฟล์แนบ รวมถึงสิ่งที่อ่านจากไฟล์แนบที่คุณเลือกให้นำเข้า (เก็บไฟล์ต้นฉบับเฉพาะเมื่อคุณเปิดตัวเลือกนี้)
+
+journal.window.sources.email.connect.imap.trust.bullet3 = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การตัดการเชื่อมต่อจะลบรหัสผ่านที่บันทึกไว้และหยุดซิงก์ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.connect.imap.trust.bullet4 = หากผู้ให้บริการรองรับรหัสผ่านแอป ให้สร้างรหัสผ่านสำหรับ journal ของคุณโดยเฉพาะ เพื่อให้เพิกถอนได้ทุกเมื่อในการตั้งค่าบัญชีของผู้ให้บริการอีเมล
+
+journal.window.sources.email.connect.imap.trust.surface = รหัสผ่าน IMAP หรือรหัสผ่านแอปมักให้สิทธิ์เข้าถึงกล่องจดหมายของคุณทั้งหมด รวมถึงส่งและลบอีเมล journal ของคุณอ่านอย่างเดียว จะไม่ส่ง ทำเครื่องหมายว่าอ่านแล้ว ย้าย หรือลบอีเมล journal เชื่อมต่อกับเซิร์ฟเวอร์อีเมลของคุณโดยตรง sol pbc ไม่มีส่วนในการลงชื่อเข้าใช้หรือซิงก์
+
+journal.window.sources.email.connect.lede = นำเข้าอีเมลที่คุณเขียนและข้อความที่คุณตอบกลับ journal ของคุณจะสแกนกล่องจดหมายก่อน แล้วให้คุณเลือกสิ่งที่จะนำเข้าก่อนเริ่มซิงก์
+
+journal.window.sources.email.connect.placeholder.email = you@gmail.com
+
+journal.window.sources.email.connect.placeholder.password = xxxx xxxx xxxx xxxx
+
+journal.window.sources.email.connect.provider.label = ผู้ให้บริการอีเมล
+
+journal.window.sources.email.connect.provider.note = เลือก Gmail เพื่อดูวิธีตั้งค่า Google ทีละขั้น หรือเลือก IMAP สำหรับผู้ให้บริการที่รองรับ IMAP แบบใช้รหัสผ่านหรือรหัสผ่านแอป
+
+journal.window.sources.email.connect.reassurance = ระหว่างสแกนจะไม่มีการซิงก์ คุณจะได้ตรวจทานสิ่งที่พบก่อนนำเข้าข้อความ
+
+journal.window.sources.email.connect.submit = เชื่อมต่อและสแกนส่วนหัว
+
+journal.window.sources.email.connect.submitting = กำลังเชื่อมต่อ…
+
+journal.window.sources.email.connect.trust.bullet1 = journal ของคุณใช้คำสั่ง IMAP แบบอ่านอย่างเดียวเพื่อสแกนส่วนหัวก่อน จากนั้นจะอ่านเฉพาะข้อความที่คุณเลือก
+
+journal.window.sources.email.connect.trust.bullet2 = ระบบเก็บคำที่คุณเขียน ข้อความที่คุณตอบกลับ ข้อความที่คุณส่งต่อ (แต่ละอย่างมีขีดจำกัดขนาด) และชื่อไฟล์แนบ รวมถึงสิ่งที่อ่านจากไฟล์แนบที่คุณเลือกให้นำเข้า (เก็บไฟล์ต้นฉบับเฉพาะเมื่อคุณเปิดตัวเลือกนี้) ระบบไม่เก็บข้อความดิบ ส่วนหัวฉบับเต็ม หรือ HTML
+
+journal.window.sources.email.connect.trust.bullet3 = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การตัดการเชื่อมต่อจะลบรหัสผ่านแอปและหยุดซิงก์ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.connect.trust.bullet4 = วิธีการทำงานและวิธีเพิกถอน
+
+journal.window.sources.email.connect.trust.summary = คุณเพิกถอนรหัสผ่านแอปนี้ได้ทุกเมื่อในบัญชี Google การเปลี่ยนรหัสผ่าน Google จะเพิกถอนรหัสผ่านแอปทั้งหมดโดยอัตโนมัติ
+
+journal.window.sources.email.connect.trust.surface = รหัสผ่านแอป Google ให้สิทธิ์เข้าถึงบัญชี Google ของคุณทั้งหมด รวมถึงส่งและลบอีเมล journal ของคุณอ่านอย่างเดียว จะไม่ส่ง ทำเครื่องหมายว่าอ่านแล้ว ติดป้ายกำกับ ย้าย หรือลบอีเมล journal เชื่อมต่อกับ Google โดยตรง sol pbc ไม่มีส่วนในการลงชื่อเข้าใช้หรือซิงก์
+
+journal.window.sources.email.disconnect.modal.body = ระบบจะลบรหัสผ่านแอปและหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.disconnect.modal.title = ตัดการเชื่อมต่อ Gmail หรือไม่?
+
+journal.window.sources.email.disconnected.note = { $quantity ->
+       *[other] ตัดการเชื่อมต่อ Gmail แล้ว ข้อความ { $count } ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+    }
+
+journal.window.sources.email.disconnected.note.none = ตัดการเชื่อมต่อ Gmail แล้ว
+
+journal.window.sources.email.disconnected.reconnect = เชื่อมต่อ Gmail ใหม่
+
+journal.window.sources.email.discover.action = ค้นหาการตั้งค่า
+
+journal.window.sources.email.discover.checking = กำลังตรวจสอบ...
+
+journal.window.sources.email.discover.detected = { $provider } ({ $host }:{ $port })
+
+journal.window.sources.email.discover.error = ตอนนี้ค้นหาการตั้งค่าของที่อยู่นั้นไม่ได้ คุณป้อนรายละเอียดเซิร์ฟเวอร์ IMAP ด้านล่างได้
+
+journal.window.sources.email.discover.forwarder = { $provider } ส่งต่ออีเมลไปยังกล่องจดหมายอื่นและไม่เก็บข้อความให้เข้าถึงผ่าน IMAP ให้ป้อนที่อยู่อีเมลปลายทางที่รับจดหมายของคุณแทน
+
+journal.window.sources.email.discover.gmail.notice = { $provider } ใช้ขั้นตอนแนะนำการตั้งค่า Gmail
+
+journal.window.sources.email.discover.gmail.switch = ใช้การตั้งค่า Gmail
+
+journal.window.sources.email.discover.help.bridge = เปิดหน้า Proton Mail Bridge
+
+journal.window.sources.email.discover.help.generic = เปิดวิธีตั้งค่าของผู้ให้บริการ
+
+journal.window.sources.email.discover.help.link = เปิดวิธีตั้งค่าของ { $provider }
+
+journal.window.sources.email.discover.hint.aol.app.password = สร้างรหัสผ่านแอปใน AOL Account Security หาก AOL แจ้งว่าใช้รหัสผ่านแอปไม่ได้ ให้ลงชื่อเข้าใช้ในเบราว์เซอร์ที่คุณใช้กับ AOL เป็นประจำแล้วลองอีกครั้ง
+
+journal.window.sources.email.discover.hint.att.secure.mail.key = AT&T Mail ต้องใช้ Secure Mail Key แทนรหัสผ่านปกติ สร้างคีย์ในการตั้งค่าโปรไฟล์ AT&T ของคุณแล้ววางด้านล่าง
+
+journal.window.sources.email.discover.hint.comcast.split = กล่องจดหมาย comcast.net บางกล่องยังอยู่ใน Xfinity Mail และบางกล่องย้ายไป Yahoo Mail เลือกบริการที่คุณใช้ลงชื่อเข้า
+
+journal.window.sources.email.discover.hint.comcast.xfinity = เปิดการเข้าถึงจากบุคคลที่สามในการตั้งค่า Xfinity Email แล้วลงชื่อเข้าใช้ด้วยที่อยู่ comcast.net แบบเต็มและรหัสผ่าน Xfinity
+
+journal.window.sources.email.discover.hint.fastmail.custom = ลงชื่อเข้าใช้กับ Fastmail โดยตรงด้านล่าง หากใช้รหัสผ่านแอปแทน ให้ป้อนอีเมลหลักของบัญชี Fastmail ในช่องชื่อที่ใช้ลงชื่อเข้า IMAP ภายใต้การตั้งค่าเซิร์ฟเวอร์เพิ่มเติม
+
+journal.window.sources.email.discover.hint.fastmail.plan = ลงชื่อเข้าใช้กับ Fastmail โดยตรงด้านล่าง หรือใช้รหัสผ่านแอป Fastmail แพ็กเกจ Fastmail Basic ไม่รวมการใช้ IMAP จากแอปบุคคลที่สาม
+
+journal.window.sources.email.discover.hint.forwardemail.paid = ใช้รหัสผ่าน IMAP ที่สร้างในการตั้งค่าชื่อแทนของ ForwardEmail
+
+journal.window.sources.email.discover.hint.forwardemail.split = ForwardEmail มีทั้งบริการส่งต่ออีเมลฟรีและกล่องจดหมาย IMAP แบบชำระเงิน เลือกแบบที่คุณใช้
+
+journal.window.sources.email.discover.hint.generic.app.pw = สร้างรหัสผ่านแอปสำหรับ IMAP ในการตั้งค่าความปลอดภัยของผู้ให้บริการอีเมล แล้ววางด้านล่าง
+
+journal.window.sources.email.discover.hint.gmx.webde = เปิดการเข้าถึง POP3 และ IMAP ในการตั้งค่าอีเมลของผู้ให้บริการก่อน หากใช้ 2FA ให้ใช้รหัสผ่านเฉพาะแอป
+
+journal.window.sources.email.discover.hint.icloud.app.password = สร้างรหัสผ่านเฉพาะแอปในการตั้งค่าบัญชี Apple ใต้ "การลงชื่อเข้าและความปลอดภัย" แล้ววางด้านล่าง
+
+journal.window.sources.email.discover.hint.icloud.custom.domain = หากใช้โดเมนแบบกำหนดเองของ iCloud+ ให้ลงชื่อเข้าใช้ IMAP ด้วยที่อยู่ @icloud.com หลักและรหัสผ่านเฉพาะแอปของ Apple ป้อนที่อยู่ @icloud.com หลักในช่องชื่อที่ใช้ลงชื่อเข้า IMAP ด้านล่าง
+
+journal.window.sources.email.discover.hint.imap.toggle.app.pw = เปิด IMAP ในการตั้งค่าเว็บเมลและใช้รหัสผ่านแอปหรือรหัสอนุญาตแทนรหัสผ่านปกติ
+
+journal.window.sources.email.discover.hint.infomaniak = สร้างรหัสผ่านแอปในการตั้งค่าความปลอดภัยของ Infomaniak แล้ววางด้านล่าง
+
+journal.window.sources.email.discover.hint.mail.com = การเข้าถึง IMAP บน mail.com ต้องใช้บริการ mail.com แบบชำระเงินและเปิด POP3 กับ IMAP ในการตั้งค่า
+
+journal.window.sources.email.discover.hint.open.oauth = ลงชื่อเข้าใช้โดยตรงด้านล่าง หรือป้อนรหัสผ่าน IMAP เอง
+
+journal.window.sources.email.discover.hint.optional.twofa = ใช้รหัสผ่านอีเมล หรือหากเปิด 2FA ให้สร้างรหัสผ่านแอปในการตั้งค่าของผู้ให้บริการ
+
+journal.window.sources.email.discover.hint.paid.imap = ผู้ให้บริการนี้กำหนดให้ใช้กล่องจดหมายแบบชำระเงินเพื่อเข้าถึง IMAP
+
+journal.window.sources.email.discover.hint.per.device = สร้างรหัสผ่าน IMAP แยกสำหรับอุปกรณ์นี้ในการตั้งค่าความปลอดภัยของผู้ให้บริการ แล้ววางด้านล่าง
+
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail เชื่อมต่อภายในเครื่องผ่าน Proton Mail Bridge บนคอมพิวเตอร์เครื่องนี้ (127.0.0.1:1143 แบบ STARTTLS) โดยต้องใช้ Proton Mail แบบชำระเงิน วางรหัสผ่าน IMAP ของ Bridge ด้านล่าง และเชื่อถือใบรับรองในเครื่องของ Bridge บัญชี Proton แบบฟรีส่งออกข้อความได้ด้วย Proton Mail Export Tool
+
+journal.window.sources.email.discover.hint.titan = หากลงชื่อเข้าใช้ไม่ได้ ให้เปิดการใช้งานแอปอีเมลของบุคคลที่สามในการตั้งค่าเว็บเมล Titan
+
+journal.window.sources.email.discover.hint.yahoo.app.password = สร้างรหัสผ่านแอปใน Yahoo Account Security หาก Yahoo แจ้งว่าใช้รหัสผ่านแอปไม่ได้ ให้ลงชื่อเข้าใช้ในเบราว์เซอร์ที่คุณใช้กับ Yahoo เป็นประจำแล้วลองอีกครั้ง
+
+journal.window.sources.email.discover.hint.yandex = เปิดตัวเลือก IMAP ทั้งสองรายการในการตั้งค่า Yandex Mail แล้วสร้างรหัสผ่านแอป Yandex อาจใช้เวลา 2 ถึง 3 ชั่วโมงก่อนที่รหัสผ่านแอปใหม่จะใช้ได้
+
+journal.window.sources.email.discover.hint.zoho = IMAP ของ Zoho Mail ต้องใช้ Mail Lite หรือกล่องจดหมาย Zoho แบบชำระเงินอื่นที่เปิด IMAP ไว้ในการตั้งค่า Zoho เปิด "Include Archived emails" ที่นั่นหากต้องการอีเมลเก่าที่เก็บถาวร และใช้รหัสผ่านแอป Zoho หากเปิด 2FA
+
+journal.window.sources.email.discover.manual = ค้นหาการตั้งค่า IMAP อัตโนมัติสำหรับ { $domain } ไม่ได้ ป้อนรายละเอียดเซิร์ฟเวอร์อีเมลด้านล่าง
+
+journal.window.sources.email.discover.primary.username.note = ป้อนที่อยู่ @icloud.com หลักในช่องชื่อที่ใช้ลงชื่อเข้า IMAP ด้านล่าง โดยไม่ใช้ที่อยู่โดเมนที่คุณกำหนดเอง
+
+journal.window.sources.email.discover.unsupported.hey = HEY ไม่มีการเข้าถึงผ่าน IMAP กล่องจดหมายนี้จึงเชื่อมต่อโดยตรงไม่ได้
+
+journal.window.sources.email.discover.unsupported.microsoft = Microsoft เลิกใช้รหัสผ่าน IMAP สำหรับกล่องจดหมาย Outlook, Hotmail, Live และ Microsoft 365 แล้ว ที่นี่ยังลงชื่อเข้าใช้ด้วย Microsoft ไม่ได้
+
+journal.window.sources.email.discover.unsupported.rediffmail = กล่องจดหมาย Rediffmail แบบฟรีไม่รวมการเข้าถึง IMAP หากใช้ Rediffmail Pro ให้ป้อนการตั้งค่าเซิร์ฟเวอร์ด้านล่าง
+
+journal.window.sources.email.discover.unsupported.rogers = Rogers เลิกให้ใช้รหัสผ่านแอปสำหรับแอป IMAP ของบุคคลที่สามแล้ว กล่องจดหมายนี้จึงเชื่อมต่อผ่าน IMAP ไม่ได้
+
+journal.window.sources.email.discover.unsupported.spectrum = เซิร์ฟเวอร์ IMAP ของ Spectrum ใช้การตั้งค่า TLS รุ่นเก่าที่ journal ของคุณปฏิเสธด้วยเหตุผลด้านความปลอดภัย กล่องจดหมายนี้จึงเชื่อมต่อโดยตรงไม่ได้
+
+journal.window.sources.email.discover.unsupported.tuta = Tuta ไม่มีการเข้าถึงผ่าน IMAP คุณส่งออกข้อความจากแอปเดสก์ท็อป Tuta ได้
+
+journal.window.sources.email.error.action = ตอนนี้ทำรายการนั้นไม่สำเร็จ ลองอีกครั้ง
+
+journal.window.sources.email.error.app.password.required = ผู้ให้บริการนี้ต้องใช้รหัสผ่านเฉพาะแอปสำหรับ IMAP แทนรหัสผ่านบัญชีปกติ สร้างรหัสผ่านในการตั้งค่าของผู้ให้บริการอีเมลแล้วลองอีกครั้ง
+
+journal.window.sources.email.error.auth = Gmail ไม่ยอมรับอีเมลและรหัสผ่านแอปนี้ ตรวจสอบว่าใช้รหัสผ่านแอป 16 อักขระและไม่ได้ใช้รหัสผ่าน Google ปกติ แล้วลองอีกครั้ง
+
+journal.window.sources.email.error.busy = กำลังสแกนหรือซิงก์อีเมลอยู่ รอสักครู่แล้วลองอีกครั้ง
+
+journal.window.sources.email.error.imap = อ่าน "จดหมายทั้งหมด" ผ่าน IMAP ไม่ได้ ในการตั้งค่า Gmail ส่วน "ป้ายกำกับ" ให้เปิด "แสดงใน IMAP" สำหรับ "จดหมายทั้งหมด" หรือสอบถามผู้ดูแล Google Workspace หาก IMAP ปิดอยู่ แล้วลองอีกครั้ง
+
+journal.window.sources.email.error.imap.auth = เซิร์ฟเวอร์อีเมลไม่ยอมรับการลงชื่อเข้าใช้นี้ ตรวจสอบที่อยู่ ชื่อลงชื่อเข้าใช้ และรหัสผ่านหรือรหัสผ่านแอป แล้วลองอีกครั้ง
+
+journal.window.sources.email.error.imap.disabled = ดูเหมือนการเข้าถึง IMAP ของกล่องจดหมายนี้จะปิดอยู่ เปิด IMAP ในการตั้งค่าของผู้ให้บริการอีเมล แล้วลองอีกครั้ง
+
+journal.window.sources.email.error.imap.missing.email = ป้อนที่อยู่อีเมลของคุณ
+
+journal.window.sources.email.error.imap.missing.host = ป้อนที่อยู่เซิร์ฟเวอร์ IMAP ของคุณ
+
+journal.window.sources.email.error.imap.missing.password = ป้อนรหัสผ่าน IMAP หรือรหัสผ่านแอปของคุณ
+
+journal.window.sources.email.error.imap.unreachable = ตอนนี้เชื่อมต่อกับเซิร์ฟเวอร์อีเมลของคุณไม่ได้ ตรวจสอบที่อยู่เซิร์ฟเวอร์ พอร์ต และการเชื่อมต่ออินเทอร์เน็ต แล้วลองอีกครั้ง
+
+journal.window.sources.email.error.invalid.input = ตรวจสอบค่าที่ป้อนแล้วลองอีกครั้ง
+
+journal.window.sources.email.error.load = โหลดสถานะอีเมลไม่ได้ ลองอีกครั้ง
+
+journal.window.sources.email.error.missing.email = ป้อนที่อยู่ Gmail ของคุณ
+
+journal.window.sources.email.error.missing.password = ป้อนรหัสผ่านแอป Google 16 อักขระของคุณ
+
+journal.window.sources.email.error.oauth.required = เซิร์ฟเวอร์อีเมลนี้ยอมรับเฉพาะการลงชื่อเข้าใช้ด้วย OAuth และไม่อนุญาตให้ใช้รหัสผ่าน IMAP
+
+journal.window.sources.email.error.password.expired = รหัสผ่านอีเมลของคุณหมดอายุแล้ว อัปเดตกับผู้ให้บริการอีเมลของคุณ แล้วป้อนรหัสผ่านใหม่ที่นี่
+
+journal.window.sources.email.error.preview = อัปเดตจำนวนข้อความไม่ได้ ลองอีกครั้ง
+
+journal.window.sources.email.error.rate.limited = เซิร์ฟเวอร์อีเมลขอให้ journal ของคุณลดความถี่ลง รอสักสองสามนาทีแล้วลองอีกครั้ง
+
+journal.window.sources.email.error.sync.incomplete = การซิงก์อีเมลช่วงหลังหยุดก่อนเสร็จ journal ของคุณจะลองต่อเอง หรือคุณจะลองอีกครั้งตอนนี้ก็ได้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.error.tls.failed = เชื่อมต่อ TLS อย่างปลอดภัยกับเซิร์ฟเวอร์อีเมลนี้ไม่ได้ ตรวจสอบที่อยู่เซิร์ฟเวอร์ พอร์ต และความปลอดภัยของการเชื่อมต่อ แล้วลองอีกครั้ง
+
+journal.window.sources.email.error.tls.untrusted = เซิร์ฟเวอร์อีเมลในเครื่องแสดงใบรับรองที่ต่างจากใบรับรองที่คุณเชื่อถือ ตัดการเชื่อมต่อแล้วเชื่อมต่อใหม่เพื่อตรวจทานและเชื่อถือลายนิ้วมือใหม่
+
+journal.window.sources.email.error.unreachable = ตอนนี้เข้าถึง Gmail ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของ journal ของคุณแล้วลองอีกครั้ง
+
+journal.window.sources.email.error.web.login.required = ผู้ให้บริการอีเมลขอให้คุณลงชื่อเข้าใช้บนเว็บก่อนอนุญาตให้เข้าถึง IMAP ลงชื่อเข้าใช้ที่นั่นแล้วลองอีกครั้ง
+
+journal.window.sources.email.fetch.explanation = journal ของคุณจะดึงข้อความที่เลือกจากใหม่ไปเก่า แล้วประมวลผลวันย้อนหลังหลังจากกิจกรรมของวันนี้
+
+journal.window.sources.email.fetch.heading = กำลังนำเข้าข้อความที่คุณเลือก
+
+journal.window.sources.email.fetch.progress = มีข้อความ { $done } จาก { $total } ข้อความใน journal ของคุณ
+
+journal.window.sources.email.fetch.status.link = ติดตามและพักการประมวลผลข้อมูลย้อนหลังในหน้าสถานะ
+
+journal.window.sources.email.file.action.bring.in = นำเข้า
+
+journal.window.sources.email.file.action.download = ดาวน์โหลดต้นฉบับ
+
+journal.window.sources.email.file.state.ambiguous = อยู่ในเนื้อหาข้อความ เก็บไว้เฉพาะชื่อ
+
+journal.window.sources.email.file.state.decorative = เป็นส่วนหนึ่งของลายเซ็นหรืออีเมลก่อนหน้า เก็บไว้เฉพาะชื่อ
+
+journal.window.sources.email.file.state.encrypted = เข้ารหัสไว้ จึงอ่านไม่ได้
+
+journal.window.sources.email.file.state.failed = journal ของคุณอ่านไฟล์นี้ไม่ได้
+
+journal.window.sources.email.file.state.names.only = เฉพาะชื่อ
+
+journal.window.sources.email.file.state.over.limit = ไฟล์ใหญ่เกินกว่าที่ journal ของคุณจะอ่านได้
+
+journal.window.sources.email.file.state.partial = อ่านไฟล์นี้ได้เพียงบางส่วน
+
+journal.window.sources.email.file.state.pending = รออ่าน
+
+journal.window.sources.email.file.state.reader.unavailable = เก็บไว้เฉพาะชื่อจนกว่า journal ของคุณจะอ่าน PDF ได้
+
+journal.window.sources.email.file.state.removed = นำออกจาก journal ของคุณแล้ว
+
+journal.window.sources.email.file.state.too.large = ไฟล์ใหญ่เกินกว่าจะนำเข้าโดยอัตโนมัติ
+
+journal.window.sources.email.file.state.unavailable = ไม่อยู่ในกล่องจดหมายของคุณแล้ว
+
+journal.window.sources.email.file.state.unsupported = ประเภทไฟล์ที่ journal ของคุณไม่อ่าน
+
+journal.window.sources.email.files.already.synced = จากไฟล์ทั้งหมดนี้ ที่แนบมากับอีเมลที่อยู่ใน journal ของคุณแล้ว
+
+journal.window.sources.email.files.confirm = นำเข้าไฟล์
+
+journal.window.sources.email.files.estimate.files = { $quantity ->
+       *[other] ประมาณ { $count } ไฟล์
+    }
+
+journal.window.sources.email.files.estimate.gloss = รูปภาพแต่ละรูปอาจใช้การคิดหนึ่งครั้ง journal ของคุณอ่านภาพหน้าจอและหน้า PDF ที่สแกนเองโดยไม่ใช้งานคิด เมื่อนำเข้าแล้ว หน้านี้จะแสดงงานคิดที่ใช้จริง
+
+journal.window.sources.email.files.estimate.heading = งานที่เพิ่มจากไฟล์
+
+journal.window.sources.email.files.estimate.thoughts = { $quantity ->
+       *[other] งานคิดไม่เกิน { $count } งาน
+    }
+
+journal.window.sources.email.files.estimate.zero = ไม่มีไฟล์ใหม่ให้อ่าน
+
+journal.window.sources.email.files.found = { $quantity ->
+       *[other] ไฟล์แนบ { $count } ไฟล์ สูงสุด { $size }
+    }
+
+journal.window.sources.email.files.found.note = คุณนำเข้าไฟล์ที่ฝังในข้อความหรือไฟล์ที่ใหญ่เกินกว่าจะนำเข้าอัตโนมัติได้จากข้อความนั้น หากไฟล์ใหญ่เกินกว่าที่ journal ของคุณจะอ่านได้ ระบบจะเก็บไว้เฉพาะชื่อ จำนวนนี้มาจากส่วนหัวข้อความก่อนเริ่มอ่าน สิ่งที่นำเข้าจึงอาจต่างออกไป
+
+journal.window.sources.email.files.heading = ไฟล์แนบ
+
+journal.window.sources.email.files.names.too.large = เฉพาะชื่อ: ใหญ่เกินกว่าจะนำเข้าอัตโนมัติ
+
+journal.window.sources.email.files.names.uncertain = ไฟล์ในเนื้อหาข้อความ บางไฟล์อาจใช้ตกแต่ง
+
+journal.window.sources.email.files.names.unsupported = เฉพาะชื่อ: ประเภทไฟล์ที่ journal ของคุณไม่อ่าน
+
+journal.window.sources.email.files.narrow.note = ไฟล์ที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ไฟล์ที่ยังไม่ได้อ่านจะใช้ตัวเลือกใหม่ของคุณ
+
+journal.window.sources.email.files.option.both = ไฟล์ทั้งสองฝั่ง
+
+journal.window.sources.email.files.option.both.desc = รวมไฟล์แนบจากแต่ละข้อความที่คุณตอบกลับด้วย
+
+journal.window.sources.email.files.option.count = { $quantity ->
+       *[other] { $count } ไฟล์
+    }
+
+journal.window.sources.email.files.option.names = เฉพาะชื่อ
+
+journal.window.sources.email.files.option.names.desc = ชื่อของแต่ละไฟล์จะอยู่กับข้อความ ระบบจะไม่อ่านเนื้อหาภายในไฟล์
+
+journal.window.sources.email.files.option.sent = ไฟล์แนบในอีเมลที่คุณส่ง
+
+journal.window.sources.email.files.option.sent.desc = PDF ไฟล์ข้อความ และภาพที่คุณแนบ
+
+journal.window.sources.email.files.originals.desc = journal ของคุณเก็บสิ่งที่อ่านจากแต่ละไฟล์ไว้เสมอ ตัวเลือกนี้จะเก็บตัวไฟล์ไว้ด้วย
+
+journal.window.sources.email.files.originals.label = เก็บไฟล์ต้นฉบับไว้ด้วย
+
+journal.window.sources.email.files.originals.later = สำหรับไฟล์ที่อยู่ใน journal ของคุณแล้ว จะเก็บเฉพาะสิ่งที่อ่านจากไฟล์
+
+journal.window.sources.email.files.pdfs.deferred = เฉพาะชื่อ: PDF จนกว่า journal ของคุณจะอ่านได้
+
+journal.window.sources.email.gmail.disconnect.modal.body = ระบบจะลบข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้และหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.gmail.error.denied = ยกเลิกการลงชื่อเข้าใช้ใน Google แล้ว ลองอีกครั้ง หรือใช้รหัสผ่านแอป Google ด้านล่าง
+
+journal.window.sources.email.gmail.error.exchange = ลงชื่อเข้าใช้ด้วย Google ไม่สำเร็จ ลองอีกครั้ง หรือใช้รหัสผ่านแอป Google ด้านล่าง
+
+journal.window.sources.email.gmail.error.expired = การลงชื่อเข้าใช้ Google ครั้งนั้นหมดอายุ ลองลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.sources.email.gmail.error.network = ตอนนี้เข้าถึง Google ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของ journal ของคุณแล้วลองอีกครั้ง
+
+journal.window.sources.email.gmail.error.scope = Google ให้สิทธิ์ต่างจากสิทธิ์ดูอีเมลอย่างเดียว journal ของคุณจึงไม่ได้เก็บข้อมูลการลงชื่อเข้าใช้ ลองอีกครั้งและอนุญาตให้ดูอีเมลอย่างเดียว หรือใช้รหัสผ่านแอป Google ด้านล่าง
+
+journal.window.sources.email.gmail.error.unavailable = journal นี้ไม่ได้เก็บข้อมูลการลงชื่อเข้าใช้ Google ให้เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่างแทน
+
+journal.window.sources.email.gmail.fold.index = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การลบอีเมลใน Gmail จะนำอีเมลออกจาก journal ของคุณเมื่อกล่องจดหมายซิงก์ หากตัดการเชื่อมต่อหรือการลงชื่อเข้าใช้หยุดทำงาน ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.gmail.fold.provider = หากคุณเลือกผู้ให้บริการโมเดลภายนอกให้ journal ข้อกำหนดของผู้ให้บริการนั้นจะใช้กับสิ่งที่ journal ส่งให้
+
+journal.window.sources.email.gmail.fold.revoke = การตัดการเชื่อมต่อจะลบข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้และหยุดซิงก์ คุณยังนำ solstone ออกได้ทุกเมื่อในการตั้งค่าการเข้าถึงของบุคคลที่สามในบัญชี Google การเปลี่ยนรหัสผ่าน Google จะหยุดการลงชื่อเข้าใช้นี้ด้วย
+
+journal.window.sources.email.gmail.fold.scan = journal ของคุณตรวจกล่องจดหมายผ่านอินเทอร์เฟซอีเมลของ Google เพื่อทำดัชนีส่วนหัวก่อน และเก็บเฉพาะข้อความที่คุณเลือก จะยังไม่มีข้อความเข้า journal ของคุณจนกว่าคุณจะเลือก
+
+journal.window.sources.email.gmail.fold.storage.hardware = ข้อมูลการลงชื่อเข้าใช้ Google ของคุณถูกปิดผนึกด้วยคีย์ที่อยู่ในคอมพิวเตอร์ที่รัน journal จึงเปิดได้เฉพาะบนเครื่องนั้น และไม่รวมอยู่ในข้อมูลสำรอง หากย้ายหรือกู้คืน journal คุณจะต้องลงชื่อเข้าใช้อีกครั้ง โดยอีเมลที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.email.gmail.fold.storage.memory = บนคอมพิวเตอร์ที่รัน journal ระบบเก็บข้อมูลการลงชื่อเข้าใช้ Google ไว้เฉพาะขณะ journal ทำงานและไม่เขียนลงดิสก์ คุณจึงต้องลงชื่อเข้าใช้อีกครั้งทุกครั้งที่เริ่มใหม่ รวมถึงหลังอัปเดต อีเมลที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.email.gmail.fold.storage.osstore = ข้อมูลการลงชื่อเข้าใช้ Google ถูกบันทึกโดยใช้การปกป้องบัญชีของคุณจากระบบปฏิบัติการ และไม่รวมอยู่ในข้อมูลสำรอง หากย้ายหรือกู้คืน journal คุณอาจต้องลงชื่อเข้าใช้อีกครั้ง อีเมลที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.email.gmail.needed.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Google ใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.email.gmail.needed.alert.nooffer = journal นี้ต้องเชื่อมต่อ Gmail ใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่าง
+
+journal.window.sources.email.gmail.needed.memory.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Google ใหม่ เครื่องที่รัน journal เก็บข้อมูลการลงชื่อเข้าใช้ Google ไว้เฉพาะขณะ journal ทำงาน คุณจึงต้องลงชื่อเข้าใช้อีกครั้งเมื่อเริ่มใหม่ทุกครั้ง รวมถึงหลังอัปเดต ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.email.gmail.needed.memory.alert.nooffer = journal นี้ต้องเชื่อมต่อ Gmail ใหม่ เครื่องที่รัน journal เก็บข้อมูลการลงชื่อเข้าใช้ Google ไว้เฉพาะตอนที่ journal ทำงาน การลงชื่อเข้าใช้จึงสิ้นสุดเมื่อ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่าง
+
+journal.window.sources.email.gmail.needed.memory.password.intro = รหัสผ่านแอปจะบันทึกไว้ในการตั้งค่าของ journal จึงยังใช้ได้หลังเริ่มใหม่ ข้อความและตัวเลือกของคุณจะคงเดิม
+
+journal.window.sources.email.gmail.needed.memory.row = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Google ใหม่ทุกครั้งที่ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้งหรือใช้รหัสผ่านแอป
+
+journal.window.sources.email.gmail.needed.memory.row.nooffer = journal นี้ต้องเชื่อมต่อ Gmail ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป
+
+journal.window.sources.email.gmail.needed.row = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Google ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้งหรือใช้รหัสผ่านแอป
+
+journal.window.sources.email.gmail.needed.row.nooffer = journal นี้ต้องเชื่อมต่อ Gmail ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป
+
+journal.window.sources.email.gmail.password.fold.index = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การลบอีเมลใน Gmail จะนำอีเมลออกจาก journal ของคุณเมื่อกล่องจดหมายซิงก์ หากตัดการเชื่อมต่อหรือรหัสผ่านแอปใช้ไม่ได้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.gmail.password.fold.revoke = การตัดการเชื่อมต่อจะลบรหัสผ่านแอปและหยุดซิงก์ คุณยังเพิกถอนรหัสผ่านแอปนี้ได้ทุกเมื่อในบัญชี Google การเปลี่ยนรหัสผ่าน Google จะเพิกถอนรหัสผ่านแอปทั้งหมดโดยอัตโนมัติ
+
+journal.window.sources.email.gmail.password.fold.scan = journal ของคุณใช้คำสั่ง IMAP แบบอ่านอย่างเดียวเพื่อสแกนส่วนหัวก่อน จากนั้นจะอ่านเฉพาะข้อความที่คุณเลือก
+
+journal.window.sources.email.gmail.password.fold.summary = รหัสผ่านแอปทำงานอย่างไรและเพิกถอนอย่างไร
+
+journal.window.sources.email.gmail.password.route = ใช้รหัสผ่านแอป Google แทน
+
+journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
+
+journal.window.sources.email.gmail.reassure = เปิด Google ในเบราว์เซอร์ของคุณ ระบบจะไม่ซิงก์จนกว่าคุณจะตรวจทานสิ่งที่พบและเลือกสิ่งที่จะนำเข้า
+
+journal.window.sources.email.gmail.reassure.memory = เปิด Google ในเบราว์เซอร์ของคุณ ระบบจะไม่ซิงก์จนกว่าคุณจะตรวจทานสิ่งที่พบและเลือกสิ่งที่จะนำเข้า คุณต้องลงชื่อเข้าใช้อีกครั้งทุกครั้งที่ journal เริ่มใหม่
+
+journal.window.sources.email.gmail.reconnect.error.account = คุณลงชื่อเข้าใช้ { $actual } แทน { $expected } ลงชื่อเข้าใช้ด้วย { $expected } เพื่อใช้กล่องจดหมายนี้ต่อ หรือตัดการเชื่อมต่อก่อนหากจะเชื่อมต่อกล่องจดหมายอื่น
+
+journal.window.sources.email.gmail.recover.heading = หรือเชื่อมต่อด้วยรหัสผ่านแอป Google
+
+journal.window.sources.email.gmail.recover.heading.nooffer = เชื่อมต่อด้วยรหัสผ่านแอป Google
+
+journal.window.sources.email.gmail.recover.intro = หาก Google ไม่อนุญาตให้ลงชื่อเข้าใช้ คุณซิงก์ต่อด้วยรหัสผ่านแอปได้ ข้อความและตัวเลือกของคุณจะคงเดิม
+
+journal.window.sources.email.gmail.recover.intro.nooffer = ข้อความและตัวเลือกของคุณจะคงเดิม
+
+journal.window.sources.email.gmail.recover.saved = เชื่อมต่อด้วยรหัสผ่านแอปแล้ว
+
+journal.window.sources.email.gmail.recover.scope = รหัสผ่านแอป Google ให้สิทธิ์เข้าถึงบัญชี Google ของคุณทั้งหมด รวมถึงส่งและลบอีเมล แต่ journal ของคุณอ่านอย่างเดียว
+
+journal.window.sources.email.gmail.recover.submit = เชื่อมต่อด้วยรหัสผ่านแอป
+
+journal.window.sources.email.gmail.sign.in = ลงชื่อเข้าใช้ด้วย Google
+
+journal.window.sources.email.gmail.signin.starting = กำลังเปิดหน้าลงชื่อเข้าใช้ Google...
+
+journal.window.sources.email.gmail.stopped.alert = Google หยุดการลงชื่อเข้าใช้นี้ จึงไม่มีข้อความใหม่เข้ามา อาจเกิดขึ้นหากคุณเปลี่ยนรหัสผ่าน Google นำสิทธิ์เข้าถึงออกใน Google หรือ Google หยุดอนุญาตให้ solstone ลงชื่อเข้าใช้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.gmail.stopped.alert.nooffer = Google หยุดการลงชื่อเข้าใช้นี้ จึงไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่างเพื่อซิงก์ต่อ
+
+journal.window.sources.email.gmail.stopped.hint = ลองวิธีนี้ก่อนหากคุณเปลี่ยนรหัสผ่าน Google หรือนำสิทธิ์เข้าถึงออกใน Google
+
+journal.window.sources.email.gmail.stopped.row = Google หยุดการลงชื่อเข้าใช้นี้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้งหรือใช้รหัสผ่านแอป
+
+journal.window.sources.email.gmail.stopped.row.nooffer = Google หยุดการลงชื่อเข้าใช้นี้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป
+
+journal.window.sources.email.gmail.stopped.signin = ลงชื่อเข้าใช้ด้วย Google อีกครั้ง
+
+journal.window.sources.email.gmail.switch.action = เปลี่ยนเป็นลงชื่อเข้าใช้ด้วย Google
+
+journal.window.sources.email.gmail.switch.body = เปลี่ยน { $account } จากรหัสผ่านแอปเป็นการลงชื่อเข้าใช้ Google แบบดูอย่างเดียว journal ของคุณจะลบรหัสผ่านแอปที่บันทึกไว้ ข้อความที่อยู่ใน journal แล้วและตัวเลือกปัจจุบันจะคงเดิม journal ของคุณจะสรุปอีเมลที่นำเข้าด้วยโมเดลที่คุณเลือก
+
+journal.window.sources.email.gmail.switch.error.account = คุณลงชื่อเข้าใช้ { $actual } แทน { $expected } รหัสผ่านแอปยังใช้ได้ ลงชื่อเข้าใช้ด้วย { $expected } เพื่อเปลี่ยนวิธีเชื่อมต่อกล่องจดหมายนี้ หรือตัดการเชื่อมต่อก่อนหากจะเชื่อมต่อกล่องจดหมายอื่น
+
+journal.window.sources.email.gmail.switch.error.denied = ยกเลิกการลงชื่อเข้าใช้ใน Google แล้ว รหัสผ่านแอปของคุณยังใช้ได้
+
+journal.window.sources.email.gmail.switch.error.failed = เปลี่ยนเป็นการลงชื่อเข้าใช้ Google ไม่สำเร็จ รหัสผ่านแอปยังใช้ได้ ลองอีกครั้ง
+
+journal.window.sources.email.gmail.switch.error.scope = Google ให้สิทธิ์ต่างจากสิทธิ์ดูอีเมลอย่างเดียว journal ของคุณจึงเก็บรหัสผ่านแอปไว้ ลองอีกครั้งและอนุญาตให้ดูอีเมลอย่างเดียว
+
+journal.window.sources.email.gmail.switch.heading = เปลี่ยนเป็นลงชื่อเข้าใช้ด้วย Google
+
+journal.window.sources.email.gmail.switch.receipt = เปลี่ยนเป็นลงชื่อเข้าใช้ด้วย Google แล้ว รหัสผ่านแอปถูกลบออกจาก journal ของคุณ อีเมลและตัวเลือกของคุณคงเดิม คุณลบรหัสผ่านแอปเก่าใน Google ได้หากไม่ต้องการใช้แล้ว
+
+journal.window.sources.email.gmail.trust.surface = journal ของคุณขอจาก Google เฉพาะสิทธิ์ดูข้อความอีเมลและการตั้งค่า และจะไม่ส่ง เปลี่ยนแปลง หรือลบอะไรใน Gmail journal เชื่อมต่อกับ Google โดยตรง sol pbc ไม่มีส่วนในการลงชื่อเข้าใช้หรือซิงก์ journal ของคุณสรุปอีเมลที่นำเข้าด้วยโมเดลที่คุณเลือก
+
+journal.window.sources.email.imap.attention.password.alert = เซิร์ฟเวอร์อีเมลไม่ยอมรับรหัสผ่านนี้แล้ว อัปเดตหรือสร้างรหัสผ่านใหม่ในการตั้งค่าของผู้ให้บริการอีเมล แล้วบันทึกที่นี่เพื่อซิงก์ต่อ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.imap.attention.password.field = รหัสผ่านใหม่
+
+journal.window.sources.email.imap.attention.password.saved = บันทึกรหัสผ่านใหม่แล้ว
+
+journal.window.sources.email.imap.disconnect.modal.body = ระบบจะลบรหัสผ่านที่บันทึกไว้และหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.imap.disconnect.modal.title = ตัดการเชื่อมต่ออีเมลหรือไม่?
+
+journal.window.sources.email.imap.disconnected.note = { $quantity ->
+       *[other] ตัดการเชื่อมต่ออีเมลแล้ว ข้อความ { $count } ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+    }
+
+journal.window.sources.email.imap.disconnected.note.none = ตัดการเชื่อมต่ออีเมลแล้ว
+
+journal.window.sources.email.imap.disconnected.reconnect = เชื่อมต่ออีเมลใหม่
+
+journal.window.sources.email.imap.row.attention.general = ต้องตรวจสอบอีเมลก่อนจึงจะซิงก์ต่อได้ ตอนนี้ไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.imap.row.attention.imap = ตอนนี้เซิร์ฟเวอร์อีเมลของคุณไม่อนุญาตให้เข้าถึง IMAP จึงไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.imap.row.attention.needed = journal นี้ต้องให้คุณลงชื่อเข้าใช้อีเมลใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.imap.row.attention.needed.memory = journal นี้ต้องให้คุณลงชื่อเข้าใช้อีเมลใหม่ทุกครั้งที่ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.imap.row.attention.oauth = ต้องต่ออายุการลงชื่อเข้าใช้อีเมล ตอนนี้ไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.imap.row.attention.password = เซิร์ฟเวอร์อีเมลไม่ยอมรับรหัสผ่านนี้แล้ว ตอนนี้ไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.imap.row.attention.unreachable = ตอนนี้เข้าถึงเซิร์ฟเวอร์อีเมลของคุณไม่ได้ จึงไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.imap.runs.modal.body = { $quantity ->
+       *[other] ระบบจะย้ายอีเมล { $count } ฉบับจากรอบซิงก์วันที่ { $date } ไปยังถังขยะใน journal ของคุณ ไม่มีอะไรเปลี่ยนแปลงบนเซิร์ฟเวอร์อีเมล ข้อความจะอยู่ในถังขยะจนถูกลบถาวร คุณกู้คืนได้ก่อนถึงตอนนั้น ข้อความที่ลบจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
+    }
+
+journal.window.sources.email.imap.steady.boundary1 = หากลบอีเมลบนเซิร์ฟเวอร์ซึ่งมีอยู่ใน journal ของคุณด้วย ระบบจะนำอีเมลนั้นออกเมื่อซิงก์กล่องจดหมายโดยไม่ผ่านถังขยะของ journal หากจะนำกลับมา ให้กู้คืนบนเซิร์ฟเวอร์ขณะที่ยังมีอีเมลอยู่
+
+journal.window.sources.email.imap.steady.check.started = กำลังตรวจหาข้อความใหม่ในกล่องจดหมายของคุณ
+
+journal.window.sources.email.oauth.attention.alert = ต้องต่ออายุการลงชื่อเข้าใช้อีเมล ลงชื่อเข้าใช้อีกครั้งเพื่อซิงก์ต่อ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.oauth.attention.signin = ลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.sources.email.oauth.cancel = ยกเลิกการลงชื่อเข้าใช้
+
+journal.window.sources.email.oauth.disconnect.modal.body = ระบบจะลบข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้และหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.oauth.error.callback = ที่อยู่นั้นไม่ตรงกับการลงชื่อเข้าใช้ครั้งนี้ คัดลอกที่อยู่เต็มจากเบราว์เซอร์แล้วลองอีกครั้ง
+
+journal.window.sources.email.oauth.error.denied = ยกเลิกการลงชื่อเข้าใช้ที่ผู้ให้บริการอีเมลแล้ว
+
+journal.window.sources.email.oauth.error.exchange = ลงชื่อเข้าใช้กับผู้ให้บริการอีเมลไม่สำเร็จ ลองอีกครั้ง
+
+journal.window.sources.email.oauth.error.expired = การลงชื่อเข้าใช้ครั้งนั้นหมดอายุ ลองลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.sources.email.oauth.error.imap = ลงชื่อเข้าใช้แล้ว แต่ journal ของคุณเชื่อมต่อผ่าน IMAP ไม่ได้ ตรวจสอบว่าผู้ให้บริการอีเมลของคุณเปิด IMAP อยู่ แล้วลองอีกครั้ง
+
+journal.window.sources.email.oauth.error.unavailable = ตอนนี้เริ่มลงชื่อเข้าใช้กับผู้ให้บริการอีเมลนี้ไม่ได้ ลองอีกครั้ง
+
+journal.window.sources.email.oauth.needed.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้อีเมลใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ลงชื่อเข้าใช้อีกครั้งเพื่อซิงก์ต่อ ข้อความที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.email.oauth.needed.memory.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้อีเมลใหม่ เครื่องที่รัน journal เก็บข้อมูลการลงชื่อเข้าใช้อีเมลไว้เฉพาะขณะ journal ทำงาน คุณจึงต้องลงชื่อเข้าใช้อีกครั้งเมื่อเริ่มใหม่ทุกครั้ง รวมถึงหลังอัปเดต ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.oauth.open.again = เปิดหน้าลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.sources.email.oauth.or.password = หรือเชื่อมต่อด้านล่างด้วยรหัสผ่านแอปหรือรหัสผ่าน
+
+journal.window.sources.email.oauth.paste.label = ที่อยู่สำหรับลงชื่อเข้าใช้จากเบราว์เซอร์ของคุณ
+
+journal.window.sources.email.oauth.paste.placeholder = http://127.0.0.1:... หรือ app.solstone:/callback?...
+
+journal.window.sources.email.oauth.paste.submit = ลงชื่อเข้าใช้ให้เสร็จ
+
+journal.window.sources.email.oauth.paste.summary = เบราว์เซอร์ไม่พากลับมาหรือ? วางที่อยู่สำหรับลงชื่อเข้าใช้
+
+journal.window.sources.email.oauth.scope.disclosure = สิทธิ์ลงชื่อเข้าใช้ของ { $provider } ครอบคลุมการอ่าน ส่ง และจัดการอีเมล journal ของคุณอ่านอย่างเดียว จะไม่ส่ง ทำเครื่องหมายว่าอ่านแล้ว ย้าย หรือลบอีเมล journal เชื่อมต่อกับ { $provider } โดยตรง โดยไม่มีอีเมลหรือโทเคนการลงชื่อเข้าใช้ผ่าน sol pbc
+
+journal.window.sources.email.oauth.signin = ลงชื่อเข้าใช้ด้วย { $provider }
+
+journal.window.sources.email.oauth.signin.starting = กำลังเปิดหน้าลงชื่อเข้าใช้...
+
+journal.window.sources.email.oauth.waiting = ลงชื่อเข้าใช้ด้วย { $provider } ในเบราว์เซอร์ให้เสร็จ แล้วกลับมาที่นี่
+
+journal.window.sources.email.provider.auth.kind = รหัสผ่านแอป
+
+journal.window.sources.email.provider.auth.kind.offer = ลงชื่อเข้าใช้ด้วย Google หรือรหัสผ่านแอป
+
+journal.window.sources.email.provider.gmail = Gmail
+
+journal.window.sources.email.provider.imap = IMAP
+
+journal.window.sources.email.provider.imap.kind = เซิร์ฟเวอร์ IMAP ใดก็ได้
+
+journal.window.sources.email.reason.auto = ข้อความตอบกลับอัตโนมัติ
+
+journal.window.sources.email.reason.bounces = รายงานการนำส่ง
+
+journal.window.sources.email.reason.calendar = การตอบกลับคำเชิญในปฏิทิน
+
+journal.window.sources.email.reason.drafts = ฉบับร่าง
+
+journal.window.sources.email.row.attention.general = ต้องตรวจสอบ Gmail ก่อนจึงจะซิงก์ต่อได้ ตอนนี้ไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.row.attention.imap = Gmail ไม่อนุญาตให้ journal ของคุณอ่าน "จดหมายทั้งหมด" ผ่าน IMAP ตอนนี้ไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.row.attention.incomplete = การซิงก์อีเมลช่วงหลังไม่เสร็จ journal ของคุณจะลองต่อไป
+
+journal.window.sources.email.row.attention.password = Gmail ไม่ยอมรับรหัสผ่านแอปนี้แล้ว ตอนนี้ไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.row.attention.unreachable = ตอนนี้เข้าถึง Gmail ไม่ได้ จึงไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.row.bringing.in = กำลังนำเข้าข้อความ { $done } จาก { $total } ข้อความ
+
+journal.window.sources.email.row.choose = เลือกสิ่งที่จะนำเข้า
+
+journal.window.sources.email.row.connect = เชื่อมต่ออีเมล
+
+journal.window.sources.email.row.disconnected = { $quantity ->
+       *[other] ตัดการเชื่อมต่อแล้ว ข้อความ { $count } ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+    }
+
+journal.window.sources.email.row.disconnected.none = ตัดการเชื่อมต่อแล้ว
+
+journal.window.sources.email.row.fix = แก้ไขในหน้าอีเมล
+
+journal.window.sources.email.row.follow.status = ติดตามอีเมลย้อนหลังในหน้าสถานะ
+
+journal.window.sources.email.row.in.journal = ข้อความ { $count } ข้อความใน journal ของคุณ
+
+journal.window.sources.email.row.left.out.note = ระบบไม่เก็บเนื้อหาข้อความของอีเมลที่เว้นไว้
+
+journal.window.sources.email.row.left.out.summary = เว้นไว้ { $count } ข้อความ
+
+journal.window.sources.email.row.manage = จัดการอีเมล
+
+journal.window.sources.email.row.open = เปิดอีเมล
+
+journal.window.sources.email.row.ready = เชื่อมต่อกล่องจดหมายเพื่อนำเข้าข้อความที่คุณส่ง
+
+journal.window.sources.email.row.reconnect = เชื่อมต่ออีเมลใหม่
+
+journal.window.sources.email.row.scan.done = { $quantity ->
+       *[other] สแกนเสร็จแล้ว มีข้อความที่ส่งแล้วให้เลือก { $count } ข้อความ
+    }
+
+journal.window.sources.email.row.scanning = กำลังสแกนส่วนหัว: { $checked } จาก { $total } ข้อความ ยังไม่ได้อ่านเนื้อหาข้อความ
+
+journal.window.sources.email.row.scanning.empty = กำลังสแกนส่วนหัว ยังไม่ได้อ่านเนื้อหาข้อความ
+
+journal.window.sources.email.runs.modal.body = { $quantity ->
+       *[other] ระบบจะย้ายอีเมล { $count } ฉบับจากรอบซิงก์วันที่ { $date } ไปยังถังขยะใน journal ของคุณ ไม่มีอะไรเปลี่ยนแปลงใน Gmail ข้อความจะอยู่ในถังขยะจนถูกลบถาวร คุณกู้คืนได้ก่อนถึงตอนนั้น ข้อความที่ลบจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
+    }
+
+journal.window.sources.email.runs.modal.confirm = { $quantity ->
+       *[other] ย้ายข้อความ { $count } ข้อความไปถังขยะ
+    }
+
+journal.window.sources.email.runs.modal.title = ย้ายข้อความจากการซิงก์รอบนี้ไปถังขยะหรือไม่?
+
+journal.window.sources.email.runs.move.to.trash = ย้ายไปถังขยะ
+
+journal.window.sources.email.runs.receipt.moved = { $quantity ->
+       *[other] ย้ายข้อความ { $count } ข้อความไปถังขยะแล้ว
+    }
+
+journal.window.sources.email.runs.receipt.open.trash = เปิดถังขยะ
+
+journal.window.sources.email.runs.receipt.recover = กู้คืน
+
+journal.window.sources.email.runs.receipt.recover.failed = กู้คืนข้อความเหล่านั้นจากที่นี่ไม่ได้ เปิดถังขยะเพื่อลองอีกครั้ง
+
+journal.window.sources.email.runs.receipt.recovered = กู้คืนข้อความจากถังขยะแล้ว
+
+journal.window.sources.email.runs.summary = การซิงก์ที่ผ่านมา
+
+journal.window.sources.email.scan.cancel = ยกเลิกการสแกน
+
+journal.window.sources.email.scan.heading = กำลังสแกนส่วนหัวในกล่องจดหมายของคุณ
+
+journal.window.sources.email.scan.paused.notice = พักการสแกนที่ { $checked } จาก { $total } ข้อความ ระบบบันทึกส่วนที่สแกนแล้วไว้
+
+journal.window.sources.email.scan.progress = ตรวจสอบแล้ว { $checked } จาก { $total } ข้อความ
+
+journal.window.sources.email.scan.reassurance = คุณออกจากหน้านี้ระหว่างสแกนได้ ระบบจะไม่ซิงก์จนกว่าคุณจะกลับมาเลือก
+
+journal.window.sources.email.scan.resume = สแกนต่อ
+
+journal.window.sources.email.scan.stat.bodies = เนื้อหาข้อความที่อ่านแล้ว
+
+journal.window.sources.email.scan.stat.earliest = ข้อความที่ส่งและเก่าที่สุดที่พบจนถึงตอนนี้
+
+journal.window.sources.email.scan.stat.sent = ข้อความที่ส่งและพบจนถึงตอนนี้
+
+journal.window.sources.email.steady.action.change = เปลี่ยนสิ่งที่จะนำเข้า
+
+journal.window.sources.email.steady.action.check = ตรวจสอบตอนนี้
+
+journal.window.sources.email.steady.action.password = ใช้รหัสผ่านใหม่
+
+journal.window.sources.email.steady.boundary.fold.body = หากลบอีเมลที่คุณตอบกลับในกล่องจดหมาย คำตอบของคุณจะยังอยู่โดยไม่มีข้อความที่ลบ ไฟล์แนบที่อยู่เฉพาะในอีเมลที่ลบจะถูกนำออกพร้อมอีเมล
+
+journal.window.sources.email.steady.boundary.fold.summary = จะเกิดอะไรขึ้นกับคำตอบและไฟล์แนบ
+
+journal.window.sources.email.steady.boundary1 = หากลบอีเมลใน Gmail ซึ่งมีอยู่ใน journal ของคุณด้วย ระบบจะนำอีเมลนั้นออกเมื่อซิงก์กล่องจดหมายโดยไม่ผ่านถังขยะของ journal หากจะนำกลับมา ให้กู้คืนใน Gmail ขณะที่ยังมีอีเมลอยู่
+
+journal.window.sources.email.steady.boundary2 = ข้อความที่คุณลบภายใน journal จะอยู่ในถังขยะของ journal และจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
+
+journal.window.sources.email.steady.boundary3 = หากต้องการย้ายอีเมลไปถังขยะ ให้เปิดอีเมลในหน้าข้อความถอดเสียงแล้วลบ
+
+journal.window.sources.email.steady.check.started = กำลังตรวจหาข้อความใหม่ใน Gmail
+
+journal.window.sources.email.steady.fact.choice = ตัวเลือก
+
+journal.window.sources.email.steady.fact.connected = เชื่อมต่อด้วย
+
+journal.window.sources.email.steady.fact.connected.google = ลงชื่อเข้าใช้ด้วย Google
+
+journal.window.sources.email.steady.fact.connected.google.sub = สิทธิ์ดูอีเมลอย่างเดียว
+
+journal.window.sources.email.steady.fact.connected.password = รหัสผ่านแอป
+
+journal.window.sources.email.steady.fact.connected.password.sub = สิทธิ์เข้าถึงบัญชี Google เต็มรูปแบบ (journal ของคุณอ่านอย่างเดียว)
+
+journal.window.sources.email.steady.fact.deleted = คุณลบแล้ว
+
+journal.window.sources.email.steady.fact.files = ไฟล์แนบ
+
+journal.window.sources.email.steady.fact.files.history = ไฟล์แนบในอีเมลเก่า
+
+journal.window.sources.email.steady.fact.files.history.sub = จากใหม่ไปเก่า หลังจากกิจกรรมของวันนี้
+
+journal.window.sources.email.steady.fact.files.history.value = ตรวจสอบแล้ว { $done } จาก { $total } ข้อความ
+
+journal.window.sources.email.steady.fact.files.originals.kept = เก็บไฟล์ต้นฉบับไว้
+
+journal.window.sources.email.steady.fact.files.originals.not.kept = ไม่ได้เก็บไฟล์ต้นฉบับ
+
+journal.window.sources.email.steady.fact.files.thoughts = งานคิดสำหรับไฟล์
+
+journal.window.sources.email.steady.fact.files.thoughts.fewer = { $quantity ->
+       *[other] น้อยกว่าที่ประมาณไว้ { $count } งาน
+    }
+
+journal.window.sources.email.steady.fact.files.thoughts.more = { $quantity ->
+       *[other] มากกว่าที่ประมาณไว้ { $count } งาน
+    }
+
+journal.window.sources.email.steady.fact.files.thoughts.same = ตามที่ประมาณไว้
+
+journal.window.sources.email.steady.fact.files.thoughts.value = ใช้จริง { $actual } งาน · ประมาณไว้ { $estimated } งาน
+
+journal.window.sources.email.steady.fact.in.journal = อยู่ใน journal ของคุณ
+
+journal.window.sources.email.steady.fact.last.added = เพิ่มล่าสุด
+
+journal.window.sources.email.steady.fact.last.checked = ตรวจสอบล่าสุด
+
+journal.window.sources.email.steady.fact.left.out = เว้นไว้แล้ว
+
+journal.window.sources.email.steady.fact.outside = นอกเหนือจากที่คุณเลือก
+
+journal.window.sources.email.steady.fact.outside.none = ตั้งแต่ก่อนที่คุณเริ่ม
+
+journal.window.sources.email.steady.fact.outside.one.year = เก่ากว่าปีที่ผ่านมา
+
+journal.window.sources.email.steady.fact.outside.six.months = เก่ากว่า 6 เดือนที่ผ่านมา
+
+journal.window.sources.email.steady.fact.outside.thirty.days = เก่ากว่า 30 วันที่ผ่านมา
+
+journal.window.sources.email.steady.fact.sent = ข้อความที่ส่งและพบแล้ว
+
+journal.window.sources.email.steady.fact.sent.span = { $earliest } ถึงวันนี้
+
+journal.window.sources.email.title = อีเมล
+
+journal.window.sources.email.type.forwards = ข้อความส่งต่อ
+
+journal.window.sources.email.type.forwards.desc = ข้อความที่คุณส่งต่อ พร้อมโน้ตของคุณและข้อความที่ส่งต่อ
+
+journal.window.sources.email.type.new = ข้อความใหม่
+
+journal.window.sources.email.type.new.desc = ข้อความที่คุณเริ่มเขียน พร้อมหัวข้อ
+
+journal.window.sources.email.type.replies = ข้อความตอบกลับ
+
+journal.window.sources.email.type.replies.desc = ข้อความที่คุณส่งเพื่อตอบคนอื่น โดยมีข้อความที่คุณตอบวางข้างข้อความของคุณ
+
+journal.window.sources.email.widen.confirm = { $quantity ->
+       *[other] นำเข้าเพิ่ม { $count } ข้อความ
+    }
+
+journal.window.sources.email.widen.heading = เปลี่ยนสิ่งที่จะนำเข้า
+
+journal.window.sources.email.widen.intro = คุณเลือกช่วงย้อนหลังที่ไกลขึ้นหรือเปลี่ยนประเภทที่จะนำเข้าได้ ข้อความที่อยู่ใน journal ของคุณแล้วจะไม่นำเข้าซ้ำ
+
+journal.window.sources.email.widen.untick.note = ยกเลิกการเลือกประเภทใดเพื่อหยุดนำเข้าข้อความประเภทนั้นในอนาคต ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.folders.attention = เปิดแอป solstone บน { $device } เพื่อแก้ปัญหาของโฟลเดอร์นี้
+
+journal.window.sources.folders.backfill.link = กำลังนำเข้าไฟล์เก่า · ติดตามในหน้าสถานะ
+
+journal.window.sources.folders.heading = โฟลเดอร์
+
+journal.window.sources.folders.items = { $quantity ->
+       *[other] { $count } รายการ
+    }
+
+journal.window.sources.folders.kind.documents = เอกสาร
+
+journal.window.sources.folders.kind.notes = โน้ต
+
+journal.window.sources.folders.kind.other = ไฟล์อื่น ๆ
+
+journal.window.sources.folders.kind.photos = รูปภาพ
+
+journal.window.sources.folders.kind.screenshots = ภาพหน้าจอ
+
+journal.window.sources.folders.kind.transcripts = ข้อความถอดเสียง
+
+journal.window.sources.folders.lede = ตั้งค่าแต่ละโฟลเดอร์ในแอป solstone บนอุปกรณ์ที่มีโฟลเดอร์นั้น
+
+journal.window.sources.folders.segments = { $quantity ->
+       *[other] { $count } ช่วง
+    }
+
+journal.window.sources.lede.when.your.devices.last.added.something = เวลาที่อุปกรณ์ของคุณเพิ่มข้อมูลลงใน journal ของคุณล่าสุด
+
+journal.window.sources.months.label.april = เมษายน
+
+journal.window.sources.months.label.august = สิงหาคม
+
+journal.window.sources.months.label.december = ธันวาคม
+
+journal.window.sources.months.label.february = กุมภาพันธ์
+
+journal.window.sources.months.label.january = มกราคม
+
+journal.window.sources.months.label.july = กรกฎาคม
+
+journal.window.sources.months.label.june = มิถุนายน
+
+journal.window.sources.months.label.march = มีนาคม
+
+journal.window.sources.months.label.may = พฤษภาคม
+
+journal.window.sources.months.label.november = พฤศจิกายน
+
+journal.window.sources.months.label.october = ตุลาคม
+
+journal.window.sources.months.label.september = กันยายน
+
+journal.window.sources.photos.action.pause = พัก
+
+journal.window.sources.photos.action.resume = ทำต่อ
+
+journal.window.sources.photos.action.turn.off = ปิดรูปภาพ
+
+journal.window.sources.photos.action.widen = ขยายช่วง
+
+journal.window.sources.photos.attention.access = สิทธิ์เข้าถึงรูปภาพบน { $device } ถูกจำกัดหรือปิดอยู่ จึงนำเข้ารูปใหม่ไม่ได้ อนุญาตให้เข้าถึงได้เต็มที่ในการตั้งค่าบน { $device } รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.photos.attention.access.nodevice = สิทธิ์เข้าถึงรูปภาพบน iphone หรือ ipad ของคุณถูกจำกัดหรือปิดอยู่ จึงนำเข้ารูปใหม่ไม่ได้ อนุญาตให้เข้าถึงได้เต็มที่ในการตั้งค่าบน iphone หรือ ipad ของคุณ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.photos.attention.album = journal ของคุณยืนยันไม่ได้ว่าคุณถ่ายรูปใดบน { $device } จึงหยุดซิงก์เพื่อไม่ให้พลาดรูปของคุณ ตรวจสอบการอัปเดต solstone
+
+journal.window.sources.photos.attention.album.nodevice = journal ของคุณยืนยันไม่ได้ว่าคุณถ่ายรูปใด จึงหยุดซิงก์เพื่อไม่ให้พลาดรูปของคุณ ตรวจสอบการอัปเดต solstone
+
+journal.window.sources.photos.attention.restricted = ข้อจำกัดของอุปกรณ์ปิดสิทธิ์เข้าถึงรูปภาพบน { $device } จึงนำเข้ารูปใหม่ไม่ได้ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.photos.attention.restricted.nodevice = ข้อจำกัดของอุปกรณ์ปิดสิทธิ์เข้าถึงรูปภาพบน iphone หรือ ipad ของคุณ จึงนำเข้ารูปใหม่ไม่ได้ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.photos.boundary.stays = รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่หากคุณลบจากแอปรูปภาพ
+
+journal.window.sources.photos.bringing.heading = กำลังนำเข้ารูปภาพที่คุณเลือก
+
+journal.window.sources.photos.bringing.honesty = รูปภาพจะเข้ามาใน journal ของคุณขณะเปิดแอป solstone รูปภาพชุดใหญ่จึงทยอยเข้ามาเมื่อคุณเปิดแอป
+
+journal.window.sources.photos.bringing.icloud = { $quantity ->
+       *[other] รูปภาพ { $count } รูปรอดาวน์โหลดจาก iCloud บน { $device }
+    }
+
+journal.window.sources.photos.bringing.icloud.nodevice = { $quantity ->
+       *[other] รูปภาพ { $count } รูปรอดาวน์โหลดจาก iCloud
+    }
+
+journal.window.sources.photos.bringing.offline = { $quantity ->
+       *[other] รอให้ { $device } เชื่อมต่อใหม่ ยังมีรูปภาพรออยู่บนเครื่องนั้น { $waiting } รูป
+    }
+
+journal.window.sources.photos.bringing.offline.nodevice = { $quantity ->
+       *[other] รอให้อุปกรณ์ของคุณเชื่อมต่อใหม่ ยังมีรูปภาพรออยู่บนเครื่องนั้น { $waiting } รูป
+    }
+
+journal.window.sources.photos.bringing.pause.caption = การพักจะหยุดขอรูปภาพจาก { $device } จนกว่าคุณจะทำต่อ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.photos.bringing.pause.caption.nodevice = การพักจะหยุดขอรูปภาพจาก iphone หรือ ipad ของคุณจนกว่าคุณจะทำต่อ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.photos.bringing.progress = { $quantity ->
+       *[other] ตรวจสอบแล้ว { $done } จาก { $total } รูปจาก { $device }
+    }
+
+journal.window.sources.photos.bringing.progress.nodevice = { $quantity ->
+       *[other] ตรวจสอบแล้ว { $done } จาก { $total } รูป
+    }
+
+journal.window.sources.photos.bringing.status.active = ระบบประมวลผลวันย้อนหลังหลังจากวันล่าสุด
+
+journal.window.sources.photos.bringing.status.active.link = ติดตามหรือพักการประมวลผลข้อมูลย้อนหลังในหน้าสถานะ
+
+journal.window.sources.photos.bringing.status.paused = พักการประมวลผลข้อมูลย้อนหลังอยู่ในหน้าสถานะ ระบบยังอธิบายรูปภาพจาก { $device } เมื่อรูปเข้ามา ส่วนวันย้อนหลังจะรอประมวลผล
+
+journal.window.sources.photos.bringing.status.paused.link = เปิดหน้าสถานะ
+
+journal.window.sources.photos.bringing.status.paused.nodevice = พักการประมวลผลข้อมูลย้อนหลังอยู่ในหน้าสถานะ ระบบยังอธิบายรูปภาพเมื่อรูปเข้ามา ส่วนวันย้อนหลังจะรอประมวลผล
+
+journal.window.sources.photos.choose.confirm = { $quantity ->
+       *[other] นำเข้ารูปภาพ { $count } รูป
+    }
+
+journal.window.sources.photos.choose.heading = เลือกสิ่งที่จะนำเข้า
+
+journal.window.sources.photos.choose.range.count = { $quantity ->
+       *[other] รูปภาพ { $count } รูป
+    }
+
+journal.window.sources.photos.choose.range.helper = หลังเริ่มแล้ว รูปใหม่ที่ตรงเงื่อนไขจะเข้ามาเมื่อคุณเปิดแอป solstone คุณขยายช่วงย้อนหลังได้ภายหลัง
+
+journal.window.sources.photos.choose.range.none.count = รูปภาพเก่า 0 รูป
+
+journal.window.sources.photos.choose.rules = journal ของคุณเลือกรูปที่คุณถ่าย รูปที่คุณทำเครื่องหมาย (เช่น รายการโปรด รูปที่แก้ไข หรืออัลบั้มของคุณเอง) และเมื่อเปิดการแนะนำรูปโปรไฟล์ จะเลือกรูปที่คนอื่นถ่ายใกล้ช่วงเวลาของคุณและมีคนที่ journal รู้จักจากการประชุม ต้นฉบับจะอยู่ในคลังรูปภาพของคุณ journal จะขอเฉพาะสำเนาขนาดเล็กจากช่วงที่คุณเลือก
+
+journal.window.sources.photos.choose.summary = สแกน { $total } รายการบน { $device } ย้อนไปถึง { $earliest } แล้ว จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะเลือก
+
+journal.window.sources.photos.choose.summary.bare = สแกนเสร็จแล้ว จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะเลือก
+
+journal.window.sources.photos.choose.summary.nodevice = สแกน { $total } รายการย้อนไปถึง { $earliest } แล้ว จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะเลือก
+
+journal.window.sources.photos.choose.summary.noearliest = สแกน { $total } รายการบน { $device } แล้ว จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะเลือก
+
+journal.window.sources.photos.devices.multi = { $devices } · ข้ามรายการซ้ำโดยอัตโนมัติ
+
+journal.window.sources.photos.error.action = ทำรายการนั้นไม่สำเร็จ ลองอีกครั้ง
+
+journal.window.sources.photos.error.load = โหลดรายการนี้ไม่ได้
+
+journal.window.sources.photos.estimate.gloss1 = ระบบอธิบายรูปภาพแต่ละรูปหนึ่งครั้ง เพื่อให้คุณค้นหาได้
+
+journal.window.sources.photos.estimate.gloss2.after = .
+
+journal.window.sources.photos.estimate.gloss2.before = วันย้อนหลังจะประมวลผลจากใหม่ไปเก่า หลังจากวันล่าสุด คุณพักหรือทำต่อได้ทุกเมื่อในหน้า
+
+journal.window.sources.photos.estimate.gloss2.link = สถานะ
+
+journal.window.sources.photos.estimate.more.photos = { $quantity ->
+       *[other] เพิ่มอีก { $count } รูป
+    }
+
+journal.window.sources.photos.estimate.no.thinking = ยังไม่ได้ตั้งค่าการคิด รูปภาพของคุณยังนำเข้าได้ตอนนี้และจะรอคำอธิบาย
+
+journal.window.sources.photos.estimate.photos = { $quantity ->
+       *[other] รูปภาพ { $count } รูป
+    }
+
+journal.window.sources.photos.estimate.zero.days = วันย้อนหลัง 0 วัน
+
+journal.window.sources.photos.estimate.zero.photos = รูปภาพเก่า 0 รูป
+
+journal.window.sources.photos.estimate.zero.thoughts = งานคิดย้อนหลัง 0 งาน
+
+journal.window.sources.photos.fact.device = อุปกรณ์
+
+journal.window.sources.photos.fact.devices = อุปกรณ์
+
+journal.window.sources.photos.fact.in.journal = อยู่ใน journal ของคุณ
+
+journal.window.sources.photos.fact.in.journal.value = { $quantity ->
+       *[other] รูปภาพ { $count } รูป
+    }
+
+journal.window.sources.photos.fact.last.added = เพิ่มรูปภาพล่าสุด
+
+journal.window.sources.photos.fact.last.scan = สแกนคลังรูปภาพล่าสุด
+
+journal.window.sources.photos.fact.range = ช่วง
+
+journal.window.sources.photos.fact.range.since = { $start } ถึงวันนี้
+
+journal.window.sources.photos.fact.range.today = ตั้งแต่คุณเริ่ม
+
+journal.window.sources.photos.fact.trashed = คุณย้ายไปถังขยะแล้ว
+
+journal.window.sources.photos.leftout.choose.summary = { $quantity ->
+       *[other] เว้นไว้ { $count } รายการใน { $range }
+    }
+
+journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
+       *[other] เว้นไว้ { $count } รายการจากคลังรูปภาพทั้งหมดของคุณ
+    }
+
+journal.window.sources.photos.leftout.none.body.faces = ระบบจะเว้นรายการเหล่านี้โดยอัตโนมัติ: วิดีโอ ภาพหน้าจอ รูปที่เกือบซ้ำกัน รูปที่ถ่ายเพิ่มในช่วงที่มีหลายอย่างเกิดขึ้น และรูปที่บันทึกหรือแชร์ไว้ซึ่งคุณไม่ได้ทำเครื่องหมายและไม่มีคนที่ journal รู้จักจากการประชุมใกล้ช่วงเวลาของคุณ
+
+journal.window.sources.photos.leftout.none.body.nofaces = ระบบจะเว้นรายการเหล่านี้โดยอัตโนมัติ: วิดีโอ ภาพหน้าจอ รูปที่เกือบซ้ำกัน รูปที่ถ่ายเพิ่มในช่วงที่มีหลายอย่างเกิดขึ้น และรูปที่บันทึกหรือแชร์ไว้ซึ่งคุณไม่ได้ทำเครื่องหมาย
+
+journal.window.sources.photos.leftout.none.footer = ระบบจะไม่อ่านรูปที่ซ่อน และไม่เก็บเนื้อหารูปของรายการใดที่เว้นไว้
+
+journal.window.sources.photos.leftout.none.summary = สิ่งที่เว้นไว้โดยอัตโนมัติ
+
+journal.window.sources.photos.leftout.note.choose.faces = รูปที่บันทึกและแชร์: รูปที่บันทึกหรือแชร์ไว้แต่คุณไม่ได้ทำเครื่องหมาย (ระบบจะตรวจรูปช่วงใกล้กับช่วงเวลาของคุณเมื่อคุณเริ่ม และเก็บไว้เฉพาะรูปที่มีคนที่ journal รู้จักจากการประชุม) ภาพหน้าจอ: มีแหล่งข้อมูลของตัวเอง ระบบจะไม่อ่านรูปที่ซ่อนและไม่เก็บเนื้อหารูปที่เว้นไว้
+
+journal.window.sources.photos.leftout.note.choose.nofaces = รูปที่บันทึกและแชร์: รูปที่บันทึกหรือแชร์ไว้แต่คุณไม่ได้ทำเครื่องหมาย ภาพหน้าจอ: มีแหล่งข้อมูลของตัวเอง ระบบจะไม่อ่านรูปที่ซ่อนและไม่เก็บเนื้อหารูปที่เว้นไว้
+
+journal.window.sources.photos.leftout.note.steady.faces = รูปที่บันทึกและแชร์: รูปที่บันทึกหรือแชร์ไว้ซึ่งคุณไม่ได้ทำเครื่องหมายและไม่มีคนที่ journal รู้จักจากการประชุมใกล้ช่วงเวลาของคุณ ภาพหน้าจอ: มีแหล่งข้อมูลของตัวเอง รูปที่เว้นไว้เพราะไม่มีประโยชน์: รูปเบลอ รูปที่ถ่ายโดยไม่ตั้งใจ หรือรูปเปล่าที่เว้นไว้ตอนสร้างคำอธิบาย ระบบจะไม่เก็บเนื้อหารูปที่เว้นไว้และจะไม่อ่านรูปที่ซ่อน
+
+journal.window.sources.photos.leftout.note.steady.nofaces = รูปที่บันทึกและแชร์: รูปที่บันทึกหรือแชร์ไว้แต่คุณไม่ได้ทำเครื่องหมาย ภาพหน้าจอ: มีแหล่งข้อมูลของตัวเอง รูปที่เว้นไว้เพราะไม่มีประโยชน์: รูปเบลอ รูปที่ถ่ายโดยไม่ตั้งใจ หรือรูปเปล่าที่เว้นไว้ตอนสร้างคำอธิบาย ระบบจะไม่เก็บเนื้อหารูปที่เว้นไว้และจะไม่อ่านรูปที่ซ่อน
+
+journal.window.sources.photos.leftout.steady.summary = { $quantity ->
+       *[other] เว้นไว้ { $count } รายการ
+    }
+
+journal.window.sources.photos.off.note.none = ปิดรูปภาพแล้วและนำรายละเอียดคลังที่สแกนไว้ออกแล้ว
+
+journal.window.sources.photos.off.note.stay = { $quantity ->
+       *[other] ปิดรูปภาพแล้วและนำรายละเอียดคลังที่สแกนไว้ออกแล้ว รูปภาพ { $count } รูปที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+    }
+
+journal.window.sources.photos.off.reentry = หากจะเปิดอีกครั้ง ให้เปิดหน้ารูปภาพในแอป solstone บน { $device }
+
+journal.window.sources.photos.off.reentry.nodevice = หากจะเปิดอีกครั้ง ให้เปิดหน้ารูปภาพในแอป solstone บน iphone หรือ ipad ของคุณ
+
+journal.window.sources.photos.paused.backfill = { $quantity ->
+       *[other] พักหลังตรวจสอบ { $done } จาก { $total } รูป จะไม่นำเข้ารูปเพิ่มจนกว่าคุณจะทำต่อ
+    }
+
+journal.window.sources.photos.paused.heading = พักการซิงก์รูปภาพอยู่
+
+journal.window.sources.photos.paused.steady = จะไม่มีรูปภาพเข้ามาขณะพัก รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.photos.picker.bar.clear = ล้าง
+
+journal.window.sources.photos.picker.bar.empty = เลือกรูปภาพที่จะย้ายไปถังขยะ
+
+journal.window.sources.photos.picker.bar.move = { $quantity ->
+       *[other] ย้ายรูปภาพ { $count } รูปไปถังขยะ
+    }
+
+journal.window.sources.photos.picker.bar.selected = เลือกแล้ว { $count } รายการ
+
+journal.window.sources.photos.picker.empty = ไม่มีรูปภาพในเดือนนี้
+
+journal.window.sources.photos.picker.heading = รูปภาพใน journal ของคุณ
+
+journal.window.sources.photos.picker.intro = เลือกรูปภาพอย่างน้อยหนึ่งรูปเพื่อย้ายไปถังขยะใน journal ของคุณ คุณยังลบรูปใดก็ได้โดยเปิดวันที่ของรูปในหน้าข้อความถอดเสียง
+
+journal.window.sources.photos.picker.load.more = โหลดเพิ่ม
+
+journal.window.sources.photos.picker.month.all = ทุกเดือน
+
+journal.window.sources.photos.picker.month.label = เดือน
+
+journal.window.sources.photos.picker.open.day = เปิดวันนั้น
+
+journal.window.sources.photos.picker.select.aria = เลือกรูปภาพจาก { $when }
+
+journal.window.sources.photos.ready.lede = เปิดรูปภาพในแอป solstone บน iphone หรือ ipad ของคุณเพื่อสแกนคลังรูปภาพ จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะกลับมาที่นี่และเลือกช่วงย้อนหลัง
+
+journal.window.sources.photos.ready.note = ต้นฉบับจะอยู่ในคลังรูปภาพของคุณ และระบบจะไม่อ่านรูปที่ซ่อน
+
+journal.window.sources.photos.reason.busy.moments = รูปที่ถ่ายเพิ่มในช่วงที่มีหลายอย่างเกิดขึ้น
+
+journal.window.sources.photos.reason.near.duplicates = รูปที่เกือบซ้ำกัน
+
+journal.window.sources.photos.reason.noise = เว้นไว้เพราะไม่มีประโยชน์
+
+journal.window.sources.photos.reason.saved.shared = รูปที่บันทึกและแชร์
+
+journal.window.sources.photos.reason.screenshots = ภาพหน้าจอ
+
+journal.window.sources.photos.reason.videos = วิดีโอ
+
+journal.window.sources.photos.row.attention.access = สิทธิ์เข้าถึงรูปภาพบน { $device } ถูกจำกัดหรือปิดอยู่ จึงไม่มีรูปใหม่เข้ามา
+
+journal.window.sources.photos.row.attention.access.nodevice = สิทธิ์เข้าถึงรูปภาพบน iphone หรือ ipad ของคุณถูกจำกัดหรือปิดอยู่ จึงไม่มีรูปใหม่เข้ามา
+
+journal.window.sources.photos.row.attention.album = journal ของคุณยืนยันไม่ได้ว่าคุณถ่ายรูปใด จึงหยุดซิงก์รูปภาพ ตรวจสอบการอัปเดต solstone
+
+journal.window.sources.photos.row.bringing.in = { $quantity ->
+       *[other] ตรวจสอบแล้ว { $done } จาก { $total } รูป
+    }
+
+journal.window.sources.photos.row.choose = เลือกสิ่งที่จะนำเข้า
+
+journal.window.sources.photos.row.follow.status = ติดตามวันย้อนหลังในหน้าสถานะ
+
+journal.window.sources.photos.row.in.journal = { $quantity ->
+       *[other] รูปภาพ { $count } รูปใน journal ของคุณ
+    }
+
+journal.window.sources.photos.row.last.scan = สแกนล่าสุด { $when }
+
+journal.window.sources.photos.row.left.out.note = ระบบไม่เก็บเนื้อหารูปของรายการใดที่เว้นไว้
+
+journal.window.sources.photos.row.left.out.summary = เว้นไว้ { $count } รายการ
+
+journal.window.sources.photos.row.manage = จัดการรูปภาพ
+
+journal.window.sources.photos.row.off.none = ปิด
+
+journal.window.sources.photos.row.off.stay = { $quantity ->
+       *[other] ปิดอยู่ รูปภาพ { $count } รูปที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+    }
+
+journal.window.sources.photos.row.open = เปิดรูปภาพ
+
+journal.window.sources.photos.row.paused.backfill = { $quantity ->
+       *[other] พักหลังตรวจสอบ { $done } จาก { $total } รูป ตอนนี้จะไม่มีรูปเพิ่ม
+    }
+
+journal.window.sources.photos.row.paused.steady = พักอยู่ ไม่มีรูปภาพเข้ามา
+
+journal.window.sources.photos.row.ready = เปิดรูปภาพในแอป solstone บน iphone หรือ ipad ของคุณเพื่อสแกนคลังรูปภาพ
+
+journal.window.sources.photos.row.ready.device = เปิดรูปภาพในแอป solstone บน { $device_kind } ของคุณเพื่อสแกนคลังรูปภาพ
+
+journal.window.sources.photos.row.scan.done = { $quantity ->
+       *[other] สแกนเสร็จแล้ว มีรูปภาพ { $count } รูปในปีที่ผ่านมาพร้อมให้นำเข้า เลือกสิ่งที่จะนำเข้า
+    }
+
+journal.window.sources.photos.row.scan.done.generic = สแกนเสร็จแล้ว เลือกสิ่งที่จะนำเข้า
+
+journal.window.sources.photos.row.scan.paused = พักการสแกนหลังตรวจสอบ { $checked } จาก { $total } รายการ เปิดแอป solstone บน { $device } อีกครั้งเพื่อสแกนคลังรูปภาพ
+
+journal.window.sources.photos.row.scan.paused.nodevice = พักการสแกนหลังตรวจสอบ { $checked } จาก { $total } รายการ เปิดแอป solstone บน iphone หรือ ipad ของคุณอีกครั้งเพื่อสแกนคลังรูปภาพ
+
+journal.window.sources.photos.row.scanning = กำลังสแกนคลังรูปภาพ: ตรวจสอบแล้ว { $checked } จาก { $total } รายการ ยังไม่ได้นำเข้ารูปภาพ
+
+journal.window.sources.photos.row.scanning.empty = กำลังสแกนคลังรูปภาพ ยังไม่ได้นำเข้ารูปภาพ
+
+journal.window.sources.photos.row.scanning.rescan = กำลังสแกนคลังรูปภาพ: ตรวจสอบแล้ว { $checked } จาก { $total } รายการ
+
+journal.window.sources.photos.row.scanning.rescan.empty = กำลังสแกนคลังรูปภาพ
+
+journal.window.sources.photos.scan.heading = กำลังสแกนคลังรูปภาพของคุณ
+
+journal.window.sources.photos.scan.note = ระบบจะไม่อ่านรูปที่ซ่อน คุณออกจากหน้านี้ระหว่างสแกนได้ จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะกลับมาเลือก
+
+journal.window.sources.photos.scan.note.rescan = ระบบจะไม่อ่านรูปที่ซ่อน คุณออกจากหน้านี้ระหว่างสแกนได้
+
+journal.window.sources.photos.scan.paused = พักการสแกนหลังตรวจสอบ { $checked } จาก { $total } รายการ เปิดแอป solstone บน { $device } อีกครั้งเพื่อสแกนคลังรูปภาพ
+
+journal.window.sources.photos.scan.paused.empty = พักการสแกนอยู่ เปิดแอป solstone บน { $device } อีกครั้งเพื่อสแกนคลังรูปภาพ
+
+journal.window.sources.photos.scan.paused.empty.nodevice = พักการสแกนอยู่ เปิดแอป solstone บน iphone หรือ ipad ของคุณอีกครั้งเพื่อสแกนคลังรูปภาพ
+
+journal.window.sources.photos.scan.paused.nodevice = พักการสแกนหลังตรวจสอบ { $checked } จาก { $total } รายการ เปิดแอป solstone บน iphone หรือ ipad ของคุณอีกครั้งเพื่อสแกนคลังรูปภาพ
+
+journal.window.sources.photos.scan.progress = ตรวจสอบแล้ว { $checked } จาก { $total } รายการบน { $device }
+
+journal.window.sources.photos.scan.progress.empty = กำลังสแกนคลังรูปภาพของคุณบน { $device }
+
+journal.window.sources.photos.scan.progress.empty.nodevice = กำลังสแกนคลังรูปภาพของคุณ
+
+journal.window.sources.photos.scan.progress.nodevice = ตรวจสอบแล้ว { $checked } จาก { $total } รายการ
+
+journal.window.sources.photos.scan.stat.brought = รูปภาพที่นำเข้าแล้ว
+
+journal.window.sources.photos.scan.stat.brought.zero = 0 (เฉพาะรายละเอียด)
+
+journal.window.sources.photos.scan.stat.checked = รายการที่ตรวจสอบแล้ว
+
+journal.window.sources.photos.scan.stat.earliest = รายการเก่าที่สุดที่ตรวจสอบแล้ว
+
+journal.window.sources.photos.title = รูปภาพ
+
+journal.window.sources.photos.trash.modal.body = { $quantity ->
+       *[other] รูปภาพเหล่านี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น ระบบจะย้ายรูปแต่ละรูป ผลการวิเคราะห์ และตำแหน่ง (ถ้ามี) กิจกรรมที่สร้างจากรูปเหล่านี้จะไม่นำรูปมารวมอีก สรุปวันและสัปดาห์ของรูปจะหายจากการค้นหา journal ของคุณจะเขียนสรุปใหม่จากข้อมูลที่เหลือด้วยการคิดที่คุณเลือก เอนทิตีที่คุณดูแลจะยังอยู่ และสิ่งที่ journal เขียนเกี่ยวกับเอนทิตีเหล่านั้นอาจยังกล่าวถึงรูปเหล่านี้ คลังรูปภาพของคุณจะคงเดิม รูปที่ลบแล้วจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
+    }
+
+journal.window.sources.photos.trash.modal.confirm = ย้ายไปถังขยะ
+
+journal.window.sources.photos.trash.modal.title = { $quantity ->
+       *[other] ย้ายรูปภาพ { $count } รูปไปถังขยะหรือไม่?
+    }
+
+journal.window.sources.photos.trash.receipt = { $quantity ->
+       *[other] ย้ายรูปภาพ { $count } รูปไปถังขยะแล้ว
+    }
+
+journal.window.sources.photos.trash.receipt.open = เปิดถังขยะ
+
+journal.window.sources.photos.turnoff.modal.body = ระบบจะหยุดซิงก์จาก { $device } และนำรายละเอียดคลังที่สแกนไว้ออก (เวลาถ่าย สถานที่ และจำนวนที่เว้นไว้) รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ และคลังรูปภาพของคุณจะคงเดิม
+
+journal.window.sources.photos.turnoff.modal.body.nodevice = ระบบจะหยุดซิงก์รูปภาพและนำรายละเอียดคลังที่สแกนไว้ออก (เวลาถ่าย สถานที่ และจำนวนที่เว้นไว้) รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ และคลังรูปภาพของคุณจะคงเดิม
+
+journal.window.sources.photos.turnoff.modal.title = ปิดรูปภาพหรือไม่?
+
+journal.window.sources.photos.unavailable.lede = ยังไม่ได้เปิดรูปภาพใน journal นี้
+
+journal.window.sources.photos.widen.confirm = { $quantity ->
+       *[other] นำเข้าเพิ่ม { $count } รูป
+    }
+
+journal.window.sources.photos.widen.delta = { $quantity ->
+       *[other] +{ $count } รูป
+    }
+
+journal.window.sources.photos.widen.estimate.gloss = ระบบอธิบายรูปภาพแต่ละรูปหนึ่งครั้งเพื่อให้คุณค้นหาได้ วันย้อนหลังจะประมวลผลจากใหม่ไปเก่า หลังจากวันล่าสุด
+
+journal.window.sources.photos.widen.estimate.heading = สิ่งที่จะประมวลผลจากช่วงที่เพิ่ม
+
+journal.window.sources.photos.widen.heading = ขยายช่วงย้อนหลัง
+
+journal.window.sources.photos.widen.intro = ขยายช่วงย้อนหลังในคลังรูปภาพของคุณ รูปภาพที่อยู่ใน journal ของคุณแล้วจะไม่นำเข้าซ้ำ
+
+journal.window.sources.photos.widen.total = รวม { $count } รูป
+
+journal.window.sources.selective.action.cancel = ยกเลิก
+
+journal.window.sources.selective.action.disconnect = ตัดการเชื่อมต่อ
+
+journal.window.sources.selective.action.hide = ซ่อน
+
+journal.window.sources.selective.action.save.choice = บันทึกตัวเลือก
+
+journal.window.sources.selective.action.show = แสดง
+
+journal.window.sources.selective.action.start.from.today = เริ่มตั้งแต่วันนี้
+
+journal.window.sources.selective.action.try.again = ลองอีกครั้ง
+
+journal.window.sources.selective.back.sources = แหล่งข้อมูล
+
+journal.window.sources.selective.estimate.days = { $quantity ->
+       *[other] { $count } วัน
+    }
+
+journal.window.sources.selective.estimate.delta.heading = สิ่งที่จะประมวลผลจากตัวเลือกที่เพิ่ม
+
+journal.window.sources.selective.estimate.heading = สิ่งที่จะประมวลผลตามตัวเลือกนี้
+
+journal.window.sources.selective.estimate.more.days = { $quantity ->
+       *[other] เพิ่มอีก { $count } วัน
+    }
+
+journal.window.sources.selective.estimate.new.segments = { $quantity ->
+       *[other] ช่วงใหม่ประมาณ { $count } ช่วง
+    }
+
+journal.window.sources.selective.estimate.segments = { $quantity ->
+       *[other] ประมาณ { $count } ช่วง
+    }
+
+journal.window.sources.selective.estimate.thoughts = { $quantity ->
+       *[other] งานคิดประมาณ { $count } งาน
+    }
+
+journal.window.sources.selective.range.all = ทั้งหมด
+
+journal.window.sources.selective.range.all.since = ตั้งแต่ { $month }
+
+journal.window.sources.selective.range.already.brought.in = นำเข้าแล้ว
+
+journal.window.sources.selective.range.heading = ย้อนหลังจากก่อนวันนี้
+
+journal.window.sources.selective.range.none = ไม่นำเข้ารายการก่อนวันนี้
+
+journal.window.sources.selective.range.one.year = ปีที่ผ่านมา
+
+journal.window.sources.selective.range.six.months = 6 เดือนที่ผ่านมา
+
+journal.window.sources.selective.range.thirty.days = 30 วันที่ผ่านมา
+
+journal.window.sources.selective.state.needs.attention = ต้องตรวจสอบ
+
+journal.window.sources.selective.state.off = ปิด
+
+journal.window.sources.selective.state.on = เปิด
+
+journal.window.sources.selective.state.paused = พักอยู่
+
+journal.window.sources.selective.state.ready = พร้อมตั้งค่า
+
+journal.window.sources.selective.state.setting.up = กำลังตั้งค่า
+
+journal.window.sources.selective.state.unavailable = ไม่มีข้อมูล
+
+journal.window.sources.source.or.date.unit.label.audio = เสียง
+
+journal.window.sources.source.or.date.unit.label.browsers = เบราว์เซอร์
+
+journal.window.sources.source.or.date.unit.label.calendar = ปฏิทิน
+
+journal.window.sources.source.or.date.unit.label.camera = กล้อง
+
+journal.window.sources.source.or.date.unit.label.folders = โฟลเดอร์
+
+journal.window.sources.source.or.date.unit.label.location = ตำแหน่ง
+
+journal.window.sources.source.or.date.unit.label.obsidian = Obsidian
+
+journal.window.sources.source.or.date.unit.label.photos = รูปภาพ
+
+journal.window.sources.source.or.date.unit.label.screen = หน้าจอ
+
+journal.window.sources.source.or.date.unit.label.screenshots = ภาพหน้าจอ
+
+journal.window.sources.source.or.date.unit.label.terminal = เทอร์มินัล
+
+journal.window.sources.source.or.date.unit.label.watch = นาฬิกา
+
+journal.window.sources.switcher.aria.label = แหล่งข้อมูลและการนำเข้า
+
+journal.window.sources.switcher.lede = เวลาที่อุปกรณ์และการซิงก์ของคุณเพิ่มข้อมูลลงใน journal ของคุณล่าสุด
+
+journal.window.sources.switcher.tab.imports = การนำเข้า
+
+journal.window.sources.syncs.empty.hint = { $plaud } และ { $granola } จะแสดงที่นี่เมื่อเชื่อมต่อในการตั้งค่า
+
+journal.window.sources.syncs.empty.hint.with.garmin = { $plaud }, { $granola } และ { $garmin } จะแสดงที่นี่เมื่อเชื่อมต่อในการตั้งค่า
+
+journal.window.sources.syncs.garmin.expiring = คีย์ใกล้หมดอายุ
+
+journal.window.sources.syncs.heading = การซิงก์
+
+journal.window.sources.syncs.last.added = เพิ่มล่าสุด { $when }
+
+journal.window.sources.syncs.last.checked = ตรวจสอบล่าสุด { $when }
+
+journal.window.sources.syncs.manage = จัดการการซิงก์ในการตั้งค่า
+
+journal.window.sources.syncs.provider.garmin = { $provider }
+
+journal.window.sources.syncs.provider.granola = { $provider }
+
+journal.window.sources.syncs.provider.plaud = { $provider }
+
+journal.window.sources.syncs.state.paused = ปิดซิงก์ทุกชั่วโมง
+
+journal.window.sources.syncs.state.syncing = กำลังซิงก์
+
+journal.window.sources.syncs.unavailable = โหลดสถานะไม่ได้
+
+journal.window.support.report.automatic.disclosure = journal จะไม่ส่งรายงานหรือลงทะเบียนให้คุณกับฝ่ายช่วยเหลือเอง
+
+journal.window.support.report.open = สร้างรายงาน
+
+journal.window.support.report.review.disclosure = สร้างรายงานที่นี่ หรือเลือก "รายงานเรื่องนี้" ข้างข้อผิดพลาด คุณจะได้ตรวจทานทุกอย่างก่อนที่ journal จะเปิดเว็บไซต์ช่วยเหลือ
+
+journal.window.support.requests.link = ติดตามคำขอ
+
+journal.window.system.health.backlog.age.day = { $quantity ->
+       *[other] { $count } วัน
+    }
+
+journal.window.system.health.backlog.age.hour = { $quantity ->
+       *[other] { $count } ชั่วโมง
+    }
+
+journal.window.system.health.backlog.age.minute = { $quantity ->
+       *[other] { $count } นาที
+    }
+
+journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = ถึงขีดจำกัดการใช้งาน ChatGPT แล้ว ตรวจสอบการใช้งานและขีดจำกัดของแอปในการตั้งค่า ChatGPT
+
+journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = ขั้นตอนการประมวลผลล้มเหลวซ้ำ ลองอีกครั้ง
+
+journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = ขาดการตั้งค่าหนึ่งรายการ ตรวจสอบการตั้งค่าครั้งแรกของ journal ของคุณ
+
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = ยังไม่ได้เปิดใช้ confidential processing สำหรับ journal นี้ เปิดหน้าการคิดเพื่อดูเหตุผล
+
+journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = สื่อดิบต้นฉบับหายไปหรือเสียหาย ให้นำเข้าอีกครั้ง
+
+journal.window.system.health.backlog.day.repair.has.stalled.try.again = การซ่อมแซมหยุดค้าง ลองอีกครั้ง
+
+journal.window.system.health.backlog.day.repair.is.having.trouble.keeping.up.may.need.a.hand = การซ่อมแซมตามไม่ทัน อาจต้องให้คุณช่วย
+
+journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = ตอนนี้ยังไม่ทราบสถานะการซ่อมแซมแน่ชัด
+
+journal.window.system.health.backlog.day.repairing.itself.check.back.soon = กำลังซ่อมแซมตัวเอง กลับมาตรวจสอบอีกครั้งในอีกสักครู่
+
+journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = ออกจากระบบ ChatGPT แล้ว ลงชื่อเข้าใช้อีกครั้งในหน้าการคิด
+
+journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = โมเดล AI ใช้คำตอบทั้งหมดไปกับการคิด ลองใช้โมเดลอื่นในหน้าการคิด
+
+journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = ผู้ให้บริการ AI ปฏิเสธคำขอ การลองอีกครั้งจะไม่ช่วย ควรรายงานข้อบกพร่องนี้
+
+journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.again = เข้าถึงผู้ให้บริการ AI ไม่ได้ ลองอีกครั้ง
+
+journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o = ใช้บัญชี ChatGPT นี้สำหรับการคิดไม่ได้ เลือกผู้ให้บริการอื่นในหน้าการคิด
+
+journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = เนื้อหาที่เหลือของวันนี้ยังเกินขนาดที่โมเดลบนเครื่องรับได้แม้ตัดทอนแล้ว ระบบจะลองต่อไป
+
+journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = รอลองใหม่โดยอัตโนมัติ ตอนนี้คุณยังไม่ต้องทำอะไร
+
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = ผู้ให้บริการ AI ของคุณปฏิเสธคีย์ ตรวจสอบคีย์ในหน้าการคิด
+
+journal.window.system.health.backlog.verdict.age.unknown = เมื่อไม่ทราบเวลาที่เชื่อถือได้ของการอัปเดตสถานะล่าสุด journal ของคุณจึงบอกไม่ได้ว่าตามทันแล้วหรือยัง
+
+journal.window.system.health.backlog.verdict.all.caught.up = journal ของคุณตามทันทั้งหมดแล้ว
+
+journal.window.system.health.backlog.verdict.caught.up = journal ของคุณตามทันแล้ว
+
+journal.window.system.health.backlog.verdict.mixed = { $stuck_quantity ->
+       *[other] งาน { $stuck_days } วันต้องให้คุณช่วย { $pending_quantity ->
+           *[other] กำลังตามงานอีก { $pending_days } วันให้ทัน
+        }
+    }
+
+journal.window.system.health.backlog.verdict.pending = { $quantity ->
+       *[other] กำลังตามงาน { $count } วันให้ทัน
+    }
+
+journal.window.system.health.backlog.verdict.stale.day = { $quantity ->
+       *[other] ยังไม่ชัดว่า journal ของคุณตามทันแล้วหรือยัง อัปเดตล่าสุดเมื่อ { $count } วันที่แล้ว
+    }
+
+journal.window.system.health.backlog.verdict.stale.hour = { $quantity ->
+       *[other] ยังไม่ชัดว่า journal ของคุณตามทันแล้วหรือยัง อัปเดตล่าสุดเมื่อ { $count } ชั่วโมงที่แล้ว
+    }
+
+journal.window.system.health.backlog.verdict.stale.unknown = เมื่อไม่ทราบเวลาที่เชื่อถือได้ของการอัปเดตสถานะล่าสุด journal ของคุณจึงบอกไม่ได้ว่าตามทันแล้วหรือยัง
+
+journal.window.system.health.backlog.verdict.stuck = { $quantity ->
+       *[other] ตามทันแล้ว ยกเว้นงาน { $count } วันที่ต้องให้คุณช่วย
+    }
+
+journal.window.system.health.backlog.verdict.unclear.now = ตอนนี้ยังไม่ชัดว่า journal ของคุณตามทันแล้วหรือยัง
+
+journal.window.system.health.index.behind.count = { $quantity ->
+       *[other] การค้นหากำลังตามการเปลี่ยนแปลง { $count } รายการใน journal ของคุณให้ทัน
+    }
+
+journal.window.system.health.index.building = กำลังสร้างการค้นหา
+
+journal.window.system.health.index.catching.up = การค้นหากำลังตามข้อมูลใน journal ของคุณให้ทัน
+
+journal.window.system.health.index.check.overdue = การตรวจสอบประจำวันของการค้นหายังไม่เสร็จมาเกิน 2 วัน การเปลี่ยนแปลงบางอย่างจึงอาจไม่ปรากฏในการค้นหา
+
+journal.window.system.health.index.classification.stalled = การค้นหาหยุดจัดรายการเก่าบางรายการลงใน facet ของคุณและต้องซ่อมแซม
+
+journal.window.system.health.index.damage.check = ระบบค้นหาพบปัญหาในดัชนีและกำลังตรวจสอบ
+
+journal.window.system.health.index.failed.deletions = นำรายการที่ถูกนำออกบางรายการออกจากการค้นหาไม่ได้
+
+journal.window.system.health.index.failed.files = เพิ่มการอัปเดตบางอย่างของ journal ลงในการค้นหาไม่ได้
+
+journal.window.system.health.index.newer.generation = การค้นหาได้รับการอัปเดตล่าสุดจาก solstone รุ่นใหม่กว่า รุ่นนี้จึงไม่เพิ่มการเปลี่ยนแปลงใหม่ในการค้นหา
+
+journal.window.system.health.index.ok = การค้นหาตรงกับข้อมูลล่าสุดใน journal ของคุณแล้ว
+
+journal.window.system.health.index.queued.unavailable = ตอนนี้การค้นหาตรวจสอบการอัปเดตที่รออยู่ไม่ได้
+
+journal.window.system.health.index.repair = การค้นหาหยุดอัปเดตและต้องซ่อมแซม
+
+journal.window.system.health.index.repeated.rebuild = การค้นหาต้องสร้างตัวเองใหม่มากกว่าหนึ่งครั้งในสัปดาห์นี้ ซึ่งอาจหมายความว่าดิสก์กำลังมีปัญหา
+
+journal.window.system.health.index.retained.count = { $quantity ->
+       *[other] การค้นหายังแสดง { $count } รายการที่ไม่อยู่ใน journal ของคุณแล้ว
+    }
+
+journal.window.system.health.index.unreadable = ตอนนี้การค้นหาอ่านดัชนีไม่ได้
+
+journal.window.system.health.not.yet.engine = journal ของคุณจะเริ่มทำงานที่ค้างอยู่เมื่อคุณเลือกว่าจะให้การคิดทำงานที่ไหน
+
+journal.window.system.health.not.yet.engine.byo = journal ของคุณจะเริ่มทำงานที่ค้างอยู่เมื่อตั้งค่าโมเดลของคุณเองแล้ว
+
+journal.window.system.health.not.yet.engine.local = journal ของคุณจะเริ่มทำงานที่ค้างอยู่เมื่อตั้งค่าการคิดบนเครื่องแล้ว
+
+journal.window.system.health.not.yet.engine.spp = journal ของคุณจะเริ่มทำงานที่ค้างอยู่เมื่อตั้งค่า confidential processing แล้ว
+
+journal.window.system.health.not.yet.first.night = คุณจะเห็นว่า journal ของคุณตามทันหรือยังหลังจากผ่านคืนแรก
+
+journal.window.system.health.not.yet.search = การค้นหาจะตามทันในช่วงข้ามคืน
+
+journal.window.system.health.unfinished.template.many.days = ประมวลผลกิจกรรม { $slot1 } รายการไม่เสร็จ เก่าสุด: { $slot2 }
+
+journal.window.system.health.unfinished.template.many.one.day = ประมวลผลกิจกรรม { $slot1 } รายการจาก { $slot2 } ไม่เสร็จ
+
+journal.window.system.health.unfinished.template.one = ประมวลผลกิจกรรมจาก { $slot1 } ไม่เสร็จ
