@@ -90,7 +90,7 @@ journal.window.health.accessible.name.thinking.loading = Denken: wird geladen
 
 journal.window.health.action.a.required.field.is.missing = ein erforderliches Feld fehlt.
 
-journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = Erneuter Import ab Stufe{ $slot1 }{ $stage }{ $slot2 }wird in einer späteren Aktualisierung verfügbar
+journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = Ab einer späteren Aktualisierung kannst du den Import ab Stufe{ $slot1 }{ $stage }{ $slot2 }erneut versuchen
 
 journal.window.health.action.import.retry.will.be.available.in.a.future.update = Erneuter Importversuch wird in einer künftigen Aktualisierung verfügbar
 
@@ -142,7 +142,7 @@ journal.window.health.agent.errors.one = ein Fehler heute
 
 journal.window.health.backlog.action.process.now = Tag priorisieren
 
-journal.window.health.backlog.action.redo.scratch = von vorn neu machen
+journal.window.health.backlog.action.redo.scratch = Zusammenfassungen neu erstellen
 
 journal.window.health.backlog.bucket.description = manche Tage werden automatisch erneut versucht; andere brauchen deine Hilfe. jeder Tag zeigt seinen aktuellen Status.
 
@@ -152,7 +152,7 @@ journal.window.health.backlog.catching.up.day = { $day } holt noch auf →
 
 journal.window.health.backlog.confirm.redo.scratch = diesen ganzen Tag von vorn neu machen? das macht die schon fertigen Teile noch einmal, deshalb dauert es länger.
 
-journal.window.health.backlog.day.badge = steckt fest
+journal.window.health.backlog.day.badge = hängt fest
 
 journal.window.health.backlog.media.segments = { $quantity ->
         [one] { $count } Segment wartet auf Medienverarbeitung
@@ -161,13 +161,13 @@ journal.window.health.backlog.media.segments = { $quantity ->
 
 journal.window.health.backlog.queued.feedback = Anfrage gespeichert; die Arbeit von heute geht zuerst
 
-journal.window.health.backlog.scope = neuere Tage
+journal.window.health.backlog.scope = letzte Tage
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }älteste: { $day } →{ $oldest_link_end }
+journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }ältester Tag: { $day } →{ $oldest_link_end }
 
-journal.window.health.brain.brain.record.unavailable = Brain-Datensatz nicht verfügbar
+journal.window.health.brain.brain.record.unavailable = Datensatz zum Denken nicht verfügbar
 
 journal.window.health.brain.check.again = erneut prüfen
 
@@ -236,9 +236,9 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
        *[other] im Leerlauf: { $seconds } s
     }
 
-journal.window.health.device.capture.offline.adding = { $device } fügt deinem Journal hinzu. das Live-Detail wird gerade jetzt nicht gemeldet.
+journal.window.health.device.capture.offline.adding = { $device } fügt deinem Journal Daten hinzu. derzeit meldet es keine Live-Details.
 
-journal.window.health.device.capture.offline.last.added = { $device } hat deinem Journal { $age } hinzugefügt. das Live-Detail wird gerade jetzt nicht gemeldet.
+journal.window.health.device.capture.offline.last.added = { $device } hat deinem Journal { $age } Daten hinzugefügt. derzeit meldet es keine Live-Details.
 
 journal.window.health.device.delivery.last.known = zuletzt bekannt: { $status }
 
@@ -298,7 +298,7 @@ journal.window.health.device.upload.count.source.since = { $quantity ->
        *[other] { $source }: { $count } Uploads abgewiesen seit { $day }
     }
 
-journal.window.health.device.upload.reason.code = Grundcode: { $code }
+journal.window.health.device.upload.reason.code = Code für den Grund: { $code }
 
 journal.window.health.device.upload.unknown = ein Upload wurde abgewiesen
 
@@ -310,15 +310,15 @@ journal.window.health.device.upload.unknown.source.since = { $source }: ein Uplo
 
 journal.window.health.disclosure.label.inspection.details = Details der Prüfung
 
-journal.window.health.disclosure.label.review.items.on.hold = zurückgehaltene Elemente zur Prüfung
+journal.window.health.disclosure.label.review.items.on.hold = zurückgehaltene Elemente prüfen
 
-journal.window.health.errors.advice.import = der Import ist nicht gelungen. prüfe die Quelldatei und versuch es erneut, oder { $log_link_start }Protokolle des Dateiimporteurs anzeigen{ $log_link_end }.
+journal.window.health.errors.advice.import = der Import ist nicht gelungen. prüfe die Quelldatei und versuch es erneut, oder { $log_link_start }Protokolle des Dateiimports anzeigen{ $log_link_end }.
 
-journal.window.health.errors.advice.import.stage = der Import ist bei { $stage } nicht gelungen. prüfe die Quelldatei und versuch es erneut, oder { $log_link_start }Protokolle des Dateiimporteurs anzeigen{ $log_link_end }.
+journal.window.health.errors.advice.import.stage = der Import ist bei { $stage } nicht gelungen. prüfe die Quelldatei und versuch es erneut, oder { $log_link_start }Protokolle des Dateiimports anzeigen{ $log_link_end }.
 
-journal.window.health.errors.advice.service = ein Dienstfehler wurde erkannt. { $log_link_start }Protokolle der Systemverwaltung anzeigen{ $log_link_end } für Details.
+journal.window.health.errors.advice.service = ein Dienstfehler wurde erkannt. für Details { $log_link_start }Protokolle der Systemverwaltung anzeigen{ $log_link_end }.
 
-journal.window.health.errors.advice.thinking = Fehler beim Denken gehen meist beim nächsten Lauf vorbei. { $log_link_start }Protokolle der Laufzeitumgebung des Modells anzeigen{ $log_link_end } für Details.
+journal.window.health.errors.advice.thinking = Fehler beim Denken verschwinden meist beim nächsten Lauf. für Details { $log_link_start }Protokolle der Laufzeitumgebung des Modells anzeigen{ $log_link_end }.
 
 journal.window.health.errors.filter.day = zeigt die Fehler von { $day }
 
@@ -333,11 +333,11 @@ journal.window.health.glance.catching.up = { $quantity ->
        *[other] holt { $count } Aufgaben im Hintergrund auf. letzte Aktualisierung { $age }.
     }
 
-journal.window.health.glance.checkin.stale = ein Journal-Lauf auf { $run } hat aufgehört, sich bei deinem Journal zu melden.
+journal.window.health.glance.checkin.stale = ein Journal-Lauf auf { $run } meldet sich nicht mehr bei deinem Journal.
 
 journal.window.health.glance.checkins.stale = { $quantity ->
-        [one] ein Journal-Lauf auf { $runs } hat aufgehört, sich bei deinem Journal zu melden.
-       *[other] { $count } Journal-Läufe haben aufgehört, sich bei deinem Journal zu melden: { $runs }.
+        [one] ein Journal-Lauf auf { $runs } meldet sich nicht mehr bei deinem Journal.
+       *[other] { $count } Journal-Läufe melden sich nicht mehr bei deinem Journal: { $runs }.
     }
 
 journal.window.health.glance.device.failing = Uploads von { $device } konnten von deinem Journal nicht angenommen werden.
@@ -347,8 +347,8 @@ journal.window.health.glance.device.silent = { $device } hat seit { $age } nicht
 journal.window.health.glance.device.silent.no.age = { $device } hat deinem Journal kürzlich nichts hinzugefügt.
 
 journal.window.health.glance.devices.count.many = { $quantity ->
-        [one] 1 Gerät fügt deinem Journal hinzu.
-       *[other] { $count } Geräte fügen deinem Journal hinzu.
+        [one] 1 Gerät fügt deinem Journal Daten hinzu.
+       *[other] { $count } Geräte fügen deinem Journal Daten hinzu.
     }
 
 journal.window.health.glance.devices.empty.no.devices.are.paired.yet = es sind noch keine Geräte gekoppelt.
@@ -371,21 +371,21 @@ journal.window.health.glance.devices.silent = { $quantity ->
 
 journal.window.health.glance.glance.checking.checking.where.your.journal.stands = wird geprüft, wie es um dein Journal steht…
 
-journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = eines deiner Geräte hat dein Journal kürzlich nicht erreicht.
+journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = eines deiner Geräte hat sich in letzter Zeit nicht mit deinem Journal verbunden.
 
 journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = die Zustellung von einigen deiner Geräte ist gerade jetzt nicht bekannt.
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = der Zustellungsstatus deiner Geräte ist gerade jetzt nicht verfügbar
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = die Live-Dienste und die Verarbeitung des Journals funktionieren
+journal.window.health.glance.glance.ok.the.journal.s.live.services.and = die Live-Dienste und die Verarbeitung des Journals funktionieren.
 
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = die Dienste des Journals konnten nicht erreicht werden. prüfe, ob dein Journal läuft.
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = der Status der Arbeit in der Warteschlange ist gerade nicht verfügbar.
 
-journal.window.health.glance.glance.work.some.queued.work.is.on.hold = manche Warteschlangenarbeit ist zur Sicherheitsprüfung zurückgehalten
+journal.window.health.glance.glance.work.some.queued.work.is.on.hold = ein Teil der Arbeit in der Warteschlange wartet auf eine Sicherheitsprüfung.
 
-journal.window.health.glance.observe.local.your.journal.s.computer.isn.t = der Computer deines Journals meldet noch nicht
+journal.window.health.glance.observe.local.your.journal.s.computer.isn.t = der Computer deines Journals meldet sich noch nicht
 
 journal.window.health.glance.observe.unknown.can.t.identify.your.journal.s = der Computer deines Journals kann noch nicht erkannt werden
 
@@ -406,16 +406,16 @@ journal.window.health.heading.no.device.is.reporting.live.activity = kein Gerät
 
 journal.window.health.heading.no.devices.are.linked.to.your = es sind noch keine Geräte mit deinem Journal verknüpft.
 
-journal.window.health.history.caught.up.since = Verlauf ist zurück bis { $day } auf dem neuesten Stand
+journal.window.health.history.caught.up.since = Verlauf bis zurück zum { $day } auf dem neuesten Stand
 
-journal.window.health.history.cost.consent = das Fertigstellen von { $recordings } älteren Aufnahmen, { $day_outputs } Tagesergebnissen und { $activities } Aktivitäten nutzt dein gewähltes Modell und kann Gebühren von deinem Anbieter hinzufügen. heutige Arbeit geht zuerst.
+journal.window.health.history.cost.consent = für { $recordings } ältere Segmente, { $day_outputs } Tagesergebnisse und { $activities } Aktivitäten wird dein gewähltes Modell verwendet. dabei können Kosten bei deinem Anbieter anfallen. die Arbeit von heute hat Vorrang.
 
 journal.window.health.history.counts = { $recording_quantity ->
-        [one] { $recordings } Aufnahme und { $output_quantity ->
+        [one] { $recordings } Segment und { $output_quantity ->
             [one] { $outputs } Tagesergebnis übrig
            *[other] { $outputs } Tagesergebnisse übrig
         }
-       *[other] { $recordings } Aufnahmen und { $output_quantity ->
+       *[other] { $recordings } Segmente und { $output_quantity ->
             [one] { $outputs } Tagesergebnis übrig
            *[other] { $outputs } Tagesergebnisse übrig
         }
@@ -507,9 +507,9 @@ journal.window.health.logs.that.file.isn.t.available = diese Datei ist nicht ver
 
 journal.window.health.logs.that.path.couldn.t.be.used = dieser Pfad konnte nicht verwendet werden.
 
-journal.window.health.observe.local.reporting = der Computer deines Journals meldet noch nicht. zeigt { $stream }.
+journal.window.health.observe.local.reporting = der Computer deines Journals meldet sich noch nicht. zeigt { $stream }.
 
-journal.window.health.observe.unknown.reporting = der Computer deines Journals kann noch nicht erkannt werden. zeigt { $stream }.
+journal.window.health.observe.unknown.reporting = der Computer deines Journals kann noch nicht erkannt werden. angezeigt wird { $stream }.
 
 journal.window.health.option.label.all.services = alle Dienste
 
@@ -549,17 +549,17 @@ journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.
 
 journal.window.health.schedule.names.maintenance.health.prune.logs.log.cleanup = Aufräumen der Protokolle
 
-journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = Aufholen der Audio-Löschung
+journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = ausstehende Audio-Löschungen nachholen
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = Aufholen der Sprecherbenennung
+journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = Sprecherbenennung nachholen
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = Aufholen der Stimmenliste
+journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = Stimmenliste nachträglich aktualisieren
 
 journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = Sprechervorschläge
 
-journal.window.health.schedule.names.maintenance.speakers.consolidate.pool.speaker.cleanup = Aufräumen der Sprecher
+journal.window.health.schedule.names.maintenance.speakers.consolidate.pool.speaker.cleanup = Sprechereinträge aufräumen
 
-journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.discovery = Stimmenentdeckung
+journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.discovery = Stimmen erkennen
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = Vorschläge für Sprechernamen
 
@@ -626,8 +626,8 @@ journal.window.health.search.queued = { $quantity ->
     }
 
 journal.window.health.search.removals = { $quantity ->
-        [one] { $count } Entfernung wartet noch
-       *[other] { $count } Entfernungen warten noch
+        [one] { $count } ausstehende Entfernung
+       *[other] { $count } ausstehende Entfernungen
     }
 
 journal.window.health.search.summary.details = { $status } { $details }.
@@ -652,7 +652,7 @@ journal.window.health.service.names.convey.web.interface = Weboberfläche
 
 journal.window.health.service.names.cortex.model.runtime = Laufzeitumgebung des Modells
 
-journal.window.health.service.names.importer.file.importer = Dateiimporteur
+journal.window.health.service.names.importer.file.importer = Dateiimport
 
 journal.window.health.service.names.observe.screen.audio = Bildschirm und Audio
 
@@ -754,7 +754,7 @@ journal.window.health.status.never.reported = nie gemeldet
 
 journal.window.health.status.no.devices = keine Geräte
 
-journal.window.health.status.no.recorded.days = keine aufgezeichneten Tage
+journal.window.health.status.no.recorded.days = noch keine Tage
 
 journal.window.health.status.ok = ok
 
@@ -768,7 +768,7 @@ journal.window.health.status.queued.processing = Verarbeitung in der Warteschlan
 
 journal.window.health.status.quiet = ruhig
 
-journal.window.health.status.recent.days = neuere Tage
+journal.window.health.status.recent.days = letzte Tage
 
 journal.window.health.status.retrying = wird erneut versucht
 
@@ -802,7 +802,7 @@ journal.window.health.status.updating.older.days = ältere Tage werden aktualisi
 
 journal.window.health.status.uploads.rejected = Uploads abgelehnt
 
-journal.window.health.status.warning.services.retrying = Warnung, Dienste im erneuten Versuch
+journal.window.health.status.warning.services.retrying = Warnung, Dienste versuchen es erneut
 
 journal.window.health.status.weekly.reflection = wöchentlicher Rückblick
 
@@ -816,13 +816,13 @@ journal.window.health.storage.privacy.changed = der Speicherort deines Journals 
 
 journal.window.health.storage.privacy.heading = Datenschutz des Journalordners
 
-journal.window.health.storage.privacy.private = der Ordner deines Journals ist für dein Konto auf diesem Computer privat.
+journal.window.health.storage.privacy.private = auf diesem Computer kann nur dein Konto auf den Ordner deines Journals zugreifen.
 
 journal.window.health.storage.privacy.save.failed = deine Auswahl konnte nicht gespeichert werden. bitte versuch es noch einmal.
 
 journal.window.health.storage.privacy.unavailable = der Datenschutz des Ordners deines Journals konnte nicht geprüft werden.
 
-journal.window.health.storage.privacy.warning = andere Konten auf diesem Computer können dein Journal womöglich lesen. sein Ordner ließ sich hier nicht privat machen. du kannst es hier behalten oder auf ein Laufwerk verschieben, das Ordner privat hält.
+journal.window.health.storage.privacy.warning = andere Konten auf diesem Computer können dein Journal womöglich lesen. sein Ordner lässt sich auf diesem Laufwerk nicht schützen. du kannst es hier behalten oder auf ein Laufwerk verschieben, das private Ordner unterstützt.
 
 journal.window.health.talent.names.entities.detection.entity.detection = Entitätserkennung
 
@@ -847,8 +847,8 @@ journal.window.health.thinking.check.running = läuft: { $agents }
 journal.window.health.thinking.last.run.finished = letzter Lauf endete { $age }
 
 journal.window.health.thinking.recent.errors = { $quantity ->
-        [one] { $count } letzter Fehler
-       *[other] { $count } letzte Fehler
+        [one] { $count } kürzlich aufgetretener Fehler
+       *[other] { $count } kürzlich aufgetretene Fehler
     }
 
 journal.window.health.thinking.tokens.today = { $quantity ->
@@ -900,7 +900,7 @@ journal.window.health.visible.text.errors.today = Fehler heute
 
 journal.window.health.visible.text.everything.is.idle = alles ist im Leerlauf
 
-journal.window.health.visible.text.finishing.older.recordings.and.day.updates = ältere Aufnahmen und Tagesaktualisierungen abzuschließen nutzt dein gewähltes Modell und kann Gebühren deines Anbieters hinzufügen. heutige Arbeit geht zuerst.
+journal.window.health.visible.text.finishing.older.recordings.and.day.updates = für ältere Segmente und Tagesaktualisierungen wird dein gewähltes Modell genutzt. dein Anbieter kann Gebühren berechnen. die Arbeit von heute geht vor.
 
 journal.window.health.visible.text.health = Zustand
 
@@ -916,17 +916,17 @@ journal.window.health.visible.text.log.file = Protokolldatei
 
 journal.window.health.visible.text.log.updates.may.be.delayed = Protokollaktualisierungen können sich verzögern
 
-journal.window.health.visible.text.no.matching.recent.errors.yet = noch keine passenden letzten Fehler.
+journal.window.health.visible.text.no.matching.recent.errors.yet = noch keine passenden Fehler aus letzter Zeit.
 
-journal.window.health.visible.text.no.recent.errors = keine letzten Fehler
+journal.window.health.visible.text.no.recent.errors = keine Fehler in letzter Zeit
 
-journal.window.health.visible.text.no.recent.errors.variant2 = keine letzten Fehler.
+journal.window.health.visible.text.no.recent.errors.variant2 = keine Fehler in letzter Zeit.
 
 journal.window.health.visible.text.none.since.this.journal.started = nichts seit dem Start dieses Journals.
 
 journal.window.health.visible.text.ok = ok
 
-journal.window.health.visible.text.older.work.is.allowed.to.use = ältere Arbeit darf dein gewähltes Modell nutzen, das Gebühren von deinem Anbieter hinzufügen kann. heutige Arbeit geht zuerst.
+journal.window.health.visible.text.older.work.is.allowed.to.use = ältere Arbeit darf dein gewähltes Modell verwenden. dein Anbieter kann Gebühren berechnen. die Arbeit von heute hat Vorrang.
 
 journal.window.health.visible.text.on.the.computer.running.your.journal = auf dem Computer, auf dem dein Journal läuft:
 
@@ -934,13 +934,13 @@ journal.window.health.visible.text.processing.details = Details zur Verarbeitung
 
 journal.window.health.visible.text.processing.status.unavailable = Verarbeitungsstatus nicht verfügbar.
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = Programme, die seit dem Start deines Journals dein Journal ohne einen Browser erreichen. diese Liste bleibt auf diesem Computer.
+journal.window.health.visible.text.programs.that.reach.your.journal.without = Programme, die sich seit dem Journalstart ohne Browser damit verbinden. diese Liste bleibt auf diesem Computer.
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = Status der Arbeit in der Warteschlange ist nicht verfügbar.
 
 journal.window.health.visible.text.queues = Warteschlangen
 
-journal.window.health.visible.text.recent.errors = Letzte Fehler
+journal.window.health.visible.text.recent.errors = Fehler aus letzter Zeit
 
 journal.window.health.visible.text.retry = erneut versuchen
 
@@ -970,13 +970,13 @@ journal.window.health.visible.text.services = Dienste
 
 journal.window.health.visible.text.services.need.attention = Dienste brauchen Aufmerksamkeit
 
-journal.window.health.visible.text.services.retrying = Dienste im erneuten Versuch
+journal.window.health.visible.text.services.retrying = Dienste versuchen es erneut
 
 journal.window.health.visible.text.show = ▶ anzeigen
 
 journal.window.health.visible.text.some.services.slow.to.respond = einige Dienste antworten langsam
 
-journal.window.health.visible.text.sources.adding.to.your.journal = Quellen, die deinem Journal hinzugefügt werden
+journal.window.health.visible.text.sources.adding.to.your.journal = Quellen, die deinem Journal Daten hinzufügen
 
 journal.window.health.visible.text.stale = veraltet
 
@@ -992,7 +992,7 @@ journal.window.health.visible.text.technical.details = technische Details
 
 journal.window.health.visible.text.terminal.sessions = Terminalsitzungen
 
-journal.window.health.visible.text.the.journal.has.not.finished.checking = das Journal hat seine Arbeit noch nicht fertig geprüft. lass es laufen, um hier den Fortschritt zu sehen.
+journal.window.health.visible.text.the.journal.has.not.finished.checking = dein Journal prüft seine Arbeit noch. lass es laufen, damit du hier den Fortschritt siehst.
 
 journal.window.health.visible.text.the.retry.could.not.be.saved = erneuter Versuch nicht gespeichert. versuch es noch einmal.
 
@@ -1020,7 +1020,7 @@ journal.window.health.visible.text.waiting.for.live.updates = wartet auf Live-Ak
 
 journal.window.health.visible.text.warning = Warnung
 
-journal.window.health.visible.text.what.s.going.into.your.journal = was in dein Journal geht
+journal.window.health.visible.text.what.s.going.into.your.journal = was in deinem Journal ankommt
 
 journal.window.health.visible.text.your.choice.could.not.be.saved = deine Wahl konnte nicht gespeichert werden. versuch es noch einmal.
 
@@ -1037,13 +1037,13 @@ journal.window.health.vitals.connection.updated = aktualisiert { $age }
 journal.window.health.vitals.health.accessible = Zustand: { $status }
 
 journal.window.health.vitals.heartbeat.stopped = { $quantity ->
-        [one] { $warning_start }{ $count } Lauf des Journals hat aufgehört, sich zu melden:{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
-       *[other] { $warning_start }{ $count } Läufe des Journals haben aufgehört, sich zu melden:{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
+        [one] { $warning_start }{ $count } Lauf des Journals meldet sich nicht mehr:{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
+       *[other] { $warning_start }{ $count } Läufe des Journals melden sich nicht mehr:{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
     }
 
 journal.window.health.vitals.heartbeat.warning = { $quantity ->
-        [one] Warnung, 1 Lauf des Journals hat aufgehört, sich zu melden
-       *[other] Warnung, { $count } Läufe des Journals haben aufgehört, sich zu melden
+        [one] Warnung, 1 Lauf des Journals meldet sich nicht mehr
+       *[other] Warnung, { $count } Läufe des Journals melden sich nicht mehr
     }
 
 journal.window.health.vitals.queues.accessible = Warteschlangen: { $status }
@@ -1061,7 +1061,7 @@ journal.window.health.vitals.service.crashed = { $service }: abgestürzt
 
 journal.window.health.vitals.service.retrying = { $service }: erneuter Versuch (erneuter Versuch)
 
-journal.window.health.vitals.service.retrying.label = { $service } (erneuter Versuch)
+journal.window.health.vitals.service.retrying.label = { $service } (versucht es erneut)
 
 journal.window.health.vitals.services.accessible = Dienste: { $status }
 
@@ -1076,8 +1076,8 @@ journal.window.health.vitals.services.attention = { $quantity ->
     }
 
 journal.window.health.vitals.services.retrying = { $quantity ->
-        [one] { $count } im erneuten Versuch
-       *[other] { $count } im erneuten Versuch
+        [one] { $count } versucht es erneut
+       *[other] { $count } versuchen es erneut
     }
 
 journal.window.health.vitals.tasks.accessible = Aufgaben: { $status }
@@ -1102,9 +1102,9 @@ journal.window.health.window.explanation.error.services.need.attention = Fehler,
 
 journal.window.health.window.explanation.in.under.a.minute = in weniger als einer Minute
 
-journal.window.health.window.explanation.last.added.from.future = zuletzt aus der Zukunft hinzugefügt
+journal.window.health.window.explanation.last.added.from.future = zuletzt hinzugefügt: Zeitstempel liegt in der Zukunft
 
-journal.window.health.window.explanation.last.seen.from.future = zuletzt aus der Zukunft gesehen
+journal.window.health.window.explanation.last.seen.from.future = zuletzt gesehen: Zeitstempel liegt in der Zukunft
 
 journal.window.health.window.explanation.network.error.loading.log.file = Netzwerkfehler beim Laden der Protokolldatei
 
@@ -1114,7 +1114,7 @@ journal.window.health.window.explanation.no.older.history.to.check = kein älter
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = älterer Verlauf holt noch auf
 
-journal.window.health.window.explanation.ran.into.a.problem = auf ein Problem gestoßen
+journal.window.health.window.explanation.ran.into.a.problem = ein Problem ist aufgetreten
 
 journal.window.health.window.explanation.reload.to.try.again = neu laden, um es erneut zu versuchen.
 
@@ -1126,7 +1126,7 @@ journal.window.health.window.explanation.the.recording.has.no.audio.stream = die
 
 journal.window.health.window.explanation.this.processing.step.has.been.set = dieser Verarbeitungsschritt wurde zurückgestellt.
 
-journal.window.health.window.explanation.this.recording.exceeds.the.audio.processing = diese Aufnahme überschreitet die Audio-Verarbeitungsgrenze auf diesem Gerät. das Original bleibt. nutze eine kürzere Aufnahme, reduziere ihre Tonspuren oder verarbeite sie auf einem Computer.
+journal.window.health.window.explanation.this.recording.exceeds.the.audio.processing = diese Aufnahme überschreitet die Audio-Verarbeitungsgrenze auf diesem Gerät. das Original bleibt erhalten. nimm eine kürzere Aufnahme, reduziere die Tonspuren oder verarbeite sie am Computer.
 
 journal.window.health.window.explanation.this.recording.is.larger.than.the = diese Aufnahme ist größer als die Grenze von 16 mib auf diesem Gerät. das Original wird behalten. nutze eine kleinere Aufnahme oder verarbeite sie auf einem Computer.
 
@@ -1134,7 +1134,7 @@ journal.window.health.window.explanation.waiting.before.another.attempt = wartet
 
 journal.window.health.window.explanation.waiting.for.permission.to.process.older = wartet auf Berechtigung, ältere Arbeit zu verarbeiten.
 
-journal.window.health.window.explanation.waiting.for.the.recordings.on.this = wartet auf die Aufnahmen an diesem Tag.
+journal.window.health.window.explanation.waiting.for.the.recordings.on.this = wartet auf die Segmente dieses Tages.
 
 journal.window.health.window.explanation.your.requests.and.yesterday = deine Anfragen und gestern
 
@@ -1154,7 +1154,7 @@ journal.window.health.work.band.permission = { $quantity ->
     }
 
 journal.window.health.work.band.progress = { $recordings_ready_quantity ->
-        [one] { $band }: { $recordings_ready } Aufnahme bereit, { $recordings_left_quantity ->
+        [one] { $band }: { $recordings_ready } Segment bereit, { $recordings_left_quantity ->
             [one] { $recordings_left } übrig
            *[other] { $recordings_left } übrig
         }; { $outputs_ready_quantity ->
@@ -1164,7 +1164,7 @@ journal.window.health.work.band.progress = { $recordings_ready_quantity ->
             [one] { $outputs_left } übrig
            *[other] { $outputs_left } übrig
         }.
-       *[other] { $band }: { $recordings_ready } Aufnahmen bereit, { $recordings_left_quantity ->
+       *[other] { $band }: { $recordings_ready } Segmente bereit, { $recordings_left_quantity ->
             [one] { $recordings_left } übrig
            *[other] { $recordings_left } übrig
         }; { $outputs_ready_quantity ->
@@ -1177,7 +1177,7 @@ journal.window.health.work.band.progress = { $recordings_ready_quantity ->
     }
 
 journal.window.health.work.band.progress.details = { $recordings_ready_quantity ->
-        [one] { $band }: { $recordings_ready } Aufnahme bereit, { $recordings_left_quantity ->
+        [one] { $band }: { $recordings_ready } Segment bereit, { $recordings_left_quantity ->
             [one] { $recordings_left } übrig
            *[other] { $recordings_left } übrig
         }; { $outputs_ready_quantity ->
@@ -1187,7 +1187,7 @@ journal.window.health.work.band.progress.details = { $recordings_ready_quantity 
             [one] { $outputs_left } übrig
            *[other] { $outputs_left } übrig
         }; { $details }.
-       *[other] { $band }: { $recordings_ready } Aufnahmen bereit, { $recordings_left_quantity ->
+       *[other] { $band }: { $recordings_ready } Segmente bereit, { $recordings_left_quantity ->
             [one] { $recordings_left } übrig
            *[other] { $recordings_left } übrig
         }; { $outputs_ready_quantity ->
@@ -1200,8 +1200,8 @@ journal.window.health.work.band.progress.details = { $recordings_ready_quantity 
     }
 
 journal.window.health.work.band.recordings = { $quantity ->
-        [one] { $count } wartet auf Aufnahmen
-       *[other] { $count } warten auf Aufnahmen
+        [one] { $count } wartet auf Segmente
+       *[other] { $count } warten auf Segmente
     }
 
 journal.window.health.work.hold.page = Seite { $page } von { $pages }
@@ -1225,7 +1225,7 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
        *[other] { $scope }: { $count } Aufgaben bei der letzten Prüfung zurückgehalten.
     }
 
-journal.window.health.work.hold.unavailable = Status der Warteschlangenarbeit ist nicht verfügbar. letzter bekannter Status, geprüft { $checked_at }.
+journal.window.health.work.hold.unavailable = Status der Arbeit in der Warteschlange ist nicht verfügbar. letzter bekannter Status, geprüft { $checked_at }.
 
 journal.window.health.work.inspection.complete = { $quantity ->
         [one] { $checked_quantity ->
@@ -1269,7 +1269,7 @@ journal.window.notes.transcript.removed.words = { $quantity ->
    *[other] { $count } Wörter entfernt.
 }
 
-journal.window.notes.transcript.renamed = umbenannt von { $path }
+journal.window.notes.transcript.renamed = umbenannt, vorher: { $path }
 
 journal.window.notes.transcript.source = Quelle: { $path }
 
@@ -1432,13 +1432,13 @@ journal.window.speakers.copy.anchor.has.voice = in deinem Journal · deren Stimm
 
 journal.window.speakers.copy.check.name.error = dieser Name konnte nicht geprüft werden. versuch es noch einmal.
 
-journal.window.speakers.copy.correct.propagate.apply = Diese Änderungen anwenden
+journal.window.speakers.copy.correct.propagate.apply = übereinstimmende Zeilen korrigieren
 
-journal.window.speakers.copy.correct.propagate.none = Sonst würde sich nichts ändern.
+journal.window.speakers.copy.correct.propagate.none = sonst würde sich nichts ändern.
 
 journal.window.speakers.copy.correct.propagate.offer = diese beiden lassen sich über Segmente hinweg nachschlagen, um dir zu zeigen, was sich sonst ändern würde.
 
-journal.window.speakers.copy.correct.scope = Das korrigiert diese eine Äußerung.
+journal.window.speakers.copy.correct.scope = diese Zeile ist korrigiert.
 
 journal.window.speakers.copy.discovery.error = neue Stimmen konnten gerade jetzt nicht gesucht werden.
 
@@ -1580,7 +1580,7 @@ journal.window.speakers.copy.owner.not.ready.needs.more = dein Journal sucht jed
 
 journal.window.speakers.copy.owner.not.ready.short.or.mixed = bisher sind deine Äußerungen meist kurz oder mit anderen Stimmen gemischt, deshalb hilft es am meisten, deine Stimme beizubringen.
 
-journal.window.speakers.copy.owner.redo.body = kennzeichne deine Äußerungen, dann aktualisiere deine Stimme. stimmen sie nicht eng genug mit deiner gespeicherten Stimme überein, ändert sich nichts.
+journal.window.speakers.copy.owner.redo.body = markiere längere Äußerungen von dir und wähle dann "meine Stimme aktualisieren". deine gespeicherte Stimme ändert sich nur, wenn die neuen Zeilen gut genug übereinstimmen und die Qualitätsprüfung bestehen.
 
 journal.window.speakers.copy.owner.redo.done = deine Stimme ist aktualisiert
 
@@ -1588,7 +1588,7 @@ journal.window.speakers.copy.owner.redo.label = meine Stimme erneut beibringen
 
 journal.window.speakers.copy.owner.redo.not.enough = bringe noch ein paar längere Äußerungen bei, dann aktualisiere deine Stimme.
 
-journal.window.speakers.copy.owner.redo.refused = was du beigebracht hast, stimmt mit deiner gespeicherten Stimme nicht eng genug überein, also behielt dein Journal sie. wenn deine Stimme sich geändert hat, entferne sie auf der Seite Sprecher und bringe sie erneut bei.
+journal.window.speakers.copy.owner.redo.refused = die Zeilen, mit denen du deine Stimme beigebracht hast, passen nicht gut genug zur gespeicherten Stimme. deshalb hat dein Journal sie behalten. wenn eine fremde Stimme gespeichert wurde oder deine sich verändert hat, entferne zuerst die gespeicherte Stimme und bringe dem Journal deine Stimme erneut bei.
 
 journal.window.speakers.copy.owner.redo.save.label = meine Stimme aktualisieren
 
@@ -1600,7 +1600,7 @@ journal.window.speakers.copy.owner.relabel.done = vergangene Gespräche zeigen j
 
 journal.window.speakers.copy.owner.relabel.scope = Aktivitäten von heute und den letzten 7 Tagen bekommen ihre Personen und Geschichte passend umgeschrieben, und ältere bleiben, wie geschrieben. neue Gespräche zeigen deine Zeilen von jetzt an als "du".
 
-journal.window.speakers.copy.owner.relabel.started = vergangene Gespräche werden aktualisiert, um zu zeigen, welche Zeilen deine sind.
+journal.window.speakers.copy.owner.relabel.started = deine Stimme ist gespeichert. dein Journal aktualisiert gerade die Sprecherzuordnungen vergangener Gespräche aus allen Monaten. du kannst diese Seite verlassen.
 
 journal.window.speakers.copy.owner.relabel.waiting = vergangene Gespräche werden innerhalb eines Tages aktualisiert.
 
@@ -1608,7 +1608,7 @@ journal.window.speakers.copy.owner.reveal.close.label = fortfahren
 
 journal.window.speakers.copy.owner.reveal.title = deine Stimme ist bestätigt
 
-journal.window.speakers.copy.owner.teach.body = wähle längere Äußerungen, die deine sind. sie halten deine Stimme von anderen Sprechern getrennt.
+journal.window.speakers.copy.owner.teach.body = markiere längere Äußerungen von dir. sobald sie die Qualitätsprüfung bestehen, wird deine Stimme automatisch gespeichert. dein Journal beginnt dann, die Sprecherzuordnungen vergangener Gespräche aus allen Monaten zu aktualisieren.
 
 journal.window.speakers.copy.owner.teach.busy = die Aktualisierung der Stimme ist beschäftigt; versuch die nächste Äußerung gleich
 
@@ -1642,19 +1642,19 @@ journal.window.speakers.copy.owner.teach.start.label = Beibringen starten
 
 journal.window.speakers.copy.owner.teach.title = deine Stimme beibringen
 
-journal.window.speakers.copy.owner.undo.cancel.label = behalten
+journal.window.speakers.copy.owner.undo.cancel.label = gespeicherte Stimme behalten
 
-journal.window.speakers.copy.owner.undo.confirm.body = vergangene Gespräche kehren zu unbenannten Stimmen zurück. dein Journal sucht deine Stimme wieder und bietet die hier nicht an. was du selbst beschriftet oder benannt hast, bleibt. Aktivitäten von heute und den letzten 7 Tagen bekommen ihre Personen und Geschichte passend umgeschrieben, und ältere bleiben, wie geschrieben.
+journal.window.speakers.copy.owner.undo.confirm.body = das entfernt die gespeicherte Stimme endgültig und löscht die automatischen Sprecherzuordnungen in vergangenen Gesprächen, auch die anderer Personen, bis du eine neue Stimme beibringst.
 
-journal.window.speakers.copy.owner.undo.confirm.label = meine Stimme entfernen
+journal.window.speakers.copy.owner.undo.confirm.label = gespeicherte Stimme entfernen
 
 journal.window.speakers.copy.owner.undo.confirm.title = deine gespeicherte Stimme entfernen?
 
-journal.window.speakers.copy.owner.undo.done = vergangene Gespräche sind wieder bei unbenannten Stimmen. selbst gesetzte Beschriftungen und von dir benannte Personen blieben.
+journal.window.speakers.copy.owner.undo.done = die gespeicherte Stimme wurde entfernt. bringe deinem Journal jetzt deine Stimme bei. es aktualisiert dann automatisch die Sprecherzuordnungen für passende Zeilen aus allen Monaten.
 
 journal.window.speakers.copy.owner.undo.failed = deine Stimme konnte nicht entfernt werden. versuch es gleich noch einmal.
 
-journal.window.speakers.copy.owner.undo.label = meine Stimme entfernen
+journal.window.speakers.copy.owner.undo.label = gespeicherte Stimme entfernen
 
 journal.window.speakers.copy.play.from.here.label = ab hier abspielen
 
@@ -1684,7 +1684,7 @@ journal.window.speakers.copy.shelf.no.evidence = sonst war niemand bei dieser St
 
 journal.window.speakers.copy.this.is.me = das hier bin ich
 
-journal.window.speakers.copy.this.is.me.guidance = deine Stimme wird getrennt beigebracht. bringe sie in deinen Stimmeneinstellungen bei.
+journal.window.speakers.copy.this.is.me.guidance = bringe deine Stimme in der Karte "deine Stimme" auf dieser Seite bei, getrennt von den Stimmen anderer Personen.
 
 journal.window.speakers.copy.tr.not.in.new.voices = diese Stimme ist noch nicht bei den neuen Stimmen. sie muss noch ein paar Mal auftauchen.
 
@@ -1922,13 +1922,13 @@ journal.window.speakers.owner.relabel.progress = { $completed_quantity ->
     }
 
 journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
-        [one] vergangene Gespräche werden zu unbenannten Stimmen zurückgeführt: { $completed } von { $total_quantity ->
-        [one] { $total } Aufnahme
-       *[other] { $total } Aufnahmen
+        [one] automatische Sprecherzuordnungen werden gelöscht: { $completed } von { $total_quantity ->
+        [one] { $total } Aufnahme aktualisiert
+       *[other] { $total } Aufnahmen aktualisiert
     }
-       *[other] vergangene Gespräche werden zu unbenannten Stimmen zurückgeführt: { $completed } von { $total_quantity ->
-        [one] { $total } Aufnahme
-       *[other] { $total } Aufnahmen
+       *[other] automatische Sprecherzuordnungen werden gelöscht: { $completed } von { $total_quantity ->
+        [one] { $total } Aufnahme aktualisiert
+       *[other] { $total } Aufnahmen aktualisiert
     }
     }
 
