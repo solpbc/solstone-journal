@@ -4333,3 +4333,2111 @@ journal.window.system.health.unfinished.template.many.days = elaborazione incomp
 journal.window.system.health.unfinished.template.many.one.day = non è stato possibile finire di elaborare { $slot1 } attività di { $slot2 }
 
 journal.window.system.health.unfinished.template.one = non è stato possibile finire di elaborare un'attività di { $slot1 }
+
+journal.window.network.private.link.disable.keep = lascia attivo
+
+journal.window.network.unpair.body.named = { $device_name } perde subito l'accesso. la sincronizzazione della libreria di foto e le notifiche per quel dispositivo si fermano finché non lo abbini di nuovo. ciò che non è ancora arrivato al diario resta solo sul dispositivo. i ricordi già nel diario restano al sicuro.
+
+journal.window.network.unpair.cancel = mantieni l'abbinamento
+
+journal.window.settings.faces.state.off.note = le foto del profilo sono nascoste e non vengono trovati nuovi volti. non è stato cancellato nulla. riattiva questa opzione quando vuoi per mostrarle di nuovo.
+
+journal.window.settings.faces.state.on.note = disattivare questa opzione nasconde le foto del profilo scelte in tutto il diario e interrompe il rilevamento di nuovi volti. non viene cancellato nulla.
+
+journal.window.settings.facet.mute.scope.note = lascia intatte cronologia e note, interrompe l'assegnazione di nuovi momenti a questa faccetta e la nasconde dalle viste predefinite e dagli indizi.
+
+journal.window.settings.facet.mute.toast = "{ $facet }" silenziata. cronologia e note restano e qui non verranno più collocati nuovi momenti.
+
+journal.window.settings.facet.mute.toast.unmute = riattiva
+
+journal.window.settings.garmin.facet.one.time.note = scelta unica. imposta la faccetta predefinita per i futuri dati di corpo di Garmin e le altre importazioni di corpo. non puoi cambiarla poi nelle impostazioni. senza faccetta, i nuovi dati di corpo compaiono solo in ricerca e corpo, senza attività né accesso per gli agenti limitati a faccette.
+
+journal.window.settings.garmin.facet.use.named = usa la faccetta "{ $facet }"
+
+journal.window.settings.garmin.facet.use.none = non usare alcuna faccetta
+
+journal.window.settings.logs.class.awareness = registri delle attività in secondo piano
+
+journal.window.settings.logs.class.chronicle.health = registri dello stato del diario
+
+journal.window.settings.logs.class.chronicle.task.log = registri dei compiti giornalieri
+
+journal.window.settings.logs.class.cogitate.history = cache del ragionamento
+
+journal.window.settings.logs.class.config.actions = registri delle modifiche alle impostazioni
+
+journal.window.settings.logs.class.facet = registri delle attività delle faccette
+
+journal.window.settings.logs.class.health.diagnostic = registri diagnostici
+
+journal.window.settings.logs.class.local.inference = registri del modello in locale
+
+journal.window.settings.logs.class.oplog.retention = registri delle operazioni concluse
+
+journal.window.settings.logs.class.pruning.runs = registri delle pulizie meno recenti
+
+journal.window.settings.logs.class.root.task.log = registri dei compiti del diario
+
+journal.window.settings.logs.class.supervisor = registri dei servizi in secondo piano
+
+journal.window.settings.logs.class.talent.day.index = registri giornalieri del ragionamento
+
+journal.window.settings.logs.class.talent.run = registri delle esecuzioni del ragionamento
+
+journal.window.settings.logs.class.tokens = registri dell'uso dei token
+
+journal.window.settings.logs.fold.body = registri diagnostici, dei servizi, dei compiti e delle attività delle faccette, cronologia delle impostazioni, registri dell'uso dei token, registri e cache del ragionamento e altri registri operativi.
+
+journal.window.settings.logs.fold.summary = cosa viene cancellato con i registri meno recenti
+
+journal.window.settings.storage.mark.review.link = { $count_quantity ->
+    [one] rivedi { $count } originale
+    [many] rivedi { $count } di originali
+   *[other] rivedi { $count } originali
+    }
+
+journal.window.settings.storage.mark.summary.added = { $added_quantity ->
+    [one] aggiunto { $added } elemento. { $total_quantity ->
+        [one] { $total } originale da rivedere nella pagina originali.
+        [many] { $total } di originali da rivedere nella pagina originali.
+       *[other] { $total } originali da rivedere nella pagina originali.
+        }
+    [many] aggiunti { $added } di elementi. { $total_quantity ->
+        [one] { $total } originale da rivedere nella pagina originali.
+        [many] { $total } di originali da rivedere nella pagina originali.
+       *[other] { $total } originali da rivedere nella pagina originali.
+        }
+   *[other] aggiunti { $added } elementi. { $total_quantity ->
+        [one] { $total } originale da rivedere nella pagina originali.
+        [many] { $total } di originali da rivedere nella pagina originali.
+       *[other] { $total } originali da rivedere nella pagina originali.
+        }
+    }
+
+journal.window.settings.storage.retention.keep.all = conserva tutto
+
+journal.window.settings.storage.retention.safe.note = trascrizioni, descrizioni dello schermo, attività, riepiloghi e ricordi restano intatti. nulla viene rimosso da questo computer finché non lo approvi nella pagina originali.
+
+journal.window.settings.timezone.save.action = salva il fuso orario
+
+journal.window.settings.timezone.saved.receipt = fuso orario principale impostato su { $tz }. aggiornamento delle date di calendario e degli orari di ricerca in secondo piano.
+
+journal.window.settings.timezone.scope.generic = salvando, aggiorni al fuso orario scelto le date degli eventi di calendario già nel diario e gli orari della ricerca, e cambi l'ora della manutenzione giornaliera. non viene rimosso nulla.
+
+journal.window.settings.timezone.scope.named = salvando, aggiorni a { $tz } le date degli eventi di calendario già nel diario e gli orari della ricerca, e cambi l'ora della manutenzione giornaliera. non viene rimosso nulla.
+
+journal.window.settings.trash.replace.item.body.dated = cancella definitivamente la copia attuale nel diario e rimette al suo posto quella spostata nel cestino il { $day }. le modifiche fatte da allora andranno perse.
+
+journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
+    [one] recuperare sostituisce definitivamente { $count } copia già nel diario. le modifiche fatte da allora andranno perse.
+    [many] recuperare sostituisce definitivamente { $count } di copie già nel diario. le modifiche fatte da allora andranno perse.
+   *[other] recuperare sostituisce definitivamente { $count } copie già nel diario. le modifiche fatte da allora andranno perse.
+    }
+
+journal.window.settings.trash.replace.item.body.undated = cancella definitivamente la copia attuale nel diario e rimette al suo posto quella nel cestino. le modifiche fatte da allora andranno perse.
+
+journal.window.settings.trash.replace.item.title.many = vuoi sostituire le copie nel diario?
+
+journal.window.settings.trash.replace.item.title.one = vuoi sostituire la copia nel diario?
+
+journal.window.settings.trash.replace.keep.newer = conserva ciò che è nel diario
+
+journal.window.sources.email.steady.boundary.fold.body = se elimini dalla casella un’email a cui hai risposto, la tua risposta resta senza il messaggio eliminato. gli allegati che appartenevano solo a quell’email vengono rimossi insieme al messaggio.
+
+journal.window.sources.email.steady.boundary.fold.summary = cosa succede alle risposte e agli allegati
+
+journal.window.sources.switcher.aria.label = fonti e importazioni
+
+journal.window.sources.switcher.tab.imports = importazioni
+
+journal.window.sources.switcher.lede = quando i dispositivi e le sincronizzazioni hanno aggiunto qualcosa al diario l’ultima volta.
+
+journal.window.sources.syncs.heading = sincronizzazioni
+
+journal.window.sources.syncs.manage = gestisci le sincronizzazioni nelle impostazioni
+
+journal.window.sources.syncs.empty.hint = { $plaud } e { $granola } compaiono qui dopo averli collegati nelle impostazioni.
+
+journal.window.sources.syncs.provider.plaud = { $provider }
+
+journal.window.sources.syncs.provider.granola = { $provider }
+
+journal.window.sources.syncs.last.added = ultima aggiunta · { $when }
+
+journal.window.sources.syncs.last.checked = ultimo controllo · { $when }
+
+journal.window.sources.syncs.state.syncing = sincronizzazione in corso
+
+journal.window.sources.syncs.state.paused = sincronizzazione oraria disattivata
+
+journal.window.sources.syncs.unavailable = impossibile caricare lo stato
+
+journal.window.settings.garmin.response.invalidkey = questa chiave Personal API di { $slot1 } non è completa. inizia con { $slot2 }.
+
+journal.window.settings.garmin.response.invalidexpiry = inserisci la data di scadenza nel formato { $slot1 } o lascia il campo vuoto.
+
+journal.window.settings.garmin.response.invalidrange = inserisci un intervallo di date valido che finisca oggi o prima.
+
+journal.window.settings.garmin.response.key = { $slot1 } non accetta più la chiave. potrebbe essere scaduta, revocata o sostituita. aggiungine una nuova per continuare.
+
+journal.window.settings.garmin.response.keyexpiring = la chiave { $slot1 } sta per scadere. creane una nuova in { $slot2 } e aggiungila qui per continuare a sincronizzare senza interruzioni.
+
+journal.window.settings.garmin.response.access = { $slot1 } ha rifiutato la chiave. controllala in { $slot2 } o aggiungine una nuova per continuare.
+
+journal.window.settings.garmin.response.limited = { $slot1 } ha chiesto al diario di rallentare. riproverà al prossimo controllo.
+
+journal.window.settings.garmin.response.unavailable = non è stato possibile connettersi a { $slot1 }. il diario riproverà al prossimo controllo.
+
+journal.window.settings.garmin.response.response = { $slot1 } ha inviato qualcosa che il diario non riesce a leggere. riproverà al prossimo controllo.
+
+journal.window.settings.garmin.response.storage = il diario non ha potuto salvare ciò che è arrivato da { $slot1 }. controlla che questo computer abbia spazio libero.
+
+journal.window.settings.garmin.response.busy = il diario sta già controllando { $slot1 }. riprova quando ha finito.
+
+journal.window.settings.garmin.response.stopped = il controllo si è interrotto prima di terminare. il diario riprenderà al prossimo controllo.
+
+journal.window.settings.garmin.response.notconnected = { $slot1 } non è connesso.
+
+journal.window.settings.garmin.response.mobileunavailable = la sincronizzazione di { $slot1 } funziona su un computer, non su un telefono.
+
+journal.window.settings.garmin.paste.key = { $slot1 } non ha accettato la chiave. copiala di nuovo da { $slot2 } o creane una nuova.
+
+journal.window.settings.garmin.paste.access = { $slot1 } ha rifiutato la chiave. controlla la chiave Personal API in { $slot2 } o creane una nuova.
+
+journal.window.settings.garmin.run.notfound = quella sincronizzazione di { $slot1 } non è nel tuo diario.
+
+journal.window.settings.garmin.run.deletefailed = il diario non ha potuto spostare nel cestino quella sincronizzazione.
+
+journal.window.settings.garmin.run.deleteheld = al momento non è stato possibile spostare quella sincronizzazione nel cestino. riprova dopo eventuali controlli o rimozioni in corso.
+
+journal.window.settings.garmin.run.invalidrequest = non è stato possibile spostare la sincronizzazione nel cestino. ricarica e riprova.
+
+journal.window.settings.garmin.description = con la tua chiave Personal API, nel diario arrivano automaticamente allenamenti, sonno, HRV, frequenza cardiaca, { $body_battery }, stress, SpO2, peso, passi, idratazione, ciclo e note sull'alimentazione da { $garmin_connect }.
+
+journal.window.settings.garmin.guide.intro = { $garmin } consente di creare una sola chiave Personal API attiva per account. se ne crei una nuova altrove, quella qui smette di funzionare. { $garmin } mostra la chiave una sola volta. le chiavi scadono dopo 30, 90 o 180 giorni, o 1 anno.
+
+journal.window.settings.garmin.guide.link.label = impostazioni Personal API di { $garmin_connect }
+
+journal.window.settings.garmin.guide.step.open = apri { $link } e accedi al tuo account { $garmin_connect }.
+
+journal.window.settings.garmin.guide.step.create = accetta i termini Personal API di { $garmin }, scegli una scadenza (fino a 1 anno) e crea la chiave.
+
+journal.window.settings.garmin.guide.step.paste = copia subito la chiave che inizia con { $key_prefix } e incollala qui sotto.
+
+journal.window.settings.garmin.guide.scope.note = la Personal API di { $garmin } non include Training Readiness, Training Status o la temperatura cutanea. il diario non scarica i file FIT grezzi, quindi questi dati non arrivano nel diario.
+
+journal.window.settings.garmin.key.note = il diario conserva la chiave e comunica direttamente con { $garmin_connect }.
+
+journal.window.settings.garmin.expires.label = scade il
+
+journal.window.settings.garmin.expires.note = se inserisci la data scelta su { $garmin_connect }, il diario mostra un avviso qui e in fonti una settimana prima. altrimenti lo mostra comunque nelle ultime 24 ore.
+
+journal.window.settings.garmin.key.empty = incolla prima la chiave Personal API da { $garmin_connect }.
+
+journal.window.settings.garmin.key.save.failed = non è stato possibile salvare la chiave. riprova.
+
+journal.window.settings.garmin.replace.note = i tuoi dati { $garmin } restano nel diario mentre cambi chiave.
+
+journal.window.settings.garmin.disconnect.note = disconnettendo { $garmin } non arriveranno più nuovi dati. quello che è già nel diario resta.
+
+journal.window.settings.garmin.load.failed = non è stato possibile caricare { $garmin }. riapri sincronizzazione per riprovare.
+
+journal.window.settings.garmin.disconnect.failed = non è stato possibile disconnettere { $garmin }. riprova.
+
+journal.window.settings.garmin.progress.starting = importazione dei dati { $garmin } in corso, a partire dalle settimane più recenti.
+
+journal.window.settings.garmin.progress.queued = il diario inizierà a importare i dati { $garmin } tra poco.
+
+journal.window.settings.garmin.progress.days = { $quantity ->
+    [one] importazione dei dati { $garmin } in corso. finora { $days } giorno nel diario.
+    [many] importazione dei dati { $garmin } in corso. finora { $days } di giorni nel diario.
+   *[other] importazione dei dati { $garmin } in corso. finora { $days } giorni nel diario.
+    }
+
+journal.window.settings.garmin.progress.reached = importazione della cronologia precedente di { $garmin } in corso, fino al { $day }.
+
+journal.window.settings.garmin.progress.earlier = importazione della cronologia precedente di { $garmin } in corso.
+
+journal.window.settings.garmin.facts.data.label = nel tuo diario
+
+journal.window.settings.garmin.facts.data.none = ancora nessuno
+
+journal.window.settings.garmin.facts.days = { $quantity ->
+    [one] { $days } giorno
+    [many] { $days } di giorni
+   *[other] { $days } giorni
+    }
+
+journal.window.settings.garmin.facts.workouts = { $quantity ->
+    [one] { $workouts } allenamento
+    [many] { $workouts } di allenamenti
+   *[other] { $workouts } allenamenti
+    }
+
+journal.window.settings.garmin.facts.days.and.workouts = { $days_text }, { $workouts_text }
+
+journal.window.settings.garmin.facts.expires.label = scadenza della chiave
+
+journal.window.settings.garmin.expiring.soon = la chiave Personal API di { $garmin } scade presto. crea una nuova chiave su { $link } e scegli "usa una nuova chiave" qui sotto prima che la sincronizzazione si fermi.
+
+journal.window.settings.garmin.expiring.on = la chiave Personal API di { $garmin } scade il { $date }. crea una nuova chiave su { $link } e scegli "usa una nuova chiave" qui sotto prima che la sincronizzazione si fermi.
+
+journal.window.settings.garmin.attention.kept.days = { $quantity ->
+    [one] nel tuo diario c'è ancora { $days } giorno di dati { $garmin }.
+    [many] nel tuo diario ci sono ancora { $days } di giorni di dati { $garmin }.
+   *[other] nel tuo diario ci sono ancora { $days } giorni di dati { $garmin }.
+    }
+
+journal.window.settings.garmin.attention.kept.none = nel tuo diario non è cambiato nulla.
+
+journal.window.settings.garmin.attention.key.hint = le chiavi { $garmin } scadono dopo 30, 90 o 180 giorni, o 1 anno. smettono di funzionare anche se crei un'altra chiave altrove, perché { $garmin } consente una chiave attiva per account.
+
+journal.window.settings.garmin.disconnected.days = { $quantity ->
+    [one] disconnesso. { $days } giorno di dati { $garmin } resta nel diario. connetti di nuovo per continuare a sincronizzare. niente arriva due volte.
+    [many] disconnesso. { $days } di giorni di dati { $garmin } restano nel diario. connetti di nuovo per continuare a sincronizzare. niente arriva due volte.
+   *[other] disconnesso. { $days } giorni di dati { $garmin } restano nel diario. connetti di nuovo per continuare a sincronizzare. niente arriva due volte.
+    }
+
+journal.window.settings.garmin.runs.summary = { $quantity ->
+    [one] sincronizzazioni ({ $count })
+    [many] sincronizzazioni ({ $count })
+   *[other] sincronizzazioni ({ $count })
+    }
+
+journal.window.settings.garmin.runs.note = ogni riga è una sincronizzazione che ha aggiunto o aggiornato dati di { $garmin }. spostarla nel cestino rimuove solo ciò che ha importato quella sincronizzazione.
+
+journal.window.settings.garmin.runs.synced.on = sincronizzato il { $day }
+
+journal.window.settings.garmin.runs.rows = { $quantity ->
+    [one] { $count } voce
+    [many] { $count } di voci
+   *[other] { $count } voci
+    }
+
+journal.window.settings.garmin.runs.move.to.trash = sposta nel cestino
+
+journal.window.settings.garmin.runs.modal.title = vuoi spostare questa sincronizzazione nel cestino?
+
+journal.window.settings.garmin.runs.modal.scope = sposta nel cestino solo ciò che ha importato questa sincronizzazione. tutto ciò che è arrivato con un'altra sincronizzazione o da un'altra fonte resta nel diario.
+
+journal.window.settings.garmin.runs.modal.shared = { $quantity ->
+    [one] { $count } giorno di questo intervallo contiene anche dati di un'altra sincronizzazione di { $garmin }. quei dati restano.
+    [many] { $count } di giorni di questo intervallo contengono anche dati di un'altra sincronizzazione di { $garmin }. quei dati restano.
+   *[other] { $count } giorni di questo intervallo contengono anche dati di un'altra sincronizzazione di { $garmin }. quei dati restano.
+    }
+
+journal.window.settings.garmin.runs.modal.recovery = puoi recuperarla dal cestino nelle impostazioni finché non viene cancellata. i controlli regolari ogni ora non aggiungeranno di nuovo da soli gli elementi rimossi.
+
+journal.window.settings.garmin.runs.receipt.moved = sincronizzazione di { $garmin } spostata nel cestino.
+
+journal.window.settings.garmin.runs.receipt.moved.erases = sincronizzazione di { $garmin } spostata nel cestino. verrà cancellata il { $date } se non la recuperi.
+
+journal.window.settings.garmin.runs.receipt.recovered = sincronizzazione di { $garmin } recuperata.
+
+journal.window.settings.garmin.runs.receipt.recover.failed = non è stato possibile recuperare la sincronizzazione da qui. apri il cestino per riprovare.
+
+journal.window.settings.garmin.runs.receipt.failed = non è stato possibile spostare la sincronizzazione nel cestino. riprova.
+
+journal.window.settings.garmin.runs.open.trash = apri il cestino
+
+journal.window.sources.syncs.provider.garmin = { $provider }
+
+journal.window.sources.syncs.empty.hint.with.garmin = { $plaud }, { $granola } e { $garmin } compaiono qui dopo averli collegati nelle impostazioni.
+
+journal.window.sources.syncs.garmin.expiring = la chiave scade a breve
+
+journal.window.settings.http.detail.status = qualcosa è andato storto. riprova e, se succede ancora, controlla lo stato del diario.
+
+journal.window.settings.visible.text.see.in.status = vedi in stato ›
+
+journal.window.settings.storage.originals.summary = { $quantity ->
+    [one] { $raw } con originali · { $purged_quantity ->
+        [one] { $purged } con originali rimossi
+        [many] { $purged } con originali rimossi
+       *[other] { $purged } con originali rimossi
+        }
+    [many] { $raw } con originali · { $purged_quantity ->
+        [one] { $purged } con originali rimossi
+        [many] { $purged } con originali rimossi
+       *[other] { $purged } con originali rimossi
+        }
+   *[other] { $raw } con originali · { $purged_quantity ->
+        [one] { $purged } con originali rimossi
+        [many] { $purged } con originali rimossi
+       *[other] { $purged } con originali rimossi
+        }
+    }
+
+journal.window.settings.storage.originals.missing.link = { $missing_quantity ->
+    [one] { $missing } mancante senza traccia di eliminazione
+    [many] { $missing } mancanti senza traccia di eliminazione
+   *[other] { $missing } mancanti senza traccia di eliminazione
+    }
+
+journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
+    [one] 1 segmento ha un originale da 0 byte sul disco.
+    [many] { $count } di segmenti hanno originali da 0 byte sul disco.
+   *[other] { $count } segmenti hanno originali da 0 byte sul disco.
+    }
+
+journal.window.settings.storage.originals.zero.byte.link = apri stato
+
+journal.window.settings.trash.kind.label.quarantined.ingest = file in arrivo messo da parte
+
+journal.window.settings.removal.kind.quarantined.ingest = file in arrivo messo da parte
+
+journal.window.settings.removal.history.group.quarantined.ingest.count = { $quantity ->
+    [one] { $count } file in arrivo messo da parte
+    [many] { $count } di file in arrivo messi da parte
+   *[other] { $count } file in arrivo messi da parte
+    }
+
+journal.window.settings.removal.kind.email = email
+
+journal.window.settings.removal.kind.email.attachment = file allegato
+
+journal.window.settings.removal.history.group.email.count = { $quantity ->
+    [one] { $count } email
+    [many] { $count } di email
+   *[other] { $count } email
+    }
+
+journal.window.settings.removal.history.group.email.attachment.count = { $quantity ->
+    [one] { $count } file allegato
+    [many] { $count } di file allegati
+   *[other] { $count } file allegati
+    }
+
+journal.window.settings.removal.history.group.email.with.attachments.count = { $quantity ->
+    [one] { $count } email e { $files_quantity ->
+        [one] { $files } file allegato
+        [many] { $files } di file allegati
+       *[other] { $files } file allegati
+        }
+    [many] { $count } di email e { $files_quantity ->
+        [one] { $files } file allegato
+        [many] { $files } di file allegati
+       *[other] { $files } file allegati
+        }
+   *[other] { $count } email e { $files_quantity ->
+        [one] { $files } file allegato
+        [many] { $files } di file allegati
+       *[other] { $files } file allegati
+        }
+    }
+
+journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
+    [one] rimosso perché è stato eliminato dalla tua casella di posta
+    [many] rimossi perché sono stati eliminati dalla tua casella di posta
+   *[other] rimossi perché sono stati eliminati dalla tua casella di posta
+    }
+
+journal.window.settings.field.label.suggest.profile.pics.from.meetings.and.photos = foto del profilo da riunioni e foto
+
+journal.window.settings.visible.text.faces.photos.description = il diario cerca volti nelle registrazioni delle tue riunioni e nelle foto, collega a quelle foto le persone riconosciute nelle riunioni e suggerisce foto del profilo. scegli tu la foto o nessuna.
+
+journal.window.settings.visible.text.faces.photos.how.runs = funziona dove si trova il tuo diario, sui fotogrammi delle registrazioni delle riunioni e sulle foto che il diario controlla o conserva.
+
+journal.window.settings.visible.text.faces.photos.how.pace = le registrazioni delle riunioni passate vengono lette un po' alla volta in secondo piano finché sono nel diario. le foto vengono controllate man mano che arrivano.
+
+journal.window.settings.visible.text.faces.photos.how.agents = gli agenti che connetti al diario possono ricevere la foto del profilo di una persona. una foto suggerita arriva contrassegnata come tale. puoi disattivare le foto del profilo per ogni agente. un agente che può vedere solo alcune faccette riceve la foto solo se proviene da una riunione o da una foto in una di esse.
+
+journal.window.settings.visible.text.faces.photos.how.matching = nelle riunioni associa un volto a una persona solo se compare accanto al nome o da solo nel riquadro video della persona. nelle foto cerca corrispondenze solo con persone che il diario conosce già dalle riunioni. se foto è attivo, controlla anche le foto salvate o condivise scattate da altri vicino ai tuoi momenti, per decidere se importarle. una foto viene assegnata alla persona solo quando la scegli.
+
+journal.window.settings.visible.text.faces.photos.clear.body = cancella tutti i dati dei volti trovati dal diario nelle registrazioni delle riunioni e nelle foto, le foto del profilo che hai scelto, le risposte sui volti e i suggerimenti di unione basati sui volti, comprese le copie nel cestino. non puoi annullare l'operazione.
+
+journal.window.settings.visible.text.faces.photos.clear.stays = le persone, i loro nomi, le registrazioni e le foto restano. un backup precedente potrebbe contenere ancora dati dei volti.
+
+journal.window.settings.sync.email.title = email
+
+journal.window.settings.sync.email.description = connetti e gestisci l'email in fonti.
+
+journal.window.settings.sync.email.open = apri in fonti
+
+journal.window.sources.selective.state.ready = pronta da configurare
+
+journal.window.sources.selective.state.setting.up = configurazione in corso
+
+journal.window.sources.selective.state.on = attiva
+
+journal.window.sources.selective.state.needs.attention = richiede attenzione
+
+journal.window.sources.selective.state.off = disattivata
+
+journal.window.sources.selective.state.paused = in pausa
+
+journal.window.sources.selective.state.unavailable = non disponibile
+
+journal.window.sources.selective.back.sources = fonti
+
+journal.window.sources.selective.range.heading = prima di oggi
+
+journal.window.sources.selective.range.thirty.days = gli ultimi 30 giorni
+
+journal.window.sources.selective.range.six.months = gli ultimi 6 mesi
+
+journal.window.sources.selective.range.one.year = l’ultimo anno
+
+journal.window.sources.selective.range.all = tutto
+
+journal.window.sources.selective.range.all.since = da { $month }
+
+journal.window.sources.selective.range.none = niente prima di oggi
+
+journal.window.sources.selective.range.already.brought.in = già importati
+
+journal.window.sources.selective.estimate.heading = cosa verrà elaborato con questa scelta
+
+journal.window.sources.selective.estimate.delta.heading = cosa verrà elaborato con la scelta aggiuntiva
+
+journal.window.sources.selective.estimate.segments = { $quantity ->
+    [one] circa 1 segmento
+    [many] circa { $count } di segmenti
+   *[other] circa { $count } segmenti
+    }
+
+journal.window.sources.selective.estimate.new.segments = { $quantity ->
+    [one] circa 1 nuovo segmento
+    [many] circa { $count } di nuovi segmenti
+   *[other] circa { $count } nuovi segmenti
+    }
+
+journal.window.sources.selective.estimate.days = { $quantity ->
+    [one] 1 giorno
+    [many] { $count } di giorni
+   *[other] { $count } giorni
+    }
+
+journal.window.sources.selective.estimate.more.days = { $quantity ->
+    [one] 1 giorno in più
+    [many] { $count } di giorni in più
+   *[other] { $count } giorni in più
+    }
+
+journal.window.sources.selective.estimate.thoughts = { $quantity ->
+    [one] circa 1 ragionamento
+    [many] circa { $count } di ragionamenti
+   *[other] circa { $count } ragionamenti
+    }
+
+journal.window.sources.selective.action.start.from.today = inizia da oggi
+
+journal.window.sources.selective.action.save.choice = salva scelta
+
+journal.window.sources.selective.action.cancel = annulla
+
+journal.window.sources.selective.action.disconnect = scollega
+
+journal.window.sources.selective.action.try.again = riprova
+
+journal.window.sources.selective.action.show = mostra
+
+journal.window.sources.selective.action.hide = nascondi
+
+journal.window.sources.email.title = email
+
+journal.window.sources.email.provider.gmail = Gmail
+
+journal.window.sources.email.gmail.sign.in = accedi con Google
+
+journal.window.sources.email.provider.auth.kind.offer = accesso con Google o password per le app
+
+journal.window.sources.email.connect.help.body.offer = Google richiede la verifica in due passaggi per creare una password per le app. queste password non sono disponibili per gli account che usano solo chiavi di sicurezza, quelli con Protezione avanzata e alcuni account di lavoro o di scuola gestiti da Google Workspace. per IMAP serve una password per le app. prova invece ad accedere con Google qui sopra. Protezione avanzata e alcuni account Google Workspace potrebbero comunque bloccare le app di terze parti.
+
+journal.window.sources.email.gmail.signin.starting = apertura dell'accesso con Google...
+
+journal.window.sources.email.gmail.reassure = apre Google nel browser. non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare.
+
+journal.window.sources.email.gmail.reassure.memory = apre Google nel browser. non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare. accedi di nuovo dopo ogni riavvio del diario.
+
+journal.window.sources.email.gmail.trust.surface = il diario chiede a Google solo di vedere messaggi e impostazioni della posta. non invia, modifica né elimina mai nulla in Gmail. il diario si connette direttamente a Google, senza sol pbc nell'accesso o nella sincronizzazione. il diario riassume le email importate con il modello che hai scelto.
+
+journal.window.sources.email.gmail.fold.scan = il diario controlla la casella tramite l'interfaccia di posta di Google per indicizzare prima le intestazioni. salva solo i messaggi che scegli. non arriva nulla nel diario finché non scegli.
+
+journal.window.sources.email.gmail.fold.index = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. quando elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano.
+
+journal.window.sources.email.gmail.fold.storage.hardware = l'accesso Google viene protetto con una chiave integrata nel computer del diario. si apre solo lì ed è escluso dai backup. se sposti o ripristini il diario, accedi di nuovo senza perdere le email che hai già.
+
+journal.window.sources.email.gmail.fold.storage.osstore = l'accesso Google viene salvato con la protezione che il sistema operativo applica al tuo account ed è escluso dai backup. se sposti o ripristini il diario, potresti dover accedere di nuovo. le email già nel diario restano.
+
+journal.window.sources.email.gmail.fold.storage.memory = sul computer del diario, l'accesso Google resta in memoria solo mentre il diario è in esecuzione e non viene mai scritto su disco. accedi di nuovo a ogni riavvio, anche dopo gli aggiornamenti. le email già nel diario restano.
+
+journal.window.sources.email.gmail.fold.provider = se hai scelto un fornitore esterno per il modello del diario, i suoi termini si applicano a ciò che il diario gli invia.
+
+journal.window.sources.email.gmail.fold.revoke = disconnettere rimuove l'accesso Google salvato e ferma la sincronizzazione. puoi anche rimuovere solstone quando vuoi nelle impostazioni di accesso di terze parti dell'account Google. cambiare la password Google interrompe questo accesso.
+
+journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
+
+journal.window.sources.email.gmail.error.denied = l'accesso è stato annullato in Google. riprova o usa una password Google per le app qui sotto.
+
+journal.window.sources.email.gmail.error.expired = il tentativo di accesso con Google è scaduto. riprova ad accedere.
+
+journal.window.sources.email.gmail.error.scope = Google ha restituito un permesso diverso dalla sola lettura della posta, quindi il diario non ha conservato l'accesso. riprova consentendo la sola lettura della posta o usa una password Google per le app qui sotto.
+
+journal.window.sources.email.gmail.error.exchange = non è stato possibile completare l'accesso con Google. riprova o usa una password Google per le app qui sotto.
+
+journal.window.sources.email.gmail.error.network = al momento non è stato possibile connettersi a Google. controlla la connessione internet del diario e riprova.
+
+journal.window.sources.email.gmail.error.unavailable = questo diario non conserva un accesso Google. usa una password Google per le app qui sotto.
+
+journal.window.sources.email.gmail.password.route = usa invece una password Google per le app
+
+journal.window.sources.email.gmail.password.fold.summary = come funziona una password per le app e come revocarla
+
+journal.window.sources.email.gmail.password.fold.scan = il diario usa comandi IMAP di sola lettura per esaminare prima le intestazioni, poi legge solo i messaggi che scegli.
+
+journal.window.sources.email.gmail.password.fold.index = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o la password per le app smette di funzionare, i messaggi già nel diario restano.
+
+journal.window.sources.email.gmail.password.fold.revoke = disconnettere rimuove la password per le app e ferma la sincronizzazione. puoi anche revocare la password per le app in qualsiasi momento nell'account Google. cambiare la password Google revoca automaticamente tutte le password per le app.
+
+journal.window.sources.email.steady.fact.connected = collegamento tramite
+
+journal.window.sources.email.steady.fact.connected.password = password per le app
+
+journal.window.sources.email.steady.fact.connected.password.sub = accesso completo all’account Google (il diario si limita a leggere)
+
+journal.window.sources.email.steady.fact.connected.google = accedi con Google
+
+journal.window.sources.email.steady.fact.connected.google.sub = autorizzazione di sola lettura della posta
+
+journal.window.sources.email.gmail.switch.heading = passa all'accesso con Google
+
+journal.window.sources.email.gmail.switch.body = passa per { $account } dalla password per le app all'accesso Google in sola lettura. il diario rimuove la password per le app salvata. i messaggi già nel diario e la scelta attuale restano come sono. il diario riassume le email importate con il modello che hai scelto.
+
+journal.window.sources.email.gmail.switch.action = passa all'accesso con Google
+
+journal.window.sources.email.gmail.switch.error.account = hai effettuato l'accesso con { $actual } invece di { $expected }. la password per le app è ancora attiva. accedi con { $expected } per passare a questa casella o disconnetti prima per connetterne un'altra.
+
+journal.window.sources.email.gmail.switch.error.denied = l'accesso è stato annullato in Google. la password per le app è ancora attiva.
+
+journal.window.sources.email.gmail.switch.error.scope = Google ha restituito un permesso diverso dalla sola lettura della posta, quindi il diario ha conservato la password per le app. riprova consentendo la sola lettura della posta.
+
+journal.window.sources.email.gmail.switch.error.failed = non è stato possibile passare all'accesso con Google. la password per le app è ancora attiva. riprova.
+
+journal.window.sources.email.gmail.switch.receipt = passaggio all'accesso con Google completato. la password per le app è stata rimossa dal diario. la posta e la scelta sono rimaste come prima. puoi eliminare la vecchia password per le app in Google se non ti serve più.
+
+journal.window.sources.email.gmail.disconnect.modal.body = rimuove l'accesso Google salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano.
+
+journal.window.sources.email.gmail.stopped.row = Google ha interrotto questo accesso. non arriva nulla di nuovo e i messaggi già nel diario restano. accedi di nuovo o usa una password per le app.
+
+journal.window.sources.email.gmail.stopped.row.nooffer = Google ha interrotto questo accesso. non arriva nulla di nuovo e i messaggi già nel diario restano. connetti con una password per le app.
+
+journal.window.sources.email.gmail.stopped.alert = Google ha interrotto questo accesso, quindi non arriva nulla di nuovo. può succedere se hai cambiato la password Google, rimosso l'accesso in Google o se Google non consente più l'accesso a solstone. i messaggi già nel diario restano.
+
+journal.window.sources.email.gmail.stopped.alert.nooffer = Google ha interrotto questo accesso, quindi non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password Google per le app qui sotto per riprendere la sincronizzazione.
+
+journal.window.sources.email.gmail.stopped.signin = accedi di nuovo con Google
+
+journal.window.sources.email.gmail.stopped.hint = prova prima questo se hai cambiato la password Google o rimosso l'accesso in Google.
+
+journal.window.sources.email.gmail.reconnect.error.account = hai effettuato l'accesso con { $actual } invece di { $expected }. accedi con { $expected } per riprendere questa casella o disconnetti prima per connetterne un'altra.
+
+journal.window.sources.email.gmail.recover.heading = oppure connetti con una password Google per le app
+
+journal.window.sources.email.gmail.recover.heading.nooffer = connetti con una password Google per le app
+
+journal.window.sources.email.gmail.recover.intro = se Google non ti consente di accedere, puoi riprendere la sincronizzazione con una password per le app. i messaggi e la tua scelta restano come sono.
+
+journal.window.sources.email.gmail.recover.intro.nooffer = i messaggi e la tua scelta restano come sono.
+
+journal.window.sources.email.gmail.recover.scope = una password Google per le app dà accesso completo all'account Google, compresi l'invio e l'eliminazione delle email. il diario si limita alla lettura.
+
+journal.window.sources.email.gmail.recover.submit = connetti con una password per le app
+
+journal.window.sources.email.gmail.recover.saved = connessione con una password per le app riuscita.
+
+journal.window.sources.email.gmail.needed.row = il diario richiede un nuovo accesso Google. non arriva nulla di nuovo. i messaggi già nel diario restano. accedi di nuovo o usa una password per le app.
+
+journal.window.sources.email.gmail.needed.row.nooffer = il diario richiede una nuova connessione a Gmail. non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password per le app.
+
+journal.window.sources.email.gmail.needed.alert = questo diario richiede un nuovo accesso con Google. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo. i messaggi già nel diario restano.
+
+journal.window.sources.email.gmail.needed.alert.nooffer = questo diario richiede una nuova connessione a Gmail. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo. i messaggi già nel diario restano. usa una password Google per le app qui sotto.
+
+journal.window.sources.email.gmail.needed.memory.row = il diario richiede un nuovo accesso Google dopo ogni riavvio. non arriva nulla di nuovo. i messaggi già nel diario restano. accedi di nuovo o usa una password per le app.
+
+journal.window.sources.email.gmail.needed.memory.row.nooffer = il diario richiede una nuova connessione a Gmail. non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password per le app.
+
+journal.window.sources.email.gmail.needed.memory.alert = il diario richiede un nuovo accesso Google. sul suo computer conserva l'accesso solo mentre è in esecuzione. accedi di nuovo dopo ogni riavvio, anche dopo gli aggiornamenti. non arriva nulla di nuovo. i messaggi già nel diario restano.
+
+journal.window.sources.email.gmail.needed.memory.alert.nooffer = il diario richiede una nuova connessione a Gmail. sul suo computer conservava l'accesso Google solo mentre era in esecuzione. l'accesso è terminato al riavvio. non arriva nulla di nuovo. i messaggi già nel diario restano. usa una password Google per le app qui sotto.
+
+journal.window.sources.email.gmail.needed.memory.password.intro = la password per le app è salvata nelle impostazioni del diario, quindi funziona anche dopo il riavvio. i messaggi e la tua scelta restano come sono.
+
+journal.window.sources.email.imap.row.attention.needed = il diario richiede un nuovo accesso alla posta. non arriva nulla di nuovo.
+
+journal.window.sources.email.imap.row.attention.needed.memory = serve un nuovo accesso alla posta dopo ogni riavvio del diario. non arriva nulla di nuovo.
+
+journal.window.sources.email.oauth.needed.alert = il diario richiede un nuovo accesso alla posta. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. accedi di nuovo per riprendere la sincronizzazione. i messaggi già nel diario restano.
+
+journal.window.sources.email.oauth.needed.memory.alert = il diario richiede un nuovo accesso alla posta. sul suo computer conserva l'accesso solo mentre è in esecuzione, quindi accedi di nuovo dopo ogni riavvio, anche dopo gli aggiornamenti. i messaggi già nel diario restano.
+
+journal.window.sources.email.provider.auth.kind = password per le app
+
+journal.window.sources.email.row.ready = connetti una casella per importare i messaggi che hai inviato.
+
+journal.window.sources.email.row.connect = connetti l'email
+
+journal.window.sources.email.row.scanning = controllo delle intestazioni: { $checked } messaggi su { $total }. non è ancora stato letto il contenuto di alcun messaggio.
+
+journal.window.sources.email.row.scanning.empty = controllo delle intestazioni. non è ancora stato letto il contenuto di alcun messaggio.
+
+journal.window.sources.email.row.open = apri email
+
+journal.window.sources.email.row.scan.done = { $quantity ->
+    [one] controllo completato. puoi scegliere 1 messaggio inviato.
+    [many] controllo completato. puoi scegliere tra { $count } messaggi inviati.
+   *[other] controllo completato. puoi scegliere tra { $count } messaggi inviati.
+    }
+
+journal.window.sources.email.row.choose = scegli cosa arriva
+
+journal.window.sources.email.row.bringing.in = importazione di { $done } messaggi su { $total }
+
+journal.window.sources.email.row.follow.status = segui le email meno recenti in stato
+
+journal.window.sources.email.row.in.journal = { $count } nel tuo diario
+
+journal.window.sources.email.row.left.out.summary = { $count } esclusi
+
+journal.window.sources.email.row.left.out.note = il contenuto delle email escluse non viene conservato.
+
+journal.window.sources.email.row.manage = gestisci l'email
+
+journal.window.sources.email.row.attention.password = Gmail non accetta più questa password per le app. non arriva nulla di nuovo.
+
+journal.window.sources.email.row.attention.imap = Gmail non consente al diario di leggere Tutti i messaggi via IMAP. non arriva nulla di nuovo.
+
+journal.window.sources.email.row.attention.unreachable = al momento non è stato possibile connettersi a Gmail. non arriva nulla di nuovo.
+
+journal.window.sources.email.row.attention.incomplete = le ultime sincronizzazioni della posta non sono terminate. il diario continua a riprovare.
+
+journal.window.sources.email.row.fix = risolvi in email
+
+journal.window.sources.email.row.disconnected = { $quantity ->
+    [one] disconnesso. resta 1 messaggio già nel diario.
+    [many] disconnesso. restano { $count } di messaggi già nel diario.
+   *[other] disconnesso. restano { $count } messaggi già nel diario.
+    }
+
+journal.window.sources.email.row.disconnected.none = disconnesso.
+
+journal.window.sources.email.row.reconnect = riconnetti l'email
+
+journal.window.sources.email.connect.lede = importa le email che hai scritto e il messaggio a cui risponde ciascuna di esse. il diario esamina prima la casella e ti fa scegliere cosa importare prima che inizi la sincronizzazione.
+
+journal.window.sources.email.connect.provider.label = fornitore di posta
+
+journal.window.sources.email.connect.provider.note = scegli Gmail per la configurazione guidata di Google, oppure IMAP per altri fornitori che supportano IMAP con una password o una password per le app.
+
+journal.window.sources.email.connect.trust.surface = una password Google per le app dà accesso completo all'account Google, compresi invio ed eliminazione di email. il diario legge soltanto: non invia, non segna come lette, non etichetta, non sposta e non elimina mai le email. si connette direttamente a Google. sol pbc non partecipa all'accesso né alla sincronizzazione.
+
+journal.window.sources.email.connect.trust.summary = come funziona e come revocare l'accesso
+
+journal.window.sources.email.connect.trust.bullet1 = il diario usa comandi IMAP di sola lettura per esaminare prima le intestazioni e poi legge solo i messaggi che scegli.
+
+journal.window.sources.email.connect.trust.bullet2 = conserva le parole che hai scritto, il messaggio a cui hai risposto, il testo di un inoltro (ciascuno entro un limite di dimensione), i nomi degli allegati e ciò che legge nei file allegati scelti (gli originali solo se li attivi). non conserva messaggi grezzi, intestazioni complete né HTML.
+
+journal.window.sources.email.connect.trust.bullet3 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. disconnettere la posta rimuove la password per le app e ferma la sincronizzazione. i messaggi già nel diario restano.
+
+journal.window.sources.email.connect.trust.bullet4 = puoi revocare la password per le app quando vuoi nel tuo account Google. cambiare la password Google revoca automaticamente tutte le password per le app.
+
+journal.window.sources.email.connect.guide.heading = crea una password per le app Google
+
+journal.window.sources.email.connect.guide.step1.link = apri Password per le app di Google
+
+journal.window.sources.email.connect.guide.step1.after = e accedi al tuo account Google.
+
+journal.window.sources.email.connect.guide.step2 = inserisci un nome come "solstone" e seleziona crea.
+
+journal.window.sources.email.connect.guide.step3 = copia la password di 16 caratteri e incollala qui sotto. gli spazi vanno bene.
+
+journal.window.sources.email.connect.help.summary = non vedi le password per le app in Google?
+
+journal.window.sources.email.connect.help.body = Google richiede la verifica in due passaggi per creare una password per le app. queste password non sono disponibili anche per gli account che usano solo chiavi di sicurezza, quelli con Protezione avanzata e alcuni account di lavoro o di scuola gestiti da Google Workspace. per connettere Gmail via IMAP serve una password per le app.
+
+journal.window.sources.email.connect.field.email = indirizzo Gmail
+
+journal.window.sources.email.connect.placeholder.email = you@gmail.com
+
+journal.window.sources.email.connect.field.password = password per le app
+
+journal.window.sources.email.connect.placeholder.password = xxxx xxxx xxxx xxxx
+
+journal.window.sources.email.connect.submit = connetti ed esamina le intestazioni
+
+journal.window.sources.email.connect.submitting = connessione in corso…
+
+journal.window.sources.email.connect.reassurance = durante il controllo non si sincronizza nulla. rivedrai ciò che è stato trovato prima che arrivi un messaggio.
+
+journal.window.sources.email.error.auth = Gmail non ha accettato questo indirizzo e la password per le app. controlla di aver usato una password per le app di 16 caratteri al posto della normale password Google, poi riprova.
+
+journal.window.sources.email.error.imap = non è stato possibile leggere Tutti i messaggi via IMAP. nelle impostazioni Gmail, sotto Etichette, attiva "Mostra in IMAP" per Tutti i messaggi. se IMAP è disattivo, chiedi a chi amministra Google Workspace, poi riprova.
+
+journal.window.sources.email.error.unreachable = al momento non è stato possibile connettersi a Gmail. controlla la connessione internet del diario e riprova.
+
+journal.window.sources.email.error.missing.email = inserisci il tuo indirizzo Gmail.
+
+journal.window.sources.email.error.missing.password = inserisci la password Google per le app di 16 caratteri.
+
+journal.window.sources.email.error.load = non è stato possibile caricare lo stato della posta. riprova.
+
+journal.window.sources.email.error.preview = non è stato possibile aggiornare il conteggio dei messaggi. riprova.
+
+journal.window.sources.email.error.action = al momento non è stato possibile completare l'operazione. riprova.
+
+journal.window.sources.email.error.busy = è già in corso un controllo o una sincronizzazione della posta. aspetta un momento e riprova.
+
+journal.window.sources.email.scan.heading = controllo delle intestazioni della tua casella di posta
+
+journal.window.sources.email.scan.progress = { $checked } messaggi su { $total } controllati
+
+journal.window.sources.email.scan.stat.sent = messaggi inviati trovati finora
+
+journal.window.sources.email.scan.stat.earliest = messaggio inviato più vecchio trovato finora
+
+journal.window.sources.email.scan.stat.bodies = corpi dei messaggi letti
+
+journal.window.sources.email.scan.reassurance = puoi lasciare la pagina durante il controllo. non si sincronizzerà nulla finché non torni e scegli.
+
+journal.window.sources.email.scan.cancel = annulla il controllo
+
+journal.window.sources.email.scan.paused.notice = controllo in pausa a { $checked } messaggi su { $total }. ciò che è stato controllato è salvato.
+
+journal.window.sources.email.scan.resume = riprendi la scansione
+
+journal.window.sources.email.choose.heading = scegli cosa arriva
+
+journal.window.sources.email.choose.summary = controllati { $scanned } messaggi nella casella di posta. puoi importare { $eligible } messaggi inviati dal { $earliest } a oggi, più { $left_out } esclusi.
+
+journal.window.sources.email.choose.summary.no.leftout = controllati { $scanned } messaggi nella casella di posta. puoi importare { $eligible } messaggi inviati dal { $earliest } a oggi.
+
+journal.window.sources.email.choose.summary.no.sent = controllati { $scanned } messaggi nella casella di posta. nessun messaggio inviato da importare.
+
+journal.window.sources.email.choose.folder.cap = Gmail ha restituito un numero tondo che potrebbe dipendere da un limite della cartella IMAP. se mancano email inviate meno recenti, controlla le impostazioni Gmail in Inoltro e POP/IMAP.
+
+journal.window.sources.email.choose.left.out.summary = { $count } esclusi automaticamente
+
+journal.window.sources.email.choose.left.out.note = questi messaggi vengono ignorati automaticamente e il loro contenuto non viene conservato.
+
+journal.window.sources.email.reason.calendar = risposte al calendario
+
+journal.window.sources.email.reason.auto = risposte automatiche
+
+journal.window.sources.email.reason.drafts = bozze
+
+journal.window.sources.email.reason.bounces = rapporti di consegna
+
+journal.window.sources.email.choose.range.count = { $quantity ->
+    [one] 1 messaggio
+    [many] { $count } di messaggi
+   *[other] { $count } messaggi
+    }
+
+journal.window.sources.email.choose.range.none.count = 0 messaggi meno recenti
+
+journal.window.sources.email.choose.range.delta = { $quantity ->
+    [one] +1 altro messaggio
+    [many] +{ $count } di altri messaggi
+   *[other] +{ $count } altri messaggi
+    }
+
+journal.window.sources.email.choose.range.helper = dopo l'avvio, i nuovi messaggi inviati dei tipi che scegli arrivano da soli. puoi cambiare questa scelta più avanti.
+
+journal.window.sources.email.choose.types.heading = tipi di messaggi
+
+journal.window.sources.email.type.replies = risposte
+
+journal.window.sources.email.type.replies.desc = risposte che hai inviato, affiancate dai messaggi a cui hai risposto.
+
+journal.window.sources.email.type.new = nuovi messaggi
+
+journal.window.sources.email.type.new.desc = messaggi con cui hai avviato una conversazione, con il loro oggetto.
+
+journal.window.sources.email.type.forwards = inoltri
+
+journal.window.sources.email.type.forwards.desc = messaggi che hai inoltrato, con la tua nota e il testo inoltrato.
+
+journal.window.sources.email.choose.types.validation = scegli almeno un tipo di messaggio.
+
+journal.window.sources.email.choose.estimate.zero = 0 segmenti meno recenti · 0 giorni passati · 0 ragionamenti da recuperare
+
+journal.window.sources.email.choose.estimate.gloss1 = i messaggi inviati a breve distanza fanno parte dello stesso segmento.
+
+journal.window.sources.email.choose.estimate.gloss2.before = le email meno recenti vengono elaborate dalla più recente, dopo le attività di oggi. puoi mettere in pausa o riprendere quando vuoi da
+
+journal.window.sources.email.choose.estimate.gloss2.link = stato
+
+journal.window.sources.email.choose.confirm = { $quantity ->
+    [one] importa 1 messaggio
+    [many] importa { $count } di messaggi
+   *[other] importa { $count } messaggi
+    }
+
+journal.window.sources.email.widen.heading = cambia cosa importare
+
+journal.window.sources.email.widen.intro = puoi risalire più indietro o cambiare i tipi di messaggio da importare. i messaggi già nel diario non vengono importati di nuovo.
+
+journal.window.sources.email.widen.untick.note = se deselezioni un tipo, i futuri messaggi di quel tipo non verranno importati. quelli già nel diario restano.
+
+journal.window.sources.email.widen.confirm = { $quantity ->
+    [one] importa 1 altro messaggio
+    [many] importa { $count } di messaggi in più
+   *[other] importa altri { $count } messaggi
+    }
+
+journal.window.sources.email.files.heading = file allegati
+
+journal.window.sources.email.files.option.names = solo i nomi
+
+journal.window.sources.email.files.option.names.desc = il nome di ogni file resta sul suo messaggio. il contenuto non viene letto.
+
+journal.window.sources.email.files.option.sent = file delle email che hai inviato
+
+journal.window.sources.email.files.option.sent.desc = PDF, file di testo e immagini che hai allegato.
+
+journal.window.sources.email.files.option.both = file da entrambe le parti
+
+journal.window.sources.email.files.option.both.desc = anche gli allegati di ogni messaggio a cui hai risposto.
+
+journal.window.sources.email.files.option.count = { $quantity ->
+    [one] 1 file
+    [many] { $count } di file
+   *[other] { $count } file
+    }
+
+journal.window.sources.email.files.found = { $quantity ->
+    [one] 1 file allegato, fino a { $size }
+    [many] { $count } di file allegati, fino a { $size }
+   *[other] { $count } file allegati, fino a { $size }
+    }
+
+journal.window.sources.email.files.names.too.large = solo il nome: troppo grande da importare automaticamente
+
+journal.window.sources.email.files.names.uncertain = file nel corpo del messaggio, alcuni potrebbero essere decorativi
+
+journal.window.sources.email.files.names.unsupported = solo il nome: tipi di file che il diario non legge
+
+journal.window.sources.email.files.pdfs.deferred = solo il nome: PDF, finché il diario non può leggerli
+
+journal.window.sources.email.files.already.synced = fra tutti questi file, quelli di email già nel diario
+
+journal.window.sources.email.files.found.note = puoi importare dal messaggio i file al suo interno o troppo grandi per l'importazione automatica. di quelli troppo grandi perché il diario li legga resta il nome. il conteggio viene dalle intestazioni, prima della lettura, quindi il risultato può variare.
+
+journal.window.sources.email.files.originals.label = conserva anche i file originali
+
+journal.window.sources.email.files.originals.desc = il diario conserva sempre ciò che ha letto da ogni file. questa opzione conserva anche il file stesso.
+
+journal.window.sources.email.files.originals.later = per i file già nel diario resta solo ciò che è stato letto.
+
+journal.window.sources.email.files.narrow.note = i file già nel diario restano. quelli non ancora letti seguono la nuova scelta.
+
+journal.window.sources.email.files.estimate.heading = cosa aggiungeranno i file
+
+journal.window.sources.email.files.estimate.files = { $quantity ->
+    [one] ~1 file
+    [many] ~{ $count } di file
+   *[other] ~{ $count } file
+    }
+
+journal.window.sources.email.files.estimate.thoughts = { $quantity ->
+    [one] fino a 1 ragionamento
+    [many] fino a { $count } di ragionamenti
+   *[other] fino a { $count } ragionamenti
+    }
+
+journal.window.sources.email.files.estimate.zero = nessun nuovo file da leggere
+
+journal.window.sources.email.files.estimate.gloss = ogni immagine può richiedere un ragionamento. il diario legge da sé gli screenshot e le pagine PDF scansionate, senza ragionamenti. dopo l'importazione, questa pagina mostra quanto è servito.
+
+journal.window.sources.email.files.confirm = importa i file
+
+journal.window.sources.email.steady.fact.files = file allegati
+
+journal.window.sources.email.steady.fact.files.originals.kept = file originali conservati
+
+journal.window.sources.email.steady.fact.files.originals.not.kept = file originali non conservati
+
+journal.window.sources.email.steady.fact.files.history = file delle email meno recenti
+
+journal.window.sources.email.steady.fact.files.history.value = { $done } messaggi controllati su { $total }
+
+journal.window.sources.email.steady.fact.files.history.sub = dai più recenti, dopo le attività di oggi
+
+journal.window.sources.email.steady.fact.files.thoughts = ragionamenti per i file
+
+journal.window.sources.email.steady.fact.files.thoughts.value = { $actual } usati · { $estimated } stimati
+
+journal.window.sources.email.steady.fact.files.thoughts.more = { $quantity ->
+    [one] 1 in più rispetto alla stima
+    [many] { $count } in più rispetto alla stima
+   *[other] { $count } in più rispetto alla stima
+    }
+
+journal.window.sources.email.steady.fact.files.thoughts.fewer = { $quantity ->
+    [one] 1 in meno rispetto alla stima
+    [many] { $count } in meno rispetto alla stima
+   *[other] { $count } in meno rispetto alla stima
+    }
+
+journal.window.sources.email.steady.fact.files.thoughts.same = come da stima
+
+journal.window.sources.email.file.state.ambiguous = nel corpo del messaggio, conservato solo il nome
+
+journal.window.sources.email.file.state.too.large = troppo grande da importare automaticamente
+
+journal.window.sources.email.file.state.over.limit = troppo grande perché il diario lo legga
+
+journal.window.sources.email.file.state.unsupported = un tipo di file che il diario non legge
+
+journal.window.sources.email.file.state.unavailable = non più nella tua casella di posta
+
+journal.window.sources.email.file.state.pending = in attesa di lettura
+
+journal.window.sources.email.file.state.failed = il diario non ha potuto leggere questo file
+
+journal.window.sources.email.file.state.removed = rimosso dal tuo diario
+
+journal.window.sources.email.file.state.decorative = parte di una firma o di un messaggio precedente, conservato solo il nome
+
+journal.window.sources.email.file.state.names.only = solo il nome
+
+journal.window.sources.email.file.state.partial = è stato possibile leggere solo una parte del file
+
+journal.window.sources.email.file.state.encrypted = cifrato, quindi non leggibile
+
+journal.window.sources.email.file.state.reader.unavailable = conservato solo il nome finché il diario non può leggere i PDF
+
+journal.window.sources.email.file.action.bring.in = importa
+
+journal.window.sources.email.file.action.download = scarica l'originale
+
+journal.window.sources.email.fetch.heading = importazione dei messaggi scelti
+
+journal.window.sources.email.fetch.progress = { $done } messaggi su { $total } nel tuo diario
+
+journal.window.sources.email.fetch.explanation = il diario recupera prima i messaggi più recenti tra quelli scelti, poi elabora i giorni meno recenti dopo le attività di oggi.
+
+journal.window.sources.email.fetch.status.link = segui e metti in pausa la cronologia meno recente in stato
+
+journal.window.sources.email.steady.fact.sent = messaggi inviati trovati
+
+journal.window.sources.email.steady.fact.sent.span = da { $earliest } a oggi
+
+journal.window.sources.email.steady.fact.in.journal = nel tuo diario
+
+journal.window.sources.email.steady.fact.deleted = eliminati da te
+
+journal.window.sources.email.steady.fact.outside = fuori dalla tua selezione
+
+journal.window.sources.email.steady.fact.outside.thirty.days = precedenti agli ultimi 30 giorni
+
+journal.window.sources.email.steady.fact.outside.six.months = precedenti agli ultimi 6 mesi
+
+journal.window.sources.email.steady.fact.outside.one.year = precedenti all’ultimo anno
+
+journal.window.sources.email.steady.fact.outside.none = precedenti all’avvio
+
+journal.window.sources.email.steady.fact.left.out = lasciati fuori
+
+journal.window.sources.email.steady.fact.choice = scelta
+
+journal.window.sources.email.steady.fact.last.added = ultima aggiunta
+
+journal.window.sources.email.steady.fact.last.checked = ultimo controllo
+
+journal.window.sources.email.steady.boundary1 = se elimini da Gmail un’email già nel diario, la sincronizzazione la rimuove senza passare dal cestino del diario. per recuperarla, ripristinala in Gmail finché è ancora disponibile lì.
+
+journal.window.sources.email.steady.boundary2 = i messaggi che elimini dal diario finiscono nel suo cestino e non tornano con le sincronizzazioni successive.
+
+journal.window.sources.email.steady.boundary3 = per spostare un’email nel cestino, aprila nelle trascrizioni ed eliminala.
+
+journal.window.sources.email.steady.action.change = cambia cosa importare
+
+journal.window.sources.email.steady.action.check = controlla ora
+
+journal.window.sources.email.steady.action.password = usa una nuova password
+
+journal.window.sources.email.steady.check.started = controllo dei nuovi messaggi in Gmail in corso.
+
+journal.window.sources.email.runs.summary = sincronizzazioni precedenti
+
+journal.window.sources.email.runs.move.to.trash = sposta nel cestino
+
+journal.window.sources.email.runs.modal.title = vuoi spostare nel cestino i messaggi di questa sincronizzazione?
+
+journal.window.sources.email.runs.modal.body = { $quantity ->
+    [one] sposta 1 messaggio della sincronizzazione del { $date } nel cestino del diario. in Gmail non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
+    [many] sposta { $count } di messaggi della sincronizzazione del { $date } nel cestino del diario. in Gmail non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
+   *[other] sposta { $count } messaggi della sincronizzazione del { $date } nel cestino del diario. in Gmail non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
+    }
+
+journal.window.sources.email.runs.modal.confirm = { $quantity ->
+    [one] sposta 1 messaggio nel cestino
+    [many] sposta { $count } di messaggi nel cestino
+   *[other] sposta { $count } messaggi nel cestino
+    }
+
+journal.window.sources.email.runs.receipt.moved = { $quantity ->
+    [one] 1 messaggio spostato nel cestino.
+    [many] { $count } di messaggi spostati nel cestino.
+   *[other] { $count } messaggi spostati nel cestino.
+    }
+
+journal.window.sources.email.runs.receipt.recover = recupera
+
+journal.window.sources.email.runs.receipt.open.trash = apri il cestino
+
+journal.window.sources.email.runs.receipt.recovered = messaggi recuperati dal cestino.
+
+journal.window.sources.email.runs.receipt.recover.failed = non è stato possibile recuperare i messaggi da qui. apri il cestino per riprovare.
+
+journal.window.sources.email.attention.password.alert = Gmail non accetta più questa password per le app. cambiare la password Google revoca automaticamente le password per le app. crea su Google una nuova password per le app e salvala qui per riprendere la sincronizzazione. i messaggi già nel diario restano.
+
+journal.window.sources.email.attention.password.field = nuova password per le app
+
+journal.window.sources.email.attention.password.save = salva la nuova password
+
+journal.window.sources.email.attention.password.saved = nuova password per le app salvata.
+
+journal.window.sources.email.disconnect.modal.title = vuoi disconnettere Gmail?
+
+journal.window.sources.email.disconnect.modal.body = rimuove la password per le app e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano.
+
+journal.window.sources.email.disconnected.note = { $quantity ->
+    [one] Gmail è disconnesso. resta 1 messaggio già nel diario.
+    [many] Gmail è disconnesso. restano { $count } di messaggi già nel diario.
+   *[other] Gmail è disconnesso. restano { $count } messaggi già nel diario.
+    }
+
+journal.window.sources.email.disconnected.note.none = Gmail è disconnesso.
+
+journal.window.sources.email.disconnected.reconnect = riconnetti Gmail
+
+journal.window.sources.email.provider.imap = IMAP
+
+journal.window.sources.email.provider.imap.kind = qualsiasi server IMAP
+
+journal.window.sources.email.connect.imap.trust.surface = una password IMAP o per le app di solito dà accesso completo alla casella di posta, incluso inviare ed eliminare messaggi. il diario legge soltanto: non invia, non contrassegna come letto, non sposta e non elimina mai messaggi. si connette direttamente al server di posta. sol pbc non partecipa all'accesso né alla sincronizzazione.
+
+journal.window.sources.email.connect.imap.trust.bullet1 = il diario usa comandi IMAP di sola lettura per esaminare prima le intestazioni nelle cartelle della posta, poi legge solo i messaggi che scegli.
+
+journal.window.sources.email.connect.imap.trust.bullet2 = ignora automaticamente bozze, cestino e posta indesiderata. conserva le parole che hai scritto, il messaggio a cui hai risposto, il testo di un messaggio che hai inoltrato (ciascuno entro un limite di dimensione) e i nomi degli allegati. conserva anche ciò che legge nei file allegati che scegli di importare, e gli originali solo se li attivi.
+
+journal.window.sources.email.connect.imap.trust.bullet3 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se disconnetti la posta, il diario rimuove la password salvata e interrompe la sincronizzazione. i messaggi già nel diario restano.
+
+journal.window.sources.email.connect.imap.trust.bullet4 = se il fornitore supporta le password per le app, creane una per il diario. potrai revocarla quando vuoi dalle impostazioni del tuo account di posta.
+
+journal.window.sources.email.connect.imap.field.email = indirizzo email
+
+journal.window.sources.email.connect.imap.placeholder.email = you@example.com
+
+journal.window.sources.email.connect.imap.field.password = password o password per le app
+
+journal.window.sources.email.connect.imap.placeholder.password = inserisci la password IMAP
+
+journal.window.sources.email.connect.imap.field.host = Server IMAP
+
+journal.window.sources.email.connect.imap.placeholder.host = imap.example.com
+
+journal.window.sources.email.connect.imap.field.port = porta
+
+journal.window.sources.email.connect.imap.field.tls = sicurezza della connessione
+
+journal.window.sources.email.connect.imap.tls.implicit = TLS (porta 993)
+
+journal.window.sources.email.connect.imap.tls.starttls = STARTTLS (porta 143)
+
+journal.window.sources.email.connect.imap.advanced.summary = impostazioni facoltative del server
+
+journal.window.sources.email.connect.imap.field.username = Nome di accesso IMAP (se diverso dall'email)
+
+journal.window.sources.email.connect.imap.placeholder.username = lascia vuoto per usare il tuo indirizzo email
+
+journal.window.sources.email.connect.imap.field.sent = nome della cartella della posta inviata (se non rilevata)
+
+journal.window.sources.email.connect.imap.placeholder.sent = lascia vuoto per il rilevamento automatico
+
+journal.window.sources.email.connect.imap.field.aliases = altri indirizzi da cui invii posta
+
+journal.window.sources.email.connect.imap.placeholder.aliases = indirizzi email separati da virgole
+
+journal.window.sources.email.connect.imap.cert.notice = questo server IMAP locale ha presentato un certificato che non è considerato attendibile per impostazione predefinita. prima di considerarlo attendibile, confronta l'impronta SHA-256 qui sotto con quella del bridge locale o del server di posta.
+
+journal.window.sources.email.connect.imap.cert.fingerprint = impronta SHA-256 del certificato: { $fingerprint }
+
+journal.window.sources.email.connect.imap.cert.trust = considera attendibile questo certificato locale e connetti
+
+journal.window.sources.email.error.imap.missing.email = inserisci il tuo indirizzo email.
+
+journal.window.sources.email.error.imap.missing.password = inserisci la password IMAP o la password per le app.
+
+journal.window.sources.email.error.imap.missing.host = inserisci l'indirizzo del server IMAP.
+
+journal.window.sources.email.error.imap.auth = il server di posta non ha accettato l'accesso. controlla indirizzo, nome di accesso e password o password per le app, poi riprova.
+
+journal.window.sources.email.error.app.password.required = il fornitore richiede una password specifica per l'app per IMAP, al posto della normale password dell'account. creane una nelle impostazioni del fornitore di posta e riprova.
+
+journal.window.sources.email.error.web.login.required = il fornitore della posta ha chiesto di accedere sul web prima di consentire l'accesso IMAP. accedi lì, poi riprova.
+
+journal.window.sources.email.error.password.expired = la password della posta è scaduta. aggiornala con il fornitore della posta, poi inserisci qui la nuova password.
+
+journal.window.sources.email.error.oauth.required = il server di posta accetta solo l'accesso OAuth e non consente password IMAP.
+
+journal.window.sources.email.error.imap.disabled = l'accesso IMAP sembra disattivo per questa casella. attivalo nelle impostazioni del fornitore di posta e riprova.
+
+journal.window.sources.email.error.rate.limited = il server di posta ha chiesto al diario di rallentare. aspetta qualche minuto e riprova.
+
+journal.window.sources.email.error.tls.untrusted = il server di posta locale ha presentato un certificato diverso da quello che hai considerato attendibile. disconnetti e riconnetti per rivedere e considerare attendibile la nuova impronta.
+
+journal.window.sources.email.error.tls.failed = non è stato possibile stabilire una connessione TLS sicura con il server di posta. controlla indirizzo del server, porta e sicurezza della connessione, poi riprova.
+
+journal.window.sources.email.error.imap.unreachable = al momento non è stato possibile connettersi al server di posta. controlla indirizzo del server, porta e connessione internet, poi riprova.
+
+journal.window.sources.email.error.sync.incomplete = le ultime sincronizzazioni della posta si sono interrotte prima di finire. il diario continua a riprovare da solo oppure puoi riprovare ora. i messaggi già nel diario restano.
+
+journal.window.sources.email.error.invalid.input = controlla ciò che hai inserito e riprova.
+
+journal.window.sources.email.imap.steady.boundary1 = se elimini dal server di posta una mail già nel diario, viene rimossa alla sincronizzazione della casella, senza passare dal cestino del diario. per farla tornare, ripristinala sul server finché è ancora lì.
+
+journal.window.sources.email.imap.steady.check.started = controllo della casella per cercare nuovi messaggi.
+
+journal.window.sources.email.imap.runs.modal.body = { $quantity ->
+    [one] sposta 1 messaggio della sincronizzazione del { $date } nel cestino del diario. sul server di posta non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
+    [many] sposta { $count } di messaggi della sincronizzazione del { $date } nel cestino del diario. sul server di posta non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
+   *[other] sposta { $count } messaggi della sincronizzazione del { $date } nel cestino del diario. sul server di posta non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
+    }
+
+journal.window.sources.email.imap.attention.password.alert = il server di posta non accetta più questa password. aggiornala o creane una nuova nelle impostazioni del tuo fornitore e salvala qui per riprendere la sincronizzazione. i messaggi già nel diario restano.
+
+journal.window.sources.email.imap.attention.password.field = nuova password
+
+journal.window.sources.email.imap.attention.password.saved = nuova password salvata.
+
+journal.window.sources.email.imap.disconnect.modal.title = vuoi disconnettere l'email?
+
+journal.window.sources.email.imap.disconnect.modal.body = rimuove la password salvata e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano.
+
+journal.window.sources.email.imap.disconnected.note = { $quantity ->
+    [one] l'email è disconnessa. resta 1 messaggio già nel diario.
+    [many] l'email è disconnessa. restano { $count } di messaggi già nel diario.
+   *[other] l'email è disconnessa. restano { $count } messaggi già nel diario.
+    }
+
+journal.window.sources.email.imap.disconnected.note.none = l'email è disconnessa.
+
+journal.window.sources.email.imap.disconnected.reconnect = riconnetti l'email
+
+journal.window.sources.email.row.attention.general = c'è un problema con Gmail da risolvere prima di riprendere la sincronizzazione. non arriva nulla di nuovo.
+
+journal.window.sources.email.imap.row.attention.password = il server di posta non accetta più questa password. non arriva nulla di nuovo.
+
+journal.window.sources.email.imap.row.attention.imap = il server di posta al momento non consente l'accesso IMAP. non arriva nulla di nuovo.
+
+journal.window.sources.email.imap.row.attention.unreachable = al momento non è stato possibile connettersi al server di posta. non arriva nulla di nuovo.
+
+journal.window.sources.email.imap.row.attention.general = c'è un problema con l'email da risolvere prima di riprendere la sincronizzazione. non arriva nulla di nuovo.
+
+journal.window.sources.email.discover.action = trova le impostazioni
+
+journal.window.sources.email.discover.checking = controllo in corso...
+
+journal.window.sources.email.discover.error = al momento non è stato possibile trovare le impostazioni di quell'indirizzo. puoi inserire qui sotto i dati del server IMAP.
+
+journal.window.sources.email.discover.detected = { $provider } ({ $host }:{ $port })
+
+journal.window.sources.email.discover.manual = non è stato possibile trovare automaticamente le impostazioni IMAP per { $domain }. inserisci qui sotto i dati del server di posta.
+
+journal.window.sources.email.discover.gmail.notice = { $provider } usa la configurazione guidata di Gmail.
+
+journal.window.sources.email.discover.gmail.switch = usa la configurazione Gmail
+
+journal.window.sources.email.discover.help.link = apri la guida di configurazione di { $provider }
+
+journal.window.sources.email.discover.help.bridge = apri la pagina di Proton Mail Bridge
+
+journal.window.sources.email.discover.help.generic = apri la guida di configurazione del fornitore
+
+journal.window.sources.email.discover.primary.username.note = inserisci l'indirizzo @icloud.com principale nel campo Nome di accesso IMAP qui sotto, senza usare quello del dominio personalizzato.
+
+journal.window.sources.email.discover.hint.icloud.app.password = crea una password specifica per l'app nella sezione Accesso e sicurezza delle impostazioni del tuo Account Apple, poi incollala qui sotto.
+
+journal.window.sources.email.discover.hint.icloud.custom.domain = per i domini personalizzati iCloud+, accedi a IMAP con l'indirizzo @icloud.com principale e una password specifica per l'app di Apple. inserisci l'indirizzo @icloud.com principale in Nome di accesso IMAP qui sotto.
+
+journal.window.sources.email.discover.hint.yahoo.app.password = crea una password per le app in Yahoo Account Security. se Yahoo indica che le password per le app non sono disponibili, accedi da un browser che usi normalmente per Yahoo e riprova.
+
+journal.window.sources.email.discover.hint.aol.app.password = crea una password per le app in AOL Account Security. se AOL indica che le password per le app non sono disponibili, accedi da un browser che usi normalmente per AOL e riprova.
+
+journal.window.sources.email.discover.hint.att.secure.mail.key = AT&T Mail richiede una Secure Mail Key al posto della password abituale. creane una nelle impostazioni del tuo profilo AT&T e incollala qui sotto.
+
+journal.window.sources.email.discover.hint.comcast.split = alcune caselle comcast.net sono rimaste su Xfinity Mail, altre sono passate a Yahoo Mail. scegli quella a cui accedi.
+
+journal.window.sources.email.discover.hint.comcast.xfinity = attiva l'accesso di terze parti nelle impostazioni di Xfinity Email, poi accedi con l'indirizzo comcast.net completo e la password Xfinity.
+
+journal.window.sources.email.discover.hint.fastmail.plan = accedi direttamente con Fastmail qui sotto o usa una password per le app di Fastmail. Fastmail Basic non include IMAP per app di terze parti.
+
+journal.window.sources.email.discover.hint.fastmail.custom = accedi direttamente con Fastmail qui sotto. se usi una password per le app, inserisci l'email principale dell'account Fastmail in Nome di accesso IMAP, nelle impostazioni facoltative del server.
+
+journal.window.sources.email.discover.hint.zoho = per IMAP con Zoho Mail serve Mail Lite o un'altra casella Zoho a pagamento, con IMAP attivo nelle impostazioni Zoho. attiva "Include Archived emails" se vuoi le email archiviate meno recenti e usa una password per le app di Zoho se 2FA è attiva.
+
+journal.window.sources.email.discover.hint.gmx.webde = attiva prima l'accesso POP3 e IMAP nelle impostazioni della posta. se usi 2FA, usa una password specifica per l'app.
+
+journal.window.sources.email.discover.hint.mail.com = per accedere tramite IMAP a mail.com serve un accesso a pagamento a mail.com con POP3 e IMAP attivi nelle impostazioni.
+
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail si connette in locale tramite Proton Mail Bridge su questo computer (127.0.0.1:1143 con STARTTLS), che richiede Proton Mail a pagamento. incolla qui sotto la password IMAP di Bridge e considera attendibile il suo certificato locale. gli account Proton gratuiti possono esportare i messaggi con Proton Mail Export Tool.
+
+journal.window.sources.email.discover.hint.yandex = attiva entrambe le opzioni IMAP nelle impostazioni di Yandex Mail, poi crea una password per le app. Yandex può impiegare da 2 a 3 ore prima che funzioni.
+
+journal.window.sources.email.discover.hint.open.oauth = accedi direttamente qui sotto o inserisci a mano una password IMAP.
+
+journal.window.sources.email.discover.hint.optional.twofa = usa la password della posta oppure, se 2FA è attiva, crea una password per le app nelle impostazioni del fornitore.
+
+journal.window.sources.email.discover.hint.per.device = crea una password IMAP per il dispositivo nelle impostazioni di sicurezza del fornitore, poi incollala qui sotto.
+
+journal.window.sources.email.discover.hint.paid.imap = per accedere tramite IMAP con questo fornitore serve una casella a pagamento.
+
+journal.window.sources.email.discover.hint.infomaniak = crea una password per l'app nelle impostazioni di sicurezza di Infomaniak e incollala qui sotto.
+
+journal.window.sources.email.discover.hint.imap.toggle.app.pw = attiva IMAP nelle impostazioni della webmail e usa una password per le app o un codice di autorizzazione al posto della password abituale.
+
+journal.window.sources.email.discover.hint.generic.app.pw = crea una password per le app per IMAP nelle impostazioni di sicurezza del fornitore di posta e incollala qui sotto.
+
+journal.window.sources.email.discover.hint.titan = se l'accesso viene rifiutato, attiva le app di posta di terze parti nelle impostazioni della webmail Titan.
+
+journal.window.sources.email.discover.hint.forwardemail.split = ForwardEmail offre sia l'inoltro gratuito della posta sia caselle IMAP a pagamento. scegli quale usi.
+
+journal.window.sources.email.discover.hint.forwardemail.paid = usa la password IMAP generata nelle impostazioni dell'alias ForwardEmail.
+
+journal.window.sources.email.discover.forwarder = { $provider } inoltra la posta a un'altra casella e non conserva messaggi tramite IMAP. inserisci l'indirizzo email a cui viene recapitata la posta.
+
+journal.window.sources.email.discover.unsupported.microsoft = Microsoft ha ritirato le password IMAP per le caselle Outlook, Hotmail, Live e Microsoft 365. l'accesso Microsoft non è ancora disponibile qui.
+
+journal.window.sources.email.discover.unsupported.spectrum = il server IMAP di Spectrum usa una configurazione TLS meno recente che il diario rifiuta per sicurezza, quindi questa casella non si può connettere direttamente.
+
+journal.window.sources.email.discover.unsupported.rogers = Rogers ha ritirato le password per le app IMAP di terze parti, quindi questa casella non si può connettere via IMAP.
+
+journal.window.sources.email.discover.unsupported.tuta = Tuta non offre accesso IMAP. puoi esportare i messaggi dall'app desktop di Tuta.
+
+journal.window.sources.email.discover.unsupported.hey = HEY non offre accesso IMAP, quindi questa casella non si può connettere direttamente.
+
+journal.window.sources.email.discover.unsupported.rediffmail = le caselle gratuite Rediffmail non includono l'accesso IMAP. se hai Rediffmail Pro, inserisci le impostazioni del server qui sotto.
+
+journal.window.sources.email.oauth.scope.disclosure = il permesso di accesso di { $provider } comprende lettura, invio e gestione della posta. il diario legge soltanto e non invia, contrassegna come letto, sposta né elimina mai messaggi. si connette direttamente a { $provider }. né la posta né i token di accesso passano da sol pbc.
+
+journal.window.sources.email.oauth.signin = accedi con { $provider }
+
+journal.window.sources.email.oauth.signin.starting = apertura dell'accesso...
+
+journal.window.sources.email.oauth.or.password = oppure connetti qui sotto con una password per le app o una password.
+
+journal.window.sources.email.oauth.waiting = completa l'accesso con { $provider } nel browser, poi torna qui.
+
+journal.window.sources.email.oauth.open.again = riapri la pagina di accesso
+
+journal.window.sources.email.oauth.cancel = annulla l'accesso
+
+journal.window.sources.email.oauth.paste.summary = la pagina non è tornata qui? incolla l'indirizzo di accesso
+
+journal.window.sources.email.oauth.paste.label = indirizzo di accesso dal browser
+
+journal.window.sources.email.oauth.paste.placeholder = http://127.0.0.1:... o app.solstone:/callback?...
+
+journal.window.sources.email.oauth.paste.submit = completa l'accesso
+
+journal.window.sources.email.oauth.error.denied = l'accesso è stato annullato presso il fornitore di posta.
+
+journal.window.sources.email.oauth.error.expired = il tentativo di accesso è scaduto. riprova ad accedere.
+
+journal.window.sources.email.oauth.error.callback = l'indirizzo non corrisponde a questo tentativo di accesso. copia l'indirizzo completo dal browser e riprova.
+
+journal.window.sources.email.oauth.error.exchange = non è stato possibile completare l'accesso presso il fornitore di posta. riprova.
+
+journal.window.sources.email.oauth.error.unavailable = al momento non è stato possibile avviare l'accesso con questo fornitore di posta. riprova.
+
+journal.window.sources.email.oauth.error.imap = l'accesso è riuscito, ma il diario non ha potuto connettersi via IMAP. controlla che IMAP sia attivo presso il fornitore di posta e riprova.
+
+journal.window.sources.email.oauth.attention.alert = l'accesso alla posta va rinnovato. accedi di nuovo per riprendere la sincronizzazione. i messaggi già nel diario restano.
+
+journal.window.sources.email.oauth.attention.signin = accedi di nuovo
+
+journal.window.sources.email.oauth.disconnect.modal.body = rimuove l'accesso salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano.
+
+journal.window.sources.email.imap.row.attention.oauth = l'accesso alla posta va rinnovato. non arriva nulla di nuovo.
+
+journal.window.sources.source.or.date.unit.label.photos = foto
+
+journal.window.sources.photos.title = foto
+
+journal.window.sources.photos.devices.multi = { $devices } · i duplicati vengono ignorati automaticamente
+
+journal.window.sources.photos.row.ready = attiva foto nell’app solstone su iPhone o iPad per esaminare la libreria.
+
+journal.window.sources.photos.row.ready.device = attiva foto nell’app solstone su { $device_kind } per esaminare la libreria.
+
+journal.window.sources.photos.row.scanning = scansione della libreria in corso · { $checked } elementi controllati su { $total }. nessuna foto ancora importata.
+
+journal.window.sources.photos.row.scanning.empty = scansione della libreria in corso. nessuna foto ancora importata.
+
+journal.window.sources.photos.row.scan.paused = scansione in pausa · { $checked } elementi controllati su { $total }. riapri l’app solstone su { $device } per riprendere la scansione della libreria.
+
+journal.window.sources.photos.row.scan.paused.nodevice = scansione in pausa · { $checked } elementi controllati su { $total }. riapri l’app solstone su iPhone o iPad per riprendere la scansione della libreria.
+
+journal.window.sources.photos.row.scan.done = { $quantity ->
+    [one] scansione terminata. 1 foto dell’ultimo anno è pronta da importare. scegli cosa importare.
+    [many] scansione terminata. { $count } di foto dell’ultimo anno sono pronte da importare. scegli cosa importare.
+   *[other] scansione terminata. { $count } foto dell’ultimo anno sono pronte da importare. scegli cosa importare.
+    }
+
+journal.window.sources.photos.row.scan.done.generic = scansione terminata. scegli cosa importare.
+
+journal.window.sources.photos.row.bringing.in = { $quantity ->
+    [one] { $done } foto controllate su 1
+    [many] { $done } foto controllate su { $total }
+   *[other] { $done } foto controllate su { $total }
+    }
+
+journal.window.sources.photos.row.follow.status = segui i giorni meno recenti in stato
+
+journal.window.sources.photos.row.paused.backfill = { $quantity ->
+    [one] in pausa · { $done } foto controllate su 1. non stanno arrivando altre foto.
+    [many] in pausa · { $done } foto controllate su { $total }. non stanno arrivando altre foto.
+   *[other] in pausa · { $done } foto controllate su { $total }. non stanno arrivando altre foto.
+    }
+
+journal.window.sources.photos.row.paused.steady = in pausa. non stanno arrivando nuove foto.
+
+journal.window.sources.photos.row.in.journal = { $quantity ->
+    [one] 1 foto nel diario
+    [many] { $count } di foto nel diario
+   *[other] { $count } foto nel diario
+    }
+
+journal.window.sources.photos.row.last.scan = ultima scansione · { $when }
+
+journal.window.sources.photos.row.left.out.summary = { $count } esclusi
+
+journal.window.sources.photos.row.left.out.note = delle foto lasciate fuori non viene conservato alcun contenuto.
+
+journal.window.sources.photos.row.attention.access = l’accesso alle foto su { $device } è limitato o disattivato. non stanno arrivando nuove foto.
+
+journal.window.sources.photos.row.attention.access.nodevice = l’accesso alle foto su iPhone o iPad è limitato o disattivato. non stanno arrivando nuove foto.
+
+journal.window.sources.photos.row.attention.album = il diario non è riuscito a verificare quali foto hai scattato e ha interrotto la sincronizzazione. verifica se è disponibile un aggiornamento di solstone.
+
+journal.window.sources.photos.row.off.stay = { $quantity ->
+    [one] disattivata. nel diario resta 1 foto già importata.
+    [many] disattivata. nel diario restano { $count } di foto già importate.
+   *[other] disattivata. nel diario restano { $count } foto già importate.
+    }
+
+journal.window.sources.photos.row.off.none = disattivata.
+
+journal.window.sources.photos.row.open = apri foto
+
+journal.window.sources.photos.row.choose = scegli cosa arriva
+
+journal.window.sources.photos.row.manage = gestisci le foto
+
+journal.window.sources.photos.ready.lede = attiva foto nell’app solstone su iPhone o iPad per esaminare la libreria. le foto arriveranno solo quando tornerai qui e sceglierai da quando importarle.
+
+journal.window.sources.photos.ready.note = gli originali restano nella libreria e le foto nascoste non vengono mai lette.
+
+journal.window.sources.photos.unavailable.lede = la fonte foto non è attiva in questo diario.
+
+journal.window.sources.photos.scan.heading = scansione della libreria foto in corso
+
+journal.window.sources.photos.scan.progress = { $checked } elementi controllati su { $total } su { $device }
+
+journal.window.sources.photos.scan.progress.nodevice = { $checked } elementi controllati su { $total }
+
+journal.window.sources.photos.scan.progress.empty = scansione della libreria foto in corso su { $device }
+
+journal.window.sources.photos.scan.progress.empty.nodevice = scansione della libreria foto in corso
+
+journal.window.sources.photos.scan.stat.checked = elementi controllati
+
+journal.window.sources.photos.scan.stat.brought = foto importate finora
+
+journal.window.sources.photos.scan.stat.brought.zero = 0 (solo informazioni)
+
+journal.window.sources.photos.scan.stat.earliest = elemento controllato più vecchio finora
+
+journal.window.sources.photos.scan.note = le foto nascoste non vengono mai lette. puoi lasciare questa pagina durante la scansione. le foto arriveranno solo quando tornerai e farai la tua scelta.
+
+journal.window.sources.photos.scan.paused = scansione in pausa · { $checked } elementi controllati su { $total }. riapri l’app solstone su { $device } per riprendere la scansione della libreria.
+
+journal.window.sources.photos.scan.paused.nodevice = scansione in pausa · { $checked } elementi controllati su { $total }. riapri l’app solstone su iPhone o iPad per riprendere la scansione della libreria.
+
+journal.window.sources.photos.choose.heading = scegli cosa arriva
+
+journal.window.sources.photos.choose.summary = { $total } elementi esaminati su { $device }, fino al { $earliest }. le foto arriveranno solo dopo la tua scelta.
+
+journal.window.sources.photos.choose.summary.noearliest = { $total } elementi esaminati su { $device }. le foto arriveranno solo dopo la tua scelta.
+
+journal.window.sources.photos.choose.summary.nodevice = { $total } elementi esaminati fino al { $earliest }. le foto arriveranno solo dopo la tua scelta.
+
+journal.window.sources.photos.choose.summary.bare = scansione terminata. le foto arriveranno solo dopo la tua scelta.
+
+journal.window.sources.photos.choose.rules = il diario seleziona le foto che hai scattato, quelle che hai contrassegnato (ad esempio segnandole come preferite, modificandole o aggiungendole ai tuoi album) e, se i suggerimenti per le foto del profilo sono attivi, quelle scattate da altri vicino ai tuoi momenti in cui compaiono persone che il diario riconosce dalle riunioni. gli originali restano nella tua libreria. il diario richiede solo copie di dimensioni ridotte per l’intervallo che scegli.
+
+journal.window.sources.photos.choose.range.count = { $quantity ->
+    [one] 1 foto
+    [many] { $count } di foto
+   *[other] { $count } foto
+    }
+
+journal.window.sources.photos.choose.range.none.count = 0 foto meno recenti
+
+journal.window.sources.photos.choose.range.helper = dopo l’avvio, le nuove foto che corrispondono alla selezione arrivano quando apri l’app solstone. puoi ampliare l’intervallo in seguito.
+
+journal.window.sources.photos.estimate.photos = { $quantity ->
+    [one] 1 foto
+    [many] { $count } di foto
+   *[other] { $count } foto
+    }
+
+journal.window.sources.photos.estimate.more.photos = { $quantity ->
+    [one] 1 altra foto
+    [many] { $count } di foto in più
+   *[other] altre { $count } foto
+    }
+
+journal.window.sources.photos.estimate.zero.photos = 0 foto meno recenti
+
+journal.window.sources.photos.estimate.zero.days = 0 giorni passati
+
+journal.window.sources.photos.estimate.zero.thoughts = 0 ragionamenti da recuperare
+
+journal.window.sources.photos.estimate.gloss1 = ogni foto viene descritta una volta per permetterti di trovarla con la ricerca.
+
+journal.window.sources.photos.estimate.gloss2.before = i giorni meno recenti vengono elaborati dopo quelli recenti, partendo dai più vicini. puoi mettere in pausa o riprendere l’elaborazione in qualsiasi momento in
+
+journal.window.sources.photos.estimate.gloss2.link = stato
+
+journal.window.sources.photos.estimate.gloss2.after = .
+
+journal.window.sources.photos.estimate.no.thinking = il ragionamento non è ancora configurato. le foto possono comunque arrivare ora e rimanere in attesa di una descrizione.
+
+journal.window.sources.photos.leftout.choose.summary = { $quantity ->
+    [one] 1 elemento lasciato fuori nell’intervallo { $range }
+    [many] { $count } di elementi lasciati fuori nell’intervallo { $range }
+   *[other] { $count } elementi lasciati fuori nell’intervallo { $range }
+    }
+
+journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
+    [one] 1 elemento lasciato fuori nell’intera libreria
+    [many] { $count } di elementi lasciati fuori nell’intera libreria
+   *[other] { $count } elementi lasciati fuori nell’intera libreria
+    }
+
+journal.window.sources.photos.leftout.none.summary = cosa viene lasciato fuori automaticamente
+
+journal.window.sources.photos.leftout.none.body.faces = vengono esclusi automaticamente video, screenshot, foto quasi identiche, scatti in più nei momenti più intensi e immagini salvate o condivise che non hai contrassegnato e che non mostrano persone riconosciute dal diario dalle riunioni vicino ai tuoi momenti.
+
+journal.window.sources.photos.leftout.none.body.nofaces = vengono esclusi automaticamente video, screenshot, foto quasi identiche, scatti in più nei momenti più intensi e immagini salvate o condivise che non hai contrassegnato.
+
+journal.window.sources.photos.leftout.none.footer = le foto nascoste non vengono mai lette. delle foto lasciate fuori non viene conservato alcun contenuto.
+
+journal.window.sources.photos.leftout.note.choose.faces = immagini salvate e condivise. quelle che non hai contrassegnato (quelle vicine ai tuoi momenti vengono controllate dopo l’avvio e conservate solo se mostrano persone che il diario riconosce dalle riunioni). screenshot. hanno una fonte dedicata. le foto nascoste non vengono mai lette. delle foto lasciate fuori non viene conservato alcun contenuto.
+
+journal.window.sources.photos.leftout.note.choose.nofaces = immagini salvate e condivise. quelle che non hai contrassegnato. screenshot. hanno una fonte dedicata. le foto nascoste non vengono mai lette. delle foto lasciate fuori non viene conservato alcun contenuto.
+
+journal.window.sources.photos.leftout.steady.summary = { $quantity ->
+    [one] 1 elemento lasciato fuori
+    [many] { $count } di elementi lasciati fuori
+   *[other] { $count } elementi lasciati fuori
+    }
+
+journal.window.sources.photos.leftout.note.steady.faces = immagini salvate e condivise. quelle che non hai contrassegnato e che, vicino ai tuoi momenti, non mostrano persone che il diario riconosce dalle riunioni. gli screenshot hanno una fonte dedicata. gli scatti sfocati, accidentali o vuoti vengono scartati durante la descrizione. delle foto lasciate fuori non viene conservato alcun contenuto. le foto nascoste non vengono mai lette.
+
+journal.window.sources.photos.leftout.note.steady.nofaces = immagini salvate e condivise. quelle che non hai contrassegnato. gli screenshot hanno una fonte dedicata. gli scatti sfocati, accidentali o vuoti vengono scartati durante la descrizione. delle foto lasciate fuori non viene conservato alcun contenuto. le foto nascoste non vengono mai lette.
+
+journal.window.sources.photos.reason.near.duplicates = foto quasi identiche
+
+journal.window.sources.photos.reason.videos = video
+
+journal.window.sources.photos.reason.saved.shared = immagini salvate e condivise
+
+journal.window.sources.photos.reason.busy.moments = scatti in più nei momenti più intensi
+
+journal.window.sources.photos.reason.screenshots = screenshot
+
+journal.window.sources.photos.reason.noise = scartate perché poco utili
+
+journal.window.sources.photos.choose.confirm = { $quantity ->
+    [one] importa 1 foto
+    [many] importa { $count } di foto
+   *[other] importa { $count } foto
+    }
+
+journal.window.sources.photos.action.turn.off = disattiva le foto
+
+journal.window.sources.photos.action.pause = metti in pausa
+
+journal.window.sources.photos.action.resume = riprendi
+
+journal.window.sources.photos.action.widen = amplia l’intervallo
+
+journal.window.sources.photos.bringing.heading = importazione delle foto che hai scelto
+
+journal.window.sources.photos.bringing.progress = { $quantity ->
+    [one] da { $device } · { $done } foto controllate su 1.
+    [many] da { $device } · { $done } foto controllate su { $total }.
+   *[other] da { $device } · { $done } foto controllate su { $total }.
+    }
+
+journal.window.sources.photos.bringing.progress.nodevice = { $quantity ->
+    [one] { $done } foto controllate su 1.
+    [many] { $done } foto controllate su { $total }.
+   *[other] { $done } foto controllate su { $total }.
+    }
+
+journal.window.sources.photos.bringing.honesty = le foto arrivano nel diario mentre l’app solstone è aperta. se sono molte, arrivano un po’ alla volta ogni volta che apri l’app.
+
+journal.window.sources.photos.bringing.offline = { $quantity ->
+    [one] in attesa che { $device } si riconnetta. su quel dispositivo c’è ancora 1 foto in attesa.
+    [many] in attesa che { $device } si riconnetta. su quel dispositivo ci sono ancora { $waiting } di foto in attesa.
+   *[other] in attesa che { $device } si riconnetta. su quel dispositivo ci sono ancora { $waiting } foto in attesa.
+    }
+
+journal.window.sources.photos.bringing.offline.nodevice = { $quantity ->
+    [one] in attesa che il dispositivo si riconnetta. c’è ancora 1 foto in attesa.
+    [many] in attesa che il dispositivo si riconnetta. ci sono ancora { $waiting } di foto in attesa.
+   *[other] in attesa che il dispositivo si riconnetta. ci sono ancora { $waiting } foto in attesa.
+    }
+
+journal.window.sources.photos.bringing.icloud = { $quantity ->
+    [one] 1 foto è in attesa di essere scaricata da iCloud su { $device }.
+    [many] { $count } di foto sono in attesa di essere scaricate da iCloud su { $device }.
+   *[other] { $count } foto sono in attesa di essere scaricate da iCloud su { $device }.
+    }
+
+journal.window.sources.photos.bringing.icloud.nodevice = { $quantity ->
+    [one] 1 foto è in attesa di essere scaricata da iCloud.
+    [many] { $count } di foto sono in attesa di essere scaricate da iCloud.
+   *[other] { $count } foto sono in attesa di essere scaricate da iCloud.
+    }
+
+journal.window.sources.photos.bringing.pause.caption = la pausa sospende le richieste di foto a { $device } finché non riprendi. le foto già nel diario restano.
+
+journal.window.sources.photos.bringing.pause.caption.nodevice = la pausa sospende le richieste di foto al tuo iPhone o iPad finché non riprendi. le foto già nel diario restano.
+
+journal.window.sources.photos.bringing.status.active = i giorni meno recenti vengono elaborati dopo quelli più recenti.
+
+journal.window.sources.photos.bringing.status.active.link = segui o metti in pausa l’elaborazione dei giorni meno recenti in stato
+
+journal.window.sources.photos.bringing.status.paused = l’elaborazione dei giorni meno recenti è in pausa in stato. le foto in arrivo da { $device } vengono comunque descritte al loro arrivo. i giorni meno recenti restano in attesa.
+
+journal.window.sources.photos.bringing.status.paused.nodevice = l’elaborazione dei giorni meno recenti è in pausa in stato. le foto in arrivo vengono comunque descritte al loro arrivo. i giorni meno recenti restano in attesa.
+
+journal.window.sources.photos.bringing.status.paused.link = apri stato
+
+journal.window.sources.photos.paused.heading = sincronizzazione delle foto in pausa
+
+journal.window.sources.photos.paused.backfill = { $quantity ->
+    [one] in pausa · { $done } foto controllate su 1. non arriveranno altre foto finché non riprendi.
+    [many] in pausa · { $done } foto controllate su { $total }. non arriveranno altre foto finché non riprendi.
+   *[other] in pausa · { $done } foto controllate su { $total }. non arriveranno altre foto finché non riprendi.
+    }
+
+journal.window.sources.photos.paused.steady = mentre la sincronizzazione è in pausa non arrivano nuove foto. quelle già nel diario restano.
+
+journal.window.sources.photos.fact.in.journal = nel tuo diario
+
+journal.window.sources.photos.fact.in.journal.value = { $quantity ->
+    [one] 1 foto
+    [many] { $count } di foto
+   *[other] { $count } foto
+    }
+
+journal.window.sources.photos.fact.range = intervallo
+
+journal.window.sources.photos.fact.range.since = da { $start } a oggi
+
+journal.window.sources.photos.fact.range.today = dall’avvio
+
+journal.window.sources.photos.fact.device = dispositivo
+
+journal.window.sources.photos.fact.devices = dispositivi
+
+journal.window.sources.photos.fact.last.added = ultima foto aggiunta
+
+journal.window.sources.photos.fact.last.scan = ultima scansione della libreria
+
+journal.window.sources.photos.fact.trashed = spostati nel cestino da te
+
+journal.window.sources.photos.boundary.stays = se elimini dall’app Foto una foto già nel diario, la copia nel diario resta.
+
+journal.window.sources.photos.widen.heading = estendi l’intervallo a date precedenti
+
+journal.window.sources.photos.widen.intro = risali più indietro nella libreria. le foto già nel diario non vengono importate di nuovo.
+
+journal.window.sources.photos.widen.delta = { $quantity ->
+    [one] +1 foto
+    [many] +{ $count } di foto
+   *[other] +{ $count } foto
+    }
+
+journal.window.sources.photos.widen.total = { $count } in tutto
+
+journal.window.sources.photos.widen.estimate.heading = cosa verrà elaborato nell’intervallo aggiunto
+
+journal.window.sources.photos.widen.estimate.gloss = ogni foto viene descritta una volta per permetterti di trovarla con la ricerca. i giorni meno recenti vengono elaborati dopo quelli recenti, partendo dai più vicini.
+
+journal.window.sources.photos.widen.confirm = { $quantity ->
+    [one] importa 1 altra foto
+    [many] importa { $count } di foto in più
+   *[other] importa altre { $count } foto
+    }
+
+journal.window.sources.photos.picker.heading = foto nel diario
+
+journal.window.sources.photos.picker.intro = seleziona una o più foto da spostare nel cestino del diario. puoi anche eliminare ogni foto dal giorno in cui appare nelle trascrizioni.
+
+journal.window.sources.photos.picker.month.label = mese
+
+journal.window.sources.photos.picker.month.all = tutti i mesi
+
+journal.window.sources.photos.picker.bar.empty = seleziona le foto da spostare nel cestino.
+
+journal.window.sources.photos.picker.bar.selected = foto selezionate · { $count }
+
+journal.window.sources.photos.picker.bar.clear = annulla selezione
+
+journal.window.sources.photos.picker.bar.move = { $quantity ->
+    [one] sposta 1 foto nel cestino
+    [many] sposta { $count } di foto nel cestino
+   *[other] sposta { $count } foto nel cestino
+    }
+
+journal.window.sources.photos.picker.open.day = apri giorno
+
+journal.window.sources.photos.picker.select.aria = seleziona la foto del { $when }
+
+journal.window.sources.photos.picker.empty = nessuna foto in questo mese.
+
+journal.window.sources.photos.picker.load.more = caricane altre
+
+journal.window.sources.photos.trash.modal.title = { $quantity ->
+    [one] spostare 1 foto nel cestino?
+    [many] spostare { $count } di foto nel cestino?
+   *[other] spostare { $count } foto nel cestino?
+    }
+
+journal.window.sources.photos.trash.modal.body = { $quantity ->
+    [one] questa foto esce subito dal diario. puoi recuperarla dal cestino finché non viene cancellata. nel cestino finiscono la foto, la sua analisi e l’eventuale posizione. la foto viene rimossa subito dalle attività che ne derivano. i resoconti del giorno e della settimana spariscono dalla ricerca. il diario li riscrive con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano e ciò che il diario ha scritto su di loro può ancora citare la foto. la libreria foto resta com’è. una foto eliminata non torna con le sincronizzazioni successive.
+    [many] queste foto escono subito dal diario. puoi recuperarle dal cestino finché non vengono cancellate. nel cestino finiscono ogni foto, la sua analisi e l’eventuale posizione. le foto vengono rimosse subito dalle attività che ne derivano. i resoconti dei giorni e delle settimane spariscono dalla ricerca. il diario li riscrive con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano e ciò che il diario ha scritto su di loro può ancora citare le foto. la libreria foto resta com’è. le foto eliminate non tornano con le sincronizzazioni successive.
+   *[other] queste foto escono subito dal diario. puoi recuperarle dal cestino finché non vengono cancellate. nel cestino finiscono ogni foto, la sua analisi e l’eventuale posizione. le foto vengono rimosse subito dalle attività che ne derivano. i resoconti dei giorni e delle settimane spariscono dalla ricerca. il diario li riscrive con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano e ciò che il diario ha scritto su di loro può ancora citare le foto. la libreria foto resta com’è. le foto eliminate non tornano con le sincronizzazioni successive.
+    }
+
+journal.window.sources.photos.trash.modal.confirm = sposta nel cestino
+
+journal.window.sources.photos.trash.receipt = { $quantity ->
+    [one] 1 foto spostata nel cestino.
+    [many] { $count } di foto spostate nel cestino.
+   *[other] { $count } foto spostate nel cestino.
+    }
+
+journal.window.sources.photos.trash.receipt.open = apri il cestino
+
+journal.window.sources.photos.turnoff.modal.title = disattivare le foto?
+
+journal.window.sources.photos.turnoff.modal.body = la sincronizzazione da { $device } si interrompe e le informazioni ricavate dalla scansione della libreria vengono rimosse (orari e luoghi delle foto e conteggi delle esclusioni). le foto già nel diario restano e la libreria foto resta com’è.
+
+journal.window.sources.photos.turnoff.modal.body.nodevice = la sincronizzazione delle foto si interrompe e le informazioni ricavate dalla scansione della libreria vengono rimosse (orari e luoghi delle foto e conteggi delle esclusioni). le foto già nel diario restano e la libreria foto resta com’è.
+
+journal.window.sources.photos.off.note.stay = { $quantity ->
+    [one] la fonte foto è disattivata e le informazioni ricavate dalla scansione della libreria sono state rimosse. nel diario resta 1 foto già importata.
+    [many] la fonte foto è disattivata e le informazioni ricavate dalla scansione della libreria sono state rimosse. nel diario restano { $count } di foto già importate.
+   *[other] la fonte foto è disattivata e le informazioni ricavate dalla scansione della libreria sono state rimosse. nel diario restano { $count } foto già importate.
+    }
+
+journal.window.sources.photos.off.note.none = la fonte foto è disattivata e le informazioni ricavate dalla scansione della libreria sono state rimosse.
+
+journal.window.sources.photos.off.reentry = per riattivarla, apri foto nell’app solstone su { $device }.
+
+journal.window.sources.photos.off.reentry.nodevice = per riattivarla, apri foto nell’app solstone su iPhone o iPad.
+
+journal.window.sources.photos.attention.access = su { $device } l’accesso alle foto è limitato o disattivato, quindi non possono arrivare nuove foto. consenti l’accesso completo in Impostazioni su { $device }. le foto già nel diario restano.
+
+journal.window.sources.photos.attention.access.nodevice = su iPhone o iPad l’accesso alle foto è limitato o disattivato, quindi non possono arrivare nuove foto. consenti l’accesso completo in Impostazioni su iPhone o iPad. le foto già nel diario restano.
+
+journal.window.sources.photos.attention.restricted = una restrizione del dispositivo disattiva l’accesso alle foto su { $device }, quindi non possono arrivare nuove foto. le foto già nel diario restano.
+
+journal.window.sources.photos.attention.restricted.nodevice = una restrizione del dispositivo disattiva l’accesso alle foto su iPhone o iPad, quindi non possono arrivare nuove foto. le foto già nel diario restano.
+
+journal.window.sources.photos.attention.album = il diario non è riuscito a verificare quali foto hai scattato su { $device } e ha interrotto la sincronizzazione per evitare di saltarne qualcuna. verifica se è disponibile un aggiornamento di solstone.
+
+journal.window.sources.photos.attention.album.nodevice = il diario non è riuscito a verificare quali foto hai scattato e ha interrotto la sincronizzazione per evitare di saltarne qualcuna. verifica se è disponibile un aggiornamento di solstone.
+
+journal.window.sources.photos.error.load = caricamento non riuscito.
+
+journal.window.sources.photos.error.action = operazione non riuscita. riprova.
+
+journal.window.sources.photos.row.scanning.rescan = scansione della libreria in corso · { $checked } elementi controllati su { $total }.
+
+journal.window.sources.photos.row.scanning.rescan.empty = scansione della libreria in corso.
+
+journal.window.sources.photos.scan.note.rescan = le foto nascoste non vengono mai lette. puoi lasciare questa pagina durante la scansione.
+
+journal.window.sources.photos.scan.paused.empty = scansione in pausa. riapri l’app solstone su { $device } per riprendere la scansione della libreria.
+
+journal.window.sources.photos.scan.paused.empty.nodevice = scansione in pausa. riapri l’app solstone su iPhone o iPad per riprendere la scansione della libreria.
+
+journal.window.settings.visible.text.export = esporta
+
+journal.window.settings.visible.text.take.a.portable.copy.of.your.journal = porta con te una copia del diario o spostalo su un altro computer
+
+journal.window.settings.visible.text.want.a.copy.before.trimming.original.media = vuoi una copia prima di ridurre i contenuti multimediali originali?
+
+journal.window.settings.link.label.open.export = apri esporta
+
+journal.window.settings.maintenance.time.label = ora della manutenzione giornaliera
+
+journal.window.settings.maintenance.time.zone = usa il fuso orario del tuo diario.
+
+journal.window.settings.maintenance.time.invalid = scegli un'ora e un minuto.
+
+journal.window.sources.source.or.date.unit.label.folders = cartelle
+
+journal.window.sources.folders.heading = cartelle
+
+journal.window.sources.folders.lede = ogni cartella si configura nell’app solstone sul dispositivo in cui si trova.
+
+journal.window.sources.folders.items = { $quantity ->
+    [one] 1 elemento
+    [many] { $count } di elementi
+   *[other] { $count } elementi
+    }
+
+journal.window.sources.folders.segments = { $quantity ->
+    [one] 1 segmento
+    [many] { $count } di segmenti
+   *[other] { $count } segmenti
+    }
+
+journal.window.sources.folders.backfill.link = importazione dei file meno recenti · segui in stato
+
+journal.window.sources.folders.attention = apri l’app solstone su { $device } per sistemare questa cartella.
+
+journal.window.sources.folders.kind.notes = note
+
+journal.window.sources.folders.kind.documents = documenti
+
+journal.window.sources.folders.kind.transcripts = trascrizioni
+
+journal.window.sources.folders.kind.screenshots = screenshot
+
+journal.window.sources.folders.kind.photos = foto
+
+journal.window.sources.folders.kind.other = altri file
+
+journal.window.settings.clues.section.desc = le faccette tengono separate parti della tua vita. il diario colloca i momenti di ogni giorno nelle faccette attive usando la descrizione di ognuna e fino a 20 nomi come indizi.
+
+journal.window.settings.clues.tab.your.facets = le tue faccette
+
+journal.window.settings.clues.tab.telling.apart = distinguere le faccette
+
+journal.window.settings.clues.tab.clues = indizi
+
+journal.window.settings.clues.overview.heading = come il diario distingue le faccette
+
+journal.window.settings.clues.overview.intro = quando colloca i momenti nelle faccette, il diario legge la descrizione di ogni faccetta attiva e fino a 20 nomi che vi appartengono soprattutto. i nomi distribuiti fra faccette senza una prevalente restano fuori, così strumenti e persone condivisi non attirano i momenti nella faccetta sbagliata.
+
+journal.window.settings.clues.rules.trigger = come il diario sceglie questi 20 indizi
+
+journal.window.settings.clues.rules.single = in una sola faccetta attiva: sempre idoneo, anche senza note.
+
+journal.window.settings.clues.rules.multi = in più faccette attive: il nome compare solo nella faccetta con più della metà delle sue note salvate tra quelle attive. a parità di note o se non ce ne sono ancora, il nome non compare tra gli indizi di alcuna faccetta.
+
+journal.window.settings.clues.rules.order = ordine: prima il maggior numero di note salvate nella faccetta, poi la nota più recente, poi il nome. sono elencati solo i primi 20. gli altri sono solo contati.
+
+journal.window.settings.clues.rules.excluded = mai in elenco: il tuo nome, i nomi nascosti, quelli che hai escluso da una faccetta e le faccette silenziate. le faccette silenziate non contano nemmeno nei totali delle note condivise.
+
+journal.window.settings.clues.rules.actions = spostare o escludere un nome: spostarlo porta le sue note da questa faccetta a quella che scegli e lo esclude da questa. escluderlo lo rimuove da questa faccetta e dai suoi indizi senza eliminarne la cronologia, e impedisce al diario di aggiungerlo di nuovo qui da solo.
+
+journal.window.settings.clues.rules.mute = non vuoi più usare una faccetta per i nuovi giorni? silenziandola, la sua cronologia resta intatta. i nuovi momenti non vengono più collocati lì e le sue note non trattengono più i nomi condivisi nelle altre faccette attive.
+
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } indizi su { $cap } · { $waiting } in attesa
+
+journal.window.settings.clues.card.meta.listed = { $quantity ->
+    [one] 1 indizio su { $cap }
+    [many] { $listed } indizi su { $cap }
+   *[other] { $listed } indizi su { $cap }
+    }
+
+journal.window.settings.clues.card.meta.none.shared = 0 indizi su { $cap } · { $shared } condivisi
+
+journal.window.settings.clues.card.meta.empty = ancora nessun nome
+
+journal.window.settings.clues.card.shift.added = +{ $count } ora in elenco
+
+journal.window.settings.clues.card.edit.desc = modifica la descrizione
+
+journal.window.settings.clues.card.add.desc = aggiungi una descrizione
+
+journal.window.settings.clues.card.manage = rivedi gli indizi
+
+journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
+    [one] per collocare i momenti, il diario legge questa descrizione e usa 1 nome della faccetta come indizio.
+    [many] per collocare i momenti, il diario legge questa descrizione e usa { $count } di nomi della faccetta come indizi.
+   *[other] per collocare i momenti, il diario legge questa descrizione e usa { $count } nomi della faccetta come indizi.
+    }
+
+journal.window.settings.clues.appearance.bridge.review = rivedi gli indizi
+
+journal.window.settings.clues.appearance.bridge.shared = { $quantity ->
+    [one] nessun nome della faccetta è ancora usato come indizio: qui non c'è più della metà delle note del nome condiviso tra le faccette attive.
+    [many] nessun nome della faccetta è ancora usato come indizio: qui non c'è più della metà delle note dei nomi condivisi tra le faccette attive.
+   *[other] nessun nome della faccetta è ancora usato come indizio: qui non c'è più della metà delle note dei nomi condivisi tra le faccette attive.
+    }
+
+journal.window.settings.clues.appearance.bridge.why = scopri perché
+
+journal.window.settings.clues.appearance.bridge.empty = nessun nome è ancora associato a questa faccetta.
+
+journal.window.settings.clues.appearance.bridge.add = aggiungi indizi
+
+journal.window.settings.clues.detail.heading = indizi
+
+journal.window.settings.clues.detail.intro = quando colloca i momenti nelle faccette, il diario legge la descrizione di questa faccetta e fino a 20 nomi qui sotto. aggiungi i nomi che appartengono a { $facet_name }, sposta quelli fuori posto nella faccetta giusta o escludi ciò che non c'entra.
+
+journal.window.settings.clues.detail.desc.label = descrizione letta insieme agli indizi
+
+journal.window.settings.clues.detail.desc.edit = modifica
+
+journal.window.settings.clues.detail.desc.empty = nessuna descrizione. aggiungine una per aiutare il diario a distinguere "{ $facet_name }" dalle altre faccette.
+
+journal.window.settings.clues.list.heading = nomi usati come indizi
+
+journal.window.settings.clues.list.sub = quando ricorrono nella tua giornata, aiutano a collocare i momenti in { $facet_name }.
+
+journal.window.settings.clues.list.count = { $listed } su { $cap }
+
+journal.window.settings.clues.filter.placeholder = filtra i nomi in { $facet_name }
+
+journal.window.settings.clues.add.button = + aggiungi nome
+
+journal.window.settings.clues.select.button = seleziona
+
+journal.window.settings.clues.add.placeholder = cerca tra i nomi esistenti o scrivine uno nuovo
+
+journal.window.settings.clues.add.create = aggiungi "{ $name }" a { $facet_name }
+
+journal.window.settings.clues.add.in.other.notes = { $quantity ->
+    [one] { $name } è in { $other_facet } (1 nota).
+    [many] { $name } è in { $other_facet } ({ $count } di note).
+   *[other] { $name } è in { $other_facet } ({ $count } note).
+    }
+
+journal.window.settings.clues.add.in.other.plain = { $name } è in { $other_facet }.
+
+journal.window.settings.clues.add.move.here = sposta qui
+
+journal.window.settings.clues.add.also.add = aggiungi anche a { $facet_name }
+
+journal.window.settings.clues.add.already.here = già in { $facet_name }
+
+journal.window.settings.clues.add.kept.out.here = escluso da { $facet_name }
+
+journal.window.settings.clues.add.add.back = aggiungi di nuovo
+
+journal.window.settings.clues.add.hint = un nome che appartiene solo a { $facet_name } può fare subito da indizio, anche senza note.
+
+journal.window.settings.clues.add.type.label = tipo
+
+journal.window.settings.clues.row.only.here.notes = { $quantity ->
+    [one] solo qui · 1 nota
+    [many] solo qui · { $count } di note
+   *[other] solo qui · { $count } note
+    }
+
+journal.window.settings.clues.row.only.here.none = solo qui · ancora nessuna nota
+
+journal.window.settings.clues.row.majority.notes = { $quantity ->
+    [one] qui { $here } nota su 1
+    [many] qui { $here } note su { $total }
+   *[other] qui { $here } note su { $total }
+    }
+
+journal.window.settings.clues.row.see.split = vedi la ripartizione
+
+journal.window.settings.clues.row.hide.split = nascondi la ripartizione
+
+journal.window.settings.clues.row.move = sposta
+
+journal.window.settings.clues.row.keep.out = tieni fuori
+
+journal.window.settings.clues.waiting.summary = { $quantity ->
+    [one] e 1 altro in attesa dopo il n. { $cap }
+    [many] e altri { $count } in attesa dopo il n. { $cap }
+   *[other] e altri { $count } in attesa dopo il n. { $cap }
+    }
+
+journal.window.settings.clues.waiting.next = i prossimi, se fai spazio sopra: { $names }
+
+journal.window.settings.clues.waiting.note = il diario legge solo i primi { $cap } nomi come indizi. sposta o escludi i nomi fuori posto per evitare che salgano quando fai ordine tra i primi { $cap }.
+
+journal.window.settings.clues.shared.summary = { $quantity ->
+    [one] 1 nome in { $facet_name }, qui non usato come indizio
+    [many] { $count } di nomi in { $facet_name }, qui non usati come indizi
+   *[other] { $count } nomi in { $facet_name }, qui non usati come indizi
+    }
+
+journal.window.settings.clues.shared.listed.in = { $quantity ->
+    [one] indizio per { $other_facet } ({ $other_notes } nota su 1 lì · { $here } qui)
+    [many] indizio per { $other_facet } ({ $other_notes } note su { $total } lì · { $here } qui)
+   *[other] indizio per { $other_facet } ({ $other_notes } note su { $total } lì · { $here } qui)
+    }
+
+journal.window.settings.clues.shared.waiting.in = { $quantity ->
+    [one] in attesa dopo il n. { $cap } in { $other_facet } ({ $other_notes } nota su 1 lì · { $here } qui)
+    [many] in attesa dopo il n. { $cap } in { $other_facet } ({ $other_notes } note su { $total } lì · { $here } qui)
+   *[other] in attesa dopo il n. { $cap } in { $other_facet } ({ $other_notes } note su { $total } lì · { $here } qui)
+    }
+
+journal.window.settings.clues.shared.tied = condiviso tra { $facets } · non usato come indizio in nessuna faccetta
+
+journal.window.settings.clues.shared.none = condiviso con { $facets } · ancora nessuna nota
+
+journal.window.settings.clues.shared.open = apri { $other_facet }
+
+journal.window.settings.clues.owner.footnote = il tuo nome non è mai elencato qui perché non aiuta a distinguere una faccetta dall'altra.
+
+journal.window.settings.clues.select.all = seleziona tutti gli elementi visibili
+
+journal.window.settings.clues.select.count = { $quantity ->
+    [one] 1 selezionato
+    [many] { $count } selezionati
+   *[other] { $count } selezionati
+    }
+
+journal.window.settings.clues.select.move = sposta in…
+
+journal.window.settings.clues.select.keep.out = tieni fuori
+
+journal.window.settings.clues.select.done = fatto
+
+journal.window.settings.clues.move.heading.one = sposta { $entity_name } in un'altra faccetta
+
+journal.window.settings.clues.move.heading.many = sposta { $count } nomi in un'altra faccetta
+
+journal.window.settings.clues.move.dest.label = sposta da { $from_facet } a
+
+journal.window.settings.clues.move.effect.one.notes = { $quantity ->
+    [one] sposta { $entity_name } e la sua nota di { $from_facet } in { $to_facet }. da ora in poi lo esclude da { $from_facet }.
+    [many] sposta { $entity_name } e le sue { $count } note di { $from_facet } in { $to_facet }. da ora in poi lo esclude da { $from_facet }.
+   *[other] sposta { $entity_name } e le sue { $count } note di { $from_facet } in { $to_facet }. da ora in poi lo esclude da { $from_facet }.
+    }
+
+journal.window.settings.clues.move.effect.one.none = sposta { $entity_name } in { $to_facet } e da ora in poi lo esclude da { $from_facet }.
+
+journal.window.settings.clues.move.effect.many.notes = { $quantity ->
+    [one] sposta { $entities } nomi e la loro nota di { $from_facet } in { $to_facet }. da ora in poi li esclude da { $from_facet }.
+    [many] sposta { $entities } nomi e le loro { $notes } note di { $from_facet } in { $to_facet }. da ora in poi li esclude da { $from_facet }.
+   *[other] sposta { $entities } nomi e le loro { $notes } note di { $from_facet } in { $to_facet }. da ora in poi li esclude da { $from_facet }.
+    }
+
+journal.window.settings.clues.move.effect.many.none = sposta { $entities } nomi in { $to_facet } e da ora in poi li esclude da { $from_facet }.
+
+journal.window.settings.clues.move.submit = sposta in { $to_facet }
+
+journal.window.settings.clues.keepout.heading.one = vuoi escludere { $entity_name } da { $facet_name }?
+
+journal.window.settings.clues.keepout.heading.many = vuoi escludere { $count } nomi da { $facet_name }?
+
+journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
+    [one] { $entity_name } resta nel diario, che non lo aggiungerà di nuovo a { $facet_name } da solo. la sua nota di { $facet_name } non compare in { $facet_name } né tra i suoi indizi. resta salvata se lo aggiungi di nuovo più avanti.
+    [many] { $entity_name } resta nel diario, che non lo aggiungerà di nuovo a { $facet_name } da solo. le sue { $count } note di { $facet_name } non compaiono in { $facet_name } né tra i suoi indizi. restano salvate se lo aggiungi di nuovo più avanti.
+   *[other] { $entity_name } resta nel diario, che non lo aggiungerà di nuovo a { $facet_name } da solo. le sue { $count } note di { $facet_name } non compaiono in { $facet_name } né tra i suoi indizi. restano salvate se lo aggiungi di nuovo più avanti.
+    }
+
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } resta nel diario, che non lo aggiungerà di nuovo a { $facet_name } da solo. puoi aggiungerlo di nuovo quando vuoi dalla pagina dell'entità.
+
+journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
+    [one] restano nel diario, che non li aggiungerà di nuovo a { $facet_name } da solo. la loro nota di { $facet_name } non compare in { $facet_name } né tra i suoi indizi. resta salvata se li aggiungi di nuovo più avanti.
+    [many] restano nel diario, che non li aggiungerà di nuovo a { $facet_name } da solo. le loro { $notes } note di { $facet_name } non compaiono in { $facet_name } né tra i suoi indizi. restano salvate se li aggiungi di nuovo più avanti.
+   *[other] restano nel diario, che non li aggiungerà di nuovo a { $facet_name } da solo. le loro { $notes } note di { $facet_name } non compaiono in { $facet_name } né tra i suoi indizi. restano salvate se li aggiungi di nuovo più avanti.
+    }
+
+journal.window.settings.clues.keepout.body.many.none = restano nel diario, che non li aggiungerà di nuovo a { $facet_name } da solo. puoi aggiungere di nuovo qualsiasi nome dalla pagina della sua entità.
+
+journal.window.settings.clues.keepout.rescue.prompt = preferisci conservare quelle note in un'altra faccetta?
+
+journal.window.settings.clues.keepout.rescue.button = sposta le note in un'altra faccetta
+
+journal.window.settings.clues.keepout.submit = escludi da { $facet_name }
+
+journal.window.settings.clues.ripple.heading = cosa cambia nei tuoi indizi
+
+journal.window.settings.clues.ripple.leaves = fuori dai primi { $cap } di { $facet_name }: { $names }
+
+journal.window.settings.clues.ripple.moves.up = salgono tra i primi { $cap } di { $facet_name }: { $names }
+
+journal.window.settings.clues.ripple.enters.one = tra i primi { $cap } di { $other_facet }: { $name } ({ $reason })
+
+journal.window.settings.clues.ripple.enters.many = tra i primi { $cap } di { $other_facet }: { $names }
+
+journal.window.settings.clues.ripple.waiting = in attesa in { $other_facet } (dopo il n. { $cap }): { $names }
+
+journal.window.settings.clues.ripple.reason.majority = { $other_facet } conterrà { $other_notes } delle sue { $remaining_total } note nelle faccette attive rimaste
+
+journal.window.settings.clues.ripple.reason.only.note = { $other_facet } conterrà la sua unica nota nelle faccette attive rimaste
+
+journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } sarà la sua unica faccetta attiva rimasta
+
+journal.window.settings.clues.ripple.hint.one = se il nome non appartiene a { $other_facet }, puoi rivedere { $other_facet } subito dopo.
+
+journal.window.settings.clues.ripple.hint.many = se qualcuno di questi nomi non appartiene a { $other_facet }, puoi rivedere { $other_facet } subito dopo.
+
+journal.window.settings.clues.ripple.none = i primi { $cap } indizi di ogni faccetta restano uguali.
+
+journal.window.settings.clues.banner.moved.one = { $entity_name } ora è in { $to_facet } e resta fuori da { $from_facet }.
+
+journal.window.settings.clues.banner.moved.many = { $count } nomi spostati in { $to_facet } ed esclusi da { $from_facet }.
+
+journal.window.settings.clues.banner.kept.out.one = { $entity_name } non compare più in { $facet_name }.
+
+journal.window.settings.clues.banner.kept.out.many = { $count } nomi esclusi da { $facet_name }.
+
+journal.window.settings.clues.banner.moved.up = { $quantity ->
+    [one] 1 ora rientra tra i primi { $cap }.
+    [many] { $count } ora rientrano tra i primi { $cap }.
+   *[other] { $count } ora rientrano tra i primi { $cap }.
+    }
+
+journal.window.settings.clues.banner.neighbor = { $quantity ->
+    [one] 1 nome ora compare tra gli indizi di { $other_facet }.
+    [many] { $count } di nomi ora compaiono tra gli indizi di { $other_facet }.
+   *[other] { $count } nomi ora compaiono tra gli indizi di { $other_facet }.
+    }
+
+journal.window.settings.clues.banner.review = rivedi { $facet_name }
+
+journal.window.settings.clues.banner.partial = aggiornati { $done } su { $total } in { $facet_name }. non è stato possibile modificare { $failed } elementi, che restano selezionati per riprovare.
+
+journal.window.settings.clues.banner.added = { $entity_name } aggiunto a { $facet_name }.
+
+journal.window.settings.clues.banner.dismiss = ignora
+
+journal.window.settings.clues.state.single.facet = al momento hai una sola faccetta attiva. se ne aggiungi un'altra, per distinguerle il diario leggerà la descrizione di ognuna e fino a 20 nomi come indizi.
+
+journal.window.settings.clues.state.shared.only = qui non si usano ancora nomi come indizi. i nomi condivisi in { $facet_name } non hanno qui più della metà delle loro note tra le faccette attive. aggiungi un nome esclusivo di { $facet_name } o sposta qui quelli fuori posto in altre faccette.
+
+journal.window.settings.clues.state.empty = ancora nessun nome in { $facet_name }. aggiungi sopra persone, progetti o strumenti importanti per orientare subito questa faccetta, oppure lascia che il diario li aggiunga quando compaiono nelle tue giornate.
+
+journal.window.settings.clues.state.muted = { $facet_name } è silenziata. il diario non colloca nuovi momenti nelle faccette silenziate né conta le loro note quando sceglie gli indizi per altre faccette. riattivala sopra per usarla di nuovo.
+
+journal.window.settings.clues.state.loading = lettura dei nomi che il diario usa come indizi…
+
+journal.window.settings.clues.state.error.heading = impossibile caricare gli indizi
+
+journal.window.settings.clues.state.error.body = non è stato possibile caricare l'elenco degli indizi dal diario. riprova.
+
+journal.window.settings.clues.state.retry = riprova
+
+journal.window.settings.clues.state.no.match = nessun nome corrisponde a "{ $query }".
+
+journal.window.settings.config.detail.processing.unload.when.idle.boolean = processing unload_when_idle deve essere un valore booleano
+
+journal.window.settings.config.detail.processing.pause.on.battery.boolean = processing pause_on_battery deve essere un valore booleano
