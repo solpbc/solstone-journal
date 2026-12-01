@@ -135,9 +135,10 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
        *[other] { $days } Tage deines Journals ({ $backup_size }) liegen nur in jener Sicherung.
     }
 
-journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-        [one] { $days } Tag deines Journals ({ $backup_size }) liegt nur in dieser Sicherung. das Löschen der Sicherung löscht ihn überall, für immer.
-       *[other] { $days } Tage deines Journals ({ $backup_size }) liegen nur in dieser Sicherung. das Löschen der Sicherung löscht sie überall, für immer.
+journal.window.backup.consent.teardown.backup.only.days =
+    { $days_quantity ->
+        [one] damit löschst du deine Sicherung endgültig, einschließlich { $days } Tag ({ $backup_size }) mit älteren Originalen, die nur dort liegen. wenn du sie behalten willst, stell sie zuerst wieder her.
+       *[other] damit löschst du deine Sicherung endgültig, einschließlich { $days } Tagen ({ $backup_size }) mit älteren Originalen, die nur dort liegen. wenn du sie behalten willst, stell sie zuerst wieder her.
     }
 
 journal.window.backup.copy.action.labels.backup.now = jetzt eine Sicherung anlegen
@@ -172,7 +173,7 @@ journal.window.backup.copy.action.labels.restore = wiederherstellen
 
 journal.window.backup.copy.action.labels.resume = Sicherung fortsetzen
 
-journal.window.backup.copy.action.labels.rotate.key = Wiederherstellungsschlüssel neu erzeugen
+journal.window.backup.copy.action.labels.rotate.key = Wiederherstellungsschlüssel ersetzen
 
 journal.window.backup.copy.action.labels.save.destination = Ziel speichern
 
@@ -180,7 +181,7 @@ journal.window.backup.copy.action.labels.save.retention = Aufbewahrung speichern
 
 journal.window.backup.copy.action.labels.start = loslegen
 
-journal.window.backup.copy.action.labels.teardown = Sicherung ausschalten und löschen
+journal.window.backup.copy.action.labels.teardown = Sicherung ausschalten und endgültig löschen
 
 journal.window.backup.copy.action.labels.try.again = erneut versuchen
 
@@ -246,7 +247,7 @@ journal.window.backup.copy.destination.field.labels.secret.access.key = geheimer
 
 journal.window.backup.copy.destination.modes.byo.desc = dein Bucket, deine Zugangsdaten. der Standard.
 
-journal.window.backup.copy.destination.modes.byo.note = { $slot1 } ist nie im Pfad.
+journal.window.backup.copy.destination.modes.byo.note = { $slot1 } ist daran nie beteiligt.
 
 journal.window.backup.copy.destination.modes.byo.title = dein eigenes
 
@@ -254,7 +255,7 @@ journal.window.backup.copy.destination.modes.hosted.cta = Sicherung einrichten �
 
 journal.window.backup.copy.destination.modes.hosted.desc = { $slot1 } betreibt den Teil außerhalb des Geräts für dich.
 
-journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } hält immer nur eine verschlüsselte Kopie, die auf deinem Gerät verschlüsselt wurde, bevor sie das Gerät verlässt.
+journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } speichert nur eine Kopie, die vor der Übertragung auf deinem Gerät verschlüsselt wird.
 
 journal.window.backup.copy.destination.modes.hosted.title = von { $slot1 } betrieben
 
@@ -278,7 +279,7 @@ journal.window.backup.copy.destination.reason.labels.unreachable = das Ziel war 
 
 journal.window.backup.copy.destination.repository.hint = das restic-Repository für deinen Bucket, z. B. { $slot1 }
 
-journal.window.backup.copy.educate.stakes = Wiederherstellen braucht zweierlei: deinen Wiederherstellungsschlüssel und entweder deine Speicherangaben oder eine Anmeldung am Diensteportal. verlierst du ihn, kann niemand die Sicherung wiederherstellen, auch { $slot1 } nicht.
+journal.window.backup.copy.educate.stakes = du brauchst deinen Wiederherstellungsschlüssel und entweder die Speicherangaben oder eine Anmeldung am Diensteportal. ohne den Schlüssel kann niemand deine Sicherung wiederherstellen, auch { $slot1 } nicht.
 
 journal.window.backup.copy.error.intro = fang beim Wiederherstellungsschlüssel an. wenn es dann immer noch nicht gelingt, prüfe die Angaben zum Ziel.
 
@@ -288,7 +289,7 @@ journal.window.backup.copy.hosted.location.label = Speicher, den { $slot1 } betr
 
 journal.window.backup.copy.hosted.manage.label = deine Sicherung im Diensteportal verwalten →
 
-journal.window.backup.copy.hosted.setup.hint = das richtet eine verschlüsselte Sicherung ein, betrieben von { $slot1 }. schalte sie im Diensteportal, das aufgeht, fertig ein und komm zurück. dein Journal bleibt auf deinem Gerät; nur die verschlüsselte Kopie geht zum Speicher, den { $slot2 } betreibt, und { $slot3 } kann sie nie lesen.
+journal.window.backup.copy.hosted.setup.hint = damit richtest du die verschlüsselte Sicherung von { $slot1 } ein. aktiviere sie im Diensteportal, das sich öffnet, und komm zurück. dein Journal bleibt auf deinem Gerät. nur die verschlüsselte Kopie geht an den von { $slot2 } betriebenen Speicher. { $slot3 } kann sie nie lesen.
 
 journal.window.backup.copy.intro.bullets.item1 = auf deinem Gerät verschlüsselt, bevor es das Gerät verlässt
 
@@ -308,7 +309,7 @@ journal.window.backup.copy.key.clipboard.caveat = das Kopieren legt deinen Wiede
 
 journal.window.backup.copy.key.continue = fortfahren
 
-journal.window.backup.copy.key.copy.failed = dein Wiederherstellungsschlüssel ließ sich nicht kopieren. speichere ihn in einer Datei oder schreib ihn auf, bevor du fortfährst.
+journal.window.backup.copy.key.copy.failed = Wiederherstellungsschlüssel nicht kopiert. speichere ihn als Datei oder schreib ihn vor dem Fortfahren auf.
 
 journal.window.backup.copy.key.copy.label = kopieren
 
@@ -320,9 +321,9 @@ journal.window.backup.copy.key.save.key = Wiederherstellungsschlüssel speichern
 
 journal.window.backup.copy.key.theft.honesty = wer deinen Wiederherstellungsschlüssel hat, kann alles in deiner Sicherung lesen. bewahre ihn auf wie ein Hauptpasswort.
 
-journal.window.backup.copy.management.destructive.action = Sicherung ausschalten und löschen
+journal.window.backup.copy.management.destructive.action = Sicherung ausschalten und endgültig löschen
 
-journal.window.backup.copy.management.destructive.caption = das löscht deine ganze Sicherung. es werden keine neuen Sicherungen angelegt.
+journal.window.backup.copy.management.destructive.caption = damit löschst du deine verschlüsselte Sicherung endgültig und stoppst neue Sicherungen. dein Journal bleibt unverändert.
 
 journal.window.backup.copy.management.pause.caption = stoppt Sicherungen, Stichproben, Aufräumen und Medienauslagerung, bis du fortsetzt. deine Sicherung, Schlüssel und Verlauf bleiben, wie sie sind.
 
@@ -344,7 +345,7 @@ journal.window.backup.copy.management.retention.labels.monthly = monatlich
 
 journal.window.backup.copy.management.retention.labels.weekly = wöchentlich
 
-journal.window.backup.copy.management.rotate.key.caption = das ersetzt deinen Wiederherstellungsschlüssel. der alte funktioniert nicht mehr, also wird jede gespeicherte Kopie davon nutzlos. schreib den neuen auf, bevor du diese Seite verlässt.
+journal.window.backup.copy.management.rotate.key.caption = dein alter Schlüssel funktioniert sofort nicht mehr. du brauchst ihn nicht, um hier einen neuen zu erstellen. deine vorhandenen Sicherungen bleiben intakt und lassen sich mit dem neuen Schlüssel öffnen, ohne alles erneut zu sichern.
 
 journal.window.backup.copy.management.rotate.key.summary = Wiederherstellungsschlüssel ersetzen
 
@@ -376,13 +377,13 @@ journal.window.backup.copy.management.status.labels.retention = Aufbewahrung
 
 journal.window.backup.copy.management.status.labels.setup = Wiederherstellungsschlüssel einrichten
 
-journal.window.backup.copy.management.teardown.confirm.prompt = tippe delete zur Bestätigung
+journal.window.backup.copy.management.teardown.confirm.prompt = tippe zur Bestätigung erase ein
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = gerade lässt sich nicht überprüfen, was nur in dieser Sicherung liegt. das Löschen der Sicherung kann Tage deines Journals zerstören, die es sonst nirgends gibt.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung liegen. wenn ja, werden sie beim Löschen der Sicherung endgültig gelöscht.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = gerade liegt nichts nur in dieser Sicherung. jeder Tag ist noch auf deinem Gerät.
+journal.window.backup.copy.management.teardown.gate.zero.lead = damit löschst du deine verschlüsselte Sicherung endgültig und stoppst neue Sicherungen. ältere Versionen oder gesperrte Kopien können bei deinem Speicheranbieter bleiben, bis du sie dort entfernst. dein Journal bleibt unverändert.
 
-journal.window.backup.copy.management.teardown.restore.first.action = zuerst alles wiederherstellen
+journal.window.backup.copy.management.teardown.restore.first.action = zuerst ältere Originale wiederherstellen
 
 journal.window.backup.copy.offload.action.error = Medienauslagerung nicht gelungen. prüfe die Sicherungseinrichtung, dann versuch es noch einmal.
 
@@ -400,9 +401,9 @@ journal.window.backup.copy.offload.actions.review.originals = Originale prüfen
 
 journal.window.backup.copy.offload.actions.save = Grenzwerte speichern
 
-journal.window.backup.copy.offload.backup.only.label = nur in der Sicherung behalten
+journal.window.backup.copy.offload.backup.only.label = nur in der Sicherung gespeichert
 
-journal.window.backup.copy.offload.disable.note = das stoppt. Tage, die schon in deiner Sicherung sind, bleiben dort, geschützt und wiederherstellbar.
+journal.window.backup.copy.offload.disable.note = ältere Originale werden nicht mehr zum Entfernen aufgelistet. ältere Originale, die bereits nur in deiner Sicherung liegen, bleiben dort verschlüsselt und lassen sich jederzeit wiederherstellen.
 
 journal.window.backup.copy.offload.enable.hint = wähle, wie viel ältere Medien diesen Computer nach der Überprüfung der Sicherung verlassen können.
 
@@ -436,13 +437,13 @@ journal.window.backup.copy.offload.labels.last.verify = letzte Überprüfung
 
 journal.window.backup.copy.offload.labels.projected = auf diesem Computer nach dem Entfernen
 
-journal.window.backup.copy.offload.labels.proposed = vorgeschlagen, diesen Computer zu verlassen
+journal.window.backup.copy.offload.labels.proposed = zum Entfernen von diesem Computer vorgeschlagen
 
 journal.window.backup.copy.offload.labels.raw.media = auf diesem Computer
 
 journal.window.backup.copy.offload.labels.under.one.mib = unter 1 { $slot1 }
 
-journal.window.backup.copy.offload.messages.degraded = etwas vom Datensatz dessen, was in deiner Sicherung ist, war nicht lesbar. diese Tage können mehr halten, als angezeigt wird.
+journal.window.backup.copy.offload.messages.degraded = ein Teil des Verzeichnisses deiner Sicherung war nicht lesbar. diese Tage können mehr enthalten als angezeigt.
 
 journal.window.backup.copy.offload.messages.empty.days = noch keine ausgelagerten Medien.
 
@@ -538,7 +539,7 @@ journal.window.backup.copy.offload.stakes = danach hält deine Sicherung die ein
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = die Medienauslagerung konnte ältere Medien nicht zur verschlüsselten Sicherung hinzufügen.
 
-journal.window.backup.copy.offload.stall.reason.labels.backup.failing = verschlüsselte Sicherung braucht eine intakte aktuelle Kopie, bevor die Medienauslagerung laufen kann.
+journal.window.backup.copy.offload.stall.reason.labels.backup.failing = für die Medienauslagerung ist eine aktuelle, erfolgreiche verschlüsselte Sicherung nötig.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = verschlüsselte Sicherung muss die Einrichtung beenden, bevor die Medienauslagerung laufen kann.
 
@@ -550,7 +551,7 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = die Medienauslag
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = Medienauslagerung ist unerwartet gestoppt. versuch es nach der Sicherungswartung noch einmal.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = die Überprüfung der Sicherung ist nicht gelungen. die Medienauslagerung wartet auf eine intakte Überprüfung.
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = Sicherung nicht erfolgreich überprüft. die Medienauslagerung wartet, bis die Überprüfung gelingt.
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.missing = die Überprüfung der Sicherung muss laufen, bevor die Medienauslagerung starten kann.
 
@@ -574,7 +575,7 @@ journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = bestä
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = deine Sicherung hält die einzige Kopie einiger deiner Medien. nichts wurde an ihr geändert. stelle zuerst alles wieder her, dann versuch es noch einmal.
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = deine Sicherung hält die einzige Kopie einiger älterer Medien ohne passende Aufnahme auf diesem Computer. sie lassen sich nicht wiederherstellen, nichts an der Sicherung geändert. wurde dein Journal verschoben oder kopiert, hol die fehlenden Tage zurück, versuch es erneut.
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = deine Sicherung enthält die einzige Kopie älterer Medien ohne passende Aufnahme auf diesem Computer. keine Wiederherstellung möglich. Sicherung unverändert. hast du dein Journal verschoben oder kopiert, hol die fehlenden Tage zurück und versuch es erneut.
 
 journal.window.backup.copy.operation.reason.labels.backup.operation.failed = diese Sicherungsaktion ließ sich nicht abschließen. prüfe Wiederherstellungsschlüssel und Ziel, dann versuch es noch einmal.
 
@@ -582,7 +583,7 @@ journal.window.backup.copy.operation.reason.labels.backup.paused = Sicherung ist
 
 journal.window.backup.copy.operation.reason.labels.backup.unavailable = der Sicherungsdienst war nicht erreichbar. starte ihn, dann versuch es noch einmal.
 
-journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = dein Journal wurde wiederhergestellt, der Körperverlauf ließ sich daraus nicht neu aufbauen. die Wiederherstellung nicht fertiggestellt.
+journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = dein Journal wurde wiederhergestellt, doch der Körperverlauf ließ sich daraus nicht neu aufbauen. die Wiederherstellung blieb offen.
 
 journal.window.backup.copy.operation.reason.labels.broker.error = verschlüsselte Sicherung lieferte keine nutzbaren Einstellungen. versuch es gleich noch einmal.
 
@@ -600,7 +601,7 @@ journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive =
 
 journal.window.backup.copy.operation.reason.labels.incomplete = die Sicherungsaktion wurde nicht fertig. du kannst es noch einmal versuchen.
 
-journal.window.backup.copy.operation.reason.labels.integrity.failed = dein Journal auf diesem Computer wiederhergestellt. Sicherungskopie hat die Integritätsprüfung nicht bestanden und könnte beschädigt sein.
+journal.window.backup.copy.operation.reason.labels.integrity.failed = dein Journal wurde hier wiederhergestellt. die Sicherung hat die Integritätsprüfung nicht bestanden und könnte beschädigt sein.
 
 journal.window.backup.copy.operation.reason.labels.integrity.unverified = dein Journal wurde auf diesen Computer wiederhergestellt, die Integritätsprüfung lief nicht (die Sicherung war beschäftigt oder die Zeit war um). Sicherungskopie nicht überprüft.
 
@@ -620,13 +621,13 @@ journal.window.backup.copy.operation.reason.labels.missing.required.field = fül
 
 journal.window.backup.copy.operation.reason.labels.network.error = das Diensteportal war nicht erreichbar. prüfe deine Verbindung, dann versuch es noch einmal.
 
-journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = der Datensatz, was die Auslagerung in deine Sicherung verschoben hat, fehlt oder ist unlesbar. nichts an der Sicherung geändert. wurde dein Journal verschoben oder kopiert, hol seinen Zustandsordner zurück und versuch es erneut.
+journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = das Verzeichnis der ausgelagerten Medien in deiner Sicherung fehlt oder ist unlesbar. deine Sicherung blieb unverändert. wenn du dein Journal verschoben oder kopiert hast, hol den Ordner health zurück und versuch es erneut.
 
 journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = das passt nicht zu deinem Wiederherstellungsschlüssel. gib ihn aus deiner gespeicherten Kopie erneut ein.
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = an diesem Ziel wurde kein Sicherungs-Repository gefunden.
 
-journal.window.backup.copy.operation.reason.labels.repository.unsupported = das Repository muss mit { $slot1 } oder { $slot2 } beginnen, passend zum backend, das du gewählt hast (zum Beispiel { $slot3 } oder { $slot4 }).
+journal.window.backup.copy.operation.reason.labels.repository.unsupported = das Repository muss mit { $slot1 } oder { $slot2 } beginnen, passend zum Backend, das du gewählt hast (zum Beispiel { $slot3 } oder { $slot4 }).
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = die Freigabe hat zu lange gedauert. versuch es noch einmal.
 
@@ -660,7 +661,7 @@ journal.window.backup.copy.phase.labels.tearing.down = wird ausgeschaltet…
 
 journal.window.backup.copy.restore.expectation = eine große Wiederherstellung kann eine Weile dauern. du kannst diese Seite offen lassen, während sie läuft.
 
-journal.window.backup.copy.restore.hosted.byo.desc = Speicher, den du selbst mitbringst, erreicht mit Zugangsdaten, die du bereitstellst.
+journal.window.backup.copy.restore.hosted.byo.desc = dein eigener Speicher, mit den Zugangsdaten, die du angibst.
 
 journal.window.backup.copy.restore.hosted.choose.lane = wo ist die verschlüsselte Kopie, aus der du wiederherstellst?
 
@@ -678,17 +679,17 @@ journal.window.backup.copy.restore.hosted.lane.intro = gib deinen Wiederherstell
 
 journal.window.backup.copy.restore.hosted.lane.title = wiederherstellen von { $slot1 }
 
-journal.window.backup.copy.restore.hosted.operated.desc = Speicher, den { $slot1 } betreibt, erreicht über das Diensteportal.
+journal.window.backup.copy.restore.hosted.operated.desc = Speicher, den { $slot1 } betreibt, erreichbar über das Diensteportal.
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = das Anmeldungsfenster hat sich nicht geöffnet. versuch es noch einmal und prüfe, ob dein Browser es blockiert hat.
 
 journal.window.backup.copy.restore.hosted.primary = anmelden zum Wiederherstellen →
 
-journal.window.backup.copy.restore.hosted.reopen = Anmeldung erneut öffnen
+journal.window.backup.copy.restore.hosted.reopen = Anmeldefenster erneut öffnen
 
 journal.window.backup.copy.restore.hosted.state.b = wartet auf deine Freigabe der Wiederherstellung im Diensteportal…
 
-journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } hat diese Kopie gelöscht, 30 Tage nachdem die verschlüsselte Sicherung gestoppt ist.
+journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } hat diese Kopie 30 Tage nach dem Ende der verschlüsselten Sicherung gelöscht.
 
 journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = { $slot1 } hält keine verschlüsselte Kopie für die Anmeldung, die du verwendet hast.
 
@@ -794,9 +795,9 @@ journal.window.backup.response.backup.refusal.detail.nothing.was.saved = nichts 
 
 journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = Sicherung auf eigenem Speicher ist nicht an
 
-journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = Repository muss mit dem backend-Namen beginnen
+journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = Repository muss mit dem Backend-Namen beginnen
 
-journal.window.backup.response.backup.refusal.detail.unsupported.backend = nicht unterstütztes backend
+journal.window.backup.response.backup.refusal.detail.unsupported.backend = nicht unterstütztes Backend
 
 journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = nutze den Ablauf zum Vorbereiten der gehosteten Wiederherstellung
 
@@ -878,7 +879,7 @@ journal.window.backup.response.tool.package.mismatch = die Installation deines J
 
 journal.window.backup.response.tool.restart.update = starte dein Journal neu, um die Aktualisierung abzuschließen.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = Bildschirm-OCR ist auf diesem Zielsystem nicht verfügbar.
+journal.window.backup.response.tool.screen.ocr.unavailable = Bildschirm-OCR ist auf dieser Plattform nicht verfügbar.
 
 journal.window.backup.response.tool.unsafe.path = ein Teil der Installation deines Journals ist nicht so, wie er sein sollte; installiere dein Journal neu.
 
@@ -1137,7 +1138,7 @@ journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.
 
 journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = der Grund wurde nicht verzeichnet.
 
-journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = das Repository deiner Sicherungseinstellungen beginnt nicht mit { $slot1 } oder { $slot2 } wie sein backend. Sicherung ist daher gestoppt. ändere das Ziel in ein Repository mit { $slot3 } oder { $slot4 }
+journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = das Repository deiner Sicherungseinstellungen beginnt nicht mit { $slot1 } oder { $slot2 } wie sein Backend. Sicherung ist daher gestoppt. ändere das Ziel in ein Repository mit { $slot3 } oder { $slot4 }
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = das sind verzeichnete Ergebnisse. sie bestätigen nicht, was an deinem aktuellen Ziel liegt oder ob es überprüft wurde.
 
@@ -1194,7 +1195,7 @@ journal.window.handoff.spl.outcome.guidance.network.error = Der Dienst war nicht
 
 journal.window.handoff.spl.outcome.guidance.pending = Lass die Freigabeseite offen, während die Anfrage fertig wird.
 
-journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = dieses Journal ist schon unter einer anderen Identität eingerichtet. wend dich an den Support, setze es zurück und versuch es noch einmal.
+journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = dieses Journal ist schon unter einer anderen Identität eingerichtet. bitte den Support, sie zurückzusetzen, und versuch es erneut.
 
 journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = der Sicherheitsschlüssel dieses Journals änderte sich und ist noch nicht automatisch neu registrierbar. wend dich an den Support.
 
@@ -1206,7 +1207,7 @@ journal.window.handoff.spl.private.link.already.enabled.detail = dein privates N
 
 journal.window.handoff.spl.private.link.consent.link.prepare.failed.detail = der Einwilligungslink konnte nicht vorbereitet werden.
 
-journal.window.handoff.spl.relay.rejected.with.status = das Relay konnte dein privates Netzwerk nicht fertig einrichten (Fehler { $http_status }).
+journal.window.handoff.spl.relay.rejected.with.status = das Relay konnte die Einrichtung deines privaten Netzwerks nicht abschließen (Fehler { $http_status }).
 
 journal.window.handoff.spp.expired = vertrauliche Verarbeitung ist nicht an. der Link zum Einschalten ist abgelaufen, bevor du im Browser fertig warst. schalte sie erneut ein, um von vorn zu beginnen.
 
@@ -1216,7 +1217,7 @@ journal.window.handoff.spp.malformed = vertrauliche Verarbeitung ist nicht an. d
 
 journal.window.handoff.spp.network.error = vertrauliche Verarbeitung ist nicht an. dein Journal konnte das Diensteportal nicht erreichen. prüfe die Verbindung des Computers, auf dem dein Journal läuft, und schalte sie dann erneut ein.
 
-journal.window.handoff.spp.not.verified = Hardware-Attestierung ist noch nicht überprüft. Denken bleibt blockiert, bis die Überprüfung fertig ist.
+journal.window.handoff.spp.not.verified = Hardware-Attestierung noch nicht überprüft. das Denken bleibt gesperrt, bis die Überprüfung abgeschlossen ist.
 
 journal.window.handoff.spp.pending = schließ das Einschalten in deinem Browser ab.
 
@@ -1232,7 +1233,7 @@ journal.window.import.accessible.name.filter.by.month = nach Monat filtern
 
 journal.window.import.answer.yes = ja
 
-journal.window.import.apple.export.too.large = dieser Export ist größer als 4.3 { $slot1 }, das meiste, was diese Seite hochlädt. führe stattdessen aus: { $slot2 }
+journal.window.import.apple.export.too.large = dieser Export überschreitet das Upload-Limit dieser Seite von 4,3 { $slot1 }. führe stattdessen diesen Befehl aus: { $slot2 }
 
 journal.window.import.apple.words.cancel.cancel = abbrechen
 
@@ -1643,12 +1644,12 @@ journal.window.import.detail.preview.pages.unavailable = { $quantity ->
 
 journal.window.import.detail.preview.recordings = { $recording_quantity ->
         [one] { $day_quantity ->
-                [one] { $recordings } Aufnahme über { $days } Tag
-               *[other] { $recordings } Aufnahme über { $days } Tage
+                [one] { $recordings } Segment an { $days } Tag
+               *[other] { $recordings } Segment an { $days } Tage
             }
        *[other] { $day_quantity ->
-                [one] { $recordings } Aufnahmen über { $days } Tag
-               *[other] { $recordings } Aufnahmen über { $days } Tage
+                [one] { $recordings } Segmente an { $days } Tag
+               *[other] { $recordings } Segmente an { $days } Tage
             }
     }
 
@@ -2037,7 +2038,7 @@ journal.window.import.import.view.please.enter.the.path.to.your = Bitte gib den 
 
 journal.window.import.import.view.please.select.a.file.to.import = Bitte wähle eine Datei zum Importieren aus.
 
-journal.window.import.import.view.recordings.saved = Aufnahmen gespeichert
+journal.window.import.import.view.recordings.saved = Import gespeichert
 
 journal.window.import.import.view.recordings.saved.processing.continues = Aufnahmen gespeichert; Verarbeitung läuft weiter
 
@@ -2115,7 +2116,7 @@ journal.window.import.ox.detail.facet.label = in welche Facette sollen diese geh
 
 journal.window.import.ox.detail.found.heading = was dein Journal gefunden hat
 
-journal.window.import.ox.detail.keep.originals.hint = schalte das ein, wenn du eine Kopie der Originaldateien in deinem Journal willst.
+journal.window.import.ox.detail.keep.originals.hint = gilt für diesen und für künftige Importe dieser Art. wenn du die Option ausschaltest, werden hochgeladene Kopien nach dem Lesen aus deinem Journal entfernt. frühere Importe bleiben unverändert.
 
 journal.window.import.ox.detail.no.facet = keine Facette
 
@@ -2351,9 +2352,10 @@ journal.window.import.progress.thinking.held = { $quantity ->
        *[other] { $count } zurückgehalten — { $health_link_start }auf Gesundheit prüfen{ $health_link_end }
     }
 
-journal.window.import.progress.thinking.ready = { $total_quantity ->
-        [one] { $ready } von { $total } Aufnahme bereit zum Finden
-       *[other] { $ready } von { $total } Aufnahmen bereit zum Finden
+journal.window.import.progress.thinking.ready =
+    { $total_quantity ->
+        [one] { $ready } von { $total } Segment auffindbar
+       *[other] { $ready } von { $total } Segmenten auffindbar
     }
 
 journal.window.import.progress.thinking.unreadable = { $quantity ->
@@ -2674,7 +2676,7 @@ journal.window.import.response.preview.archive.other.files = andere Archivdateie
 
 journal.window.import.response.preview.embedded.body = { $slot1 }-Exporte und { $slot2 }-Daten werden von einem Journal auf einem Computer hereingeholt, also wurde nichts hereingeholt.
 
-journal.window.import.response.preview.force.day = Hinweis: diese Datei datiert auf{ $slot1 }{ $fileday }, und ein früherer Import hat{ $slot2 }{ $previous } verwendet. dieser { $slot3 }-Import wird{ $slot4 }{ $planned } verwenden. vorhandene Aufnahmen werden nicht verschoben.{ $slot5 }
+journal.window.import.response.preview.force.day = Hinweis: Datei vom{ $slot1 }{ $fileday }, früherer Import am{ $slot2 }{ $previous }. Import mit { $slot3 } nutzt{ $slot4 }{ $planned }. vorhandene Segmente bleiben am alten Datum.{ $slot5 }
 
 journal.window.import.response.removal.set.failed = dein Journal konnte es nicht in den Papierkorb verschieben.
 
@@ -3156,7 +3158,7 @@ journal.window.import.visible.text.this.import.couldn.t.be.confirmed = dieser Im
 
 journal.window.import.visible.text.this.pdf.uses.its.own.dates = dieses { $slot1 } nutzt eigene Datumsangaben. du kannst ein Datum für diese Datei wählen.
 
-journal.window.import.visible.text.turn.this.on.if.you.want = schalte das ein, wenn du eine lokale Kopie der Originale in deinem Journal willst.
+journal.window.import.visible.text.turn.this.on.if.you.want = gilt für diesen und für künftige Importe dieser Art. wenn du die Option ausschaltest, werden hochgeladene Kopien nach dem Lesen aus deinem Journal entfernt. frühere Importe bleiben unverändert.
 
 journal.window.import.visible.text.unconfirmed = unbestätigt
 
