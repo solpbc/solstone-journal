@@ -509,7 +509,7 @@ journal.window.agents.memory.recall.count = { $quantity ->
        *[other] అది తన { $count } జ్ఞాపకాలను గుర్తు చేసుకోగలదు.
     }
 
-journal.window.agents.memory.receipt.erase.day = మీరు దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేస్తుంది.
+journal.window.agents.memory.receipt.erase.day = దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేయబడుతుంది.
 
 journal.window.agents.memory.receipt.erase.failed = ఆ జ్ఞాపకం తుడిచివేయలేకపోయింది
 
@@ -849,7 +849,7 @@ journal.window.agents.status.text.on.not.reaching.it.right.now = ఆన్, ఇ�
 
 journal.window.agents.status.text.on.not.running.right.now = ఆన్, ఇప్పుడు నడవడం లేదు
 
-journal.window.agents.status.text.on.reachable.from.anywhere = ఆన్, ఎక్కడి నుండైనా కనెక్ట్ అవ్వగలదు
+journal.window.agents.status.text.on.reachable.from.anywhere = ఆన్, ఎక్కడి నుంచైనా కనెక్ట్ కావచ్చు
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = ఆన్, మీ జర్నల్ చిరునామాలు మళ్ళీ తెరుచుకుంటున్నాయి
 
@@ -1376,7 +1376,7 @@ journal.window.describe.notification.blocked.chatgpt.sign.in.required = ChatGPT 
 
 journal.window.describe.notification.blocked.confidential.access.ended = ఈ జర్నల్‌కు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ యాక్టివ్‌గా లేదు. ఎందుకో చూడటానికి ఆలోచన పేజీ తెరవండి
 
-journal.window.describe.notification.blocked.provider.key.invalid = మీ AI ప్రొవైడర్ మీ కీని నిరాకరించింది. ఆలోచన పేజీలో దాన్ని సరిచూడండి
+journal.window.describe.notification.blocked.provider.key.invalid = మీ AI ప్రొవైడర్ మీ కీని తిరస్కరించింది. ఆలోచన పేజీలో దాన్ని సరిచూడండి
 
 journal.window.describe.notification.blocked.provider.key.missing = మీ AI ప్రొవైడర్‌కు కీ కావాలి. ఆలోచన పేజీలో ఒకటి చేర్చండి
 
@@ -1498,7 +1498,7 @@ journal.window.stats.backlog.automatic = ప్రాసెస్ స్వయ�
 
 journal.window.stats.backlog.catching.up = పెండింగ్ పని పూర్తి చేస్తోంది
 
-journal.window.stats.backlog.caught.up = మీ జర్నల్ అంతా తాజాగా ఉంది.
+journal.window.stats.backlog.caught.up = మీ జర్నల్‌లో అన్నీ తాజాగా ఉన్నాయి.
 
 journal.window.stats.backlog.details = ప్రాసెస్ వివరాలు
 
@@ -1526,13 +1526,13 @@ journal.window.stats.backlog.remaining.count = { $quantity ->
        *[other] { $count } స్టెప్‌లు మిగిలి ఉన్నాయి
     }
 
-journal.window.stats.backlog.repair.fallback = ఒక ప్రాసెస్ స్టెప్ పదే పదే విఫలమవుతోంది. మళ్ళీ ప్రయత్నించండి
+journal.window.stats.backlog.repair.fallback = ప్రాసెసింగ్‌లో ఒక దశ పదే పదే విఫలమవుతోంది. మళ్ళీ ప్రయత్నించండి
 
 journal.window.stats.backlog.scope = గత 30 రోజులు
 
 journal.window.stats.backlog.stuck.badge = ఇరుక్కుంది
 
-journal.window.stats.backlog.stuck.description = కొన్ని రోజుల పని తానే మళ్ళీ మొదలవుతుంది. మిగతా రోజులకు మీ సహాయం కావాలి. ప్రతి రోజు కింద ప్రస్తుత స్థితి కనిపిస్తుంది.
+journal.window.stats.backlog.stuck.description = కొన్ని రోజుల పనిని ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది. మిగతావాటికి మీ సహాయం కావాలి. ప్రతి రోజు స్థితి కనిపిస్తుంది.
 
 journal.window.stats.backlog.stuck.heading = సహాయం కావలసిన రోజులు
 
@@ -1660,7 +1660,7 @@ journal.window.stats.repair.thinking = ఆలోచన దశ కోసం వ�
 
 journal.window.stats.response.invalid.day.detail = చెల్లని రోజు ఆకృతి
 
-journal.window.stats.response.invalid.day.error = ఆ రోజు ఉపయోగించలేకపోయింది.
+journal.window.stats.response.invalid.day.error = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.stats.response.invalid.month.detail = చెల్లని నెల ఆకృతి, { $slot1 } అయి ఉండాలి
 
@@ -1852,7 +1852,7 @@ journal.window.thinking.brain.age.m = { $age } ని
 
 journal.window.thinking.brain.age.s = { $age } సె
 
-journal.window.thinking.brain.cant.run.local = మీ జర్నల్ కంప్యూటర్ లోకల్ ఆలోచనను నడపలేదు
+journal.window.thinking.brain.cant.run.local = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో లోకల్ ఆలోచన పనిచేయదు
 
 journal.window.thinking.brain.register.mismatch = సేవ కొలత{ $slot1 }{ $register }{ $slot2 } ప్రచురించిన విలువతో సరిపోలేదు
 
@@ -2130,7 +2130,7 @@ journal.window.thinking.copy.model.id = మోడల్ ఐడి
 
 journal.window.thinking.copy.needs.attention = శ్రద్ధ కావాలి
 
-journal.window.thinking.copy.no.content.is.retained.no.human = కంటెంట్ నిల్వ ఉండదు · ఎవరూ దాన్ని సమీక్షించరు · శిక్షణకు ఏదీ వాడరు
+journal.window.thinking.copy.no.content.is.retained.no.human = కంటెంట్ నిల్వ ఉండదు · మనుషులెవరూ సమీక్షించరు · శిక్షణకు ఏదీ వాడరు
 
 journal.window.thinking.copy.not.on.your.journal.s.computer = మీ జర్నల్ ఉన్న కంప్యూటర్ వాడటం లేదా?
 
@@ -3140,7 +3140,7 @@ journal.window.thinking.window.explanation.couldn.t.check.local.setup = లో�
 
 journal.window.thinking.window.explanation.couldn.t.check.local.setup.check = లోకల్ సెటప్ సరిచూడలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ సరిచూడండి.
 
-journal.window.thinking.window.explanation.couldn.t.finish.that.request = ఆ అభ్యర్థనను పూర్తి చేయలేకపోయింది.
+journal.window.thinking.window.explanation.couldn.t.finish.that.request = ఆ అభ్యర్థన పూర్తి కాలేదు.
 
 journal.window.thinking.window.explanation.couldn.t.get.local.thinking.ready = లోకల్ ఆలోచనను సిద్ధం చేయలేకపోయింది.
 
@@ -3218,13 +3218,13 @@ journal.window.thinking.window.state.text.endpoint.cleared = endpoint తొల�
 
 journal.window.thinking.window.state.text.endpoint.saved = endpoint సేవ్ అయింది
 
-journal.window.thinking.window.state.text.entity.detection = ఎంటిటీ గుర్తించడం
+journal.window.thinking.window.state.text.entity.detection = ఎంటిటీలను గుర్తించడం
 
 journal.window.thinking.window.state.text.entity.facts = ఎంటిటీ వాస్తవాలు
 
 journal.window.thinking.window.state.text.just.now = ఇప్పుడే
 
-journal.window.thinking.window.state.text.not.active = యాక్టివ్‌గా లేదు
+journal.window.thinking.window.state.text.not.active = యాక్టివ్ కాదు
 
 journal.window.thinking.window.state.text.not.ready = సిద్ధంగా లేదు
 
