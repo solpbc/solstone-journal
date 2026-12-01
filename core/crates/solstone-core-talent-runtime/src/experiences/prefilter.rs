@@ -12,7 +12,8 @@ use jiff::Span;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_entity::{
-    hidden_participation_entity_ids, live_merge_successor, load_all_journal_entities,
+    EntityIdentityMap, hidden_participation_ids_for_live, live_journal_entities,
+    live_merge_successor_in, read_identity_map,
 };
 use solstone_core_facets::{
     ExperienceRecord, list_declared_facet_names, load_activity_records, load_experiences,
@@ -743,15 +744,17 @@ pub fn load_active_facets(
 
 /// Entity index for fast `Person` validation and canonical name lookup.
 pub struct PersonIndex {
+    identity_map: Option<EntityIdentityMap>,
     hidden: BTreeSet<String>,
     persons: BTreeMap<String, String>,
 }
 
 impl PersonIndex {
     pub fn load(journal: &Path) -> Self {
-        let hidden = hidden_participation_entity_ids(journal);
+        let live = live_journal_entities(journal).unwrap_or_default();
+        let hidden = hidden_participation_ids_for_live(journal, &live);
         let mut persons = BTreeMap::new();
-        for ent in load_all_journal_entities(journal).unwrap_or_default() {
+        for (_, ent) in live {
             if ent.is_blocked() || ent.is_principal() || hidden.contains(&ent.id) {
                 continue;
             }
@@ -769,7 +772,11 @@ impl PersonIndex {
                 persons.insert(ent.id, name);
             }
         }
-        Self { hidden, persons }
+        Self {
+            hidden,
+            persons,
+            identity_map: read_identity_map(journal).ok(),
+        }
     }
 
     pub fn resolve_person(&self, journal: &Path, raw_id: &str) -> Option<(String, String)> {
@@ -777,7 +784,11 @@ impl PersonIndex {
         if trimmed.is_empty() || self.hidden.contains(trimmed) {
             return None;
         }
-        let resolved = live_merge_successor(journal, trimmed).unwrap_or_else(|| trimmed.to_owned());
+        let resolved = self
+            .identity_map
+            .as_ref()
+            .and_then(|map| live_merge_successor_in(journal, map, trimmed))
+            .unwrap_or_else(|| trimmed.to_owned());
         if self.hidden.contains(&resolved) {
             return None;
         }
@@ -1442,6 +1453,58 @@ pub(crate) fn truncate_chars(text: &str, max_chars: usize) -> String {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn daily_pool_identity_reads_are_independent_of_participation_count() {
+        use solstone_core_entity::{identity_read_count, reset_test_counters};
+
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let activities = root.join("facets/work/activities");
+        fs::create_dir_all(&activities).unwrap();
+        fs::write(root.join("facets/work/facet.json"), "{}").unwrap();
+        for (id, name) in [("alex", "Alex"), ("blair", "Blair")] {
+            let dir = root.join("entities").join(id);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(
+                dir.join("entity.json"),
+                json!({"type": "Person", "name": name}).to_string(),
+            )
+            .unwrap();
+        }
+        fs::write(
+            root.join("entities/retired.json"),
+            r#"{"ids":{"old":{"state":"merged","dir":"old","successor":"blair"}}}"#,
+        )
+        .unwrap();
+
+        let read_pool = |count: u32| {
+            let mut lines = String::new();
+            for i in 0..count {
+                let row = json!({
+                    "id": format!("call-{i}"), "activity": "call", "stream": "mobile",
+                    "segments": [format!("12{i:02}00_60")],
+                    "participation": [
+                        {"entity_id":"alex", "name":"Alex", "role":"attendee", "source":"audio"},
+                        {"entity_id":"old", "name":"Blair", "role":"heard", "source":"audio"}
+                    ]
+                });
+                lines.push_str(&row.to_string());
+                lines.push('\n');
+            }
+            fs::write(activities.join("20260704.jsonl"), lines).unwrap();
+            reset_test_counters();
+            let pool = load_day_multi_facet_pool(root, "20260704", None).unwrap();
+            assert_eq!(pool.items.len(), count as usize);
+            for item in pool.items {
+                assert_eq!(item.corroborated_entity_ids, ["alex", "blair"]);
+            }
+            identity_read_count()
+        };
+        let one_activity = read_pool(1);
+        assert!(one_activity > 0);
+        assert_eq!(read_pool(32), one_activity);
+    }
 
     #[test]
     fn m5_collapse_keeps_superset_and_drops_strict_subset() {
