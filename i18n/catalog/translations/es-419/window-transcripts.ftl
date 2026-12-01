@@ -1805,7 +1805,7 @@ journal.window.speakers.copy.owner.not.ready.needs.more = tu diario busca tu voz
 
 journal.window.speakers.copy.owner.not.ready.short.or.mixed = hasta ahora tus frases son sobre todo cortas, o están mezcladas con otras voces, así que enseñar tu voz es lo que más ayuda.
 
-journal.window.speakers.copy.owner.redo.body = marca intervenciones más largas en las que hablaste y luego elige «actualizar mi voz». tu voz guardada solo cambia si las nuevas líneas coinciden lo suficiente y pasan la revisión de calidad.
+journal.window.speakers.copy.owner.redo.body = marca intervenciones más largas en las que hablaste y luego elige "actualizar mi voz". tu voz guardada solo cambia si las nuevas líneas coinciden lo suficiente y pasan la revisión de calidad.
 
 journal.window.speakers.copy.owner.redo.done = tu voz está actualizada
 
@@ -1909,7 +1909,7 @@ journal.window.speakers.copy.shelf.no.evidence = no había nadie más cerca de e
 
 journal.window.speakers.copy.this.is.me = soy yo
 
-journal.window.speakers.copy.this.is.me.guidance = enseña tu voz en la tarjeta «tu voz» de esta página, por separado de las voces de otras personas.
+journal.window.speakers.copy.this.is.me.guidance = enseña tu voz en la tarjeta "tu voz" de esta página, por separado de las voces de otras personas.
 
 journal.window.speakers.copy.tr.not.in.new.voices = esta voz todavía no está en voces nuevas. tiene que aparecer algunas veces más.
 
