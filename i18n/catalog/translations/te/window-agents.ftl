@@ -14,7 +14,7 @@ journal.window.agents.accessible.name.how.your.agents.reach.your.journal = మ�
 
 journal.window.agents.accessible.name.one.request = ఒక అభ్యర్థన
 
-journal.window.agents.accessible.name.turn.off.agents.on.your.network = మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లును ఆఫ్ చేయండి
+journal.window.agents.accessible.name.turn.off.agents.on.your.network = మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లను ఆఫ్ చేయండి
 
 journal.window.agents.accessible.name.what.kinds.of.material = ఏ రకాల సమాచారం
 
@@ -30,11 +30,11 @@ journal.window.agents.activity.entry.used = { $agent_name } { $tool_name } వ�
 
 journal.window.agents.activity.entry.used.with.key = { $agent_name }{ $agent_key } { $tool_name } వాడింది
 
-journal.window.agents.activity.reason.audit.unavailable = ఆడిట్ నమోదు రాయలేకపోయింది
+journal.window.agents.activity.reason.audit.unavailable = ఆడిట్ నమోదును రాయలేకపోయింది
 
-journal.window.agents.activity.reason.cursor.unavailable = జ్ఞాపకం కర్సర్ ప్రారంభం అందుబాటులో లేదు
+journal.window.agents.activity.reason.cursor.unavailable = జ్ఞాపకాల కర్సర్‌ను ప్రారంభించడం అందుబాటులో లేదు
 
-journal.window.agents.activity.reason.different.bytes = ఆపరేషన్ ఐడెంటిఫయర్ వేరే బైట్‌లకు బైండ్ అయి ఉంది
+journal.window.agents.activity.reason.different.bytes = ఆపరేషన్ ఐడెంటిఫయర్ వేరే బైట్‌లతో ముడిపడి ఉంది
 
 journal.window.agents.activity.reason.empty.index = సెర్చ్ ఇండెక్స్ ఖాళీగా ఉంది
 
@@ -48,13 +48,13 @@ journal.window.agents.activity.reason.index.unreadable = సెర్చ్ ఇ�
 
 journal.window.agents.activity.reason.invalid.arguments = అభ్యర్థన ఆర్గ్యుమెంట్‌లు ఈ టూల్‌కు చెల్లవు
 
-journal.window.agents.activity.reason.missing.activity.source = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌లు లేదా సందేశాలు లేదా శరీరం వర్గం లేదు
+journal.window.agents.activity.reason.missing.activity.source = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌లు, సందేశాలు, స్క్రీన్ వచనం, శరీరం, నోట్‌లు, డాక్యుమెంట్‌లు లేదా ఫోటోల వర్గాల్లో దేనికీ అనుమతి లేదు
 
 journal.window.agents.activity.reason.missing.entities = ఈ కనెక్షన్‌కు ఎంటిటీల వర్గం లేదు
 
 journal.window.agents.activity.reason.missing.facets = ఈ కనెక్షన్‌కు ఫాసెట్‌ల వర్గం లేదు
 
-journal.window.agents.activity.reason.missing.search = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌లు లేదా సందేశాలు లేదా screen_text లేదా శరీరం లేదా ఫాసెట్‌లు లేదా నోట్‌లు లేదా డాక్యుమెంట్‌లు లేదా క్యాలెండర్ లేదా ప్రదేశాలు లేదా ఫోటోల వర్గం లేదు
+journal.window.agents.activity.reason.missing.search = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌లు, సందేశాలు, స్క్రీన్ వచనం, శరీరం, ఫాసెట్‌లు, నోట్‌లు, డాక్యుమెంట్‌లు, క్యాలెండర్, ప్రదేశాలు లేదా ఫోటోల వర్గాల్లో దేనికీ అనుమతి లేదు
 
 journal.window.agents.activity.reason.missing.segment = ఈ కనెక్షన్‌కు స్క్రీన్‌షాట్‌లు లేదా ట్రాన్స్క్రిప్ట్‌లు లేదా సందేశాలు లేదా శరీరం లేదా నోట్‌లు లేదా డాక్యుమెంట్‌లు లేదా క్యాలెండర్ లేదా ఫోటోల వర్గం లేదు
 
@@ -70,13 +70,13 @@ journal.window.agents.activity.reason.not.indexed = అడిగిన సమా
 
 journal.window.agents.activity.reason.operation.conflict = ఈ ఐడితో ఒక ఆపరేషన్ వేరే ఆర్గ్యుమెంట్‌లతో ఇప్పటికే ప్రాసెస్ అయింది
 
-journal.window.agents.activity.reason.original.encoding = జ్ఞాపకం అసలు చెల్లని UTF-8
+journal.window.agents.activity.reason.original.encoding = జ్ఞాపకం అసలు ప్రతిలో చెల్లని UTF-8 ఉంది
 
-journal.window.agents.activity.reason.original.unconfirmed = విడుదలకు ముందు జ్ఞాపకం అసలు ప్రతులను మళ్ళీ నిర్ధారించలేకపోయింది
+journal.window.agents.activity.reason.original.unconfirmed = అసలు జ్ఞాపకాలను పంపే ముందు వాటిని మళ్ళీ నిర్ధారించలేకపోయింది
 
 journal.window.agents.activity.reason.outside.permission = అభ్యర్థన ఈ కనెక్షన్ అనుమతికి బయట ఉంది
 
-journal.window.agents.activity.reason.outside.scope = అభ్యర్థన ఈ కనెక్షన్ అనుమతికి బయట ఒక వర్గం లేదా ఫాసెట్ పేరు పెట్టింది
+journal.window.agents.activity.reason.outside.scope = అభ్యర్థనలో ఈ కనెక్షన్ అనుమతించని వర్గం లేదా ఫాసెట్ పేర్కొనబడింది
 
 journal.window.agents.activity.reason.paused = అది పాజ్ అయి ఉంది, కాబట్టి ఏమీ చదవలేదు లేదా సేవ్ కాలేదు.
 
@@ -110,21 +110,21 @@ journal.window.agents.activity.reason.read.screenshots = స్క్రీన�
 
 journal.window.agents.activity.reason.read.transcripts = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌లు చదివే అనుమతి లేదు
 
-journal.window.agents.activity.reason.receipt.unconfirmed = జ్ఞాపకం రసీదు సిద్ధం అయిందో నిర్ధారించలేకపోయింది. అదే ఆపరేషన్ మళ్ళీ ప్రయత్నించండి
+journal.window.agents.activity.reason.receipt.unconfirmed = జ్ఞాపకానికి సంబంధించిన రసీదు సిద్ధమైందో నిర్ధారించలేకపోయింది. అదే ఆపరేషన్‌ను మళ్ళీ ప్రయత్నించండి
 
 journal.window.agents.activity.reason.record.read = జ్ఞాపకం నమోదు చదవలేకపోయింది
 
 journal.window.agents.activity.reason.record.validation = జ్ఞాపకం నమోదు సరిచూపు విఫలమైంది
 
-journal.window.agents.activity.reason.reference.missing = రిఫరెన్స్ ఈ కనెక్షన్ చదవగలిగేదానికి రిజల్వ్ కాలేదు
+journal.window.agents.activity.reason.reference.missing = ఈ కనెక్షన్ చదవగల సమాచారమేదీ ఈ రిఫరెన్స్‌కు దొరకలేదు
 
-journal.window.agents.activity.reason.reservation.publication = జ్ఞాపకం రిజర్వేషన్ ప్రచురించలేకపోయింది
+journal.window.agents.activity.reason.reservation.publication = జ్ఞాపకానికి సంబంధించిన రిజర్వేషన్‌ను ప్రచురించలేకపోయింది
 
-journal.window.agents.activity.reason.response.preparation = జ్ఞాపకం స్పందన సిద్ధం చేయలేకపోయింది
+journal.window.agents.activity.reason.response.preparation = జ్ఞాపకానికి సంబంధించిన స్పందనను సిద్ధం చేయలేకపోయింది
 
-journal.window.agents.activity.reason.response.serialization = జ్ఞాపకం స్పందనను సీరియలైజ్ చేయలేకపోయింది
+journal.window.agents.activity.reason.response.serialization = జ్ఞాపకానికి సంబంధించిన స్పందనను సీరియలైజ్ చేయలేకపోయింది
 
-journal.window.agents.activity.reason.unenforceable = ఈ కనెక్షన్ నిల్వ అనుమతిని ఈ బిల్డ్ అమలు చేయలేకపోయింది
+journal.window.agents.activity.reason.unenforceable = ఈ కనెక్షన్ కోసం సేవ్ చేసిన అనుమతిని ఈ బిల్డ్ అమలు చేయలేకపోయింది
 
 journal.window.agents.activity.reason.week.whole = ఈ కనెక్షన్ ఒక వారం లేదా తేదీ పరిధిని మొత్తం జర్నల్ యాక్సెస్‌తోనే చదవగలదు.
 
@@ -137,7 +137,7 @@ journal.window.agents.activity.summary.count.partial = { $quantity ->
 
 journal.window.agents.button.label.apply = అమలు చేయండి
 
-journal.window.agents.button.label.bring.my.address.back = నా చిరునామాను తిరిగి తీసుకురండి
+journal.window.agents.button.label.bring.my.address.back = నా చిరునామాను తిరిగి పొందండి
 
 journal.window.agents.button.label.change.what.it.may.see = అది ఏమి చూడవచ్చో మార్చండి
 
@@ -376,7 +376,7 @@ journal.window.agents.connection.request.waiting = ఇంకా ఏమీ లే
 
 journal.window.agents.connection.resume.named = { $agent_name } కొనసాగించండి
 
-journal.window.agents.connection.revoke.key.confirmation = ఈ కీని రివోక్ చేయాలా? అది ఇప్పటికే చదివింది దాని దగ్గరే ఉంటుంది. దాని కార్యకలాపం, దాని జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి.
+journal.window.agents.connection.revoke.key.confirmation = ఈ కీని రివోక్ చేయాలా? ఏజెంట్ ఇప్పటికే చదివినది దాని దగ్గరే ఉంటుంది. దాని కార్యకలాపం, జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి.
 
 journal.window.agents.connection.route = { $route ->
         [local] అది మీ జర్నల్ నడుస్తున్న పరికరంలో కనెక్ట్ అవుతుంది.
@@ -396,13 +396,13 @@ journal.window.agents.connection.status.again.heading.with.key = { $agent_name }
 
 journal.window.agents.connection.status.heading = { $agent_name } కనెక్ట్ అయి ఉంది.
 
-journal.window.agents.connection.the.ones.you.connected.this.way = ఈ విధంగా మీరు కనెక్ట్ చేసినవి ఉంచబడతాయి, ఒక్కొక్కటి ఏమి చూడవచ్చో దానితో, మీరు దీన్ని మళ్ళీ ఆన్ చేసినప్పుడు కోసం.
+journal.window.agents.connection.the.ones.you.connected.this.way = మీరు దీన్ని మళ్ళీ ఆన్ చేసేటప్పుడు ఉపయోగించడానికి, ఈ విధంగా కనెక్ట్ చేసిన ఏజెంట్‌లు, వాటి అనుమతులు అలాగే ఉంటాయి.
 
 journal.window.agents.connection.this.device = ఈ పరికరం
 
 journal.window.agents.connection.to.bring.it.back.with.its = దాని జ్ఞాపకాలతో దాన్ని తిరిగి తీసుకురావాలంటే, మునుపటి ఏజెంట్‌ల నుండి దాన్ని మళ్ళీ కనెక్ట్ చేయండి.
 
-journal.window.agents.connection.unreadable.support = మీ జర్నల్ తన ఏజెంట్ సెట్టింగ్‌లు చదవలేకపోతోంది, కాబట్టి అది చదవగలిగే వరకు ఏ ఏజెంట్‌ూ మీ జర్నల్ వాడలేరు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, ఒక్కొక్కటి ఏమి చూడవచ్చో అవి మారవు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి. ఇలాగే ఉంటే, { $support_link }.
+journal.window.agents.connection.unreadable.support = మీ జర్నల్ ఏజెంట్ సెట్టింగ్‌లను చదవలేకపోతోంది. వాటిని చదవగలిగే వరకు ఏ ఏజెంట్ కూడా మీ జర్నల్‌ను వాడలేరు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, వాటి అనుమతులు మారవు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి. ఇలాగే ఉంటే, { $support_link }.
 
 journal.window.agents.disclosure.label.about.these.addresses = ఈ చిరునామాల గురించి
 
@@ -470,11 +470,11 @@ journal.window.agents.local.address.taken = ఆన్, కానీ చిరు
 
 journal.window.agents.local.addresses.one.taken = ఆన్, కానీ మీ జర్నల్ చిరునామాల్లో ఒకటి మరేదో దగ్గర ఉంది
 
-journal.window.agents.local.taken.address.warning = ఈ పరికరంలో మరేదో { $address } వాడుతోంది. ఆ చిరునామా వాడే ఏజెంట్ అక్కడ ఉన్నదానికి చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఈ పరికరంలో మరో లాగిన్ కింద ఒక జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఇది సరిపోయే వరకు, { $address } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి, తెరిచి ఉన్నవి మూసివేయండి.
+journal.window.agents.local.taken.address.warning = ఈ పరికరంలో మరేదో { $address } చిరునామాను వాడుతోంది. ఆ చిరునామాను వాడే ఏజెంట్ అక్కడ ఉన్నదానికే కనెక్ట్ అవుతుంది, మీ జర్నల్‌కు కాదు. అది ఈ పరికరంలో మరో లాగిన్‌కు చెందిన జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఈ సమస్య తీరే వరకు { $address } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్‌ను ఎంటర్ చేయకండి. అలాంటి పేజీలు తెరిచి ఉంటే వాటిని మూసివేయండి.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-        [one] ఈ పరికరంలో మరేదో ఈ చిరునామా వాడుతోంది. ఒకదాన్ని వాడే ఏజెంట్ అక్కడ ఉన్నదానికి చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఈ పరికరంలో మరో లాగిన్ కింద ఒక జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఇది సరిపోయే వరకు, { $addresses } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి. ఒకటి తెరిచి ఉంటే, దాన్ని మూసివేయండి.
-       *[other] ఈ పరికరంలో మరేదో ఈ చిరునామాలు వాడుతోంది. ఒకదాన్ని వాడే ఏజెంట్ అక్కడ ఉన్నదానికి చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఈ పరికరంలో మరో లాగిన్ కింద ఒక జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఇది సరిపోయే వరకు, { $addresses } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి. ఒకటి తెరిచి ఉంటే, దాన్ని మూసివేయండి.
+        [one] ఈ పరికరంలో మరేదో ఈ చిరునామా వాడుతోంది. ఒకదాన్ని వాడే ఏజెంట్ అక్కడ ఉన్నదానికి చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఈ పరికరంలో మరో లాగిన్ కింద ఒక జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఈ సమస్య తీరే వరకు, { $addresses } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి. ఒకటి తెరిచి ఉంటే, దాన్ని మూసివేయండి.
+       *[other] ఈ పరికరంలో మరేదో ఈ చిరునామాలు వాడుతోంది. ఒకదాన్ని వాడే ఏజెంట్ అక్కడ ఉన్నదానికి చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఈ పరికరంలో మరో లాగిన్ కింద ఒక జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఈ సమస్య తీరే వరకు, { $addresses } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి. ఒకటి తెరిచి ఉంటే, దాన్ని మూసివేయండి.
     }
 
 journal.window.agents.memories.agent.heading = { $agent_name } జ్ఞాపకాలు
@@ -571,7 +571,7 @@ journal.window.agents.option.label.all.agents = అన్ని ఏజెంట�
 
 journal.window.agents.option.label.any.tool = ఏ టూల్ అయినా
 
-journal.window.agents.option.label.any.way = ఏ విధంగా అయినా
+journal.window.agents.option.label.any.way = ఏ ఫలితమైనా
 
 journal.window.agents.option.label.only.facets.you.choose = మీరు ఎంచుకున్న ఫాసెట్‌లు మాత్రమే
 
@@ -579,9 +579,9 @@ journal.window.agents.option.label.your.whole.journal = మీ జర్నల�
 
 journal.window.agents.page.heading.agents = ఏజెంట్‌లు
 
-journal.window.agents.pair.again.check.agent = ఆ పేజీలో కోడ్ ఎంటర్ చేయండి, అది { $agent_name } అని పేరు పెడుతుందో సరిచూడండి, మరియు కనెక్ట్ చేయండి.
+journal.window.agents.pair.again.check.agent = ఆ పేజీలో కోడ్‌ను ఎంటర్ చేయండి. అందులో { $agent_name } అని ఉందో సరిచూసి, ఏజెంట్‌ను కనెక్ట్ చేయండి.
 
-journal.window.agents.pair.again.check.agent.mark = ఆ పేజీలో కోడ్ ఎంటర్ చేయండి, అది { $agent_name }{ $agent_key } అని పేరు పెడుతుందో సరిచూడండి, మరియు కనెక్ట్ చేయండి.
+journal.window.agents.pair.again.check.agent.mark = ఆ పేజీలో కోడ్‌ను ఎంటర్ చేయండి. అందులో { $agent_name }{ $agent_key } అని ఉందో సరిచూసి, ఏజెంట్‌ను కనెక్ట్ చేయండి.
 
 journal.window.agents.pair.again.heading = { $agent_name } మళ్ళీ కనెక్ట్ చేయండి
 
@@ -593,11 +593,11 @@ journal.window.agents.pair.again.replaces.current = అది తన జ్ఞ�
 
 journal.window.agents.pair.chatgpt.add.server = chatgpt.comలో { $plugins_start }Plugins{ $plugins_end } తెరవండి, { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end } ఎంచుకోండి, చిరునామా పేస్ట్ చేయండి, { $authorization_start }OAuth{ $authorization_end } ఎంచుకోండి, తర్వాత { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
-journal.window.agents.pair.chatgpt.availability = అప్పుడు అది మీ చాట్‌లలో పని చేస్తుంది, మరియు మీరు dot వాడితే అందులో కూడా. ChatGPT డెస్క్‌టాప్ యాప్ సెట్టింగ్‌లలో చేర్చిన MCP సర్వర్ Codexలో మాత్రమే పని చేస్తుంది.
+journal.window.agents.pair.chatgpt.availability = ఆ తర్వాత ఇది మీ చాట్‌లలో పని చేస్తుంది. మీరు dot వాడితే అందులో కూడా పని చేస్తుంది. ChatGPT డెస్క్‌టాప్ యాప్ సెట్టింగ్‌లలో చేర్చిన MCP సర్వర్ Codexలో మాత్రమే పని చేస్తుంది.
 
 journal.window.agents.pair.claude.code.configure = { $command } { $copy_button } రన్ చేయండి, తర్వాత Claude Codeలో { $menu_command } టైప్ చేయండి, { $server } ఎంచుకోండి మరియు ఆథెంటికేట్ చేయండి.
 
-journal.window.agents.pair.code.expiry.clock = ఒకసారి పని చేస్తుంది. { $expiry_time } వద్ద గడువు అవుతుంది.
+journal.window.agents.pair.code.expiry.clock = ఒకసారి పని చేస్తుంది. { $expiry_time }కి గడువు ముగుస్తుంది.
 
 journal.window.agents.pair.code.scope.private.link = ఈ కోడ్ solstone.me ద్వారా మాత్రమే పని చేస్తుంది.
 
@@ -651,7 +651,7 @@ journal.window.agents.permission.kind.facets.description = ఫాసెట్ �
 
 journal.window.agents.permission.kind.facets.label = సారాంశాలు
 
-journal.window.agents.permission.kind.messages.description = మీరు ఇంపోర్ట్ చేసిన చాట్‌లు మరియు AI చాట్‌లలో రాసి పంపిన మాటలు, మరియు ఆ మాటల నుండి తీసిన వివరాలు. మాట్లాడినదా రాసినదా మీ జర్నల్ చెప్పలేనప్పుడు, సంభాషణ చదవడానికి ఏజెంట్‌కు ట్రాన్స్క్రిప్ట్‌లు మరియు సందేశాలు రెండూ కావాలి.
+journal.window.agents.permission.kind.messages.description = ఇంపోర్ట్ చేసిన చాట్‌లు, AI చాట్‌లు, మీరు ఉంచుకోవాలని ఎంచుకున్న ఇమెయిళ్లలో రాసి పంపిన మాటలు, వాటి నుంచి తీసిన వివరాలు. ఇమెయిల్ అటాచ్‌మెంట్‌ల పేర్లు మాత్రమే ఇక్కడ కనిపిస్తాయి. వాటి కంటెంట్ ఇందులో ఉండదు. సంభాషణ మాట్లాడినదో రాసినదో మీ జర్నల్ గుర్తించలేకపోతే, దాన్ని చదవడానికి ఏజెంట్‌కు ట్రాన్స్క్రిప్ట్‌లు, సందేశాలు రెండింటికీ అనుమతి కావాలి.
 
 journal.window.agents.permission.kind.messages.label = సందేశాలు
 
@@ -679,7 +679,7 @@ journal.window.agents.permission.kind.screenshots.description = ఈ ఏజెం
 
 journal.window.agents.permission.kind.screenshots.label = స్క్రీన్‌షాట్‌లు చేర్చండి
 
-journal.window.agents.permission.kind.transcripts.description = బిగ్గరగా మాట్లాడిన మాటలు, ఆ మాటల నుండి తీసిన వివరాలు, మరియు సమావేశం యాప్ వాటితో ఉంచే నోట్‌లు.
+journal.window.agents.permission.kind.transcripts.description = మాట్లాడిన మాటలు, వాటి నుంచి తీసిన వివరాలు, వాటితో పాటు మీటింగ్ యాప్ ఉంచే నోట్‌లు.
 
 journal.window.agents.permission.kind.transcripts.label = ట్రాన్స్క్రిప్ట్‌లు
 
@@ -749,7 +749,7 @@ journal.window.agents.service.address.refused = { $slot1 } ఈ జర్నల�
 
 journal.window.agents.service.bootstrap.failed = ఈ కంప్యూటర్‌లో ఉంచిన దాని నుండి మీ జర్నల్ తన { $slot1 } చిరునామా సెటప్ చేయలేకపోయింది. దీనికి సాధారణంగా దిద్దుబాటు కావాలి, మరింత సమయం కాదు. మీ జర్నల్ లాగ్ విఫలమైన దశ పేరు చెబుతుంది: { $slot2 } రన్ చేయండి.
 
-journal.window.agents.service.certificate.wait = సర్టిఫికేట్ అథారిటీ ప్రస్తుత కోటా అయిపోయింది. మీ జర్నల్ వరుసలో ఉంది, దానంతట అదే మళ్ళీ ప్రయత్నిస్తుంది. ఏమీ చేయనవసరం లేదు; సిద్ధంగా ఉన్నప్పుడు మీకు ఇక్కడ కనిపిస్తుంది.
+journal.window.agents.service.certificate.wait = సర్టిఫికేట్ అథారిటీకి ప్రస్తుతం ఉన్న కోటా అయిపోయింది. మీ జర్నల్ క్యూలో ఉంది. దానంతట అదే మళ్ళీ ప్రయత్నిస్తుంది. మీరు ఏమీ చేయనవసరం లేదు. సిద్ధమైనప్పుడు ఇక్కడ కనిపిస్తుంది.
 
 journal.window.agents.service.not.accepted = { $slot1 } ఈ జర్నల్ అభ్యర్థనను అంగీకరించలేదు. ఈ జర్నల్ కోసం { $slot1 } ఇంకా అనుమతించకపోతే, అలా చేయడానికి { $slot1 } ఆఫ్ చేసి మళ్ళీ ఆన్ చేయండి. మీ జర్నల్ దానంతట అదే ప్రయత్నిస్తూనే ఉంటుంది.
 
@@ -853,7 +853,7 @@ journal.window.agents.status.text.on.reachable.from.anywhere = ఆన్, ఎక
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = ఆన్, మీ జర్నల్ చిరునామాలు మళ్ళీ తెరుచుకుంటున్నాయి
 
-journal.window.agents.status.text.open.for.request.and.result.details = అభ్యర్థన మరియు ఫలిత వివరాలకు తెరిచి ఉంది
+journal.window.agents.status.text.open.for.request.and.result.details = అభ్యర్థన, ఫలితం వివరాలు చూడటానికి తెరవండి
 
 journal.window.agents.status.text.setting.up = సెటప్ చేస్తోంది
 
@@ -871,7 +871,7 @@ journal.window.agents.status.text.the.journal.did.not.return.its = జర్న�
 
 journal.window.agents.status.text.the.request.was.recorded.but.its = అభ్యర్థన నమోదు అయింది, కానీ దాని ఫలితం నిర్ధారించబడలేదు.
 
-journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = అభ్యర్థన నమోదు అయింది, కానీ దాని ఫలితం నిర్ధారించబడలేదు. జ్ఞాపకం సేవ్ ఇప్పటికే నిల్వ అయి ఉండవచ్చు.
+journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = అభ్యర్థన నమోదైంది, కానీ దాని ఫలితం నిర్ధారణ కాలేదు. ఆ జ్ఞాపకం ఇప్పటికే సేవ్ అయి ఉండవచ్చు.
 
 journal.window.agents.status.text.the.result.details.are.below = ఫలిత వివరాలు కింద ఉన్నాయి.
 
@@ -934,7 +934,7 @@ journal.window.agents.visible.text.a.linux.server.on.the.internet = పబ్ల
 
 journal.window.agents.visible.text.a.record.points.at.your.server = A రికార్డ్ మీ సర్వర్‌ను చూపుతుంది
 
-journal.window.agents.visible.text.a.tunnel.that.ends.https.can = HTTPS ముగిసే టన్నెల్ మీ ఏజెంట్ ట్రాఫిక్‌ను చదవగలదు, మరియు మీ జర్నల్‌కు చేరడానికి దాని క్రెడెన్షియల్‌ను మళ్ళీ వాడగలదు.
+journal.window.agents.visible.text.a.tunnel.that.ends.https.can = HTTPS కనెక్షన్‌ను ముగించే టన్నెల్ మీ ఏజెంట్ ట్రాఫిక్‌ను చదవగలదు. మీ జర్నల్‌ను చేరడానికి ఆ ఏజెంట్ క్రెడెన్షియల్‌ను మళ్ళీ వాడగలదు.
 
 journal.window.agents.visible.text.add = చేర్చండి
 
@@ -974,7 +974,7 @@ journal.window.agents.visible.text.both.records.found = రెండు రి�
 
 journal.window.agents.visible.text.can.suggest.corrections = దిద్దుబాట్లు సూచించగలదు
 
-journal.window.agents.visible.text.certificates.are.rationed.each.week.and = సర్టిఫికేట్‌లకు ప్రతి వారం కోటా ఉంటుంది, మరియు ఈ వారం కోటా అయిపోయింది. మీ జర్నల్ దానంతట అదే మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.agents.visible.text.certificates.are.rationed.each.week.and = ప్రతి వారం సర్టిఫికేట్‌లకు కోటా ఉంటుంది. ఈ వారం కోటా అయిపోయింది. మీ జర్నల్ దానంతట అదే మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.agents.visible.text.check.the.address.starts.with = చిరునామా దీనితో మొదలవుతుందో సరిచూడండి
 
@@ -988,7 +988,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = మీ �
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = మీది ఏమీ లేని ఎనిమిది యాదృచ్ఛిక అక్షరాలు. చిరునామాకు నిజమైన సర్టిఫికేట్ వస్తుంది కాబట్టి, అది పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో రాయబడుతుంది. ఆ నమోదు శాశ్వతం: solstone.me ఆఫ్ చేసినా అది ఉంటుంది, మరియు ఒక చిరునామా ఉండేదని చూపుతుంది, ఎవరిదో కాదు.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = కనెక్ట్ అయిన ప్రతి ఏజెంట్ తన సొంత ఏజెంట్ జ్ఞాపకాలను సేవ్ చేయగలదు మరియు తిరిగి తెచ్చుకోగలదు. ఈ ఎంపికలు ఇతర జర్నల్ చదువులను నియంత్రిస్తాయి.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = కనెక్ట్ అయిన ఏజెంట్ తన జ్ఞాపకాలను సేవ్ చేసి తిరిగి తెచ్చుకోగలదు. జర్నల్‌లో ఏ ఇతర సమాచారం చదవగలదో ఈ ఎంపికలు నిర్ణయిస్తాయి.
 
 journal.window.agents.visible.text.facets = ఫాసెట్‌లు
 
@@ -1018,7 +1018,7 @@ journal.window.agents.visible.text.it.prints.ready.when.it.s = పూర్త�
 
 journal.window.agents.visible.text.it.stays.connected.with.its.memories = అది కనెక్ట్ అయి ఉంటుంది, తన జ్ఞాపకాలతోను, అది ఏమి చూడవచ్చో దానితోను. కానీ మీరు దాన్ని కొనసాగించే వరకు అది మీ జర్నల్‌ను చదవలేకపోతుంది, తన జ్ఞాపకాలను వాడలేకపోతుంది.
 
-journal.window.agents.visible.text.it.works.once.and.expires.after = అది ఒకసారి పని చేస్తుంది, మరియు 10 నిమిషాల తర్వాత గడువు అవుతుంది.
+journal.window.agents.visible.text.it.works.once.and.expires.after = ఒకసారి పని చేస్తుంది. 10 నిమిషాల తర్వాత గడువు ముగుస్తుంది.
 
 journal.window.agents.visible.text.loading.agents = ఏజెంట్‌లు లోడ్ అవుతున్నాయి…
 
@@ -1078,7 +1078,7 @@ journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = ఏ�
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } నడిపే రిలే రెండు చివరల నెట్‌వర్క్ చిరునామాలు, అవి ఎప్పుడు కనెక్ట్ అవుతాయో, మరియు ఎంత పోతుందో చూస్తుంది. మీ చిరునామాకు ప్రచురించిన నియమం సర్టిఫికేట్‌ను మీ జర్నల్‌కు మాత్రమే ఇస్తుంది, రిలేకు కాదు. solstone.me పేరును నియంత్రించేవారు (ఈ రోజు, { $slot2 } మరియు Cloudflare) ఆ నియమం మార్చి, తమ సొంత సర్టిఫికేట్ తీసుకుని, మీ ఏజెంట్‌లు చదివినది చదవవచ్చు. { $slot3 } అలా చేయదు. కొత్త సర్టిఫికేట్ సాధారణంగా పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో కనిపిస్తుంది, కానీ నవంబర్ 30, 2026 వరకు Cloudflare ప్రతి solstone.me చిరునామాకు పాత సర్టిఫికేట్‌లు కూడా ఉంచుతుంది, మరియు ఒకదాన్ని వాడితే అది కనిపించదు. అలా చూసిన క్రెడెన్షియల్ ఎవరైనా, ఏజెంట్‌ను డిస్‌కనెక్ట్ చేసే వరకు, మీ జర్నల్‌కు చేరనిస్తుంది; మీరు చేసిన కీ, దాన్ని రివోక్ చేసే వరకు.
 
-journal.window.agents.visible.text.the.server.s.openssh.must.let = సర్వర్ OpenSSH ఈ ఫార్వార్డ్ పోర్ట్ 443 పై పబ్లిక్‌గా లిజన్ చేయనివ్వాలి: GatewayPorts ను yes కు పెట్టండి, మరియు ఆ పోర్ట్ పై లిజన్ చేయగల లాగిన్ వాడండి.
+journal.window.agents.visible.text.the.server.s.openssh.must.let = పోర్ట్ 443లో ఈ ఫార్వార్డింగ్‌కు సర్వర్ OpenSSH పబ్లిక్ యాక్సెస్ ఇవ్వాలి. GatewayPorts విలువను yesగా పెట్టండి. ఆ పోర్ట్‌లో కనెక్షన్‌లు స్వీకరించగల లాగిన్ వాడండి.
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = ఈ పరికరం మళ్ళీ ఒక నెట్‌వర్క్‌లో చేరినప్పుడు ఈ చిరునామాలు మారవచ్చు. ఒకటి మారితే, మీ ఏజెంట్‌కు కొత్తది ఇవ్వండి. కొత్త పెయిరింగ్ కోడ్‌తో దాన్ని మళ్ళీ కనెక్ట్ చేయాల్సి రావచ్చు.
 
@@ -1208,7 +1208,7 @@ journal.window.agents.window.explanation.connecting.to.the.relay = రిలే�
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = ముందు మీ DNS హోస్ట్ వద్ద A రికార్డ్ తొలగించండి, తర్వాత CAA రికార్డ్, లేదా రెండూ కలిపి. మీ వద్ద ఇక లేని సర్వర్‌ను A రికార్డ్ చూపిస్తూ వదిలేయవద్దు.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = దానికి సర్టిఫికేట్ పొందుతోంది. దాని కీ ఎప్పుడూ ఈ పరికరం వదలదు.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = దాని కోసం సర్టిఫికేట్ పొందుతోంది (ఒక నిమిషం లోపే). దాని కీ ఎప్పుడూ ఈ పరికరాన్ని వదలదు.
 
 journal.window.agents.window.explanation.getting.the.certificate.its.key.never = సర్టిఫికేట్ పొందుతోంది. దాని కీ ఎప్పుడూ ఈ పరికరం వదలదు.
 
@@ -1519,7 +1519,7 @@ journal.window.stats.backlog.reason.sensed = స్వీకరించబడ�
 
 journal.window.stats.backlog.reason.unattempted = ఇంకా పరిశీలించలేదు
 
-journal.window.stats.backlog.redo.confirm = ఈ రోజంతా మొదటి నుండి మళ్ళీ చేయాలా? ఇది పూర్తయిన ప్రాసెస్‌ను మళ్ళీ చేస్తుంది, కాబట్టి ఎక్కువ సేపు పడుతుంది.
+journal.window.stats.backlog.redo.confirm = ఈ రోజు రాతలను మళ్ళీ తయారు చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన మార్పులు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, సారాంశాలు, రోజువారీ బ్రీఫింగ్ మళ్ళీ రాయబడతాయి.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
         [one] { $count } స్టెప్ మిగిలి ఉంది
@@ -2540,7 +2540,7 @@ journal.window.thinking.lane.sub.on.your.journal.s.computer = మీ జర్�
 
 journal.window.thinking.lane.sub.operated.by.sol.pbc = { $slot1 } నడుపుతుంది
 
-journal.window.thinking.lane.sub.your.key.or.your.own.endpoint = మీ కీ, లేదా మీ సొంత endpoint
+journal.window.thinking.lane.sub.your.key.or.your.own.endpoint = ChatGPT ప్లాన్, ప్రొవైడర్ కీ లేదా endpoint
 
 journal.window.thinking.lane.switch.byo = ప్రాసెసింగ్ మీ సొంత మోడల్‌ను వాడుతుంది. { $saved_setup } ఇక్కడే ఉంది.
 
@@ -2776,7 +2776,7 @@ journal.window.thinking.status.off = ఆఫ్
 
 journal.window.thinking.status.text.about.older.days = పాత రోజుల గురించి
 
-journal.window.thinking.status.text.add.a.key.or.endpoint = కీ లేదా endpoint చేర్చండి →
+journal.window.thinking.status.text.add.a.key.or.endpoint = లేదా కీ లేదా endpoint వాడండి →
 
 journal.window.thinking.status.text.continue.in.browser = బ్రౌజర్‌లో కొనసాగించండి →
 
@@ -2806,7 +2806,7 @@ journal.window.thinking.status.text.pick.a.different.provider = ‹ వేరే
 
 journal.window.thinking.status.text.pick.one.of.these.or.choose = వీటిలో ఒకటి ఎంచుకోండి, లేదా తర్వాత ఎంచుకోండి.
 
-journal.window.thinking.status.text.pick.one.use.local.when.it = ఒకటి ఎంచుకోండి: అది సిద్ధమైనప్పుడు లోకల్ వాడండి, లేదా మీ సొంతది తీసుకురండి.
+journal.window.thinking.status.text.pick.one.use.local.when.it = ఒకటి ఎంచుకోండి: జర్నల్ కంప్యూటర్‌లో లోకల్‌గా నడపండి, కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ వాడండి లేదా మీ మోడల్‌ను కనెక్ట్ చేయండి.
 
 journal.window.thinking.status.text.recent.days = ఇటీవలి రోజులు
 
@@ -2846,7 +2846,7 @@ journal.window.thinking.sub.couldn.t.check.local.setup = లోకల్ సె�
 
 journal.window.thinking.sub.couldn.t.get.local.thinking.ready = లోకల్ ఆలోచనను సిద్ధం చేయలేకపోయింది
 
-journal.window.thinking.sub.local.setup.is.not.finished.yet = లోకల్ సెటప్ ఇంకా పూర్తి కాలేదు
+journal.window.thinking.sub.local.setup.is.not.finished.yet = లోకల్ సెటప్ పూర్తి కాలేదు
 
 journal.window.thinking.sub.local.thinking.isn.t.ready.yet = లోకల్ ఆలోచన ఇంకా సిద్ధంగా లేదు
 
