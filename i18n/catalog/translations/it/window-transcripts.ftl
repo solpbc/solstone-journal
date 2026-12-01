@@ -4007,3 +4007,913 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = foto e pressioni dei pulsanti
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = questo segmento tiene solo la posizione.
+
+journal.window.health.work.allow.confirm.body.counted = { $recording_quantity ->
+    [one] elabora { $recordings } segmento meno recente e { $output_quantity ->
+        [one] { $day_outputs } resoconto giornaliero con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+        [many] { $day_outputs } di resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+       *[other] { $day_outputs } resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+        }
+    [many] elabora { $recordings } di segmenti meno recenti e { $output_quantity ->
+        [one] { $day_outputs } resoconto giornaliero con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+        [many] { $day_outputs } di resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+       *[other] { $day_outputs } resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+        }
+   *[other] elabora { $recordings } segmenti meno recenti e { $output_quantity ->
+        [one] { $day_outputs } resoconto giornaliero con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+        [many] { $day_outputs } di resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+       *[other] { $day_outputs } resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+        }
+    }
+
+journal.window.health.work.allow.confirm.body.generic = elabora i segmenti meno recenti e i resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+
+journal.window.health.work.allow.confirm.cancel = continua ad aspettare
+
+journal.window.health.work.allow.confirm.title = vuoi consentire al modello scelto di elaborare il lavoro meno recente?
+
+journal.window.speakers.copy.correct.propagate.dismiss = solo questa riga
+
+journal.window.speakers.copy.owner.choose.heading = c'è qualcosa che non va nella voce salvata?
+
+journal.window.speakers.copy.owner.confirmed.summary = il diario usa la voce salvata per assegnare un'etichetta alle tue battute nelle conversazioni passate e nuove.
+
+journal.window.speakers.copy.owner.redo.refused.quality = le righe che hai mostrato non hanno superato il controllo di qualità per sostituire la voce salvata, quindi il diario l'ha mantenuta. riprova con più righe, più lunghe, in cui parli solo tu.
+
+journal.window.speakers.copy.owner.redo.refused.title = la voce salvata non è cambiata
+
+journal.window.speakers.copy.owner.redo.title = insegna di nuovo la tua voce
+
+journal.window.speakers.copy.owner.refine.desc = insegnarla di nuovo la rende più precisa. la voce salvata cambia solo se l'esempio è abbastanza simile e supera il controllo di qualità.
+
+journal.window.speakers.copy.owner.refine.title = la voce salvata è la tua, ma spesso non viene riconosciuta
+
+journal.window.speakers.copy.owner.replace.desc = rimuovi prima la voce salvata, poi insegna la tua. le etichette automatiche dei parlanti vengono cancellate finché non insegni una nuova voce.
+
+journal.window.speakers.copy.owner.replace.title = è salvata la voce di un'altra persona o vuoi ricominciare
+
+journal.window.speakers.copy.owner.undo.confirm.safe = le registrazioni, le etichette assegnate a mano e le voci salvate di altre persone restano intatte. quando insegni la tua voce, le righe riconosciute vengono rietichettate automaticamente in tutti i mesi.
+
+journal.window.speakers.copy.owner.undo.fold.item1 = il diario non suggerirà più automaticamente la voce rimossa.
+
+journal.window.speakers.copy.owner.undo.fold.item2 = i nomi dedotti da ciò che è stato detto, senza una voce salvata, restano cancellati a meno che tu non rielabori quei giorni.
+
+journal.window.speakers.copy.owner.undo.fold.item3 = i resoconti delle attività di oggi e degli ultimi 7 giorni si aggiornano da soli. quelli più vecchi restano come sono, a meno che tu non rielabori quei giorni.
+
+journal.window.speakers.copy.owner.undo.fold.item4 = non serve esportare prima. qui non vengono rimosse registrazioni né trascrizioni. importare un'esportazione aggiunge dati al diario e non lo riporta indietro.
+
+journal.window.speakers.copy.owner.undo.fold.summary = resoconti meno recenti, nomi dedotti ed esportazioni
+
+journal.window.speakers.copy.owner.undo.hold.note = "insegna la mia voce" sarà di nuovo disponibile al termine dell'operazione. puoi lasciare la pagina mentre le etichette vengono cancellate.
+
+journal.window.speakers.copy.owner.undo.running.heading = cancellazione delle etichette automatiche dei parlanti
+
+journal.window.speakers.copy.this.is.me.jump = vai alla tua voce
+
+journal.window.speakers.correct.propagate.apply.count = { $lines_quantity ->
+    [one] correggi 1 altra riga
+    [many] correggi tutte le righe ({ $lines })
+   *[other] correggi tutte le { $lines } righe
+    }
+
+journal.window.speakers.correct.propagate.done = { $lines_quantity ->
+    [one] corretta { $lines } altra riga in { $recordings_quantity ->
+        [one] { $recordings } registrazione.
+        [many] { $recordings } di registrazioni.
+       *[other] { $recordings } registrazioni.
+        }
+    [many] corrette { $lines } di altre righe in { $recordings_quantity ->
+        [one] { $recordings } registrazione.
+        [many] { $recordings } di registrazioni.
+       *[other] { $recordings } registrazioni.
+        }
+   *[other] corrette { $lines } altre righe in { $recordings_quantity ->
+        [one] { $recordings } registrazione.
+        [many] { $recordings } di registrazioni.
+       *[other] { $recordings } registrazioni.
+        }
+    }
+
+journal.window.speakers.correct.propagate.offer.count = { $lines_quantity ->
+    [one] questa riga è stata corretta. { $lines } altra riga in { $recordings_quantity ->
+        [one] { $recordings } registrazione
+        [many] { $recordings } di registrazioni
+       *[other] { $recordings } registrazioni
+        } sembra avere lo stesso scambio di voci.
+    [many] questa riga è stata corretta. { $lines } di altre righe in { $recordings_quantity ->
+        [one] { $recordings } registrazione
+        [many] { $recordings } di registrazioni
+       *[other] { $recordings } registrazioni
+        } sembrano avere lo stesso scambio di voci.
+   *[other] questa riga è stata corretta. { $lines } altre righe in { $recordings_quantity ->
+        [one] { $recordings } registrazione
+        [many] { $recordings } di registrazioni
+       *[other] { $recordings } registrazioni
+        } sembrano avere lo stesso scambio di voci.
+    }
+
+journal.window.speakers.correct.propagate.offer.named = { $lines_quantity ->
+    [one] questa riga è stata corretta. { $lines } altra riga in { $recordings_quantity ->
+        [one] { $recordings } registrazione
+        [many] { $recordings } di registrazioni
+       *[other] { $recordings } registrazioni
+        } sembra avere lo stesso scambio di voci tra { $old_speaker } e { $new_speaker }.
+    [many] questa riga è stata corretta. { $lines } di altre righe in { $recordings_quantity ->
+        [one] { $recordings } registrazione
+        [many] { $recordings } di registrazioni
+       *[other] { $recordings } registrazioni
+        } sembrano avere lo stesso scambio di voci tra { $old_speaker } e { $new_speaker }.
+   *[other] questa riga è stata corretta. { $lines } altre righe in { $recordings_quantity ->
+        [one] { $recordings } registrazione
+        [many] { $recordings } di registrazioni
+       *[other] { $recordings } registrazioni
+        } sembrano avere lo stesso scambio di voci tra { $old_speaker } e { $new_speaker }.
+    }
+
+journal.window.speakers.owner.redo.progress.note = { $required_quantity ->
+    [one] dopo { $required } frase più lunga, scegli "aggiorna la mia voce". la voce salvata cambia solo se le nuove righe sono abbastanza simili e superano il controllo di qualità.
+    [many] raggiunte { $required } frasi più lunghe, scegli "aggiorna la mia voce". la voce salvata cambia solo se le nuove righe sono abbastanza simili e superano il controllo di qualità.
+   *[other] dopo { $required } frasi più lunghe, scegli "aggiorna la mia voce". la voce salvata cambia solo se le nuove righe sono abbastanza simili e superano il controllo di qualità.
+    }
+
+journal.window.speakers.owner.teach.progress.note = { $required_quantity ->
+    [one] contrassegna { $required } frase più lunga che hai pronunciato. una volta superato il controllo di qualità, la tua voce si salva automaticamente e comincia a rietichettare le conversazioni passate di tutti i mesi.
+    [many] contrassegna { $required } di frasi più lunghe che hai pronunciato. una volta superato il controllo di qualità, la tua voce si salva automaticamente e comincia a rietichettare le conversazioni passate di tutti i mesi.
+   *[other] contrassegna { $required } frasi più lunghe che hai pronunciato. una volta superato il controllo di qualità, la tua voce si salva automaticamente e comincia a rietichettare le conversazioni passate di tutti i mesi.
+    }
+
+journal.window.transcripts.consent.trash.copy.messages.message = messaggio
+
+journal.window.transcripts.message.attached = allegato { $name }
+
+journal.window.transcripts.message.cc.only = cc { $cc }
+
+journal.window.transcripts.message.forwarded.from = inoltrato da { $author }
+
+journal.window.transcripts.message.forwarded.heading = messaggio inoltrato
+
+journal.window.transcripts.message.open.document = apri il documento
+
+journal.window.transcripts.message.possible.quote = possibile citazione
+
+journal.window.transcripts.message.reply.to = in risposta a { $author } · { $date }
+
+journal.window.transcripts.message.reply.to.undated = in risposta a { $author }
+
+journal.window.transcripts.message.to.cc = a { $recipients } · cc { $cc }
+
+journal.window.transcripts.message.truncated.chars = { $chars_quantity ->
+    [one] il resto del messaggio non è stato conservato ({ $chars } carattere tagliato).
+    [many] il resto del messaggio non è stato conservato ({ $chars } di caratteri tagliati).
+   *[other] il resto del messaggio non è stato conservato ({ $chars } caratteri tagliati).
+    }
+
+journal.window.transcripts.speaker.offer.action.counted = assegna "{ $person_name }" a tutte le { $count } righe
+
+journal.window.transcripts.speaker.offer.action.one = assegna il nome "{ $person_name }"
+
+journal.window.transcripts.speaker.offer.action.uncounted = assegna "{ $person_name }" alle righe corrispondenti
+
+journal.window.transcripts.speaker.offer.body.many.lines = { $recordings_quantity ->
+    [one] in questa registrazione ci sono altre { $lines_count } righe senza nome che sembrano di questa voce. assegnare loro un nome è irreversibile e salva la voce per le prossime registrazioni.
+    [many] in { $recordings_count } di registrazioni ci sono altre { $lines_count } righe senza nome che sembrano di questa voce. assegnare loro un nome è irreversibile e salva la voce per le prossime registrazioni.
+   *[other] in { $recordings_count } registrazioni ci sono altre { $lines_count } righe senza nome che sembrano di questa voce. assegnare loro un nome è irreversibile e salva la voce per le prossime registrazioni.
+    }
+
+journal.window.transcripts.speaker.offer.body.one.line = un'altra riga senza nome sembra di questa voce. assegnarle un nome è irreversibile e salva la voce per le prossime registrazioni.
+
+journal.window.transcripts.speaker.offer.body.uncounted = altre righe senza nome del diario sembrano di questa voce. assegnare loro un nome è irreversibile e salva la voce per le prossime registrazioni.
+
+journal.window.transcripts.speaker.offer.dismiss = solo questa riga
+
+journal.window.transcripts.speaker.offer.fold.body = i resoconti delle attività di oggi e degli ultimi 7 giorni si aggiornano di conseguenza. quelli meno recenti restano come sono.
+
+journal.window.transcripts.speaker.offer.fold.summary = cosa succede ai resoconti delle attività
+
+journal.window.transcripts.speaker.offer.title = a questa riga è stato assegnato "{ $person_name }"
+
+journal.window.transcripts.speaker.voice.named.receipt = { $quantity ->
+    [one] assegnato "{ $person_name }" a 1 riga e salvata la voce. le eventuali attività degli ultimi 7 giorni si stanno aggiornando.
+    [many] assegnato "{ $person_name }" a { $count } di righe e salvata la voce. le eventuali attività degli ultimi 7 giorni si stanno aggiornando.
+   *[other] assegnato "{ $person_name }" a { $count } righe e salvata la voce. le eventuali attività degli ultimi 7 giorni si stanno aggiornando.
+    }
+
+journal.window.transcripts.speaker.voice.only.action.counted = { $quantity ->
+    [one] assegna un nome a 1 riga
+    [many] assegna un nome a { $count } di righe
+   *[other] assegna un nome a { $count } righe
+    }
+
+journal.window.transcripts.speaker.voice.only.action.uncounted = assegna un nome alle righe corrispondenti
+
+journal.window.transcripts.speaker.voice.only.body.counted = { $recordings_quantity ->
+    [one] non puoi annullare l'operazione. assegna "{ $person_name }" a { $lines_count } righe senza nome e salva la voce per le prossime registrazioni.
+    [many] non puoi annullare l'operazione. assegna "{ $person_name }" a { $lines_count } righe senza nome in { $recordings_count } di registrazioni e salva la voce per le prossime registrazioni.
+   *[other] non puoi annullare l'operazione. assegna "{ $person_name }" a { $lines_count } righe senza nome in { $recordings_count } registrazioni e salva la voce per le prossime registrazioni.
+    }
+
+journal.window.transcripts.speaker.voice.only.body.one.line = non puoi annullare l'operazione. assegna "{ $person_name }" a 1 riga senza nome e salva la voce per le prossime registrazioni.
+
+journal.window.transcripts.speaker.voice.only.body.uncounted = non puoi annullare l'operazione. assegna "{ $person_name }" alle righe senza nome che corrispondono a questa voce e la salva per le prossime registrazioni.
+
+journal.window.transcripts.speaker.voice.only.cancel = annulla
+
+journal.window.transcripts.speaker.voice.only.title.counted = { $quantity ->
+    [one] vuoi assegnare "{ $person_name }" a 1 riga corrispondente?
+    [many] vuoi assegnare "{ $person_name }" a tutte le righe corrispondenti ({ $count })?
+   *[other] vuoi assegnare "{ $person_name }" a tutte le { $count } righe corrispondenti?
+    }
+
+journal.window.transcripts.speaker.voice.only.title.uncounted = vuoi assegnare "{ $person_name }" alle righe corrispondenti?
+
+journal.window.notes.transcript.removed.folder = non è più nella cartella
+
+journal.window.health.vitals.status.accessible = stato: { $status }
+
+journal.window.health.accessible.name.status.loading = stato: caricamento
+
+journal.window.health.accessible.name.status.summary.metrics = riepilogo delle misure di stato
+
+journal.window.health.heading.status.state.couldn.t.be.loaded = impossibile caricare lo stato
+
+journal.window.health.visible.text.status = stato
+
+journal.window.transcripts.damaged.headline = { $damaged_quantity ->
+    [one] impossibile leggere 1 riga danneggiata
+    [many] impossibile leggere { $damaged } di righe danneggiate
+   *[other] impossibile leggere { $damaged } righe danneggiate
+    }
+
+journal.window.transcripts.damaged.body.kept = { $valid_quantity ->
+    [one] il diario ha conservato 1 riga valida. { $damaged_quantity ->
+        [one] la riga danneggiata non è stata caricata.
+        [many] le righe danneggiate non sono state caricate.
+       *[other] le righe danneggiate non sono state caricate.
+        }
+    [many] il diario ha conservato { $valid } di righe valide. { $damaged_quantity ->
+        [one] la riga danneggiata non è stata caricata.
+        [many] le righe danneggiate non sono state caricate.
+       *[other] le righe danneggiate non sono state caricate.
+        }
+   *[other] il diario ha conservato { $valid } righe valide. { $damaged_quantity ->
+        [one] la riga danneggiata non è stata caricata.
+        [many] le righe danneggiate non sono state caricate.
+       *[other] le righe danneggiate non sono state caricate.
+        }
+    }
+
+journal.window.transcripts.damaged.body.kept.tail = { $valid_quantity ->
+    [one] il diario ha conservato 1 riga valida. { $damaged_quantity ->
+        [one] la riga danneggiata in fondo non è stata caricata.
+        [many] le righe danneggiate in fondo non sono state caricate.
+       *[other] le righe danneggiate in fondo non sono state caricate.
+        }
+    [many] il diario ha conservato { $valid } di righe valide. { $damaged_quantity ->
+        [one] la riga danneggiata in fondo non è stata caricata.
+        [many] le righe danneggiate in fondo non sono state caricate.
+       *[other] le righe danneggiate in fondo non sono state caricate.
+        }
+   *[other] il diario ha conservato { $valid } righe valide. { $damaged_quantity ->
+        [one] la riga danneggiata in fondo non è stata caricata.
+        [many] le righe danneggiate in fondo non sono state caricate.
+       *[other] le righe danneggiate in fondo non sono state caricate.
+        }
+    }
+
+journal.window.transcripts.damaged.body.none = { $damaged_quantity ->
+    [one] la riga danneggiata non è stata caricata.
+    [many] le righe danneggiate non sono state caricate.
+   *[other] le righe danneggiate non sono state caricate.
+    }
+
+journal.window.transcripts.damaged.body.none.tail = { $damaged_quantity ->
+    [one] la riga danneggiata in fondo non è stata caricata.
+    [many] le righe danneggiate in fondo non sono state caricate.
+   *[other] le righe danneggiate in fondo non sono state caricate.
+    }
+
+journal.window.transcripts.damaged.set.aside.action = { $damaged_quantity ->
+    [one] metti da parte la riga danneggiata
+    [many] metti da parte le righe danneggiate
+   *[other] metti da parte le righe danneggiate
+    }
+
+journal.window.transcripts.damaged.set.aside.busy = spostamento in corso…
+
+journal.window.transcripts.damaged.set.aside.confirm.title = { $damaged_quantity ->
+    [one] vuoi mettere da parte 1 riga danneggiata?
+    [many] vuoi mettere da parte { $damaged } di righe danneggiate?
+   *[other] vuoi mettere da parte { $damaged } righe danneggiate?
+    }
+
+journal.window.transcripts.damaged.set.aside.confirm.body = { $damaged_quantity ->
+    [one] il tuo diario sposterà la riga danneggiata in un altro file nella stessa cartella e conserverà ogni riga valida. non verrà eliminato nulla.
+    [many] il tuo diario sposterà le righe danneggiate in un altro file nella stessa cartella e conserverà ogni riga valida. non verrà eliminato nulla.
+   *[other] il tuo diario sposterà le righe danneggiate in un altro file nella stessa cartella e conserverà ogni riga valida. non verrà eliminato nulla.
+    }
+
+journal.window.transcripts.damaged.set.aside.confirm.action = metti da parte
+
+journal.window.transcripts.damaged.set.aside.failed = non è stato possibile metterlo da parte. riprova.
+
+journal.window.transcripts.damaged.details.trigger = dettagli tecnici
+
+journal.window.transcripts.damaged.details.row = { $damaged_quantity ->
+    [one] { $file } · 1 danneggiata · { $valid_quantity ->
+        [one] 1 valida conservata
+        [many] { $valid } valide conservate
+       *[other] { $valid } valide conservate
+        }
+    [many] { $file } · { $damaged } danneggiate · { $valid_quantity ->
+        [one] 1 valida conservata
+        [many] { $valid } valide conservate
+       *[other] { $valid } valide conservate
+        }
+   *[other] { $file } · { $damaged } danneggiate · { $valid_quantity ->
+        [one] 1 valida conservata
+        [many] { $valid } valide conservate
+       *[other] { $valid } valide conservate
+        }
+    }
+
+journal.window.transcripts.damaged.details.row.tail = { $damaged_quantity ->
+    [one] { $file } · 1 danneggiata in fondo · { $valid_quantity ->
+        [one] 1 valida conservata
+        [many] { $valid } valide conservate
+       *[other] { $valid } valide conservate
+        }
+    [many] { $file } · { $damaged } danneggiate in fondo · { $valid_quantity ->
+        [one] 1 valida conservata
+        [many] { $valid } valide conservate
+       *[other] { $valid } valide conservate
+        }
+   *[other] { $file } · { $damaged } danneggiate in fondo · { $valid_quantity ->
+        [one] 1 valida conservata
+        [many] { $valid } valide conservate
+       *[other] { $valid } valide conservate
+        }
+    }
+
+journal.window.transcripts.analysis.state.empty.no.audio = registrazione vuota · nessun audio trovato
+
+journal.window.transcripts.analysis.state.empty.no.frames = contenuto dello schermo vuoto · nessun fotogramma trovato
+
+journal.window.transcripts.analysis.state.empty.no.speech = nessun parlato trovato
+
+journal.window.transcripts.analysis.state.empty.screen = nulla da descrivere
+
+journal.window.transcripts.analysis.state.empty.image = nessun dettaglio della foto trovato
+
+journal.window.transcripts.analysis.state.empty.other = non è stato trovato nulla
+
+journal.window.transcripts.analysis.state.failed.final = non è stato possibile leggere questo file
+
+journal.window.transcripts.analysis.state.failed.audio = non è stato possibile trascrivere questa registrazione
+
+journal.window.transcripts.analysis.state.failed.screen = non è stato possibile descrivere questo contenuto dello schermo
+
+journal.window.transcripts.analysis.state.failed.other = non è stato possibile elaborare questo segmento
+
+journal.window.transcripts.analysis.state.purged = originale non disponibile
+
+journal.window.transcripts.state.empty.no.audio.desc = il file audio non contiene suoni riproducibili. riprovare non servirà.
+
+journal.window.transcripts.state.empty.no.frames.desc = questo contenuto dello schermo non ha fotogrammi leggibili. riprovare non servirà.
+
+journal.window.transcripts.state.empty.no.speech.desc = il diario ha controllato la registrazione e non ha trovato parole pronunciate.
+
+journal.window.transcripts.state.empty.screen.desc = il diario ha controllato il contenuto dello schermo e non ha trovato nulla da descrivere.
+
+journal.window.transcripts.state.empty.image.desc = il diario ha controllato la foto e non ha trovato dettagli da aggiungere.
+
+journal.window.transcripts.state.empty.other.desc = il diario ha controllato il segmento e non ha trovato nulla da aggiungere.
+
+journal.window.transcripts.state.failed.final.audio.desc = il file audio è danneggiato. riprovare non servirà.
+
+journal.window.transcripts.state.failed.final.screen.desc = il file del contenuto dello schermo è danneggiato. riprovare non servirà.
+
+journal.window.transcripts.state.failed.final.other.desc = il file è danneggiato. riprovare non servirà.
+
+journal.window.transcripts.state.failed.final.no.audio.stream.desc = il file non ha una traccia audio. riprovare non servirà.
+
+journal.window.transcripts.state.failed.final.exhausted.desc = non è stato possibile elaborare il segmento dopo diversi tentativi.
+
+journal.window.transcripts.state.action.move.to.trash = sposta il segmento nel cestino
+
+journal.window.transcripts.state.action.open.backup = apri lo stato del backup
+
+journal.window.transcripts.media.removal.missing.unrecorded.audio = l'audio originale del segmento manca e non risulta eliminato.
+
+journal.window.transcripts.media.removal.missing.unrecorded.screen = il contenuto originale dello schermo di questo segmento manca e non risulta eliminato.
+
+journal.window.health.backlog.media.error = al momento non è stato possibile controllare i contenuti multimediali in attesa.
+
+journal.window.health.importer.open.import = apri importa
+
+journal.window.health.work.hold.unretryable.note = non è stato possibile leggere questo file come contenuto multimediale utilizzabile. riprovare non risolverà il problema.
+
+journal.window.health.work.hold.open.transcripts = apri in trascrizioni
+
+journal.window.health.backlog.search.prune.guarded = { $quantity ->
+    [one] { $gone } giorno su { $indexed } indicizzati al momento non è nel diario, ma le sue voci sono ancora nella ricerca.
+    [many] { $gone } giorni su { $indexed } indicizzati al momento non sono nel diario, ma le loro voci sono ancora nella ricerca.
+   *[other] { $gone } giorni su { $indexed } indicizzati al momento non sono nel diario, ma le loro voci sono ancora nella ricerca.
+    }
+
+journal.window.health.backlog.search.prune.guarded.generic = la ricerca conserva ancora voci di giorni che al momento non sono nel diario.
+
+journal.window.health.backlog.search.edges.failed = non è stato possibile aggiornare i collegamenti per la ricerca dopo diversi tentativi.
+
+journal.window.health.backlog.search.review.integrity = rivedi in integrità del diario
+
+journal.window.health.glance.integrity.attention = { $quantity ->
+    [one] 1 problema di integrità del diario richiede attenzione.
+    [many] { $count } di problemi di integrità del diario richiedono attenzione.
+   *[other] { $count } problemi di integrità del diario richiedono attenzione.
+    }
+
+journal.window.health.glance.integrity.incomplete = l'ultimo controllo di integrità del diario non è terminato.
+
+journal.window.health.glance.integrity.unavailable = impossibile leggere l'ultimo controllo di integrità del diario.
+
+journal.window.health.glance.integrity.action = rivedi l'integrità
+
+journal.window.health.integrity.heading = integrità del diario
+
+journal.window.health.integrity.loading = controllo dell'integrità del diario…
+
+journal.window.health.integrity.badge.ok = ok
+
+journal.window.health.integrity.badge.not.checked = non ancora controllato
+
+journal.window.health.integrity.badge.incomplete = incompleto
+
+journal.window.health.integrity.badge.unavailable = non disponibile
+
+journal.window.health.integrity.badge.needs.attention = richiede attenzione
+
+journal.window.health.integrity.badge.maintenance = manutenzione
+
+journal.window.health.integrity.action.check.now = controlla ora
+
+journal.window.health.integrity.action.run.check.now = esegui il controllo ora
+
+journal.window.health.integrity.action.finish.check = completa il controllo
+
+journal.window.health.integrity.action.check.from.start = controlla dall'inizio
+
+journal.window.health.integrity.action.checking = controllo in corso…
+
+journal.window.health.integrity.action.verify.originals = verifica i file originali
+
+journal.window.health.integrity.action.verifying.originals = verifica dei file originali…
+
+journal.window.health.integrity.action.working = ancora in corso…
+
+journal.window.health.integrity.action.failed = al momento non è stato possibile completare l'azione. riprova.
+
+journal.window.health.integrity.check.failed = al momento non è stato possibile eseguire il controllo di integrità. riprova.
+
+journal.window.health.integrity.verify.failed = al momento non è stato possibile verificare i file originali. riprova.
+
+journal.window.health.integrity.headline.ok.routine = i registri del diario sembrano intatti.
+
+journal.window.health.integrity.headline.ok.checksums.full = i registri del diario sembrano intatti e gli originali verificati corrispondono.
+
+journal.window.health.integrity.headline.ok.checksums.partial = i registri del diario sembrano intatti e gli originali verificati corrispondono.
+
+journal.window.health.integrity.headline.incomplete = il controllo di integrità non è terminato.
+
+journal.window.health.integrity.headline.not.checked = non è ancora stato eseguito alcun controllo di integrità.
+
+journal.window.health.integrity.headline.unavailable = impossibile leggere l'ultimo controllo di integrità.
+
+journal.window.health.integrity.headline.needs.attention = { $quantity ->
+    [one] 1 problema di integrità richiede la tua attenzione.
+    [many] { $count } di problemi di integrità richiedono la tua attenzione.
+   *[other] { $count } problemi di integrità richiedono la tua attenzione.
+    }
+
+journal.window.health.integrity.headline.needs.attention.incomplete = { $quantity ->
+    [one] rilevato finora 1 problema di integrità. { $total_quantity ->
+        [one] controllo interrotto a { $checked } giorno su { $total }.
+        [many] controllo interrotto a { $checked } giorni su { $total }.
+       *[other] controllo interrotto a { $checked } giorni su { $total }.
+        }
+    [many] rilevati finora { $count } di problemi di integrità. { $total_quantity ->
+        [one] controllo interrotto a { $checked } giorno su { $total }.
+        [many] controllo interrotto a { $checked } giorni su { $total }.
+       *[other] controllo interrotto a { $checked } giorni su { $total }.
+        }
+   *[other] rilevati finora { $count } problemi di integrità. { $total_quantity ->
+        [one] controllo interrotto a { $checked } giorno su { $total }.
+        [many] controllo interrotto a { $checked } giorni su { $total }.
+       *[other] controllo interrotto a { $checked } giorni su { $total }.
+        }
+    }
+
+journal.window.health.integrity.headline.needs.attention.unreadable = { $quantity ->
+    [one] rilevato 1 problema di integrità. { $unreadable_quantity ->
+        [one] impossibile leggere 1 giorno.
+        [many] impossibile leggere { $unreadable } di giorni.
+       *[other] impossibile leggere { $unreadable } giorni.
+        }
+    [many] rilevati { $count } di problemi di integrità. { $unreadable_quantity ->
+        [one] impossibile leggere 1 giorno.
+        [many] impossibile leggere { $unreadable } di giorni.
+       *[other] impossibile leggere { $unreadable } giorni.
+        }
+   *[other] rilevati { $count } problemi di integrità. { $unreadable_quantity ->
+        [one] impossibile leggere 1 giorno.
+        [many] impossibile leggere { $unreadable } di giorni.
+       *[other] impossibile leggere { $unreadable } giorni.
+        }
+    }
+
+journal.window.health.integrity.headline.maintenance = { $quantity ->
+    [one] 1 elemento di manutenzione da rivedere.
+    [many] { $count } di elementi di manutenzione da rivedere.
+   *[other] { $count } elementi di manutenzione da rivedere.
+    }
+
+journal.window.health.integrity.meta.checked.days = { $quantity ->
+    [one] controllato { $checked } giorno su { $total } · { $when }.
+    [many] controllati { $checked } giorni su { $total } · { $when }.
+   *[other] controllati { $checked } giorni su { $total } · { $when }.
+    }
+
+journal.window.health.integrity.meta.checked.none = nessun giorno da controllare per ora · { $when }.
+
+journal.window.health.integrity.meta.disk.live = il controllo del disco in tempo reale ha rilevato poco spazio. non c'è ancora un esito del controllo di integrità.
+
+journal.window.health.integrity.meta.incomplete.budget = { $total_quantity ->
+    [one] controllato { $checked } giorno su { $total } prima di raggiungere il limite di tempo. { $quantity ->
+        [one] resta da controllare { $remaining } giorno.
+        [many] restano da controllare { $remaining } di giorni.
+       *[other] restano da controllare { $remaining } giorni.
+        }
+    [many] controllati { $checked } giorni su { $total } prima di raggiungere il limite di tempo. { $quantity ->
+        [one] resta da controllare { $remaining } giorno.
+        [many] restano da controllare { $remaining } di giorni.
+       *[other] restano da controllare { $remaining } giorni.
+        }
+   *[other] controllati { $checked } giorni su { $total } prima di raggiungere il limite di tempo. { $quantity ->
+        [one] resta da controllare { $remaining } giorno.
+        [many] restano da controllare { $remaining } di giorni.
+       *[other] restano da controllare { $remaining } giorni.
+        }
+    }
+
+journal.window.health.integrity.meta.incomplete.unreadable = { $total_quantity ->
+    [one] controllato { $checked } giorno su { $total }. { $quantity ->
+        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        }
+    [many] controllati { $checked } giorni su { $total }. { $quantity ->
+        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        }
+   *[other] controllati { $checked } giorni su { $total }. { $quantity ->
+        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        }
+    }
+
+journal.window.health.integrity.meta.incomplete.both = { $total_quantity ->
+    [one] controllato { $checked } giorno su { $total } prima di fermarsi. { $quantity ->
+        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        }
+    [many] controllati { $checked } giorni su { $total } prima di fermarsi. { $quantity ->
+        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        }
+   *[other] controllati { $checked } giorni su { $total } prima di fermarsi. { $quantity ->
+        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        }
+    }
+
+journal.window.health.integrity.scope.routine = il controllo legge la struttura dei registri e i riferimenti e verifica che i file originali attesi siano presenti e non vuoti. non controlla di nuovo il contenuto dei file originali.
+
+journal.window.health.integrity.scope.checksums.full = { $quantity ->
+    [one] verificata la somma di controllo salvata di 1 originale conservato · { $when }.
+    [many] verificate le somme di controllo salvate di { $verified } di originali conservati · { $when }.
+   *[other] verificate le somme di controllo salvate di { $verified } originali conservati · { $when }.
+    }
+
+journal.window.health.integrity.scope.checksums.mismatches = { $total_quantity ->
+    [one] { $verified } originale conservato su { $total } corrisponde alla sua somma di controllo salvata · { $when }.
+    [many] { $verified } originali conservati su { $total } corrispondono alle somme di controllo salvate · { $when }.
+   *[other] { $verified } originali conservati su { $total } corrispondono alle somme di controllo salvate · { $when }.
+    }
+
+journal.window.health.integrity.scope.checksums.none = nessun originale conservato da verificare · { $when }.
+
+journal.window.health.integrity.scope.checksums.partial = { $total_quantity ->
+    [one] verificati { $verified } su { $total } originale conservato · { $when }. { $quantity ->
+        [one] { $older } file meno recente non ha una somma di controllo salvata e non è stato verificato.
+        [many] { $older } di file meno recenti non hanno somme di controllo salvate e non sono stati verificati.
+       *[other] { $older } file meno recenti non hanno somme di controllo salvate e non sono stati verificati.
+        }
+    [many] verificati { $verified } su { $total } originali conservati · { $when }. { $quantity ->
+        [one] { $older } file meno recente non ha una somma di controllo salvata e non è stato verificato.
+        [many] { $older } di file meno recenti non hanno somme di controllo salvate e non sono stati verificati.
+       *[other] { $older } file meno recenti non hanno somme di controllo salvate e non sono stati verificati.
+        }
+   *[other] verificati { $verified } su { $total } originali conservati · { $when }. { $quantity ->
+        [one] { $older } file meno recente non ha una somma di controllo salvata e non è stato verificato.
+        [many] { $older } di file meno recenti non hanno somme di controllo salvate e non sono stati verificati.
+       *[other] { $older } file meno recenti non hanno somme di controllo salvate e non sono stati verificati.
+        }
+    }
+
+journal.window.health.integrity.scope.checksums.incomplete = { $total_quantity ->
+    [one] verificati { $verified } su { $total } originale conservato raggiunto prima dell'interruzione · { $when }. non è stato possibile controllare tutti gli originali in un solo passaggio.
+    [many] verificati { $verified } su { $total } originali conservati raggiunti prima dell'interruzione · { $when }. non è stato possibile controllare tutti gli originali in un solo passaggio.
+   *[other] verificati { $verified } su { $total } originali conservati raggiunti prima dell'interruzione · { $when }. non è stato possibile controllare tutti gli originali in un solo passaggio.
+    }
+
+journal.window.health.integrity.scope.not.checked = il tuo diario controlla i suoi registri una volta al giorno. puoi anche avviare un controllo ora.
+
+journal.window.health.integrity.scope.unavailable = non è stato possibile aprire l'esito salvato del controllo. il diario al momento non può confermare che i suoi registri siano intatti.
+
+journal.window.health.integrity.scope.unreadable.guidance = controlla i permessi della cartella dove tieni il diario, poi riesegui il controllo.
+
+journal.window.health.integrity.coverage.trigger = cosa comprende il controllo
+
+journal.window.health.integrity.coverage.body = controlla le impostazioni, i registri delle entità e delle faccette ritirate, le definizioni delle faccette, i file di trascrizione e dei registri riga per riga, lo stato dell'indice di ricerca, i file in arrivo messi da parte, lo spazio su disco e che gli originali attesi siano presenti e non vuoti. usa "verifica i file originali" per controllare le somme di controllo salvate sul disco.
+
+journal.window.health.integrity.details.trigger = dettagli
+
+journal.window.health.integrity.link.open.day = apri { $day }
+
+journal.window.health.integrity.link.open.backup = apri lo stato del backup
+
+journal.window.health.integrity.link.open.storage = apri le impostazioni di archiviazione
+
+journal.window.health.integrity.link.open.facets = apri le impostazioni delle faccette
+
+journal.window.health.integrity.link.open.import = apri importa
+
+journal.window.health.integrity.finding.damaged.transcript.title = { $quantity ->
+    [one] 1 riga danneggiata in un file di trascrizione o di registro salvato
+    [many] { $count } di righe danneggiate in un file di trascrizione o di registro salvato
+   *[other] { $count } righe danneggiate in un file di trascrizione o di registro salvato
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.body.kept = { $valid_quantity ->
+    [one] 1 riga leggibile è ancora intatta.
+    [many] { $valid } di righe leggibili sono ancora intatte.
+   *[other] { $valid } righe leggibili sono ancora intatte.
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.body.kept.tail = { $valid_quantity ->
+    [one] la fine del file è danneggiata. 1 riga leggibile è ancora intatta.
+    [many] la fine del file è danneggiata. { $valid } di righe leggibili sono ancora intatte.
+   *[other] la fine del file è danneggiata. { $valid } righe leggibili sono ancora intatte.
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.body.none = in questo file non è stata trovata alcuna riga leggibile.
+
+journal.window.health.integrity.finding.damaged.transcript.action = { $quantity ->
+    [one] metti da parte la riga danneggiata
+    [many] metti da parte le righe danneggiate
+   *[other] metti da parte le righe danneggiate
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.confirm.title = { $quantity ->
+    [one] vuoi mettere da parte 1 riga danneggiata?
+    [many] vuoi mettere da parte { $count } di righe danneggiate?
+   *[other] vuoi mettere da parte { $count } righe danneggiate?
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.confirm.body = { $quantity ->
+    [one] il diario sposterà la riga danneggiata in un altro file nella stessa cartella e conserverà ogni riga valida. non verrà eliminato nulla.
+    [many] il diario sposterà le righe danneggiate in un altro file nella stessa cartella e conserverà ogni riga valida. non verrà eliminato nulla.
+   *[other] il diario sposterà le righe danneggiate in un altro file nella stessa cartella e conserverà ogni riga valida. non verrà eliminato nulla.
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.confirm.action = metti da parte
+
+journal.window.health.integrity.finding.damaged.transcript.done = { $quantity ->
+    [one] riga danneggiata spostata in un altro file.
+    [many] righe danneggiate spostate in un altro file.
+   *[other] righe danneggiate spostate in un altro file.
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.detail = { $path } · { $damaged } danneggiate · { $valid } valide
+
+journal.window.health.integrity.finding.missing.original.title = file originale mancante senza traccia di eliminazione
+
+journal.window.health.integrity.finding.missing.original.body = il file originale del segmento non è sul disco e non risulta rimosso. la trascrizione o il testo salvato del segmento resta intatto.
+
+journal.window.health.integrity.finding.missing.original.action = segna come mancante
+
+journal.window.health.integrity.finding.missing.original.confirm.title = vuoi segnare questo originale come mancante?
+
+journal.window.health.integrity.finding.missing.original.confirm.body = questa operazione rimuove l'avviso per il segmento e annota che il file originale non è sul disco. la trascrizione o il testo salvato del segmento resta intatto e lo spazio di archiviazione continuerà a indicarlo come mancante senza traccia di eliminazione.
+
+journal.window.health.integrity.finding.missing.original.confirm.action = segna come mancante
+
+journal.window.health.integrity.finding.missing.original.done = originale segnato come mancante.
+
+journal.window.health.integrity.older.missing.summary = { $quantity ->
+    [one] in 1 segmento meno recente manca il file originale, da prima che si tenesse traccia delle eliminazioni.
+    [many] in { $count } di segmenti meno recenti mancano i file originali, da prima che si tenesse traccia delle eliminazioni.
+   *[other] in { $count } segmenti meno recenti mancano i file originali, da prima che si tenesse traccia delle eliminazioni.
+    }
+
+journal.window.health.integrity.older.missing.trigger = rivedi l'elenco meno recente
+
+journal.window.health.integrity.older.missing.bulk.action = segna tutti come mancanti
+
+journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity ->
+    [one] vuoi segnare 1 originale meno recente come mancante?
+    [many] vuoi segnare come mancanti tutti gli originali meno recenti ({ $count })?
+   *[other] vuoi segnare come mancanti tutti gli originali meno recenti ({ $count })?
+    }
+
+journal.window.health.integrity.older.missing.bulk.confirm.body = annota questi originali meno recenti come mancanti, così non compaiono più nell'elenco. le trascrizioni e il testo salvato dei segmenti restano intatti. lo spazio di archiviazione continuerà a indicarli come mancanti senza traccia di eliminazione.
+
+journal.window.health.integrity.older.missing.one.confirm.body = annota questo originale meno recente come mancante, così non compare più nell'elenco. la trascrizione o il testo salvato del segmento resta intatto. lo spazio di archiviazione continuerà a indicarlo come mancante senza traccia di eliminazione.
+
+journal.window.health.integrity.older.missing.bulk.done = originali meno recenti segnati come mancanti.
+
+journal.window.health.integrity.finding.zero.byte.title = file multimediale originale vuoto
+
+journal.window.health.integrity.finding.zero.byte.body = questo file originale occupa 0 byte sul disco e non si può aprire né riprodurre. spostarlo nel cestino lascia intatto il resto del segmento.
+
+journal.window.health.integrity.finding.checksum.mismatch.title = file originale cambiato sul disco
+
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = il file originale non corrisponde più alla somma di controllo salvata all'arrivo. ripristina una copia dal backup se ce l'hai, oppure sposta il file modificato nel cestino lasciando intatti la trascrizione o il testo salvato del segmento.
+
+journal.window.health.integrity.finding.checksum.mismatch.body.import = il file importato conservato non corrisponde più alla somma di controllo salvata all'arrivo. ripristina una copia dal backup o importa di nuovo il file di origine.
+
+journal.window.health.integrity.finding.trash.original.action = sposta il file originale nel cestino
+
+journal.window.health.integrity.finding.trash.original.confirm.title = vuoi spostare il file originale nel cestino?
+
+journal.window.health.integrity.finding.trash.original.confirm.body = sposta { $file } nel cestino, da dove puoi recuperarlo fino alla data di cancellazione. il resto del segmento resta intatto.
+
+journal.window.health.integrity.finding.trash.original.confirm.action = sposta nel cestino
+
+journal.window.health.integrity.finding.trash.original.done = file originale spostato nel cestino.
+
+journal.window.health.integrity.finding.quarantined.ingest.title = file in arrivo messo da parte
+
+journal.window.health.integrity.finding.quarantined.ingest.body = il tuo diario ha messo da parte il file in arrivo perché non ha potuto collocarlo automaticamente. scarica una copia per esaminarla oppure spostalo nel cestino.
+
+journal.window.health.integrity.finding.quarantined.ingest.download = scarica la copia
+
+journal.window.health.integrity.finding.quarantined.ingest.trash = sposta nel cestino
+
+journal.window.health.integrity.finding.quarantined.ingest.confirm.title = vuoi spostare nel cestino il file messo da parte?
+
+journal.window.health.integrity.finding.quarantined.ingest.confirm.body = sposta { $file } nel cestino, da dove puoi recuperarlo fino alla data di cancellazione.
+
+journal.window.health.integrity.finding.quarantined.ingest.done = file messo da parte spostato nel cestino.
+
+journal.window.health.integrity.finding.damaged.core.title = impossibile leggere un file dei registri del diario
+
+journal.window.health.integrity.finding.damaged.core.body.config = non è stato possibile leggere correttamente il file principale delle impostazioni del diario. ripristinalo da un backup se ce l'hai.
+
+journal.window.health.integrity.finding.damaged.core.body.entities.retired = non è stato possibile leggere correttamente il registro delle entità unite ed eliminate. ripristinalo da un backup se ce l'hai.
+
+journal.window.health.integrity.finding.damaged.core.body.facets.retired = non è stato possibile leggere correttamente il registro delle faccette unite e rinominate. ripristinalo da un backup se ce l'hai.
+
+journal.window.health.integrity.finding.damaged.core.body.facet = non è stato possibile leggere correttamente il file di definizione di una faccetta. ripristinalo da un backup o rivedi le faccette nelle impostazioni.
+
+journal.window.health.integrity.finding.damaged.core.body.other = non è stato possibile leggere correttamente un registro del diario. ripristinalo da un backup se ce l'hai.
+
+journal.window.health.integrity.finding.heal.recurrence.title = il tuo diario ha dovuto ripararsi più di una volta questa settimana
+
+journal.window.health.integrity.finding.heal.recurrence.body = riparazioni ripetute possono indicare che l'unità del diario si sta guastando o che un altro programma sta sincronizzando la stessa cartella. controlla se l'unità ha errori e assicurati che la cartella del diario non sia dentro una cartella sincronizzata con il cloud.
+
+journal.window.health.integrity.finding.low.disk.title = lo spazio dove tieni il diario sta finendo
+
+journal.window.health.integrity.finding.low.disk.body = { $free } liberi (occupato al { $used }%). le nuove registrazioni e gli aggiornamenti della ricerca possono bloccarsi se l'unità si riempie.
+
+journal.window.health.integrity.finding.low.disk.body.short = le nuove registrazioni e gli aggiornamenti della ricerca possono bloccarsi se l'unità si riempie.
+
+journal.window.health.integrity.finding.search.title.prune.guarded = la ricerca conserva ancora voci di giorni rimossi
+
+journal.window.health.integrity.finding.search.body.prune.guarded = molti giorni sono scomparsi insieme, quindi la ricerca ne ha conservato le voci nel caso in cui un'unità fosse scollegata. rimuovile quando hai la certezza che quei giorni siano stati rimossi di proposito.
+
+journal.window.health.integrity.finding.search.action.clear.removed = rimuovi le voci eliminate dalla ricerca
+
+journal.window.health.integrity.finding.search.title.edges.failed = impossibile completare l'aggiornamento dei collegamenti per la ricerca
+
+journal.window.health.integrity.finding.search.body.edges.failed = la ricerca a testo integrale funziona ancora, ma l'aggiornamento dei collegamenti è fallito più volte.
+
+journal.window.health.integrity.finding.search.action.update = aggiorna ora la ricerca
+
+journal.window.health.integrity.finding.search.title.newer.generation = l'indice di ricerca è stato scritto da una versione più recente del diario
+
+journal.window.health.integrity.finding.search.body.newer.generation = aggiorna il diario perché la ricerca possa continuare ad aggiornare questo indice.
+
+journal.window.health.integrity.finding.search.title.repeated.rebuild = la ricerca ha dovuto ricostruirsi più di una volta questa settimana
+
+journal.window.health.integrity.finding.search.body.repeated.rebuild = ricostruzioni ripetute possono indicare che l'unità del diario si sta guastando o che un altro programma sta sincronizzando la stessa cartella. controlla se l'unità ha errori e assicurati che la cartella del diario non sia dentro una cartella sincronizzata con il cloud.
+
+journal.window.health.integrity.finding.search.title.check.overdue = il controllo giornaliero della ricerca non si è concluso di recente
+
+journal.window.health.integrity.finding.search.body.check.overdue = aggiorna la ricerca per recepire le modifiche e le rimozioni recenti.
+
+journal.window.health.integrity.finding.search.title.rebuild = la ricerca non ha potuto completare l'aggiornamento
+
+journal.window.health.integrity.finding.search.body.rebuild = ricostruisce la ricerca dal diario in secondo piano. fino alla fine, la ricerca è incompleta e nel diario non cambia nulla.
+
+journal.window.health.integrity.finding.search.action.rebuild = ricostruisci la ricerca
+
+journal.window.health.integrity.finding.search.queued = ricostruzione della ricerca in secondo piano. puoi lasciare questa pagina.
+
+journal.window.health.integrity.finding.search.running = un aggiornamento della ricerca è già in corso.
+
+journal.window.health.integrity.finding.undeclared.facet.title = cartella di una faccetta non elencata nelle impostazioni
+
+journal.window.health.integrity.finding.undeclared.facet.body = la cartella "{ $facet }" si trova nella directory delle faccette del diario, ma non è elencata nelle impostazioni.
+
+journal.window.health.integrity.finding.undeclared.facet.action.add = aggiungi alle impostazioni
+
+journal.window.health.integrity.finding.undeclared.facet.action.trash = sposta nel cestino
+
+journal.window.health.integrity.finding.undeclared.facet.confirm.title = vuoi spostare la cartella della faccetta "{ $facet }" nel cestino?
+
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = sposta la cartella "{ $facet }" nel cestino, da dove puoi recuperarla fino alla data di cancellazione.
+
+journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" aggiunta alle impostazioni.
+
+journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" spostata nel cestino.
+
+journal.window.health.work.backfill.heading = importazioni e cronologia meno recente
+
+journal.window.health.work.backfill.progress = { $quantity ->
+    [one] completato { $done } elemento su { $total }. i giorni recenti hanno la precedenza.
+    [many] completati { $done } elementi su { $total }. i giorni recenti hanno la precedenza.
+   *[other] completati { $done } elementi su { $total }. i giorni recenti hanno la precedenza.
+    }
+
+journal.window.health.work.backfill.paused = { $quantity ->
+    [one] in pausa a { $done } elemento su { $total }. i giorni recenti continuano a essere elaborati.
+    [many] in pausa a { $done } elementi su { $total }. i giorni recenti continuano a essere elaborati.
+   *[other] in pausa a { $done } elementi su { $total }. i giorni recenti continuano a essere elaborati.
+    }
+
+journal.window.health.work.backfill.paused.empty = in pausa. i giorni recenti continuano a essere elaborati.
+
+journal.window.health.work.backfill.pause = pausa
+
+journal.window.health.work.backfill.resume = riprendi
+
+journal.window.health.work.band.paused = in pausa
+
+journal.window.transcripts.photo.copy.pending = questa foto non è ancora stata descritta. prima vengono le foto di oggi, poi quelle precedenti.
+
+journal.window.transcripts.consent.trash.photo.library.stays = nella tua libreria di foto non cambia nulla. le foto eliminate non tornano con una sincronizzazione successiva.
+
+journal.window.transcripts.folder.activity.heading = attività della cartella
+
+journal.window.transcripts.folder.verb.added = aggiunto
+
+journal.window.transcripts.folder.verb.edited = modificato
+
+journal.window.transcripts.folder.verb.revised = rivisto
+
+journal.window.transcripts.folder.verb.renamed = rinominato
+
+journal.window.transcripts.folder.verb.removed = rimosso
+
+journal.window.transcripts.folder.origin = da { $domain }
+
+journal.window.transcripts.folder.details.only = solo dettagli
+
+journal.window.transcripts.folder.revision = revisione
+
+journal.window.transcripts.folder.summary.one.content = 1 file · con contenuto
+
+journal.window.transcripts.folder.summary.one.details = 1 file · solo dettagli
+
+journal.window.transcripts.folder.summary.all.content = { $count } file · tutti con contenuto
+
+journal.window.transcripts.folder.summary.all.details = { $count } file · solo dettagli
+
+journal.window.transcripts.folder.summary.mixed = { $count } file · { $content } con contenuto · { $details } solo dettagli
+
+journal.window.transcripts.folder.delete.part = attività della cartella
+
+journal.window.transcripts.folder.delete.reassurance = nella tua cartella non cambia nulla.
+
+journal.window.transcripts.folder.rail.label = cartella
+
+journal.window.health.work.hold.backfill.consolidation.label = entità della cronologia meno recente
+
+journal.window.health.work.hold.backfill.consolidation.failed = alcuni aggiornamenti non sono terminati.
+
+journal.window.health.work.hold.backfill.consolidation.unreadable = non è stato possibile leggere lo stato dell'aggiornamento.
