@@ -1762,17 +1762,17 @@ journal.cli.sol.entities.list.no.entities.found = Nessuna entità trovata.
 
 journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name } ({ $entity_type }): { $description }
 
-journal.cli.sol.entities.merge.approval = Un'unione non si può annullare. Mostra l'anteprima senza { $option_commit }, poi, quando approvi, eseguila di nuovo con { $option_commit } { $option_yes }.
+journal.cli.sol.entities.merge.approval = Non puoi annullare l’unione. Mostra l’anteprima senza { $option_commit }. Dopo aver approvato l’unione, esegui di nuovo il comando con { $option_commit } { $option_yes }.
 
 journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
 
-journal.cli.sol.entities.merge.candidates.no.merge.candidates.found = Nessun candidato all'unione trovato.
+journal.cli.sol.entities.merge.candidates.no.merge.candidates.found = Non ci sono candidati per l’unione.
 
 journal.cli.sol.entities.merge.failure.default.error.operation.failed = Errore: operazione non riuscita
 
 journal.cli.sol.entities.merge.preview.aliases.added = { $spacing_2 }alias aggiunti: { $aliases }
 
-journal.cli.sol.entities.merge.preview.emails.added = { $spacing_2 }email aggiunte: { $emails }
+journal.cli.sol.entities.merge.preview.emails.added = { $spacing_2 }indirizzi email aggiunti: { $emails }
 
 journal.cli.sol.entities.merge.preview.facet.links.moved.merged = { $spacing_2 }collegamenti di facetta: { $moved } spostati, { $merged } uniti
 
@@ -1800,9 +1800,9 @@ journal.cli.sol.entities.merge.preview.speaker.labels.updated.labels.corrections
     }
 }
 
-journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }Questa anteprima copre le aggiunte di alias e di email; l'unione può anche cambiare i collegamenti di facetta, le note, le etichette dei parlanti e i campioni di voce.
+journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }Questa anteprima mostra gli alias e gli indirizzi email che verrebbero aggiunti. L’unione può cambiare anche i collegamenti di facetta, le note, le etichette dei parlanti e i campioni di voce.
 
-journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }campioni di voce spostati: { $added } aggiunti, { $total } totale
+journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }campioni di voce spostati: { $added } aggiunti, { $total } in totale
 
 journal.cli.sol.entities.move.entity.error.facet.from.does.not = Errore: La facetta '{ $from_facet }' ({ $option_from }) non esiste.
 
@@ -1829,9 +1829,9 @@ journal.cli.sol.entities.network.directed.in.directed.in = directed=in:{ $in_cou
 journal.cli.sol.entities.network.directed.out.directed.out = directed=out:{ $out_count }
 
 journal.cli.sol.entities.network.limited.recorded.connections.for.showing = { $quantity ->
-    [one] { $total } connessione registrata per { $entity_id } (in mostra { $shown }):
-    [many] { $total } di connessioni registrate per { $entity_id } (in mostra { $shown }):
-   *[other] { $total } connessioni registrate per { $entity_id } (in mostra { $shown }):
+    [one] { $total } connessione registrata per { $entity_id } (ne stai visualizzando { $shown }):
+    [many] { $total } di connessioni registrate per { $entity_id } (ne stai visualizzando { $shown }):
+   *[other] { $total } connessioni registrate per { $entity_id } (ne stai visualizzando { $shown }):
 }
 
 journal.cli.sol.entities.network.no.recorded.connections.for = Nessuna connessione registrata per { $entity_id }.
@@ -1843,22 +1843,22 @@ journal.cli.sol.entities.network.seen.seen = seen={ $day }
 journal.cli.sol.entities.observation.error.couldn.t.read.the.moments = non è stato possibile leggere i momenti salvati per '{ $name }': la riga { $line_str } del file non è valida. non è stato cambiato niente.
 
 journal.cli.sol.entities.observations.newest.moments.for.in.newest.first = { $quantity ->
-    [one] { $total } momento per '{ $name }' in '{ $facet }', il più recente prima:
-    [many] { $total } di momenti per '{ $name }' in '{ $facet }', i più recenti prima:
-   *[other] { $total } momenti per '{ $name }' in '{ $facet }', i più recenti prima:
+    [one] { $total } momento per '{ $name }' in '{ $facet }', dal più recente:
+    [many] { $total } di momenti per '{ $name }' in '{ $facet }', dal più recente:
+   *[other] { $total } momenti per '{ $name }' in '{ $facet }', dal più recente:
 }
 
-journal.cli.sol.entities.observations.nothing.with.yet = niente con { $resolved_name } ancora.
+journal.cli.sol.entities.observations.nothing.with.yet = ancora niente con { $resolved_name }.
 
 journal.cli.sol.entities.observations.oldest.moments.for.in.oldest.first = { $quantity ->
-    [one] { $total } momento per '{ $name }' in '{ $facet }', il più vecchio prima:
-    [many] { $total } di momenti per '{ $name }' in '{ $facet }', i più vecchi prima:
-   *[other] { $total } momenti per '{ $name }' in '{ $facet }', i più vecchi prima:
+    [one] { $total } momento per '{ $name }' in '{ $facet }', dal meno recente:
+    [many] { $total } di momenti per '{ $name }' in '{ $facet }', dal meno recente:
+   *[other] { $total } momenti per '{ $name }' in '{ $facet }', dal meno recente:
 }
 
-journal.cli.sol.entities.observations.partial.most.recent.showing.the.most.recent.of = sono in mostra i { $shown } più recenti di { $total } momenti per '{ $name }'. aggiungi { $option_all } per vederli tutti.
+journal.cli.sol.entities.observations.partial.most.recent.showing.the.most.recent.of = visualizzi i { $shown } momenti più recenti su { $total } per '{ $name }'. aggiungi { $option_all } per vederli tutti.
 
-journal.cli.sol.entities.observations.partial.oldest.showing.the.oldest.of.moments = sono in mostra i { $shown } più vecchi di { $total } momenti per '{ $name }'. aggiungi { $option_all } per vederli tutti.
+journal.cli.sol.entities.observations.partial.oldest.showing.the.oldest.of.moments = visualizzi i { $shown } momenti meno recenti su { $total } per '{ $name }'. aggiungi { $option_all } per vederli tutti.
 
 journal.cli.sol.entities.observe.added.added.moments.for.in = { $quantity ->
     [one] aggiunto. { $count } momento per '{ $name }' in '{ $facet }'.
@@ -1866,7 +1866,7 @@ journal.cli.sol.entities.observe.added.added.moments.for.in = { $quantity ->
    *[other] aggiunti. { $count } momenti per '{ $name }' in '{ $facet }'.
 }
 
-journal.cli.sol.entities.observe.your.journal.already.holds.that = il tuo diario tiene già quel momento per '{ $resolved_name }'. non è stato aggiunto niente.
+journal.cli.sol.entities.observe.your.journal.already.holds.that = il tuo diario conserva già quel momento per '{ $resolved_name }'. non è stato aggiunto nulla.
 
 journal.cli.sol.entities.overview.all.network.overview.edges.across.entities = { $quantity ->
     [one] { $entities_quantity ->
@@ -1890,19 +1890,19 @@ journal.cli.sol.entities.overview.kinds = Tipi: { $kinds }
 
 journal.cli.sol.entities.overview.limited.network.overview.edges.across.entities = { $quantity ->
     [one] { $entities_quantity ->
-        [one] Panoramica della rete: { $edges } arco su { $entities } entità (in mostra { $shown }):
-        [many] Panoramica della rete: { $edges } arco su { $entities } di entità (in mostra { $shown }):
-       *[other] Panoramica della rete: { $edges } arco su { $entities } entità (in mostra { $shown }):
+        [one] Panoramica della rete: { $edges } arco su { $entities } entità (ne stai visualizzando { $shown }):
+        [many] Panoramica della rete: { $edges } arco su { $entities } di entità (ne stai visualizzando { $shown }):
+       *[other] Panoramica della rete: { $edges } arco su { $entities } entità (ne stai visualizzando { $shown }):
     }
     [many] { $entities_quantity ->
-        [one] Panoramica della rete: { $edges } di archi su { $entities } entità (in mostra { $shown }):
-        [many] Panoramica della rete: { $edges } di archi su { $entities } di entità (in mostra { $shown }):
-       *[other] Panoramica della rete: { $edges } di archi su { $entities } entità (in mostra { $shown }):
+        [one] Panoramica della rete: { $edges } di archi su { $entities } entità (ne stai visualizzando { $shown }):
+        [many] Panoramica della rete: { $edges } di archi su { $entities } di entità (ne stai visualizzando { $shown }):
+       *[other] Panoramica della rete: { $edges } di archi su { $entities } entità (ne stai visualizzando { $shown }):
     }
    *[other] { $entities_quantity ->
-        [one] Panoramica della rete: { $edges } archi su { $entities } entità (in mostra { $shown }):
-        [many] Panoramica della rete: { $edges } archi su { $entities } di entità (in mostra { $shown }):
-       *[other] Panoramica della rete: { $edges } archi su { $entities } entità (in mostra { $shown }):
+        [one] Panoramica della rete: { $edges } archi su { $entities } entità (ne stai visualizzando { $shown }):
+        [many] Panoramica della rete: { $edges } archi su { $entities } di entità (ne stai visualizzando { $shown }):
+       *[other] Panoramica della rete: { $edges } archi su { $entities } entità (ne stai visualizzando { $shown }):
     }
 }
 
@@ -1910,9 +1910,9 @@ journal.cli.sol.entities.overview.no.recorded.connections.in.the = Nessuna conne
 
 journal.cli.sol.entities.overview.type = type={ $entity_type }
 
-journal.cli.sol.entities.record.merge.candidate.merge.candidate.recorded = candidato all'unione registrato: { $source } -> { $target }
+journal.cli.sol.entities.record.merge.candidate.merge.candidate.recorded = candidato per l’unione registrato: { $source } -> { $target }
 
-journal.cli.sol.entities.record.merge.candidate.merge.candidate.updated.status = candidato all'unione aggiornato: { $source } -> { $target } (stato: { $status })
+journal.cli.sol.entities.record.merge.candidate.merge.candidate.updated.status = candidato per l’unione aggiornato: { $source } -> { $target } (stato: { $status })
 
 journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.member = Errore: manca l'opzione obbligatoria { $option_member_id }
 
@@ -1921,14 +1921,14 @@ journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.r
 journal.cli.sol.entities.resolve.ambiguity.group.refusing.to.resolve.this.ambiguity = Senza { $option_yes } questo gruppo di ambiguità non viene risolto.
 
 journal.cli.sol.entities.resolve.ambiguity.group.resolved.ambiguities.to = { $quantity ->
-    [one] Risolta { $count } ambiguità verso { $entity_id }.
-    [many] Risolte { $count } di ambiguità verso { $entity_id }.
-   *[other] Risolte { $count } ambiguità verso { $entity_id }.
+    [one] Risolta { $count } ambiguità assegnandola a { $entity_id }.
+    [many] Risolte { $count } di ambiguità assegnandole a { $entity_id }.
+   *[other] Risolte { $count } ambiguità assegnandole a { $entity_id }.
 }
 
 journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = Senza { $option_yes } questa ambiguità non viene risolta.
 
-journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = Risoluzione di { $ambiguity_id } verso { $entity_id } a { $resolved_at }.
+journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = Ambiguità { $ambiguity_id } risolta assegnandola a { $entity_id } ({ $resolved_at }).
 
 journal.cli.sol.entities.resolve.day.error.day.is.required.pass = Errore: il giorno è obbligatorio (passalo come argomento o imposta { $literal_sol_day }).
 
@@ -1961,53 +1961,53 @@ journal.cli.sol.entities.restore.version.restored.from.new.history.version = Rip
 journal.cli.sol.entities.review.review.items.ambiguity.card.s = { $quantity ->
     [one] { $ambiguities_quantity ->
         [one] { $candidates_quantity ->
-            [one] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidato all'unione messo da parte.
-            [many] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } di candidati all'unione messi da parte.
-           *[other] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidato(i) all'unione messo da parte.
+            [one] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidato per l’unione messo da parte.
+            [many] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } di candidati per l’unione messi da parte.
+           *[other] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidati per l’unione messi da parte.
         }
         [many] { $candidates_quantity ->
-            [one] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidato all'unione messo da parte.
-            [many] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } di candidati all'unione messi da parte.
-           *[other] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidato(i) all'unione messo da parte.
+            [one] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidato per l’unione messo da parte.
+            [many] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } di candidati per l’unione messi da parte.
+           *[other] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidati per l’unione messi da parte.
         }
        *[other] { $candidates_quantity ->
-            [one] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità(i) messa da parte, { $candidates } candidato all'unione messo da parte.
-            [many] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità(i) messa da parte, { $candidates } di candidati all'unione messi da parte.
-           *[other] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità(i) messa da parte, { $candidates } candidato(i) all'unione messo da parte.
+            [one] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità messe da parte, { $candidates } candidato per l’unione messo da parte.
+            [many] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità messe da parte, { $candidates } di candidati per l’unione messi da parte.
+           *[other] Elementi di revisione: { $cards } scheda di ambiguità, { $ambiguities } ambiguità messe da parte, { $candidates } candidati per l’unione messi da parte.
         }
     }
     [many] { $ambiguities_quantity ->
         [one] { $candidates_quantity ->
-            [one] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidato all'unione messo da parte.
-            [many] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } di candidati all'unione messi da parte.
-           *[other] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidato(i) all'unione messo da parte.
+            [one] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidato per l’unione messo da parte.
+            [many] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } di candidati per l’unione messi da parte.
+           *[other] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidati per l’unione messi da parte.
         }
         [many] { $candidates_quantity ->
-            [one] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidato all'unione messo da parte.
-            [many] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } di candidati all'unione messi da parte.
-           *[other] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidato(i) all'unione messo da parte.
+            [one] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidato per l’unione messo da parte.
+            [many] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } di candidati per l’unione messi da parte.
+           *[other] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidati per l’unione messi da parte.
         }
        *[other] { $candidates_quantity ->
-            [one] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità(i) messa da parte, { $candidates } candidato all'unione messo da parte.
-            [many] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità(i) messa da parte, { $candidates } di candidati all'unione messi da parte.
-           *[other] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità(i) messa da parte, { $candidates } candidato(i) all'unione messo da parte.
+            [one] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità messe da parte, { $candidates } candidato per l’unione messo da parte.
+            [many] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità messe da parte, { $candidates } di candidati per l’unione messi da parte.
+           *[other] Elementi di revisione: { $cards } di schede di ambiguità, { $ambiguities } ambiguità messe da parte, { $candidates } candidati per l’unione messi da parte.
         }
     }
    *[other] { $ambiguities_quantity ->
         [one] { $candidates_quantity ->
-            [one] Elementi di revisione: { $cards } scheda(e) di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidato all'unione messo da parte.
-            [many] Elementi di revisione: { $cards } scheda(e) di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } di candidati all'unione messi da parte.
-           *[other] Elementi di revisione: { $cards } scheda(e) di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidato(i) all'unione messo da parte.
+            [one] Elementi di revisione: { $cards } schede di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidato per l’unione messo da parte.
+            [many] Elementi di revisione: { $cards } schede di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } di candidati per l’unione messi da parte.
+           *[other] Elementi di revisione: { $cards } schede di ambiguità, { $ambiguities } ambiguità messa da parte, { $candidates } candidati per l’unione messi da parte.
         }
         [many] { $candidates_quantity ->
-            [one] Elementi di revisione: { $cards } scheda(e) di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidato all'unione messo da parte.
-            [many] Elementi di revisione: { $cards } scheda(e) di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } di candidati all'unione messi da parte.
-           *[other] Elementi di revisione: { $cards } scheda(e) di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidato(i) all'unione messo da parte.
+            [one] Elementi di revisione: { $cards } schede di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidato per l’unione messo da parte.
+            [many] Elementi di revisione: { $cards } schede di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } di candidati per l’unione messi da parte.
+           *[other] Elementi di revisione: { $cards } schede di ambiguità, { $ambiguities } di ambiguità messe da parte, { $candidates } candidati per l’unione messi da parte.
         }
        *[other] { $candidates_quantity ->
-            [one] Elementi di revisione: { $cards } scheda(e) di ambiguità, { $ambiguities } ambiguità(i) messa da parte, { $candidates } candidato all'unione messo da parte.
-            [many] Elementi di revisione: { $cards } scheda(e) di ambiguità, { $ambiguities } ambiguità(i) messa da parte, { $candidates } di candidati all'unione messi da parte.
-           *[other] Elementi di revisione: { $cards } scheda(e) di ambiguità, { $ambiguities } ambiguità(i) messa da parte, { $candidates } candidato(i) all'unione messo da parte.
+            [one] Elementi di revisione: { $cards } schede di ambiguità, { $ambiguities } ambiguità messe da parte, { $candidates } candidato per l’unione messo da parte.
+            [many] Elementi di revisione: { $cards } schede di ambiguità, { $ambiguities } ambiguità messe da parte, { $candidates } di candidati per l’unione messi da parte.
+           *[other] Elementi di revisione: { $cards } schede di ambiguità, { $ambiguities } ambiguità messe da parte, { $candidates } candidati per l’unione messi da parte.
         }
     }
 }
@@ -2028,9 +2028,9 @@ journal.cli.sol.entities.search.index.stale = L'indice di ricerca delle entità 
 
 journal.cli.sol.entities.search.index.unavailable = L'indice di ricerca delle entità non è disponibile. Esegui `{ $command }` e riprova.
 
-journal.cli.sol.entities.sweep.review.completed.entity.review.sweep = Completata la passata di revisione delle entità.
+journal.cli.sol.entities.sweep.review.completed.entity.review.sweep = Revisione delle entità completata.
 
-journal.cli.sol.entities.sweep.review.refusing.to.run.review.sweep = Senza { $option_yes } la passata di revisione non viene eseguita.
+journal.cli.sol.entities.sweep.review.refusing.to.run.review.sweep = Per avviare la revisione serve { $option_yes }.
 
 journal.cli.sol.entities.update.entity.updated = Entità '{ $resolved_name }' aggiornata.
 
@@ -2278,13 +2278,13 @@ journal.cli.sol.health.talent.run.failures.past.day = { $space_2 }{ $talent_run_
 
 journal.cli.sol.help.apps = App ({ $invocation }):
 
-journal.cli.sol.help.authority = Autorità: { $path }
+journal.cli.sol.help.authority = Fonte: { $path }
 
 journal.cli.sol.help.command.activities.create = Crea un nuovo registro sintetico di attività da flag di { $argv } o da { $json } su { $stdin }.
 
 journal.cli.sol.help.command.activities.get = Recupera un registro di attività per ID.
 
-journal.cli.sol.help.command.activities.list = Elenca i registri di attività per un giorno o un intervallo di giorni inclusivo.
+journal.cli.sol.help.command.activities.list = Elenca le attività di un giorno o di un intervallo con gli estremi inclusi.
 
 journal.cli.sol.help.command.activities.mute = Nascondi un registro di attività senza eliminarlo.
 
@@ -2294,33 +2294,33 @@ journal.cli.sol.help.command.activities.update = Applica un flag { $argv } o una
 
 journal.cli.sol.help.command.awareness.imports = Leggi o aggiorna lo stato di tracciamento delle importazioni.
 
-journal.cli.sol.help.command.awareness.log = Aggiungi un elemento al registro di consapevolezza del giorno.
+journal.cli.sol.help.command.awareness.log = Aggiungi una voce al registro giornaliero di awareness.
 
-journal.cli.sol.help.command.awareness.log.read = Leggi gli elementi dal registro di consapevolezza del giorno.
+journal.cli.sol.help.command.awareness.log.read = Leggi le voci del registro giornaliero di awareness.
 
-journal.cli.sol.help.command.awareness.status = Mostra lo stato di consapevolezza attuale.
+journal.cli.sol.help.command.awareness.status = Mostra lo stato attuale di awareness.
 
 journal.cli.sol.help.command.body.day = Mostra i dati del corpo importati per un giorno.
 
 journal.cli.sol.help.command.body.status = Mostra lo stato dei dati del corpo importati.
 
-journal.cli.sol.help.command.body.window = Mostra il contesto del corpo importato per un intervallo di tempo.
+journal.cli.sol.help.command.body.window = Mostra il contesto del corpo dai dati importati per un intervallo.
 
-journal.cli.sol.help.command.entities.accept.merge.candidate = Mostra l'anteprima o accetta un candidato all'unione di entità registrato.
+journal.cli.sol.help.command.entities.accept.merge.candidate = Mostra l’anteprima o accetta un candidato registrato per l’unione di entità.
 
 journal.cli.sol.help.command.entities.aka = Aggiungi un alias a un'entità associata.
 
-journal.cli.sol.help.command.entities.ambiguities = Elenca le ambiguità di risoluzione delle entità che si possono rivedere.
+journal.cli.sol.help.command.entities.ambiguities = Elenca le ambiguità da esaminare nella risoluzione delle entità.
 
 journal.cli.sol.help.command.entities.attach = Associa un'entità in modo permanente a una facetta.
 
-journal.cli.sol.help.command.entities.delete = Sposta un'entità e i suoi collegamenti di facetta nel cestino; { $erase_flag } la cancella subito. Con { $erase_flag }, { $from_backups_flag } la rimuove anche dai tuoi backup e { $not_from_backups_flag } la lascia lì. Senza nessuno dei due, decide l'impostazione del cestino.
+journal.cli.sol.help.command.entities.delete = Sposta un’entità e i suoi collegamenti di facetta nel cestino. { $erase_flag } la cancella subito. Con { $erase_flag }, { $from_backups_flag } la rimuove anche dai tuoi backup e { $not_from_backups_flag } la lascia lì. Se ometti entrambe le opzioni, vale l’impostazione del cestino.
 
-journal.cli.sol.help.command.entities.detect = Registra un'entità rilevata per un giorno in una facetta.
+journal.cli.sol.help.command.entities.detect = Registra in una facetta l’entità rilevata in un giorno.
 
-journal.cli.sol.help.command.entities.dismiss.merge.candidate = Ignora un candidato all'unione di entità registrato.
+journal.cli.sol.help.command.entities.dismiss.merge.candidate = Scarta un candidato registrato per l’unione di entità.
 
-journal.cli.sol.help.command.entities.entity.history = Mostra le versioni di identità durevoli (non la cronologia delle relazioni).
+journal.cli.sol.help.command.entities.entity.history = Mostra le versioni persistenti dell’identità (esclusa la cronologia dei legami).
 
 journal.cli.sol.help.command.entities.history = Mostra la prova di connessione registrata per una coppia di entità.
 
@@ -2328,11 +2328,11 @@ journal.cli.sol.help.command.entities.list = Elenca le entità di una facetta.
 
 journal.cli.sol.help.command.entities.merge = Pianifica o esegui un'unione di entità del diario.
 
-journal.cli.sol.help.command.entities.merge.candidates = Elenca i candidati all'unione di entità registrati.
+journal.cli.sol.help.command.entities.merge.candidates = Elenca i candidati registrati per l’unione di entità.
 
 journal.cli.sol.help.command.entities.move = Sposta un'entità da una facetta a un'altra.
 
-journal.cli.sol.help.command.entities.network = Mostra le connessioni registrate a un salto per un'entità.
+journal.cli.sol.help.command.entities.network = Mostra le connessioni dirette registrate per un’entità.
 
 journal.cli.sol.help.command.entities.observations = Elenca le osservazioni di un'entità associata.
 
@@ -2340,21 +2340,21 @@ journal.cli.sol.help.command.entities.observe = Aggiungi un'osservazione a un'en
 
 journal.cli.sol.help.command.entities.overview = Mostra una panoramica globale delle connessioni registrate.
 
-journal.cli.sol.help.command.entities.record.merge.candidate = Registra un'unione di entità proposta (variante di origine -> destinazione canonica).
+journal.cli.sol.help.command.entities.record.merge.candidate = Registra una proposta di unione tra entità (variante di origine -> entità canonica).
 
-journal.cli.sol.help.command.entities.resolve.ambiguity = Risolvi o sostituisci una scelta di ambiguità salvata.
+journal.cli.sol.help.command.entities.resolve.ambiguity = Risolvi un’ambiguità salvata o sostituisci la scelta registrata.
 
-journal.cli.sol.help.command.entities.resolve.ambiguity.group = Risolvi un gruppo di schede di ambiguità per una candidata di entità.
+journal.cli.sol.help.command.entities.resolve.ambiguity.group = Risolvi un gruppo di schede di ambiguità per un’entità candidata.
 
 journal.cli.sol.help.command.entities.restore.review = Ripristina un elemento di revisione messo da parte o annulla una scelta automatica.
 
-journal.cli.sol.help.command.entities.restore.version = Ripristina una versione di identità ordinaria.
+journal.cli.sol.help.command.entities.restore.version = Ripristina una versione normale dell’identità.
 
 journal.cli.sol.help.command.entities.review = Elenca le schede di revisione delle entità raggruppate e gli elementi messi da parte.
 
 journal.cli.sol.help.command.entities.search = Cerca entità per testo, tipo, facetta o attività.
 
-journal.cli.sol.help.command.entities.sweep.review = Esegui la passata del criterio di revisione delle entità.
+journal.cli.sol.help.command.entities.sweep.review = Esegui la revisione delle entità secondo i criteri previsti.
 
 journal.cli.sol.help.command.entities.update = Aggiorna la descrizione di un'entità.
 
@@ -2364,11 +2364,11 @@ journal.cli.sol.help.command.facets.dismiss = Ignora un candidato di revisione d
 
 journal.cli.sol.help.command.facets.list.candidates = Elenca i candidati di revisione di facetta registrati.
 
-journal.cli.sol.help.command.health.for.range = Produci il rapporto di fiducia sui dati del diario per un intervallo di giorni inclusivo.
+journal.cli.sol.help.command.health.for.range = Mostra il rapporto di fiducia sui dati del diario per un intervallo di giorni, estremi inclusi.
 
 journal.cli.sol.help.command.health.full = Produci il rapporto di fiducia completo sui dati del diario per un giorno.
 
-journal.cli.sol.help.command.health.pipeline = Involucro sottile intorno a { $pipeline_module }. Per i controlli di fiducia sui dati del diario usa `{ $summary_verb }` / `{ $full_verb }` / `{ $for_range_verb }`.
+journal.cli.sol.help.command.health.pipeline = Richiama { $pipeline_module }. Per i controlli di fiducia sui dati del diario usa `{ $summary_verb }`, `{ $full_verb }` o `{ $for_range_verb }`.
 
 journal.cli.sol.help.command.health.summary = Riepiloga i segnali di fiducia sui dati del diario per un giorno.
 
@@ -2378,7 +2378,7 @@ journal.cli.sol.help.command.journal.agents = Elenca i risultati degli agenti di
 
 journal.cli.sol.help.command.journal.facet.create = Crea una nuova facetta.{ $line_break }{ $line_break }{ $consent_flag } registra nel registro di audit della facetta che l'hai approvato. Un{ $line_break }agente lo passa dopo che approvi una modifica che l'agente ha proposto, non per{ $line_break }una che hai chiesto tu. Non cambia ciò che viene creato.
 
-journal.cli.sol.help.command.journal.facet.delete = Sposta una facetta e tutto ciò che contiene nel cestino, dove si può ripristinare finché non viene cancellata.{ $line_break }{ $line_break }{ $yes_flag } è obbligatorio; senza di esso il comando rifiuta. Ogni eliminazione viene registrata nel{ $line_break }registro delle azioni del diario come approvata da te, e { $consent_flag } è accettato ma non cambia{ $line_break }niente.
+journal.cli.sol.help.command.journal.facet.delete = Sposta la facetta e il suo contenuto nel cestino. Puoi ripristinarli fino alla cancellazione definitiva.{ $line_break }{ $line_break }Il comando si ferma senza { $yes_flag }. Ogni eliminazione risulta approvata da te{ $line_break }nel registro delle azioni del diario. Il comando accetta { $consent_flag },{ $line_break }che non cambia nulla.
 
 journal.cli.sol.help.command.journal.facet.mute = Silenzia una facetta (nascondila dagli elenchi predefiniti).
 
@@ -2386,7 +2386,7 @@ journal.cli.sol.help.command.journal.facet.rename = Rinomina una facetta.{ $line
 
 journal.cli.sol.help.command.journal.facet.show = Mostra il riepilogo della facetta.
 
-journal.cli.sol.help.command.journal.facet.unmute = Togli il silenzio a una facetta (mostrala negli elenchi predefiniti).
+journal.cli.sol.help.command.journal.facet.unmute = Riattiva una facetta (mostrala negli elenchi predefiniti).
 
 journal.cli.sol.help.command.journal.facet.update = Aggiorna la configurazione della facetta.
 
@@ -2402,17 +2402,17 @@ journal.cli.sol.help.command.journal.retention.config = Mostra o aggiorna la con
 
 journal.cli.sol.help.command.journal.retention.list = Elenca i contenuti multimediali originali pronti per la rimozione.
 
-journal.cli.sol.help.command.journal.search = Cerca nell'indice del diario.{ $line_break }{ $line_break }Usa 2-4 termini di contenuto invece di domande in linguaggio naturale; le parole di domanda{ $line_break }come { $example_terms } aggiungono rumore in questo indice di parole chiave/{ $bm25 }. Sintassi: { $or_operator } per{ $line_break }qualsiasi termine, frasi tra virgolette per il testo esatto e { $wildcard } per le corrispondenze di prefisso.{ $line_break }{ $n_flag }/{ $limit_flag } è il massimo di risultati per giorno. I risultati sono raggruppati per giorno,{ $line_break }prima i più recenti, fino a 20 giorni per pagina. { $offset_flag } salta i giorni. { $d_flag }/{ $day_flag } è un{ $line_break }giorno esatto e non si può combinare con { $day_from_flag } o { $day_to_flag }. Quando niente{ $line_break }corrisponde a ogni termine dentro gli altri filtri (facetta, agente, flusso, fascia di{ $line_break }tempo) in tutto il diario, la risposta è marcata { $relaxed } e quei{ $line_break }risultati sono corrispondenze più deboli; quel giudizio avviene prima del filtro sulla data, quindi un{ $line_break }giorno o intervallo vuoto non significa che l'intervallo non menzioni mai i termini. Allarga{ $line_break }togliendo termini, poi { $or_operator }, poi { $wildcard }. { $json_flag } non cambia l'uscita{ $line_break }perché è { $json } in ogni caso.{ $line_break }Leggi un risultato come ultimo indicizzato con `{ $command }`. Copia tutti e tre i campi dallo stesso risultato; non usare il suo id di visualizzazione come percorso di file.
+journal.cli.sol.help.command.journal.search = Cerca nell'indice del diario.{ $line_break }{ $line_break }Usa 2-4 termini di contenuto invece di domande in linguaggio naturale; le parole di domanda{ $line_break }come { $example_terms } aggiungono rumore in questo indice di parole chiave/{ $bm25 }. Sintassi: { $or_operator } per{ $line_break }qualsiasi termine, frasi tra virgolette per il testo esatto e { $wildcard } per le corrispondenze di prefisso.{ $line_break }{ $n_flag }/{ $limit_flag } è il massimo di risultati per giorno. I risultati sono raggruppati per giorno,{ $line_break }prima i più recenti, fino a 20 giorni per pagina. { $offset_flag } salta i giorni. { $d_flag }/{ $day_flag } è un{ $line_break }giorno esatto e non si può combinare con { $day_from_flag } o { $day_to_flag }. Quando niente{ $line_break }corrisponde a ogni termine dentro gli altri filtri (facetta, agente, flusso, fascia di{ $line_break }tempo) in tutto il diario, la risposta è marcata { $relaxed } e quei{ $line_break }risultati sono meno pertinenti. La valutazione precede il filtro per data. Un{ $line_break }giorno o intervallo senza risultati non prova che i termini non compaiano lì. Allarga{ $line_break }togliendo termini, poi { $or_operator }, poi { $wildcard }. { $json_flag } non cambia l'uscita{ $line_break }perché è { $json } in ogni caso.{ $line_break }Leggi un risultato com’era all’ultima indicizzazione con `{ $command }`. Copia tutti e tre i campi dallo stesso risultato; non usare il suo ID visualizzato come percorso di file.
 
 journal.cli.sol.help.command.journal.storage.summary = Mostra il riepilogo dello spazio del diario.
 
-journal.cli.sol.help.command.link.authorized.clients = Elenca ogni certificato client autorizzato: impronta, etichetta, ultima presenza (vista piatta).
+journal.cli.sol.help.command.link.authorized.clients = Elenca i certificati client autorizzati: impronta, etichetta e ultimo avvistamento (elenco piatto).
 
 journal.cli.sol.help.command.link.confirm = conferma la marca del diario per un link che la attende
 
 journal.cli.sol.help.command.link.join = unisciti a un { $solstone } con un codice breve o un link di accoppiamento
 
-journal.cli.sol.help.command.link.list = Stampa ogni dispositivo accoppiato con l'orario di ultima presenza.
+journal.cli.sol.help.command.link.list = Elenca i dispositivi accoppiati con l’ora in cui sono stati visti l’ultima volta.
 
 journal.cli.sol.help.command.link.local.network.close = Chiudi il tuo diario ai dispositivi sulla tua rete.
 
@@ -2422,7 +2422,7 @@ journal.cli.sol.help.command.link.local.network.status = Mostra se il tuo diario
 
 journal.cli.sol.help.command.link.observer.pause = metti in pausa i dispositivi collegati (non ancora disponibile).
 
-journal.cli.sol.help.command.link.pair = Avvia un link di accoppiamento, stampa le credenziali pronte per unirsi e, facoltativamente, attendi.
+journal.cli.sol.help.command.link.pair = Avvia un link di accoppiamento, mostra le credenziali di accesso e attendi su richiesta.
 
 journal.cli.sol.help.command.link.private.link.disable = Disattiva la rete privata.
 
@@ -2430,21 +2430,21 @@ journal.cli.sol.help.command.link.private.link.setup = Configura la rete privata
 
 journal.cli.sol.help.command.link.private.link.status = Mostra lo stato della rete privata.
 
-journal.cli.sol.help.command.link.serve = servi un diario accoppiato attraverso il ponte del link locale
+journal.cli.sol.help.command.link.serve = rendi disponibile il diario accoppiato tramite il bridge del link locale
 
-journal.cli.sol.help.command.link.set.label = Imposta o cancella l'etichetta del titolare per un dispositivo accoppiato.
+journal.cli.sol.help.command.link.set.label = Imposta o rimuovi la tua etichetta per un dispositivo accoppiato.
 
 journal.cli.sol.help.command.link.status = Segnala l'iscrizione, lo stato di { $listen_ws }, il numero di tunnel attivi, l'endpoint del relay.
 
 journal.cli.sol.help.command.link.top.level.status = mostra lo stato del link e la versione osservata del diario remoto
 
-journal.cli.sol.help.command.link.unpair = Revoca un dispositivo accoppiato. La riconnessione successiva da quel dispositivo non riesce all'handshake { $tls }.
+journal.cli.sol.help.command.link.unpair = Revoca l’accesso per un dispositivo accoppiato. Al prossimo tentativo fallirà l’handshake { $tls }.
 
-journal.cli.sol.help.command.moved.navigate = Spostamento in `{ $command }`.
+journal.cli.sol.help.command.moved.navigate = Comando spostato in `{ $command }`.
 
 journal.cli.sol.help.command.settings.convey.status = Mostra lo stato della rete di { $convey } e dell'URL del pannello.
 
-journal.cli.sol.help.command.settings.identity.set = Aggiorna l'identità del titolare del diario.
+journal.cli.sol.help.command.settings.identity.set = Aggiorna la tua identità nel diario.
 
 journal.cli.sol.help.command.settings.identity.show = Mostra la configurazione dell'identità del diario.
 
@@ -2456,7 +2456,7 @@ journal.cli.sol.help.command.settings.keys.show = Mostra lo stato della chiave A
 
 journal.cli.sol.help.command.settings.keys.validate = Verifica tutte le chiavi API configurate senza conservarle per impostazione predefinita.
 
-journal.cli.sol.help.command.settings.processing.set = Imposta la modalità di elaborazione differita e la finestra di svuotamento.
+journal.cli.sol.help.command.settings.processing.set = Imposta la modalità differita e la finestra per elaborare i lavori in coda.
 
 journal.cli.sol.help.command.settings.processing.show = Mostra le impostazioni effettive dell'elaborazione differita.
 
@@ -2466,17 +2466,17 @@ journal.cli.sol.help.command.settings.transcribe.set.backend = Imposta il backen
 
 journal.cli.sol.help.command.settings.transcribe.show = Mostra la configurazione del backend di trascrizione.
 
-journal.cli.sol.help.command.speakers.attribute.segment = Esegui l'attribuzione del parlante (Livelli 1-3) su un singolo segmento.{ $line_break }{ $line_break }Classifica ogni frase con il rilevamento di te, euristiche strutturali{ $line_break }e la corrispondenza acustica delle impronte vocali.  Facoltativamente scrive { $labels_file }{ $line_break }e accumula impronte vocali ad alta confidenza.
+journal.cli.sol.help.command.speakers.attribute.segment = Esegui l’attribuzione dei parlanti (livelli 1-3) su un segmento.{ $line_break }{ $line_break }Classifica ogni frase riconoscendo la tua voce, con euristiche strutturali{ $line_break }e confronto acustico delle impronte vocali. Può scrivere { $labels_file }{ $line_break }e accumulare impronte vocali ad alta confidenza.
 
 journal.cli.sol.help.command.speakers.backfill = Esegui l'attribuzione dei parlanti su tutti i segmenti con embedding.{ $line_break }{ $line_break }Elabora i segmenti a partire dal più vecchio per costruire le impronte vocali in modo progressivo.{ $line_break }Salta i segmenti che hanno già { $labels_file } (si può eseguire di nuovo senza rischi).
 
 journal.cli.sol.help.command.speakers.backfill.last.seen = Riempi a posteriori { $last_seen_field } sulle righe di metadati delle impronte vocali esistenti.
 
-journal.cli.sol.help.command.speakers.backfill.resume = Riprendi un'operazione di riempimento a posteriori dell'attribuzione dei parlanti interrotta o non riuscita.
+journal.cli.sol.help.command.speakers.backfill.resume = Riprendi il riempimento a posteriori delle attribuzioni interrotto o fallito.
 
-journal.cli.sol.help.command.speakers.backfill.status = Mostra lo stato di un'operazione di riempimento a posteriori dell'attribuzione dei parlanti.
+journal.cli.sol.help.command.speakers.backfill.status = Mostra lo stato del riempimento a posteriori delle attribuzioni.
 
-journal.cli.sol.help.command.speakers.bootstrap = Inizializza le impronte vocali dai segmenti con un solo parlante.{ $line_break }{ $line_break }Scorre tutto il diario per i segmenti in cui { $speakers_file } elenca esattamente{ $line_break }un parlante. In quei segmenti, tutti gli embedding non tuoi appartengono a quel{ $line_break }parlante. Li salva come impronte vocali usando il tuo centroide per{ $line_break }la sottrazione della tua voce.
+journal.cli.sol.help.command.speakers.bootstrap = Inizializza le impronte vocali dai segmenti con un solo parlante.{ $line_break }{ $line_break }Cerca in tutto il diario i segmenti in cui { $speakers_file } indica un solo{ $line_break }parlante. In quei segmenti, gli embedding che non sono tuoi sono del parlante.{ $line_break }Li salva come impronte vocali usando il tuo centroide per{ $line_break }sottrarre la tua voce.
 
 journal.cli.sol.help.command.speakers.build.from.tags = Costruisci il centroide della tua voce dai tuoi tag manuali già convalidati.
 
@@ -2490,7 +2490,7 @@ journal.cli.sol.help.command.speakers.detect = Esegui il rilevamento del candida
 
 journal.cli.sol.help.command.speakers.discover = Scopri i parlanti sconosciuti che ricorrono tra i segmenti.
 
-journal.cli.sol.help.command.speakers.dismiss.cluster = Ignora un cluster di scoperta attuale dalle schermate di elenco.
+journal.cli.sol.help.command.speakers.dismiss.cluster = Nascondi dagli elenchi un cluster appena individuato.
 
 journal.cli.sol.help.command.speakers.dismissals = Elenca le esclusioni consolidate dei cluster di parlanti.
 
@@ -2502,21 +2502,21 @@ journal.cli.sol.help.command.speakers.identify.operations = Elenca le operazioni
 
 journal.cli.sol.help.command.speakers.identify.undo = Annulla un'operazione di identificazione del parlante già applicata.
 
-journal.cli.sol.help.command.speakers.keep.separate.list = Elenca le asserzioni consolidate per tenere i parlanti separati.
+journal.cli.sol.help.command.speakers.keep.separate.list = Elenca le regole consolidate per tenere separati i parlanti.
 
 journal.cli.sol.help.command.speakers.link.import = Collega il nome di un partecipante di un'importazione come alias su un'entità esistente.
 
 journal.cli.sol.help.command.speakers.merge.names = Unisci una variante del nome di un parlante in un'entità canonica.
 
-journal.cli.sol.help.command.speakers.owner.ready = Controlla se il rilevamento della tua voce va mostrato a te.
+journal.cli.sol.help.command.speakers.owner.ready = Controlla se va mostrato il risultato del rilevamento della tua voce.
 
-journal.cli.sol.help.command.speakers.presence = Mostra chi c'era intorno a un cluster scoperto di voce sconosciuta.
+journal.cli.sol.help.command.speakers.presence = Mostra chi era presente vicino alla voce sconosciuta individuata.
 
 journal.cli.sol.help.command.speakers.propagate.correction = Mostra l'anteprima o applica la propagazione della correzione nell'ambito.{ $line_break }{ $line_break }L'inversione usa lo stesso verbo con i due id dei parlanti scambiati.
 
 journal.cli.sol.help.command.speakers.rebuild.owner = Ricostruisci il centroide della tua voce dai tuoi tag manuali attuali.
 
-journal.cli.sol.help.command.speakers.reject.owner = Rifiuta la generazione mostrata del candidato della tua voce.
+journal.cli.sol.help.command.speakers.reject.owner = Rifiuta la versione mostrata del candidato per la tua voce.
 
 journal.cli.sol.help.command.speakers.repair = Ripara la contaminazione da parlanti non-{ $person_type } senza riapprendere da essa.{ $line_break }{ $line_break }Esamina identità e impronte vocali, rimuove la contaminazione delle impronte vocali non-{ $person_type },{ $line_break }e aggiorna le etichette dei segmenti con un'attribuzione nuova nello stato attuale.
 
@@ -2526,7 +2526,7 @@ journal.cli.sol.help.command.speakers.repair.status = Mostra lo stato di un'oper
 
 journal.cli.sol.help.command.speakers.resolve.names = Risolvi le varianti dei nomi dei parlanti con la similarità delle impronte vocali.{ $line_break }{ $line_break }Confronta i centroidi delle impronte vocali tra tutte le entità. Le coppie con similarità del{ $line_break }coseno > 0.90 sono segnalate come la stessa persona. Le varianti non ambigue{ $line_break }(il nome breve è la prima parola del nome completo) vengono unite in automatico aggiungendo il{ $line_break }nome breve come alias sull'entità canonica.
 
-journal.cli.sol.help.command.speakers.seed.from.imports = Semina le impronte vocali dai segmenti di importazione con trascrizioni attribuite ai parlanti.{ $line_break }{ $line_break }Scorre i flussi di importazione per i segmenti che hanno sia { $transcript_file }{ $line_break }(con etichette dei parlanti) sia embedding audio. Associa ogni embedding a un parlante{ $line_break }tramite allineamento temporale, fa corrispondere i parlanti alle entità esistenti e salva{ $line_break }gli embedding come impronte vocali con salvaguardia contro la contaminazione della tua voce.
+journal.cli.sol.help.command.speakers.seed.from.imports = Crea le prime impronte vocali dai segmenti importati con parlanti identificati.{ $line_break }{ $line_break }Cerca nei flussi importati i segmenti con { $transcript_file },{ $line_break }etichette dei parlanti ed embedding audio. Assegna gli embedding in base ai tempi,{ $line_break }associa i parlanti alle entità esistenti e salva gli embedding come impronte vocali,{ $line_break }con un controllo per evitare che includano la tua voce.
 
 journal.cli.sol.help.command.speakers.sentences = Elenca gli id delle frasi per una fonte di revisione dei parlanti.
 
@@ -2568,7 +2568,7 @@ journal.cli.sol.help.command.thinking.local.bootstrap.status = Mostra lo stato d
 
 journal.cli.sol.help.command.thinking.local.models = Elenca i modelli locali.
 
-journal.cli.sol.help.command.thinking.local.readiness = Mostra la prontezza del fornitore locale.
+journal.cli.sol.help.command.thinking.local.readiness = Mostra se il fornitore locale è pronto.
 
 journal.cli.sol.help.command.thinking.local.status = Mostra lo stato del fornitore locale.
 
@@ -2649,39 +2649,39 @@ journal.cli.sol.help.title = { $solstone_name } - il tuo diario, dalla riga di c
 
 journal.cli.sol.help.tools = Strumenti
 
-journal.cli.sol.import.already.started = già avviato{ $line_break }
+journal.cli.sol.import.already.started = avvio già effettuato{ $line_break }
 
 journal.cli.sol.import.argument.media = i seguenti argomenti sono obbligatori: media
 
-journal.cli.sol.import.argument.unexpected = argomento/i imprevisto/i: { $arguments }
+journal.cli.sol.import.argument.unexpected = argomenti imprevisti: { $arguments }
 
 journal.cli.sol.import.argument.unknown = argomenti non riconosciuti: { $token }
 
 journal.cli.sol.import.duplicate.entries = { $entries_quantity ->
-    [one] { $solstone_import }: già importato il { $date } ({ $entries } elemento); viene saltato
-    [many] { $solstone_import }: già importato il { $date } ({ $entries } di elementi); viene saltato
-   *[other] { $solstone_import }: già importato il { $date } ({ $entries } elementi); viene saltato
+    [one] { $solstone_import }: importazione già effettuata il { $date } ({ $entries } elemento); si salta
+    [many] { $solstone_import }: importazione già effettuata il { $date } ({ $entries } di elementi); si salta
+   *[other] { $solstone_import }: importazione già effettuata il { $date } ({ $entries } elementi); si salta
 }
 
-journal.cli.sol.import.duplicate.entries.literal = { $solstone_import }: già importato il { $date } ({ $entries } elementi); viene saltato{ $line_break }
+journal.cli.sol.import.duplicate.entries.literal = { $solstone_import }: importazione già effettuata il { $date } ({ $entries } elementi); si salta{ $line_break }
 
-journal.cli.sol.import.duplicate.entries.literal.unknown = { $solstone_import }: già importato in data sconosciuta ({ $entries } elementi); viene saltato{ $line_break }
+journal.cli.sol.import.duplicate.entries.literal.unknown = { $solstone_import }: importazione già effettuata in data sconosciuta ({ $entries } elementi); si salta{ $line_break }
 
 journal.cli.sol.import.duplicate.entries.unknown = { $entries_quantity ->
-    [one] { $solstone_import }: già importato in data sconosciuta ({ $entries } elemento); viene saltato
-    [many] { $solstone_import }: già importato in data sconosciuta ({ $entries } di elementi); viene saltato
-   *[other] { $solstone_import }: già importato in data sconosciuta ({ $entries } elementi); viene saltato
+    [one] { $solstone_import }: importazione già effettuata in data sconosciuta ({ $entries } elemento); si salta
+    [many] { $solstone_import }: importazione già effettuata in data sconosciuta ({ $entries } di elementi); si salta
+   *[other] { $solstone_import }: importazione già effettuata in data sconosciuta ({ $entries } elementi); si salta
 }
 
-journal.cli.sol.import.duplicate.imported = { $solstone_import }: già importato il { $date }; viene saltato{ $line_break }
+journal.cli.sol.import.duplicate.imported = { $solstone_import }: importazione già effettuata il { $date }; si salta{ $line_break }
 
-journal.cli.sol.import.duplicate.imported.unknown = { $solstone_import }: già importato in data sconosciuta; viene saltato{ $line_break }
+journal.cli.sol.import.duplicate.imported.unknown = { $solstone_import }: importazione già effettuata in data sconosciuta; si salta{ $line_break }
 
 journal.cli.sol.import.duplicate.skipping = { $solstone_import }: importazione duplicata; viene saltata{ $line_break }
 
-journal.cli.sol.import.duplicate.staged = { $solstone_import }: già preparato come { $import_id }; viene saltato{ $line_break }
+journal.cli.sol.import.duplicate.staged = { $solstone_import }: importazione già preparata con ID { $import_id }. Si salta.{ $line_break }
 
-journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: già preparato come sconosciuto; viene saltato{ $line_break }
+journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: importazione già preparata con ID sconosciuto. Si salta.{ $line_break }
 
 journal.cli.sol.import.help = uso: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importa i contenuti multimediali tramite il diario{ $line_break }
 
@@ -2737,25 +2737,25 @@ journal.cli.sol.import.task.started = già avviato come compito { $task_id }{ $l
 
 journal.cli.sol.import.usage.error = uso: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importa i contenuti multimediali tramite il diario{ $line_break }{ $solstone_import }: errore: { $error }{ $line_break }
 
-journal.cli.sol.journal.facet.delete.yes = Errore: { $yes } è obbligatorio per eliminare una facetta.
+journal.cli.sol.journal.facet.delete.yes = Errore: usa { $yes } per eliminare una facetta.
 
 journal.cli.sol.launcher.cycle.mac = { $solstone_name }: rilevato un ciclo di collegamenti simbolici del programma di avvio nativo. Reinstalla l'app del diario.
 
 journal.cli.sol.launcher.cycle.unix = { $solstone_name }: rilevato un ciclo di collegamenti simbolici del programma di avvio nativo. Reinstalla { $solstone_name } e { $sibling }.
 
-journal.cli.sol.launcher.dangling.mac = { $solstone_name }: il collegamento simbolico del programma di avvio nativo è pendente: { $path }. Reinstalla l'app del diario.
+journal.cli.sol.launcher.dangling.mac = { $solstone_name }: il collegamento simbolico di avvio punta a una destinazione inesistente: { $path }. Reinstalla l'app del diario.
 
-journal.cli.sol.launcher.dangling.unix = { $solstone_name }: il collegamento simbolico del programma di avvio nativo è pendente: { $path }. Reinstalla { $solstone_name } e { $sibling }.
+journal.cli.sol.launcher.dangling.unix = { $solstone_name }: il collegamento simbolico di avvio punta a una destinazione inesistente: { $path }. Reinstalla { $solstone_name } e { $sibling }.
 
-journal.cli.sol.launcher.executable.mac = { $solstone_name }: il fratello nativo { $sibling } non è eseguibile: { $path }. Reinstalla l'app del diario.
+journal.cli.sol.launcher.executable.mac = { $solstone_name }: il file nativo { $sibling } non è eseguibile: { $path }. Reinstalla l'app del diario.
 
-journal.cli.sol.launcher.executable.unix = { $solstone_name }: il fratello nativo { $sibling } non è eseguibile: { $path }. Reinstalla { $solstone_name } e { $sibling }.
+journal.cli.sol.launcher.executable.unix = { $solstone_name }: il file nativo { $sibling } non è eseguibile: { $path }. Reinstalla { $solstone_name } e { $sibling }.
 
-journal.cli.sol.launcher.missing.mac = { $solstone_name }: manca il fratello nativo { $sibling }: { $path }. Reinstalla l'app del diario.
+journal.cli.sol.launcher.missing.mac = { $solstone_name }: manca il file nativo { $sibling }: { $path }. Reinstalla l'app del diario.
 
-journal.cli.sol.launcher.missing.unix = { $solstone_name }: manca il fratello nativo { $sibling }: { $path }. Reinstalla { $solstone_name } e { $sibling }.
+journal.cli.sol.launcher.missing.unix = { $solstone_name }: manca il file nativo { $sibling }: { $path }. Reinstalla { $solstone_name } e { $sibling }.
 
-journal.cli.sol.link.argument.expected = argomento { $option }: atteso un argomento
+journal.cli.sol.link.argument.expected = l’opzione { $option } richiede un valore
 
 journal.cli.sol.link.argument.unrecognized = argomenti non riconosciuti: { $unknown }
 
@@ -2773,13 +2773,13 @@ journal.cli.sol.link.bundle.endpoints.objects = gli elementi di { $peer_json } {
 
 journal.cli.sol.link.bundle.exists = Il percorso delle credenziali esiste già: { $path }. Rimuovilo ed esegui di nuovo se accoppi di nuovo.
 
-journal.cli.sol.link.bundle.exists.spent = Il percorso delle credenziali esiste già: { $path }. Il codice di accoppiamento ora è esaurito; generane uno nuovo ed esegui di nuovo dopo averlo rimosso.
+journal.cli.sol.link.bundle.exists.spent = Il percorso delle credenziali esiste già: { $path }. Il codice di accoppiamento è già stato usato. Rimuovi il percorso, genera un nuovo codice e ripeti il comando.
 
 journal.cli.sol.link.bundle.files.incomplete = l'insieme dei file del pacchetto di credenziali è incompleto
 
 journal.cli.sol.link.bundle.files.missing = manca il file del pacchetto { $pl }: { $paths }
 
-journal.cli.sol.link.bundle.home.missing = non è stato possibile risolvere la directory home per le credenziali di accoppiamento di questo dispositivo.
+journal.cli.sol.link.bundle.home.missing = impossibile individuare la directory home per le credenziali di accoppiamento di questo dispositivo.
 
 journal.cli.sol.link.bundle.invalid = pacchetto di link non valido per l'etichetta '{ $label }' in { $path }: { $error }. Esegui `{ $solstone_link_join }` per accoppiare questo dispositivo.
 
@@ -2801,13 +2801,13 @@ journal.cli.sol.link.confirm.success = accoppiato.{ $line_break }
 
 journal.cli.sol.link.confirm.usage.error = uso: { $solstone_link_confirm_h_label_ }{ $line_break }{ $solstone_link_confirm }: errore: { $error }{ $line_break }
 
-journal.cli.sol.link.held = in attesa che tu confermi la marca del tuo diario. niente di ciò che è in attesa entra nel tuo diario finché non lo fai.{ $line_break }quando sei pronto, esegui: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
+journal.cli.sol.link.held = in attesa che tu confermi la marca del tuo diario. niente di ciò che è in attesa entra nel tuo diario finché non lo fai.{ $line_break }per confermare, esegui: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
 
 journal.cli.sol.link.join.code.invalid = Il codice di accoppiamento non corrispondeva a una forma accettata. Usa un link di accoppiamento come { $https_go_solstone_app_p }... da '{ $solstone_call_link_pair }'.
 
 journal.cli.sol.link.join.code.malformed = Link di accoppiamento malformato. Usa il valore completo { $https_go_solstone_app_p }... dall'output di accoppiamento.
 
-journal.cli.sol.link.join.code.nonlocal = Il link di accoppiamento punta a un indirizzo che questo dispositivo in unione comporrà, fuori dalla rete locale.
+journal.cli.sol.link.join.code.nonlocal = Il link di accoppiamento punta a un indirizzo fuori dalla rete locale di questo dispositivo.
 
 journal.cli.sol.link.join.help = uso: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $home_home }{ $space_4 }{ $url } di base del ricevitore{ $line_break }{ $code_code }{ $space_4 }{ $url } del link di accoppiamento{ $line_break }{ $as_as_role }{ $space_3 }Tag facoltativo con cui unirsi{ $line_break }{ $label_label }{ $space_2 }Etichetta delle credenziali locali (per impostazione predefinita il nome host di questa macchina){ $line_break }{ $mark_mark }{ $space_4 }le due parole della marca che mostra l'app di rete del tuo diario.{ $line_break }{ $space_17 }serve quando non c'è un terminale su cui chiederti.{ $line_break }
 
@@ -2817,7 +2817,7 @@ journal.cli.sol.link.join.lock.error = { $solstone_link_join }: errore: { $err }
 
 journal.cli.sol.link.join.paired = accoppiato.{ $line_break }credenziali: { $path }{ $line_break }
 
-journal.cli.sol.link.join.pairing.unavailable = La giunzione di accoppiamento del link non è disponibile.{ $line_break }
+journal.cli.sol.link.join.pairing.unavailable = L’accoppiamento tramite link non è disponibile.{ $line_break }
 
 journal.cli.sol.link.join.required.code = i seguenti argomenti sono obbligatori: { $code }
 
@@ -2841,29 +2841,29 @@ journal.cli.sol.link.label.start = { $label } non deve iniziare con '.'
 
 journal.cli.sol.link.label.traversal = { $label } non deve contenere '..'
 
-journal.cli.sol.link.mark.ask.identified = corrisponde al tuo diario? scrivi { $yes } o { $no }:
+journal.cli.sol.link.mark.ask.identified = corrisponde alla marca del tuo diario? scrivi { $yes } o { $no }:
 
 journal.cli.sol.link.mark.ask.unavailable = scrivi { $continue } per accoppiare comunque, o { $cancel } per interrompere:
 
-journal.cli.sol.link.mark.confirm.cancel = accoppiamento annullato. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join } quando sei pronto.{ $line_break }
+journal.cli.sol.link.mark.confirm.cancel = accoppiamento annullato. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join } quando vuoi riprovare.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.mismatch = non accoppiato.{ $line_break }hai detto che questa marca non corrisponde a quella che mostra il tuo diario, quindi questo computer non è accoppiato. potresti aver incollato il link sbagliato, o qualcosa non va. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }, o scrivi a { $support_solstone_app } e ti aiuteremo.{ $line_break }
+journal.cli.sol.link.mark.confirm.mismatch = accoppiamento non riuscito.{ $line_break }hai detto che questa marca non corrisponde a quella che mostra il tuo diario, quindi questo computer non è accoppiato. potresti aver incollato il link sbagliato, o qualcosa non va. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }, o scrivi a { $support_solstone_app } e ti aiuteremo.{ $line_break }
 
 journal.cli.sol.link.mark.confirm.terminal = { $solstone_link_confirm } non può chiederti della marca del tuo diario qui. eseguilo in un terminale, o indica le due parole della marca con { $mark_word_word }.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.unavailable = non è stato possibile ricavare la marca del diario su questo computer, quindi le parole che hai dato non si possono mettere in corrispondenza. in attesa che tu confermi la marca del tuo diario. niente di ciò che è in attesa entra nel tuo diario finché non lo fai. esegui { $solstone_link_confirm } in un terminale per decidere da te.{ $line_break }
+journal.cli.sol.link.mark.confirm.unavailable = non è stato possibile ricavare la marca del diario su questo computer, quindi non è possibile confrontare le parole che hai inserito. in attesa che tu confermi la marca del tuo diario. nulla di ciò che è in attesa entrerà nel diario prima della tua conferma. esegui { $solstone_link_confirm } in un terminale per decidere da te.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.wrong = non accoppiato.{ $line_break }le parole della marca che hai dato non corrispondono alla marca del diario, quindi questo computer non è accoppiato. controlla le parole, ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }.{ $line_break }
+journal.cli.sol.link.mark.confirm.wrong = accoppiamento non riuscito.{ $line_break }le parole della marca che hai dato non corrispondono alla marca del diario, quindi questo computer non è accoppiato. controlla le parole, ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }.{ $line_break }
 
-journal.cli.sol.link.mark.join.cancel = accoppiamento annullato. niente di ciò che questo computer ha tenuto è andato a quel diario attraverso questo link. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join } quando sei pronto.{ $line_break }
+journal.cli.sol.link.mark.join.cancel = accoppiamento annullato. niente di ciò che questo computer ha tenuto è andato a quel diario attraverso questo link. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join } quando vuoi riprovare.{ $line_break }
 
-journal.cli.sol.link.mark.join.mismatch = non accoppiato.{ $line_break }hai detto che questa marca non corrisponde a quella che mostra il tuo diario, quindi questo computer non è accoppiato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. potresti aver incollato il link sbagliato, o qualcosa non va. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }, o scrivi a { $support_solstone_app } e ti aiuteremo.{ $line_break }
+journal.cli.sol.link.mark.join.mismatch = accoppiamento non riuscito.{ $line_break }hai detto che questa marca non corrisponde a quella che mostra il tuo diario, quindi questo computer non è accoppiato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. potresti aver incollato il link sbagliato, o qualcosa non va. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }, o scrivi a { $support_solstone_app } e ti aiuteremo.{ $line_break }
 
-journal.cli.sol.link.mark.join.unverifiable = non è stato possibile verificare.{ $line_break }non è stato possibile ricavare la marca del diario su questo computer, quindi le parole che hai dato non si possono mettere in corrispondenza. questo computer non è accoppiato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui { $solstone_link_join } in un terminale per decidere da te.{ $line_break }
+journal.cli.sol.link.mark.join.unverifiable = non è stato possibile verificare.{ $line_break }non è stato possibile ricavare la marca del diario su questo computer, quindi non è possibile confrontare le parole che hai inserito. questo computer non è accoppiato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui { $solstone_link_join } in un terminale per decidere da te.{ $line_break }
 
-journal.cli.sol.link.mark.join.wrong = non accoppiato.{ $line_break }le parole della marca che hai dato non corrispondono alla marca del diario, quindi questo computer non è accoppiato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. controlla le parole, ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }.{ $line_break }
+journal.cli.sol.link.mark.join.wrong = accoppiamento non riuscito.{ $line_break }le parole della marca che hai dato non corrispondono alla marca del diario, quindi questo computer non è accoppiato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. controlla le parole, ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }.{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = ancora un passo: controlla la marca del tuo diario.{ $line_break }{ $line_break }{ $space_2 }la marca del tuo diario: { $spoken }{ $line_break }{ $line_break }il tuo diario mostra questa stessa marca nella propria app di rete. dovrebbe corrispondere, esattamente.{ $line_break }corrisponde al tuo diario? scrivi { $yes } o { $no }:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = ancora un passo: controlla la marca del tuo diario.{ $line_break }{ $line_break }{ $space_2 }la marca del tuo diario: { $spoken }{ $line_break }{ $line_break }il tuo diario mostra questa stessa marca nella propria app di rete. dovrebbe corrispondere, esattamente.{ $line_break }corrisponde alla marca del tuo diario? scrivi { $yes } o { $no }:{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = ancora un passo: controlla la marca del tuo diario.{ $line_break }{ $line_break }{ $space_2 }la marca del tuo diario: non disponibile in questo momento{ $line_break }{ $line_break }non è stato possibile verificare.{ $line_break }non è stato possibile ricavare la marca del tuo diario su questo computer, quindi non c'è niente da confrontare. { $continue } solo se hai la certezza che il link viene dal tuo diario.{ $line_break }scrivi { $continue } per accoppiare comunque, o { $cancel } per interrompere:{ $line_break }
 
@@ -2897,7 +2897,7 @@ journal.cli.sol.link.relay.unknown = il relay non conosce questo diario. esegui 
 
 journal.cli.sol.link.relay.unpaid = L'account del relay non è disponibile. Controlla lo stato del servizio/account del relay o usa { $direct }.
 
-journal.cli.sol.link.relay.upgrade = Il relay ha rifiutato l'upgrade WebSocket. Controlla { $relay_url } e riprova.
+journal.cli.sol.link.relay.upgrade = Il relay ha rifiutato il passaggio a WebSocket. Controlla { $relay_url } e riprova.
 
 journal.cli.sol.link.response.attestation = Nella risposta di accoppiamento manca { $home_attestation }
 
@@ -2911,11 +2911,11 @@ journal.cli.sol.link.response.instance = Nella risposta di accoppiamento manca {
 
 journal.cli.sol.link.response.key = Nella risposta di accoppiamento manca la chiave del client generata
 
-journal.cli.sol.link.serve.bind.failed = non è possibile riservare { $value_127_0_0_1 }{ $port }: riserva non riuscita
+journal.cli.sol.link.serve.bind.failed = impossibile aprire la porta su { $value_127_0_0_1 }{ $port }
 
 journal.cli.sol.link.serve.bind.in.use = non è possibile riservare { $value_127_0_0_1 }{ $port }: indirizzo già in uso. Un altro `{ $solstone_link_serve }` o Convey potrebbe già usare quella porta.
 
-journal.cli.sol.link.serve.bridge.failed = La configurazione del ponte link nativo non è riuscita prima di servire. Riprova dopo aver reinstallato { $solstone_core }.
+journal.cli.sol.link.serve.bridge.failed = Configurazione del bridge nativo del link fallita prima dell’avvio del servizio. Reinstalla { $solstone_core } e riprova.
 
 journal.cli.sol.link.serve.credentials.invalid = Le credenziali del link non sono valide. Esegui { $solstone_link_join } prima di { $solstone_link_serve }.
 
@@ -2923,9 +2923,9 @@ journal.cli.sol.link.serve.forward.direct = inoltro di { $value_127_0_0_1 }{ $po
 
 journal.cli.sol.link.serve.forward.direct.unnamed = inoltro di { $value_127_0_0_1 }{ $port } -> il tuo diario tramite connessione diretta{ $line_break }
 
-journal.cli.sol.link.serve.forward.either = inoltro di { $value_127_0_0_1 }{ $port } -> { $mark } tramite diretto o relay{ $line_break }
+journal.cli.sol.link.serve.forward.either = inoltro di { $value_127_0_0_1 }{ $port } -> { $mark } tramite connessione diretta o relay{ $line_break }
 
-journal.cli.sol.link.serve.forward.either.unnamed = inoltro di { $value_127_0_0_1 }{ $port } -> il tuo diario tramite diretto o relay{ $line_break }
+journal.cli.sol.link.serve.forward.either.unnamed = inoltro di { $value_127_0_0_1 }{ $port } -> il tuo diario tramite connessione diretta o relay{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay = inoltro di { $value_127_0_0_1 }{ $port } -> { $mark } solo tramite relay{ $line_break }
 
