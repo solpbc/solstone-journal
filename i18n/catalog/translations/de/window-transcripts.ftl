@@ -2489,7 +2489,7 @@ journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = D
 
 journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = alles von damals, das schon im Papierkorb ist, der sein eigenes Datum behält
 
-journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = um die zu verschieben, lösche diese Zeitspanne erneut, sobald sie fertig sind.
+journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = um diese Daten zu verschieben, lösche die Zeitspanne erneut, sobald sie bereit sind.
 
 journal.window.transcripts.consent.stretch.copy.location.location = Ort
 
@@ -2501,7 +2501,7 @@ journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.an
 
 journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = Aktivitäten, Zusammenfassungen und Entitäten, daraus erstellt, werden nicht endgültig gelöscht und können es noch erwähnen
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = Aktivitäten, daraus erstellt, lassen es jetzt los, und die Berichte seiner Tage und Wochen verlassen die Suche. dein Journal schreibt sie neu aus dem Rest, mit dem Denken, das du gewählt hast. erkannte Entitäten lassen es auch los, und Stimmproben daraus verlassen deine bekannten Stimmen.
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = abgeleitete Aktivitäten verlieren jetzt den Bezug dazu. die Tages- und Wochenberichte fallen aus der Suche. dein Journal schreibt sie aus dem Rest neu, mit dem Denken deiner Wahl. erkannte Entitäten verlieren den Bezug auch, und Stimmproben daraus entfallen bei den bekannten Stimmen.
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = Erinnerungen, die deine Agenten über diese Zeit gespeichert haben
 
@@ -2539,23 +2539,23 @@ journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = w
 
 journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = wenn diese die letzten Segmente eines Imports enthalten, werden der Import, jede behaltene Datei und alle seine Segmente im Papierkorb mit ihnen endgültig gelöscht.
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = erkannte Entitäten lassen sie auch los, und Stimmproben aus ihnen verlassen deine bekannten Stimmen. Entitäten, die du pflegst, werden nicht endgültig gelöscht, und was dein Journal über sie schrieb, kann sie noch erwähnen.
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = erkannte Entitäten verlieren den Bezug, bekannte Stimmen die Stimmproben aus den Segmenten. von dir gepflegte Entitäten werden nicht endgültig gelöscht. was dein Journal über sie schrieb, kann die Segmente noch erwähnen.
 
-journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = dies löscht endgültig je Segment das Eigene:
+journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = dies löscht die Daten jedes Segments endgültig:
 
 journal.window.transcripts.consent.trash.copy.erasenow.erase.now = jetzt endgültig löschen
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = sie verlassen dein Journal jetzt und können nicht wiederhergestellt werden.
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = aus ihnen erstellte Aktivitäten lassen sie jetzt los, und die Berichte ihrer Tage und Wochen verlassen die Suche. dein Journal schreibt diese dann aus dem, was bleibt, neu, mit dem Denken, das du gewählt hast.
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = abgeleitete Aktivitäten verlieren jetzt den Bezug zu den Segmenten. ihre Tages- und Wochenberichte fallen aus der Suche. dein Journal schreibt sie aus dem Rest neu, mit dem Denken deiner Wahl.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = erkannte Entitäten lassen es auch los, und Stimmproben daraus verlassen deine bekannten Stimmen. die Entitäten, die du pflegst, bleiben, und was dein Journal über sie geschrieben hat, kann es noch erwähnen.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = erkannte Entitäten verlieren den Bezug, bekannte Stimmen die Stimmproben aus dem Segment. von dir gepflegte Entitäten bleiben. was dein Journal über sie geschrieben hat, kann das Segment noch erwähnen.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = erkannte Entitäten lassen es auch los, und Stimmproben daraus verlassen deine bekannten Stimmen. Entitäten, die du pflegst, werden nicht endgültig gelöscht, und was dein Journal über sie schrieb, kann es noch erwähnen.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = erkannte Entitäten verlieren den Bezug, bekannte Stimmen die Stimmproben aus dem Segment. von dir gepflegte Entitäten werden nicht endgültig gelöscht. was dein Journal über sie schrieb, kann das Segment noch erwähnen.
 
-journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = dies löscht endgültig das Eigene des Segments:
+journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = dies löscht die Daten des Segments endgültig:
 
-journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own = dies verschiebt das Eigene des Segments:
+journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own = dies verschiebt die Daten des Segments:
 
 journal.window.transcripts.consent.trash.copy.location.location = Ort
 
@@ -2571,13 +2571,13 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = we
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = wenn diese die letzten Segmente eines Imports enthalten, gehen der Import und jede Datei, die er behalten hat, mit ihnen in den Papierkorb.
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = erkannte Entitäten lassen sie auch los, und Stimmproben aus ihnen verlassen deine bekannten Stimmen. die Entitäten, die du pflegst, bleiben, und was dein Journal über sie geschrieben hat, kann sie noch erwähnen.
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = erkannte Entitäten verlieren den Bezug, bekannte Stimmen die Stimmproben aus den Segmenten. von dir gepflegte Entitäten bleiben. was dein Journal über sie geschrieben hat, kann die Segmente noch erwähnen.
 
-journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = dies verschiebt je Segment das Eigene:
+journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = dies verschiebt die Daten jedes Segments:
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = sie verlassen dein Journal jetzt, warten im Papierkorb und werden dann endgültig gelöscht. du kannst jedes bis dahin wiederherstellen.
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = aus ihnen erstellte Aktivitäten lassen sie jetzt los, und die Berichte ihrer Tage und Wochen verlassen die Suche. dein Journal schreibt diese dann aus dem, was bleibt, neu, mit dem Denken, das du gewählt hast.
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = abgeleitete Aktivitäten verlieren jetzt den Bezug zu den Segmenten. ihre Tages- und Wochenberichte fallen aus der Suche. dein Journal schreibt sie aus dem Rest neu, mit dem Denken deiner Wahl.
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = in den Papierkorb verschieben
 
@@ -2619,7 +2619,7 @@ journal.window.transcripts.consent.trash.copy.screen.screen.frames = Bildschirmb
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = Bildschirmfoto
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = daraus erstellte Aktivitäten lassen es jetzt los, und seine Tages- und Wochenberichte verlassen die Suche. dein Journal schreibt diese dann aus dem, was bleibt, neu, mit dem Denken, das du gewählt hast.
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = abgeleitete Aktivitäten verlieren jetzt den Bezug zum Segment. sein Tages- und Wochenbericht fallen aus der Suche. dein Journal schreibt beide aus dem Rest neu, mit dem Denken deiner Wahl.
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = Segment löschen?
 
@@ -2665,22 +2665,22 @@ journal.window.transcripts.consent.trash.import.stay.named = { $import_name }, d
 
 journal.window.transcripts.consent.trash.imports.set.erase.count = { $imports_quantity ->
         [one] dies umfasst das letzte der Segmente aus { $imports } Import, also werden die Dateien, die er behalten hat, und seine Zeile in deinem Importverlauf auch endgültig gelöscht.
-       *[other] dies umfasst das letzte der Segmente aus { $imports } Importen, also werden die Dateien, die sie behalten haben, und ihre Zeilen in deinem Importverlauf auch endgültig gelöscht.
+       *[other] dies umfasst die letzten Segmente aus { $imports } Importen, also werden die Dateien, die sie behalten haben, und ihre Zeilen in deinem Importverlauf auch endgültig gelöscht.
     }
 
 journal.window.transcripts.consent.trash.imports.set.erase.without.files.count = { $imports_quantity ->
         [one] dies umfasst das letzte der Segmente aus { $imports } Import, also wird seine Zeile in deinem Importverlauf auch endgültig gelöscht.
-       *[other] dies umfasst das letzte der Segmente aus { $imports } Importen, also werden ihre Zeilen in deinem Importverlauf auch endgültig gelöscht.
+       *[other] dies umfasst die letzten Segmente aus { $imports } Importen, also werden ihre Zeilen in deinem Importverlauf auch endgültig gelöscht.
     }
 
 journal.window.transcripts.consent.trash.imports.set.move.count = { $imports_quantity ->
         [one] dies umfasst das letzte der Segmente aus { $imports } Import, also gehen die Dateien, die er behalten hat, und seine Zeile in deinem Importverlauf auch in den Papierkorb.
-       *[other] dies umfasst das letzte der Segmente aus { $imports } Importen, also gehen die Dateien, die sie behalten haben, und ihre Zeilen in deinem Importverlauf auch in den Papierkorb.
+       *[other] dies umfasst die letzten Segmente aus { $imports } Importen, also gehen die Dateien, die sie behalten haben, und ihre Zeilen in deinem Importverlauf auch in den Papierkorb.
     }
 
 journal.window.transcripts.consent.trash.imports.set.move.without.files.count = { $imports_quantity ->
         [one] dies umfasst das letzte der Segmente aus { $imports } Import, also geht seine Zeile in deinem Importverlauf auch in den Papierkorb.
-       *[other] dies umfasst das letzte der Segmente aus { $imports } Importen, also gehen ihre Zeilen in deinem Importverlauf auch in den Papierkorb.
+       *[other] dies umfasst die letzten Segmente aus { $imports } Importen, also gehen ihre Zeilen in deinem Importverlauf auch in den Papierkorb.
     }
 
 journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_segments_quantity ->
@@ -2752,7 +2752,7 @@ journal.window.transcripts.date.yesterday = gestern
 
 journal.window.transcripts.day.latest = zuletzt von { $device } um { $time }
 
-journal.window.transcripts.day.load.error.status = Tagesdaten fehlgeschlagen:{ $slot1 }{ $status }
+journal.window.transcripts.day.load.error.status = Tagesdaten konnten nicht geladen werden:{ $slot1 }{ $status }
 
 journal.window.transcripts.day.load.retry = Erneut versuchen
 
@@ -2791,7 +2791,7 @@ journal.window.transcripts.granola.copy.calendar.calendar.event = Kalendertermin
 
 journal.window.transcripts.granola.copy.heading.granola.s.notes.on.this.meeting = Notizen von { $slot1 } zu dieser Besprechung
 
-journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.for.this = { $slot1 } hat kein Transkript für diese Besprechung
+journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.for.this = { $slot1 } hat kein Transkript für diese Besprechung.
 
 journal.window.transcripts.granola.copy.open.open.in.granola = in { $slot1 } öffnen
 
@@ -2813,7 +2813,7 @@ journal.window.transcripts.kind.pages = Seiten
 
 journal.window.transcripts.kind.photos = Fotos
 
-journal.window.transcripts.link.label.open.full.body.day = ganzen Körpertag öffnen
+journal.window.transcripts.link.label.open.full.body.day = alle Körperdaten des Tages öffnen
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
         [one] dieses Segment hält nur den Ort: 1 Messwert.
@@ -2856,7 +2856,7 @@ journal.window.transcripts.media.original.audio = Originalaudio dieses Segments
 
 journal.window.transcripts.media.original.audio.waiting = das Originalaudio dieses Segments ist im Papierkorb
 
-journal.window.transcripts.media.original.screen = originale Bildschirmmedien dieses Segments
+journal.window.transcripts.media.original.screen = Bildschirm-Originalmedien des Segments
 
 journal.window.transcripts.media.original.screen.waiting = die originalen Bildschirmmedien dieses Segments sind im Papierkorb
 
@@ -2866,13 +2866,13 @@ journal.window.transcripts.media.pending.raw.media = Rohmedien{ $slot1 }{ $value
 
 journal.window.transcripts.media.removal.import = die Aufnahme wurde nicht behalten, als du sie importiert hast
 
-journal.window.transcripts.media.removal.offload = du hast{ $slot1 }{ $what }{ $slot2 }gelöscht, nachdem die Sicherung es kopierte
+journal.window.transcripts.media.removal.offload = du hast{ $slot1 }{ $what }{ $slot2 }gelöscht, nachdem deine Sicherung es kopiert hatte
 
 journal.window.transcripts.media.removal.owner = du hast{ $slot1 }{ $what } gelöscht
 
 journal.window.transcripts.media.removal.owner.voice = dein Journal löschte{ $slot1 }{ $what }{ $slot2 }nach dem Speichern deiner Wörter
 
-journal.window.transcripts.media.removal.policy = du hast{ $slot1 }{ $what }{ $slot2 }gelöscht, nachdem deine Aufbewahrung es markiert hat
+journal.window.transcripts.media.removal.policy = du hast{ $slot1 }{ $what }{ $slot2 }gelöscht, nachdem deine Aufbewahrungseinstellungen es markiert hatten
 
 journal.window.transcripts.media.removal.unavailable = { $what }{ $slot1 }ist nicht mehr in deinem Journal
 
@@ -2995,7 +2995,7 @@ journal.window.transcripts.raw.json.summary = roh { $json_label }, { $summary }
 
 journal.window.transcripts.response.detail.day.not.found = Tag nicht gefunden
 
-journal.window.transcripts.response.detail.day.stream.and.segment.name.one = Tag, Datenstrom und Segment benennen ein Segment
+journal.window.transcripts.response.detail.day.stream.and.segment.name.one = Tag, Datenstrom und Schlüssel bestimmen das Segment
 
 journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail = Analysemarker konnte nicht erstellt werden:{ $slot1 }{ $detail }
 
@@ -3005,7 +3005,7 @@ journal.window.transcripts.response.detail.file.not.found = Datei nicht gefunden
 
 journal.window.transcripts.response.detail.invalid.day.format = Ungültiges Tagesformat
 
-journal.window.transcripts.response.detail.invalid.delete.body = Ungültiger Body zum Löschen
+journal.window.transcripts.response.detail.invalid.delete.body = Ungültiger Anforderungstext zum Löschen
 
 journal.window.transcripts.response.detail.invalid.month.format = Ungültiges Monatsformat
 
@@ -3017,13 +3017,13 @@ journal.window.transcripts.response.detail.invalid.segment.path = Ungültiger Se
 
 journal.window.transcripts.response.detail.invalid.stream.format = Ungültiges Datenstromformat
 
-journal.window.transcripts.response.detail.invalid.stretch.body = Ungültiger Body der Zeitspanne
+journal.window.transcripts.response.detail.invalid.stretch.body = Ungültiger Anforderungstext für die Zeitspanne
 
 journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = Modalität muss { $slot1 } sein
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = Rohmedien sind nicht mehr verfügbar
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = sagen, wer eine Zeile gesagt hat, braucht dich
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = nur du kannst angeben, wer diese Zeile gesprochen hat
 
 journal.window.transcripts.response.detail.segment.directory.not.found = Segmentverzeichnis nicht gefunden
 
@@ -3031,7 +3031,7 @@ journal.window.transcripts.response.detail.segment.modality.is.already.analyzed 
 
 journal.window.transcripts.response.detail.segment.not.found = Segment nicht gefunden
 
-journal.window.transcripts.response.detail.source.and.sentence.id.name.the = Quelle und { $slot1 } benennen den Satz
+journal.window.transcripts.response.detail.source.and.sentence.id.name.the = Quelle und { $slot1 } bestimmen die Zeile
 
 journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = Sprecher ist { $slot1 }, { $slot2 } oder { $slot3 }
 
@@ -3039,7 +3039,7 @@ journal.window.transcripts.response.detail.the.delete.task.stopped = die Löscha
 
 journal.window.transcripts.response.detail.the.preview.task.stopped = die Vorschauaufgabe hat angehalten
 
-journal.window.transcripts.response.detail.the.stretch.holds.no.segment = die Zeitspanne hält kein Segment
+journal.window.transcripts.response.detail.the.stretch.holds.no.segment = in der Zeitspanne gibt es kein Segment
 
 journal.window.transcripts.response.detail.the.stretch.task.stopped = die Zeitspannenaufgabe hat angehalten
 
@@ -3063,7 +3063,7 @@ journal.window.transcripts.response.error.that.action.isn.t.available.in = diese
 
 journal.window.transcripts.response.error.that.day.couldn.t.be.used = dieser Tag konnte nicht verwendet werden.
 
-journal.window.transcripts.response.error.that.delete.couldn.t.be.read = dieses Löschen konnte nicht gelesen werden, also wurde nichts gelöscht.
+journal.window.transcripts.response.error.that.delete.couldn.t.be.read = die Löschanfrage war nicht lesbar. es wurde nichts gelöscht.
 
 journal.window.transcripts.response.error.that.file.couldn.t.be.read = diese Datei konnte nicht gelesen werden.
 
@@ -3077,7 +3077,7 @@ journal.window.transcripts.response.error.that.request.didn.t.finish = diese Anf
 
 journal.window.transcripts.response.error.that.segment.or.stream.couldn.t = dieses Segment oder dieser Datenstrom konnte nicht verwendet werden.
 
-journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = diese Zeitspanne konnte nicht gelesen werden, also wurde nichts gelöscht.
+journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = die angegebene Zeitspanne war nicht lesbar. es wurde nichts gelöscht.
 
 journal.window.transcripts.response.error.that.workout.isn.t.in.your = dieses Training ist nicht in deinem Journal.
 
@@ -3091,7 +3091,7 @@ journal.window.transcripts.response.error.your.journal.couldn.t.move.that = dein
 
 journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = dein Journal konnte das nicht in den Papierkorb verschieben.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.read.what = dein Journal konnte nicht lesen, was dieses Löschen entfernen würde.
+journal.window.transcripts.response.error.your.journal.couldn.t.read.what = dein Journal konnte nicht feststellen, was gelöscht würde.
 
 journal.window.transcripts.response.set.member.failed = dein Journal konnte es nicht in den Papierkorb verschieben.
 
@@ -3203,7 +3203,7 @@ journal.window.transcripts.speaker.chip.voice.number = Stimme { $voice_number }
 
 journal.window.transcripts.speaker.copy.action.unavailable = Sprecherwechsel nicht verfügbar
 
-journal.window.transcripts.speaker.copy.already.correct = bereits festgelegt
+journal.window.transcripts.speaker.copy.already.correct = schon zugeordnet
 
 journal.window.transcripts.speaker.copy.assign.label = Sprecher hinzufügen
 
@@ -3213,7 +3213,7 @@ journal.window.transcripts.speaker.copy.confidence.high = hohe Konfidenz
 
 journal.window.transcripts.speaker.copy.confidence.unknown = Konfidenz nicht verfügbar
 
-journal.window.transcripts.speaker.copy.correct.busy = Sprecherdateien sind belegt
+journal.window.transcripts.speaker.copy.correct.busy = Sprecherdateien werden gerade verwendet
 
 journal.window.transcripts.speaker.copy.correct.retry = Sprecherwechsel erneut versuchen
 
@@ -3225,7 +3225,7 @@ journal.window.transcripts.speaker.copy.line.changed = diese Zeile hat sich seit
 
 journal.window.transcripts.speaker.copy.line.only = nur diese Zeile
 
-journal.window.transcripts.speaker.copy.line.only.body = deine Antwort gilt für diese Zeile, nicht ihre Stimme. um deinem Journal eine Stimme beizubringen oder bekannte Stimmen aufzuräumen, geh zu { $slot1 }.
+journal.window.transcripts.speaker.copy.line.only.body = deine Antwort gilt nur für diese Zeile. wenn du deinem Journal eine Stimme beibringen oder bekannte Stimmen verwalten willst, geh zu { $slot1 }.
 
 journal.window.transcripts.speaker.copy.line.only.link = Sprecher
 
@@ -3239,13 +3239,13 @@ journal.window.transcripts.speaker.copy.line.source = diese Zeile kann keine Ant
 
 journal.window.transcripts.speaker.copy.line.unreadable = deine früheren Antworten dazu, wer hier gesprochen hat, lassen sich nicht lesen. diese wurde nicht gespeichert
 
-journal.window.transcripts.speaker.copy.margin.acoustic = nahe Stimmübereinstimmung
+journal.window.transcripts.speaker.copy.margin.acoustic = sehr ähnliche Stimme
 
-journal.window.transcripts.speaker.copy.margin.owner = nahe Übereinstimmung mit dir
+journal.window.transcripts.speaker.copy.margin.owner = deiner Stimme sehr ähnlich
 
 journal.window.transcripts.speaker.copy.no.embedding = Stimmprobe nicht verfügbar
 
-journal.window.transcripts.speaker.copy.owner.identity.required = leg deine Identität fest, bevor du dich selbst zuordnest
+journal.window.transcripts.speaker.copy.owner.identity.required = leg zuerst fest, wer du bist, bevor du dich selbst zuordnest
 
 journal.window.transcripts.speaker.copy.owner.name = du
 
@@ -3289,7 +3289,7 @@ journal.window.transcripts.speaker.copy.voice.scope = überall, wo diese Stimme 
 
 journal.window.transcripts.speaker.copy.voice.scope.note = das lässt sich nicht rückgängig machen
 
-journal.window.transcripts.speaker.line.only.help = deine Antwort gilt für diese Zeile, nicht ihre Stimme. um deinem Journal eine Stimme beizubringen oder bekannte Stimmen aufzuräumen, geh zu { $link_start }Sprecher{ $link_end }.
+journal.window.transcripts.speaker.line.only.help = deine Antwort gilt nur für diese Zeile. wenn du deinem Journal eine Stimme beibringen oder bekannte Stimmen verwalten willst, geh zu { $link_start }Sprecher{ $link_end }.
 
 journal.window.transcripts.speaker.named.sentences = { $sentences_quantity ->
         [one] 1 Satz zeigt jetzt diesen Namen
@@ -3302,7 +3302,7 @@ journal.window.transcripts.speaker.warning.unavailable = Sprecherbeschriftungen 
 
 journal.window.transcripts.speaker.warning.unreadable = deine Antworten, wer gesprochen hat, können nicht gelesen werden, also ist in diesem Segment niemand benannt
 
-journal.window.transcripts.status.text.hide.location.segments = Ortsegmente ausblenden
+journal.window.transcripts.status.text.hide.location.segments = Ortssegmente ausblenden
 
 journal.window.transcripts.status.text.raw.json = rohes { $slot1 }
 
@@ -3597,7 +3597,7 @@ journal.window.transcripts.visible.text.now = jetzt
 
 journal.window.transcripts.visible.text.pages = Seiten:
 
-journal.window.transcripts.visible.text.rendering.screen.entries = Bildschirmeinträge werden dargestellt…
+journal.window.transcripts.visible.text.rendering.screen.entries = Bildschirmeinträge werden angezeigt…
 
 journal.window.transcripts.visible.text.screen = Bildschirm
 
@@ -3611,7 +3611,7 @@ journal.window.transcripts.visible.text.show.less.output = weniger Ausgabe anzei
 
 journal.window.transcripts.visible.text.sleep = Schlaf
 
-journal.window.transcripts.visible.text.still.working = arbeitet noch…
+journal.window.transcripts.visible.text.still.working = läuft noch…
 
 journal.window.transcripts.visible.text.transcripts = Transkripte
 
@@ -3638,17 +3638,17 @@ journal.window.transcripts.warning.time.unknown = Zeit unbekannt
 
 journal.window.transcripts.window.explanation.audio.may.be.incomplete.for.this = Audio kann für dieses Segment unvollständig sein.
 
-journal.window.transcripts.window.explanation.body.context.unavailable.for.this.day = Körperkontext für dieses Tagesfenster nicht verfügbar.
+journal.window.transcripts.window.explanation.body.context.unavailable.for.this.day = Körperkontext für diesen Zeitraum des Tages nicht verfügbar.
 
 journal.window.transcripts.window.explanation.body.data.present.for.this.day = Körperdaten für diesen Tag vorhanden.
 
-journal.window.transcripts.window.explanation.body.during.this.hour = Körper in dieser Stunde
+journal.window.transcripts.window.explanation.body.during.this.hour = Körperdaten in dieser Stunde
 
-journal.window.transcripts.window.explanation.body.during.this.segment = Körper in diesem Segment
+journal.window.transcripts.window.explanation.body.during.this.segment = Körperdaten in diesem Segment
 
 journal.window.transcripts.window.explanation.failed.to.fetch.ranges = Bereiche konnten nicht abgerufen werden
 
-journal.window.transcripts.window.explanation.no.compact.body.context.in.this = kein kompakter Körperkontext in diesem Tagesfenster.
+journal.window.transcripts.window.explanation.no.compact.body.context.in.this = kein kompakter Körperkontext für diesen Zeitraum des Tages.
 
 journal.window.transcripts.window.explanation.photos.and.button.presses = Fotos und Knopfdrücke
 
