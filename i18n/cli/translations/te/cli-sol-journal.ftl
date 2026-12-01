@@ -1,3 +1,548 @@
+journal.cli.sol.help.apps = యాప్‌లు ({ $invocation }):
+
+journal.cli.sol.help.computer = ఈ కంప్యూటర్
+
+journal.cli.sol.help.journal = మీ జర్నల్
+
+journal.cli.sol.help.title = { $solstone_name } - మీ జర్నల్, కమాండ్ లైన్ నుండి
+
+journal.cli.sol.help.tools = టూల్స్
+
+journal.cli.sol.launcher.cycle.mac = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ సైకిల్ గుర్తించబడింది. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.launcher.cycle.unix = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ సైకిల్ గుర్తించబడింది. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.launcher.dangling.mac = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ సూచించే ఫైల్ లేదు: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.launcher.dangling.unix = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ సూచించే ఫైల్ లేదు: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.launcher.executable.mac = { $solstone_name }: స్థానిక { $sibling } ఫైల్‌ను రన్ చేయలేం: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.launcher.executable.unix = { $solstone_name }: స్థానిక { $sibling } ఫైల్‌ను రన్ చేయలేం: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.launcher.missing.mac = { $solstone_name }: స్థానిక { $sibling } ఫైల్ లేదు: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.launcher.missing.unix = { $solstone_name }: స్థానిక { $sibling } ఫైల్ లేదు: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.moved = '{ $command }' '{ $journal_command } { $command }' కు తరలింది; బదులుగా దాన్ని రన్ చేయండి.{ $line_break }(ఈ కంప్యూటర్‌లో జర్నల్‌ను రన్ చేసే కమాండ్‌లు '{ $journal_command }' కింద ఉన్నాయి; '{ $journal_help }' చూడండి.)
+
+journal.cli.sol.resident.platform = ఈ ప్లాట్‌ఫామ్‌లో షట్‌డౌన్ సిగ్నల్‌లు అందుబాటులో లేవు
+
+journal.cli.sol.resident.signal = స్థానిక { $solstone_name } ప్రాసెస్‌కు షట్‌డౌన్ సిగ్నల్ సెటప్ కాలేదు: { $error }
+
+journal.cli.sol.resident.startup = స్థానిక { $solstone_name } ప్రాసెస్ స్టార్ట్ సందేశాన్ని పూర్తిగా చూపలేకపోయింది: { $error }
+
+journal.cli.sol.root.inspect = స్థానిక { $solstone_name } ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: ప్రస్తుత ఎగ్జిక్యూటబుల్‌ను పరిశీలించలేకపోయింది: { $error }
+
+journal.cli.sol.root.package = స్థానిక { $solstone_name } ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: { $path } నుండి సోర్స్ చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ అయిన { $solstone_name } ప్యాకేజీని కనుగొనలేకపోయింది
+
+journal.cli.sol.skills.agent.invalid = { $skill_command }: లోపం: { $agent_flag } { $agent } కు మద్దతు లేదు
+
+journal.cli.sol.skills.agent.required = { $skill_command }: లోపం: { $agent_flag } కు విలువ కావాలి
+
+journal.cli.sol.skills.argument.invalid = { $skill_command }: లోపం: గుర్తించని ఆర్గ్యుమెంట్ { $argument }
+
+journal.cli.sol.skills.bundle.linked = బండిల్ skill‌లో లింక్ చేసిన లేదా ప్రత్యేక ఎంట్రీలు ఉన్నాయి
+
+journal.cli.sol.skills.cleanup.failed = మీ skill‌ల అప్‌డేట్: { $path } ఇన్‌స్టాల్ అయింది; { $backup } వద్ద పాత skill క్లీనప్ సాధ్యం కాలేదు: { $error }
+
+journal.cli.sol.skills.config.decode = జర్నల్ కాన్ఫిగరేషన్‌ను డీకోడ్ చేయడంలో లోపం: { $kind }
+
+journal.cli.sol.skills.config.not.directory = { $path } డైరెక్టరీ కాదు
+
+journal.cli.sol.skills.copy.special = మీ skill డైరెక్టరీ ట్రీలలో ప్రత్యేక ఫైల్‌లు అనుమతించబడవు
+
+journal.cli.sol.skills.copy.symlink = మీ skill డైరెక్టరీ ట్రీలలో సింలింక్‌లు అనుమతించబడవు
+
+journal.cli.sol.skills.cwd.failed = { $solstone }: స్థానిక skill‌ల ప్రస్తుత పని డైరెక్టరీ అందుబాటులో లేదు: { $error }. ఈ కమాండ్‌ను అందుబాటులో ఉన్న డైరెక్టరీ నుండి రన్ చేయండి.
+
+journal.cli.sol.skills.exe.current = ప్రస్తుత exe‌ను కనుగొనలేం: { $error }
+
+journal.cli.sol.skills.exe.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
+
+journal.cli.sol.skills.file.utf = { $skill_file } చెల్లుబాటు అయ్యే { $encoding } కాదు: { $error }
+
+journal.cli.sol.skills.home.absolute = హోమ్ సంపూర్ణ పాత్ అయి ఉండాలి
+
+journal.cli.sol.skills.home.missing = { $solstone }: స్థానిక skill‌లు హోమ్ అందుబాటులో లేదు. { $home } ను మీ హోమ్ డైరెక్టరీకి పెట్టండి.
+
+journal.cli.sol.skills.identity.census = జర్నల్‌ల జాబితాను చదవలేకపోయింది: { $detail }
+
+journal.cli.sol.skills.identity.home.must.be.absolute = హోమ్ డైరెక్టరీ పాత్ సంపూర్ణంగా ఉండాలి
+
+journal.cli.sol.skills.identity.installation.identity.is.unsupported.for.android = Androidలో ఇన్‌స్టాలేషన్ గుర్తింపుకు మద్దతు లేదు
+
+journal.cli.sol.skills.identity.io.clone.namespace.directory = నేమ్‌స్పేస్ డైరెక్టరీ క్లోన్: { $error }
+
+journal.cli.sol.skills.identity.io.clone.namespace.registry = నేమ్‌స్పేస్ రిజిస్ట్రీ క్లోన్: { $error }
+
+journal.cli.sol.skills.identity.io.open.home.directory = హోమ్ డైరెక్టరీ తెరవడం: { $error }
+
+journal.cli.sol.skills.identity.io.open.namespace.directory = నేమ్‌స్పేస్ డైరెక్టరీ తెరవడం: { $error }
+
+journal.cli.sol.skills.identity.io.open.namespace.registry = నేమ్‌స్పేస్ రిజిస్ట్రీ తెరవడం: { $error }
+
+journal.cli.sol.skills.identity.io.read.namespace.registry = నేమ్‌స్పేస్ రిజిస్ట్రీ చదవడం: { $error }
+
+journal.cli.sol.skills.identity.io.stat.storage.directory = stat నిల్వ డైరెక్టరీ: { $error }
+
+journal.cli.sol.skills.identity.io.stat.storage.file = stat నిల్వ ఫైల్: { $error }
+
+journal.cli.sol.skills.identity.namespace.entry.is.not.lowercase.hex = నేమ్‌స్పేస్ ఎంట్రీ చిన్న అక్షరాల హెక్స్ కాదు
+
+journal.cli.sol.skills.identity.namespace.registry.entries.limit = నేమ్‌స్పేస్ రిజిస్ట్రీ 1024 ఎంట్రీలను మించింది
+
+journal.cli.sol.skills.identity.namespace.registry.size.limit = నేమ్‌స్పేస్ రిజిస్ట్రీ 16 MiB ను మించింది
+
+journal.cli.sol.skills.identity.path.escapes.its.absolute.root = పాత్ తన సంపూర్ణ రూట్‌ను దాటుతుంది
+
+journal.cli.sol.skills.identity.path.must.be.absolute.and.nul.free = పాత్ సంపూర్ణంగా ఉండాలి, NUL లేకుండా
+
+journal.cli.sol.skills.identity.root = { $path } నుండి రూట్ టోకెన్‌ను రాబట్టలేం: { $detail }
+
+journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = నిల్వ డైరెక్టరీకి మోడ్ { $mode } లేదు
+
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = నిల్వ డైరెక్టరీ ప్రస్తుత యూజర్ సొంతం కాదు
+
+journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = నిల్వ ఫైల్‌కి మోడ్ { $mode } లేదు
+
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = నిల్వ ఫైల్ ప్రస్తుత యూజర్ సొంతం కాదు
+
+journal.cli.sol.skills.install.done = ఇన్‌స్టాల్ అయింది { $agent } { $skill } -> { $path }
+
+journal.cli.sol.skills.journal.absolute = ఎంచుకున్న జర్నల్ పాత్ సంపూర్ణంగా ఉండాలి
+
+journal.cli.sol.skills.journal.resolved = రిజల్వ్ చేసిన జర్నల్ పాత్ సంపూర్ణం కాదు
+
+journal.cli.sol.skills.operation.error = లోపం: { $operation } { $path }: { $detail }
+
+journal.cli.sol.skills.owner.base = { $path } వద్ద మీ బేస్ డైరెక్టరీని ఏర్పాటు చేయలేకపోయింది: { $detail }
+
+journal.cli.sol.skills.path.absolute = పాత్ సంపూర్ణంగా ఉండాలి
+
+journal.cli.sol.skills.path.ancestor.absent = { $path } కు ఉన్న పై డైరెక్టరీ దొరకలేదు
+
+journal.cli.sol.skills.path.canonical = పై డైరెక్టరీ { $path } క్యానానికల్ పాత్‌ను రిజల్వ్ చేయలేకపోయింది: { $error }
+
+journal.cli.sol.skills.path.inspect = పై డైరెక్టరీ { $path }ను పరిశీలించడం సాధ్యం కాలేదు: { $error }
+
+journal.cli.sol.skills.path.overlap = పాత్ { $path } రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది
+
+journal.cli.sol.skills.path.resolved.overlap = రిజల్వ్ చేసిన పై డైరెక్టరీ పాత్ { $path } రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది
+
+journal.cli.sol.skills.payload.failed = { $solstone }: స్థానిక skill‌లు పేలోడ్ రూట్ అందుబాటులో లేదు: { $detail }. { $solstone }, { $core } రెండింటినీ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.skills.payload.project = లోపం: { $path } వద్ద ప్రాజెక్ట్ skill ఉండాలి
+
+journal.cli.sol.skills.payload.umbrella = లోపం: { $skill_file } ({ $path }) వద్ద బండిల్ అంబ్రెల్లా skill ఉండాలి
+
+journal.cli.sol.skills.project.agent = లోపం: { $agent_flag } { $agent } { $project_flag } తో మద్దతు లేదు; { $all_option } లేదా { $claude_option } వాడండి
+
+journal.cli.sol.skills.project.missing = { $path } వద్ద ప్రాజెక్ట్ skill ఉండాలి
+
+journal.cli.sol.skills.publish.rollback = skill ప్రచురణ సాధ్యం కాలేదు: { $error }; రీస్టోర్ సాధ్యం కాలేదు: { $restore }; బ్యాకప్ పాత్: { $path }
+
+journal.cli.sol.skills.registry.unknown = ఇన్‌స్టాలేషన్ రిజిస్ట్రీ తెలియదు
+
+journal.cli.sol.skills.remove.directory = డైరెక్టరీ కానిదాన్ని తీసివేయడం నిరాకరించబడింది
+
+journal.cli.sol.skills.remove.done = తీసివేసింది { $agent } { $skill } -> { $path }
+
+journal.cli.sol.skills.remove.retired = తీసివేసింది { $agent } { $skill } (రిటైర్ అయిన ఉత్పత్తి skill) -> { $path }
+
+journal.cli.sol.skills.remove.stale = తీసివేసింది { $agent } { $skill } (పాతబడింది) -> { $path }
+
+journal.cli.sol.skills.remove.symlink = సింలింక్ కానిదాన్ని తీసివేయడం నిరాకరించబడింది
+
+journal.cli.sol.skills.replace.done = భర్తీ అయింది { $agent } { $skill } -> { $path }
+
+journal.cli.sol.skills.skip.absent = దాటవేయబడింది { $agent } { $skill } (తీసివేయడానికి ఏమీ లేదు)
+
+journal.cli.sol.skills.skip.all = AI కోడింగ్ ఏజెంట్ కాన్ఫిగ్ డైరెక్టరీలు దొరకలేదు — skill రిజిస్ట్రేషన్ దాటవేస్తోంది
+
+journal.cli.sol.skills.skip.config = దాటవేయబడింది { $agent } ({ $path } వద్ద కాన్ఫిగ్ డైరెక్టరీ లేదు)
+
+journal.cli.sol.skills.status.absent = { $agent } { $skill } ఇన్‌స్టాల్ కాలేదు
+
+journal.cli.sol.skills.status.header = ఏజెంట్      skill                స్థితి
+
+journal.cli.sol.skills.status.installed = { $agent } { $skill } ఇన్‌స్టాల్ అయింది
+
+journal.cli.sol.skills.subcommand.invalid = { $skill_command }: లోపం: తెలియని సబ్‌కమాండ్ { $command_name }
+
+journal.cli.sol.skills.subcommand.missing = { $skill_command }: లోపం: సబ్‌కమాండ్ లేదు
+
+journal.cli.sol.skills.symlink.unsupported = సింలింక్ సృష్టికి మద్దతు లేదు
+
+journal.cli.sol.skills.target.ineligible = టార్గెట్ ఇన్‌స్టాల్‌కు అర్హం కాదు
+
+journal.cli.sol.skills.target.parent = టార్గెట్‌కు పేరెంట్ డైరెక్టరీ లేదు
+
+journal.cli.sol.skills.target.preserved = టార్గెట్ పాత్ రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది లేదా కాపాడబడింది
+
+journal.cli.sol.skills.tree.directory = skill ట్రీకి సాధారణ డైరెక్టరీ కావాలి
+
+journal.cli.sol.skills.tree.linked = మీ skill డైరెక్టరీ ట్రీలలో లింక్ చేసిన ఎంట్రీలు అనుమతించబడవు
+
+journal.cli.sol.skills.tree.reference = బండిల్ skill రిఫరెన్స్‌కు సాధారణ { $skill_file } ఉన్న డైరెక్టరీ కావాలి
+
+journal.cli.sol.skills.tree.special = మీ skill డైరెక్టరీ ట్రీలలో ప్రత్యేక ఎంట్రీలు అనుమతించబడవు
+
+journal.cli.sol.skills.usage = Usage: { $syntax }
+
+journal.cli.sol.skills.warning.existing = హెచ్చరిక { $agent } { $skill } -> { $path } (టార్గెట్‌లో ఉన్న కంటెంట్ కాపాడబడింది)
+
+journal.cli.sol.skills.warning.retired = హెచ్చరిక { $agent } { $skill } -> { $path } (రిటైర్ అయిన { $retired_skill } skill‌తో సరిపోలేదు; { $path } వద్ద ఉన్న కంటెంట్ కాపాడబడింది)
+
+journal.cli.sol.skills.warning.stale = హెచ్చరిక { $agent } { $skill } -> { $path } (పాతబడిన టార్గెట్‌లో ఉన్న కంటెంట్ కాపాడబడింది)
+
+journal.cli.sol.skills.warnings = హెచ్చరికలు:
+
+journal.cli.sol.unsupported = స్థానిక { $solstone_name } కమాండ్‌కు మద్దతు లేదు.
+
+journal.cli.sol.update.automatic.choice = మీ ఎంపికను సేవ్ చేయలేకపోయింది.
+
+journal.cli.sol.update.automatic.home = మీ డేటా డైరెక్టరీని కనుగొనలేకపోయింది.
+
+journal.cli.sol.update.automatic.ineligible = ఇది దానంతట అదే అప్‌డేట్ కాలేదు. స్వయంచాలక అప్‌డేట్‌ల కోసం { $install_url } నుంచి ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.update.automatic.ineligible.generic = ఇలా ఇన్‌స్టాల్ చేస్తే స్వయంచాలకంగా అప్‌డేట్ చేసుకోలేదు.
+
+journal.cli.sol.update.automatic.linux = { $automatic_command } linux లో పని చేస్తుంది.
+
+journal.cli.sol.update.automatic.off = స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి. అప్‌డేట్ చేయడానికి { $update_command } ను రన్ చేయండి.
+
+journal.cli.sol.update.automatic.on = స్వయంచాలక అప్‌డేట్‌లు ఆన్‌లో ఉన్నాయి. మీ జర్నల్ ఎప్పుడూ తనంతట తాను రీస్టార్ట్ అవ్వదు; కొత్త వెర్షన్ తర్వాతి రీస్టార్ట్‌లో స్టార్ట్ అవుతుంది.
+
+journal.cli.sol.update.automatic.package.add = ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. మీ సిస్టమ్ అప్‌డేటర్ ద్వారా అప్‌డేట్‌లు పొందడానికి { $brand } రిపోజిటరీని చేర్చండి: { $package_url }
+
+journal.cli.sol.update.automatic.prefix = ఇన్‌స్టాల్ డైరెక్టరీ పేరును సేవ ఫైల్‌లో పెట్టలేం.
+
+journal.cli.sol.update.automatic.run = { $result ->
+    [up-to-date] స్వయంచాలక అప్‌డేట్: తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్: కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్: స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్: అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్: అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్: అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్: డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్: తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్: మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్: ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్: అప్‌డేట్ పని చేయలేదు ({ $code })
+    }
+
+journal.cli.sol.update.automatic.session = రోజువారీ అప్‌డేట్ సరిచూపును సెటప్ చేయలేకపోయింది. మీ systemd యూజర్ సెషన్ నడవకపోవచ్చు.
+
+journal.cli.sol.update.automatic.status = { $choice ->
+    [on] స్వయంచాలక అప్‌డేట్‌లు: ఆన్
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్
+    [unasked] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు
+    *[paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    }
+
+journal.cli.sol.update.automatic.status.checked = { $choice ->
+    [on] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date }
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date }
+    [unasked] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date }
+    *[paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date }
+    }
+
+journal.cli.sol.update.automatic.status.off.result = { $result ->
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · అప్‌డేట్ పని చేయలేదు ({ $code })
+    }
+
+journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
+    }
+
+journal.cli.sol.update.automatic.status.on.result = { $result ->
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · అప్‌డేట్ పని చేయలేదు ({ $code })
+    }
+
+journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
+    }
+
+journal.cli.sol.update.automatic.status.paused.result = { $result ->
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · అప్‌డేట్ పని చేయలేదు ({ $code })
+    }
+
+journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
+    }
+
+journal.cli.sol.update.automatic.status.unasked.result = { $result ->
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · అప్‌డేట్ పని చేయలేదు ({ $code })
+    }
+
+journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
+    }
+
+journal.cli.sol.update.catalogue.download = రిలీజ్ కేటలాగ్‌ను తేవలేకపోయింది.
+
+journal.cli.sol.update.catalogue.key = ఈ బిల్డ్‌లోని రిలీజ్ కీ చదవలేనిది.
+
+journal.cli.sol.update.catalogue.lane = తెలియని రిలీజ్ లేన్: { $lane }
+
+journal.cli.sol.update.catalogue.latest = తాజా రిలీజ్ గుర్తుకు చెల్లని ఫార్మాట్ ఉంది.
+
+journal.cli.sol.update.catalogue.pin = రిలీజ్ కేటలాగ్ వేరే రిలీజ్ కీని పేర్కొంటోంది.
+
+journal.cli.sol.update.catalogue.release = రిలీజ్ కేటలాగ్ అడిగిన రిలీజ్‌తో సరిపోలేదు.
+
+journal.cli.sol.update.catalogue.schema.bad.catalogue.revision = రిలీజ్ కేటలాగ్ చెల్లదు: తప్పు కేటలాగ్ రివిజన్.
+
+journal.cli.sol.update.catalogue.schema.bad.desktop.version = రిలీజ్ కేటలాగ్ చెల్లదు: తప్పు డెస్క్‌టాప్ వెర్షన్.
+
+journal.cli.sol.update.catalogue.schema.bad.installer = రిలీజ్ కేటలాగ్ చెల్లదు: తప్పు ఇన్‌స్టాలర్.
+
+journal.cli.sol.update.catalogue.schema.bad.version = రిలీజ్ కేటలాగ్ చెల్లదు: తప్పు వెర్షన్.
+
+journal.cli.sol.update.catalogue.schema.installer.in.an.unsupported.schema = రిలీజ్ కేటలాగ్ చెల్లదు: మద్దతు లేని స్కీమాలో ఇన్‌స్టాలర్.
+
+journal.cli.sol.update.catalogue.schema.key.id = రిలీజ్ కేటలాగ్ చెల్లదు: కీ ఐడి.
+
+journal.cli.sol.update.catalogue.schema.no.journal.version = రిలీజ్ కేటలాగ్ చెల్లదు: జర్నల్ వెర్షన్ లేదు.
+
+journal.cli.sol.update.catalogue.schema.no.version = రిలీజ్ కేటలాగ్ చెల్లదు: వెర్షన్ లేదు.
+
+journal.cli.sol.update.catalogue.schema.not.json = రిలీజ్ కేటలాగ్ చెల్లదు: json కాదు.
+
+journal.cli.sol.update.catalogue.schema.unsupported.protocol = రిలీజ్ కేటలాగ్ చెల్లదు: మద్దతు లేని ప్రోటోకాల్.
+
+journal.cli.sol.update.catalogue.schema.unsupported.schema = రిలీజ్ కేటలాగ్ చెల్లదు: మద్దతు లేని స్కీమా.
+
+journal.cli.sol.update.catalogue.signature = రిలీజ్ కేటలాగ్ సంతకం సరిచూపు విఫలమైంది.
+
+journal.cli.sol.update.catalogue.version = అడిగిన ప్లాట్‌ఫామ్ వెర్షన్ చెల్లదు.
+
+journal.cli.sol.update.receipt.claimed.twice = tree, package రసీదులు రెండింటిలోనూ { $component } కాంపోనెంట్ నమోదైంది
+
+journal.cli.sol.update.receipt.duplicate.roles = journal మరియు cli కాంపోనెంట్‌లు రెండూ నమోదు అయ్యాయి
+
+journal.cli.sol.update.receipt.incomplete = ఇన్‌స్టాల్ రసీదు అసంపూర్ణంగా ఉంది లేదా దానికి మద్దతు లేదు. దాన్ని రీస్టోర్ చేయడానికి అసలు ఇన్‌స్టాలర్‌ను వాడండి.
+
+journal.cli.sol.update.receipt.key.duplicate = నకలు కీ { $key }
+
+journal.cli.sol.update.receipt.key.outside = కీ సెక్షన్ బయట ఉంది
+
+journal.cli.sol.update.receipt.line.invalid = ఆకృతి తప్పు పంక్తి: { $line }
+
+journal.cli.sol.update.receipt.line.pair = key=value కాదు
+
+journal.cli.sol.update.receipt.native.file = స్థానిక { $receipt_file } సాధారణ ఫైల్ కాదు
+
+journal.cli.sol.update.receipt.native.malformed = ఆకృతి తప్పు స్థానిక { $receipt_file }: { $detail }
+
+journal.cli.sol.update.receipt.native.route = స్థానిక రసీదులో route విలువ tree అయి ఉండాలి
+
+journal.cli.sol.update.receipt.native.schema = స్థానిక రసీదు { $schema_field } 1 అయి ఉండాలి
+
+journal.cli.sol.update.receipt.native.version = ఇన్‌స్టాల్ అయిన వెర్షన్ రసీదు { $journal_field } తో సరిపోలేదు
+
+journal.cli.sol.update.receipt.package.file = ప్యాకేజీ { $config_file } సాధారణ ఫైల్ కాదు
+
+journal.cli.sol.update.receipt.package.malformed = ఆకృతి తప్పు ప్యాకేజీ { $config_file }: { $detail }
+
+journal.cli.sol.update.receipt.section.duplicate = నకలు సెక్షన్ [{ $section }]
+
+journal.cli.sol.update.receipt.section.key.duplicate = సెక్షన్ [{ $section }] లో నకలు కీ { $key }
+
+journal.cli.sol.update.receipt.section.unclosed = మూసుకోని సెక్షన్ హెడర్
+
+journal.cli.sol.update.receipt.section.unknown = { $config_file } లో గుర్తించని సెక్షన్: { $section }
+
+journal.cli.sol.update.receipt.unrecorded = జర్నల్ { $brand } ఇన్‌స్టాలర్ లేకుండా ప్యాకేజీతో ఇన్‌స్టాల్ అయింది. { $update_command } ఇంకా అప్‌డేట్ చేయలేదు. { $install_command } ఒకసారి నడపండి. ఇన్‌స్టాల్ అయిన ఫైల్‌లను సంతకం చేసిన రిలీజ్‌తో సరిచూస్తుంది. ఆపై { $update_command } అప్‌డేట్ చేస్తుంది.
+
+journal.cli.sol.update.receipt.user.file = యూజర్ { $config_file } సాధారణ ఫైల్ కాదు
+
+journal.cli.sol.update.receipt.user.malformed = ఆకృతి తప్పు యూజర్ { $config_file }: { $detail }
+
+journal.cli.sol.update.report.available = అప్‌డేట్ అందుబాటులో ఉంది.
+
+journal.cli.sol.update.report.available.package.add = అప్‌డేట్ అందుబాటులో ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. మీ సిస్టమ్ అప్‌డేటర్ ద్వారా అప్‌డేట్‌లు కోసం { $brand } రిపోజిటరీని చేర్చండి: { $package_url }
+
+journal.cli.sol.update.report.available.package.configured = అప్‌డేట్ అందుబాటులో ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. అప్‌డేట్‌లు మీ సిస్టమ్ అప్‌డేటర్ ద్వారా వస్తాయి.
+
+journal.cli.sol.update.report.catalogue.invalid = ఎంచుకున్న రిలీజ్ మెటాడేటా చెల్లదు.
+
+journal.cli.sol.update.report.checkout = ఇది సోర్స్ చెక్‌అవుట్. దాన్ని అప్‌డేట్ చేయడానికి రిలీజ్ అయిన జర్నల్‌ను ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.update.report.current = మీ జర్నల్ తాజాగా ఉంది.
+
+journal.cli.sol.update.report.current.package.add = మీ జర్నల్ తాజాగా ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. మీ సిస్టమ్ అప్‌డేటర్ ద్వారా అప్‌డేట్‌లు పొందడానికి { $brand } రిపోజిటరీని చేర్చండి: { $package_url }
+
+journal.cli.sol.update.report.current.package.configured = మీ జర్నల్ తాజాగా ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. అప్‌డేట్‌లు మీ సిస్టమ్ అప్‌డేటర్ ద్వారా వస్తాయి.
+
+journal.cli.sol.update.report.held = అప్‌డేట్‌లు నిలిచి ఉన్నాయి. విడుదల చేయడానికి { $unhold_command } ను రన్ చేయండి.
+
+journal.cli.sol.update.report.hold.changed = అప్‌డేట్ నిలుపును చదవలేం. ఏమీ మార్చబడలేదు.
+
+journal.cli.sol.update.report.hold.off = అప్‌డేట్‌లు ఇక నిలిచి లేవు.
+
+journal.cli.sol.update.report.hold.on = అప్‌డేట్‌లు నిలిచి ఉన్నాయి.
+
+journal.cli.sol.update.report.hold.save = అప్‌డేట్ నిలుపును సేవ్ చేయలేకపోయింది. మీ డేటా డైరెక్టరీ అనుమతులను సరిచూడండి.
+
+journal.cli.sol.update.report.hold.unreadable = అప్‌డేట్ నిలుపును చదవలేం.
+
+journal.cli.sol.update.report.install.directory = ఇన్‌స్టాల్ డైరెక్టరీని గుర్తించలేకపోయింది.
+
+journal.cli.sol.update.report.installer.arguments = చెల్లని ఇన్‌స్టాలర్ ఆర్గ్యుమెంట్‌లు.
+
+journal.cli.sol.update.report.installer.failed = ఇన్‌స్టాల్ సాధ్యం కాలేదు. రీస్టోర్ చేయడానికి అసలు ఇన్‌స్టాలర్‌ను వాడండి.
+
+journal.cli.sol.update.report.installer.fetch = ఇన్‌స్టాలర్‌ను తేవలేకపోయింది.
+
+journal.cli.sol.update.report.installer.run = ఇన్‌స్టాలర్‌ను రన్ చేయలేకపోయింది.
+
+journal.cli.sol.update.report.installer.tookover = మీ జర్నల్ అప్‌డేట్ అయింది. ఇప్పుడు అది ఉన్న స్థానం నుండి { $brand } ఇన్‌స్టాలర్‌తో అప్‌డేట్ అవుతుంది.
+
+journal.cli.sol.update.report.installer.updated = మీ జర్నల్ అప్‌డేట్ అయింది.
+
+journal.cli.sol.update.report.linux = { $update_command } linux లో అందుబాటులో ఉంది.
+
+journal.cli.sol.update.report.mode = ఈ మోడ్ అప్‌డేట్ కాదు.
+
+journal.cli.sol.update.report.owner.unknown = { $brand } యొక్క ఈ కాపీ ఎలా ఇన్‌స్టాల్ అయిందో గుర్తించలేకపోయింది. దాన్ని ఇన్‌స్టాల్ చేసిన ఇన్‌స్టాలర్‌తో దాన్ని అప్‌డేట్ చేయండి.
+
+journal.cli.sol.update.report.platform.older = ఈ పాత బిల్డ్‌ను ప్లాట్‌ఫామ్ రిలీజ్‌తో సరిపోల్చలేకపోయింది. { $version_flag } తో ప్లాట్‌ఫామ్ వెర్షన్‌ను ఎంచుకోండి.
+
+journal.cli.sol.update.report.rollback.package = ఈ ప్యాకేజీ మార్గంలో పాత జర్నల్ వెర్షన్‌ను ఇన్‌స్టాల్ చేయలేం. ఏమీ మార్చబడలేదు.
+
+journal.cli.sol.update.report.unknown = అప్‌డేట్ స్థితి తెలియదు.
+
+journal.cli.sol.update.rollback.epoch = ఈ అప్‌గ్రేడ్ ఎపోక్‌లో ప్రస్తుత వెర్షన్‌ను లేదా మరో రిలీజ్‌ను ఇన్‌స్టాల్ చేయండి
+
+journal.cli.sol.update.rollback.link = ప్రస్తుత వెర్షన్ లింక్ లేదు లేదా చదవలేనిది
+
+journal.cli.sol.update.rollback.metadata = ఇన్‌స్టాల్ అయిన రిలీజ్ మెటాడేటా చదవలేనిది
+
+journal.cli.sol.update.rollback.no.older = అర్హమైన పాత బిల్డ్ ఏదీ ఉంచబడలేదు. { $version_flag } తో ప్లాట్‌ఫామ్ వెర్షన్‌ను ఎంచుకోండి, లేదా ప్రస్తుత రిలీజ్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+
+journal.cli.sol.update.rollback.policy = ప్రస్తుత రిలీజ్‌కు మద్దతు ఉన్న నిలుపుదల విధానం లేదు
+
+journal.cli.sol.update.rollback.range.absent = ఇన్‌స్టాల్ అయిన రిలీజ్‌కు జర్నల్‌ను ఏ వెర్షన్‌లు చదవగలవో పేర్కొనలేదు. ఏమీ మార్చబడలేదు.
+
+journal.cli.sol.update.rollback.range.outside = ఎంచుకున్న వెర్షన్ జర్నల్‌ను చదవగలవని పేర్కొన్న వెర్షన్‌లలో లేదు. ఏమీ మార్చబడలేదు.
+
+journal.cli.sol.update.rollback.retained = ఆ బిల్డ్ ఉంచబడలేదు; ప్రస్తుత వెర్షన్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి
+
+journal.cli.sol.update.rollback.state = ఇన్‌స్టాలర్ మీ జర్నల్ స్థితిని గుర్తించలేదు. ఏమీ మార్చబడలేదు.
+
+journal.cli.sol.update.rollback.version = టార్గెట్ వెర్షన్ { $target_version } { $installed_version } కంటే పాతది కాదు
+
+journal.cli.sol.update.summary.failure = { $code }: { $message }
+
+journal.cli.sol.update.summary.hold.held = నిలుపు: నిలిచి ఉంది
+
+journal.cli.sol.update.summary.hold.unheld = నిలుపు: నిలిచి లేదు
+
+journal.cli.sol.update.summary.hold.unknown = నిలుపు: తెలియదు
+
+journal.cli.sol.update.summary.journal = జర్నల్: { $value }
+
+journal.cli.sol.update.summary.lane = లేన్: { $value }
+
+journal.cli.sol.update.summary.platform = ప్లాట్‌ఫామ్: { $value }
+
+journal.cli.sol.update.summary.route = మార్గం: { $value }
+
+journal.cli.sol.update.summary.target = అందుబాటులో: { $available } (జర్నల్ { $journal })
+
+journal.cli.sol.usage = Usage: { $syntax }
+
 journal.cli.journal.archive.argument = ఊహించని ఆర్గ్యుమెంట్
 
 journal.cli.journal.archive.day.exclusive = { $day_flag } ను { $from_flag } లేదా { $to_flag } తో కలపలేరు
@@ -1442,6 +1987,369 @@ journal.cli.journal.root.inspect = స్థానిక జర్నల్ ప�
 
 journal.cli.journal.root.package = స్థానిక జర్నల్ ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: { $path } నుండి సోర్స్ చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ చేసిన { $product } ప్యాకేజీని కనుగొనలేకపోయింది
 
+journal.cli.sol.help.authority = మూలం: { $path }
+
+journal.cli.sol.help.command.activities.create = { $argv } ఫ్లాగ్‌ల నుండి లేదా { $stdin } పై ఉన్న { $json } నుండి కొత్త సింథటిక్ కార్యకలాప నమోదును సృష్టించండి.
+
+journal.cli.sol.help.command.activities.get = ID ద్వారా ఒక కార్యకలాప నమోదును తెచ్చుకోండి.
+
+journal.cli.sol.help.command.activities.list = ఒక రోజు లేదా రెండు చివరలతో సహా రోజుల పరిధికి కార్యకలాప నమోదులను జాబితా చేయండి.
+
+journal.cli.sol.help.command.activities.mute = కార్యకలాప నమోదును తొలగించకుండా దాచండి.
+
+journal.cli.sol.help.command.activities.unmute = ముందు దాచిన కార్యకలాప నమోదును రీస్టోర్ చేయండి.
+
+journal.cli.sol.help.command.activities.update = { $argv } ఫ్లాగ్ లేదా { $stdin } నుంచి వచ్చే { $json } ప్యాచ్‌తో ఒక కార్యకలాప నమోదును మార్చండి.
+
+journal.cli.sol.help.command.awareness.imports = ఇంపోర్ట్ ట్రాకింగ్ స్థితిని చదవండి లేదా అప్‌డేట్ చేయండి.
+
+journal.cli.sol.help.command.awareness.log = రోజువారీ అవేర్‌నెస్ లాగ్‌కు ఒక ఎంట్రీని చేర్చండి.
+
+journal.cli.sol.help.command.awareness.log.read = రోజువారీ అవేర్‌నెస్ లాగ్ నుండి ఎంట్రీలను చదవండి.
+
+journal.cli.sol.help.command.awareness.status = ప్రస్తుత అవేర్‌నెస్ స్థితిని చూపండి.
+
+journal.cli.sol.help.command.body.day = ఒక రోజుకు సంబంధించిన ఇంపోర్ట్ చేసిన శరీర డేటాను చూపండి.
+
+journal.cli.sol.help.command.body.status = ఇంపోర్ట్ చేసిన శరీర డేటా స్థితిని చూపండి.
+
+journal.cli.sol.help.command.body.window = నిర్ణీత సమయ వ్యవధికి ఇంపోర్ట్ చేసిన శరీర సందర్భాన్ని చూపండి.
+
+journal.cli.sol.help.command.entities.accept.merge.candidate = నమోదైన ఎంటిటీ జత అభ్యర్థి ప్రివ్యూ చూడండి లేదా ఆ అభ్యర్థిని అంగీకరించండి.
+
+journal.cli.sol.help.command.entities.aka = జోడించిన ఎంటిటీకి అలియాస్ చేర్చండి.
+
+journal.cli.sol.help.command.entities.ambiguities = సమీక్షించగల ఎంటిటీ పరిష్కార అస్పష్టతలను జాబితా చేయండి.
+
+journal.cli.sol.help.command.entities.attach = ఒక ఎంటిటీని ఫాసెట్‌కు శాశ్వతంగా జోడించండి.
+
+journal.cli.sol.help.command.entities.delete = ఎంటిటీని, దాని ఫాసెట్ లింక్‌లను ట్రాష్‌కు తరలించండి. { $erase_flag } దాన్ని వెంటనే తొలగిస్తుంది. { $erase_flag }తో { $from_backups_flag } మీ బ్యాకప్‌ల నుంచీ దాన్ని తొలగిస్తుంది. { $not_from_backups_flag } అక్కడే ఉంచుతుంది. ఆ రెండు ఆప్షన్‌లూ ఇవ్వకపోతే ట్రాష్ సెట్టింగ్ వర్తిస్తుంది.
+
+journal.cli.sol.help.command.entities.detect = ఒక ఫాసెట్‌లో ఒక రోజుకు గుర్తించిన ఎంటిటీని నమోదు చేయండి.
+
+journal.cli.sol.help.command.entities.dismiss.merge.candidate = నమోదైన ఎంటిటీ జత అభ్యర్థిని వదిలివేయండి.
+
+journal.cli.sol.help.command.entities.entity.history = నిలిచే గుర్తింపు వెర్షన్‌లను చూపండి (సంబంధ చరిత్ర కాదు).
+
+journal.cli.sol.help.command.entities.history = ఒక ఎంటిటీ జంటకు నమోదైన కనెక్షన్ ఆధారాన్ని చూపండి.
+
+journal.cli.sol.help.command.entities.list = ఒక ఫాసెట్‌కు ఎంటిటీలను జాబితా చేయండి.
+
+journal.cli.sol.help.command.entities.merge = జర్నల్ ఎంటిటీల జతను ప్లాన్ చేయండి లేదా అమలు చేయండి.
+
+journal.cli.sol.help.command.entities.merge.candidates = నమోదైన ఎంటిటీ జత అభ్యర్థులను జాబితా చేయండి.
+
+journal.cli.sol.help.command.entities.move = ఒక ఎంటిటీని ఒక ఫాసెట్ నుండి మరో ఫాసెట్‌కు తరలించండి.
+
+journal.cli.sol.help.command.entities.network = ఒక ఎంటిటీకి నమోదైన ప్రత్యక్ష కనెక్షన్‌లను చూపండి.
+
+journal.cli.sol.help.command.entities.observations = జోడించిన ఎంటిటీకి పరిశీలనలను జాబితా చేయండి.
+
+journal.cli.sol.help.command.entities.observe = జోడించిన ఎంటిటీకి పరిశీలనను చేర్చండి.
+
+journal.cli.sol.help.command.entities.overview = నమోదైన కనెక్షన్‌ల మొత్తం అవలోకనం చూపండి.
+
+journal.cli.sol.help.command.entities.record.merge.candidate = సూచించిన ఎంటిటీ జతను నమోదు చేయండి (మూల వేరియంట్ -> క్యానానికల్ టార్గెట్).
+
+journal.cli.sol.help.command.entities.resolve.ambiguity = నిల్వ అయిన ఒక అస్పష్టత ఎంపికను పరిష్కరించండి లేదా భర్తీ చేయండి.
+
+journal.cli.sol.help.command.entities.resolve.ambiguity.group = ఒక ఎంటిటీ అభ్యర్థికి అస్పష్టత కార్డు సమూహాన్ని పరిష్కరించండి.
+
+journal.cli.sol.help.command.entities.restore.review = పక్కన పెట్టిన సమీక్ష అంశాన్ని రీస్టోర్ చేయండి లేదా ఆటోమేటిక్ ఎంపికను వెనక్కి తీసుకోండి.
+
+journal.cli.sol.help.command.entities.restore.version = ఒక సాధారణ గుర్తింపు వెర్షన్‌ను రీస్టోర్ చేయండి.
+
+journal.cli.sol.help.command.entities.review = సమూహంగా ఉన్న ఎంటిటీ సమీక్ష కార్డులను మరియు పక్కన పెట్టిన అంశాలను జాబితా చేయండి.
+
+journal.cli.sol.help.command.entities.search = వచనం, రకం, ఫాసెట్, లేదా కార్యకలాపం ద్వారా ఎంటిటీలను వెతకండి.
+
+journal.cli.sol.help.command.entities.sweep.review = విధానం ప్రకారం ఎంటిటీల సమీక్షను రన్ చేయండి.
+
+journal.cli.sol.help.command.entities.update = ఎంటిటీ వివరణను అప్‌డేట్ చేయండి.
+
+journal.cli.sol.help.command.facets.accept = ఒక ఫాసెట్ సమీక్ష అభ్యర్థిని అంగీకరించండి.
+
+journal.cli.sol.help.command.facets.dismiss = ఒక ఫాసెట్ సమీక్ష అభ్యర్థిని వదిలివేయండి.
+
+journal.cli.sol.help.command.facets.list.candidates = నమోదు అయిన ఫాసెట్ సమీక్ష అభ్యర్థులను జాబితా చేయండి.
+
+journal.cli.sol.help.command.health.for.range = రెండు చివరలతో సహా రోజుల పరిధికి జర్నల్-డేటా నమ్మక నివేదికను రూపొందించండి.
+
+journal.cli.sol.help.command.health.full = ఒక రోజుకు పూర్తి జర్నల్-డేటా నమ్మక నివేదికను రూపొందించండి.
+
+journal.cli.sol.help.command.health.pipeline = ఇది { $pipeline_module }ను పిలుస్తుంది. జర్నల్ డేటాపై నమ్మక తనిఖీలకు `{ $summary_verb }`, `{ $full_verb }` లేదా `{ $for_range_verb }` వాడండి.
+
+journal.cli.sol.help.command.health.summary = ఒక రోజు జర్నల్-డేటా నమ్మక సంకేతాలను సారాంశం చేయండి.
+
+journal.cli.sol.help.command.import.top.level = జర్నల్ ద్వారా మీడియాను ఇంపోర్ట్ చేయండి
+
+journal.cli.sol.help.command.journal.agents = ఒక రోజు అందుబాటులో ఉన్న ఏజెంట్ అవుట్‌పుట్‌లను జాబితా చేయండి.
+
+journal.cli.sol.help.command.journal.facet.create = కొత్త ఫాసెట్‌ను సృష్టించండి.{ $line_break }{ $line_break }{ $consent_flag } ఫాసెట్ ఆడిట్ లాగ్‌లో మీరు దీన్ని ఆమోదించారని నమోదు చేస్తుంది. ఏజెంట్{ $line_break }దీన్ని, తాను సూచించిన మార్పును మీరు ఆమోదించిన తర్వాత ఇస్తుంది, మీరు{ $line_break }అడిగిన దానికి కాదు. సృష్టించేది మారదు.
+
+journal.cli.sol.help.command.journal.facet.delete = ఫాసెట్‌ను మరియు దానిలోని అంతటినీ ట్రాష్‌కు తరలించండి, తుడిచివేసే వరకు అక్కడ రీస్టోర్ చేయవచ్చు.{ $line_break }{ $line_break }{ $yes_flag } కావాలి; లేకుంటే కమాండ్ నిరాకరిస్తుంది. ప్రతి తొలగింపు{ $line_break }జర్నల్ చర్య లాగ్‌లో మీరు ఆమోదించినట్లు నమోదు అవుతుంది, మరియు { $consent_flag } అంగీకరించబడుతుంది కానీ{ $line_break }ఏమీ మార్చదు.
+
+journal.cli.sol.help.command.journal.facet.mute = ఫాసెట్‌ను మ్యూట్ చేయండి (డిఫాల్ట్ జాబితాల నుండి దాచండి).
+
+journal.cli.sol.help.command.journal.facet.rename = ఫాసెట్ పేరు మార్చండి.{ $line_break }{ $line_break }{ $consent_flag } ఫాసెట్ ఆడిట్ లాగ్‌లో మీరు దీన్ని ఆమోదించారని నమోదు చేస్తుంది. ఏజెంట్{ $line_break }దీన్ని, తాను సూచించిన మార్పును మీరు ఆమోదించిన తర్వాత ఇస్తుంది, మీరు{ $line_break }అడిగిన దానికి కాదు. ఈ ఆప్షన్ పేరు మార్చే విధానాన్ని ప్రభావితం చేయదు.
+
+journal.cli.sol.help.command.journal.facet.show = ఫాసెట్ సారాంశం చూపండి.
+
+journal.cli.sol.help.command.journal.facet.unmute = ఫాసెట్ మ్యూట్ తీసివేయండి (డిఫాల్ట్ జాబితాల్లో చూపండి).
+
+journal.cli.sol.help.command.journal.facet.update = ఫాసెట్ కాన్ఫిగ్‌ను అప్‌డేట్ చేయండి.
+
+journal.cli.sol.help.command.journal.facets = ఫాసెట్‌లను జాబితా చేయండి.
+
+journal.cli.sol.help.command.journal.import = ఒక ఇంపోర్ట్‌కు పూర్తి మెటాడేటా చూపండి.
+
+journal.cli.sol.help.command.journal.imports = మెటాడేటాతో ఇటీవలి ఇంపోర్ట్‌లను జాబితా చేయండి.
+
+journal.cli.sol.help.command.journal.read = ఏజెంట్ అవుట్‌పుట్‌లోని పూర్తి కంటెంట్‌ను చదవండి.
+
+journal.cli.sol.help.command.journal.retention.config = నిలుపుదల కాన్ఫిగ్‌ను చూపండి లేదా అప్‌డేట్ చేయండి.
+
+journal.cli.sol.help.command.journal.retention.list = తీసివేయడానికి సిద్ధంగా ఉన్న అసలు మీడియాను జాబితా చేయండి.
+
+journal.cli.sol.help.command.journal.search = జర్నల్ ఇండెక్స్‌ను వెతకండి.{ $line_break }{ $line_break }సహజ భాష ప్రశ్నలకు బదులు 2-4 కంటెంట్ పదాలు వాడండి; { $example_terms }{ $line_break }లాంటి ప్రశ్న పదాలు ఈ కీవర్డ్/{ $bm25 } ఇండెక్స్‌లో శబ్దం చేరుస్తాయి. సింటాక్స్: ఏ పదానికైనా { $or_operator },{ $line_break }ఖచ్చితమైన వచనం కోసం ఉల్లేఖన పదబంధాలు, ప్రిఫిక్స్ సరిపోలికల కోసం { $wildcard }.{ $line_break }{ $n_flag }/{ $limit_flag } రోజుకు గరిష్ఠ ఫలితాలు. ఫలితాలు రోజు వారీగా సమూహం,{ $line_break }కొత్తవి ముందు, పేజీకి 20 రోజుల వరకు. { $offset_flag } రోజులను దాటవేస్తుంది. { $d_flag }/{ $day_flag } ఒక{ $line_break }ఖచ్చితమైన రోజు, దాన్ని { $day_from_flag } లేదా { $day_to_flag } తో కలపలేరు. ఏదీ{ $line_break }మొత్తం జర్నల్ అంతటా ఇతర ఫిల్టర్‌లలో (ఫాసెట్, ఏజెంట్, ప్రవాహం, టైమ్{ $line_break }బకెట్) ప్రతి పదానికీ సరిపోనప్పుడు, స్పందన { $relaxed } గా గుర్తించబడుతుంది మరియు ఆ{ $line_break }హిట్‌లు బలహీనమైన సరిపోలికలు; ఆ నిర్ణయం తేదీ ఫిల్టర్‌కు ముందు జరుగుతుంది, కాబట్టి{ $line_break }ఖాళీ రోజు లేదా పరిధి అంటే ఆ పరిధి ఆ పదాలను ఎప్పుడూ ప్రస్తావించదు అని కాదు. పదాలను{ $line_break }డ్రాప్ చేసి విస్తరించండి, తర్వాత { $or_operator }, తర్వాత { $wildcard }. { $json_flag } అవుట్‌పుట్‌ను మార్చదు,{ $line_break }ఎందుకంటే ఏ విధంగానైనా అది { $json }.{ $line_break }చివరిసారి ఇండెక్స్ అయిన ఒక ఫలితాన్ని `{ $command }` తో చదవండి. మూడు ఫీల్డ్‌లను అదే ఫలితం నుండి కాపీ చేయండి; దాని కనిపించే ఐడిని ఫైల్ పాత్‌గా వాడకండి.
+
+journal.cli.sol.help.command.journal.storage.summary = జర్నల్ నిల్వ సారాంశం చూపండి.
+
+journal.cli.sol.help.command.link.authorized.clients = అనుమతించిన క్లయింట్ సర్టిఫికేట్‌లు: ఫింగర్‌ప్రింట్, లేబుల్, చివరిసారి చూసిన సమయం (ఫ్లాట్ వ్యూ).
+
+journal.cli.sol.help.command.link.confirm = దాని కోసం వేచి ఉన్న లింక్‌కు జర్నల్ మార్క్‌ను నిర్ధారించండి
+
+journal.cli.sol.help.command.link.join = చిన్న కోడ్‌తో లేదా పెయిరింగ్ లింక్‌తో { $solstone } లో చేరండి
+
+journal.cli.sol.help.command.link.list = ప్రతి పెయిర్ అయిన పరికరాన్ని చివరిసారి కనబడిన సమయంతో చూపండి.
+
+journal.cli.sol.help.command.link.local.network.close = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్‌ను మూసివేయండి.
+
+journal.cli.sol.help.command.link.local.network.open = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్‌ను తెరవండి.
+
+journal.cli.sol.help.command.link.local.network.status = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉందో లేదో చూపండి.
+
+journal.cli.sol.help.command.link.observer.pause = లింక్ అయిన పరికరాలను పాజ్ చేయండి (ఇంకా అందుబాటులో లేదు).
+
+journal.cli.sol.help.command.link.pair = పెయిరింగ్ లింక్‌ను మొదలుపెట్టి, చేరడానికి క్రెడెన్షియల్స్ చూపండి. కావాలంటే వేచి ఉండండి.
+
+journal.cli.sol.help.command.link.private.link.disable = ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయండి.
+
+journal.cli.sol.help.command.link.private.link.setup = ప్రైవేట్ నెట్‌వర్క్‌ను సెటప్ చేయండి.
+
+journal.cli.sol.help.command.link.private.link.status = ప్రైవేట్ నెట్‌వర్క్ స్థితిని చూపండి.
+
+journal.cli.sol.help.command.link.serve = లోకల్ లింక్ బ్రిడ్జ్ ద్వారా పెయిర్ అయిన జర్నల్‌ను అందించండి
+
+journal.cli.sol.help.command.link.set.label = పెయిర్ అయిన పరికరానికి మీ లేబుల్‌ను పెట్టండి లేదా తీసివేయండి.
+
+journal.cli.sol.help.command.link.status = చేరిక, { $listen_ws } స్థితి, నడుస్తున్న టన్నెల్ సంఖ్య, రిలే endpoint ను నివేదించండి.
+
+journal.cli.sol.help.command.link.top.level.status = లింక్ స్థితిని మరియు కనబడిన రిమోట్ జర్నల్ వెర్షన్‌ను చూపండి
+
+journal.cli.sol.help.command.link.unpair = పెయిర్ అయిన పరికరం యాక్సెస్‌ను రద్దు చేయండి. అది మళ్ళీ కనెక్ట్ అయినప్పుడు { $tls } హ్యాండ్‌షేక్ విఫలమవుతుంది.
+
+journal.cli.sol.help.command.moved.navigate = `{ $command }` కు తరలించబడింది.
+
+journal.cli.sol.help.command.settings.convey.status = { $convey } నెట్‌వర్క్, డాష్‌బోర్డ్ URL స్థితి చూపండి.
+
+journal.cli.sol.help.command.settings.identity.set = జర్నల్‌లో మీ గుర్తింపును అప్‌డేట్ చేయండి.
+
+journal.cli.sol.help.command.settings.identity.show = జర్నల్ గుర్తింపు కాన్ఫిగ్ చూపండి.
+
+journal.cli.sol.help.command.settings.keys.clear = జర్నల్ కాన్ఫిగ్ నుండి API కీని తీసివేయండి.
+
+journal.cli.sol.help.command.settings.keys.set = జర్నల్ కాన్ఫిగ్‌లో API కీని సెట్ చేయండి.
+
+journal.cli.sol.help.command.settings.keys.show = సెట్ చేసిన API కీ స్థితి చూపండి.
+
+journal.cli.sol.help.command.settings.keys.validate = సెట్ చేసిన API కీలన్నిటినీ డిఫాల్ట్‌గా సేవ్ చేయకుండా సరిచూడండి.
+
+journal.cli.sol.help.command.settings.processing.set = వాయిదా ప్రాసెసింగ్ మోడ్, క్యూలోని పనులు పూర్తి చేసే సమయం సెట్ చేయండి.
+
+journal.cli.sol.help.command.settings.processing.show = అమలులో ఉన్న వాయిదా ప్రాసెసింగ్ సెట్టింగ్‌లను చూపండి.
+
+journal.cli.sol.help.command.settings.show = జర్నల్ సెట్టింగ్‌ల సారాంశం చూపండి.
+
+journal.cli.sol.help.command.settings.transcribe.set.backend = ట్రాన్స్క్రిప్ట్ backendను సెట్ చేయండి.
+
+journal.cli.sol.help.command.settings.transcribe.show = ట్రాన్స్క్రిప్ట్ backend కాన్ఫిగ్‌ను చూపండి.
+
+journal.cli.sol.help.command.speakers.attribute.segment = ఒక సెగ్మెంట్‌పై మాట్లాడిన వారి ఆపాదింపు (లేయర్‌లు 1-3) రన్ చేయండి.{ $line_break }{ $line_break }ప్రతి వాక్యాన్ని మిమ్మల్ని గుర్తించడం, నిర్మాణాత్మక హ్యూరిస్టిక్‌లు,{ $line_break }ధ్వని వాయిస్‌ప్రింట్ సరిపోలికతో వర్గీకరిస్తుంది. కావాలంటే { $labels_file } రాస్తుంది,{ $line_break }అధిక విశ్వాసం ఉన్న వాయిస్‌ప్రింట్‌లను చేరుస్తుంది.
+
+journal.cli.sol.help.command.speakers.backfill = ఎంబెడ్డింగ్‌లు ఉన్న సెగ్మెంట్‌లన్నిటిపై మాట్లాడిన వారి ఆపాదింపు రన్ చేయండి.{ $line_break }{ $line_break }వాయిస్‌ప్రింట్‌లు క్రమంగా ఏర్పడేందుకు సెగ్మెంట్‌లను పాతవి ముందు ప్రాసెస్ చేస్తుంది.{ $line_break }ఇప్పటికే { $labels_file } ఉన్న సెగ్మెంట్‌లను దాటవేస్తుంది (మళ్ళీ రన్ చేయడం సురక్షితం).
+
+journal.cli.sol.help.command.speakers.backfill.last.seen = ఉన్న వాయిస్‌ప్రింట్ మెటాడేటా వరుసలపై { $last_seen_field } ను బ్యాక్‌ఫిల్ చేయండి.
+
+journal.cli.sol.help.command.speakers.backfill.resume = అంతరాయం కలిగిన లేదా విఫలమైన మాట్లాడిన వారి ఆపాదింపు బ్యాక్‌ఫిల్ ఆపరేషన్‌ను కొనసాగించండి.
+
+journal.cli.sol.help.command.speakers.backfill.status = మాట్లాడిన వారి ఆపాదింపు బ్యాక్‌ఫిల్ ఆపరేషన్ స్థితి చూపండి.
+
+journal.cli.sol.help.command.speakers.bootstrap = ఒక్కరే మాట్లాడిన సెగ్మెంట్‌ల నుంచి వాయిస్‌ప్రింట్‌లను బూట్‌స్ట్రాప్ చేయండి.{ $line_break }{ $line_break }{ $speakers_file } ఒక్కరినే సూచించిన సెగ్మెంట్‌ల కోసం{ $line_break }జర్నల్ మొత్తాన్ని స్కాన్ చేస్తుంది. వాటిలో మీవి కాని ఎంబెడ్డింగ్‌లు ఆ వ్యక్తివి.{ $line_break }మీ గొంతును తీసివేయడానికి మీ సెంట్రాయిడ్‌ను వాడుతుంది.{ $line_break }ఆ ఎంబెడ్డింగ్‌లను వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
+
+journal.cli.sol.help.command.speakers.build.from.tags = సరిచూసిన మాన్యువల్ మీ ట్యాగ్‌ల నుండి మీ గొంతు సెంట్రాయిడ్‌ను బిల్డ్ చేయండి.
+
+journal.cli.sol.help.command.speakers.confirm.owner = బ్రౌజర్‌లో మీ గొంతు అభ్యర్థిని నిర్ధారించండి.{ $line_break }{ $line_break }స్థానిక { $confirm_verb } సెంట్రాయిడ్‌ను సేవ్ చేయదు. అభ్యర్థులను { $speakers_page } వద్ద బ్రౌజర్‌లో సమీక్షించి నిర్ధారించండి.
+
+journal.cli.sol.help.command.speakers.correct = ఒక మాట్లాడిన వారి ఆపాదింపును వెంటనే సరిచేయండి.
+
+journal.cli.sol.help.command.speakers.day.segments = ఒక రోజు మాట్లాడిన వారి సమీక్ష సెగ్మెంట్‌ల జాబితా.
+
+journal.cli.sol.help.command.speakers.detect = మీ గొంతు అభ్యర్థి గుర్తింపును రన్ చేయండి.
+
+journal.cli.sol.help.command.speakers.discover = సెగ్మెంట్‌ల్లో మళ్ళీ కనిపించే తెలియని మాట్లాడిన వారిని కనుగొనండి.
+
+journal.cli.sol.help.command.speakers.dismiss.cluster = కనుగొన్న క్లస్టర్‌ను ప్రస్తుత జాబితాల నుంచి దాచండి.
+
+journal.cli.sol.help.command.speakers.dismissals = మాట్లాడిన వారి క్లస్టర్‌లను దాచిన నిర్ణయాల సారాంశాన్ని చూపండి.
+
+journal.cli.sol.help.command.speakers.identify = కనుగొన్న తెలియని మాట్లాడిన వారి క్లస్టర్‌ను గుర్తించండి.
+
+journal.cli.sol.help.command.speakers.identify.operation = ఒక రిడాక్షన్ అయిన మాట్లాడిన వారి గుర్తింపు ఆపరేషన్ చూపండి.
+
+journal.cli.sol.help.command.speakers.identify.operations = రిడాక్షన్ అయిన మాట్లాడిన వారి గుర్తింపు ఆపరేషన్‌ల జాబితా.
+
+journal.cli.sol.help.command.speakers.identify.undo = కమిట్ చేసిన మాట్లాడిన వారి గుర్తింపు ఆపరేషన్‌ను అన్‌డూ చేయండి.
+
+journal.cli.sol.help.command.speakers.keep.separate.list = మాట్లాడిన వారిని విడిగా ఉంచే నియమాల సారాంశాన్ని చూపండి.
+
+journal.cli.sol.help.command.speakers.link.import = ఇంపోర్ట్‌లో పాల్గొన్న వారి పేరును ఉన్న ఎంటిటీపై ఇలా కూడా గా లింక్ చేయండి.
+
+journal.cli.sol.help.command.speakers.merge.names = మాట్లాడిన వారి పేరు రూపాంతరాన్ని క్యానానికల్ ఎంటిటీలోకి జత చేయండి.
+
+journal.cli.sol.help.command.speakers.owner.ready = మీ గొంతు గుర్తింపును మీకు చూపాలా అని సరిచూడండి.
+
+journal.cli.sol.help.command.speakers.presence = కనుగొన్న తెలియని గొంతు క్లస్టర్ చుట్టూ ఎవరు ఉన్నారో చూపండి.
+
+journal.cli.sol.help.command.speakers.propagate.correction = నిర్దిష్ట స్కోప్‌లో దిద్దుబాటు వ్యాప్తిని ప్రివ్యూ చూడండి లేదా అమలు చేయండి.{ $line_break }{ $line_break }దాన్ని వెనక్కి తీసుకోవడానికి మాట్లాడిన ఇద్దరి ఐడీలను తారుమారు చేసి అదే కమాండ్‌ను వాడండి.
+
+journal.cli.sol.help.command.speakers.rebuild.owner = ప్రస్తుత మాన్యువల్ మీ ట్యాగ్‌ల నుండి మీ గొంతు సెంట్రాయిడ్‌ను మళ్ళీ బిల్డ్ చేయండి.
+
+journal.cli.sol.help.command.speakers.reject.owner = మీ గొంతు అభ్యర్థికి చూపిన వెర్షన్‌ను తిరస్కరించండి.
+
+journal.cli.sol.help.command.speakers.repair = { $person_type } కాని మాట్లాడిన వారి కలుషితాన్ని దాని నుండి మళ్ళీ నేర్చుకోకుండా బాగుచేయండి.{ $line_break }{ $line_break }గుర్తింపులను, వాయిస్‌ప్రింట్‌లను పరిశీలిస్తుంది, { $person_type } కాని వాయిస్‌ప్రింట్ కలుషితాన్ని తీసివేస్తుంది,{ $line_break }ప్రస్తుత స్థితిలో కొత్త ఆపాదింపుతో సెగ్మెంట్ లేబుల్‌లను అప్‌డేట్ చేస్తుంది.
+
+journal.cli.sol.help.command.speakers.repair.resume = అంతరాయం కలిగిన లేదా విఫలమైన మాట్లాడిన వారి బాగుచేయడం ఆపరేషన్‌ను కొనసాగించండి.
+
+journal.cli.sol.help.command.speakers.repair.status = మాట్లాడిన వారి బాగుచేయడం ఆపరేషన్ స్థితి చూపండి.
+
+journal.cli.sol.help.command.speakers.resolve.names = వాయిస్‌ప్రింట్ సారూప్యతతో మాట్లాడిన వారి పేరు రూపాంతరాలను రిజల్వ్ చేయండి.{ $line_break }{ $line_break }ఎంటిటీలన్నిటి మధ్య వాయిస్‌ప్రింట్ సెంట్రాయిడ్‌లను పోల్చుతుంది. కొసైన్{ $line_break }సారూప్యత > 0.90 ఉన్న జంటలు ఒకే వ్యక్తిగా ఫ్లాగ్ చేయబడతాయి. సందిగ్ధం లేని రూపాంతరాలు{ $line_break }(చిన్న పేరు పూర్తి పేరు మొదటి పదం) చిన్న పేరును క్యానానికల్ ఎంటిటీకి ‘ఇలా కూడా’ పేరుగా చేర్చడం ద్వారా{ $line_break }ఆటోమేటిక్‌గా జత అవుతాయి.
+
+journal.cli.sol.help.command.speakers.seed.from.imports = మాట్లాడిన వారి లేబుల్‌లు ఉన్న ఇంపోర్ట్ సెగ్మెంట్‌ల నుంచి మొదటి వాయిస్‌ప్రింట్‌లను రూపొందించండి.{ $line_break }{ $line_break }ఇంపోర్ట్ ప్రవాహాల్లో { $transcript_file }{ $line_break }(మాట్లాడిన వారి లేబుల్‌లతో), ఆడియో ఎంబెడ్డింగ్‌లు ఉన్న సెగ్మెంట్‌లను వెతుకుతుంది.{ $line_break }సమయాల ఆధారంగా ఎంబెడ్డింగ్‌లను మాట్లాడిన వారికి కేటాయించి, ఉన్న ఎంటిటీలతో సరిపోలుస్తుంది.{ $line_break }మీ గొంతు కలవకుండా తనిఖీ చేసి వాటిని వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
+
+journal.cli.sol.help.command.speakers.sentences = ఒక మాట్లాడిన వారి సమీక్ష మూలానికి వాక్య ఐడిల జాబితా.
+
+journal.cli.sol.help.command.speakers.status = మాట్లాడిన వారి సబ్‌సిస్టమ్ స్థితిని { $json } గా చూపండి.
+
+journal.cli.sol.help.command.speakers.suggest = మాట్లాడిన వారి క్యూరేషన్ అవకాశాలను సూచించండి.
+
+journal.cli.sol.help.command.speakers.tag.owner = ఒక వాక్యాన్ని మీ గొంతుగా ట్యాగ్ చేయండి.
+
+journal.cli.sol.help.command.speakers.wipe = జర్నల్‌లోని ప్రతి మాట్లాడిన వారి గొంతు ఫైల్‌ను ట్రాష్‌కు తరలించండి.{ $line_break }{ $line_break }{ $commit_flag } లేకుండా, ఏవి తరలుతాయో నివేదికను ముద్రిస్తుంది. { $commit_flag }{ $line_break }తో, సెగ్మెంట్-ఎంబెడ్డింగ్ NPZలను, మాట్లాడిన వారి లేబుల్‌లు/దిద్దుబాట్లను,{ $line_break }ఎంటిటీకి వాయిస్‌ప్రింట్‌లను, మీ సెంట్రాయిడ్‌లను, మీ అభ్యర్థి స్నాప్‌షాట్‌ను{ $line_break }అభ్యర్థి పూల్‌ను ట్రాష్‌కు తరలిస్తుంది. అవి తుడిచివేయబడే వరకు{ $line_break }రీస్టోర్ చేయవచ్చు. { $erase_flag } బదులుగా వాటిని వెంటనే తుడిచివేస్తుంది.{ $line_break }{ $line_break }{ $erase_flag } తో, { $from_backups_flag } వాటిని మీ బ్యాకప్‌ల నుండి కూడా తీసివేస్తుంది,{ $line_break }{ $not_from_backups_flag } వాటిని అక్కడే ఉంచుతుంది. రెండూ లేకపోతే ట్రాష్{ $line_break }సెట్టింగ్ నిర్ణయిస్తుంది.
+
+journal.cli.sol.help.command.status.top.level = జర్నల్ నెట్‌వర్క్ స్థితి చూపండి.
+
+journal.cli.sol.help.command.thinking.clear.local.endpoint = BYO లోకల్ ప్రొవైడర్ endpoint ను తీసివేయండి.
+
+journal.cli.sol.help.command.thinking.confidential.disable = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను డిసేబుల్ చేయండి.
+
+journal.cli.sol.help.command.thinking.confidential.enable = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఎనేబుల్ చేయండి.
+
+journal.cli.sol.help.command.thinking.confidential.recheck = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను మళ్ళీ సరిచూడండి.
+
+journal.cli.sol.help.command.thinking.confidential.status = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ స్థితి చూపండి.
+
+journal.cli.sol.help.command.thinking.keys.clear = జర్నల్ కాన్ఫిగ్ నుండి AI కీని తీసివేయండి.
+
+journal.cli.sol.help.command.thinking.keys.set = జర్నల్ కాన్ఫిగ్‌లో AI కీని సెట్ చేయండి.
+
+journal.cli.sol.help.command.thinking.keys.show = సెట్ చేసిన AI కీ స్థితి చూపండి.
+
+journal.cli.sol.help.command.thinking.keys.validate = సెట్ చేసిన AI కీలను సరిచూడండి.
+
+journal.cli.sol.help.command.thinking.local.availability = లోకల్ మోడల్ అందుబాటు చూపండి.
+
+journal.cli.sol.help.command.thinking.local.bootstrap = లోకల్ మోడల్ సెటప్‌ను స్టార్ట్ చేయండి.
+
+journal.cli.sol.help.command.thinking.local.bootstrap.cancel = లోకల్ మోడల్ సెటప్‌ను రద్దు చేయండి.
+
+journal.cli.sol.help.command.thinking.local.bootstrap.status = లోకల్ సెటప్ స్థితి చూపండి.
+
+journal.cli.sol.help.command.thinking.local.models = లోకల్ మోడల్‌ల జాబితా.
+
+journal.cli.sol.help.command.thinking.local.readiness = లోకల్ ప్రొవైడర్ సిద్ధత చూపండి.
+
+journal.cli.sol.help.command.thinking.local.status = లోకల్ ప్రొవైడర్ స్థితి చూపండి.
+
+journal.cli.sol.help.command.thinking.providers.set.active = ఆలోచన అంతటికీ వాడే ప్రొవైడర్‌ను, మోడల్‌ను సెట్ చేయండి.
+
+journal.cli.sol.help.command.thinking.providers.show = ప్రొవైడర్ కాన్ఫిగ్ చూపండి.
+
+journal.cli.sol.help.command.thinking.set.local.endpoint = BYO లోకల్ ప్రొవైడర్ endpoint ను సెట్ చేయండి.
+
+journal.cli.sol.help.command.transcripts.read = ఒక రోజు, సెగ్మెంట్ లేదా కాల పరిధి ట్రాన్స్క్రిప్ట్ కంటెంట్‌ను చదవండి.
+
+journal.cli.sol.help.command.transcripts.scan = ఒక రోజు ట్రాన్స్క్రిప్ట్ కవరేజ్ పరిధుల జాబితా.
+
+journal.cli.sol.help.command.transcripts.segments = ఒక రోజులోని సెగ్మెంట్‌ల జాబితాను చూపండి.
+
+journal.cli.sol.help.command.transcripts.speakers = ఒక ట్రాన్స్క్రిప్ట్ సెగ్మెంట్‌కు మాట్లాడిన వారి దిద్దుబాటు వరుసల జాబితా.
+
+journal.cli.sol.help.command.transcripts.stats = ఒక నెల రోజువారీ ట్రాన్స్క్రిప్ట్ కవరేజ్ సంఖ్యలు చూపండి.
+
+journal.cli.sol.help.command.usage = వాడే విధానం: { $syntax }
+
+journal.cli.sol.help.operation = ఆపరేషన్: { $operation }
+
+journal.cli.sol.help.parameter = { $shape ->
+    *[count] { $syntax } [సంఖ్య]
+    [multiple] { $syntax } [పలు]
+    [multiple_count] { $syntax } [పలు, సంఖ్య]
+    [required] { $syntax } [అవసరం]
+    [required_count] { $syntax } [అవసరం, సంఖ్య]
+    [required_multiple] { $syntax } [అవసరం, పలు]
+    [required_multiple_count] { $syntax } [అవసరం, పలు, సంఖ్య]
+    }
+
+journal.cli.sol.help.parameter.default = { $shape ->
+    *[plain] { $syntax } [డిఫాల్ట్: { $default_value }]
+    [count] { $syntax } [డిఫాల్ట్: { $default_value }, సంఖ్య]
+    [multiple] { $syntax } [డిఫాల్ట్: { $default_value }, పలు]
+    [multiple_count] { $syntax } [డిఫాల్ట్: { $default_value }, పలు, సంఖ్య]
+    [required] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }]
+    [required_count] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, సంఖ్య]
+    [required_multiple] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, పలు]
+    [required_multiple_count] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, పలు, సంఖ్య]
+    }
+
+journal.cli.sol.help.parameter.default.flag = { $shape ->
+    *[plain] { $syntax } [డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }]
+    [count] { $syntax } [డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, సంఖ్య]
+    [multiple] { $syntax } [డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, పలు]
+    [multiple_count] { $syntax } [డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, పలు, సంఖ్య]
+    [required] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }]
+    [required_count] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, సంఖ్య]
+    [required_multiple] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, పలు]
+    [required_multiple_count] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, పలు, సంఖ్య]
+    }
+
+journal.cli.sol.help.parameter.flag = { $shape ->
+    *[plain] { $syntax } [ఫ్లాగ్ విలువ: { $flag_value }]
+    [count] { $syntax } [ఫ్లాగ్ విలువ: { $flag_value }, సంఖ్య]
+    [multiple] { $syntax } [ఫ్లాగ్ విలువ: { $flag_value }, పలు]
+    [multiple_count] { $syntax } [ఫ్లాగ్ విలువ: { $flag_value }, పలు, సంఖ్య]
+    [required] { $syntax } [అవసరం, ఫ్లాగ్ విలువ: { $flag_value }]
+    [required_count] { $syntax } [అవసరం, ఫ్లాగ్ విలువ: { $flag_value }, సంఖ్య]
+    [required_multiple] { $syntax } [అవసరం, ఫ్లాగ్ విలువ: { $flag_value }, పలు]
+    [required_multiple_count] { $syntax } [అవసరం, ఫ్లాగ్ విలువ: { $flag_value }, పలు, సంఖ్య]
+    }
+
+journal.cli.sol.help.section.arguments = ఆర్గ్యుమెంట్‌లు:
+
+journal.cli.sol.help.section.commands = కమాండ్‌లు:
+
+journal.cli.sol.help.section.options = ఆప్షన్‌లు:
+
 journal.cli.sol.call.activities.day.invalid = లోపం: చెల్లని రోజు '{ $value }'
 
 journal.cli.sol.call.activities.day.missing = లోపం: రోజు అవసరం (ఆర్గ్యుమెంట్‌గా ఇవ్వండి లేదా { $literal_1 } పెట్టండి).
@@ -2080,379 +2988,6 @@ journal.cli.sol.health.talent.degraded.outputs.past.day = { $space_2 }{ $talent_
 
 journal.cli.sol.health.talent.run.failures.past.day = { $space_2 }{ $talent_run_failures_24h }: { $value }
 
-journal.cli.sol.help.apps = యాప్‌లు ({ $invocation }):
-
-journal.cli.sol.help.authority = మూలం: { $path }
-
-journal.cli.sol.help.command.activities.create = { $argv } ఫ్లాగ్‌ల నుండి లేదా { $stdin } పై ఉన్న { $json } నుండి కొత్త సింథటిక్ కార్యకలాప నమోదును సృష్టించండి.
-
-journal.cli.sol.help.command.activities.get = ID ద్వారా ఒక కార్యకలాప నమోదును తెచ్చుకోండి.
-
-journal.cli.sol.help.command.activities.list = ఒక రోజు లేదా రెండు చివరలతో సహా రోజుల పరిధికి కార్యకలాప నమోదులను జాబితా చేయండి.
-
-journal.cli.sol.help.command.activities.mute = కార్యకలాప నమోదును తొలగించకుండా దాచండి.
-
-journal.cli.sol.help.command.activities.unmute = ముందు దాచిన కార్యకలాప నమోదును రీస్టోర్ చేయండి.
-
-journal.cli.sol.help.command.activities.update = { $argv } ఫ్లాగ్ లేదా { $stdin } నుంచి వచ్చే { $json } ప్యాచ్‌తో ఒక కార్యకలాప నమోదును మార్చండి.
-
-journal.cli.sol.help.command.awareness.imports = ఇంపోర్ట్ ట్రాకింగ్ స్థితిని చదవండి లేదా అప్‌డేట్ చేయండి.
-
-journal.cli.sol.help.command.awareness.log = రోజువారీ అవేర్‌నెస్ లాగ్‌కు ఒక ఎంట్రీని చేర్చండి.
-
-journal.cli.sol.help.command.awareness.log.read = రోజువారీ అవేర్‌నెస్ లాగ్ నుండి ఎంట్రీలను చదవండి.
-
-journal.cli.sol.help.command.awareness.status = ప్రస్తుత అవేర్‌నెస్ స్థితిని చూపండి.
-
-journal.cli.sol.help.command.body.day = ఒక రోజుకు సంబంధించిన ఇంపోర్ట్ చేసిన శరీర డేటాను చూపండి.
-
-journal.cli.sol.help.command.body.status = ఇంపోర్ట్ చేసిన శరీర డేటా స్థితిని చూపండి.
-
-journal.cli.sol.help.command.body.window = నిర్ణీత సమయ వ్యవధికి ఇంపోర్ట్ చేసిన శరీర సందర్భాన్ని చూపండి.
-
-journal.cli.sol.help.command.entities.accept.merge.candidate = నమోదైన ఎంటిటీ జత అభ్యర్థి ప్రివ్యూ చూడండి లేదా ఆ అభ్యర్థిని అంగీకరించండి.
-
-journal.cli.sol.help.command.entities.aka = జోడించిన ఎంటిటీకి అలియాస్ చేర్చండి.
-
-journal.cli.sol.help.command.entities.ambiguities = సమీక్షించగల ఎంటిటీ పరిష్కార అస్పష్టతలను జాబితా చేయండి.
-
-journal.cli.sol.help.command.entities.attach = ఒక ఎంటిటీని ఫాసెట్‌కు శాశ్వతంగా జోడించండి.
-
-journal.cli.sol.help.command.entities.delete = ఎంటిటీని, దాని ఫాసెట్ లింక్‌లను ట్రాష్‌కు తరలించండి. { $erase_flag } దాన్ని వెంటనే తొలగిస్తుంది. { $erase_flag }తో { $from_backups_flag } మీ బ్యాకప్‌ల నుంచీ దాన్ని తొలగిస్తుంది. { $not_from_backups_flag } అక్కడే ఉంచుతుంది. ఆ రెండు ఆప్షన్‌లూ ఇవ్వకపోతే ట్రాష్ సెట్టింగ్ వర్తిస్తుంది.
-
-journal.cli.sol.help.command.entities.detect = ఒక ఫాసెట్‌లో ఒక రోజుకు గుర్తించిన ఎంటిటీని నమోదు చేయండి.
-
-journal.cli.sol.help.command.entities.dismiss.merge.candidate = నమోదైన ఎంటిటీ జత అభ్యర్థిని వదిలివేయండి.
-
-journal.cli.sol.help.command.entities.entity.history = నిలిచే గుర్తింపు వెర్షన్‌లను చూపండి (సంబంధ చరిత్ర కాదు).
-
-journal.cli.sol.help.command.entities.history = ఒక ఎంటిటీ జంటకు నమోదైన కనెక్షన్ ఆధారాన్ని చూపండి.
-
-journal.cli.sol.help.command.entities.list = ఒక ఫాసెట్‌కు ఎంటిటీలను జాబితా చేయండి.
-
-journal.cli.sol.help.command.entities.merge = జర్నల్ ఎంటిటీల జతను ప్లాన్ చేయండి లేదా అమలు చేయండి.
-
-journal.cli.sol.help.command.entities.merge.candidates = నమోదైన ఎంటిటీ జత అభ్యర్థులను జాబితా చేయండి.
-
-journal.cli.sol.help.command.entities.move = ఒక ఎంటిటీని ఒక ఫాసెట్ నుండి మరో ఫాసెట్‌కు తరలించండి.
-
-journal.cli.sol.help.command.entities.network = ఒక ఎంటిటీకి నమోదైన ప్రత్యక్ష కనెక్షన్‌లను చూపండి.
-
-journal.cli.sol.help.command.entities.observations = జోడించిన ఎంటిటీకి పరిశీలనలను జాబితా చేయండి.
-
-journal.cli.sol.help.command.entities.observe = జోడించిన ఎంటిటీకి పరిశీలనను చేర్చండి.
-
-journal.cli.sol.help.command.entities.overview = నమోదైన కనెక్షన్‌ల మొత్తం అవలోకనం చూపండి.
-
-journal.cli.sol.help.command.entities.record.merge.candidate = సూచించిన ఎంటిటీ జతను నమోదు చేయండి (మూల వేరియంట్ -> క్యానానికల్ టార్గెట్).
-
-journal.cli.sol.help.command.entities.resolve.ambiguity = నిల్వ అయిన ఒక అస్పష్టత ఎంపికను పరిష్కరించండి లేదా భర్తీ చేయండి.
-
-journal.cli.sol.help.command.entities.resolve.ambiguity.group = ఒక ఎంటిటీ అభ్యర్థికి అస్పష్టత కార్డు సమూహాన్ని పరిష్కరించండి.
-
-journal.cli.sol.help.command.entities.restore.review = పక్కన పెట్టిన సమీక్ష అంశాన్ని రీస్టోర్ చేయండి లేదా ఆటోమేటిక్ ఎంపికను వెనక్కి తీసుకోండి.
-
-journal.cli.sol.help.command.entities.restore.version = ఒక సాధారణ గుర్తింపు వెర్షన్‌ను రీస్టోర్ చేయండి.
-
-journal.cli.sol.help.command.entities.review = సమూహంగా ఉన్న ఎంటిటీ సమీక్ష కార్డులను మరియు పక్కన పెట్టిన అంశాలను జాబితా చేయండి.
-
-journal.cli.sol.help.command.entities.search = వచనం, రకం, ఫాసెట్, లేదా కార్యకలాపం ద్వారా ఎంటిటీలను వెతకండి.
-
-journal.cli.sol.help.command.entities.sweep.review = విధానం ప్రకారం ఎంటిటీల సమీక్షను రన్ చేయండి.
-
-journal.cli.sol.help.command.entities.update = ఎంటిటీ వివరణను అప్‌డేట్ చేయండి.
-
-journal.cli.sol.help.command.facets.accept = ఒక ఫాసెట్ సమీక్ష అభ్యర్థిని అంగీకరించండి.
-
-journal.cli.sol.help.command.facets.dismiss = ఒక ఫాసెట్ సమీక్ష అభ్యర్థిని వదిలివేయండి.
-
-journal.cli.sol.help.command.facets.list.candidates = నమోదు అయిన ఫాసెట్ సమీక్ష అభ్యర్థులను జాబితా చేయండి.
-
-journal.cli.sol.help.command.health.for.range = రెండు చివరలతో సహా రోజుల పరిధికి జర్నల్-డేటా నమ్మక నివేదికను రూపొందించండి.
-
-journal.cli.sol.help.command.health.full = ఒక రోజుకు పూర్తి జర్నల్-డేటా నమ్మక నివేదికను రూపొందించండి.
-
-journal.cli.sol.help.command.health.pipeline = ఇది { $pipeline_module }ను పిలుస్తుంది. జర్నల్ డేటాపై నమ్మక తనిఖీలకు `{ $summary_verb }`, `{ $full_verb }` లేదా `{ $for_range_verb }` వాడండి.
-
-journal.cli.sol.help.command.health.summary = ఒక రోజు జర్నల్-డేటా నమ్మక సంకేతాలను సారాంశం చేయండి.
-
-journal.cli.sol.help.command.import.top.level = జర్నల్ ద్వారా మీడియాను ఇంపోర్ట్ చేయండి
-
-journal.cli.sol.help.command.journal.agents = ఒక రోజు అందుబాటులో ఉన్న ఏజెంట్ అవుట్‌పుట్‌లను జాబితా చేయండి.
-
-journal.cli.sol.help.command.journal.facet.create = కొత్త ఫాసెట్‌ను సృష్టించండి.{ $line_break }{ $line_break }{ $consent_flag } ఫాసెట్ ఆడిట్ లాగ్‌లో మీరు దీన్ని ఆమోదించారని నమోదు చేస్తుంది. ఏజెంట్{ $line_break }దీన్ని, తాను సూచించిన మార్పును మీరు ఆమోదించిన తర్వాత ఇస్తుంది, మీరు{ $line_break }అడిగిన దానికి కాదు. సృష్టించేది మారదు.
-
-journal.cli.sol.help.command.journal.facet.delete = ఫాసెట్‌ను మరియు దానిలోని అంతటినీ ట్రాష్‌కు తరలించండి, తుడిచివేసే వరకు అక్కడ రీస్టోర్ చేయవచ్చు.{ $line_break }{ $line_break }{ $yes_flag } కావాలి; లేకుంటే కమాండ్ నిరాకరిస్తుంది. ప్రతి తొలగింపు{ $line_break }జర్నల్ చర్య లాగ్‌లో మీరు ఆమోదించినట్లు నమోదు అవుతుంది, మరియు { $consent_flag } అంగీకరించబడుతుంది కానీ{ $line_break }ఏమీ మార్చదు.
-
-journal.cli.sol.help.command.journal.facet.mute = ఫాసెట్‌ను మ్యూట్ చేయండి (డిఫాల్ట్ జాబితాల నుండి దాచండి).
-
-journal.cli.sol.help.command.journal.facet.rename = ఫాసెట్ పేరు మార్చండి.{ $line_break }{ $line_break }{ $consent_flag } ఫాసెట్ ఆడిట్ లాగ్‌లో మీరు దీన్ని ఆమోదించారని నమోదు చేస్తుంది. ఏజెంట్{ $line_break }దీన్ని, తాను సూచించిన మార్పును మీరు ఆమోదించిన తర్వాత ఇస్తుంది, మీరు{ $line_break }అడిగిన దానికి కాదు. ఈ ఆప్షన్ పేరు మార్చే విధానాన్ని ప్రభావితం చేయదు.
-
-journal.cli.sol.help.command.journal.facet.show = ఫాసెట్ సారాంశం చూపండి.
-
-journal.cli.sol.help.command.journal.facet.unmute = ఫాసెట్ మ్యూట్ తీసివేయండి (డిఫాల్ట్ జాబితాల్లో చూపండి).
-
-journal.cli.sol.help.command.journal.facet.update = ఫాసెట్ కాన్ఫిగ్‌ను అప్‌డేట్ చేయండి.
-
-journal.cli.sol.help.command.journal.facets = ఫాసెట్‌లను జాబితా చేయండి.
-
-journal.cli.sol.help.command.journal.import = ఒక ఇంపోర్ట్‌కు పూర్తి మెటాడేటా చూపండి.
-
-journal.cli.sol.help.command.journal.imports = మెటాడేటాతో ఇటీవలి ఇంపోర్ట్‌లను జాబితా చేయండి.
-
-journal.cli.sol.help.command.journal.read = ఏజెంట్ అవుట్‌పుట్‌లోని పూర్తి కంటెంట్‌ను చదవండి.
-
-journal.cli.sol.help.command.journal.retention.config = నిలుపుదల కాన్ఫిగ్‌ను చూపండి లేదా అప్‌డేట్ చేయండి.
-
-journal.cli.sol.help.command.journal.retention.list = తీసివేయడానికి సిద్ధంగా ఉన్న అసలు మీడియాను జాబితా చేయండి.
-
-journal.cli.sol.help.command.journal.search = జర్నల్ ఇండెక్స్‌ను వెతకండి.{ $line_break }{ $line_break }సహజ భాష ప్రశ్నలకు బదులు 2-4 కంటెంట్ పదాలు వాడండి; { $example_terms }{ $line_break }లాంటి ప్రశ్న పదాలు ఈ కీవర్డ్/{ $bm25 } ఇండెక్స్‌లో శబ్దం చేరుస్తాయి. సింటాక్స్: ఏ పదానికైనా { $or_operator },{ $line_break }ఖచ్చితమైన వచనం కోసం ఉల్లేఖన పదబంధాలు, ప్రిఫిక్స్ సరిపోలికల కోసం { $wildcard }.{ $line_break }{ $n_flag }/{ $limit_flag } రోజుకు గరిష్ఠ ఫలితాలు. ఫలితాలు రోజు వారీగా సమూహం,{ $line_break }కొత్తవి ముందు, పేజీకి 20 రోజుల వరకు. { $offset_flag } రోజులను దాటవేస్తుంది. { $d_flag }/{ $day_flag } ఒక{ $line_break }ఖచ్చితమైన రోజు, దాన్ని { $day_from_flag } లేదా { $day_to_flag } తో కలపలేరు. ఏదీ{ $line_break }మొత్తం జర్నల్ అంతటా ఇతర ఫిల్టర్‌లలో (ఫాసెట్, ఏజెంట్, ప్రవాహం, టైమ్{ $line_break }బకెట్) ప్రతి పదానికీ సరిపోనప్పుడు, స్పందన { $relaxed } గా గుర్తించబడుతుంది మరియు ఆ{ $line_break }హిట్‌లు బలహీనమైన సరిపోలికలు; ఆ నిర్ణయం తేదీ ఫిల్టర్‌కు ముందు జరుగుతుంది, కాబట్టి{ $line_break }ఖాళీ రోజు లేదా పరిధి అంటే ఆ పరిధి ఆ పదాలను ఎప్పుడూ ప్రస్తావించదు అని కాదు. పదాలను{ $line_break }డ్రాప్ చేసి విస్తరించండి, తర్వాత { $or_operator }, తర్వాత { $wildcard }. { $json_flag } అవుట్‌పుట్‌ను మార్చదు,{ $line_break }ఎందుకంటే ఏ విధంగానైనా అది { $json }.{ $line_break }చివరిసారి ఇండెక్స్ అయిన ఒక ఫలితాన్ని `{ $command }` తో చదవండి. మూడు ఫీల్డ్‌లను అదే ఫలితం నుండి కాపీ చేయండి; దాని కనిపించే ఐడిని ఫైల్ పాత్‌గా వాడకండి.
-
-journal.cli.sol.help.command.journal.storage.summary = జర్నల్ నిల్వ సారాంశం చూపండి.
-
-journal.cli.sol.help.command.link.authorized.clients = అనుమతించిన క్లయింట్ సర్టిఫికేట్‌లు: ఫింగర్‌ప్రింట్, లేబుల్, చివరిసారి చూసిన సమయం (ఫ్లాట్ వ్యూ).
-
-journal.cli.sol.help.command.link.confirm = దాని కోసం వేచి ఉన్న లింక్‌కు జర్నల్ మార్క్‌ను నిర్ధారించండి
-
-journal.cli.sol.help.command.link.join = చిన్న కోడ్‌తో లేదా పెయిరింగ్ లింక్‌తో { $solstone } లో చేరండి
-
-journal.cli.sol.help.command.link.list = ప్రతి పెయిర్ అయిన పరికరాన్ని చివరిసారి కనబడిన సమయంతో చూపండి.
-
-journal.cli.sol.help.command.link.local.network.close = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్‌ను మూసివేయండి.
-
-journal.cli.sol.help.command.link.local.network.open = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్‌ను తెరవండి.
-
-journal.cli.sol.help.command.link.local.network.status = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉందో లేదో చూపండి.
-
-journal.cli.sol.help.command.link.observer.pause = లింక్ అయిన పరికరాలను పాజ్ చేయండి (ఇంకా అందుబాటులో లేదు).
-
-journal.cli.sol.help.command.link.pair = పెయిరింగ్ లింక్‌ను మొదలుపెట్టి, చేరడానికి క్రెడెన్షియల్స్ చూపండి. కావాలంటే వేచి ఉండండి.
-
-journal.cli.sol.help.command.link.private.link.disable = ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయండి.
-
-journal.cli.sol.help.command.link.private.link.setup = ప్రైవేట్ నెట్‌వర్క్‌ను సెటప్ చేయండి.
-
-journal.cli.sol.help.command.link.private.link.status = ప్రైవేట్ నెట్‌వర్క్ స్థితిని చూపండి.
-
-journal.cli.sol.help.command.link.serve = లోకల్ లింక్ బ్రిడ్జ్ ద్వారా పెయిర్ అయిన జర్నల్‌ను అందించండి
-
-journal.cli.sol.help.command.link.set.label = పెయిర్ అయిన పరికరానికి మీ లేబుల్‌ను పెట్టండి లేదా తీసివేయండి.
-
-journal.cli.sol.help.command.link.status = చేరిక, { $listen_ws } స్థితి, నడుస్తున్న టన్నెల్ సంఖ్య, రిలే endpoint ను నివేదించండి.
-
-journal.cli.sol.help.command.link.top.level.status = లింక్ స్థితిని మరియు కనబడిన రిమోట్ జర్నల్ వెర్షన్‌ను చూపండి
-
-journal.cli.sol.help.command.link.unpair = పెయిర్ అయిన పరికరం యాక్సెస్‌ను రద్దు చేయండి. అది మళ్ళీ కనెక్ట్ అయినప్పుడు { $tls } హ్యాండ్‌షేక్ విఫలమవుతుంది.
-
-journal.cli.sol.help.command.moved.navigate = `{ $command }` కు తరలించబడింది.
-
-journal.cli.sol.help.command.settings.convey.status = { $convey } నెట్‌వర్క్, డాష్‌బోర్డ్ URL స్థితి చూపండి.
-
-journal.cli.sol.help.command.settings.identity.set = జర్నల్‌లో మీ గుర్తింపును అప్‌డేట్ చేయండి.
-
-journal.cli.sol.help.command.settings.identity.show = జర్నల్ గుర్తింపు కాన్ఫిగ్ చూపండి.
-
-journal.cli.sol.help.command.settings.keys.clear = జర్నల్ కాన్ఫిగ్ నుండి API కీని తీసివేయండి.
-
-journal.cli.sol.help.command.settings.keys.set = జర్నల్ కాన్ఫిగ్‌లో API కీని సెట్ చేయండి.
-
-journal.cli.sol.help.command.settings.keys.show = సెట్ చేసిన API కీ స్థితి చూపండి.
-
-journal.cli.sol.help.command.settings.keys.validate = సెట్ చేసిన API కీలన్నిటినీ డిఫాల్ట్‌గా సేవ్ చేయకుండా సరిచూడండి.
-
-journal.cli.sol.help.command.settings.processing.set = వాయిదా ప్రాసెసింగ్ మోడ్, క్యూలోని పనులు పూర్తి చేసే సమయం సెట్ చేయండి.
-
-journal.cli.sol.help.command.settings.processing.show = అమలులో ఉన్న వాయిదా ప్రాసెసింగ్ సెట్టింగ్‌లను చూపండి.
-
-journal.cli.sol.help.command.settings.show = జర్నల్ సెట్టింగ్‌ల సారాంశం చూపండి.
-
-journal.cli.sol.help.command.settings.transcribe.set.backend = ట్రాన్స్క్రిప్ట్ backendను సెట్ చేయండి.
-
-journal.cli.sol.help.command.settings.transcribe.show = ట్రాన్స్క్రిప్ట్ backend కాన్ఫిగ్‌ను చూపండి.
-
-journal.cli.sol.help.command.speakers.attribute.segment = ఒక సెగ్మెంట్‌పై మాట్లాడిన వారి ఆపాదింపు (లేయర్‌లు 1-3) రన్ చేయండి.{ $line_break }{ $line_break }ప్రతి వాక్యాన్ని మిమ్మల్ని గుర్తించడం, నిర్మాణాత్మక హ్యూరిస్టిక్‌లు,{ $line_break }ధ్వని వాయిస్‌ప్రింట్ సరిపోలికతో వర్గీకరిస్తుంది. కావాలంటే { $labels_file } రాస్తుంది,{ $line_break }అధిక విశ్వాసం ఉన్న వాయిస్‌ప్రింట్‌లను చేరుస్తుంది.
-
-journal.cli.sol.help.command.speakers.backfill = ఎంబెడ్డింగ్‌లు ఉన్న సెగ్మెంట్‌లన్నిటిపై మాట్లాడిన వారి ఆపాదింపు రన్ చేయండి.{ $line_break }{ $line_break }వాయిస్‌ప్రింట్‌లు క్రమంగా ఏర్పడేందుకు సెగ్మెంట్‌లను పాతవి ముందు ప్రాసెస్ చేస్తుంది.{ $line_break }ఇప్పటికే { $labels_file } ఉన్న సెగ్మెంట్‌లను దాటవేస్తుంది (మళ్ళీ రన్ చేయడం సురక్షితం).
-
-journal.cli.sol.help.command.speakers.backfill.last.seen = ఉన్న వాయిస్‌ప్రింట్ మెటాడేటా వరుసలపై { $last_seen_field } ను బ్యాక్‌ఫిల్ చేయండి.
-
-journal.cli.sol.help.command.speakers.backfill.resume = అంతరాయం కలిగిన లేదా విఫలమైన మాట్లాడిన వారి ఆపాదింపు బ్యాక్‌ఫిల్ ఆపరేషన్‌ను కొనసాగించండి.
-
-journal.cli.sol.help.command.speakers.backfill.status = మాట్లాడిన వారి ఆపాదింపు బ్యాక్‌ఫిల్ ఆపరేషన్ స్థితి చూపండి.
-
-journal.cli.sol.help.command.speakers.bootstrap = ఒక్కరే మాట్లాడిన సెగ్మెంట్‌ల నుంచి వాయిస్‌ప్రింట్‌లను బూట్‌స్ట్రాప్ చేయండి.{ $line_break }{ $line_break }{ $speakers_file } ఒక్కరినే సూచించిన సెగ్మెంట్‌ల కోసం{ $line_break }జర్నల్ మొత్తాన్ని స్కాన్ చేస్తుంది. వాటిలో మీవి కాని ఎంబెడ్డింగ్‌లు ఆ వ్యక్తివి.{ $line_break }మీ గొంతును తీసివేయడానికి మీ సెంట్రాయిడ్‌ను వాడుతుంది.{ $line_break }ఆ ఎంబెడ్డింగ్‌లను వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
-
-journal.cli.sol.help.command.speakers.build.from.tags = సరిచూసిన మాన్యువల్ మీ ట్యాగ్‌ల నుండి మీ గొంతు సెంట్రాయిడ్‌ను బిల్డ్ చేయండి.
-
-journal.cli.sol.help.command.speakers.confirm.owner = బ్రౌజర్‌లో మీ గొంతు అభ్యర్థిని నిర్ధారించండి.{ $line_break }{ $line_break }స్థానిక { $confirm_verb } సెంట్రాయిడ్‌ను సేవ్ చేయదు. అభ్యర్థులను { $speakers_page } వద్ద బ్రౌజర్‌లో సమీక్షించి నిర్ధారించండి.
-
-journal.cli.sol.help.command.speakers.correct = ఒక మాట్లాడిన వారి ఆపాదింపును వెంటనే సరిచేయండి.
-
-journal.cli.sol.help.command.speakers.day.segments = ఒక రోజు మాట్లాడిన వారి సమీక్ష సెగ్మెంట్‌ల జాబితా.
-
-journal.cli.sol.help.command.speakers.detect = మీ గొంతు అభ్యర్థి గుర్తింపును రన్ చేయండి.
-
-journal.cli.sol.help.command.speakers.discover = సెగ్మెంట్‌ల్లో మళ్ళీ కనిపించే తెలియని మాట్లాడిన వారిని కనుగొనండి.
-
-journal.cli.sol.help.command.speakers.dismiss.cluster = కనుగొన్న క్లస్టర్‌ను ప్రస్తుత జాబితాల నుంచి దాచండి.
-
-journal.cli.sol.help.command.speakers.dismissals = మాట్లాడిన వారి క్లస్టర్‌లను దాచిన నిర్ణయాల సారాంశాన్ని చూపండి.
-
-journal.cli.sol.help.command.speakers.identify = కనుగొన్న తెలియని మాట్లాడిన వారి క్లస్టర్‌ను గుర్తించండి.
-
-journal.cli.sol.help.command.speakers.identify.operation = ఒక రిడాక్షన్ అయిన మాట్లాడిన వారి గుర్తింపు ఆపరేషన్ చూపండి.
-
-journal.cli.sol.help.command.speakers.identify.operations = రిడాక్షన్ అయిన మాట్లాడిన వారి గుర్తింపు ఆపరేషన్‌ల జాబితా.
-
-journal.cli.sol.help.command.speakers.identify.undo = కమిట్ చేసిన మాట్లాడిన వారి గుర్తింపు ఆపరేషన్‌ను అన్‌డూ చేయండి.
-
-journal.cli.sol.help.command.speakers.keep.separate.list = మాట్లాడిన వారిని విడిగా ఉంచే నియమాల సారాంశాన్ని చూపండి.
-
-journal.cli.sol.help.command.speakers.link.import = ఇంపోర్ట్‌లో పాల్గొన్న వారి పేరును ఉన్న ఎంటిటీపై ఇలా కూడా గా లింక్ చేయండి.
-
-journal.cli.sol.help.command.speakers.merge.names = మాట్లాడిన వారి పేరు రూపాంతరాన్ని క్యానానికల్ ఎంటిటీలోకి జత చేయండి.
-
-journal.cli.sol.help.command.speakers.owner.ready = మీ గొంతు గుర్తింపును మీకు చూపాలా అని సరిచూడండి.
-
-journal.cli.sol.help.command.speakers.presence = కనుగొన్న తెలియని గొంతు క్లస్టర్ చుట్టూ ఎవరు ఉన్నారో చూపండి.
-
-journal.cli.sol.help.command.speakers.propagate.correction = నిర్దిష్ట స్కోప్‌లో దిద్దుబాటు వ్యాప్తిని ప్రివ్యూ చూడండి లేదా అమలు చేయండి.{ $line_break }{ $line_break }దాన్ని వెనక్కి తీసుకోవడానికి మాట్లాడిన ఇద్దరి ఐడీలను తారుమారు చేసి అదే కమాండ్‌ను వాడండి.
-
-journal.cli.sol.help.command.speakers.rebuild.owner = ప్రస్తుత మాన్యువల్ మీ ట్యాగ్‌ల నుండి మీ గొంతు సెంట్రాయిడ్‌ను మళ్ళీ బిల్డ్ చేయండి.
-
-journal.cli.sol.help.command.speakers.reject.owner = మీ గొంతు అభ్యర్థికి చూపిన వెర్షన్‌ను తిరస్కరించండి.
-
-journal.cli.sol.help.command.speakers.repair = { $person_type } కాని మాట్లాడిన వారి కలుషితాన్ని దాని నుండి మళ్ళీ నేర్చుకోకుండా బాగుచేయండి.{ $line_break }{ $line_break }గుర్తింపులను, వాయిస్‌ప్రింట్‌లను పరిశీలిస్తుంది, { $person_type } కాని వాయిస్‌ప్రింట్ కలుషితాన్ని తీసివేస్తుంది,{ $line_break }ప్రస్తుత స్థితిలో కొత్త ఆపాదింపుతో సెగ్మెంట్ లేబుల్‌లను అప్‌డేట్ చేస్తుంది.
-
-journal.cli.sol.help.command.speakers.repair.resume = అంతరాయం కలిగిన లేదా విఫలమైన మాట్లాడిన వారి బాగుచేయడం ఆపరేషన్‌ను కొనసాగించండి.
-
-journal.cli.sol.help.command.speakers.repair.status = మాట్లాడిన వారి బాగుచేయడం ఆపరేషన్ స్థితి చూపండి.
-
-journal.cli.sol.help.command.speakers.resolve.names = వాయిస్‌ప్రింట్ సారూప్యతతో మాట్లాడిన వారి పేరు రూపాంతరాలను రిజల్వ్ చేయండి.{ $line_break }{ $line_break }ఎంటిటీలన్నిటి మధ్య వాయిస్‌ప్రింట్ సెంట్రాయిడ్‌లను పోల్చుతుంది. కొసైన్{ $line_break }సారూప్యత > 0.90 ఉన్న జంటలు ఒకే వ్యక్తిగా ఫ్లాగ్ చేయబడతాయి. సందిగ్ధం లేని రూపాంతరాలు{ $line_break }(చిన్న పేరు పూర్తి పేరు మొదటి పదం) చిన్న పేరును క్యానానికల్ ఎంటిటీకి ‘ఇలా కూడా’ పేరుగా చేర్చడం ద్వారా{ $line_break }ఆటోమేటిక్‌గా జత అవుతాయి.
-
-journal.cli.sol.help.command.speakers.seed.from.imports = మాట్లాడిన వారి లేబుల్‌లు ఉన్న ఇంపోర్ట్ సెగ్మెంట్‌ల నుంచి మొదటి వాయిస్‌ప్రింట్‌లను రూపొందించండి.{ $line_break }{ $line_break }ఇంపోర్ట్ ప్రవాహాల్లో { $transcript_file }{ $line_break }(మాట్లాడిన వారి లేబుల్‌లతో), ఆడియో ఎంబెడ్డింగ్‌లు ఉన్న సెగ్మెంట్‌లను వెతుకుతుంది.{ $line_break }సమయాల ఆధారంగా ఎంబెడ్డింగ్‌లను మాట్లాడిన వారికి కేటాయించి, ఉన్న ఎంటిటీలతో సరిపోలుస్తుంది.{ $line_break }మీ గొంతు కలవకుండా తనిఖీ చేసి వాటిని వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
-
-journal.cli.sol.help.command.speakers.sentences = ఒక మాట్లాడిన వారి సమీక్ష మూలానికి వాక్య ఐడిల జాబితా.
-
-journal.cli.sol.help.command.speakers.status = మాట్లాడిన వారి సబ్‌సిస్టమ్ స్థితిని { $json } గా చూపండి.
-
-journal.cli.sol.help.command.speakers.suggest = మాట్లాడిన వారి క్యూరేషన్ అవకాశాలను సూచించండి.
-
-journal.cli.sol.help.command.speakers.tag.owner = ఒక వాక్యాన్ని మీ గొంతుగా ట్యాగ్ చేయండి.
-
-journal.cli.sol.help.command.speakers.wipe = జర్నల్‌లోని ప్రతి మాట్లాడిన వారి గొంతు ఫైల్‌ను ట్రాష్‌కు తరలించండి.{ $line_break }{ $line_break }{ $commit_flag } లేకుండా, ఏవి తరలుతాయో నివేదికను ముద్రిస్తుంది. { $commit_flag }{ $line_break }తో, సెగ్మెంట్-ఎంబెడ్డింగ్ NPZలను, మాట్లాడిన వారి లేబుల్‌లు/దిద్దుబాట్లను,{ $line_break }ఎంటిటీకి వాయిస్‌ప్రింట్‌లను, మీ సెంట్రాయిడ్‌లను, మీ అభ్యర్థి స్నాప్‌షాట్‌ను{ $line_break }అభ్యర్థి పూల్‌ను ట్రాష్‌కు తరలిస్తుంది. అవి తుడిచివేయబడే వరకు{ $line_break }రీస్టోర్ చేయవచ్చు. { $erase_flag } బదులుగా వాటిని వెంటనే తుడిచివేస్తుంది.{ $line_break }{ $line_break }{ $erase_flag } తో, { $from_backups_flag } వాటిని మీ బ్యాకప్‌ల నుండి కూడా తీసివేస్తుంది,{ $line_break }{ $not_from_backups_flag } వాటిని అక్కడే ఉంచుతుంది. రెండూ లేకపోతే ట్రాష్{ $line_break }సెట్టింగ్ నిర్ణయిస్తుంది.
-
-journal.cli.sol.help.command.status.top.level = జర్నల్ నెట్‌వర్క్ స్థితి చూపండి.
-
-journal.cli.sol.help.command.thinking.clear.local.endpoint = BYO లోకల్ ప్రొవైడర్ endpoint ను తీసివేయండి.
-
-journal.cli.sol.help.command.thinking.confidential.disable = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను డిసేబుల్ చేయండి.
-
-journal.cli.sol.help.command.thinking.confidential.enable = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఎనేబుల్ చేయండి.
-
-journal.cli.sol.help.command.thinking.confidential.recheck = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను మళ్ళీ సరిచూడండి.
-
-journal.cli.sol.help.command.thinking.confidential.status = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ స్థితి చూపండి.
-
-journal.cli.sol.help.command.thinking.keys.clear = జర్నల్ కాన్ఫిగ్ నుండి AI కీని తీసివేయండి.
-
-journal.cli.sol.help.command.thinking.keys.set = జర్నల్ కాన్ఫిగ్‌లో AI కీని సెట్ చేయండి.
-
-journal.cli.sol.help.command.thinking.keys.show = సెట్ చేసిన AI కీ స్థితి చూపండి.
-
-journal.cli.sol.help.command.thinking.keys.validate = సెట్ చేసిన AI కీలను సరిచూడండి.
-
-journal.cli.sol.help.command.thinking.local.availability = లోకల్ మోడల్ అందుబాటు చూపండి.
-
-journal.cli.sol.help.command.thinking.local.bootstrap = లోకల్ మోడల్ సెటప్‌ను స్టార్ట్ చేయండి.
-
-journal.cli.sol.help.command.thinking.local.bootstrap.cancel = లోకల్ మోడల్ సెటప్‌ను రద్దు చేయండి.
-
-journal.cli.sol.help.command.thinking.local.bootstrap.status = లోకల్ సెటప్ స్థితి చూపండి.
-
-journal.cli.sol.help.command.thinking.local.models = లోకల్ మోడల్‌ల జాబితా.
-
-journal.cli.sol.help.command.thinking.local.readiness = లోకల్ ప్రొవైడర్ సిద్ధత చూపండి.
-
-journal.cli.sol.help.command.thinking.local.status = లోకల్ ప్రొవైడర్ స్థితి చూపండి.
-
-journal.cli.sol.help.command.thinking.providers.set.active = ఆలోచన అంతటికీ వాడే ప్రొవైడర్‌ను, మోడల్‌ను సెట్ చేయండి.
-
-journal.cli.sol.help.command.thinking.providers.show = ప్రొవైడర్ కాన్ఫిగ్ చూపండి.
-
-journal.cli.sol.help.command.thinking.set.local.endpoint = BYO లోకల్ ప్రొవైడర్ endpoint ను సెట్ చేయండి.
-
-journal.cli.sol.help.command.transcripts.read = ఒక రోజు, సెగ్మెంట్ లేదా కాల పరిధి ట్రాన్స్క్రిప్ట్ కంటెంట్‌ను చదవండి.
-
-journal.cli.sol.help.command.transcripts.scan = ఒక రోజు ట్రాన్స్క్రిప్ట్ కవరేజ్ పరిధుల జాబితా.
-
-journal.cli.sol.help.command.transcripts.segments = ఒక రోజులోని సెగ్మెంట్‌ల జాబితాను చూపండి.
-
-journal.cli.sol.help.command.transcripts.speakers = ఒక ట్రాన్స్క్రిప్ట్ సెగ్మెంట్‌కు మాట్లాడిన వారి దిద్దుబాటు వరుసల జాబితా.
-
-journal.cli.sol.help.command.transcripts.stats = ఒక నెల రోజువారీ ట్రాన్స్క్రిప్ట్ కవరేజ్ సంఖ్యలు చూపండి.
-
-journal.cli.sol.help.command.usage = వాడే విధానం: { $syntax }
-
-journal.cli.sol.help.computer = ఈ కంప్యూటర్
-
-journal.cli.sol.help.journal = మీ జర్నల్
-
-journal.cli.sol.help.operation = ఆపరేషన్: { $operation }
-
-journal.cli.sol.help.parameter = { $shape ->
-    *[count] { $syntax } [సంఖ్య]
-    [multiple] { $syntax } [పలు]
-    [multiple_count] { $syntax } [పలు, సంఖ్య]
-    [required] { $syntax } [అవసరం]
-    [required_count] { $syntax } [అవసరం, సంఖ్య]
-    [required_multiple] { $syntax } [అవసరం, పలు]
-    [required_multiple_count] { $syntax } [అవసరం, పలు, సంఖ్య]
-    }
-
-journal.cli.sol.help.parameter.default = { $shape ->
-    *[plain] { $syntax } [డిఫాల్ట్: { $default_value }]
-    [count] { $syntax } [డిఫాల్ట్: { $default_value }, సంఖ్య]
-    [multiple] { $syntax } [డిఫాల్ట్: { $default_value }, పలు]
-    [multiple_count] { $syntax } [డిఫాల్ట్: { $default_value }, పలు, సంఖ్య]
-    [required] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }]
-    [required_count] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, సంఖ్య]
-    [required_multiple] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, పలు]
-    [required_multiple_count] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, పలు, సంఖ్య]
-    }
-
-journal.cli.sol.help.parameter.default.flag = { $shape ->
-    *[plain] { $syntax } [డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }]
-    [count] { $syntax } [డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, సంఖ్య]
-    [multiple] { $syntax } [డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, పలు]
-    [multiple_count] { $syntax } [డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, పలు, సంఖ్య]
-    [required] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }]
-    [required_count] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, సంఖ్య]
-    [required_multiple] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, పలు]
-    [required_multiple_count] { $syntax } [అవసరం, డిఫాల్ట్: { $default_value }, ఫ్లాగ్ విలువ: { $flag_value }, పలు, సంఖ్య]
-    }
-
-journal.cli.sol.help.parameter.flag = { $shape ->
-    *[plain] { $syntax } [ఫ్లాగ్ విలువ: { $flag_value }]
-    [count] { $syntax } [ఫ్లాగ్ విలువ: { $flag_value }, సంఖ్య]
-    [multiple] { $syntax } [ఫ్లాగ్ విలువ: { $flag_value }, పలు]
-    [multiple_count] { $syntax } [ఫ్లాగ్ విలువ: { $flag_value }, పలు, సంఖ్య]
-    [required] { $syntax } [అవసరం, ఫ్లాగ్ విలువ: { $flag_value }]
-    [required_count] { $syntax } [అవసరం, ఫ్లాగ్ విలువ: { $flag_value }, సంఖ్య]
-    [required_multiple] { $syntax } [అవసరం, ఫ్లాగ్ విలువ: { $flag_value }, పలు]
-    [required_multiple_count] { $syntax } [అవసరం, ఫ్లాగ్ విలువ: { $flag_value }, పలు, సంఖ్య]
-    }
-
-journal.cli.sol.help.section.arguments = ఆర్గ్యుమెంట్‌లు:
-
-journal.cli.sol.help.section.commands = కమాండ్‌లు:
-
-journal.cli.sol.help.section.options = ఆప్షన్‌లు:
-
-journal.cli.sol.help.title = { $solstone_name } - మీ జర్నల్, కమాండ్ లైన్ నుండి
-
-journal.cli.sol.help.tools = టూల్స్
-
 journal.cli.sol.import.already.started = ఇప్పటికే స్టార్ట్ అయింది{ $line_break }
 
 journal.cli.sol.import.argument.media = ఈ కింది ఆర్గ్యుమెంట్‌లు అవసరం: media
@@ -2533,22 +3068,6 @@ journal.cli.sol.import.task.started = ఇప్పటికే పని { $task
 journal.cli.sol.import.usage.error = వాడే విధానం: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }జర్నల్ ద్వారా మీడియా ఇంపోర్ట్ చేయండి{ $line_break }{ $solstone_import }: లోపం: { $error }{ $line_break }
 
 journal.cli.sol.journal.facet.delete.yes = లోపం: ఫాసెట్‌ను తొలగించడానికి { $yes } అవసరం.
-
-journal.cli.sol.launcher.cycle.mac = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ సైకిల్ గుర్తించబడింది. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.launcher.cycle.unix = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ సైకిల్ గుర్తించబడింది. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.launcher.dangling.mac = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ సూచించే ఫైల్ లేదు: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.launcher.dangling.unix = { $solstone_name }: స్థానిక లాంచర్ సింలింక్ సూచించే ఫైల్ లేదు: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.launcher.executable.mac = { $solstone_name }: స్థానిక { $sibling } ఫైల్‌ను రన్ చేయలేం: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.launcher.executable.unix = { $solstone_name }: స్థానిక { $sibling } ఫైల్‌ను రన్ చేయలేం: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.launcher.missing.mac = { $solstone_name }: స్థానిక { $sibling } ఫైల్ లేదు: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.launcher.missing.unix = { $solstone_name }: స్థానిక { $sibling } ఫైల్ లేదు: { $path }. { $solstone_name } ను, { $sibling } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
 journal.cli.sol.link.argument.expected = { $option } ఆప్షన్‌కు ఒక విలువ ఇవ్వండి
 
@@ -2810,8 +3329,6 @@ journal.cli.sol.link.transport.tls = సురక్షిత లింక్ �
 
 journal.cli.sol.link.unpaired.instructions = సేవ్ చేసిన పెయిరింగ్‌తో ఈ పరికరం మీ జర్నల్‌కు కనెక్ట్ కాలేదు. మళ్ళీ పెయిరింగ్ చేయడానికి '{ $solstone_link_serve }' ఆపండి, ఫోల్డర్ { $path } ను తీసివేయండి, '{ $solstone_link_join_code_new_pa }' రన్ చేయండి, తర్వాత '{ $solstone_link_serve }' మళ్ళీ స్టార్ట్ చేయండి.{ $line_break }
 
-journal.cli.sol.moved = '{ $command }' '{ $journal_command } { $command }' కు తరలింది; బదులుగా దాన్ని రన్ చేయండి.{ $line_break }(ఈ కంప్యూటర్‌లో జర్నల్‌ను రన్ చేసే కమాండ్‌లు '{ $journal_command }' కింద ఉన్నాయి; '{ $journal_help }' చూడండి.)
-
 journal.cli.sol.moved.navigate = `{ $solstone_journal_navigate }` కు తరలింది — బదులుగా దాన్ని రన్ చేయండి.{ $line_break }
 
 journal.cli.sol.profile.cadence = లయ:
@@ -2845,178 +3362,6 @@ journal.cli.sol.profile.not.found = ప్రొఫైల్ దొరకలే�
 journal.cli.sol.profile.quiet = gone_quiet_since: { $value }
 
 journal.cli.sol.profile.type = రకం: { $value }
-
-journal.cli.sol.resident.platform = ఈ ప్లాట్‌ఫామ్‌లో షట్‌డౌన్ సిగ్నల్‌లు అందుబాటులో లేవు
-
-journal.cli.sol.resident.signal = స్థానిక { $solstone_name } ప్రాసెస్‌కు షట్‌డౌన్ సిగ్నల్ సెటప్ కాలేదు: { $error }
-
-journal.cli.sol.resident.startup = స్థానిక { $solstone_name } ప్రాసెస్ స్టార్ట్ సందేశాన్ని పూర్తిగా చూపలేకపోయింది: { $error }
-
-journal.cli.sol.root.inspect = స్థానిక { $solstone_name } ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: ప్రస్తుత ఎగ్జిక్యూటబుల్‌ను పరిశీలించలేకపోయింది: { $error }
-
-journal.cli.sol.root.package = స్థానిక { $solstone_name } ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: { $path } నుండి సోర్స్ చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ అయిన { $solstone_name } ప్యాకేజీని కనుగొనలేకపోయింది
-
-journal.cli.sol.skills.agent.invalid = { $skill_command }: లోపం: { $agent_flag } { $agent } కు మద్దతు లేదు
-
-journal.cli.sol.skills.agent.required = { $skill_command }: లోపం: { $agent_flag } కు విలువ కావాలి
-
-journal.cli.sol.skills.argument.invalid = { $skill_command }: లోపం: గుర్తించని ఆర్గ్యుమెంట్ { $argument }
-
-journal.cli.sol.skills.bundle.linked = బండిల్ skill‌లో లింక్ చేసిన లేదా ప్రత్యేక ఎంట్రీలు ఉన్నాయి
-
-journal.cli.sol.skills.cleanup.failed = మీ skill‌ల అప్‌డేట్: { $path } ఇన్‌స్టాల్ అయింది; { $backup } వద్ద పాత skill క్లీనప్ సాధ్యం కాలేదు: { $error }
-
-journal.cli.sol.skills.config.decode = జర్నల్ కాన్ఫిగరేషన్‌ను డీకోడ్ చేయడంలో లోపం: { $kind }
-
-journal.cli.sol.skills.config.not.directory = { $path } డైరెక్టరీ కాదు
-
-journal.cli.sol.skills.copy.special = మీ skill డైరెక్టరీ ట్రీలలో ప్రత్యేక ఫైల్‌లు అనుమతించబడవు
-
-journal.cli.sol.skills.copy.symlink = మీ skill డైరెక్టరీ ట్రీలలో సింలింక్‌లు అనుమతించబడవు
-
-journal.cli.sol.skills.cwd.failed = { $solstone }: స్థానిక skill‌ల ప్రస్తుత పని డైరెక్టరీ అందుబాటులో లేదు: { $error }. ఈ కమాండ్‌ను అందుబాటులో ఉన్న డైరెక్టరీ నుండి రన్ చేయండి.
-
-journal.cli.sol.skills.exe.current = ప్రస్తుత exe‌ను కనుగొనలేం: { $error }
-
-journal.cli.sol.skills.exe.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
-
-journal.cli.sol.skills.file.utf = { $skill_file } చెల్లుబాటు అయ్యే { $encoding } కాదు: { $error }
-
-journal.cli.sol.skills.home.absolute = హోమ్ సంపూర్ణ పాత్ అయి ఉండాలి
-
-journal.cli.sol.skills.home.missing = { $solstone }: స్థానిక skill‌లు హోమ్ అందుబాటులో లేదు. { $home } ను మీ హోమ్ డైరెక్టరీకి పెట్టండి.
-
-journal.cli.sol.skills.identity.census = జర్నల్‌ల జాబితాను చదవలేకపోయింది: { $detail }
-
-journal.cli.sol.skills.identity.home.must.be.absolute = హోమ్ డైరెక్టరీ పాత్ సంపూర్ణంగా ఉండాలి
-
-journal.cli.sol.skills.identity.installation.identity.is.unsupported.for.android = Androidలో ఇన్‌స్టాలేషన్ గుర్తింపుకు మద్దతు లేదు
-
-journal.cli.sol.skills.identity.io.clone.namespace.directory = నేమ్‌స్పేస్ డైరెక్టరీ క్లోన్: { $error }
-
-journal.cli.sol.skills.identity.io.clone.namespace.registry = నేమ్‌స్పేస్ రిజిస్ట్రీ క్లోన్: { $error }
-
-journal.cli.sol.skills.identity.io.open.home.directory = హోమ్ డైరెక్టరీ తెరవడం: { $error }
-
-journal.cli.sol.skills.identity.io.open.namespace.directory = నేమ్‌స్పేస్ డైరెక్టరీ తెరవడం: { $error }
-
-journal.cli.sol.skills.identity.io.open.namespace.registry = నేమ్‌స్పేస్ రిజిస్ట్రీ తెరవడం: { $error }
-
-journal.cli.sol.skills.identity.io.read.namespace.registry = నేమ్‌స్పేస్ రిజిస్ట్రీ చదవడం: { $error }
-
-journal.cli.sol.skills.identity.io.stat.storage.directory = stat నిల్వ డైరెక్టరీ: { $error }
-
-journal.cli.sol.skills.identity.io.stat.storage.file = stat నిల్వ ఫైల్: { $error }
-
-journal.cli.sol.skills.identity.namespace.entry.is.not.lowercase.hex = నేమ్‌స్పేస్ ఎంట్రీ చిన్న అక్షరాల హెక్స్ కాదు
-
-journal.cli.sol.skills.identity.namespace.registry.entries.limit = నేమ్‌స్పేస్ రిజిస్ట్రీ 1024 ఎంట్రీలను మించింది
-
-journal.cli.sol.skills.identity.namespace.registry.size.limit = నేమ్‌స్పేస్ రిజిస్ట్రీ 16 MiB ను మించింది
-
-journal.cli.sol.skills.identity.path.escapes.its.absolute.root = పాత్ తన సంపూర్ణ రూట్‌ను దాటుతుంది
-
-journal.cli.sol.skills.identity.path.must.be.absolute.and.nul.free = పాత్ సంపూర్ణంగా ఉండాలి, NUL లేకుండా
-
-journal.cli.sol.skills.identity.root = { $path } నుండి రూట్ టోకెన్‌ను రాబట్టలేం: { $detail }
-
-journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = నిల్వ డైరెక్టరీకి మోడ్ { $mode } లేదు
-
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = నిల్వ డైరెక్టరీ ప్రస్తుత యూజర్ సొంతం కాదు
-
-journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = నిల్వ ఫైల్‌కి మోడ్ { $mode } లేదు
-
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = నిల్వ ఫైల్ ప్రస్తుత యూజర్ సొంతం కాదు
-
-journal.cli.sol.skills.install.done = ఇన్‌స్టాల్ అయింది { $agent } { $skill } -> { $path }
-
-journal.cli.sol.skills.journal.absolute = ఎంచుకున్న జర్నల్ పాత్ సంపూర్ణంగా ఉండాలి
-
-journal.cli.sol.skills.journal.resolved = రిజల్వ్ చేసిన జర్నల్ పాత్ సంపూర్ణం కాదు
-
-journal.cli.sol.skills.operation.error = లోపం: { $operation } { $path }: { $detail }
-
-journal.cli.sol.skills.owner.base = { $path } వద్ద మీ బేస్ డైరెక్టరీని ఏర్పాటు చేయలేకపోయింది: { $detail }
-
-journal.cli.sol.skills.path.absolute = పాత్ సంపూర్ణంగా ఉండాలి
-
-journal.cli.sol.skills.path.ancestor.absent = { $path } కు ఉన్న పై డైరెక్టరీ దొరకలేదు
-
-journal.cli.sol.skills.path.canonical = పై డైరెక్టరీ { $path } క్యానానికల్ పాత్‌ను రిజల్వ్ చేయలేకపోయింది: { $error }
-
-journal.cli.sol.skills.path.inspect = పై డైరెక్టరీ { $path }ను పరిశీలించడం సాధ్యం కాలేదు: { $error }
-
-journal.cli.sol.skills.path.overlap = పాత్ { $path } రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది
-
-journal.cli.sol.skills.path.resolved.overlap = రిజల్వ్ చేసిన పై డైరెక్టరీ పాత్ { $path } రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది
-
-journal.cli.sol.skills.payload.failed = { $solstone }: స్థానిక skill‌లు పేలోడ్ రూట్ అందుబాటులో లేదు: { $detail }. { $solstone }, { $core } రెండింటినీ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.skills.payload.project = లోపం: { $path } వద్ద ప్రాజెక్ట్ skill ఉండాలి
-
-journal.cli.sol.skills.payload.umbrella = లోపం: { $skill_file } ({ $path }) వద్ద బండిల్ అంబ్రెల్లా skill ఉండాలి
-
-journal.cli.sol.skills.project.agent = లోపం: { $agent_flag } { $agent } { $project_flag } తో మద్దతు లేదు; { $all_option } లేదా { $claude_option } వాడండి
-
-journal.cli.sol.skills.project.missing = { $path } వద్ద ప్రాజెక్ట్ skill ఉండాలి
-
-journal.cli.sol.skills.publish.rollback = skill ప్రచురణ సాధ్యం కాలేదు: { $error }; రీస్టోర్ సాధ్యం కాలేదు: { $restore }; బ్యాకప్ పాత్: { $path }
-
-journal.cli.sol.skills.registry.unknown = ఇన్‌స్టాలేషన్ రిజిస్ట్రీ తెలియదు
-
-journal.cli.sol.skills.remove.directory = డైరెక్టరీ కానిదాన్ని తీసివేయడం నిరాకరించబడింది
-
-journal.cli.sol.skills.remove.done = తీసివేసింది { $agent } { $skill } -> { $path }
-
-journal.cli.sol.skills.remove.retired = తీసివేసింది { $agent } { $skill } (రిటైర్ అయిన ఉత్పత్తి skill) -> { $path }
-
-journal.cli.sol.skills.remove.stale = తీసివేసింది { $agent } { $skill } (పాతబడింది) -> { $path }
-
-journal.cli.sol.skills.remove.symlink = సింలింక్ కానిదాన్ని తీసివేయడం నిరాకరించబడింది
-
-journal.cli.sol.skills.replace.done = భర్తీ అయింది { $agent } { $skill } -> { $path }
-
-journal.cli.sol.skills.skip.absent = దాటవేయబడింది { $agent } { $skill } (తీసివేయడానికి ఏమీ లేదు)
-
-journal.cli.sol.skills.skip.all = AI కోడింగ్ ఏజెంట్ కాన్ఫిగ్ డైరెక్టరీలు దొరకలేదు — skill రిజిస్ట్రేషన్ దాటవేస్తోంది
-
-journal.cli.sol.skills.skip.config = దాటవేయబడింది { $agent } ({ $path } వద్ద కాన్ఫిగ్ డైరెక్టరీ లేదు)
-
-journal.cli.sol.skills.status.absent = { $agent } { $skill } ఇన్‌స్టాల్ కాలేదు
-
-journal.cli.sol.skills.status.header = ఏజెంట్      skill                స్థితి
-
-journal.cli.sol.skills.status.installed = { $agent } { $skill } ఇన్‌స్టాల్ అయింది
-
-journal.cli.sol.skills.subcommand.invalid = { $skill_command }: లోపం: తెలియని సబ్‌కమాండ్ { $command_name }
-
-journal.cli.sol.skills.subcommand.missing = { $skill_command }: లోపం: సబ్‌కమాండ్ లేదు
-
-journal.cli.sol.skills.symlink.unsupported = సింలింక్ సృష్టికి మద్దతు లేదు
-
-journal.cli.sol.skills.target.ineligible = టార్గెట్ ఇన్‌స్టాల్‌కు అర్హం కాదు
-
-journal.cli.sol.skills.target.parent = టార్గెట్‌కు పేరెంట్ డైరెక్టరీ లేదు
-
-journal.cli.sol.skills.target.preserved = టార్గెట్ పాత్ రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది లేదా కాపాడబడింది
-
-journal.cli.sol.skills.tree.directory = skill ట్రీకి సాధారణ డైరెక్టరీ కావాలి
-
-journal.cli.sol.skills.tree.linked = మీ skill డైరెక్టరీ ట్రీలలో లింక్ చేసిన ఎంట్రీలు అనుమతించబడవు
-
-journal.cli.sol.skills.tree.reference = బండిల్ skill రిఫరెన్స్‌కు సాధారణ { $skill_file } ఉన్న డైరెక్టరీ కావాలి
-
-journal.cli.sol.skills.tree.special = మీ skill డైరెక్టరీ ట్రీలలో ప్రత్యేక ఎంట్రీలు అనుమతించబడవు
-
-journal.cli.sol.skills.usage = Usage: { $syntax }
-
-journal.cli.sol.skills.warning.existing = హెచ్చరిక { $agent } { $skill } -> { $path } (టార్గెట్‌లో ఉన్న కంటెంట్ కాపాడబడింది)
-
-journal.cli.sol.skills.warning.retired = హెచ్చరిక { $agent } { $skill } -> { $path } (రిటైర్ అయిన { $retired_skill } skill‌తో సరిపోలేదు; { $path } వద్ద ఉన్న కంటెంట్ కాపాడబడింది)
-
-journal.cli.sol.skills.warning.stale = హెచ్చరిక { $agent } { $skill } -> { $path } (పాతబడిన టార్గెట్‌లో ఉన్న కంటెంట్ కాపాడబడింది)
-
-journal.cli.sol.skills.warnings = హెచ్చరికలు:
 
 journal.cli.sol.speakers.attribute.segment.accumulated.voiceprints = { $line_break }పోగైన వాయిస్‌ప్రింట్‌లు:
 
@@ -3360,347 +3705,30 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
    *[other] మొత్తం{ $spacing_14 }: { $files } ఫైల్‌లు ({ $bytes } B)
     }
 
-journal.cli.sol.unsupported = స్థానిక { $solstone_name } కమాండ్‌కు మద్దతు లేదు.
+journal.cli.journal.archive.export.help.v2 = Usage: { $syntax }{ $line_break }{ $line_break }సెట్టింగ్‌లు, క్రెడెన్షియల్స్‌తో సహా మీ జర్నల్‌కు తరలించగల { $token_zip } తయారు చేయండి.{ $line_break }ప్రాసెసింగ్ లాగ్‌లు, మళ్ళీ బిల్డ్ చేయగల సెర్చ్ ఇండెక్స్‌లు, కాష్‌లు, లాక్ ఫైళ్లు, తాత్కాలిక ఫైళ్లు మినహాయించబడతాయి.{ $line_break }{ $flag_without_processed_media } వాడితే ప్రాసెస్ అయిన ఆడియో, వీడియో (ఇంపోర్ట్ చేసిన ఆడియోతో సహా) మినహాయించబడతాయి. ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, ఫోటోలు, మీడియా కాని ఇంపోర్ట్‌లు, ఉంచిన అసలు ప్రతులు, ప్రాసెస్ కాని లేదా విఫలమైన మీడియా ఉంటాయి.{ $line_break }తేదీ ఫిల్టర్‌తో ఎంచుకున్న రోజులు మాత్రమే ఉంటాయి (సెట్టింగ్‌లు, క్రెడెన్షియల్స్, ఎంటిటీలు, ఫాసెట్‌లు, ఇంపోర్ట్‌లు ఉండవు).
 
-journal.cli.sol.update.automatic.choice = మీ ఎంపికను సేవ్ చేయలేకపోయింది.
-
-journal.cli.sol.update.automatic.home = మీ డేటా డైరెక్టరీని కనుగొనలేకపోయింది.
-
-journal.cli.sol.update.automatic.ineligible = ఇది దానంతట అదే అప్‌డేట్ కాలేదు. స్వయంచాలక అప్‌డేట్‌ల కోసం { $install_url } నుంచి ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.update.automatic.ineligible.generic = ఇలా ఇన్‌స్టాల్ చేస్తే స్వయంచాలకంగా అప్‌డేట్ చేసుకోలేదు.
-
-journal.cli.sol.update.automatic.linux = { $automatic_command } linux లో పని చేస్తుంది.
-
-journal.cli.sol.update.automatic.off = స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి. అప్‌డేట్ చేయడానికి { $update_command } ను రన్ చేయండి.
-
-journal.cli.sol.update.automatic.on = స్వయంచాలక అప్‌డేట్‌లు ఆన్‌లో ఉన్నాయి. మీ జర్నల్ ఎప్పుడూ తనంతట తాను రీస్టార్ట్ అవ్వదు; కొత్త వెర్షన్ తర్వాతి రీస్టార్ట్‌లో స్టార్ట్ అవుతుంది.
-
-journal.cli.sol.update.automatic.package.add = ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. మీ సిస్టమ్ అప్‌డేటర్ ద్వారా అప్‌డేట్‌లు పొందడానికి { $brand } రిపోజిటరీని చేర్చండి: { $package_url }
-
-journal.cli.sol.update.automatic.prefix = ఇన్‌స్టాల్ డైరెక్టరీ పేరును సేవ ఫైల్‌లో పెట్టలేం.
-
-journal.cli.sol.update.automatic.run = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్: తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్: కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్: స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్: అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్: అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్: అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్: డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్: తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్: మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్: ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్: అప్‌డేట్ పని చేయలేదు ({ $code })
+journal.cli.journal.archive.offload.note =
+    { $days ->
+        [one] గమనిక: { $days } రోజు పాత రికార్డింగ్‌లు ({ $size }) మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి. ఈ { $token_zip }లో లేవు.
+       *[other] గమనిక: { $days } రోజుల పాత రికార్డింగ్‌లు ({ $size }) మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి. ఈ { $token_zip }లో లేవు.
     }
 
-journal.cli.sol.update.automatic.session = రోజువారీ అప్‌డేట్ సరిచూపును సెటప్ చేయలేకపోయింది. మీ systemd యూజర్ సెషన్ నడవకపోవచ్చు.
+journal.cli.journal.archive.offload.degraded = హెచ్చరిక: బయటికి తరలించిన వాటి నమోదు పూర్తిగా చదవలేకపోయింది. కొన్ని పాత రికార్డింగ్‌లు మీ బ్యాకప్‌లో మాత్రమే ఉండవచ్చు, ఈ { $token_zip }లో ఉండకపోవచ్చు.
 
-journal.cli.sol.update.automatic.status = { $choice ->
-    [on] స్వయంచాలక అప్‌డేట్‌లు: ఆన్
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్
-    [unasked] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు
-    *[paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+journal.cli.journal.archive.omitted.media =
+    { $files ->
+        [one] ప్రాసెస్ అయిన { $size } ఆడియో, వీడియో మినహాయించబడ్డాయి ({ $files } ఫైల్)
+       *[other] ప్రాసెస్ అయిన { $size } ఆడియో, వీడియో మినహాయించబడ్డాయి ({ $files } ఫైళ్లు)
     }
 
-journal.cli.sol.update.automatic.status.checked = { $choice ->
-    [on] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date }
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date }
-    [unasked] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date }
-    *[paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date }
+journal.cli.journal.archive.skipped.symlinks =
+    { $count ->
+        [one] గమనిక: { $count } సింలింక్ దాటవేయబడింది ({ $paths }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
+       *[other] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
     }
 
-journal.cli.sol.update.automatic.status.off.result = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · అప్‌డేట్ పని చేయలేదు ({ $code })
+journal.cli.journal.archive.skipped.symlinks.more =
+    { $more ->
+        [one] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }, ఇంకా { $more }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
+       *[other] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }, ఇంకా { $more }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
     }
-
-journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
-    }
-
-journal.cli.sol.update.automatic.status.on.result = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · అప్‌డేట్ పని చేయలేదు ({ $code })
-    }
-
-journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
-    }
-
-journal.cli.sol.update.automatic.status.paused.result = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · అప్‌డేట్ పని చేయలేదు ({ $code })
-    }
-
-journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
-    }
-
-journal.cli.sol.update.automatic.status.unasked.result = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · అప్‌డేట్ పని చేయలేదు ({ $code })
-    }
-
-journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
-    }
-
-journal.cli.sol.update.catalogue.download = రిలీజ్ కేటలాగ్‌ను తేవలేకపోయింది.
-
-journal.cli.sol.update.catalogue.key = ఈ బిల్డ్‌లోని రిలీజ్ కీ చదవలేనిది.
-
-journal.cli.sol.update.catalogue.lane = తెలియని రిలీజ్ లేన్: { $lane }
-
-journal.cli.sol.update.catalogue.latest = తాజా రిలీజ్ గుర్తుకు చెల్లని ఫార్మాట్ ఉంది.
-
-journal.cli.sol.update.catalogue.pin = రిలీజ్ కేటలాగ్ వేరే రిలీజ్ కీని పేర్కొంటోంది.
-
-journal.cli.sol.update.catalogue.release = రిలీజ్ కేటలాగ్ అడిగిన రిలీజ్‌తో సరిపోలేదు.
-
-journal.cli.sol.update.catalogue.schema.bad.catalogue.revision = రిలీజ్ కేటలాగ్ చెల్లదు: తప్పు కేటలాగ్ రివిజన్.
-
-journal.cli.sol.update.catalogue.schema.bad.desktop.version = రిలీజ్ కేటలాగ్ చెల్లదు: తప్పు డెస్క్‌టాప్ వెర్షన్.
-
-journal.cli.sol.update.catalogue.schema.bad.installer = రిలీజ్ కేటలాగ్ చెల్లదు: తప్పు ఇన్‌స్టాలర్.
-
-journal.cli.sol.update.catalogue.schema.bad.version = రిలీజ్ కేటలాగ్ చెల్లదు: తప్పు వెర్షన్.
-
-journal.cli.sol.update.catalogue.schema.installer.in.an.unsupported.schema = రిలీజ్ కేటలాగ్ చెల్లదు: మద్దతు లేని స్కీమాలో ఇన్‌స్టాలర్.
-
-journal.cli.sol.update.catalogue.schema.key.id = రిలీజ్ కేటలాగ్ చెల్లదు: కీ ఐడి.
-
-journal.cli.sol.update.catalogue.schema.no.journal.version = రిలీజ్ కేటలాగ్ చెల్లదు: జర్నల్ వెర్షన్ లేదు.
-
-journal.cli.sol.update.catalogue.schema.no.version = రిలీజ్ కేటలాగ్ చెల్లదు: వెర్షన్ లేదు.
-
-journal.cli.sol.update.catalogue.schema.not.json = రిలీజ్ కేటలాగ్ చెల్లదు: json కాదు.
-
-journal.cli.sol.update.catalogue.schema.unsupported.protocol = రిలీజ్ కేటలాగ్ చెల్లదు: మద్దతు లేని ప్రోటోకాల్.
-
-journal.cli.sol.update.catalogue.schema.unsupported.schema = రిలీజ్ కేటలాగ్ చెల్లదు: మద్దతు లేని స్కీమా.
-
-journal.cli.sol.update.catalogue.signature = రిలీజ్ కేటలాగ్ సంతకం సరిచూపు విఫలమైంది.
-
-journal.cli.sol.update.catalogue.version = అడిగిన ప్లాట్‌ఫామ్ వెర్షన్ చెల్లదు.
-
-journal.cli.sol.update.receipt.claimed.twice = tree, package రసీదులు రెండింటిలోనూ { $component } కాంపోనెంట్ నమోదైంది
-
-journal.cli.sol.update.receipt.duplicate.roles = journal మరియు cli కాంపోనెంట్‌లు రెండూ నమోదు అయ్యాయి
-
-journal.cli.sol.update.receipt.incomplete = ఇన్‌స్టాల్ రసీదు అసంపూర్ణంగా ఉంది లేదా దానికి మద్దతు లేదు. దాన్ని రీస్టోర్ చేయడానికి అసలు ఇన్‌స్టాలర్‌ను వాడండి.
-
-journal.cli.sol.update.receipt.key.duplicate = నకలు కీ { $key }
-
-journal.cli.sol.update.receipt.key.outside = కీ సెక్షన్ బయట ఉంది
-
-journal.cli.sol.update.receipt.line.invalid = ఆకృతి తప్పు పంక్తి: { $line }
-
-journal.cli.sol.update.receipt.line.pair = key=value కాదు
-
-journal.cli.sol.update.receipt.native.file = స్థానిక { $receipt_file } సాధారణ ఫైల్ కాదు
-
-journal.cli.sol.update.receipt.native.malformed = ఆకృతి తప్పు స్థానిక { $receipt_file }: { $detail }
-
-journal.cli.sol.update.receipt.native.route = స్థానిక రసీదులో route విలువ tree అయి ఉండాలి
-
-journal.cli.sol.update.receipt.native.schema = స్థానిక రసీదు { $schema_field } 1 అయి ఉండాలి
-
-journal.cli.sol.update.receipt.native.version = ఇన్‌స్టాల్ అయిన వెర్షన్ రసీదు { $journal_field } తో సరిపోలేదు
-
-journal.cli.sol.update.receipt.package.file = ప్యాకేజీ { $config_file } సాధారణ ఫైల్ కాదు
-
-journal.cli.sol.update.receipt.package.malformed = ఆకృతి తప్పు ప్యాకేజీ { $config_file }: { $detail }
-
-journal.cli.sol.update.receipt.section.duplicate = నకలు సెక్షన్ [{ $section }]
-
-journal.cli.sol.update.receipt.section.key.duplicate = సెక్షన్ [{ $section }] లో నకలు కీ { $key }
-
-journal.cli.sol.update.receipt.section.unclosed = మూసుకోని సెక్షన్ హెడర్
-
-journal.cli.sol.update.receipt.section.unknown = { $config_file } లో గుర్తించని సెక్షన్: { $section }
-
-journal.cli.sol.update.receipt.unrecorded = జర్నల్ { $brand } ఇన్‌స్టాలర్ లేకుండా ప్యాకేజీతో ఇన్‌స్టాల్ అయింది. { $update_command } ఇంకా అప్‌డేట్ చేయలేదు. { $install_command } ఒకసారి నడపండి. ఇన్‌స్టాల్ అయిన ఫైల్‌లను సంతకం చేసిన రిలీజ్‌తో సరిచూస్తుంది. ఆపై { $update_command } అప్‌డేట్ చేస్తుంది.
-
-journal.cli.sol.update.receipt.user.file = యూజర్ { $config_file } సాధారణ ఫైల్ కాదు
-
-journal.cli.sol.update.receipt.user.malformed = ఆకృతి తప్పు యూజర్ { $config_file }: { $detail }
-
-journal.cli.sol.update.report.available = అప్‌డేట్ అందుబాటులో ఉంది.
-
-journal.cli.sol.update.report.available.package.add = అప్‌డేట్ అందుబాటులో ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. మీ సిస్టమ్ అప్‌డేటర్ ద్వారా అప్‌డేట్‌లు కోసం { $brand } రిపోజిటరీని చేర్చండి: { $package_url }
-
-journal.cli.sol.update.report.available.package.configured = అప్‌డేట్ అందుబాటులో ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. అప్‌డేట్‌లు మీ సిస్టమ్ అప్‌డేటర్ ద్వారా వస్తాయి.
-
-journal.cli.sol.update.report.catalogue.invalid = ఎంచుకున్న రిలీజ్ మెటాడేటా చెల్లదు.
-
-journal.cli.sol.update.report.checkout = ఇది సోర్స్ చెక్‌అవుట్. దాన్ని అప్‌డేట్ చేయడానికి రిలీజ్ అయిన జర్నల్‌ను ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.update.report.current = మీ జర్నల్ తాజాగా ఉంది.
-
-journal.cli.sol.update.report.current.package.add = మీ జర్నల్ తాజాగా ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. మీ సిస్టమ్ అప్‌డేటర్ ద్వారా అప్‌డేట్‌లు పొందడానికి { $brand } రిపోజిటరీని చేర్చండి: { $package_url }
-
-journal.cli.sol.update.report.current.package.configured = మీ జర్నల్ తాజాగా ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. అప్‌డేట్‌లు మీ సిస్టమ్ అప్‌డేటర్ ద్వారా వస్తాయి.
-
-journal.cli.sol.update.report.held = అప్‌డేట్‌లు నిలిచి ఉన్నాయి. విడుదల చేయడానికి { $unhold_command } ను రన్ చేయండి.
-
-journal.cli.sol.update.report.hold.changed = అప్‌డేట్ నిలుపును చదవలేం. ఏమీ మార్చబడలేదు.
-
-journal.cli.sol.update.report.hold.off = అప్‌డేట్‌లు ఇక నిలిచి లేవు.
-
-journal.cli.sol.update.report.hold.on = అప్‌డేట్‌లు నిలిచి ఉన్నాయి.
-
-journal.cli.sol.update.report.hold.save = అప్‌డేట్ నిలుపును సేవ్ చేయలేకపోయింది. మీ డేటా డైరెక్టరీ అనుమతులను సరిచూడండి.
-
-journal.cli.sol.update.report.hold.unreadable = అప్‌డేట్ నిలుపును చదవలేం.
-
-journal.cli.sol.update.report.install.directory = ఇన్‌స్టాల్ డైరెక్టరీని గుర్తించలేకపోయింది.
-
-journal.cli.sol.update.report.installer.arguments = చెల్లని ఇన్‌స్టాలర్ ఆర్గ్యుమెంట్‌లు.
-
-journal.cli.sol.update.report.installer.failed = ఇన్‌స్టాల్ సాధ్యం కాలేదు. రీస్టోర్ చేయడానికి అసలు ఇన్‌స్టాలర్‌ను వాడండి.
-
-journal.cli.sol.update.report.installer.fetch = ఇన్‌స్టాలర్‌ను తేవలేకపోయింది.
-
-journal.cli.sol.update.report.installer.run = ఇన్‌స్టాలర్‌ను రన్ చేయలేకపోయింది.
-
-journal.cli.sol.update.report.installer.tookover = మీ జర్నల్ అప్‌డేట్ అయింది. ఇప్పుడు అది ఉన్న స్థానం నుండి { $brand } ఇన్‌స్టాలర్‌తో అప్‌డేట్ అవుతుంది.
-
-journal.cli.sol.update.report.installer.updated = మీ జర్నల్ అప్‌డేట్ అయింది.
-
-journal.cli.sol.update.report.linux = { $update_command } linux లో అందుబాటులో ఉంది.
-
-journal.cli.sol.update.report.mode = ఈ మోడ్ అప్‌డేట్ కాదు.
-
-journal.cli.sol.update.report.owner.unknown = { $brand } యొక్క ఈ కాపీ ఎలా ఇన్‌స్టాల్ అయిందో గుర్తించలేకపోయింది. దాన్ని ఇన్‌స్టాల్ చేసిన ఇన్‌స్టాలర్‌తో దాన్ని అప్‌డేట్ చేయండి.
-
-journal.cli.sol.update.report.platform.older = ఈ పాత బిల్డ్‌ను ప్లాట్‌ఫామ్ రిలీజ్‌తో సరిపోల్చలేకపోయింది. { $version_flag } తో ప్లాట్‌ఫామ్ వెర్షన్‌ను ఎంచుకోండి.
-
-journal.cli.sol.update.report.rollback.package = ఈ ప్యాకేజీ మార్గంలో పాత జర్నల్ వెర్షన్‌ను ఇన్‌స్టాల్ చేయలేం. ఏమీ మార్చబడలేదు.
-
-journal.cli.sol.update.report.unknown = అప్‌డేట్ స్థితి తెలియదు.
-
-journal.cli.sol.update.rollback.epoch = ఈ అప్‌గ్రేడ్ ఎపోక్‌లో ప్రస్తుత వెర్షన్‌ను లేదా మరో రిలీజ్‌ను ఇన్‌స్టాల్ చేయండి
-
-journal.cli.sol.update.rollback.link = ప్రస్తుత వెర్షన్ లింక్ లేదు లేదా చదవలేనిది
-
-journal.cli.sol.update.rollback.metadata = ఇన్‌స్టాల్ అయిన రిలీజ్ మెటాడేటా చదవలేనిది
-
-journal.cli.sol.update.rollback.no.older = అర్హమైన పాత బిల్డ్ ఏదీ ఉంచబడలేదు. { $version_flag } తో ప్లాట్‌ఫామ్ వెర్షన్‌ను ఎంచుకోండి, లేదా ప్రస్తుత రిలీజ్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.update.rollback.policy = ప్రస్తుత రిలీజ్‌కు మద్దతు ఉన్న నిలుపుదల విధానం లేదు
-
-journal.cli.sol.update.rollback.range.absent = ఇన్‌స్టాల్ అయిన రిలీజ్‌కు జర్నల్‌ను ఏ వెర్షన్‌లు చదవగలవో పేర్కొనలేదు. ఏమీ మార్చబడలేదు.
-
-journal.cli.sol.update.rollback.range.outside = ఎంచుకున్న వెర్షన్ జర్నల్‌ను చదవగలవని పేర్కొన్న వెర్షన్‌లలో లేదు. ఏమీ మార్చబడలేదు.
-
-journal.cli.sol.update.rollback.retained = ఆ బిల్డ్ ఉంచబడలేదు; ప్రస్తుత వెర్షన్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి
-
-journal.cli.sol.update.rollback.state = ఇన్‌స్టాలర్ మీ జర్నల్ స్థితిని గుర్తించలేదు. ఏమీ మార్చబడలేదు.
-
-journal.cli.sol.update.rollback.version = టార్గెట్ వెర్షన్ { $target_version } { $installed_version } కంటే పాతది కాదు
-
-journal.cli.sol.update.summary.failure = { $code }: { $message }
-
-journal.cli.sol.update.summary.hold.held = నిలుపు: నిలిచి ఉంది
-
-journal.cli.sol.update.summary.hold.unheld = నిలుపు: నిలిచి లేదు
-
-journal.cli.sol.update.summary.hold.unknown = నిలుపు: తెలియదు
-
-journal.cli.sol.update.summary.journal = జర్నల్: { $value }
-
-journal.cli.sol.update.summary.lane = లేన్: { $value }
-
-journal.cli.sol.update.summary.platform = ప్లాట్‌ఫామ్: { $value }
-
-journal.cli.sol.update.summary.route = మార్గం: { $value }
-
-journal.cli.sol.update.summary.target = అందుబాటులో: { $available } (జర్నల్ { $journal })
-
-journal.cli.sol.usage = Usage: { $syntax }

@@ -1,56 +1,14 @@
-journal.cli.backup.config.canonical.recovery.characters = క్యానానికల్ రికవరీ కీలో చెల్లని { $Crockford } అక్షరాలు ఉన్నాయి
+journal.cli.client.error.malformed = జర్నల్ స్పందనను చదవడం సాధ్యం కాలేదు.
 
-journal.cli.backup.config.canonical.recovery.length = క్యానానికల్ రికవరీ కీ ఖచ్చితంగా 64 అక్షరాలు ఉండాలి
+journal.cli.client.error.timeout = జర్నల్ సమయానికి సమాధానం ఇవ్వలేదు.
 
-journal.cli.backup.config.entropy = బ్యాకప్ కీని రూపొందించడం సాధ్యం కాలేదు.
+journal.cli.client.error.unreachable = మీ జర్నల్‌తో { $http } ద్వారా కనెక్ట్ కాలేదు.
 
-journal.cli.backup.config.hosted.delete = హోస్ట్ చేసిన బైండింగ్‌ను తొలగించలేకపోయింది.
+journal.cli.client.error.unreadable = జర్నల్ చదవలేని లోపం ఇచ్చింది.
 
-journal.cli.backup.config.hosted.read = హోస్ట్ చేసిన బైండింగ్‌ను చదవలేకపోయింది.
+journal.cli.client.error.not.set.up = మీ జర్నల్ సెటప్ ఇంకా కాలేదు. సెటప్ పూర్తి చేసి మళ్ళీ ప్రయత్నించండి.
 
-journal.cli.backup.config.hosted.write = హోస్ట్ చేసిన బైండింగ్‌ను సేవ్ చేయలేకపోయింది.
-
-journal.cli.backup.config.invalid.destination.shape = బ్యాకప్ గమ్యం { $JSON } ఆబ్జెక్ట్ అయి ఉండాలి
-
-journal.cli.backup.config.invalid.mode = బ్యాకప్ మోడ్ { $byo } లేదా { $operated } అయి ఉండాలి
-
-journal.cli.backup.config.invalid.offload.bytes = బ్యాకప్ బయటికి తరలించే బైట్ విలువలు ధనాత్మక పూర్ణాంకాలు లేదా null అయి ఉండాలి
-
-journal.cli.backup.config.invalid.offload.enabled = బ్యాకప్ బయటికి తరలించే సెట్టింగ్‌లో enabled విలువ బూలియన్ అయి ఉండాలి
-
-journal.cli.backup.config.invalid.offload.shape = బ్యాకప్ బయటికి తరలించడంలో { $enabled }, { $budget_bytes }, { $floor_bytes } ఉండాలి
-
-journal.cli.backup.config.invalid.offload.status = బ్యాకప్ బయటికి తరలించే స్థితి { $ok_value }, { $skipped_value }, { $stalled_value } లేదా { $error_value } అయి ఉండాలి
-
-journal.cli.backup.config.invalid.restore.counters = బ్యాకప్ రీస్టోర్ కౌంటర్‌లు ఋణాత్మకం కాని పూర్ణాంకాలు అయి ఉండాలి
-
-journal.cli.backup.config.invalid.restore.scope = బ్యాకప్ రీస్టోర్ స్కోప్ { $day_value }, { $all_value }, లేదా { $journal_value } అయి ఉండాలి
-
-journal.cli.backup.config.invalid.restore.status = బ్యాకప్ రీస్టోర్ స్థితి { $ok_value }, { $no_op_value }, { $refused_value }, { $degraded_value }, లేదా { $error_value } అయి ఉండాలి
-
-journal.cli.backup.config.invalid.retention.shape = బ్యాకప్ నిలుపుదలలో { $hourly }, { $daily }, { $weekly }, { $monthly } ఉండాలి
-
-journal.cli.backup.config.invalid.retention.value = బ్యాకప్ నిలుపుదల విలువలు ఋణాత్మకం కాని పూర్ణాంకాలు అయి ఉండాలి
-
-journal.cli.backup.config.invalid.verification.status = బ్యాకప్ ధృవీకరణ స్థితి { $ok_value }, { $skipped_value }, లేదా { $error_value } అయి ఉండాలి
-
-journal.cli.backup.config.lock.timeout = { $path } కోసం { $seconds } సె లోపు లాక్ తీసుకోలేకపోయింది
-
-journal.cli.backup.config.missing.credential = బ్యాకప్ క్రెడెన్షియల్ లేదు: { $key }
-
-journal.cli.backup.config.recovery.parse = క్లీనప్ తర్వాత రికవరీ కీలో ఖచ్చితంగా 64 { $Crockford } అక్షరాలు ఉండాలి
-
-journal.cli.backup.config.stored.keys = ఉన్నప్పుడు బ్యాకప్ కీలు స్ట్రింగ్‌లు అయి ఉండాలి
-
-journal.cli.backup.config.teardown.recovery.corrupt = బ్యాకప్ ఆఫ్ చేసే ప్రక్రియకు సంబంధించిన రికవరీ రికార్డు పాడైంది లేదా చెల్లదు.
-
-journal.cli.backup.config.teardown.recovery.delete = బ్యాకప్ ఆఫ్ చేసే రికవరీ రికార్డును తొలగించడం సాధ్యం కాలేదు.
-
-journal.cli.backup.config.teardown.recovery.read = బ్యాకప్ ఆఫ్ చేసే రికవరీ రికార్డును చదవడం సాధ్యం కాలేదు.
-
-journal.cli.backup.config.teardown.recovery.write = బ్యాకప్ ఆఫ్ చేసే రికవరీ రికార్డును సేవ్ చేయడం సాధ్యం కాలేదు.
-
-journal.cli.backup.config.unsupported.backend = మద్దతు లేని బ్యాకప్ backend
+journal.cli.client.port.invalid = { $variable } 1 నుండి 65535 వరకు పూర్ణాంకం అయి ఉండాలి.
 
 journal.cli.backup.destination.backend.prefix = రిపోజిటరీ మొదలు { $backend }: అయి ఉండాలి (ఉదాహరణకు { $example }).
 
@@ -113,10 +71,6 @@ journal.cli.backup.input.json = { $stdin_stream }లో చెల్లని { 
 journal.cli.backup.input.limit = { $stdin_stream } అభ్యర్థన { $json_format } ఇన్‌పుట్ పరిమితిని మించింది.
 
 journal.cli.backup.input.object = { $stdin_stream }లో { $json_format } ఆబ్జెక్ట్ ఉండాలి.
-
-journal.cli.backup.offload.media.byte.overflow = మీడియా బైట్ మొత్తం ఓవర్‌ఫ్లో
-
-journal.cli.backup.offload.media.file.overflow = మీడియా ఫైల్ మొత్తం ఓవర్‌ఫ్లో
 
 journal.cli.backup.offload.preview.held = బయటికి తరలించే ప్రివ్యూ (చదవడానికి మాత్రమే) అందుబాటులో లేదు. తరలించే పని ఏదీ మొదలు కాలేదు.
 
@@ -181,8 +135,6 @@ journal.cli.backup.offload.restore.unfinished = రీస్టోర్ సర�
 journal.cli.backup.offload.status.heading = బ్యాకప్ బయటికి తరలించడం:
 
 journal.cli.backup.offload.status.invalid = బయటికి తరలించే స్థితి చెల్లదు.
-
-journal.cli.backup.offload.status.overflow = మీడియా స్థితి మొత్తం ఓవర్‌ఫ్లో
 
 journal.cli.backup.offload.use.installed = `{ $command_offload_run }` రన్ చేయండి, ఇన్‌స్టాల్ అయిన { $program } కమాండ్‌తో.
 
@@ -506,1270 +458,65 @@ journal.cli.backup.usage.recovery.key = { $command }: లోపం: గుర్
 
 journal.cli.backup.usage.root = { $command }: లోపం: గుర్తించని ఆర్గ్యుమెంట్‌లు: { $arguments }
 
-journal.cli.client.date.short = { $weekday }, { $day } { $month }
+journal.cli.backup.config.canonical.recovery.characters = క్యానానికల్ రికవరీ కీలో చెల్లని { $Crockford } అక్షరాలు ఉన్నాయి
 
-journal.cli.client.date.short.year = { $weekday }, { $day } { $month } '{ $year }
+journal.cli.backup.config.canonical.recovery.length = క్యానానికల్ రికవరీ కీ ఖచ్చితంగా 64 అక్షరాలు ఉండాలి
 
-journal.cli.client.erase.backups.conflict = లోపం: { $from_backups } లేదా { $skip_backups } ఎంచుకోండి, రెండూ కాదు.
+journal.cli.backup.config.entropy = బ్యాకప్ కీని రూపొందించడం సాధ్యం కాలేదు.
 
-journal.cli.client.erase.backups.missing = లోపం: బ్యాకప్ సెటప్ కాలేదు, అందుకే దాన్ని తీసివేయడానికి బ్యాకప్‌లు లేవు.
+journal.cli.backup.config.hosted.delete = హోస్ట్ చేసిన బైండింగ్‌ను తొలగించలేకపోయింది.
 
-journal.cli.client.erase.backups.next = తర్వాత దాన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తుంది.
+journal.cli.backup.config.hosted.read = హోస్ట్ చేసిన బైండింగ్‌ను చదవలేకపోయింది.
 
-journal.cli.client.erase.backups.resume = మీరు బ్యాకప్‌ను కొనసాగించిన తర్వాత దాన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తుంది.
+journal.cli.backup.config.hosted.write = హోస్ట్ చేసిన బైండింగ్‌ను సేవ్ చేయలేకపోయింది.
 
-journal.cli.client.erase.backups.unavailable = లోపం: ఈ జర్నల్ ఇంకా మీ బ్యాకప్‌ల నుండి వాటిని తీసివేయలేకపోతోంది.
+journal.cli.backup.config.invalid.destination.shape = బ్యాకప్ గమ్యం { $JSON } ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.cli.client.erase.backups.unchecked = లోపం: మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి, లేదా మీ బ్యాకప్‌ల నుండి తీసివేయకుండా తుడిచివేయడానికి { $skip_backups } పాస్ చేయండి.
+journal.cli.backup.config.invalid.mode = బ్యాకప్ మోడ్ { $byo } లేదా { $operated } అయి ఉండాలి
 
-journal.cli.client.error.detail = లోపం: { $detail }
+journal.cli.backup.config.invalid.offload.bytes = బ్యాకప్ బయటికి తరలించే బైట్ విలువలు ధనాత్మక పూర్ణాంకాలు లేదా null అయి ఉండాలి
 
-journal.cli.client.error.malformed = జర్నల్ స్పందనను చదవడం సాధ్యం కాలేదు.
+journal.cli.backup.config.invalid.offload.enabled = బ్యాకప్ బయటికి తరలించే సెట్టింగ్‌లో enabled విలువ బూలియన్ అయి ఉండాలి
 
-journal.cli.client.error.timeout = జర్నల్ సమయానికి సమాధానం ఇవ్వలేదు.
+journal.cli.backup.config.invalid.offload.shape = బ్యాకప్ బయటికి తరలించడంలో { $enabled }, { $budget_bytes }, { $floor_bytes } ఉండాలి
 
-journal.cli.client.error.unreachable = మీ జర్నల్‌తో { $http } ద్వారా కనెక్ట్ కాలేదు.
+journal.cli.backup.config.invalid.offload.status = బ్యాకప్ బయటికి తరలించే స్థితి { $ok_value }, { $skipped_value }, { $stalled_value } లేదా { $error_value } అయి ఉండాలి
 
-journal.cli.client.error.unreadable = జర్నల్ చదవలేని లోపం ఇచ్చింది.
+journal.cli.backup.config.invalid.restore.counters = బ్యాకప్ రీస్టోర్ కౌంటర్‌లు ఋణాత్మకం కాని పూర్ణాంకాలు అయి ఉండాలి
 
-journal.cli.client.lock.acquire = sidecar లాక్ పొందలేకపోయింది: { $error }
+journal.cli.backup.config.invalid.restore.scope = బ్యాకప్ రీస్టోర్ స్కోప్ { $day_value }, { $all_value }, లేదా { $journal_value } అయి ఉండాలి
 
-journal.cli.client.lock.open = లాక్ ఫైల్ తెరవలేకపోయింది: { $error }
+journal.cli.backup.config.invalid.restore.status = బ్యాకప్ రీస్టోర్ స్థితి { $ok_value }, { $no_op_value }, { $refused_value }, { $degraded_value }, లేదా { $error_value } అయి ఉండాలి
 
-journal.cli.client.missing.argument = లోపం: ఆర్గ్యుమెంట్ { $argument } లేదు
+journal.cli.backup.config.invalid.retention.shape = బ్యాకప్ నిలుపుదలలో { $hourly }, { $daily }, { $weekly }, { $monthly } ఉండాలి
 
-journal.cli.client.network.cli.pair.join.hint = ఈ పరికరాన్ని దీనితో పెయిర్ చేయండి:
+journal.cli.backup.config.invalid.retention.value = బ్యాకప్ నిలుపుదల విలువలు ఋణాత్మకం కాని పూర్ణాంకాలు అయి ఉండాలి
 
-journal.cli.client.network.cli.pair.local.network.closed = పెయిరింగ్ ప్రారంభం కాలేదు. మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. మీ నెట్‌వర్క్ ద్వారా మరో పరికరాన్ని పెయిర్ చేయడానికి `{ $call_open }` రన్ చేయండి, లేదా రిలే ద్వారా పెయిర్ చేయడానికి మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి.
+journal.cli.backup.config.invalid.verification.status = బ్యాకప్ ధృవీకరణ స్థితి { $ok_value }, { $skipped_value }, లేదా { $error_value } అయి ఉండాలి
 
-journal.cli.client.network.cli.pair.no.lan.address = పెయిరింగ్ ప్రారంభం కాలేదు. నెట్‌వర్క్ చిరునామా ద్వారా మీ జర్నల్‌తో ఇంకా కనెక్ట్ కావడం సాధ్యం కాదు. ఎక్కడి నుంచైనా పెయిర్ చేయడానికి మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి లేదా ఈ పరికరాన్ని మీ ఇంటి నెట్‌వర్క్‌కు కనెక్ట్ చేయండి.
+journal.cli.backup.config.lock.timeout = { $path } కోసం { $seconds } సె లోపు లాక్ తీసుకోలేకపోయింది
 
-journal.cli.client.network.clients.empty = అనుమతి ఉన్న క్లయింట్‌లు లేవు.
+journal.cli.backup.config.missing.credential = బ్యాకప్ క్రెడెన్షియల్ లేదు: { $key }
 
-journal.cli.client.network.clients.seen = { $fingerprint }  { $label }  చివరిసారి కనిపించింది { $when }
+journal.cli.backup.config.recovery.parse = క్లీనప్ తర్వాత రికవరీ కీలో ఖచ్చితంగా 64 { $Crockford } అక్షరాలు ఉండాలి
 
-journal.cli.client.network.device.fingerprint.absent = ఫింగర్‌ప్రింట్ { $fingerprint } ఉన్న పెయిర్ అయిన పరికరం లేదు
+journal.cli.backup.config.stored.keys = ఉన్నప్పుడు బ్యాకప్ కీలు స్ట్రింగ్‌లు అయి ఉండాలి
 
-journal.cli.client.network.device.label.absent = లేబుల్ { $label } ఉన్న పెయిర్ అయిన పరికరం లేదు
+journal.cli.backup.config.teardown.recovery.corrupt = బ్యాకప్ ఆఫ్ చేసే ప్రక్రియకు సంబంధించిన రికవరీ రికార్డు పాడైంది లేదా చెల్లదు.
 
-journal.cli.client.network.device.label.cleared = పరికరం లేబుల్ తీసివేయబడింది.
+journal.cli.backup.config.teardown.recovery.delete = బ్యాకప్ ఆఫ్ చేసే రికవరీ రికార్డును తొలగించడం సాధ్యం కాలేదు.
 
-journal.cli.client.network.device.label.set = పరికరం లేబుల్: { $label }
+journal.cli.backup.config.teardown.recovery.read = బ్యాకప్ ఆఫ్ చేసే రికవరీ రికార్డును చదవడం సాధ్యం కాలేదు.
 
-journal.cli.client.network.devices.empty = ఇంకా ఏ పరికరాన్నీ పెయిర్ చేయలేదు.
+journal.cli.backup.config.teardown.recovery.write = బ్యాకప్ ఆఫ్ చేసే రికవరీ రికార్డును సేవ్ చేయడం సాధ్యం కాలేదు.
 
-journal.cli.client.network.devices.seen = - { $label } · చేర్చబడింది { $added } · చివరిసారి కనిపించింది { $seen } [{ $fingerprint }]
+journal.cli.backup.config.unsupported.backend = మద్దతు లేని బ్యాకప్ backend
 
-journal.cli.client.network.devices.total = పెయిర్ అయిన పరికరాలు: { $total }
+journal.cli.backup.offload.status.overflow = మీడియా స్థితి మొత్తం ఓవర్‌ఫ్లో
 
-journal.cli.client.network.journal.id = జర్నల్ ఐడి:     { $id }
+journal.cli.backup.offload.media.byte.overflow = మీడియా బైట్ మొత్తం ఓవర్‌ఫ్లో
 
-journal.cli.client.network.label.options = లోపం: { $label } లేదా { $clear } ఒకటి ఇవ్వండి
-
-journal.cli.client.network.linked.systems.heading = లింక్ అయిన సిస్టమ్‌లు:
-
-journal.cli.client.network.listen.state = { $protocol } స్థితి: (లైవ్ స్థితి కోసం { $convey } { $path } అడగండి)
-
-journal.cli.client.network.local.network.open = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంది. అదే నెట్‌వర్క్‌లోని పరికరాలు దానితో నేరుగా పెయిరింగ్ చేయగలవు.
-
-journal.cli.client.network.local.network.this.pc = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. ఈ కంప్యూటర్‌లోని { $brand } యాప్ ఇంకా పెయిరింగ్ అవుతుంది, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయిన తర్వాత రిలే ద్వారా పరికరాలు కూడా పెయిరింగ్ అవుతాయి.
-
-journal.cli.client.network.local.network.windows.asks = journal మీ నెట్‌వర్క్‌ను వాడవచ్చా అని windows అడగవచ్చు. సాధారణ ఖాతా అయితే అడ్మినిస్ట్రేటర్ అనుమతి ఇవ్వాలి. windows అడగకపోయినా పరికరం మీ జర్నల్‌కు కనెక్ట్ కాలేకపోతే, windowsలో గతంలో ఎంచుకున్న సెట్టింగ్ journalను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ { $security }లో { $firewall } కింద అనుమతి ఇవ్వవచ్చు.
-
-journal.cli.client.network.mark.none = మీ జర్నల్ గుర్తింపు సెటప్‌లో దాని మార్క్ లాక్ అయినప్పుడు ఏర్పడుతుంది.
-
-journal.cli.client.network.mark.unavailable = మీ జర్నల్ మార్క్: ఇప్పుడు అందుబాటులో లేదు
-
-journal.cli.client.network.observer.pause = { $verb } ఇంకా అందుబాటులో లేదు.
-
-journal.cli.client.network.operation = ఆపరేషన్: { $phase }
-
-journal.cli.client.network.option.float = లోపం: ఆప్షన్‌కు ఫ్లోటింగ్-పాయింట్ విలువ అవసరం.
-
-journal.cli.client.network.pair.complete = పెయిర్ అభ్యర్థన పూర్తయింది; పరికరం `{ $command }` లో కనిపించాలి.
-
-journal.cli.client.network.pair.device = పరికరం: { $device }
-
-journal.cli.client.network.pair.expired = టైమ్‌అవుట్ అయింది. పెయిరింగ్ కోడ్ గడువు అయింది.
-
-journal.cli.client.network.pair.fingerprint = { $ca } ఫింగర్‌ప్రింట్: { $algorithm }{ $fingerprint }
-
-journal.cli.client.network.pair.link = { $token }: { $link }
-
-journal.cli.client.network.pair.paired = పెయిర్ అయింది: { $label }
-
-journal.cli.client.network.pair.result.date = { $indent }paired_at:{ $indent } { $date }
-
-journal.cli.client.network.pair.result.fingerprint = { $indent }ఫింగర్‌ప్రింట్: { $fingerprint }
-
-journal.cli.client.network.pair.wait = లింక్ అయిన సిస్టమ్ కోసం వేచి ఉంది…
-
-journal.cli.client.network.portal.approve = ఆమోదించడానికి కొనసాగించండి → { $url }
-
-journal.cli.client.network.posture.direct = కనెక్షన్ మోడ్: నేరుగా
-
-journal.cli.client.network.posture.private = కనెక్షన్ మోడ్: ప్రైవేట్ నెట్‌వర్క్
-
-journal.cli.client.network.private.enrolled = చేరిక: అవును
-
-journal.cli.client.network.private.link.needs.subscription = మీ ప్రైవేట్ నెట్‌వర్క్ ఇంకా ఆన్ కాలేదు. మీ సమ్మతి సేవ్ అయి ఉంది. సేవల పోర్టల్‌లో దాన్ని ఆన్ చేయడం పూర్తి చేయండి, తర్వాత ఇక్కడ మళ్ళీ ఆన్ చేయండి:
-
-journal.cli.client.network.private.link.setting.up = మీ ప్రైవేట్ నెట్‌వర్క్‌ను సెటప్ చేస్తోంది...
-
-journal.cli.client.network.private.link.subscribing = మీ ప్రైవేట్ నెట్‌వర్క్ ఇంకా ఆన్ కాలేదు. మీ సమ్మతి సేవ్ అయింది. ఒక గంటలోపు సేవల పోర్టల్‌లో దాన్ని ఆన్ చేయడం పూర్తి చేయండి. మీ జర్నల్ ఆ మార్పును దానంతట అదే గుర్తిస్తుంది:
-
-journal.cli.client.network.private.state.enabled = స్థితి: ఆన్ అయి ఉంది
-
-journal.cli.client.network.private.state.inconsistent = స్థితి: బాగుచేయాలి
-
-journal.cli.client.network.private.state.not.enabled = స్థితి: ఆన్ అయి లేదు
-
-journal.cli.client.network.private.state.other = స్థితి: { $state }
-
-journal.cli.client.network.private.state.unknown = స్థితి: తెలియదు
-
-journal.cli.client.network.private.unenrolled = చేరిక: కాదు
-
-journal.cli.client.network.reach.direct = కనెక్షన్ మోడ్: నేరుగా
-
-journal.cli.client.network.reach.private = కనెక్షన్ మోడ్: ప్రైవేట్ నెట్‌వర్క్
-
-journal.cli.client.network.relay.url = రిలే URL: { $url }
-
-journal.cli.client.network.role.invalid = చెల్లని రోల్; వీటిలో ఒకటి అయి ఉండాలి: { $phone }, { $observer }
-
-journal.cli.client.network.status.enrolled = చేరిక:      అవును
-
-journal.cli.client.network.status.network.enabled = ప్రైవేట్ నెట్‌వర్క్: ఆన్ అయి ఉంది
-
-journal.cli.client.network.status.network.inconsistent = ప్రైవేట్ నెట్‌వర్క్: బాగుచేయాలి
-
-journal.cli.client.network.status.network.not.enabled = ప్రైవేట్ నెట్‌వర్క్: ఆన్ అయి లేదు
-
-journal.cli.client.network.status.network.other = ప్రైవేట్ నెట్‌వర్క్: { $state }
-
-journal.cli.client.network.status.network.unknown = ప్రైవేట్ నెట్‌వర్క్: తెలియదు
-
-journal.cli.client.network.status.relay = రిలే URL:     { $url }
-
-journal.cli.client.network.status.relay.absent = రిలే URL:     లేదు
-
-journal.cli.client.network.status.unenrolled = చేరిక:      కాదు
-
-journal.cli.client.network.time.day = { $quantity ->
-    [one] { $quantity } రోజు క్రితం
-   *[other] { $quantity } రోజులు క్రితం
-}
-
-journal.cli.client.network.time.hour = { $quantity ->
-    [one] { $quantity } గంట క్రితం
-   *[other] { $quantity } గంటలు క్రితం
-}
-
-journal.cli.client.network.time.minute = { $quantity ->
-    [one] { $quantity } నిమిషం క్రితం
-   *[other] { $quantity } నిమిషాలు క్రితం
-}
-
-journal.cli.client.network.time.month = { $quantity ->
-    [one] { $quantity } నెల క్రితం
-   *[other] { $quantity } నెలలు క్రితం
-}
-
-journal.cli.client.network.time.second = { $quantity ->
-    [one] { $quantity } సెకను క్రితం
-   *[other] { $quantity } సెకన్లు క్రితం
-}
-
-journal.cli.client.network.time.week = { $quantity ->
-    [one] { $quantity } వారం క్రితం
-   *[other] { $quantity } వారాలు క్రితం
-}
-
-journal.cli.client.network.timeout.integer = లోపం: ఆప్షన్ { $flag } కు పూర్ణాంకం అవసరం.
-
-journal.cli.client.network.unpaired = పెయిరింగ్ తీసివేశారు.
-
-journal.cli.client.option.required = లోపం: ఆప్షన్ { $option } అవసరం.
-
-journal.cli.client.option.unknown = లోపం: తెలియని ఆప్షన్ { $option }.
-
-journal.cli.client.option.value = లోపం: ఆప్షన్ { $option } కు ఆర్గ్యుమెంట్ అవసరం.
-
-journal.cli.client.port.invalid = { $variable } 1 నుండి 65535 వరకు పూర్ణాంకం అయి ఉండాలి.
-
-journal.cli.client.stdin.read = స్థానిక { $brand } { $input } చదవడం విఫలమైంది: { $error }
-
-journal.cli.client.transport.timeout = { $method } { $path } లోకల్ { $service } టైమ్‌అవుట్ దాటింది (connect={ $connect }s, read={ $read }s, total={ $total }s)
-
-journal.cli.client.transport.timeout.open = { $method } { $path } లోకల్ { $service } టైమ్‌అవుట్ దాటింది (connect={ $connect }s, read=none, total=none)
-
-journal.cli.client.trash.moved = '{ $name }' ట్రాష్‌కు తరలించబడింది.
-
-journal.cli.client.trash.moved.day = '{ $name }' ట్రాష్‌కు తరలించబడింది. రీస్టోర్ చేయకపోతే { $day } దాన్ని తుడిచివేస్తుంది.
-
-journal.cli.client.trash.moved.failed = '{ $name }' ట్రాష్‌కు తరలించబడింది. ఇప్పుడు అది తుడిచివేయలేకపోయింది.
-
-journal.cli.client.trash.moved.failed.day = '{ $name }' ట్రాష్‌కు తరలించబడింది. ఇప్పుడు దాన్ని తుడిచివేయడం సాధ్యం కాలేదు. రీస్టోర్ చేయకపోతే { $day } దాన్ని తుడిచివేస్తుంది.
-
-journal.cli.importer.arg.archive.conflict.commands = గుర్తించని ఆర్గ్యుమెంట్‌లు: విరుద్ధమైన ఆడియో ఆర్కైవ్ కమాండ్‌లు
-
-journal.cli.importer.arg.archive.conflict.flags = గుర్తించని ఆర్గ్యుమెంట్‌లు: విరుద్ధమైన ఆడియో ఆర్కైవ్ ఫ్లాగ్‌లు
-
-journal.cli.importer.arg.archive.identity.scope = --archive-identity --audio-archive తో మాత్రమే చెల్లుతుంది
-
-journal.cli.importer.arg.archive.identity.sha256 = --archive-identity SHA-256 గుర్తింపు అయి ఉండాలి
-
-journal.cli.importer.arg.error = solstone journal importer: లోపం: { $detail }
-
-journal.cli.importer.arg.expected.one = ఆర్గ్యుమెంట్ { $argument }: ఒక విలువ అవసరం
-
-journal.cli.importer.arg.facet.scope = --facet ఒక ఆడియో లేదా వచన ఫైల్‌ను లేదా శరీర డేటాను ఇంపోర్ట్ చేసేటప్పుడు మాత్రమే చెల్లుతుంది
-
-journal.cli.importer.arg.invalid.int = ఆర్గ్యుమెంట్ { $flag }: చెల్లని int విలువ: '{ $value }'
-
-journal.cli.importer.arg.media.required = ఈ కింది ఆర్గ్యుమెంట్‌లు అవసరం: media
-
-journal.cli.importer.arg.offset.limit.scope = గుర్తించని ఆర్గ్యుమెంట్‌లు: --offset/--limit --audio-archive-members తో మాత్రమే చెల్లుతాయి
-
-journal.cli.importer.arg.resume.scope = గుర్తించని ఆర్గ్యుమెంట్‌లు: --resume --audio-archive తో మాత్రమే చెల్లుతుంది
-
-journal.cli.importer.arg.source.zone.scope = గుర్తించని ఆర్గ్యుమెంట్‌లు: --source-zone --audio-archive తో మాత్రమే చెల్లుతుంది
-
-journal.cli.importer.arg.unrecognized = గుర్తించని ఆర్గ్యుమెంట్‌లు: { $arguments }
-
-journal.cli.importer.arg.usage = usage: solstone journal importer [-h] [options] media [timestamp]
-
-journal.cli.importer.audio.archive.admitted.line1 = ఆడియో ఆర్కైవ్ { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
-
-journal.cli.importer.audio.archive.changed = ప్రివ్యూ తర్వాత ఆర్కైవ్ మారింది. మళ్ళీ ప్రివ్యూ చూడండి
-
-journal.cli.importer.audio.archive.complete.line1 = ఆడియో ఆర్కైవ్ { $operation }: { $run_id }
-
-journal.cli.importer.audio.archive.complete.line2 = { $tiles }లో { $parts } సేవ్ అయ్యాయి; { $pending } ప్రాసెసింగ్ కోసం వేచి ఉన్నాయి, { $processed } ప్రాసెస్ అయ్యాయి, { $unavailable } అందుబాటులో లేవు, { $rejected } తిరస్కరించబడ్డాయి
-
-journal.cli.importer.audio.archive.dry.run.resume = అంగీకరించబడిన రన్‌ను పరిశీలించడానికి --audio-archive-status వాడండి
-
-journal.cli.importer.audio.archive.failed = ఆడియో ఆర్కైవ్ విఫలమైంది: { $error }
-
-journal.cli.importer.audio.archive.folder.needs.zone = ఫోల్డర్‌కు --source-zone అవసరం
-
-journal.cli.importer.audio.archive.left.out.header = మినహాయించినవి:
-
-journal.cli.importer.audio.archive.left.out.inline = మినహాయించినవి: { $counts }
-
-journal.cli.importer.audio.archive.members.failed = ఆడియో ఆర్కైవ్ అంశాలను జాబితా చేయడం సాధ్యం కాలేదు: { $error }
-
-journal.cli.importer.audio.archive.members.summary = ఆడియో ఆర్కైవ్ అంశాలు: run_id={ $run_id } offset={ $offset } count={ $count }
-
-journal.cli.importer.audio.archive.preview.line1 = ఆడియో ఆర్కైవ్ ప్రివ్యూ: { $members }, { $source_bytes }, { $days }, { $tiles }
-
-journal.cli.importer.audio.archive.progress.saved = { $total }లో { $saved } సేవ్ అయ్యాయి ({ $tiles })
-
-journal.cli.importer.audio.archive.span.line = వ్యవధి: { $span }
-
-journal.cli.importer.audio.archive.span.none = ఏదీ లేదు
-
-journal.cli.importer.audio.archive.span.range = { $first } నుండి { $last } వరకు
-
-journal.cli.importer.audio.archive.status.failed = ఆడియో ఆర్కైవ్ స్థితిని చదవడం సాధ్యం కాలేదు: { $error }
-
-journal.cli.importer.audio.archive.status.summary = ఆడియో ఆర్కైవ్ స్థితి: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
-
-journal.cli.importer.audio.archive.zone.changed = ప్రివ్యూ తర్వాత టైమ్‌జోన్ మారింది. మళ్ళీ ప్రివ్యూ చూడండి
-
-journal.cli.importer.audio.complete = జెనరిక్ ఆడియో ఇంపోర్ట్ పూర్తయింది: { $outcome }
-
-journal.cli.importer.audio.dropped.notice = ఈ రికార్డింగ్‌లో కొంత భాగాన్ని ఇంపోర్ట్ చేయడం సాధ్యం కాలేదు: ప్రారంభం నుంచి { $ranges } వద్ద. మిగతా భాగాలు మీ జర్నల్‌లో ఉన్నాయి. ఫైల్‌ను మళ్ళీ ఇంపోర్ట్ చేస్తే అవి రెండోసారి చేరతాయి.
-
-journal.cli.importer.audio.dropped.range = { $start } నుండి { $end } వరకు
-
-journal.cli.importer.audio.failed = ఆడియో ఇంపోర్ట్ విఫలమైంది: { $error }
-
-journal.cli.importer.audio.manifest.failed = ఆడియో ఇంపోర్ట్ మీ జర్నల్‌లో సేవ్ అయింది, కానీ ఈ ఫైల్ ఇంపోర్ట్ అయిందని గుర్తు పెట్టలేకపోయింది, అందుకే మళ్ళీ ఇంపోర్ట్ చేస్తే అది రెండోసారి చేరుతుంది: { $error }
-
-journal.cli.importer.audio.processing.failed = ఆడియో ఇంపోర్ట్ ప్రాసెసింగ్ విఫలమైంది: { $segments }
-
-journal.cli.importer.audio.processing.stalled = ఇంపోర్టర్ వేచి ఉండటం ఆపినప్పుడు ఆడియో ఇంపోర్ట్ ఇంకా ప్రాసెస్ అవుతోంది: { $segments }
-
-journal.cli.importer.audio.runtime.failed = ఆడియో ఇంపోర్ట్ రన్‌టైమ్ విఫలమైంది: { $error }
-
-journal.cli.importer.backends.header = సింక్ అయ్యే backend‌లు:
-
-journal.cli.importer.body.apple.already.ran = ఈ ఇంపోర్ట్ ఇప్పటికే జరిగింది. ఏమీ ఇంపోర్ట్ కాలేదు. Apple Health కార్డు నుంచి కొత్తది ప్రారంభించండి.
-
-journal.cli.importer.body.apple.card.only = --import-id Apple Health ఎక్స్‌పోర్ట్‌ను దాని కార్డు నుండి సేవ్ చేయడానికి మాత్రమే, అందుకే ఏమీ తీసుకురాలేదు.
-
-journal.cli.importer.body.apple.preview.intro = ఇది Apple Health ఎక్స్‌పోర్ట్‌లా ఉంది. సేవ్ చేస్తే ఈ డేటా చదవబడుతుంది: { $head }, { $tail }.
-
-journal.cli.importer.body.apple.preview.moves = { $quantity ->
-    [one] అవును అంటే మరో ఫాసెట్ కింద ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు వరకు తరలించవచ్చు.
-   *[other] అవును అంటే మరో ఫాసెట్ కింద ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదుల వరకు తరలించవచ్చు.
-}
-
-journal.cli.importer.body.apple.preview.span = ఈ ఎక్స్‌పోర్ట్ { $first } నుంచి { $last } వరకు ఉంది: { $workouts }, నిద్ర దశలను కలిపి లెక్కించిన { $nights }, { $mindful }, { $readings }, { $daily }, { $logged }.
-
-journal.cli.importer.body.apple.reads.daily = అడుగులు, దూరం లాంటి రోజు మొత్తాలు
-
-journal.cli.importer.body.apple.reads.logged = ఆహారం, లక్షణాలు లాంటి నమోదు చేసిన ఎంట్రీలు
-
-journal.cli.importer.body.apple.reads.mindful = మైండ్‌ఫుల్ సమయం
-
-journal.cli.importer.body.apple.reads.readings = గుండె రేటు, ఇతర కొలతలు
-
-journal.cli.importer.body.apple.reads.sleep = నిద్ర
-
-journal.cli.importer.body.apple.reads.workouts = వ్యాయామాలు
-
-journal.cli.importer.body.apple.unknown.import = --import-id ఏ ఇంపోర్ట్‌ను సూచించదు, అందుకే ఏమీ తీసుకురాలేదు.
-
-journal.cli.importer.body.apple.whole = Apple Health ఇంపోర్ట్ ఎప్పుడూ ఎక్స్‌పోర్ట్ మొత్తాన్ని చదువుతుంది, అందుకే అది --date-from, --date-to లేదా --force తీసుకోదు. ఏమీ సేవ్ కాలేదు; వాటి లేకుండా మళ్ళీ రన్ చేయండి.
-
-journal.cli.importer.body.apple.wrong.export = ఆ ఇంపోర్ట్ ఈ ఎక్స్‌పోర్ట్‌ను ఉంచదు, అందుకే ఏమీ తీసుకురాలేదు.
-
-journal.cli.importer.body.days.hidden = { $quantity ->
-    [one] ఆర్కైవ్‌లో 1 రోజు శరీర డేటా దాచబడింది, అందుకే ఈ జర్నల్‌లో కూడా అది దాచబడింది.
-   *[other] ఆర్కైవ్‌లో { $count } రోజుల శరీర డేటా దాచబడ్డాయి, అందుకే ఈ జర్నల్‌లో కూడా అవి దాచబడ్డాయి.
-}
-
-journal.cli.importer.body.facet.ask.existing = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటాను మీరు { $facet } అని పేరు పెట్టిన ఫాసెట్ కింద ఫైల్ చేయాలా?
-
-journal.cli.importer.body.facet.ask.make.body = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటా కోసం శరీర ఫాసెట్ తయారు చేయాలా?
-
-journal.cli.importer.body.facet.ask.unmute = మీ శరీర ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటా కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
-
-journal.cli.importer.body.facet.moves.body = { $quantity ->
-    [one] అవును అంటే కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు వరకు తరలించవచ్చు, { $from } నుండి.
-   *[other] అవును అంటే కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదుల వరకు తరలించవచ్చు, { $from } నుండి.
-}
-
-journal.cli.importer.body.facet.moves.strava = { $quantity ->
-    [one] అవును అంటే ఇప్పటికే ఫైల్ చేయబడిన 1 వ్యాయామం తరలిస్తుంది, { $from } నుండి.
-   *[other] అవును అంటే ఇప్పటికే ఫైల్ చేయబడిన { $count } వ్యాయామాలు తరలిస్తుంది, { $from } నుండి.
-}
-
-journal.cli.importer.body.facet.no.means.body = మీరు కాదు అంటే, కొత్త వ్యాయామాలు, నిద్ర కార్యకలాపాల పేజీలో కనిపించవు, కొన్ని ఫాసెట్‌లకు పరిమితమైన ఏజెంట్‌లు వాటిని చూడవు. సెర్చ్, శరీరం యాప్ ఇంకా వాటిని చూపుతాయి.
-
-journal.cli.importer.body.facet.no.means.strava = మీరు కాదు అంటే, కొత్త వ్యాయామాలు కార్యకలాపాల పేజీలో కనిపించవు. వాటి నుంచి వ్యక్తులు లేదా వస్తువులు గుర్తించబడవు. కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌లు వాటిని చూడలేరు. సెర్చ్, శరీరం యాప్ వాటిని ఇంకా చూపుతాయి.
-
-journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
-
-journal.cli.importer.body.facet.save.failed = మీ సమాధానం సేవ్ చేయలేకపోయింది: { $error }
-
-journal.cli.importer.body.oura.bad.date = { $flag } 2026-01-31 లాంటి తేదీ తీసుకుంటుంది, { $text } అది కాదు. ఏమీ చదవలేదు.
-
-journal.cli.importer.body.oura.date.to.needs.from = --date-to తో పాటు --date-from అవసరం. ఏమీ చదవలేదు.
-
-journal.cli.importer.body.oura.range.future = ఆ పరిధి ఈ రోజును దాటుతుంది, Oura వద్ద అక్కడ ఇంకా ఏమీ లేదు. ఏమీ చదవలేదు.
-
-journal.cli.importer.body.oura.window.conflict = --window-days లేదా తేదీలు వాడండి, రెండూ కాదు. ఏమీ చదవలేదు.
-
-journal.cli.importer.body.oura.window.zero = --window-days కు కనీసం ఒక రోజు అవసరం. ఏమీ చదవలేదు.
-
-journal.cli.importer.body.zones.hours = { $quantity ->
-    [one] { $source } నుంచి వచ్చిన 1 గంట డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
-   *[other] { $source } నుంచి వచ్చిన { $count } గంటల డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
-}
-
-journal.cli.importer.body.zones.under.hour = { $source } నుంచి వచ్చిన ఒక గంటలోపు డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
-
-journal.cli.importer.connect.available = కనెక్ట్ చేయగల backend‌లు: oura, plaud
-
-journal.cli.importer.connect.oura.both.required = Oura కు క్లయింట్ ఐడి, క్లయింట్ సీక్రెట్ రెండూ అవసరం, అందుకే ఏమీ సేవ్ కాలేదు.
-
-journal.cli.importer.connect.oura.done = Oura కనెక్ట్ అయి ఉంది, కనెక్షన్ ఈ జర్నల్ సెట్టింగ్‌లలో సేవ్ అయి ఉంది.
-
-journal.cli.importer.connect.oura.scopes = అడిగిన అనుమతులు: { $scopes }
-
-journal.cli.importer.connect.unknown.backend = తెలియని కనెక్ట్ backend: { $backend }
-
-journal.cli.importer.count.attendee = { $quantity ->
-    [one] హాజరైనవారు: 1 వ్యక్తి
-   *[other] హాజరైన వేర్వేరు వ్యక్తులు: { $count }
-}
-
-journal.cli.importer.count.calendar.event = { $quantity ->
-    [one] 1 క్యాలెండర్ ఈవెంట్
-   *[other] { $count } క్యాలెండర్ ఈవెంట్‌లు
-}
-
-journal.cli.importer.count.conversation = { $quantity ->
-    [one] 1 సంభాషణ
-   *[other] { $count } సంభాషణలు
-}
-
-journal.cli.importer.count.daily.total = { $quantity ->
-    [one] 1 రోజు మొత్తం
-   *[other] { $count } రోజు మొత్తాలు
-}
-
-journal.cli.importer.count.day = { $quantity ->
-    [one] 1 రోజు
-   *[other] { $count } రోజులు
-}
-
-journal.cli.importer.count.entity = { $quantity ->
-    [one] 1 ఎంటిటీ
-   *[other] { $count } ఎంటిటీలు
-}
-
-journal.cli.importer.count.event = { $quantity ->
-    [one] 1 ఈవెంట్
-   *[other] { $count } ఈవెంట్‌లు
-}
-
-journal.cli.importer.count.facet = { $quantity ->
-    [one] 1 ఫాసెట్
-   *[other] { $count } ఫాసెట్‌లు
-}
-
-journal.cli.importer.count.logged.entry = { $quantity ->
-    [one] 1 నమోదు చేసిన ఎంట్రీ
-   *[other] { $count } నమోదు చేసిన ఎంట్రీలు
-}
-
-journal.cli.importer.count.member = { $quantity ->
-    [one] 1 అంశం
-   *[other] { $count } అంశాలు
-}
-
-journal.cli.importer.count.message = { $quantity ->
-    [one] 1 సందేశం
-   *[other] { $count } సందేశాలు
-}
-
-journal.cli.importer.count.mindful.session = { $quantity ->
-    [one] 1 మైండ్‌ఫుల్ సెషన్
-   *[other] { $count } మైండ్‌ఫుల్ సెషన్‌లు
-}
-
-journal.cli.importer.count.night = { $quantity ->
-    [one] 1 రాత్రి
-   *[other] { $count } రాత్రులు
-}
-
-journal.cli.importer.count.part = { $quantity ->
-    [one] 1 భాగం
-   *[other] { $count } భాగాలు
-}
-
-journal.cli.importer.count.pdf.document = { $quantity ->
-    [one] 1 డాక్యుమెంట్
-   *[other] { $count } డాక్యుమెంట్‌లు
-}
-
-journal.cli.importer.count.reading = { $quantity ->
-    [one] 1 కొలత
-   *[other] { $count } కొలతలు
-}
-
-journal.cli.importer.count.recording = { $quantity ->
-    [one] 1 రికార్డింగ్
-   *[other] { $count } రికార్డింగ్‌లు
-}
-
-journal.cli.importer.count.segment = { $quantity ->
-    [one] 1 సెగ్మెంట్
-   *[other] { $count } సెగ్మెంట్‌లు
-}
-
-journal.cli.importer.count.source.byte = { $quantity ->
-    [one] మూల డేటా: 1 బైట్
-   *[other] మూల డేటా: { $count } బైట్‌లు
-}
-
-journal.cli.importer.count.tile = { $quantity ->
-    [one] 1 టైల్
-   *[other] { $count } టైల్‌లు
-}
-
-journal.cli.importer.count.total.page = { $quantity ->
-    [one] మొత్తం 1 పేజీ
-   *[other] మొత్తం { $count } పేజీలు
-}
-
-journal.cli.importer.count.warning = { $quantity ->
-    [one] 1 హెచ్చరిక
-   *[other] { $count } హెచ్చరికలు
-}
-
-journal.cli.importer.count.workout = { $quantity ->
-    [one] 1 వ్యాయామం
-   *[other] { $count } వ్యాయామాలు
-}
-
-journal.cli.importer.desktop.exe.no.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పై స్థాయి డైరెక్టరీ లేదు
-
-journal.cli.importer.desktop.missing.sibling = అదే డైరెక్టరీలో ఉండాల్సిన ఎగ్జిక్యూటబుల్ లేదు: { $path }
-
-journal.cli.importer.embedded.body.refusal = Apple Health ఎక్స్‌పోర్ట్‌లను, Oura డేటాను కంప్యూటర్‌లోని జర్నల్ ఇంపోర్ట్ చేస్తుంది. ఇక్కడ ఏమీ ఇంపోర్ట్ కాలేదు.
-
-journal.cli.importer.error.apple.inspect = Apple Health ఎక్స్‌పోర్ట్ పరిశీలించలేకపోయింది; చెల్లే ఎక్స్‌పోర్ట్‌తో మళ్ళీ ప్రయత్నించండి
-
-journal.cli.importer.error.facet.not.unmuted = "{ $facet }" మీ మ్యూట్ కాని ఫాసెట్‌లలో లేదు. ఏమీ ఇంపోర్ట్ కాలేదు. మీ మ్యూట్ కాని ఫాసెట్‌లు: { $enabled }
-
-journal.cli.importer.error.facet.scope = --facet ఆడియో ఫైల్‌కు, సాదా వచన ఫైల్‌కు లేదా శరీరం ఇంపోర్ట్‌కు మాత్రమే వర్తిస్తుంది, అందుకే ఏమీ ఇంపోర్ట్ కాలేదు; దీన్ని లేకుండా ఇంపోర్ట్ చేయండి
-
-journal.cli.importer.error.facets.unreadable = మీ ఫాసెట్‌లను చదవలేకపోయింది, అందుకే ఏమీ ఇంపోర్ట్ కాలేదు: { $error }
-
-journal.cli.importer.error.no.facet.conflict = ఆర్గ్యుమెంట్ --no-facet: ఆర్గ్యుమెంట్ --facet తో అనుమతి లేదు
-
-journal.cli.importer.error.no.facet.scope = --no-facet శరీరం ఇంపోర్ట్‌కు మాత్రమే వర్తిస్తుంది, అందుకే ఏమీ ఇంపోర్ట్ కాలేదు; దీన్ని లేకుండా ఇంపోర్ట్ చేయండి
-
-journal.cli.importer.error.preview.failed = ఇంపోర్ట్ ప్రివ్యూ చూడలేకపోయింది: { $error }
-
-journal.cli.importer.error.stopped = ఇంపోర్ట్ ఆగింది
-
-journal.cli.importer.error.timestamp.format = టైమ్‌స్టాంప్ YYYYMMDD_HHMMSS ఫార్మాట్‌లో ఉండాలి
-
-journal.cli.importer.error.timestamp.format.offset = టైమ్‌స్టాంప్ YYYYMMDD_HHMMSS అయి ఉండాలి, లేదా ఆఫ్‌సెట్‌తో తేదీ, సమయం, ఉదాహరణకు 2025-11-02T01:30:00-07:00
-
-journal.cli.importer.error.unknown.source = తెలియని ఇంపోర్టర్ మూలం: { $source }
-
-journal.cli.importer.error.zone.changed.preview = ప్రివ్యూ తర్వాత టైమ్‌జోన్ మారింది; ఇంపోర్ట్ చేయడానికి ముందు మళ్ళీ ప్రివ్యూ చూడండి
-
-journal.cli.importer.force.day.notice = గమనిక: ఈ ఫైల్ తేదీ { $fresh }. మునుపటి ఇంపోర్ట్ { $stored } తేదీని వాడింది. ఈ --force ఇంపోర్ట్ { $planned } తేదీని వాడుతుంది. ఇప్పటికే ఉన్న సెగ్మెంట్‌లు తరలించబడవు.
-
-journal.cli.importer.force.pdf.day.notice = గమనిక: ఈ ఫైల్ పేరు { $fresh } తేదీని సూచిస్తుంది. మునుపటి ఇంపోర్ట్ { $stored } తేదీని వాడింది. PDFలోని తేదీల వల్ల వేరే రోజును ఎంచుకోవచ్చు. తేదీ పెట్టడానికి --timestamp వాడండి. ఇప్పటికే ఉన్న సెగ్మెంట్‌లు తరలించబడవు.
-
-journal.cli.importer.generic.text.complete = జెనరిక్ వచన ఇంపోర్ట్ పూర్తయింది: segments={ $segments }
-
-journal.cli.importer.generic.text.untimed.line1 = ఈ ఫైల్‌లో మాట్లాడిన వంతుల సమయాలు దొరకలేదు. అందుకే ప్రతి పంక్తినీ ఉన్నట్టే, ఇంపోర్ట్ ప్రారంభ సమయానికి ఒకే సెగ్మెంట్‌గా చేర్చింది.
-
-journal.cli.importer.generic.text.untimed.line2 = మీ ట్రాన్స్క్రిప్ట్‌లు జర్నల్ ఇంకా చదవని విధంగా సమయాలను గుర్తిస్తే, దాన్ని చేర్చమని మమ్మల్ని అడగండి: { $url }
-
-journal.cli.importer.help.opt.archive.members = { $indent }ఆడియో ఆర్కైవ్ రన్ కోసం అంశాలను జాబితా చేయండి (--offset, --limit తో వాడండి)
-
-journal.cli.importer.help.opt.archive.status = { $indent }ఆడియో ఆర్కైవ్ రన్ కోసం సంక్షిప్త స్థితిని ప్రింట్ చేయండి
-
-journal.cli.importer.help.opt.audio.archive.line1 = { $indent }--audio-archive PATH  Ogg Opus రికార్డింగ్‌ల ఫోల్డర్‌ను లేదా JSON మానిఫెస్ట్‌ను ఇంపోర్ట్ చేయండి
-
-journal.cli.importer.help.opt.audio.archive.line2 = { $indent }ఫోల్డర్: Limitless ఫైల్ పేర్లు, --source-zone అవసరం.
-
-journal.cli.importer.help.opt.audio.archive.line3 = { $indent }మానిఫెస్ట్: { $example }
-
-journal.cli.importer.help.opt.audio.archive.line4 = { $indent }లేదా ఒక అంశం సమయానికి local_civil, source_zone వాడండి.
-
-journal.cli.importer.help.opt.audio.archive.line5 = { $indent }పాత్‌లు సంపూర్ణం, లేదా మానిఫెస్ట్‌కు సాపేక్షం.
-
-journal.cli.importer.help.opt.audio.archive.line6 = { $indent }స్పష్టమైన మానిఫెస్ట్ సమయాలకు ఫైల్ పేర్ల కంటే ప్రాధాన్యం ఉంటుంది.
-
-journal.cli.importer.help.opt.audio.archive.line7 = { $indent }ఒకే ప్రవాహం మోనో/స్టీరియో Ogg Opus కు మద్దతు ఉంది; ఇతర కంటైనర్‌లు మినహాయించబడ్డాయి.
-
-journal.cli.importer.help.opt.audio.archive.line8 = { $indent }సేవ్ చేయడానికి ముందు పరిమాణం చూపిస్తుంది; --dry-run ఏమీ సేవ్ చేయదు.
-
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         గుర్తించిన టైమ్‌స్టాంప్‌ను వాడండి. AUTO ఒక సూచన, ఫైల్ పాత్ కాదు
-
-journal.cli.importer.help.opt.backends = { $indent }--backends            సింక్ అయ్యే ఇంపోర్టర్ backend‌లను జాబితా చేయండి
-
-journal.cli.importer.help.opt.confirm.body = { $indent }--confirm-body-save   ఈ రన్ సున్నితమైన శరీరం ఇంపోర్టర్ అవుట్‌పుట్‌ను సేవ్ చేయవచ్చని నిర్ధారించండి
-
-journal.cli.importer.help.opt.debug = { $indent }-d, --debug            డీబగ్ లాగ్ ఎనేబుల్ చేయండి
-
-journal.cli.importer.help.opt.deterministic.line1 = { $indent }--deterministic-only  ఫైల్ నుంచి తేదీ చదవడం సాధ్యం కాకపోతే దాన్ని దాటవేయండి (exit 0)
-
-journal.cli.importer.help.opt.deterministic.line2 = { $indent }విఫలమవ్వడానికి బదులు
-
-journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             జర్నల్‌లో రాయకుండా ఏమి ఇంపోర్ట్ అవుతుందో చూపండి
-
-journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         ఈ ఆడియో లేదా వచన ఫైల్‌ను లేదా ఈ శరీర డేటా ఇంపోర్ట్‌ను FACET కింద ఫైల్ చేయండి,
-
-journal.cli.importer.help.opt.facet.line2 = { $indent }మీ జర్నల్ ఎంచుకోవడానికి బదులు, మీ మ్యూట్ కాని ఫాసెట్‌లలో ఒకదాన్ని వాడండి
-
-journal.cli.importer.help.opt.facet.line3 = { $indent }(శరీర డేటా ఇంపోర్ట్‌కు: మీ జర్నల్ గుర్తుంచుకున్న ఫాసెట్ లేదా ఏ ఫాసెట్‌ లేకుండా)
-
-journal.cli.importer.help.opt.force = { $indent }--force               మళ్ళీ ఇంపోర్ట్ చేయండి. రికార్డింగ్ పాత సెగ్మెంట్‌లు అలాగే ఉంటాయి. అందుకే రికార్డింగ్ రెండుసార్లు ఉంటుంది. శరీర డేటా మూలాలు వేరే ఇంపోర్ట్‌ను సృష్టిస్తాయి
-
-journal.cli.importer.help.opt.help = { $indent }-h, --help            ఈ సహాయ సందేశాన్ని చూపి ఎగ్జిట్ అవ్వండి
-
-journal.cli.importer.help.opt.json.line1 = { $indent }--json                ఫలితాలను JSON‌గా అవుట్‌పుట్ చేయండి; ఆర్కైవ్ సేవ్‌లు ప్రోగ్రెస్ ఆబ్జెక్ట్‌లను ఇస్తాయి
-
-journal.cli.importer.help.opt.json.line2 = { $indent }మరియు చివరి ఫలితం, పంక్తికి ఒక JSON ఆబ్జెక్ట్.
-
-journal.cli.importer.help.opt.limit = { $indent }--limit LIMIT         జాబితా చేయాల్సిన గరిష్ఠ అంశాలు (డిఫాల్ట్ 100, గరిష్ఠం 1000)
-
-journal.cli.importer.help.opt.list.importers = { $indent }--list-importers      అందుబాటులో ఉన్న ఫైల్ ఇంపోర్టర్‌ల జాబితా
-
-journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            ఈ శరీర డేటా ఇంపోర్ట్‌ను ఏ ఫాసెట్‌కూ కేటాయించదు,
-
-journal.cli.importer.help.opt.no.facet.line2 = { $indent }సేవ్ చేసిన డిఫాల్ట్ ఫాసెట్ ఏదైనా సరే
-
-journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       అంశాల జాబితా కోసం ప్రారంభ అంశం ఆఫ్‌సెట్
-
-journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    ఆడియో ఆర్కైవ్‌కు ముందే నిర్ణయించిన ప్లాన్‌లో సేవ్ కాని భాగాలను పూర్తి చేస్తుంది
-
-journal.cli.importer.help.opt.save = { $indent }--save                --sync తో: కొత్త ఫైల్‌లను డౌన్‌లోడ్ చేసి ఇంపోర్ట్ చేస్తుంది (డిఫాల్ట్ డ్రై-రన్)
-
-journal.cli.importer.help.opt.source = { $indent }--source SOURCE       ఈ ఫార్మాట్‌లకు సోర్స్‌ను పేర్కొనడం తప్పనిసరి (ics, చాట్ ఎక్స్‌పోర్ట్, చిత్రం, PDF)
-
-journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    ఫోల్డర్‌లలోని ఆడియో ఆర్కైవ్‌లు లేదా స్థానిక సమయాల కోసం టైమ్‌జోన్ (ఉదా. America/New_York)
-
-journal.cli.importer.help.opt.timestamp = { $indent }సాధారణ .txt/.md ఫైల్‌లకు --timestamp YYYYMMDD_HHMMSS వాడండి లేదా 2025-11-02T01:30:00-07:00 వంటి ఆఫ్‌సెట్‌తో తేదీ, సమయం ఇవ్వండి. గుర్తించిన టైమ్‌స్టాంప్‌ను వాడటానికి --auto ఎంచుకోండి.
-
-journal.cli.importer.help.opt.verbose = { $indent }-v, --verbose         వివరమైన అవుట్‌పుట్‌ను చూపిస్తుంది
-
-journal.cli.importer.help.options.header = ఆప్షన్‌లు:
-
-journal.cli.importer.help.positional.header = స్థాన ఆర్గ్యుమెంట్‌లు:
-
-journal.cli.importer.help.positional.media = { $indent }media                 ఆడియో లేదా వచన ఫైల్ పాత్
-
-journal.cli.importer.help.summary = జర్నల్‌లోకి మీడియా ఫైల్‌ను ఇంపోర్ట్ చేయండి
-
-journal.cli.importer.help.usage = usage: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
-
-journal.cli.importer.list.desc.apple.health = జర్నల్‌లో రాయకుండా Apple Health export.xml డేటా ప్రివ్యూ
-
-journal.cli.importer.list.desc.chatgpt = ChatGPT ఎక్స్‌పోర్ట్ నుండి సంభాషణలను ఇంపోర్ట్ చేయండి
-
-journal.cli.importer.list.desc.claude = Claude చాట్ ఎక్స్‌పోర్ట్ నుండి సంభాషణలను ఇంపోర్ట్ చేయండి
-
-journal.cli.importer.list.desc.document = డాక్యుమెంట్‌లను ఇంపోర్ట్ చేసి, సహాయక ప్రాసెస్ ద్వారా వచనాన్ని, రాస్టర్ చిత్రాలను వెలికితీయండి
-
-journal.cli.importer.list.desc.evernote = Evernote ఎక్స్‌పోర్ట్ నుండి నోట్‌లు
-
-journal.cli.importer.list.desc.gemini = Google Takeout Gemini లేదా Bard ఎక్స్‌పోర్ట్ నుండి సంభాషణలను ఇంపోర్ట్ చేయండి
-
-journal.cli.importer.list.desc.ics = ICS క్యాలెండర్ ఫైల్‌లు లేదా Google Calendar ఎక్స్‌పోర్ట్ ZIP నుండి ఈవెంట్‌లను ఇంపోర్ట్ చేయండి
-
-journal.cli.importer.list.desc.image = ఒక చిత్రాన్ని ఇంపోర్ట్ చేసి, అందులో ఉన్నదాన్ని విజన్ మోడల్‌తో వివరించండి
-
-journal.cli.importer.list.desc.journal.archive = ఎక్స్‌పోర్ట్ చేసిన జర్నల్ ఆర్కైవ్‌ను ప్రస్తుత జర్నల్‌లోకి జత చేయండి
-
-journal.cli.importer.list.desc.oura = Oura API v2 JSON డాక్యుమెంట్‌లను ప్రివ్యూ చేయండి (కృత్రిమ పరీక్షా డేటా; సేవ్ చేసే సదుపాయం తర్వాతి దశలో అందుబాటులోకి వస్తుంది)
-
-journal.cli.importer.list.desc.strava = Strava డౌన్‌లోడ్ నుండి వ్యాయామాలు (దాని activities.csv మాత్రమే చదవబడుతుంది)
-
-journal.cli.importer.list.header = ఫైల్ ఇంపోర్టర్‌లు:
-
-journal.cli.importer.notes.folder.retired = నోట్‌ల ఫోల్డర్‌ను ఇక ఇంపోర్ట్ చేయలేరు. Obsidian వాల్ట్‌ను మీ జర్నల్‌లోకి తీసుకురావాలంటే, అది ఉన్న కంప్యూటర్‌లో solstone యాప్‌లో దాన్ని ఆన్ చేయండి
-
-journal.cli.importer.oura.app.needed = ఈ జర్నల్ ఇంకా మీరు Oura తో రిజిస్టర్ చేసిన యాప్‌కు కనెక్ట్ కాలేదు. ఒకదాన్ని రిజిస్టర్ చేయండి, తర్వాత టర్మినల్‌లో `solstone journal importer --connect oura` రన్ చేసి దాని క్లయింట్ ఐడి మరియు క్లయింట్ సీక్రెట్‌ను పేస్ట్ చేయండి. ఎలా: { $how }
-
-journal.cli.importer.oura.app.prompt.client.id = క్లయింట్ ఐడి:
-
-journal.cli.importer.oura.app.prompt.client.secret = క్లయింట్ సీక్రెట్:
-
-journal.cli.importer.oura.app.prompt.intro = ఈ జర్నల్ ఇంకా మీరు Oura తో రిజిస్టర్ చేసిన యాప్‌కు కనెక్ట్ కాలేదు. ఒకదాన్ని కనెక్ట్ చేయడానికి:
-
-journal.cli.importer.oura.app.prompt.note = వాటిని ఈ జర్నల్ సెట్టింగ్‌లలో ఉంచుతారు. Ouraకు కనెక్ట్ చేయడానికి మాత్రమే ఉపయోగిస్తారు. Oura ఆమోదించే వరకు ఏదీ సేవ్ కాదు. ఎలా: { $how }
-
-journal.cli.importer.oura.app.prompt.step1 = { $indent }1. https://cloud.ouraring.com/oauth/applications లో సైన్ ఇన్ చేసి యాప్‌ను తయారు చేయండి
-
-journal.cli.importer.oura.app.prompt.step2 = { $indent }2. రీడైరెక్ట్ URI http://localhost:8765/callback చేర్చండి
-
-journal.cli.importer.oura.app.prompt.step3 = { $indent }3. యాప్ క్లయింట్ ఐడి మరియు క్లయింట్ సీక్రెట్‌ను కింద పేస్ట్ చేయండి
-
-journal.cli.importer.oura.connect.failed.browser = ఇక్కడ బ్రౌజర్‌ను తెరవలేకపోయింది. దీన్ని రిమోట్ సెషన్‌లో కాకుండా, జర్నల్ ఉన్న కంప్యూటర్‌లో రన్ చేయండి.
-
-journal.cli.importer.oura.connect.failed.callback = Oura సైన్-ఇన్ ఈ కంప్యూటర్‌లో 8765 పోర్ట్‌ను వాడుతుంది. ప్రస్తుతం మరో ప్రోగ్రామ్ ఆ పోర్ట్‌ను వాడుతోంది. దాన్ని మూసి, కమాండ్‌ను మళ్లీ రన్ చేయండి.
-
-journal.cli.importer.oura.connect.failed.declined = Oura కనెక్ట్ కాలేదు, కాబట్టి ఏమీ సేవ్ కాలేదు.
-
-journal.cli.importer.oura.connect.failed.exchange = Oura కనెక్షన్‌ను అంగీకరించలేదు, కాబట్టి ఏమీ సేవ్ కాలేదు. Oura లో మీ యాప్ పేజీలో క్లయింట్ సీక్రెట్‌ను సరిచూడండి, మళ్ళీ రన్ చేయండి.
-
-journal.cli.importer.oura.connect.failed.timeout = Oura సైన్-ఇన్ ఐదు నిమిషాల్లో పూర్తి కాలేదు, కాబట్టి ఏమీ సేవ్ కాలేదు. కమాండ్‌ను మళ్లీ రన్ చేయండి.
-
-journal.cli.importer.plaud.begin.invalid.redirect = చెల్లని Plaud కాల్‌బ్యాక్ రీడైరెక్ట్ URI
-
-journal.cli.importer.plaud.begin.loopback.bind = సైన్-ఇన్ స్పందనను స్వీకరించే లోకల్ లిజనర్‌ను ప్రారంభించలేకపోయింది
-
-journal.cli.importer.plaud.begin.random.failed = సైన్-ఇన్ ఐడెంటిఫయర్‌ను జనరేట్ చేయలేకపోయింది
-
-journal.cli.importer.plaud.connect.detail.busy = మరో సైన్-ఇన్ లేదా సింక్ ఇప్పటికే నడుస్తోంది
-
-journal.cli.importer.plaud.connect.detail.callback.invalid = సైన్-ఇన్ చిరునామా చెల్లనిది
-
-journal.cli.importer.plaud.connect.detail.cancelled = సైన్-ఇన్ రద్దు అయింది
-
-journal.cli.importer.plaud.connect.detail.denied = సైన్-ఇన్ ఆమోదించబడలేదు
-
-journal.cli.importer.plaud.connect.detail.exchange.failed = సైన్ ఇన్ పూర్తి చేయలేకపోయింది
-
-journal.cli.importer.plaud.connect.detail.expired = సైన్-ఇన్ ప్రయత్నం టైమ్‌అవుట్ అయింది
-
-journal.cli.importer.plaud.connect.detail.storage = ఈ జర్నల్‌లో సైన్-ఇన్‌ను సేవ్ చేయలేకపోయింది
-
-journal.cli.importer.plaud.connect.done = { $provider } కనెక్ట్ అయి ఉంది, మీ సైన్-ఇన్ ఈ జర్నల్‌లో సేవ్ అయింది.
-
-journal.cli.importer.plaud.connect.done.account = { $provider } { $account } గా కనెక్ట్ అయి ఉంది, మీ సైన్-ఇన్ ఈ జర్నల్‌లో సేవ్ అయింది.
-
-journal.cli.importer.plaud.connect.failed = { $provider } కనెక్ట్ చేయలేకపోయింది: { $detail }
-
-journal.cli.importer.plaud.connect.next = రికార్డింగ్‌లను ఇప్పుడు తీసుకురావడానికి { $command } రన్ చేయండి, లేదా సెట్టింగ్‌లలో గంటకు ఒకసారి సింక్ ఆన్ చేయండి.
-
-journal.cli.importer.plaud.connect.open = { $provider } తో సైన్ ఇన్ చేయడానికి ఈ లింక్ తెరవండి:
-
-journal.cli.importer.plaud.connect.retry.url = అది { $provider } నుండి వచ్చిన సైన్-ఇన్ చిరునామా కాదు. బ్రౌజర్ బార్ నుండి పూర్తి చిరునామాను పేస్ట్ చేయండి, లేదా బ్రౌజర్‌లో పూర్తి చేయండి.
-
-journal.cli.importer.plaud.connect.waiting = { $provider } సైన్-ఇన్ పూర్తయ్యే వరకు వేచి ఉంది. వేరే పరికరంలో బ్రౌజర్ వాడుతుంటే, దాని అడ్రస్ బార్‌లో కనిపించే చివరి చిరునామాను పేస్ట్ చేసి enter నొక్కండి:
-
-journal.cli.importer.plaud.failure.audio.not.ready = ఆడియో డౌన్‌లోడ్ లింక్ ఇంకా సిద్ధంగా లేదు; తర్వాతి సింక్‌లో మళ్ళీ ప్రయత్నిస్తుంది
-
-journal.cli.importer.plaud.failure.catalogue = కేటలాగ్‌ను పొందలేకపోయింది
-
-journal.cli.importer.plaud.failure.download = డౌన్‌లోడ్ విఫలమైంది
-
-journal.cli.importer.plaud.failure.manifest = ఇంపోర్ట్ సరిపోలిక విఫలమైంది
-
-journal.cli.importer.plaud.failure.pipeline = ఇంపోర్ట్ విఫలమైంది
-
-journal.cli.importer.plaud.failure.temporary.url = డౌన్‌లోడ్ URL పొందలేకపోయింది
-
-journal.cli.importer.plaud.failure.token.refused = సైన్-ఇన్ గడువు అయింది లేదా రివోక్ అయింది; సెట్టింగ్‌లలో మళ్ళీ సైన్ ఇన్ చేయండి
-
-journal.cli.importer.plaud.preview.complete = Plaud సింక్ ప్రివ్యూ పూర్తయింది: files={ $files }
-
-journal.cli.importer.plaud.sync.busy = మీ జర్నల్ ఇప్పటికే { $provider } ప్రొవైడర్‌ను సరిచూస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
-
-journal.cli.importer.plaud.sync.missing.credential = Plaud క్రెడెన్షియల్స్ కాన్ఫిగర్ చేయలేదు
-
-journal.cli.importer.plaud.sync.operation = Plaud { $detail }
-
-journal.cli.importer.plaud.sync.state.failed = Plaud సింక్ స్థితిని సేవ్ చేయలేకపోయింది: { $message }
-
-journal.cli.importer.preview.chatgpt = { $messages } ChatGPT ఎక్స్‌పోర్ట్ నుండి
-
-journal.cli.importer.preview.claude = { $messages } Claude చాట్ ఎక్స్‌పోర్ట్ నుండి
-
-journal.cli.importer.preview.document.counts = { $documents }, { $pages }
-
-journal.cli.importer.preview.document.none = డాక్యుమెంట్‌లు ఏవీ దొరకలేదు
-
-journal.cli.importer.preview.document.unreadable = { $documents }, { $pages }; { $unreadable } చదవలేనవి ({ $failures })
-
-journal.cli.importer.preview.gemini = { $messages } Gemini ఎక్స్‌పోర్ట్ నుండి
-
-journal.cli.importer.preview.ics.counts = { $events }, { $attendees }
-
-journal.cli.importer.preview.ics.no.events = ICS డేటాలో ఈవెంట్‌లు ఏవీ దొరకలేదు
-
-journal.cli.importer.preview.ics.none = ICS డేటా దొరకలేదు
-
-journal.cli.importer.preview.image.one = 1 చిత్రం ({ $format }, { $width }×{ $height })
-
-journal.cli.importer.registry.archive.error.and.record.failed = { $source } ఇంపోర్ట్ విఫలమైంది: { $error }; ప్రయత్నం నమోదు చేయలేకపోయింది: { $record_error }
-
-journal.cli.importer.registry.archive.missing.facts = { $source } ఇంపోర్ట్ విఫలమైంది: { $attempt } ప్రయత్నం వివరాలు లేవు
-
-journal.cli.importer.registry.archive.missing.provenance = { $source } ఇంపోర్ట్ విఫలమైంది: ప్రయత్నం { $attempt } కోసం ప్రావెనెన్స్ లేదు
-
-journal.cli.importer.registry.archive.record.attempt.failed = { $source } ఇంపోర్ట్ విఫలమైంది: ప్రయత్నం నమోదు చేయలేకపోయింది: { $error }
-
-journal.cli.importer.registry.archive.record.completed.failed = { $source } ఇంపోర్ట్ విఫలమైంది: పూర్తయిన ప్రయత్నం నమోదు చేయలేకపోయింది: { $error }
-
-journal.cli.importer.registry.archive.record.merge.failed = { $source } ఇంపోర్ట్ విఫలమైంది: జత ఫలితాలు నమోదు చేయలేకపోయింది: { $error }
-
-journal.cli.importer.registry.attempt.superseded = { $source } ఇంపోర్ట్ విఫలమైంది: ప్రయత్నం { $import_id }:{ $generation } స్థానంలో మరో ప్రయత్నం వచ్చింది
-
-journal.cli.importer.registry.evernote.attachments.failed = Evernote ఇంపోర్ట్ విఫలమైంది. { $error }
-
-journal.cli.importer.registry.found.nothing = { $source } ఇంపోర్ట్ విఫలమైంది: ఇంపోర్ట్ చేయడానికి ఏమీ దొరకలేదు
-
-journal.cli.importer.registry.gemini.folder.unreadable = Gemini ఇంపోర్ట్ విఫలమైంది. సేవ్ అయిన ఎక్స్‌పోర్ట్ ఫోల్డర్‌ను చదవలేకపోయింది.
-
-journal.cli.importer.registry.originals.choice.unreadable = అసలు ప్రతులను ఉంచే ఎంపికను చదవలేకపోయింది. ఇంపోర్ట్‌ను తిరిగి తెరిచి మళ్ళీ ప్రయత్నించండి.
-
-journal.cli.importer.registry.originals.cleanup.failed = మీ జర్నల్‌లో సేవ్ అయింది. అదనపు కాపీని తీసివేయలేకపోయింది.
-
-journal.cli.importer.registry.originals.keep.failed = అసలు ఫైల్ కాపీని ఉంచలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
-
-journal.cli.importer.registry.preview.failed = ఇంపోర్ట్ ప్రివ్యూ విఫలమైంది: { $error }
-
-journal.cli.importer.registry.strava.discard.failed = స్టేజ్ చేయబడిన Strava డౌన్‌లోడ్‌ను తీసివేయలేకపోయింది: { $error }
-
-journal.cli.importer.registry.strava.filing.failed = { $source } ఇంపోర్ట్ విఫలమైంది: వ్యాయామాలను ఫాసెట్‌కు కేటాయించలేకపోయింది: { $error }
-
-journal.cli.importer.registry.strava.release.failed = తప్పు సమయంలో పెట్టిన వ్యాయామాలను విడుదల చేయలేకపోయింది
-
-journal.cli.importer.registry.summary.image = 1 చిత్రం ఇంపోర్ట్ అయింది
-
-journal.cli.importer.registry.summary.pdf = { $documents } ఇంపోర్ట్ అయ్యాయి
-
-journal.cli.importer.registry.unconfirmed = { $source } ఇంపోర్ట్ మీ జర్నల్‌లో సేవ్ అయింది. ఎంట్రీలు సెర్చ్‌లో కనిపిస్తాయో నిర్ధారించలేకపోయింది; కమాండ్‌ను మళ్ళీ రన్ చేయండి
-
-journal.cli.importer.size.listed.moves = { $quantity ->
-    [one] కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న 1 వ్యాయామం ఈ ఇంపోర్ట్ ఫాసెట్‌కు { $from } నుండి తరలుతుంది
-   *[other] కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న { $count } వ్యాయామాలు ఈ ఇంపోర్ట్ ఫాసెట్‌కు { $from } నుండి తరలుతాయి
-}
-
-journal.cli.importer.size.recordings.across = { $recordings } { $days } అంతటా
-
-journal.cli.importer.size.skipped = { $count } దాటవేయబడ్డాయి
-
-journal.cli.importer.skipped.already = ఇంపోర్ట్ దాటవేయబడింది: ఈ ఫైల్ ఇప్పటికే ఇంపోర్ట్ అయింది; మళ్ళీ ఇంపోర్ట్ చేయడానికి --force ఉపయోగించండి
-
-journal.cli.importer.skipped.confirm.date = ఇంపోర్ట్ దాటవేయబడింది: ఫైల్ తేదీని నిర్ధారించాలి; --timestamp లేదా --auto తో మళ్ళీ రన్ చేయండి
-
-journal.cli.importer.skipped.no.date = ఇంపోర్ట్ దాటవేసింది: ఫైల్‌లో తేదీని చదవలేకపోయింది; --timestamp YYYYMMDD_HHMMSS తో తేదీని ఇవ్వండి
-
-journal.cli.importer.source.archive.already.present = { $source } ఇంపోర్ట్ ఏదీ జత చేయలేదు: ఆర్కైవ్ కంటెంట్ ఇప్పటికే ఉంది
-
-journal.cli.importer.source.archive.complete = { $source } ఇంపోర్ట్ పూర్తయింది: segments_copied={ $segments_copied } imports_copied={ $imports_copied } entities_created={ $entities_created } entities_merged={ $entities_merged } facets_created={ $facets_created } facets_merged={ $facets_merged }
-
-journal.cli.importer.source.archive.incomplete = { $source } ఇంపోర్ట్ పూర్తి కాలేదు: { $detail }
-
-journal.cli.importer.source.complete = { $source } ఇంపోర్ట్ పూర్తయింది: entries_written={ $entries } files_created={ $files } errors={ $errors } summary={ $summary }
-
-journal.cli.importer.source.failed = { $source } ఇంపోర్ట్ విఫలమైంది: { $detail }
-
-journal.cli.importer.source.preview = { $source } ప్రివ్యూ: date_range={ $start }..{ $end } items={ $items } entities={ $entities } summary={ $summary }
-
-journal.cli.importer.summary.archive = జర్నల్ ఎక్స్‌పోర్ట్: { $days }, { $entities }, { $facets } ({ $warnings })
-
-journal.cli.importer.summary.conversations = { $messages } ఇంపోర్ట్ అయ్యాయి { $conversations } నుండి { $days } అంతటా
-
-journal.cli.importer.summary.document = { $documents } ఇంపోర్ట్ అయ్యాయి { $days } అంతటా { $segments } లోకి
-
-journal.cli.importer.summary.ics.base = { $events } ఇంపోర్ట్ అయ్యాయి { $days } అంతటా
-
-journal.cli.importer.summary.ics.over.limit = ; ఒక్కో ఇంపోర్ట్‌కు { $limit } తేదీల పరిమితి దాటడంతో { $count } వాటి తేదీల్లో కనిపించవు
-
-journal.cli.importer.summary.ics.reason.invalid = { $count } చదవలేనవి
-
-journal.cli.importer.summary.ics.reason.no.change = { $count } మార్పు టైమ్‌స్టాంప్ లేకుండా
-
-journal.cli.importer.summary.ics.reason.unknown.zone = { $count } తెలియని టైమ్‌జోన్‌లో
-
-journal.cli.importer.summary.ics.skipped = ; { $skipped } జరిగే రోజు ప్రకారం జాబితాలో లేవు ({ $reasons })
-
-journal.cli.importer.summary.ics.truncated.series = { $quantity ->
-    [one] ; 1 పునరావృత శ్రేణి దాని తాజా { $limit } తేదీలకు మాత్రమే జాబితాలో ఉంది
-   *[other] ; { $count } పునరావృత శ్రేణులు వాటి తాజా { $limit } తేదీలకు మాత్రమే జాబితాలో ఉన్నాయి
-}
-
-journal.cli.importer.summary.ics.unexpandable.series = { $quantity ->
-    [one] ; 1 పునరావృత శ్రేణి దాని మొదటి తేదీకి మాత్రమే జాబితాలో ఉంది
-   *[other] ; { $count } పునరావృత శ్రేణులు వాటి మొదటి తేదీకి మాత్రమే జాబితాలో ఉన్నాయి
-}
-
-journal.cli.importer.summary.image.none = చదవగలిగే చిత్రం దొరకలేదు
-
-journal.cli.importer.sync.available = అందుబాటులో ఉన్న backend‌లు: { $backends }
-
-journal.cli.importer.sync.complete = { $backend } సింక్ పూర్తయింది: saved={ $saved } errors={ $errors }
-
-journal.cli.importer.sync.unknown.backend = తెలియని సింక్ backend: { $backend }
-
-journal.cli.importer.text.failed = వచనం ఇంపోర్ట్ విఫలమైంది: { $error }
-
-journal.cli.importer.text.unconfirmed = వచన ఇంపోర్ట్ మీ జర్నల్‌లో సేవ్ అయింది. ఎంట్రీలు సెర్చ్‌లో కనిపిస్తాయో నిర్ధారించలేకపోయింది; కమాండ్‌ను మళ్ళీ రన్ చేయండి
-
-journal.cli.importer.timestamp.confirm = గుర్తించిన టైమ్‌స్టాంప్ { $timestamp }; --timestamp { $timestamp } లేదా --auto తో మళ్ళీ రన్ చేయండి
-
-journal.cli.oauth.callback.failure = సైన్-ఇన్ పూర్తి కాలేదు. మీ జర్నల్‌కు తిరిగి వెళ్ళి మళ్ళీ ప్రయత్నించండి
-
-journal.cli.oauth.callback.success = సైన్ ఇన్ అయింది. ఈ ట్యాబ్ మూసివేసి మీ జర్నల్‌కు తిరిగి వెళ్ళవచ్చు
-
-journal.cli.oauth.oura.callback.allowed = Ouraలో అనుమతి ఇచ్చారు. ఈ ట్యాబ్ మూసేయవచ్చు. కనెక్షన్ ఏర్పడితే టర్మినల్‌లో తెలుస్తుంది.
-
-journal.cli.oauth.oura.callback.declined = Oura కనెక్ట్ అయి లేదు. ఈ ట్యాబ్ మూసివేయవచ్చు.
-
-journal.cli.oauth.oura.callback.rejected = Oura అథారైజేషన్ నిరాకరించబడింది.
-
-journal.cli.setup.clean.changed.during.service = సర్వీస్‌ను తీసివేస్తుండగా ఇన్‌స్టాల్ మారింది
-
-journal.cli.setup.clean.child.exited = సర్వీస్ అన్‌ఇన్‌స్టాల్ ముగిసింది, ఎగ్జిట్ కోడ్ { $code }
-
-journal.cli.setup.clean.child.exited.detail = సర్వీస్ అన్‌ఇన్‌స్టాల్ ముగిసింది, ఎగ్జిట్ కోడ్ { $code }: { $detail }
-
-journal.cli.setup.clean.child.timed.out = సర్వీస్ అన్‌ఇన్‌స్టాల్ ముగిసింది, ఎగ్జిట్ కోడ్ { $code } (సమయం ముగిసింది)
-
-journal.cli.setup.clean.child.timed.out.detail = సర్వీస్ అన్‌ఇన్‌స్టాల్ ముగిసింది, ఎగ్జిట్ కోడ్ { $code } (సమయం ముగిసింది): { $detail }
-
-journal.cli.setup.clean.config.invalid.toml = కాన్ఫిగ్ చెల్లుబాటు అయ్యే TOML కాదు
-
-journal.cli.setup.clean.config.io = కాన్ఫిగ్ చదవలేకపోయింది: { $error }
-
-journal.cli.setup.clean.config.missing.journal = కాన్ఫిగ్‌లో journal కీ లేదు
-
-journal.cli.setup.clean.config.not.absolute = కాన్ఫిగ్‌లోని journal పాత్ సంపూర్ణం కాదు
-
-journal.cli.setup.clean.config.not.string = కాన్ఫిగ్‌లోని journal విలువ స్ట్రింగ్ కాదు
-
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] కాన్ఫిగ్: { $path }
-
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall ఈ రన్‌టైమ్ ఆర్టిఫ్యాక్ట్‌లను తీసివేస్తుంది:
-
-journal.cli.setup.clean.confirm.keep.header = తీసివేయదు:
-
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- జర్నల్ డైరెక్టరీ: { $path }
-
-journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
-
-journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macOS మైక్రోఫోన్ లేదా స్క్రీన్ రికార్డింగ్ అనుమతులు
-
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
-
-journal.cli.setup.clean.confirm.keep.python = { $indent }- మిగిలిన pip, uv లేదా pipx journal ఇన్‌స్టాల్
-
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] జర్నల్ మానిఫెస్ట్: { $path }
-
-journal.cli.setup.clean.confirm.marker.absent = లేదు
-
-journal.cli.setup.clean.confirm.marker.present = ఉంది
-
-journal.cli.setup.clean.confirm.marker.retain = ఉంచుతుంది
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] సర్వీస్: { $path }
-
-journal.cli.setup.clean.confirm.service.unavailable = { $indent }సర్వీస్ స్థానం అందుబాటులో లేదు: { $error }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] ర్యాపర్: { $path }
-
-journal.cli.setup.clean.journal.line = జర్నల్: { $path }
-
-journal.cli.setup.clean.no.binding = క్లీన్ అన్‌ఇన్‌స్టాల్ నిరాకరించబడింది: అడాప్ట్ చేసిన ఇన్‌స్టాల్ గుర్తింపు లేదు
-
-journal.cli.setup.clean.no.owned.path = సొంత పాత్ లేదు
-
-journal.cli.setup.clean.outcome.already.complete = క్లీన్ అన్‌ఇన్‌స్టాల్ ఇప్పటికే పూర్తయింది
-
-journal.cli.setup.clean.outcome.cancelled = రద్దు అయింది
-
-journal.cli.setup.clean.outcome.complete = క్లీన్ అన్‌ఇన్‌స్టాల్ పూర్తయింది: { $removed } తీసివేయబడ్డాయి, { $already_absent } ఇప్పటికే లేవు, { $preserved } కాపాడబడ్డాయి, { $skipped } దాటవేయబడ్డాయి, { $failed } విఫలమయ్యాయి
-
-journal.cli.setup.clean.outcome.no.eligible = తీసివేయగల సెటప్ ఫైల్‌లు లేవు
-
-journal.cli.setup.clean.outcome.not.tty = tty కాదు; ఇంటరాక్టివ్ కాకుండా కొనసాగడానికి --yes తో మళ్ళీ రన్ చేయండి (రద్దు అయింది)
-
-journal.cli.setup.clean.outcome.service.unavailable = సర్వీస్ స్థానం అందుబాటులో లేదు: { $error }
-
-journal.cli.setup.clean.outcome.stopped.failed = విఫలమైన అడుగు తర్వాత క్లీన్ అన్‌ఇన్‌స్టాల్ ఆగింది
-
-journal.cli.setup.clean.preflight.census.error = ఇన్‌స్టాలేషన్ గుర్తింపు జాబితాను చదవలేకపోయాం: { $error }
-
-journal.cli.setup.clean.preflight.census.unreadable = ఇన్‌స్టాలేషన్ గుర్తింపు జాబితాను చదవలేకపోయాం
-
-journal.cli.setup.clean.preflight.config.mismatch = కాన్ఫిగ్‌లోని journal ఇన్‌స్టాల్ గుర్తింపుతో సరిపోలేదు
-
-journal.cli.setup.clean.preflight.failed = క్లీన్ అన్‌ఇన్‌స్టాల్ ప్రీఫ్లైట్ విఫలమైంది: { $error }
-
-journal.cli.setup.clean.preflight.overlap = గుర్తింపు నిల్వ రక్షించబడిన జర్నల్‌తో ఓవర్‌ల్యాప్ అవుతుంది
-
-journal.cli.setup.clean.preflight.prepared = ఇన్‌స్టాల్ గుర్తింపు సిద్ధం చేయబడింది
-
-journal.cli.setup.clean.readmit.failed = సర్వీస్‌ను తీసివేసిన తర్వాత ఇన్‌స్టాల్‌ను మళ్ళీ అంగీకరించలేకపోయింది: { $error }
-
-journal.cli.setup.clean.reason.manifest.preserved = జర్నల్ మానిఫెస్ట్ కాపాడబడింది
-
-journal.cli.setup.clean.reason.no.owned.path.known = సొంత పాత్ తెలియదు
-
-journal.cli.setup.clean.reason.no.owned.path.platform = ఈ ప్లాట్‌ఫారమ్‌లో సొంత పాత్ లేదు
-
-journal.cli.setup.clean.reason.preserved.mark = కాపాడబడింది: { $mark }
-
-journal.cli.setup.clean.reason.preserved.non.dir = డైరెక్టరీ కాని టార్గెట్ కాపాడబడింది
-
-journal.cli.setup.clean.reason.preserved.symlink = సింలింక్ కాపాడబడింది
-
-journal.cli.setup.clean.reason.service.guard.mismatch = సర్వీస్ లేదా ర్యాపర్ గార్డ్ ఈ ఇన్‌స్టాల్‌తో సరిపోలలేదు. దాన్ని తీసివేయదు
-
-journal.cli.setup.clean.reason.skill.foreign = సింలింక్ టార్గెట్ పరాయిది
-
-journal.cli.setup.clean.reason.skill.preserved = మీ సొంత skill కంటెంట్ కాపాడబడింది
-
-journal.cli.setup.clean.reason.skipped.after.failure = ముందు విఫలం తర్వాత అడుగు రన్ కాలేదు
-
-journal.cli.setup.clean.reason.wrapper.cross.repo = అలియాస్ { $target } వైపు చూపుతోంది, తీసివేయడం లేదు
-
-journal.cli.setup.clean.reason.wrapper.dangling = అలియాస్ సూచించే { $target } లేదు. అలియాస్‌ను తీసివేయదు
-
-journal.cli.setup.clean.reason.wrapper.foreign = అలియాస్ నిర్వహించబడిన సింలింక్ కాదు, తీసివేయడం లేదు
-
-journal.cli.setup.clean.reason.wrapper.guard.mismatch = ర్యాపర్ గార్డ్ ఈ ఇన్‌స్టాల్‌తో సరిపోలేదు, తీసివేయడం లేదు
-
-journal.cli.setup.clean.reason.wrapper.unexpected = ఊహించని అలియాస్ స్థితి: { $state }
-
-journal.cli.setup.clean.reason.wrapper.unknown = తెలియదు
-
-journal.cli.setup.clean.reason.wrapper.worktree = git worktree నుండి పని చేయడం నిరాకరించబడింది
-
-journal.cli.setup.clean.refusal.incompatible = --clean-uninstall { $flags } తో కలపలేం
-
-journal.cli.setup.clean.refusal.jsonl = ఈ వెర్షన్‌లో --clean-uninstall కోసం JSONL అవుట్‌పుట్‌కు మద్దతు లేదు.
-
-journal.cli.setup.clean.refused = క్లీన్ అన్‌ఇన్‌స్టాల్ నిరాకరించబడింది: { $reason }
-
-journal.cli.setup.clean.step.running = [స్టెప్ { $step }/{ $total }] { $name } అన్‌ఇన్‌స్టాల్ నడుస్తోంది...
-
-journal.cli.setup.error.home.dir = సెటప్ మీ హోమ్ డైరెక్టరీని కనుక్కోలేకపోయింది
-
-journal.cli.setup.error.refused.before.mutation = solstone journal setup: మార్పులు చేయకముందే నిలిపివేసింది: { $error }
-
-journal.cli.setup.error.sign.in.windows.only = solstone journal setup: --initial-start-at-sign-in కేవలం Windows‌లో అందుబాటులో ఉంది
-
-journal.cli.setup.host.journal.binding.changed = జర్నల్ బైండింగ్ మారింది
-
-journal.cli.setup.host.packaged.speech.unavailable = ప్యాకేజీలోని మాట గుర్తింపు రుజువు అందుబాటులో లేదు
-
-journal.cli.setup.identity.adopted.no.marker = అడాప్ట్ చేసిన నమోదులో అడాప్షన్ గుర్తు లేదు
-
-journal.cli.setup.identity.changed.retry = జర్నల్ ఫోల్డర్‌ను మారుస్తుండగా ఇన్‌స్టాల్ మారింది; మళ్ళీ ప్రయత్నించండి
-
-journal.cli.setup.identity.executable.unavailable = ప్రస్తుత ఎగ్జిక్యూటబుల్ అందుబాటులో లేదు
-
-journal.cli.setup.identity.finish.recovery.first = జర్నల్ ఫోల్డర్‌ను మార్చే ముందు సెటప్ లేదా రీస్టోర్ పూర్తి చేయండి
-
-journal.cli.setup.identity.finish.setup.first = దాని ఫోల్డర్‌ను మార్చే ముందు జర్నల్ సెటప్ పూర్తి చేయండి
-
-journal.cli.setup.identity.foreign.artifacts = ఉన్న ర్యాపర్ లేదా సర్వీస్ ఆర్టిఫ్యాక్ట్‌లు వేరే ఇన్‌స్టాల్‌కు బైండ్ అయి ఉన్నాయి
-
-journal.cli.setup.identity.generation.decimal = జనరేషన్ క్యానానికల్ దశాంశం కాదు
-
-journal.cli.setup.identity.generation.nonzero = జనరేషన్ సున్నా కాకూడదు
-
-journal.cli.setup.identity.generation.overflow = జనరేషన్ ఓవర్‌ఫ్లో
-
-journal.cli.setup.identity.generation.range = జనరేషన్ పరిధిలో లేదు
-
-journal.cli.setup.identity.guard.duplicate = నకలు గుర్తింపు గార్డ్ { $field }
-
-journal.cli.setup.identity.guard.incomplete = ఆర్టిఫ్యాక్ట్ గార్డ్ పూర్తిగా సరిపోయే గుర్తింపు కాదు
-
-journal.cli.setup.identity.guard.invalid = చెల్లని గుర్తింపు గార్డ్ { $field }
-
-journal.cli.setup.identity.guard.mismatch = ఆర్టిఫ్యాక్ట్ గార్డ్ గుర్తింపుతో సరిపోలేదు
-
-journal.cli.setup.identity.guard.missing = గుర్తింపు గార్డ్ ఫీల్డ్‌లు పూర్తి కావు
-
-journal.cli.setup.identity.guard.root.mismatch = ఆర్టిఫ్యాక్ట్ గార్డ్ అంగీకరించబడిన రూట్‌తో సరిపోలేదు
-
-journal.cli.setup.identity.guarded.no.record = ఉన్న ర్యాపర్ లేదా సర్వీస్ ఆర్టిఫ్యాక్ట్‌లకు గార్డ్ ఉంది, కానీ గుర్తింపు నిల్వలో సరిపోయే ఇన్‌స్టాల్ నమోదు లేదు
-
-journal.cli.setup.identity.home.unset = HOME సెట్ కాలేదు
-
-journal.cli.setup.identity.io.create.home = సెటప్ హోమ్ డైరెక్టరీ తయారు చేయడం: { $error }
-
-journal.cli.setup.identity.legacy.manifest.invalid = లెగసీ మానిఫెస్ట్ ఆధారం ఆకృతి తప్పు లేదా చదవలేనిది
-
-journal.cli.setup.identity.legacy.needs.manifest = లెగసీ ఆర్టిఫ్యాక్ట్‌లకు చెల్లుబాటు అయ్యే ప్రొవైడర్ లేని schema-v1 మానిఫెస్ట్ కావాలి
-
-journal.cli.setup.identity.namespace.mismatch = నేమ్‌స్పేస్ నమోదు దాని రూట్ నేమ్‌స్పేస్‌తో సరిపోలేదు
-
-journal.cli.setup.identity.no.bootstrap.evidence = ఉన్న ఆర్టిఫ్యాక్ట్‌లకు చెల్లుబాటు అయ్యే బూట్‌స్ట్రాప్ ఆధారం లేదు
-
-journal.cli.setup.identity.not.found = ఇన్‌స్టాల్ గుర్తింపు లేదు
-
-journal.cli.setup.identity.owner.root.changed = లాక్ సమయంలో మీ అంగీకార రూట్ మారింది
-
-journal.cli.setup.identity.path.outside = PATH V2 ఇన్‌స్టాల్ బయటికి రిజల్వ్ అవుతోంది
-
-journal.cli.setup.identity.prepared.uninstall = సిద్ధం చేయబడిన గుర్తింపును అన్‌ఇన్‌స్టాల్ చేయలేం
-
-journal.cli.setup.identity.provider.app.dir = ఇన్‌స్టాల్ ప్రొవైడర్ బేస్‌కు అప్లికేషన్ డైరెక్టరీ లేదు
-
-journal.cli.setup.identity.provider.parent = ఇన్‌స్టాల్ ప్రొవైడర్ బేస్‌కు పేరెంట్ లేదు
-
-journal.cli.setup.identity.record.stage.malformed = నమోదు స్టేజ్ ఫైల్ ఆకృతి తప్పు
-
-journal.cli.setup.identity.record.stage.stale = పాతబడిన నమోదు స్టేజ్ ఫైల్ దాని పేరుతో సరిపోలేదు
-
-journal.cli.setup.identity.root.unavailable = ఇన్‌స్టాల్ రూట్ అందుబాటులో లేదు
-
-journal.cli.setup.identity.tombstoned.no.marker = తొలగించినట్లు గుర్తు పెట్టిన నమోదులో అడాప్షన్ గుర్తు లేదు
-
-journal.cli.setup.identity.uncertain.artifacts = ఆర్టిఫ్యాక్ట్ బైండింగ్ ఆకృతి తప్పు లేదా అయోమయంగా ఉంది
-
-journal.cli.setup.identity.windows.path.odd = Windows పాత్ బైట్ సంఖ్య బేసి
-
-journal.cli.setup.identity.windows.platform.mismatch = మీ ప్లాట్‌ఫారమ్ ఈ Windows బిల్డ్‌తో సరిపోలేదు
-
-journal.cli.setup.identity.wrapper.journal.unsafe = అమలులో ఉన్న జర్నల్ పాత్‌ను నిర్వహించబడే ర్యాపర్‌లలో సురక్షితంగా చూపలేం
-
-journal.cli.setup.narrate.artifacts.header = ఆర్టిఫ్యాక్ట్‌లు:
-
-journal.cli.setup.narrate.artifacts.none = { $indent }ఏమీ లేదు
-
-journal.cli.setup.narrate.close.finish.unix = సెటప్ పూర్తి చేయండి: solstone journal open /init
-
-journal.cli.setup.narrate.close.finish.url = సెటప్ పూర్తి చేయండి: { $url }/init
-
-journal.cli.setup.narrate.close.open.unix = మీ జర్నల్ తెరవండి: solstone journal open
-
-journal.cli.setup.narrate.close.open.url = మీ జర్నల్ తెరవండి: { $url }
-
-journal.cli.setup.narrate.close.skip.service.unix = మీ జర్నల్ నడుస్తున్న తర్వాత దీనితో తెరవండి: solstone journal open
-
-journal.cli.setup.narrate.close.skip.service.url = మీ జర్నల్ నడుస్తున్న తర్వాత { $url } వద్ద తెరవండి
-
-journal.cli.setup.narrate.complete.counts = { $skipped } / { $total } స్టెప్‌లు ఇప్పటికే పూర్తయ్యాయి; { $ran } రన్ అయ్యాయి
-
-journal.cli.setup.narrate.complete.installed = solstone ఇన్‌స్టాల్ అయి ఉంది.
-
-journal.cli.setup.narrate.complete.set.up = solstone సెటప్ అయి ఉంది.
-
-journal.cli.setup.narrate.model.recovery.direct = మోడల్ ఇన్‌స్టాల్ పూర్తి కాలేదు. { $journal } install-models --variant { $variant } రన్ చేయండి, తర్వాత { $journal } setup.
-
-journal.cli.setup.narrate.model.recovery.installer = మోడల్ ఇన్‌స్టాల్ పూర్తి కాలేదు. { $journal } install-models --variant { $variant } రన్ చేయండి.
-
-journal.cli.setup.narrate.prior.clean.force = solstone journal setup చివరిసారి { $completed_at }న లోపాలు లేకుండా పూర్తయింది. అన్ని స్టెప్‌లు మళ్ళీ రన్ అవుతున్నాయి (--force).
-
-journal.cli.setup.narrate.prior.clean.verify = solstone journal setup చివరిసారి { $completed_at }న లోపాలు లేకుండా పూర్తయింది. ప్రస్తుత స్థితిని ధృవీకరిస్తోంది.
-
-journal.cli.setup.narrate.prior.force.hint = అన్ని స్టెప్‌లను షరతు లేకుండా మళ్ళీ రన్ చేయడానికి --force ఉపయోగించండి.
-
-journal.cli.setup.narrate.prior.incomplete.header = solstone journal setup చివరి రన్, సమయం { $started_at }, ఈ స్టెప్‌లను అసంపూర్ణంగా వదిలింది:
-
-journal.cli.setup.narrate.prior.incomplete.hint = మళ్ళీ రన్ స్థితిని ధృవీకరించి, అసంపూర్ణ స్టెప్‌లను మళ్ళీ రన్ చేస్తుంది.
-
-journal.cli.setup.narrate.prior.incomplete.item = { $indent }- { $name } (విఫలమైంది)
-
-journal.cli.setup.narrate.sol.keeps.journal = ఈ Mac లోని solstone ఈ జర్నల్‌ను ఇప్పటికే ఉంచుకుంటుంది, కాబట్టి సెటప్ బ్యాక్‌గ్రౌండ్ లాంచర్‌ను ఇన్‌స్టాల్ చేయలేదు.{ $line_break }ఏదైనా తప్పుగా కనిపిస్తే solstone journal doctor రన్ చేయండి.
-
-journal.cli.setup.narrate.step.failed = solstone journal setup: { $name } విఫలమైంది: { $message }
-
-journal.cli.setup.narrate.step.running = [స్టెప్ { $index }/{ $total }] { $name } నడుస్తోంది...
-
-journal.cli.setup.narrate.step.running.command = [స్టెప్ { $index }/{ $total }] { $name } నడుస్తోంది: { $command }
-
-journal.cli.setup.narrate.step.skipped = [స్టెప్ { $index }/{ $total }] { $name } దాటవేయబడింది: { $reason }
-
-journal.cli.setup.parser.cwd = ప్రస్తుత డైరెక్టరీని నిర్ణయించలేకపోయింది: { $error }
-
-journal.cli.setup.parser.path.empty = { $journal_flag } ఖాళీగా ఉండకూడదు
-
-journal.cli.setup.parser.path.encoding = { $journal_flag } రిజల్వ్ కాలేదు: పాత్ { $encoding } కాదు
-
-journal.cli.setup.parser.path.resolve = { $journal_flag } రిజల్వ్ కాలేదు: { $error }
-
-journal.cli.setup.parser.port = { $port_flag } { $range } లో ఉండాలి (వచ్చింది { $value })
-
-journal.cli.setup.parser.sign.in.encoding = ఆర్గ్యుమెంట్ { $sign_in_flag }: { $on_value } లేదా { $off_value } కావాలి
-
-journal.cli.setup.parser.sign.in.invalid = ఆర్గ్యుమెంట్ { $sign_in_flag }: చెల్లని ఎంపిక: { $value } ({ $choices } నుండి ఎంచుకోండి)
-
-journal.cli.setup.parser.sign.in.repeated = ఆర్గ్యుమెంట్ { $sign_in_flag }: పునరావృతం కాకూడదు
-
-journal.cli.setup.parser.timeout = ఆర్గ్యుమెంట్ { $timeout_flag }: చెల్లని పూర్ణాంకం విలువ
-
-journal.cli.setup.parser.unknown = గుర్తించని ఆర్గ్యుమెంట్‌లు
-
-journal.cli.setup.parser.variant = ఆర్గ్యుమెంట్ { $variant_flag }: చెల్లని ఎంపిక: { $value } ({ $choices } నుండి ఎంచుకోండి)
-
-journal.cli.setup.path.added = పాత్: షెల్ PATH లోకి ~/.local/bin చేర్చబడింది
-
-journal.cli.setup.path.added.restart = పాత్: షెల్ PATH లోకి ~/.local/bin చేర్చబడింది — దాన్ని వర్తింపజేయడానికి మీ షెల్‌ను రీస్టార్ట్ చేయండి లేదా 'exec $SHELL -l' రన్ చేయండి
-
-journal.cli.setup.path.already = పాత్: ~/.local/bin ఇప్పటికే PATH లో ఉంది
-
-journal.cli.setup.path.manual = పాత్: PATH లోకి ~/.local/bin ఆటోగా చేర్చలేకపోయింది — ఈ పంక్తిని మీ షెల్ rc లో మాన్యువల్‌గా చేర్చండి: export PATH="$HOME/.local/bin:$PATH"
-
-journal.cli.setup.path.windows = Windows ప్యాకేజీలు solstone‌ను నేరుగా అందిస్తాయి; POSIX PATH ర్యాపర్ ఇన్‌స్టాల్ కాలేదు.
-
-journal.cli.setup.plan.brain = ఈ కంప్యూటర్ లోకల్ మోడల్‌ను నడపగలిగితే లోకల్ ప్రొవైడర్ లేన్‌ను సెట్ చేసేది. ఏదీ అడ్డుకోకపోతే దాన్ని బూట్‌స్ట్రాప్ చేసేది
-
-journal.cli.setup.plan.doctor = రన్ చేసేది: { $binary } journal doctor --readiness
-
-journal.cli.setup.plan.heading.dry.run = సెటప్ డ్రై-రన్:
-
-journal.cli.setup.plan.heading.explain = సెటప్ ప్లాన్:
-
-journal.cli.setup.plan.identity.admission = గుర్తింపు అంగీకారం: మార్పు చేసే సెటప్ స్టెప్‌లకు ముందు రన్ అయ్యేది
-
-journal.cli.setup.plan.install.models = రన్ చేసేది: { $binary } journal install-models --variant { $variant }
-
-journal.cli.setup.plan.journal = { $indent }జర్నల్: { $path } ({ $source })
-
-journal.cli.setup.plan.mode = { $indent }మోడ్: { $mode }
-
-journal.cli.setup.plan.model.download.default = { $indent }మోడల్ డౌన్‌లోడ్: సెటప్ సమయ పరిమితి లేదు (డిఫాల్ట్)
-
-journal.cli.setup.plan.port = { $indent }పోర్ట్: { $value } ({ $source })
-
-journal.cli.setup.plan.service = జర్నల్ సర్వీస్‌ను ఇన్‌స్టాల్ చేసి ప్రారంభించేది
-
-journal.cli.setup.plan.skills.journal = రన్ చేసేది: { $binary } skills install --project { $journal } --agent all
-
-journal.cli.setup.plan.skills.user = రన్ చేసేది: { $binary } skills install --agent all
-
-journal.cli.setup.plan.source.checkout.false = { $indent }సోర్స్ చెక్‌అవుట్: False
-
-journal.cli.setup.plan.source.checkout.true = { $indent }సోర్స్ చెక్‌అవుట్: True
-
-journal.cli.setup.plan.step.header = [స్టెప్ { $index }/{ $total }] { $name }
-
-journal.cli.setup.plan.step.timeout = { $indent }step_timeout_seconds: { $value } ({ $source })
-
-journal.cli.setup.plan.variant = { $indent }వేరియంట్: { $value } ({ $source })
-
-journal.cli.setup.plan.wrapper.unix = నిర్వహించబడే solstone మరియు journal ర్యాపర్‌లను అదే ప్రాసెస్‌లో ఏర్పాటు చేసేది
-
-journal.cli.setup.plan.wrapper.windows = POSIX ర్యాపర్ ఏర్పాటును దాటవేసేది; Windows ప్యాకేజీ కమాండ్‌లను నేరుగా అందిస్తుంది
-
-journal.cli.setup.plan.write.config = రాసేది: { $path }
-
-journal.cli.setup.prompt.existing.journal = { $path } ఇప్పటికే జర్నల్ డేటాను కలిగి ఉంది; కొనసాగాలా? [y/N]:
-
-journal.cli.setup.prompt.proceed = కొనసాగాలా? [y/N]:
-
-journal.cli.setup.service.restart.exited = సర్వీస్ రీస్టార్ట్ ముగిసింది, ఎగ్జిట్ కోడ్ { $code }
-
-journal.cli.setup.warning.launcher.ownership = హెచ్చరిక: solstone లాంచర్ యాజమాన్యాన్ని పరిశీలించలేకపోయింది: { $error }
-
-journal.cli.setup.warning.manifest = హెచ్చరిక: సెటప్ మానిఫెస్ట్‌ను రాయలేకపోయింది: { $error }
-
-journal.cli.setup.warning.package.receipt = solstone journal setup: హెచ్చరిక: ప్యాకేజీ ఆధారం రాయబడలేదు: { $error }
-
-journal.cli.setup.wrapper.retired.note = పాత వెర్షన్ కమాండ్ లైన్ టూల్స్ తీసివేయబడ్డాయి; వాటి బ్యాకప్‌లు ~/.local/share/solstone/setup-backups లో ఉన్నాయి
-
-journal.cli.setup.wrapper.skip.path = --skip-path ఎంచుకోబడినందున షెల్ లాగిన్ ఫైల్‌లు మారకుండా ఉన్నాయి
-
-journal.cli.think.activity.blocked = కార్యకలాపం అడ్డుకోబడింది
-
-journal.cli.think.activity.body.data = ఈ కార్యకలాపం { $provider } వ్యాయామం నుండి వచ్చింది. ఇది శరీర డేటా కాబట్టి దీనిపై మరే ప్రాసెసింగ్ జరగదు.
-
-journal.cli.think.activity.day.missing = కార్యకలాప రోజు ఫైల్ లేదు: { $path }
-
-journal.cli.think.activity.fingerprint.failed = కార్యకలాప ఇన్‌పుట్‌లను ఫింగర్‌ప్రింట్ చేయలేకపోయింది
-
-journal.cli.think.activity.malformed = ఫాసెట్ డిక్లరేషన్ ఆకృతి తప్పు. దాన్ని సరిచేసి, { $reactivate_flag } తో మళ్ళీ ప్రయత్నించండి.
-
-journal.cli.think.activity.missing = గమ్యం ఫాసెట్ లేదు. దాని డిక్లరేషన్‌ను రీస్టోర్ చేసిన తర్వాత { $reactivate_flag } తో మళ్ళీ ప్రయత్నించండి; లేకపోతే మూలం సెగ్మెంట్‌ను మళ్ళీ వర్గీకరించండి.
-
-journal.cli.think.activity.muted.blocked = గమ్యం ఫాసెట్ మ్యూట్ అయి ఉంది. దాని మ్యూట్ తీసివేసి, అడ్డుకున్న కార్యకలాపాన్ని { $reactivate_flag } తో మళ్ళీ ప్రయత్నించండి.
-
-journal.cli.think.activity.muted.retry = గమ్యం ఫాసెట్ మ్యూట్ అయి ఉంది. కార్యకలాప ప్రాసెసింగ్‌ను కొనసాగించడానికి మ్యూట్ తీసివేయండి.
-
-journal.cli.think.activity.owner.field.held = కార్యకలాప ఫలితాన్ని మీరు లాక్ చేశారు
-
-journal.cli.think.activity.pending = కార్యకలాప మళ్ళీ ప్రయత్నం వేచి ఉంది
-
-journal.cli.think.activity.read.blocked = ఫాసెట్ డిక్లరేషన్‌ను చదవలేకపోయింది. యాక్సెస్ రీస్టోర్ చేసిన తర్వాత అడ్డుకున్న కార్యకలాపాన్ని { $reactivate_flag } తో మళ్ళీ ప్రయత్నించండి.
-
-journal.cli.think.activity.read.retry = ఫాసెట్ డిక్లరేషన్ చదవలేకపోయింది. కార్యకలాపాన్ని ప్రాసెస్ చేయడానికి ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
-
-journal.cli.think.activity.record.missing = ఈ వర్గీకరణకు కార్యకలాప నమోదు లేదు. డిక్లరేషన్‌ను సరిచేసిన తర్వాత మూలం సెగ్మెంట్‌ను మళ్ళీ ప్రాసెస్ చేయండి.
-
-journal.cli.think.activity.repair.required = బాగుచేయడం అవసరం
-
-journal.cli.think.activity.replaced = గమ్యం ఫాసెట్ భర్తీ అయింది. మూలం సెగ్మెంట్‌ను మళ్ళీ వర్గీకరించండి; పాత ఫలితం ఆ భర్తీకి అమలు కాదు.
-
-journal.cli.think.activity.retry.identity = కార్యకలాప పని గుర్తింపు సరిపోలేదు
-
-journal.cli.think.activity.retry.kind = కార్యకలాప పని కాదు
-
-journal.cli.think.activity.retry.muted = ఈ కార్యకలాప ఫాసెట్ మ్యూట్ అయి ఉంది
-
-journal.cli.think.activity.routing = డిక్లరేషన్‌ను సరిచేసి, ఈ మూలం సెగ్మెంట్‌ను మళ్ళీ ప్రాసెస్ చేయండి.
-
-journal.cli.think.activity.row.missing = కార్యకలాప వరుస లేదు: { $path }
-
-journal.cli.think.activity.settled = { $facet }/{ $activity } పూర్తయింది: ఈ కార్యకలాపం { $provider } వ్యాయామం నుండి వచ్చింది. ఇది శరీర డేటా కాబట్టి దీనిపై మరే ప్రాసెసింగ్ జరగదు.
-
-journal.cli.think.activity.state = కార్యకలాప స్థితి సేవ్ కాలేదు: { $error }
-
-journal.cli.think.activity.state.segment = { $segment }: కార్యకలాప స్థితి సేవ్ కాలేదు: { $error }
-
-journal.cli.think.activity.work.malformed = ఆకృతి తప్పు కార్యకలాప పని: { $path }
-
-journal.cli.think.activity.work.pending = కార్యకలాప పని వేచి ఉంది: { $failures }
-
-journal.cli.think.activity.work.running = మునుపటి కార్యకలాప ఇన్‌పుట్ ఇంకా నడుస్తోంది
-
-journal.cli.think.activity.work.unreadable = కార్యకలాప పని { $path } చదవలేకపోయింది: { $error }
-
-journal.cli.think.activity.work.version = మద్దతు లేని కార్యకలాప పని వెర్షన్
+journal.cli.backup.offload.media.file.overflow = మీడియా ఫైల్ మొత్తం ఓవర్‌ఫ్లో
 
 journal.cli.think.argument.integer = ఆర్గ్యుమెంట్ { $option }: చెల్లని పూర్ణాంకం విలువ
 
@@ -1777,199 +524,57 @@ journal.cli.think.argument.unknown = గుర్తించని ఆర్గ
 
 journal.cli.think.argument.value = { $option } ఆప్షన్‌కు ఒక విలువ ఇవ్వండి
 
-journal.cli.think.cancelled = ఆలోచన రద్దు అయింది
-
-journal.cli.think.daily.blockers.more = { $names }, +{ $count } మరిన్ని
-
-journal.cli.think.daily.incomplete = { $units ->
-    [one] { $blockers ->
-        [one] { $phase } ({ $units } రోజువారీ యూనిట్ తుది స్థితికి చేరలేదు; { $blockers } సెగ్మెంట్ బ్లాకర్ మిగిలి ఉంది{ $details })
-       *[other] { $phase } ({ $units } రోజువారీ యూనిట్ తుది స్థితికి చేరలేదు; { $blockers } సెగ్మెంట్ బ్లాకర్‌లు మిగిలి ఉన్నాయి{ $details })
-    }
-   *[other] { $blockers ->
-        [one] { $phase } ({ $units } రోజువారీ యూనిట్‌లు తుది స్థితికి చేరలేదు; { $blockers } సెగ్మెంట్ బ్లాకర్ మిగిలి ఉంది{ $details })
-       *[other] { $phase } ({ $units } రోజువారీ యూనిట్‌లు తుది స్థితికి చేరలేదు; { $blockers } సెగ్మెంట్ బ్లాకర్‌లు మిగిలి ఉన్నాయి{ $details })
-    }
-}
-
-journal.cli.think.daily.incomplete.record = { $phase } (తుది స్థితికి చేరని రోజువారీ యూనిట్‌లు: { $units }; మిగిలిన సెగ్మెంట్ బ్లాకర్‌లు: { $blockers }{ $details })
-
-journal.cli.think.daily.inputs.changed = రోజంతా ప్రాసెసింగ్ జరుగుతుండగా ముడి ఇన్‌పుట్ మారింది
-
-journal.cli.think.daily.location.packet = రోజువారీ లొకేషన్ మళ్ళీ వాడటానికి నిల్వ చేసిన ప్యాకెట్ లేదు
-
-journal.cli.think.daily.location.read = రోజువారీ లొకేషన్‌ను చదవలేకపోయింది
-
-journal.cli.think.daily.snapshot.changed = తయారీకి ముందు రోజువారీ ఆధారం మారింది
-
-journal.cli.think.daily.snapshot.changed.after = తయారీలో రోజువారీ ఆధారం లేదా ఒప్పందం మారింది
-
-journal.cli.think.daily.snapshot.freeze = రోజువారీ ఇన్‌పుట్ తయారీ: { $error }
-
-journal.cli.think.daily.snapshot.parent = టాలెంట్ రూట్‌కు పేరెంట్ లేదు
-
-journal.cli.think.daily.snapshot.removed = తయారీలో రోజువారీ టాలెంట్ తీసివేయబడింది
-
 journal.cli.think.error = { $command }: { $message }
-
-journal.cli.think.error.with.log = { $primary }; { $log }
-
-journal.cli.think.health.day.invalid = చెల్లని రోజు { $day }; { $date_format } కావాలి
-
-journal.cli.think.health.directory = డైరెక్టరీ { $path } చదవలేకపోయింది: { $detail }
-
-journal.cli.think.health.marker = స్థితి గుర్తు లోపం: { $detail }
-
-journal.cli.think.health.marker.atomic = స్థితి గుర్తు ప్రచురణ విఫలమైంది: { $error }
-
-journal.cli.think.health.marker.fingerprint = స్థితి గుర్తు ఫింగర్‌ప్రింట్ చదవడం విఫలమైంది: { $detail }
-
-journal.cli.think.health.marker.io = { $path } వద్ద స్థితి గుర్తు I/O విఫలమైంది: { $error }
-
-journal.cli.think.health.marker.lock = స్థితి గుర్తు లాక్ విఫలమైంది: { $error }
-
-journal.cli.think.health.marker.malformed = స్థితి గుర్తు ఆకృతి తప్పు: { $path }
-
-journal.cli.think.health.marker.stream = ప్రవాహం స్థితి గుర్తు ఆకృతి తప్పు
-
-journal.cli.think.health.metadata = ఫైల్ మెటాడేటా { $path } చదవలేకపోయింది: { $detail }
-
-journal.cli.think.health.progress.unreadable = సెగ్మెంట్ ప్రోగ్రెస్‌లో చదవలేని నమోదులు ఉన్నాయి
-
-journal.cli.think.health.read = జర్నల్ I/O లోపం: { $detail }
-
-journal.cli.think.health.source = స్థితి-లాగ్ మూలం లోపం: { $detail }
 
 journal.cli.think.help = usage: { $syntax }
 
 journal.cli.think.host.sense.missing = హోస్ట్ చేసిన Sense ఎగ్జిక్యూటర్ అందుబాటులో లేదు
 
-journal.cli.think.intent.gone = తొలగింపు అభ్యర్థన ఇక పెండింగ్‌లో లేదు
+journal.cli.think.sense.conflict = { $sense_batch_flag } { $options } తో అనుకూలం కాదు
 
-journal.cli.think.log.activity.join = { $command }: ఆలస్య { $day }/{ $segment } తన తెరిచి ఉన్న కార్యకలాపంలో చేరింది
+journal.cli.think.sense.day = { $sense_batch_flag } కోసం { $day_flag } అవసరం
 
-journal.cli.think.log.activity.no.advance = { $command }: { $day }/{ $segment } లైవ్ కార్యకలాప స్థితిని ముందుకు తీసుకెళ్ళదు
+journal.cli.think.updated.conflict = { $updated_flag } { $options } తో అనుకూలం కాదు
 
-journal.cli.think.log.activity.replay = { $command }: ఆలస్యమైన { $day }/{ $segment }ను దాని ప్రవాహం రోజుతో మళ్ళీ ప్రాసెస్ చేస్తోంది
+journal.cli.think.usage.error = usage: { $syntax }{ $line_break }{ $command }: లోపం: { $message }
 
-journal.cli.think.log.activity.turn = { $stream } కార్యకలాప స్థితి దాని వంతు లేకుండా ముందుకు తీసుకెళుతోంది: { $error }
+journal.cli.think.validation.activity.incompatible = { $activity_flag } వీటితో అనుకూలం కాదు: { $segment_flag }, { $segments_flag }, { $flush_flag }
 
-journal.cli.think.log.budget = ఆలోచన ఫలితం ఆపరేషన్ లాగ్ నమోదు పరిమితిని మించింది
+journal.cli.think.validation.activity.requires.day = { $activity_flag } కోసం { $day_flag } అవసరం
 
-journal.cli.think.log.cadence.read = లయ స్థితిని లోడ్ చేయలేకపోయింది: { $error }
+journal.cli.think.validation.activity.requires.facet = { $activity_flag } కోసం { $facet_flag } అవసరం
 
-journal.cli.think.log.cadence.set.aside = లయ స్థితిని లోడ్ చేయలేకపోయింది: పాడైన ఫైల్‌ను పక్కన పెట్టింది
+journal.cli.think.validation.cadence.incompatible = { $cadence_flag } వీటితో అనుకూలం కాదు: { $segment_flag }, { $segments_flag }, { $activity_flag }, { $flush_flag }, { $weekly_flag }
 
-journal.cli.think.log.daily.search = రోజువారీ ఆలోచనకు ముందు సెర్చ్ పనిని పరిశీలించలేకపోయింది: { $error }
+journal.cli.think.validation.daily.only = { $daily_only_flag } కోసం { $day_flag } అవసరం, మరో ఆలోచన మోడ్‌తో కలపలేం
 
-journal.cli.think.log.day.format = రోజు { $date_format } అయి ఉండాలి
+journal.cli.think.validation.facet.requires.activity = { $facet_flag } కోసం { $activity_flag } అవసరం
 
-journal.cli.think.log.day.local = చెల్లని లోకల్ రోజు
+journal.cli.think.validation.flush.incompatible = { $flush_flag } వీటితో అనుకూలం కాదు: { $segments_flag }, { $refresh_flag }
 
-journal.cli.think.log.display.metadata = { $path } కోసం స్క్రీన్ మెటాడేటాను సేవ్ చేయలేకపోయింది: { $error }
+journal.cli.think.validation.flush.requires.segment = { $flush_flag } కోసం { $segment_flag } అవసరం
 
-journal.cli.think.log.failed = ఆలోచన రన్ లాగ్ { $path } విఫలమైంది: { $detail }
+journal.cli.think.validation.multi.worker.unlimited.jobs = { $jobs_flag } 0ని { $segments_flag }తో బహుళ వర్కర్లకు వాడలేరు; { $jobs_flag }కి ధనాత్మక విలువ లేదా { $segment_workers_flag } 1 ఇవ్వండి
 
-journal.cli.think.log.failure.lock = ఆలోచన రన్ లాగ్‌లో లోపాల లాక్ చెల్లని స్థితిలో ఉంది
+journal.cli.think.validation.no.activity.prompts.with.activity = { $no_activity_prompts_flag } { $activity_flag } తో కలపలేం
 
-journal.cli.think.log.held.release = నిలిచి ఉన్న { $name } { $segment } కోసం విడుదల చేయలేకపోయింది: { $error }
+journal.cli.think.validation.reactivate.incompatible.refresh = { $reactivate_flag } { $refresh_flag } తో అనుకూలం కాదు
 
-journal.cli.think.log.lock = ఆలోచన రన్ లాగ్ లాక్ చెల్లని స్థితిలో ఉంది
+journal.cli.think.validation.reactivate.requires.activity = { $reactivate_flag } కోసం { $activity_flag } అవసరం
 
-journal.cli.think.log.name.answers = పేర్ల సమాధానాలు: { $answers } మారాయి, { $judged } కార్యకలాపాలను మళ్ళీ పరిశీలించింది, { $changed } మారాయి, { $waiting } వేచి ఉన్నాయి
+journal.cli.think.validation.repair.segment = { $repair_segment_flag } కోసం { $day_flag } మరియు { $segment_flag } అవసరం, మరో ఆలోచన మోడ్‌తో కలపలేం
 
-journal.cli.think.log.provider = { $left ->
-    [one] ఆలోచన ప్రొవైడర్ అందుబాటులో లేదు; { $left } సెగ్మెంట్ తర్వాతి రన్ కోసం వేచి ఉంది
-   *[other] ఆలోచన ప్రొవైడర్ అందుబాటులో లేదు; { $left } సెగ్మెంట్‌లు తర్వాతి రన్ కోసం వేచి ఉన్నాయి
-}
+journal.cli.think.validation.retry.unit = { $retry_unit_flag } కోసం { $day_flag } మరియు { $retry_cause_flag } అవసరం, మరో ఆలోచన మోడ్ లేకుండా
 
-journal.cli.think.log.provider.record = ఆలోచన ప్రొవైడర్ అందుబాటులో లేదు; { $left } సెగ్మెంట్‌లు తర్వాతి రన్ కోసం వేచి ఉన్నాయి
+journal.cli.think.validation.segment.workers.range = { $segment_workers_flag } 1 నుండి 32 మధ్య ఉండాలి
 
-journal.cli.think.log.reconciliation = మళ్ళీ ప్రయత్న సమన్వయం విఫలమైంది: { $error }
+journal.cli.think.validation.segments.incompatible = { $segments_flag } వీటితో అనుకూలం కాదు: { $segment_flag }, { $facet_flag }
 
-journal.cli.think.log.segment.turn = { $day }/{ $segment } దాని వంతు లేకుండా ఆలోచిస్తోంది: { $error }
+journal.cli.think.validation.settle.incompatible = { $settle_flag } వీటితో అనుకూలం కాదు: { $segment_flag }, { $segments_flag }, { $activity_flag }, { $flush_flag }, { $refresh_flag }, { $weekly_flag }, { $cadence_flag }
 
-journal.cli.think.markdown.entities = Sense ఎంటిటీలు
+journal.cli.think.validation.weekly.incompatible = { $weekly_flag } వీటితో అనుకూలం కాదు: { $segment_flag }, { $segments_flag }, { $activity_flag }, { $flush_flag }
 
-journal.cli.think.markdown.entity = { $kind } — { $name } (role={ $role }, source={ $source }) — { $context }
-
-journal.cli.think.markdown.object.both = { $frames ->
-    [one] { $photos ->
-        [one] { $class }: { $frames } ఫ్రేమ్‌లో మరియు { $photos } ఫోటోలో
-       *[other] { $class }: { $frames } ఫ్రేమ్‌లో మరియు { $photos } ఫోటోలలో
-    }
-   *[other] { $photos ->
-        [one] { $class }: { $frames } ఫ్రేమ్‌లలో మరియు { $photos } ఫోటోలో
-       *[other] { $class }: { $frames } ఫ్రేమ్‌లలో మరియు { $photos } ఫోటోలలో
-    }
-}
-
-journal.cli.think.markdown.object.both.maximum = { $frames ->
-    [one] { $photos ->
-        [one] { $class }: { $frames } ఫ్రేమ్‌లో మరియు { $photos } ఫోటోలో, ఒకేసారి { $most } వరకు
-       *[other] { $class }: { $frames } ఫ్రేమ్‌లో మరియు { $photos } ఫోటోలలో, ఒకేసారి { $most } వరకు
-    }
-   *[other] { $photos ->
-        [one] { $class }: { $frames } ఫ్రేమ్‌లలో మరియు { $photos } ఫోటోలో, ఒకేసారి { $most } వరకు
-       *[other] { $class }: { $frames } ఫ్రేమ్‌లలో మరియు { $photos } ఫోటోలలో, ఒకేసారి { $most } వరకు
-    }
-}
-
-journal.cli.think.markdown.object.frames = { $frames ->
-    [one] { $class }: { $frames } ఫ్రేమ్‌లో
-   *[other] { $class }: { $frames } ఫ్రేమ్‌లలో
-}
-
-journal.cli.think.markdown.object.frames.maximum = { $frames ->
-    [one] { $class }: { $frames } ఫ్రేమ్‌లో, ఒకేసారి { $most } వరకు
-   *[other] { $class }: { $frames } ఫ్రేమ్‌లలో, ఒకేసారి { $most } వరకు
-}
-
-journal.cli.think.markdown.object.photos = { $photos ->
-    [one] { $class }: { $photos } ఫోటోలో
-   *[other] { $class }: { $photos } ఫోటోలలో
-}
-
-journal.cli.think.markdown.object.photos.maximum = { $photos ->
-    [one] { $class }: { $photos } ఫోటోలో, ఒకేసారి { $most } వరకు
-   *[other] { $class }: { $photos } ఫోటోలలో, ఒకేసారి { $most } వరకు
-}
-
-journal.cli.think.markdown.objects = వస్తువులు
-
-journal.cli.think.markdown.partial.counts = మినహాయించబడింది: { $details }
-
-journal.cli.think.markdown.partial.input = మినహాయించబడింది: కొంత ఇన్‌పుట్ ఇమడలేదు. ఈ ఫలితం ఇన్‌పుట్‌లో కొంత భాగం నుండి రాయబడింది.
-
-journal.cli.think.markdown.partial.story = ఈ కథ, దానితో సేవ్ అయినది, కార్యకలాపంలో కొంత భాగం నుండి రాయబడింది, మొత్తం నుండి కాదు.
-
-journal.cli.think.markdown.quotes = కోట్‌లు
-
-journal.cli.think.markdown.sense.entities = ### ఎంటిటీలు
-
-journal.cli.think.markdown.sense.facets = ### ఫాసెట్‌లు
-
-journal.cli.think.markdown.sense.record = ## Sense: { $kind }
-
-journal.cli.think.markdown.sense.speakers = **మాట్లాడిన వారు:** { $names }
-
-journal.cli.think.markdown.speaker = మాట్లాడిన వారు { $number }
-
-journal.cli.think.markdown.terminal.clock = { $clock } · టర్మినల్
-
-journal.cli.think.markdown.terminal.notice = మీ టర్మినల్‌లో చూపిన వచనం. ఇది కనిపించినదాన్ని చూపిస్తుంది, మీరు చదివినది, టైప్ చేసినది లేదా చేసినది కాదు. పాస్‌వర్డ్‌లు, ఇతర రహస్యాలను వీలైనంతవరకు మాస్క్ చేస్తుంది. మీ రిడాక్షన్ నియమాలు వర్తించవు.
-
-journal.cli.think.markdown.topics = విషయాలు
-
-journal.cli.think.outcome.completed = { $command }: { $count } పూర్తయింది
-
-journal.cli.think.outcome.failed = { $command }: { $count } విఫలమైంది
-
-journal.cli.think.phase.daily.prerequisites = రోజువారీ పని తన సెగ్మెంట్ ముందస్తు షరతుల కోసం వేచి ఉంది
-
-journal.cli.think.phase.exit = ఎగ్జిట్ కోడ్ { $code }
-
-journal.cli.think.phase.segment.prerequisites = సెగ్మెంట్ ముందస్తు షరతులు మారాయి
+journal.cli.think.validation.work.intent = { $work_intent_flag } కోసం మొదటి నుండి రోజువారీ అభ్యర్థన అవసరం
 
 journal.cli.think.plan.activity.count = సెగ్మెంట్‌లు: { $segments }
 
@@ -1996,8 +601,6 @@ journal.cli.think.plan.cadence.fire = { $segments ->
        *[other] రన్  { $name } — సమయ పరిధి: { $segments } సెగ్మెంట్‌లు, { $activities } కార్యకలాపాలు
     }
 }
-
-journal.cli.think.plan.cadence.fire.record = రన్  { $name } — సమయ పరిధి: సెగ్మెంట్‌లు: { $segments }, కార్యకలాపాలు: { $activities }
 
 journal.cli.think.plan.cadence.idle = no-op { $name } — చివరి లయ రన్ తర్వాత కొత్త పని లేదు
 
@@ -2040,8 +643,6 @@ journal.cli.think.plan.reprocess = { $count ->
     [one] రోజు { $day } — { $count } సెగ్మెంట్ మళ్ళీ ప్రాసెస్
    *[other] రోజు { $day } — { $count } సెగ్మెంట్‌లు మళ్ళీ ప్రాసెస్
 }
-
-journal.cli.think.plan.reprocess.record = రోజు { $day } — { $count } సెగ్మెంట్‌లు మళ్ళీ ప్రాసెస్
 
 journal.cli.think.plan.schedule.empty = షెడ్యూల్‌కు ప్రాంప్ట్‌లు లేవు: { $schedule }
 
@@ -2104,9 +705,89 @@ journal.cli.think.plan.total = { $total ->
    *[other] మొత్తం: { $total } ఏజెంట్‌లు
 }
 
-journal.cli.think.plan.total.record = మొత్తం: { $total } ఏజెంట్‌లు
-
 journal.cli.think.plan.weekly = రోజు { $day } — వారపు ఏజెంట్‌లు
+
+journal.cli.think.sense.complete = బ్యాచ్ ప్రాసెస్ పూర్తయింది
+
+journal.cli.think.sense.day.missing = రోజు డైరెక్టరీ దొరకలేదు: { $path }
+
+journal.cli.think.sense.deferred = { $quantity ->
+    [one] బ్యాచ్ ప్రాసెస్ వాయిదాలో ఉంది: { $ran } లో { $deferred } హ్యాండ్లర్ వేచి ఉంది; మిగిలిన ఫైల్‌లను మళ్ళీ ప్రాసెస్ చేస్తుంది
+   *[other] బ్యాచ్ ప్రాసెస్ వాయిదాలో ఉంది: { $ran } లో { $deferred } హ్యాండ్లర్‌లు వేచి ఉన్నాయి; మిగిలిన ఫైల్‌లను మళ్ళీ ప్రాసెస్ చేస్తుంది
+}
+
+journal.cli.think.sense.files = { $quantity ->
+    [one] ఇంకా ప్రాసెస్ చేయని ఫైల్ దొరికింది: { $count } ({ $extensions })
+   *[other] ఇంకా ప్రాసెస్ చేయని ఫైల్‌లు దొరికాయి: { $count } ({ $extensions })
+}
+
+journal.cli.think.sense.nothing = { $path } పాత్‌లో ప్రాసెస్ కాని ఫైల్‌లు ఏవీ దొరకలేదు
+
+journal.cli.think.sense.processing.day = { $quantity ->
+    [one] రోజు { $day } నుండి ఫైల్‌లు { $jobs } ఏకకాల జాబ్‌తో ప్రాసెస్ అవుతున్నాయి
+   *[other] రోజు { $day } నుండి ఫైల్‌లు { $jobs } ఏకకాల జాబ్‌లతో ప్రాసెస్ అవుతున్నాయి
+}
+
+journal.cli.think.sense.processing.segment = { $quantity ->
+    [one] రోజు { $day } (సెగ్మెంట్: { $segment }) నుండి ఫైల్‌లు { $jobs } ఏకకాల జాబ్‌తో ప్రాసెస్ అవుతున్నాయి
+   *[other] రోజు { $day } (సెగ్మెంట్: { $segment }) నుండి ఫైల్‌లు { $jobs } ఏకకాల జాబ్‌లతో ప్రాసెస్ అవుతున్నాయి
+}
+
+journal.cli.think.outcome.completed = { $command }: { $count } పూర్తయింది
+
+journal.cli.think.outcome.failed = { $command }: { $count } విఫలమైంది
+
+journal.cli.think.reprocess.record = మళ్ళీ ప్రాసెస్ ఫలితాన్ని నమోదు చేయలేకపోయింది: { $error }
+
+journal.cli.think.activity.blocked = కార్యకలాపం అడ్డుకోబడింది
+
+journal.cli.think.activity.body.data = ఈ కార్యకలాపం { $provider } వ్యాయామం నుండి వచ్చింది. ఇది శరీర డేటా కాబట్టి దీనిపై మరే ప్రాసెసింగ్ జరగదు.
+
+journal.cli.think.activity.malformed = ఫాసెట్ డిక్లరేషన్ ఆకృతి తప్పు. దాన్ని సరిచేసి, { $reactivate_flag } తో మళ్ళీ ప్రయత్నించండి.
+
+journal.cli.think.activity.missing = గమ్యం ఫాసెట్ లేదు. దాని డిక్లరేషన్‌ను రీస్టోర్ చేసిన తర్వాత { $reactivate_flag } తో మళ్ళీ ప్రయత్నించండి; లేకపోతే మూలం సెగ్మెంట్‌ను మళ్ళీ వర్గీకరించండి.
+
+journal.cli.think.activity.muted.blocked = గమ్యం ఫాసెట్ మ్యూట్ అయి ఉంది. దాని మ్యూట్ తీసివేసి, అడ్డుకున్న కార్యకలాపాన్ని { $reactivate_flag } తో మళ్ళీ ప్రయత్నించండి.
+
+journal.cli.think.activity.muted.retry = గమ్యం ఫాసెట్ మ్యూట్ అయి ఉంది. కార్యకలాప ప్రాసెసింగ్‌ను కొనసాగించడానికి మ్యూట్ తీసివేయండి.
+
+journal.cli.think.activity.owner.field.held = కార్యకలాప ఫలితాన్ని మీరు లాక్ చేశారు
+
+journal.cli.think.activity.pending = కార్యకలాప మళ్ళీ ప్రయత్నం వేచి ఉంది
+
+journal.cli.think.activity.read.blocked = ఫాసెట్ డిక్లరేషన్‌ను చదవలేకపోయింది. యాక్సెస్ రీస్టోర్ చేసిన తర్వాత అడ్డుకున్న కార్యకలాపాన్ని { $reactivate_flag } తో మళ్ళీ ప్రయత్నించండి.
+
+journal.cli.think.activity.read.retry = ఫాసెట్ డిక్లరేషన్ చదవలేకపోయింది. కార్యకలాపాన్ని ప్రాసెస్ చేయడానికి ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.cli.think.activity.record.missing = ఈ వర్గీకరణకు కార్యకలాప నమోదు లేదు. డిక్లరేషన్‌ను సరిచేసిన తర్వాత మూలం సెగ్మెంట్‌ను మళ్ళీ ప్రాసెస్ చేయండి.
+
+journal.cli.think.activity.replaced = గమ్యం ఫాసెట్ భర్తీ అయింది. మూలం సెగ్మెంట్‌ను మళ్ళీ వర్గీకరించండి; పాత ఫలితం ఆ భర్తీకి అమలు కాదు.
+
+journal.cli.think.activity.settled = { $facet }/{ $activity } పూర్తయింది: ఈ కార్యకలాపం { $provider } వ్యాయామం నుండి వచ్చింది. ఇది శరీర డేటా కాబట్టి దీనిపై మరే ప్రాసెసింగ్ జరగదు.
+
+journal.cli.think.activity.routing = డిక్లరేషన్‌ను సరిచేసి, ఈ మూలం సెగ్మెంట్‌ను మళ్ళీ ప్రాసెస్ చేయండి.
+
+journal.cli.think.daily.blockers.more = { $names }, +{ $count } మరిన్ని
+
+journal.cli.think.daily.incomplete = { $units ->
+    [one] { $blockers ->
+        [one] { $phase } ({ $units } రోజువారీ యూనిట్ తుది స్థితికి చేరలేదు; { $blockers } సెగ్మెంట్ బ్లాకర్ మిగిలి ఉంది{ $details })
+       *[other] { $phase } ({ $units } రోజువారీ యూనిట్ తుది స్థితికి చేరలేదు; { $blockers } సెగ్మెంట్ బ్లాకర్‌లు మిగిలి ఉన్నాయి{ $details })
+    }
+   *[other] { $blockers ->
+        [one] { $phase } ({ $units } రోజువారీ యూనిట్‌లు తుది స్థితికి చేరలేదు; { $blockers } సెగ్మెంట్ బ్లాకర్ మిగిలి ఉంది{ $details })
+       *[other] { $phase } ({ $units } రోజువారీ యూనిట్‌లు తుది స్థితికి చేరలేదు; { $blockers } సెగ్మెంట్ బ్లాకర్‌లు మిగిలి ఉన్నాయి{ $details })
+    }
+}
+
+journal.cli.think.daily.incomplete.record = { $phase } (తుది స్థితికి చేరని రోజువారీ యూనిట్‌లు: { $units }; మిగిలిన సెగ్మెంట్ బ్లాకర్‌లు: { $blockers }{ $details })
+
+journal.cli.think.log.name.answers = పేర్ల సమాధానాలు: { $answers } మారాయి, { $judged } కార్యకలాపాలను మళ్ళీ పరిశీలించింది, { $changed } మారాయి, { $waiting } వేచి ఉన్నాయి
+
+journal.cli.think.log.provider = { $left ->
+    [one] ఆలోచన ప్రొవైడర్ అందుబాటులో లేదు; { $left } సెగ్మెంట్ తర్వాతి రన్ కోసం వేచి ఉంది
+   *[other] ఆలోచన ప్రొవైడర్ అందుబాటులో లేదు; { $left } సెగ్మెంట్‌లు తర్వాతి రన్ కోసం వేచి ఉన్నాయి
+}
 
 journal.cli.think.preflight.disk = మీ జర్నల్ డిస్క్‌లో ఖాళీ లేదు ({ $detail }). ఆ డిస్క్‌లో చోటు ఖాళీ చేసి, మీ జర్నల్‌ను మళ్ళీ ప్రారంభించండి.
 
@@ -2114,13 +795,13 @@ journal.cli.think.preflight.held = { $reason }: { $role_key }{ $role } { $pid_ke
 
 journal.cli.think.preflight.held.unavailable = { $reason }: { $owner }; పర్యవేక్షిత పాత్ ఉపయోగించండి లేదా ప్రస్తుత ప్రాసెస్‌ను శుభ్రంగా ఆపండి
 
-journal.cli.think.priority.environment = చెల్లని పని ప్రాధాన్యత: { $error }
+journal.cli.think.error.with.log = { $primary }; { $log }
 
-journal.cli.think.priority.syntax = చెల్లని పని ప్రాధాన్యత; బ్యాండ్ 1–6, మూలం సమయం కావాలి
+journal.cli.think.plan.cadence.fire.record = రన్  { $name } — సమయ పరిధి: సెగ్మెంట్‌లు: { $segments }, కార్యకలాపాలు: { $activities }
 
-journal.cli.think.repair.segment.missing = బాగుచేసే సెగ్మెంట్ లేదు
+journal.cli.think.plan.reprocess.record = రోజు { $day } — { $count } సెగ్మెంట్‌లు మళ్ళీ ప్రాసెస్
 
-journal.cli.think.reprocess.record = మళ్ళీ ప్రాసెస్ ఫలితాన్ని నమోదు చేయలేకపోయింది: { $error }
+journal.cli.think.plan.total.record = మొత్తం: { $total } ఏజెంట్‌లు
 
 journal.cli.think.retry.activity.changed = కార్యకలాప మళ్ళీ ప్రయత్న అనుమతి మారింది
 
@@ -2143,6 +824,196 @@ journal.cli.think.retry.day.mismatch = మళ్ళీ ప్రయత్న ర
 journal.cli.think.retry.evidence.missing = మళ్ళీ ప్రయత్న ఆధారం లేదు
 
 journal.cli.think.retry.permission.changed = మళ్ళీ ప్రయత్న అనుమతి మారింది
+
+journal.cli.think.retry.raw.released = స్థానిక అవుట్‌పుట్ ఇక నిలిచి లేదు
+
+journal.cli.think.retry.segment.changed = సెగ్మెంట్‌ను మళ్ళీ ప్రయత్నించడానికి అనుమతి మారింది
+
+journal.cli.think.activity.retry.identity = కార్యకలాప పని గుర్తింపు సరిపోలేదు
+
+journal.cli.think.activity.retry.kind = కార్యకలాప పని కాదు
+
+journal.cli.think.activity.retry.muted = ఈ కార్యకలాప ఫాసెట్ మ్యూట్ అయి ఉంది
+
+journal.cli.think.log.budget = ఆలోచన ఫలితం ఆపరేషన్ లాగ్ నమోదు పరిమితిని మించింది
+
+journal.cli.think.log.day.format = రోజు { $date_format } అయి ఉండాలి
+
+journal.cli.think.log.day.local = చెల్లని లోకల్ రోజు
+
+journal.cli.think.log.failed = ఆలోచన రన్ లాగ్ { $path } విఫలమైంది: { $detail }
+
+journal.cli.think.log.failure.lock = ఆలోచన రన్ లాగ్‌లో లోపాల లాక్ చెల్లని స్థితిలో ఉంది
+
+journal.cli.think.log.lock = ఆలోచన రన్ లాగ్ లాక్ చెల్లని స్థితిలో ఉంది
+
+journal.cli.think.log.reconciliation = మళ్ళీ ప్రయత్న సమన్వయం విఫలమైంది: { $error }
+
+journal.cli.think.priority.environment = చెల్లని పని ప్రాధాన్యత: { $error }
+
+journal.cli.think.priority.syntax = చెల్లని పని ప్రాధాన్యత; బ్యాండ్ 1–6, మూలం సమయం కావాలి
+
+journal.cli.think.cancelled = ఆలోచన రద్దు అయింది
+
+journal.cli.think.repair.segment.missing = బాగుచేసే సెగ్మెంట్ లేదు
+
+journal.cli.think.sense.error.delete = { $path } తొలగించలేకపోయింది: { $error }
+
+journal.cli.think.sense.error.deleted.dirty = { $path } తీసివేసింది; { $day } రోజును మళ్ళీ ప్రాసెస్ చేయాలనే గుర్తు సేవ్ కాలేదు: { $detail }
+
+journal.cli.think.sense.error.failed = నడిపినవి { $ran }, విఫలమైనవి { $failed }
+
+journal.cli.think.sense.error.held = { $day } రోజు sense బ్యాచ్ లీజ్ మరో ప్రాసెస్ వద్ద ఉంది
+
+journal.cli.think.sense.error.join = Sense వర్కర్ సరిగా ఆగలేదు
+
+journal.cli.think.sense.error.lease = sense బ్యాచ్ లీజ్ లోపం: { $error }
+
+journal.cli.think.sense.error.runtime = బ్యాచ్ callosum రన్‌టైమ్ అందుబాటులో లేదు
+
+journal.cli.think.sense.error.scan = { $path } స్కాన్ చేయలేకపోయింది: { $error }
+
+journal.cli.think.sense.error.timeout = sense బ్యాచ్ { $duration } తర్వాత టైమ్‌అవుట్ అయింది
+
+journal.cli.think.sense.refused = sense బ్యాచ్ నిరాకరించబడింది: { $reason }
+
+journal.cli.think.sense.retry.changed = స్థానిక మళ్ళీ ప్రయత్నం ఇన్‌పుట్‌లు మారాయి
+
+journal.cli.think.sense.retry.handler = స్థానిక మళ్ళీ ప్రయత్నానికి హ్యాండ్లర్ తెలియదు
+
+journal.cli.think.sense.retry.kind = మళ్ళీ ప్రయత్నం స్థానిక విశ్లేషణ కాదు
+
+journal.cli.think.sense.retry.mismatch = స్థానిక వైఫల్యం హ్యాండ్లర్ దాని మూలంతో సరిపోలేదు
+
+journal.cli.think.wait.cortex = cortex కోసం వేచి ఉండటం విఫలమైంది: { $error }
+
+journal.cli.think.wait.failed = వేచి ఉండటం విఫలమైంది: { $error }
+
+journal.cli.think.health.day.invalid = చెల్లని రోజు { $day }; { $date_format } కావాలి
+
+journal.cli.think.health.directory = డైరెక్టరీ { $path } చదవలేకపోయింది: { $detail }
+
+journal.cli.think.health.marker = స్థితి గుర్తు లోపం: { $detail }
+
+journal.cli.think.health.marker.atomic = స్థితి గుర్తు ప్రచురణ విఫలమైంది: { $error }
+
+journal.cli.think.health.marker.fingerprint = స్థితి గుర్తు ఫింగర్‌ప్రింట్ చదవడం విఫలమైంది: { $detail }
+
+journal.cli.think.health.marker.io = { $path } వద్ద స్థితి గుర్తు I/O విఫలమైంది: { $error }
+
+journal.cli.think.health.marker.lock = స్థితి గుర్తు లాక్ విఫలమైంది: { $error }
+
+journal.cli.think.health.marker.malformed = స్థితి గుర్తు ఆకృతి తప్పు: { $path }
+
+journal.cli.think.health.metadata = ఫైల్ మెటాడేటా { $path } చదవలేకపోయింది: { $detail }
+
+journal.cli.think.health.read = జర్నల్ I/O లోపం: { $detail }
+
+journal.cli.think.health.source = స్థితి-లాగ్ మూలం లోపం: { $detail }
+
+journal.cli.think.phase.exit = ఎగ్జిట్ కోడ్ { $code }
+
+journal.cli.think.phase.segment.prerequisites = సెగ్మెంట్ ముందస్తు షరతులు మారాయి
+
+journal.cli.think.activity.day.missing = కార్యకలాప రోజు ఫైల్ లేదు: { $path }
+
+journal.cli.think.activity.row.missing = కార్యకలాప వరుస లేదు: { $path }
+
+journal.cli.think.health.progress.unreadable = సెగ్మెంట్ ప్రోగ్రెస్‌లో చదవలేని నమోదులు ఉన్నాయి
+
+journal.cli.think.intent.gone = తొలగింపు అభ్యర్థన ఇక పెండింగ్‌లో లేదు
+
+journal.cli.think.retry.talent.disabled = నిలిచి ఉన్న టాలెంట్ ఇక ఎనేబుల్ అయి లేదు
+
+journal.cli.think.retry.talent.dispatch = నిలిచి ఉన్న టాలెంట్‌ను డిస్పాచ్ చేయలేకపోయింది
+
+journal.cli.think.retry.talent.segment.missing = సెగ్మెంట్ ఇక లేదు
+
+journal.cli.think.retry.talent.skipped = నిలిచి ఉన్న టాలెంట్‌ను మళ్ళీ ప్రయత్నించలేకపోయింది
+
+journal.cli.think.activity.state = కార్యకలాప స్థితి సేవ్ కాలేదు: { $error }
+
+journal.cli.think.activity.state.segment = { $segment }: కార్యకలాప స్థితి సేవ్ కాలేదు: { $error }
+
+journal.cli.think.activity.work.pending = కార్యకలాప పని వేచి ఉంది: { $failures }
+
+journal.cli.think.health.marker.stream = ప్రవాహం స్థితి గుర్తు ఆకృతి తప్పు
+
+journal.cli.think.phase.daily.prerequisites = రోజువారీ పని తన సెగ్మెంట్ ముందస్తు షరతుల కోసం వేచి ఉంది
+
+journal.cli.think.settle.save = కార్యకలాపాల సెటిల్ స్థితి సేవ్ కాలేదు: { $error }
+
+journal.cli.think.markdown.entities = Sense ఎంటిటీలు
+
+journal.cli.think.markdown.objects = వస్తువులు
+
+journal.cli.think.markdown.partial.input = మినహాయించబడింది: కొంత ఇన్‌పుట్ ఇమడలేదు. ఈ ఫలితం ఇన్‌పుట్‌లో కొంత భాగం నుండి రాయబడింది.
+
+journal.cli.think.markdown.partial.story = ఈ కథ, దానితో సేవ్ అయినది, కార్యకలాపంలో కొంత భాగం నుండి రాయబడింది, మొత్తం నుండి కాదు.
+
+journal.cli.think.markdown.quotes = కోట్‌లు
+
+journal.cli.think.markdown.speaker = మాట్లాడిన వారు { $number }
+
+journal.cli.think.markdown.terminal.clock = { $clock } · టర్మినల్
+
+journal.cli.think.markdown.terminal.notice = మీ టర్మినల్‌లో చూపిన వచనం. ఇది కనిపించినదాన్ని చూపిస్తుంది, మీరు చదివినది, టైప్ చేసినది లేదా చేసినది కాదు. పాస్‌వర్డ్‌లు, ఇతర రహస్యాలను వీలైనంతవరకు మాస్క్ చేస్తుంది. మీ రిడాక్షన్ నియమాలు వర్తించవు.
+
+journal.cli.think.markdown.topics = విషయాలు
+
+journal.cli.think.markdown.object.both = { $frames ->
+    [one] { $photos ->
+        [one] { $class }: { $frames } ఫ్రేమ్‌లో మరియు { $photos } ఫోటోలో
+       *[other] { $class }: { $frames } ఫ్రేమ్‌లో మరియు { $photos } ఫోటోలలో
+    }
+   *[other] { $photos ->
+        [one] { $class }: { $frames } ఫ్రేమ్‌లలో మరియు { $photos } ఫోటోలో
+       *[other] { $class }: { $frames } ఫ్రేమ్‌లలో మరియు { $photos } ఫోటోలలో
+    }
+}
+
+journal.cli.think.markdown.object.both.maximum = { $frames ->
+    [one] { $photos ->
+        [one] { $class }: { $frames } ఫ్రేమ్‌లో మరియు { $photos } ఫోటోలో, ఒకేసారి { $most } వరకు
+       *[other] { $class }: { $frames } ఫ్రేమ్‌లో మరియు { $photos } ఫోటోలలో, ఒకేసారి { $most } వరకు
+    }
+   *[other] { $photos ->
+        [one] { $class }: { $frames } ఫ్రేమ్‌లలో మరియు { $photos } ఫోటోలో, ఒకేసారి { $most } వరకు
+       *[other] { $class }: { $frames } ఫ్రేమ్‌లలో మరియు { $photos } ఫోటోలలో, ఒకేసారి { $most } వరకు
+    }
+}
+
+journal.cli.think.markdown.object.frames = { $frames ->
+    [one] { $class }: { $frames } ఫ్రేమ్‌లో
+   *[other] { $class }: { $frames } ఫ్రేమ్‌లలో
+}
+
+journal.cli.think.markdown.object.frames.maximum = { $frames ->
+    [one] { $class }: { $frames } ఫ్రేమ్‌లో, ఒకేసారి { $most } వరకు
+   *[other] { $class }: { $frames } ఫ్రేమ్‌లలో, ఒకేసారి { $most } వరకు
+}
+
+journal.cli.think.markdown.object.photos = { $photos ->
+    [one] { $class }: { $photos } ఫోటోలో
+   *[other] { $class }: { $photos } ఫోటోలలో
+}
+
+journal.cli.think.markdown.object.photos.maximum = { $photos ->
+    [one] { $class }: { $photos } ఫోటోలో, ఒకేసారి { $most } వరకు
+   *[other] { $class }: { $photos } ఫోటోలలో, ఒకేసారి { $most } వరకు
+}
+
+journal.cli.think.markdown.partial.counts = మినహాయించబడింది: { $details }
+
+journal.cli.think.markdown.entity = { $kind } — { $name } (role={ $role }, source={ $source }) — { $context }
+
+journal.cli.think.markdown.sense.entities = ### ఎంటిటీలు
+
+journal.cli.think.markdown.sense.facets = ### ఫాసెట్‌లు
+
+journal.cli.think.markdown.sense.record = ## Sense: { $kind }
+
+journal.cli.think.markdown.sense.speakers = **మాట్లాడిన వారు:** { $names }
 
 journal.cli.think.retry.raw.coordinate.invalid = చెల్లని స్థానిక మళ్ళీ ప్రయత్న నిర్దేశాంకం
 
@@ -2172,23 +1043,39 @@ journal.cli.think.retry.raw.receipt.unreadable = స్థానిక ప్ర
 
 journal.cli.think.retry.raw.record.malformed = స్థానిక ప్రాసెస్ నమోదు ఆకృతి తప్పు
 
-journal.cli.think.retry.raw.released = స్థానిక అవుట్‌పుట్ ఇక నిలిచి లేదు
-
 journal.cli.think.retry.raw.schema.unknown = స్థానిక ప్రాసెస్ స్కీమా గుర్తించబడలేదు
 
 journal.cli.think.retry.raw.source.invalid = స్థానిక వైఫల్యానికి సురక్షిత మూలం ఫైల్ పేరు లేదు
 
 journal.cli.think.retry.raw.source.mismatch = స్థానిక వైఫల్యం మూలం దాని అవుట్‌పుట్‌తో సరిపోలడం లేదు
 
-journal.cli.think.retry.segment.changed = సెగ్మెంట్‌ను మళ్ళీ ప్రయత్నించడానికి అనుమతి మారింది
+journal.cli.think.activity.fingerprint.failed = కార్యకలాప ఇన్‌పుట్‌లను ఫింగర్‌ప్రింట్ చేయలేకపోయింది
 
-journal.cli.think.retry.talent.disabled = నిలిచి ఉన్న టాలెంట్ ఇక ఎనేబుల్ అయి లేదు
+journal.cli.think.activity.repair.required = బాగుచేయడం అవసరం
 
-journal.cli.think.retry.talent.dispatch = నిలిచి ఉన్న టాలెంట్‌ను డిస్పాచ్ చేయలేకపోయింది
+journal.cli.think.activity.work.malformed = ఆకృతి తప్పు కార్యకలాప పని: { $path }
 
-journal.cli.think.retry.talent.segment.missing = సెగ్మెంట్ ఇక లేదు
+journal.cli.think.activity.work.running = మునుపటి కార్యకలాప ఇన్‌పుట్ ఇంకా నడుస్తోంది
 
-journal.cli.think.retry.talent.skipped = నిలిచి ఉన్న టాలెంట్‌ను మళ్ళీ ప్రయత్నించలేకపోయింది
+journal.cli.think.activity.work.unreadable = కార్యకలాప పని { $path } చదవలేకపోయింది: { $error }
+
+journal.cli.think.activity.work.version = మద్దతు లేని కార్యకలాప పని వెర్షన్
+
+journal.cli.think.daily.inputs.changed = రోజంతా ప్రాసెసింగ్ జరుగుతుండగా ముడి ఇన్‌పుట్ మారింది
+
+journal.cli.think.daily.location.packet = రోజువారీ లొకేషన్ మళ్ళీ వాడటానికి నిల్వ చేసిన ప్యాకెట్ లేదు
+
+journal.cli.think.daily.location.read = రోజువారీ లొకేషన్‌ను చదవలేకపోయింది
+
+journal.cli.think.daily.snapshot.changed = తయారీకి ముందు రోజువారీ ఆధారం మారింది
+
+journal.cli.think.daily.snapshot.changed.after = తయారీలో రోజువారీ ఆధారం లేదా ఒప్పందం మారింది
+
+journal.cli.think.daily.snapshot.freeze = రోజువారీ ఇన్‌పుట్ తయారీ: { $error }
+
+journal.cli.think.daily.snapshot.parent = టాలెంట్ రూట్‌కు పేరెంట్ లేదు
+
+journal.cli.think.daily.snapshot.removed = తయారీలో రోజువారీ టాలెంట్ తీసివేయబడింది
 
 journal.cli.think.routing.log.malformed = స్థితి లాగ్‌ల ఆకృతి తప్పు: రూటింగ్ రికవరీని చదవలేకపోయింది
 
@@ -2199,106 +1086,13 @@ journal.cli.think.segment.ambiguous = { $count ->
    *[other] { $day }/{ $segment } సెగ్మెంట్ ఏదో స్పష్టం కాదు: { $count } ప్రవాహాలకు ఈ పేరు ఉంది
 }
 
-journal.cli.think.sense.complete = బ్యాచ్ ప్రాసెస్ పూర్తయింది
-
 journal.cli.think.sense.config.concurrency = sense: { $handler }.{ $setting } చెల్లదు; డిఫాల్ట్‌గా 1 వాడుతుంది
 
 journal.cli.think.sense.config.read = sense: జర్నల్ కాన్ఫిగ్ అందుబాటులో లేదు: { $error }
 
 journal.cli.think.sense.config.runtime = sense: చెల్లని { $handler }.{ $setting }; డిఫాల్ట్‌గా { $seconds } సె
 
-journal.cli.think.sense.conflict = { $sense_batch_flag } { $options } తో అనుకూలం కాదు
-
-journal.cli.think.sense.day = { $sense_batch_flag } కోసం { $day_flag } అవసరం
-
-journal.cli.think.sense.day.missing = రోజు డైరెక్టరీ దొరకలేదు: { $path }
-
-journal.cli.think.sense.deferred = { $quantity ->
-    [one] బ్యాచ్ ప్రాసెస్ వాయిదాలో ఉంది: { $ran } లో { $deferred } హ్యాండ్లర్ వేచి ఉంది; మిగిలిన ఫైల్‌లను మళ్ళీ ప్రాసెస్ చేస్తుంది
-   *[other] బ్యాచ్ ప్రాసెస్ వాయిదాలో ఉంది: { $ran } లో { $deferred } హ్యాండ్లర్‌లు వేచి ఉన్నాయి; మిగిలిన ఫైల్‌లను మళ్ళీ ప్రాసెస్ చేస్తుంది
-}
-
-journal.cli.think.sense.dry.empty = ప్రాసెస్ కాని ఫైల్‌లు ఏవీ దొరకలేదు
-
-journal.cli.think.sense.dry.would.process = { $quantity ->
-    [one] ప్రాసెస్ చేయాల్సిన ఫైల్: { $count } ({ $breakdown }):
-   *[other] ప్రాసెస్ చేయాల్సిన ఫైల్‌లు: { $count } ({ $breakdown }):
-}
-
-journal.cli.think.sense.error.delete = { $path } తొలగించలేకపోయింది: { $error }
-
-journal.cli.think.sense.error.deleted.dirty = { $path } తీసివేసింది; { $day } రోజును మళ్ళీ ప్రాసెస్ చేయాలనే గుర్తు సేవ్ కాలేదు: { $detail }
-
-journal.cli.think.sense.error.failed = నడిపినవి { $ran }, విఫలమైనవి { $failed }
-
-journal.cli.think.sense.error.held = { $day } రోజు sense బ్యాచ్ లీజ్ మరో ప్రాసెస్ వద్ద ఉంది
-
-journal.cli.think.sense.error.join = Sense వర్కర్ సరిగా ఆగలేదు
-
-journal.cli.think.sense.error.lease = sense బ్యాచ్ లీజ్ లోపం: { $error }
-
-journal.cli.think.sense.error.runtime = బ్యాచ్ callosum రన్‌టైమ్ అందుబాటులో లేదు
-
-journal.cli.think.sense.error.scan = { $path } స్కాన్ చేయలేకపోయింది: { $error }
-
-journal.cli.think.sense.error.timeout = sense బ్యాచ్ { $duration } తర్వాత టైమ్‌అవుట్ అయింది
-
-journal.cli.think.sense.files = { $quantity ->
-    [one] ఇంకా ప్రాసెస్ చేయని ఫైల్ దొరికింది: { $count } ({ $extensions })
-   *[other] ఇంకా ప్రాసెస్ చేయని ఫైల్‌లు దొరికాయి: { $count } ({ $extensions })
-}
-
-journal.cli.think.sense.interrupted.write = { $event } ఈవెంట్‌ను { $path } కు నమోదు చేయలేకపోయింది: { $error }
-
-journal.cli.think.sense.lease.skip = { $day } రోజు Sense బ్యాచ్ లీజ్ వాడుకలో ఉంది; బ్యాచ్ స్కాన్ దాటవేస్తోంది
-
-journal.cli.think.sense.nothing = { $path } పాత్‌లో ప్రాసెస్ కాని ఫైల్‌లు ఏవీ దొరకలేదు
-
 journal.cli.think.sense.priority.encoding = { $variable } చెల్లని UTF-8 కలిగి ఉంది
-
-journal.cli.think.sense.processing.day = { $quantity ->
-    [one] రోజు { $day } నుండి ఫైల్‌లు { $jobs } ఏకకాల జాబ్‌తో ప్రాసెస్ అవుతున్నాయి
-   *[other] రోజు { $day } నుండి ఫైల్‌లు { $jobs } ఏకకాల జాబ్‌లతో ప్రాసెస్ అవుతున్నాయి
-}
-
-journal.cli.think.sense.processing.segment = { $quantity ->
-    [one] రోజు { $day } (సెగ్మెంట్: { $segment }) నుండి ఫైల్‌లు { $jobs } ఏకకాల జాబ్‌తో ప్రాసెస్ అవుతున్నాయి
-   *[other] రోజు { $day } (సెగ్మెంట్: { $segment }) నుండి ఫైల్‌లు { $jobs } ఏకకాల జాబ్‌లతో ప్రాసెస్ అవుతున్నాయి
-}
-
-journal.cli.think.sense.refused = sense బ్యాచ్ నిరాకరించబడింది: { $reason }
-
-journal.cli.think.sense.reprocess.deleted.count = { $quantity ->
-    [one] { $count } అవుట్‌పుట్ ఫైల్ తొలగించబడింది
-   *[other] { $count } అవుట్‌పుట్ ఫైల్‌లు తొలగించబడ్డాయి
-}
-
-journal.cli.think.sense.reprocess.deleted.file = తొలగించబడింది: { $path }
-
-journal.cli.think.sense.reprocess.dry.empty = తొలగించడానికి ఫైల్‌లు లేవు
-
-journal.cli.think.sense.reprocess.dry.would.delete = { $quantity ->
-    [one] తొలగించే అవుట్‌పుట్ ఫైల్: { $count }:
-   *[other] తొలగించే అవుట్‌పుట్ ఫైల్‌లు: { $count }:
-}
-
-journal.cli.think.sense.reprocess.kept.before.voice.only = { $quantity ->
-    [one] "ఇతర గొంతులను మినహాయించండి" ఆన్ కాకముందు చేసిన { $count } ట్రాన్స్క్రిప్ట్ ఉంచబడింది: ఆ ట్రాన్స్క్రిప్ట్‌ను మళ్ళీ ప్రాసెస్ చేయడానికి దాన్ని ఆఫ్ చేయండి
-   *[other] "ఇతర గొంతులను మినహాయించండి" ఆన్ కాకముందు చేసిన { $count } ట్రాన్స్క్రిప్ట్‌లు ఉంచబడ్డాయి: వాటిని మళ్ళీ ప్రాసెస్ చేయడానికి దాన్ని ఆఫ్ చేయండి
-}
-
-journal.cli.think.sense.reprocess.kept.voice.only = { $quantity ->
-    [one] "ఇతర గొంతులను మినహాయించండి" ఆన్‌తో చేసిన { $count } అవుట్‌పుట్ ఫైల్ ఉంచబడింది: అది మళ్ళీ ప్రాసెస్ కాదు
-   *[other] "ఇతర గొంతులను మినహాయించండి" ఆన్‌తో చేసిన { $count } అవుట్‌పుట్ ఫైల్‌లు ఉంచబడ్డాయి: అవి మళ్ళీ ప్రాసెస్ కావు
-}
-
-journal.cli.think.sense.retry.changed = స్థానిక మళ్ళీ ప్రయత్నం ఇన్‌పుట్‌లు మారాయి
-
-journal.cli.think.sense.retry.handler = స్థానిక మళ్ళీ ప్రయత్నానికి హ్యాండ్లర్ తెలియదు
-
-journal.cli.think.sense.retry.kind = మళ్ళీ ప్రయత్నం స్థానిక విశ్లేషణ కాదు
-
-journal.cli.think.sense.retry.mismatch = స్థానిక వైఫల్యం హ్యాండ్లర్ దాని మూలంతో సరిపోలేదు
 
 journal.cli.think.sense.worker.authority = { $handler }ను ప్రారంభించే అధికారం నిర్వహణలో లేదు
 
@@ -2311,8 +1105,6 @@ journal.cli.think.sense.worker.exit = { $handler } ఎగ్జిట్ { $code
 journal.cli.think.sense.worker.failed = విఫలమైంది (ఎగ్జిట్ { $code })
 
 journal.cli.think.sense.worker.launch = { $handler }ను ప్రారంభించలేకపోయింది
-
-journal.cli.think.sense.worker.launch.failed = sense: { $handler } లాంచ్ విఫలమైంది: { $error }
 
 journal.cli.think.sense.worker.log.tail = sense: హ్యాండ్లర్ డయాగ్నస్టిక్ log={ $log } tail={ $tail }
 
@@ -2346,11 +1138,7 @@ journal.cli.think.sense.worker.timeout = { $handler } watchdog_timeout { $second
 
 journal.cli.think.sense.worker.watchdog = వాచ్‌డాగ్ లేదా ప్రాసెస్ కోసం వేచి ఉండటం విఫలమైంది
 
-journal.cli.think.settle.save = కార్యకలాపాల సెటిల్ స్థితి సేవ్ కాలేదు: { $error }
-
 journal.cli.think.updated.capability = ఈ ప్లాట్‌ఫారమ్‌లో క్యాచప్ సామర్థ్యం అందుబాటులో లేదు
-
-journal.cli.think.updated.conflict = { $updated_flag } { $options } తో అనుకూలం కాదు
 
 journal.cli.think.updated.io = { $path } పాత్ వద్ద క్యాచప్ I/O విఫలమైంది: { $error }
 
@@ -2360,49 +1148,74 @@ journal.cli.think.updated.path = క్యాచప్ జర్నల్ పా
 
 journal.cli.think.updated.state = క్యాచప్ స్థితి ఆకృతి తప్పు: { $detail }
 
-journal.cli.think.usage.error = usage: { $syntax }{ $line_break }{ $command }: లోపం: { $message }
+journal.cli.think.sense.interrupted.write = { $event } ఈవెంట్‌ను { $path } కు నమోదు చేయలేకపోయింది: { $error }
 
-journal.cli.think.validation.activity.incompatible = { $activity_flag } వీటితో అనుకూలం కాదు: { $segment_flag }, { $segments_flag }, { $flush_flag }
+journal.cli.think.sense.lease.skip = { $day } రోజు Sense బ్యాచ్ లీజ్ వాడుకలో ఉంది; బ్యాచ్ స్కాన్ దాటవేస్తోంది
 
-journal.cli.think.validation.activity.requires.day = { $activity_flag } కోసం { $day_flag } అవసరం
+journal.cli.think.sense.worker.launch.failed = sense: { $handler } లాంచ్ విఫలమైంది: { $error }
 
-journal.cli.think.validation.activity.requires.facet = { $activity_flag } కోసం { $facet_flag } అవసరం
+journal.cli.think.log.activity.join = { $command }: ఆలస్య { $day }/{ $segment } తన తెరిచి ఉన్న కార్యకలాపంలో చేరింది
 
-journal.cli.think.validation.cadence.incompatible = { $cadence_flag } వీటితో అనుకూలం కాదు: { $segment_flag }, { $segments_flag }, { $activity_flag }, { $flush_flag }, { $weekly_flag }
+journal.cli.think.log.activity.no.advance = { $command }: { $day }/{ $segment } లైవ్ కార్యకలాప స్థితిని ముందుకు తీసుకెళ్ళదు
 
-journal.cli.think.validation.daily.only = { $daily_only_flag } కోసం { $day_flag } అవసరం, మరో ఆలోచన మోడ్‌తో కలపలేం
+journal.cli.think.log.activity.replay = { $command }: ఆలస్యమైన { $day }/{ $segment }ను దాని ప్రవాహం రోజుతో మళ్ళీ ప్రాసెస్ చేస్తోంది
 
-journal.cli.think.validation.facet.requires.activity = { $facet_flag } కోసం { $activity_flag } అవసరం
+journal.cli.think.log.activity.turn = { $stream } కార్యకలాప స్థితి దాని వంతు లేకుండా ముందుకు తీసుకెళుతోంది: { $error }
 
-journal.cli.think.validation.flush.incompatible = { $flush_flag } వీటితో అనుకూలం కాదు: { $segments_flag }, { $refresh_flag }
+journal.cli.think.log.cadence.read = లయ స్థితిని లోడ్ చేయలేకపోయింది: { $error }
 
-journal.cli.think.validation.flush.requires.segment = { $flush_flag } కోసం { $segment_flag } అవసరం
+journal.cli.think.log.cadence.set.aside = లయ స్థితిని లోడ్ చేయలేకపోయింది: పాడైన ఫైల్‌ను పక్కన పెట్టింది
 
-journal.cli.think.validation.multi.worker.unlimited.jobs = { $jobs_flag } 0ని { $segments_flag }తో బహుళ వర్కర్లకు వాడలేరు; { $jobs_flag }కి ధనాత్మక విలువ లేదా { $segment_workers_flag } 1 ఇవ్వండి
+journal.cli.think.log.daily.search = రోజువారీ ఆలోచనకు ముందు సెర్చ్ పనిని పరిశీలించలేకపోయింది: { $error }
 
-journal.cli.think.validation.no.activity.prompts.with.activity = { $no_activity_prompts_flag } { $activity_flag } తో కలపలేం
+journal.cli.think.log.display.metadata = { $path } కోసం స్క్రీన్ మెటాడేటాను సేవ్ చేయలేకపోయింది: { $error }
 
-journal.cli.think.validation.reactivate.incompatible.refresh = { $reactivate_flag } { $refresh_flag } తో అనుకూలం కాదు
+journal.cli.think.log.held.release = నిలిచి ఉన్న { $name } { $segment } కోసం విడుదల చేయలేకపోయింది: { $error }
 
-journal.cli.think.validation.reactivate.requires.activity = { $reactivate_flag } కోసం { $activity_flag } అవసరం
+journal.cli.think.log.segment.turn = { $day }/{ $segment } దాని వంతు లేకుండా ఆలోచిస్తోంది: { $error }
 
-journal.cli.think.validation.repair.segment = { $repair_segment_flag } కోసం { $day_flag } మరియు { $segment_flag } అవసరం, మరో ఆలోచన మోడ్‌తో కలపలేం
+journal.cli.think.log.provider.record = ఆలోచన ప్రొవైడర్ అందుబాటులో లేదు; { $left } సెగ్మెంట్‌లు తర్వాతి రన్ కోసం వేచి ఉన్నాయి
 
-journal.cli.think.validation.retry.unit = { $retry_unit_flag } కోసం { $day_flag } మరియు { $retry_cause_flag } అవసరం, మరో ఆలోచన మోడ్ లేకుండా
+journal.cli.transcribe.batch.day = { $count ->
+    [one] { $verb }: { $count } రోజును చదవలేకపోయింది
+   *[other] { $verb }: { $count } రోజులను చదవలేకపోయింది
+}
 
-journal.cli.think.validation.segment.workers.range = { $segment_workers_flag } 1 నుండి 32 మధ్య ఉండాలి
+journal.cli.transcribe.batch.day.record = { $verb }: చదవలేకపోయిన రోజుల సంఖ్య: { $count }
 
-journal.cli.think.validation.segments.incompatible = { $segments_flag } వీటితో అనుకూలం కాదు: { $segment_flag }, { $facet_flag }
+journal.cli.transcribe.batch.failed = ట్రాన్స్క్రిప్ట్: విఫలమైనవి { $failed }
 
-journal.cli.think.validation.settle.incompatible = { $settle_flag } వీటితో అనుకూలం కాదు: { $segment_flag }, { $segments_flag }, { $activity_flag }, { $flush_flag }, { $refresh_flag }, { $weekly_flag }, { $cadence_flag }
+journal.cli.transcribe.config.backend = జర్నల్ కాన్ఫిగ్‌లో చెల్లని { $key }; వీటిలో ఒకటి ఎంచుకోండి: { $backends }
 
-journal.cli.think.validation.weekly.incompatible = { $weekly_flag } వీటితో అనుకూలం కాదు: { $segment_flag }, { $segments_flag }, { $activity_flag }, { $flush_flag }
+journal.cli.transcribe.file.failed = { $file }: ట్రాన్స్క్రిప్ట్ విఫలమైంది ({ $reason }); వివరాలు: { $output }
 
-journal.cli.think.validation.work.intent = { $work_intent_flag } కోసం మొదటి నుండి రోజువారీ అభ్యర్థన అవసరం
+journal.cli.transcribe.owner.running = మీ జర్నల్ నడుస్తోంది, రికార్డింగ్‌లను తానే ట్రాన్స్క్రిప్ట్ చేస్తుంది. బదులుగా '{ $import }' ద్వారా రికార్డింగ్‌ను తీసుకురండి.
 
-journal.cli.think.wait.cortex = cortex కోసం వేచి ఉండటం విఫలమైంది: { $error }
+journal.cli.transcribe.owner.stopped = మీ జర్నల్ నడవడం లేదు. '{ $up }' ద్వారా స్టార్ట్ చేయండి, తర్వాత '{ $import }' ద్వారా రికార్డింగ్‌ను తీసుకురండి; మీ జర్నల్ దాన్ని ట్రాన్స్క్రిప్ట్ చేస్తుంది.
 
-journal.cli.think.wait.failed = వేచి ఉండటం విఫలమైంది: { $error }
+journal.cli.transcribe.summary = ప్రాసెస్ చేసినవి: { $processed }, దాటవేసినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి)
+
+journal.cli.transcribe.summary.deferred = ప్రాసెస్: { $processed }, దాటినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి), వాయిదా: { $deferred } (ప్రొవైడర్ సిద్ధం కాలేదు, మళ్ళీ ప్రయత్నిస్తుంది)
+
+journal.cli.transcribe.summary.deferred.failed = ప్రాసెస్: { $processed }, దాటినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి), వాయిదా: { $deferred } (ప్రొవైడర్ సిద్ధంగా లేదు, మళ్ళీ ప్రయత్నిస్తుంది), విఫలం: { $failed }
+
+journal.cli.transcribe.summary.failed = ప్రాసెస్ చేసినవి: { $processed }, దాటవేసినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి), విఫలమైనవి: { $failed }
+
+journal.cli.transcribe.feed.failure = మాట్లాడిన వారి అభ్యర్థి పూల్ ఫీడ్ { $path } కోసం విఫలమైంది: { $detail }
+
+journal.cli.transcribe.feed.parse = ట్రాన్స్క్రిప్ట్ పార్స్ చేయలేకపోయింది: { $detail }
+
+journal.cli.transcribe.feed.pool.lock = అభ్యర్థి పూల్ లాక్ విఫలమైంది: { $detail }
+
+journal.cli.transcribe.feed.pool.read = అభ్యర్థి పూల్ చదవడం విఫలమైంది: { $detail }
+
+journal.cli.transcribe.feed.pool.width = అభ్యర్థి పూల్ సెంట్రాయిడ్ డైమెన్షన్ సరిపోలేదు
+
+journal.cli.transcribe.feed.pool.write = అభ్యర్థి పూల్ రాయడం విఫలమైంది: { $detail }
+
+journal.cli.transcribe.feed.read = ట్రాన్స్క్రిప్ట్ చదవలేకపోయింది: { $detail }
+
+journal.cli.transcribe.feed.unreadable = పూర్తయిన ట్రాన్స్క్రిప్ట్ లేదా ఎంబెడ్డింగ్‌లు చదవలేకపోయాయి
 
 journal.cli.transcribe.audio.directory = ఆడియో ఫైల్ సెగ్మెంట్ డైరెక్టరీలో ({ $pattern }) ఉండాలి; పై డైరెక్టరీ: { $parent }
 
@@ -2413,15 +1226,6 @@ journal.cli.transcribe.audio.missing = ఆడియో ఫైల్ దొరక
 journal.cli.transcribe.backend.choice = ఆర్గ్యుమెంట్ { $backend_flag }: చెల్లని ఎంపిక: '{ $backend }' ({ $choices } నుండి ఎంచుకోండి)
 
 journal.cli.transcribe.backend.duplicate = ఆర్గ్యుమెంట్ { $backend_flag }: ఒకసారి మాత్రమే పేర్కొనవచ్చు
-
-journal.cli.transcribe.batch.day = { $count ->
-    [one] { $verb }: { $count } రోజును చదవలేకపోయింది
-   *[other] { $verb }: { $count } రోజులను చదవలేకపోయింది
-}
-
-journal.cli.transcribe.batch.day.record = { $verb }: చదవలేకపోయిన రోజుల సంఖ్య: { $count }
-
-journal.cli.transcribe.batch.failed = ట్రాన్స్క్రిప్ట్: విఫలమైనవి { $failed }
 
 journal.cli.transcribe.claim.input.cancelled = ప్రాసెస్ ఇన్‌పుట్ ధృవీకరణ రద్దు అయింది
 
@@ -2474,8 +1278,6 @@ journal.cli.transcribe.claim.root.unsupported = మద్దతు లేని 
 journal.cli.transcribe.claim.segment.not.covered = ఈ అవుట్‌పుట్ ప్రయత్నాలు సెగ్మెంట్‌కు వర్తించవు
 
 journal.cli.transcribe.claim.target.name = లాక్ టార్గెట్ పేరు లేదు
-
-journal.cli.transcribe.config.backend = జర్నల్ కాన్ఫిగ్‌లో చెల్లని { $key }; వీటిలో ఒకటి ఎంచుకోండి: { $backends }
 
 journal.cli.transcribe.error.asset.absent = { $asset } మోడల్ అసెట్ ఖాళీ కానిది దొరకలేదు; వెతికిన చోటులు: { $paths }
 
@@ -3027,24 +1829,6 @@ journal.cli.transcribe.error.writer.zip.unreadable = zip ఆర్కైవ్ �
 
 journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = zipలో ఒకే పేరుతో రెండు అంశాలు ఉన్నాయి: { $name }
 
-journal.cli.transcribe.feed.failure = మాట్లాడిన వారి అభ్యర్థి పూల్ ఫీడ్ { $path } కోసం విఫలమైంది: { $detail }
-
-journal.cli.transcribe.feed.parse = ట్రాన్స్క్రిప్ట్ పార్స్ చేయలేకపోయింది: { $detail }
-
-journal.cli.transcribe.feed.pool.lock = అభ్యర్థి పూల్ లాక్ విఫలమైంది: { $detail }
-
-journal.cli.transcribe.feed.pool.read = అభ్యర్థి పూల్ చదవడం విఫలమైంది: { $detail }
-
-journal.cli.transcribe.feed.pool.width = అభ్యర్థి పూల్ సెంట్రాయిడ్ డైమెన్షన్ సరిపోలేదు
-
-journal.cli.transcribe.feed.pool.write = అభ్యర్థి పూల్ రాయడం విఫలమైంది: { $detail }
-
-journal.cli.transcribe.feed.read = ట్రాన్స్క్రిప్ట్ చదవలేకపోయింది: { $detail }
-
-journal.cli.transcribe.feed.unreadable = పూర్తయిన ట్రాన్స్క్రిప్ట్ లేదా ఎంబెడ్డింగ్‌లు చదవలేకపోయాయి
-
-journal.cli.transcribe.file.failed = { $file }: ట్రాన్స్క్రిప్ట్ విఫలమైంది ({ $reason }); వివరాలు: { $output }
-
 journal.cli.transcribe.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }మార్చుకోగల { $stt }, స్థానిక గొంతు విశ్లేషణతో ఆడియో ఫైల్‌లను ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $input }            జర్నల్ సెగ్మెంట్‌లోని ఆడియో పాత్, ఉదా.{ $line_break }                        { $sample }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }సహాయం చూపి బయటకు రండి{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }జర్నల్‌లో మిగిలిన ఆడియో సెగ్మెంట్‌లను{ $line_break }                        బ్యాచ్‌గా ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }మళ్ళీ ప్రాసెస్ చేసి పాత అవుట్‌పుట్‌లపై రాయండి{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        { $stt } backend (కాన్ఫిగ్‌ బదులు;{ $line_break }                        వనరుల బట్టి ఆటో ఎంపికకు బదులు){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
 journal.cli.transcribe.installation.capability.mismatch = జనరేషన్ సామర్థ్యం ప్రస్తుత ఇన్‌స్టాలేషన్‌తో సరిపోలేదు
@@ -3080,10 +1864,6 @@ journal.cli.transcribe.installation.provenance = జనరేషన్ లాం
 journal.cli.transcribe.installation.stamp = { $code }: { $path }: { $error }
 
 journal.cli.transcribe.installation.token.encoding = { $unicode } కాని జనరేషన్ టోకెన్
-
-journal.cli.transcribe.owner.running = మీ జర్నల్ నడుస్తోంది, రికార్డింగ్‌లను తానే ట్రాన్స్క్రిప్ట్ చేస్తుంది. బదులుగా '{ $import }' ద్వారా రికార్డింగ్‌ను తీసుకురండి.
-
-journal.cli.transcribe.owner.stopped = మీ జర్నల్ నడవడం లేదు. '{ $up }' ద్వారా స్టార్ట్ చేయండి, తర్వాత '{ $import }' ద్వారా రికార్డింగ్‌ను తీసుకురండి; మీ జర్నల్ దాన్ని ట్రాన్స్క్రిప్ట్ చేస్తుంది.
 
 journal.cli.transcribe.selection.conflict = { $all_flag }, { $input } పరస్పర విరుద్ధం
 
@@ -3179,12 +1959,1234 @@ journal.cli.transcribe.stage.owner.save.or.disable = "మాట్లాడి�
 
 journal.cli.transcribe.stage.owner.save.to.finish = ఈ ఫిల్టర్ చేసిన రికార్డింగ్ పూర్తి చేయడానికి "మాట్లాడిన వారు"లో గొంతును సేవ్ చేయండి
 
-journal.cli.transcribe.summary = ప్రాసెస్ చేసినవి: { $processed }, దాటవేసినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి)
-
-journal.cli.transcribe.summary.deferred = ప్రాసెస్: { $processed }, దాటినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి), వాయిదా: { $deferred } (ప్రొవైడర్ సిద్ధం కాలేదు, మళ్ళీ ప్రయత్నిస్తుంది)
-
-journal.cli.transcribe.summary.deferred.failed = ప్రాసెస్: { $processed }, దాటినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి), వాయిదా: { $deferred } (ప్రొవైడర్ సిద్ధంగా లేదు, మళ్ళీ ప్రయత్నిస్తుంది), విఫలం: { $failed }
-
-journal.cli.transcribe.summary.failed = ప్రాసెస్ చేసినవి: { $processed }, దాటవేసినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి), విఫలమైనవి: { $failed }
-
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: లోపం: { $message }
+
+journal.cli.importer.plaud.connect.open = { $provider } తో సైన్ ఇన్ చేయడానికి ఈ లింక్ తెరవండి:
+
+journal.cli.importer.plaud.connect.waiting = { $provider } సైన్-ఇన్ పూర్తయ్యే వరకు వేచి ఉంది. వేరే పరికరంలో బ్రౌజర్ వాడుతుంటే, దాని అడ్రస్ బార్‌లో కనిపించే చివరి చిరునామాను పేస్ట్ చేసి enter నొక్కండి:
+
+journal.cli.importer.plaud.connect.retry.url = అది { $provider } నుండి వచ్చిన సైన్-ఇన్ చిరునామా కాదు. బ్రౌజర్ బార్ నుండి పూర్తి చిరునామాను పేస్ట్ చేయండి, లేదా బ్రౌజర్‌లో పూర్తి చేయండి.
+
+journal.cli.importer.plaud.connect.done = { $provider } కనెక్ట్ అయి ఉంది, మీ సైన్-ఇన్ ఈ జర్నల్‌లో సేవ్ అయింది.
+
+journal.cli.importer.plaud.connect.done.account = { $provider } { $account } గా కనెక్ట్ అయి ఉంది, మీ సైన్-ఇన్ ఈ జర్నల్‌లో సేవ్ అయింది.
+
+journal.cli.importer.plaud.connect.next = రికార్డింగ్‌లను ఇప్పుడు తీసుకురావడానికి { $command } రన్ చేయండి, లేదా సెట్టింగ్‌లలో గంటకు ఒకసారి సింక్ ఆన్ చేయండి.
+
+journal.cli.importer.plaud.connect.failed = { $provider } కనెక్ట్ చేయలేకపోయింది: { $detail }
+
+journal.cli.importer.plaud.sync.busy = మీ జర్నల్ ఇప్పటికే { $provider } ప్రొవైడర్‌ను సరిచూస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+
+journal.cli.client.date.short = { $weekday }, { $day } { $month }
+
+journal.cli.client.date.short.year = { $weekday }, { $day } { $month } '{ $year }
+
+journal.cli.client.erase.backups.conflict = లోపం: { $from_backups } లేదా { $skip_backups } ఎంచుకోండి, రెండూ కాదు.
+
+journal.cli.client.erase.backups.missing = లోపం: బ్యాకప్ సెటప్ కాలేదు, అందుకే దాన్ని తీసివేయడానికి బ్యాకప్‌లు లేవు.
+
+journal.cli.client.erase.backups.next = తర్వాత దాన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తుంది.
+
+journal.cli.client.erase.backups.resume = మీరు బ్యాకప్‌ను కొనసాగించిన తర్వాత దాన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తుంది.
+
+journal.cli.client.erase.backups.unavailable = లోపం: ఈ జర్నల్ ఇంకా మీ బ్యాకప్‌ల నుండి వాటిని తీసివేయలేకపోతోంది.
+
+journal.cli.client.erase.backups.unchecked = లోపం: మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి, లేదా మీ బ్యాకప్‌ల నుండి తీసివేయకుండా తుడిచివేయడానికి { $skip_backups } పాస్ చేయండి.
+
+journal.cli.client.error.detail = లోపం: { $detail }
+
+journal.cli.client.lock.acquire = sidecar లాక్ పొందలేకపోయింది: { $error }
+
+journal.cli.client.lock.open = లాక్ ఫైల్ తెరవలేకపోయింది: { $error }
+
+journal.cli.client.missing.argument = లోపం: ఆర్గ్యుమెంట్ { $argument } లేదు
+
+journal.cli.client.network.cli.pair.join.hint = ఈ పరికరాన్ని దీనితో పెయిర్ చేయండి:
+
+journal.cli.client.network.cli.pair.local.network.closed = పెయిరింగ్ ప్రారంభం కాలేదు. మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. మీ నెట్‌వర్క్ ద్వారా మరో పరికరాన్ని పెయిర్ చేయడానికి `{ $call_open }` రన్ చేయండి, లేదా రిలే ద్వారా పెయిర్ చేయడానికి మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి.
+
+journal.cli.client.network.cli.pair.no.lan.address = పెయిరింగ్ ప్రారంభం కాలేదు. నెట్‌వర్క్ చిరునామా ద్వారా మీ జర్నల్‌తో ఇంకా కనెక్ట్ కావడం సాధ్యం కాదు. ఎక్కడి నుంచైనా పెయిర్ చేయడానికి మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి లేదా ఈ పరికరాన్ని మీ ఇంటి నెట్‌వర్క్‌కు కనెక్ట్ చేయండి.
+
+journal.cli.client.network.clients.empty = అనుమతి ఉన్న క్లయింట్‌లు లేవు.
+
+journal.cli.client.network.clients.seen = { $fingerprint }  { $label }  చివరిసారి కనిపించింది { $when }
+
+journal.cli.client.network.device.fingerprint.absent = ఫింగర్‌ప్రింట్ { $fingerprint } ఉన్న పెయిర్ అయిన పరికరం లేదు
+
+journal.cli.client.network.device.label.absent = లేబుల్ { $label } ఉన్న పెయిర్ అయిన పరికరం లేదు
+
+journal.cli.client.network.device.label.cleared = పరికరం లేబుల్ తీసివేయబడింది.
+
+journal.cli.client.network.device.label.set = పరికరం లేబుల్: { $label }
+
+journal.cli.client.network.devices.empty = ఇంకా ఏ పరికరాన్నీ పెయిర్ చేయలేదు.
+
+journal.cli.client.network.devices.seen = - { $label } · చేర్చబడింది { $added } · చివరిసారి కనిపించింది { $seen } [{ $fingerprint }]
+
+journal.cli.client.network.devices.total = పెయిర్ అయిన పరికరాలు: { $total }
+
+journal.cli.client.network.journal.id = జర్నల్ ఐడి:     { $id }
+
+journal.cli.client.network.label.options = లోపం: { $label } లేదా { $clear } ఒకటి ఇవ్వండి
+
+journal.cli.client.network.linked.systems.heading = లింక్ అయిన సిస్టమ్‌లు:
+
+journal.cli.client.network.listen.state = { $protocol } స్థితి: (లైవ్ స్థితి కోసం { $convey } { $path } అడగండి)
+
+journal.cli.client.network.local.network.open = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంది. అదే నెట్‌వర్క్‌లోని పరికరాలు దానితో నేరుగా పెయిరింగ్ చేయగలవు.
+
+journal.cli.client.network.local.network.this.pc = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. ఈ కంప్యూటర్‌లోని { $brand } యాప్ ఇంకా పెయిరింగ్ అవుతుంది, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయిన తర్వాత రిలే ద్వారా పరికరాలు కూడా పెయిరింగ్ అవుతాయి.
+
+journal.cli.client.network.local.network.windows.asks = journal మీ నెట్‌వర్క్‌ను వాడవచ్చా అని windows అడగవచ్చు. సాధారణ ఖాతా అయితే అడ్మినిస్ట్రేటర్ అనుమతి ఇవ్వాలి. windows అడగకపోయినా పరికరం మీ జర్నల్‌కు కనెక్ట్ కాలేకపోతే, windowsలో గతంలో ఎంచుకున్న సెట్టింగ్ journalను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ { $security }లో { $firewall } కింద అనుమతి ఇవ్వవచ్చు.
+
+journal.cli.client.network.mark.none = మీ జర్నల్ గుర్తింపు సెటప్‌లో దాని మార్క్ లాక్ అయినప్పుడు ఏర్పడుతుంది.
+
+journal.cli.client.network.mark.unavailable = మీ జర్నల్ మార్క్: ఇప్పుడు అందుబాటులో లేదు
+
+journal.cli.client.network.observer.pause = { $verb } ఇంకా అందుబాటులో లేదు.
+
+journal.cli.client.network.operation = ఆపరేషన్: { $phase }
+
+journal.cli.client.network.option.float = లోపం: ఆప్షన్‌కు ఫ్లోటింగ్-పాయింట్ విలువ అవసరం.
+
+journal.cli.client.network.pair.complete = పెయిర్ అభ్యర్థన పూర్తయింది; పరికరం `{ $command }` లో కనిపించాలి.
+
+journal.cli.client.network.pair.device = పరికరం: { $device }
+
+journal.cli.client.network.pair.expired = టైమ్‌అవుట్ అయింది. పెయిరింగ్ కోడ్ గడువు అయింది.
+
+journal.cli.client.network.pair.fingerprint = { $ca } ఫింగర్‌ప్రింట్: { $algorithm }{ $fingerprint }
+
+journal.cli.client.network.pair.link = { $token }: { $link }
+
+journal.cli.client.network.pair.paired = పెయిర్ అయింది: { $label }
+
+journal.cli.client.network.pair.result.date = { $indent }paired_at:{ $indent } { $date }
+
+journal.cli.client.network.pair.result.fingerprint = { $indent }ఫింగర్‌ప్రింట్: { $fingerprint }
+
+journal.cli.client.network.pair.wait = లింక్ అయిన సిస్టమ్ కోసం వేచి ఉంది…
+
+journal.cli.client.network.portal.approve = ఆమోదించడానికి కొనసాగించండి → { $url }
+
+journal.cli.client.network.posture.direct = కనెక్షన్ మోడ్: నేరుగా
+
+journal.cli.client.network.posture.private = కనెక్షన్ మోడ్: ప్రైవేట్ నెట్‌వర్క్
+
+journal.cli.client.network.private.enrolled = చేరిక: అవును
+
+journal.cli.client.network.private.link.needs.subscription = మీ ప్రైవేట్ నెట్‌వర్క్ ఇంకా ఆన్ కాలేదు. మీ సమ్మతి సేవ్ అయి ఉంది. సేవల పోర్టల్‌లో దాన్ని ఆన్ చేయడం పూర్తి చేయండి, తర్వాత ఇక్కడ మళ్ళీ ఆన్ చేయండి:
+
+journal.cli.client.network.private.link.setting.up = మీ ప్రైవేట్ నెట్‌వర్క్‌ను సెటప్ చేస్తోంది...
+
+journal.cli.client.network.private.link.subscribing = మీ ప్రైవేట్ నెట్‌వర్క్ ఇంకా ఆన్ కాలేదు. మీ సమ్మతి సేవ్ అయింది. ఒక గంటలోపు సేవల పోర్టల్‌లో దాన్ని ఆన్ చేయడం పూర్తి చేయండి. మీ జర్నల్ ఆ మార్పును దానంతట అదే గుర్తిస్తుంది:
+
+journal.cli.client.network.private.state.enabled = స్థితి: ఆన్ అయి ఉంది
+
+journal.cli.client.network.private.state.inconsistent = స్థితి: బాగుచేయాలి
+
+journal.cli.client.network.private.state.not.enabled = స్థితి: ఆన్ అయి లేదు
+
+journal.cli.client.network.private.state.other = స్థితి: { $state }
+
+journal.cli.client.network.private.state.unknown = స్థితి: తెలియదు
+
+journal.cli.client.network.private.unenrolled = చేరిక: కాదు
+
+journal.cli.client.network.reach.direct = కనెక్షన్ మోడ్: నేరుగా
+
+journal.cli.client.network.reach.private = కనెక్షన్ మోడ్: ప్రైవేట్ నెట్‌వర్క్
+
+journal.cli.client.network.relay.url = రిలే URL: { $url }
+
+journal.cli.client.network.role.invalid = చెల్లని రోల్; వీటిలో ఒకటి అయి ఉండాలి: { $phone }, { $observer }
+
+journal.cli.client.network.status.enrolled = చేరిక:      అవును
+
+journal.cli.client.network.status.network.enabled = ప్రైవేట్ నెట్‌వర్క్: ఆన్ అయి ఉంది
+
+journal.cli.client.network.status.network.inconsistent = ప్రైవేట్ నెట్‌వర్క్: బాగుచేయాలి
+
+journal.cli.client.network.status.network.not.enabled = ప్రైవేట్ నెట్‌వర్క్: ఆన్ అయి లేదు
+
+journal.cli.client.network.status.network.other = ప్రైవేట్ నెట్‌వర్క్: { $state }
+
+journal.cli.client.network.status.network.unknown = ప్రైవేట్ నెట్‌వర్క్: తెలియదు
+
+journal.cli.client.network.status.relay = రిలే URL:     { $url }
+
+journal.cli.client.network.status.relay.absent = రిలే URL:     లేదు
+
+journal.cli.client.network.status.unenrolled = చేరిక:      కాదు
+
+journal.cli.client.network.time.day = { $quantity ->
+    [one] { $quantity } రోజు క్రితం
+   *[other] { $quantity } రోజులు క్రితం
+}
+
+journal.cli.client.network.time.hour = { $quantity ->
+    [one] { $quantity } గంట క్రితం
+   *[other] { $quantity } గంటలు క్రితం
+}
+
+journal.cli.client.network.time.minute = { $quantity ->
+    [one] { $quantity } నిమిషం క్రితం
+   *[other] { $quantity } నిమిషాలు క్రితం
+}
+
+journal.cli.client.network.time.month = { $quantity ->
+    [one] { $quantity } నెల క్రితం
+   *[other] { $quantity } నెలలు క్రితం
+}
+
+journal.cli.client.network.time.second = { $quantity ->
+    [one] { $quantity } సెకను క్రితం
+   *[other] { $quantity } సెకన్లు క్రితం
+}
+
+journal.cli.client.network.time.week = { $quantity ->
+    [one] { $quantity } వారం క్రితం
+   *[other] { $quantity } వారాలు క్రితం
+}
+
+journal.cli.client.network.timeout.integer = లోపం: ఆప్షన్ { $flag } కు పూర్ణాంకం అవసరం.
+
+journal.cli.client.network.unpaired = పెయిరింగ్ తీసివేశారు.
+
+journal.cli.client.option.required = లోపం: ఆప్షన్ { $option } అవసరం.
+
+journal.cli.client.option.unknown = లోపం: తెలియని ఆప్షన్ { $option }.
+
+journal.cli.client.option.value = లోపం: ఆప్షన్ { $option } కు ఆర్గ్యుమెంట్ అవసరం.
+
+journal.cli.client.stdin.read = స్థానిక { $brand } { $input } చదవడం విఫలమైంది: { $error }
+
+journal.cli.client.transport.timeout = { $method } { $path } లోకల్ { $service } టైమ్‌అవుట్ దాటింది (connect={ $connect }s, read={ $read }s, total={ $total }s)
+
+journal.cli.client.transport.timeout.open = { $method } { $path } లోకల్ { $service } టైమ్‌అవుట్ దాటింది (connect={ $connect }s, read=none, total=none)
+
+journal.cli.client.trash.moved = '{ $name }' ట్రాష్‌కు తరలించబడింది.
+
+journal.cli.client.trash.moved.day = '{ $name }' ట్రాష్‌కు తరలించబడింది. రీస్టోర్ చేయకపోతే { $day } దాన్ని తుడిచివేస్తుంది.
+
+journal.cli.client.trash.moved.failed = '{ $name }' ట్రాష్‌కు తరలించబడింది. ఇప్పుడు అది తుడిచివేయలేకపోయింది.
+
+journal.cli.client.trash.moved.failed.day = '{ $name }' ట్రాష్‌కు తరలించబడింది. ఇప్పుడు దాన్ని తుడిచివేయడం సాధ్యం కాలేదు. రీస్టోర్ చేయకపోతే { $day } దాన్ని తుడిచివేస్తుంది.
+
+journal.cli.setup.parser.cwd = ప్రస్తుత డైరెక్టరీని నిర్ణయించలేకపోయింది: { $error }
+
+journal.cli.setup.parser.path.empty = { $journal_flag } ఖాళీగా ఉండకూడదు
+
+journal.cli.setup.parser.path.encoding = { $journal_flag } రిజల్వ్ కాలేదు: పాత్ { $encoding } కాదు
+
+journal.cli.setup.parser.path.resolve = { $journal_flag } రిజల్వ్ కాలేదు: { $error }
+
+journal.cli.setup.parser.port = { $port_flag } { $range } లో ఉండాలి (వచ్చింది { $value })
+
+journal.cli.setup.parser.sign.in.encoding = ఆర్గ్యుమెంట్ { $sign_in_flag }: { $on_value } లేదా { $off_value } కావాలి
+
+journal.cli.setup.parser.sign.in.invalid = ఆర్గ్యుమెంట్ { $sign_in_flag }: చెల్లని ఎంపిక: { $value } ({ $choices } నుండి ఎంచుకోండి)
+
+journal.cli.setup.parser.sign.in.repeated = ఆర్గ్యుమెంట్ { $sign_in_flag }: పునరావృతం కాకూడదు
+
+journal.cli.setup.parser.timeout = ఆర్గ్యుమెంట్ { $timeout_flag }: చెల్లని పూర్ణాంకం విలువ
+
+journal.cli.setup.parser.unknown = గుర్తించని ఆర్గ్యుమెంట్‌లు
+
+journal.cli.setup.parser.variant = ఆర్గ్యుమెంట్ { $variant_flag }: చెల్లని ఎంపిక: { $value } ({ $choices } నుండి ఎంచుకోండి)
+
+journal.cli.setup.host.journal.binding.changed = జర్నల్ బైండింగ్ మారింది
+
+journal.cli.setup.host.packaged.speech.unavailable = ప్యాకేజీలోని మాట గుర్తింపు రుజువు అందుబాటులో లేదు
+
+journal.cli.oauth.callback.success = సైన్ ఇన్ అయింది. ఈ ట్యాబ్ మూసివేసి మీ జర్నల్‌కు తిరిగి వెళ్ళవచ్చు
+
+journal.cli.oauth.callback.failure = సైన్-ఇన్ పూర్తి కాలేదు. మీ జర్నల్‌కు తిరిగి వెళ్ళి మళ్ళీ ప్రయత్నించండి
+
+journal.cli.oauth.oura.callback.rejected = Oura అథారైజేషన్ నిరాకరించబడింది.
+
+journal.cli.oauth.oura.callback.declined = Oura కనెక్ట్ అయి లేదు. ఈ ట్యాబ్ మూసివేయవచ్చు.
+
+journal.cli.oauth.oura.callback.allowed = Ouraలో అనుమతి ఇచ్చారు. ఈ ట్యాబ్ మూసేయవచ్చు. కనెక్షన్ ఏర్పడితే టర్మినల్‌లో తెలుస్తుంది.
+
+journal.cli.think.sense.reprocess.kept.voice.only = { $quantity ->
+    [one] "ఇతర గొంతులను మినహాయించండి" ఆన్‌తో చేసిన { $count } అవుట్‌పుట్ ఫైల్ ఉంచబడింది: అది మళ్ళీ ప్రాసెస్ కాదు
+   *[other] "ఇతర గొంతులను మినహాయించండి" ఆన్‌తో చేసిన { $count } అవుట్‌పుట్ ఫైల్‌లు ఉంచబడ్డాయి: అవి మళ్ళీ ప్రాసెస్ కావు
+}
+
+journal.cli.think.sense.reprocess.kept.before.voice.only = { $quantity ->
+    [one] "ఇతర గొంతులను మినహాయించండి" ఆన్ కాకముందు చేసిన { $count } ట్రాన్స్క్రిప్ట్ ఉంచబడింది: ఆ ట్రాన్స్క్రిప్ట్‌ను మళ్ళీ ప్రాసెస్ చేయడానికి దాన్ని ఆఫ్ చేయండి
+   *[other] "ఇతర గొంతులను మినహాయించండి" ఆన్ కాకముందు చేసిన { $count } ట్రాన్స్క్రిప్ట్‌లు ఉంచబడ్డాయి: వాటిని మళ్ళీ ప్రాసెస్ చేయడానికి దాన్ని ఆఫ్ చేయండి
+}
+
+journal.cli.think.sense.reprocess.dry.empty = తొలగించడానికి ఫైల్‌లు లేవు
+
+journal.cli.think.sense.reprocess.dry.would.delete = { $quantity ->
+    [one] తొలగించే అవుట్‌పుట్ ఫైల్: { $count }:
+   *[other] తొలగించే అవుట్‌పుట్ ఫైల్‌లు: { $count }:
+}
+
+journal.cli.think.sense.reprocess.deleted.count = { $quantity ->
+    [one] { $count } అవుట్‌పుట్ ఫైల్ తొలగించబడింది
+   *[other] { $count } అవుట్‌పుట్ ఫైల్‌లు తొలగించబడ్డాయి
+}
+
+journal.cli.think.sense.reprocess.deleted.file = తొలగించబడింది: { $path }
+
+journal.cli.think.sense.dry.empty = ప్రాసెస్ కాని ఫైల్‌లు ఏవీ దొరకలేదు
+
+journal.cli.think.sense.dry.would.process = { $quantity ->
+    [one] ప్రాసెస్ చేయాల్సిన ఫైల్: { $count } ({ $breakdown }):
+   *[other] ప్రాసెస్ చేయాల్సిన ఫైల్‌లు: { $count } ({ $breakdown }):
+}
+
+journal.cli.setup.identity.io.create.home = సెటప్ హోమ్ డైరెక్టరీ తయారు చేయడం: { $error }
+
+journal.cli.setup.identity.guard.missing = గుర్తింపు గార్డ్ ఫీల్డ్‌లు పూర్తి కావు
+
+journal.cli.setup.identity.guard.duplicate = నకలు గుర్తింపు గార్డ్ { $field }
+
+journal.cli.setup.identity.guard.invalid = చెల్లని గుర్తింపు గార్డ్ { $field }
+
+journal.cli.setup.identity.foreign.artifacts = ఉన్న ర్యాపర్ లేదా సర్వీస్ ఆర్టిఫ్యాక్ట్‌లు వేరే ఇన్‌స్టాల్‌కు బైండ్ అయి ఉన్నాయి
+
+journal.cli.setup.identity.uncertain.artifacts = ఆర్టిఫ్యాక్ట్ బైండింగ్ ఆకృతి తప్పు లేదా అయోమయంగా ఉంది
+
+journal.cli.setup.identity.home.unset = HOME సెట్ కాలేదు
+
+journal.cli.setup.identity.path.outside = PATH V2 ఇన్‌స్టాల్ బయటికి రిజల్వ్ అవుతోంది
+
+journal.cli.setup.identity.windows.path.odd = Windows పాత్ బైట్ సంఖ్య బేసి
+
+journal.cli.setup.identity.adopted.no.marker = అడాప్ట్ చేసిన నమోదులో అడాప్షన్ గుర్తు లేదు
+
+journal.cli.setup.identity.guard.mismatch = ఆర్టిఫ్యాక్ట్ గార్డ్ గుర్తింపుతో సరిపోలేదు
+
+journal.cli.setup.identity.guard.root.mismatch = ఆర్టిఫ్యాక్ట్ గార్డ్ అంగీకరించబడిన రూట్‌తో సరిపోలేదు
+
+journal.cli.setup.identity.guard.incomplete = ఆర్టిఫ్యాక్ట్ గార్డ్ పూర్తిగా సరిపోయే గుర్తింపు కాదు
+
+journal.cli.setup.identity.executable.unavailable = ప్రస్తుత ఎగ్జిక్యూటబుల్ అందుబాటులో లేదు
+
+journal.cli.setup.identity.wrapper.journal.unsafe = అమలులో ఉన్న జర్నల్ పాత్‌ను నిర్వహించబడే ర్యాపర్‌లలో సురక్షితంగా చూపలేం
+
+journal.cli.setup.identity.no.bootstrap.evidence = ఉన్న ఆర్టిఫ్యాక్ట్‌లకు చెల్లుబాటు అయ్యే బూట్‌స్ట్రాప్ ఆధారం లేదు
+
+journal.cli.setup.identity.guarded.no.record = ఉన్న ర్యాపర్ లేదా సర్వీస్ ఆర్టిఫ్యాక్ట్‌లకు గార్డ్ ఉంది, కానీ గుర్తింపు నిల్వలో సరిపోయే ఇన్‌స్టాల్ నమోదు లేదు
+
+journal.cli.setup.identity.finish.setup.first = దాని ఫోల్డర్‌ను మార్చే ముందు జర్నల్ సెటప్ పూర్తి చేయండి
+
+journal.cli.setup.identity.finish.recovery.first = జర్నల్ ఫోల్డర్‌ను మార్చే ముందు సెటప్ లేదా రీస్టోర్ పూర్తి చేయండి
+
+journal.cli.setup.identity.generation.decimal = జనరేషన్ క్యానానికల్ దశాంశం కాదు
+
+journal.cli.setup.identity.generation.range = జనరేషన్ పరిధిలో లేదు
+
+journal.cli.setup.identity.generation.nonzero = జనరేషన్ సున్నా కాకూడదు
+
+journal.cli.setup.identity.generation.overflow = జనరేషన్ ఓవర్‌ఫ్లో
+
+journal.cli.setup.identity.not.found = ఇన్‌స్టాల్ గుర్తింపు లేదు
+
+journal.cli.setup.identity.provider.app.dir = ఇన్‌స్టాల్ ప్రొవైడర్ బేస్‌కు అప్లికేషన్ డైరెక్టరీ లేదు
+
+journal.cli.setup.identity.provider.parent = ఇన్‌స్టాల్ ప్రొవైడర్ బేస్‌కు పేరెంట్ లేదు
+
+journal.cli.setup.identity.root.unavailable = ఇన్‌స్టాల్ రూట్ అందుబాటులో లేదు
+
+journal.cli.setup.identity.legacy.needs.manifest = లెగసీ ఆర్టిఫ్యాక్ట్‌లకు చెల్లుబాటు అయ్యే ప్రొవైడర్ లేని schema-v1 మానిఫెస్ట్ కావాలి
+
+journal.cli.setup.identity.legacy.manifest.invalid = లెగసీ మానిఫెస్ట్ ఆధారం ఆకృతి తప్పు లేదా చదవలేనిది
+
+journal.cli.setup.identity.record.stage.malformed = నమోదు స్టేజ్ ఫైల్ ఆకృతి తప్పు
+
+journal.cli.setup.identity.namespace.mismatch = నేమ్‌స్పేస్ నమోదు దాని రూట్ నేమ్‌స్పేస్‌తో సరిపోలేదు
+
+journal.cli.setup.identity.owner.root.changed = లాక్ సమయంలో మీ అంగీకార రూట్ మారింది
+
+journal.cli.setup.identity.windows.platform.mismatch = మీ ప్లాట్‌ఫారమ్ ఈ Windows బిల్డ్‌తో సరిపోలేదు
+
+journal.cli.setup.identity.prepared.uninstall = సిద్ధం చేయబడిన గుర్తింపును అన్‌ఇన్‌స్టాల్ చేయలేం
+
+journal.cli.setup.identity.record.stage.stale = పాతబడిన నమోదు స్టేజ్ ఫైల్ దాని పేరుతో సరిపోలేదు
+
+journal.cli.setup.identity.changed.retry = జర్నల్ ఫోల్డర్‌ను మారుస్తుండగా ఇన్‌స్టాల్ మారింది; మళ్ళీ ప్రయత్నించండి
+
+journal.cli.setup.identity.tombstoned.no.marker = తొలగించినట్లు గుర్తు పెట్టిన నమోదులో అడాప్షన్ గుర్తు లేదు
+
+journal.cli.setup.prompt.existing.journal = { $path } ఇప్పటికే జర్నల్ డేటాను కలిగి ఉంది; కొనసాగాలా? [y/N]:
+
+journal.cli.setup.prompt.proceed = కొనసాగాలా? [y/N]:
+
+journal.cli.setup.error.sign.in.windows.only = solstone journal setup: --initial-start-at-sign-in కేవలం Windows‌లో అందుబాటులో ఉంది
+
+journal.cli.setup.error.refused.before.mutation = solstone journal setup: మార్పులు చేయకముందే నిలిపివేసింది: { $error }
+
+journal.cli.setup.error.home.dir = సెటప్ మీ హోమ్ డైరెక్టరీని కనుక్కోలేకపోయింది
+
+journal.cli.setup.warning.package.receipt = solstone journal setup: హెచ్చరిక: ప్యాకేజీ ఆధారం రాయబడలేదు: { $error }
+
+journal.cli.setup.warning.manifest = హెచ్చరిక: సెటప్ మానిఫెస్ట్‌ను రాయలేకపోయింది: { $error }
+
+journal.cli.setup.warning.launcher.ownership = హెచ్చరిక: solstone లాంచర్ యాజమాన్యాన్ని పరిశీలించలేకపోయింది: { $error }
+
+journal.cli.setup.service.restart.exited = సర్వీస్ రీస్టార్ట్ ముగిసింది, ఎగ్జిట్ కోడ్ { $code }
+
+journal.cli.setup.plan.heading.dry.run = సెటప్ డ్రై-రన్:
+
+journal.cli.setup.plan.heading.explain = సెటప్ ప్లాన్:
+
+journal.cli.setup.plan.mode = { $indent }మోడ్: { $mode }
+
+journal.cli.setup.plan.journal = { $indent }జర్నల్: { $path } ({ $source })
+
+journal.cli.setup.plan.port = { $indent }పోర్ట్: { $value } ({ $source })
+
+journal.cli.setup.plan.variant = { $indent }వేరియంట్: { $value } ({ $source })
+
+journal.cli.setup.plan.step.timeout = { $indent }step_timeout_seconds: { $value } ({ $source })
+
+journal.cli.setup.plan.model.download.default = { $indent }మోడల్ డౌన్‌లోడ్: సెటప్ సమయ పరిమితి లేదు (డిఫాల్ట్)
+
+journal.cli.setup.plan.source.checkout.true = { $indent }సోర్స్ చెక్‌అవుట్: True
+
+journal.cli.setup.plan.source.checkout.false = { $indent }సోర్స్ చెక్‌అవుట్: False
+
+journal.cli.setup.plan.step.header = [స్టెప్ { $index }/{ $total }] { $name }
+
+journal.cli.setup.plan.identity.admission = గుర్తింపు అంగీకారం: మార్పు చేసే సెటప్ స్టెప్‌లకు ముందు రన్ అయ్యేది
+
+journal.cli.setup.plan.doctor = రన్ చేసేది: { $binary } journal doctor --readiness
+
+journal.cli.setup.plan.write.config = రాసేది: { $path }
+
+journal.cli.setup.plan.install.models = రన్ చేసేది: { $binary } journal install-models --variant { $variant }
+
+journal.cli.setup.plan.skills.user = రన్ చేసేది: { $binary } skills install --agent all
+
+journal.cli.setup.plan.skills.journal = రన్ చేసేది: { $binary } skills install --project { $journal } --agent all
+
+journal.cli.setup.plan.wrapper.windows = POSIX ర్యాపర్ ఏర్పాటును దాటవేసేది; Windows ప్యాకేజీ కమాండ్‌లను నేరుగా అందిస్తుంది
+
+journal.cli.setup.plan.wrapper.unix = నిర్వహించబడే solstone మరియు journal ర్యాపర్‌లను అదే ప్రాసెస్‌లో ఏర్పాటు చేసేది
+
+journal.cli.setup.plan.service = జర్నల్ సర్వీస్‌ను ఇన్‌స్టాల్ చేసి ప్రారంభించేది
+
+journal.cli.setup.plan.brain = ఈ కంప్యూటర్ లోకల్ మోడల్‌ను నడపగలిగితే లోకల్ ప్రొవైడర్ లేన్‌ను సెట్ చేసేది. ఏదీ అడ్డుకోకపోతే దాన్ని బూట్‌స్ట్రాప్ చేసేది
+
+journal.cli.setup.narrate.sol.keeps.journal = ఈ Mac లోని solstone ఈ జర్నల్‌ను ఇప్పటికే ఉంచుకుంటుంది, కాబట్టి సెటప్ బ్యాక్‌గ్రౌండ్ లాంచర్‌ను ఇన్‌స్టాల్ చేయలేదు.{ $line_break }ఏదైనా తప్పుగా కనిపిస్తే solstone journal doctor రన్ చేయండి.
+
+journal.cli.setup.narrate.step.running.command = [స్టెప్ { $index }/{ $total }] { $name } నడుస్తోంది: { $command }
+
+journal.cli.setup.narrate.step.running = [స్టెప్ { $index }/{ $total }] { $name } నడుస్తోంది...
+
+journal.cli.setup.narrate.model.recovery.installer = మోడల్ ఇన్‌స్టాల్ పూర్తి కాలేదు. { $journal } install-models --variant { $variant } రన్ చేయండి.
+
+journal.cli.setup.narrate.model.recovery.direct = మోడల్ ఇన్‌స్టాల్ పూర్తి కాలేదు. { $journal } install-models --variant { $variant } రన్ చేయండి, తర్వాత { $journal } setup.
+
+journal.cli.setup.narrate.prior.clean.force = solstone journal setup చివరిసారి { $completed_at }న లోపాలు లేకుండా పూర్తయింది. అన్ని స్టెప్‌లు మళ్ళీ రన్ అవుతున్నాయి (--force).
+
+journal.cli.setup.narrate.prior.clean.verify = solstone journal setup చివరిసారి { $completed_at }న లోపాలు లేకుండా పూర్తయింది. ప్రస్తుత స్థితిని ధృవీకరిస్తోంది.
+
+journal.cli.setup.narrate.prior.force.hint = అన్ని స్టెప్‌లను షరతు లేకుండా మళ్ళీ రన్ చేయడానికి --force ఉపయోగించండి.
+
+journal.cli.setup.narrate.prior.incomplete.header = solstone journal setup చివరి రన్, సమయం { $started_at }, ఈ స్టెప్‌లను అసంపూర్ణంగా వదిలింది:
+
+journal.cli.setup.narrate.prior.incomplete.item = { $indent }- { $name } (విఫలమైంది)
+
+journal.cli.setup.narrate.prior.incomplete.hint = మళ్ళీ రన్ స్థితిని ధృవీకరించి, అసంపూర్ణ స్టెప్‌లను మళ్ళీ రన్ చేస్తుంది.
+
+journal.cli.setup.narrate.step.skipped = [స్టెప్ { $index }/{ $total }] { $name } దాటవేయబడింది: { $reason }
+
+journal.cli.setup.narrate.step.failed = solstone journal setup: { $name } విఫలమైంది: { $message }
+
+journal.cli.setup.narrate.complete.set.up = solstone సెటప్ అయి ఉంది.
+
+journal.cli.setup.narrate.complete.installed = solstone ఇన్‌స్టాల్ అయి ఉంది.
+
+journal.cli.setup.narrate.complete.counts = { $skipped } / { $total } స్టెప్‌లు ఇప్పటికే పూర్తయ్యాయి; { $ran } రన్ అయ్యాయి
+
+journal.cli.setup.narrate.artifacts.header = ఆర్టిఫ్యాక్ట్‌లు:
+
+journal.cli.setup.narrate.artifacts.none = { $indent }ఏమీ లేదు
+
+journal.cli.setup.narrate.close.skip.service.unix = మీ జర్నల్ నడుస్తున్న తర్వాత దీనితో తెరవండి: solstone journal open
+
+journal.cli.setup.narrate.close.skip.service.url = మీ జర్నల్ నడుస్తున్న తర్వాత { $url } వద్ద తెరవండి
+
+journal.cli.setup.narrate.close.open.unix = మీ జర్నల్ తెరవండి: solstone journal open
+
+journal.cli.setup.narrate.close.open.url = మీ జర్నల్ తెరవండి: { $url }
+
+journal.cli.setup.narrate.close.finish.unix = సెటప్ పూర్తి చేయండి: solstone journal open /init
+
+journal.cli.setup.narrate.close.finish.url = సెటప్ పూర్తి చేయండి: { $url }/init
+
+journal.cli.setup.wrapper.retired.note = పాత వెర్షన్ కమాండ్ లైన్ టూల్స్ తీసివేయబడ్డాయి; వాటి బ్యాకప్‌లు ~/.local/share/solstone/setup-backups లో ఉన్నాయి
+
+journal.cli.setup.wrapper.skip.path = --skip-path ఎంచుకోబడినందున షెల్ లాగిన్ ఫైల్‌లు మారకుండా ఉన్నాయి
+
+journal.cli.setup.path.manual = పాత్: PATH లోకి ~/.local/bin ఆటోగా చేర్చలేకపోయింది — ఈ పంక్తిని మీ షెల్ rc లో మాన్యువల్‌గా చేర్చండి: export PATH="$HOME/.local/bin:$PATH"
+
+journal.cli.setup.path.already = పాత్: ~/.local/bin ఇప్పటికే PATH లో ఉంది
+
+journal.cli.setup.path.added.restart = పాత్: షెల్ PATH లోకి ~/.local/bin చేర్చబడింది — దాన్ని వర్తింపజేయడానికి మీ షెల్‌ను రీస్టార్ట్ చేయండి లేదా 'exec $SHELL -l' రన్ చేయండి
+
+journal.cli.setup.path.added = పాత్: షెల్ PATH లోకి ~/.local/bin చేర్చబడింది
+
+journal.cli.setup.path.windows = Windows ప్యాకేజీలు solstone‌ను నేరుగా అందిస్తాయి; POSIX PATH ర్యాపర్ ఇన్‌స్టాల్ కాలేదు.
+
+journal.cli.setup.clean.config.io = కాన్ఫిగ్ చదవలేకపోయింది: { $error }
+
+journal.cli.setup.clean.config.invalid.toml = కాన్ఫిగ్ చెల్లుబాటు అయ్యే TOML కాదు
+
+journal.cli.setup.clean.config.missing.journal = కాన్ఫిగ్‌లో journal కీ లేదు
+
+journal.cli.setup.clean.config.not.string = కాన్ఫిగ్‌లోని journal విలువ స్ట్రింగ్ కాదు
+
+journal.cli.setup.clean.config.not.absolute = కాన్ఫిగ్‌లోని journal పాత్ సంపూర్ణం కాదు
+
+journal.cli.setup.clean.preflight.failed = క్లీన్ అన్‌ఇన్‌స్టాల్ ప్రీఫ్లైట్ విఫలమైంది: { $error }
+
+journal.cli.setup.clean.refused = క్లీన్ అన్‌ఇన్‌స్టాల్ నిరాకరించబడింది: { $reason }
+
+journal.cli.setup.clean.no.binding = క్లీన్ అన్‌ఇన్‌స్టాల్ నిరాకరించబడింది: అడాప్ట్ చేసిన ఇన్‌స్టాల్ గుర్తింపు లేదు
+
+journal.cli.setup.clean.journal.line = జర్నల్: { $path }
+
+journal.cli.setup.clean.no.owned.path = సొంత పాత్ లేదు
+
+journal.cli.setup.clean.readmit.failed = సర్వీస్‌ను తీసివేసిన తర్వాత ఇన్‌స్టాల్‌ను మళ్ళీ అంగీకరించలేకపోయింది: { $error }
+
+journal.cli.setup.clean.changed.during.service = సర్వీస్‌ను తీసివేస్తుండగా ఇన్‌స్టాల్ మారింది
+
+journal.cli.setup.clean.step.running = [స్టెప్ { $step }/{ $total }] { $name } అన్‌ఇన్‌స్టాల్ నడుస్తోంది...
+
+journal.cli.setup.clean.preflight.overlap = గుర్తింపు నిల్వ రక్షించబడిన జర్నల్‌తో ఓవర్‌ల్యాప్ అవుతుంది
+
+journal.cli.setup.clean.preflight.census.error = ఇన్‌స్టాలేషన్ గుర్తింపు జాబితాను చదవలేకపోయాం: { $error }
+
+journal.cli.setup.clean.preflight.census.unreadable = ఇన్‌స్టాలేషన్ గుర్తింపు జాబితాను చదవలేకపోయాం
+
+journal.cli.setup.clean.preflight.config.mismatch = కాన్ఫిగ్‌లోని journal ఇన్‌స్టాల్ గుర్తింపుతో సరిపోలేదు
+
+journal.cli.setup.clean.preflight.prepared = ఇన్‌స్టాల్ గుర్తింపు సిద్ధం చేయబడింది
+
+journal.cli.setup.clean.refusal.jsonl = ఈ వెర్షన్‌లో --clean-uninstall కోసం JSONL అవుట్‌పుట్‌కు మద్దతు లేదు.
+
+journal.cli.setup.clean.refusal.incompatible = --clean-uninstall { $flags } తో కలపలేం
+
+journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall ఈ రన్‌టైమ్ ఆర్టిఫ్యాక్ట్‌లను తీసివేస్తుంది:
+
+journal.cli.setup.clean.confirm.service.unavailable = { $indent }సర్వీస్ స్థానం అందుబాటులో లేదు: { $error }
+
+journal.cli.setup.clean.confirm.marker.present = ఉంది
+
+journal.cli.setup.clean.confirm.marker.absent = లేదు
+
+journal.cli.setup.clean.confirm.marker.retain = ఉంచుతుంది
+
+journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] సర్వీస్: { $path }
+
+journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] ర్యాపర్: { $path }
+
+journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] కాన్ఫిగ్: { $path }
+
+journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] జర్నల్ మానిఫెస్ట్: { $path }
+
+journal.cli.setup.clean.confirm.keep.header = తీసివేయదు:
+
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- జర్నల్ డైరెక్టరీ: { $path }
+
+journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
+
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+
+journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macOS మైక్రోఫోన్ లేదా స్క్రీన్ రికార్డింగ్ అనుమతులు
+
+journal.cli.setup.clean.confirm.keep.python = { $indent }- మిగిలిన pip, uv లేదా pipx journal ఇన్‌స్టాల్
+
+journal.cli.setup.clean.child.exited = సర్వీస్ అన్‌ఇన్‌స్టాల్ ముగిసింది, ఎగ్జిట్ కోడ్ { $code }
+
+journal.cli.setup.clean.child.exited.detail = సర్వీస్ అన్‌ఇన్‌స్టాల్ ముగిసింది, ఎగ్జిట్ కోడ్ { $code }: { $detail }
+
+journal.cli.setup.clean.child.timed.out = సర్వీస్ అన్‌ఇన్‌స్టాల్ ముగిసింది, ఎగ్జిట్ కోడ్ { $code } (సమయం ముగిసింది)
+
+journal.cli.setup.clean.child.timed.out.detail = సర్వీస్ అన్‌ఇన్‌స్టాల్ ముగిసింది, ఎగ్జిట్ కోడ్ { $code } (సమయం ముగిసింది): { $detail }
+
+journal.cli.setup.clean.reason.preserved.mark = కాపాడబడింది: { $mark }
+
+journal.cli.setup.clean.reason.service.guard.mismatch = సర్వీస్ లేదా ర్యాపర్ గార్డ్ ఈ ఇన్‌స్టాల్‌తో సరిపోలలేదు. దాన్ని తీసివేయదు
+
+journal.cli.setup.clean.reason.wrapper.guard.mismatch = ర్యాపర్ గార్డ్ ఈ ఇన్‌స్టాల్‌తో సరిపోలేదు, తీసివేయడం లేదు
+
+journal.cli.setup.clean.reason.wrapper.worktree = git worktree నుండి పని చేయడం నిరాకరించబడింది
+
+journal.cli.setup.clean.reason.wrapper.cross.repo = అలియాస్ { $target } వైపు చూపుతోంది, తీసివేయడం లేదు
+
+journal.cli.setup.clean.reason.wrapper.dangling = అలియాస్ సూచించే { $target } లేదు. అలియాస్‌ను తీసివేయదు
+
+journal.cli.setup.clean.reason.wrapper.unknown = తెలియదు
+
+journal.cli.setup.clean.reason.wrapper.foreign = అలియాస్ నిర్వహించబడిన సింలింక్ కాదు, తీసివేయడం లేదు
+
+journal.cli.setup.clean.reason.wrapper.unexpected = ఊహించని అలియాస్ స్థితి: { $state }
+
+journal.cli.setup.clean.reason.preserved.symlink = సింలింక్ కాపాడబడింది
+
+journal.cli.setup.clean.reason.preserved.non.dir = డైరెక్టరీ కాని టార్గెట్ కాపాడబడింది
+
+journal.cli.setup.clean.reason.manifest.preserved = జర్నల్ మానిఫెస్ట్ కాపాడబడింది
+
+journal.cli.setup.clean.reason.skill.preserved = మీ సొంత skill కంటెంట్ కాపాడబడింది
+
+journal.cli.setup.clean.reason.skill.foreign = సింలింక్ టార్గెట్ పరాయిది
+
+journal.cli.setup.clean.reason.skipped.after.failure = ముందు విఫలం తర్వాత అడుగు రన్ కాలేదు
+
+journal.cli.setup.clean.reason.no.owned.path.known = సొంత పాత్ తెలియదు
+
+journal.cli.setup.clean.reason.no.owned.path.platform = ఈ ప్లాట్‌ఫారమ్‌లో సొంత పాత్ లేదు
+
+journal.cli.setup.clean.outcome.already.complete = క్లీన్ అన్‌ఇన్‌స్టాల్ ఇప్పటికే పూర్తయింది
+
+journal.cli.setup.clean.outcome.stopped.failed = విఫలమైన అడుగు తర్వాత క్లీన్ అన్‌ఇన్‌స్టాల్ ఆగింది
+
+journal.cli.setup.clean.outcome.service.unavailable = సర్వీస్ స్థానం అందుబాటులో లేదు: { $error }
+
+journal.cli.setup.clean.outcome.no.eligible = తీసివేయగల సెటప్ ఫైల్‌లు లేవు
+
+journal.cli.setup.clean.outcome.not.tty = tty కాదు; ఇంటరాక్టివ్ కాకుండా కొనసాగడానికి --yes తో మళ్ళీ రన్ చేయండి (రద్దు అయింది)
+
+journal.cli.setup.clean.outcome.cancelled = రద్దు అయింది
+
+journal.cli.setup.clean.outcome.complete = క్లీన్ అన్‌ఇన్‌స్టాల్ పూర్తయింది: { $removed } తీసివేయబడ్డాయి, { $already_absent } ఇప్పటికే లేవు, { $preserved } కాపాడబడ్డాయి, { $skipped } దాటవేయబడ్డాయి, { $failed } విఫలమయ్యాయి
+
+journal.cli.importer.count.recording = { $quantity ->
+    [one] 1 రికార్డింగ్
+   *[other] { $count } రికార్డింగ్‌లు
+}
+
+journal.cli.importer.count.day = { $quantity ->
+    [one] 1 రోజు
+   *[other] { $count } రోజులు
+}
+
+journal.cli.importer.count.entity = { $quantity ->
+    [one] 1 ఎంటిటీ
+   *[other] { $count } ఎంటిటీలు
+}
+
+journal.cli.importer.count.facet = { $quantity ->
+    [one] 1 ఫాసెట్
+   *[other] { $count } ఫాసెట్‌లు
+}
+
+journal.cli.importer.count.warning = { $quantity ->
+    [one] 1 హెచ్చరిక
+   *[other] { $count } హెచ్చరికలు
+}
+
+journal.cli.importer.count.message = { $quantity ->
+    [one] 1 సందేశం
+   *[other] { $count } సందేశాలు
+}
+
+journal.cli.importer.count.conversation = { $quantity ->
+    [one] 1 సంభాషణ
+   *[other] { $count } సంభాషణలు
+}
+
+journal.cli.importer.count.event = { $quantity ->
+    [one] 1 ఈవెంట్
+   *[other] { $count } ఈవెంట్‌లు
+}
+
+journal.cli.importer.count.attendee = { $quantity ->
+    [one] హాజరైనవారు: 1 వ్యక్తి
+   *[other] హాజరైన వేర్వేరు వ్యక్తులు: { $count }
+}
+
+journal.cli.importer.count.calendar.event = { $quantity ->
+    [one] 1 క్యాలెండర్ ఈవెంట్
+   *[other] { $count } క్యాలెండర్ ఈవెంట్‌లు
+}
+
+journal.cli.importer.count.pdf.document = { $quantity ->
+    [one] 1 డాక్యుమెంట్
+   *[other] { $count } డాక్యుమెంట్‌లు
+}
+
+journal.cli.importer.count.total.page = { $quantity ->
+    [one] మొత్తం 1 పేజీ
+   *[other] మొత్తం { $count } పేజీలు
+}
+
+journal.cli.importer.count.segment = { $quantity ->
+    [one] 1 సెగ్మెంట్
+   *[other] { $count } సెగ్మెంట్‌లు
+}
+
+journal.cli.importer.count.member = { $quantity ->
+    [one] 1 అంశం
+   *[other] { $count } అంశాలు
+}
+
+journal.cli.importer.count.source.byte = { $quantity ->
+    [one] మూల డేటా: 1 బైట్
+   *[other] మూల డేటా: { $count } బైట్‌లు
+}
+
+journal.cli.importer.count.tile = { $quantity ->
+    [one] 1 టైల్
+   *[other] { $count } టైల్‌లు
+}
+
+journal.cli.importer.count.part = { $quantity ->
+    [one] 1 భాగం
+   *[other] { $count } భాగాలు
+}
+
+journal.cli.importer.count.workout = { $quantity ->
+    [one] 1 వ్యాయామం
+   *[other] { $count } వ్యాయామాలు
+}
+
+journal.cli.importer.count.night = { $quantity ->
+    [one] 1 రాత్రి
+   *[other] { $count } రాత్రులు
+}
+
+journal.cli.importer.count.mindful.session = { $quantity ->
+    [one] 1 మైండ్‌ఫుల్ సెషన్
+   *[other] { $count } మైండ్‌ఫుల్ సెషన్‌లు
+}
+
+journal.cli.importer.count.reading = { $quantity ->
+    [one] 1 కొలత
+   *[other] { $count } కొలతలు
+}
+
+journal.cli.importer.count.daily.total = { $quantity ->
+    [one] 1 రోజు మొత్తం
+   *[other] { $count } రోజు మొత్తాలు
+}
+
+journal.cli.importer.count.logged.entry = { $quantity ->
+    [one] 1 నమోదు చేసిన ఎంట్రీ
+   *[other] { $count } నమోదు చేసిన ఎంట్రీలు
+}
+
+journal.cli.importer.desktop.exe.no.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పై స్థాయి డైరెక్టరీ లేదు
+
+journal.cli.importer.desktop.missing.sibling = అదే డైరెక్టరీలో ఉండాల్సిన ఎగ్జిక్యూటబుల్ లేదు: { $path }
+
+journal.cli.importer.size.recordings.across = { $recordings } { $days } అంతటా
+
+journal.cli.importer.size.skipped = { $count } దాటవేయబడ్డాయి
+
+journal.cli.importer.size.listed.moves = { $quantity ->
+    [one] కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న 1 వ్యాయామం ఈ ఇంపోర్ట్ ఫాసెట్‌కు { $from } నుండి తరలుతుంది
+   *[other] కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న { $count } వ్యాయామాలు ఈ ఇంపోర్ట్ ఫాసెట్‌కు { $from } నుండి తరలుతాయి
+}
+
+journal.cli.importer.force.day.notice = గమనిక: ఈ ఫైల్ తేదీ { $fresh }. మునుపటి ఇంపోర్ట్ { $stored } తేదీని వాడింది. ఈ --force ఇంపోర్ట్ { $planned } తేదీని వాడుతుంది. ఇప్పటికే ఉన్న సెగ్మెంట్‌లు తరలించబడవు.
+
+journal.cli.importer.embedded.body.refusal = Apple Health ఎక్స్‌పోర్ట్‌లను, Oura డేటాను కంప్యూటర్‌లోని జర్నల్ ఇంపోర్ట్ చేస్తుంది. ఇక్కడ ఏమీ ఇంపోర్ట్ కాలేదు.
+
+journal.cli.importer.notes.folder.retired = నోట్‌ల ఫోల్డర్‌ను ఇక ఇంపోర్ట్ చేయలేరు. Obsidian వాల్ట్‌ను మీ జర్నల్‌లోకి తీసుకురావాలంటే, అది ఉన్న కంప్యూటర్‌లో solstone యాప్‌లో దాన్ని ఆన్ చేయండి
+
+journal.cli.importer.help.usage = usage: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
+
+journal.cli.importer.help.summary = జర్నల్‌లోకి మీడియా ఫైల్‌ను ఇంపోర్ట్ చేయండి
+
+journal.cli.importer.help.positional.header = స్థాన ఆర్గ్యుమెంట్‌లు:
+
+journal.cli.importer.help.positional.media = { $indent }media                 ఆడియో లేదా వచన ఫైల్ పాత్
+
+journal.cli.importer.help.options.header = ఆప్షన్‌లు:
+
+journal.cli.importer.help.opt.help = { $indent }-h, --help            ఈ సహాయ సందేశాన్ని చూపి ఎగ్జిట్ అవ్వండి
+
+journal.cli.importer.help.opt.timestamp = { $indent }సాధారణ .txt/.md ఫైల్‌లకు --timestamp YYYYMMDD_HHMMSS వాడండి లేదా 2025-11-02T01:30:00-07:00 వంటి ఆఫ్‌సెట్‌తో తేదీ, సమయం ఇవ్వండి. గుర్తించిన టైమ్‌స్టాంప్‌ను వాడటానికి --auto ఎంచుకోండి.
+
+journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         ఈ ఆడియో లేదా వచన ఫైల్‌ను లేదా ఈ శరీర డేటా ఇంపోర్ట్‌ను FACET కింద ఫైల్ చేయండి,
+
+journal.cli.importer.help.opt.facet.line2 = { $indent }మీ జర్నల్ ఎంచుకోవడానికి బదులు, మీ మ్యూట్ కాని ఫాసెట్‌లలో ఒకదాన్ని వాడండి
+
+journal.cli.importer.help.opt.facet.line3 = { $indent }(శరీర డేటా ఇంపోర్ట్‌కు: మీ జర్నల్ గుర్తుంచుకున్న ఫాసెట్ లేదా ఏ ఫాసెట్‌ లేకుండా)
+
+journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            ఈ శరీర డేటా ఇంపోర్ట్‌ను ఏ ఫాసెట్‌కూ కేటాయించదు,
+
+journal.cli.importer.help.opt.no.facet.line2 = { $indent }సేవ్ చేసిన డిఫాల్ట్ ఫాసెట్ ఏదైనా సరే
+
+journal.cli.importer.help.opt.source = { $indent }--source SOURCE       ఈ ఫార్మాట్‌లకు సోర్స్‌ను పేర్కొనడం తప్పనిసరి (ics, చాట్ ఎక్స్‌పోర్ట్, చిత్రం, PDF)
+
+journal.cli.importer.help.opt.force = { $indent }--force               మళ్ళీ ఇంపోర్ట్ చేయండి. రికార్డింగ్ పాత సెగ్మెంట్‌లు అలాగే ఉంటాయి. అందుకే రికార్డింగ్ రెండుసార్లు ఉంటుంది. శరీర డేటా మూలాలు వేరే ఇంపోర్ట్‌ను సృష్టిస్తాయి
+
+journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         గుర్తించిన టైమ్‌స్టాంప్‌ను వాడండి. AUTO ఒక సూచన, ఫైల్ పాత్ కాదు
+
+journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             జర్నల్‌లో రాయకుండా ఏమి ఇంపోర్ట్ అవుతుందో చూపండి
+
+journal.cli.importer.help.opt.confirm.body = { $indent }--confirm-body-save   ఈ రన్ సున్నితమైన శరీరం ఇంపోర్టర్ అవుట్‌పుట్‌ను సేవ్ చేయవచ్చని నిర్ధారించండి
+
+journal.cli.importer.help.opt.deterministic.line1 = { $indent }--deterministic-only  ఫైల్ నుంచి తేదీ చదవడం సాధ్యం కాకపోతే దాన్ని దాటవేయండి (exit 0)
+
+journal.cli.importer.help.opt.deterministic.line2 = { $indent }విఫలమవ్వడానికి బదులు
+
+journal.cli.importer.help.opt.backends = { $indent }--backends            సింక్ అయ్యే ఇంపోర్టర్ backend‌లను జాబితా చేయండి
+
+journal.cli.importer.help.opt.save = { $indent }--save                --sync తో: కొత్త ఫైల్‌లను డౌన్‌లోడ్ చేసి ఇంపోర్ట్ చేస్తుంది (డిఫాల్ట్ డ్రై-రన్)
+
+journal.cli.importer.help.opt.list.importers = { $indent }--list-importers      అందుబాటులో ఉన్న ఫైల్ ఇంపోర్టర్‌ల జాబితా
+
+journal.cli.importer.help.opt.audio.archive.line1 = { $indent }--audio-archive PATH  Ogg Opus రికార్డింగ్‌ల ఫోల్డర్‌ను లేదా JSON మానిఫెస్ట్‌ను ఇంపోర్ట్ చేయండి
+
+journal.cli.importer.help.opt.audio.archive.line2 = { $indent }ఫోల్డర్: Limitless ఫైల్ పేర్లు, --source-zone అవసరం.
+
+journal.cli.importer.help.opt.audio.archive.line3 = { $indent }మానిఫెస్ట్: { $example }
+
+journal.cli.importer.help.opt.audio.archive.line4 = { $indent }లేదా ఒక అంశం సమయానికి local_civil, source_zone వాడండి.
+
+journal.cli.importer.help.opt.audio.archive.line5 = { $indent }పాత్‌లు సంపూర్ణం, లేదా మానిఫెస్ట్‌కు సాపేక్షం.
+
+journal.cli.importer.help.opt.audio.archive.line6 = { $indent }స్పష్టమైన మానిఫెస్ట్ సమయాలకు ఫైల్ పేర్ల కంటే ప్రాధాన్యం ఉంటుంది.
+
+journal.cli.importer.help.opt.audio.archive.line7 = { $indent }ఒకే ప్రవాహం మోనో/స్టీరియో Ogg Opus కు మద్దతు ఉంది; ఇతర కంటైనర్‌లు మినహాయించబడ్డాయి.
+
+journal.cli.importer.help.opt.audio.archive.line8 = { $indent }సేవ్ చేయడానికి ముందు పరిమాణం చూపిస్తుంది; --dry-run ఏమీ సేవ్ చేయదు.
+
+journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    ఫోల్డర్‌లలోని ఆడియో ఆర్కైవ్‌లు లేదా స్థానిక సమయాల కోసం టైమ్‌జోన్ (ఉదా. America/New_York)
+
+journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    ఆడియో ఆర్కైవ్‌కు ముందే నిర్ణయించిన ప్లాన్‌లో సేవ్ కాని భాగాలను పూర్తి చేస్తుంది
+
+journal.cli.importer.help.opt.archive.status = { $indent }ఆడియో ఆర్కైవ్ రన్ కోసం సంక్షిప్త స్థితిని ప్రింట్ చేయండి
+
+journal.cli.importer.help.opt.archive.members = { $indent }ఆడియో ఆర్కైవ్ రన్ కోసం అంశాలను జాబితా చేయండి (--offset, --limit తో వాడండి)
+
+journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       అంశాల జాబితా కోసం ప్రారంభ అంశం ఆఫ్‌సెట్
+
+journal.cli.importer.help.opt.limit = { $indent }--limit LIMIT         జాబితా చేయాల్సిన గరిష్ఠ అంశాలు (డిఫాల్ట్ 100, గరిష్ఠం 1000)
+
+journal.cli.importer.help.opt.json.line1 = { $indent }--json                ఫలితాలను JSON‌గా అవుట్‌పుట్ చేయండి; ఆర్కైవ్ సేవ్‌లు ప్రోగ్రెస్ ఆబ్జెక్ట్‌లను ఇస్తాయి
+
+journal.cli.importer.help.opt.json.line2 = { $indent }మరియు చివరి ఫలితం, పంక్తికి ఒక JSON ఆబ్జెక్ట్.
+
+journal.cli.importer.help.opt.verbose = { $indent }-v, --verbose         వివరమైన అవుట్‌పుట్‌ను చూపిస్తుంది
+
+journal.cli.importer.help.opt.debug = { $indent }-d, --debug            డీబగ్ లాగ్ ఎనేబుల్ చేయండి
+
+journal.cli.importer.list.header = ఫైల్ ఇంపోర్టర్‌లు:
+
+journal.cli.importer.list.desc.ics = ICS క్యాలెండర్ ఫైల్‌లు లేదా Google Calendar ఎక్స్‌పోర్ట్ ZIP నుండి ఈవెంట్‌లను ఇంపోర్ట్ చేయండి
+
+journal.cli.importer.list.desc.claude = Claude చాట్ ఎక్స్‌పోర్ట్ నుండి సంభాషణలను ఇంపోర్ట్ చేయండి
+
+journal.cli.importer.list.desc.chatgpt = ChatGPT ఎక్స్‌పోర్ట్ నుండి సంభాషణలను ఇంపోర్ట్ చేయండి
+
+journal.cli.importer.list.desc.gemini = Google Takeout Gemini లేదా Bard ఎక్స్‌పోర్ట్ నుండి సంభాషణలను ఇంపోర్ట్ చేయండి
+
+journal.cli.importer.list.desc.document = డాక్యుమెంట్‌లను ఇంపోర్ట్ చేసి, సహాయక ప్రాసెస్ ద్వారా వచనాన్ని, రాస్టర్ చిత్రాలను వెలికితీయండి
+
+journal.cli.importer.list.desc.image = ఒక చిత్రాన్ని ఇంపోర్ట్ చేసి, అందులో ఉన్నదాన్ని విజన్ మోడల్‌తో వివరించండి
+
+journal.cli.importer.list.desc.journal.archive = ఎక్స్‌పోర్ట్ చేసిన జర్నల్ ఆర్కైవ్‌ను ప్రస్తుత జర్నల్‌లోకి జత చేయండి
+
+journal.cli.importer.list.desc.apple.health = జర్నల్‌లో రాయకుండా Apple Health export.xml డేటా ప్రివ్యూ
+
+journal.cli.importer.list.desc.oura = Oura API v2 JSON డాక్యుమెంట్‌లను ప్రివ్యూ చేయండి (కృత్రిమ పరీక్షా డేటా; సేవ్ చేసే సదుపాయం తర్వాతి దశలో అందుబాటులోకి వస్తుంది)
+
+journal.cli.importer.list.desc.strava = Strava డౌన్‌లోడ్ నుండి వ్యాయామాలు (దాని activities.csv మాత్రమే చదవబడుతుంది)
+
+journal.cli.importer.list.desc.evernote = Evernote ఎక్స్‌పోర్ట్ నుండి నోట్‌లు
+
+journal.cli.importer.backends.header = సింక్ అయ్యే backend‌లు:
+
+journal.cli.importer.skipped.already = ఇంపోర్ట్ దాటవేయబడింది: ఈ ఫైల్ ఇప్పటికే ఇంపోర్ట్ అయింది; మళ్ళీ ఇంపోర్ట్ చేయడానికి --force ఉపయోగించండి
+
+journal.cli.importer.skipped.no.date = ఇంపోర్ట్ దాటవేసింది: ఫైల్‌లో తేదీని చదవలేకపోయింది; --timestamp YYYYMMDD_HHMMSS తో తేదీని ఇవ్వండి
+
+journal.cli.importer.skipped.confirm.date = ఇంపోర్ట్ దాటవేయబడింది: ఫైల్ తేదీని నిర్ధారించాలి; --timestamp లేదా --auto తో మళ్ళీ రన్ చేయండి
+
+journal.cli.importer.timestamp.confirm = గుర్తించిన టైమ్‌స్టాంప్ { $timestamp }; --timestamp { $timestamp } లేదా --auto తో మళ్ళీ రన్ చేయండి
+
+journal.cli.importer.generic.text.complete = జెనరిక్ వచన ఇంపోర్ట్ పూర్తయింది: segments={ $segments }
+
+journal.cli.importer.generic.text.untimed.line1 = ఈ ఫైల్‌లో మాట్లాడిన వంతుల సమయాలు దొరకలేదు. అందుకే ప్రతి పంక్తినీ ఉన్నట్టే, ఇంపోర్ట్ ప్రారంభ సమయానికి ఒకే సెగ్మెంట్‌గా చేర్చింది.
+
+journal.cli.importer.generic.text.untimed.line2 = మీ ట్రాన్స్క్రిప్ట్‌లు జర్నల్ ఇంకా చదవని విధంగా సమయాలను గుర్తిస్తే, దాన్ని చేర్చమని మమ్మల్ని అడగండి: { $url }
+
+journal.cli.importer.sync.complete = { $backend } సింక్ పూర్తయింది: saved={ $saved } errors={ $errors }
+
+journal.cli.importer.plaud.preview.complete = Plaud సింక్ ప్రివ్యూ పూర్తయింది: files={ $files }
+
+journal.cli.importer.source.preview = { $source } ప్రివ్యూ: date_range={ $start }..{ $end } items={ $items } entities={ $entities } summary={ $summary }
+
+journal.cli.importer.source.complete = { $source } ఇంపోర్ట్ పూర్తయింది: entries_written={ $entries } files_created={ $files } errors={ $errors } summary={ $summary }
+
+journal.cli.importer.source.failed = { $source } ఇంపోర్ట్ విఫలమైంది: { $detail }
+
+journal.cli.importer.source.archive.complete = { $source } ఇంపోర్ట్ పూర్తయింది: segments_copied={ $segments_copied } imports_copied={ $imports_copied } entities_created={ $entities_created } entities_merged={ $entities_merged } facets_created={ $facets_created } facets_merged={ $facets_merged }
+
+journal.cli.importer.body.zones.under.hour = { $source } నుంచి వచ్చిన ఒక గంటలోపు డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
+
+journal.cli.importer.body.zones.hours = { $quantity ->
+    [one] { $source } నుంచి వచ్చిన 1 గంట డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
+   *[other] { $source } నుంచి వచ్చిన { $count } గంటల డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
+}
+
+journal.cli.importer.body.days.hidden = { $quantity ->
+    [one] ఆర్కైవ్‌లో 1 రోజు శరీర డేటా దాచబడింది, అందుకే ఈ జర్నల్‌లో కూడా అది దాచబడింది.
+   *[other] ఆర్కైవ్‌లో { $count } రోజుల శరీర డేటా దాచబడ్డాయి, అందుకే ఈ జర్నల్‌లో కూడా అవి దాచబడ్డాయి.
+}
+
+journal.cli.importer.source.archive.already.present = { $source } ఇంపోర్ట్ ఏదీ జత చేయలేదు: ఆర్కైవ్ కంటెంట్ ఇప్పటికే ఉంది
+
+journal.cli.importer.source.archive.incomplete = { $source } ఇంపోర్ట్ పూర్తి కాలేదు: { $detail }
+
+journal.cli.importer.plaud.begin.invalid.redirect = చెల్లని Plaud కాల్‌బ్యాక్ రీడైరెక్ట్ URI
+
+journal.cli.importer.plaud.begin.loopback.bind = సైన్-ఇన్ స్పందనను స్వీకరించే లోకల్ లిజనర్‌ను ప్రారంభించలేకపోయింది
+
+journal.cli.importer.plaud.begin.random.failed = సైన్-ఇన్ ఐడెంటిఫయర్‌ను జనరేట్ చేయలేకపోయింది
+
+journal.cli.importer.plaud.failure.token.refused = సైన్-ఇన్ గడువు అయింది లేదా రివోక్ అయింది; సెట్టింగ్‌లలో మళ్ళీ సైన్ ఇన్ చేయండి
+
+journal.cli.importer.plaud.failure.catalogue = కేటలాగ్‌ను పొందలేకపోయింది
+
+journal.cli.importer.plaud.failure.manifest = ఇంపోర్ట్ సరిపోలిక విఫలమైంది
+
+journal.cli.importer.plaud.failure.temporary.url = డౌన్‌లోడ్ URL పొందలేకపోయింది
+
+journal.cli.importer.plaud.failure.audio.not.ready = ఆడియో డౌన్‌లోడ్ లింక్ ఇంకా సిద్ధంగా లేదు; తర్వాతి సింక్‌లో మళ్ళీ ప్రయత్నిస్తుంది
+
+journal.cli.importer.plaud.failure.download = డౌన్‌లోడ్ విఫలమైంది
+
+journal.cli.importer.plaud.failure.pipeline = ఇంపోర్ట్ విఫలమైంది
+
+journal.cli.importer.plaud.sync.missing.credential = Plaud క్రెడెన్షియల్స్ కాన్ఫిగర్ చేయలేదు
+
+journal.cli.importer.plaud.sync.operation = Plaud { $detail }
+
+journal.cli.importer.plaud.sync.state.failed = Plaud సింక్ స్థితిని సేవ్ చేయలేకపోయింది: { $message }
+
+journal.cli.importer.plaud.connect.detail.denied = సైన్-ఇన్ ఆమోదించబడలేదు
+
+journal.cli.importer.plaud.connect.detail.callback.invalid = సైన్-ఇన్ చిరునామా చెల్లనిది
+
+journal.cli.importer.plaud.connect.detail.exchange.failed = సైన్ ఇన్ పూర్తి చేయలేకపోయింది
+
+journal.cli.importer.plaud.connect.detail.cancelled = సైన్-ఇన్ రద్దు అయింది
+
+journal.cli.importer.plaud.connect.detail.expired = సైన్-ఇన్ ప్రయత్నం టైమ్‌అవుట్ అయింది
+
+journal.cli.importer.plaud.connect.detail.busy = మరో సైన్-ఇన్ లేదా సింక్ ఇప్పటికే నడుస్తోంది
+
+journal.cli.importer.plaud.connect.detail.storage = ఈ జర్నల్‌లో సైన్-ఇన్‌ను సేవ్ చేయలేకపోయింది
+
+journal.cli.importer.oura.app.needed = ఈ జర్నల్ ఇంకా మీరు Oura తో రిజిస్టర్ చేసిన యాప్‌కు కనెక్ట్ కాలేదు. ఒకదాన్ని రిజిస్టర్ చేయండి, తర్వాత టర్మినల్‌లో `solstone journal importer --connect oura` రన్ చేసి దాని క్లయింట్ ఐడి మరియు క్లయింట్ సీక్రెట్‌ను పేస్ట్ చేయండి. ఎలా: { $how }
+
+journal.cli.importer.oura.app.prompt.intro = ఈ జర్నల్ ఇంకా మీరు Oura తో రిజిస్టర్ చేసిన యాప్‌కు కనెక్ట్ కాలేదు. ఒకదాన్ని కనెక్ట్ చేయడానికి:
+
+journal.cli.importer.oura.app.prompt.step1 = { $indent }1. https://cloud.ouraring.com/oauth/applications లో సైన్ ఇన్ చేసి యాప్‌ను తయారు చేయండి
+
+journal.cli.importer.oura.app.prompt.step2 = { $indent }2. రీడైరెక్ట్ URI http://localhost:8765/callback చేర్చండి
+
+journal.cli.importer.oura.app.prompt.step3 = { $indent }3. యాప్ క్లయింట్ ఐడి మరియు క్లయింట్ సీక్రెట్‌ను కింద పేస్ట్ చేయండి
+
+journal.cli.importer.oura.app.prompt.note = వాటిని ఈ జర్నల్ సెట్టింగ్‌లలో ఉంచుతారు. Ouraకు కనెక్ట్ చేయడానికి మాత్రమే ఉపయోగిస్తారు. Oura ఆమోదించే వరకు ఏదీ సేవ్ కాదు. ఎలా: { $how }
+
+journal.cli.importer.oura.app.prompt.client.id = క్లయింట్ ఐడి:
+
+journal.cli.importer.oura.app.prompt.client.secret = క్లయింట్ సీక్రెట్:
+
+journal.cli.importer.oura.connect.failed.timeout = Oura సైన్-ఇన్ ఐదు నిమిషాల్లో పూర్తి కాలేదు, కాబట్టి ఏమీ సేవ్ కాలేదు. కమాండ్‌ను మళ్లీ రన్ చేయండి.
+
+journal.cli.importer.oura.connect.failed.declined = Oura కనెక్ట్ కాలేదు, కాబట్టి ఏమీ సేవ్ కాలేదు.
+
+journal.cli.importer.oura.connect.failed.exchange = Oura కనెక్షన్‌ను అంగీకరించలేదు, కాబట్టి ఏమీ సేవ్ కాలేదు. Oura లో మీ యాప్ పేజీలో క్లయింట్ సీక్రెట్‌ను సరిచూడండి, మళ్ళీ రన్ చేయండి.
+
+journal.cli.importer.oura.connect.failed.callback = Oura సైన్-ఇన్ ఈ కంప్యూటర్‌లో 8765 పోర్ట్‌ను వాడుతుంది. ప్రస్తుతం మరో ప్రోగ్రామ్ ఆ పోర్ట్‌ను వాడుతోంది. దాన్ని మూసి, కమాండ్‌ను మళ్లీ రన్ చేయండి.
+
+journal.cli.importer.oura.connect.failed.browser = ఇక్కడ బ్రౌజర్‌ను తెరవలేకపోయింది. దీన్ని రిమోట్ సెషన్‌లో కాకుండా, జర్నల్ ఉన్న కంప్యూటర్‌లో రన్ చేయండి.
+
+journal.cli.importer.body.facet.no.means.strava = మీరు కాదు అంటే, కొత్త వ్యాయామాలు కార్యకలాపాల పేజీలో కనిపించవు. వాటి నుంచి వ్యక్తులు లేదా వస్తువులు గుర్తించబడవు. కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌లు వాటిని చూడలేరు. సెర్చ్, శరీరం యాప్ వాటిని ఇంకా చూపుతాయి.
+
+journal.cli.importer.body.facet.no.means.body = మీరు కాదు అంటే, కొత్త వ్యాయామాలు, నిద్ర కార్యకలాపాల పేజీలో కనిపించవు, కొన్ని ఫాసెట్‌లకు పరిమితమైన ఏజెంట్‌లు వాటిని చూడవు. సెర్చ్, శరీరం యాప్ ఇంకా వాటిని చూపుతాయి.
+
+journal.cli.importer.body.facet.ask.existing = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటాను మీరు { $facet } అని పేరు పెట్టిన ఫాసెట్ కింద ఫైల్ చేయాలా?
+
+journal.cli.importer.body.facet.ask.make.body = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటా కోసం శరీర ఫాసెట్ తయారు చేయాలా?
+
+journal.cli.importer.body.facet.ask.unmute = మీ శరీర ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటా కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
+
+journal.cli.importer.body.facet.moves.strava = { $quantity ->
+    [one] అవును అంటే ఇప్పటికే ఫైల్ చేయబడిన 1 వ్యాయామం తరలిస్తుంది, { $from } నుండి.
+   *[other] అవును అంటే ఇప్పటికే ఫైల్ చేయబడిన { $count } వ్యాయామాలు తరలిస్తుంది, { $from } నుండి.
+}
+
+journal.cli.importer.body.facet.moves.body = { $quantity ->
+    [one] అవును అంటే కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు వరకు తరలించవచ్చు, { $from } నుండి.
+   *[other] అవును అంటే కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదుల వరకు తరలించవచ్చు, { $from } నుండి.
+}
+
+journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
+
+journal.cli.importer.body.facet.save.failed = మీ సమాధానం సేవ్ చేయలేకపోయింది: { $error }
+
+journal.cli.importer.body.apple.whole = Apple Health ఇంపోర్ట్ ఎప్పుడూ ఎక్స్‌పోర్ట్ మొత్తాన్ని చదువుతుంది, అందుకే అది --date-from, --date-to లేదా --force తీసుకోదు. ఏమీ సేవ్ కాలేదు; వాటి లేకుండా మళ్ళీ రన్ చేయండి.
+
+journal.cli.importer.body.apple.already.ran = ఈ ఇంపోర్ట్ ఇప్పటికే జరిగింది. ఏమీ ఇంపోర్ట్ కాలేదు. Apple Health కార్డు నుంచి కొత్తది ప్రారంభించండి.
+
+journal.cli.importer.body.apple.card.only = --import-id Apple Health ఎక్స్‌పోర్ట్‌ను దాని కార్డు నుండి సేవ్ చేయడానికి మాత్రమే, అందుకే ఏమీ తీసుకురాలేదు.
+
+journal.cli.importer.body.apple.unknown.import = --import-id ఏ ఇంపోర్ట్‌ను సూచించదు, అందుకే ఏమీ తీసుకురాలేదు.
+
+journal.cli.importer.body.apple.wrong.export = ఆ ఇంపోర్ట్ ఈ ఎక్స్‌పోర్ట్‌ను ఉంచదు, అందుకే ఏమీ తీసుకురాలేదు.
+
+journal.cli.importer.body.apple.reads.workouts = వ్యాయామాలు
+
+journal.cli.importer.body.apple.reads.sleep = నిద్ర
+
+journal.cli.importer.body.apple.reads.mindful = మైండ్‌ఫుల్ సమయం
+
+journal.cli.importer.body.apple.reads.readings = గుండె రేటు, ఇతర కొలతలు
+
+journal.cli.importer.body.apple.reads.daily = అడుగులు, దూరం లాంటి రోజు మొత్తాలు
+
+journal.cli.importer.body.apple.reads.logged = ఆహారం, లక్షణాలు లాంటి నమోదు చేసిన ఎంట్రీలు
+
+journal.cli.importer.body.apple.preview.intro = ఇది Apple Health ఎక్స్‌పోర్ట్‌లా ఉంది. సేవ్ చేస్తే ఈ డేటా చదవబడుతుంది: { $head }, { $tail }.
+
+journal.cli.importer.body.apple.preview.span = ఈ ఎక్స్‌పోర్ట్ { $first } నుంచి { $last } వరకు ఉంది: { $workouts }, నిద్ర దశలను కలిపి లెక్కించిన { $nights }, { $mindful }, { $readings }, { $daily }, { $logged }.
+
+journal.cli.importer.body.apple.preview.moves = { $quantity ->
+    [one] అవును అంటే మరో ఫాసెట్ కింద ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు వరకు తరలించవచ్చు.
+   *[other] అవును అంటే మరో ఫాసెట్ కింద ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదుల వరకు తరలించవచ్చు.
+}
+
+journal.cli.importer.body.oura.bad.date = { $flag } 2026-01-31 లాంటి తేదీ తీసుకుంటుంది, { $text } అది కాదు. ఏమీ చదవలేదు.
+
+journal.cli.importer.body.oura.window.zero = --window-days కు కనీసం ఒక రోజు అవసరం. ఏమీ చదవలేదు.
+
+journal.cli.importer.body.oura.window.conflict = --window-days లేదా తేదీలు వాడండి, రెండూ కాదు. ఏమీ చదవలేదు.
+
+journal.cli.importer.body.oura.date.to.needs.from = --date-to తో పాటు --date-from అవసరం. ఏమీ చదవలేదు.
+
+journal.cli.importer.body.oura.range.future = ఆ పరిధి ఈ రోజును దాటుతుంది, Oura వద్ద అక్కడ ఇంకా ఏమీ లేదు. ఏమీ చదవలేదు.
+
+journal.cli.importer.error.preview.failed = ఇంపోర్ట్ ప్రివ్యూ చూడలేకపోయింది: { $error }
+
+journal.cli.importer.error.stopped = ఇంపోర్ట్ ఆగింది
+
+journal.cli.importer.connect.unknown.backend = తెలియని కనెక్ట్ backend: { $backend }
+
+journal.cli.importer.connect.available = కనెక్ట్ చేయగల backend‌లు: oura, plaud
+
+journal.cli.importer.connect.oura.both.required = Oura కు క్లయింట్ ఐడి, క్లయింట్ సీక్రెట్ రెండూ అవసరం, అందుకే ఏమీ సేవ్ కాలేదు.
+
+journal.cli.importer.connect.oura.done = Oura కనెక్ట్ అయి ఉంది, కనెక్షన్ ఈ జర్నల్ సెట్టింగ్‌లలో సేవ్ అయి ఉంది.
+
+journal.cli.importer.connect.oura.scopes = అడిగిన అనుమతులు: { $scopes }
+
+journal.cli.importer.sync.unknown.backend = తెలియని సింక్ backend: { $backend }
+
+journal.cli.importer.sync.available = అందుబాటులో ఉన్న backend‌లు: { $backends }
+
+journal.cli.importer.error.zone.changed.preview = ప్రివ్యూ తర్వాత టైమ్‌జోన్ మారింది; ఇంపోర్ట్ చేయడానికి ముందు మళ్ళీ ప్రివ్యూ చూడండి
+
+journal.cli.importer.error.no.facet.conflict = ఆర్గ్యుమెంట్ --no-facet: ఆర్గ్యుమెంట్ --facet తో అనుమతి లేదు
+
+journal.cli.importer.error.facets.unreadable = మీ ఫాసెట్‌లను చదవలేకపోయింది, అందుకే ఏమీ ఇంపోర్ట్ కాలేదు: { $error }
+
+journal.cli.importer.error.facet.not.unmuted = "{ $facet }" మీ మ్యూట్ కాని ఫాసెట్‌లలో లేదు. ఏమీ ఇంపోర్ట్ కాలేదు. మీ మ్యూట్ కాని ఫాసెట్‌లు: { $enabled }
+
+journal.cli.importer.error.facet.scope = --facet ఆడియో ఫైల్‌కు, సాదా వచన ఫైల్‌కు లేదా శరీరం ఇంపోర్ట్‌కు మాత్రమే వర్తిస్తుంది, అందుకే ఏమీ ఇంపోర్ట్ కాలేదు; దీన్ని లేకుండా ఇంపోర్ట్ చేయండి
+
+journal.cli.importer.error.no.facet.scope = --no-facet శరీరం ఇంపోర్ట్‌కు మాత్రమే వర్తిస్తుంది, అందుకే ఏమీ ఇంపోర్ట్ కాలేదు; దీన్ని లేకుండా ఇంపోర్ట్ చేయండి
+
+journal.cli.importer.error.timestamp.format.offset = టైమ్‌స్టాంప్ YYYYMMDD_HHMMSS అయి ఉండాలి, లేదా ఆఫ్‌సెట్‌తో తేదీ, సమయం, ఉదాహరణకు 2025-11-02T01:30:00-07:00
+
+journal.cli.importer.error.timestamp.format = టైమ్‌స్టాంప్ YYYYMMDD_HHMMSS ఫార్మాట్‌లో ఉండాలి
+
+journal.cli.importer.audio.failed = ఆడియో ఇంపోర్ట్ విఫలమైంది: { $error }
+
+journal.cli.importer.audio.runtime.failed = ఆడియో ఇంపోర్ట్ రన్‌టైమ్ విఫలమైంది: { $error }
+
+journal.cli.importer.audio.manifest.failed = ఆడియో ఇంపోర్ట్ మీ జర్నల్‌లో సేవ్ అయింది, కానీ ఈ ఫైల్ ఇంపోర్ట్ అయిందని గుర్తు పెట్టలేకపోయింది, అందుకే మళ్ళీ ఇంపోర్ట్ చేస్తే అది రెండోసారి చేరుతుంది: { $error }
+
+journal.cli.importer.audio.processing.failed = ఆడియో ఇంపోర్ట్ ప్రాసెసింగ్ విఫలమైంది: { $segments }
+
+journal.cli.importer.audio.processing.stalled = ఇంపోర్టర్ వేచి ఉండటం ఆపినప్పుడు ఆడియో ఇంపోర్ట్ ఇంకా ప్రాసెస్ అవుతోంది: { $segments }
+
+journal.cli.importer.audio.complete = జెనరిక్ ఆడియో ఇంపోర్ట్ పూర్తయింది: { $outcome }
+
+journal.cli.importer.audio.dropped.range = { $start } నుండి { $end } వరకు
+
+journal.cli.importer.audio.dropped.notice = ఈ రికార్డింగ్‌లో కొంత భాగాన్ని ఇంపోర్ట్ చేయడం సాధ్యం కాలేదు: ప్రారంభం నుంచి { $ranges } వద్ద. మిగతా భాగాలు మీ జర్నల్‌లో ఉన్నాయి. ఫైల్‌ను మళ్ళీ ఇంపోర్ట్ చేస్తే అవి రెండోసారి చేరతాయి.
+
+journal.cli.importer.text.failed = వచనం ఇంపోర్ట్ విఫలమైంది: { $error }
+
+journal.cli.importer.text.unconfirmed = వచన ఇంపోర్ట్ మీ జర్నల్‌లో సేవ్ అయింది. ఎంట్రీలు సెర్చ్‌లో కనిపిస్తాయో నిర్ధారించలేకపోయింది; కమాండ్‌ను మళ్ళీ రన్ చేయండి
+
+journal.cli.importer.error.unknown.source = తెలియని ఇంపోర్టర్ మూలం: { $source }
+
+journal.cli.importer.error.apple.inspect = Apple Health ఎక్స్‌పోర్ట్ పరిశీలించలేకపోయింది; చెల్లే ఎక్స్‌పోర్ట్‌తో మళ్ళీ ప్రయత్నించండి
+
+journal.cli.importer.arg.usage = usage: solstone journal importer [-h] [options] media [timestamp]
+
+journal.cli.importer.arg.error = solstone journal importer: లోపం: { $detail }
+
+journal.cli.importer.arg.media.required = ఈ కింది ఆర్గ్యుమెంట్‌లు అవసరం: media
+
+journal.cli.importer.arg.expected.one = ఆర్గ్యుమెంట్ { $argument }: ఒక విలువ అవసరం
+
+journal.cli.importer.arg.unrecognized = గుర్తించని ఆర్గ్యుమెంట్‌లు: { $arguments }
+
+journal.cli.importer.arg.archive.identity.scope = --archive-identity --audio-archive తో మాత్రమే చెల్లుతుంది
+
+journal.cli.importer.arg.facet.scope = --facet ఒక ఆడియో లేదా వచన ఫైల్‌ను లేదా శరీర డేటాను ఇంపోర్ట్ చేసేటప్పుడు మాత్రమే చెల్లుతుంది
+
+journal.cli.importer.arg.offset.limit.scope = గుర్తించని ఆర్గ్యుమెంట్‌లు: --offset/--limit --audio-archive-members తో మాత్రమే చెల్లుతాయి
+
+journal.cli.importer.arg.archive.conflict.commands = గుర్తించని ఆర్గ్యుమెంట్‌లు: విరుద్ధమైన ఆడియో ఆర్కైవ్ కమాండ్‌లు
+
+journal.cli.importer.arg.archive.conflict.flags = గుర్తించని ఆర్గ్యుమెంట్‌లు: విరుద్ధమైన ఆడియో ఆర్కైవ్ ఫ్లాగ్‌లు
+
+journal.cli.importer.arg.resume.scope = గుర్తించని ఆర్గ్యుమెంట్‌లు: --resume --audio-archive తో మాత్రమే చెల్లుతుంది
+
+journal.cli.importer.arg.source.zone.scope = గుర్తించని ఆర్గ్యుమెంట్‌లు: --source-zone --audio-archive తో మాత్రమే చెల్లుతుంది
+
+journal.cli.importer.arg.invalid.int = ఆర్గ్యుమెంట్ { $flag }: చెల్లని int విలువ: '{ $value }'
+
+journal.cli.importer.arg.archive.identity.sha256 = --archive-identity SHA-256 గుర్తింపు అయి ఉండాలి
+
+journal.cli.importer.audio.archive.failed = ఆడియో ఆర్కైవ్ విఫలమైంది: { $error }
+
+journal.cli.importer.audio.archive.zone.changed = ప్రివ్యూ తర్వాత టైమ్‌జోన్ మారింది. మళ్ళీ ప్రివ్యూ చూడండి
+
+journal.cli.importer.audio.archive.folder.needs.zone = ఫోల్డర్‌కు --source-zone అవసరం
+
+journal.cli.importer.audio.archive.changed = ప్రివ్యూ తర్వాత ఆర్కైవ్ మారింది. మళ్ళీ ప్రివ్యూ చూడండి
+
+journal.cli.importer.audio.archive.dry.run.resume = అంగీకరించబడిన రన్‌ను పరిశీలించడానికి --audio-archive-status వాడండి
+
+journal.cli.importer.audio.archive.preview.line1 = ఆడియో ఆర్కైవ్ ప్రివ్యూ: { $members }, { $source_bytes }, { $days }, { $tiles }
+
+journal.cli.importer.audio.archive.admitted.line1 = ఆడియో ఆర్కైవ్ { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
+
+journal.cli.importer.audio.archive.span.line = వ్యవధి: { $span }
+
+journal.cli.importer.audio.archive.span.none = ఏదీ లేదు
+
+journal.cli.importer.audio.archive.span.range = { $first } నుండి { $last } వరకు
+
+journal.cli.importer.audio.archive.left.out.inline = మినహాయించినవి: { $counts }
+
+journal.cli.importer.audio.archive.progress.saved = { $total }లో { $saved } సేవ్ అయ్యాయి ({ $tiles })
+
+journal.cli.importer.audio.archive.complete.line1 = ఆడియో ఆర్కైవ్ { $operation }: { $run_id }
+
+journal.cli.importer.audio.archive.complete.line2 = { $tiles }లో { $parts } సేవ్ అయ్యాయి; { $pending } ప్రాసెసింగ్ కోసం వేచి ఉన్నాయి, { $processed } ప్రాసెస్ అయ్యాయి, { $unavailable } అందుబాటులో లేవు, { $rejected } తిరస్కరించబడ్డాయి
+
+journal.cli.importer.audio.archive.status.failed = ఆడియో ఆర్కైవ్ స్థితిని చదవడం సాధ్యం కాలేదు: { $error }
+
+journal.cli.importer.audio.archive.status.summary = ఆడియో ఆర్కైవ్ స్థితి: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
+
+journal.cli.importer.audio.archive.left.out.header = మినహాయించినవి:
+
+journal.cli.importer.audio.archive.members.failed = ఆడియో ఆర్కైవ్ అంశాలను జాబితా చేయడం సాధ్యం కాలేదు: { $error }
+
+journal.cli.importer.audio.archive.members.summary = ఆడియో ఆర్కైవ్ అంశాలు: run_id={ $run_id } offset={ $offset } count={ $count }
+
+journal.cli.importer.registry.preview.failed = ఇంపోర్ట్ ప్రివ్యూ విఫలమైంది: { $error }
+
+journal.cli.importer.registry.originals.choice.unreadable = అసలు ప్రతులను ఉంచే ఎంపికను చదవలేకపోయింది. ఇంపోర్ట్‌ను తిరిగి తెరిచి మళ్ళీ ప్రయత్నించండి.
+
+journal.cli.importer.registry.gemini.folder.unreadable = Gemini ఇంపోర్ట్ విఫలమైంది. సేవ్ అయిన ఎక్స్‌పోర్ట్ ఫోల్డర్‌ను చదవలేకపోయింది.
+
+journal.cli.importer.registry.found.nothing = { $source } ఇంపోర్ట్ విఫలమైంది: ఇంపోర్ట్ చేయడానికి ఏమీ దొరకలేదు
+
+journal.cli.importer.registry.originals.keep.failed = అసలు ఫైల్ కాపీని ఉంచలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.cli.importer.registry.attempt.superseded = { $source } ఇంపోర్ట్ విఫలమైంది: ప్రయత్నం { $import_id }:{ $generation } స్థానంలో మరో ప్రయత్నం వచ్చింది
+
+journal.cli.importer.registry.unconfirmed = { $source } ఇంపోర్ట్ మీ జర్నల్‌లో సేవ్ అయింది. ఎంట్రీలు సెర్చ్‌లో కనిపిస్తాయో నిర్ధారించలేకపోయింది; కమాండ్‌ను మళ్ళీ రన్ చేయండి
+
+journal.cli.importer.registry.originals.cleanup.failed = మీ జర్నల్‌లో సేవ్ అయింది. అదనపు కాపీని తీసివేయలేకపోయింది.
+
+journal.cli.importer.registry.evernote.attachments.failed = Evernote ఇంపోర్ట్ విఫలమైంది. { $error }
+
+journal.cli.importer.registry.summary.pdf = { $documents } ఇంపోర్ట్ అయ్యాయి
+
+journal.cli.importer.registry.summary.image = 1 చిత్రం ఇంపోర్ట్ అయింది
+
+journal.cli.importer.registry.archive.missing.provenance = { $source } ఇంపోర్ట్ విఫలమైంది: ప్రయత్నం { $attempt } కోసం ప్రావెనెన్స్ లేదు
+
+journal.cli.importer.registry.archive.missing.facts = { $source } ఇంపోర్ట్ విఫలమైంది: { $attempt } ప్రయత్నం వివరాలు లేవు
+
+journal.cli.importer.registry.archive.record.merge.failed = { $source } ఇంపోర్ట్ విఫలమైంది: జత ఫలితాలు నమోదు చేయలేకపోయింది: { $error }
+
+journal.cli.importer.registry.archive.record.completed.failed = { $source } ఇంపోర్ట్ విఫలమైంది: పూర్తయిన ప్రయత్నం నమోదు చేయలేకపోయింది: { $error }
+
+journal.cli.importer.registry.archive.record.attempt.failed = { $source } ఇంపోర్ట్ విఫలమైంది: ప్రయత్నం నమోదు చేయలేకపోయింది: { $error }
+
+journal.cli.importer.registry.archive.error.and.record.failed = { $source } ఇంపోర్ట్ విఫలమైంది: { $error }; ప్రయత్నం నమోదు చేయలేకపోయింది: { $record_error }
+
+journal.cli.importer.registry.strava.release.failed = తప్పు సమయంలో పెట్టిన వ్యాయామాలను విడుదల చేయలేకపోయింది
+
+journal.cli.importer.registry.strava.discard.failed = స్టేజ్ చేయబడిన Strava డౌన్‌లోడ్‌ను తీసివేయలేకపోయింది: { $error }
+
+journal.cli.importer.registry.strava.filing.failed = { $source } ఇంపోర్ట్ విఫలమైంది: వ్యాయామాలను ఫాసెట్‌కు కేటాయించలేకపోయింది: { $error }
+
+journal.cli.importer.summary.conversations = { $messages } ఇంపోర్ట్ అయ్యాయి { $conversations } నుండి { $days } అంతటా
+
+journal.cli.importer.preview.chatgpt = { $messages } ChatGPT ఎక్స్‌పోర్ట్ నుండి
+
+journal.cli.importer.preview.claude = { $messages } Claude చాట్ ఎక్స్‌పోర్ట్ నుండి
+
+journal.cli.importer.preview.gemini = { $messages } Gemini ఎక్స్‌పోర్ట్ నుండి
+
+journal.cli.importer.preview.ics.none = ICS డేటా దొరకలేదు
+
+journal.cli.importer.preview.ics.no.events = ICS డేటాలో ఈవెంట్‌లు ఏవీ దొరకలేదు
+
+journal.cli.importer.preview.ics.counts = { $events }, { $attendees }
+
+journal.cli.importer.summary.ics.base = { $events } ఇంపోర్ట్ అయ్యాయి { $days } అంతటా
+
+journal.cli.importer.summary.ics.reason.no.change = { $count } మార్పు టైమ్‌స్టాంప్ లేకుండా
+
+journal.cli.importer.summary.ics.reason.unknown.zone = { $count } తెలియని టైమ్‌జోన్‌లో
+
+journal.cli.importer.summary.ics.reason.invalid = { $count } చదవలేనవి
+
+journal.cli.importer.summary.ics.skipped = ; { $skipped } జరిగే రోజు ప్రకారం జాబితాలో లేవు ({ $reasons })
+
+journal.cli.importer.summary.ics.truncated.series = { $quantity ->
+    [one] ; 1 పునరావృత శ్రేణి దాని తాజా { $limit } తేదీలకు మాత్రమే జాబితాలో ఉంది
+   *[other] ; { $count } పునరావృత శ్రేణులు వాటి తాజా { $limit } తేదీలకు మాత్రమే జాబితాలో ఉన్నాయి
+}
+
+journal.cli.importer.summary.ics.unexpandable.series = { $quantity ->
+    [one] ; 1 పునరావృత శ్రేణి దాని మొదటి తేదీకి మాత్రమే జాబితాలో ఉంది
+   *[other] ; { $count } పునరావృత శ్రేణులు వాటి మొదటి తేదీకి మాత్రమే జాబితాలో ఉన్నాయి
+}
+
+journal.cli.importer.summary.ics.over.limit = ; ఒక్కో ఇంపోర్ట్‌కు { $limit } తేదీల పరిమితి దాటడంతో { $count } వాటి తేదీల్లో కనిపించవు
+
+journal.cli.importer.preview.document.none = డాక్యుమెంట్‌లు ఏవీ దొరకలేదు
+
+journal.cli.importer.preview.document.counts = { $documents }, { $pages }
+
+journal.cli.importer.preview.document.unreadable = { $documents }, { $pages }; { $unreadable } చదవలేనవి ({ $failures })
+
+journal.cli.importer.summary.document = { $documents } ఇంపోర్ట్ అయ్యాయి { $days } అంతటా { $segments } లోకి
+
+journal.cli.importer.preview.image.one = 1 చిత్రం ({ $format }, { $width }×{ $height })
+
+journal.cli.importer.summary.image.none = చదవగలిగే చిత్రం దొరకలేదు
+
+journal.cli.importer.summary.archive = జర్నల్ ఎక్స్‌పోర్ట్: { $days }, { $entities }, { $facets } ({ $warnings })
+
+journal.cli.importer.force.pdf.day.notice = గమనిక: ఈ ఫైల్ పేరు { $fresh } తేదీని సూచిస్తుంది. మునుపటి ఇంపోర్ట్ { $stored } తేదీని వాడింది. PDFలోని తేదీల వల్ల వేరే రోజును ఎంచుకోవచ్చు. తేదీ పెట్టడానికి --timestamp వాడండి. ఇప్పటికే ఉన్న సెగ్మెంట్‌లు తరలించబడవు.
