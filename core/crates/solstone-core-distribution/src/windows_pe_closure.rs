@@ -51,6 +51,11 @@ const SYSTEM_DLLS: &[&str] = &[
     // it is a system DLL on every supported Windows, alongside ws2_32 below.
     "iphlpapi.dll",
     "kernel32.dll",
+    // CNG key storage, imported by the sign-in store's TPM platform key
+    // (Microsoft Platform Crypto Provider) on both architectures. A system DLL
+    // on every supported Windows; never supplied by the payload.
+    // https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/
+    "ncrypt.dll",
     "ntdll.dll",
     // COM, for the journal app's folder picker, Start-menu shortcut and
     // WebView2 window. A system DLL on every supported Windows.
@@ -324,6 +329,33 @@ mod tests {
                 inspect_runtime_closure_for_arch(
                     [("lib/solstone-native/psapi.dll", runtime.as_slice())],
                     WindowsArchitecture::Aarch64,
+                )
+                .unwrap_err()
+                .contains("shadows a system contract")
+            );
+        }
+    }
+
+    #[test]
+    fn sign_in_store_ncrypt_is_a_system_contract_on_both_architectures() {
+        for (expected, machine) in [
+            (WindowsArchitecture::X86_64, 0x8664u16),
+            (WindowsArchitecture::Aarch64, 0xaa64u16),
+        ] {
+            let mut runtime = pe_import("NCRYPT.dll", false);
+            runtime[0x84..0x86].copy_from_slice(&machine.to_le_bytes());
+            let edges = inspect_runtime_closure_for_arch(
+                [("bin/custody.dll", runtime.as_slice())],
+                expected,
+            )
+            .unwrap();
+            assert_eq!(edges.len(), 1);
+            assert_eq!(edges[0].library, "ncrypt.dll");
+            assert_eq!(edges[0].member, None);
+            assert!(
+                inspect_runtime_closure_for_arch(
+                    [("bin/ncrypt.dll", runtime.as_slice())],
+                    expected,
                 )
                 .unwrap_err()
                 .contains("shadows a system contract")
