@@ -1,38 +1,4 @@
-journal.window.entities.accessible.label.dismiss = descartar
-
-journal.window.entities.accessible.name.close = cerrar
-
-journal.window.entities.accessible.name.entity.folders = carpetas de entidades
-
-journal.window.entities.accessible.name.search.detected.entities = buscar entidades detectadas
-
-journal.window.entities.accessible.name.search.entities = buscar entidades
-
-journal.window.entities.accessible.name.search.entity.cards = buscar tarjetas de entidades
-
-journal.window.entities.accessible.name.sort.entities = ordenar entidades
-
 journal.window.entities.aliases.other.names = también se conoce como: { $aliases }
-
-journal.window.entities.button.detail.reattach = volver a adjuntar
-
-journal.window.entities.button.label.attach.to.facet = adjuntar a la faceta
-
-journal.window.entities.button.label.cancel = cancelar
-
-journal.window.entities.button.label.detach = separar
-
-journal.window.entities.button.label.hide = ocultar
-
-journal.window.entities.button.label.next = siguiente
-
-journal.window.entities.button.label.previous = anterior
-
-journal.window.entities.button.label.save.changes = guardar cambios
-
-journal.window.entities.column.heading.description = descripción
-
-journal.window.entities.column.heading.name = nombre
 
 journal.window.entities.connections.calendar.last.day = { $day }
 
@@ -232,6 +198,2122 @@ journal.window.entities.connections.you.latest.works.with =
         [many] { $moments } momentos en común · lo más reciente: trabaja con ({ $day })
        *[other] { $moments } momentos en común · lo más reciente: trabaja con ({ $day })
     }
+
+journal.window.entities.copy.voice.owner.notice = tu voz se administra en la página de hablantes, por separado de las muestras de voz de otras personas.
+
+journal.window.entities.copy.voice.owner.open.speakers = abrir hablantes
+
+journal.window.entities.copy.voice.remove.cancel = conservar muestra
+
+journal.window.entities.copy.voice.remove.confirm = quitar muestra
+
+journal.window.entities.copy.voice.remove.last.confirm = quitar la última muestra
+
+journal.window.entities.copy.voice.remove.title = ¿quitar esta muestra de voz?
+
+journal.window.entities.delete.all.items.gone =
+    { $removed_quantity ->
+        [one] ya no figura aquí.
+        [many] ya no figuran aquí.
+       *[other] ya no figuran aquí.
+    }
+
+journal.window.entities.delete.couldn.t.erase.that = no se pudo borrar esa entidad
+
+journal.window.entities.delete.couldn.t.recover.that = no se pudo recuperar esa entidad
+
+journal.window.entities.delete.detail.action.help = { $action_start }eliminar{ $action_end } { $description_start }la mueve a la papelera, donde puedes recuperarla hasta que se borre.{ $description_end }
+
+journal.window.entities.delete.erased.from.your.journal =
+    { $total_quantity ->
+        [one] se borró { $total } entidad de tu diario
+        [many] se borraron { $total } entidades de tu diario
+       *[other] se borraron { $total } entidades de tu diario
+    }
+
+journal.window.entities.delete.erased.of =
+    { $processed_quantity ->
+        [one] se borró { $processed } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+        [many] se borraron { $processed } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+       *[other] se borraron { $processed } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+    }
+
+journal.window.entities.delete.erases.unless.you.recover.it = se borra el { $erase_day } a menos que la recuperes.
+
+journal.window.entities.delete.facet.many.its.place.and.notes.in =
+    { $facets_quantity ->
+        [one] su lugar y sus notas en { $facets } faceta
+        [many] su lugar y sus notas en { $facets } facetas
+       *[other] su lugar y sus notas en { $facets } facetas
+    }
+
+journal.window.entities.delete.gone.more.many.more.are.no.longer.listed =
+    { $gone_quantity ->
+        [one] { $gone } más ya no figura.
+        [many] { $gone } más ya no figuran.
+       *[other] { $gone } más ya no figuran.
+    }
+
+journal.window.entities.delete.items.find.after.failed.erase =
+    { $remaining_quantity ->
+        [one] búscala abajo o en la papelera.
+        [many] búscalas abajo o en la papelera.
+       *[other] búscalas abajo o en la papelera.
+    }
+
+journal.window.entities.delete.many.delete.entities =
+    { $total_quantity ->
+        [one] ¿eliminar { $total } entidad?
+        [many] ¿eliminar { $total } entidades?
+       *[other] ¿eliminar { $total } entidades?
+    }
+
+journal.window.entities.delete.many.erase.entities.now =
+    { $total_quantity ->
+        [one] ¿borrar { $total } entidad ahora?
+        [many] ¿borrar { $total } entidades ahora?
+       *[other] ¿borrar { $total } entidades ahora?
+    }
+
+journal.window.entities.delete.marked.many.couldn.t.be.moved.and =
+    { $remaining_quantity ->
+        [one] { $remaining } no se pudo mover y está marcada abajo.
+        [many] { $remaining } no se pudieron mover y están marcadas abajo.
+       *[other] { $remaining } no se pudieron mover y están marcadas abajo.
+    }
+
+journal.window.entities.delete.more.and.more =
+    { $more_quantity ->
+        [one] y { $more } más
+        [many] y { $more } más
+       *[other] y { $more } más
+    }
+
+journal.window.entities.delete.moved.of.to.the =
+    { $processed_quantity ->
+        [one] se movió { $processed } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    } a la papelera
+        [many] se movieron { $processed } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    } a la papelera
+       *[other] se movieron { $processed } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    } a la papelera
+    }
+
+journal.window.entities.delete.moved.to.the.trash =
+    { $total_quantity ->
+        [one] se movió { $total } entidad a la papelera
+        [many] se movieron { $total } entidades a la papelera
+       *[other] se movieron { $total } entidades a la papelera
+    }
+
+journal.window.entities.delete.none.still.many.are.still.in.your.journal =
+    { $remaining_quantity ->
+        [one] { $remaining } sigue en tu diario, marcada abajo.
+        [many] { $remaining } siguen en tu diario, marcadas abajo.
+       *[other] { $remaining } siguen en tu diario, marcadas abajo.
+    }
+
+journal.window.entities.delete.noun.erased.from.your.journal = entidad borrada de tu diario
+
+journal.window.entities.delete.other.items.gone =
+    { $other_quantity ->
+        [one] la otra ya no figura aquí.
+        [many] las otras ya no figuran aquí.
+       *[other] las otras ya no figuran aquí.
+    }
+
+journal.window.entities.delete.partial.items.not.erased =
+    { $remaining_quantity ->
+        [one] la otra no se borró. búscala abajo o en la papelera.
+        [many] las otras no se borraron. búscalas abajo o en la papelera.
+       *[other] las otras no se borraron. búscalas abajo o en la papelera.
+    }
+
+journal.window.entities.delete.partial.items.not.recovered =
+    { $remaining_quantity ->
+        [one] la otra sigue en la papelera. puedes volver a intentarlo desde ahí.
+        [many] las otras siguen en la papelera. puedes volver a intentarlo desde ahí.
+       *[other] las otras siguen en la papelera. puedes volver a intentarlo desde ahí.
+    }
+
+journal.window.entities.delete.pick.label.select.name = seleccionar { $entity_name }
+
+journal.window.entities.delete.recovered.count =
+    { $total_quantity ->
+        [one] { $total } entidad recuperada
+        [many] { $total } entidades recuperadas
+       *[other] { $total } entidades recuperadas
+    }
+
+journal.window.entities.delete.recovered.of =
+    { $processed_quantity ->
+        [one] se recuperó { $processed } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+        [many] se recuperaron { $processed } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+       *[other] se recuperaron { $processed } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+    }
+
+journal.window.entities.delete.recovered.one = entidad recuperada
+
+journal.window.entities.delete.selected.selected =
+    { $selected_quantity ->
+        [one] { $selected } seleccionada
+        [many] { $selected } seleccionadas
+       *[other] { $selected } seleccionadas
+    }
+
+journal.window.entities.delete.still.many.couldn.t.be.moved.and =
+    { $remaining_quantity ->
+        [one] { $remaining } no se pudo mover y sigue en tu diario, marcada abajo.
+        [many] { $remaining } no se pudieron mover y siguen en tu diario, marcadas abajo.
+       *[other] { $remaining } no se pudieron mover y siguen en tu diario, marcadas abajo.
+    }
+
+journal.window.entities.delete.they.erase.unless.you.recover = se borran el { $erase_day } a menos que las recuperes.
+
+journal.window.entities.detail.aliases.other.names = También se conoce como: { $aliases }
+
+journal.window.entities.detail.facets.count =
+    { $facets_quantity ->
+        [one] 1 faceta
+        [many] { $facets } facetas
+       *[other] { $facets } facetas
+    }
+
+journal.window.entities.detail.id.description = este nombre parece un ID.
+
+journal.window.entities.detail.last.mentioned.date = Última mención: { $day }
+
+journal.window.entities.detail.last.mentioned.full.day = Última mención: { $day }
+
+journal.window.entities.detected.hidden.heading = ocultos en { $facet_name }
+
+journal.window.entities.detected.hidden.in.facet =
+    { $hidden_quantity ->
+        [one] 1 nombre oculto en { $facet_name }
+        [many] { $hidden } nombres ocultos en { $facet_name }
+       *[other] { $hidden } nombres ocultos en { $facet_name }
+    }
+
+journal.window.entities.detected.hidden.last.detected = última detección { $day }
+
+journal.window.entities.detected.hidden.reappeared = { $entity_name } todavía coincide con { $matched_name }, una entidad oculta.
+
+journal.window.entities.detected.hidden.reappeared.open = abrir { $matched_name }
+
+journal.window.entities.detected.hide.action = ocultar { $entity_name } en { $facet_name }
+
+journal.window.entities.detected.hide.done = se ocultó { $entity_name } en { $facet_name }.
+
+journal.window.entities.detected.hide.failed = no se pudo ocultar { $entity_name }. no cambió nada.
+
+journal.window.entities.detected.page.range =
+    { $total_quantity ->
+        [one] mostrando { $first }–{ $last } de { $total } entidad detectada
+        [many] mostrando { $first }–{ $last } de { $total } entidades detectadas
+       *[other] mostrando { $first }–{ $last } de { $total } entidades detectadas
+    }
+
+journal.window.entities.detected.unhide.failed = no se pudo dejar de ocultar { $entity_name }. no cambió nada.
+
+journal.window.entities.edit.type.leave.person.warning = si cambias el tipo de persona a otro, se desactivan para esta entrada la identificación automática de hablantes y la coincidencia de rostros para fotos de perfil. las muestras guardadas se quedan en tu diario por si vuelves al tipo anterior.
+
+journal.window.entities.examples.first.and.second = p. ej. { $first_name } y { $second_name }
+
+journal.window.entities.examples.names = p. ej. { $names }
+
+journal.window.entities.faces.chosen.alt = foto de perfil de { $entity_name }
+
+journal.window.entities.faces.confirmed.lede = elegiste esta foto de perfil para { $entity_name }.
+
+journal.window.entities.faces.dismissed.lede = elegiste no usar foto de perfil para { $entity_name }. si aparecen otros rostros que podrían ser { $entity_name }, pueden mostrarse aquí.
+
+journal.window.entities.faces.done.chosen = foto de perfil guardada para { $entity_name }.
+
+journal.window.entities.faces.done.dismissed = sin foto de perfil para { $entity_name }.
+
+journal.window.entities.faces.done.rejected = ok, no es { $entity_name }.
+
+journal.window.entities.faces.face.alt = un rostro de una reunión el { $day } que podría ser { $entity_name }
+
+journal.window.entities.faces.facet.hint = elige una foto de perfil para { $entity_name }
+
+journal.window.entities.faces.from.day = de una reunión el { $day }
+
+journal.window.entities.faces.not.them = no es { $entity_name }
+
+journal.window.entities.faces.possible.lede = estos rostros de tus reuniones podrían ser { $entity_name }. no se usa ninguno hasta que elijas uno.
+
+journal.window.entities.faces.possible.title = elige una foto de perfil para { $entity_name }
+
+journal.window.entities.faces.suggested.title = ¿es { $entity_name }?
+
+journal.window.entities.faces.unconfirmed.alt = un rostro de una reunión que podría ser { $entity_name }, sin confirmar
+
+journal.window.entities.facet.detach.confirm = ¿separar { $entity_name } de { $facet_name }? sigue en tu diario y puedes volver a adjuntarla cuando quieras.
+
+journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
+    [one] ¿quitar { $total } entidad de { $facet_name }? se queda en tu diario y puedes volver a asociarla cuando quieras.
+    [many] ¿quitar { $total } entidades de { $facet_name }? se quedan en tu diario y puedes volver a asociarlas cuando quieras.
+   *[other] ¿quitar { $total } entidades de { $facet_name }? se quedan en tu diario y puedes volver a asociarlas cuando quieras.
+}
+
+journal.window.entities.facet.detach.done = se separó de { $facet_name }. { $entity_name } sigue en tu diario.
+
+journal.window.entities.facet.detach.set.done = { $total_quantity ->
+    [one] se quitó { $total } entidad de { $facet_name }. sigue en tu diario.
+    [many] se quitaron { $total } entidades de { $facet_name }. siguen en tu diario.
+   *[other] se quitaron { $total } entidades de { $facet_name }. siguen en tu diario.
+}
+
+journal.window.entities.facet.detach.set.none = no se pudo quitar nada de { $facet_name }.
+
+journal.window.entities.facet.detach.set.part = { $total_quantity ->
+    [one] se quitaron { $done } de { $total } entidad de { $facet_name }.
+    [many] se quitaron { $done } de { $total } entidades de { $facet_name }.
+   *[other] se quitaron { $done } de { $total } entidades de { $facet_name }.
+}
+
+journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
+    [one] no se pudo quitar { $remaining } y sigue seleccionada para que puedas volver a intentarlo.
+    [many] no se pudieron quitar { $remaining } y siguen seleccionadas para que puedas volver a intentarlo.
+   *[other] no se pudieron quitar { $remaining } y siguen seleccionadas para que puedas volver a intentarlo.
+}
+
+journal.window.entities.facet.empty.heading = todavía no hay nada en { $facet_name }.
+
+journal.window.entities.facet.membership.list = en { $leading_facets } y { $final_facet }
+
+journal.window.entities.facet.membership.single = en { $facet_name }
+
+journal.window.entities.hide.already.absent.count =
+    { $existing_quantity ->
+        [one] 1 ya estaba oculta o ausente.
+        [many] { $existing } ya estaban ocultas o ausentes.
+       *[other] { $existing } ya estaban ocultas o ausentes.
+    }
+
+journal.window.entities.hide.detail.action.help = { $action_start }ocultar{ $action_end } { $description_start }la mueve a la lista de entidades ocultas, donde puedes volver a mostrarla. sus notas y detecciones en sus facetas salen de la búsqueda y los agentes conectados no pueden acceder a ellas.{ $description_end }
+
+journal.window.entities.hide.done.count =
+    { $hidden_quantity ->
+        [one] se ocultó 1 entidad.
+        [many] se ocultaron { $hidden } entidades.
+       *[other] se ocultaron { $hidden } entidades.
+    }
+
+journal.window.entities.hide.partial =
+    { $remaining_quantity ->
+        [one] ocultadas: { $hidden_quantity ->
+        [one] { $hidden }
+        [many] { $hidden }
+       *[other] { $hidden }
+    } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }. el resto no se ocultó.
+        [many] ocultadas: { $hidden_quantity ->
+        [one] { $hidden }
+        [many] { $hidden }
+       *[other] { $hidden }
+    } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }. las demás no se ocultaron.
+       *[other] ocultadas: { $hidden_quantity ->
+        [one] { $hidden }
+        [many] { $hidden }
+       *[other] { $hidden }
+    } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }. las demás no se ocultaron.
+    }
+
+journal.window.entities.hide.paused.records =
+    { $records_quantity ->
+        [one] acción de ocultar en pausa: no se puede leer un registro de tu diario ({ $paths }).
+        [many] acción de ocultar en pausa: no se pueden leer { $records } registros de tu diario ({ $paths }).
+       *[other] acción de ocultar en pausa: no se pueden leer { $records } registros de tu diario ({ $paths }).
+    }
+
+journal.window.entities.hide.progress =
+    { $done_quantity ->
+        [one] ocultando… { $done } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+        [many] ocultando… { $done } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+       *[other] ocultando… { $done } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+    }
+
+journal.window.entities.hide.record.error = no se pudo ocultarlas: no se puede leer un registro de tu diario ({ $record_detail }).
+
+journal.window.entities.hide.selection.count =
+    { $selected_quantity ->
+        [one] ocultar { $selected }
+        [many] ocultar { $selected }
+       *[other] ocultar { $selected }
+    }
+
+journal.window.entities.hide.selection.progress =
+    { $done_quantity ->
+        [one] ocultando… { $done } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+        [many] ocultando… { $done } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+       *[other] ocultando… { $done } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+    }
+
+journal.window.entities.hide.undo.done =
+    { $restored_quantity ->
+        [one] se devolvió 1 entidad.
+        [many] se devolvieron { $restored } entidades.
+       *[other] se devolvieron { $restored } entidades.
+    }
+
+journal.window.entities.hide.undo.help =
+    { $hidden_quantity ->
+        [one] deshacer la devuelve, facetas incluidas. también está en ocultas cuando quieras.
+        [many] deshacer las devuelve, facetas incluidas. también están en ocultas cuando quieras.
+       *[other] deshacer las devuelve, facetas incluidas. también están en ocultas cuando quieras.
+    }
+
+journal.window.entities.hide.undo.partial =
+    { $failed_quantity ->
+        [one] restauradas: { $restored_quantity ->
+        [one] { $restored }
+        [many] { $restored }
+       *[other] { $restored }
+    } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }. no se pudo devolver 1; sigue en ocultas.
+        [many] restauradas: { $restored_quantity ->
+        [one] { $restored }
+        [many] { $restored }
+       *[other] { $restored }
+    } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }. no se pudieron devolver { $failed }; siguen en ocultas.
+       *[other] restauradas: { $restored_quantity ->
+        [one] { $restored }
+        [many] { $restored }
+       *[other] { $restored }
+    } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }. no se pudieron devolver { $failed }; siguen en ocultas.
+    }
+
+journal.window.entities.hide.undo.progress =
+    { $restored_quantity ->
+        [one] devolviendo… { $restored } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+        [many] devolviendo… { $restored } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+       *[other] devolviendo… { $restored } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+    }
+
+journal.window.entities.hide.undo.records.missing.one.entity =
+    { $records_quantity ->
+        [one] puede haber vuelto sin todas sus facetas: no se puede leer un registro de tu diario ({ $paths }).
+        [many] puede haber vuelto sin todas sus facetas: no se pueden leer { $records } registros de tu diario ({ $paths }).
+       *[other] puede haber vuelto sin todas sus facetas: no se pueden leer { $records } registros de tu diario ({ $paths }).
+    }
+
+journal.window.entities.hide.undo.records.missing.several.entities =
+    { $records_quantity ->
+        [one] algunas pueden haber vuelto sin todas sus facetas: no se puede leer un registro de tu diario ({ $paths }).
+        [many] algunas pueden haber vuelto sin todas sus facetas: no se pueden leer { $records } registros de tu diario ({ $paths }).
+       *[other] algunas pueden haber vuelto sin todas sus facetas: no se pueden leer { $records } registros de tu diario ({ $paths }).
+    }
+
+journal.window.entities.hide.undo.stopped =
+    { $restored_quantity ->
+        [one] se interrumpió la restauración después de recuperar { $restored } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }. las demás siguen en la lista de entidades ocultas.
+        [many] se interrumpió la restauración después de recuperar { $restored } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }. las demás siguen en la lista de entidades ocultas.
+       *[other] se interrumpió la restauración después de recuperar { $restored } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }. las demás siguen en la lista de entidades ocultas.
+    }
+
+journal.window.entities.list.heading.facet = entidades en { $facet_name }
+
+journal.window.entities.list.last.mentioned.short.day = última mención { $day }
+
+journal.window.entities.list.page.range = { $first }–{ $last } de { $total }
+
+journal.window.entities.list.results.count =
+    { $matched_quantity ->
+        [one] { $matched } de { $total_quantity ->
+        [one] { $total } entidad
+        [many] { $total } entidades
+       *[other] { $total } entidades
+    }
+        [many] { $matched } de { $total_quantity ->
+        [one] { $total } entidad
+        [many] { $total } entidades
+       *[other] { $total } entidades
+    }
+       *[other] { $matched } de { $total_quantity ->
+        [one] { $total } entidad
+        [many] { $total } entidades
+       *[other] { $total } entidades
+    }
+    }
+
+journal.window.entities.list.select.all.count =
+    { $total_quantity ->
+        [one] seleccionar todas ({ $total })
+        [many] seleccionar todas ({ $total })
+       *[other] seleccionar todas ({ $total })
+    }
+
+journal.window.entities.list.selected.count =
+    { $selected_quantity ->
+        [one] { $selected } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    } marcada
+        [many] { $selected } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    } marcadas
+       *[other] { $selected } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    } marcadas
+    }
+
+journal.window.entities.list.sort.name = por nombre
+
+journal.window.entities.list.sort.recent = más recientes
+
+journal.window.entities.list.sort.type = por tipo
+
+journal.window.entities.merge.confirm.selection =
+    { $selected_quantity ->
+        [one] fusionar { $selected }
+        [many] fusionar { $selected }
+       *[other] fusionar { $selected }
+    }
+
+journal.window.entities.merge.keep.done =
+    { $total_quantity ->
+        [one] se mantuvo 1 par por separado.
+        [many] se mantuvieron { $total } pares por separado.
+       *[other] se mantuvieron { $total } pares por separado.
+    }
+
+journal.window.entities.merge.keep.partial =
+    { $failed_quantity ->
+        [one] se mantuvo { $processed_quantity ->
+        [one] { $processed }
+        [many] { $processed }
+       *[other] { $processed }
+    } de { $total_quantity ->
+        [one] { $total } par
+        [many] { $total } pares
+       *[other] { $total } pares
+    } por separado. 1 sigue en la lista.
+        [many] se mantuvo { $processed_quantity ->
+        [one] { $processed }
+        [many] { $processed }
+       *[other] { $processed }
+    } de { $total_quantity ->
+        [one] { $total } par
+        [many] { $total } pares
+       *[other] { $total } pares
+    } por separado. { $failed } siguen en la lista.
+       *[other] se mantuvo { $processed_quantity ->
+        [one] { $processed }
+        [many] { $processed }
+       *[other] { $processed }
+    } de { $total_quantity ->
+        [one] { $total } par
+        [many] { $total } pares
+       *[other] { $total } pares
+    } por separado. { $failed } siguen en la lista.
+    }
+
+journal.window.entities.merge.keep.selection =
+    { $selected_quantity ->
+        [one] mantener { $selected } por separado
+        [many] mantener { $selected } por separado
+       *[other] mantener { $selected } por separado
+    }
+
+journal.window.entities.merge.merge.done =
+    { $total_quantity ->
+        [one] se fusionó 1 par.
+        [many] se fusionaron { $total } pares.
+       *[other] se fusionaron { $total } pares.
+    }
+
+journal.window.entities.merge.merge.partial =
+    { $failed_quantity ->
+        [one] se fusionó { $processed_quantity ->
+        [one] { $processed }
+        [many] { $processed }
+       *[other] { $processed }
+    } de { $total_quantity ->
+        [one] { $total } par
+        [many] { $total } pares
+       *[other] { $total } pares
+    }. no se pudo fusionar 1.
+        [many] se fusionó { $processed_quantity ->
+        [one] { $processed }
+        [many] { $processed }
+       *[other] { $processed }
+    } de { $total_quantity ->
+        [one] { $total } par
+        [many] { $total } pares
+       *[other] { $total } pares
+    }. no se pudieron fusionar { $failed }.
+       *[other] se fusionó { $processed_quantity ->
+        [one] { $processed }
+        [many] { $processed }
+       *[other] { $processed }
+    } de { $total_quantity ->
+        [one] { $total } par
+        [many] { $total } pares
+       *[other] { $total } pares
+    }. no se pudieron fusionar { $failed }.
+    }
+
+journal.window.entities.merge.pair.confirm.aria =
+    { $pairs_quantity ->
+        [one] ¿fusionar 1 par?
+        [many] ¿fusionar { $pairs } pares?
+       *[other] ¿fusionar { $pairs } pares?
+    }
+
+journal.window.entities.merge.pair.confirm.heading =
+    { $pairs_quantity ->
+        [one] ¿fusionar 1 par?
+        [many] ¿fusionar { $pairs } pares?
+       *[other] ¿fusionar { $pairs } pares?
+    }
+
+journal.window.entities.merge.preview.direction = { $source_name } se fusiona en { $target_name }
+
+journal.window.entities.merge.progress =
+    { $done_quantity ->
+        [one] fusionando… { $done } de { $total_quantity ->
+            [one] { $total }
+            [many] { $total }
+           *[other] { $total }
+        }
+        [many] fusionando… { $done } de { $total_quantity ->
+            [one] { $total }
+            [many] { $total }
+           *[other] { $total }
+        }
+       *[other] fusionando… { $done } de { $total_quantity ->
+            [one] { $total }
+            [many] { $total }
+           *[other] { $total }
+        }
+    }
+
+journal.window.entities.merge.progress.initial =
+    { $total_quantity ->
+        [one] fusionando… 0 de { $total }
+        [many] fusionando… 0 de { $total }
+       *[other] fusionando… 0 de { $total }
+    }
+
+journal.window.entities.merge.unmerged.pair.count =
+    { $pairs_quantity ->
+        [one] 1 par más sale de la lista sin fusionarse: incluye una entidad absorbida en una fusión anterior de la lista.
+        [many] { $pairs } pares más salen de la lista sin fusionarse: cada uno incluye una entidad absorbida en una fusión anterior de la lista.
+       *[other] { $pairs } pares más salen de la lista sin fusionarse: cada uno incluye una entidad absorbida en una fusión anterior de la lista.
+    }
+
+journal.window.entities.notes.count =
+    { $notes_quantity ->
+        [one] 1 nota
+        [many] { $notes } notas
+       *[other] { $notes } notas
+    }
+
+journal.window.entities.observation.coverage =
+    { $observations_quantity ->
+        [one] { $observations } observación a lo largo de { $days_quantity ->
+            [one] { $days } día
+            [many] { $days } días
+           *[other] { $days } días
+        }
+        [many] { $observations } observaciones a lo largo de { $days_quantity ->
+            [one] { $days } día
+            [many] { $days } días
+           *[other] { $days } días
+        }
+       *[other] { $observations } observaciones a lo largo de { $days_quantity ->
+            [one] { $days } día
+            [many] { $days } días
+           *[other] { $days } días
+        }
+    }
+
+journal.window.entities.observation.disclosure =
+    { $visible_quantity ->
+        [one] mostrando el { $visible } más reciente de { $total_quantity ->
+            [one] { $total } momento
+            [many] { $total } momentos
+           *[other] { $total } momentos
+        }
+        [many] mostrando los { $visible } más recientes de { $total_quantity ->
+            [one] { $total } momento
+            [many] { $total } momentos
+           *[other] { $total } momentos
+        }
+       *[other] mostrando los { $visible } más recientes de { $total_quantity ->
+            [one] { $total } momento
+            [many] { $total } momentos
+           *[other] { $total } momentos
+        }
+    }
+
+journal.window.entities.observation.grid.count =
+    { $quantity ->
+        [one] 1 momento
+        [many] { $count } momentos
+       *[other] { $count } momentos
+    }
+
+journal.window.entities.observation.latest.day = día más reciente: { $day }
+
+journal.window.entities.observation.none.with.entity = todavía no hay nada con { $entity_name }.
+
+journal.window.entities.observation.range = { $start_day } – { $end_day }
+
+journal.window.entities.observation.show.all =
+    { $observations_quantity ->
+        [one] mostrar { $observations } observación
+        [many] mostrar todas las { $observations } observaciones
+       *[other] mostrar todas las { $observations } observaciones
+    }
+
+journal.window.entities.response.alias.conflict = El alias '{ $alias }' entra en conflicto con la entidad '{ $conflicting_name }'.
+
+journal.window.entities.response.alias.conflict.rename = El alias '{ $alias }' entra en conflicto con la entidad '{ $conflicting_name }'
+
+journal.window.entities.response.ambiguity.dismiss.status = no se puede descartar la ambigüedad con estado { $ambiguity_status }
+
+journal.window.entities.response.ambiguity.file.corrupt = el archivo de ambigüedad { $file_path } contiene una fila corrupta
+
+journal.window.entities.response.entity.exists = La entidad '{ $entity_name }' ya existe
+
+journal.window.entities.response.entity.merged.permanent = '{ $merged_id }' se fusionó con '{ $survivor_id }'. La fusión no se puede deshacer, así que ese nombre ya no se puede agregar como entidad nueva. Usa '{ $survivor_id }'.
+
+journal.window.entities.response.entity.missing = No se encontró la entidad '{ $entity_id }'
+
+journal.window.entities.response.entity.type.invalid = Tipo de entidad no válido { $entity_type }
+
+journal.window.entities.response.entity.type.invalid.query = Tipo de entidad no válido: { $entity_type }
+
+journal.window.entities.response.entity.type.invalid.write = Tipo de entidad no válido '{ $entity_type }'
+
+journal.window.entities.response.facet.entity.missing = '{ $entity_name }' no está en esta faceta. primero agrégala a la faceta y luego agrega las notas.
+
+journal.window.entities.response.ids.count.invalid = cantidad de ID no válida: { $id_count }
+
+journal.window.entities.response.operation.already.undone = la operación { $operation_id } ya se deshizo
+
+journal.window.entities.response.operation.id.invalid = id de operación no válido: { $operation_id }
+
+journal.window.entities.response.operation.limit.invalid = límite no válido: { $limit }
+
+journal.window.entities.response.principal.protected = esta operación no se permite en la entidad que te representa: { $entity_id }
+
+journal.window.entities.response.query.integer.bounded = { $parameter_name } debe estar entre 0 y { $maximum }
+
+journal.window.entities.response.query.integer.required = { $parameter_name } debe ser un número entero
+
+journal.window.entities.response.summary.limit.bounded = el límite debe estar entre 0 y { $maximum }
+
+journal.window.entities.scope.showing.facet = mostrando { $facet_name } ⌄
+
+journal.window.entities.scope.showing.journal = mostrando todo tu diario ⌄
+
+journal.window.entities.search.finding.names = buscando entidades que coincidan con "{ $query }"…
+
+journal.window.entities.search.finding.type = buscando entidades de tipo { $entity_type }…
+
+journal.window.entities.search.finding.type.and.names = buscando entidades de tipo { $entity_type } que coincidan con "{ $query }"…
+
+journal.window.entities.search.none.match = ninguna entidad coincide con "{ $query }".
+
+journal.window.entities.search.placeholder.entity.count =
+    { $total_quantity ->
+        [one] buscar { $total } entidad
+        [many] buscar { $total } entidades
+       *[other] buscar { $total } entidades
+    }
+
+journal.window.entities.tidy.duplicate.count =
+    { $pairs_quantity ->
+        [one] { $pairs } posible duplicado
+        [many] { $pairs } posibles duplicados
+       *[other] { $pairs } posibles duplicados
+    }
+
+journal.window.entities.tidy.group.load.error = no se pudo cargar este grupo.
+
+journal.window.entities.tidy.id.count =
+    { $entities_quantity ->
+        [one] { $entities } parece un ID
+        [many] { $entities } parecen un ID
+       *[other] { $entities } parecen un ID
+    }
+
+journal.window.entities.tooltip.entity.type = tipo: { $entity_type }
+
+journal.window.entities.tooltip.facet.name = faceta: { $facet_name }
+
+journal.window.entities.tooltip.last.mentioned.full.day = Última mención: { $day }
+
+journal.window.entities.tooltip.last.mentioned.short.day = última mención { $day }
+
+journal.window.entities.tooltip.mention.days =
+    { $mentions_quantity ->
+        [one] { $mentions } día con menciones en los últimos 30 días
+        [many] { $mentions } días con menciones en los últimos 30 días
+       *[other] { $mentions } días con menciones en los últimos 30 días
+    }
+
+journal.window.entities.tooltip.view.in.facet = Haz clic para ver en { $facet_name }
+
+journal.window.entities.trust.history.change = { $previous_identity } → { $updated_identity }
+
+journal.window.entities.trust.history.event = { $event_kind } · { $event_time } · { $entity_name }
+
+journal.window.entities.trust.history.suggested.by = sugerido por { $agent_name }
+
+journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · alias: { $aliases }
+
+journal.window.entities.trust.merge.action.named = fusionar en "{ $target_name }"
+
+journal.window.entities.trust.merge.cancel = dejar por separado
+
+journal.window.entities.trust.merge.confirm = ¿fusionar { $source_name } con { $target_name }? la fusión no se puede deshacer.
+
+journal.window.entities.trust.merge.confirm.v2 = ¿fusionar "{ $source_name }" en "{ $target_name }"? no se puede deshacer y se conserva el nombre "{ $target_name }". las notas, las asociaciones con facetas, las muestras de voz y las fotos se reúnen bajo "{ $target_name }". "{ $source_name }" se conserva como otro nombre.
+
+journal.window.entities.trust.merge.preview.also.joins = las notas, las asociaciones con facetas, las muestras de voz y las fotos se reúnen bajo "{ $target_name }". "{ $source_name }" se conserva como otro nombre.
+
+journal.window.entities.trust.merge.preview.counts =
+    { $voice_samples_quantity ->
+        [one] muestras de voz agregadas: { $voice_samples } · muestras después de fusionar: { $voice_total_quantity ->
+            [one] { $voice_total }
+            [many] { $voice_total }
+           *[other] { $voice_total }
+        } · notas del nombre que se incorpora: { $notes_quantity ->
+            [one] { $notes }
+            [many] { $notes }
+           *[other] { $notes }
+        } · etiquetas de hablante modificadas: { $speaker_labels_quantity ->
+            [one] { $speaker_labels }
+            [many] { $speaker_labels }
+           *[other] { $speaker_labels }
+        } · registros de actividad modificados: { $activities_quantity ->
+            [one] { $activities }
+            [many] { $activities }
+           *[other] { $activities }
+        }
+        [many] muestras de voz agregadas: { $voice_samples } · muestras después de fusionar: { $voice_total_quantity ->
+            [one] { $voice_total }
+            [many] { $voice_total }
+           *[other] { $voice_total }
+        } · notas del nombre que se incorpora: { $notes_quantity ->
+            [one] { $notes }
+            [many] { $notes }
+           *[other] { $notes }
+        } · etiquetas de hablante modificadas: { $speaker_labels_quantity ->
+            [one] { $speaker_labels }
+            [many] { $speaker_labels }
+           *[other] { $speaker_labels }
+        } · registros de actividad modificados: { $activities_quantity ->
+            [one] { $activities }
+            [many] { $activities }
+           *[other] { $activities }
+        }
+       *[other] muestras de voz agregadas: { $voice_samples } · muestras después de fusionar: { $voice_total_quantity ->
+            [one] { $voice_total }
+            [many] { $voice_total }
+           *[other] { $voice_total }
+        } · notas del nombre que se incorpora: { $notes_quantity ->
+            [one] { $notes }
+            [many] { $notes }
+           *[other] { $notes }
+        } · etiquetas de hablante modificadas: { $speaker_labels_quantity ->
+            [one] { $speaker_labels }
+            [many] { $speaker_labels }
+           *[other] { $speaker_labels }
+        } · registros de actividad modificados: { $activities_quantity ->
+            [one] { $activities }
+            [many] { $activities }
+           *[other] { $activities }
+        }
+    }
+
+journal.window.entities.trust.merge.preview.photo.conflict = ambas tienen una foto de perfil elegida, así que se conserva la de "{ $target_name }".
+
+journal.window.entities.trust.merge.preview.summary =
+    { $aliases_quantity ->
+        [one] alias agregados: { $aliases } · direcciones de correo electrónico agregadas: { $emails_quantity ->
+            [one] { $emails }
+            [many] { $emails }
+           *[other] { $emails }
+        }
+        [many] alias agregados: { $aliases } · direcciones de correo electrónico agregadas: { $emails_quantity ->
+            [one] { $emails }
+            [many] { $emails }
+           *[other] { $emails }
+        }
+       *[other] alias agregados: { $aliases } · direcciones de correo electrónico agregadas: { $emails_quantity ->
+            [one] { $emails }
+            [many] { $emails }
+           *[other] { $emails }
+        }
+    }
+
+journal.window.entities.trust.merge.swap.direction = conservar "{ $source_name }" como nombre
+
+journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
+
+journal.window.entities.visible.text.detected.entities = entidades detectadas
+
+journal.window.entities.voice.heading.count =
+    { $samples_quantity ->
+        [one] muestras de voz ({ $samples })
+        [many] muestras de voz ({ $samples })
+       *[other] muestras de voz ({ $samples })
+    }
+
+journal.window.entities.voice.remove.body = quita de forma definitiva esta muestra de la voz guardada de { $name }. las etiquetas de hablantes anteriores se quedan como están. las grabaciones futuras no la usarán para identificar a { $name }.
+
+journal.window.entities.voice.remove.body.unnamed = quita de forma definitiva esta muestra de la voz guardada de esta persona. las etiquetas de hablantes anteriores se quedan como están. las grabaciones futuras no la usarán para identificarla.
+
+journal.window.entities.voice.remove.last.body = quita de forma definitiva la última muestra de voz de { $name }. se deja de reconocer automáticamente la voz de { $name } hasta que la vuelvas a identificar. las etiquetas de hablantes anteriores se quedan como están.
+
+journal.window.entities.voice.remove.last.body.unnamed = quita de forma definitiva la última muestra de voz de esta persona. se deja de reconocer automáticamente su voz hasta que la vuelvas a identificar. las etiquetas de hablantes anteriores se quedan como están.
+
+journal.window.entities.voice.remove.last.title = ¿quitar la última muestra de voz de { $name }?
+
+journal.window.entities.voice.remove.last.title.unnamed = ¿quitar la última muestra de voz de esta persona?
+
+journal.window.entities.voice.sample.sentence = oración { $sentence_id }
+
+journal.window.entities.window.explanation.look.like.an.id = parecen un ID
+
+journal.window.facets.activities.calendar.scheduled.title = en tu calendario en ese momento: { $meeting_title }
+
+journal.window.facets.activities.edit.scope.helper = se queda como lo escribiste, se aplica a las actividades que coinciden en otras facetas y actualiza los textos de esas actividades y el resumen diario de este día.
+
+journal.window.facets.activities.edit.scope.helper.body = se queda como lo escribiste.
+
+journal.window.facets.activities.empty.facet.day = no hay nada en { $facet_name } ese día
+
+journal.window.facets.activities.evidence.duration.minutes =
+    { $quantity ->
+        [one] { $count } min
+        [many] { $count } min
+       *[other] { $count } min
+    }
+
+journal.window.facets.activities.evidence.segments.mixed =
+    { $quantity ->
+        [one] 1 segmento de más de una fuente, { $time_range }
+        [many] { $count } segmentos de más de una fuente, { $time_range }
+       *[other] { $count } segmentos de más de una fuente, { $time_range }
+    }
+
+journal.window.facets.activities.evidence.segments.named =
+    { $quantity ->
+        [one] 1 segmento de { $stream_name }, { $time_range }
+        [many] { $count } segmentos de { $stream_name }, { $time_range }
+       *[other] { $count } segmentos de { $stream_name }, { $time_range }
+    }
+
+journal.window.facets.activities.evidence.segments.unknown =
+    { $quantity ->
+        [one] 1 segmento de una fuente desconocida, { $time_range }
+        [many] { $count } segmentos de una fuente desconocida, { $time_range }
+       *[other] { $count } segmentos de una fuente desconocida, { $time_range }
+    }
+
+journal.window.facets.activities.evidence.show.all.count =
+    { $quantity ->
+        [one] mostrar { $count } segmento
+        [many] mostrar todos los { $count } segmentos
+       *[other] mostrar todos los { $count } segmentos
+    }
+
+journal.window.facets.activities.hidden.footer.count =
+    { $quantity ->
+        [one] { $count } actividad oculta ese día
+        [many] { $count } actividades ocultas ese día
+       *[other] { $count } actividades ocultas ese día
+    }
+
+journal.window.facets.activities.hidden.showing.count =
+    { $quantity ->
+        [one] mostrando { $count } oculta
+        [many] mostrando { $count } ocultas
+       *[other] mostrando { $count } ocultas
+    }
+
+journal.window.facets.activities.hide.group.confirm.action = ocultar los { $count }
+
+journal.window.facets.activities.hide.group.confirm.body.multiday = { $others_quantity ->
+    [one] este registro está vinculado a otro a lo largo de { $days } días. si lo ocultas, los { $total } se ocultan de las vistas, la búsqueda y las nuevas solicitudes de agentes. tus datos de entrenamiento quedan intactos y puedes activar "mostrar lo oculto" cuando quieras.
+    [many] este registro está vinculado a otros { $others } a lo largo de { $days } días. si lo ocultas, los { $total } se ocultan de las vistas, la búsqueda y las nuevas solicitudes de agentes. tus datos de entrenamiento quedan intactos y puedes activar "mostrar lo oculto" cuando quieras.
+   *[other] este registro está vinculado a otros { $others } a lo largo de { $days } días. si lo ocultas, los { $total } se ocultan de las vistas, la búsqueda y las nuevas solicitudes de agentes. tus datos de entrenamiento quedan intactos y puedes activar "mostrar lo oculto" cuando quieras.
+}
+
+journal.window.facets.activities.hide.group.confirm.body.sameday = { $others_quantity ->
+    [one] este registro está vinculado a otro. si lo ocultas, los { $total } se ocultan de las vistas, la búsqueda y las nuevas solicitudes de agentes. tus datos de entrenamiento quedan intactos y puedes activar "mostrar lo oculto" cuando quieras.
+    [many] este registro está vinculado a otros { $others }. si lo ocultas, los { $total } se ocultan de las vistas, la búsqueda y las nuevas solicitudes de agentes. tus datos de entrenamiento quedan intactos y puedes activar "mostrar lo oculto" cuando quieras.
+   *[other] este registro está vinculado a otros { $others }. si lo ocultas, los { $total } se ocultan de las vistas, la búsqueda y las nuevas solicitudes de agentes. tus datos de entrenamiento quedan intactos y puedes activar "mostrar lo oculto" cuando quieras.
+}
+
+journal.window.facets.activities.hide.group.confirm.cancel = mantener visible
+
+journal.window.facets.activities.hide.group.confirm.title = ¿ocultar los { $count } registros de entrenamiento?
+
+journal.window.facets.activities.hide.single.receipt = ya no aparece en las vistas, la búsqueda ni las nuevas solicitudes de agentes.
+
+journal.window.facets.activities.hide.single.show.hidden = mostrar lo oculto
+
+journal.window.facets.activities.history.changed.fields =
+    { $field_group ->
+       *[title] cambiaste el título
+        [description] cambiaste la descripción
+        [details] cambiaste tu relato
+        [title-description] cambiaste el título y la descripción
+        [title-details] cambiaste el título y tu relato
+        [description-details] cambiaste la descripción y tu relato
+        [title-description-details] cambiaste el título, la descripción y tu relato
+    }
+
+journal.window.facets.activities.history.changed.unclassified = cambiaste{ $slot1 }
+
+journal.window.facets.activities.history.corrected.lines =
+    { $quantity ->
+        [one] corregiste quién dijo 1 línea
+        [many] corregiste quién dijo { $count } líneas
+       *[other] corregiste quién dijo { $count } líneas
+    }
+
+journal.window.facets.activities.history.found.stream = se encontró en segmentos de { $stream_name }
+
+journal.window.facets.activities.history.remove.description = quitar: { $recorded_change }
+
+journal.window.facets.activities.history.suggested.agent = sugerida por { $agent }
+
+journal.window.facets.activities.history.undo.receipt = se deshizo la edición. se está actualizando el resumen diario de este día.
+
+journal.window.facets.activities.history.undo.receipt.body = se deshizo la edición.
+
+journal.window.facets.activities.history.undo.subline = también revierte las actividades que coinciden.
+
+journal.window.facets.activities.line.correction.help = tu respuesta corrige quién dijo las líneas que marques, sin cambiar sus voces. para enseñarle una voz a tu diario o revisar las voces que ya conoce, ve a { $speakers_start }hablantes{ $speakers_end }.
+
+journal.window.facets.activities.line.drawer.count =
+    { $quantity ->
+        [one] 1 línea
+        [many] { $count } líneas
+       *[other] { $count } líneas
+    }
+
+journal.window.facets.activities.line.play.time = reproducir la línea a las { $time }
+
+journal.window.facets.activities.line.question.selected =
+    { $quantity ->
+        [one] ¿quién dijo la línea que marcaste?
+        [many] ¿quién dijo las { $count } líneas que marcaste?
+       *[other] ¿quién dijo las { $count } líneas que marcaste?
+    }
+
+journal.window.facets.activities.people.recorded.more =
+    { $quantity ->
+        [one] con { $first_person }, { $second_person } y 1 persona más
+        [many] con { $first_person }, { $second_person } y { $others } personas más
+       *[other] con { $first_person }, { $second_person } y { $others } personas más
+    }
+
+journal.window.facets.activities.people.recorded.one = con { $person }
+
+journal.window.facets.activities.people.recorded.two = con { $first_person } y { $second_person }
+
+journal.window.facets.activities.place.recorded.then = ubicación de { $device_name } en ese momento: { $place }
+
+journal.window.facets.activities.response.detail.disallowed.fields = patch contiene campos no permitidos: { $field_list }
+
+journal.window.facets.activities.response.detail.previous.answer.unreadable = no se pudo leer la respuesta anterior a esta edición: { $read_error }
+
+journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path } no es un segmento de esta actividad
+
+journal.window.facets.activities.scope.selected.facet = mostrando { $facet_name }
+
+journal.window.facets.activities.timeline.item.hidden = { $time_range }, { $facet_name }, oculta: { $activity_title }
+
+journal.window.facets.activities.timeline.item.hidden.source = { $time_range }, { $facet_name }, { $stream_name }, oculta: { $activity_title }
+
+journal.window.facets.activities.timeline.item.visible = { $time_range }, { $facet_name }: { $activity_title }
+
+journal.window.facets.activities.timeline.item.visible.source = { $time_range }, { $facet_name }, { $stream_name }: { $activity_title }
+
+journal.window.facets.awareness.response.detail.multiple.import.answers = indica solo una de estas opciones: { $slot1 }. se recibió { $answer_list }
+
+journal.window.facets.awareness.response.detail.unknown.section = no existe la sección '{ $section_name }' en awareness
+
+journal.window.facets.awareness.response.detail.unreadable.settings = no se pudo leer tu archivo de configuración en { $settings_path }. no se cambió tu configuración. repara el archivo o restaura { $slot3 } desde una copia de seguridad y luego vuelve a intentarlo.
+
+journal.window.facets.curation.ambiguity.choose.name = elegir { $candidate_name }
+
+journal.window.facets.curation.ambiguity.member.occurrences =
+    { $quantity ->
+        [one] { $count } aparición
+        [many] { $count } apariciones
+       *[other] { $count } apariciones
+    }
+
+journal.window.facets.curation.ambiguity.occurrences =
+    { $quantity ->
+        [one] { $count } aparición
+        [many] { $count } apariciones
+       *[other] { $count } apariciones
+    }
+
+journal.window.facets.curation.ambiguity.question = ¿qué entrada coincide con "{ $ambiguous_name }"?
+
+journal.window.facets.curation.evidence.showing.partial =
+    { $shown_quantity ->
+        [one] mostrando { $shown } de { $total_quantity ->
+            [one] { $total }
+            [many] { $total }
+           *[other] { $total }
+        }
+        [many] mostrando { $shown } de { $total_quantity ->
+            [one] { $total }
+            [many] { $total }
+           *[other] { $total }
+        }
+       *[other] mostrando { $shown } de { $total_quantity ->
+            [one] { $total }
+            [many] { $total }
+           *[other] { $total }
+        }
+    }
+
+journal.window.facets.curation.evidence.total.pieces =
+    { $quantity ->
+        [one] 1 elemento
+        [many] { $count } elementos
+       *[other] { $count } elementos
+    }
+
+journal.window.facets.curation.facet.additional.names = también aparece como { $alias_list }.
+
+journal.window.facets.curation.facet.create.question = la actividad del diario no encaja bien con tus facetas. ¿crear la faceta "{ $facet_name }"?
+
+journal.window.facets.curation.facet.create.scope = una faceta nueva empieza vacía y se llena a partir de los días siguientes. las actividades anteriores se quedan donde están. también puedes crearla más adelante en la configuración.
+
+journal.window.facets.curation.list.items = { $preceding_items } y { $last_item }
+
+journal.window.facets.curation.pair.combined.receipt = se combinaron en una sola voz.
+
+journal.window.facets.curation.pair.confirm.action = combinar voces
+
+journal.window.facets.curation.pair.confirm.body = esto combina las muestras de voz en una sola voz de forma definitiva. por ahora nada cambia en tus transcripciones ni en tus personas.
+
+journal.window.facets.curation.pair.confirm.cancel = dejar por separado
+
+journal.window.facets.curation.pair.confirm.title = ¿combinar estas dos voces?
+
+journal.window.facets.curation.preview.activities.count =
+    { $quantity ->
+        [one] registros de actividad modificados: { $count }
+        [many] registros de actividad modificados: { $count }
+       *[other] registros de actividad modificados: { $count }
+    }
+
+journal.window.facets.curation.preview.aliases = alias agregados: { $aliases }
+
+journal.window.facets.curation.preview.emails.count =
+    { $quantity ->
+        [one] direcciones de correo electrónico agregadas: { $count }
+        [many] direcciones de correo electrónico agregadas: { $count }
+       *[other] direcciones de correo electrónico agregadas: { $count }
+    }
+
+journal.window.facets.curation.preview.facet.links =
+    { $moved_quantity ->
+        [one] enlaces de faceta: { $moved } movido, { $merged_quantity ->
+            [one] { $merged } fusionado
+            [many] { $merged } fusionados
+           *[other] { $merged } fusionados
+        }
+        [many] enlaces de faceta: { $moved } movidos, { $merged_quantity ->
+            [one] { $merged } fusionado
+            [many] { $merged } fusionados
+           *[other] { $merged } fusionados
+        }
+       *[other] enlaces de faceta: { $moved } movidos, { $merged_quantity ->
+            [one] { $merged } fusionado
+            [many] { $merged } fusionados
+           *[other] { $merged } fusionados
+        }
+    }
+
+journal.window.facets.curation.preview.notes.count =
+    { $quantity ->
+        [one] notas del nombre que se incorpora: { $count }
+        [many] notas del nombre que se incorpora: { $count }
+       *[other] notas del nombre que se incorpora: { $count }
+    }
+
+journal.window.facets.curation.preview.observations.count =
+    { $quantity ->
+        [one] notas movidas: { $count }
+        [many] notas movidas: { $count }
+       *[other] notas movidas: { $count }
+    }
+
+journal.window.facets.curation.preview.speaker.labels.count =
+    { $quantity ->
+        [one] etiquetas de hablante modificadas: { $count }
+        [many] etiquetas de hablante modificadas: { $count }
+       *[other] etiquetas de hablante modificadas: { $count }
+    }
+
+journal.window.facets.curation.preview.speaker.segments =
+    { $labels_quantity ->
+        [one] etiquetas de hablante actualizadas: { $labels } etiqueta, { $corrections_quantity ->
+            [one] { $corrections } corrección
+            [many] { $corrections } correcciones
+           *[other] { $corrections } correcciones
+        }
+        [many] etiquetas de hablante actualizadas: { $labels } etiquetas, { $corrections_quantity ->
+            [one] { $corrections } corrección
+            [many] { $corrections } correcciones
+           *[other] { $corrections } correcciones
+        }
+       *[other] etiquetas de hablante actualizadas: { $labels } etiquetas, { $corrections_quantity ->
+            [one] { $corrections } corrección
+            [many] { $corrections } correcciones
+           *[other] { $corrections } correcciones
+        }
+    }
+
+journal.window.facets.curation.preview.voice.samples =
+    { $added_quantity ->
+        [one] muestras de voz movidas: { $added } agregada, { $total_quantity ->
+            [one] { $total } en total
+            [many] { $total } en total
+           *[other] { $total } en total
+        }
+        [many] muestras de voz movidas: { $added } agregadas, { $total_quantity ->
+            [one] { $total } en total
+            [many] { $total } en total
+           *[other] { $total } en total
+        }
+       *[other] muestras de voz movidas: { $added } agregadas, { $total_quantity ->
+            [one] { $total } en total
+            [many] { $total } en total
+           *[other] { $total } en total
+        }
+    }
+
+journal.window.facets.curation.response.detail.missing.field = Falta { $field_name }
+
+journal.window.facets.curation.response.detail.unknown.group = grupo de curation desconocido: { $group }
+
+journal.window.facets.curation.response.detail.unreadable.settings = no se pudo leer tu archivo de configuración en { $settings_path }. no se cambió tu configuración. repara el archivo o restaura { $slot3 } desde una copia de seguridad y luego vuelve a intentarlo.
+
+journal.window.facets.curation.review.total =
+    { $quantity ->
+        [one] { $count } sugerencia para revisar. elige un grupo para empezar.
+        [many] { $count } sugerencias para revisar. elige un grupo para empezar.
+       *[other] { $count } sugerencias para revisar. elige un grupo para empezar.
+    }
+
+journal.window.facets.curation.speaker.merge.question = "{ $source_name }" y "{ $target_name }" podrían ser el mismo hablante. ¿fusionarlos?
+
+journal.window.facets.curation.suggestions.account.attributed.agent = tu relato, como lo escribió { $agent_name }
+
+journal.window.facets.curation.suggestions.basis.agent.journal.shows = { $agent_name } dice que notó esto en tu diario
+
+journal.window.facets.curation.suggestions.basis.agent.my.own.work = { $agent_name } dice que lo sabe de primera mano
+
+journal.window.facets.curation.suggestions.basis.agent.outside.source = { $agent_name } dice que encontró esto fuera de tu diario
+
+journal.window.facets.curation.suggestions.basis.agent.owner.said = { $agent_name } dice que se lo dijiste
+
+journal.window.facets.curation.suggestions.filter.empty.agent = no hay nada de { $agent_name } en espera.
+
+journal.window.facets.curation.suggestions.filter.only.agent = solo de { $agent_name }.
+
+journal.window.facets.curation.suggestions.lines.assigned.named =
+    { $quantity ->
+    [one] { $speaker } dijo esta línea
+    [many] { $speaker } dijo estas { $count } líneas
+   *[other] { $speaker } dijo estas { $count } líneas
+}
+
+journal.window.facets.curation.suggestions.lines.assigned.owner =
+    { $quantity ->
+    [one] { $speaker_start }tú{ $speaker_end } dijiste esta línea
+    [many] { $speaker_start }tú{ $speaker_end } dijiste estas { $count } líneas
+   *[other] { $speaker_start }tú{ $speaker_end } dijiste estas { $count } líneas
+}
+
+journal.window.facets.curation.suggestions.lines.assigned.unknown =
+    { $quantity ->
+    [one] { $speaker_start }alguien que no conoces{ $speaker_end } dijo esta línea
+    [many] { $speaker_start }alguien que no conoces{ $speaker_end } dijo estas { $count } líneas
+   *[other] { $speaker_start }alguien que no conoces{ $speaker_end } dijo estas { $count } líneas
+}
+
+journal.window.facets.curation.suggestions.name.alias = a { $former_name } también se le conoce como { $new_name }
+
+journal.window.facets.curation.suggestions.name.change = { $former_name } → { $new_name }
+
+journal.window.facets.curation.suggestions.open.person.name = abrir { $person_name }
+
+journal.window.facets.curation.suggestions.person.facet.membership = en { $facet_list }
+
+journal.window.facets.curation.suggestions.person.notes.count =
+    { $quantity ->
+        [one] 1 nota
+        [many] { $count } notas
+       *[other] { $count } notas
+    }
+
+journal.window.facets.curation.suggestions.person.voice.samples.count = { $quantity ->
+    [one] { $count } muestra de voz
+    [many] { $count } muestras de voz
+   *[other] { $count } muestras de voz
+}
+
+journal.window.facets.curation.suggestions.receipt.accepted.alias = se aceptó la sugerencia de { $agent_name }. { $former_name } ahora también se llama { $new_name }.
+
+journal.window.facets.curation.suggestions.receipt.accepted.ask = se aceptó la sugerencia de { $agent_name }. tu diario va a volver a pensar en esto.
+
+journal.window.facets.curation.suggestions.receipt.accepted.ask.unconfirmed = se aceptó la sugerencia de { $agent_name } y se guardó, pero tu diario no pudo confirmar que va a volver a pensar en esto.
+
+journal.window.facets.curation.suggestions.receipt.accepted.merged.people = se aceptó la sugerencia de { $agent_name }. { $merged_name } y { $kept_name } ahora son una sola persona, llamada { $kept_name }.
+
+journal.window.facets.curation.suggestions.receipt.accepted.partial = se aceptó la sugerencia de { $agent_name } para esta actividad. no se pudieron actualizar algunas otras actividades.
+
+journal.window.facets.curation.suggestions.receipt.accepted.rename = se aceptó la sugerencia de { $agent_name }. { $former_name } ahora es { $new_name }.
+
+journal.window.facets.curation.suggestions.receipt.accepted.simple = se aceptó la sugerencia de { $agent_name }.
+
+journal.window.facets.curation.suggestions.receipt.dismissed.agent = se descartó. si { $agent_name } vuelve a sugerir esto, a { $agent_name } se le dice que ya dijiste que no.
+
+journal.window.facets.curation.suggestions.receipt.undone.alias = deshecho. { $new_name } ya no es otro nombre de { $former_name }.
+
+journal.window.facets.curation.suggestions.receipt.undone.rename = deshecho. { $new_name } es { $former_name } otra vez.
+
+journal.window.facets.curation.suggestions.same.person.merge.action = fusionar en "{ $kept_name }"
+
+journal.window.facets.curation.suggestions.stale.changed.after.agent = esto cambió después de que { $agent_name } lo sugirió, así que no hay nada que aceptar. así está ahora:
+
+journal.window.facets.curation.suggestions.stale.pair.changed.after.agent = { $first_name } o { $second_name } cambió después de que { $agent_name } sugirió esto, así que no hay nada que aceptar.
+
+journal.window.facets.curation.suggestions.stale.pair.journal.candidate = tu diario ya pregunta si { $first_name } y { $second_name } son la misma persona. puedes responder en posibles duplicados.
+
+journal.window.facets.curation.suggestions.stale.pair.journal.question = tu diario tiene su propia pregunta sobre { $first_name } y { $second_name }, así que aquí no hay nada que aceptar.
+
+journal.window.facets.curation.suggestions.stale.pair.owner.answered = ya dejaste a { $first_name } y a { $second_name } por separado, así que no hay nada que aceptar.
+
+journal.window.facets.curation.suggestions.then.account.days = tu diario vuelve a pensar en esta actividad con tu relato y también en { $affected_days }.
+
+journal.window.facets.curation.suggestions.then.activities.days =
+    { $quantity ->
+        [one] tu diario vuelve a pensar en esta actividad, y en { $affected_days }.
+        [many] tu diario vuelve a pensar en estas { $count } actividades, y en { $affected_days }.
+       *[other] tu diario vuelve a pensar en estas { $count } actividades, y en { $affected_days }.
+    }
+
+journal.window.facets.curation.suggestions.then.alias.name = tu diario también llama a esta persona { $new_name }. la versión anterior se queda en el historial de versiones, donde puedes restaurarla.
+
+journal.window.facets.curation.suggestions.then.merge.people = tu diario guarda una sola persona llamada { $kept_name }, también llamada { $merged_name }, y mueve todo lo asociado a { $merged_name } a esa persona. una fusión no se puede deshacer.
+
+journal.window.facets.curation.suggestions.then.retain.previous.name = tu diario llama a esta persona { $new_name } de ahora en adelante. { $former_name } se queda en el historial de versiones, donde puedes restaurarlo.
+
+journal.window.facets.experiences.hold.release.confirm.action.moment = reescribir momento guardado
+
+journal.window.facets.experiences.hold.release.confirm.action.summary = reescribir resumen guardado
+
+journal.window.facets.experiences.hold.release.confirm.action.title = reescribir título guardado
+
+journal.window.facets.experiences.hold.release.confirm.body.moment = esto reemplaza el texto que guardaste para el momento por una versión nueva de tu diario. no puedes deshacer la reescritura.
+
+journal.window.facets.experiences.hold.release.confirm.body.summary = esto reemplaza el texto que guardaste para el resumen por un resumen nuevo de tu diario. no puedes deshacer la reescritura.
+
+journal.window.facets.experiences.hold.release.confirm.body.title = esto reemplaza el título que guardaste por un título nuevo de tu diario. no puedes deshacer la reescritura.
+
+journal.window.facets.experiences.hold.release.confirm.cancel = conservar mi texto
+
+journal.window.facets.experiences.hold.release.confirm.title.moment = ¿dejar que tu diario reescriba este momento?
+
+journal.window.facets.experiences.hold.release.confirm.title.summary = ¿dejar que tu diario reescriba este resumen?
+
+journal.window.facets.experiences.hold.release.confirm.title.title = ¿dejar que tu diario reescriba este título?
+
+journal.window.facets.experiences.hold.release.receipt.moment = la reescritura del momento está en cola. se actualiza en segundo plano.
+
+journal.window.facets.experiences.hold.release.receipt.summary = la reescritura del resumen está en cola. se actualiza en segundo plano.
+
+journal.window.facets.experiences.hold.release.receipt.title = la reescritura del título está en cola. se actualiza en segundo plano.
+
+journal.window.map.accuracy.download.button = descargar { $size }
+
+journal.window.map.accuracy.offered.names = con precisión de ubicación, los nombres de una visita reportada por tu teléfono se basan en los lugares dentro del margen de error de tu teléfono: "cerca de { $slot1 }".
+
+journal.window.map.accuracy.offered.outlines = con precisión de ubicación, los nombres de una visita reportada por tu teléfono se basan en el edificio, parque o campus donde ocurrió, y por los lugares dentro del margen de error de tu teléfono: "en { $slot1 }", "cerca de { $slot2 }".
+
+journal.window.map.accuracy.remove.effect = libera { $storage }. se vuelve a usar el nombre de la localidad cercana.
+
+journal.window.map.accuracy.storage.insufficient = no hay suficiente espacio: para la precisión de ubicación se necesitan { $required_storage } disponibles y un poco más.
+
+journal.window.map.accuracy.update.available = la precisión de ubicación está activada. hay una descarga más reciente en updates.solstone.app: { $size }.
+
+journal.window.map.attribution.base = localidades de { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · fronteras de Natural Earth
+
+journal.window.map.attribution.outlines = localidades de { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · fronteras de Natural Earth · lugares y contornos de { $overture_start }Overture Maps{ $overture_end }
+
+journal.window.map.attribution.places = localidades de { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · fronteras de Natural Earth · lugares de { $overture_start }Overture Maps{ $overture_end }
+
+journal.window.map.calendar.day.name =
+    { $state ->
+        [stops] { $date }, paradas
+        [elsewhere] { $date }, paradas en otra parte: { $places }
+        [no-stops] { $date }, sin paradas
+        [no-location] { $date }, sin ubicación guardada
+        [unreadable] { $date }, no se pudo leer la ubicación
+        [kept] { $date }, ubicación guardada
+       *[unknown] { $date }, { $state_label }
+    }
+
+journal.window.map.calendar.day.name.selected =
+    { $state ->
+        [stops] { $date }, paradas, tiene una parada en el área elegida
+        [elsewhere] { $date }, paradas en otra parte: { $places }, tiene una parada en el área elegida
+        [no-stops] { $date }, sin paradas, tiene una parada en el área elegida
+        [no-location] { $date }, sin ubicación guardada, tiene una parada en el área elegida
+        [unreadable] { $date }, no se pudo leer la ubicación, tiene una parada en el área elegida
+        [kept] { $date }, ubicación guardada, tiene una parada en el área elegida
+       *[unknown] { $date }, { $state_label }, tiene una parada en el área elegida
+    }
+
+journal.window.map.count.area =
+    { $quantity ->
+        [one] { $count } área
+        [many] { $count } áreas
+       *[other] { $count } áreas
+    }
+
+journal.window.map.count.day =
+    { $quantity ->
+        [one] { $count } día
+        [many] { $count } días
+       *[other] { $count } días
+    }
+
+journal.window.map.count.night =
+    { $quantity ->
+        [one] { $count } noche
+        [many] { $count } noches
+       *[other] { $count } noches
+    }
+
+journal.window.map.count.reading =
+    { $quantity ->
+        [one] { $count } lectura
+        [many] { $count } lecturas
+       *[other] { $count } lecturas
+    }
+
+journal.window.map.count.record =
+    { $quantity ->
+        [one] { $count } registro
+        [many] { $count } registros
+       *[other] { $count } registros
+    }
+
+journal.window.map.count.visit =
+    { $quantity ->
+        [one] { $count } visita
+        [many] { $count } visitas
+       *[other] { $count } visitas
+    }
+
+journal.window.map.day.location.none = tu diario no tiene datos de ubicación del { $date }. la ubicación pudo estar en pausa o desactivada, o puede que el teléfono no se haya conectado con tu diario. tu diario no sabe cuál fue la causa.
+
+journal.window.map.device.detail.tier.balanced = nivel de detalle en la app de solstone: { $level_start }lugares + idas y venidas{ $level_end }.
+
+journal.window.map.device.detail.tier.full = nivel de detalle en la app de solstone: { $level_start }la imagen completa{ $level_end }.
+
+journal.window.map.device.detail.tier.light = nivel de detalle en la app de solstone: { $level_start }solo lugares{ $level_end }.
+
+journal.window.map.device.from.android.phone = de tu teléfono android
+
+journal.window.map.device.from.android.phone.named = de tu teléfono android ({ $device_name })
+
+journal.window.map.device.from.android.tablet = de tu tableta android
+
+journal.window.map.device.from.android.tablet.named = de tu tableta android ({ $device_name })
+
+journal.window.map.device.from.ipad = de tu ipad
+
+journal.window.map.device.from.ipad.named = de tu ipad ({ $device_name })
+
+journal.window.map.device.from.iphone = de tu iphone
+
+journal.window.map.device.from.iphone.named = de tu iphone ({ $device_name })
+
+journal.window.map.device.from.phone = de tu teléfono
+
+journal.window.map.device.from.phone.named = de tu teléfono ({ $device_name })
+
+journal.window.map.device.from.tablet = de tu tableta
+
+journal.window.map.device.from.tablet.named = de tu tablet ({ $device_name })
+
+journal.window.map.device.from.watch = de tu reloj
+
+journal.window.map.device.from.watch.named = de tu reloj ({ $device_name })
+
+journal.window.map.device.interrupted.android.phone =
+    { $quantity ->
+        [one] tu teléfono android reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu teléfono android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu teléfono android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+    }
+
+journal.window.map.device.interrupted.android.phone.twice = tu teléfono android reportó que se interrumpió el registro de ubicación dos veces ese día.
+
+journal.window.map.device.interrupted.android.tablet =
+    { $quantity ->
+        [one] tu tableta android reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu tableta android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu tableta android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+    }
+
+journal.window.map.device.interrupted.android.tablet.twice = tu tableta android reportó que se interrumpió el registro de ubicación dos veces ese día.
+
+journal.window.map.device.interrupted.ipad =
+    { $quantity ->
+        [one] tu ipad reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu ipad reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu ipad reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+    }
+
+journal.window.map.device.interrupted.ipad.twice = tu ipad reportó que se interrumpió el registro de ubicación dos veces ese día.
+
+journal.window.map.device.interrupted.iphone =
+    { $quantity ->
+        [one] tu iphone reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu iphone reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu iphone reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+    }
+
+journal.window.map.device.interrupted.iphone.twice = tu iphone reportó que se interrumpió el registro de ubicación dos veces ese día.
+
+journal.window.map.device.interrupted.phone =
+    { $quantity ->
+        [one] tu teléfono reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu teléfono reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu teléfono reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+    }
+
+journal.window.map.device.interrupted.phone.twice = tu teléfono reportó que se interrumpió el registro de ubicación dos veces ese día.
+
+journal.window.map.device.interrupted.tablet =
+    { $quantity ->
+        [one] tu tableta reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu tableta reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu tableta reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+    }
+
+journal.window.map.device.interrupted.tablet.twice = tu tableta reportó que se interrumpió el registro de ubicación dos veces ese día.
+
+journal.window.map.device.interrupted.unknown =
+    { $quantity ->
+        [one] tu { $device } reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu { $device } reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu { $device } reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+    }
+
+journal.window.map.device.interrupted.unknown.twice = tu { $device } reportó que se interrumpió el registro de ubicación dos veces ese día.
+
+journal.window.map.device.interrupted.watch =
+    { $quantity ->
+        [one] tu reloj reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu reloj reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu reloj reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+    }
+
+journal.window.map.device.interrupted.watch.twice = tu reloj reportó que se interrumpió el registro de ubicación dos veces ese día.
+
+journal.window.map.device.precision.off = la ubicación precisa está desactivada para solstone en tu { $device }, así que sus lecturas nombran la localidad, no el edificio.
+
+journal.window.map.device.precision.off.android.phone = la ubicación precisa está desactivada para solstone en tu teléfono android, así que sus lecturas nombran la localidad, no el edificio.
+
+journal.window.map.device.precision.off.android.tablet = la ubicación precisa está desactivada para solstone en tu tableta android, así que sus lecturas nombran la localidad, no el edificio.
+
+journal.window.map.device.precision.off.ipad = la ubicación precisa está desactivada para solstone en tu ipad, así que sus lecturas nombran la localidad, no el edificio.
+
+journal.window.map.device.precision.off.iphone = la ubicación precisa está desactivada para solstone en tu iphone, así que sus lecturas nombran la localidad, no el edificio.
+
+journal.window.map.device.precision.off.phone = la ubicación precisa está desactivada para solstone en tu teléfono, así que sus lecturas nombran la localidad, no el edificio.
+
+journal.window.map.device.precision.off.tablet = la ubicación precisa está desactivada para solstone en tu tableta, así que sus lecturas nombran la localidad, no el edificio.
+
+journal.window.map.device.precision.off.watch = la ubicación precisa está desactivada para solstone en tu reloj, así que sus lecturas nombran la localidad, no el edificio.
+
+journal.window.map.device.stay.android.phone = una estancia que tu diario calculó a partir de lecturas de tu teléfono android
+
+journal.window.map.device.stay.android.phone.named = una estancia que tu diario calculó a partir de lecturas de tu teléfono android ({ $device_name })
+
+journal.window.map.device.stay.android.tablet = una estancia que tu diario calculó a partir de lecturas de tu tableta android
+
+journal.window.map.device.stay.android.tablet.named = una estancia que tu diario calculó a partir de lecturas de tu tableta android ({ $device_name })
+
+journal.window.map.device.stay.ipad = una estancia que tu diario calculó a partir de lecturas de tu ipad
+
+journal.window.map.device.stay.ipad.named = una estancia que tu diario calculó a partir de lecturas de tu ipad ({ $device_name })
+
+journal.window.map.device.stay.iphone = una estancia que tu diario calculó a partir de lecturas de tu iphone
+
+journal.window.map.device.stay.iphone.named = una estancia que tu diario calculó a partir de lecturas de tu iphone ({ $device_name })
+
+journal.window.map.device.stay.phone = una estancia que tu diario calculó a partir de lecturas de tu teléfono
+
+journal.window.map.device.stay.phone.named = una estancia que tu diario calculó a partir de lecturas de tu teléfono ({ $device_name })
+
+journal.window.map.device.stay.tablet = una estancia que tu diario calculó a partir de lecturas de tu tableta
+
+journal.window.map.device.stay.tablet.named = una estancia que tu diario calculó a partir de lecturas de tu tableta ({ $device_name })
+
+journal.window.map.device.stay.watch = una estancia que tu diario calculó a partir de lecturas de tu reloj
+
+journal.window.map.device.stay.watch.named = una estancia que tu diario calculó a partir de lecturas de tu reloj ({ $device_name })
+
+journal.window.map.device.visit.android.phone = una visita que reportó tu teléfono android
+
+journal.window.map.device.visit.android.phone.named = una visita que reportó tu teléfono android ({ $device_name })
+
+journal.window.map.device.visit.android.tablet = una visita que reportó tu tableta android
+
+journal.window.map.device.visit.android.tablet.named = una visita que reportó tu tableta android ({ $device_name })
+
+journal.window.map.device.visit.ipad = una visita que reportó tu ipad
+
+journal.window.map.device.visit.ipad.named = una visita que reportó tu ipad ({ $device_name })
+
+journal.window.map.device.visit.iphone = una visita que reportó tu iphone
+
+journal.window.map.device.visit.iphone.named = una visita que reportó tu iphone ({ $device_name })
+
+journal.window.map.device.visit.phone = una visita que reportó tu teléfono
+
+journal.window.map.device.visit.phone.named = una visita que reportó tu teléfono ({ $device_name })
+
+journal.window.map.device.visit.tablet = una visita que reportó tu tableta
+
+journal.window.map.device.visit.tablet.named = una visita que reportó tu tableta ({ $device_name })
+
+journal.window.map.device.visit.watch = una visita que reportó tu reloj
+
+journal.window.map.device.visit.watch.named = una visita que reportó tu reloj ({ $device_name })
+
+journal.window.map.entry.area.town.reason = { $town } es la localidad que mejor representa esta área, a { $distance_km } km de distancia.
+
+journal.window.map.entry.lines.unreadable =
+    { $quantity ->
+        [one] { $count } línea que tu diario no pudo leer
+        [many] { $count } líneas que tu diario no pudo leer
+       *[other] { $count } líneas que tu diario no pudo leer
+    }
+
+journal.window.map.entry.margin.within = toda esa área está dentro de { $area }.
+
+journal.window.map.entry.open.arrival = hasta { $departure }, no se conoce la llegada
+
+journal.window.map.entry.open.departure = desde { $arrival }, sin salida reportada
+
+journal.window.map.entry.readings.within = cada lectura aquí, con su margen de error, está dentro de { $area }.
+
+journal.window.map.entry.stay.margin.inside.place = estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro, y todo eso está dentro de { $place }.
+
+journal.window.map.entry.stay.margin.near.place = { $place } está a { $distance_meters } m; estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro.
+
+journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro.
+
+journal.window.map.entry.stay.precise.reason =
+    { $quantity ->
+        [one] { $count } lectura precisa está listada para esta estancia.
+        [many] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron a no más de 100 m de la primera durante al menos cinco minutos. las horas de inicio y fin son las de la primera y la última lectura.
+       *[other] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron a no más de 100 m de la primera durante al menos cinco minutos. las horas de inicio y fin son las de la primera y la última lectura.
+    }
+
+journal.window.map.entry.stay.recorded.device = una estancia que tu diario calculó a partir de lecturas de { $device }
+
+journal.window.map.entry.stay.within = estas lecturas, con sus márgenes de error, quedan todas dentro de { $area }.
+
+journal.window.map.entry.transcripts.segments =
+    { $quantity ->
+        [one] abrir en transcripciones: { $count } segmento
+        [many] abrir en transcripciones: { $count } segmentos
+       *[other] abrir en transcripciones: { $count } segmentos
+    }
+
+journal.window.map.entry.visit.margin.inside.place = tu teléfono estimó tu ubicación con un margen de { $margin_meters } m, y todo eso está dentro de { $place }.
+
+journal.window.map.entry.visit.margin.near.place = { $place } está a { $distance_meters } m; tu teléfono estimó tu ubicación con un margen de { $margin_meters } m.
+
+journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; tu teléfono estimó tu ubicación con un margen de { $margin_meters } m.
+
+journal.window.map.entry.visit.margin.too.wide = tu teléfono estimó tu ubicación con un margen de { $margin_meters } m. el margen es demasiado amplio para identificar un edificio o los lugares cercanos.
+
+journal.window.map.entry.visit.within = la posición de tu teléfono, con su margen de error, está dentro de { $area }.
+
+journal.window.map.month.area.clipped = solo la parte dentro de { $month } cuenta.
+
+journal.window.map.month.area.days.in.month =
+    { $quantity ->
+        [one] { $count } día este mes
+        [many] { $count } días este mes
+       *[other] { $count } días este mes
+    }
+
+journal.window.map.month.area.days.ratio = { $days_with_stops } de { $days_in_month }
+
+journal.window.map.month.area.days.show.all =
+    { $quantity ->
+        [one] mostrar { $count } día
+        [many] mostrar todos los { $count } días
+       *[other] mostrar todos los { $count } días
+    }
+
+journal.window.map.month.area.distance.first =
+    { $direction ->
+       *[east] { $distance } km al este de la primera área de la lista
+        [north-east] { $distance } km al noreste de la primera área de la lista
+        [north] { $distance } km al norte de la primera área de la lista
+        [north-west] { $distance } km al noroeste de la primera área de la lista
+        [west] { $distance } km al oeste de la primera área de la lista
+        [south-west] { $distance } km al suroeste de la primera área de la lista
+        [south] { $distance } km al sur de la primera área de la lista
+        [south-east] { $distance } km al sureste de la primera área de la lista
+    }
+
+journal.window.map.month.area.distance.month =
+    { $direction ->
+       *[east] { $distance } km al este del área con más días
+        [north-east] { $distance } km al noreste del área con más días
+        [north] { $distance } km al norte del área con más días
+        [north-west] { $distance } km al noroeste del área con más días
+        [west] { $distance } km al oeste del área con más días
+        [south-west] { $distance } km al suroeste del área con más días
+        [south] { $distance } km al sur del área con más días
+        [south-east] { $distance } km al sureste del área con más días
+    }
+
+journal.window.map.month.area.distance.trip =
+    { $direction ->
+       *[east] { $distance } km al este del área con más días de este viaje
+        [north-east] { $distance } km al noreste del área con más días de este viaje
+        [north] { $distance } km al norte del área con más días de este viaje
+        [north-west] { $distance } km al noroeste del área con más días de este viaje
+        [west] { $distance } km al oeste del área con más días de este viaje
+        [south-west] { $distance } km al suroeste del área con más días de este viaje
+        [south] { $distance } km al sur del área con más días de este viaje
+        [south-east] { $distance } km al sureste del área con más días de este viaje
+    }
+
+journal.window.map.month.area.live.days =
+    { $quantity ->
+        [one] { $name }, { $count } día este mes
+        [many] { $name }, { $count } días este mes
+       *[other] { $name }, { $count } días este mes
+    }
+
+journal.window.map.month.area.open.stops =
+    { $quantity ->
+    [one] falta la hora de llegada o de salida de 1 visita. su duración no suma horas ni noches, pero el día sí cuenta.
+    [many] falta la hora de llegada o de salida de { $count } visitas. su duración no suma horas ni noches, pero sus días sí cuentan.
+   *[other] falta la hora de llegada o de salida de { $count } visitas. su duración no suma horas ni noches, pero sus días sí cuentan.
+}
+
+journal.window.map.month.area.size = un área de { $size } de ancho
+
+journal.window.map.month.areas.list.region =
+    { $quantity ->
+        [one] { $count } área { $area }, primero las de más días.
+        [many] { $count } áreas { $area }, primero las de más días.
+       *[other] { $count } áreas { $area }, primero las de más días.
+    }
+
+journal.window.map.month.areas.list.region.home =
+    { $quantity ->
+        [one] { $count } área alrededor de { $area }, primero las de más días.
+        [many] { $count } áreas alrededor de { $area }, primero las de más días.
+       *[other] { $count } áreas alrededor de { $area }, primero las de más días.
+    }
+
+journal.window.map.month.areas.list.region.shared =
+    { $quantity ->
+        [one] { $count } área { $area }, toda en { $region }, primero las de más días.
+        [many] { $count } áreas { $area }, todas en { $region }, primero las de más días.
+       *[other] { $count } áreas { $area }, todas en { $region }, primero las de más días.
+    }
+
+journal.window.map.month.areas.list.region.shared.home =
+    { $quantity ->
+        [one] { $count } área alrededor de { $area }, toda en { $region }, primero las de más días.
+        [many] { $count } áreas alrededor de { $area }, todas en { $region }, primero las de más días.
+       *[other] { $count } áreas alrededor de { $area }, todas en { $region }, primero las de más días.
+    }
+
+journal.window.map.month.areas.list.trip =
+    { $quantity ->
+        [one] { $count } área en el viaje del { $date }, primero las de más días.
+        [many] { $count } áreas en el viaje del { $date }, primero las de más días.
+       *[other] { $count } áreas en el viaje del { $date }, primero las de más días.
+    }
+
+journal.window.map.month.areas.list.trip.shared =
+    { $quantity ->
+        [one] { $count } área en el viaje del { $date }, toda en { $region }, primero las de más días.
+        [many] { $count } áreas en el viaje del { $date }, todas en { $region }, primero las de más días.
+       *[other] { $count } áreas en el viaje del { $date }, todas en { $region }, primero las de más días.
+    }
+
+journal.window.map.month.areas.live.zoom =
+    { $quantity ->
+        [one] con más zoom en { $count } área
+        [many] con más zoom en { $count } áreas
+       *[other] con más zoom en { $count } áreas
+    }
+
+journal.window.map.month.areas.outlined =
+    { $quantity ->
+        [one] { $count } área con contorno
+        [many] { $count } áreas con contorno
+       *[other] { $count } áreas con contorno
+    }
+
+journal.window.map.month.areas.outside.show.all =
+    { $quantity ->
+        [one] { $count } área fuera del mapa · mostrar todo
+        [many] { $count } áreas fuera del mapa · mostrar todo
+       *[other] { $count } áreas fuera del mapa · mostrar todo
+    }
+
+journal.window.map.month.areas.show.all =
+    { $quantity ->
+        [one] mostrar { $count } área
+        [many] mostrar todas las { $count } áreas
+       *[other] mostrar todas las { $count } áreas
+    }
+
+journal.window.map.month.day.stay.readings =
+    { $quantity ->
+        [one] { $count } lectura de tu teléfono está listada para esta estancia
+        [many] una estancia que tu diario calculó a partir de { $count } de las lecturas de tu teléfono
+       *[other] una estancia que tu diario calculó a partir de { $count } de las lecturas de tu teléfono
+    }
+
+journal.window.map.month.live.showing.home = mostrando alrededor de { $area }
+
+journal.window.map.month.location.gaps =
+    { $quantity ->
+        [one] no se guardó la ubicación en { $count } día.
+        [many] no se guardó la ubicación en { $count } días.
+       *[other] no se guardó la ubicación en { $count } días.
+    }
+
+journal.window.map.month.map.area.summary =
+    { $shaded_quantity ->
+        [one] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho. la misma área está listada en áreas de este mes.
+        [many] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho. las mismas áreas están listadas en áreas de este mes.
+       *[other] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho. las mismas áreas están listadas en áreas de este mes.
+    }
+
+journal.window.map.month.map.area.summary.home =
+    { $shaded_quantity ->
+        [one] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho. la misma área está listada en áreas de este mes.
+        [many] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho. las mismas áreas están listadas en áreas de este mes.
+       *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho. las mismas áreas están listadas en áreas de este mes.
+    }
+
+journal.window.map.month.map.group.summary =
+    { $shaded_quantity ->
+        [one] { $area_quantity ->
+        [one] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene el { $areas } área listada en áreas de este mes.
+        [many] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
+    }
+        [many] { $area_quantity ->
+        [one] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
+        [many] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+    }
+       *[other] { $area_quantity ->
+        [one] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
+        [many] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+    }
+    }
+
+journal.window.map.month.map.group.summary.home =
+    { $shaded_quantity ->
+        [one] { $area_quantity ->
+        [one] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene el { $areas } área listada en áreas de este mes.
+        [many] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
+    }
+        [many] { $area_quantity ->
+        [one] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
+        [many] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+    }
+       *[other] { $area_quantity ->
+        [one] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
+        [many] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+    }
+    }
+
+journal.window.map.month.readings.undrawn =
+    { $quantity ->
+        [one] sin dibujar: { $count } lectura.
+        [many] sin dibujar: { $count } lecturas.
+       *[other] sin dibujar: { $count } lecturas.
+    }
+
+journal.window.map.month.stops.calendar =
+    { $stops_quantity ->
+        [one] { $days_with_stops } de { $days_in_month } días tiene paradas
+        [many] { $days_with_stops } de { $days_in_month } días tienen paradas
+       *[other] { $days_with_stops } de { $days_in_month } días tienen paradas
+    }
+
+journal.window.map.month.stops.glance =
+    { $stops_quantity ->
+        [one] { $days_with_stops } de { $days_in_month } días tiene paradas.
+        [many] { $days_with_stops } de { $days_in_month } días tienen paradas.
+       *[other] { $days_with_stops } de { $days_in_month } días tienen paradas.
+    }
+
+journal.window.map.month.stops.glance.home.days =
+    { $stops_quantity ->
+        [one] { $days_with_stops } de { $days_in_month } días tiene paradas: { $home_days } alrededor de { $home_area }.
+        [many] { $days_with_stops } de { $days_in_month } días tienen paradas: { $home_days } alrededor de { $home_area }.
+       *[other] { $days_with_stops } de { $days_in_month } días tienen paradas: { $home_days } alrededor de { $home_area }.
+    }
+
+journal.window.map.month.stops.glance.trips.days =
+    { $trip_quantity ->
+        [one] { $days_with_stops } de { $days_in_month } días { $stops_quantity ->
+            [one] tiene
+            [many] tienen
+           *[other] tienen
+        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viaje a más de 50 km.
+        [many] { $days_with_stops } de { $days_in_month } días { $stops_quantity ->
+            [one] tiene
+            [many] tienen
+           *[other] tienen
+        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viajes a más de 50 km.
+       *[other] { $days_with_stops } de { $days_in_month } días { $stops_quantity ->
+            [one] tiene
+            [many] tienen
+           *[other] tienen
+        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viajes a más de 50 km.
+    }
+
+journal.window.map.month.stops.undrawn.hidden =
+    { $quantity ->
+        [one] un lugar que ocultaste
+        [many] { $count } lugares que ocultaste
+       *[other] { $count } lugares que ocultaste
+    }
+
+journal.window.map.month.stops.undrawn.wide =
+    { $quantity ->
+        [one] { $count } parada con un margen de error de más de 500 m o sin reportar
+        [many] { $count } paradas con un margen de error de más de 500 m o sin reportar
+       *[other] { $count } paradas con un margen de error de más de 500 m o sin reportar
+    }
+
+journal.window.map.month.strip.faded.bar = a una barra que se desvanece le falta la llegada o la salida.
+
+journal.window.map.month.zoom.notice = con más zoom.
+
+journal.window.map.navigation.go.day = ir a { $date }
+
+journal.window.map.navigation.go.month = ir a { $month } { $year }
+
+journal.window.map.place.recorded.dates =
+    { $quantity ->
+        [one] visitas o estancias aquí en { $count } fecha.
+        [many] visitas o estancias aquí en { $count } fechas.
+       *[other] visitas o estancias aquí en { $count } fechas.
+    }
+
+journal.window.map.place.recorded.dates.range =
+    { $quantity ->
+        [one] visitas o estancias aquí en { $count } fecha, { $first } a { $last }.
+        [many] visitas o estancias aquí en { $count } fechas, { $first } a { $last }.
+       *[other] visitas o estancias aquí en { $count } fechas, { $first } a { $last }.
+    }
+
+journal.window.map.place.recorded.dates.single =
+    { $quantity ->
+        [one] visitas o estancias aquí en { $count } fecha, { $date }.
+        [many] visitas o estancias aquí en { $count } fechas, { $date }.
+       *[other] visitas o estancias aquí en { $count } fechas, { $date }.
+    }
+
+journal.window.map.place.recorded.nights =
+    { $quantity ->
+        [one] en { $count } noche, una visita o estancia aquí cubre al menos dos horas entre las 22:00 y las 06:00.
+        [many] en { $count } noches, una visita o estancia aquí cubre al menos dos horas entre las 22:00 y las 06:00.
+       *[other] en { $count } noches, una visita o estancia aquí cubre al menos dos horas entre las 22:00 y las 06:00.
+    }
+
+journal.window.map.place.visibility.hidden = · oculto
+
+journal.window.map.week.readings.without.stops =
+    { $quantity ->
+        [one] { $count } lectura, sin visitas ni estancias
+        [many] { $count } lecturas, sin visitas ni estancias
+       *[other] { $count } lecturas, sin visitas ni estancias
+    }
+
+journal.window.entities.accessible.label.dismiss = descartar
+
+journal.window.entities.accessible.name.close = cerrar
+
+journal.window.entities.accessible.name.entity.folders = carpetas de entidades
+
+journal.window.entities.accessible.name.search.detected.entities = buscar entidades detectadas
+
+journal.window.entities.accessible.name.search.entities = buscar entidades
+
+journal.window.entities.accessible.name.search.entity.cards = buscar tarjetas de entidades
+
+journal.window.entities.accessible.name.sort.entities = ordenar entidades
+
+journal.window.entities.button.detail.reattach = volver a adjuntar
+
+journal.window.entities.button.label.attach.to.facet = adjuntar a la faceta
+
+journal.window.entities.button.label.cancel = cancelar
+
+journal.window.entities.button.label.detach = separar
+
+journal.window.entities.button.label.hide = ocultar
+
+journal.window.entities.button.label.next = siguiente
+
+journal.window.entities.button.label.previous = anterior
+
+journal.window.entities.button.label.save.changes = guardar cambios
+
+journal.window.entities.column.heading.description = descripción
+
+journal.window.entities.column.heading.name = nombre
 
 journal.window.entities.copy.cards.empty = todavía no hay entidades en esta faceta. marca abajo con una estrella lo que quieras conservar o agrega una.
 
@@ -587,243 +2669,6 @@ journal.window.entities.copy.voice.retry = reintentar
 
 journal.window.entities.copy.voice.sentence = frase { $slot1 }
 
-journal.window.entities.delete.all.items.gone =
-    { $removed_quantity ->
-        [one] ya no figura aquí.
-        [many] ya no figuran aquí.
-       *[other] ya no figuran aquí.
-    }
-
-journal.window.entities.delete.couldn.t.erase.that = no se pudo borrar esa entidad
-
-journal.window.entities.delete.couldn.t.recover.that = no se pudo recuperar esa entidad
-
-journal.window.entities.delete.detail.action.help = { $action_start }eliminar{ $action_end } { $description_start }la mueve a la papelera, donde puedes recuperarla hasta que se borre.{ $description_end }
-
-journal.window.entities.delete.erased.from.your.journal =
-    { $total_quantity ->
-        [one] se borró { $total } entidad de tu diario
-        [many] se borraron { $total } entidades de tu diario
-       *[other] se borraron { $total } entidades de tu diario
-    }
-
-journal.window.entities.delete.erased.of =
-    { $processed_quantity ->
-        [one] se borró { $processed } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-        [many] se borraron { $processed } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-       *[other] se borraron { $processed } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-    }
-
-journal.window.entities.delete.erases.unless.you.recover.it = se borra el { $erase_day } a menos que la recuperes.
-
-journal.window.entities.delete.facet.many.its.place.and.notes.in =
-    { $facets_quantity ->
-        [one] su lugar y sus notas en { $facets } faceta
-        [many] su lugar y sus notas en { $facets } facetas
-       *[other] su lugar y sus notas en { $facets } facetas
-    }
-
-journal.window.entities.delete.gone.more.many.more.are.no.longer.listed =
-    { $gone_quantity ->
-        [one] { $gone } más ya no figura.
-        [many] { $gone } más ya no figuran.
-       *[other] { $gone } más ya no figuran.
-    }
-
-journal.window.entities.delete.items.find.after.failed.erase =
-    { $remaining_quantity ->
-        [one] búscala abajo o en la papelera.
-        [many] búscalas abajo o en la papelera.
-       *[other] búscalas abajo o en la papelera.
-    }
-
-journal.window.entities.delete.many.delete.entities =
-    { $total_quantity ->
-        [one] ¿eliminar { $total } entidad?
-        [many] ¿eliminar { $total } entidades?
-       *[other] ¿eliminar { $total } entidades?
-    }
-
-journal.window.entities.delete.many.erase.entities.now =
-    { $total_quantity ->
-        [one] ¿borrar { $total } entidad ahora?
-        [many] ¿borrar { $total } entidades ahora?
-       *[other] ¿borrar { $total } entidades ahora?
-    }
-
-journal.window.entities.delete.marked.many.couldn.t.be.moved.and =
-    { $remaining_quantity ->
-        [one] { $remaining } no se pudo mover y está marcada abajo.
-        [many] { $remaining } no se pudieron mover y están marcadas abajo.
-       *[other] { $remaining } no se pudieron mover y están marcadas abajo.
-    }
-
-journal.window.entities.delete.more.and.more =
-    { $more_quantity ->
-        [one] y { $more } más
-        [many] y { $more } más
-       *[other] y { $more } más
-    }
-
-journal.window.entities.delete.moved.of.to.the =
-    { $processed_quantity ->
-        [one] se movió { $processed } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } a la papelera
-        [many] se movieron { $processed } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } a la papelera
-       *[other] se movieron { $processed } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } a la papelera
-    }
-
-journal.window.entities.delete.moved.to.the.trash =
-    { $total_quantity ->
-        [one] se movió { $total } entidad a la papelera
-        [many] se movieron { $total } entidades a la papelera
-       *[other] se movieron { $total } entidades a la papelera
-    }
-
-journal.window.entities.delete.none.still.many.are.still.in.your.journal =
-    { $remaining_quantity ->
-        [one] { $remaining } sigue en tu diario, marcada abajo.
-        [many] { $remaining } siguen en tu diario, marcadas abajo.
-       *[other] { $remaining } siguen en tu diario, marcadas abajo.
-    }
-
-journal.window.entities.delete.noun.erased.from.your.journal = entidad borrada de tu diario
-
-journal.window.entities.delete.other.items.gone =
-    { $other_quantity ->
-        [one] la otra ya no figura aquí.
-        [many] las otras ya no figuran aquí.
-       *[other] las otras ya no figuran aquí.
-    }
-
-journal.window.entities.delete.partial.items.not.erased =
-    { $remaining_quantity ->
-        [one] la otra no se borró. búscala abajo o en la papelera.
-        [many] las otras no se borraron. búscalas abajo o en la papelera.
-       *[other] las otras no se borraron. búscalas abajo o en la papelera.
-    }
-
-journal.window.entities.delete.partial.items.not.recovered =
-    { $remaining_quantity ->
-        [one] la otra sigue en la papelera. puedes volver a intentarlo desde ahí.
-        [many] las otras siguen en la papelera. puedes volver a intentarlo desde ahí.
-       *[other] las otras siguen en la papelera. puedes volver a intentarlo desde ahí.
-    }
-
-journal.window.entities.delete.pick.label.select.name = seleccionar { $entity_name }
-
-journal.window.entities.delete.recovered.count =
-    { $total_quantity ->
-        [one] { $total } entidad recuperada
-        [many] { $total } entidades recuperadas
-       *[other] { $total } entidades recuperadas
-    }
-
-journal.window.entities.delete.recovered.of =
-    { $processed_quantity ->
-        [one] se recuperó { $processed } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-        [many] se recuperaron { $processed } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-       *[other] se recuperaron { $processed } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-    }
-
-journal.window.entities.delete.recovered.one = entidad recuperada
-
-journal.window.entities.delete.selected.selected =
-    { $selected_quantity ->
-        [one] { $selected } seleccionada
-        [many] { $selected } seleccionadas
-       *[other] { $selected } seleccionadas
-    }
-
-journal.window.entities.delete.still.many.couldn.t.be.moved.and =
-    { $remaining_quantity ->
-        [one] { $remaining } no se pudo mover y sigue en tu diario, marcada abajo.
-        [many] { $remaining } no se pudieron mover y siguen en tu diario, marcadas abajo.
-       *[other] { $remaining } no se pudieron mover y siguen en tu diario, marcadas abajo.
-    }
-
-journal.window.entities.delete.they.erase.unless.you.recover = se borran el { $erase_day } a menos que las recuperes.
-
-journal.window.entities.detail.aliases.other.names = También se conoce como: { $aliases }
-
-journal.window.entities.detail.facets.count =
-    { $facets_quantity ->
-        [one] 1 faceta
-        [many] { $facets } facetas
-       *[other] { $facets } facetas
-    }
-
-journal.window.entities.detail.id.description = este nombre parece un ID.
-
-journal.window.entities.detail.last.mentioned.date = Última mención: { $day }
-
-journal.window.entities.detail.last.mentioned.full.day = Última mención: { $day }
-
-journal.window.entities.detected.hidden.heading = ocultos en { $facet_name }
-
-journal.window.entities.detected.hidden.in.facet =
-    { $hidden_quantity ->
-        [one] 1 nombre oculto en { $facet_name }
-        [many] { $hidden } nombres ocultos en { $facet_name }
-       *[other] { $hidden } nombres ocultos en { $facet_name }
-    }
-
-journal.window.entities.detected.hidden.last.detected = última detección { $day }
-
-journal.window.entities.detected.hidden.reappeared = { $entity_name } todavía coincide con { $matched_name }, una entidad oculta.
-
-journal.window.entities.detected.hidden.reappeared.open = abrir { $matched_name }
-
-journal.window.entities.detected.hide.action = ocultar { $entity_name } en { $facet_name }
-
-journal.window.entities.detected.hide.done = se ocultó { $entity_name } en { $facet_name }.
-
-journal.window.entities.detected.hide.failed = no se pudo ocultar { $entity_name }. no cambió nada.
-
-journal.window.entities.detected.page.range =
-    { $total_quantity ->
-        [one] mostrando { $first }–{ $last } de { $total } entidad detectada
-        [many] mostrando { $first }–{ $last } de { $total } entidades detectadas
-       *[other] mostrando { $first }–{ $last } de { $total } entidades detectadas
-    }
-
-journal.window.entities.detected.unhide.failed = no se pudo dejar de ocultar { $entity_name }. no cambió nada.
-
 journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = si tu diario la vuelve a encontrar más adelante, se agrega como una entidad nueva.
 
 journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.finds = si tu diario vuelve a encontrar alguna, se agrega como una entidad nueva.
@@ -910,48 +2755,6 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = lo que tu diario guarda sobre su voz
 
-journal.window.entities.examples.first.and.second = p. ej. { $first_name } y { $second_name }
-
-journal.window.entities.examples.names = p. ej. { $names }
-
-journal.window.entities.faces.chosen.alt = foto de perfil de { $entity_name }
-
-journal.window.entities.faces.confirmed.lede = elegiste esta foto de perfil para { $entity_name }.
-
-journal.window.entities.faces.dismissed.lede = elegiste no usar foto de perfil para { $entity_name }. si aparecen otros rostros que podrían ser { $entity_name }, pueden mostrarse aquí.
-
-journal.window.entities.faces.done.chosen = foto de perfil guardada para { $entity_name }.
-
-journal.window.entities.faces.done.dismissed = sin foto de perfil para { $entity_name }.
-
-journal.window.entities.faces.done.rejected = ok, no es { $entity_name }.
-
-journal.window.entities.faces.face.alt = un rostro de una reunión el { $day } que podría ser { $entity_name }
-
-journal.window.entities.faces.facet.hint = elige una foto de perfil para { $entity_name }
-
-journal.window.entities.faces.from.day = de una reunión el { $day }
-
-journal.window.entities.faces.not.them = no es { $entity_name }
-
-journal.window.entities.faces.possible.lede = estos rostros de tus reuniones podrían ser { $entity_name }. no se usa ninguno hasta que elijas uno.
-
-journal.window.entities.faces.possible.title = elige una foto de perfil para { $entity_name }
-
-journal.window.entities.faces.suggested.title = ¿es { $entity_name }?
-
-journal.window.entities.faces.unconfirmed.alt = un rostro de una reunión que podría ser { $entity_name }, sin confirmar
-
-journal.window.entities.facet.detach.confirm = ¿separar { $entity_name } de { $facet_name }? sigue en tu diario y puedes volver a adjuntarla cuando quieras.
-
-journal.window.entities.facet.detach.done = se separó de { $facet_name }. { $entity_name } sigue en tu diario.
-
-journal.window.entities.facet.empty.heading = todavía no hay nada en { $facet_name }.
-
-journal.window.entities.facet.membership.list = en { $leading_facets } y { $final_facet }
-
-journal.window.entities.facet.membership.single = en { $facet_name }
-
 journal.window.entities.field.label.alternative.names.akas = nombres alternativos (alias)
 
 journal.window.entities.field.label.description = descripción
@@ -992,407 +2795,11 @@ journal.window.entities.heading.that.search.couldn.t.be.run = no se pudo ejecuta
 
 journal.window.entities.heading.this.entity.couldn.t.be.loaded = no se pudo cargar esta entidad
 
-journal.window.entities.hide.already.absent.count =
-    { $existing_quantity ->
-        [one] 1 ya estaba oculta o ausente.
-        [many] { $existing } ya estaban ocultas o ausentes.
-       *[other] { $existing } ya estaban ocultas o ausentes.
-    }
-
-journal.window.entities.hide.detail.action.help = { $action_start }ocultar{ $action_end } { $description_start }la mueve a la lista de entidades ocultas, donde puedes volver a mostrarla. sus notas y detecciones en sus facetas salen de la búsqueda y los agentes conectados no pueden acceder a ellas.{ $description_end }
-
-journal.window.entities.hide.done.count =
-    { $hidden_quantity ->
-        [one] se ocultó 1 entidad.
-        [many] se ocultaron { $hidden } entidades.
-       *[other] se ocultaron { $hidden } entidades.
-    }
-
-journal.window.entities.hide.partial =
-    { $remaining_quantity ->
-        [one] ocultadas: { $hidden_quantity ->
-        [one] { $hidden }
-        [many] { $hidden }
-       *[other] { $hidden }
-    } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }. el resto no se ocultó.
-        [many] ocultadas: { $hidden_quantity ->
-        [one] { $hidden }
-        [many] { $hidden }
-       *[other] { $hidden }
-    } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }. las demás no se ocultaron.
-       *[other] ocultadas: { $hidden_quantity ->
-        [one] { $hidden }
-        [many] { $hidden }
-       *[other] { $hidden }
-    } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }. las demás no se ocultaron.
-    }
-
-journal.window.entities.hide.paused.records =
-    { $records_quantity ->
-        [one] acción de ocultar en pausa: no se puede leer un registro de tu diario ({ $paths }).
-        [many] acción de ocultar en pausa: no se pueden leer { $records } registros de tu diario ({ $paths }).
-       *[other] acción de ocultar en pausa: no se pueden leer { $records } registros de tu diario ({ $paths }).
-    }
-
-journal.window.entities.hide.progress =
-    { $done_quantity ->
-        [one] ocultando… { $done } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-        [many] ocultando… { $done } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-       *[other] ocultando… { $done } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-    }
-
-journal.window.entities.hide.record.error = no se pudo ocultarlas: no se puede leer un registro de tu diario ({ $record_detail }).
-
-journal.window.entities.hide.selection.count =
-    { $selected_quantity ->
-        [one] ocultar { $selected }
-        [many] ocultar { $selected }
-       *[other] ocultar { $selected }
-    }
-
-journal.window.entities.hide.selection.progress =
-    { $done_quantity ->
-        [one] ocultando… { $done } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-        [many] ocultando… { $done } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-       *[other] ocultando… { $done } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-    }
-
-journal.window.entities.hide.undo.done =
-    { $restored_quantity ->
-        [one] se devolvió 1 entidad.
-        [many] se devolvieron { $restored } entidades.
-       *[other] se devolvieron { $restored } entidades.
-    }
-
-journal.window.entities.hide.undo.help =
-    { $hidden_quantity ->
-        [one] deshacer la devuelve, facetas incluidas. también está en ocultas cuando quieras.
-        [many] deshacer las devuelve, facetas incluidas. también están en ocultas cuando quieras.
-       *[other] deshacer las devuelve, facetas incluidas. también están en ocultas cuando quieras.
-    }
-
-journal.window.entities.hide.undo.partial =
-    { $failed_quantity ->
-        [one] restauradas: { $restored_quantity ->
-        [one] { $restored }
-        [many] { $restored }
-       *[other] { $restored }
-    } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }. no se pudo devolver 1; sigue en ocultas.
-        [many] restauradas: { $restored_quantity ->
-        [one] { $restored }
-        [many] { $restored }
-       *[other] { $restored }
-    } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }. no se pudieron devolver { $failed }; siguen en ocultas.
-       *[other] restauradas: { $restored_quantity ->
-        [one] { $restored }
-        [many] { $restored }
-       *[other] { $restored }
-    } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }. no se pudieron devolver { $failed }; siguen en ocultas.
-    }
-
-journal.window.entities.hide.undo.progress =
-    { $restored_quantity ->
-        [one] devolviendo… { $restored } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-        [many] devolviendo… { $restored } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-       *[other] devolviendo… { $restored } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }
-    }
-
-journal.window.entities.hide.undo.records.missing.one.entity =
-    { $records_quantity ->
-        [one] puede haber vuelto sin todas sus facetas: no se puede leer un registro de tu diario ({ $paths }).
-        [many] puede haber vuelto sin todas sus facetas: no se pueden leer { $records } registros de tu diario ({ $paths }).
-       *[other] puede haber vuelto sin todas sus facetas: no se pueden leer { $records } registros de tu diario ({ $paths }).
-    }
-
-journal.window.entities.hide.undo.records.missing.several.entities =
-    { $records_quantity ->
-        [one] algunas pueden haber vuelto sin todas sus facetas: no se puede leer un registro de tu diario ({ $paths }).
-        [many] algunas pueden haber vuelto sin todas sus facetas: no se pueden leer { $records } registros de tu diario ({ $paths }).
-       *[other] algunas pueden haber vuelto sin todas sus facetas: no se pueden leer { $records } registros de tu diario ({ $paths }).
-    }
-
-journal.window.entities.hide.undo.stopped =
-    { $restored_quantity ->
-        [one] se interrumpió la restauración después de recuperar { $restored } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }. las demás siguen en la lista de entidades ocultas.
-        [many] se interrumpió la restauración después de recuperar { $restored } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }. las demás siguen en la lista de entidades ocultas.
-       *[other] se interrumpió la restauración después de recuperar { $restored } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    }. las demás siguen en la lista de entidades ocultas.
-    }
-
 journal.window.entities.link.label.back.to.entities = ← volver a las entidades
 
 journal.window.entities.link.label.edit = editar
 
 journal.window.entities.link.label.in.all.facets = en todas las facetas →
-
-journal.window.entities.list.heading.facet = entidades en { $facet_name }
-
-journal.window.entities.list.last.mentioned.short.day = última mención { $day }
-
-journal.window.entities.list.page.range = { $first }–{ $last } de { $total }
-
-journal.window.entities.list.results.count =
-    { $matched_quantity ->
-        [one] { $matched } de { $total_quantity ->
-        [one] { $total } entidad
-        [many] { $total } entidades
-       *[other] { $total } entidades
-    }
-        [many] { $matched } de { $total_quantity ->
-        [one] { $total } entidad
-        [many] { $total } entidades
-       *[other] { $total } entidades
-    }
-       *[other] { $matched } de { $total_quantity ->
-        [one] { $total } entidad
-        [many] { $total } entidades
-       *[other] { $total } entidades
-    }
-    }
-
-journal.window.entities.list.select.all.count =
-    { $total_quantity ->
-        [one] seleccionar todas ({ $total })
-        [many] seleccionar todas ({ $total })
-       *[other] seleccionar todas ({ $total })
-    }
-
-journal.window.entities.list.selected.count =
-    { $selected_quantity ->
-        [one] { $selected } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } marcada
-        [many] { $selected } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } marcadas
-       *[other] { $selected } de { $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } marcadas
-    }
-
-journal.window.entities.list.sort.name = por nombre
-
-journal.window.entities.list.sort.recent = más recientes
-
-journal.window.entities.list.sort.type = por tipo
-
-journal.window.entities.merge.confirm.selection =
-    { $selected_quantity ->
-        [one] fusionar { $selected }
-        [many] fusionar { $selected }
-       *[other] fusionar { $selected }
-    }
-
-journal.window.entities.merge.evidence.meeting.photos = las fotos de reuniones sugieren que podría tratarse de la misma persona.
-
-journal.window.entities.merge.keep.done =
-    { $total_quantity ->
-        [one] se mantuvo 1 par por separado.
-        [many] se mantuvieron { $total } pares por separado.
-       *[other] se mantuvieron { $total } pares por separado.
-    }
-
-journal.window.entities.merge.keep.partial =
-    { $failed_quantity ->
-        [one] se mantuvo { $processed_quantity ->
-        [one] { $processed }
-        [many] { $processed }
-       *[other] { $processed }
-    } de { $total_quantity ->
-        [one] { $total } par
-        [many] { $total } pares
-       *[other] { $total } pares
-    } por separado. 1 sigue en la lista.
-        [many] se mantuvo { $processed_quantity ->
-        [one] { $processed }
-        [many] { $processed }
-       *[other] { $processed }
-    } de { $total_quantity ->
-        [one] { $total } par
-        [many] { $total } pares
-       *[other] { $total } pares
-    } por separado. { $failed } siguen en la lista.
-       *[other] se mantuvo { $processed_quantity ->
-        [one] { $processed }
-        [many] { $processed }
-       *[other] { $processed }
-    } de { $total_quantity ->
-        [one] { $total } par
-        [many] { $total } pares
-       *[other] { $total } pares
-    } por separado. { $failed } siguen en la lista.
-    }
-
-journal.window.entities.merge.keep.selection =
-    { $selected_quantity ->
-        [one] mantener { $selected } por separado
-        [many] mantener { $selected } por separado
-       *[other] mantener { $selected } por separado
-    }
-
-journal.window.entities.merge.merge.done =
-    { $total_quantity ->
-        [one] se fusionó 1 par.
-        [many] se fusionaron { $total } pares.
-       *[other] se fusionaron { $total } pares.
-    }
-
-journal.window.entities.merge.merge.partial =
-    { $failed_quantity ->
-        [one] se fusionó { $processed_quantity ->
-        [one] { $processed }
-        [many] { $processed }
-       *[other] { $processed }
-    } de { $total_quantity ->
-        [one] { $total } par
-        [many] { $total } pares
-       *[other] { $total } pares
-    }. no se pudo fusionar 1.
-        [many] se fusionó { $processed_quantity ->
-        [one] { $processed }
-        [many] { $processed }
-       *[other] { $processed }
-    } de { $total_quantity ->
-        [one] { $total } par
-        [many] { $total } pares
-       *[other] { $total } pares
-    }. no se pudieron fusionar { $failed }.
-       *[other] se fusionó { $processed_quantity ->
-        [one] { $processed }
-        [many] { $processed }
-       *[other] { $processed }
-    } de { $total_quantity ->
-        [one] { $total } par
-        [many] { $total } pares
-       *[other] { $total } pares
-    }. no se pudieron fusionar { $failed }.
-    }
-
-journal.window.entities.merge.pair.confirm.aria =
-    { $pairs_quantity ->
-        [one] ¿fusionar 1 par?
-        [many] ¿fusionar { $pairs } pares?
-       *[other] ¿fusionar { $pairs } pares?
-    }
-
-journal.window.entities.merge.pair.confirm.heading =
-    { $pairs_quantity ->
-        [one] ¿fusionar 1 par?
-        [many] ¿fusionar { $pairs } pares?
-       *[other] ¿fusionar { $pairs } pares?
-    }
-
-journal.window.entities.merge.preview.direction = { $source_name } se fusiona en { $target_name }
-
-journal.window.entities.merge.progress =
-    { $done_quantity ->
-        [one] fusionando… { $done } de { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
-        [many] fusionando… { $done } de { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
-       *[other] fusionando… { $done } de { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
-    }
-
-journal.window.entities.merge.progress.initial =
-    { $total_quantity ->
-        [one] fusionando… 0 de { $total }
-        [many] fusionando… 0 de { $total }
-       *[other] fusionando… 0 de { $total }
-    }
-
-journal.window.entities.merge.unmerged.pair.count =
-    { $pairs_quantity ->
-        [one] 1 par más sale de la lista sin fusionarse: incluye una entidad absorbida en una fusión anterior de la lista.
-        [many] { $pairs } pares más salen de la lista sin fusionarse: cada uno incluye una entidad absorbida en una fusión anterior de la lista.
-       *[other] { $pairs } pares más salen de la lista sin fusionarse: cada uno incluye una entidad absorbida en una fusión anterior de la lista.
-    }
 
 journal.window.entities.message.it.may.already.be.back.in = puede que ya haya vuelto a tu diario. recarga para revisar.
 
@@ -1418,80 +2825,7 @@ journal.window.entities.message.they.re.back.in.your.journal = volvieron a tu di
 
 journal.window.entities.message.they.re.still.in.the.trash = siguen en la papelera. puedes volver a intentarlo desde ahí.
 
-journal.window.entities.notes.count =
-    { $notes_quantity ->
-        [one] 1 nota
-        [many] { $notes } notas
-       *[other] { $notes } notas
-    }
-
 journal.window.entities.notes.none = sin notas
-
-journal.window.entities.observation.coverage =
-    { $observations_quantity ->
-        [one] { $observations } observación a lo largo de { $days_quantity ->
-            [one] { $days } día
-            [many] { $days } días
-           *[other] { $days } días
-        }
-        [many] { $observations } observaciones a lo largo de { $days_quantity ->
-            [one] { $days } día
-            [many] { $days } días
-           *[other] { $days } días
-        }
-       *[other] { $observations } observaciones a lo largo de { $days_quantity ->
-            [one] { $days } día
-            [many] { $days } días
-           *[other] { $days } días
-        }
-    }
-
-journal.window.entities.observation.disclosure =
-    { $visible_quantity ->
-        [one] mostrando el { $visible } más reciente de { $total_quantity ->
-            [one] { $total } momento
-            [many] { $total } momentos
-           *[other] { $total } momentos
-        }
-        [many] mostrando los { $visible } más recientes de { $total_quantity ->
-            [one] { $total } momento
-            [many] { $total } momentos
-           *[other] { $total } momentos
-        }
-       *[other] mostrando los { $visible } más recientes de { $total_quantity ->
-            [one] { $total } momento
-            [many] { $total } momentos
-           *[other] { $total } momentos
-        }
-    }
-
-journal.window.entities.observation.grid.count =
-    { $quantity ->
-        [one] 1 momento
-        [many] { $count } momentos
-       *[other] { $count } momentos
-    }
-
-journal.window.entities.observation.latest.day = día más reciente: { $day }
-
-journal.window.entities.observation.none.with.entity = todavía no hay nada con { $entity_name }.
-
-journal.window.entities.observation.range = { $start_day } – { $end_day }
-
-journal.window.entities.observation.show.all =
-    { $observations_quantity ->
-        [one] mostrar { $observations } observación
-        [many] mostrar todas las { $observations } observaciones
-       *[other] mostrar todas las { $observations } observaciones
-    }
-
-journal.window.entities.response.alias.conflict = El alias '{ $alias }' entra en conflicto con la entidad '{ $conflicting_name }'.
-
-journal.window.entities.response.alias.conflict.rename = El alias '{ $alias }' entra en conflicto con la entidad '{ $conflicting_name }'
-
-journal.window.entities.response.ambiguity.dismiss.status = no se puede descartar la ambigüedad con estado { $ambiguity_status }
-
-journal.window.entities.response.ambiguity.file.corrupt = el archivo de ambigüedad { $file_path } contiene una fila corrupta
 
 journal.window.entities.response.candidate.facet.already.exists = La faceta '{ $facet }' ya existe
 
@@ -1763,22 +3097,6 @@ journal.window.entities.response.detail.type.must.be.a.canonical.entity.type.or.
 
 journal.window.entities.response.detail.version.id.is.required = { $slot1 } es obligatorio
 
-journal.window.entities.response.entity.exists = La entidad '{ $entity_name }' ya existe
-
-journal.window.entities.response.entity.merged.permanent = '{ $merged_id }' se fusionó con '{ $survivor_id }'. La fusión no se puede deshacer, así que ese nombre ya no se puede agregar como entidad nueva. Usa '{ $survivor_id }'.
-
-journal.window.entities.response.entity.missing = No se encontró la entidad '{ $entity_id }'
-
-journal.window.entities.response.entity.type.invalid = Tipo de entidad no válido { $entity_type }
-
-journal.window.entities.response.entity.type.invalid.query = Tipo de entidad no válido: { $entity_type }
-
-journal.window.entities.response.entity.type.invalid.write = Tipo de entidad no válido '{ $entity_type }'
-
-journal.window.entities.response.facet.entity.missing = '{ $entity_name }' no está en esta faceta. primero agrégala a la faceta y luego agrega las notas.
-
-journal.window.entities.response.ids.count.invalid = cantidad de ID no válida: { $id_count }
-
 journal.window.entities.response.merge.refusal.both.principal = no se pueden fusionar: ambas están marcadas como "tú".
 
 journal.window.entities.response.merge.refusal.person.type = solo se puede fusionar una persona con otra persona.
@@ -1797,12 +3115,6 @@ journal.window.entities.response.merge.refusal.target.missing = No se encontró 
 
 journal.window.entities.response.merge.repair = Contacta a un operador para reparar esta fusión.
 
-journal.window.entities.response.operation.already.undone = la operación { $operation_id } ya se deshizo
-
-journal.window.entities.response.operation.id.invalid = id de operación no válido: { $operation_id }
-
-journal.window.entities.response.operation.limit.invalid = límite no válido: { $limit }
-
 journal.window.entities.response.photo.entity.not.found = no se pudo encontrar a esa persona.
 
 journal.window.entities.response.photo.face.action.changed = esto cambió desde que se cargó la página. recarga la página.
@@ -1819,34 +3131,7 @@ journal.window.entities.response.photo.faces.read.failed = no se pudieron leer e
 
 journal.window.entities.response.photo.request.invalid = no se pudo leer esa solicitud de foto.
 
-journal.window.entities.response.principal.protected = esta operación no se permite en la entidad que te representa: { $entity_id }
-
-journal.window.entities.response.query.integer.bounded = { $parameter_name } debe estar entre 0 y { $maximum }
-
-journal.window.entities.response.query.integer.required = { $parameter_name } debe ser un número entero
-
 journal.window.entities.response.refused = Solicitud de entidad rechazada
-
-journal.window.entities.response.summary.limit.bounded = el límite debe estar entre 0 y { $maximum }
-
-journal.window.entities.scope.showing.facet = mostrando { $facet_name } ⌄
-
-journal.window.entities.scope.showing.journal = mostrando todo tu diario ⌄
-
-journal.window.entities.search.finding.names = buscando entidades que coincidan con "{ $query }"…
-
-journal.window.entities.search.finding.type = buscando entidades de tipo { $entity_type }…
-
-journal.window.entities.search.finding.type.and.names = buscando entidades de tipo { $entity_type } que coincidan con "{ $query }"…
-
-journal.window.entities.search.none.match = ninguna entidad coincide con "{ $query }".
-
-journal.window.entities.search.placeholder.entity.count =
-    { $total_quantity ->
-        [one] buscar { $total } entidad
-        [many] buscar { $total } entidades
-       *[other] buscar { $total } entidades
-    }
 
 journal.window.entities.section.heading.detach = separar
 
@@ -1865,22 +3150,6 @@ journal.window.entities.text.loading = cargando…
 journal.window.entities.text.loading.entities = cargando entidades…
 
 journal.window.entities.text.undo.stopped.before.putting.any.back = no se restauró ninguna entidad. siguen en la sección "ocultas".
-
-journal.window.entities.tidy.duplicate.count =
-    { $pairs_quantity ->
-        [one] { $pairs } posible duplicado
-        [many] { $pairs } posibles duplicados
-       *[other] { $pairs } posibles duplicados
-    }
-
-journal.window.entities.tidy.group.load.error = no se pudo cargar este grupo.
-
-journal.window.entities.tidy.id.count =
-    { $entities_quantity ->
-        [one] { $entities } parece un ID
-        [many] { $entities } parecen un ID
-       *[other] { $entities } parecen un ID
-    }
 
 journal.window.entities.title.couldn.t.erase.those = no se pudieron borrar esas entidades
 
@@ -1904,22 +3173,7 @@ journal.window.entities.tooltip.cannot.hide.yourself = no puedes ocultarte
 
 journal.window.entities.tooltip.entity.is.hidden.and.detached.from = la entidad está oculta y separada de esta faceta
 
-journal.window.entities.tooltip.entity.type = tipo: { $entity_type }
-
-journal.window.entities.tooltip.facet.name = faceta: { $facet_name }
-
 journal.window.entities.tooltip.has.voiceprint = Tiene huella de voz
-
-journal.window.entities.tooltip.last.mentioned.full.day = Última mención: { $day }
-
-journal.window.entities.tooltip.last.mentioned.short.day = última mención { $day }
-
-journal.window.entities.tooltip.mention.days =
-    { $mentions_quantity ->
-        [one] { $mentions } día con menciones en los últimos 30 días
-        [many] { $mentions } días con menciones en los últimos 30 días
-       *[other] { $mentions } días con menciones en los últimos 30 días
-    }
 
 journal.window.entities.tooltip.this.entity.is.hidden = esta entidad está oculta
 
@@ -1928,94 +3182,6 @@ journal.window.entities.tooltip.this.is.you = eres tú
 journal.window.entities.tooltip.this.is.your.entity.in.this = Esta es tu entidad en esta faceta
 
 journal.window.entities.tooltip.unhide.this.entity = volver a mostrar esta entidad
-
-journal.window.entities.tooltip.view.in.facet = Haz clic para ver en { $facet_name }
-
-journal.window.entities.trust.history.change = { $previous_identity } → { $updated_identity }
-
-journal.window.entities.trust.history.event = { $event_kind } · { $event_time } · { $entity_name }
-
-journal.window.entities.trust.history.suggested.by = sugerido por { $agent_name }
-
-journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · alias: { $aliases }
-
-journal.window.entities.trust.merge.confirm = ¿fusionar { $source_name } con { $target_name }? la fusión no se puede deshacer.
-
-journal.window.entities.trust.merge.preview.counts =
-    { $voice_samples_quantity ->
-        [one] muestras de voz agregadas: { $voice_samples } · muestras después de fusionar: { $voice_total_quantity ->
-            [one] { $voice_total }
-            [many] { $voice_total }
-           *[other] { $voice_total }
-        } · notas del nombre que se incorpora: { $notes_quantity ->
-            [one] { $notes }
-            [many] { $notes }
-           *[other] { $notes }
-        } · etiquetas de hablante modificadas: { $speaker_labels_quantity ->
-            [one] { $speaker_labels }
-            [many] { $speaker_labels }
-           *[other] { $speaker_labels }
-        } · registros de actividad modificados: { $activities_quantity ->
-            [one] { $activities }
-            [many] { $activities }
-           *[other] { $activities }
-        }
-        [many] muestras de voz agregadas: { $voice_samples } · muestras después de fusionar: { $voice_total_quantity ->
-            [one] { $voice_total }
-            [many] { $voice_total }
-           *[other] { $voice_total }
-        } · notas del nombre que se incorpora: { $notes_quantity ->
-            [one] { $notes }
-            [many] { $notes }
-           *[other] { $notes }
-        } · etiquetas de hablante modificadas: { $speaker_labels_quantity ->
-            [one] { $speaker_labels }
-            [many] { $speaker_labels }
-           *[other] { $speaker_labels }
-        } · registros de actividad modificados: { $activities_quantity ->
-            [one] { $activities }
-            [many] { $activities }
-           *[other] { $activities }
-        }
-       *[other] muestras de voz agregadas: { $voice_samples } · muestras después de fusionar: { $voice_total_quantity ->
-            [one] { $voice_total }
-            [many] { $voice_total }
-           *[other] { $voice_total }
-        } · notas del nombre que se incorpora: { $notes_quantity ->
-            [one] { $notes }
-            [many] { $notes }
-           *[other] { $notes }
-        } · etiquetas de hablante modificadas: { $speaker_labels_quantity ->
-            [one] { $speaker_labels }
-            [many] { $speaker_labels }
-           *[other] { $speaker_labels }
-        } · registros de actividad modificados: { $activities_quantity ->
-            [one] { $activities }
-            [many] { $activities }
-           *[other] { $activities }
-        }
-    }
-
-journal.window.entities.trust.merge.preview.summary =
-    { $aliases_quantity ->
-        [one] alias agregados: { $aliases } · direcciones de correo electrónico agregadas: { $emails_quantity ->
-            [one] { $emails }
-            [many] { $emails }
-           *[other] { $emails }
-        }
-        [many] alias agregados: { $aliases } · direcciones de correo electrónico agregadas: { $emails_quantity ->
-            [one] { $emails }
-            [many] { $emails }
-           *[other] { $emails }
-        }
-       *[other] alias agregados: { $aliases } · direcciones de correo electrónico agregadas: { $emails_quantity ->
-            [one] { $emails }
-            [many] { $emails }
-           *[other] { $emails }
-        }
-    }
-
-journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
 
 journal.window.entities.visible.text.attach.to = adjuntar a
 
@@ -2038,8 +3204,6 @@ journal.window.entities.visible.text.description = descripción
 journal.window.entities.visible.text.detach = separar
 
 journal.window.entities.visible.text.detached = separada
-
-journal.window.entities.visible.text.detected.entities = entidades detectadas
 
 journal.window.entities.visible.text.dots.are.the.facets.a.name = los puntos son las facetas en las que aparece un nombre.
 
@@ -2087,11 +3251,11 @@ journal.window.entities.visible.text.not.attached = sin faceta asociada
 
 journal.window.entities.visible.text.not.attached.to.any.facets.yet = todavía no está asociada a ninguna faceta.
 
+journal.window.entities.visible.text.only.in.facets.you.muted = solo en facetas que silenciaste.
+
 journal.window.entities.visible.text.not.now = ahora no
 
 journal.window.entities.visible.text.nothing.here = aquí no hay nada.
-
-journal.window.entities.visible.text.only.in.facets.you.muted = solo en facetas que silenciaste.
 
 journal.window.entities.visible.text.pairs.that.might.be.the.same = pares que podrían ser la misma persona o cosa. la fusión no se puede deshacer.
 
@@ -2129,16 +3293,7 @@ journal.window.entities.visible.text.worth.a.look = merece un vistazo
 
 journal.window.entities.visible.text.you = tú
 
-journal.window.entities.voice.heading.count =
-    { $samples_quantity ->
-        [one] muestras de voz ({ $samples })
-        [many] muestras de voz ({ $samples })
-       *[other] muestras de voz ({ $samples })
-    }
-
 journal.window.entities.voice.invalid.key = clave de muestra de voz no válida
-
-journal.window.entities.voice.sample.sentence = oración { $sentence_id }
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = no se pudo mantener por separado. sigue en la lista.
 
@@ -2151,8 +3306,6 @@ journal.window.entities.window.explanation.couldn.t.merge.them.they.re = no se p
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = no se pudo buscar un destino para fusionar.
 
 journal.window.entities.window.explanation.failed.to.load.observations = no se pudieron cargar las observaciones
-
-journal.window.entities.window.explanation.look.like.an.id = parecen un ID
 
 journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = no se pudo cargar esta entidad, así que no se puede editar.
 
@@ -2191,8 +3344,6 @@ journal.window.entities.window.state.text.previous.page = página anterior
 journal.window.entities.window.state.text.suggested.match = coincidencia sugerida
 
 journal.window.entities.window.state.text.try.again = vuelve a intentarlo.
-
-journal.window.facets.activities.calendar.scheduled.title = en tu calendario en ese momento: { $meeting_title }
 
 journal.window.facets.activities.copy.action.correct = eso no está bien
 
@@ -2300,101 +3451,6 @@ journal.window.facets.activities.copy.untimed.heading = sin hora
 
 journal.window.facets.activities.copy.updating = actualizando…
 
-journal.window.facets.activities.empty.facet.day = no hay nada en { $facet_name } ese día
-
-journal.window.facets.activities.evidence.duration.minutes =
-    { $quantity ->
-        [one] { $count } min
-        [many] { $count } min
-       *[other] { $count } min
-    }
-
-journal.window.facets.activities.evidence.segments.mixed =
-    { $quantity ->
-        [one] 1 segmento de más de una fuente, { $time_range }
-        [many] { $count } segmentos de más de una fuente, { $time_range }
-       *[other] { $count } segmentos de más de una fuente, { $time_range }
-    }
-
-journal.window.facets.activities.evidence.segments.named =
-    { $quantity ->
-        [one] 1 segmento de { $stream_name }, { $time_range }
-        [many] { $count } segmentos de { $stream_name }, { $time_range }
-       *[other] { $count } segmentos de { $stream_name }, { $time_range }
-    }
-
-journal.window.facets.activities.evidence.segments.unknown =
-    { $quantity ->
-        [one] 1 segmento de una fuente desconocida, { $time_range }
-        [many] { $count } segmentos de una fuente desconocida, { $time_range }
-       *[other] { $count } segmentos de una fuente desconocida, { $time_range }
-    }
-
-journal.window.facets.activities.evidence.show.all.count =
-    { $quantity ->
-        [one] mostrar { $count } segmento
-        [many] mostrar todos los { $count } segmentos
-       *[other] mostrar todos los { $count } segmentos
-    }
-
-journal.window.facets.activities.hidden.footer.count =
-    { $quantity ->
-        [one] { $count } actividad oculta ese día
-        [many] { $count } actividades ocultas ese día
-       *[other] { $count } actividades ocultas ese día
-    }
-
-journal.window.facets.activities.hidden.showing.count =
-    { $quantity ->
-        [one] mostrando { $count } oculta
-        [many] mostrando { $count } ocultas
-       *[other] mostrando { $count } ocultas
-    }
-
-journal.window.facets.activities.history.changed.fields =
-    { $field_group ->
-       *[title] cambiaste el título
-        [description] cambiaste la descripción
-        [details] cambiaste tu relato
-        [title-description] cambiaste el título y la descripción
-        [title-details] cambiaste el título y tu relato
-        [description-details] cambiaste la descripción y tu relato
-        [title-description-details] cambiaste el título, la descripción y tu relato
-    }
-
-journal.window.facets.activities.history.changed.unclassified = cambiaste{ $slot1 }
-
-journal.window.facets.activities.history.corrected.lines =
-    { $quantity ->
-        [one] corregiste quién dijo 1 línea
-        [many] corregiste quién dijo { $count } líneas
-       *[other] corregiste quién dijo { $count } líneas
-    }
-
-journal.window.facets.activities.history.found.stream = se encontró en segmentos de { $stream_name }
-
-journal.window.facets.activities.history.remove.description = quitar: { $recorded_change }
-
-journal.window.facets.activities.history.suggested.agent = sugerida por { $agent }
-
-journal.window.facets.activities.line.correction.help = tu respuesta corrige quién dijo las líneas que marques, sin cambiar sus voces. para enseñarle una voz a tu diario o revisar las voces que ya conoce, ve a { $speakers_start }hablantes{ $speakers_end }.
-
-journal.window.facets.activities.line.drawer.count =
-    { $quantity ->
-        [one] 1 línea
-        [many] { $count } líneas
-       *[other] { $count } líneas
-    }
-
-journal.window.facets.activities.line.play.time = reproducir la línea a las { $time }
-
-journal.window.facets.activities.line.question.selected =
-    { $quantity ->
-        [one] ¿quién dijo la línea que marcaste?
-        [many] ¿quién dijo las { $count } líneas que marcaste?
-       *[other] ¿quién dijo las { $count } líneas que marcaste?
-    }
-
 journal.window.facets.activities.months.short.apr = abr
 
 journal.window.facets.activities.months.short.aug = ago
@@ -2418,25 +3474,6 @@ journal.window.facets.activities.months.short.nov = nov
 journal.window.facets.activities.months.short.oct = oct
 
 journal.window.facets.activities.months.short.sep = sep
-
-journal.window.facets.activities.people.recorded.more =
-    { $quantity ->
-        [one] con { $first_person }, { $second_person } y 1 persona más
-        [many] con { $first_person }, { $second_person } y { $others } personas más
-       *[other] con { $first_person }, { $second_person } y { $others } personas más
-    }
-
-journal.window.facets.activities.people.recorded.one = con { $person }
-
-journal.window.facets.activities.people.recorded.two = con { $first_person } y { $second_person }
-
-journal.window.facets.activities.place.recorded.then = ubicación de { $device_name } en ese momento: { $place }
-
-journal.window.facets.activities.response.detail.disallowed.fields = patch contiene campos no permitidos: { $field_list }
-
-journal.window.facets.activities.response.detail.previous.answer.unreadable = no se pudo leer la respuesta anterior a esta edición: { $read_error }
-
-journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path } no es un segmento de esta actividad
 
 journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = las actividades están en uso y no se pudieron actualizar. vuelve a intentarlo en un momento.
 
@@ -2501,16 +3538,6 @@ journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.
 journal.window.facets.activities.response.error.message.this.record.is.being.moved.you = se está moviendo este registro. podrás editarlo cuando termine el traslado.
 
 journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = no se pudo guardar quién dijo esas líneas.
-
-journal.window.facets.activities.scope.selected.facet = mostrando { $facet_name }
-
-journal.window.facets.activities.timeline.item.hidden = { $time_range }, { $facet_name }, oculta: { $activity_title }
-
-journal.window.facets.activities.timeline.item.hidden.source = { $time_range }, { $facet_name }, { $stream_name }, oculta: { $activity_title }
-
-journal.window.facets.activities.timeline.item.visible = { $time_range }, { $facet_name }: { $activity_title }
-
-journal.window.facets.activities.timeline.item.visible.source = { $time_range }, { $facet_name }, { $stream_name }: { $activity_title }
 
 journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = una línea se atribuye a la persona equivocada
 
@@ -2610,12 +3637,6 @@ journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.wh
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = tu diario va a reconsiderarlo como algo que viste o escuchaste, sin que nadie más participe.
 
-journal.window.facets.awareness.response.detail.multiple.import.answers = indica solo una de estas opciones: { $slot1 }. se recibió { $answer_list }
-
-journal.window.facets.awareness.response.detail.unknown.section = no existe la sección '{ $section_name }' en awareness
-
-journal.window.facets.awareness.response.detail.unreadable.settings = no se pudo leer tu archivo de configuración en { $settings_path }. no se cambió tu configuración. repara el archivo o restaura { $slot3 } desde una copia de seguridad y luego vuelve a intentarlo.
-
 journal.window.facets.awareness.response.error.detail.kind.is.required = kind es obligatorio
 
 journal.window.facets.awareness.response.error.detail.no.request.body = no hay cuerpo de la solicitud
@@ -2642,24 +3663,6 @@ journal.window.facets.awareness.response.imports.busy.detail = hay importaciones
 
 journal.window.facets.awareness.response.one.import.answer = indica solo una de estas opciones: { $slot1 }
 
-journal.window.facets.curation.ambiguity.choose.name = elegir { $candidate_name }
-
-journal.window.facets.curation.ambiguity.member.occurrences =
-    { $quantity ->
-        [one] { $count } aparición
-        [many] { $count } apariciones
-       *[other] { $count } apariciones
-    }
-
-journal.window.facets.curation.ambiguity.occurrences =
-    { $quantity ->
-        [one] { $count } aparición
-        [many] { $count } apariciones
-       *[other] { $count } apariciones
-    }
-
-journal.window.facets.curation.ambiguity.question = ¿qué entrada coincide con "{ $ambiguous_name }"?
-
 journal.window.facets.curation.button.label.try.again = reintentar
 
 journal.window.facets.curation.disclosure.label.individual.questions.and.sources = cada pregunta y sus fuentes
@@ -2672,133 +3675,7 @@ journal.window.facets.curation.disclosure.label.technical.details = detalles té
 
 journal.window.facets.curation.evidence.drawer.title = evidencia
 
-journal.window.facets.curation.evidence.showing.partial =
-    { $shown_quantity ->
-        [one] mostrando { $shown } de { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
-        [many] mostrando { $shown } de { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
-       *[other] mostrando { $shown } de { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
-    }
-
-journal.window.facets.curation.evidence.total.pieces =
-    { $quantity ->
-        [one] 1 elemento
-        [many] { $count } elementos
-       *[other] { $count } elementos
-    }
-
-journal.window.facets.curation.facet.additional.names = también aparece como { $alias_list }.
-
-journal.window.facets.curation.facet.create.question = la actividad del diario no encaja bien con tus facetas. ¿crear la faceta "{ $facet_name }"?
-
-journal.window.facets.curation.list.items = { $preceding_items } y { $last_item }
-
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = esta es una etiqueta de hablante, no un nombre
-
-journal.window.facets.curation.preview.activities.count =
-    { $quantity ->
-        [one] registros de actividad modificados: { $count }
-        [many] registros de actividad modificados: { $count }
-       *[other] registros de actividad modificados: { $count }
-    }
-
-journal.window.facets.curation.preview.aliases = alias agregados: { $aliases }
-
-journal.window.facets.curation.preview.emails.count =
-    { $quantity ->
-        [one] direcciones de correo electrónico agregadas: { $count }
-        [many] direcciones de correo electrónico agregadas: { $count }
-       *[other] direcciones de correo electrónico agregadas: { $count }
-    }
-
-journal.window.facets.curation.preview.facet.links =
-    { $moved_quantity ->
-        [one] enlaces de faceta: { $moved } movido, { $merged_quantity ->
-            [one] { $merged } fusionado
-            [many] { $merged } fusionados
-           *[other] { $merged } fusionados
-        }
-        [many] enlaces de faceta: { $moved } movidos, { $merged_quantity ->
-            [one] { $merged } fusionado
-            [many] { $merged } fusionados
-           *[other] { $merged } fusionados
-        }
-       *[other] enlaces de faceta: { $moved } movidos, { $merged_quantity ->
-            [one] { $merged } fusionado
-            [many] { $merged } fusionados
-           *[other] { $merged } fusionados
-        }
-    }
-
-journal.window.facets.curation.preview.notes.count =
-    { $quantity ->
-        [one] notas del nombre que se incorpora: { $count }
-        [many] notas del nombre que se incorpora: { $count }
-       *[other] notas del nombre que se incorpora: { $count }
-    }
-
-journal.window.facets.curation.preview.observations.count =
-    { $quantity ->
-        [one] notas movidas: { $count }
-        [many] notas movidas: { $count }
-       *[other] notas movidas: { $count }
-    }
-
-journal.window.facets.curation.preview.speaker.labels.count =
-    { $quantity ->
-        [one] etiquetas de hablante modificadas: { $count }
-        [many] etiquetas de hablante modificadas: { $count }
-       *[other] etiquetas de hablante modificadas: { $count }
-    }
-
-journal.window.facets.curation.preview.speaker.segments =
-    { $labels_quantity ->
-        [one] etiquetas de hablante actualizadas: { $labels } etiqueta, { $corrections_quantity ->
-            [one] { $corrections } corrección
-            [many] { $corrections } correcciones
-           *[other] { $corrections } correcciones
-        }
-        [many] etiquetas de hablante actualizadas: { $labels } etiquetas, { $corrections_quantity ->
-            [one] { $corrections } corrección
-            [many] { $corrections } correcciones
-           *[other] { $corrections } correcciones
-        }
-       *[other] etiquetas de hablante actualizadas: { $labels } etiquetas, { $corrections_quantity ->
-            [one] { $corrections } corrección
-            [many] { $corrections } correcciones
-           *[other] { $corrections } correcciones
-        }
-    }
-
-journal.window.facets.curation.preview.voice.samples =
-    { $added_quantity ->
-        [one] muestras de voz movidas: { $added } agregada, { $total_quantity ->
-            [one] { $total } en total
-            [many] { $total } en total
-           *[other] { $total } en total
-        }
-        [many] muestras de voz movidas: { $added } agregadas, { $total_quantity ->
-            [one] { $total } en total
-            [many] { $total } en total
-           *[other] { $total } en total
-        }
-       *[other] muestras de voz movidas: { $added } agregadas, { $total_quantity ->
-            [one] { $total } en total
-            [many] { $total } en total
-           *[other] { $total } en total
-        }
-    }
 
 journal.window.facets.curation.response.batch.candidate.identity.missing = a la candidata le falta facet, source_slug o target_slug
 
@@ -2922,12 +3799,6 @@ journal.window.facets.curation.response.copy.speaker.dismiss.action = dejar por 
 
 journal.window.facets.curation.response.copy.speaker.merge.action = revisar fusión
 
-journal.window.facets.curation.response.detail.missing.field = Falta { $field_name }
-
-journal.window.facets.curation.response.detail.unknown.group = grupo de curation desconocido: { $group }
-
-journal.window.facets.curation.response.detail.unreadable.settings = no se pudo leer tu archivo de configuración en { $settings_path }. no se cambió tu configuración. repara el archivo o restaura { $slot3 } desde una copia de seguridad y luego vuelve a intentarlo.
-
 journal.window.facets.curation.response.entity.busy.detail = se están procesando las fusiones sugeridas. vuelve a intentarlo
 
 journal.window.facets.curation.response.error.detail.key.does.not.match.anchor.a = la clave no coincide con { $slot1 }
@@ -2958,15 +3829,6 @@ journal.window.facets.curation.response.pair.rejected = no se puede fusionar una
 
 journal.window.facets.curation.response.speaker.busy.detail = se están procesando las sugerencias de hablantes. vuelve a intentarlo
 
-journal.window.facets.curation.review.total =
-    { $quantity ->
-        [one] { $count } sugerencia para revisar. elige un grupo para empezar.
-        [many] { $count } sugerencias para revisar. elige un grupo para empezar.
-       *[other] { $count } sugerencias para revisar. elige un grupo para empezar.
-    }
-
-journal.window.facets.curation.speaker.merge.question = "{ $source_name }" y "{ $target_name }" podrían ser el mismo hablante. ¿fusionarlos?
-
 journal.window.facets.curation.status.text.journal = diario
 
 journal.window.facets.curation.status.text.please.select.at.least.one.question = por favor, selecciona al menos una pregunta para resolver.
@@ -2993,16 +3855,6 @@ journal.window.facets.curation.suggestion.display.text.this.suggestion.or.one.of
 
 journal.window.facets.curation.suggestions.accept = aceptar
 
-journal.window.facets.curation.suggestions.account.attributed.agent = tu relato, como lo escribió { $agent_name }
-
-journal.window.facets.curation.suggestions.basis.agent.journal.shows = { $agent_name } dice que notó esto en tu diario
-
-journal.window.facets.curation.suggestions.basis.agent.my.own.work = { $agent_name } dice que lo sabe de primera mano
-
-journal.window.facets.curation.suggestions.basis.agent.outside.source = { $agent_name } dice que encontró esto fuera de tu diario
-
-journal.window.facets.curation.suggestions.basis.agent.owner.said = { $agent_name } dice que se lo dijiste
-
 journal.window.facets.curation.suggestions.cancel = cancelar
 
 journal.window.facets.curation.suggestions.dismiss = descartar
@@ -3023,10 +3875,6 @@ journal.window.facets.curation.suggestions.edit = editar
 
 journal.window.facets.curation.suggestions.edit.name.label = nombre
 
-journal.window.facets.curation.suggestions.filter.empty.agent = no hay nada de { $agent_name } en espera.
-
-journal.window.facets.curation.suggestions.filter.only.agent = solo de { $agent_name }.
-
 journal.window.facets.curation.suggestions.group = de tus agentes
 
 journal.window.facets.curation.suggestions.keep.name = nombre que se usará
@@ -3038,31 +3886,6 @@ journal.window.facets.curation.suggestions.kind.same.person = la misma persona
 journal.window.facets.curation.suggestions.kind.what.happened = qué pasó en realidad
 
 journal.window.facets.curation.suggestions.kind.who.said.it = quién lo dijo
-
-journal.window.facets.curation.suggestions.lines.assigned.named =
-    { $quantity ->
-    [one] { $speaker } dijo esta línea
-    [many] { $speaker } dijo estas { $count } líneas
-   *[other] { $speaker } dijo estas { $count } líneas
-}
-
-journal.window.facets.curation.suggestions.lines.assigned.owner =
-    { $quantity ->
-    [one] { $speaker_start }tú{ $speaker_end } dijiste esta línea
-    [many] { $speaker_start }tú{ $speaker_end } dijiste estas { $count } líneas
-   *[other] { $speaker_start }tú{ $speaker_end } dijiste estas { $count } líneas
-}
-
-journal.window.facets.curation.suggestions.lines.assigned.unknown =
-    { $quantity ->
-    [one] { $speaker_start }alguien que no conoces{ $speaker_end } dijo esta línea
-    [many] { $speaker_start }alguien que no conoces{ $speaker_end } dijo estas { $count } líneas
-   *[other] { $speaker_start }alguien que no conoces{ $speaker_end } dijo estas { $count } líneas
-}
-
-journal.window.facets.curation.suggestions.name.alias = a { $former_name } también se le conoce como { $new_name }
-
-journal.window.facets.curation.suggestions.name.change = { $former_name } → { $new_name }
 
 journal.window.facets.curation.suggestions.now = tu diario dice
 
@@ -3078,73 +3901,17 @@ journal.window.facets.curation.suggestions.open.duplicates = abrir posibles dupl
 
 journal.window.facets.curation.suggestions.open.lines = abrir las líneas
 
-journal.window.facets.curation.suggestions.open.person.name = abrir { $person_name }
-
-journal.window.facets.curation.suggestions.person.facet.membership = en { $facet_list }
-
-journal.window.facets.curation.suggestions.person.notes.count =
-    { $quantity ->
-        [one] 1 nota
-        [many] { $count } notas
-       *[other] { $count } notas
-    }
-
-journal.window.facets.curation.suggestions.receipt.accepted.alias = se aceptó la sugerencia de { $agent_name }. { $former_name } ahora también se llama { $new_name }.
-
-journal.window.facets.curation.suggestions.receipt.accepted.ask = se aceptó la sugerencia de { $agent_name }. tu diario va a volver a pensar en esto.
-
-journal.window.facets.curation.suggestions.receipt.accepted.ask.unconfirmed = se aceptó la sugerencia de { $agent_name } y se guardó, pero tu diario no pudo confirmar que va a volver a pensar en esto.
-
-journal.window.facets.curation.suggestions.receipt.accepted.merged.people = se aceptó la sugerencia de { $agent_name }. { $merged_name } y { $kept_name } ahora son una sola persona, llamada { $kept_name }.
-
-journal.window.facets.curation.suggestions.receipt.accepted.partial = se aceptó la sugerencia de { $agent_name } para esta actividad. no se pudieron actualizar algunas otras actividades.
-
-journal.window.facets.curation.suggestions.receipt.accepted.rename = se aceptó la sugerencia de { $agent_name }. { $former_name } ahora es { $new_name }.
-
-journal.window.facets.curation.suggestions.receipt.accepted.simple = se aceptó la sugerencia de { $agent_name }.
-
-journal.window.facets.curation.suggestions.receipt.dismissed.agent = se descartó. si { $agent_name } vuelve a sugerir esto, a { $agent_name } se le dice que ya dijiste que no.
-
-journal.window.facets.curation.suggestions.receipt.undone.alias = deshecho. { $new_name } ya no es otro nombre de { $former_name }.
-
-journal.window.facets.curation.suggestions.receipt.undone.rename = deshecho. { $new_name } es { $former_name } otra vez.
-
 journal.window.facets.curation.suggestions.retry = reintentar
 
 journal.window.facets.curation.suggestions.show.all = mostrar todos los agentes
 
 journal.window.facets.curation.suggestions.show.more = mostrar más
 
-journal.window.facets.curation.suggestions.stale.changed.after.agent = esto cambió después de que { $agent_name } lo sugirió, así que no hay nada que aceptar. así está ahora:
-
 journal.window.facets.curation.suggestions.stale.chip = ya cambió
-
-journal.window.facets.curation.suggestions.stale.pair.changed.after.agent = { $first_name } o { $second_name } cambió después de que { $agent_name } sugirió esto, así que no hay nada que aceptar.
-
-journal.window.facets.curation.suggestions.stale.pair.journal.candidate = tu diario ya pregunta si { $first_name } y { $second_name } son la misma persona. puedes responder en posibles duplicados.
-
-journal.window.facets.curation.suggestions.stale.pair.journal.question = tu diario tiene su propia pregunta sobre { $first_name } y { $second_name }, así que aquí no hay nada que aceptar.
-
-journal.window.facets.curation.suggestions.stale.pair.owner.answered = ya dejaste a { $first_name } y a { $second_name } por separado, así que no hay nada que aceptar.
 
 journal.window.facets.curation.suggestions.suggested = sugerido
 
 journal.window.facets.curation.suggestions.then = si aceptas
-
-journal.window.facets.curation.suggestions.then.account.days = tu diario vuelve a pensar en esta actividad con tu relato y también en { $affected_days }.
-
-journal.window.facets.curation.suggestions.then.activities.days =
-    { $quantity ->
-        [one] tu diario vuelve a pensar en esta actividad, y en { $affected_days }.
-        [many] tu diario vuelve a pensar en estas { $count } actividades, y en { $affected_days }.
-       *[other] tu diario vuelve a pensar en estas { $count } actividades, y en { $affected_days }.
-    }
-
-journal.window.facets.curation.suggestions.then.alias.name = tu diario también llama a esta persona { $new_name }. la versión anterior se queda en el historial de versiones, donde puedes restaurarla.
-
-journal.window.facets.curation.suggestions.then.merge.people = tu diario guarda una sola persona llamada { $kept_name }, también llamada { $merged_name }, y mueve todo lo asociado a { $merged_name } a esa persona. una fusión no se puede deshacer.
-
-journal.window.facets.curation.suggestions.then.retain.previous.name = tu diario llama a esta persona { $new_name } de ahora en adelante. { $former_name } se queda en el historial de versiones, donde puedes restaurarlo.
 
 journal.window.facets.curation.suggestions.undo = deshacer
 
@@ -3216,56 +3983,6 @@ journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.
 
 journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = tu diario va a reconsiderarlo como algo que viste o escuchaste, sin que nadie más participe.
 
-journal.window.location.day.area.unnamed = sin una localidad identificada cerca ({ $area })
-
-journal.window.location.day.empty = se guardaron datos de ubicación, pero no se pudo asignar un nombre a ninguna lectura.
-
-journal.window.location.day.heading = ubicación el { $date }
-
-journal.window.location.day.instant = a las { $time }
-
-journal.window.location.day.moment = { $date } a las { $clock }
-
-journal.window.location.day.nearby.list = cerca de { $leading } y de { $last }
-
-journal.window.location.day.place.context = { $specific }; { $broader }
-
-journal.window.location.day.place.inside = en { $place }, dentro de { $inside }
-
-journal.window.location.day.place.named = en { $owner_name } (un lugar que nombraste); { $location }
-
-journal.window.location.day.readings.area =
-    { $quantity ->
-        [one] lecturas { $area }, { $when }: { $count } lectura de { $device }.
-        [many] lecturas { $area }, { $when }: { $count } lecturas de { $device }.
-       *[other] lecturas { $area }, { $when }: { $count } lecturas de { $device }.
-    }
-
-journal.window.location.day.readings.area.approximate =
-    { $quantity ->
-        [one] lecturas { $area }, { $when }: { $count } lectura aproximada de { $device }.
-        [many] lecturas { $area }, { $when }: { $count } lecturas aproximadas de { $device }.
-       *[other] lecturas { $area }, { $when }: { $count } lecturas aproximadas de { $device }.
-    }
-
-journal.window.location.day.readings.unlocated =
-    { $quantity ->
-        [one] lecturas, { $when }: { $count } lectura de { $device }.
-        [many] lecturas, { $when }: { $count } lecturas de { $device }.
-       *[other] lecturas, { $when }: { $count } lecturas de { $device }.
-    }
-
-journal.window.location.day.readings.unlocated.approximate =
-    { $quantity ->
-        [one] lecturas, { $when }: { $count } lectura aproximada de { $device }.
-        [many] lecturas, { $when }: { $count } lecturas aproximadas de { $device }.
-       *[other] lecturas, { $when }: { $count } lecturas aproximadas de { $device }.
-    }
-
-journal.window.location.day.stay = una estancia que tu diario calculó a partir de { $count } lecturas de { $device } { $location }: primera lectura { $first }, última { $last }.
-
-journal.window.location.day.visit = una visita que { $device } reportó { $location }: { $arrival }, { $departure }.
-
 journal.window.map.accessible.name.edit.this.place = editar este lugar
 
 journal.window.map.accessible.name.location.accuracy = precisión de ubicación
@@ -3290,8 +4007,6 @@ journal.window.map.accessible.name.zoom.in = acercar
 
 journal.window.map.accessible.name.zoom.out = alejar
 
-journal.window.map.accuracy.download.button = descargar { $size }
-
 journal.window.map.accuracy.download.explanation = pesa{ $slot1 }{ $size }{ $slot2 }y viene de { $slot3 }. es la misma descarga para todos, así que descargarla no revela dónde has estado. los nombres se buscan en tu computadora.
 
 journal.window.map.accuracy.download.progress = descargando precisión de ubicación:{ $slot1 }{ $received }{ $slot2 }de{ $slot3 }{ $total }. puedes seguir usando tu diario mientras se descarga.
@@ -3300,17 +4015,7 @@ journal.window.map.accuracy.explanation.names = tu teléfono reporta la visita. 
 
 journal.window.map.accuracy.explanation.outlines = una visita reportada por tu teléfono toma el nombre del edificio, parque o campus donde ocurrió y el de los lugares en su margen de error: "en { $slot1 }", "cerca de { $slot2 }".
 
-journal.window.map.accuracy.offered.names = con precisión de ubicación, los nombres de una visita reportada por tu teléfono se basan en los lugares dentro del margen de error de tu teléfono: "cerca de { $slot1 }".
-
-journal.window.map.accuracy.offered.outlines = con precisión de ubicación, los nombres de una visita reportada por tu teléfono se basan en el edificio, parque o campus donde ocurrió, y por los lugares dentro del margen de error de tu teléfono: "en { $slot1 }", "cerca de { $slot2 }".
-
-journal.window.map.accuracy.remove.effect = libera { $storage }. se vuelve a usar el nombre de la localidad cercana.
-
 journal.window.map.accuracy.status.verification.unavailable = no se pudieron verificar los paquetes de precisión instalados
-
-journal.window.map.accuracy.storage.insufficient = no hay suficiente espacio: para la precisión de ubicación se necesitan { $required_storage } disponibles y un poco más.
-
-journal.window.map.accuracy.update.available = la precisión de ubicación está activada. hay una descarga más reciente en updates.solstone.app: { $size }.
 
 journal.window.map.area.label.at.place = en{ $slot1 }{ $name }
 
@@ -3328,12 +4033,6 @@ journal.window.map.area.no.town = un lugar sin una localidad nombrada cerca
 
 journal.window.map.area.size = alrededor de{ $slot1 }{ $size }{ $slot2 }km
 
-journal.window.map.attribution.base = localidades de { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · fronteras de Natural Earth
-
-journal.window.map.attribution.outlines = localidades de { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · fronteras de Natural Earth · lugares y contornos de { $overture_start }Overture Maps{ $overture_end }
-
-journal.window.map.attribution.places = localidades de { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · fronteras de Natural Earth · lugares de { $overture_start }Overture Maps{ $overture_end }
-
 journal.window.map.button.label.clear = limpiar
 
 journal.window.map.button.label.download.again = descargar de nuevo
@@ -3348,28 +4047,6 @@ journal.window.map.button.label.show.on.the.map = mostrar en el mapa
 
 journal.window.map.button.label.update = actualizar
 
-journal.window.map.calendar.day.name =
-    { $state ->
-        [stops] { $date }, paradas
-        [elsewhere] { $date }, paradas en otra parte: { $places }
-        [no-stops] { $date }, sin paradas
-        [no-location] { $date }, sin ubicación guardada
-        [unreadable] { $date }, no se pudo leer la ubicación
-        [kept] { $date }, ubicación guardada
-       *[unknown] { $date }, { $state_label }
-    }
-
-journal.window.map.calendar.day.name.selected =
-    { $state ->
-        [stops] { $date }, paradas, tiene una parada en el área elegida
-        [elsewhere] { $date }, paradas en otra parte: { $places }, tiene una parada en el área elegida
-        [no-stops] { $date }, sin paradas, tiene una parada en el área elegida
-        [no-location] { $date }, sin ubicación guardada, tiene una parada en el área elegida
-        [unreadable] { $date }, no se pudo leer la ubicación, tiene una parada en el área elegida
-        [kept] { $date }, ubicación guardada, tiene una parada en el área elegida
-       *[unknown] { $date }, { $state_label }, tiene una parada en el área elegida
-    }
-
 journal.window.map.calendar.group.accessible.name = días de{ $slot1 }{ $month }. usa las teclas de flecha para moverte entre los días.
 
 journal.window.map.calendar.location.kept = ubicación guardada
@@ -3381,48 +4058,6 @@ journal.window.map.calendar.stops.elsewhere = paradas en otra parte
 journal.window.map.calendar.stops.here = paradas aquí
 
 journal.window.map.calendar.stops.none = sin paradas
-
-journal.window.map.count.area =
-    { $quantity ->
-        [one] { $count } área
-        [many] { $count } áreas
-       *[other] { $count } áreas
-    }
-
-journal.window.map.count.day =
-    { $quantity ->
-        [one] { $count } día
-        [many] { $count } días
-       *[other] { $count } días
-    }
-
-journal.window.map.count.night =
-    { $quantity ->
-        [one] { $count } noche
-        [many] { $count } noches
-       *[other] { $count } noches
-    }
-
-journal.window.map.count.reading =
-    { $quantity ->
-        [one] { $count } lectura
-        [many] { $count } lecturas
-       *[other] { $count } lecturas
-    }
-
-journal.window.map.count.record =
-    { $quantity ->
-        [one] { $count } registro
-        [many] { $count } registros
-       *[other] { $count } registros
-    }
-
-journal.window.map.count.visit =
-    { $quantity ->
-        [one] { $count } visita
-        [many] { $count } visitas
-       *[other] { $count } visitas
-    }
 
 journal.window.map.date.long = { $weekday },{ $slot1 }{ $day }{ $slot2 }de { $month }
 
@@ -3436,119 +4071,11 @@ journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }a{ $slot2 }{ $last }
 
-journal.window.map.day.location.none = tu diario no tiene datos de ubicación del { $date }. la ubicación pudo estar en pausa o desactivada, o puede que el teléfono no se haya conectado con tu diario. tu diario no sabe cuál fue la causa.
-
 journal.window.map.device.android.phone = teléfono { $slot1 }
 
 journal.window.map.device.android.tablet = tableta { $slot1 }
 
-journal.window.map.device.detail.tier.balanced = nivel de detalle en la app de solstone: { $level_start }lugares + idas y venidas{ $level_end }.
-
-journal.window.map.device.detail.tier.full = nivel de detalle en la app de solstone: { $level_start }la imagen completa{ $level_end }.
-
-journal.window.map.device.detail.tier.light = nivel de detalle en la app de solstone: { $level_start }solo lugares{ $level_end }.
-
 journal.window.map.device.from = de{ $slot1 }{ $device }
-
-journal.window.map.device.from.android.phone = de tu teléfono android
-
-journal.window.map.device.from.android.phone.named = de tu teléfono android ({ $device_name })
-
-journal.window.map.device.from.android.tablet = de tu tableta android
-
-journal.window.map.device.from.android.tablet.named = de tu tableta android ({ $device_name })
-
-journal.window.map.device.from.ipad = de tu ipad
-
-journal.window.map.device.from.ipad.named = de tu ipad ({ $device_name })
-
-journal.window.map.device.from.iphone = de tu iphone
-
-journal.window.map.device.from.iphone.named = de tu iphone ({ $device_name })
-
-journal.window.map.device.from.phone = de tu teléfono
-
-journal.window.map.device.from.phone.named = de tu teléfono ({ $device_name })
-
-journal.window.map.device.from.tablet = de tu tableta
-
-journal.window.map.device.from.tablet.named = de tu tablet ({ $device_name })
-
-journal.window.map.device.from.watch = de tu reloj
-
-journal.window.map.device.from.watch.named = de tu reloj ({ $device_name })
-
-journal.window.map.device.interrupted.android.phone =
-    { $quantity ->
-        [one] tu teléfono android reportó que se interrumpió el registro de ubicación una vez ese día.
-        [many] tu teléfono android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-       *[other] tu teléfono android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-    }
-
-journal.window.map.device.interrupted.android.phone.twice = tu teléfono android reportó que se interrumpió el registro de ubicación dos veces ese día.
-
-journal.window.map.device.interrupted.android.tablet =
-    { $quantity ->
-        [one] tu tableta android reportó que se interrumpió el registro de ubicación una vez ese día.
-        [many] tu tableta android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-       *[other] tu tableta android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-    }
-
-journal.window.map.device.interrupted.android.tablet.twice = tu tableta android reportó que se interrumpió el registro de ubicación dos veces ese día.
-
-journal.window.map.device.interrupted.ipad =
-    { $quantity ->
-        [one] tu ipad reportó que se interrumpió el registro de ubicación una vez ese día.
-        [many] tu ipad reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-       *[other] tu ipad reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-    }
-
-journal.window.map.device.interrupted.ipad.twice = tu ipad reportó que se interrumpió el registro de ubicación dos veces ese día.
-
-journal.window.map.device.interrupted.iphone =
-    { $quantity ->
-        [one] tu iphone reportó que se interrumpió el registro de ubicación una vez ese día.
-        [many] tu iphone reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-       *[other] tu iphone reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-    }
-
-journal.window.map.device.interrupted.iphone.twice = tu iphone reportó que se interrumpió el registro de ubicación dos veces ese día.
-
-journal.window.map.device.interrupted.phone =
-    { $quantity ->
-        [one] tu teléfono reportó que se interrumpió el registro de ubicación una vez ese día.
-        [many] tu teléfono reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-       *[other] tu teléfono reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-    }
-
-journal.window.map.device.interrupted.phone.twice = tu teléfono reportó que se interrumpió el registro de ubicación dos veces ese día.
-
-journal.window.map.device.interrupted.tablet =
-    { $quantity ->
-        [one] tu tableta reportó que se interrumpió el registro de ubicación una vez ese día.
-        [many] tu tableta reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-       *[other] tu tableta reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-    }
-
-journal.window.map.device.interrupted.tablet.twice = tu tableta reportó que se interrumpió el registro de ubicación dos veces ese día.
-
-journal.window.map.device.interrupted.unknown =
-    { $quantity ->
-        [one] tu { $device } reportó que se interrumpió el registro de ubicación una vez ese día.
-        [many] tu { $device } reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-       *[other] tu { $device } reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-    }
-
-journal.window.map.device.interrupted.unknown.twice = tu { $device } reportó que se interrumpió el registro de ubicación dos veces ese día.
-
-journal.window.map.device.interrupted.watch =
-    { $quantity ->
-        [one] tu reloj reportó que se interrumpió el registro de ubicación una vez ese día.
-        [many] tu reloj reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-       *[other] tu reloj reportó que se interrumpió el registro de ubicación { $count } veces ese día.
-    }
-
-journal.window.map.device.interrupted.watch.twice = tu reloj reportó que se interrumpió el registro de ubicación dos veces ese día.
 
 journal.window.map.device.phone = teléfono
 
@@ -3556,79 +4083,7 @@ journal.window.map.device.possessive = tu{ $slot1 }{ $device }
 
 journal.window.map.device.possessive.named = tu{ $slot1 }{ $device }{ $slot2 }({ $name })
 
-journal.window.map.device.precision.off = la ubicación precisa está desactivada para solstone en tu { $device }, así que sus lecturas nombran la localidad, no el edificio.
-
-journal.window.map.device.precision.off.android.phone = la ubicación precisa está desactivada para solstone en tu teléfono android, así que sus lecturas nombran la localidad, no el edificio.
-
-journal.window.map.device.precision.off.android.tablet = la ubicación precisa está desactivada para solstone en tu tableta android, así que sus lecturas nombran la localidad, no el edificio.
-
-journal.window.map.device.precision.off.ipad = la ubicación precisa está desactivada para solstone en tu ipad, así que sus lecturas nombran la localidad, no el edificio.
-
-journal.window.map.device.precision.off.iphone = la ubicación precisa está desactivada para solstone en tu iphone, así que sus lecturas nombran la localidad, no el edificio.
-
-journal.window.map.device.precision.off.phone = la ubicación precisa está desactivada para solstone en tu teléfono, así que sus lecturas nombran la localidad, no el edificio.
-
-journal.window.map.device.precision.off.tablet = la ubicación precisa está desactivada para solstone en tu tableta, así que sus lecturas nombran la localidad, no el edificio.
-
-journal.window.map.device.precision.off.watch = la ubicación precisa está desactivada para solstone en tu reloj, así que sus lecturas nombran la localidad, no el edificio.
-
-journal.window.map.device.stay.android.phone = una estancia que tu diario calculó a partir de lecturas de tu teléfono android
-
-journal.window.map.device.stay.android.phone.named = una estancia que tu diario calculó a partir de lecturas de tu teléfono android ({ $device_name })
-
-journal.window.map.device.stay.android.tablet = una estancia que tu diario calculó a partir de lecturas de tu tableta android
-
-journal.window.map.device.stay.android.tablet.named = una estancia que tu diario calculó a partir de lecturas de tu tableta android ({ $device_name })
-
-journal.window.map.device.stay.ipad = una estancia que tu diario calculó a partir de lecturas de tu ipad
-
-journal.window.map.device.stay.ipad.named = una estancia que tu diario calculó a partir de lecturas de tu ipad ({ $device_name })
-
-journal.window.map.device.stay.iphone = una estancia que tu diario calculó a partir de lecturas de tu iphone
-
-journal.window.map.device.stay.iphone.named = una estancia que tu diario calculó a partir de lecturas de tu iphone ({ $device_name })
-
-journal.window.map.device.stay.phone = una estancia que tu diario calculó a partir de lecturas de tu teléfono
-
-journal.window.map.device.stay.phone.named = una estancia que tu diario calculó a partir de lecturas de tu teléfono ({ $device_name })
-
-journal.window.map.device.stay.tablet = una estancia que tu diario calculó a partir de lecturas de tu tableta
-
-journal.window.map.device.stay.tablet.named = una estancia que tu diario calculó a partir de lecturas de tu tableta ({ $device_name })
-
-journal.window.map.device.stay.watch = una estancia que tu diario calculó a partir de lecturas de tu reloj
-
-journal.window.map.device.stay.watch.named = una estancia que tu diario calculó a partir de lecturas de tu reloj ({ $device_name })
-
 journal.window.map.device.tablet = tableta
-
-journal.window.map.device.visit.android.phone = una visita que reportó tu teléfono android
-
-journal.window.map.device.visit.android.phone.named = una visita que reportó tu teléfono android ({ $device_name })
-
-journal.window.map.device.visit.android.tablet = una visita que reportó tu tableta android
-
-journal.window.map.device.visit.android.tablet.named = una visita que reportó tu tableta android ({ $device_name })
-
-journal.window.map.device.visit.ipad = una visita que reportó tu ipad
-
-journal.window.map.device.visit.ipad.named = una visita que reportó tu ipad ({ $device_name })
-
-journal.window.map.device.visit.iphone = una visita que reportó tu iphone
-
-journal.window.map.device.visit.iphone.named = una visita que reportó tu iphone ({ $device_name })
-
-journal.window.map.device.visit.phone = una visita que reportó tu teléfono
-
-journal.window.map.device.visit.phone.named = una visita que reportó tu teléfono ({ $device_name })
-
-journal.window.map.device.visit.tablet = una visita que reportó tu tableta
-
-journal.window.map.device.visit.tablet.named = una visita que reportó tu tableta ({ $device_name })
-
-journal.window.map.device.visit.watch = una visita que reportó tu reloj
-
-journal.window.map.device.visit.watch.named = una visita que reportó tu reloj ({ $device_name })
 
 journal.window.map.disclosure.label.how.places.are.worked.out = cómo se identifican los lugares
 
@@ -3640,43 +4095,9 @@ journal.window.map.disclosure.label.licences = licencias
 
 journal.window.map.disclosure.label.why.these.words = por qué estas palabras
 
-journal.window.map.entry.area.town.reason = { $town } es la localidad que mejor representa esta área, a { $distance_km } km de distancia.
-
-journal.window.map.entry.lines.unreadable =
-    { $quantity ->
-        [one] { $count } línea que tu diario no pudo leer
-        [many] { $count } líneas que tu diario no pudo leer
-       *[other] { $count } líneas que tu diario no pudo leer
-    }
-
-journal.window.map.entry.margin.within = toda esa área está dentro de { $area }.
-
-journal.window.map.entry.open.arrival = hasta { $departure }, no se conoce la llegada
-
-journal.window.map.entry.open.departure = desde { $arrival }, sin salida reportada
-
 journal.window.map.entry.precision.approximate = aproximada
 
-journal.window.map.entry.readings.within = cada lectura aquí, con su margen de error, está dentro de { $area }.
-
 journal.window.map.entry.reported.visit = una visita que{ $slot1 }{ $device }{ $slot2 }reportó
-
-journal.window.map.entry.stay.margin.inside.place = estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro, y todo eso está dentro de { $place }.
-
-journal.window.map.entry.stay.margin.near.place = { $place } está a { $distance_meters } m; estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro.
-
-journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro.
-
-journal.window.map.entry.stay.precise.reason =
-    { $quantity ->
-        [one] { $count } lectura precisa está listada para esta estancia.
-        [many] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron a no más de 100 m de la primera durante al menos cinco minutos. las horas de inicio y fin son las de la primera y la última lectura.
-       *[other] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron a no más de 100 m de la primera durante al menos cinco minutos. las horas de inicio y fin son las de la primera y la última lectura.
-    }
-
-journal.window.map.entry.stay.recorded.device = una estancia que tu diario calculó a partir de lecturas de { $device }
-
-journal.window.map.entry.stay.within = estas lecturas, con sus márgenes de error, quedan todas dentro de { $area }.
 
 journal.window.map.entry.time.arrival = llegada:{ $slot1 }{ $time }
 
@@ -3685,23 +4106,6 @@ journal.window.map.entry.time.departure = salida:{ $slot1 }{ $time }
 journal.window.map.entry.time.missing.arrival = no se conoce la llegada
 
 journal.window.map.entry.time.missing.departure = sin salida reportada
-
-journal.window.map.entry.transcripts.segments =
-    { $quantity ->
-        [one] abrir en transcripciones: { $count } segmento
-        [many] abrir en transcripciones: { $count } segmentos
-       *[other] abrir en transcripciones: { $count } segmentos
-    }
-
-journal.window.map.entry.visit.margin.inside.place = tu teléfono estimó tu ubicación con un margen de { $margin_meters } m, y todo eso está dentro de { $place }.
-
-journal.window.map.entry.visit.margin.near.place = { $place } está a { $distance_meters } m; tu teléfono estimó tu ubicación con un margen de { $margin_meters } m.
-
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; tu teléfono estimó tu ubicación con un margen de { $margin_meters } m.
-
-journal.window.map.entry.visit.margin.too.wide = tu teléfono estimó tu ubicación con un margen de { $margin_meters } m. el margen es demasiado amplio para identificar un edificio o los lugares cercanos.
-
-journal.window.map.entry.visit.within = la posición de tu teléfono, con su margen de error, está dentro de { $area }.
 
 journal.window.map.field.label.call.it = nombre para este lugar
 
@@ -3747,156 +4151,9 @@ journal.window.map.list.conjunction = { $leading }{ $slot1 }y{ $slot2 }{ $last }
 
 journal.window.map.month.area.around = alrededor de{ $slot1 }{ $name }
 
-journal.window.map.month.area.clipped = solo la parte dentro de { $month } cuenta.
-
-journal.window.map.month.area.days.in.month =
-    { $quantity ->
-        [one] { $count } día este mes
-        [many] { $count } días este mes
-       *[other] { $count } días este mes
-    }
-
-journal.window.map.month.area.days.ratio = { $days_with_stops } de { $days_in_month }
-
-journal.window.map.month.area.days.show.all =
-    { $quantity ->
-        [one] mostrar { $count } día
-        [many] mostrar todos los { $count } días
-       *[other] mostrar todos los { $count } días
-    }
-
-journal.window.map.month.area.distance.first =
-    { $direction ->
-       *[east] { $distance } km al este de la primera área de la lista
-        [north-east] { $distance } km al noreste de la primera área de la lista
-        [north] { $distance } km al norte de la primera área de la lista
-        [north-west] { $distance } km al noroeste de la primera área de la lista
-        [west] { $distance } km al oeste de la primera área de la lista
-        [south-west] { $distance } km al suroeste de la primera área de la lista
-        [south] { $distance } km al sur de la primera área de la lista
-        [south-east] { $distance } km al sureste de la primera área de la lista
-    }
-
-journal.window.map.month.area.distance.month =
-    { $direction ->
-       *[east] { $distance } km al este del área con más días
-        [north-east] { $distance } km al noreste del área con más días
-        [north] { $distance } km al norte del área con más días
-        [north-west] { $distance } km al noroeste del área con más días
-        [west] { $distance } km al oeste del área con más días
-        [south-west] { $distance } km al suroeste del área con más días
-        [south] { $distance } km al sur del área con más días
-        [south-east] { $distance } km al sureste del área con más días
-    }
-
-journal.window.map.month.area.distance.trip =
-    { $direction ->
-       *[east] { $distance } km al este del área con más días de este viaje
-        [north-east] { $distance } km al noreste del área con más días de este viaje
-        [north] { $distance } km al norte del área con más días de este viaje
-        [north-west] { $distance } km al noroeste del área con más días de este viaje
-        [west] { $distance } km al oeste del área con más días de este viaje
-        [south-west] { $distance } km al suroeste del área con más días de este viaje
-        [south] { $distance } km al sur del área con más días de este viaje
-        [south-east] { $distance } km al sureste del área con más días de este viaje
-    }
-
-journal.window.map.month.area.live.days =
-    { $quantity ->
-        [one] { $name }, { $count } día este mes
-        [many] { $name }, { $count } días este mes
-       *[other] { $name }, { $count } días este mes
-    }
-
-journal.window.map.month.area.open.stops =
-    { $quantity ->
-    [one] falta la hora de llegada o de salida de 1 visita. su duración no suma horas ni noches, pero el día sí cuenta.
-    [many] falta la hora de llegada o de salida de { $count } visitas. su duración no suma horas ni noches, pero sus días sí cuentan.
-   *[other] falta la hora de llegada o de salida de { $count } visitas. su duración no suma horas ni noches, pero sus días sí cuentan.
-}
-
-journal.window.map.month.area.size = un área de { $size } de ancho
-
-journal.window.map.month.areas.list.region =
-    { $quantity ->
-        [one] { $count } área { $area }, primero las de más días.
-        [many] { $count } áreas { $area }, primero las de más días.
-       *[other] { $count } áreas { $area }, primero las de más días.
-    }
-
-journal.window.map.month.areas.list.region.home =
-    { $quantity ->
-        [one] { $count } área alrededor de { $area }, primero las de más días.
-        [many] { $count } áreas alrededor de { $area }, primero las de más días.
-       *[other] { $count } áreas alrededor de { $area }, primero las de más días.
-    }
-
-journal.window.map.month.areas.list.region.shared =
-    { $quantity ->
-        [one] { $count } área { $area }, toda en { $region }, primero las de más días.
-        [many] { $count } áreas { $area }, todas en { $region }, primero las de más días.
-       *[other] { $count } áreas { $area }, todas en { $region }, primero las de más días.
-    }
-
-journal.window.map.month.areas.list.region.shared.home =
-    { $quantity ->
-        [one] { $count } área alrededor de { $area }, toda en { $region }, primero las de más días.
-        [many] { $count } áreas alrededor de { $area }, todas en { $region }, primero las de más días.
-       *[other] { $count } áreas alrededor de { $area }, todas en { $region }, primero las de más días.
-    }
-
-journal.window.map.month.areas.list.trip =
-    { $quantity ->
-        [one] { $count } área en el viaje del { $date }, primero las de más días.
-        [many] { $count } áreas en el viaje del { $date }, primero las de más días.
-       *[other] { $count } áreas en el viaje del { $date }, primero las de más días.
-    }
-
-journal.window.map.month.areas.list.trip.shared =
-    { $quantity ->
-        [one] { $count } área en el viaje del { $date }, toda en { $region }, primero las de más días.
-        [many] { $count } áreas en el viaje del { $date }, todas en { $region }, primero las de más días.
-       *[other] { $count } áreas en el viaje del { $date }, todas en { $region }, primero las de más días.
-    }
-
-journal.window.map.month.areas.live.zoom =
-    { $quantity ->
-        [one] con más zoom en { $count } área
-        [many] con más zoom en { $count } áreas
-       *[other] con más zoom en { $count } áreas
-    }
-
-journal.window.map.month.areas.outlined =
-    { $quantity ->
-        [one] { $count } área con contorno
-        [many] { $count } áreas con contorno
-       *[other] { $count } áreas con contorno
-    }
-
-journal.window.map.month.areas.outside.show.all =
-    { $quantity ->
-        [one] { $count } área fuera del mapa · mostrar todo
-        [many] { $count } áreas fuera del mapa · mostrar todo
-       *[other] { $count } áreas fuera del mapa · mostrar todo
-    }
-
-journal.window.map.month.areas.show.all =
-    { $quantity ->
-        [one] mostrar { $count } área
-        [many] mostrar todas las { $count } áreas
-       *[other] mostrar todas las { $count } áreas
-    }
-
 journal.window.map.month.choice.trip = en el viaje{ $slot2 }del{ $slot1 }{ $date }
 
 journal.window.map.month.day.location.none = tu diario no tiene datos de ubicación del{ $slot1 }{ $date }. la ubicación pudo estar en pausa o desactivada, o el teléfono pudo no conectarse con tu diario. tu diario no sabe la causa.
-
-journal.window.map.month.day.stay.readings =
-    { $quantity ->
-        [one] { $count } lectura de tu teléfono está listada para esta estancia
-        [many] una estancia que tu diario calculó a partir de { $count } de las lecturas de tu teléfono
-       *[other] una estancia que tu diario calculó a partir de { $count } de las lecturas de tu teléfono
-    }
 
 journal.window.map.month.days.show.fewer = mostrar menos días
 
@@ -3912,133 +4169,9 @@ journal.window.map.month.live.fit = mapa ajustado
 
 journal.window.map.month.live.showing.choice = mostrando{ $slot1 }{ $name }
 
-journal.window.map.month.live.showing.home = mostrando alrededor de { $area }
-
 journal.window.map.month.live.zoom.amount = zoom de{ $slot1 }{ $zoom }
 
-journal.window.map.month.location.gaps =
-    { $quantity ->
-        [one] no se guardó la ubicación en { $count } día.
-        [many] no se guardó la ubicación en { $count } días.
-       *[other] no se guardó la ubicación en { $count } días.
-    }
-
-journal.window.map.month.map.area.summary =
-    { $shaded_quantity ->
-        [one] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho. la misma área está listada en áreas de este mes.
-        [many] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho. las mismas áreas están listadas en áreas de este mes.
-       *[other] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho. las mismas áreas están listadas en áreas de este mes.
-    }
-
-journal.window.map.month.map.area.summary.home =
-    { $shaded_quantity ->
-        [one] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho. la misma área está listada en áreas de este mes.
-        [many] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho. las mismas áreas están listadas en áreas de este mes.
-       *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho. las mismas áreas están listadas en áreas de este mes.
-    }
-
-journal.window.map.month.map.group.summary =
-    { $shaded_quantity ->
-        [one] { $area_quantity ->
-        [one] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene el { $areas } área listada en áreas de este mes.
-        [many] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
-    }
-        [many] { $area_quantity ->
-        [one] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
-        [many] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
-    }
-       *[other] { $area_quantity ->
-        [one] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
-        [many] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
-    }
-    }
-
-journal.window.map.month.map.group.summary.home =
-    { $shaded_quantity ->
-        [one] { $area_quantity ->
-        [one] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene el { $areas } área listada en áreas de este mes.
-        [many] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
-    }
-        [many] { $area_quantity ->
-        [one] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
-        [many] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
-    }
-       *[other] { $area_quantity ->
-        [one] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
-        [many] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
-    }
-    }
-
 journal.window.map.month.map.nothing.drawn = aquí no hay nada dibujado
-
-journal.window.map.month.readings.undrawn =
-    { $quantity ->
-        [one] sin dibujar: { $count } lectura.
-        [many] sin dibujar: { $count } lecturas.
-       *[other] sin dibujar: { $count } lecturas.
-    }
-
-journal.window.map.month.stops.calendar =
-    { $stops_quantity ->
-        [one] { $days_with_stops } de { $days_in_month } días tiene paradas
-        [many] { $days_with_stops } de { $days_in_month } días tienen paradas
-       *[other] { $days_with_stops } de { $days_in_month } días tienen paradas
-    }
-
-journal.window.map.month.stops.glance =
-    { $stops_quantity ->
-        [one] { $days_with_stops } de { $days_in_month } días tiene paradas.
-        [many] { $days_with_stops } de { $days_in_month } días tienen paradas.
-       *[other] { $days_with_stops } de { $days_in_month } días tienen paradas.
-    }
-
-journal.window.map.month.stops.glance.home.days =
-    { $stops_quantity ->
-        [one] { $days_with_stops } de { $days_in_month } días tiene paradas: { $home_days } alrededor de { $home_area }.
-        [many] { $days_with_stops } de { $days_in_month } días tienen paradas: { $home_days } alrededor de { $home_area }.
-       *[other] { $days_with_stops } de { $days_in_month } días tienen paradas: { $home_days } alrededor de { $home_area }.
-    }
-
-journal.window.map.month.stops.glance.trips.days =
-    { $trip_quantity ->
-        [one] { $days_with_stops } de { $days_in_month } días { $stops_quantity ->
-            [one] tiene
-            [many] tienen
-           *[other] tienen
-        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viaje a más de 50 km.
-        [many] { $days_with_stops } de { $days_in_month } días { $stops_quantity ->
-            [one] tiene
-            [many] tienen
-           *[other] tienen
-        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viajes a más de 50 km.
-       *[other] { $days_with_stops } de { $days_in_month } días { $stops_quantity ->
-            [one] tiene
-            [many] tienen
-           *[other] tienen
-        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viajes a más de 50 km.
-    }
-
-journal.window.map.month.stops.undrawn.hidden =
-    { $quantity ->
-        [one] un lugar que ocultaste
-        [many] { $count } lugares que ocultaste
-       *[other] { $count } lugares que ocultaste
-    }
-
-journal.window.map.month.stops.undrawn.wide =
-    { $quantity ->
-        [one] { $count } parada con un margen de error de más de 500 m o sin reportar
-        [many] { $count } paradas con un margen de error de más de 500 m o sin reportar
-       *[other] { $count } paradas con un margen de error de más de 500 m o sin reportar
-    }
-
-journal.window.map.month.strip.faded.bar = a una barra que se desvanece le falta la llegada o la salida.
 
 journal.window.map.month.strip.visits.and.stays = las barras rellenas son visitas que reportó tu teléfono. las barras con contorno son estancias que dedujo tu diario.
 
@@ -4047,8 +4180,6 @@ journal.window.map.month.time.all.day = todo el día
 journal.window.map.month.time.from = desde{ $slot1 }{ $time }
 
 journal.window.map.month.time.until = hasta{ $slot1 }{ $time }
-
-journal.window.map.month.zoom.notice = con más zoom.
 
 journal.window.map.months.label.april = abril
 
@@ -4074,10 +4205,6 @@ journal.window.map.months.label.october = octubre
 
 journal.window.map.months.label.september = septiembre
 
-journal.window.map.navigation.go.day = ir a { $date }
-
-journal.window.map.navigation.go.month = ir a { $month } { $year }
-
 journal.window.map.option.label.home = casa
 
 journal.window.map.option.label.nothing = nada
@@ -4087,36 +4214,6 @@ journal.window.map.option.label.work = trabajo
 journal.window.map.place.named.link = un lugar que nombraste "{ $name }"
 
 journal.window.map.place.named.reason = nombraste este lugar "{ $name }".
-
-journal.window.map.place.recorded.dates =
-    { $quantity ->
-        [one] visitas o estancias aquí en { $count } fecha.
-        [many] visitas o estancias aquí en { $count } fechas.
-       *[other] visitas o estancias aquí en { $count } fechas.
-    }
-
-journal.window.map.place.recorded.dates.range =
-    { $quantity ->
-        [one] visitas o estancias aquí en { $count } fecha, { $first } a { $last }.
-        [many] visitas o estancias aquí en { $count } fechas, { $first } a { $last }.
-       *[other] visitas o estancias aquí en { $count } fechas, { $first } a { $last }.
-    }
-
-journal.window.map.place.recorded.dates.single =
-    { $quantity ->
-        [one] visitas o estancias aquí en { $count } fecha, { $date }.
-        [many] visitas o estancias aquí en { $count } fechas, { $date }.
-       *[other] visitas o estancias aquí en { $count } fechas, { $date }.
-    }
-
-journal.window.map.place.recorded.nights =
-    { $quantity ->
-        [one] en { $count } noche, una visita o estancia aquí cubre al menos dos horas entre las 22:00 y las 06:00.
-        [many] en { $count } noches, una visita o estancia aquí cubre al menos dos horas entre las 22:00 y las 06:00.
-       *[other] en { $count } noches, una visita o estancia aquí cubre al menos dos horas entre las 22:00 y las 06:00.
-    }
-
-journal.window.map.place.visibility.hidden = · oculto
 
 journal.window.map.response.accuracy.busy = la precisión de ubicación ya se está descargando.
 
@@ -4292,13 +4389,6 @@ journal.window.map.visible.text.your.phone.often.reports.an.arrival = tu teléfo
 
 journal.window.map.week.heading = la semana de{ $slot1 }{ $date }
 
-journal.window.map.week.readings.without.stops =
-    { $quantity ->
-        [one] { $count } lectura, sin visitas ni estancias
-        [many] { $count } lecturas, sin visitas ni estancias
-       *[other] { $count } lecturas, sin visitas ni estancias
-    }
-
 journal.window.map.window.explanation.a.place.in.your.journal = un lugar en tu diario
 
 journal.window.map.window.explanation.a.segment.your.journal.couldn.t = un segmento que tu diario no pudo leer
@@ -4350,3 +4440,1061 @@ journal.window.map.window.explanation.where.two.reports.cover.the.same = si dos 
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = tu diario no pudo leer parte de la ubicación de este día.
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = tu reloj solo da una ubicación aproximada, así que sus lecturas nombran la localidad, no el edificio.
+
+journal.window.location.day.area.unnamed = sin una localidad identificada cerca ({ $area })
+
+journal.window.location.day.empty = se guardaron datos de ubicación, pero no se pudo asignar un nombre a ninguna lectura.
+
+journal.window.location.day.heading = ubicación el { $date }
+
+journal.window.location.day.instant = a las { $time }
+
+journal.window.location.day.moment = { $date } a las { $clock }
+
+journal.window.location.day.nearby.list = cerca de { $leading } y de { $last }
+
+journal.window.location.day.place.context = { $specific }; { $broader }
+
+journal.window.location.day.place.inside = en { $place }, dentro de { $inside }
+
+journal.window.location.day.place.named = en { $owner_name } (un lugar que nombraste); { $location }
+
+journal.window.location.day.readings.area =
+    { $quantity ->
+        [one] lecturas { $area }, { $when }: { $count } lectura de { $device }.
+        [many] lecturas { $area }, { $when }: { $count } lecturas de { $device }.
+       *[other] lecturas { $area }, { $when }: { $count } lecturas de { $device }.
+    }
+
+journal.window.location.day.readings.area.approximate =
+    { $quantity ->
+        [one] lecturas { $area }, { $when }: { $count } lectura aproximada de { $device }.
+        [many] lecturas { $area }, { $when }: { $count } lecturas aproximadas de { $device }.
+       *[other] lecturas { $area }, { $when }: { $count } lecturas aproximadas de { $device }.
+    }
+
+journal.window.location.day.readings.unlocated =
+    { $quantity ->
+        [one] lecturas, { $when }: { $count } lectura de { $device }.
+        [many] lecturas, { $when }: { $count } lecturas de { $device }.
+       *[other] lecturas, { $when }: { $count } lecturas de { $device }.
+    }
+
+journal.window.location.day.readings.unlocated.approximate =
+    { $quantity ->
+        [one] lecturas, { $when }: { $count } lectura aproximada de { $device }.
+        [many] lecturas, { $when }: { $count } lecturas aproximadas de { $device }.
+       *[other] lecturas, { $when }: { $count } lecturas aproximadas de { $device }.
+    }
+
+journal.window.location.day.stay = una estancia que tu diario calculó a partir de { $count } lecturas de { $device } { $location }: primera lectura { $first }, última { $last }.
+
+journal.window.location.day.visit = una visita que { $device } reportó { $location }: { $arrival }, { $departure }.
+
+journal.window.entities.merge.evidence.meeting.photos = las fotos de reuniones sugieren que podría tratarse de la misma persona.
+
+journal.window.entities.copy.conn.index.status.action = revisar el estado del diario →
+
+journal.window.entities.merge.evidence.same.email = misma dirección de correo electrónico
+
+journal.window.entities.merge.evidence.shared.alias = alias compartido
+
+journal.window.entities.merge.evidence.name.variant = nombre parecido
+
+journal.window.entities.merge.preview.direction.keep.aka = { $source_name } se fusiona en { $target_name } · "{ $source_name }" se conserva como otro nombre
+
+journal.window.entities.detail.last.spoke.or.met.date = Última conversación o encuentro: { $day }
+
+journal.window.entities.detail.last.message.date = Último mensaje: { $day }
+
+journal.window.facets.activities.calendar.standalone.title = en tu calendario: { $meeting_title }
+
+journal.window.facets.activities.calendar.standalone.untitled = en tu calendario
+
+journal.window.facets.activities.experiences.open = abrir experiencia
+
+journal.window.facets.activities.experiences.part.of = parte de: { $experience_title }
+
+journal.window.facets.activities.experiences.start = iniciar una experiencia a partir de esta actividad
+
+journal.window.facets.activities.tip.body = las actividades son tramos de tiempo individuales de tus grabaciones, pantallas, notas y fotos, cada uno en una faceta. cuando una o varias forman parte de una historia más amplia, tu diario también las agrupa en experiencias.
+
+journal.window.facets.activities.tip.dismiss = entendido
+
+journal.window.facets.activities.tip.heading = qué son las actividades
+
+journal.window.facets.activities.tip.schematic.activity = una actividad
+
+journal.window.facets.activities.tip.schematic.activity.sub = bloque de tiempo dedicado a una faceta
+
+journal.window.facets.activities.tip.schematic.experience = experiencia
+
+journal.window.facets.activities.tip.schematic.experience.sub = se agrupan aquí cuando son destacadas
+
+journal.window.facets.activities.tip.schematic.segments = segmentos
+
+journal.window.facets.activities.tip.schematic.segments.sub = grabaciones, pantallas, fotos
+
+journal.window.facets.experiences.action.add = agregar
+
+journal.window.facets.experiences.action.back.to.list = volver a la lista
+
+journal.window.facets.experiences.action.cancel = cancelar
+
+journal.window.facets.experiences.action.done = listo
+
+journal.window.facets.experiences.action.edit = editar
+
+journal.window.facets.experiences.action.edit.activities = agregar o quitar actividades
+
+journal.window.facets.experiences.action.hide = ocultar
+
+journal.window.facets.experiences.action.load.more = cargar experiencias anteriores
+
+journal.window.facets.experiences.action.new = nueva experiencia
+
+journal.window.facets.experiences.action.open.in.activities = abrir en actividades
+
+journal.window.facets.experiences.action.open.photo = abrir foto
+
+journal.window.facets.experiences.action.open.transcripts = abrir en transcripciones
+
+journal.window.facets.experiences.action.remove = quitar
+
+journal.window.facets.experiences.action.save.changes = guardar cambios
+
+journal.window.facets.experiences.action.show.hidden = mostrar lo oculto
+
+journal.window.facets.experiences.action.stop.showing.hidden = dejar de mostrar lo oculto
+
+journal.window.facets.experiences.action.undo = deshacer
+
+journal.window.facets.experiences.action.unhide = volver a mostrar
+
+journal.window.facets.experiences.activities.cross.helper = muestra actividades cercanas de otras facetas. esta experiencia se queda en { $facet_name }.
+
+journal.window.facets.experiences.activities.cross.toggle = incluir actividades de otras facetas
+
+journal.window.facets.experiences.activities.heading = actividades de esta experiencia
+
+journal.window.facets.experiences.activities.included = incluidas
+
+journal.window.facets.experiences.activities.nearby.cross = actividades cercanas en tus facetas
+
+journal.window.facets.experiences.activities.nearby.empty.cross = no hay otras actividades cercanas en tus facetas.
+
+journal.window.facets.experiences.activities.nearby.empty.facet = no hay otras actividades cercanas en { $facet_name }.
+
+journal.window.facets.experiences.activities.nearby.facet = actividades cercanas en { $facet_name }
+
+journal.window.facets.experiences.activities.remove.note = quitar una actividad impide que tu diario vuelva a agregarla automáticamente.
+
+journal.window.facets.experiences.activities.update.error = no se pudieron actualizar las actividades. no cambió nada.
+
+journal.window.facets.experiences.create.day = día
+
+journal.window.facets.experiences.create.error = no se pudo crear esta experiencia. no cambió nada.
+
+journal.window.facets.experiences.create.facet = faceta
+
+journal.window.facets.experiences.create.heading = nueva experiencia
+
+journal.window.facets.experiences.create.no.activities = no se encontraron actividades en este día.
+
+journal.window.facets.experiences.create.optional.placeholder = deja el campo en blanco para que tu diario lo escriba
+
+journal.window.facets.experiences.create.pick.activities = elige las actividades que quieres agrupar
+
+journal.window.facets.experiences.create.submit = crear experiencia
+
+journal.window.facets.experiences.create.summary.optional = resumen (opcional)
+
+journal.window.facets.experiences.create.title.optional = título (opcional)
+
+journal.window.facets.experiences.create.validation.pick = elige al menos una actividad para iniciar una experiencia.
+
+journal.window.facets.experiences.cue.edited = la editaste tú
+
+journal.window.facets.experiences.cue.hidden = oculta
+
+journal.window.facets.experiences.day.show.all = mostrar todos los días
+
+journal.window.facets.experiences.detail.placeholder = elige una experiencia para leer sus momentos y las actividades que la componen.
+
+journal.window.facets.experiences.edit.helper = los campos que edites se quedan como los escribiste mientras sus actividades sigan en esta experiencia.
+
+journal.window.facets.experiences.edit.save.error = no se pudieron guardar tus cambios. no cambió nada.
+
+journal.window.facets.experiences.empty.all.body = tu diario agrupa los episodios destacados cuando termina el día. también puedes agrupar tus actividades en una experiencia.
+
+journal.window.facets.experiences.empty.all.heading = todavía no hay experiencias
+
+journal.window.facets.experiences.empty.day.create = crear una con las actividades de este día
+
+journal.window.facets.experiences.empty.day.heading = no hay experiencias de este día
+
+journal.window.facets.experiences.empty.day.none.body = cuando lleguen las actividades de este día, aquí aparecerán los episodios destacados.
+
+journal.window.facets.experiences.empty.day.none.heading = no hay experiencias ni actividades en este día
+
+journal.window.facets.experiences.empty.day.view.activities = ver actividades
+
+journal.window.facets.experiences.empty.day.with.activities = { $quantity ->
+    [one] 1 actividad se quedó en actividades. tu diario solo convierte los episodios destacados en experiencias. también puedes crear una.
+    [many] { $count } actividades se quedaron en actividades. tu diario solo convierte los episodios destacados en experiencias. también puedes crear una.
+   *[other] { $count } actividades se quedaron en actividades. tu diario solo convierte los episodios destacados en experiencias. también puedes crear una.
+}
+
+journal.window.facets.experiences.empty.facet.body = puedes explorar las experiencias de otras facetas.
+
+journal.window.facets.experiences.empty.facet.heading = no hay experiencias en { $facet_name }
+
+journal.window.facets.experiences.empty.facet.show.all = mostrar todas las facetas
+
+journal.window.facets.experiences.field.moments = momentos
+
+journal.window.facets.experiences.field.summary = resumen
+
+journal.window.facets.experiences.field.time = hora
+
+journal.window.facets.experiences.field.time.end = hora de fin
+
+journal.window.facets.experiences.field.title = título
+
+journal.window.facets.experiences.field.what.happened = qué pasó
+
+journal.window.facets.experiences.heading = experiencias
+
+journal.window.facets.experiences.heading.moments = momentos
+
+journal.window.facets.experiences.hidden.banner = ocultaste esta experiencia. queda fuera de la búsqueda y de los agentes conectados hasta que vuelvas a mostrarla.
+
+journal.window.facets.experiences.hidden.footer.count = { $quantity ->
+    [one] 1 oculta
+    [many] { $count } ocultas
+   *[other] { $count } ocultas
+}
+
+journal.window.facets.experiences.hidden.showing.count = { $quantity ->
+    [one] mostrando 1 oculta
+    [many] mostrando { $count } ocultas
+   *[other] mostrando { $count } ocultas
+}
+
+journal.window.facets.experiences.hide.error = no se pudo ocultar esta experiencia. no cambió nada.
+
+journal.window.facets.experiences.hide.receipt = oculta en tus vistas, la búsqueda y los agentes conectados. las actividades que la componen se quedan como están. puedes volver a mostrar esta experiencia cuando quieras.
+
+journal.window.facets.experiences.hold.kept = se conserva como lo escribiste
+
+journal.window.facets.experiences.hold.release = dejar que tu diario lo reescriba
+
+journal.window.facets.experiences.load.error = no se pudieron cargar las experiencias. vuelve a cargar la página para intentarlo de nuevo.
+
+journal.window.facets.experiences.loading = cargando experiencias…
+
+journal.window.facets.experiences.loading.more = cargando experiencias anteriores…
+
+journal.window.facets.experiences.media.photo.alt = foto de este momento
+
+journal.window.facets.experiences.meta.moments.count = { $quantity ->
+    [one] 1 momento
+    [many] { $count } momentos
+   *[other] { $count } momentos
+}
+
+journal.window.facets.experiences.meta.photos.count = { $quantity ->
+    [one] 1 foto
+    [many] { $count } fotos
+   *[other] { $count } fotos
+}
+
+journal.window.facets.experiences.meta.with = con { $people }
+
+journal.window.facets.experiences.moment.add = agregar un momento
+
+journal.window.facets.experiences.moment.move.down = bajar el momento
+
+journal.window.facets.experiences.moment.move.up = subir el momento
+
+journal.window.facets.experiences.moment.photo.attach = adjuntar
+
+journal.window.facets.experiences.moment.photo.attached = adjunta
+
+journal.window.facets.experiences.moment.photos.empty = no hay fotos adjuntas a las actividades de esta experiencia.
+
+journal.window.facets.experiences.moment.photos.label = fotos de este momento
+
+journal.window.facets.experiences.moment.remove = quitar momento
+
+journal.window.facets.experiences.provenance.helper = abre una actividad para ver todos sus detalles o ve directo a un segmento de transcripción.
+
+journal.window.facets.experiences.provenance.summary = { $quantity ->
+    [one] a partir de 1 actividad
+    [many] a partir de { $count } actividades
+   *[other] a partir de { $count } actividades
+}
+
+journal.window.facets.experiences.scope.all = todas las facetas
+
+journal.window.facets.experiences.scope.facet = mostrando { $facet_name }
+
+journal.window.facets.experiences.source.unknown = una fuente desconocida
+
+journal.window.facets.experiences.tip.body = una experiencia reúne una o más actividades de una conversación, una salida o un rato de trabajo destacado. las demás se quedan en actividades, o puedes agruparlas en una experiencia por tu cuenta.
+
+journal.window.facets.experiences.tip.dismiss = entendido
+
+journal.window.facets.experiences.tip.heading = qué son las experiencias
+
+journal.window.facets.experiences.tip.schematic.activities = actividades (tramos individuales en una faceta)
+
+journal.window.facets.experiences.tip.schematic.ex1 = 5:40 p. m. · compras de supermercado
+
+journal.window.facets.experiences.tip.schematic.ex2 = 7:15 p. m. · charla durante la cena
+
+journal.window.facets.experiences.tip.schematic.ex3 = 7:20 p. m. · foto de la mesa
+
+journal.window.facets.experiences.tip.schematic.exp.meta = 2 momentos · 1 foto
+
+journal.window.facets.experiences.tip.schematic.exp.title = cena con vecinos
+
+journal.window.facets.experiences.tip.schematic.experience = experiencia
+
+journal.window.facets.experiences.unhide.error = no se pudo volver a mostrar esta experiencia. no cambió nada.
+
+journal.window.facets.experiences.updating.create = escribiendo un primer borrador con las actividades que elegiste.
+
+journal.window.facets.experiences.updating.plain = actualizando esta experiencia a partir de sus actividades.
+
+journal.window.facets.experiences.updating.with.holds = actualizando las partes que no editaste a partir de sus actividades. tus cambios se quedan mientras sigan ahí sus actividades.
+
+journal.window.facets.experiences.moment.from = de { $activity }
+
+journal.window.facets.experiences.prov.parts.hide = { $quantity ->
+    [one] ocultar su segmento
+    [many] ocultar sus segmentos
+   *[other] ocultar sus segmentos
+}
+
+journal.window.facets.experiences.prov.parts.show = { $quantity ->
+    [one] mostrar su segmento
+    [many] mostrar sus { $count } segmentos
+   *[other] mostrar sus { $count } segmentos
+}
+
+journal.window.facets.experiences.action.share = compartir
+
+journal.window.facets.experiences.cue.shared.by = compartida por { $name }
+
+journal.window.facets.experiences.group.add = agregar personas con su identificador de Atmosphere
+
+journal.window.facets.experiences.group.name = nombre del grupo
+
+journal.window.facets.experiences.group.name.help = todas las personas del grupo ven este nombre.
+
+journal.window.facets.experiences.group.roster.note = todas las personas del grupo pueden ver quién más está en él y compartir aquí sus propias experiencias.
+
+journal.window.facets.experiences.group.submit = crear el grupo
+
+journal.window.facets.experiences.group.title = crear un grupo
+
+journal.window.facets.experiences.invite.back = volver a compartir { $title }
+
+journal.window.facets.experiences.invite.body = envíalo por donde suelan comunicarse. se abre en su diario o en cualquier app que lea recuerdos compartidos.
+
+journal.window.facets.experiences.invite.copy = copiar enlace
+
+journal.window.facets.experiences.invite.heading = envíale este enlace a { $name }
+
+journal.window.facets.experiences.invite.more = otras formas de abrirlo
+
+journal.window.facets.experiences.invite.more.body = esta es la dirección del espacio. desde aquí puede abrirla cualquier diario o app que lea recuerdos compartidos.
+
+journal.window.facets.experiences.invite.privacy = el enlace abre una página en solstone.app, pero la parte que identifica tu espacio se queda en el navegador de la otra persona. sol pbc nunca la conoce.
+
+journal.window.facets.experiences.link.close.group = cerrar este grupo
+
+journal.window.facets.experiences.link.close.group.body = todo lo que compartiste se quita del grupo y nadie puede volver a agregar contenido. las copias que otras personas ya tienen se quedan con ellas.
+
+journal.window.facets.experiences.link.handle = su identificador de Atmosphere
+
+journal.window.facets.experiences.link.handle.help = pídeselo. se parece a una dirección web.
+
+journal.window.facets.experiences.link.handle.placeholder = por ejemplo, rosaline.verona.example
+
+journal.window.facets.experiences.link.leave.group = salir de este grupo
+
+journal.window.facets.experiences.link.leave.group.body = tus experiencias se quitan del grupo y dejas de recibir las de las demás personas. las copias que ya tienen se quedan con ellas.
+
+journal.window.facets.experiences.link.notfound = no se encontró { $handle }. revisa con esa persona que esté bien escrito.
+
+journal.window.facets.experiences.link.shareback = permitir que esa persona también comparta aquí sus experiencias
+
+journal.window.facets.experiences.link.shareback.help = su diario o app puede agregar contenido a este espacio para que veas lo que comparte.
+
+journal.window.facets.experiences.link.shared.list = lo que compartiste aquí
+
+journal.window.facets.experiences.link.shared.none = todavía no hay nada.
+
+journal.window.facets.experiences.link.title = vincular a una persona
+
+journal.window.facets.experiences.link.unlink = desvincular a { $name }
+
+journal.window.facets.experiences.link.unlink.body = todo lo que compartiste con { $name } se quita de tu espacio. las copias que esa persona ya tiene se quedan con ella.
+
+journal.window.facets.experiences.member.add = agregar a una persona
+
+journal.window.facets.experiences.member.add.help = la persona que agregues puede ver todo lo que ya se compartió aquí.
+
+journal.window.facets.experiences.member.can.see = puede ver
+
+journal.window.facets.experiences.member.can.share = puede ver y compartir
+
+journal.window.facets.experiences.member.heading = en este espacio
+
+journal.window.facets.experiences.member.remove = quitar
+
+journal.window.facets.experiences.member.remove.body = esa persona deja de recibir las experiencias nuevas y actualizadas de este grupo. lo que ya tiene se queda con ella.
+
+journal.window.facets.experiences.member.remove.title = ¿quitar a { $name } de { $group }?
+
+journal.window.facets.experiences.member.you = tú
+
+journal.window.facets.experiences.people.account = tu cuenta de Atmosphere
+
+journal.window.facets.experiences.people.account.none = para compartir se usa tu cuenta de Atmosphere. inicia sesión desde aquí y tu diario guardará el acceso.
+
+journal.window.facets.experiences.people.account.renew = vuelve a iniciar sesión a más tardar el { $date } para seguir compartiendo.
+
+journal.window.facets.experiences.people.account.signed = sesión iniciada como { $handle }
+
+journal.window.facets.experiences.people.account.signin = iniciar sesión con Atmosphere
+
+journal.window.facets.experiences.people.account.signout = cerrar sesión
+
+journal.window.facets.experiences.people.detail.placeholder = elige una persona o un grupo para ver qué compartes.
+
+journal.window.facets.experiences.people.empty.groups = todavía no hay grupos.
+
+journal.window.facets.experiences.people.empty.people = todavía no hay personas vinculadas.
+
+journal.window.facets.experiences.people.groups = grupos
+
+journal.window.facets.experiences.people.link.person = vincular a una persona
+
+journal.window.facets.experiences.people.people = personas
+
+journal.window.facets.experiences.people.row.counts = { $sent } que compartiste · { $got } que recibiste
+
+journal.window.facets.experiences.people.row.counts.group = { $count } personas · { $sent } experiencias compartidas
+
+journal.window.facets.experiences.people.row.invited = invitación del { $date }
+
+journal.window.facets.experiences.people.start.group = crear un grupo
+
+journal.window.facets.experiences.people.unbuilt = las personas y los grupos todavía no están disponibles en esta versión.
+
+journal.window.facets.experiences.preview.made.from = a partir de
+
+journal.window.facets.experiences.preview.parts = { $quantity ->
+    [one] 1 segmento
+    [many] { $count } segmentos
+   *[other] { $count } segmentos
+}
+
+journal.window.facets.experiences.preview.with = con { $names }
+
+journal.window.facets.experiences.receipt.copied = enlace copiado.
+
+journal.window.facets.experiences.receipt.linked = se vinculó a { $name }. envíale el enlace para que pueda encontrar lo que compartes.
+
+journal.window.facets.experiences.receipt.saved = se guardó. { $name } recibe la versión nueva.
+
+journal.window.facets.experiences.receipt.shared = se compartió con { $name }. cuando esta experiencia cambie, su copia también se actualizará.
+
+journal.window.facets.experiences.receipt.unshared = se dejó de compartir con { $name }.
+
+journal.window.facets.experiences.received.empty.body = cuando alguien con quien te vinculaste comparte una experiencia, aparece aquí con el nombre de quien la compartió.
+
+journal.window.facets.experiences.received.empty.heading = todavía no compartieron nada contigo
+
+journal.window.facets.experiences.received.footer = { $name } compartió esto. se actualiza cuando esa persona lo cambia.
+
+journal.window.facets.experiences.received.from.group = en { $group }
+
+journal.window.facets.experiences.received.lost = ya no estás en el espacio de { $name }. lo que ya tenías sigue aquí.
+
+journal.window.facets.experiences.received.made.from.help = { $name } compartió cuándo ocurrieron, sin compartir lo que dicen.
+
+journal.window.facets.experiences.received.no.reshare = las experiencias que compartieron contigo no se pueden volver a compartir desde tu diario.
+
+journal.window.facets.experiences.received.private = queda fuera de tus propias experiencias.
+
+journal.window.facets.experiences.received.unbuilt = las experiencias compartidas contigo todavía no están disponibles en esta versión.
+
+journal.window.facets.experiences.scope.activities = { $quantity ->
+    [one] 1 encabezado de actividad con sus horas
+    [many] { $count } encabezados de actividad con sus horas
+   *[other] { $count } encabezados de actividad con sus horas
+}
+
+journal.window.facets.experiences.scope.moments = { $quantity ->
+    [one] 1 momento
+    [many] { $count } momentos
+   *[other] { $count } momentos
+}
+
+journal.window.facets.experiences.scope.people = { $quantity ->
+    [one] 1 persona
+    [many] { $count } personas
+   *[other] { $count } personas
+}
+
+journal.window.facets.experiences.scope.photos = { $quantity ->
+    [one] 1 foto
+    [many] { $count } fotos
+   *[other] { $count } fotos
+}
+
+journal.window.facets.experiences.scope.places = { $quantity ->
+    [one] 1 lugar
+    [many] { $count } lugares
+   *[other] { $count } lugares
+}
+
+journal.window.facets.experiences.shared.action.another = compartir con alguien más
+
+journal.window.facets.experiences.shared.action.change = cambiar
+
+journal.window.facets.experiences.shared.action.unshare = dejar de compartir
+
+journal.window.facets.experiences.shared.heading = compartida con
+
+journal.window.facets.experiences.shared.left.out = { $quantity ->
+    [one] 1 queda fuera
+    [many] { $count } quedan fuera
+   *[other] { $count } quedan fuera
+}
+
+journal.window.facets.experiences.shared.state.ok = al día
+
+journal.window.facets.experiences.shared.state.signin = volver a iniciar sesión
+
+journal.window.facets.experiences.shared.state.signin.body = inicia sesión en la cuenta de Atmosphere que usaste para este vínculo para terminar de compartir.
+
+journal.window.facets.experiences.shared.state.updating = actualizando
+
+journal.window.facets.experiences.shared.state.updating.body = tu diario está reescribiendo partes de esta experiencia. { $name } recibirá la versión nueva cuando termine.
+
+journal.window.facets.experiences.shared.state.waiting = en espera de envío
+
+journal.window.facets.experiences.shared.state.waiting.body = tus selecciones están guardadas. tu diario volverá a intentarlo.
+
+journal.window.facets.experiences.shared.tier.full = vista general, momentos, fotos y actividades
+
+journal.window.facets.experiences.shared.tier.moments = vista general, momentos y fotos
+
+journal.window.facets.experiences.shared.tier.overview = solo vista general
+
+journal.window.facets.experiences.sheet.act.goes = se comparte con { $name }
+
+journal.window.facets.experiences.sheet.act.goes.heading = su encabezado, "{ $title }"
+
+journal.window.facets.experiences.sheet.act.goes.parts = { $quantity ->
+    [one] cuándo empezó y terminó su segmento
+    [many] cuándo empezó y terminó cada uno de sus { $count } segmentos
+   *[other] cuándo empezó y terminó cada uno de sus { $count } segmentos
+}
+
+journal.window.facets.experiences.sheet.act.goes.times = cuándo ocurrió, { $time }
+
+journal.window.facets.experiences.sheet.act.hide = ocultar lo que se comparte
+
+journal.window.facets.experiences.sheet.act.show = mostrar lo que se comparte
+
+journal.window.facets.experiences.sheet.act.stays = se queda en tu diario
+
+journal.window.facets.experiences.sheet.action.retry = reintentar
+
+journal.window.facets.experiences.sheet.custody = sale de tu diario hacia tu cuenta de Atmosphere, a un espacio para las personas a las que les das acceso. sol pbc nunca lo ve.
+
+journal.window.facets.experiences.sheet.custody.hosts = los espacios no tienen cifrado de extremo a extremo. quien opera el servidor de tu cuenta de Atmosphere y quienes operan los servidores de las personas con las que compartes pueden leer lo que se guarda allí, igual que pueden leer tus publicaciones.
+
+journal.window.facets.experiences.sheet.custody.more = cómo funciona
+
+journal.window.facets.experiences.sheet.custody.signed = tu diario escribe el registro directamente, con tu sesión iniciada. nada pasa por sol pbc en el camino.
+
+journal.window.facets.experiences.sheet.custody.unshare = cuando dejas de compartir, el registro se quita del espacio y las apps de las otras personas lo quitan la próxima vez que revisan. si alguien ya tiene una copia, puede quedársela.
+
+journal.window.facets.experiences.sheet.edit.words = ¿quieres cambiar el texto? { $edit_start }edita la experiencia{ $edit_end }. los cambios llegan a todas las personas con las que la compartiste.
+
+journal.window.facets.experiences.sheet.error.send = no se pudo confirmar si el cambio llegó a tu cuenta de Atmosphere. tus selecciones siguen aquí. vuelve a intentarlo.
+
+journal.window.facets.experiences.sheet.group.activities = actividades
+
+journal.window.facets.experiences.sheet.group.members = { $quantity ->
+    [one] 1 persona
+    [many] { $count } personas
+   *[other] { $count } personas
+}
+
+journal.window.facets.experiences.sheet.group.moments = momentos
+
+journal.window.facets.experiences.sheet.group.people = personas
+
+journal.window.facets.experiences.sheet.group.photos = fotos
+
+journal.window.facets.experiences.sheet.group.places = lugares
+
+journal.window.facets.experiences.sheet.named = { $first } todavía se menciona en { $where }.
+
+journal.window.facets.experiences.sheet.named.fix.activity = para que el nombre no aparezca en las actividades, deja fuera esa actividad.
+
+journal.window.facets.experiences.sheet.named.fix.words = para cambiar el texto, edita la experiencia.
+
+journal.window.facets.experiences.sheet.pane.choose = elegir
+
+journal.window.facets.experiences.sheet.pane.preview = vista previa
+
+journal.window.facets.experiences.sheet.person.linked = se comparte con su identificador de Atmosphere.
+
+journal.window.facets.experiences.sheet.photo.help = las fotos se comparten sin su ubicación ni los datos de la cámara.
+
+journal.window.facets.experiences.sheet.place.help = se comparte el nombre, sin un punto en el mapa.
+
+journal.window.facets.experiences.sheet.preview = lo que verá { $name }
+
+journal.window.facets.experiences.sheet.preview.help = esto es todo lo que se comparte con { $name }. su app decide cómo se ve.
+
+journal.window.facets.experiences.sheet.preview.none = lo que verá la otra persona
+
+journal.window.facets.experiences.sheet.preview.record = ver el registro
+
+journal.window.facets.experiences.sheet.scope = se comparte con { $name }: el título, el resumen, cuándo ocurrió y { $parts }.
+
+journal.window.facets.experiences.sheet.scope.left = { $quantity ->
+    [one] 1 queda fuera.
+    [many] { $count } quedan fuera.
+   *[other] { $count } quedan fuera.
+}
+
+journal.window.facets.experiences.sheet.scope.only = se comparte con { $name }: el título, el resumen y cuándo ocurrió.
+
+journal.window.facets.experiences.sheet.signin.action = iniciar sesión con Atmosphere
+
+journal.window.facets.experiences.sheet.signin.body = para compartir se usa tu cuenta de Atmosphere. tu diario inicia sesión directamente y guarda el acceso.
+
+journal.window.facets.experiences.sheet.signin.heading = inicia sesión para compartir
+
+journal.window.facets.experiences.sheet.submit = compartir con { $name }
+
+journal.window.facets.experiences.sheet.submit.none = compartir
+
+journal.window.facets.experiences.sheet.submit.update = guardar para { $name }
+
+journal.window.facets.experiences.sheet.them = la otra parte
+
+journal.window.facets.experiences.sheet.tier = cuánto compartir
+
+journal.window.facets.experiences.sheet.tier.full = vista general, momentos, fotos y actividades
+
+journal.window.facets.experiences.sheet.tier.full.help.times = agrega las actividades que la componen: el encabezado de cada una y cuándo empezó y terminó la actividad y cada uno de sus segmentos. lo que dicen se queda en tu diario.
+
+journal.window.facets.experiences.sheet.tier.moments = vista general, momentos y fotos
+
+journal.window.facets.experiences.sheet.tier.moments.help = agrega cada momento y las fotos que elegiste para ese momento.
+
+journal.window.facets.experiences.sheet.tier.overview = solo vista general
+
+journal.window.facets.experiences.sheet.tier.overview.help = el título, el resumen y cuándo ocurrió, además de las personas y los lugares que incluyas.
+
+journal.window.facets.experiences.sheet.title = compartir esta experiencia
+
+journal.window.facets.experiences.sheet.validation.pick = elige primero con quién compartir.
+
+journal.window.facets.experiences.sheet.whats.in = qué incluye
+
+journal.window.facets.experiences.sheet.whats.in.help = lo que dejes fuera seguirá fuera, incluso cuando se actualice esta experiencia.
+
+journal.window.facets.experiences.sheet.with = con
+
+journal.window.facets.experiences.sheet.with.already = ya compartida
+
+journal.window.facets.experiences.sheet.with.empty = todavía no vinculaste a nadie. vincula a una persona o crea un grupo y comparte con ellos aquí.
+
+journal.window.facets.experiences.sheet.with.link = vincular a una persona
+
+journal.window.facets.experiences.sheet.with.unbuilt = vincular personas y grupos todavía no está disponible en esta versión. de todos modos puedes elegir qué se comparte y ver una vista previa.
+
+journal.window.facets.experiences.social.error = no se pudo conectar con tu cuenta de Atmosphere. vuelve a intentarlo en un momento.
+
+journal.window.facets.experiences.tab.people = personas y grupos
+
+journal.window.facets.experiences.tab.received = compartidas contigo
+
+journal.window.facets.experiences.tab.yours = tuyas
+
+journal.window.facets.experiences.unshare.body = se quita de tu espacio y la app de la otra persona la quita la próxima vez que revisa. si esa persona ya tiene una copia, puede quedársela.
+
+journal.window.facets.experiences.unshare.confirm = dejar de compartir
+
+journal.window.facets.experiences.unshare.keep = seguir compartiendo
+
+journal.window.facets.experiences.unshare.title = ¿dejar de compartir con { $name }?
+
+journal.window.facets.experiences.where.activity = una actividad
+
+journal.window.facets.experiences.where.moment = un momento
+
+journal.window.facets.experiences.where.summary = el resumen
+
+journal.window.facets.experiences.where.title = el título
+
+journal.window.entities.faces.from.photo.day = de una foto del { $day }
+
+journal.window.entities.faces.photo.alt = foto de perfil tomada de una foto del { $day } que podría ser de { $entity_name }
+
+journal.window.entities.faces.meeting.alt.photos = foto de perfil tomada de una reunión del { $day } que podría ser de { $entity_name }
+
+journal.window.entities.faces.possible.lede.photos = estas fotos de perfil de tus reuniones o fotos podrían ser de { $entity_name }. no se usa ninguna hasta que elijas una.
+
+journal.window.entities.copy.faces.suggested.lede.photos = tu diario eligió esta foto de perfil de tus reuniones. es solo una sugerencia hasta que la aceptes.
+
+journal.window.entities.faces.unconfirmed.alt.photos = foto de perfil de una reunión o foto que podría ser de { $entity_name }, sin confirmar
+
+journal.window.entities.curation.browse.bridge.listed = { $quantity ->
+    [one] 1 de estos nombres sirve de pista para colocar momentos en { $facet_name }.
+    [many] { $count } de estos nombres sirven de pistas para colocar momentos en { $facet_name }.
+   *[other] { $count } de estos nombres sirven de pistas para colocar momentos en { $facet_name }.
+}
+
+journal.window.entities.curation.browse.bridge.review = revisar pistas
+
+journal.window.entities.curation.browse.bridge.shared = todavía no se usa ningún nombre de { $facet_name } como pista.
+
+journal.window.entities.curation.browse.bridge.why = ver por qué
+
+journal.window.entities.curation.browse.bridge.empty = todavía no hay nombres en { $facet_name }.
+
+journal.window.entities.curation.browse.bridge.add = agregar pistas
+
+journal.window.entities.curation.facets.subtitle = dónde pertenece { $entity_name } en tu diario. si una faceta usa { $entity_name } entre sus 20 pistas principales, aparece marcada abajo.
+
+journal.window.entities.curation.facets.clue.pill = pista para { $facet_name }
+
+journal.window.entities.curation.facets.clues.link = lista de pistas
+
+journal.window.entities.curation.facets.edit.context = editar contexto
+
+journal.window.entities.curation.facets.add.context = agregar contexto
+
+journal.window.entities.curation.facets.move = mover a…
+
+journal.window.entities.curation.facets.keep.out = dejar fuera
+
+journal.window.entities.curation.facets.add.trigger = + agregar a una faceta
+
+journal.window.entities.curation.facets.context.placeholder = nota opcional sobre cómo se relaciona { $entity_name } con esta faceta
+
+journal.window.entities.curation.facets.add.submit = agregar
+
+journal.window.entities.curation.facets.kept.out.label = fuera de:
+
+journal.window.entities.curation.facets.add.back = volver a agregar
+
+journal.window.entities.curation.facets.add.back.tip.notes = { $quantity ->
+    [one] restaura 1 nota guardada de { $facet_name }
+    [many] restaura { $count } notas guardadas de { $facet_name }
+   *[other] restaura { $count } notas guardadas de { $facet_name }
+}
+
+journal.window.entities.curation.facets.add.back.tip.none = vuelve a agregar { $entity_name } a { $facet_name }
+
+journal.window.entities.curation.facets.none.active = por ahora no está en ninguna faceta.
+
+journal.window.entities.curation.notes.filter.all = todas ({ $count })
+
+journal.window.entities.curation.notes.add.trigger = + agregar nota
+
+journal.window.entities.curation.notes.add.facet.label = en
+
+journal.window.entities.curation.notes.add.placeholder = escribe una nota para que tu diario la recuerde sobre { $entity_name }
+
+journal.window.entities.curation.notes.add.submit = guardar nota
+
+journal.window.entities.curation.notes.menu.label = acciones de la nota
+
+journal.window.entities.curation.notes.menu.edit = editar
+
+journal.window.entities.curation.notes.menu.move = mover a…
+
+journal.window.entities.curation.notes.menu.hide = ocultar nota
+
+journal.window.entities.curation.notes.edited.tag = editada
+
+journal.window.entities.curation.notes.edit.save = guardar
+
+journal.window.entities.curation.notes.edit.cancel = cancelar
+
+journal.window.entities.curation.notes.edit.helper = las actualizaciones diarias no sobrescriben una nota que editaste. si el diario vuelve a leer días anteriores, no recuperará la redacción anterior.
+
+journal.window.entities.curation.notes.move.heading = mover esta nota a
+
+journal.window.entities.curation.notes.move.effect = mueve esta nota a { $to_facet }. si { $entity_name } todavía no está en { $to_facet }, también se agregará ahí.
+
+journal.window.entities.curation.notes.hide.toast = la nota se ocultó de las notas, la búsqueda y las pistas.
+
+journal.window.entities.curation.notes.hide.undo = deshacer
+
+journal.window.entities.curation.notes.hidden.summary = { $quantity ->
+    [one] 1 nota oculta
+    [many] { $count } notas ocultas
+   *[other] { $count } notas ocultas
+}
+
+journal.window.entities.curation.notes.hidden.restore = restaurar
+
+journal.window.entities.curation.notes.error.save = no se pudo guardar la nota. vuelve a intentarlo.
+
+journal.window.entities.curation.notes.error.move = no se pudo mover la nota. vuelve a intentarlo.
+
+journal.window.entities.curation.notes.error.hide = no se pudo ocultar la nota. vuelve a intentarlo.
+
+journal.window.entities.curation.notes.error.restore = no se pudo restaurar la nota. vuelve a intentarlo.
+
+journal.window.entities.curation.lifecycle.heading = ocultar o eliminar
+
+journal.window.entities.curation.lifecycle.hide.title = ocultar de tu diario
+
+journal.window.entities.curation.lifecycle.hide.desc = quita { $entity_name } de todas las facetas y pistas. sus notas y detecciones en sus facetas salen de la búsqueda y de los agentes conectados. tu diario no lo volverá a agregar ni mostrar en esas facetas. puedes volver a mostrarlo cuando quieras en lo oculto.
+
+journal.window.entities.curation.lifecycle.hide.button = ocultar
+
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } está oculto. sus notas y detecciones en sus facetas quedan fuera de la búsqueda, las pistas y los agentes conectados hasta que vuelvas a mostrarlo.
+
+journal.window.entities.curation.lifecycle.unhide.button = volver a mostrar
+
+journal.window.entities.curation.lifecycle.delete.title = eliminar a la papelera
+
+journal.window.entities.curation.lifecycle.delete.desc = mueve { $entity_name } y sus notas guardadas a la papelera, donde puedes recuperarlo hasta que se borre. si { $entity_name } aparece en días futuros, tu diario puede volver a detectarlo. si quieres que quede fuera de tu diario, usa ocultar.
+
+journal.window.entities.curation.lifecycle.delete.button = eliminar
+
+journal.window.entities.curation.lifecycle.delete.hide.instead = ocultar
+
+journal.window.facets.experiences.receipt.photos.omitted = { $count ->
+    [one] se compartió con { $name } sin una de las fotos que elegiste.
+    [many] se compartió con { $name } sin { $count } de las fotos que elegiste.
+   *[other] se compartió con { $name } sin { $count } de las fotos que elegiste.
+}
+
+journal.window.facets.experiences.error.invalid.experience.time.range = período de la experiencia no válido.
+
+journal.window.facets.experiences.error.invalid.experience.time = hora de la experiencia no válida.
+
+journal.window.facets.experiences.error.another.sharing.change.still.progress = todavía hay otro cambio de contenido compartido en curso.
+
+journal.window.facets.experiences.error.choose.group.name.characters.or.fewer = elige un nombre de grupo de hasta 120 caracteres.
+
+journal.window.facets.experiences.error.choose.between.one.people = elige entre una y 100 personas.
+
+journal.window.facets.experiences.error.choose.one.person.or.give.group.name = elige una persona o dale un nombre al grupo.
+
+journal.window.facets.experiences.error.choose.someone.other.than.own.account = elige a alguien con una cuenta distinta de la tuya.
+
+journal.window.facets.experiences.error.choose.someone.remove = elige a quién quitar.
+
+journal.window.facets.experiences.error.only.person.started.group.change.members = solo quien creó el grupo puede cambiar sus integrantes.
+
+journal.window.facets.experiences.error.space.exists.confirm.group.name = el espacio existe. tu diario no pudo confirmar el nombre del grupo. vuelve a intentarlo con el mismo nombre y las mismas personas para terminar de configurar el grupo.
+
+journal.window.facets.experiences.error.space.exists.confirm.access = el espacio existe. tu diario no pudo confirmar quién tiene acceso. vuelve a intentarlo con las mismas personas para terminar de vincularlas.
+
+journal.window.facets.experiences.error.space.host.different.access.settings = el espacio en tu servidor tiene una configuración de acceso distinta.
+
+journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = se quitó el acceso de esa persona. tu diario no pudo confirmar que sus recuerdos compartidos salieran del grupo. elige quitar de nuevo para terminar.
+
+journal.window.facets.experiences.error.account.cant.make.change.space = esta cuenta no puede hacer ese cambio en este espacio.
+
+journal.window.facets.experiences.error.confirm.shared.memories.were.removed.link.still.here = tu diario no pudo confirmar que se quitaran tus recuerdos compartidos. el vínculo sigue aquí.
+
+journal.window.facets.experiences.error.confirm.change.account.host = tu diario no pudo confirmar el cambio con el servidor de tu cuenta.
+
+journal.window.facets.experiences.error.confirm.space.created.try.again.finish.linking = tu diario no pudo confirmar si se creó el espacio. vuelve a intentarlo para terminar la vinculación.
+
+journal.window.facets.experiences.error.confirm.access.space = tu diario no pudo confirmar quién tiene acceso a este espacio.
+
+journal.window.facets.experiences.error.find.account = tu diario no pudo encontrar esa cuenta.
+
+journal.window.facets.experiences.error.find.group.member = tu diario no pudo encontrar a esa persona en el grupo.
+
+journal.window.facets.experiences.error.find.link = tu diario no pudo encontrar ese vínculo.
+
+journal.window.facets.experiences.error.open.connection = tu diario no pudo abrir su conexión.
+
+journal.window.facets.experiences.error.open.sharing.settings = tu diario no pudo abrir la configuración de contenido compartido.
+
+journal.window.facets.experiences.error.read.or.save.sharing.settings = tu diario no pudo leer o guardar tu configuración de contenido compartido.
+
+journal.window.facets.experiences.error.verify.account = tu diario no pudo verificar esa cuenta.
+
+journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again = cambió un elemento de esta experiencia. vuelve a abrir el panel para compartir.
+
+journal.window.facets.experiences.error.choose.much.experience.share = elige cuánto compartir de la experiencia.
+
+journal.window.facets.experiences.error.sign.atmosphere.account.you.used.link.so.finish.removing.shared.copy = inicia sesión en la cuenta de Atmosphere que usaste para este vínculo para que tu diario termine de quitar la copia compartida.
+
+journal.window.facets.experiences.error.sign.account.you.used.link = inicia sesión en la cuenta que usaste para este vínculo.
+
+journal.window.facets.experiences.error.experience.changed.being.shared = la experiencia cambió mientras se compartía.
+
+journal.window.facets.experiences.error.experience.no.visible.activities.share = esta experiencia no tiene actividades visibles para compartir.
+
+journal.window.facets.experiences.error.link.sharing.access = este vínculo no tiene permiso para compartir.
+
+journal.window.facets.experiences.error.check.experience.being.updated = tu diario no pudo revisar si la experiencia se está actualizando.
+
+journal.window.facets.experiences.error.find.experience = tu diario no pudo encontrar esa experiencia.
+
+journal.window.facets.experiences.error.read.experience = tu diario no pudo leer esa experiencia.
+
+journal.window.facets.experiences.error.read.share.date = tu diario no pudo leer la fecha en que se compartió.
+
+journal.window.facets.experiences.error.read.share.settings = tu diario no pudo leer la configuración para compartir.
+
+journal.window.facets.experiences.error.will.retry.confirm.shared.copy.removed = tu diario no pudo confirmar que se haya quitado. volverá a intentarlo.
+
+journal.window.facets.experiences.error.received.photo.match.shared.memory = una foto recibida no coincide con el recuerdo compartido.
+
+journal.window.facets.experiences.error.invite.valid.space.address = esta invitación no tiene una dirección de espacio válida.
+
+journal.window.facets.experiences.error.invite.name.shared.memory.space = esta invitación no indica un espacio de recuerdos compartidos.
+
+journal.window.facets.experiences.error.space.publish.access.settings = este espacio no publica su configuración de acceso.
+
+journal.window.facets.experiences.error.account.member.space = tu cuenta no forma parte de este espacio.
+
+journal.window.facets.experiences.error.read.received.memories = tu diario no pudo leer los recuerdos que recibió.
+
+journal.window.facets.experiences.error.remove.received.copy = tu diario no pudo quitar la copia que recibió.
+
+journal.window.facets.experiences.error.save.received.memory = tu diario no pudo guardar un recuerdo que recibió.
+
+journal.window.facets.experiences.error.save.received.photo = tu diario no pudo guardar una foto que recibió.
+
+journal.window.facets.experiences.error.verify.member.space = tu diario no pudo verificar a una de las personas de este espacio.
+
+journal.window.facets.experiences.error.verify.person.started.space = tu diario no pudo verificar a quien creó este espacio.
+
+journal.window.facets.experiences.error.verify.senders.account.name = tu diario no pudo verificar el nombre de la cuenta que lo envió.
+
+journal.window.facets.experiences.error.verify.read.space = tu diario no pudo verificar quién puede leer este espacio.
+
+journal.window.facets.experiences.error.verify.shared.memory = tu diario no pudo verificar quién compartió este recuerdo.
+
+journal.window.facets.experiences.error.account.host.returned.different.photo = tu diario no pudo verificar la foto con el servidor de tu cuenta de Atmosphere.
+
+journal.window.facets.experiences.error.confirm.photo.reached.account.host = tu diario no pudo confirmar que la foto llegara al servidor de tu cuenta.
+
+journal.window.facets.experiences.error.prepare.photo.sharing = tu diario no pudo preparar esta foto para compartirla.
+
+journal.window.facets.experiences.error.read.selected.photo = tu diario no pudo leer la foto seleccionada.
+
+journal.window.facets.experiences.error.sign.atmosphere.account.make.change = inicia sesión en tu cuenta de Atmosphere para hacer este cambio.
+
+journal.window.facets.experiences.error.finish.signing.out = tu diario no pudo terminar de cerrar sesión.
+
+journal.window.facets.experiences.error.forget.sign = tu diario no pudo borrar tu acceso guardado.
+
+journal.window.facets.experiences.error.open.sign.callback = no se pudo iniciar la sesión. vuelve a intentar iniciar sesión.
+
+journal.window.facets.experiences.error.read.sign = tu diario no pudo leer tu acceso guardado.
+
+journal.window.facets.experiences.error.renew.sign.account.host = tu diario no pudo renovar tu acceso con el servidor de tu cuenta.
+
+journal.window.facets.experiences.error.start.sign.account.host = tu diario no pudo iniciar sesión con ese servidor de cuentas.
+
+journal.window.facets.experiences.error.start.sign = tu diario no pudo iniciar sesión.
+
+journal.window.facets.experiences.error.page.shared.memories.no.longer.available = esta página de recuerdos compartidos ya no está disponible.
+
+journal.window.facets.experiences.error.photo.available = esta foto no está disponible en tu diario.
+
+journal.window.facets.experiences.error.find.shared.memory = tu diario no pudo encontrar ese recuerdo compartido.
+
+journal.window.facets.experiences.error.finish.request = tu diario no pudo completar la solicitud.
+
+journal.window.facets.experiences.join.action = unirse
+
+journal.window.facets.experiences.join.body = verás lo que comparta { $name } en compartidas contigo. al unirte no se comparte ninguna de tus experiencias.
+
+journal.window.facets.experiences.join.body.someone = verás lo que comparta la otra persona en compartidas contigo. al unirte no se comparte ninguna de tus experiencias.
+
+journal.window.facets.experiences.join.done = ya te uniste. lo que comparta { $name } aparece en compartidas contigo.
+
+journal.window.facets.experiences.join.from = esta invitación es de { $account }.
+
+journal.window.facets.experiences.join.later = ahora no
+
+journal.window.facets.experiences.join.open = abrir compartidas contigo
+
+journal.window.facets.experiences.join.paste.help = pega lo que te enviaron. empieza con { $invite_prefix } o { $space_prefix }.
+
+journal.window.facets.experiences.join.paste.invalid = eso no es un enlace de invitación ni una dirección de espacio. revisa lo que te enviaron.
+
+journal.window.facets.experiences.join.paste.label = enlace de invitación o dirección del espacio
+
+journal.window.facets.experiences.join.paste.open = abrir la invitación
+
+journal.window.facets.experiences.join.shareback = también puedes compartir aquí tus experiencias con { $name } cuando quieras.
+
+journal.window.facets.experiences.join.signin = para unirte, inicia sesión primero con tu cuenta de Atmosphere.
+
+journal.window.facets.experiences.join.title = { $name } quiere compartir experiencias contigo
+
+journal.window.facets.experiences.join.title.someone = alguien quiere compartir experiencias contigo
+
+journal.window.facets.experiences.join.who = en este espacio
+
+journal.window.facets.experiences.people.join.invite = unirse con una invitación
+
+journal.window.facets.experiences.signin.failed = no se terminó de iniciar sesión. vuelve a intentarlo o revisa tu identificador o servidor.
+
+journal.window.facets.experiences.signin.open = volver a abrir la página de inicio de sesión
+
+journal.window.facets.experiences.signin.paste.body = si tu navegador está en otra computadora, copia la dirección a la que llegó después de iniciar sesión, aunque esa página no cargue, y pégala aquí.
+
+journal.window.facets.experiences.signin.paste.label = dirección a la que te redirigieron
+
+journal.window.facets.experiences.signin.paste.more = ¿tu navegador está en otra computadora?
+
+journal.window.facets.experiences.signin.paste.submit = terminar de iniciar sesión
+
+journal.window.facets.experiences.signin.waiting = termina de iniciar sesión en la página que se abrió. esta pantalla continúa por sí sola cuando termines.
+
+journal.window.facets.experiences.signin.where.help = opcional. déjalo en blanco para iniciar sesión en { $default_host }, o ingresa tu identificador, el ID de tu cuenta o la dirección de tu propio servidor.
+
+journal.window.facets.experiences.signin.where.label = tu identificador o servidor de Atmosphere
+
+journal.window.facets.experiences.review.activities = { $quantity ->
+    [one] 1 actividad
+    [many] { $count } actividades
+   *[other] { $count } actividades
+}
+
+journal.window.facets.experiences.shared.action.review = revisar
+
+journal.window.facets.experiences.shared.state.review = en espera de tu revisión
+
+journal.window.facets.experiences.shared.state.review.body = tu diario agregó { $parts } a esta experiencia. nada de eso se comparte con { $name } hasta que lo revises.
+
+journal.window.facets.experiences.sheet.review.heading = nuevo desde que compartiste
+
+journal.window.facets.experiences.sheet.review.help = tu diario agregó esto. marca lo que quieras compartir con { $name }. lo que dejes sin marcar queda fuera.
+
+journal.window.facets.experiences.create.fold.summary = { $quantity ->
+    [one] { $count } actividad de { $source }, de { $start } a { $end }
+    [many] { $count } actividades de { $source }, de { $start } a { $end }
+   *[other] { $count } actividades de { $source }, de { $start } a { $end }
+}
