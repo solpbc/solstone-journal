@@ -90,7 +90,7 @@ journal.setup.identity.io.error = { $path }: { $error }
 
 journal.setup.identity.locations = no se pudo verificar esta instalación.{ $paragraph }detalles: { $error }{ $paragraph }las ubicaciones de recuperación de la configuración inicial no están disponibles: { $location_error }
 
-journal.setup.identity.lock.timeout = no se pudo adquirir el bloqueo para { $path } dentro de { $seconds }s
+journal.setup.identity.lock.timeout = no se pudo obtener el bloqueo de { $path } en { $seconds } s
 
 journal.setup.identity.mark.asset.invalid = recurso de marca no válido: { $detail }
 
@@ -922,9 +922,9 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = mover a la papele
 
 journal.window.body.workout.copy.open.trash.open.trash = abrir la papelera
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = se quita de tu diario ahora y no se puede recuperar.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = sale de tu diario ahora y no se puede recuperar.
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = se quita de tu diario ahora y queda en la papelera hasta que se borre. puedes recuperarlo hasta entonces.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y se queda en la papelera. después se borra. puedes recuperarlo hasta entonces.
 
 journal.window.body.workout.copy.recover.recover = recuperar
 
@@ -1692,11 +1692,12 @@ journal.window.home.health.no.eligible.headline = ninguno de tus dispositivos ti
 
 journal.window.home.health.not.yet.active.headline = la app de solstone está agregando contenido a tu diario.
 
-journal.window.home.health.quiet.devices = { $quantity ->
-    [one] { $count } dispositivo no ha agregado nada a tu diario recientemente: { $devices }.
-    [many] { $count } dispositivos no han agregado nada a tu diario recientemente: { $devices }.
-   *[other] { $count } dispositivos no han agregado nada a tu diario recientemente: { $devices }.
-}
+journal.window.home.health.quiet.devices =
+    { $quantity ->
+        [one] { $count } dispositivo no ha agregado nada a tu diario últimamente: { $devices }.
+        [many] { $count } dispositivos no han agregado nada a tu diario últimamente: { $devices }.
+       *[other] { $count } dispositivos no han agregado nada a tu diario últimamente: { $devices }.
+    }
 
 journal.window.home.health.quiet.elapsed.day = { $quantity ->
     [one] { $device } no ha agregado nada a tu diario desde hace { $count } día.
@@ -2826,7 +2827,7 @@ journal.window.more.text.nothing.yet = todavía no hay nada
 
 journal.window.more.tooltip.always.in.the.side.rail = siempre en la barra lateral
 
-journal.window.more.visible.text.couldn.t.save.that.try.again = no se pudo guardar eso. vuelve a intentarlo.
+journal.window.more.visible.text.couldn.t.save.that.try.again = no se pudo guardar. vuelve a intentarlo.
 
 journal.window.more.visible.text.every.view.your.journal.has.what = cada vista que tiene tu diario: qué muestra cada una y de dónde viene su contenido.
 
@@ -3146,7 +3147,7 @@ journal.window.shared.app.visible.text.reference = referencia:
 
 journal.window.shared.app.visible.text.server.reason = Motivo del servidor:
 
-journal.window.shared.app.visible.text.still.working = todavía trabajando…
+journal.window.shared.app.visible.text.still.working = todavía en curso…
 
 journal.window.shared.app.visible.text.time = hora:
 
