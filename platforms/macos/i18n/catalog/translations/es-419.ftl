@@ -254,7 +254,7 @@ journal.mac.runtime.journal.child.breaker.tripped = tu diario se detuvo de forma
 
 journal.mac.runtime.journal.child.containment.unresolved = tu diario se detuvo, y no se pudo confirmar que todos sus procesos estuvieran cerrados
 
-journal.mac.runtime.journal.drive.cannot.run = tu diario no puede funcionar en esta unidad porque no guarda los archivos como el diario necesita. usa una unidad formateada para mac.
+journal.mac.runtime.journal.drive.cannot.run = tu diario no puede funcionar en esta unidad porque no guarda los archivos como el diario necesita. usa una unidad con formato para mac.
 
 journal.mac.runtime.journal.materialize.failed = no se pudo preparar el entorno de ejecución del diario
 

@@ -218,13 +218,13 @@ journal.windows.network.failed = no se pudo cambiar si tu diario está abierto a
 
 journal.windows.network.not.reachable = los dispositivos no pueden conectarse con tu diario en este momento.
 
-journal.windows.network.open = abierto a los dispositivos en tu red
+journal.windows.network.open = abierto a los dispositivos de tu red
 
 journal.windows.network.open.agents = tu diario se queda abierto a los dispositivos en tu red mientras "agentes en tu red" está activado.
 
 journal.windows.network.open.agents.windows = tu diario se queda abierto a los dispositivos en tu red mientras "agentes en tu red" está activado. si windows no preguntó y un dispositivo todavía no puede conectarse con tu diario, una opción que elegiste antes en windows puede estar bloqueando journal. un administrador puede permitir el acceso en Seguridad de Windows › Firewall y protección de red › Permitir a una aplicación atravesar el firewall.
 
-journal.windows.network.open.cta = abrir a los dispositivos en tu red
+journal.windows.network.open.cta = abrir a los dispositivos de tu red
 
 journal.windows.network.open.direct = los dispositivos en la misma red pueden vincularse directamente con tu diario.
 
@@ -260,7 +260,7 @@ journal.windows.paired.heading.unnamed = un dispositivo nuevo ya puede conectars
 
 journal.windows.paired.note = en ese dispositivo, revisa que muestre esta misma marca y responde ahí. ¿no lo vinculaste?
 
-journal.windows.paired.note.anywhere = en ese dispositivo, revisa que muestre esta misma marca y responde ahí. puede conectar con tu diario desde cualquier lugar. ¿no lo vinculaste?
+journal.windows.paired.note.anywhere = en ese dispositivo, revisa que muestre esta misma marca y responde ahí. puede conectarse con tu diario desde cualquier lugar. ¿no lo vinculaste?
 
 journal.windows.paired.note.this.pc = si la app de solstone pregunta, revisa que muestre esta misma marca y responde ahí. ¿no lo vinculaste?
 
