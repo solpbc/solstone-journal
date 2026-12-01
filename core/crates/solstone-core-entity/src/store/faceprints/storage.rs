@@ -66,17 +66,20 @@ fn apply_rejections(archive: &mut Archive, state: &FacesState) {
 pub fn load(journal: &Path, entity: &str) -> Result<(Option<Archive>, FacesState)> {
     let _trust = crate::hold_entity_trust_lock(journal).map_err(err)?;
     let dir = entity_directory(journal, entity)?;
-    load_directory(&dir)
+    load_directory(journal, &dir)
 }
 
 /// Batch readers resolve the identity map once, then use its folder coordinates.
 pub fn load_in_dir(journal: &Path, entity_dir: &str) -> Result<(Option<Archive>, FacesState)> {
     let _trust = crate::hold_entity_trust_lock(journal).map_err(err)?;
     let path = super::super::paths::identity_path(journal, entity_dir).map_err(err)?;
-    load_directory(path.parent().expect("entity identity has a directory"))
+    load_directory(
+        journal,
+        path.parent().expect("entity identity has a directory"),
+    )
 }
 
-fn load_directory(dir: &Path) -> Result<(Option<Archive>, FacesState)> {
+fn load_directory(journal: &Path, dir: &Path) -> Result<(Option<Archive>, FacesState)> {
     if !solstone_core_journal_io::path_lexists(&dir.join(ARCHIVE)).map_err(err)?
         && !solstone_core_journal_io::path_lexists(&dir.join(STATE)).map_err(err)?
     {
@@ -86,6 +89,18 @@ fn load_directory(dir: &Path) -> Result<(Option<Archive>, FacesState)> {
     let mut archive = read_archive(dir)?;
     let state = read_state(dir)?;
     if let Some(a) = &mut archive {
+        a.faces.retain(|f| {
+            f.metadata.source != Source::Photo
+                || segment_relative(&f.metadata.key)
+                    .ok()
+                    .and_then(|segment| contained_path(journal, &segment).ok())
+                    .is_some_and(|segment| {
+                        segment.is_dir()
+                            && !solstone_core_segment::photo_observation::library_photo_is_private(
+                                &segment,
+                            )
+                    })
+        });
         apply_rejections(a, &state);
     }
     binding.revalidate_canonical_binding().map_err(err)?;
@@ -612,6 +627,15 @@ pub fn hold_source_removal(journal: &Path) -> Result<crate::EntityTrustLock> {
 }
 
 pub fn remove_segment_rows(journal: &Path, relative: &str) -> Result<usize> {
+    remove_source_rows(journal, relative, false)
+}
+
+/// Undo only photo-origin inferred rows left by an interrupted still publication.
+pub fn remove_photo_rows(journal: &Path, relative: &str) -> Result<usize> {
+    remove_source_rows(journal, relative, true)
+}
+
+fn remove_source_rows(journal: &Path, relative: &str, photo_only: bool) -> Result<usize> {
     // Lifecycle callers already fenced merges before moving the source. Never
     // recover a merge or wait for trust while holding the global trash lock.
     let _trust = crate::trust_lock::hold_entity_trust_lock_with_options(
@@ -628,9 +652,10 @@ pub fn remove_segment_rows(journal: &Path, relative: &str) -> Result<usize> {
         let (binding, _lock) = hold_directory(&dir)?;
         if let Some(mut archive) = read_archive(&dir)? {
             let before = archive.faces.len();
-            archive
-                .faces
-                .retain(|f| segment_relative(&f.metadata.key).is_ok_and(|p| p != relative));
+            archive.faces.retain(|f| {
+                (photo_only && f.metadata.source != Source::Photo)
+                    || segment_relative(&f.metadata.key).is_ok_and(|p| p != relative)
+            });
             removed += before - archive.faces.len();
             if archive.faces.len() != before {
                 save_archive(&dir, &binding, &archive)?;

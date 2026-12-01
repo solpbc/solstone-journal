@@ -833,7 +833,7 @@ fn open_directory(
     })
 }
 
-fn open_regular_file(
+pub(crate) fn open_regular_file(
     parent: &impl AsFd,
     name: &OsStr,
     member: Option<&ArchiveMemberName>,

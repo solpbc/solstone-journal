@@ -113,7 +113,7 @@ pub struct ImageImportOptions {
 }
 
 /// Structured single-pass vision output for a photo.
-#[derive(Debug, Clone, Eq, PartialEq)]
+#[derive(Debug, Clone, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PhotoVisionReading {
     pub description: String,
     pub visible_text: Option<String>,
@@ -122,7 +122,7 @@ pub struct PhotoVisionReading {
 
 /// Rich vision outcome distinguishing ready, thinking-off, retryable transient
 /// failure, and non-retryable analysis unavailability.
-#[derive(Debug, Clone, Eq, PartialEq)]
+#[derive(Debug, Clone, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum PhotoVisionOutcome {
     Ready(PhotoVisionReading),
     ThinkingOff { reason: String },
@@ -698,6 +698,28 @@ pub fn prepare_manual_image_with_options(
     )
 }
 
+/// Read a reduced library still with its producer-declared role. A persisted
+/// reading lets interrupted publication resume without another model call.
+pub fn prepare_library_photo(
+    path: &Path,
+    wire: &dyn WireClient,
+    zone: &TimeZone,
+    fallback_timestamp: &str,
+    options: ImageImportOptions,
+    reading: Option<PhotoVisionOutcome>,
+) -> Result<PreparedImage, ImageImportError> {
+    prepare_with_reading(
+        path,
+        wire,
+        zone,
+        None,
+        Some(fallback_timestamp),
+        false,
+        options,
+        reading,
+    )
+}
+
 fn prepare(
     path: &Path,
     wire: &dyn WireClient,
@@ -706,6 +728,29 @@ fn prepare(
     fallback_timestamp: Option<&str>,
     manual: bool,
     options: ImageImportOptions,
+) -> Result<PreparedImage, ImageImportError> {
+    prepare_with_reading(
+        path,
+        wire,
+        zone,
+        owner_timestamp,
+        fallback_timestamp,
+        manual,
+        options,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn prepare_with_reading(
+    path: &Path,
+    wire: &dyn WireClient,
+    zone: &TimeZone,
+    owner_timestamp: Option<&str>,
+    fallback_timestamp: Option<&str>,
+    manual: bool,
+    options: ImageImportOptions,
+    reading: Option<PhotoVisionOutcome>,
 ) -> Result<PreparedImage, ImageImportError> {
     let (image, format, modified, orientation, exif, triage) = read_image(path, manual)?;
     let (format_name, mime_type) =
@@ -766,7 +811,7 @@ fn prepare(
         .map(|value| value.trim().to_owned())
         .filter(|value| !value.is_empty());
 
-    let vision = match vision_jpeg(path, format, &image, orientation) {
+    let vision = reading.unwrap_or_else(|| match vision_jpeg(path, format, &image, orientation) {
         Ok(_) if !solstone_core_import::work_continues() => PhotoVisionOutcome::TransientFailure {
             reason: "generate cancelled".to_owned(),
         },
@@ -783,7 +828,7 @@ fn prepare(
         Err(error) => PhotoVisionOutcome::AnalysisUnavailable {
             reason: format!("cannot prepare image for vision: {error}"),
         },
-    };
+    });
     let description = vision.to_description_outcome();
 
     let capture_location = (placed.time_source == PhotoTimeSource::Capture
@@ -1193,6 +1238,79 @@ pub fn install_photo_in_stream_with_faces(
         &prepared.extension,
         snapshot,
     )?;
+    finish_claimed_photo(
+        prepared,
+        journal_root,
+        stream,
+        claimed,
+        publication,
+        attachment,
+        import_id,
+        face_detector,
+        &|| true,
+        true,
+    )
+}
+
+/// Publish the result of an admitted library still in its existing raw segment.
+/// Its coordinate was allocated by asset identity at receipt time.
+pub fn finish_library_photo(
+    prepared: &PreparedImage,
+    journal_root: &Path,
+    day: &str,
+    segment: &str,
+    publication: &dyn PublicationOperations,
+    face_detector: &dyn crate::photo_faces::PhotoFaceDetector,
+    may_publish: &dyn Fn() -> bool,
+) -> Result<ImageImportResult, ImageImportError> {
+    let stream = solstone_core_segment::PHOTOS_SOURCE;
+    let dir = SegmentDir::resolve(journal_root, day, segment, stream).map_err(|e| {
+        ImageImportError::JournalIo {
+            path: journal_root.to_owned(),
+            detail: e.to_string(),
+        }
+    })?;
+    let directory = dir.path().to_owned();
+    let claimed = ClaimedImageSegment {
+        day: day.to_owned(),
+        segment: segment.to_owned(),
+        binding: solstone_core_journal_io::JournalRoot::open(&directory).map_err(|e| {
+            ImageImportError::JournalIo {
+                path: directory.clone(),
+                detail: e.to_string(),
+            }
+        })?,
+        existing_original: None,
+        directory,
+    };
+    finish_claimed_photo(
+        prepared,
+        journal_root,
+        stream,
+        claimed,
+        publication,
+        None,
+        None,
+        face_detector,
+        may_publish,
+        false,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn finish_claimed_photo(
+    prepared: &PreparedImage,
+    journal_root: &Path,
+    stream: &str,
+    claimed: ClaimedImageSegment,
+    publication: &dyn PublicationOperations,
+    attachment: Option<(&str, &str)>,
+    import_id: Option<&str>,
+    face_detector: &dyn crate::photo_faces::PhotoFaceDetector,
+    may_publish: &dyn Fn() -> bool,
+    initial_face_pass: bool,
+) -> Result<ImageImportResult, ImageImportError> {
+    let snapshot = prepared.triage.as_deref();
     let original_prefix =
         if snapshot.is_some_and(|snapshot| snapshot.verdict.kind == ContentKind::Screen) {
             "original.screenshot"
@@ -1225,6 +1343,7 @@ pub fn install_photo_in_stream_with_faces(
             publication,
             snapshot,
             claimed.existing_original.is_none(),
+            may_publish,
         )?;
     }
     let transcript_date = format!(
@@ -1268,6 +1387,9 @@ pub fn install_photo_in_stream_with_faces(
             path: transcript_path.clone(),
             detail: error.to_string(),
         })?;
+    if !may_publish() {
+        return Err(ImageImportError::Stopped);
+    }
     let source_selector_and_hash = if let Some((attach_import_id, filename)) = attachment {
         let hash = hash_source(&prepared.path).map_err(|error| ImageImportError::Manifest {
             detail: error.to_string(),
@@ -1333,7 +1455,7 @@ pub fn install_photo_in_stream_with_faces(
     let _ = transcript.save_display_receipt_private(&transcript_path);
 
     let observation = if !screenshot {
-        let face_outcome = if attachment.is_none() {
+        let face_outcome = if attachment.is_none() && initial_face_pass {
             crate::photo_faces::apply_photo_face_pass(
                 journal_root,
                 &claimed.directory,
@@ -1787,6 +1909,23 @@ fn vision_jpeg(
 /// on `APP14` (Adobe color transform) or any unrecognized/malformed framing
 /// so the caller cleanly falls back to fresh pixel re-encoding.
 fn strip_jpeg_metadata_segments(bytes: &[u8]) -> Option<Vec<u8>> {
+    scan_jpeg_segments(bytes, false)
+}
+
+/// Validate a reduced photo upload without retaining capture metadata embedded
+/// in the JPEG. Ancillary owner fields belong to the revocable scan revision.
+pub fn reduced_library_jpeg_is_raster_only(bytes: &[u8]) -> bool {
+    scan_jpeg_segments(bytes, true).is_some()
+}
+
+// UIGraphicsImageRenderer emits an empty IPTC-NAA resource (0x0404) and the
+// MD5 of its zero bytes (0x0425). No other Photoshop resources are accepted.
+const EMPTY_PHOTOSHOP_IPTC: &[u8] = b"Photoshop 3.0\0\
+    8BIM\x04\x04\0\0\0\0\0\0\
+    8BIM\x04\x25\0\0\0\0\0\x10\
+    \xd4\x1d\x8c\xd9\x8f\0\xb2\x04\xe9\x80\x09\x98\xec\xf8\x42\x7e";
+
+fn scan_jpeg_segments(bytes: &[u8], library_copy: bool) -> Option<Vec<u8>> {
     if bytes.len() < 4 || bytes[0] != 0xFF || bytes[1] != 0xD8 {
         return None;
     }
@@ -1809,14 +1948,14 @@ fn strip_jpeg_metadata_segments(bytes: &[u8]) -> Option<Vec<u8>> {
         match marker {
             // EOI terminates the JPEG cleanly; drop any trailing bytes.
             0xD9 => {
-                if !saw_sos {
+                if !saw_sos || (library_copy && i != bytes.len()) {
                     return None;
                 }
                 out.extend_from_slice(&[0xFF, 0xD9]);
                 return Some(out);
             }
             // APP14 can declare non-standard Adobe color transforms (e.g., CMYK/YCCK).
-            0xEE => return None,
+            0xEE if !library_copy => return None,
             // Drop all APP0..APP15 metadata/ICC/EXIF/XMP/IPTC and COM comment segments.
             0xE0..=0xEF | 0xFE => {
                 if i + 2 > bytes.len() {
@@ -1825,6 +1964,24 @@ fn strip_jpeg_metadata_segments(bytes: &[u8]) -> Option<Vec<u8>> {
                 let seg_len = u16::from_be_bytes([bytes[i], bytes[i + 1]]) as usize;
                 if seg_len < 2 || i + seg_len > bytes.len() {
                     return None;
+                }
+                if library_copy {
+                    let payload = &bytes[i + 2..i + seg_len];
+                    let raster = match marker {
+                        0xe0 => {
+                            payload.len() == 14
+                                && payload.starts_with(b"JFIF\0")
+                                && payload[12..] == [0, 0]
+                        }
+                        0xe1 => solstone_core_import::reduced_photo_exif_is_raster_only(payload),
+                        0xe2 => payload.starts_with(b"ICC_PROFILE\0"),
+                        0xed => payload == EMPTY_PHOTOSHOP_IPTC,
+                        0xee => payload.len() == 12 && payload.starts_with(b"Adobe"),
+                        _ => false,
+                    };
+                    if !raster {
+                        return None;
+                    }
                 }
                 i += seg_len;
             }
@@ -2183,11 +2340,36 @@ pub fn retry_photo_observation(
     wire: &dyn WireClient,
     face_detector: &dyn crate::photo_faces::PhotoFaceDetector,
 ) -> Result<Option<PhotoRetryOutcome>, ImageImportError> {
+    retry_photo_observation_checked(
+        journal_root,
+        day,
+        stream,
+        segment,
+        wire,
+        face_detector,
+        false,
+        &|| false,
+    )
+}
+
+/// Retry a managed observation, fencing a late result against replacement,
+/// deletion, and cancellation. A face-only retry never repeats vision.
+#[allow(clippy::too_many_arguments)]
+pub fn retry_photo_observation_checked(
+    journal_root: &Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    wire: &dyn WireClient,
+    face_detector: &dyn crate::photo_faces::PhotoFaceDetector,
+    retry_faces: bool,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Result<Option<PhotoRetryOutcome>, ImageImportError> {
     let Some(mut obs) = read_or_project_photo_observation(journal_root, day, stream, segment)
     else {
         return Ok(None);
     };
-    if !obs.state.is_retryable() {
+    if !obs.state.is_retryable() && !(retry_faces && !obs.faces_checked) {
         return Ok(Some(PhotoRetryOutcome {
             observation: obs,
             retried: false,
@@ -2218,11 +2400,25 @@ pub fn retry_photo_observation(
         })?
         .as_str()
         .to_owned();
-    let vision = match vision_jpeg(&pixel_path, format, &image, orientation) {
-        Ok(jpeg) => read_vision_pixels(&jpeg, wire).0,
-        Err(error) => PhotoVisionOutcome::AnalysisUnavailable {
-            reason: format!("cannot prepare image for vision: {error}"),
-        },
+    if obs
+        .source
+        .source_sha256
+        .as_ref()
+        .is_some_and(|sha| sha != &live_sha)
+    {
+        return Ok(None);
+    }
+    let vision = if obs.state.is_retryable() {
+        Some(
+            match vision_jpeg(&pixel_path, format, &image, orientation) {
+                Ok(jpeg) => read_vision_pixels(&jpeg, wire).0,
+                Err(error) => PhotoVisionOutcome::AnalysisUnavailable {
+                    reason: format!("cannot prepare image for vision: {error}"),
+                },
+            },
+        )
+    } else {
+        None
     };
     let transcript_path = seg_dir.join(TRANSCRIPT_FILENAME);
     let claims = solstone_core_segment::output_attempt::OutputClaims::acquire(
@@ -2245,18 +2441,30 @@ pub fn retry_photo_observation(
     ) {
         return Ok(None);
     }
+    if cancelled()
+        || hash_source(&pixel_path)
+            .ok()
+            .as_ref()
+            .map(|sha| sha.as_str())
+            != Some(live_sha.as_str())
+        || read_photo_observation_revision_changed(&seg_dir, &obs)
+    {
+        return Ok(None);
+    }
     obs.observation_revision = obs.observation_revision.saturating_add(1);
     obs.retry_count = obs.retry_count.saturating_add(1);
     obs.source.source_sha256 = Some(live_sha);
     obs.width = Some(image.width());
     obs.height = Some(image.height());
     obs.format = Some(format_name.to_owned());
-    obs.state = vision.state();
-    obs.state_reason = vision.reason().map(ToOwned::to_owned);
-    if let Some(reading) = vision.reading() {
-        obs.description = Some(AttributedText::model(reading.description.clone()));
-        obs.visible_text = reading.visible_text.as_deref().map(AttributedText::model);
-        obs.belonging_class = reading.belonging_class;
+    if let Some(vision) = &vision {
+        obs.state = vision.state();
+        obs.state_reason = vision.reason().map(ToOwned::to_owned);
+        if let Some(reading) = vision.reading() {
+            obs.description = Some(AttributedText::model(reading.description.clone()));
+            obs.visible_text = reading.visible_text.as_deref().map(AttributedText::model);
+            obs.belonging_class = reading.belonging_class;
+        }
     }
     if !obs.faces_checked
         && let Ok(face_outcome) = crate::photo_faces::apply_photo_face_pass(
@@ -2275,41 +2483,43 @@ pub fn retry_photo_observation(
     }
     obs.updated_at = solstone_core_time::utc_rfc3339(jiff::Timestamp::now());
 
-    let title = obs
-        .source
-        .original_filename
-        .as_deref()
-        .and_then(|name| Path::new(name).file_stem().and_then(|s| s.to_str()))
-        .unwrap_or("photo");
-    let transcript_date = if day.len() == 8 {
-        format!("{}-{}-{}", &day[0..4], &day[4..6], &day[6..8])
-    } else {
-        day.to_owned()
-    };
-    let desc_outcome = vision.to_description_outcome();
-    let transcript = render_image_document(
-        title,
-        format_name,
-        image.width(),
-        image.height(),
-        &transcript_date,
-        obs.owner_caption.as_ref().map(|c| c.text.as_str()),
-        &desc_outcome,
-        obs.visible_text.as_ref().map(|v| v.text.as_str()),
-    );
-    let _ = solstone_core_format::stored_markdown::remove_display_receipt(&transcript_path);
-    write_text(
-        &transcript_path,
-        &transcript,
-        AtomicWriteOptions {
-            mode: Some(PRIVATE_IMPORT_FILE_MODE),
-        },
-    )
-    .map_err(|error| ImageImportError::JournalIo {
-        path: transcript_path.clone(),
-        detail: error.to_string(),
-    })?;
-    let _ = transcript.save_display_receipt_private(&transcript_path);
+    if let Some(vision) = vision {
+        let title = obs
+            .source
+            .original_filename
+            .as_deref()
+            .and_then(|name| Path::new(name).file_stem().and_then(|s| s.to_str()))
+            .unwrap_or("photo");
+        let transcript_date = if day.len() == 8 {
+            format!("{}-{}-{}", &day[0..4], &day[4..6], &day[6..8])
+        } else {
+            day.to_owned()
+        };
+        let desc_outcome = vision.to_description_outcome();
+        let transcript = render_image_document(
+            title,
+            format_name,
+            image.width(),
+            image.height(),
+            &transcript_date,
+            obs.owner_caption.as_ref().map(|c| c.text.as_str()),
+            &desc_outcome,
+            obs.visible_text.as_ref().map(|v| v.text.as_str()),
+        );
+        let _ = solstone_core_format::stored_markdown::remove_display_receipt(&transcript_path);
+        write_text(
+            &transcript_path,
+            &transcript,
+            AtomicWriteOptions {
+                mode: Some(PRIVATE_IMPORT_FILE_MODE),
+            },
+        )
+        .map_err(|error| ImageImportError::JournalIo {
+            path: transcript_path.clone(),
+            detail: error.to_string(),
+        })?;
+        let _ = transcript.save_display_receipt_private(&transcript_path);
+    }
     write_photo_observation(&seg_dir, &obs).map_err(|error| ImageImportError::JournalIo {
         path: seg_dir.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
         detail: error.to_string(),
@@ -2320,6 +2530,12 @@ pub fn retry_photo_observation(
         observation: obs,
         retried: true,
     }))
+}
+
+fn read_photo_observation_revision_changed(dir: &Path, expected: &PhotoObservation) -> bool {
+    solstone_core_segment::photo_observation::read_photo_observation(dir).is_some_and(|obs| {
+        obs.observation_revision != expected.observation_revision || obs.source != expected.source
+    })
 }
 
 /// Scan all live photo segments on `day` and retry any `Pending`,
@@ -2349,6 +2565,14 @@ pub fn retry_pending_photo_observations_for_day(
         let Some(seg_key) = seg.name().to_str().map(ToOwned::to_owned) else {
             continue;
         };
+        if seg
+            .path()
+            .join(solstone_core_format::content::LIBRARY_PHOTO_RESULT)
+            .is_file()
+        {
+            // The media Sense registry owns retries for managed library revisions.
+            continue;
+        }
         if !seg
             .path()
             .join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)
@@ -2377,6 +2601,7 @@ fn install_source(
     publication: &dyn PublicationOperations,
     snapshot: Option<&ImageTriage>,
     write_kind: bool,
+    may_publish: &dyn Fn() -> bool,
 ) -> Result<(), ImageImportError> {
     let parent = destination
         .parent()
@@ -2435,6 +2660,9 @@ fn install_source(
             path: destination.to_path_buf(),
             detail: error.to_string(),
         })?;
+    if !may_publish() {
+        return Err(ImageImportError::Stopped);
+    }
     if write_kind && let Some(snapshot) = snapshot {
         let path = parent.join(triage::METADATA_FILENAME);
         triage::write_metadata(&path, &snapshot.verdict).map_err(|error| {
@@ -3055,6 +3283,7 @@ mod tests {
                 &TestPublication::new(),
                 None,
                 false,
+                &|| true,
             );
             if mutation == "unchanged" {
                 result.unwrap();

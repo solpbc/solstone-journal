@@ -22861,6 +22861,12 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e737461742
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7469746c65 = photos
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e6b657074 = total photos kept from this source
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e70656e64696e67 = awaiting your journal's decision
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7265636569766564 = copies your journal has received for the chosen dates
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e626f6479 = { $i18nCategory ->
     [one] this photo leaves your journal now and waits in the trash, then it's erased. you can recover it until then. this moves the photo, its analysis, and its location if it has one. activities made from it drop it now, and the write-ups of its day and week leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention it. nothing changes in your photo library. a deleted photo doesn't come back on a later sync.
    *[other] these photos leave your journal now and wait in the trash, then they're erased. you can recover them until then. this moves each photo, its analysis, and its location if it has one. activities made from them drop them now, and the write-ups of their days and weeks leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention them. nothing changes in your photo library. deleted photos don't come back on a later sync.

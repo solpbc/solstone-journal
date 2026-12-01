@@ -86,7 +86,7 @@ impl ArchiveSource {
         }
         .map_err(|error| map_windows_error(&retained_root, error, false))?
         .into_entries();
-        let (mut inventory, observed) = build_inventory(&observed)?;
+        let (mut inventory, observed) = build_inventory(&retained_root, &observed)?;
         let mut live_snapshots = BTreeMap::new();
         if snapshot_mode == SnapshotMode::LiveJournal {
             let mut snapshotted_total = 0u64;
@@ -186,7 +186,7 @@ impl ArchiveSource {
                 )
                 .map_err(|error| map_windows_error(&self.root, error, true))?
                 .into_entries();
-                let (_, observed) = build_inventory(&observed)?;
+                let (_, observed) = build_inventory(&self.root, &observed)?;
                 if observed != self.observed {
                     return Err(ArchiveError::SourceChanged { member: None });
                 }
@@ -237,6 +237,7 @@ fn should_skip_live_transient_member(member: &str, known_regular: bool) -> bool 
 }
 
 fn build_inventory(
+    root: &JournalRoot,
     observed: &[WindowsInventoryEntry],
 ) -> Result<(Inventory, Vec<WindowsInventoryEntry>), ArchiveError> {
     let mut inventory = Inventory::default();
@@ -244,7 +245,56 @@ fn build_inventory(
     let mut directory_routes = BTreeMap::<PathBuf, Vec<DirectoryProof>>::new();
     let mut omitted_directories = Vec::<PathBuf>::new();
 
+    let mut pending_photos = std::collections::BTreeSet::new();
+    for entry in observed {
+        let path = entry.relative_path();
+        if path.file_name().is_some_and(|name| {
+            name.eq_ignore_ascii_case(std::ffi::OsStr::new(
+                solstone_core_format::content::LIBRARY_PHOTO_INPUT,
+            ))
+        }) && let Some(parent) = path.parent()
+            && crate::deny::library_photo_segment(
+                archive_member_name(&path_components(parent)?)?.as_str(),
+            )
+        {
+            pending_photos.insert(parent);
+        }
+    }
+
+    for entry in observed {
+        let path = entry.relative_path();
+        if path.file_name().is_some_and(|n| {
+            n.eq_ignore_ascii_case(std::ffi::OsStr::new(
+                solstone_core_format::content::LIBRARY_PHOTO_RESULT,
+            ))
+        }) && let Some(parent) = path.parent()
+            && pending_photos.contains(parent)
+            && entry.kind() == JournalEntryKind::RegularFile
+        {
+            let bytes = read_windows_inventory_live_snapshot(root, entry, 4096)
+                .map_err(|error| map_windows_error(root, error, true))?;
+            if crate::deny::kept_library_result(&bytes) {
+                pending_photos.remove(parent);
+            }
+        }
+    }
+
     for observed_entry in observed {
+        let path = observed_entry.relative_path();
+        if path.file_name().is_some_and(|name| {
+            !name.eq_ignore_ascii_case(std::ffi::OsStr::new(
+                solstone_core_format::content::LIBRARY_PHOTO_RESULT,
+            ))
+        }) && let Some(parent) = path
+            .ancestors()
+            .skip(1)
+            .find(|p| pending_photos.contains(p))
+            && !(path.parent() == Some(parent)
+                && observed_entry.kind() == JournalEntryKind::RegularFile
+                && solstone_core_processing_record::media::independent_recording(path))
+        {
+            continue;
+        }
         let relative_path = observed_entry.relative_path();
         if omitted_directories
             .iter()

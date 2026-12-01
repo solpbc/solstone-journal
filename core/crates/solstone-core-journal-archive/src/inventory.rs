@@ -116,7 +116,44 @@ fn walk_directory(
     entries: &mut Vec<InventoryEntry>,
     inventory: &mut Inventory,
 ) -> Result<(), ArchiveError> {
-    for name in list_directory(directory, member_name(&components).ok().as_ref())? {
+    let member = member_name(&components)?;
+    let mut names = list_directory(directory, Some(&member))?;
+    let mut pending_photo = crate::deny::library_photo_segment(member.as_str())
+        && names
+            .iter()
+            .any(|name| name == solstone_core_format::content::LIBRARY_PHOTO_INPUT);
+    let result_name = OsStr::new(solstone_core_format::content::LIBRARY_PHOTO_RESULT);
+    if pending_photo && names.iter().any(|name| name == result_name) {
+        use std::io::Read;
+        let stat = stat_entry_for_count(directory, result_name, &member)?;
+        if classify(&stat) == JournalEntryKind::RegularFile {
+            let fd = crate::source::open_regular_file(directory, result_name, Some(&member), true)?;
+            let mut bytes = Vec::new();
+            std::fs::File::from(fd)
+                .take(4096)
+                .read_to_end(&mut bytes)
+                .map_err(|source| ArchiveError::SourceIo {
+                    operation: "read library photo disposition",
+                    member: Some(member.clone()),
+                    source,
+                })?;
+            if crate::deny::kept_library_result(&bytes) {
+                // All public artifacts precede the committed result. Enumerate
+                // again in case publication finished after the first listing.
+                names = list_directory(directory, Some(&member))?;
+                pending_photo = false;
+            }
+        }
+    }
+    for name in names {
+        if pending_photo
+            && name != solstone_core_format::content::LIBRARY_PHOTO_RESULT
+            && !solstone_core_processing_record::media::independent_recording(std::path::Path::new(
+                &name,
+            ))
+        {
+            continue;
+        }
         let mut child_components = components.clone();
         child_components.push(name.clone());
         let member = member_name(&child_components)?;
@@ -131,6 +168,9 @@ fn walk_directory(
             Err(error) => return Err(error),
         };
         let kind = classify(&stat);
+        if pending_photo && kind != JournalEntryKind::RegularFile {
+            continue;
+        }
         if deny_member(member.as_str(), kind == JournalEntryKind::RegularFile) {
             continue;
         }

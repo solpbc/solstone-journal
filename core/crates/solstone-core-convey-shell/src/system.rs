@@ -170,7 +170,7 @@ fn status_body(
 ) -> Value {
     let mut capabilities: Vec<&'static str> = CAPABILITIES.to_vec();
     if photos_library_enabled {
-        capabilities.push("photos_library");
+        capabilities.extend(["photos_library", "photos_library_raw_receipt"]);
     }
     let mut body = json!({
         "version": version,

@@ -34,6 +34,7 @@ processing = [
     "dep:solstone-core-settings-web",
     "dep:solstone-core-import-host",
     "dep:solstone-core-import-sources",
+    "dep:solstone-core-photos-library",
     "dep:oar-ocr",
     "dep:image",
     "dep:rayon",
@@ -91,6 +92,7 @@ solstone-core-talent-runtime = { path = "../../core/crates/solstone-core-talent-
 solstone-core-settings-web = { path = "../../core/crates/solstone-core-settings-web", optional = true }
 solstone-core-import-host = { path = "../../core/crates/solstone-core-import-host", optional = true }
 solstone-core-import-sources = { path = "../../core/crates/solstone-core-import-sources", optional = true }
+solstone-core-photos-library = { path = "../../core/crates/solstone-core-photos-library", optional = true }
 oar-ocr = { path = "../../core/vendor/oar-ocr", optional = true, default-features = false, features = ["simd"] }
 image = { version = "0.25.6", optional = true, default-features = false, features = ["png"] }
 rayon = { version = "1", optional = true }

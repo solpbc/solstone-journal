@@ -1,0 +1,16 @@
+{
+  "description": "Label for all Photos Library copies kept across selected date ranges.",
+  "context": "Journal window, /app/sources/photos facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2b5979716c98156f87fa10a5f8675357581a6691c9bfee1bb85da972c4a60099",
+  "max_length": 135,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -273,6 +273,13 @@ fn think(
         stream,
         Timestamp::now(),
     );
+    // A pending or rejected still contributes nothing to Think. Independent
+    // recordings at this coordinate keep their own health and lifecycle.
+    if solstone_core_segment::photo_observation::private_library_photo_segment(&segment_dir)
+        && state.0.keys().all(|kind| kind == "image")
+    {
+        return Ok(ModeResult::default());
+    }
     if !segment_fully_sensed(&state) {
         // A retryable failure is still owed media analysis, not empty input.
         log_skip(log, context, "sense", segment, "raw_media_pending", stream);
@@ -363,6 +370,8 @@ fn think(
     // Retry transiently failed / pending / thinking-off photo observations
     // while the journal still holds the original pixels, before Sense runs.
     if let Some(stream_name) = stream
+        && !solstone_core_segment::photo_observation::library_photo_has_outcome(&segment_dir)
+        && !solstone_core_segment::photo_observation::library_photo_is_pending(&segment_dir)
         && segment_dir
             .join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)
             .is_file()

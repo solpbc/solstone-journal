@@ -669,7 +669,13 @@ impl SenseDispatcher {
             // would silently drop every batch segment, so only the live
             // service path admits per day; a repair batch and live sensing
             // still exclude each other through the batch-level lease.
-            if (!batch || is_archive(&context)) && !state.day_leases.contains_key(&context.key.day)
+            let received_photo = context.source.as_deref()
+                == Some(solstone_core_segment::PHOTOS_SOURCE)
+                && paths
+                    .iter()
+                    .any(|p| crate::registry::is_journal_library_photo(&self.journal, p));
+            if (!batch || is_archive(&context) || received_photo)
+                && !state.day_leases.contains_key(&context.key.day)
             {
                 match crate::lease::acquire_sense_day_lease(&self.journal, &context.key.day) {
                     Ok(Some(lease)) => {
@@ -721,7 +727,13 @@ impl SenseDispatcher {
             describe_workers,
             &self.journal,
         ));
-        if deferred {
+        let timed_library_work = deferred
+            && !paths.is_empty()
+            && paths
+                .iter()
+                .all(|p| crate::registry::is_journal_library_photo(&self.journal, p))
+            && solstone_core_system::processing::processing_allowed(&self.journal);
+        if deferred && !timed_library_work {
             self.emit_observed(
                 &context.key,
                 Some(if engine_hold { "no_engine" } else { "deferred" }),
@@ -734,7 +746,14 @@ impl SenseDispatcher {
             let Some(spec) = match_handler(&self.journal, &path, &registry) else {
                 continue;
             };
-            if engine_hold && !runs_without_thinking_engine(spec.name) {
+            // A library still can reach an explicit thinking-off decision. It
+            // still obeys a battery hold, including on the hosted batch path.
+            let library_photo = crate::registry::is_library_photo_raw(&path);
+            let on_battery =
+                library_photo && solstone_core_system::processing::paused_on_battery(&config);
+            if on_battery
+                || (engine_hold && !library_photo && !runs_without_thinking_engine(spec.name))
+            {
                 held = true;
                 continue;
             }
@@ -817,6 +836,14 @@ impl SenseDispatcher {
                     );
                     continue;
                 }
+            };
+            let priority = if crate::registry::is_historical_library_photo(&self.journal, &path) {
+                WorkPriority {
+                    band: WorkBand::Import,
+                    ..priority
+                }
+            } else {
+                priority
             };
             let item = WorkItem {
                 context: context.clone(),
@@ -1170,6 +1197,49 @@ impl HandlerQueue {
     }
 }
 
+// Borrow only consecutive, already admitted photo jobs of the same band.
+// Return each to its normal completion path even if the shared child fails to
+// launch or dies. A finished companion is verified from disk without a fork.
+pub const PHOTO_BATCH_ADMISSION_ENV: &str = "SOLSTONE_SENSE_PHOTO_BATCH_ADMISSION";
+struct PhotoCompanions<'a> {
+    queue: &'a Mutex<HandlerQueue>,
+    jobs: Vec<Job>,
+}
+impl<'a> PhotoCompanions<'a> {
+    fn reserve(queue: &'a Mutex<HandlerQueue>, first: &Job) -> Self {
+        let mut companions = Self {
+            queue,
+            jobs: Vec::new(),
+        };
+        if crate::registry::is_library_photo_raw(&first.item.file_path) {
+            let mut queue = queue.lock().expect("sense handler queue");
+            while companions.jobs.len() < solstone_core_format::content::LIBRARY_PHOTO_BATCH_MAX - 1
+            {
+                let Some(next) = queue.pop_best() else { break };
+                if next.priority.band != first.priority.band
+                    || !crate::registry::is_library_photo_raw(&next.item.file_path)
+                {
+                    queue.jobs.push(next);
+                    break;
+                }
+                companions.jobs.push(next);
+            }
+        }
+        companions
+    }
+}
+impl Drop for PhotoCompanions<'_> {
+    fn drop(&mut self) {
+        if !self.jobs.is_empty() {
+            self.queue
+                .lock()
+                .expect("sense handler queue")
+                .jobs
+                .append(&mut self.jobs);
+        }
+    }
+}
+
 pub(crate) fn reserve_pending_file(
     pending_files: &mut HashSet<(String, PathBuf)>,
     handler: &str,
@@ -1310,6 +1380,28 @@ fn run_job(
     let segment_context = job.item.context.clone();
     let key = segment_context.key.clone();
     let file = job.item.file_path.clone();
+    if crate::registry::is_library_photo_raw(&file)
+        && file
+            .parent()
+            .is_some_and(solstone_core_segment::photo_observation::library_photo_has_outcome)
+    {
+        let marked = complete(
+            state,
+            outbound,
+            &worker_context.journal,
+            &key,
+            Some(&file),
+            None,
+            None,
+            worker_context.batch.marker_policy,
+        );
+        if marked {
+            worker_context.tally.success();
+        } else {
+            worker_context.tally.failure();
+        }
+        return;
+    }
     if let Some(executor) = &worker_context.executor {
         let admitted = worker_context.admission.wait(
             &stage,
@@ -1519,12 +1611,36 @@ fn run_job(
         }
     }
     let job = job_slot.expect("job was not preempted");
-    let command = command_for(
+    let mut companions = PhotoCompanions::reserve(queue, &job);
+    // The child only reads the grant. Unlinking it asks the child to return at
+    // the next revision boundary while preserving a reading already in flight.
+    let mut photo_grant = if companions.jobs.is_empty() {
+        None
+    } else {
+        tempfile::Builder::new()
+            .prefix(".sense-photo-")
+            .tempfile_in(worker_context.journal.join("health"))
+            .ok()
+    };
+    if photo_grant.is_none() && !companions.jobs.is_empty() {
+        queue
+            .lock()
+            .expect("sense handler queue")
+            .jobs
+            .append(&mut companions.jobs);
+    }
+    let mut command = command_for(
         &job.spec,
         program,
         &file,
         worker_context.verbose,
         worker_context.debug,
+    );
+    command.extend(
+        companions
+            .jobs
+            .iter()
+            .map(|other| other.item.file_path.display().to_string()),
     );
     let reference = jiff::Timestamp::now().as_millisecond().to_string();
     let _ = outbound.send(Outbound {
@@ -1538,13 +1654,19 @@ fn run_job(
             &segment_context,
         ),
     });
-    let environment = build_child_environment(
+    let mut environment = build_child_environment(
         &segment_context.key.segment,
         segment_context.meta.as_ref(),
         job.item.queued_at,
         &worker_context.batch.child_environment,
         job.priority,
     );
+    if let Some(grant) = &photo_grant {
+        environment.insert(
+            PHOTO_BATCH_ADMISSION_ENV.into(),
+            grant.path().as_os_str().to_owned(),
+        );
+    }
     let hosted_launch_id = format!(
         "sense-{}-{reference}-{}",
         job.item.handler,
@@ -1646,12 +1768,53 @@ fn run_job(
         return;
     };
     let cap = resolve_max_runtime_in(locale, &job.config, &job.item.handler);
-    let deadline = std::time::Instant::now() + cap;
+    let mut deadline = std::time::Instant::now() + cap;
+    let batch_progress = || {
+        std::iter::once(&job)
+            .chain(&companions.jobs)
+            .filter_map(|job| job.item.file_path.parent())
+            .map(|dir| {
+                if solstone_core_segment::photo_observation::library_photo_has_outcome(dir) {
+                    2
+                } else {
+                    usize::from(
+                        dir.join(solstone_core_format::content::LIBRARY_PHOTO_READ)
+                            .is_file(),
+                    )
+                }
+            })
+            .sum::<usize>()
+    };
+    let mut progress = if photo_grant.is_some() {
+        batch_progress()
+    } else {
+        0
+    };
+    let mut last_progress_check = std::time::Instant::now();
     let exit = loop {
         match process.poll() {
             Ok(Some(code)) => break Some(code),
             Ok(None) => {}
             Err(_) => break None,
+        }
+        if photo_grant.is_some() {
+            let urgent = queue
+                .lock()
+                .expect("sense handler queue")
+                .jobs
+                .iter()
+                .any(|other| other.priority.band < job.priority.band);
+            if urgent {
+                drop(photo_grant.take());
+                deadline = std::time::Instant::now() + cap;
+            } else if last_progress_check.elapsed() >= Duration::from_millis(250) {
+                last_progress_check = std::time::Instant::now();
+                let current = batch_progress();
+                if current > progress {
+                    progress = current;
+                    deadline = last_progress_check + cap;
+                }
+            }
         }
         if std::time::Instant::now() >= deadline {
             break None;
@@ -1664,6 +1827,17 @@ fn run_job(
         }
         thread::sleep(Duration::from_millis(50));
     };
+    if exit == Some(PROVIDER_BLOCKED)
+        && photo_grant.is_none()
+        && !companions.jobs.is_empty()
+        && !state.lock().expect("sense state").stopping
+    {
+        // We withdrew the grant. Keep the undisposed head admitted beside
+        // its companions; live work wins the next ordinary queue pick.
+        queue.lock().expect("sense handler queue").jobs.push(job);
+        cleanup_async(locale, process, &worker_context.cleanups, false);
+        return;
+    }
     if exit == Some(0)
         && let Some(reason) = unfinished_output_detail(&file, &job.item.handler)
     {
@@ -1819,6 +1993,17 @@ fn unfinished_output_detail(file: &Path, handler: &str) -> Option<Diagnostic> {
     use solstone_core_processing_record::{
         read_processing_record_header, should_reenter_analysis_output,
     };
+    if handler == "depict" && crate::registry::is_library_photo_raw(file) {
+        return (!file
+            .parent()
+            .is_some_and(solstone_core_segment::photo_observation::library_photo_has_outcome))
+        .then(|| {
+            Diagnostic::new(
+                "journal.cli.think.sense.worker.output.incomplete",
+                [("handler", &(handler)), ("path", &(file.display()))],
+            )
+        });
+    }
     let output = file.with_extension("jsonl");
     match std::fs::metadata(&output) {
         Ok(metadata) if metadata.is_file() => {}
@@ -3454,6 +3639,44 @@ mod tests {
             config: Map::new(),
             priority,
         }
+    }
+
+    #[test]
+    fn photo_batch_reserves_only_consecutive_admitted_stills_and_restores_each_job() {
+        let queue = Mutex::new(HandlerQueue::new(1));
+        let raw = Path::new("photos/120000_0/library_photo.jpg");
+        let head = test_job("depict", raw, "4:20261016120000".parse().unwrap());
+        for (path, priority) in [
+            (raw, "4:20261015120000"),
+            (raw, "4:20261012120000"),
+            (Path::new("imported.jpg"), "4:20261014120000"),
+            (raw, "4:20261013120000"),
+        ] {
+            assert!(queue.lock().unwrap().enqueue(test_job(
+                "depict",
+                path,
+                priority.parse().unwrap()
+            )));
+        }
+        {
+            let batch = PhotoCompanions::reserve(&queue, &head);
+            assert_eq!(batch.jobs.len(), 1);
+            assert_eq!(batch.jobs[0].priority.source_time, 20261015120000);
+            assert_eq!(queue.lock().unwrap().jobs.len(), 3);
+        }
+        let mut queue = queue.into_inner().unwrap();
+        let order: Vec<_> = std::iter::from_fn(|| queue.pop_best())
+            .map(|job| job.priority.source_time)
+            .collect();
+        assert_eq!(
+            order,
+            [
+                20261015120000,
+                20261014120000,
+                20261013120000,
+                20261012120000
+            ]
+        );
     }
 
     #[test]

@@ -933,6 +933,7 @@ pub enum Command {
     McpUsage(McpUsageError),
     McpHelp(String),
     Sense(SenseOptions),
+    SenseLibraryPhoto(Vec<PathBuf>),
     SenseUsage,
     SenseHelp,
     Cortex(ServiceOptions),
@@ -2083,6 +2084,21 @@ fn evaluate_args_with_copy(copy: ParserCopy<'_>, args: &[OsString]) -> Result<Co
             match parse_mcp(copy, rest) {
                 Ok(command) => Ok(Command::Mcp(command)),
                 Err(error) => Ok(Command::McpUsage(error)),
+            }
+        }
+        [command, mode, rest @ ..] if command == "sense" && mode == "--library-photo" => {
+            let files: Vec<_> = rest
+                .iter()
+                .filter(|arg| *arg != "-v" && *arg != "-d")
+                .map(PathBuf::from)
+                .collect();
+            if files.is_empty()
+                || files.len() > solstone_core_format::content::LIBRARY_PHOTO_BATCH_MAX
+                || files.iter().any(|file| !file.is_absolute())
+            {
+                Ok(Command::SenseUsage)
+            } else {
+                Ok(Command::SenseLibraryPhoto(files))
             }
         }
         [command, rest @ ..] if command == OsStr::new("sense") => match parse_sense(rest) {

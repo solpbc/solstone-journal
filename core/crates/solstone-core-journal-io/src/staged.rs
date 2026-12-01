@@ -27,7 +27,7 @@ use windows_sys::Win32::Foundation::{
     ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, ERROR_FILE_EXISTS, ERROR_SHARING_VIOLATION,
 };
 #[cfg(windows)]
-use windows_sys::Win32::Storage::FileSystem::MoveFileExW;
+use windows_sys::Win32::Storage::FileSystem::{MOVEFILE_WRITE_THROUGH, MoveFileExW};
 
 #[cfg(unix)]
 use crate::atomic::fsync_dir;
@@ -262,7 +262,7 @@ impl ExclusiveStagedDir {
         #[cfg(windows)]
         {
             let _ = (parent, dest_name, self.options);
-            move_directory_noreplace_windows(self.staging.path(), destination)
+            move_directory_noreplace_windows(self.staging.path(), destination, 0)
                 .map_err(|source| io_error(destination, source))?;
         }
         self.staging.armed = false;
@@ -320,8 +320,34 @@ where
     staged.publish_exclusive(destination)
 }
 
+/// Publish a populated sibling directory without replacing an occupant.
+pub fn publish_durable_directory(source: &Path, destination: &Path) -> io::Result<()> {
+    let parent = destination.parent().ok_or(io::ErrorKind::InvalidInput)?;
+    if source.parent() != Some(parent) {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    #[cfg(unix)]
+    {
+        crate::entry::sync_root(source).map_err(io::Error::other)?;
+        crate::media::publish_directory_noreplace(
+            parent,
+            source.file_name().ok_or(io::ErrorKind::InvalidInput)?,
+            destination.file_name().ok_or(io::ErrorKind::InvalidInput)?,
+        )?;
+        crate::entry::sync_root(parent).map_err(io::Error::other)
+    }
+    #[cfg(windows)]
+    {
+        move_directory_noreplace_windows(source, destination, MOVEFILE_WRITE_THROUGH)
+    }
+}
+
 #[cfg(windows)]
-fn move_directory_noreplace_windows(source: &Path, destination: &Path) -> io::Result<()> {
+fn move_directory_noreplace_windows(
+    source: &Path,
+    destination: &Path,
+    flags: u32,
+) -> io::Result<()> {
     let source_wide = encode_wide_nul(source)?;
     let destination_wide = encode_wide_nul(destination)?;
     const BACKOFF_MS: &[u64] = &[5, 10, 20, 40, 80, 120];
@@ -329,7 +355,7 @@ fn move_directory_noreplace_windows(source: &Path, destination: &Path) -> io::Re
     loop {
         // SAFETY: both NUL-terminated UTF-16 buffers live through the synchronous Win32 call.
         #[allow(unsafe_code)]
-        let ok = unsafe { MoveFileExW(source_wide.as_ptr(), destination_wide.as_ptr(), 0) };
+        let ok = unsafe { MoveFileExW(source_wide.as_ptr(), destination_wide.as_ptr(), flags) };
         if ok != 0 {
             return Ok(());
         }

@@ -502,6 +502,8 @@ pub struct WantedItem {
 /// Response returned by `GET /app/devices/photos-library/wanted`.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 pub struct WantedResponse {
+    #[serde(default)]
+    pub backpressured: bool,
     pub paused: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub range: Option<String>,
@@ -555,6 +557,10 @@ pub struct ChoiceView {
 /// Arrival and journal count block on `GET /app/sources/photos/api/state`.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
 pub struct ProgressView {
+    #[serde(default)]
+    pub transferred: usize,
+    #[serde(default)]
+    pub pending_analysis: usize,
     pub chosen_total: usize,
     pub arrived: usize,
     pub in_journal: usize,

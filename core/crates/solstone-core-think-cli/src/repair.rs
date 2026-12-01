@@ -35,7 +35,21 @@ pub(crate) fn run(
         verbose: args.verbose,
         debug: args.debug,
     };
-    if let Some(executor) = &context.sense_executor {
+    let directory = context
+        .journal
+        .join("chronicle")
+        .join(&context.day)
+        .join(solstone_core_segment::PHOTOS_SOURCE)
+        .join(segment);
+    if args.stream.as_deref() == Some(solstone_core_segment::PHOTOS_SOURCE)
+        && solstone_core_segment::photo_observation::private_library_photo_segment(&directory)
+    {
+        // The live pool owns this coordinate's pending still and can also
+        // transcribe its independent recording. Never start a second image
+        // processor from the finite repair while a managed revision is pending.
+        notify_unfinished_recordings(&context.journal, &context.day, segment)?;
+        Ok(())
+    } else if let Some(executor) = &context.sense_executor {
         solstone_core_sense::batch::run_batch_with_executor(
             &context.journal,
             &request,
@@ -97,4 +111,34 @@ pub(crate) fn run(
         }
     }
     Ok(result)
+}
+
+/// Send the coordinate's ordinary recording work to the pool already handling
+/// its library still. An already-terminal recording can proceed to Think.
+pub(crate) fn notify_unfinished_recordings(
+    journal: &std::path::Path,
+    day: &str,
+    segment: &str,
+) -> Result<(), String> {
+    let stream = solstone_core_segment::PHOTOS_SOURCE;
+    let work = solstone_core_sense::batch::scan_unprocessed(
+        journal,
+        &journal.join("chronicle").join(day),
+        Some(segment),
+        Some(stream),
+        None,
+    )
+    .map_err(|error| error.to_string())?;
+    let files: Vec<_> = work
+        .into_iter()
+        .filter(|item| solstone_core_processing_record::media::independent_recording(&item.path))
+        .filter_map(|item| item.path.file_name()?.to_str().map(str::to_owned))
+        .collect();
+    if !files.is_empty() {
+        solstone_core_ingest::notify_ingested_files(
+            journal, "", stream, day, stream, segment, &files,
+        )
+        .map_err(|error| error.to_string())?;
+    }
+    Ok(())
 }

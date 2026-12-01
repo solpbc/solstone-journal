@@ -746,6 +746,27 @@ impl WireClient for HostWireClient<'_> {
     }
 }
 
+impl solstone_core_import_sources::image::WireClient for HostWireClient<'_> {
+    fn execute(&self, request: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+        use solstone_core_system::work_policy::{ThinkingLane, WorkPolicy};
+        // This input records an explicit thinking-off observation. No request
+        // goes to the generator when no engine is configured.
+        if !(self.checkpoint)()
+            && WorkPolicy::read(self.generator.root.canonical_path())
+                .is_ok_and(|p| p.lane == ThinkingLane::Unavailable)
+        {
+            return Ok(GenerateResponse::Refused(
+                solstone_core_generate_wire::refusal_for(
+                    &solstone_core_generate_wire::LaneOutcome::NoEngine,
+                    "",
+                    request.id.clone(),
+                ),
+            ));
+        }
+        WireClient::execute(self, request)
+    }
+}
+
 fn media_work_permitted(generator: &HostGenerator, priority: WorkPriority) -> bool {
     solstone_core_system::work_policy::WorkPolicy::read(generator.root.canonical_path())
         .is_ok_and(|policy| policy.permits(priority.band))
@@ -1453,7 +1474,11 @@ impl SenseExecutor for HostSenseExecutor {
         stop: &AtomicBool,
     ) -> SenseJobResult {
         let interrupted = || (self.cancelled)() || stop.load(Ordering::Acquire);
-        let accepted = if matches!(handler, "depict" | "describe") {
+        // A library still has its own asset identity, custody receipt and
+        // commit-time fences. Its raw file is consumed on a successful run.
+        let library_photo =
+            handler == "depict" && solstone_core_sense::registry::is_library_photo_raw(input);
+        let accepted = if !library_photo && matches!(handler, "depict" | "describe") {
             match crate::custody::AcceptedInput::capture(&self.journal, input, &interrupted) {
                 Ok(Some(accepted)) => Some(accepted),
                 _ => return SenseJobResult::Hold,
@@ -1479,6 +1504,8 @@ impl SenseExecutor for HostSenseExecutor {
                 }
             }
             interrupted()
+                || (library_photo
+                    && solstone_core_sense::registry::library_photo_held(&self.journal, input))
                 || accepted
                     .as_ref()
                     .is_some_and(|accepted| !accepted.still_current(input))
@@ -1510,13 +1537,36 @@ impl SenseExecutor for HostSenseExecutor {
                 WorkBand::Completing
             };
         }
-        if matches!(handler, "depict" | "describe")
+        if library_photo
+            && solstone_core_sense::registry::is_historical_library_photo(&self.journal, input)
+        {
+            priority.band = WorkBand::Import;
+        }
+        if !library_photo
+            && matches!(handler, "depict" | "describe")
             && !solstone_core_system::work_policy::WorkPolicy::read(&self.journal)
                 .is_ok_and(|policy| policy.permits(priority.band))
         {
             return SenseJobResult::Hold;
         }
         let result = match handler {
+            "depict" if library_photo => {
+                match solstone_core_photos_library::process_raw_photo_with(
+                    &self.journal,
+                    input,
+                    &HostWireClient {
+                        generator: &self.generator,
+                        checkpoint: &checkpoint,
+                        priority,
+                    },
+                    &solstone_core_import_sources::photo_faces::SystemPhotoFaceDetector,
+                    &checkpoint,
+                ) {
+                    Ok(true) => SenseJobResult::Finished(0),
+                    Ok(false) => SenseJobResult::Hold,
+                    Err(_) => SenseJobResult::Finished(1),
+                }
+            }
             "depict" => depict_job(
                 &self.journal,
                 &self.payload,
@@ -2896,7 +2946,8 @@ impl ForegroundProcessingHost {
             .map_err(|e| e.to_string())?
             .collect::<Result<Vec<_>, _>>()
             .map_err(|e| e.to_string())?;
-        days.sort_by_key(|e| e.file_name());
+        // Visit current captures before historical media, newest day first.
+        days.sort_by_key(|e| std::cmp::Reverse(e.file_name()));
         for day in days {
             if executor.cancelled() {
                 break;

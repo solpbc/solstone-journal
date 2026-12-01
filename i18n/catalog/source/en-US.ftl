@@ -26414,6 +26414,12 @@ journal.window.sources.photos.paused.steady = no photos are coming in while this
 
 journal.window.sources.photos.fact.in.journal = in your journal
 
+journal.window.sources.photos.transfer.received = copies your journal has received for the chosen dates
+
+journal.window.sources.photos.transfer.pending = awaiting your journal's decision
+
+journal.window.sources.photos.transfer.kept = total photos kept from this source
+
 journal.window.sources.photos.fact.in.journal.value = { $quantity ->
         [one] 1 photo
        *[other] { $count } photos

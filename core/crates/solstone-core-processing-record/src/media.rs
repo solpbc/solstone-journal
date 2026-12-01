@@ -69,6 +69,24 @@ pub fn media_kind(extension: &str) -> Option<MediaKind> {
         .map(|(_, kind)| *kind)
 }
 
+/// A library still can share a coordinate with another observation. Its
+/// selection owns the still, while ordinary audio/video keep their own lifecycle.
+pub fn independent_recording(path: &std::path::Path) -> bool {
+    matches!(
+        path.extension()
+            .and_then(|x| x.to_str())
+            .and_then(media_kind),
+        Some(MediaKind::Audio | MediaKind::Video)
+    ) || path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| {
+            matches!(name, "audio.jsonl" | "screen.jsonl")
+                || name.ends_with("_audio.jsonl")
+                || name.ends_with("_screen.jsonl")
+        })
+}
+
 /// Every extension the journal reads as audio.
 pub fn audio_extensions() -> impl Iterator<Item = &'static str> {
     FORMATS

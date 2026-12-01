@@ -20,6 +20,18 @@ pub(crate) struct SegmentMedia {
     counted: BTreeSet<PathBuf>,
 }
 
+pub(crate) use solstone_core_processing_record::media::independent_recording;
+
+pub(crate) fn has_independent_recording(dir: &Path) -> bool {
+    fs::read_dir(dir).is_ok_and(|mut entries| {
+        entries.any(|e| {
+            e.is_ok_and(|e| {
+                independent_recording(&e.path()) && e.file_type().is_ok_and(|ty| ty.is_file())
+            })
+        })
+    })
+}
+
 pub(crate) fn discover(
     dir: &Path,
     markdown_only: bool,
@@ -38,9 +50,14 @@ pub(crate) fn discover(
     let Ok(entries) = fs::read_dir(dir) else {
         return media;
     };
+    let private_still = dir
+        .parent()
+        .and_then(Path::file_name)
+        .is_some_and(|name| name == solstone_core_segment::PHOTOS_SOURCE)
+        && solstone_core_segment::photo_observation::library_photo_is_private(dir);
     for entry in entries.flatten() {
         let path = entry.path();
-        if !path.is_file() {
+        if (private_still && !independent_recording(&path)) || !path.is_file() {
             continue;
         }
         if let Some(modality) = modality(&path, unclaimed_images) {

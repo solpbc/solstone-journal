@@ -24,6 +24,51 @@ use crate::segment_dir::{OwnerDeletionState, is_safe_stream_component, owner_del
 /// Current schema version for `photo_observation.json`.
 pub const PHOTO_OBSERVATION_SCHEMA: u32 = 1;
 
+/// Processing-only input and metadata on a captured library still.
+pub use solstone_core_format::content::{
+    LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_RESULT,
+};
+
+/// Whether a reader at a named Photos coordinate must withhold this still.
+pub fn private_library_photo_segment(dir: &Path) -> bool {
+    dir.parent()
+        .and_then(Path::file_name)
+        .is_some_and(|name| name == crate::PHOTOS_SOURCE)
+        && library_photo_is_private(dir)
+}
+
+/// A receipt alone does not publish the pixels or any derived artifact.
+pub fn library_photo_is_private(dir: &Path) -> bool {
+    match std::fs::read(dir.join(LIBRARY_PHOTO_RESULT)) {
+        Ok(bytes) => !serde_json::from_slice::<serde_json::Value>(&bytes)
+            .is_ok_and(|v| v["status"] == "kept"),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            dir.join(LIBRARY_PHOTO_INPUT).try_exists().unwrap_or(true)
+                || dir.join(LIBRARY_PHOTO_RAW).try_exists().unwrap_or(true)
+        }
+        Err(_) => true,
+    }
+}
+
+/// Sense also recovers the short interval between proving an outcome and
+/// releasing the raw files. The input manifest is the last item removed.
+pub fn library_photo_is_pending(dir: &Path) -> bool {
+    dir.join(LIBRARY_PHOTO_INPUT).is_file()
+        || std::fs::read(dir.join(LIBRARY_PHOTO_RESULT))
+            .ok()
+            .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+            .and_then(|v| v.get("retry_after")?.as_i64())
+            .is_some_and(|at| jiff::Timestamp::now().as_second() >= at)
+}
+
+pub fn library_photo_has_outcome(dir: &Path) -> bool {
+    !library_photo_is_pending(dir)
+        && std::fs::read(dir.join(LIBRARY_PHOTO_RESULT))
+            .ok()
+            .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+            .is_some_and(|v| matches!(v["status"].as_str(), Some("kept" | "left_out")))
+}
+
 /// Private file mode for photo observation sidecars.
 const PRIVATE_FILE_MODE: u32 = 0o600;
 
@@ -350,6 +395,9 @@ pub fn write_photo_observation(
 /// Read `photo_observation.json` from a segment directory without mutating damaged files.
 #[must_use]
 pub fn read_photo_observation(segment_dir: &Path) -> Option<PhotoObservation> {
+    if library_photo_is_private(segment_dir) {
+        return None;
+    }
     let path = segment_dir.join(PHOTO_OBSERVATION_FILENAME);
     match observe_json_durable::<PhotoObservation>(ArtifactId::SegmentPhotoObservation, &path) {
         DurableObservation::Present(obs) if obs.schema == PHOTO_OBSERVATION_SCHEMA => Some(obs),
@@ -370,7 +418,10 @@ pub fn read_or_project_photo_observation(
         return None;
     }
     let dir = contained_path(journal_root, &format!("chronicle/{day}/{stream}/{segment}")).ok()?;
-    if !dir.is_dir() || owner_deletion_state(&dir).ok()? != OwnerDeletionState::Live {
+    if !dir.is_dir()
+        || library_photo_is_private(&dir)
+        || owner_deletion_state(&dir).ok()? != OwnerDeletionState::Live
+    {
         return None;
     }
     if let Some(obs) = read_photo_observation(&dir) {
@@ -405,7 +456,7 @@ pub fn resolve_photo_observation(
     ) else {
         return PhotoObservationResolution::NotFound;
     };
-    if !dir.is_dir() {
+    if !dir.is_dir() || library_photo_is_private(&dir) {
         return PhotoObservationResolution::NotFound;
     }
     match owner_deletion_state(&dir) {

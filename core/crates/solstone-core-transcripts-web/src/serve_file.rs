@@ -74,6 +74,32 @@ pub(crate) async fn serve_file(
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::TranscriptsServeFile,
         move || {
+            let private_photo_path = |relative: &Path| {
+                let mut parts = relative.iter();
+                if !parts.next().is_some_and(|part| part.eq_ignore_ascii_case(std::ffi::OsStr::new("photos"))) {
+                    return false;
+                }
+                let Some(segment) = parts.next() else { return false; };
+                let internal = parts.any(|part| {
+                    [
+                        solstone_core_format::content::LIBRARY_PHOTO_RAW,
+                        solstone_core_format::content::LIBRARY_PHOTO_INPUT,
+                        solstone_core_format::content::LIBRARY_PHOTO_READ,
+                        solstone_core_format::content::LIBRARY_PHOTO_RESULT,
+                    ].iter().any(|private| part.eq_ignore_ascii_case(std::ffi::OsStr::new(private)))
+                });
+                internal || segment.to_string_lossy().starts_with(".library-photo-")
+                    || (!crate::segment_media::independent_recording(relative) && solstone_core_segment::photo_observation::library_photo_is_private(
+                        &day_root.join("photos").join(segment),
+                    ))
+            };
+            if private_photo_path(Path::new(&rel_path))
+                || fs::canonicalize(&day_root).ok().is_some_and(|root| {
+                    path.strip_prefix(root).is_ok_and(private_photo_path)
+                })
+            {
+                return StatusCode::NOT_FOUND.into_response();
+            }
             let path = if path.is_file() {
                 path
             } else if let Some((original, _)) = path

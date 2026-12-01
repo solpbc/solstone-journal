@@ -1,61 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Keep & Read pipeline for arriving Photos Library copies and chosen-set trash.
-//!
-//! When a paired device answers a wanted item with a 512 px JPEG:
-//! 1. Fail-closed duplicate/suppression check against `config/photos/received/`
-//!    by `asset_id` (and `cloud_id` when present). Two devices on one library
-//!    never produce two copies, and an owner-trashed photo never comes back.
-//! 2. Validate JPEG header and pixel bounds before staging bytes in a private
-//!    temp file outside `chronicle/`.
-//! 3. If the asset was staged under the others'-photos rung (`StageOthersFaceCheck`),
-//!    run Part A's side-effect-free `query_photo_faces_against_journal`: discard
-//!    immediately if zero meeting faceprints match.
-//! 4. Run Part A's `prepare_manual_image_with_options` (structured JPEG read +
-//!    belonging class): if classified `noise_or_accidental`, discard without
-//!    writing to `chronicle/` and add to left-out `noise` counts.
-//! 5. Otherwise install into the syncing `photos` stream at capture moment
-//!    (creating `original.jpg`, `image_meta.json`, `image_transcript.md`,
-//!    `photo_observation.json`, optional GPS `location.jsonl`, and optional
-//!    gated desktop face pass), record durable receipt in `config/photos/received/`,
-//!    and mark landed.
+//! Copy validation, capture metadata, and chosen-set trash for library photos.
 
 use std::fs;
 use std::io::Cursor;
 use std::path::Path;
 
 use image::{ImageFormat, ImageReader};
-use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use solstone_core_import::CaptureLocation;
-use solstone_core_import::publish::{NativePublicationOperations, PublicationOperations};
-use solstone_core_import_sources::image::{
-    ImageImportOptions, SystemWireClient, WireClient, install_photo_in_stream_with_faces,
-    prepare_manual_image_with_options,
-};
-use solstone_core_import_sources::photo_faces::{
-    PhotoFaceDetector, SystemPhotoFaceDetector, query_photo_faces_against_journal,
-};
-use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, create_directory_with_mode};
+#[cfg(test)]
+use solstone_core_import::publish::PublicationOperations;
+use solstone_core_import_sources::image::ImageImportOptions;
+#[cfg(test)]
+use solstone_core_import_sources::{image::WireClient, photo_faces::PhotoFaceDetector};
+use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 use solstone_core_removals::{Action, Page, Surface, Unit};
 use solstone_core_segment::PHOTOS_SOURCE;
-use solstone_core_segment::photo_observation::{BelongingClass, PhotoTimeProvenance};
+use solstone_core_segment::photo_observation::PhotoTimeProvenance;
 
-use crate::holding::{
-    WantedAssetStatus, copy_lease, holding_root, lock_holding, lookup_asset_for_copy,
-    save_wanted_state,
-};
-use crate::received::{
-    PhotoReceipt, lookup_received, record_received, record_suppression_for_segment,
-};
-use crate::types::{DecisionKind, DeviceState};
+use crate::holding::holding_root;
+use crate::received::record_suppression_for_segment;
+use crate::types::DeviceState;
 
 const MAX_COPY_PIXELS: u64 = 25_000_000;
 const MAX_TRASH_SET: usize = 500;
-const PRIVATE_DIR_MODE: u32 = 0o700;
 const PRIVATE_FILE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
 
 /// Decode a standard base64 JPEG payload delivered over JSON.
@@ -70,6 +41,15 @@ pub fn decode_copy_jpeg_base64(encoded: &str) -> Result<Vec<u8>, String> {
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum CopyIngestOutcome {
+    Received {
+        day: String,
+        stream: String,
+        segment: String,
+        duplicate: bool,
+        receipt_id: String,
+        #[serde(skip)]
+        settled: Option<Box<CopyIngestOutcome>>,
+    },
     Landed {
         day: String,
         stream: String,
@@ -105,7 +85,7 @@ pub struct CopyMetadataOverride {
     pub camera: Option<String>,
 }
 
-fn validate_jpeg(bytes: &[u8]) -> Result<(u32, u32), String> {
+pub(crate) fn validate_jpeg(bytes: &[u8]) -> Result<(u32, u32), String> {
     if bytes.is_empty() {
         return Err("empty JPEG payload".to_owned());
     }
@@ -129,34 +109,9 @@ fn validate_jpeg(bytes: &[u8]) -> Result<(u32, u32), String> {
     Ok((w, h))
 }
 
-/// Production entry point using `SystemWireClient`, `SystemPhotoFaceDetector`,
-/// and `NativePublicationOperations`.
-pub fn ingest_photo_copy(
-    journal: &Path,
-    cid: &str,
-    asset_id: &str,
-    cloud_id: Option<&str>,
-    jpeg_bytes: &[u8],
-    metadata_override: Option<&CopyMetadataOverride>,
-) -> Result<CopyIngestOutcome, String> {
-    let wire = SystemWireClient;
-    let face_detector = SystemPhotoFaceDetector;
-    let publication = NativePublicationOperations;
-    ingest_photo_copy_with(
-        journal,
-        cid,
-        asset_id,
-        cloud_id,
-        jpeg_bytes,
-        metadata_override,
-        &wire,
-        &face_detector,
-        &publication,
-    )
-}
-
 /// Full injectable Keep & Read pipeline for a single delivered photo copy.
 #[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 pub fn ingest_photo_copy_with(
     journal: &Path,
     cid: &str,
@@ -168,88 +123,44 @@ pub fn ingest_photo_copy_with(
     face_detector: &dyn PhotoFaceDetector,
     publication: &dyn PublicationOperations,
 ) -> Result<CopyIngestOutcome, String> {
-    let asset_id = asset_id.trim();
-    if asset_id.is_empty() {
-        return Err("missing asset_id".to_owned());
-    }
-    validate_jpeg(jpeg_bytes)?;
-
-    // 1. Read narrow per-asset holding metadata & check durable received ledger before slow I/O.
-    //    Uses `selection_cache.sqlite` in O(1) (falling back to plain JSON once if missing/stale)
-    //    so ingesting a photo never reparses tens of megabytes of holding JSON under lock.
-    let (lookup, effective_cloud_id, device_name, stage_path) = {
-        let _lock = lock_holding(journal)?;
-        let lookup = lookup_asset_for_copy(journal, asset_id)?;
-        let effective_cloud = cloud_id
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned)
-            .or_else(|| lookup.as_ref().and_then(|l| l.cloud_id.clone()));
-
-        if let Some(rec) = lookup_received(journal, asset_id, effective_cloud.as_deref())
-            .map_err(|e| format!("failed reading photos received ledger: {e}"))?
-        {
-            return Ok(CopyIngestOutcome::AlreadyReceived {
-                day: rec.day,
-                stream: rec.stream,
-                segment: rec.segment,
-            });
-        }
-
-        copy_lease(journal, cid, asset_id, lookup.as_ref())?;
-        let device_name = read_device_name(journal, cid);
-        let stage_root = holding_root(journal).join(".stage");
-        create_directory_with_mode(&stage_root, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
-        let digest_prefix = format!("{:x}", Sha256::digest(asset_id.as_bytes()));
-        let nonce = Timestamp::now().as_nanosecond();
-        let stage_path = stage_root.join(format!("{}-{nonce}.jpg", &digest_prefix[..16]));
-        atomic_replace(&stage_path, jpeg_bytes, PRIVATE_FILE).map_err(|e| e.to_string())?;
-        (lookup, effective_cloud, device_name, stage_path)
-    };
-
-    // Guard so staged temp file is always deleted on every exit path.
-    struct StageGuard(std::path::PathBuf);
-    impl Drop for StageGuard {
-        fn drop(&mut self) {
-            let _ = fs::remove_file(&self.0);
-        }
-    }
-    let _stage_guard = StageGuard(stage_path.clone());
-
-    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
-
-    // A pause, deletion, changed selection or reassigned lease during a slow read
-    // must take effect before either a disposition or a photo is committed.
-    let current_wanted = || {
-        let current = lookup_asset_for_copy(journal, asset_id)?;
-        if current.as_ref().and_then(|row| row.decision)
-            != lookup.as_ref().and_then(|row| row.decision)
-        {
-            return Err("photo selection changed during delivery".into());
-        }
-        copy_lease(journal, cid, asset_id, current.as_ref())
-    };
-
-    // 3. Others'-photos rung: require calibrated face match before keeping.
-    if lookup
-        .as_ref()
-        .is_some_and(|l| l.decision == Some(DecisionKind::StageOthersFaceCheck))
+    let outcome = crate::raw::receive_photo_copy(
+        journal,
+        cid,
+        asset_id,
+        cloud_id,
+        jpeg_bytes,
+        metadata_override,
+    )
+    .map_err(|e| e.to_string())?;
+    if let CopyIngestOutcome::Received {
+        settled: Some(result),
+        ..
+    } = outcome
     {
-        let matches = query_photo_faces_against_journal(journal, &stage_path, face_detector)?;
-        if matches.is_empty() {
-            let _lock = lock_holding(journal)?;
-            let mut wanted = current_wanted()?;
-            wanted.assets.insert(
-                asset_id.to_owned(),
-                WantedAssetStatus::OthersNoFaceMatch { at: now_iso },
-            );
-            save_wanted_state(journal, &wanted)?;
-            return Ok(CopyIngestOutcome::LeftOut {
-                reason: "others_no_face_match".to_owned(),
-            });
-        }
+        return Ok(*result);
     }
+    let CopyIngestOutcome::Received { day, segment, .. } = &outcome else {
+        return Ok(outcome);
+    };
+    let path = journal
+        .join("chronicle")
+        .join(day)
+        .join(PHOTOS_SOURCE)
+        .join(segment)
+        .join(solstone_core_format::content::LIBRARY_PHOTO_RAW);
+    if !crate::raw::process_with(journal, &path, wire, face_detector, publication, &|| false)? {
+        return Err("photo processing was interrupted".into());
+    }
+    crate::raw::settled_photo_copy(journal, day, segment)?
+        .ok_or_else(|| "photo processing was interrupted".to_owned())
+}
 
+/// Reconstruct the importer's metadata from the accepted revision.
+pub(crate) fn photo_options(
+    asset_id: &str,
+    lookup: &Option<crate::holding::CopyAssetLookup>,
+    metadata_override: Option<&CopyMetadataOverride>,
+) -> (TimeZone, ImageImportOptions) {
     // 4. Prepare Part A observation (JPEG vision read + belonging class).
     let tz_name = lookup
         .as_ref()
@@ -313,111 +224,20 @@ pub fn ingest_photo_copy_with(
         tz: Some(tz_name),
     };
 
-    let prepared = prepare_manual_image_with_options(&stage_path, wire, &zone, None, None, options)
-        .map_err(|e| format!("prepare photo observation failed: {e}"))?;
-
-    // Drop copies that Part A classifies as `noise_or_accidental` without keeping.
-    if prepared.vision.reading().and_then(|r| r.belonging_class)
-        == Some(BelongingClass::NoiseOrAccidental)
-    {
-        let _lock = lock_holding(journal)?;
-        let mut wanted = current_wanted()?;
-        wanted.assets.insert(
-            asset_id.to_owned(),
-            WantedAssetStatus::NoiseDropped { at: now_iso },
-        );
-        save_wanted_state(journal, &wanted)?;
-        return Ok(CopyIngestOutcome::LeftOut {
-            reason: "noise".to_owned(),
-        });
-    }
-
-    // 5. Acquire holding lock for atomic dedup check + chronicle install + receipt write.
-    //    Guarantees two concurrent devices on one library produce strictly one copy.
-    let _lock = lock_holding(journal)?;
-    if let Some(rec) = lookup_received(journal, asset_id, effective_cloud_id.as_deref())
-        .map_err(|e| format!("failed reading photos received ledger: {e}"))?
-    {
-        return Ok(CopyIngestOutcome::AlreadyReceived {
-            day: rec.day,
-            stream: rec.stream,
-            segment: rec.segment,
-        });
-    }
-
-    let mut wanted = current_wanted()?;
-    let imported = install_photo_in_stream_with_faces(
-        &prepared,
-        journal,
-        PHOTOS_SOURCE,
-        prepared.timestamp.datetime(),
-        publication,
-        None,
-        None,
-        face_detector,
-    )
-    .map_err(|e| format!("install library photo failed: {e}"))?;
-
-    let day = imported.created_segment.day.clone();
-    let stream = imported.created_segment.stream.clone();
-    let segment = imported.created_segment.segment.clone();
-
-    // Enrich image_meta.json with source library identity and device name.
-    enrich_image_meta(
-        &journal
-            .join("chronicle")
-            .join(&day)
-            .join(&stream)
-            .join(&segment),
-        asset_id,
-        effective_cloud_id.as_deref(),
-        cid,
-        device_name.as_deref(),
-    );
-
-    // Record durable receipt OUTSIDE the holding area (survives trash erase & turn-off).
-    let receipt = PhotoReceipt {
-        schema: 1,
-        day: day.clone(),
-        stream: stream.clone(),
-        segment: segment.clone(),
-        received_at: now_iso.clone(),
-    };
-    record_received(journal, asset_id, effective_cloud_id.as_deref(), &receipt)
-        .map_err(|e| format!("record photos receipt: {e}"))?;
-
-    wanted.assets.insert(
-        asset_id.to_owned(),
-        WantedAssetStatus::Landed {
-            day: day.clone(),
-            stream: stream.clone(),
-            segment: segment.clone(),
-            at: now_iso.clone(),
-        },
-    );
-    save_wanted_state(journal, &wanted)?;
-    update_device_last_upload(journal, cid, &now_iso);
-
-    Ok(CopyIngestOutcome::Landed {
-        day,
-        stream,
-        segment,
-    })
+    (zone, options)
 }
 
-fn enrich_image_meta(
+pub(crate) fn enrich_image_meta(
     seg_dir: &Path,
     asset_id: &str,
     cloud_id: Option<&str>,
     cid: &str,
     device_name: Option<&str>,
-) {
+) -> Result<(), String> {
     let meta_path = seg_dir.join("image_meta.json");
-    let mut map = fs::read(&meta_path)
-        .ok()
-        .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
-        .and_then(|v| v.as_object().cloned())
-        .unwrap_or_default();
+    let bytes = fs::read(&meta_path).map_err(|e| e.to_string())?;
+    let mut map: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
     map.insert(
         "asset_id".to_owned(),
         serde_json::Value::String(asset_id.to_owned()),
@@ -440,10 +260,9 @@ fn enrich_image_meta(
             serde_json::Value::String(name.to_owned()),
         );
     }
-    if let Ok(mut bytes) = serde_json::to_vec(&serde_json::Value::Object(map)) {
-        bytes.push(b'\n');
-        let _ = atomic_replace(&meta_path, &bytes, PRIVATE_FILE);
-    }
+    let mut bytes = serde_json::to_vec(&map).map_err(|e| e.to_string())?;
+    bytes.push(b'\n');
+    atomic_replace(&meta_path, &bytes, PRIVATE_FILE).map_err(|e| e.to_string())
 }
 
 #[derive(Deserialize, Serialize)]
@@ -452,14 +271,14 @@ struct DevicesFileSlim {
     devices: std::collections::BTreeMap<String, DeviceState>,
 }
 
-fn read_device_name(journal: &Path, cid: &str) -> Option<String> {
+pub(crate) fn read_device_name(journal: &Path, cid: &str) -> Option<String> {
     let path = holding_root(journal).join("devices.json");
     let bytes = fs::read(&path).ok()?;
     let file: DevicesFileSlim = serde_json::from_slice(&bytes).ok()?;
     file.devices.get(cid).map(|d| d.name.clone())
 }
 
-fn update_device_last_upload(journal: &Path, cid: &str, now_iso: &str) {
+pub(crate) fn update_device_last_upload(journal: &Path, cid: &str, now_iso: &str) {
     let path = holding_root(journal).join("devices.json");
     let Ok(bytes) = fs::read(&path) else {
         return;
@@ -530,12 +349,13 @@ pub fn trash_chosen_photos(
             .join(&seg.day)
             .join(&seg.stream)
             .join(&seg.segment);
-        if !dir.is_dir() || dir.join("tombstone.json").is_file() {
+        if !dir.is_dir() || !crate::raw::listed_photo_dir(&dir) {
             failed += 1;
             continue;
         }
         // Record durable suppression by asset_id before detaching into trash.
-        let _ = record_suppression_for_segment(journal, &seg.day, &seg.stream, &seg.segment);
+        record_suppression_for_segment(journal, &seg.day, &seg.stream, &seg.segment)
+            .map_err(|e| e.to_string())?;
         chosen.push(solstone_core_trash::Chosen {
             unit: Unit::Segment {
                 day: seg.day.clone(),

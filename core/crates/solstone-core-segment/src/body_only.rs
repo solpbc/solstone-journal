@@ -312,6 +312,26 @@ pub fn is_transactions_segment(segment: &Segment) -> bool {
     is_transactions_dir(segment.path())
 }
 
+/// The receipt for a discarded library still is bookkeeping. A segment with
+/// any other content continues to participate in its day's thinking.
+pub fn is_discarded_photo_only_dir(dir: &Path) -> bool {
+    use solstone_core_format::content::LIBRARY_PHOTO_RESULT;
+    dir.parent().and_then(Path::file_name) == Some(OsStr::new(crate::PHOTOS_SOURCE))
+        && crate::photo_observation::library_photo_is_private(dir)
+        && crate::photo_observation::library_photo_has_outcome(dir)
+        && fs::read_dir(dir).is_ok_and(|mut entries| {
+            entries.all(|entry| {
+                entry.is_ok_and(|entry| {
+                    let name = entry.file_name();
+                    matches!(
+                        name.to_str(),
+                        Some(LIBRARY_PHOTO_RESULT | STREAM_MARKER | EVENTS_FILE)
+                    ) || is_incidental_file_name(&name)
+                })
+            })
+        })
+}
+
 /// Whether a listed segment holds nothing the owner did: calendar notes say what
 /// was planned, body records come from another system's account of the day, and
 /// transaction records are deterministic financial/receipt items outside talents.
@@ -320,6 +340,7 @@ pub fn holds_nothing_the_owner_did(journal: &Path, segment: &Segment) -> bool {
     is_calendar_segment(journal, segment)
         || is_body_only_segment(segment)
         || is_transactions_segment(segment)
+        || is_discarded_photo_only_dir(segment.path())
 }
 
 /// Whether `day` has segments and every one holds nothing the owner did. Such a
@@ -584,6 +605,26 @@ mod tests {
         assert!(day_holds_nothing_the_owner_did(root, "20261014"));
         window(root, "20261014", "phone", "090000_300", &["audio.jsonl"]);
         assert!(!day_holds_nothing_the_owner_did(root, "20261014"));
+    }
+
+    #[test]
+    fn discarded_receipt_alone_owes_no_day_work_but_unrelated_content_survives() {
+        let root = TempDir::new();
+        let day = "20261101";
+        let dir = root
+            .path()
+            .join("chronicle")
+            .join(day)
+            .join("photos/120000_0");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            br#"{"status":"left_out","reason":"noise"}"#,
+        )
+        .unwrap();
+        assert!(day_holds_nothing_the_owner_did(root.path(), day));
+        fs::write(dir.join("audio.wav"), b"independent content").unwrap();
+        assert!(!day_holds_nothing_the_owner_did(root.path(), day));
     }
 
     #[test]

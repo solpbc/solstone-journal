@@ -327,6 +327,17 @@ fn read_photo(journal_root: &Path, description_path: &str) -> Option<Vec<u8>> {
             MAX_PHOTO_SOURCE_BYTES,
         );
     }
+    let segment = journal_root
+        .join("chronicle")
+        .join(folder.trim_start_matches("chronicle/"));
+    if segment
+        .parent()
+        .and_then(Path::file_name)
+        .is_some_and(|name| name == "photos")
+        && solstone_core_segment::photo_observation::library_photo_is_private(&segment)
+    {
+        return None;
+    }
     let root = JournalRoot::open(journal_root).ok()?;
     // An indexed path is day-rooted; the files live under chronicle/.
     let prefixes: &[&str] = if folder.starts_with("chronicle/") {

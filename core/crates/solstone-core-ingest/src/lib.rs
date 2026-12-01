@@ -43,4 +43,4 @@ pub use health::{
     DeviceDayFault, DeviceDayReadError, device_day_listing_checked, device_day_listing_faults,
 };
 pub use rejection_notice::notice_key as ingest_rejected_notice_key;
-pub use router::api_router;
+pub use router::{api_router, notify_ingested_files};

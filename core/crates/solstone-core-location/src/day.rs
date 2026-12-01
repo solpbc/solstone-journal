@@ -416,6 +416,13 @@ pub fn read_day(
         .unwrap_or_default()
 }
 
+pub(crate) fn private_photo_location(dir: &Path) -> bool {
+    dir.parent()
+        .and_then(Path::file_name)
+        .is_some_and(|name| name == solstone_core_segment::PHOTOS_SOURCE)
+        && solstone_core_segment::photo_observation::library_photo_is_private(dir)
+}
+
 /// Project exactly the supplied segment's readings, without adjoining segments
 /// or the next day's visit completion. Naming and hide policy stay identical
 /// to the day projection.
@@ -428,6 +435,9 @@ pub fn read_segment_text(
     directory: &dyn DeviceDirectory,
     owner: &TimeZone,
 ) -> Result<DayLocation, String> {
+    if private_photo_location(segment.path()) {
+        return Ok(DayLocation::default());
+    }
     let located =
         located(day, segment).ok_or_else(|| "location segment has no coordinate".to_owned())?;
     let file = parse_segment_file(text.as_bytes());
@@ -605,6 +615,9 @@ fn read_segments(
     let mut located_segments = Vec::new();
     let mut files = Vec::new();
     for segment in &segments {
+        if private_photo_location(segment.path()) {
+            continue;
+        }
         let file_path = segment.path().join(LOCATION_FILE);
         let Ok(bytes) = fs::read(&file_path) else {
             continue;
@@ -1621,6 +1634,28 @@ pub(crate) mod tests {
             !day.is_empty(),
             "a device that sent something unreadable still shows"
         );
+    }
+
+    #[test]
+    fn a_library_photo_location_becomes_visible_only_with_a_keep() {
+        let root = tempfile::tempdir().unwrap();
+        let header = iphone_header("full", "full");
+        write(
+            root.path(),
+            "20261001",
+            "photos",
+            "140000_0",
+            &format!(
+                "{header}\n{}\n",
+                fix("2026-10-01T20:00:10Z", 39.7555, -105.2211, 10.0)
+            ),
+        );
+        let segment = root.path().join("chronicle/20261001/photos/140000_0");
+        let result = segment.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT);
+        fs::write(&result, br#"{"status":"pending"}"#).unwrap();
+        assert!(day_of(root.path()).is_empty());
+        fs::write(result, br#"{"status":"kept"}"#).unwrap();
+        assert!(!day_of(root.path()).is_empty());
     }
 
     #[test]

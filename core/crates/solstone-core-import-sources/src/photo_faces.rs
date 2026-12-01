@@ -294,7 +294,7 @@ pub fn query_photo_faces_against_journal(
         return Ok(Vec::new());
     }
     let detected = detector.detect_photo(image_path, Some(journal), false)?;
-    match_with_encoder_check(&index, &detected)
+    match_detected_photo_faces(&index, &detected)
 }
 
 /// Side-effect-free batch face query over multiple staged photo copies.
@@ -324,7 +324,7 @@ pub fn query_photo_faces_batch_against_journal(
     for (path, detected) in batch {
         match detected {
             Ok(det) => {
-                let matches = match_with_encoder_check(&index, &det)?;
+                let matches = match_detected_photo_faces(&index, &det)?;
                 results.push((path, matches));
             }
             Err(_) => results.push((path, Vec::new())),
@@ -333,7 +333,8 @@ pub fn query_photo_faces_batch_against_journal(
     Ok(results)
 }
 
-fn match_with_encoder_check(
+/// Match one already detected image against a validated meeting index.
+pub fn match_detected_photo_faces(
     index: &MeetingFaceIndex,
     detected: &DetectedPhotoFaces,
 ) -> Result<Vec<PhotoFaceMatch>, String> {
@@ -385,7 +386,15 @@ pub fn apply_photo_face_pass(
         return Ok(PhotoFacePassOutcome::default());
     }
     let detected = detector.detect_photo(&photo_path, Some(journal), true)?;
-    let matches = match_with_encoder_check(&index, &detected)?;
+    // Detection can outlive a roster change or a cleared face archive. Bind
+    // the actual crop and entity-row writes to the current matching evidence.
+    let _trust =
+        solstone_core_entity::hold_entity_trust_lock(journal).map_err(|e| e.to_string())?;
+    if !faceprints::photo_faces_active(journal)? {
+        return Ok(PhotoFacePassOutcome::default());
+    }
+    let current = load_meeting_face_index(journal)?;
+    let matches = match_detected_photo_faces(&current, &detected)?;
     let prefix = faceprints::accumulation::source_prefix(source_name);
     let crops_dir = segment_dir.join(format!("{prefix}-crops"));
     let segment_rel = format!("chronicle/{day}/{stream}/{segment}");

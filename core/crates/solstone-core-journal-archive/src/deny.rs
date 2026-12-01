@@ -79,6 +79,18 @@ pub(crate) fn deny_top_level(name: &str) -> DenyAction {
     }
 }
 
+/// A raw library segment has its own coordinate. While the private input
+/// exists, even a partially installed original must stay out of the copy.
+pub(crate) fn library_photo_segment(member: &str) -> bool {
+    let mut parts = member.split('/');
+    matches!((parts.next(), parts.next(), parts.next(), parts.next(), parts.next()),
+        (Some("chronicle"), Some(day), Some("photos"), Some(_), None) if is_eight_digit_day(day))
+}
+
+pub(crate) fn kept_library_result(bytes: &[u8]) -> bool {
+    serde_json::from_slice::<serde_json::Value>(bytes).is_ok_and(|v| v["status"] == "kept")
+}
+
 pub(crate) fn deny_member(member: &str, regular_file: bool) -> bool {
     let original_member = member;
     // The trash is never part of a copy of the journal. Omitted silently: a

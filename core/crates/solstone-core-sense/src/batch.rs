@@ -535,6 +535,24 @@ pub fn scan_unprocessed(
             continue;
         }
         let identity = segment.record_identity()?;
+        if identity.stream == "photos"
+            && matches!(
+                modality_filter,
+                None | Some(ReprocessKind::All | ReprocessKind::Image)
+            )
+            && solstone_core_segment::photo_observation::library_photo_is_pending(segment.path())
+        {
+            // A crash in cleanup may already have removed the pixels. The
+            // manifest still obligates the handler to finish the disposition.
+            work.push(BatchWork {
+                path: segment
+                    .path()
+                    .join(solstone_core_format::content::LIBRARY_PHOTO_RAW),
+                handler: "depict",
+                stream: identity.stream.to_owned(),
+                segment: identity.key.to_owned(),
+            });
+        }
         let entries = fs::read_dir(segment.path()).map_err(|source| BatchError::Scan {
             path: segment.path().to_path_buf(),
             source,
@@ -553,6 +571,9 @@ pub fn scan_unprocessed(
                 })?
                 .is_file()
             {
+                continue;
+            }
+            if crate::registry::is_library_photo_raw(&path) {
                 continue;
             }
             let Some(handler) = handler_for_path(&path) else {
@@ -2009,6 +2030,44 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn interrupted_library_copy_reenters_the_still_worker_until_disposed() {
+        use crate::registry::{default_registry, match_handler};
+        use solstone_core_format::content::{
+            LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_RESULT,
+        };
+
+        let temp = tempfile::tempdir().unwrap();
+        let day = temp.path().join("chronicle/20261130");
+        let segment = day.join("photos/145200_0");
+        fs::create_dir_all(&segment).unwrap();
+        let raw = segment.join(LIBRARY_PHOTO_RAW);
+        let input = segment.join(LIBRARY_PHOTO_INPUT);
+        fs::write(&input, b"{}").unwrap();
+        fs::write(&raw, b"reduced JPEG").unwrap();
+        let scan = || scan_unprocessed(temp.path(), &day, None, None, None).unwrap();
+        let initial = scan();
+        assert_eq!(initial.len(), 1);
+        assert_eq!(initial[0].path, raw);
+        let spec = match_handler(temp.path(), &raw, &default_registry(1)).unwrap();
+        assert_eq!(spec.name, initial[0].handler);
+        assert_eq!(spec.command[1], "--library-photo");
+
+        // A source-bound rejection is separate from completed cleanup. The
+        // image is gone but its file job still has a coordinate and outcome.
+        fs::write(
+            segment.join(LIBRARY_PHOTO_RESULT),
+            br#"{"status":"left_out"}"#,
+        )
+        .unwrap();
+        fs::remove_file(&raw).unwrap();
+        assert_eq!(scan().len(), 1);
+        assert!(crate::unfinished_output(&raw, spec.name).is_some());
+        fs::remove_file(input).unwrap();
+        assert!(scan().is_empty());
+        assert!(crate::unfinished_output(&raw, spec.name).is_none());
     }
 
     #[test]

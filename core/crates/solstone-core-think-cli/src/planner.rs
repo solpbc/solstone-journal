@@ -496,6 +496,7 @@ struct Backlog {
 }
 
 struct DayWork {
+    pending_library_stills: Vec<String>,
     candidates: Vec<DiscoveredTask>,
     completed_segments: BTreeSet<Coordinate>,
     daily_current: bool,
@@ -1085,6 +1086,7 @@ fn inspect_day(
         .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
         .date();
     let mut work = DayWork {
+        pending_library_stills: Vec::new(),
         candidates: Vec::new(),
         completed_segments: BTreeSet::new(),
         daily_current: false,
@@ -1200,6 +1202,7 @@ fn inspect_day(
                 && solstone_core_segment::is_syncing_source_stream(journal, stream))
     };
     let mut day_holds_note_history = false;
+    let mut unpublished_library_stills = 0;
     for segment in &segments {
         if is_mcp_audit_segment(Some(&segment.stream))
             || (!solstone_core_system_health::segment_requires_processing(&segment.clone().into())
@@ -1249,6 +1252,47 @@ fn inspect_day(
             .or_else(|| (segment.stream == "import.archive").then_some(WorkBand::Import))
             .or_else(|| imported.then_some(WorkBand::Import));
         let p = priority(day, Some(&segment.key), today, explicit);
+        // Ask the live Sense pool to resume its still, never a second repair
+        // pool. A kept photo with an optional retry remains a usable input to
+        // ordinary segment/daily work even while the retry is outstanding.
+        if segment.stream == solstone_core_segment::PHOTOS_SOURCE {
+            let dir = journal
+                .join("chronicle")
+                .join(day)
+                .join(&segment.stream)
+                .join(&segment.key);
+            if solstone_core_segment::photo_observation::library_photo_is_pending(&dir) {
+                let held = solstone_core_sense::registry::library_photo_held(
+                    journal,
+                    &dir.join(solstone_core_format::content::LIBRARY_PHOTO_RAW),
+                );
+                if !held {
+                    work.pending_library_stills.push(segment.key.clone());
+                }
+                // The private still is a separate obligation. When audio or
+                // video shares its coordinate, health reports that public
+                // recording's own state and ordinary repair can proceed.
+                if segment.data_state.0.contains_key("image")
+                    && solstone_core_segment::photo_observation::library_photo_is_private(&dir)
+                {
+                    let band = if day < solstone_core_time::day_key(today).as_str() {
+                        WorkBand::Import
+                    } else {
+                        p.band
+                    };
+                    report.band(band).segments_owed += 1;
+                    if held {
+                        report.band(band).permission_held += 1;
+                    } else {
+                        report.band(band).eligible += 1;
+                    }
+                    work.history.owed += 1;
+                    unpublished_library_stills += 1;
+                    recorded_seconds -= seconds;
+                    continue;
+                }
+            }
+        }
         let readiness =
             solstone_core_system_health::segment_readiness(journal, day, segment, &progress.value)?;
         if readiness == SegmentReadiness::Ready {
@@ -1289,6 +1333,12 @@ fn inspect_day(
             continue;
         }
         owed_segments.push((segment, p, readiness));
+    }
+    // Raw custody alone cannot create a day, and an undecided library still
+    // is not a prerequisite for thinking about the day's published sources.
+    if unpublished_library_stills > 0 && recorded_seconds == 0 {
+        prerequisites_ready = false;
+        segments_thought = false;
     }
     if set_aside_seconds * solstone_core_system_health::SET_ASIDE_CLOSE_SHARE > recorded_seconds {
         segments_thought = false;
@@ -2286,6 +2336,7 @@ fn reconcile_pass_with_roots(
     let import_errors = report.unreadable.clone();
     let mut inspected = BTreeSet::new();
     let mut observed_intents = BTreeMap::new();
+    let mut media_notices_left = RANKED;
     let mut fulfilled_segments = BTreeSet::new();
     let mut fulfilled_days = BTreeSet::new();
     // The early work last handed to the queue. It is handed again only when
@@ -2369,7 +2420,30 @@ fn reconcile_pass_with_roots(
             &mut day_report,
             checkpoint,
         ) {
-            Ok(work) => {
+            Ok(mut work) => {
+                // The pass already visits newest days first. Re-announce a
+                // bounded number of the newest stills through the receipt's
+                // ordinary event; the durable segment remains owed until proof.
+                work.pending_library_stills
+                    .sort_unstable_by(|a, b| b.cmp(a));
+                for segment in work.pending_library_stills.iter().take(media_notices_left) {
+                    checkpoint()?;
+                    if solstone_core_ingest::notify_ingested_files(
+                        journal,
+                        "",
+                        solstone_core_segment::PHOTOS_SOURCE,
+                        &day,
+                        solstone_core_segment::PHOTOS_SOURCE,
+                        segment,
+                        &[solstone_core_format::content::LIBRARY_PHOTO_RAW.to_owned()],
+                    )
+                    .is_err()
+                    {
+                        media_notices_left = 0;
+                        break;
+                    }
+                    media_notices_left -= 1;
+                }
                 history_day = work.history;
                 observed_talent_retries = work.observed_talent_retries;
                 for tile in pending_archives.tiles.iter().filter(|tile| tile.day == day) {
@@ -6961,6 +7035,125 @@ mod tests {
             .collect();
         assert!(names.contains("personal"), "{merged}");
         assert!(names.contains("work"), "owner facet preserved: {merged}");
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[cfg(unix)]
+    #[test]
+    fn fresh_supervisor_discovers_a_received_photo_without_an_observing_notice() {
+        use solstone_core_format::content::{LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW};
+        use std::io::Read;
+        use std::os::unix::net::UnixListener;
+        let root = fixture("local");
+        let journal = root.path();
+        let segment = journal.join("chronicle/20200615/photos/101600_0");
+        std::fs::create_dir_all(&segment).unwrap();
+        std::fs::write(segment.join(LIBRARY_PHOTO_INPUT), b"{}").unwrap();
+        std::fs::write(segment.join(LIBRARY_PHOTO_RAW), b"received reduced copy").unwrap();
+
+        // A sender cannot leave a prior event at this fresh socket.
+        std::fs::create_dir_all(journal.join("health")).unwrap();
+        let listener = UnixListener::bind(journal.join("health/callosum.sock")).unwrap();
+        listener.set_nonblocking(true).unwrap();
+        // No engine is selected; the handler can still record an explicit
+        // thinking-off outcome. The supervisor must wake the live pool.
+        std::fs::write(journal.join("config/journal.json"), b"{}").unwrap();
+        let queue = queue(journal);
+        reconcile(journal, &queue, &AtomicBool::new(false)).unwrap();
+        let (mut socket, _) = listener.accept().expect("ordinary media notice");
+        let mut bytes = Vec::new();
+        socket.read_to_end(&mut bytes).unwrap();
+        let event: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(event["tract"], "observe");
+        assert_eq!(event["event"], "observing");
+        assert_eq!(event["stream"], "photos");
+        assert_eq!(event["segment"], "101600_0");
+        assert_eq!(event["files"], serde_json::json!([LIBRARY_PHOTO_RAW]));
+        assert!(!queue.contains_reference("supervisor-work-20200615-photos-101600_0"));
+        assert!(!queue.contains_reference("supervisor-work-20200615-daily"));
+        let inventory = solstone_core_system::work_inventory::read(journal)
+            .unwrap()
+            .unwrap();
+        assert_eq!(inventory.bands[3].segments_owed, 1);
+
+        // A different, already-thought recording on this day may close over
+        // its own work while the still remains private.
+        std::fs::write(
+            journal.join("config/journal.json"),
+            br#"{"providers":{"active":{"provider":"local","model":"fixture"}}}"#,
+        )
+        .unwrap();
+        thought_without_receipt(journal, "20200615", &["130000_600"]);
+        reconcile(journal, &queue, &AtomicBool::new(false)).unwrap();
+        assert!(queue.contains_reference("supervisor-work-20200615-daily"));
+        let owed = solstone_core_system_health::day_unpublished_segments(journal, "20200615")
+            .unwrap()
+            .unwrap();
+        assert_eq!(owed.len(), 1);
+        assert!(owed[0].ends_with("130000_600"));
+
+        // The same coordinate can also hold an independent recording. Simulate
+        // a crash which has already materialized the pending photo's transcript.
+        std::fs::write(segment.join("audio.wav"), b"unprocessed speech").unwrap();
+        std::fs::write(segment.join("image_transcript.md"), "PRIVATE STILL READING").unwrap();
+        let mixed = self::queue(journal);
+        reconcile(journal, &mixed, &AtomicBool::new(false)).unwrap();
+        assert!(mixed.contains_reference("supervisor-work-20200615-photos-101600_0"));
+        let state = solstone_core_system_health::read_segment_data_state(
+            journal,
+            "20200615",
+            "101600_0",
+            Some("photos"),
+            jiff::Timestamp::now(),
+        );
+        assert_eq!(
+            state.0,
+            BTreeMap::from([("audio".into(), "pending".into())])
+        );
+
+        crate::repair::notify_unfinished_recordings(journal, "20200615", "101600_0").unwrap();
+        let mut independent = false;
+        while let Ok((mut notice, _)) = listener.accept() {
+            let mut bytes = Vec::new();
+            notice.read_to_end(&mut bytes).unwrap();
+            let row: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+            independent |= row["tract"] == "observe"
+                && row["event"] == "observing"
+                && row["files"] == serde_json::json!(["audio.wav"]);
+        }
+        assert!(
+            independent,
+            "unprocessed audio was offered to the live pool"
+        );
+        std::fs::write(
+            segment.join("audio.jsonl"),
+            "{}\n{\"start\":\"00:00:00\",\"text\":\"independent speech\"}\n",
+        )
+        .unwrap();
+        let state = solstone_core_system_health::read_segment_data_state(
+            journal,
+            "20200615",
+            "101600_0",
+            Some("photos"),
+            jiff::Timestamp::now(),
+        );
+        assert!(solstone_core_system_health::segment_fully_sensed(&state));
+        let (text, _, _) = solstone_core_transcripts::cluster_period_for_terminal_sense_with_memory(
+            journal,
+            "20200615",
+            "101600_0",
+            &solstone_core_transcripts::Sources {
+                transcripts: true,
+                percepts: true,
+                talents: solstone_core_transcripts::TalentSource::Disabled,
+                voices: None,
+                heard_owner: None,
+                strava_tiles: false,
+            },
+            Some("photos"),
+        );
+        assert!(text.text.contains("independent speech"), "{}", text.text);
+        assert!(!text.text.contains("PRIVATE STILL READING"));
     }
 
     #[test]

@@ -131,6 +131,46 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn pending_library_still_is_private_until_published() {
+        use solstone_core_format::content::{
+            LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_RESULT,
+        };
+        let journal = root();
+        let day = journal.path().join("chronicle").join(DAY);
+        let dir = day.join("photos/120000_0");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join(LIBRARY_PHOTO_INPUT), "{}").unwrap();
+        fs::write(dir.join(LIBRARY_PHOTO_RAW), b"pending").unwrap();
+        let app = app(journal.path());
+        let url =
+            |name: &str| format!("/app/transcripts/api/serve_file/{DAY}/photos/120000_0/{name}");
+        assert_eq!(
+            response(app.clone(), &url(LIBRARY_PHOTO_RAW)).await.0,
+            StatusCode::NOT_FOUND
+        );
+        fs::write(dir.join("audio.webm"), b"independent audio").unwrap();
+        assert_eq!(
+            response(app.clone(), &url("audio.webm")).await.0,
+            StatusCode::OK
+        );
+        // A retry can find an installed original before the final observation is published.
+        fs::write(dir.join("original.jpg"), b"fixture pixels").unwrap();
+        assert_eq!(
+            response(app.clone(), &url("original.jpg")).await.0,
+            StatusCode::NOT_FOUND
+        );
+        fs::write(dir.join(LIBRARY_PHOTO_RESULT), br#"{"status":"kept"}"#).unwrap();
+        assert_eq!(
+            response(app.clone(), &url("original.jpg")).await.0,
+            StatusCode::OK
+        );
+        assert_eq!(
+            response(app, &url(LIBRARY_PHOTO_RAW)).await.0,
+            StatusCode::NOT_FOUND
+        );
+    }
+
+    #[tokio::test]
     async fn email_item_media_opens_only_on_its_typed_route() {
         let journal = tempfile::tempdir().unwrap();
         let id = "e".repeat(64);

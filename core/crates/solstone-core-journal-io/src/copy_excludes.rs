@@ -18,6 +18,11 @@ pub const INIT_RESTORE_FILE: &str = "health/init-restore.json";
 /// copies omit it.
 pub const TRASH_ERASURE_EPOCH_FILE: &str = "health/trash-erasure-epoch.json";
 
+/// Only this exact journal-generated header marks a segment as unpublished
+/// for a running restic backup. The marker itself contains no owner metadata.
+pub const PENDING_LIBRARY_PHOTO_TAG: &str =
+    r#"{"status":"pending","format":"solstone.photos-library/1"}"#;
+
 pub const COPY_EXCLUDES: &[&str] = &[
     "indexer",
     "cache",
@@ -79,6 +84,12 @@ pub const COPY_EXCLUDES: &[&str] = &[
     "config/**/*.lock",
     "config/**/*.tmp",
     "config/**/.tmp*",
+    // Unpublished Photos Library copies are requested again after restore.
+    "config/photos-library/.stage",
+    "chronicle/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/photos/.library-photo-*",
+    "chronicle/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/photos/*/library_photo.jpg",
+    "chronicle/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/photos/*/library_photo_input.json",
+    "chronicle/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/photos/*/library_photo_read.json",
     // Rebuildable SQLite query cache inside the Photos Library holding area.
     // The plain JSON files beside it are the durable authority.
     "config/photos-library/selection/selection_cache.sqlite",
@@ -198,6 +209,23 @@ mod tests {
     use super::{copy_excluded, copy_file_excluded};
 
     /// The deletion record must reach every backup and come back on restore.
+    #[test]
+    fn photos_backup_begins_with_published_content() {
+        let prefix = "chronicle/20261201/photos";
+        for raw in [
+            "120000_0/library_photo.jpg",
+            "120000_0/library_photo_input.json",
+            "120000_0/library_photo_read.json",
+            ".library-photo-asset/events.jsonl",
+        ] {
+            assert!(copy_excluded(&format!("{prefix}/{raw}")));
+        }
+        assert!(!copy_excluded(&format!("{prefix}/120000_0/original.jpg")));
+        assert!(!copy_excluded(
+            "chronicle/20261201/another/120000_0/library_photo.jpg"
+        ));
+    }
+
     #[test]
     fn the_deletion_record_is_always_copied() {
         let entry = "config/removals/20261108T170000000Z-0a1b2c3d-0000.json";

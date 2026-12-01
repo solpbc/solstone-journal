@@ -15,7 +15,9 @@
 //!   widen, pause/resume, turn-off (removes holding area only), landed photo
 //!   listing, and chosen-set trash.
 
+use std::path::Path;
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::extract::{DefaultBodyLimit, Extension, Query};
 use axum::http::{HeaderMap, StatusCode, header::USER_AGENT};
@@ -27,7 +29,7 @@ use serde_json::json;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_photos_library::keep::{
-    CopyMetadataOverride, TrashSegmentRef, decode_copy_jpeg_base64, ingest_photo_copy,
+    CopyIngestOutcome, CopyMetadataOverride, TrashSegmentRef, decode_copy_jpeg_base64,
     trash_chosen_photos,
 };
 use solstone_core_photos_library::types::{RangeSpec, ScanAssetRow, SmartAlbumCatalogEntry};
@@ -457,6 +459,8 @@ struct CopyUploadBody {
     jpeg_base64: Option<String>,
     #[serde(default)]
     metadata: Option<CopyMetadataOverride>,
+    #[serde(default)]
+    receipt_mode: Option<String>,
 }
 
 async fn device_copy(
@@ -464,50 +468,155 @@ async fn device_copy(
     Extension(basis): Extension<AccessBasis>,
     Json(body): Json<CopyUploadBody>,
 ) -> Response {
-    match tokio::task::spawn_blocking(move || {
-        if !photos_library_enabled(&root.0) {
-            return disabled_response();
+    let raw_receipt = body.receipt_mode.as_deref() == Some("raw_segment");
+    let upload_root = Arc::clone(&root);
+    let received =
+        tokio::task::spawn_blocking(move || receive_device_copy(&upload_root.0, &basis, body))
+            .await;
+    let (outcome, cid) = match received {
+        Ok(Ok(CopyResponse::Upload { outcome, cid })) => (outcome, cid),
+        Ok(Ok(CopyResponse::NonCopy(status))) => {
+            return Json(json!({"ok": true, "status": status})).into_response();
         }
-        let cid = match require_device(&basis) {
-            Ok(c) => c,
-            Err(r) => return *r,
-        };
-        match body.status.as_deref() {
-            Some("gone" | "icloud_waiting") => {
-                let status_str = body.status.unwrap_or_default();
-                match mark_wanted_non_copy(&root.0, &cid, &body.asset_id, &status_str) {
-                    Ok(status) => Json(json!({ "ok": true, "status": status })).into_response(),
-                    Err(e) => bad_request(e),
-                }
+        Ok(Err(response)) => return *response,
+        Err(_) => return internal_error("photo copy task failed"),
+    };
+    let CopyIngestOutcome::Received {
+        day,
+        stream,
+        segment,
+        duplicate,
+        receipt_id,
+        settled,
+    } = outcome
+    else {
+        return Json(outcome).into_response();
+    };
+    if settled.is_none() {
+        // A missed or delayed notice is recoverable by ordinary Sense discovery.
+        // Neither connecting to the bus nor processing a photo blocks custody.
+        let signal_root = Arc::clone(&root);
+        let signal_day = day.clone();
+        let signal_stream = stream.clone();
+        let signal_segment = segment.clone();
+        tokio::task::spawn_blocking(move || {
+            if let Err(error) = solstone_core_ingest::notify_ingested_files(
+                &signal_root.0,
+                &cid,
+                solstone_core_segment::PHOTOS_SOURCE,
+                &signal_day,
+                &signal_stream,
+                &signal_segment,
+                &[solstone_core_format::content::LIBRARY_PHOTO_RAW.to_owned()],
+            ) {
+                log::warn!("could not signal a received Photos Library segment: {error}");
             }
-            None | Some("ok") => {
-                let Some(b64) = body.jpeg_base64 else {
-                    return bad_request("missing jpeg_base64 payload");
-                };
-                let bytes = match decode_copy_jpeg_base64(&b64) {
-                    Ok(b) => b,
-                    Err(e) => return bad_request(e),
-                };
-                match ingest_photo_copy(
-                    &root.0,
-                    &cid,
-                    &body.asset_id,
-                    body.cloud_id.as_deref(),
-                    &bytes,
-                    body.metadata.as_ref(),
-                ) {
-                    Ok(outcome) => Json(outcome).into_response(),
-                    Err(e) => bad_request(e),
-                }
-            }
-            Some(other) => bad_request(format!("unsupported copy status: {other}")),
-        }
-    })
-    .await
-    {
-        Ok(resp) => resp,
-        Err(_) => internal_error("photo copy task failed"),
+        });
     }
+    if raw_receipt {
+        return Json(json!({
+            "status": "received",
+            "receipt_id": receipt_id,
+            "day": day, "stream": stream, "segment": segment, "duplicate": duplicate,
+        }))
+        .into_response();
+    }
+
+    if let Some(final_result) = settled {
+        return Json(final_result).into_response();
+    }
+
+    // Earlier clients understand only a final disposition. They wait on the same
+    // scheduled work and can safely retry the upload if this connection times out.
+    let wait = async {
+        loop {
+            let root = Arc::clone(&root);
+            let day = day.clone();
+            let segment = segment.clone();
+            let receipt_id = receipt_id.clone();
+            match tokio::task::spawn_blocking(move || {
+                solstone_core_photos_library::settled_photo_copy_for(
+                    &root.0,
+                    &day,
+                    &segment,
+                    &receipt_id,
+                )
+            })
+            .await
+            {
+                Ok(Ok(Some(result))) => return Json(result).into_response(),
+                Ok(Ok(None)) => tokio::time::sleep(Duration::from_millis(400)).await,
+                _ => return internal_error("could not read photo processing result"),
+            }
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(20), wait)
+        .await
+        .unwrap_or_else(|_| copy_retry_response())
+}
+
+fn copy_retry_response() -> Response {
+    error_envelope(
+        "photos_library_retry",
+        "Photo copy pending",
+        "Try again shortly.",
+        StatusCode::SERVICE_UNAVAILABLE,
+    )
+    .into_response()
+}
+
+enum CopyResponse {
+    Upload {
+        outcome: CopyIngestOutcome,
+        cid: String,
+    },
+    NonCopy(&'static str),
+}
+
+fn receive_device_copy(
+    root: &Path,
+    basis: &AccessBasis,
+    body: CopyUploadBody,
+) -> Result<CopyResponse, Box<Response>> {
+    if !photos_library_enabled(root) {
+        return Err(Box::new(disabled_response()));
+    }
+    let cid = require_device(basis)?;
+    match body.status.as_deref() {
+        Some(status @ ("gone" | "icloud_waiting")) => {
+            let result = mark_wanted_non_copy(root, &cid, &body.asset_id, status)
+                .map_err(|e| Box::new(bad_request(e)))?;
+            return Ok(CopyResponse::NonCopy(result));
+        }
+        None | Some("ok") => {}
+        Some(other) => {
+            return Err(Box::new(bad_request(format!(
+                "unsupported copy status: {other}"
+            ))));
+        }
+    }
+    let encoded = body
+        .jpeg_base64
+        .ok_or_else(|| Box::new(bad_request("missing jpeg_base64 payload")))?;
+    let bytes = decode_copy_jpeg_base64(&encoded).map_err(|e| Box::new(bad_request(e)))?;
+    let outcome = solstone_core_photos_library::receive_photo_copy(
+        root,
+        &cid,
+        &body.asset_id,
+        body.cloud_id.as_deref(),
+        &bytes,
+        body.metadata.as_ref(),
+    )
+    .map_err(|error| {
+        Box::new(match error {
+            solstone_core_photos_library::PhotoCopyError::Invalid(detail) => bad_request(detail),
+            solstone_core_photos_library::PhotoCopyError::Retry(detail) => {
+                log::warn!("Photos Library could not save a copy: {detail}");
+                copy_retry_response()
+            }
+        })
+    })?;
+    Ok(CopyResponse::Upload { outcome, cid })
 }
 
 async fn api_state(
@@ -940,6 +1049,42 @@ mod tests {
         assert_eq!(st, StatusCode::OK);
         assert_eq!(wanted["wanted"].as_array().unwrap().len(), 1);
         assert_eq!(wanted["wanted"][0]["asset_id"], "photo-1");
+
+        // Receipt stays available with Sense and the notification socket offline.
+        let upload = json!({"asset_id":"photo-1","receipt_mode":"raw_segment","jpeg_base64":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACP/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AP7//2Q=="});
+        let (st, receipt) = send_json(
+            &dev_app,
+            "POST",
+            "/app/devices/photos-library/copy",
+            Some(upload.clone()),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{receipt}");
+        assert_eq!(receipt["status"], "received");
+        assert_eq!(receipt["duplicate"], false);
+        let receipt_id = receipt["receipt_id"].as_str().unwrap();
+        assert!(
+            root.join("chronicle")
+                .join(receipt["day"].as_str().unwrap())
+                .join("photos")
+                .join(receipt["segment"].as_str().unwrap())
+                .join("library_photo.jpg")
+                .is_file()
+        );
+        let (_, replay) = send_json(
+            &dev_app,
+            "POST",
+            "/app/devices/photos-library/copy",
+            Some(upload),
+        )
+        .await;
+        assert_eq!(replay["receipt_id"], receipt_id);
+        assert_eq!(replay["duplicate"], true);
+        let (_, pending) =
+            send_json(&owner_app, "GET", "/app/sources/photos/api/state", None).await;
+        assert_eq!(pending["progress"]["transferred"], 1);
+        assert_eq!(pending["progress"]["pending_analysis"], 1);
+        assert_eq!(pending["progress"]["in_journal"], 0);
 
         // Pause stops wanted leases; resume restores them; turn-off removes holding area.
         let (st, paused) =

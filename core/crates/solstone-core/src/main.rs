@@ -1149,6 +1149,7 @@ fn main() -> ExitCode {
             print!("{help}");
             ExitCode::SUCCESS
         }
+        Ok(Command::SenseLibraryPhoto(files)) => run_library_photos(&files),
         Ok(Command::Sense(options)) => run_sense(
             options,
             #[cfg(windows)]
@@ -7273,6 +7274,53 @@ fn run_cortex_service(
     #[cfg(windows)] admitted: Option<&solstone_core_system::process::AdmittedWindowsLaunch>,
 ) -> ExitCode {
     unavailable()
+}
+
+fn run_library_photos(files: &[PathBuf]) -> ExitCode {
+    let journal = match resolve_process_journal_path() {
+        Ok(journal) => journal,
+        Err(error) => {
+            eprint_journal_path_error(error);
+            return ExitCode::from(EXIT_TEMPFAIL);
+        }
+    };
+    #[cfg(unix)]
+    if let Err(error) = acknowledge_hosted_child_admission(&journal.path) {
+        eprintln!("{error}");
+        return ExitCode::from(EXIT_TEMPFAIL);
+    }
+    let Some(first) = files.first() else {
+        return ExitCode::from(2);
+    };
+    if files
+        .iter()
+        .any(|path| !solstone_core_sense::registry::is_journal_library_photo(&journal.path, path))
+    {
+        return ExitCode::from(2);
+    }
+    if solstone_core_sense::registry::library_photo_held(&journal.path, first) {
+        return ExitCode::from(69);
+    }
+    // The parent verifies every reserved companion from its own durable
+    // outcome. This exit reports the head job, including its deferral.
+    let grant = std::env::var_os(solstone_core_sense::dispatch::PHOTO_BATCH_ADMISSION_ENV)
+        .map(PathBuf::from);
+    let outcomes = solstone_core_photos_library::process_raw_photo_batch_with_admission(
+        &journal.path,
+        files,
+        &solstone_core_import_sources::image::SystemWireClient,
+        &solstone_core_import_sources::photo_faces::SystemPhotoFaceDetector,
+        &|| solstone_core_sense::registry::library_photo_held(&journal.path, first),
+        &|| grant.as_ref().is_none_or(|path| path.is_file()),
+    );
+    for error in outcomes.iter().filter_map(|outcome| outcome.as_ref().err()) {
+        eprintln!("{error}");
+    }
+    match outcomes.first() {
+        Some(Ok(true)) => ExitCode::SUCCESS,
+        Some(Ok(false)) => ExitCode::from(69),
+        _ => ExitCode::FAILURE,
+    }
 }
 
 fn run_sense(

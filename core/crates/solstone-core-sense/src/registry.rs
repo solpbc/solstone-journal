@@ -116,6 +116,15 @@ pub fn match_handler(journal: &Path, path: &Path, registry: &[HandlerSpec]) -> O
     if day.len() != 8 || !day.bytes().all(|c| c.is_ascii_digit()) {
         return None;
     }
+    if is_library_photo_raw(path) {
+        if !is_journal_library_photo(journal, path) {
+            return None;
+        }
+        // The source-specific reader shares the still-image worker capacity.
+        let mut spec = registry.iter().find(|spec| spec.name == "depict")?.clone();
+        spec.command = vec!["sense".into(), "--library-photo".into(), "{file}".into()];
+        return Some(spec);
+    }
     // A screenshot is read the way a screen is, not depicted as a photo.
     if path
         .file_name()
@@ -136,6 +145,68 @@ pub fn match_handler(journal: &Path, path: &Path, registry: &[HandlerSpec]) -> O
                 .any(|pattern| *pattern == format!(".{suffix}"))
         })
         .cloned()
+}
+
+/// The reserved input name has meaning only in a library photo's own stream.
+pub fn is_library_photo_raw(path: &Path) -> bool {
+    path.file_name()
+        .is_some_and(|n| n == solstone_core_format::content::LIBRARY_PHOTO_RAW)
+        && path
+            .parent()
+            .and_then(Path::parent)
+            .and_then(Path::file_name)
+            .is_some_and(|n| n == "photos")
+}
+
+/// Resolve a private handler invocation to the exact raw media role below this journal.
+pub fn is_journal_library_photo(journal: &Path, file: &Path) -> bool {
+    let Ok(relative) = file.strip_prefix(journal.join("chronicle")) else {
+        return false;
+    };
+    let mut parts = relative.components();
+    let Some(std::path::Component::Normal(day)) = parts.next() else {
+        return false;
+    };
+    let Some(std::path::Component::Normal(stream)) = parts.next() else {
+        return false;
+    };
+    let Some(std::path::Component::Normal(segment)) = parts.next() else {
+        return false;
+    };
+    let Some(std::path::Component::Normal(name)) = parts.next() else {
+        return false;
+    };
+    parts.next().is_none()
+        && day
+            .to_str()
+            .is_some_and(|s| s.len() == 8 && s.bytes().all(|b| b.is_ascii_digit()))
+        && stream == "photos"
+        && segment
+            .to_str()
+            .is_some_and(|s| segment_key(s).as_deref() == Some(s))
+        && name == solstone_core_format::content::LIBRARY_PHOTO_RAW
+}
+
+pub fn is_historical_library_photo(journal: &Path, file: &Path) -> bool {
+    is_library_photo_raw(file)
+        && file
+            .parent()
+            .and_then(Path::parent)
+            .and_then(Path::parent)
+            .and_then(Path::file_name)
+            .and_then(|s| s.to_str())
+            .is_some_and(|d| {
+                d < solstone_core_system::daily_coverage::local_day(journal, jiff::Timestamp::now())
+                    .as_str()
+            })
+}
+
+/// Recheck processing policy when a queued library read actually starts.
+pub fn library_photo_held(journal: &Path, file: &Path) -> bool {
+    !solstone_core_system::processing::processing_allowed(journal)
+        || (is_historical_library_photo(journal, file)
+            && !solstone_core_system::work_policy::WorkPolicy::read(journal)
+                .is_ok_and(|p| !p.backfill_paused))
 }
 
 pub fn command_for(

@@ -8,6 +8,12 @@
 pub mod geo;
 pub mod holding;
 pub mod keep;
+mod raw;
+pub use raw::{
+    PhotoCopyError, process_raw_photo, process_raw_photo_batch, process_raw_photo_batch_with,
+    process_raw_photo_batch_with_admission, process_raw_photo_with, receive_photo_copy,
+    settled_photo_copy_for,
+};
 pub mod received;
 pub mod selection;
 pub mod types;
@@ -23,10 +29,14 @@ pub use holding::{
     set_paused_with_live_seen, sqlite_cache_path, turn_off, turn_off_with_live_seen,
     update_device_status, widen_range, widen_range_with_live_seen,
 };
+#[cfg(test)]
+use keep::ingest_photo_copy_with;
 pub use keep::{
-    CopyIngestOutcome, CopyMetadataOverride, TrashPhotosResult, TrashSegmentRef, ingest_photo_copy,
-    ingest_photo_copy_with, trash_chosen_photos,
+    CopyIngestOutcome, CopyMetadataOverride, TrashPhotosResult, TrashSegmentRef,
+    trash_chosen_photos,
 };
+#[cfg(test)]
+use raw::settled_photo_copy;
 pub use received::{
     PhotoReceipt, ReceivedLedgerSnapshot, is_segment_live, lookup_received, record_received,
     record_suppression_for_segment,
@@ -179,6 +189,42 @@ mod tests {
         }
     }
 
+    struct BatchOnlyDetector {
+        inner: StubDetector,
+        groups: Mutex<Vec<usize>>,
+    }
+
+    impl PhotoFaceDetector for BatchOnlyDetector {
+        fn detect_photo(
+            &self,
+            _: &Path,
+            _: Option<&Path>,
+            _: bool,
+        ) -> Result<DetectedPhotoFaces, String> {
+            panic!("a batched read loaded a single-photo helper");
+        }
+
+        fn detect_photos_batch(
+            &self,
+            paths: &[std::path::PathBuf],
+            journal: Option<&Path>,
+            crops: bool,
+        ) -> Result<Vec<solstone_core_import_sources::photo_faces::PhotoFaceBatchResult>, String>
+        {
+            self.groups.lock().unwrap().push(paths.len());
+            Ok(paths
+                .iter()
+                .map(|path| (path.clone(), self.inner.detect_photo(path, journal, crops)))
+                .collect())
+        }
+    }
+
+    struct NoWire;
+    impl WireClient for NoWire {
+        fn execute(&self, _: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+            panic!("vision ran for an already settled or invalid input");
+        }
+    }
     fn unit_vec(dim: usize) -> Vec<f32> {
         let mut v = vec![0.0_f32; faceprints::WIDTH];
         v[dim] = 1.0;
@@ -725,6 +771,730 @@ mod tests {
     }
 
     #[test]
+    fn custody_survives_reply_loss_and_pause_before_sense_releases_each_photo() {
+        use solstone_core_format::content::{LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW};
+        use solstone_core_segment::photo_observation::{
+            library_photo_has_outcome, library_photo_is_private,
+        };
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let encoder = seed_meeting_person(journal, "person", "Person", 1);
+        fs::create_dir_all(journal.join("config")).unwrap();
+        fs::write(journal.join("config/journal.json"), r#"{"photos_library":{"enabled":true},"faces":{"enabled":true,"photo_match_enabled":true}}"#).unwrap();
+        scan_start(
+            journal,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        let mut a = make_row("one", "2026-12-01T12:00:00Z", &[SMART_CAPTURED_BY_ME]);
+        a.favorite = true;
+        a.cloud_id = Some("cloud-one".into());
+        let mut b = a.clone();
+        b.id = "two".into();
+        b.cloud_id = None;
+        let mut c = b.clone();
+        c.id = "three".into();
+        c.cloud_id = Some("cloud-three".into());
+        c.captured_at = Some("2026-12-01T13:00:00Z".into());
+        scan_batch(journal, "phone", 0, vec![a, b, c], None).unwrap();
+        scan_finish(journal, "phone", None, None, None, None).unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+        assert_eq!(
+            lease_wanted(journal, "phone", 3, None)
+                .unwrap()
+                .wanted
+                .len(),
+            3
+        );
+        let jpeg = distinct_jpeg(1);
+        let mut paths = Vec::new();
+        for asset in ["one", "two", "three"] {
+            let CopyIngestOutcome::Received {
+                day,
+                segment,
+                duplicate: false,
+                ..
+            } = receive_photo_copy(journal, "phone", asset, None, &jpeg, None).unwrap()
+            else {
+                panic!("expected custody");
+            };
+            let dir = journal
+                .join("chronicle")
+                .join(&day)
+                .join(PHOTOS_SOURCE)
+                .join(&segment);
+            assert!(library_photo_is_private(&dir));
+            assert!(!library_photo_has_outcome(&dir));
+            assert!(
+                settled_photo_copy(journal, &day, &segment)
+                    .unwrap()
+                    .is_none()
+            );
+            assert!(dir.join("events.jsonl").is_file());
+            assert!(dir.join(LIBRARY_PHOTO_INPUT).is_file());
+            assert_eq!(fs::read(dir.join(LIBRARY_PHOTO_RAW)).unwrap(), jpeg);
+            assert!(!dir.join("original.jpg").exists());
+            assert!(!dir.join("photo_observation.json").exists());
+            paths.push(dir.join(LIBRARY_PHOTO_RAW));
+        }
+        assert_ne!(paths[0], paths[1]);
+        let CopyIngestOutcome::Received {
+            day,
+            segment,
+            duplicate: true,
+            ..
+        } = receive_photo_copy(
+            journal,
+            "ipad",
+            "different-local-id",
+            Some("cloud-one"),
+            &distinct_jpeg(2),
+            None,
+        )
+        .unwrap()
+        else {
+            panic!("expected existing custody");
+        };
+        assert_eq!(
+            paths[0],
+            journal
+                .join("chronicle")
+                .join(day)
+                .join(PHOTOS_SOURCE)
+                .join(segment)
+                .join(LIBRARY_PHOTO_RAW)
+        );
+        let before = dashboard_state(journal).unwrap().progress;
+        assert_eq!(
+            (
+                before.transferred,
+                before.arrived,
+                before.pending_analysis,
+                before.in_journal,
+                before.waiting_on_phone
+            ),
+            (3, 0, 3, 0, 0)
+        );
+        assert!(
+            list_landed_photos(journal, None, None, None)
+                .unwrap()
+                .items
+                .is_empty()
+        );
+        let detector = BatchOnlyDetector {
+            inner: StubDetector {
+                encoder,
+                faces: vec![],
+            },
+            groups: Mutex::default(),
+        };
+        let wire = SeqWire::new(vec![
+            Ok(generated(
+                r#"{"description":"A field","belonging_class":"lived_moment"}"#,
+            )),
+            Ok(generated(
+                r#"{"description":"A wall","belonging_class":"lived_moment"}"#,
+            )),
+            Ok(generated(
+                r#"{"description":"Black pocket","belonging_class":"noise_or_accidental"}"#,
+            )),
+        ]);
+        set_paused(journal, true).unwrap();
+        assert!(!process_raw_photo_with(journal, &paths[0], &wire, &detector, &|| false).unwrap());
+        assert_eq!(wire.0.lock().unwrap().len(), 3);
+        set_paused(journal, false).unwrap();
+        let mixed = paths[2].with_file_name("audio.webm");
+        fs::write(&mixed, b"independent").unwrap();
+        // A live arrival withdraws a background batch between reads. Exactly
+        // one reading persists; the next admission reuses it and batches the
+        // still-eligible faces, without a repeated call.
+        let yielded = process_raw_photo_batch_with_admission(
+            journal,
+            &paths,
+            &wire,
+            &detector,
+            &|| false,
+            &|| wire.0.lock().unwrap().len() == 3,
+        );
+        assert_eq!(yielded, vec![Ok(false); 3]);
+        assert_eq!(wire.0.lock().unwrap().len(), 2);
+        assert!(detector.groups.lock().unwrap().is_empty());
+        let results = process_raw_photo_batch_with(journal, &paths, &wire, &detector, &|| false);
+        assert_eq!(results, vec![Ok(true), Ok(true), Ok(true)]);
+        assert_eq!(wire.0.lock().unwrap().len(), 0);
+        assert_eq!(*detector.groups.lock().unwrap(), vec![2]);
+        let negative = paths[2].parent().unwrap();
+        let previous = solstone_core_callosum::read_device_ingest_events(negative)
+            .unwrap()
+            .records;
+        fs::remove_file(negative.join("events.jsonl")).unwrap();
+        assert!(matches!(
+            receive_photo_copy(
+                journal,
+                "ipad",
+                "alias-three",
+                Some("cloud-three"),
+                &jpeg,
+                None
+            )
+            .unwrap(),
+            CopyIngestOutcome::Received {
+                duplicate: true,
+                ..
+            }
+        ));
+        assert_eq!(
+            solstone_core_callosum::read_device_ingest_events(negative)
+                .unwrap()
+                .records,
+            previous
+        );
+        assert!(matches!(
+            receive_photo_copy(
+                journal,
+                "ipad",
+                "alias-three",
+                Some("cloud-three"),
+                &jpeg,
+                None
+            )
+            .unwrap(),
+            CopyIngestOutcome::Received {
+                duplicate: true,
+                ..
+            }
+        ));
+        assert_eq!(
+            solstone_core_callosum::read_device_ingest_events(negative)
+                .unwrap()
+                .records,
+            previous
+        );
+        assert!(process_raw_photo_with(journal, &paths[0], &NoWire, &detector, &|| false).unwrap());
+        assert!(library_photo_is_private(paths[2].parent().unwrap()));
+        assert_eq!(fs::read(mixed).unwrap(), b"independent");
+        for path in &paths {
+            assert!(!path.exists());
+            assert!(!path.with_file_name(LIBRARY_PHOTO_INPUT).exists());
+            assert!(library_photo_has_outcome(path.parent().unwrap()));
+        }
+        let after = dashboard_state(journal).unwrap().progress;
+        assert_eq!(
+            (after.transferred, after.pending_analysis, after.in_journal),
+            (3, 0, 2)
+        );
+        let obs1 = read_photo_observation(paths[0].parent().unwrap()).unwrap();
+        let obs2 = read_photo_observation(paths[1].parent().unwrap()).unwrap();
+        assert_eq!(obs1.time.captured_at, obs2.time.captured_at);
+        assert_ne!(obs1.source.asset_id, obs2.source.asset_id);
+    }
+
+    #[test]
+    fn only_the_empty_photoshop_iptc_container_is_accepted_on_library_jpegs() {
+        use solstone_core_import_sources::image::reduced_library_jpeg_is_raster_only;
+        fn tagged(jpeg: &[u8], payload: &[u8]) -> Vec<u8> {
+            let mut out = Vec::from(&jpeg[..2]);
+            out.extend_from_slice(&[0xff, 0xed]);
+            out.extend_from_slice(&u16::try_from(payload.len() + 2).unwrap().to_be_bytes());
+            out.extend_from_slice(payload);
+            out.extend_from_slice(&jpeg[2..]);
+            out
+        }
+        fn resource(id: u16, data: &[u8]) -> Vec<u8> {
+            let mut out = b"8BIM".to_vec();
+            out.extend_from_slice(&id.to_be_bytes());
+            out.extend_from_slice(&[0, 0]);
+            out.extend_from_slice(&u32::try_from(data.len()).unwrap().to_be_bytes());
+            out.extend_from_slice(data);
+            if data.len() % 2 == 1 {
+                out.push(0);
+            }
+            out
+        }
+        let jpeg = distinct_jpeg(3);
+        let prefix = b"Photoshop 3.0\0";
+        let digest = resource(
+            0x0425,
+            &[
+                0xd4, 0x1d, 0x8c, 0xd9, 0x8f, 0x00, 0xb2, 0x04, 0xe9, 0x80, 0x09, 0x98, 0xec, 0xf8,
+                0x42, 0x7e,
+            ],
+        );
+        let empty = [prefix.as_slice(), &resource(0x0404, &[]), &digest].concat();
+        assert!(reduced_library_jpeg_is_raster_only(&tagged(&jpeg, &empty)));
+        let caption = [prefix.as_slice(), &resource(0x0404, b"caption"), &digest].concat();
+        assert!(!reduced_library_jpeg_is_raster_only(&tagged(
+            &jpeg, &caption
+        )));
+        let extra = [empty.as_slice(), &resource(0x0408, b"other")].concat();
+        assert!(!reduced_library_jpeg_is_raster_only(&tagged(&jpeg, &extra)));
+        assert!(!reduced_library_jpeg_is_raster_only(&tagged(
+            &jpeg,
+            &empty[..empty.len() - 1]
+        )));
+    }
+
+    #[test]
+    fn source_revision_reconciles_learned_cloud_identity_and_withdrawn_metadata() {
+        use solstone_core_format::content::LIBRARY_PHOTO_RAW;
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        scan_start(
+            journal,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        let mut a = make_row("a", "2026-12-01T12:00:00Z", &[SMART_CAPTURED_BY_ME]);
+        a.favorite = true;
+        a.location = Some(AssetLocation {
+            latitude: 12.,
+            longitude: 4.,
+            horizontal_accuracy_m: None,
+            altitude: None,
+        });
+        a.extended = Some(AssetExtended {
+            caption: Some("an obsolete caption".into()),
+            ..Default::default()
+        });
+        scan_batch(journal, "phone", 0, vec![a.clone()], None).unwrap();
+        scan_finish(journal, "phone", None, None, None, None).unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+        lease_wanted(journal, "phone", 1, None).unwrap();
+        let jpeg = distinct_jpeg(4);
+        let mut tagged = jpeg[..2].to_vec();
+        tagged.extend_from_slice(b"\xff\xe1\x00\x0aExif\0\0xx");
+        tagged.extend_from_slice(&jpeg[2..]);
+        assert!(matches!(
+            receive_photo_copy(journal, "phone", "a", None, &tagged, None),
+            Err(PhotoCopyError::Invalid(_))
+        ));
+        assert!(matches!(
+            receive_photo_copy(journal, "phone", "a", None, &jpeg[..jpeg.len() - 2], None),
+            Err(PhotoCopyError::Invalid(_))
+        ));
+        let CopyIngestOutcome::Received {
+            day,
+            segment,
+            receipt_id,
+            ..
+        } = receive_photo_copy(journal, "phone", "a", None, &jpeg, None).unwrap()
+        else {
+            panic!("missing receipt")
+        };
+        let dir = journal
+            .join("chronicle")
+            .join(day)
+            .join(PHOTOS_SOURCE)
+            .join(segment);
+        let original_input =
+            fs::read(dir.join(solstone_core_format::content::LIBRARY_PHOTO_INPUT)).unwrap();
+        let original_wanted = crate::holding::load_wanted_state(journal).unwrap();
+        a.location = None;
+        a.extended = None;
+        a.cloud_id = Some("learned".into());
+        let mut b = a.clone();
+        b.id = "b".into();
+        scan_changes(
+            journal,
+            "phone",
+            vec![a.clone(), b.clone()],
+            Vec::new(),
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        assert!(
+            lease_wanted(journal, "tablet", 2, None)
+                .unwrap()
+                .wanted
+                .is_empty()
+        );
+        let replay = || {
+            receive_photo_copy(
+                journal,
+                "tablet",
+                "b",
+                Some("learned"),
+                &distinct_jpeg(9),
+                None,
+            )
+            .unwrap()
+        };
+        assert!(
+            matches!(replay(),CopyIngestOutcome::Received{receipt_id:ref r,duplicate:true,..} if r==&receipt_id)
+        );
+        let detector = StubDetector {
+            encoder: seed_meeting_person(journal, "p", "Person", 3),
+            faces: vec![],
+        };
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![]),
+                &detector,
+                &|| false
+            )
+            .unwrap()
+        );
+        let obs = read_photo_observation(&dir).unwrap();
+        assert!(obs.owner_caption.is_none());
+        assert!(!dir.join("location.jsonl").exists());
+        assert!(
+            matches!(replay(),CopyIngestOutcome::Received{receipt_id:ref r,duplicate:true,settled:Some(_),..} if r==&receipt_id)
+        );
+        // Recreate the post-verdict/pre-ledger crash and then learn a new alias.
+        fs::remove_dir_all(journal.join("config/photos/received")).unwrap();
+        fs::write(
+            dir.join(solstone_core_format::content::LIBRARY_PHOTO_INPUT),
+            original_input,
+        )
+        .unwrap();
+        crate::holding::save_wanted_state(journal, &original_wanted).unwrap();
+        a.cloud_id = Some("learned-after-verdict".into());
+        b.cloud_id = a.cloud_id.clone();
+        scan_changes(
+            journal,
+            "phone",
+            vec![a.clone(), b.clone()],
+            Vec::new(),
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        assert!(
+            matches!(receive_photo_copy(journal,"tablet","b",Some("learned-after-verdict"),&jpeg,None).unwrap(),
+            CopyIngestOutcome::Received{duplicate:true,ref receipt_id,settled:Some(_),..} if !receipt_id.is_empty())
+        );
+        // A stale cloud ledger survives loss of the first kept JPEG. The
+        // replacement arrives while the local asset temporarily lacks its cloud ID.
+        fs::write(dir.join("original.jpg"), b"truncated").unwrap();
+        a.cloud_id = None;
+        scan_changes(
+            journal,
+            "phone",
+            vec![a.clone()],
+            vec![b.id.clone()],
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        let retry = lease_wanted(journal, "phone", 2, None).unwrap();
+        assert_eq!(retry.wanted.len(), 1);
+        assert_eq!(retry.wanted[0].asset_id, a.id);
+        let CopyIngestOutcome::Received {
+            day,
+            segment,
+            receipt_id: replacement,
+            duplicate: false,
+            ..
+        } = receive_photo_copy(journal, "phone", "a", None, &jpeg, None).unwrap()
+        else {
+            panic!("missing replacement")
+        };
+        assert_ne!(replacement, receipt_id);
+        let newer = journal
+            .join("chronicle")
+            .join(day)
+            .join(PHOTOS_SOURCE)
+            .join(segment);
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &newer.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![]),
+                &detector,
+                &|| false
+            )
+            .unwrap()
+        );
+        a.cloud_id = b.cloud_id.clone();
+        scan_changes(journal, "phone", vec![a, b], Vec::new(), None, None, None).unwrap();
+        assert!(
+            lease_wanted(journal, "tablet", 2, None)
+                .unwrap()
+                .wanted
+                .is_empty()
+        );
+        assert!(
+            matches!(receive_photo_copy(journal,"tablet","b",Some("learned-after-verdict"),&jpeg,None).unwrap(),
+            CopyIngestOutcome::Received{duplicate:true,receipt_id,settled:Some(_),..} if receipt_id == replacement)
+        );
+        assert_eq!(
+            list_landed_photos(journal, None, None, None)
+                .unwrap()
+                .items
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn stray_coordinate_and_malformed_kept_proof_release_only_the_affected_lease() {
+        use solstone_core_format::content::{LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_RESULT};
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        scan_start(
+            journal,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            3,
+            std_catalog(),
+        )
+        .unwrap();
+        let mut a = make_row("a", "2026-12-01T13:00:00Z", &[SMART_CAPTURED_BY_ME]);
+        a.favorite = true;
+        let mut b = a.clone();
+        b.id = "b".into();
+        let mut c = a.clone();
+        c.id = "c".into();
+        scan_batch(journal, "phone", 0, vec![a, b], None).unwrap();
+        scan_finish(journal, "phone", None, None, None, None).unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+        assert_eq!(
+            lease_wanted(journal, "phone", 2, None)
+                .unwrap()
+                .wanted
+                .len(),
+            2
+        );
+        let jpeg = distinct_jpeg(2);
+        let receive = |asset: &str| {
+            let CopyIngestOutcome::Received {
+                day,
+                segment,
+                duplicate: false,
+                ..
+            } = receive_photo_copy(journal, "phone", asset, None, &jpeg, None).unwrap()
+            else {
+                panic!("missing custody")
+            };
+            journal
+                .join("chronicle")
+                .join(day)
+                .join(PHOTOS_SOURCE)
+                .join(segment)
+        };
+        let absent = receive("a");
+        let landed = receive("b");
+        let detector = StubDetector {
+            encoder: seed_meeting_person(journal, "p", "Person", 0),
+            faces: vec![],
+        };
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &landed.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![]),
+                &detector,
+                &|| false
+            )
+            .unwrap()
+        );
+        assert!(matches!(
+            crate::holding::load_wanted_state(journal)
+                .unwrap()
+                .assets
+                .get("b"),
+            Some(crate::holding::WantedAssetStatus::Landed { .. })
+        ));
+        fs::remove_dir_all(&absent).unwrap();
+        fs::write(&absent, b"unrelated file").unwrap();
+        let marker = landed.join(LIBRARY_PHOTO_RESULT);
+        fs::write(&marker, b"{partial").unwrap();
+        // Adding C changes selection and triggers reconciliation of A before
+        // the lease walk encounters B's damaged verdict.
+        scan_changes(journal, "phone", vec![c], Vec::new(), None, None, None).unwrap();
+        let leases = lease_wanted(journal, "phone", 3, None).unwrap().wanted;
+        let mut ids: Vec<_> = leases.iter().map(|lease| lease.asset_id.as_str()).collect();
+        ids.sort_unstable();
+        assert_eq!(ids, ["a", "b", "c"]);
+        assert_ne!(receive("a"), absent);
+        assert_ne!(receive("b"), landed);
+        assert_eq!(fs::read(absent).unwrap(), b"unrelated file");
+        assert_eq!(fs::read(marker).unwrap(), b"{partial");
+    }
+
+    #[test]
+    fn receipt_recovery_handles_capacity_restore_corruption_and_partial_cleanup() {
+        use crate::holding::{WantedAssetStatus, load_wanted_state, save_wanted_state};
+        use solstone_core_format::content::{
+            LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_READ, LIBRARY_PHOTO_RESULT,
+        };
+
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        scan_start(
+            journal,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            2,
+            std_catalog(),
+        )
+        .unwrap();
+        let mut one = make_row("one", "2026-12-01T13:00:00Z", &[SMART_CAPTURED_BY_ME]);
+        one.favorite = true;
+        let mut two = one.clone();
+        two.id = "two".into();
+        scan_batch(journal, "phone", 0, vec![one, two], None).unwrap();
+        scan_finish(journal, "phone", None, None, None, None).unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+        let jpeg = distinct_jpeg(2);
+        let get = |asset: &str| {
+            let CopyIngestOutcome::Received { day, segment, .. } =
+                receive_photo_copy(journal, "phone", asset, None, &jpeg, None).unwrap()
+            else {
+                panic!("missing receipt")
+            };
+            journal
+                .join("chronicle")
+                .join(day)
+                .join(PHOTOS_SOURCE)
+                .join(segment)
+        };
+        let first = lease_wanted(journal, "phone", 1, None)
+            .unwrap()
+            .wanted
+            .remove(0)
+            .asset_id;
+        let dir = get(&first);
+        let limit = 32 * 1024 * 1024;
+        let mut wanted = load_wanted_state(journal).unwrap();
+        let Some(WantedAssetStatus::Received { bytes, .. }) = wanted.assets.get_mut(&first) else {
+            panic!("missing receipt row")
+        };
+        *bytes = limit;
+        save_wanted_state(journal, &wanted).unwrap();
+        let blocked = lease_wanted(journal, "phone", 1, None).unwrap();
+        assert!(blocked.backpressured && blocked.wanted.is_empty() && blocked.remaining == 1);
+        let Some(WantedAssetStatus::Received { bytes, .. }) = wanted.assets.get_mut(&first) else {
+            panic!("missing receipt row")
+        };
+        *bytes = limit - 1;
+        save_wanted_state(journal, &wanted).unwrap();
+        let second = lease_wanted(journal, "phone", 1, None)
+            .unwrap()
+            .wanted
+            .remove(0)
+            .asset_id;
+        assert!(matches!(
+            receive_photo_copy(journal, "phone", &second, None, &jpeg, None),
+            Err(PhotoCopyError::Retry(_))
+        ));
+        let Some(WantedAssetStatus::Received { bytes, .. }) = wanted.assets.get_mut(&first) else {
+            panic!("missing receipt row")
+        };
+        *bytes = jpeg.len() as u64;
+        let mut current = load_wanted_state(journal).unwrap();
+        current
+            .assets
+            .insert(first.clone(), wanted.assets.remove(&first).unwrap());
+        save_wanted_state(journal, &current).unwrap();
+        // B already owns a lease when a restore drops A's segment. A's
+        // reservation must not let B settle at A's temporarily vacant path.
+        let missing = journal.join("temporarily-removed-A");
+        fs::rename(&dir, &missing).unwrap();
+        let second_before_restore = get(&second);
+        assert_ne!(dir, second_before_restore);
+        // An independently restored directory may nevertheless occupy that
+        // coordinate. Cleaning A must leave its other identity untouched.
+        fs::create_dir_all(&dir).unwrap();
+        fs::copy(
+            second_before_restore.join(LIBRARY_PHOTO_INPUT),
+            dir.join(LIBRARY_PHOTO_INPUT),
+        )
+        .unwrap();
+        fs::write(dir.join("audio.webm"), b"independent").unwrap();
+        let again = lease_wanted(journal, "phone", 1, None).unwrap();
+        assert_eq!(again.wanted[0].asset_id, first);
+        assert_eq!(fs::read(dir.join("audio.webm")).unwrap(), b"independent");
+        assert!(dir.join(LIBRARY_PHOTO_INPUT).is_file());
+        let dir = get(&first);
+        let raw = dir.join(LIBRARY_PHOTO_RAW);
+        let detector = StubDetector {
+            encoder: seed_meeting_person(journal, "p", "Person", 0),
+            faces: vec![],
+        };
+        fs::write(&raw, distinct_jpeg(8)).unwrap();
+        assert!(process_raw_photo_with(journal, &raw, &NoWire, &detector, &|| false).is_err());
+        assert!(!dir.join("original.jpg").exists());
+        assert_eq!(
+            lease_wanted(journal, "phone", 1, None).unwrap().wanted[0].asset_id,
+            first
+        );
+        let dir = get(&first);
+        let raw = dir.join(LIBRARY_PHOTO_RAW);
+        // A backed-up wanted reservation and pending marker alone owe another phone copy.
+        fs::remove_file(dir.join(LIBRARY_PHOTO_INPUT)).unwrap();
+        fs::remove_file(&raw).unwrap();
+        assert_eq!(
+            lease_wanted(journal, "phone", 1, None).unwrap().wanted[0].asset_id,
+            first
+        );
+        let old_dir = get(&first);
+        let day_root = old_dir.parent().unwrap();
+        fs::remove_dir_all(day_root).unwrap();
+        assert_eq!(
+            lease_wanted(journal, "phone", 2, None)
+                .unwrap()
+                .wanted
+                .len(),
+            2
+        );
+        fs::create_dir_all(day_root).unwrap();
+        // The unacknowledged restored reservations obtain new source-owned coordinates.
+        let dir2 = get(&second);
+        let new_dir = get(&first);
+        fs::write(new_dir.join("audio.webm"), b"unrelated").unwrap();
+        // Simulate loss after the durable disposition, before deletion of the last raw copy.
+        let input: serde_json::Value =
+            serde_json::from_slice(&fs::read(new_dir.join(LIBRARY_PHOTO_INPUT)).unwrap()).unwrap();
+        fs::write(new_dir.join(LIBRARY_PHOTO_RESULT),serde_json::to_vec(&serde_json::json!({"status":"left_out","reason":"noise","receipt_id":input["receipt"]["receipt_id"]})).unwrap()).unwrap();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &new_dir.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &detector,
+                &|| false
+            )
+            .unwrap()
+        );
+        assert_eq!(fs::read(new_dir.join("audio.webm")).unwrap(), b"unrelated");
+        assert!(!new_dir.join(LIBRARY_PHOTO_RAW).exists());
+        // Source-off between installing a positively qualified original and committing its result.
+        fs::write(
+            dir2.join(LIBRARY_PHOTO_READ),
+            r#"{"publishing":true,"reading":{"ThinkingOff":{"reason":"owner hold"}}}"#,
+        )
+        .unwrap();
+        fs::write(dir2.join("original.jpg"), &jpeg).unwrap();
+        fs::write(dir2.join("audio.webm"), b"other").unwrap();
+        turn_off(journal).unwrap();
+        assert!(!dir2.join("original.jpg").exists());
+        assert!(!dir2.join(LIBRARY_PHOTO_INPUT).exists());
+        assert!(dir2.join("audio.webm").exists());
+        assert!(!holding_root(journal).exists());
+    }
+
+    #[test]
     fn full_lifecycle_sqlite_rebuild_two_devices_others_face_noise_trash_and_turn_off_suppression()
     {
         let dir = tempfile::tempdir().unwrap();
@@ -1237,6 +2007,38 @@ mod tests {
         assert_eq!(st_pending.progress.waiting_on_phone, 2);
         assert_eq!(st_pending.left_out.total, 0);
         assert!(!st_pending.left_out.reasons.contains_key("saved_and_shared"));
+        let CopyIngestOutcome::Received { day, segment, .. } = receive_photo_copy(
+            journal,
+            "dev-iphone-1",
+            "asset-others-pending",
+            None,
+            &distinct_jpeg(5),
+            None,
+        )
+        .unwrap() else {
+            panic!("expected raw admission")
+        };
+        let pending = journal
+            .join("chronicle")
+            .join(day)
+            .join(PHOTOS_SOURCE)
+            .join(segment);
+        fs::write(
+            journal.join("config/journal.json"),
+            r#"{"faces":{"enabled":true,"photo_match_enabled":false}}"#,
+        )
+        .unwrap();
+        lease_wanted(journal, "dev-iphone-1", 10, None).unwrap();
+        assert!(
+            !pending
+                .join(solstone_core_format::content::LIBRARY_PHOTO_RAW)
+                .exists()
+        );
+        assert_eq!(
+            dashboard_state(journal).unwrap().progress.pending_analysis,
+            0
+        );
+        assert!(!pending.join("photo_observation.json").exists());
     }
 
     #[test]
@@ -1663,6 +2465,39 @@ mod tests {
         let rebuilt = rebuild_from_plain_json(journal).unwrap();
         assert_eq!(rebuilt.summary.decisions_sha256, summary.decisions_sha256);
 
+        // Time raw custody separately with Sense deliberately held. The remaining
+        // leases from the original batch are distinct selected synthetic assets.
+        let probe = distinct_jpeg(12);
+        let mut elapsed = Vec::new();
+        for item in &leased.wanted[2..] {
+            let start = std::time::Instant::now();
+            assert!(matches!(
+                receive_photo_copy(
+                    journal,
+                    "sha256:synthetic-scale-device",
+                    &item.asset_id,
+                    item.cloud_id.as_deref(),
+                    &probe,
+                    None
+                )
+                .unwrap(),
+                CopyIngestOutcome::Received {
+                    duplicate: false,
+                    ..
+                }
+            ));
+            elapsed.push(start.elapsed());
+        }
+        elapsed.sort_unstable();
+        let progress = dashboard_state_at(journal, None, now).unwrap().progress;
+        assert_eq!(progress.pending_analysis, elapsed.len());
+        eprintln!(
+            "40k catalog, {} raw receipts with Sense held: median {:?}, p95 {:?}, {} JPEG bytes queued",
+            elapsed.len(),
+            elapsed[(elapsed.len() - 1) / 2],
+            elapsed[(elapsed.len() * 95).div_ceil(100) - 1],
+            elapsed.len() * probe.len()
+        );
         // Fail-closed check: corrupting a matched receipt in config/photos/received/ must fail lease_wanted.
         let corrupt_hash = received::id_hash("asset", "syn-own-00000");
         let corrupt_path = journal

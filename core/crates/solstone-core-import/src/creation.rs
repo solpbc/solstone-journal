@@ -81,6 +81,37 @@ pub fn exif_photo_capture_location(exif_bytes: &[u8]) -> Option<CaptureLocation>
     capture_location_from_exif(&parsed)
 }
 
+/// Reduced library JPEGs may carry encoder/geometry EXIF. Source information
+/// including location, capture time and captions comes from the current scan.
+pub fn reduced_photo_exif_is_raster_only(payload: &[u8]) -> bool {
+    let Some(tiff) = payload.strip_prefix(b"Exif\0\0") else {
+        return false;
+    };
+    let Ok(exif) = exif::Reader::new().read_raw(tiff.to_vec()) else {
+        return false;
+    };
+    exif.fields().all(|f| match f.tag.0 {
+        exif::Context::Tiff => matches!(
+            f.tag.1,
+            0x0100
+                | 0x0101
+                | 0x0102
+                | 0x0103
+                | 0x0106
+                | 0x0112
+                | 0x0115
+                | 0x011a
+                | 0x011b
+                | 0x0128
+                | 0x0213
+        ),
+        exif::Context::Exif => {
+            matches!(f.tag.1, 0x9000 | 0x9101 | 0xa000 | 0xa001 | 0xa002 | 0xa003)
+        }
+        _ => false,
+    })
+}
+
 fn capture_location_from_exif(data: &exif::Exif) -> Option<CaptureLocation> {
     use exif::{Context, In, Tag, Value};
     let ascii_tag = |tag: Tag| -> Option<String> {

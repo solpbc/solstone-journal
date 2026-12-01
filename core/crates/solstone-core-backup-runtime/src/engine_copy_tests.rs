@@ -35,6 +35,7 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
     fs::create_dir(&root).unwrap();
     let root = fs::canonicalize(&root).unwrap();
     let kept = [
+        "chronicle/20261201/photos/120001_0/original.jpg",
         "entities/cache/entity.json",
         "entities/indexer/entity.json",
         "facets/cache/facet.json",
@@ -68,6 +69,7 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         "config/journal.json",
         "chronicle/20260102/indexer/indexer.sqlite/original.key",
         "chronicle/20261003/health/daily-units/u-entities.f-personal.json",
+        "chronicle/20261201/photos/120000_0/audio.webm",
         "chronicle/20261003/import.audio/120001_7/owner.execution.lock",
         "chronicle/notes/health/daily-units/owner.execution.lock",
         "chronicle/2026a003/health/daily-units/owner.execution.lock",
@@ -82,6 +84,8 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         "imports/20261118_120001/notes.zip",
     ];
     let omitted = [
+        "chronicle/20261201/photos/120000_0/original.jpg",
+        "chronicle/20261201/photos/120000_0/library_photo.jpg",
         "chronicle/20261112/health/oplog--cortex~1ee11af4ed5d63caf142a30a96ba124b--20260901T164233.381904Z--8f03cabead7e441d83f6c92b2d89a021--daily-think~7df259e6285645a5f9ea769caa484e07.log",
         "chronicle/20261113/health/oplog--cortex~1ee11af4ed5d63caf142a30a96ba124b--20260901T164233.381904Z--8f03cabead7e441d83f6c92b2d89a021--daily-think~7df259e6285645a5f9ea769caa484e07.log",
         "chronicle/20261114/health/oplog--cortex~1ee11af4ed5d63caf142a30a96ba124b--20260901T164233.381904Z--8f03cabead7e441d83f6c92b2d89a021--daily-think~7df259e6285645a5f9ea769caa484e07.log",
@@ -141,6 +145,11 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(path, name.as_bytes()).unwrap();
     }
+    fs::write(
+        root.join("chronicle/20261201/photos/120000_0/library_photo_result.json"),
+        solstone_core_journal_io::copy_excludes::PENDING_LIBRARY_PHOTO_TAG.as_bytes(),
+    )
+    .unwrap();
     for (id, source, file) in [
         ("20261118_120000", "strava", "export [1].zip"),
         ("20261118_120002", "apple_health", "export.zip"),
@@ -240,6 +249,14 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
     let new_snapshot = snapshot_id(run(&current));
     drop(sense_lease);
     drop(processing_claims);
+    // A raw restic restore by ID bypasses the journal's catalog policy.
+    let catalog: serde_json::Value =
+        serde_json::from_slice(&run(&["snapshots".into(), "--json".into()])).unwrap();
+    let snapshots = crate::restore_catalog::journal_snapshots(Some(&catalog)).unwrap();
+    assert_eq!(snapshots.len(), 2);
+    let selected = crate::restore_catalog::select_journal_snapshot(Some(&catalog)).unwrap();
+    assert_eq!(selected.id, new_snapshot);
+    assert_eq!(selected.path, crate::restic_filesystem_path(&root));
     assert_ne!(old_snapshot, new_snapshot);
     run(&["check".into()]);
     let previously_missing = [

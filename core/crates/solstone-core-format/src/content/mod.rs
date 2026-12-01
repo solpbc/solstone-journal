@@ -92,8 +92,14 @@ pub const IMPORT_KIND_FILENAME: &str = "import_kind.json";
 /// Imported image metadata (capture zone, time source, owner caption). Not a content input.
 pub const IMAGE_META_FILENAME: &str = "image_meta.json";
 
-/// Canonical per-photo source-bound observation sidecar. Not a direct content input;
-/// indexed prose stays in `image_transcript.md`.
+/// Processing-only input for a reduced still received from a Photos library.
+pub const LIBRARY_PHOTO_RAW: &str = "library_photo.jpg";
+/// Maximum already-admitted stills sharing one native face-model load.
+pub const LIBRARY_PHOTO_BATCH_MAX: usize = 8;
+pub const LIBRARY_PHOTO_INPUT: &str = "library_photo_input.json";
+pub const LIBRARY_PHOTO_RESULT: &str = "library_photo_result.json";
+pub const LIBRARY_PHOTO_READ: &str = "library_photo_read.json";
+/// Canonical per-photo source-bound observation sidecar. Indexed prose stays in the transcript.
 pub const PHOTO_OBSERVATION_FILENAME: &str = "photo_observation.json";
 
 /// Optional tmux capture metadata, retained on disk but not yet used by talents.
@@ -1539,6 +1545,19 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
     },
     FilePattern {
         pattern: "*/import.image/*/image_meta.json",
+        root: PatternRoot::DayRooted,
+        format: FileFormat::NotContent,
+        classification: ContentResolution::Unrecognized,
+        disposition: IndexDisposition::Excluded,
+        kind: KindAssignment::NotContent,
+        unit: ContentUnit::Record,
+        offered_to: OfferedTo::NONE,
+        condition: FileCondition::Path,
+        segment: None,
+    },
+    // Selected library pixels are a processing input until Sense publishes the photo.
+    FilePattern {
+        pattern: "*/photos/*/library_photo.jpg",
         root: PatternRoot::DayRooted,
         format: FileFormat::NotContent,
         classification: ContentResolution::Unrecognized,

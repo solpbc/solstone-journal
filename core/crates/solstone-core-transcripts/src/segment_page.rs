@@ -795,10 +795,14 @@ fn transcript_files(segment: &Path) -> Result<Vec<PathBuf>, SegmentTranscriptRea
             files.push(path);
         }
     }
-    files.extend(
-        solstone_core_format::content::segment_items::list(segment)
-            .map_err(|_| SegmentTranscriptReadError::Io)?,
-    );
+    if solstone_core_segment::photo_observation::private_library_photo_segment(segment) {
+        files.retain(|path| solstone_core_processing_record::media::independent_recording(path));
+    } else {
+        files.extend(
+            solstone_core_format::content::segment_items::list(segment)
+                .map_err(|_| SegmentTranscriptReadError::Io)?,
+        );
+    }
     files.sort();
     Ok(files)
 }

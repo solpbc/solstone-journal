@@ -2738,12 +2738,16 @@ fn find_segment(root: &Path, day: &str, key: &str, stream: Option<&str>) -> Opti
 }
 
 fn sorted_files(dir: &Path) -> Vec<PathBuf> {
+    let private = solstone_core_segment::photo_observation::private_library_photo_segment(dir);
     let mut files = fs::read_dir(dir)
         .into_iter()
         .flatten()
         .flatten()
         .map(|entry| entry.path())
-        .filter(|path| path.is_file())
+        .filter(|path| {
+            path.is_file()
+                && (!private || solstone_core_processing_record::media::independent_recording(path))
+        })
         .collect::<Vec<_>>();
     files.sort();
     files

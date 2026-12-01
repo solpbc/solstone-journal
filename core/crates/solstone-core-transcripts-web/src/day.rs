@@ -121,7 +121,7 @@ pub(crate) fn prepare_day(
 ) -> Result<PreparedDay, TranscriptError> {
     let (audio, screen, segments) = scan_day(&FilesystemSegmentSource, journal_root, day, now)
         .map_err(TranscriptError::health)?;
-    let mut segments = segments.into_iter().map(from_native).collect::<Vec<_>>();
+    let mut segments = visible_segments(journal_root, day, segments);
     let originally_audio: Vec<bool> = segments
         .iter()
         .map(|s| s.types.iter().any(|k| k == "audio"))
@@ -169,6 +169,29 @@ pub fn day_segment_list(
             direct: seg.stream_layout == "direct",
         })
         .collect())
+}
+
+pub(crate) fn visible_segments(
+    root: &Path,
+    day: &str,
+    segments: Vec<DaySegment>,
+) -> Vec<TranscriptSegment> {
+    segments
+        .into_iter()
+        .filter(|segment| {
+            if segment.stream != solstone_core_segment::PHOTOS_SOURCE {
+                return true;
+            }
+            let dir = root
+                .join("chronicle")
+                .join(day)
+                .join(&segment.stream)
+                .join(&segment.key);
+            !solstone_core_segment::photo_observation::library_photo_is_private(&dir)
+                || crate::segment_media::has_independent_recording(&dir)
+        })
+        .map(from_native)
+        .collect()
 }
 
 pub(crate) fn from_native(segment: DaySegment) -> TranscriptSegment {

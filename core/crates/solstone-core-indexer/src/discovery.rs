@@ -141,6 +141,19 @@ fn in_deleted_segment_cached(
     if day.len() != 8 || !day.bytes().all(|byte| byte.is_ascii_digit()) {
         return false;
     }
+    // The importer can have installed a transcript before committing the
+    // library decision. Audio and video sharing the coordinate are independent.
+    if let [_, "photos", segment, name, ..] = parts.as_slice()
+        && (matches!(
+            *name,
+            "image_transcript.md" | "image_meta.json" | "location.jsonl" | "photo_observation.json"
+        ) || segment.starts_with(".library-photo-"))
+        && solstone_core_segment::photo_observation::library_photo_is_private(
+            &day_root.join(day).join("photos").join(segment),
+        )
+    {
+        return true;
+    }
     // The file itself is below the segment directory, so a candidate needs
     // at least one more part after it.
     (2..=3).filter(|depth| parts.len() > *depth).any(|depth| {
@@ -555,6 +568,29 @@ mod tests {
         fs::create_dir_all(path.parent().expect("test path should have parent"))
             .expect("create parent");
         fs::write(path, "# Title\n\nbody\n").expect("write test file");
+    }
+
+    #[test]
+    fn private_library_transcript_waits_for_the_keep() {
+        let journal = temp_root("pending-library");
+        let file = "20261201/photos/120000_0/image_transcript.md";
+        write(&journal, &format!("chronicle/{file}"));
+        let result = journal.join("chronicle/20261201/photos/120000_0/library_photo_result.json");
+        fs::write(&result, br#"{"status":"pending"}"#).unwrap();
+        assert!(in_deleted_segment(&journal, file));
+        assert!(
+            !discover_indexable_files(&journal)
+                .unwrap()
+                .contains_key(file)
+        );
+        fs::write(result, br#"{"status":"kept"}"#).unwrap();
+        assert!(!in_deleted_segment(&journal, file));
+        assert!(
+            discover_indexable_files(&journal)
+                .unwrap()
+                .contains_key(file)
+        );
+        fs::remove_dir_all(journal).unwrap();
     }
 
     #[test]

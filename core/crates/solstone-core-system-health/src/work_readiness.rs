@@ -226,7 +226,18 @@ pub fn day_unpublished_segments_typed(
     let mut unpublished = Vec::new();
     let mut recorded_seconds = 0_u64;
     let mut set_aside_seconds = 0_u64;
+    let mut has_unpublished_still = false;
     for segment in segments {
+        if segment.stream == solstone_core_segment::PHOTOS_SOURCE
+            && solstone_core_segment::photo_observation::library_photo_is_private(&directory(
+                journal, day, &segment,
+            ))
+            && segment.data_state.0.len() == 1
+            && segment.data_state.0.contains_key("image")
+        {
+            has_unpublished_still = true;
+            continue;
+        }
         let seconds = if segment.stream == "mcp.agent" {
             0
         } else {
@@ -244,7 +255,9 @@ pub fn day_unpublished_segments_typed(
             SegmentReadiness::Owed => return Ok(None),
         }
     }
-    if set_aside_seconds * SET_ASIDE_CLOSE_SHARE > recorded_seconds {
+    if (has_unpublished_still && recorded_seconds == 0)
+        || set_aside_seconds * SET_ASIDE_CLOSE_SHARE > recorded_seconds
+    {
         return Ok(None);
     }
     Ok(Some(unpublished))

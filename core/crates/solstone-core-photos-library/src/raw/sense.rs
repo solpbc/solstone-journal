@@ -1,0 +1,885 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Common media Sense handler for received library stills.
+use super::{
+    Disposition, Input, SavedRead, cancel_revision, eligible_directory, read_json,
+    rollback_publication, segment_dir, sync_directory, unlink, write_json, write_result,
+};
+use crate::holding::{
+    WantedAssetStatus, load_holding_state, load_wanted_state, lock_holding, lookup_asset_for_copy,
+    save_wanted_state,
+};
+use crate::keep::{enrich_image_meta, photo_options};
+use crate::received::{id_hash, record_received};
+use crate::types::DecisionKind;
+use jiff::{Timestamp, tz::TimeZone};
+use sha2::{Digest, Sha256};
+use solstone_core_entity::faceprints::{
+    photo_faces_active,
+    photo_match::{MeetingFaceIndex, load_meeting_face_index},
+};
+use solstone_core_format::content::{
+    LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_READ as READING, LIBRARY_PHOTO_RESULT,
+};
+use solstone_core_import::publish::{NativePublicationOperations, PublicationOperations};
+use solstone_core_import_sources::image::{
+    SystemWireClient, WireClient, finish_library_photo, prepare_library_photo,
+};
+use solstone_core_import_sources::photo_faces::{
+    DetectedPhotoFaces, PhotoFaceDetector, SystemPhotoFaceDetector, match_detected_photo_faces,
+};
+use solstone_core_journal_io::locking::{LockOptions, hold_lock};
+use solstone_core_journal_io::{contained_path, create_directory_with_mode, same_directory};
+use solstone_core_segment::photo_observation::BelongingClass;
+use solstone_core_segment::{PHOTOS_SOURCE, SegmentDir};
+use std::collections::HashMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+
+fn kept(
+    observation: &solstone_core_segment::photo_observation::PhotoObservation,
+    failed_faces: bool,
+) -> Disposition {
+    let retry = observation.state.is_retryable() || failed_faces;
+    let delay = 60i64.saturating_mul(1i64 << observation.retry_count.min(6));
+    Disposition::Kept {
+        retry_after: retry.then(|| Timestamp::now().as_second().saturating_add(delay)),
+        retry_faces: failed_faces,
+    }
+}
+
+pub fn process_raw_photo(journal: &Path, path: &Path) -> Result<bool, String> {
+    process_raw_photo_with(
+        journal,
+        path,
+        &SystemWireClient,
+        &SystemPhotoFaceDetector,
+        &|| false,
+    )
+}
+
+pub fn process_raw_photo_with(
+    journal: &Path,
+    path: &Path,
+    wire: &dyn WireClient,
+    detector: &dyn PhotoFaceDetector,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Result<bool, String> {
+    process_with(
+        journal,
+        path,
+        wire,
+        detector,
+        &NativePublicationOperations,
+        cancelled,
+    )
+}
+
+/// Process only images already admitted by the same media Sense worker.
+/// Bounded groups amortize the face helper's model loads; each image still
+/// has its own permission, revision, publication and failure boundary.
+pub fn process_raw_photo_batch(journal: &Path, paths: &[PathBuf]) -> Vec<Result<bool, String>> {
+    process_raw_photo_batch_with(
+        journal,
+        paths,
+        &SystemWireClient,
+        &SystemPhotoFaceDetector,
+        &|| false,
+    )
+}
+
+pub fn process_raw_photo_batch_with(
+    journal: &Path,
+    paths: &[PathBuf],
+    wire: &dyn WireClient,
+    detector: &dyn PhotoFaceDetector,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Vec<Result<bool, String>> {
+    process_raw_photo_batch_with_admission(journal, paths, wire, detector, cancelled, &|| true)
+}
+
+/// The parent can take the shared worker back for a higher-priority arrival.
+/// Observe its grant between revisions, preserving any completed reading.
+pub fn process_raw_photo_batch_with_admission(
+    journal: &Path,
+    paths: &[PathBuf],
+    wire: &dyn WireClient,
+    detector: &dyn PhotoFaceDetector,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+    admitted: &dyn Fn() -> bool,
+) -> Vec<Result<bool, String>> {
+    let mut results = Vec::with_capacity(paths.len());
+    for group in paths.chunks(solstone_core_format::content::LIBRARY_PHOTO_BATCH_MAX) {
+        if cancelled() || !admitted() {
+            results.resize(results.len() + group.len(), Ok(false));
+            continue;
+        }
+        let batch_index = if group.len() > 1 {
+            current_face_index(journal).ok().flatten()
+        } else {
+            None
+        };
+        let Some(index) = batch_index else {
+            results.extend(group.iter().map(|path| {
+                if admitted() {
+                    process_raw_photo_with(journal, path, wire, detector, cancelled)
+                } else {
+                    Ok(false)
+                }
+            }));
+            continue;
+        };
+        let mut candidates = Vec::new();
+        let mut revisions = HashMap::new();
+        let mut failures = HashMap::new();
+        for path in group {
+            if cancelled() || !admitted() {
+                break;
+            }
+            match should_batch_faces(journal, path, wire, cancelled) {
+                Ok(Some(revision)) => {
+                    revisions.insert(path.clone(), revision);
+                    candidates.push(path.clone());
+                }
+                Ok(None) => {}
+                Err(e) => {
+                    failures.insert(path.clone(), e);
+                }
+            }
+        }
+        let mut batch = HashMap::new();
+        if !candidates.is_empty()
+            && !cancelled()
+            && admitted()
+            && photo_faces_active(journal).unwrap_or(false)
+        {
+            match detector.detect_photos_batch(&candidates, Some(journal), true) {
+                Ok(entries) => batch.extend(entries),
+                Err(err) => batch.extend(candidates.iter().map(|p| (p.clone(), Err(err.clone())))),
+            }
+        }
+        let cached = BatchDetector {
+            results: batch,
+            revisions,
+            inner: detector,
+        };
+        results.extend(group.iter().map(|p| match failures.remove(p) {
+            Some(e) => Err(e),
+            None if !admitted() => Ok(false),
+            None => process_with_index(
+                journal,
+                p,
+                wire,
+                &cached,
+                &NativePublicationOperations,
+                cancelled,
+                Some(&index),
+            ),
+        }));
+    }
+    results
+}
+
+struct BatchDetector<'a> {
+    results: HashMap<PathBuf, Result<DetectedPhotoFaces, String>>,
+    revisions: HashMap<PathBuf, String>,
+    inner: &'a dyn PhotoFaceDetector,
+}
+impl PhotoFaceDetector for BatchDetector<'_> {
+    fn detect_photo(
+        &self,
+        path: &Path,
+        journal: Option<&Path>,
+        with_crops: bool,
+    ) -> Result<DetectedPhotoFaces, String> {
+        if let (Some(result), Some(revision)) = (self.results.get(path), self.revisions.get(path)) {
+            let bytes = fs::read(path).map_err(|e| e.to_string())?;
+            if *revision != format!("{:x}", Sha256::digest(bytes)) {
+                return Err("photo input revision changed during batch".into());
+            }
+            return result.clone();
+        }
+        self.inner.detect_photo(path, journal, with_crops)
+    }
+}
+
+// Ordinary library stills that vision rejects need no face work. Persist the
+// accepted reading before the batch so the normal per-item worker reuses it.
+fn should_batch_faces(
+    journal: &Path,
+    path: &Path,
+    wire: &dyn WireClient,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Result<Option<String>, String> {
+    let dir = path.parent().ok_or("missing raw photo directory")?;
+    let Some(input) = read_json::<Input>(dir, LIBRARY_PHOTO_INPUT)? else {
+        return Ok(None);
+    };
+    if !same_directory(&segment_dir(journal, &input.receipt)?, dir).map_err(|e| e.to_string())?
+        || path.file_name().and_then(|n| n.to_str()) != Some(LIBRARY_PHOTO_RAW)
+    {
+        return Err("photo segment identity changed".into());
+    }
+    let _job = job_lock(journal, &input.asset_id)?;
+    {
+        let _holding = lock_holding(journal)?;
+        if cancelled()
+            || !authorized(journal, &input)?
+            || !eligible_directory(dir)
+            || !path.is_file()
+        {
+            return Ok(None);
+        }
+    }
+    verify_or_request_replacement(journal, path, &input)?;
+    if input.metadata.decision == Some(DecisionKind::StageOthersFaceCheck) {
+        return Ok(Some(input.sha256));
+    }
+    if let Some(SavedRead { reading, .. }) = read_json::<SavedRead>(dir, READING)? {
+        return Ok((reading.reading().and_then(|r| r.belonging_class)
+            != Some(BelongingClass::NoiseOrAccidental))
+        .then_some(input.sha256));
+    }
+    let (zone, opts) = photo_options(
+        &input.asset_id,
+        &Some(input.metadata.clone()),
+        input.overrides.as_ref(),
+    );
+    let p = prepare_library_photo(path, wire, &zone, &fallback_stamp(&input), opts, None)
+        .map_err(|e| e.to_string())?;
+    let _holding = lock_holding(journal)?;
+    if cancelled() || !authorized(journal, &input)? || !eligible_directory(dir) || !path.is_file() {
+        return Ok(None);
+    }
+    verify_revision(path, &input)?;
+    let keep = p.vision.reading().and_then(|r| r.belonging_class)
+        != Some(BelongingClass::NoiseOrAccidental);
+    write_json(
+        dir,
+        READING,
+        &SavedRead {
+            reading: p.vision,
+            publishing: false,
+        },
+    )?;
+    Ok(keep.then_some(input.sha256))
+}
+
+fn revision_matches(path: &Path, input: &Input) -> Result<bool, String> {
+    let bytes = match fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(e) => return Err(e.to_string()),
+    };
+    Ok(input.bytes == bytes.len() as u64 && input.sha256 == format!("{:x}", Sha256::digest(bytes)))
+}
+
+pub(super) fn verify_revision(path: &Path, input: &Input) -> Result<(), String> {
+    if revision_matches(path, input)? {
+        Ok(())
+    } else {
+        Err("photo input revision mismatch".into())
+    }
+}
+
+fn verify_or_request_replacement(journal: &Path, path: &Path, input: &Input) -> Result<(), String> {
+    if revision_matches(path, input)? {
+        return Ok(());
+    }
+    let _holding = lock_holding(journal)?;
+    let mut wanted = load_wanted_state(journal)?;
+    if matches!(wanted.assets.get(&input.asset_id),Some(WantedAssetStatus::Received{receipt,..}) if *receipt==input.receipt)
+        && !revision_matches(path, input)?
+        && !super::removed_by_owner(journal, &input.receipt)
+    {
+        cancel_revision(journal, &input.asset_id, &input.receipt, "copy_corrupt")?;
+        wanted.remove(&input.asset_id);
+        save_wanted_state(journal, &wanted)?;
+    }
+    Err("photo copy is unavailable; another copy is needed".into())
+}
+
+fn fallback_stamp(input: &Input) -> String {
+    // Placement may step past another photo; preserve the original fallback
+    // instant in source metadata instead of teaching it the allocated clock.
+    input
+        .receipt
+        .received_at
+        .parse::<Timestamp>()
+        .map(|stamp| {
+            stamp
+                .to_zoned_datetime(
+                    input
+                        .metadata
+                        .timezone
+                        .as_deref()
+                        .and_then(|s| TimeZone::get(s).ok())
+                        .unwrap_or(TimeZone::UTC),
+                )
+                .strftime("%Y%m%d_%H%M%S")
+                .to_string()
+        })
+        .unwrap_or_default()
+}
+
+// A conditional admission and subsequent profile suggestion use the same
+// detections. Re-check the current meeting index at each decision boundary.
+struct Detection<'a> {
+    detector: &'a dyn PhotoFaceDetector,
+    path: &'a Path,
+    result: OnceLock<Result<DetectedPhotoFaces, String>>,
+}
+impl PhotoFaceDetector for Detection<'_> {
+    fn detect_photo(
+        &self,
+        _image: &Path,
+        journal: Option<&Path>,
+        _crops: bool,
+    ) -> Result<DetectedPhotoFaces, String> {
+        self.result
+            .get_or_init(|| self.detector.detect_photo(self.path, journal, true))
+            .clone()
+    }
+}
+
+fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
+    let state = load_holding_state(journal)?;
+    if state.paused
+        || state.scan_active
+        || state.attention_reason.is_some()
+        || !state.scan_complete
+        || !crate::photos_library_enabled(journal)
+    {
+        return Ok(false);
+    }
+    let mut wanted = load_wanted_state(journal)?;
+    crate::holding::reconcile_selection(journal, &mut wanted)?;
+    if !matches!(wanted.assets.get(&input.asset_id),Some(WantedAssetStatus::Received{receipt,..}) if *receipt==input.receipt)
+    {
+        return Ok(false);
+    }
+    if input.metadata.decision == Some(DecisionKind::StageOthersFaceCheck)
+        && !photo_faces_active(journal)?
+    {
+        cancel_revision(journal, &input.asset_id, &input.receipt, "face_check_off")?;
+        super::record_face_withdrawal(&mut wanted, &input.asset_id);
+        save_wanted_state(journal, &wanted)?;
+        return Ok(false);
+    }
+    let dir = segment_dir(journal, &input.receipt)?;
+    let Some(live) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)? else {
+        return Ok(false);
+    };
+    if live.receipt != input.receipt
+        || live.metadata != input.metadata
+        || live.cloud_id != input.cloud_id
+    {
+        return Ok(false);
+    }
+    if let Some(other) = crate::lookup_received(journal, &input.asset_id, input.cloud_id.as_deref())
+        .map_err(|e| e.to_string())?
+        && other != input.receipt
+    {
+        cancel_revision(journal, &input.asset_id, &input.receipt, "duplicate")?;
+        wanted.remove(&input.asset_id);
+        save_wanted_state(journal, &wanted)?;
+        return Ok(false);
+    }
+    let current = lookup_asset_for_copy(journal, &input.asset_id)?;
+    if !current.as_ref().is_some_and(|m| {
+        m.decision == input.metadata.decision && crate::holding::copy_allowed(journal, &state, m)
+    }) {
+        cancel_revision(
+            journal,
+            &input.asset_id,
+            &input.receipt,
+            "selection_changed",
+        )?;
+        wanted.remove(&input.asset_id);
+        save_wanted_state(journal, &wanted)?;
+        return Ok(false);
+    }
+    let historical = input.receipt.day != jiff::ZonedDateTime::now().strftime("%Y%m%d").to_string();
+    if historical && crate::holding::read_thinking_and_band4(journal).1 {
+        return Ok(false);
+    }
+    Ok(true)
+}
+
+fn finish(journal: &Path, dir: &Path, input: &Input, result: &Disposition) -> Result<(), String> {
+    let mut wanted = load_wanted_state(journal)?;
+    let status = match result {
+        Disposition::Pending | Disposition::CopyUnavailable => {
+            return Err("photo decision incomplete".into());
+        }
+        Disposition::Kept { .. } => {
+            record_received(
+                journal,
+                &input.asset_id,
+                input.cloud_id.as_deref(),
+                &input.receipt,
+            )
+            .map_err(|e| e.to_string())?;
+            WantedAssetStatus::Landed {
+                day: input.receipt.day.clone(),
+                stream: PHOTOS_SOURCE.to_owned(),
+                segment: input.receipt.segment.clone(),
+                at: input.receipt.received_at.clone(),
+            }
+        }
+        Disposition::LeftOut { reason } if reason == "noise" => WantedAssetStatus::NoiseDropped {
+            at: input.receipt.received_at.clone(),
+            receipt: Some(input.receipt.clone()),
+            cloud_id: input.cloud_id.clone(),
+        },
+        Disposition::LeftOut { reason } => WantedAssetStatus::OthersNoFaceMatch {
+            reason: (reason != "others_no_face_match").then(|| reason.clone()),
+            at: input.receipt.received_at.clone(),
+            receipt: Some(input.receipt.clone()),
+            cloud_id: input.cloud_id.clone(),
+        },
+    };
+    // Keep the intent until raw cleanup is durable. A crash or a concurrent
+    // source-off must never strand pixels under an already terminal wanted row.
+    for name in [READING, LIBRARY_PHOTO_RAW] {
+        unlink(dir, name)?;
+    }
+    sync_directory(dir)?;
+    if matches!(wanted.assets.get(&input.asset_id), Some(WantedAssetStatus::Received { receipt, .. }) if *receipt == input.receipt)
+    {
+        wanted.set(input.asset_id.clone(), status);
+        save_wanted_state(journal, &wanted)?;
+    }
+    unlink(dir, LIBRARY_PHOTO_INPUT)?;
+    sync_directory(dir)?;
+    solstone_core_journal_io::bump_stream_marker(journal, &input.receipt.day)
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn job_lock(
+    journal: &Path,
+    key: &str,
+) -> Result<solstone_core_journal_io::locking::FileLock, String> {
+    let lock_dir = contained_path(journal, "health/photo-processing").map_err(|e| e.to_string())?;
+    create_directory_with_mode(&lock_dir, 0o700).map_err(|e| e.to_string())?;
+    hold_lock(
+        lock_dir.join(format!("{}.lock", &id_hash("asset", key)[..2])),
+        LockOptions::default(),
+    )
+    .map_err(|e| e.to_string())
+}
+
+// Entity archives are outside the segment's archive/visibility boundary. Only
+// materialize crops and embeddings after a durable kept proof. A crash between
+// these commits leaves retry_faces set. The first attempt reuses detections.
+fn complete_kept_faces(
+    journal: &Path,
+    dir: &Path,
+    input: &Input,
+    detector: &dyn PhotoFaceDetector,
+    cancelled: &(dyn Fn() -> bool + Sync + Send),
+) -> Result<(), String> {
+    let _coordinate = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        dir,
+        LockOptions::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    if cancelled()
+        || !eligible_directory(dir)
+        || !super::custody_present(journal, &input.receipt, false)?
+    {
+        return Ok(());
+    }
+    let Some(mut obs) = solstone_core_segment::photo_observation::read_photo_observation(dir)
+    else {
+        return Ok(());
+    };
+    if obs.faces_checked || !photo_faces_active(journal)? {
+        return Ok(());
+    }
+    let face = solstone_core_import_sources::photo_faces::apply_photo_face_pass(
+        journal,
+        dir,
+        &input.receipt.day,
+        PHOTOS_SOURCE,
+        &input.receipt.segment,
+        &obs.source.artifact_selector,
+        detector,
+    )?;
+    if !face.checked {
+        return Ok(());
+    }
+    obs.faces = face.links;
+    obs.faces_checked = true;
+    obs.observation_revision = obs.observation_revision.saturating_add(1);
+    obs.updated_at = solstone_core_time::utc_rfc3339(Timestamp::now());
+    solstone_core_segment::photo_observation::write_photo_observation(dir, &obs)
+        .map_err(|e| e.to_string())?;
+    write_result(dir, input, &kept(&obs, false))?;
+    solstone_core_journal_io::bump_stream_marker(journal, &input.receipt.day)
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn repair_kept(
+    journal: &Path,
+    dir: &Path,
+    wire: &dyn WireClient,
+    detector: &dyn PhotoFaceDetector,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Result<bool, String> {
+    if !eligible_directory(dir) {
+        return Ok(false);
+    }
+    let Some(obs) = solstone_core_segment::photo_observation::read_photo_observation(dir) else {
+        return Ok(matches!(
+            read_json::<Disposition>(dir, LIBRARY_PHOTO_RESULT)?,
+            Some(Disposition::LeftOut { .. })
+        ));
+    };
+    let segment = SegmentDir::resolve(journal, &obs.source.day, &obs.source.segment, PHOTOS_SOURCE)
+        .map_err(|e| e.to_string())?;
+    if !same_directory(segment.path(), dir).map_err(|e| e.to_string())? {
+        return Err("photo repair identity changed".into());
+    }
+    let _job = job_lock(
+        journal,
+        obs.source
+            .asset_id
+            .as_deref()
+            .ok_or("missing library photo id")?,
+    )?;
+    let Some(Disposition::Kept {
+        retry_after: Some(at),
+        retry_faces,
+    }) = read_json(dir, LIBRARY_PHOTO_RESULT)?
+    else {
+        return Ok(true);
+    };
+    if Timestamp::now().as_second() < at {
+        return Ok(true);
+    }
+    if cancelled() || crate::holding::load_holding_state(journal)?.paused {
+        return Ok(false);
+    }
+    let retry_faces = retry_faces && photo_faces_active(journal)?;
+    let Some(outcome) = solstone_core_import_sources::image::retry_photo_observation_checked(
+        journal,
+        &obs.source.day,
+        PHOTOS_SOURCE,
+        &obs.source.segment,
+        wire,
+        detector,
+        retry_faces,
+        cancelled,
+    )
+    .map_err(|e| e.to_string())?
+    else {
+        return Ok(false);
+    };
+    // Under the same segment deletion fence used for publishing observation
+    // files, so a torn-down segment can never acquire a fresh retry marker.
+    let guard = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        dir,
+        LockOptions::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    if !eligible_directory(dir) || !dir.join(LIBRARY_PHOTO_RESULT).is_file() || cancelled() {
+        return Ok(false);
+    }
+    let mut result = serde_json::to_value(kept(
+        &outcome.observation,
+        retry_faces && !outcome.observation.faces_checked,
+    ))
+    .map_err(|e| e.to_string())?;
+    if let Some(previous) = read_json::<serde_json::Value>(dir, LIBRARY_PHOTO_RESULT)? {
+        result["receipt_id"] = previous["receipt_id"].clone();
+        result["ingest_cid"] = previous["ingest_cid"].clone();
+        result["original_file"] = previous["original_file"].clone();
+        result["input_received_at"] = previous["input_received_at"].clone();
+    }
+    write_json(dir, LIBRARY_PHOTO_RESULT, &result)?;
+    drop(guard);
+    Ok(true)
+}
+
+pub(crate) fn process_with(
+    journal: &Path,
+    path: &Path,
+    wire: &dyn WireClient,
+    detector: &dyn PhotoFaceDetector,
+    publication: &dyn PublicationOperations,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Result<bool, String> {
+    process_with_index(journal, path, wire, detector, publication, cancelled, None)
+}
+
+fn current_face_index(journal: &Path) -> Result<Option<MeetingFaceIndex>, String> {
+    if !photo_faces_active(journal)? {
+        return Ok(None);
+    }
+    let index = load_meeting_face_index(journal)?;
+    Ok((!index.is_empty()).then_some(index))
+}
+
+fn same_face_decision(
+    journal: &Path,
+    path: &Path,
+    detector: &Detection,
+    matched: bool,
+) -> Result<bool, String> {
+    let Some(index) = current_face_index(journal)? else {
+        return Ok(false);
+    };
+    let faces = detector.detect_photo(path, Some(journal), false)?;
+    Ok(matched != match_detected_photo_faces(&index, &faces)?.is_empty())
+}
+
+fn process_with_index(
+    journal: &Path,
+    path: &Path,
+    wire: &dyn WireClient,
+    detector: &dyn PhotoFaceDetector,
+    publication: &dyn PublicationOperations,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+    batch_index: Option<&MeetingFaceIndex>,
+) -> Result<bool, String> {
+    let dir = path.parent().ok_or("missing photo segment")?;
+    if path.file_name().and_then(|n| n.to_str()) != Some(LIBRARY_PHOTO_RAW) {
+        return Err("unexpected photo input".into());
+    }
+    let Some(input) = read_json::<Input>(dir, LIBRARY_PHOTO_INPUT)? else {
+        return repair_kept(journal, dir, wire, detector, cancelled);
+    };
+    if !same_directory(&segment_dir(journal, &input.receipt)?, dir).map_err(|e| e.to_string())? {
+        return Err("photo segment identity changed".into());
+    }
+    // The job lock lives outside the segment so resuming after an owner removal
+    // cannot create directories or write anything to the removed coordinate.
+    let _job = job_lock(journal, &input.asset_id)?;
+    {
+        let _holding = lock_holding(journal)?;
+        if !eligible_directory(dir) || !dir.join(LIBRARY_PHOTO_INPUT).is_file() {
+            return Ok(false);
+        }
+        if let Some(result @ (Disposition::Kept { .. } | Disposition::LeftOut { .. })) =
+            read_json::<Disposition>(dir, LIBRARY_PHOTO_RESULT)?
+        {
+            let _coordinate = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+                dir,
+                LockOptions::default(),
+            )
+            .map_err(|e| e.to_string())?;
+            if !eligible_directory(dir) || !dir.join(LIBRARY_PHOTO_INPUT).is_file() {
+                return Ok(false);
+            }
+            if !super::custody_present(journal, &input.receipt, false)? {
+                return Err("incomplete or replaced photo verdict".into());
+            }
+            finish(journal, dir, &input, &result)?;
+            return Ok(true);
+        }
+        if cancelled() || !authorized(journal, &input)? {
+            return Ok(false);
+        }
+    }
+    verify_or_request_replacement(journal, path, &input)?;
+    let detector = Detection {
+        detector,
+        path,
+        result: OnceLock::new(),
+    };
+    let conditional = input.metadata.decision == Some(DecisionKind::StageOthersFaceCheck);
+    let single_index;
+    let index = if batch_index.is_some() {
+        batch_index
+    } else {
+        single_index = if conditional {
+            current_face_index(journal)?
+        } else {
+            current_face_index(journal).unwrap_or(None)
+        };
+        single_index.as_ref()
+    };
+    let matched = if conditional {
+        let Some(index) = index else {
+            return Ok(false);
+        };
+        if !photo_faces_active(journal)? {
+            return Ok(false);
+        }
+        let faces = detector.detect_photo(path, Some(journal), false)?;
+        !match_detected_photo_faces(index, &faces)?.is_empty()
+    } else {
+        true
+    };
+    let (zone, options) = photo_options(
+        &input.asset_id,
+        &Some(input.metadata.clone()),
+        input.overrides.as_ref(),
+    );
+    let fallback = fallback_stamp(&input);
+    let prepared = if matched {
+        let reading = read_json::<SavedRead>(dir, READING)?.map(|r| r.reading);
+        Some(
+            prepare_library_photo(path, wire, &zone, &fallback, options, reading)
+                .map_err(|e| e.to_string())?,
+        )
+    } else {
+        None
+    };
+    // Warm the optional detections outside the Photos lock as well. Errors for
+    // the optional pass do not discard an otherwise accepted photo.
+    if prepared.as_ref().is_some_and(|p| {
+        p.vision.reading().and_then(|r| r.belonging_class)
+            != Some(BelongingClass::NoiseOrAccidental)
+    }) && index.is_some()
+        && photo_faces_active(journal)?
+    {
+        let _ = detector.detect_photo(path, Some(journal), true);
+    } else {
+        let _ = detector
+            .result
+            .set(Err("photo face analysis inactive".into()));
+    }
+    let holding = lock_holding(journal)?;
+    if cancelled()
+        || !eligible_directory(dir)
+        || !dir.join(LIBRARY_PHOTO_INPUT).is_file()
+        || !authorized(journal, &input)?
+    {
+        return Ok(false);
+    }
+    verify_revision(path, &input)?;
+    if conditional && !same_face_decision(journal, path, &detector, matched)? {
+        return Ok(false);
+    }
+    let result = match prepared {
+        None => {
+            drop(holding);
+            Disposition::LeftOut {
+                reason: "others_no_face_match".into(),
+            }
+        }
+        Some(p)
+            if p.vision.reading().and_then(|r| r.belonging_class)
+                == Some(BelongingClass::NoiseOrAccidental) =>
+        {
+            drop(holding);
+            Disposition::LeftOut {
+                reason: "noise".into(),
+            }
+        }
+        Some(p) => {
+            // Persist positive evidence before any public derivative; an
+            // interrupted installation reuses this read at the same coordinate.
+            write_json(
+                dir,
+                READING,
+                &SavedRead {
+                    reading: p.vision.clone(),
+                    publishing: true,
+                },
+            )?;
+            drop(holding);
+            // Source-off and scan revisions invalidate these files under the
+            // segment mutation lock. Check them inside each importer commit.
+            let may_publish = || {
+                !cancelled()
+                    && eligible_directory(dir)
+                    && read_json::<Input>(dir, LIBRARY_PHOTO_INPUT)
+                        .ok()
+                        .flatten()
+                        .is_some_and(|live| {
+                            live.receipt == input.receipt
+                                && live.metadata == input.metadata
+                                && live.cloud_id == input.cloud_id
+                        })
+                    && read_json::<SavedRead>(dir, READING)
+                        .ok()
+                        .flatten()
+                        .is_some_and(|r| r.publishing)
+            };
+            let installed = finish_library_photo(
+                &p,
+                journal,
+                &input.receipt.day,
+                &input.receipt.segment,
+                publication,
+                &detector,
+                &may_publish,
+            )
+            .map_err(|e| e.to_string())?;
+            let obs = installed
+                .observation
+                .ok_or("missing installed photo observation")?;
+            kept(
+                &obs,
+                !obs.faces_checked && photo_faces_active(journal).unwrap_or(true),
+            )
+        }
+    };
+    let _holding = lock_holding(journal)?;
+    if cancelled() || !authorized(journal, &input)? {
+        return Ok(false);
+    }
+    let _coordinate = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        dir,
+        LockOptions::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    if !eligible_directory(dir) || cancelled() || !dir.join(LIBRARY_PHOTO_INPUT).is_file() {
+        return Ok(false);
+    }
+    verify_revision(path, &input)?;
+    // Entity changes synchronize on this guard. A conditional photo cannot
+    // cross the final publication boundary on an earlier meeting match.
+    let _trust = if conditional {
+        Some(solstone_core_entity::hold_entity_trust_lock(journal).map_err(|e| e.to_string())?)
+    } else {
+        None
+    };
+    if conditional && !same_face_decision(journal, path, &detector, matched)? {
+        if read_json::<SavedRead>(dir, READING)?.is_some_and(|r| r.publishing) {
+            rollback_publication(journal, dir, &input.receipt)?;
+        }
+        return Ok(false);
+    }
+    if matches!(result, Disposition::LeftOut { .. })
+        && read_json::<SavedRead>(dir, READING)?.is_some_and(|r| r.publishing)
+    {
+        rollback_publication(journal, dir, &input.receipt)?;
+    }
+    if matches!(result, Disposition::Kept { .. }) {
+        enrich_image_meta(
+            dir,
+            &input.asset_id,
+            input.cloud_id.as_deref(),
+            &input.cid,
+            input.device.as_deref(),
+        )?;
+    }
+    write_result(dir, &input, &result)?;
+    finish(journal, dir, &input, &result)?;
+    drop(_trust);
+    drop(_coordinate);
+    drop(_holding);
+    if matches!(
+        result,
+        Disposition::Kept {
+            retry_faces: true,
+            ..
+        }
+    ) {
+        // Deferred retry remains durable on both a model failure and an
+        // interrupted update of the accepted observation.
+        if let Err(error) = complete_kept_faces(journal, dir, &input, &detector, cancelled) {
+            log::warn!("accepted library photo face pass deferred: {error}");
+        }
+    }
+
+    Ok(true)
+}

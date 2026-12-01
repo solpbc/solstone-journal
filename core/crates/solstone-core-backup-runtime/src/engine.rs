@@ -646,6 +646,13 @@ fn backup_args(resolved_journal: &Path) -> Vec<String> {
     let mut args = vec![
         "backup".into(),
         crate::restic_filesystem_path(resolved_journal),
+        // Restic checks this while it walks. A concurrent photo install may
+        // already have written original.jpg with the raw selection still private.
+        "--exclude-if-present".into(),
+        format!(
+            "library_photo_result.json:{}",
+            solstone_core_journal_io::copy_excludes::PENDING_LIBRARY_PHOTO_TAG
+        ),
     ];
     for excluded in solstone_core_journal_io::copy_excludes::COPY_EXCLUDES {
         args.extend([
@@ -660,6 +667,59 @@ struct PreparedBackup {
     args: Vec<String>,
     // The child reads this file while running; keep it private and alive throughout.
     _exclude_file: tempfile::NamedTempFile,
+    _independent_inputs: Option<tempfile::NamedTempFile>,
+}
+
+// Restic protects the whole directory containing a pending photo tag. An
+// explicit regular-file input preserves an independent recording at the same
+// coordinate. The parent walk still suppresses partially installed photos.
+fn include_mixed_recordings(
+    photos: &Path,
+    inputs: &mut Option<tempfile::NamedTempFile>,
+) -> std::io::Result<()> {
+    use std::io::Write;
+    match fs::symlink_metadata(photos) {
+        Ok(meta) if meta.is_dir() => {}
+        Ok(_) => return Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e),
+    }
+    for segment in fs::read_dir(photos)? {
+        let segment = segment?;
+        if !segment.file_type()?.is_dir()
+            || segment.file_name().as_encoded_bytes().starts_with(b".")
+        {
+            continue;
+        }
+        let dir = segment.path();
+        let tag = solstone_core_journal_io::copy_excludes::PENDING_LIBRARY_PHOTO_TAG;
+        // A restored pending segment may contain only the verdict and audio.
+        // Only the exact tag can suppress children in the ordinary restic walk.
+        if !fs::symlink_metadata(dir.join("library_photo_result.json"))
+            .is_ok_and(|m| m.is_file() && m.len() == tag.len() as u64)
+        {
+            continue;
+        }
+        for item in fs::read_dir(dir)? {
+            let item = item?;
+            let path = item.path();
+            if !item.file_type()?.is_file()
+                || !solstone_core_processing_record::media::independent_recording(&path)
+            {
+                continue;
+            }
+            let f = match inputs {
+                Some(f) => f,
+                None => inputs.insert(tempfile::NamedTempFile::new()?),
+            };
+            #[cfg(unix)]
+            f.write_all(path.as_os_str().as_encoded_bytes())?;
+            #[cfg(not(unix))]
+            f.write_all(crate::restic_filesystem_path(&path).as_bytes())?;
+            f.write_all(&[0])?;
+        }
+    }
+    Ok(())
 }
 
 fn prepare_backup_args(root: &Path) -> std::io::Result<PreparedBackup> {
@@ -695,6 +755,10 @@ fn prepare_backup_args(root: &Path) -> std::io::Result<PreparedBackup> {
         }
         Ok(())
     };
+    let mut independent_inputs = None;
+    let chronicle = root.join("chronicle");
+    // Explicit restic inputs must never traverse a linked chronicle.
+    let real_chronicle = fs::symlink_metadata(&chronicle).is_ok_and(|m| m.is_dir());
     add_slots("imports", BODY_DATABASES)?;
     match fs::read_dir(root.join("chronicle")) {
         Ok(days) => {
@@ -707,6 +771,12 @@ fn prepare_backup_args(root: &Path) -> std::io::Result<PreparedBackup> {
                     && day.file_type()?.is_dir()
                 {
                     add_slots(&format!("chronicle/{name}/indexer"), LEGACY_DAY_DATABASES)?;
+                    if real_chronicle {
+                        include_mixed_recordings(
+                            &day.path().join("photos"),
+                            &mut independent_inputs,
+                        )?;
+                    }
                 }
             }
         }
@@ -746,9 +816,17 @@ fn prepare_backup_args(root: &Path) -> std::io::Result<PreparedBackup> {
         "--exclude-file".into(),
         crate::restic_filesystem_path(excludes.path()),
     ]);
+    if let Some(inputs) = independent_inputs.as_mut() {
+        inputs.flush()?;
+        args.extend([
+            "--files-from-raw".into(),
+            crate::restic_filesystem_path(inputs.path()),
+        ]);
+    }
     Ok(PreparedBackup {
         args,
         _exclude_file: excludes,
+        _independent_inputs: independent_inputs,
     })
 }
 

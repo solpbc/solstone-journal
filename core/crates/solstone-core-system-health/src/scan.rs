@@ -403,8 +403,32 @@ pub(crate) fn detect_data_state_in(
     };
 
     let image_state = unclaimed_image_state(segment_path, stream_parent_name, now)?;
-    let image = image_state.state;
-    let image_raw_paths = image_state.raw_paths;
+    // Include processing-only Photos in work discovery without exposing their
+    // pixels through unclaimed_image_state, also used by transcript readers.
+    let (image, image_raw_paths) = if stream_parent_name == solstone_core_segment::PHOTOS_SOURCE
+        && segment_path
+            .join(solstone_core_format::content::LIBRARY_PHOTO_RESULT)
+            .is_file()
+        && !solstone_core_segment::photo_observation::library_photo_is_private(segment_path)
+    {
+        // A published still remains useful while optional work, such as a
+        // failed local face check, is due for another attempt.
+        (
+            DataState::Analyzed,
+            vec![segment_path.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)],
+        )
+    } else if stream_parent_name == solstone_core_segment::PHOTOS_SOURCE
+        && audio == DataState::Absent
+        && screen == DataState::Absent
+        && solstone_core_segment::photo_observation::library_photo_is_pending(segment_path)
+    {
+        (
+            DataState::Pending,
+            vec![segment_path.join(solstone_core_format::content::LIBRARY_PHOTO_INPUT)],
+        )
+    } else {
+        (image_state.state, image_state.raw_paths)
+    };
 
     let browser_analyzed = files
         .iter()
@@ -660,6 +684,8 @@ fn segment_files(segment_path: &Path) -> Result<Vec<PathBuf>, HealthError> {
         path: segment_path.to_path_buf(),
         message: error.to_string(),
     })?;
+    let private =
+        solstone_core_segment::photo_observation::private_library_photo_segment(segment_path);
     let mut files = entries
         .map(|entry| entry.map(|entry| entry.path()))
         .collect::<Result<Vec<_>, _>>()
@@ -668,7 +694,10 @@ fn segment_files(segment_path: &Path) -> Result<Vec<PathBuf>, HealthError> {
             message: error.to_string(),
         })?
         .into_iter()
-        .filter(|path| path.is_file())
+        .filter(|path| {
+            path.is_file()
+                && (!private || solstone_core_processing_record::media::independent_recording(path))
+        })
         .collect::<Vec<_>>();
     files.sort();
     Ok(files)

@@ -1,0 +1,16 @@
+{
+  "description": "Label for reduced copies received for the chosen Photos Library date range.",
+  "context": "Journal window, /app/sources/photos facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "559b25c040a30c6254182ace479abfcdba072a9868e09e13fe3a3b0899a506af",
+  "max_length": 135,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

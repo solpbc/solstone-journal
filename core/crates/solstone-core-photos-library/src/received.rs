@@ -38,6 +38,14 @@ pub struct PhotoReceipt {
     pub stream: String,
     pub segment: String,
     pub received_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub receipt_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_bytes: Option<u64>,
+    #[serde(default)]
+    pub owner_suppressed: bool,
 }
 
 const fn default_schema() -> u32 {
@@ -107,12 +115,16 @@ pub fn lookup_received(
     cloud_id: Option<&str>,
 ) -> io::Result<Option<PhotoReceipt>> {
     let asset_hash = id_hash("asset", asset_id);
-    if let Some(rec) = lookup_hash(journal, &asset_hash)? {
+    if let Some(rec) = lookup_hash(journal, &asset_hash)?
+        && crate::raw::ledger_suppresses(journal, &rec)
+    {
         return Ok(Some(rec));
     }
     if let Some(cid) = cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
         let cloud_hash = id_hash("cloud", cid);
-        if let Some(rec) = lookup_hash(journal, &cloud_hash)? {
+        if let Some(rec) = lookup_hash(journal, &cloud_hash)?
+            && crate::raw::ledger_suppresses(journal, &rec)
+        {
             return Ok(Some(rec));
         }
     }
@@ -176,13 +188,19 @@ pub fn record_suppression_for_segment(
     }
 
     if let Some(aid) = asset_id {
-        let receipt = PhotoReceipt {
-            schema: 1,
-            day: day.to_owned(),
-            stream: stream.to_owned(),
-            segment: segment.to_owned(),
-            received_at: solstone_core_time::utc_rfc3339(jiff::Timestamp::now()),
-        };
+        let mut receipt =
+            lookup_received(journal, &aid, cloud_id.as_deref())?.unwrap_or_else(|| PhotoReceipt {
+                schema: 1,
+                day: day.to_owned(),
+                stream: stream.to_owned(),
+                segment: segment.to_owned(),
+                received_at: solstone_core_time::utc_rfc3339(jiff::Timestamp::now()),
+                receipt_id: None,
+                source_sha256: None,
+                source_bytes: None,
+                owner_suppressed: true,
+            });
+        receipt.owner_suppressed = true;
         record_received(journal, &aid, cloud_id.as_deref(), &receipt)?;
     }
     Ok(())
@@ -196,7 +214,9 @@ pub fn is_segment_live(journal: &Path, receipt: &PhotoReceipt) -> bool {
         .join(&receipt.day)
         .join(&receipt.stream)
         .join(&receipt.segment);
-    dir.is_dir() && !dir.join("tombstone.json").is_file()
+    dir.is_dir()
+        && !dir.join("tombstone.json").is_file()
+        && !solstone_core_segment::photo_observation::library_photo_is_private(&dir)
 }
 
 /// Point-in-time directory index of `config/photos/received/` for bulk lookups
@@ -291,6 +311,35 @@ impl ReceivedLedgerSnapshot {
         Ok(rec)
     }
 
+    /// Bind an already kept (including owner-suppressed) local identity to a
+    /// cloud ID first learned on a later metadata scan.
+    pub(crate) fn learn_cloud_alias(&mut self, asset: &str, cloud: &str) -> io::Result<()> {
+        if self.is_empty() {
+            return Ok(());
+        }
+        let cloud_hash = id_hash("cloud", cloud);
+        if self.present_hashes.contains(&cloud_hash) {
+            let prior = self.read_cached_hash(&cloud_hash)?;
+            if crate::raw::ledger_suppresses(&self.journal, &prior) {
+                return Ok(());
+            }
+        }
+        if let Some(receipt) = self.lookup(asset, None)? {
+            write_hash(&self.journal, &cloud_hash, &receipt)?;
+            self.parsed.insert(cloud_hash.clone(), receipt);
+            self.present_hashes.insert(cloud_hash);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn local_receipt(&mut self, asset_id: &str) -> io::Result<Option<PhotoReceipt>> {
+        let hash = id_hash("asset", asset_id);
+        if self.present_hashes.contains(&hash) {
+            return self.read_cached_hash(&hash).map(Some);
+        }
+        Ok(None)
+    }
+
     /// Fail-closed lookup matching [`lookup_received`].
     pub fn lookup(
         &mut self,
@@ -302,12 +351,18 @@ impl ReceivedLedgerSnapshot {
         }
         let asset_hash = id_hash("asset", asset_id);
         if self.present_hashes.contains(&asset_hash) {
-            return self.read_cached_hash(&asset_hash).map(Some);
+            let receipt = self.read_cached_hash(&asset_hash)?;
+            if crate::raw::ledger_suppresses(&self.journal, &receipt) {
+                return Ok(Some(receipt));
+            }
         }
         if let Some(cid) = cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
             let cloud_hash = id_hash("cloud", cid);
             if self.present_hashes.contains(&cloud_hash) {
-                return self.read_cached_hash(&cloud_hash).map(Some);
+                let receipt = self.read_cached_hash(&cloud_hash)?;
+                if crate::raw::ledger_suppresses(&self.journal, &receipt) {
+                    return Ok(Some(receipt));
+                }
             }
         }
         Ok(None)

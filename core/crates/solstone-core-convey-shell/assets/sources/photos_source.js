@@ -1075,6 +1075,20 @@
       body.appendChild(actRow);
     }
 
+    function paintTransferFacts(body, prog) {
+      if (prog.transferred == null) return;
+      const facts = [
+        ['transferred', 'journal.window.sources.photos.transfer.received', prog.transferred],
+        ['pending_analysis', 'journal.window.sources.photos.transfer.pending', prog.pending_analysis],
+        ['in_journal', 'journal.window.sources.photos.transfer.kept', prog.in_journal],
+      ].map(([key, label, count]) => ({
+        key,
+        label: t(label),
+        value: frame.formatCount(Number(count || 0)),
+      }));
+      body.appendChild(frame.renderFactsList(doc, facts));
+    }
+
     function paintBringingIn(body, snap) {
       const prog = snap.progress || {};
       const done = Number(prog.arrived || 0);
@@ -1104,6 +1118,8 @@
         max: total > 0 ? total : 100,
         paused: false,
       }));
+
+      paintTransferFacts(body, prog);
 
       if (offline && waiting > 0) {
         const offlineText = dev
@@ -1208,6 +1224,8 @@
       } else {
         body.appendChild(frame.text(doc, 'p', 'ss-detail-lede', t('journal.window.sources.photos.paused.steady')));
       }
+
+      paintTransferFacts(body, prog);
 
       const actRow = frame.el(doc, 'div', 'ss-act-row');
       const resumeBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.photos.action.resume'), {

@@ -795,6 +795,11 @@
     "condition": "Path"
   },
   {
+    "path": "20260107/photos/120000_0/library_photo.jpg",
+    "pattern": "*/photos/*/library_photo.jpg",
+    "condition": "Path"
+  },
+  {
     "path": "20260107/photos/120000_0/original.jpg",
     "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/photos/*/original.*",
     "condition": "Path"

@@ -76,7 +76,12 @@ fn collect_location_files(
             collect_location_files(&path, journal, files)?;
             continue;
         }
-        if !kind.is_file() || path.file_name() != Some(LOCATION_FILE.as_ref()) {
+        if !kind.is_file()
+            || path.file_name() != Some(LOCATION_FILE.as_ref())
+            || path
+                .parent()
+                .is_some_and(crate::day::private_photo_location)
+        {
             continue;
         }
         let relative = path

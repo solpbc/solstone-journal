@@ -392,3 +392,53 @@ fn operational_socket_is_omitted_while_owner_socket_named_file_is_kept() {
     assert!(names.contains(&"entities/cache/entity.json"));
     assert!(!names.contains(&"health/callosum.sock"));
 }
+
+#[test]
+fn a_partially_published_library_photo_keeps_its_pixels_out_of_the_copy() {
+    let temporary = TempDir::new("pending-library-photo");
+    let root = journal(&temporary);
+    let segment = "chronicle/20261201/photos/120000_0";
+    for name in [
+        "audio.webm",
+        "mic_audio.jsonl",
+        "camera_screen.jsonl",
+        "original.jpg",
+        "library_photo.jpg",
+        "library_photo_input.json",
+        "image_transcript.md",
+        "library_photo_result.json",
+    ] {
+        write(&root, &format!("{segment}/{name}"), b"fixture");
+    }
+    let photo_members = |source: &ArchiveSource| {
+        source
+            .inventory()
+            .entries()
+            .iter()
+            .filter_map(|e| {
+                e.member_name()
+                    .as_str()
+                    .strip_prefix(segment)
+                    .map(str::to_owned)
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        photo_members(&ArchiveSource::open_live(&root).unwrap()),
+        [
+            "/audio.webm",
+            "/camera_screen.jsonl",
+            "/library_photo_result.json",
+            "/mic_audio.jsonl"
+        ]
+    );
+    // The input can survive a crash after Sense committed a keep.
+    write(
+        &root,
+        &format!("{segment}/library_photo_result.json"),
+        br#"{"status":"kept"}"#,
+    );
+    let included = photo_members(&ArchiveSource::open_live(&root).unwrap());
+    assert!(included.contains(&"/original.jpg".to_owned()));
+    assert!(!included.contains(&"/library_photo.jpg".to_owned()));
+}

@@ -1076,10 +1076,7 @@ fn compute_day_count(
 
     let (audio, screen, segments) =
         scan_day(&FilesystemSegmentSource, journal, day, now).map_err(|e| e.to_string())?;
-    let mut segments = segments
-        .into_iter()
-        .map(crate::day::from_native)
-        .collect::<Vec<_>>();
+    let mut segments = crate::day::visible_segments(journal, day, segments);
     crate::attach::normalize_markdown_only_segments(journal, day, &mut segments, false);
     let count = audio.len() as u64
         + screen.len() as u64

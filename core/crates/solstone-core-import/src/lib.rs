@@ -77,7 +77,7 @@ pub use creation::{
     CaptureLocation, CaptureMoment, decide, detect_creation, detect_creation_with_exif,
     detect_photo_capture_location, detect_photo_capture_moment, exif_creation_candidates,
     exif_photo_capture_location, exif_photo_capture_moment, owner_instant,
-    parse_client_captured_at,
+    parse_client_captured_at, reduced_photo_exif_is_raster_only,
 };
 pub use dedupe::{
     ManifestMatch, ManifestScan, ManifestSkip, ManifestSkipReason, ManifestWriteRequest,

@@ -82,11 +82,34 @@ impl CallosumIngestNotifier {
     }
 }
 
+/// Announce a committed source segment through the same dispatcher as device uploads.
+pub fn notify_ingested_files(
+    journal: &Path,
+    cid: &str,
+    source: &str,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    files: &[String],
+) -> Result<(), Box<dyn Error + Send + Sync>> {
+    CallosumIngestNotifier::new(journal).notify(&IngestNotice {
+        cid,
+        source,
+        day,
+        stream,
+        segment,
+        files,
+        meta: &Map::new(),
+    })
+}
+
 impl IngestNotifier for CallosumIngestNotifier {
     fn notify(&self, notice: &IngestNotice<'_>) -> Result<(), Box<dyn Error + Send + Sync>> {
         let mut extra = Map::new();
         extra.insert("day".to_owned(), Value::String(notice.day.to_owned()));
-        extra.insert("cid".to_owned(), Value::String(notice.cid.to_owned()));
+        if !notice.cid.is_empty() {
+            extra.insert("cid".to_owned(), Value::String(notice.cid.to_owned()));
+        }
         extra.insert("source".to_owned(), Value::String(notice.source.to_owned()));
         extra.insert("stream".to_owned(), Value::String(notice.stream.to_owned()));
         extra.insert(

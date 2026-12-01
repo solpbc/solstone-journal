@@ -100,6 +100,40 @@ fn is_archive(entry: &Map<String, Value>) -> Result<bool, CatalogError> {
     }
 }
 
+// Restic records explicit inputs in addition to the journal root. Only the
+// regular recordings the Photos backup writer can select are nested inputs.
+fn nested_photo_recording(root: &str, candidate: &str) -> bool {
+    let sep = if root.as_bytes().get(1) == Some(&b':') || root.starts_with(r"\\") {
+        '\\'
+    } else {
+        '/'
+    };
+    let Some(relative) = candidate
+        .strip_prefix(root.trim_end_matches(sep))
+        .and_then(|p| p.strip_prefix(sep))
+    else {
+        return false;
+    };
+    let mut parts = relative.split(sep);
+    let (Some("chronicle"), Some(day), Some("photos"), Some(segment), Some(file), None) = (
+        parts.next(),
+        parts.next(),
+        parts.next(),
+        parts.next(),
+        parts.next(),
+        parts.next(),
+    ) else {
+        return false;
+    };
+    day.len() == 8
+        && day.bytes().all(|b| b.is_ascii_digit())
+        && !segment.is_empty()
+        && !segment.starts_with('.')
+        && !segment.contains(['/', '\\'])
+        && !file.contains(['/', '\\'])
+        && solstone_core_processing_record::media::independent_recording(std::path::Path::new(file))
+}
+
 fn journal_snapshot(entry: &Map<String, Value>) -> Result<JournalSnapshot, CatalogError> {
     let id = entry
         .get("id")
@@ -115,13 +149,20 @@ fn journal_snapshot(entry: &Map<String, Value>) -> Result<JournalSnapshot, Catal
     let paths = entry
         .get("paths")
         .and_then(Value::as_array)
-        .filter(|paths| paths.len() == 1)
+        .filter(|paths| !paths.is_empty())
         .ok_or(CatalogError::Invalid)?;
     let path = paths[0]
         .as_str()
         .filter(|path| !path.is_empty())
         .ok_or(CatalogError::Invalid)?
         .to_owned();
+    if !paths[1..].iter().all(|value| {
+        value
+            .as_str()
+            .is_some_and(|file| nested_photo_recording(&path, file))
+    }) {
+        return Err(CatalogError::Invalid);
+    }
     let regular_files = entry
         .get("summary")
         .and_then(|summary| summary.get("total_files_processed"))
@@ -250,6 +291,8 @@ mod tests {
             json!({"id":FIRST_ID, "time":"not-a-time", "paths":["/journal"]}),
             json!({"id":FIRST_ID, "time":"2026-01-01T00:00:00Z", "paths":[]}),
             json!({"id":FIRST_ID, "time":"2026-01-01T00:00:00Z", "paths":["/a", "/b"]}),
+            json!({"id":FIRST_ID, "time":"2026-01-01T00:00:00Z", "paths":["/a", "/a/chronicle/20261201/photos/../audio.webm"]}),
+            json!({"id":FIRST_ID, "time":"2026-01-01T00:00:00Z", "paths":["/a", "/a/chronicle/20261201/photos/120000_0/original.jpg"]}),
             json!({"id":FIRST_ID, "time":"2026-01-01T00:00:00Z", "paths":[""]}),
         ] {
             assert_eq!(

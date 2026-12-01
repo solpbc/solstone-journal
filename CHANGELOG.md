@@ -18,6 +18,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- with your journal and the solstone app updated, your iphone or ipad can send more photos while your journal works through earlier copies.
+
 - Cloudflare's older certificates for every solstone.me address expired by November 30, 2026, so any certificate for a solstone.me address now would be a new one, which would normally show in public certificate logs. the agents page no longer mentions them.
 - the import page on android and iphone development journals no longer has a Plaud row.
 - when a connected agent reads notes about a person or project, it now receives up to 100 notes per page, newest first by default, and can ask for oldest first or page through more notes.

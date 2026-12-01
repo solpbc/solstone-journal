@@ -27,6 +27,7 @@ solstone-core-local.workspace = true
 solstone-core-processing-record.workspace = true
 solstone-core-segment.workspace = true
 solstone-core-system.workspace = true
+tempfile = "3.24.0"
 thiserror.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "signal", "sync", "time"] }
 
@@ -41,5 +42,4 @@ full-tests = []
 test-stubs = []
 
 [dev-dependencies]
-tempfile = "3.24.0"
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

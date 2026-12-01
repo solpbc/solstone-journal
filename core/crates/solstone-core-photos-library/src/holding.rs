@@ -442,6 +442,13 @@ impl HoldingState {
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum WantedAssetStatus {
+    Received {
+        receipt: PhotoReceipt,
+        cloud_id: Option<String>,
+        bytes: u64,
+        #[serde(default)]
+        conditional: bool,
+    },
     Leased {
         cid: String,
         leased_at: String,
@@ -455,9 +462,19 @@ pub enum WantedAssetStatus {
     },
     NoiseDropped {
         at: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        receipt: Option<PhotoReceipt>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cloud_id: Option<String>,
     },
     OthersNoFaceMatch {
         at: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reason: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        receipt: Option<PhotoReceipt>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cloud_id: Option<String>,
     },
     Gone {
         at: String,
@@ -468,10 +485,59 @@ pub enum WantedAssetStatus {
     },
 }
 
+impl WantedAssetStatus {
+    pub(crate) fn cloud_id(&self) -> Option<&str> {
+        match self {
+            Self::Received { cloud_id, .. }
+            | Self::NoiseDropped { cloud_id, .. }
+            | Self::OthersNoFaceMatch { cloud_id, .. } => cloud_id.as_deref(),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct WantedStateFile {
     pub schema: u32,
     pub assets: BTreeMap<String, WantedAssetStatus>,
+    // These indexes are committed with their rows. Pre-receipt versions of
+    // the file contain neither pending transfers nor cloud-qualified negatives.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub(crate) pending_assets: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    cloud_assets: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    selection_version: Option<FileFingerprint>,
+}
+
+impl WantedStateFile {
+    pub(crate) fn status(&self, asset: &str, cloud: Option<&str>) -> Option<&WantedAssetStatus> {
+        cloud
+            .and_then(|id| self.cloud_assets.get(id))
+            .and_then(|id| self.assets.get(id))
+            .or_else(|| self.assets.get(asset))
+    }
+
+    pub(crate) fn remove(&mut self, asset: &str) {
+        self.pending_assets.remove(asset);
+        if let Some(old) = self.assets.remove(asset)
+            && let Some(cloud) = old.cloud_id()
+            && self.cloud_assets.get(cloud).is_some_and(|id| id == asset)
+        {
+            self.cloud_assets.remove(cloud);
+        }
+    }
+
+    pub(crate) fn set(&mut self, asset: String, status: WantedAssetStatus) {
+        self.remove(&asset);
+        if let Some(cloud) = status.cloud_id() {
+            self.cloud_assets.insert(cloud.to_owned(), asset.clone());
+        }
+        if matches!(status, WantedAssetStatus::Received { .. }) {
+            self.pending_assets.insert(asset.clone());
+        }
+        self.assets.insert(asset, status);
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -498,14 +564,14 @@ fn filter_non_hidden(rows: Vec<ScanAssetRow>) -> Vec<ScanAssetRow> {
         .collect()
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct FileFingerprint {
-    len: u64,
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+pub(crate) struct FileFingerprint {
+    pub(crate) len: u64,
     mtime_ns: i128,
     ino: u64,
 }
 
-fn file_fingerprint(path: &Path) -> io::Result<Option<FileFingerprint>> {
+pub(crate) fn file_fingerprint(path: &Path) -> io::Result<Option<FileFingerprint>> {
     let meta = match fs::metadata(path) {
         Ok(m) => m,
         Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(None),
@@ -745,7 +811,7 @@ fn load_cached_decisions(journal: &Path) -> Result<Arc<CachedDecisions>, String>
 /// Narrow single-asset metadata needed by `ingest_photo_copy_with`, fetched in
 /// O(1) from `selection_cache.sqlite` (rebuilding once from plain JSON if the
 /// cache is absent or older than `decisions.json`).
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 pub(crate) struct CopyAssetLookup {
     pub decision: Option<DecisionKind>,
     pub cloud_id: Option<String>,
@@ -853,12 +919,30 @@ pub(crate) fn copy_lease(
     cid: &str,
     asset_id: &str,
     lookup: Option<&CopyAssetLookup>,
-) -> Result<WantedStateFile, String> {
+    wanted: &WantedStateFile,
+) -> Result<(), crate::raw::PhotoCopyError> {
     let state = load_holding_state(journal)?;
     let Some(lookup) = lookup else {
-        return Err("photo is no longer selected".into());
+        return Err(crate::raw::PhotoCopyError::Invalid(
+            "photo is no longer selected".into(),
+        ));
     };
-    if state.paused
+    if !copy_allowed(journal, &state, lookup) {
+        return Err(crate::raw::PhotoCopyError::Invalid(
+            "photo is no longer wanted".into(),
+        ));
+    }
+    if !matches!(wanted.assets.get(asset_id), Some(WantedAssetStatus::Leased { cid: holder, .. }) if holder == cid)
+    {
+        return Err(crate::raw::PhotoCopyError::Invalid(
+            "photo is no longer leased to this device".into(),
+        ));
+    }
+    Ok(())
+}
+
+pub(crate) fn copy_allowed(journal: &Path, state: &HoldingState, lookup: &CopyAssetLookup) -> bool {
+    !(state.paused
         || state.scan_active
         || state.attention_reason.is_some()
         || !state.scan_complete
@@ -878,16 +962,7 @@ pub(crate) fn copy_lease(
                 .range_end_at
                 .as_deref()
                 .map(|at| parse_utc_ts(Some(at))),
-        )
-    {
-        return Err("photo is no longer wanted".into());
-    }
-    let wanted = load_wanted_state(journal)?;
-    if !matches!(wanted.assets.get(asset_id), Some(WantedAssetStatus::Leased { cid: holder, .. }) if holder == cid)
-    {
-        return Err("photo is no longer leased to this device".into());
-    }
-    Ok(wanted)
+        ))
 }
 
 /// Rebuild the fast SQLite query cache from plain JSON scan & decision files.
@@ -1117,10 +1192,64 @@ pub(crate) fn load_wanted_state(journal: &Path) -> Result<WantedStateFile, Strin
         read_json_optional(&holding_root(journal).join("wanted/state.json"))?.unwrap_or(
             WantedStateFile {
                 schema: 1,
-                assets: BTreeMap::new(),
+                ..Default::default()
             },
         ),
     )
+}
+
+pub(crate) fn reconcile_selection(
+    journal: &Path,
+    wanted: &mut WantedStateFile,
+) -> Result<(), String> {
+    let now = file_fingerprint(&holding_root(journal).join("selection/decisions.json"))
+        .map_err(|e| e.to_string())?;
+    if now == wanted.selection_version {
+        return Ok(());
+    }
+    let state = load_holding_state(journal)?;
+    // Preserve the accepted owner of a later-discovered cloud ID. Two
+    // preexisting device-local copies resolve by first durable receipt.
+    let mut pending: Vec<_> = wanted
+        .pending_assets
+        .iter()
+        .filter_map(|asset| {
+            if let Some(WantedAssetStatus::Received { receipt, .. }) = wanted.assets.get(asset) {
+                Some((receipt.received_at.clone(), asset.clone()))
+            } else {
+                None
+            }
+        })
+        .collect();
+    let mut ledger = ReceivedLedgerSnapshot::load(journal).map_err(|e| e.to_string())?;
+    if !ledger.is_empty() || !wanted.assets.is_empty() {
+        for row in &load_cached_decisions(journal)?.all {
+            let Some(cloud) = row.cloud_id.as_deref() else {
+                continue;
+            };
+            ledger
+                .learn_cloud_alias(&row.id, cloud)
+                .map_err(|e| e.to_string())?;
+            if let Some(mut status) = wanted.assets.get(&row.id).cloned() {
+                match &mut status {
+                    WantedAssetStatus::NoiseDropped { cloud_id, .. }
+                    | WantedAssetStatus::OthersNoFaceMatch { cloud_id, .. }
+                        if cloud_id.as_deref() != Some(cloud) =>
+                    {
+                        *cloud_id = Some(cloud.to_owned());
+                        wanted.set(row.id.clone(), status);
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    pending.sort_unstable();
+    for (_, asset) in pending {
+        crate::raw::reconcile_revision(journal, wanted, &asset, &state)?;
+    }
+    wanted.selection_version = now;
+    save_wanted_state(journal, wanted)
 }
 
 pub(crate) fn save_wanted_state(journal: &Path, state: &WantedStateFile) -> Result<(), String> {
@@ -1198,6 +1327,8 @@ fn rebuild_locked_with_rows(
     ) {
         Ok(out) => {
             write_selection_outputs(journal, rows, &out)?;
+            let mut wanted = load_wanted_state(journal)?;
+            reconcile_selection(journal, &mut wanted)?;
             if state.attention_reason.as_deref() == Some("smart_album_contract_failed") {
                 state.attention_reason = None;
                 state.attention_detail = None;
@@ -1585,13 +1716,14 @@ pub fn scan_changes(
         let mut wanted = load_wanted_state(journal)?;
         let mut wanted_dirty = false;
         for rid in &removed_ids {
+            if let Some(WantedAssetStatus::Received { receipt, .. }) = wanted.assets.get(rid) {
+                crate::raw::cancel_revision(journal, rid, receipt, "selection_changed")?;
+            }
             if !matches!(
                 wanted.assets.get(rid),
                 Some(WantedAssetStatus::Landed { .. } | WantedAssetStatus::Gone { .. })
             ) {
-                wanted
-                    .assets
-                    .insert(rid.clone(), WantedAssetStatus::Gone { at: now.clone() });
+                wanted.set(rid.clone(), WantedAssetStatus::Gone { at: now.clone() });
                 wanted_dirty = true;
             }
         }
@@ -1914,6 +2046,7 @@ pub fn turn_off_with_live_seen(
 ) -> Result<PhotosDashboardState, String> {
     let lock = lock_holding(journal)?;
     let root = holding_root(journal);
+    crate::raw::cancel_pending(journal)?;
     if root.exists() {
         fs::remove_dir_all(&root).map_err(|e| format!("remove holding area: {e}"))?;
     }
@@ -2005,6 +2138,7 @@ pub fn lease_wanted(
         || range.is_none()
     {
         return Ok(WantedResponse {
+            backpressured: false,
             paused: state.paused,
             range,
             wanted: Vec::new(),
@@ -2019,6 +2153,8 @@ pub fn lease_wanted(
     let end_ts = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
     let cached = load_cached_decisions(journal)?;
     let mut wanted_state = load_wanted_state(journal)?;
+    reconcile_selection(journal, &mut wanted_state)?;
+    let face_setting = faceprints::photo_faces_active(journal)?;
     let mut received = ReceivedLedgerSnapshot::load(journal)
         .map_err(|e| format!("failed reading photos received ledger: {e}"))?;
 
@@ -2027,7 +2163,34 @@ pub fn lease_wanted(
         now.checked_add(SignedDuration::from_secs(lease_secs))
             .unwrap_or(now),
     );
-    let take_n = limit.clamp(1, MAX_WANTED_LIMIT);
+    // A backup can retain the reservation without the process-only pixels.
+    // Reconcile the bounded outstanding set once per lease, outside the upload hot path.
+    let mut reclaimed = false;
+    for asset in wanted_state.pending_assets.clone() {
+        if !face_setting
+            && let Some(WantedAssetStatus::Received {
+                receipt,
+                conditional: true,
+                ..
+            }) = wanted_state.assets.get(&asset)
+        {
+            crate::raw::cancel_revision(journal, &asset, receipt, "face_check_off")?;
+            crate::raw::record_face_withdrawal(&mut wanted_state, &asset);
+            reclaimed = true;
+            continue;
+        }
+        if let Some(WantedAssetStatus::Received { receipt, .. }) = wanted_state.assets.get(&asset)
+            && !crate::raw::raw_committed(journal, receipt)
+            && !crate::raw::removed_by_owner(journal, receipt)
+        {
+            crate::raw::cancel_revision(journal, &asset, receipt, "copy_missing")?;
+            wanted_state.remove(&asset);
+            reclaimed = true;
+        }
+    }
+    let capacity = crate::raw::remaining_capacity(&wanted_state, 1, false);
+    let mut conditional_slots = crate::raw::remaining_capacity(&wanted_state, 1, true);
+    let take_n = limit.clamp(1, MAX_WANTED_LIMIT).min(capacity);
 
     // `cached.wanted_order` is already filtered to Keep/StageOthersFaceCheck and
     // sorted newest-first (deterministic tie-break by id).
@@ -2050,13 +2213,30 @@ pub fn lease_wanted(
         {
             continue;
         }
-        let last_attempt = match wanted_state.assets.get(&d.id) {
+        if d.decision == DecisionKind::StageOthersFaceCheck && conditional_slots == 0 {
+            if wanted_state.status(&d.id, d.cloud_id.as_deref()).is_none() {
+                total_candidates += 1;
+            }
+            continue;
+        }
+        let previous_len = leased.len();
+        let last_attempt = match wanted_state.status(&d.id, d.cloud_id.as_deref()) {
             Some(
-                WantedAssetStatus::Landed { .. }
-                | WantedAssetStatus::NoiseDropped { .. }
+                WantedAssetStatus::NoiseDropped { .. }
                 | WantedAssetStatus::OthersNoFaceMatch { .. }
                 | WantedAssetStatus::Gone { .. },
             ) => continue,
+            Some(WantedAssetStatus::Landed { .. }) => {
+                if let Some(receipt) = received.local_receipt(&d.id).map_err(|e| e.to_string())? {
+                    crate::raw::retire_unavailable_keep(journal, &receipt)?;
+                }
+                total_candidates += 1;
+                if leased.len() < take_n {
+                    leased.push(d);
+                }
+                None
+            }
+            Some(WantedAssetStatus::Received { .. }) => continue,
             Some(WantedAssetStatus::Leased {
                 leased_at,
                 expires_at,
@@ -2089,6 +2269,9 @@ pub fn lease_wanted(
                 None
             }
         };
+        if leased.len() > previous_len && d.decision == DecisionKind::StageOthersFaceCheck {
+            conditional_slots = conditional_slots.saturating_sub(1);
+        }
         if let Some(at) = last_attempt
             && leased.len() < take_n
         {
@@ -2115,7 +2298,7 @@ pub fn lease_wanted(
     let can_report_gone = can_report_gone(&devices, cid);
     let mut out_items = Vec::with_capacity(leased.len());
     for d in leased {
-        wanted_state.assets.insert(
+        wanted_state.set(
             d.id.clone(),
             WantedAssetStatus::Leased {
                 cid: cid.to_owned(),
@@ -2135,11 +2318,14 @@ pub fn lease_wanted(
             },
         });
     }
-    if !out_items.is_empty() {
+    if reclaimed || !out_items.is_empty() {
         save_wanted_state(journal, &wanted_state)?;
     }
 
     Ok(WantedResponse {
+        backpressured: (capacity == 0 || conditional_slots == 0)
+            && out_items.is_empty()
+            && total_candidates > 0,
         paused: false,
         range,
         remaining: total_candidates.saturating_sub(out_items.len()),
@@ -2200,7 +2386,7 @@ pub fn mark_wanted_non_copy(
             },
         )
     };
-    wanted.assets.insert(asset_id.to_owned(), next);
+    wanted.set(asset_id.to_owned(), next);
     save_wanted_state(journal, &wanted)?;
     Ok(ack)
 }
@@ -2218,7 +2404,7 @@ fn has_any_live_photo_in_journal(journal: &Path) -> bool {
         };
         for seg_entry in segs.filter_map(Result::ok) {
             if seg_entry.file_type().is_ok_and(|t| t.is_dir())
-                && !seg_entry.path().join("tombstone.json").is_file()
+                && crate::raw::listed_photo_dir(&seg_entry.path())
             {
                 return true;
             }
@@ -2241,7 +2427,7 @@ fn count_live_photos_in_journal(journal: &Path) -> usize {
         };
         for seg_entry in segs.filter_map(Result::ok) {
             if seg_entry.file_type().is_ok_and(|t| t.is_dir())
-                && !seg_entry.path().join("tombstone.json").is_file()
+                && crate::raw::listed_photo_dir(&seg_entry.path())
             {
                 count += 1;
             }
@@ -2298,7 +2484,7 @@ impl<'a> PresetAccumulator<'a> {
             DecisionKind::StageOthersFaceCheck => {
                 if matches!(
                     wanted_status,
-                    Some(WantedAssetStatus::OthersNoFaceMatch { .. })
+                    Some(WantedAssetStatus::OthersNoFaceMatch { reason: None, .. })
                 ) {
                     self.left_out_reasons.push("others_no_face_match");
                 } else {
@@ -2326,7 +2512,7 @@ impl<'a> PresetAccumulator<'a> {
     }
 }
 
-fn read_thinking_and_band4(journal: &Path) -> (bool, bool) {
+pub(crate) fn read_thinking_and_band4(journal: &Path) -> (bool, bool) {
     let policy = solstone_core_system::work_policy::WorkPolicy::read(journal).ok();
     let band4_paused = policy.as_ref().is_some_and(|p| p.backfill_paused);
     let thinking_ready = policy.as_ref().is_some_and(|p| {
@@ -2467,13 +2653,23 @@ pub fn dashboard_state_at(
 
     let mut chosen_total = 0usize;
     let mut arrived = 0usize;
+    let mut transferred = 0usize;
+    let mut pending_analysis = 0usize;
     let mut in_journal_in_range = 0usize;
     let mut moved_to_trash = 0usize;
     let mut waiting_on_phone = 0usize;
     let mut active_left_out_reasons: Vec<&str> = Vec::new();
 
+    let mut seen_cloud = HashSet::new();
     for d in &cached.all {
-        let wanted_status = wanted.assets.get(&d.id);
+        if d.decision != DecisionKind::LeftOut
+            && d.cloud_id
+                .as_ref()
+                .is_some_and(|cloud| !seen_cloud.insert(cloud))
+        {
+            continue;
+        }
+        let wanted_status = wanted.status(&d.id, d.cloud_id.as_deref());
         let receipt: Option<PhotoReceipt> =
             if !received.is_empty() && d.decision != DecisionKind::LeftOut {
                 received.lookup(&d.id, d.cloud_id.as_deref()).ok().flatten()
@@ -2499,6 +2695,28 @@ pub fn dashboard_state_at(
             && !decision_in_window_ts(d.captured_ts, current_start_ts, current_end_ts)
         {
             continue;
+        }
+        if has_active_choice {
+            if let Some(WantedAssetStatus::Received { receipt: raw, .. }) = wanted_status
+                && receipt.is_none()
+                && crate::raw::raw_committed(journal, raw)
+            {
+                chosen_total += 1;
+                transferred += 1;
+                pending_analysis += 1;
+                continue;
+            }
+            if receipt.is_some()
+                || matches!(
+                    wanted_status,
+                    Some(
+                        WantedAssetStatus::NoiseDropped { .. }
+                            | WantedAssetStatus::OthersNoFaceMatch { .. }
+                    )
+                )
+            {
+                transferred += 1;
+            }
         }
         match d.decision {
             DecisionKind::Keep => {
@@ -2541,8 +2759,12 @@ pub fn dashboard_state_at(
                 (None, Some(WantedAssetStatus::NoiseDropped { .. })) => {
                     active_left_out_reasons.push("read_as_noise");
                 }
-                (None, Some(WantedAssetStatus::OthersNoFaceMatch { .. })) => {
-                    active_left_out_reasons.push("others_no_face_match");
+                (None, Some(WantedAssetStatus::OthersNoFaceMatch { reason, .. })) => {
+                    active_left_out_reasons.push(if reason.is_some() {
+                        d.reason.as_str()
+                    } else {
+                        "others_no_face_match"
+                    });
                 }
                 (None, Some(WantedAssetStatus::Gone { .. } | WantedAssetStatus::Landed { .. })) => {
                 }
@@ -2550,7 +2772,9 @@ pub fn dashboard_state_at(
                     None,
                     None
                     | Some(
-                        WantedAssetStatus::Leased { .. } | WantedAssetStatus::IcloudWaiting { .. },
+                        WantedAssetStatus::Leased { .. }
+                        | WantedAssetStatus::IcloudWaiting { .. }
+                        | WantedAssetStatus::Received { .. },
                     ),
                 ) => {
                     if has_active_choice && profile_pics_enabled {
@@ -2610,7 +2834,7 @@ pub fn dashboard_state_at(
         ("setting_up", "choose")
     } else if state.paused {
         ("paused", "paused")
-    } else if waiting_on_phone > 0 {
+    } else if waiting_on_phone > 0 || pending_analysis > 0 {
         ("on", "bringing_in")
     } else {
         ("on", "steady")
@@ -2661,6 +2885,8 @@ pub fn dashboard_state_at(
         ranges,
         left_out,
         progress: ProgressView {
+            transferred,
+            pending_analysis,
             chosen_total,
             arrived,
             in_journal: in_journal_display,
@@ -2707,7 +2933,7 @@ pub fn list_landed_photos(
         };
         for seg_entry in seg_entries.filter_map(Result::ok) {
             let seg_path = seg_entry.path();
-            if !seg_path.is_dir() || seg_path.join("tombstone.json").is_file() {
+            if !seg_path.is_dir() || !crate::raw::listed_photo_dir(&seg_path) {
                 continue;
             }
             let Some(segment) = seg_entry.file_name().to_str().map(str::to_owned) else {
@@ -2721,7 +2947,7 @@ pub fn list_landed_photos(
                 continue;
             }
 
-            let obs = read_or_project_photo_observation(&seg_path, &day, "photos", &segment);
+            let obs = read_or_project_photo_observation(journal, &day, "photos", &segment);
             let meta_json: Option<serde_json::Value> = fs::read(seg_path.join("image_meta.json"))
                 .ok()
                 .and_then(|b| serde_json::from_slice(&b).ok());

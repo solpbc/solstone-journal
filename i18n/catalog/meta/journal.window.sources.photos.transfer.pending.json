@@ -1,0 +1,16 @@
+{
+  "description": "Label for the Photos Library progress count: still being sorted.",
+  "context": "Journal window, /app/sources/photos facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "74e8082c08f7104e1621e9f8fb0a5a8655901f6eeb343672ad3d23c3e56c753e",
+  "max_length": 135,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
