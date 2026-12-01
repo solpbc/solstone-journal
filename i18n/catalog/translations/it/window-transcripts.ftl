@@ -246,7 +246,7 @@ journal.window.health.device.activity.last.added = aggiunto l'ultima volta { $ag
 
 journal.window.health.device.activity.last.reported = segnalato l'ultima volta { $age }
 
-journal.window.health.device.activity.paired = accoppiato { $age }
+journal.window.health.device.activity.paired = abbinato { $age }
 
 journal.window.health.device.capture.idle = { $seconds_quantity ->
     [one] inattivo: { $seconds }s
@@ -386,7 +386,7 @@ journal.window.health.glance.devices.count.many = { $quantity ->
    *[other] { $count } dispositivi stanno aggiungendo dati al tuo diario.
 }
 
-journal.window.health.glance.devices.empty.no.devices.are.paired.yet = nessun dispositivo è ancora accoppiato.
+journal.window.health.glance.devices.empty.no.devices.are.paired.yet = nessun dispositivo è ancora abbinato.
 
 journal.window.health.glance.devices.failing = { $quantity ->
     [one] al tuo diario non è stato possibile accettare caricamenti da { $count } dispositivo: { $devices }.
@@ -396,7 +396,7 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = gestisci nella rete →
 
-journal.window.health.glance.devices.pair.pair.a.device = accoppia un dispositivo →
+journal.window.health.glance.devices.pair.pair.a.device = abbina un dispositivo →
 
 journal.window.health.glance.devices.see.see.your.devices.in.network = vedi i tuoi dispositivi nella rete →
 
@@ -590,7 +590,7 @@ journal.window.health.schedule.names.brain.processing.check = controllo dell'ela
 
 journal.window.health.schedule.names.cadence.processing.schedule = pianificazione dell'elaborazione
 
-journal.window.health.schedule.names.facet.candidates.facet.suggestions = suggerimenti di facette
+journal.window.health.schedule.names.facet.candidates.facet.suggestions = suggerimenti di faccette
 
 journal.window.health.schedule.names.heartbeat.journal.review = revisione del diario
 
@@ -818,7 +818,7 @@ journal.window.health.status.didn.t.finish.importing = importazione non terminat
 
 journal.window.health.status.due.now = da eseguire ora
 
-journal.window.health.status.facet = facetta
+journal.window.health.status.facet = faccetta
 
 journal.window.health.status.finishing.activities = completamento delle attività
 
@@ -1932,7 +1932,7 @@ journal.window.speakers.error.change.recoverable = quel cambiamento del parlante
 
 journal.window.speakers.error.change.repair.required = quel cambiamento del parlante si è fermato a metà e non può ancora terminare.
 
-journal.window.speakers.error.configured.owner.identity.is.not.admitted = l'identità del titolare configurata non è accettata
+journal.window.speakers.error.configured.owner.identity.is.not.admitted = l'identità configurata del titolare non è accettata
 
 journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Embedding troppo simile alla voce del titolare; non si può salvare
 
@@ -2190,7 +2190,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.
 
 journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = Versione del candidato non corrispondente o generazione obsoleta
 
-journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = l'identità del titolare configurata non è accettata
+journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = l'identità configurata del titolare non è accettata
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = Formato del giorno non valido
 
@@ -2278,7 +2278,7 @@ journal.window.speakers.quality.window.days = { $days_quantity ->
 
 journal.window.speakers.sample.ordinal = campione { $sample_number }
 
-journal.window.speakers.section.heading.ready.to.review = pronto per rivedere
+journal.window.speakers.section.heading.ready.to.review = da rivedere
 
 journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
         [one] { $attributed }/{ $total_quantity ->
@@ -3402,7 +3402,7 @@ journal.window.transcripts.response.error.the.end.has.to.be.after = la fine deve
 
 journal.window.transcripts.response.error.who.said.that.line.couldn.t = non è stato possibile salvare chi ha detto quella riga.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = il tuo diario non ha completato l'eliminazione. ricarica per verificare.
+journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = il tuo diario non ha potuto completare l'eliminazione. ricarica per controllare.
 
 journal.window.transcripts.response.error.your.journal.couldn.t.move.that = il tuo diario non ha potuto spostarlo nel cestino. non è stato eliminato nulla.
 

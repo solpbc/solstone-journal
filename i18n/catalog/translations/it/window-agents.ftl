@@ -52,17 +52,17 @@ journal.window.agents.activity.reason.missing.activity.source = questa connessio
 
 journal.window.agents.activity.reason.missing.entities = questa connessione non ha la categoria entità
 
-journal.window.agents.activity.reason.missing.facets = questa connessione non ha la categoria facette
+journal.window.agents.activity.reason.missing.facets = questa connessione non ha la categoria faccette
 
-journal.window.agents.activity.reason.missing.search = questa connessione non ha nessuna di queste categorie: trascrizioni, messaggi, testo dello schermo, corpo, facette, note, documenti, calendario, luoghi e foto
+journal.window.agents.activity.reason.missing.search = questa connessione non ha nessuna di queste categorie: trascrizioni, messaggi, testo dello schermo, corpo, faccette, note, documenti, calendario, luoghi e foto
 
 journal.window.agents.activity.reason.missing.segment = questa connessione non ha la categoria screenshot o trascrizioni o messaggi o corpo o note o documenti o calendario o foto
 
-journal.window.agents.activity.reason.missing.suggestion = questa connessione non ha la categoria facette o entità o trascrizioni o corpo
+journal.window.agents.activity.reason.missing.suggestion = questa connessione non ha la categoria faccette o entità o trascrizioni o corpo
 
 journal.window.agents.activity.reason.missing.transcripts = questa connessione non ha la categoria trascrizioni
 
-journal.window.agents.activity.reason.missing.week = questa connessione non ha la categoria trascrizioni e facette
+journal.window.agents.activity.reason.missing.week = questa connessione non ha la categoria trascrizioni e faccette
 
 journal.window.agents.activity.reason.no.read = questa connessione non ha il permesso di lettura
 
@@ -76,13 +76,13 @@ journal.window.agents.activity.reason.original.unconfirmed = non è stato possib
 
 journal.window.agents.activity.reason.outside.permission = la richiesta era fuori dal permesso di questa connessione
 
-journal.window.agents.activity.reason.outside.scope = la richiesta ha nominato una categoria o una facetta fuori dal permesso di questa connessione
+journal.window.agents.activity.reason.outside.scope = la richiesta ha nominato una categoria o una faccetta fuori dal permesso di questa connessione
 
 journal.window.agents.activity.reason.paused = era in pausa, quindi niente è stato letto o salvato.
 
 journal.window.agents.activity.reason.permission.changed = il permesso di questa connessione è cambiato mentre la risposta veniva preparata
 
-journal.window.agents.activity.reason.person.or.activity = filtrare per persona o attività richiede il permesso delle facette
+journal.window.agents.activity.reason.person.or.activity = filtrare per persona o attività richiede il permesso delle faccette
 
 journal.window.agents.activity.reason.read.body = questa connessione non ha il permesso di leggere il corpo
 
@@ -162,7 +162,7 @@ journal.window.agents.button.label.keep.it.on = tienilo attivo
 
 journal.window.agents.button.label.make.a.new.code = crea un nuovo codice
 
-journal.window.agents.button.label.make.a.pairing.code = crea un codice di accoppiamento
+journal.window.agents.button.label.make.a.pairing.code = crea un codice di abbinamento
 
 journal.window.agents.button.label.next = avanti
 
@@ -378,7 +378,7 @@ journal.window.agents.connection.permissions.heading = ciò che { $agent_name } 
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } perde l'accesso quando fa la prossima richiesta. ciò che ha già letto resta con lui. la sua attività e i suoi ricordi restano nel tuo diario.
 
-journal.window.agents.connection.replay.disconnected = il tuo diario ha disconnesso { $agent_name } su { $connection_route } perché il token che usa per restare connesso è stato usato due volte. connettilo di nuovo con un nuovo codice di accoppiamento.
+journal.window.agents.connection.replay.disconnected = il tuo diario ha disconnesso { $agent_name } su { $connection_route } perché il token che usa per restare connesso è stato usato due volte. connettilo di nuovo con un nuovo codice di abbinamento.
 
 journal.window.agents.connection.request.more.count = { $quantity ->
     [one] e { $count } in più.
@@ -402,7 +402,7 @@ journal.window.agents.connection.route = { $route ->
    *[other] si connette.
 }
 
-journal.window.agents.connection.solstone.me.address.returned = il tuo indirizzo solstone.me { $address } è tornato a questo diario il { $returned_at }. se non eri tu, informa il supporto nel portale dei servizi. se per un agente non è stato possibile connettersi al tuo diario, connettilo di nuovo con un nuovo codice di accoppiamento.
+journal.window.agents.connection.solstone.me.address.returned = il tuo indirizzo solstone.me { $address } è tornato a questo diario il { $returned_at }. se non eri tu, informa il supporto nel portale dei servizi. se per un agente non è stato possibile connettersi al tuo diario, connettilo di nuovo con un nuovo codice di abbinamento.
 
 journal.window.agents.connection.status.accessible.name = { $agent_name } ha una connessione attiva
 
@@ -486,19 +486,19 @@ journal.window.agents.local.address.taken = attivo, ma l'indirizzo è già in us
 
 journal.window.agents.local.addresses.one.taken = attivo, ma uno degli indirizzi del tuo diario è già in uso
 
-journal.window.agents.local.taken.address.warning = qualcos'altro su questo dispositivo sta usando { $address }. un agente che usa quell'indirizzo si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario di un altro accesso su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di accoppiamento su una pagina aperta tramite { $address }, e chiudi quelle aperte.
+journal.window.agents.local.taken.address.warning = qualcos'altro su questo dispositivo sta usando { $address }. un agente che usa quell'indirizzo si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario di un altro accesso su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $address }, e chiudi quelle aperte.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    [one] qualcos'altro su questo dispositivo sta usando questo indirizzo. un agente che usa quell'indirizzo si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro accesso su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di accoppiamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
-    [many] qualcos'altro su questo dispositivo sta usando questi indirizzi. un agente che usa quell'indirizzo si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro accesso su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di accoppiamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
-   *[other] qualcos'altro su questo dispositivo sta usando questi indirizzi. un agente che usa quell'indirizzo si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro accesso su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di accoppiamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+    [one] qualcos'altro su questo dispositivo sta usando questo indirizzo. un agente che usa quell'indirizzo si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro accesso su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+    [many] qualcos'altro su questo dispositivo sta usando questi indirizzi. un agente che usa quell'indirizzo si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro accesso su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+   *[other] qualcos'altro su questo dispositivo sta usando questi indirizzi. un agente che usa quell'indirizzo si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro accesso su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
 }
 
 journal.window.agents.memories.agent.heading = i ricordi di { $agent_name }
 
 journal.window.agents.memories.empty.key = nel tuo diario non ci sono ricordi associati a questa chiave.
 
-journal.window.agents.memories.empty.pairing = nel tuo diario non ci sono ricordi associati a questo accoppiamento.
+journal.window.agents.memories.empty.pairing = nel tuo diario non ci sono ricordi associati a questo abbinamento.
 
 journal.window.agents.memory.agent.disconnected.lead = { $agent_name } non ha più la connessione. i suoi ricordi restano nel tuo diario finché non li elimini. il tuo diario non li controlla.
 
@@ -546,7 +546,7 @@ journal.window.agents.memory.see.all.count = { $quantity ->
    *[other] vedi tutti { $count }
 }
 
-journal.window.agents.message.changing.your.journal.s.address.disconnects = cambiare l'indirizzo del tuo diario disconnette gli agenti accoppiati al vecchio indirizzo. continua?
+journal.window.agents.message.changing.your.journal.s.address.disconnects = cambiare l'indirizzo del tuo diario disconnette gli agenti abbinati al vecchio indirizzo. continua?
 
 journal.window.agents.message.it.may.already.be.back.in = potrebbe essere già di nuovo nel tuo diario. ricarica per controllare.
 
@@ -564,7 +564,7 @@ journal.window.agents.message.it.s.still.in.your.journal = è ancora nel tuo dia
 
 journal.window.agents.message.name.this.key = nomina questa chiave
 
-journal.window.agents.message.remove.your.journal.s.address.agents = vuoi rimuovere l'indirizzo del tuo diario? gli agenti accoppiati lì perdono l'accesso anche se aggiungi di nuovo lo stesso indirizzo.
+journal.window.agents.message.remove.your.journal.s.address.agents = vuoi rimuovere l'indirizzo del tuo diario? gli agenti abbinati lì perdono l'accesso anche se aggiungi di nuovo lo stesso indirizzo.
 
 journal.window.agents.message.replace.this.journal.s.certificate.registration = vuoi sostituire la registrazione del certificato di questo diario? il percorso pubblico si disattiverà. dovrai pubblicare un nuovo record CAA prima di riattivarlo.
 
@@ -596,7 +596,7 @@ journal.window.agents.option.label.any.tool = qualsiasi strumento
 
 journal.window.agents.option.label.any.way = qualsiasi esito
 
-journal.window.agents.option.label.only.facets.you.choose = solo le facette che scegli
+journal.window.agents.option.label.only.facets.you.choose = solo le faccette che scegli
 
 journal.window.agents.option.label.your.whole.journal = tutto il tuo diario
 
@@ -650,9 +650,9 @@ journal.window.agents.paused.by.idle.details = { $agent_name }{ $slot1 }in pausa
 
 journal.window.agents.paused.by.owner.details = hai messo in pausa{ $slot1 }{ $agent_name }{ $slot2 }il{ $slot3 }{ $pause_day }.
 
-journal.window.agents.permission.facet.many = { $categories }{ $slot1 }in{ $slot2 }{ $count }{ $slot3 }facette scelte
+journal.window.agents.permission.facet.many = { $categories }{ $slot1 }in{ $slot2 }{ $count }{ $slot3 }faccette scelte
 
-journal.window.agents.permission.facet.one = { $categories }{ $slot1 }in{ $slot2 }{ $count }{ $slot3 }facetta scelta
+journal.window.agents.permission.facet.one = { $categories }{ $slot1 }in{ $slot2 }{ $count }{ $slot3 }faccetta scelta
 
 journal.window.agents.permission.kind.body.description = rilevazioni, sonno, allenamenti, sessioni di consapevolezza e ciò che hai annotato, come cibo o sintomi, importati da app e dispositivi come Apple Health, Oura o Strava, con i loro valori e le note che hai scritto su di essi.
 
@@ -670,7 +670,7 @@ journal.window.agents.permission.kind.entities.description = persone, luoghi e p
 
 journal.window.agents.permission.kind.entities.label = entità
 
-journal.window.agents.permission.kind.facets.description = descrizioni delle facette, attività, eventi delle facette e riepiloghi ricavati da altri tipi nel tuo diario. leggere i dettagli originali richiede i loro permessi.
+journal.window.agents.permission.kind.facets.description = descrizioni delle faccette, attività, eventi delle faccette e riepiloghi ricavati da altri tipi nel tuo diario. leggere i dettagli originali richiede i loro permessi.
 
 journal.window.agents.permission.kind.facets.label = riepiloghi
 
@@ -970,7 +970,7 @@ journal.window.agents.visible.text.agents.connected.through.solstone.me.can = gl
 
 journal.window.agents.visible.text.agents.connected.through.solstone.me.stop = gli agenti connessi tramite solstone.me smettono di connettersi al tuo diario alla prossima richiesta.
 
-journal.window.agents.visible.text.agents.on.other.devices.on.your = gli agenti su altri dispositivi della tua wifi o VPN possono usare questi indirizzi. usa quello sulla stessa rete del dispositivo. un agente non legge niente finché non lo connetti con un codice di accoppiamento e scegli cosa può vedere.
+journal.window.agents.visible.text.agents.on.other.devices.on.your = gli agenti su altri dispositivi della tua wifi o VPN possono usare questi indirizzi. usa quello sulla stessa rete del dispositivo. un agente non legge niente finché non lo connetti con un codice di abbinamento e scegli cosa può vedere.
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = agenti sullo stesso dispositivo del tuo diario
 
@@ -1014,7 +1014,7 @@ journal.window.agents.visible.text.eight.random.characters.with.nothing.of = ott
 
 journal.window.agents.visible.text.every.connected.agent.can.save.and = ogni agente connesso può salvare e richiamare i propri ricordi di agente. queste scelte controllano le altre letture del diario.
 
-journal.window.agents.visible.text.facets = facette
+journal.window.agents.visible.text.facets = faccette
 
 journal.window.agents.visible.text.finish.turning.it.on.in.the = finisci di attivarlo nel portale dei servizi, e il tuo diario lo rileva da solo. controlla circa ogni cinque minuti.
 
@@ -1050,7 +1050,7 @@ journal.window.agents.visible.text.local.address = indirizzo locale
 
 journal.window.agents.visible.text.local.socket = socket locale
 
-journal.window.agents.visible.text.make.a.pairing.code.first.your = crea prima un codice di accoppiamento. il tuo diario lascia che un agente inizi a connettersi solo mentre un codice è aperto.
+journal.window.agents.visible.text.make.a.pairing.code.first.your = crea prima un codice di abbinamento. il tuo diario lascia che un agente inizi a connettersi solo mentre un codice è aperto.
 
 journal.window.agents.visible.text.narrow.or.widen.at.any.time = puoi restringere o ampliare l'accesso quando vuoi.
 
@@ -1062,7 +1062,7 @@ journal.window.agents.visible.text.on.your.server.paste.this.as = sul tuo server
 
 journal.window.agents.visible.text.on.your.server.paste.this.as.variant2 = sul tuo server, incollalo come amministratore. aggiunge un login che può solo far passare le connessioni del tuo diario e permette ai programmi del server la porta 443 in su, senza diritti di amministratore.
 
-journal.window.agents.visible.text.only.an.agent.on.the.device = solo un agente sul dispositivo su cui gira il tuo diario può usare questo indirizzo. non legge niente finché non lo connetti con un codice di accoppiamento e scegli cosa può vedere.
+journal.window.agents.visible.text.only.an.agent.on.the.device = solo un agente sul dispositivo su cui gira il tuo diario può usare questo indirizzo. non legge niente finché non lo connetti con un codice di abbinamento e scegli cosa può vedere.
 
 journal.window.agents.visible.text.only.on.the.device.running.your = solo sul dispositivo su cui gira il tuo diario
 
@@ -1070,7 +1070,7 @@ journal.window.agents.visible.text.only.the.first.matching.requests.are = vengon
 
 journal.window.agents.visible.text.paused = in pausa
 
-journal.window.agents.visible.text.pick.where.the.agent.is.first = scegli prima dove si trova l'agente. il codice di accoppiamento funziona solo per quello che scegli.
+journal.window.agents.visible.text.pick.where.the.agent.is.first = scegli prima dove si trova l'agente. il codice di abbinamento funziona solo per quello che scegli.
 
 journal.window.agents.visible.text.ready = pronto
 
@@ -1104,7 +1104,7 @@ journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = il relay che { 
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = l'OpenSSH del server deve mettere questo inoltro in ascolto pubblico sulla porta 443: imposta GatewayPorts su yes e usa un login che possa farlo su quella porta.
 
-journal.window.agents.visible.text.these.addresses.can.change.when.this = questi indirizzi possono cambiare quando questo dispositivo rientra in una rete. se uno cambia, dai al tuo agente quello nuovo. potresti doverlo riconnettere con un nuovo codice di accoppiamento.
+journal.window.agents.visible.text.these.addresses.can.change.when.this = questi indirizzi possono cambiare quando questo dispositivo rientra in una rete. se uno cambia, dai al tuo agente quello nuovo. potresti doverlo riconnettere con un nuovo codice di abbinamento.
 
 journal.window.agents.visible.text.these.links.open.the.corresponding.journal = questi link aprono il registro corrispondente del diario. l'elemento di attività conserva le coordinate e un'impronta, non una seconda copia del contenuto.
 
@@ -1122,7 +1122,7 @@ journal.window.agents.visible.text.this.isn.t.available.on.windows = questo non 
 
 journal.window.agents.visible.text.turn.it.on = attivalo
 
-journal.window.agents.visible.text.turn.this.on.for.agents.on = attivalo per gli agenti su altri dispositivi della tua rete wifi o VPN, come Tailscale. finché è attivo, ogni dispositivo sulla stessa rete può connettersi ai suoi indirizzi, anche sul wifi di bar o hotel. l'agente non legge nulla finché non lo connetti con un codice di accoppiamento e scegli cosa può vedere.
+journal.window.agents.visible.text.turn.this.on.for.agents.on = attivalo per gli agenti su altri dispositivi della tua rete wifi o VPN, come Tailscale. finché è attivo, ogni dispositivo sulla stessa rete può connettersi ai suoi indirizzi, anche sul wifi di bar o hotel. l'agente non legge nulla finché non lo connetti con un codice di abbinamento e scegli cosa può vedere.
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = due record presso il tuo host DNS
 
@@ -1130,7 +1130,7 @@ journal.window.agents.visible.text.until.it.can.these.addresses.stay = finché n
 
 journal.window.agents.visible.text.until.it.can.this.stays.as = finché non può, questo resta com'era e ora gli agenti su questo dispositivo non possono connettersi al tuo diario. i tuoi agenti connessi e ciò che ciascuno può vedere non cambiano.
 
-journal.window.agents.visible.text.until.this.clears.don.t.enter = finché questo non si risolve, non inserire un codice di accoppiamento su una pagina aperta tramite questo indirizzo, e chiudi quelle aperte.
+journal.window.agents.visible.text.until.this.clears.don.t.enter = finché questo non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite questo indirizzo, e chiudi quelle aperte.
 
 journal.window.agents.visible.text.waiting.for.you.to.approve.solstone = in attesa che tu approvi solstone.me nel portale dei servizi. la richiesta resta aperta per circa quindici minuti.
 
@@ -1188,7 +1188,7 @@ journal.window.agents.visible.text.your.server = il tuo server
 
 journal.window.agents.visible.text.your.solstone.me.address.stays.yours = il tuo indirizzo solstone.me resta tuo in ogni caso. disattivarlo qui non cambia niente nel portale dei servizi. gestiscilo lì e, se torni, è lo stesso indirizzo.
 
-journal.window.agents.visible.text.your.whole.journal.includes.everything.now = tutto il tuo diario include tutto ciò che c'è ora e tutto ciò che viene aggiunto dopo, incluse le facette che crei dopo. le facette scelte crescono con i loro contenuti; le facette che crei dopo non sono incluse.
+journal.window.agents.visible.text.your.whole.journal.includes.everything.now = tutto il tuo diario include tutto ciò che c'è ora e tutto ciò che viene aggiunto dopo, incluse le faccette che crei dopo. le faccette scelte crescono con i loro contenuti; le faccette che crei dopo non sono incluse.
 
 journal.window.agents.window.explanation.a.key.you.created.anyone.holding = una chiave che hai creato. chiunque l'abbia può leggere ciò che può vedere finché non la metti in pausa o non la revochi.
 
@@ -1258,7 +1258,7 @@ journal.window.agents.window.explanation.on.waiting.for.you = attivo, in attesa 
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = gestito da { $slot1 }
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = accoppiato nel tuo browser. può leggere ciò che può vedere finché non lo metti in pausa o non lo disconnetti. se passa 30 giorni senza usare il tuo diario, va in pausa finché non lo riprendi.
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = abbinato nel tuo browser. può leggere ciò che può vedere finché non lo metti in pausa o non lo disconnetti. se passa 30 giorni senza usare il tuo diario, va in pausa finché non lo riprendi.
 
 journal.window.agents.window.explanation.paused.after.days.unused = in pausa dopo 30 giorni senza uso
 
@@ -1374,7 +1374,7 @@ journal.window.briefing.gap.activities = { $count ->
    *[other] attività omesse: { $count }.
 }
 
-journal.window.briefing.gap.facets = facette attive
+journal.window.briefing.gap.facets = faccette attive
 
 journal.window.briefing.gap.file = attività da { $facet }, che non è stato possibile leggere
 
@@ -1424,11 +1424,11 @@ journal.window.oauth.cancel.reconnect = hai cambiato idea? chiudi questa scheda.
 
 journal.window.oauth.closed.heading = qui non c'è niente in attesa di connettersi.
 
-journal.window.oauth.closed.instructions = per connettere un agente, apri il tuo diario, vai ad agenti › connetti un agente e crea prima un codice di accoppiamento. poi connetti di nuovo dal tuo agente.
+journal.window.oauth.closed.instructions = per connettere un agente, apri il tuo diario, vai ad agenti › connetti un agente e crea prima un codice di abbinamento. poi connetti di nuovo dal tuo agente.
 
 journal.window.oauth.code.explanation = puoi dimostrare che sei tu leggendo il codice nel tuo diario. senza password e senza accedere.
 
-journal.window.oauth.code.heading = codice di accoppiamento
+journal.window.oauth.code.heading = codice di abbinamento
 
 journal.window.oauth.code.label = inserisci il codice mostrato nel tuo diario, sotto agenti › connetti un agente
 
@@ -1444,23 +1444,23 @@ journal.window.oauth.error.agent.code = questo codice non funziona più per l'ag
 
 journal.window.oauth.error.attempts = troppi codici errati per questa richiesta. connetti di nuovo dal tuo agente.
 
-journal.window.oauth.error.code = questo codice di accoppiamento non funziona più. creane uno nuovo nell'app degli agenti, poi connetti di nuovo dal tuo agente.
+journal.window.oauth.error.code = questo codice di abbinamento non funziona più. creane uno nuovo nell'app degli agenti, poi connetti di nuovo dal tuo agente.
 
 journal.window.oauth.error.expired = questa richiesta è scaduta o non è più valida. connetti di nuovo dal tuo agente, con un nuovo codice dall'app degli agenti se il tuo non è più aperto.
 
-journal.window.oauth.error.facets = non è stato possibile verificare le facette scelte; torna al tuo diario e riprova
+journal.window.oauth.error.facets = non è stato possibile verificare le faccette scelte; torna al tuo diario e riprova
 
 journal.window.oauth.error.form.size = la richiesta di autorizzazione supera il suo limite di dimensione
 
 journal.window.oauth.error.locked = sono stati inseriti troppi codici errati. crea un nuovo codice nell'app degli agenti, poi connetti di nuovo dal tuo agente.
 
-journal.window.oauth.error.no.code = non c'è un codice di accoppiamento aperto. creane uno nell'app degli agenti, poi connetti di nuovo dal tuo agente.
+journal.window.oauth.error.no.code = non c'è un codice di abbinamento aperto. creane uno nell'app degli agenti, poi connetti di nuovo dal tuo agente.
 
 journal.window.oauth.error.start = non è stato possibile avviare la richiesta di autorizzazione
 
 journal.window.oauth.error.unavailable = l'autorizzazione è temporaneamente non disponibile
 
-journal.window.oauth.facets.empty = il tuo diario non ha ancora facette.
+journal.window.oauth.facets.empty = il tuo diario non ha ancora faccette.
 
 journal.window.oauth.reconnect.body = il tuo codice corrisponde. l'hai creato nel tuo diario per questo agente, quindi si connette di nuovo come { $agent_name }.
 
@@ -1490,23 +1490,23 @@ journal.window.oauth.scope.choose.detail = il tuo codice corrisponde. { $client_
 
 journal.window.oauth.scope.choose.heading = scegli cosa può vedere { $client_name }.
 
-journal.window.oauth.scope.facets = solo le facette che scegli
+journal.window.oauth.scope.facets = solo le faccette che scegli
 
-journal.window.oauth.scope.facets.after.code = le sceglierai quando il tuo codice corrisponde. solo le facette che scegli, ora e man mano che crescono. le facette che crei dopo non sono incluse.
+journal.window.oauth.scope.facets.after.code = le sceglierai quando il tuo codice corrisponde. solo le faccette che scegli, ora e man mano che crescono. le faccette che crei dopo non sono incluse.
 
-journal.window.oauth.scope.facets.detail = solo le facette che scegli, ora e man mano che crescono. le facette che crei dopo non sono incluse.
+journal.window.oauth.scope.facets.detail = solo le faccette che scegli, ora e man mano che crescono. le faccette che crei dopo non sono incluse.
 
 journal.window.oauth.scope.heading = cosa può vedere { $client_name }
 
 journal.window.oauth.scope.kinds = quali tipi di materiale
 
-journal.window.oauth.scope.required.after.code = scegli tutto il tuo diario o almeno una facetta, e almeno un tipo di materiale.
+journal.window.oauth.scope.required.after.code = scegli tutto il tuo diario o almeno una faccetta, e almeno un tipo di materiale.
 
-journal.window.oauth.scope.required.before.code = scegli tutto il tuo diario o solo le facette che scegli, e almeno un tipo di materiale. il tuo codice non è stato usato, quindi inseriscilo di nuovo qui sotto.
+journal.window.oauth.scope.required.before.code = scegli tutto il tuo diario o solo le faccette che scegli, e almeno un tipo di materiale. il tuo codice non è stato usato, quindi inseriscilo di nuovo qui sotto.
 
 journal.window.oauth.scope.whole = tutto il tuo diario
 
-journal.window.oauth.scope.whole.detail = tutto ciò che è nel tuo diario ora, e tutto ciò che viene aggiunto dopo, incluse le facette che crei dopo.
+journal.window.oauth.scope.whole.detail = tutto ciò che è nel tuo diario ora, e tutto ciò che viene aggiunto dopo, incluse le faccette che crei dopo.
 
 journal.window.oauth.wrong.code = quel codice non corrisponde. inseriscilo di nuovo, oppure creane uno nuovo nell'app degli agenti, poi connetti di nuovo dal tuo agente.
 
@@ -1530,7 +1530,7 @@ journal.window.stats.backlog.automatic = l'elaborazione continua in automatico, 
 
 journal.window.stats.backlog.catching.up = si sta aggiornando
 
-journal.window.stats.backlog.caught.up = il tuo diario è in pari.
+journal.window.stats.backlog.caught.up = il tuo diario è tutto in pari.
 
 journal.window.stats.backlog.details = dettagli dell'elaborazione
 
@@ -1566,7 +1566,7 @@ journal.window.stats.backlog.scope = ultimi 30 giorni
 
 journal.window.stats.backlog.stuck.badge = bloccato
 
-journal.window.stats.backlog.stuck.description = alcuni giorni riprovano in automatico; altri hanno bisogno del tuo aiuto. ogni giorno mostra il suo stato attuale.
+journal.window.stats.backlog.stuck.description = per alcuni giorni il tentativo si ripete da solo, per altri serve il tuo aiuto. ogni giorno mostra il suo stato.
 
 journal.window.stats.backlog.stuck.heading = giorni che hanno bisogno di una mano
 
@@ -1634,9 +1634,9 @@ journal.window.stats.chart.inspection.label = giorno
 
 journal.window.stats.empty.processing.link = { $heading_start }ancora nessuna statistica. { $heading_end }controlla lo stato dell'elaborazione in { $health_start }stato{ $health_end }.
 
-journal.window.stats.facets.accessible = grafico a barre della distribuzione per facetta negli ultimi 30 giorni
+journal.window.stats.facets.accessible = grafico a barre della distribuzione per faccetta negli ultimi 30 giorni
 
-journal.window.stats.facets.empty = ancora nessun dato sulle facette
+journal.window.stats.facets.empty = ancora nessun dato sulle faccette
 
 journal.window.stats.facets.unassigned = non assegnato
 
@@ -1720,7 +1720,7 @@ journal.window.stats.section.heading.activity.heatmap.since.your.journal.began =
 
 journal.window.stats.section.heading.audio.and.screen.hours.in.your = ore di audio e di schermo nel tuo diario, al giorno
 
-journal.window.stats.section.heading.facets = facette
+journal.window.stats.section.heading.facets = faccette
 
 journal.window.stats.section.heading.selected.day = giorno selezionato
 
@@ -1812,15 +1812,15 @@ journal.window.stats.visible.text.since.your.journal.began = dall'inizio del tuo
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = il grafico mostra il riepilogo giornaliero. i totali del giorno scelto includono i dati più recenti e possono discostarsi per un po'.
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = gli ultimi 30 giorni, divisi in due modi: per facetta sotto, poi per attività.
+journal.window.stats.visible.text.the.last.days.split.two.ways = gli ultimi 30 giorni, divisi in due modi: per faccetta sotto, poi per attività.
 
 journal.window.talent.pulse.body.unavailable = non è stato possibile riepilogare la tua attività recente.
 
 journal.window.talent.pulse.gap.activities.read = non è stato possibile caricare le attività per { $facet }: { $error }
 
-journal.window.talent.pulse.gap.activity.empty = attività completata senza facetta o id: (nessuno)
+journal.window.talent.pulse.gap.activity.empty = attività completata senza faccetta o id: (nessuno)
 
-journal.window.talent.pulse.gap.activity.id = attività completata senza facetta o id: { $activity }
+journal.window.talent.pulse.gap.activity.id = attività completata senza faccetta o id: { $activity }
 
 journal.window.talent.pulse.gap.activity.missing = registro dell'attività non trovato: { $facet }/{ $activity }
 
@@ -2014,7 +2014,7 @@ journal.window.thinking.copy.check.again.before.changing.local.setup = controlla
 
 journal.window.thinking.copy.check.this.key = controlla questa chiave →
 
-journal.window.thinking.copy.checking = controllo
+journal.window.thinking.copy.checking = controllo in corso
 
 journal.window.thinking.copy.checking.local.setup = controllo della configurazione locale
 
@@ -2172,7 +2172,7 @@ journal.window.thinking.copy.model.id = id del modello
 
 journal.window.thinking.copy.needs.attention = richiede attenzione
 
-journal.window.thinking.copy.no.content.is.retained.no.human = non si conserva alcun contenuto · nessuno lo esamina · nulla viene usato per l'addestramento
+journal.window.thinking.copy.no.content.is.retained.no.human = nessun contenuto viene conservato · nessuno lo esamina · nulla viene usato per l'addestramento
 
 journal.window.thinking.copy.not.on.your.journal.s.computer = non sei sul computer del tuo diario?
 
@@ -2196,7 +2196,7 @@ journal.window.thinking.copy.opening.your.browser.to.confirm = apertura del brow
 
 journal.window.thinking.copy.operated.by.sol.pbc = gestito da { $slot1 }
 
-journal.window.thinking.copy.pair.a.device = accoppia un dispositivo
+journal.window.thinking.copy.pair.a.device = abbina un dispositivo
 
 journal.window.thinking.copy.pick.a.model.first = scegli prima un modello.
 
@@ -2314,7 +2314,7 @@ journal.window.thinking.copy.thinking.may.improve.results.and.it.variant2 = il r
 
 journal.window.thinking.copy.thinking.room = margine di ragionamento
 
-journal.window.thinking.copy.thinking.works.on.what.goes.into = il ragionamento elabora ciò che entra nel tuo diario. ancora nessun dispositivo è accoppiato per aggiungere contenuti.
+journal.window.thinking.copy.thinking.works.on.what.goes.into = il ragionamento elabora ciò che entra nel tuo diario. ancora nessun dispositivo è abbinato per aggiungere contenuti.
 
 journal.window.thinking.copy.this.chatgpt.account.can.t.be = questo account ChatGPT non si può usare per l'elaborazione. ricomincia con ChatGPT per usare un altro account, oppure scegli un altro fornitore.
 
@@ -2456,7 +2456,7 @@ journal.window.thinking.field.label.credential = credenziale
 
 journal.window.thinking.field.label.endpoint.url = URL dell'endpoint
 
-journal.window.thinking.field.label.facet = facetta
+journal.window.thinking.field.label.facet = faccetta
 
 journal.window.thinking.field.label.journal.day = giorno del diario
 
@@ -2548,7 +2548,7 @@ journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = 
 
 journal.window.thinking.lane.check.failed.keep.active = non è stato possibile controllare la configurazione locale. puoi ancora usare { $active_lane }.
 
-journal.window.thinking.lane.claims.no.content.is.retained.no.human = nessun contenuto conservato · nessuna revisione umana · nessun uso per l'addestramento
+journal.window.thinking.lane.claims.no.content.is.retained.no.human = nessun contenuto viene conservato · nessuno lo esamina · nulla viene usato per l'addestramento
 
 journal.window.thinking.lane.current.can.continue = puoi ancora usare { $active_lane }.
 
@@ -2728,7 +2728,7 @@ journal.window.thinking.runs.all.completed = { $runs_quantity ->
    *[other] tutte le { $runs_count } esecuzioni in questo giorno completate.
 }
 
-journal.window.thinking.runs.column.facet = facetta
+journal.window.thinking.runs.column.facet = faccetta
 
 journal.window.thinking.runs.column.model = modello
 
@@ -3132,7 +3132,7 @@ journal.window.thinking.visible.text.catching.up = si sta aggiornando
 
 journal.window.thinking.visible.text.check.back.soon = controlla di nuovo presto.
 
-journal.window.thinking.visible.text.checking = controllo
+journal.window.thinking.visible.text.checking = controllo in corso
 
 journal.window.thinking.visible.text.checking.local.readiness = controllo della disponibilità del ragionamento in locale.
 
@@ -3168,7 +3168,7 @@ journal.window.thinking.visible.text.no.failed.runs.match.this.view = nessuna es
 
 journal.window.thinking.visible.text.no.request.text.was.saved.for = nessun testo della richiesta è stato salvato per questa esecuzione.
 
-journal.window.thinking.visible.text.no.runs.in.this.facet.on = nessuna esecuzione in questa facetta in questo giorno
+journal.window.thinking.visible.text.no.runs.in.this.facet.on = nessuna esecuzione in questa faccetta in questo giorno
 
 journal.window.thinking.visible.text.no.runs.of.this.kind.on = nessuna esecuzione di questo tipo in questo giorno
 
@@ -3194,7 +3194,7 @@ journal.window.thinking.visible.text.run.log = registro dell'esecuzione
 
 journal.window.thinking.visible.text.runs.appear.here.when.processing.takes = le esecuzioni compaiono qui quando avviene l'elaborazione.
 
-journal.window.thinking.visible.text.show.all.facets = mostra tutte le facette
+journal.window.thinking.visible.text.show.all.facets = mostra tutte le faccette
 
 journal.window.thinking.visible.text.show.all.runs = mostra tutte le esecuzioni
 
@@ -3238,7 +3238,7 @@ journal.window.thinking.window.explanation.couldn.t.check.local.setup = non è s
 
 journal.window.thinking.window.explanation.couldn.t.check.local.setup.check = impossibile controllare la configurazione locale. controlla di nuovo tra poco.
 
-journal.window.thinking.window.explanation.couldn.t.finish.that.request = non è stato possibile finire quella richiesta.
+journal.window.thinking.window.explanation.couldn.t.finish.that.request = non è stato possibile completare la richiesta.
 
 journal.window.thinking.window.explanation.couldn.t.get.local.thinking.ready = non è stato possibile preparare il ragionamento in locale.
 

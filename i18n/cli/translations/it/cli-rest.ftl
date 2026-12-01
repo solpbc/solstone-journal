@@ -316,7 +316,7 @@ journal.cli.brain.writer.validation.result.does.not.match.its.credential = il ri
 
 journal.cli.brain.writer.validation.result.is.not.an.object = il risultato della validazione non è un oggetto
 
-journal.cli.depict.admission = ammissione del processo del diario non riuscita: { $detail }
+journal.cli.depict.admission = non è stato possibile autorizzare il processo del diario: { $detail }
 
 journal.cli.depict.admission.binding.mismatch = mancata corrispondenza del binding di installazione all'avvio
 
@@ -1530,11 +1530,11 @@ journal.cli.offload.stopped.unfinished.work = trasferimento fermato: il tuo diar
 
 journal.cli.reprocess.empty.range = nessun dato per i giorni da { $day } a { $through }
 
-journal.cli.reprocess.facet.classification = { $path }: classificazione della facetta non valida
+journal.cli.reprocess.facet.classification = { $path }: classificazione della faccetta non valida
 
-journal.cli.reprocess.facet.utf8 = non-{ $encoding } facetta
+journal.cli.reprocess.facet.utf8 = non-{ $encoding } faccetta
 
-journal.cli.reprocess.help = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }Invia un giorno passato del diario per la rielaborazione{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $day_column }Giorno passato nel formato { $date_format }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }Fine inclusiva dell'intervallo nel formato { $date_format }{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }Richiedi di riprovare un passaggio giornaliero di elaborazione non riuscito{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }Facetta di quell'unità; obbligatoria quando l'unità ha una facetta{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }Forza una riesecuzione giornaliera completa, preservando i marcatori (non{ $line_break }                     contrassegna il giorno come aggiornato){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }Contrassegna il giorno come avente nuovi dati grezzi così l'elaborazione giornaliera{ $line_break }                     lo rimette in coda. Poi richiedi l'elaborazione della coda{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }Elenca gli output giornalieri dovuti nel giorno o nell'intervallo e perché,{ $line_break }                     senza inviare nulla{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }Con { $owed_flag }, riporta ogni giorno come stati e conteggi: i suoi{ $line_break }                     marcatori, la sua copertura, quanti output giornalieri ha e{ $line_break }                     quanti sono dovuti, per causa{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }Abilita l'output dettagliato{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }Abilita il logging di debug
+journal.cli.reprocess.help = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }Invia un giorno passato del diario per la rielaborazione{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $day_column }Giorno passato nel formato { $date_format }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }Fine inclusiva dell'intervallo nel formato { $date_format }{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }Richiedi di riprovare un passaggio giornaliero di elaborazione non riuscito{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }Faccetta di quell'unità; obbligatoria quando l'unità ha una faccetta{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }Forza una riesecuzione giornaliera completa, preservando i marcatori (non{ $line_break }                     contrassegna il giorno come aggiornato){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }Contrassegna il giorno come avente nuovi dati grezzi così l'elaborazione giornaliera{ $line_break }                     lo rimette in coda. Poi richiedi l'elaborazione della coda{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }Elenca gli output giornalieri dovuti nel giorno o nell'intervallo e perché,{ $line_break }                     senza inviare nulla{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }Con { $owed_flag }, riporta ogni giorno come stati e conteggi: i suoi{ $line_break }                     marcatori, la sua copertura, quanti output giornalieri ha e{ $line_break }                     quanti sono dovuti, per causa{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }Abilita l'output dettagliato{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }Abilita il logging di debug
 
 journal.cli.reprocess.input.day = giorno non valido: { $day }
 
@@ -1878,7 +1878,7 @@ journal.cli.segment.inspect.indexed = { $quantity ->
    *[other] Indice: indicizzato ({ $chunks } blocchi)
 }
 
-journal.cli.segment.inspect.next = successivo: { $next }
+journal.cli.segment.inspect.next = prossimo: { $next }
 
 journal.cli.segment.inspect.next.none = successivo: (nessuno)
 
@@ -1928,7 +1928,7 @@ journal.cli.segment.move.directory.failed = spostamento della directory al passo
 
 journal.cli.segment.move.directory.moved = directory spostata: { $source } -> { $destination }
 
-journal.cli.segment.move.dry = [prova a secco] Nessuna modifica fatta
+journal.cli.segment.move.dry = [simulazione] Nessuna modifica fatta
 
 journal.cli.segment.move.events.none = nessun { $event_file } da riscrivere
 
@@ -2038,13 +2038,13 @@ journal.cli.share.activity.missing = nessuna attività '{ $activity }' in { $fac
 
 journal.cli.share.activity.unmatched = l'attività '{ $activity }' non corrisponde a { $person }
 
-journal.cli.share.facets = non è stato possibile elencare le facette: { $detail }
+journal.cli.share.facets = non è stato possibile elencare le faccette: { $detail }
 
 journal.cli.share.failure = { $command }: { $detail }
 
-journal.cli.share.help.match = uso: { $syntax }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }id entità, o un nome o alias univoco di una persona{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }il giorno da leggere{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }solo questa facetta (predefinito: ogni facetta)
+journal.cli.share.help.match = uso: { $syntax }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }id entità, o un nome o alias univoco di una persona{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }il giorno da leggere{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }solo questa faccetta (predefinito: ogni faccetta)
 
-journal.cli.share.help.package = uso: { $syntax }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }id entità, o un nome o alias univoco di una persona{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }il giorno dell'attività{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }la facetta dell'attività{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }l'id dell'attività
+journal.cli.share.help.package = uso: { $syntax }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }id entità, o un nome o alias univoco di una persona{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }il giorno dell'attività{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }la faccetta dell'attività{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }l'id dell'attività
 
 journal.cli.share.help.root = uso: { $syntax }{ $line_break }{ $line_break }Trova le attività svolte insieme a una persona collegata e mostra l'anteprima di ciò che verrebbe condiviso.{ $line_break }Entrambi i sottocomandi leggono soltanto il diario.{ $line_break }{ $line_break }comandi:{ $line_break }{ $match_command }Elenca le attività del giorno che corrispondono a una persona, una riga { $json } ciascuna{ $line_break }{ $package_command }Stampa il pacchetto di riepilogo circoscritto per un'attività corrispondente
 
@@ -2280,7 +2280,7 @@ journal.cli.speakers.backfill.error.not.found = operazione di backfill non trova
 
 journal.cli.speakers.backfill.error.scan = scansione di backfill non riuscita: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = l'identità configurata del titolare non è ammessa
+journal.cli.speakers.owner.voice.error.identity.invalid = l'identità configurata del titolare non è accettata
 
 journal.cli.speakers.owner.voice.error.no.candidate = Nessun candidato disponibile
 
@@ -2320,7 +2320,7 @@ journal.cli.speakers.pool.refusal.progress.write.failed.kept = messa in pari del
 
 journal.cli.stats.arguments = uso: { $syntax }{ $line_break }{ $command }: errore: argomenti non riconosciuti: { $argument }
 
-journal.cli.stats.cause.facet = errore dello store delle facette: { $detail }
+journal.cli.stats.cause.facet = errore dello store delle faccette: { $detail }
 
 journal.cli.stats.cause.invalid.day = giorno non valido { $day }; attesa una data di calendario { $date_format }
 
@@ -2442,7 +2442,7 @@ journal.cli.streams.segments.error = Non è stato possibile elencare i segmenti:
 
 journal.cli.streams.supervisor = il diario non è in esecuzione. avvialo con '{ $command }' e riprova.
 
-journal.cli.talent.compose.facet.missing = facetta '{ $facet }' non trovata
+journal.cli.talent.compose.facet.missing = faccetta '{ $facet }' non trovata
 
 journal.cli.talent.compose.prompt.path.has.no.parent = talento { $talent }: il percorso del prompt non ha una directory superiore
 
@@ -2524,11 +2524,11 @@ journal.cli.talent.daily.commit.suggest = è atteso lo stato di suggerimento del
 
 journal.cli.talent.daily.commit.text = è atteso l'output di testo
 
-journal.cli.talent.daily.facet.changed = conflitto: la facetta del record è cambiata dopo la preparazione del prompt
+journal.cli.talent.daily.facet.changed = conflitto: la faccetta del record è cambiata dopo la preparazione del prompt
 
-journal.cli.talent.daily.facet.identity = manca l'identità congelata della facetta
+journal.cli.talent.daily.facet.identity = manca l'identità congelata della faccetta
 
-journal.cli.talent.daily.facet.path = percorso di output della facetta non valido
+journal.cli.talent.daily.facet.path = percorso di output della faccetta non valido
 
 journal.cli.talent.daily.maintenance.changed = conflitto: l'orario giornaliero è cambiato dopo la preparazione del prompt
 
@@ -2554,7 +2554,7 @@ journal.cli.talent.daily.owner.alias.claimed = conflitto: l'alias della promozio
 
 journal.cli.talent.daily.owner.alias.target.detached = conflitto: la destinazione dell'alias non è più collegata
 
-journal.cli.talent.daily.owner.identity.blocked.facet = conflitto: il nome della promozione è nascosto in questa facetta
+journal.cli.talent.daily.owner.identity.blocked.facet = conflitto: il nome della promozione è nascosto in questa faccetta
 
 journal.cli.talent.daily.owner.identity.blocked.hidden = conflitto: l'entità è nascosta, quindi i suoi nomi non sono stati cambiati
 
@@ -2580,11 +2580,11 @@ journal.cli.talent.daily.owner.name.matches.multiple = conflitto: la promozione 
 
 journal.cli.talent.daily.owner.no.usable.entity.id = conflitto: la promozione { $name } non ha un id di entità utilizzabile
 
-journal.cli.talent.daily.owner.owning.facet.changed.absent = conflitto: la facetta a cui appartiene il record non esiste più
+journal.cli.talent.daily.owner.owning.facet.changed.absent = conflitto: la faccetta a cui appartiene il record non esiste più
 
-journal.cli.talent.daily.owner.owning.facet.changed.invalid = conflitto: la facetta a cui appartiene il record non ha un'identità stabile valida
+journal.cli.talent.daily.owner.owning.facet.changed.invalid = conflitto: la faccetta a cui appartiene il record non ha un'identità stabile valida
 
-journal.cli.talent.daily.owner.owning.facet.changed.replaced = conflitto: la facetta del record è stata sostituita dopo la preparazione
+journal.cli.talent.daily.owner.owning.facet.changed.replaced = conflitto: la faccetta del record è stata sostituita dopo la preparazione
 
 journal.cli.talent.daily.owner.principal.grant.refused.exists = conflitto: esiste già un titolare del diario, quindi questa persona non è contrassegnata
 
@@ -2700,7 +2700,7 @@ journal.cli.talent.facet.malformed = dati malformati in { $path }
 
 journal.cli.talent.facet.malformed.line = dati malformati in { $path } alla riga { $line }
 
-journal.cli.talent.facet.object = la dichiarazione di facetta non è un oggetto: { $path }
+journal.cli.talent.facet.object = la dichiarazione di faccetta non è un oggetto: { $path }
 
 journal.cli.talent.floor.invalid.budget = { $budget } mancante o non valido
 
@@ -2728,11 +2728,11 @@ journal.cli.talent.help.log = uso: { $syntax }{ $line_break }{ $line_break }argo
 
 journal.cli.talent.help.logs = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }  { $agent }Filtra per un agente specifico{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        Numero di esecuzioni da mostrare (predefinito: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }Mostra solo le esecuzioni di questo giorno{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }Mostra solo le esecuzioni con pianificazione giornaliera{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }Mostra solo le esecuzioni con errore{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }Mostra il riepilogo raggruppato
 
-journal.cli.talent.help.passages = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           nome{ $line_break }{ $line_break }Copia i passaggi esatti dalla fonte che un talento di attività legge.{ $line_break }Un'unità di fonte breve resta intera senza una chiamata al modello; una più lunga{ $line_break }richiede un completamento per scegliere cosa copiare. Nessun passaggio viene scritto nel{ $line_break }diario; l'uso di un completamento viene scritto nel log come qualunque altro.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }  { $name }Nome del talento di attività, come work o conversation{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }Produci il documento dei passaggi come { $json }{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }Giorno dell'attività{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }Facetta dell'attività{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }ID attività
+journal.cli.talent.help.passages = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           nome{ $line_break }{ $line_break }Copia i passaggi esatti dalla fonte che un talento di attività legge.{ $line_break }Un'unità di fonte breve resta intera senza una chiamata al modello; una più lunga{ $line_break }richiede un completamento per scegliere cosa copiare. Nessun passaggio viene scritto nel{ $line_break }diario; l'uso di un completamento viene scritto nel log come qualunque altro.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }  { $name }Nome del talento di attività, come work o conversation{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }Produci il documento dei passaggi come { $json }{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }Giorno dell'attività{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }Faccetta dell'attività{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }ID attività
 
 journal.cli.talent.help.root = uso: { $syntax }{ $line_break }{ $line_break }Ispeziona le configurazioni dei prompt dei talenti{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $list }Elenca i prompt raggruppati per pianificazione{ $line_break }    { $show }Mostra i dettagli di un prompt specifico{ $line_break }    { $passages }Copia i passaggi della fonte di un'attività{ $line_break }    { $logs }Mostra il log recente delle esecuzioni del talento{ $line_break }    { $log }Mostra gli eventi di un'esecuzione di un agente{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }Attiva l'output dettagliato{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }Attiva il log di debug
 
-journal.cli.talent.help.show = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           nome{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }  { $name }Nome del prompt{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }Produci come { $jsonl }{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }Mostra il contesto completo del prompt (modalità di prova a secco){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }Giorno per il contesto del prompt{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }Segmento per i prompt pianificati per segmento{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }Facetta per i prompt a più facette{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }ID attività per i prompt pianificati per attività{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }Query di esempio per gli agenti strumento{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }Mostra il contenuto completo senza troncamento
+journal.cli.talent.help.show = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           nome{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }  { $name }Nome del prompt{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }Produci come { $jsonl }{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }Mostra il contesto completo del prompt (modalità di simulazione){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }Giorno per il contesto del prompt{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }Segmento per i prompt pianificati per segmento{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }Faccetta per i prompt a più faccette{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }ID attività per i prompt pianificati per attività{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }Query di esempio per gli agenti strumento{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }Mostra il contenuto completo senza troncamento
 
 journal.cli.talent.hook.briefing.date.overflow = overflow della data del briefing
 
@@ -2754,11 +2754,11 @@ journal.cli.talent.hook.entity.name = nome dell'entità mancante
 
 journal.cli.talent.hook.entity.size = il pacchetto dell'entità { $entity } è di { $count } caratteri; il massimo è { $maximum }
 
-journal.cli.talent.hook.facet.missing = facetta mancante
+journal.cli.talent.hook.facet.missing = faccetta mancante
 
-journal.cli.talent.hook.facet.read = non è stato possibile leggere la facetta { $facet }: { $error }
+journal.cli.talent.hook.facet.read = non è stato possibile leggere la faccetta { $facet }: { $error }
 
-journal.cli.talent.hook.facets.list = non è stato possibile elencare le facette: { $error }
+journal.cli.talent.hook.facets.list = non è stato possibile elencare le faccette: { $error }
 
 journal.cli.talent.hook.facts.size = il contesto dei fatti dell'entità è di { $count } caratteri; il massimo è { $maximum }
 
@@ -2990,7 +2990,7 @@ journal.cli.talent.preview.recovery.choose.a.talent.whose.required.pre.step.is.a
 
 journal.cli.talent.preview.recovery.choose.a.talent.whose.schedule.is.activity = Scegli un talento la cui pianificazione è { $schedule }
 
-journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = Scegli un ID attività salvato nel giorno e nella facetta richiesti.
+journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = Scegli un ID attività salvato nel giorno e nella faccetta richiesti.
 
 journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = Scegli un'attività con almeno un segmento.
 
@@ -3010,7 +3010,7 @@ journal.cli.talent.preview.recovery.pass.day.yyyymmdd.with.activity = Passa { $d
 
 journal.cli.talent.preview.recovery.pass.facet.name.with.activity = Passa { $facet_flag } { $name } con { $activity_flag }.
 
-journal.cli.talent.preview.recovery.remove.duplicate.records.with.this.id.in.the.requested.day.a = Rimuovi i record duplicati con questo ID nel giorno e nella facetta richiesti.
+journal.cli.talent.preview.recovery.remove.duplicate.records.with.this.id.in.the.requested.day.a = Rimuovi i record duplicati con questo ID nel giorno e nella faccetta richiesti.
 
 journal.cli.talent.preview.recovery.repair.the.activity.span.so.every.segment.is.a.non.empty.str = Correggi lo span dell'attività: ogni segmento deve essere una stringa non vuota.
 

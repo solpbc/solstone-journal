@@ -124,7 +124,7 @@ journal.cli.journal.archive.import.expanded = { $count ->
 
 journal.cli.journal.archive.import.extract = non è stato possibile estrarre { $archive } in { $dir }: { $detail }
 
-journal.cli.journal.archive.import.facet = non è stato possibile unire la facetta { $facet }: { $detail }
+journal.cli.journal.archive.import.facet = non è stato possibile unire la faccetta { $facet }: { $detail }
 
 journal.cli.journal.archive.import.handling = durante la gestione di { $path }: { $detail }
 
@@ -172,7 +172,7 @@ journal.cli.journal.archive.import.publish = impossibile applicare l'unione dell
 
 journal.cli.journal.archive.import.redirect.entity = questo diario ha unito '{ $source_id }' in '{ $survivor }', e le unioni non si possono annullare, quindi questo archivio compresso non si può importare
 
-journal.cli.journal.archive.import.redirect.facet = questo diario aveva una facetta di nome '{ $facet }' che è stata unita o rinominata in un'altra, e quel nome ora porta lì, quindi questo archivio compresso non si può importare
+journal.cli.journal.archive.import.redirect.facet = questo diario aveva una faccetta di nome '{ $facet }' che è stata unita o rinominata in un'altra, e quel nome ora porta lì, quindi questo archivio compresso non si può importare
 
 journal.cli.journal.archive.import.segment = non è stato possibile unire il segmento in { $path }: { $detail }
 
@@ -344,9 +344,9 @@ journal.cli.journal.archive.source.required = { $token_source } è obbligatorio
 
 journal.cli.journal.archive.source.unsafe = elemento del diario non sicuro { $member }: { $kind }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = avvio del testimone ricorsivo dello spazio dei nomi: { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = avvio del monitoraggio ricorsivo delle modifiche ai nomi: { $detail }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = avvio del testimone ricorsivo dello spazio dei nomi ({ $member }): { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = avvio del monitoraggio ricorsivo delle modifiche ai nomi ({ $member }): { $detail }
 
 journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = uso dell'handle della radice del diario già convalidata: { $detail }
 
@@ -356,21 +356,21 @@ journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespac
 
 journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = uso dell'handle di monitoraggio della radice del diario convalidata ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = annullamento del testimone ricorsivo dello spazio dei nomi: { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = annullamento del monitoraggio ricorsivo delle modifiche ai nomi: { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = annullamento del testimone ricorsivo dello spazio dei nomi ({ $member }): { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = annullamento del monitoraggio ricorsivo delle modifiche ai nomi ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = controllo del testimone ricorsivo dello spazio dei nomi: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = controllo del monitoraggio ricorsivo delle modifiche ai nomi: { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = controllo del testimone ricorsivo dello spazio dei nomi ({ $member }): { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = controllo del monitoraggio ricorsivo delle modifiche ai nomi ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = creazione dell'evento di testimone ricorsivo dello spazio dei nomi: { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = creazione dell'evento di monitoraggio ricorsivo delle modifiche ai nomi: { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = creazione dell'evento di testimone ricorsivo dello spazio dei nomi ({ $member }): { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = creazione dell'evento di monitoraggio ricorsivo delle modifiche ai nomi ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = esito finale del testimone ricorsivo dello spazio dei nomi: { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = esito finale del monitoraggio ricorsivo delle modifiche ai nomi: { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = esito finale del testimone ricorsivo dello spazio dei nomi ({ $member }): { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = esito finale del monitoraggio ricorsivo delle modifiche ai nomi ({ $member }): { $detail }
 
 journal.cli.journal.archive.source.windows.list.retained.directory = elenco della directory conservata: { $detail }
 
@@ -416,19 +416,19 @@ journal.cli.journal.archive.source.windows.trace.retained.relative.directory.lis
 
 journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open.member = traccia dell'apertura dell'elenco della directory relativa conservata { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = radice del diario non supportata { $path }: avvio del testimone ricorsivo dello spazio dei nomi
+journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = radice del diario non supportata { $path }: avvio del monitoraggio ricorsivo delle modifiche ai nomi
 
-journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = radice del diario non supportata { $path }: annullamento del testimone ricorsivo dello spazio dei nomi
+journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = radice del diario non supportata { $path }: annullamento del monitoraggio ricorsivo delle modifiche ai nomi
 
-journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = radice del diario non supportata { $path }: controllo del testimone ricorsivo dello spazio dei nomi
+journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = radice del diario non supportata { $path }: controllo del monitoraggio ricorsivo delle modifiche ai nomi
 
-journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = radice del diario non supportata { $path }: esito finale del testimone ricorsivo dello spazio dei nomi
+journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = radice del diario non supportata { $path }: esito finale del monitoraggio ricorsivo delle modifiche ai nomi
 
-journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = radice del diario non supportata { $path }: attesa esito del testimone ricorsivo dello spazio dei nomi
+journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = radice del diario non supportata { $path }: attesa dell'esito del monitoraggio ricorsivo delle modifiche ai nomi
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = attesa esito del testimone ricorsivo dello spazio dei nomi: { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = attesa dell'esito del monitoraggio ricorsivo delle modifiche ai nomi: { $detail }
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = attesa esito del testimone ricorsivo dello spazio dei nomi ({ $member }): { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = attesa dell'esito del monitoraggio ricorsivo delle modifiche ai nomi ({ $member }): { $detail }
 
 journal.cli.journal.archive.space.overflow = overflow nel calcolo dello spazio libero su disco
 
@@ -484,9 +484,9 @@ journal.cli.journal.facet.argument.ios = non disponibile su { $platform }
 
 journal.cli.journal.facet.argument.unexpected = argomento imprevisto
 
-journal.cli.journal.facet.content.unsafe = contenuto di facetta non sicuro: { $path }
+journal.cli.journal.facet.content.unsafe = contenuto di faccetta non sicuro: { $path }
 
-journal.cli.journal.facet.doctor.adopted.heading = Facette orfane adottate
+journal.cli.journal.facet.doctor.adopted.heading = Faccette orfane adottate
 
 journal.cli.journal.facet.doctor.adoption.failed = { $destination } (adozione non riuscita: { $error })
 
@@ -500,13 +500,13 @@ journal.cli.journal.facet.doctor.argument.merge = { $merge_flag } richiede { $ad
 
 journal.cli.journal.facet.doctor.collision.heading = Collisioni di file regolari
 
-journal.cli.journal.facet.doctor.empty = Niente da riportare.
+journal.cli.journal.facet.doctor.empty = Niente da segnalare.
 
-journal.cli.journal.facet.doctor.failed.heading = Facette orfane che non è stato possibile adottare
+journal.cli.journal.facet.doctor.failed.heading = Faccette orfane che non è stato possibile adottare
 
 journal.cli.journal.facet.doctor.fix.ios = { $fix_flag } non è disponibile su { $platform }
 
-journal.cli.journal.facet.doctor.folders.hidden = Le cartelle i cui nomi iniziano con un punto non sono mai facette, quindi queste dichiarazioni di facetta vengono ignorate: { $folders }
+journal.cli.journal.facet.doctor.folders.hidden = Le cartelle i cui nomi iniziano con un punto non sono mai faccette, quindi queste dichiarazioni di faccetta vengono ignorate: { $folders }
 
 journal.cli.journal.facet.doctor.group.ambiguous = { $members }: con un nome simile a { $facets }; rinomina la cartella in modo che corrisponda a una, poi esegui con { $adopt_flag } { $merge_flag }
 
@@ -518,23 +518,23 @@ journal.cli.journal.facet.doctor.history.failed = scansione del registro delle a
 
 journal.cli.journal.facet.doctor.history.merged = { $name } è stata unita in { $destination }
 
-journal.cli.journal.facet.doctor.history.recorded = Registrati i nomi di facette ritirate dai registri delle azioni:
+journal.cli.journal.facet.doctor.history.recorded = Registrati i nomi di faccette ritirate dai registri delle azioni:
 
 journal.cli.journal.facet.doctor.history.renamed = { $name } è stata rinominata in { $destination }
 
-journal.cli.journal.facet.doctor.history.reused = Queste facette sono state rinominate o unite e i nomi riusati per una facetta nuova. I riferimenti precedenti sono ambigui. Non è cambiato nulla: { $names }
+journal.cli.journal.facet.doctor.history.reused = Queste faccette sono state rinominate o unite e i nomi riusati per una faccetta nuova. I riferimenti precedenti sono ambigui. Non è cambiato nulla: { $names }
 
 journal.cli.journal.facet.doctor.history.unknown = I registri delle azioni citano questi nomi ma non dove sono finiti: { $names }. Se del materiale ne nomina ancora uno, registralo con { $retire_arguments } o { $deleted_flag }.
 
-journal.cli.journal.facet.doctor.history.unrecorded = Nomi di facette che i registri delle azioni mostrano come ritirati ma che non sono registrati (esegui con { $fix_flag } per registrarli):
+journal.cli.journal.facet.doctor.history.unrecorded = Nomi di faccette che i registri delle azioni mostrano come ritirati ma che non sono registrati (esegui con { $fix_flag } per registrarli):
 
 journal.cli.journal.facet.doctor.leftovers.failed = non è stato possibile leggere i residui dell'unione: { $error }
 
-journal.cli.journal.facet.doctor.leftovers.kept = Cartelle rimaste dopo un'unione di facette, che potrebbero contenere l'unica copia di alcuni file. Non eliminarle. Usa { $fix_flag } per spostarle nel cestino: { $folders }
+journal.cli.journal.facet.doctor.leftovers.kept = Cartelle rimaste dopo un'unione di faccette, che potrebbero contenere l'unica copia di alcuni file. Non eliminarle. Usa { $fix_flag } per spostarle nel cestino: { $folders }
 
-journal.cli.journal.facet.doctor.leftovers.moved = Cartelle residue di un'unione di facette spostate nel cestino, così come erano: { $folders }
+journal.cli.journal.facet.doctor.leftovers.moved = Cartelle residue di un'unione di faccette spostate nel cestino, così come erano: { $folders }
 
-journal.cli.journal.facet.doctor.leftovers.safe = Cartelle residue di un'unione di facette interrotta, sicure da eliminare quando nessuna unione è in esecuzione: { $folders }
+journal.cli.journal.facet.doctor.leftovers.safe = Cartelle residue di un'unione di faccette interrotta, sicure da eliminare quando nessuna unione è in esecuzione: { $folders }
 
 journal.cli.journal.facet.doctor.link.duplicate.open = { $facet }: '{ $id }' è collegata da più di una cartella ({ $folders })
 
@@ -574,7 +574,7 @@ journal.cli.journal.facet.doctor.links.repaired = Collegamenti di entità ripara
 
 journal.cli.journal.facet.doctor.links.rescan = Esegui '{ $rescan_command }' per aggiornare l'indice.
 
-journal.cli.journal.facet.doctor.lock.failed = impossibile acquisire il lock della facetta: { $error }
+journal.cli.journal.facet.doctor.lock.failed = impossibile acquisire il lock della faccetta: { $error }
 
 journal.cli.journal.facet.doctor.maintenance.heading = Errori di manutenzione dopo l'applicazione delle unioni
 
@@ -582,27 +582,27 @@ journal.cli.journal.facet.doctor.merge.collision = { $source } -> { $destination
 
 journal.cli.journal.facet.doctor.merge.failed = { $source } -> { $destination } (unione non riuscita prima dell'applicazione: { $error })
 
-journal.cli.journal.facet.doctor.merge.ios = unione di facette non disponibile su { $platform }
+journal.cli.journal.facet.doctor.merge.ios = unione di faccette non disponibile su { $platform }
 
-journal.cli.journal.facet.doctor.merged.heading = Facette orfane unite
+journal.cli.journal.facet.doctor.merged.heading = Faccette orfane unite
 
-journal.cli.journal.facet.doctor.merged.none = Nessuna facetta orfana è stata registrata o unita.
+journal.cli.journal.facet.doctor.merged.none = Nessuna faccetta orfana è stata registrata o unita.
 
-journal.cli.journal.facet.doctor.merges.incomplete = una o più unioni di facette orfane sono state applicate, con errori nella manutenzione successiva
+journal.cli.journal.facet.doctor.merges.incomplete = una o più unioni di faccette orfane sono state applicate, con errori nella manutenzione successiva
 
 journal.cli.journal.facet.doctor.orphans.count = { $count ->
-    [one] { $count } facetta orfana trovata. Esegui con { $adopt_flag } per registrarla.
-    [many] { $count } di facette orfane trovate. Esegui con { $adopt_flag } per registrarle.
-   *[other] { $count } facette orfane trovate. Esegui con { $adopt_flag } per registrarle.
+    [one] { $count } faccetta orfana trovata. Esegui con { $adopt_flag } per registrarla.
+    [many] { $count } di faccette orfane trovate. Esegui con { $adopt_flag } per registrarle.
+   *[other] { $count } faccette orfane trovate. Esegui con { $adopt_flag } per registrarle.
 }
 
-journal.cli.journal.facet.doctor.orphans.heading = Facette orfane:
+journal.cli.journal.facet.doctor.orphans.heading = Faccette orfane:
 
-journal.cli.journal.facet.doctor.orphans.held = I registri delle azioni indicano che questi nomi di facette sono ritirati. Le relative cartelle non sono registrate. Usa { $fix_flag } per registrare i nomi: { $folders }
+journal.cli.journal.facet.doctor.orphans.held = I registri delle azioni indicano che questi nomi di faccette sono ritirati. Le relative cartelle non sono registrate. Usa { $fix_flag } per registrare i nomi: { $folders }
 
-journal.cli.journal.facet.doctor.orphans.none = Nessuna facetta orfana trovata.
+journal.cli.journal.facet.doctor.orphans.none = Nessuna faccetta orfana trovata.
 
-journal.cli.journal.facet.doctor.orphans.retired = Queste cartelle contengono dati di facette rinominate o unite ad altre. Non vengono registrate come facette e i loro file restano dove sono: { $folders }
+journal.cli.journal.facet.doctor.orphans.retired = Queste cartelle contengono dati di faccette rinominate o unite ad altre. Non vengono registrate come faccette e i loro file restano dove sono: { $folders }
 
 journal.cli.journal.facet.doctor.queue.failed = la riparazione è finita, ma l'aggiornamento della ricerca non è andato in coda: { $error }
 
@@ -612,57 +612,57 @@ journal.cli.journal.facet.doctor.references.command = Per ripristinare l'accesso
 
 journal.cli.journal.facet.doctor.references.failed = scansione dei riferimenti non riuscita: { $error }
 
-journal.cli.journal.facet.doctor.references.missing = I segmenti nominano queste facette, che non esistono e non sono registrate come ritirate. Gli agenti limitati a facette scelte non possono vedere quel materiale; tutto il resto può:
+journal.cli.journal.facet.doctor.references.missing = I segmenti nominano queste faccette, che non esistono e non sono registrate come ritirate. Gli agenti limitati a faccette scelte non possono vedere quel materiale; tutto il resto può:
 
-journal.cli.journal.facet.doctor.registered.none = Nessuna facetta orfana è stata registrata.
+journal.cli.journal.facet.doctor.registered.none = Nessuna faccetta orfana è stata registrata.
 
 journal.cli.journal.facet.doctor.registration.failed = registrata { $slug }, ma non è stato possibile scrivere il suo registro: { $error }
 
-journal.cli.journal.facet.doctor.repair.failed = non è stato possibile riparare i nomi di facette ritirati: { $error }
+journal.cli.journal.facet.doctor.repair.failed = non è stato possibile riparare i nomi di faccette ritirati: { $error }
 
 journal.cli.journal.facet.doctor.repaired.count = { $repaired ->
-    [one] { $repaired } facetta orfana riparata. la ricerca si sta aggiornando.
-    [many] { $repaired } di facette orfane riparate. la ricerca si sta aggiornando.
-   *[other] { $repaired } facette orfane riparate. la ricerca si sta aggiornando.
+    [one] { $repaired } faccetta orfana riparata. la ricerca si sta aggiornando.
+    [many] { $repaired } di faccette orfane riparate. la ricerca si sta aggiornando.
+   *[other] { $repaired } faccette orfane riparate. la ricerca si sta aggiornando.
 }
 
-journal.cli.journal.facet.doctor.repaired.heading = Facette orfane riparate:
+journal.cli.journal.facet.doctor.repaired.heading = Faccette orfane riparate:
 
-journal.cli.journal.facet.doctor.repairs.failed = una o più riparazioni di facette orfane non sono riuscite
+journal.cli.journal.facet.doctor.repairs.failed = una o più riparazioni di faccette orfane non sono riuscite
 
 journal.cli.journal.facet.doctor.repairs.failed.count = { $repaired ->
     [one] { $failed_orphans ->
-        [one] { $repaired } facetta orfana riparata; riparazione non riuscita per { $failed_orphans } facetta orfana. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        [many] { $repaired } facetta orfana riparata; riparazione non riuscita per { $failed_orphans } di facette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        *[other] { $repaired } facetta orfana riparata; riparazione non riuscita per { $failed_orphans } facette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [one] { $repaired } faccetta orfana riparata; riparazione non riuscita per { $failed_orphans } faccetta orfana. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [many] { $repaired } faccetta orfana riparata; riparazione non riuscita per { $failed_orphans } di faccette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        *[other] { $repaired } faccetta orfana riparata; riparazione non riuscita per { $failed_orphans } faccette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
         }
     [many] { $failed_orphans ->
-        [one] { $repaired } di facette orfane riparate; riparazione non riuscita per { $failed_orphans } facetta orfana. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        [many] { $repaired } di facette orfane riparate; riparazione non riuscita per { $failed_orphans } di facette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        *[other] { $repaired } di facette orfane riparate; riparazione non riuscita per { $failed_orphans } facette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [one] { $repaired } di faccette orfane riparate; riparazione non riuscita per { $failed_orphans } faccetta orfana. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [many] { $repaired } di faccette orfane riparate; riparazione non riuscita per { $failed_orphans } di faccette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        *[other] { $repaired } di faccette orfane riparate; riparazione non riuscita per { $failed_orphans } faccette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
         }
     *[other] { $failed_orphans ->
-        [one] { $repaired } facette orfane riparate; riparazione non riuscita per { $failed_orphans } facetta orfana. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        [many] { $repaired } facette orfane riparate; riparazione non riuscita per { $failed_orphans } di facette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        *[other] { $repaired } facette orfane riparate; riparazione non riuscita per { $failed_orphans } facette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [one] { $repaired } faccette orfane riparate; riparazione non riuscita per { $failed_orphans } faccetta orfana. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [many] { $repaired } faccette orfane riparate; riparazione non riuscita per { $failed_orphans } di faccette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        *[other] { $repaired } faccette orfane riparate; riparazione non riuscita per { $failed_orphans } faccette orfane. Esegui '{ $rescan_command }' per aggiornare l'indice.
         }
     }
 
 journal.cli.journal.facet.doctor.repairs.maintenance.count = { $repaired ->
     [one] { $merges ->
-        [one] { $repaired } facetta orfana riparata; { $merges } unione applicata, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        [many] { $repaired } facetta orfana riparata; { $merges } di unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        *[other] { $repaired } facetta orfana riparata; { $merges } unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [one] { $repaired } faccetta orfana riparata; { $merges } unione applicata, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [many] { $repaired } faccetta orfana riparata; { $merges } di unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        *[other] { $repaired } faccetta orfana riparata; { $merges } unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
         }
     [many] { $merges ->
-        [one] { $repaired } di facette orfane riparate; { $merges } unione applicata, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        [many] { $repaired } di facette orfane riparate; { $merges } di unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        *[other] { $repaired } di facette orfane riparate; { $merges } unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [one] { $repaired } di faccette orfane riparate; { $merges } unione applicata, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [many] { $repaired } di faccette orfane riparate; { $merges } di unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        *[other] { $repaired } di faccette orfane riparate; { $merges } unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
         }
     *[other] { $merges ->
-        [one] { $repaired } facette orfane riparate; { $merges } unione applicata, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        [many] { $repaired } facette orfane riparate; { $merges } di unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
-        *[other] { $repaired } facette orfane riparate; { $merges } unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [one] { $repaired } faccette orfane riparate; { $merges } unione applicata, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        [many] { $repaired } faccette orfane riparate; { $merges } di unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
+        *[other] { $repaired } faccette orfane riparate; { $merges } unioni applicate, con un errore di manutenzione successivo. Vedi 'Errori di manutenzione dopo l'applicazione delle unioni' sopra. Esegui '{ $rescan_command }' per aggiornare l'indice.
         }
     }
 
@@ -676,13 +676,13 @@ journal.cli.journal.facet.doctor.retired.unreadable = non è stato possibile leg
 
 journal.cli.journal.facet.doctor.search.failed = non è stato possibile mettere in coda l'aggiornamento della ricerca: { $error }
 
-journal.cli.journal.facet.doctor.search.queued = la ricerca si sta aggiornando sulle modifiche delle facette.
+journal.cli.journal.facet.doctor.search.queued = la ricerca si sta aggiornando sulle modifiche delle faccette.
 
 journal.cli.journal.facet.doctor.search.skipped = La ricerca non è stata aggiornata, perché { $retired_path } non si può ancora usare.
 
-journal.cli.journal.facet.doctor.twins.heading = Cartelle con un nome simile a una facetta che hai:
+journal.cli.journal.facet.doctor.twins.heading = Cartelle con un nome simile a una faccetta che hai:
 
-journal.cli.journal.facet.doctor.twins.merge = Queste cartelle non vengono mai registrate accanto alla facetta. Usa { $adopt_flag } { $merge_flag } per unirle. L'unione è permanente. Se un file è presente in entrambe, si conserva la copia della facetta.
+journal.cli.journal.facet.doctor.twins.merge = Queste cartelle non vengono mai registrate accanto alla faccetta. Usa { $adopt_flag } { $merge_flag } per unirle. L'unione è permanente. Se un file è presente in entrambe, si conserva la copia della faccetta.
 
 journal.cli.journal.facet.doctor.twins.preview = Per vedere prima cosa aggiungerebbe la cartella: { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
 
@@ -694,7 +694,7 @@ journal.cli.journal.facet.doctor.variants.merge = Queste cartelle non sono state
 
 journal.cli.journal.facet.doctor.variants.register = Usa { $adopt_flag } { $merge_flag } per unire le varianti del nome prima di registrarle.
 
-journal.cli.journal.facet.entry.unsafe = elemento di facetta non sicuro: { $path }
+journal.cli.journal.facet.entry.unsafe = elemento di faccetta non sicuro: { $path }
 
 journal.cli.journal.facet.hidden.damaged = non è stato possibile leggere i nomi nascosti in { $path }, quindi non è stato cambiato niente: { $detail }
 
@@ -730,15 +730,15 @@ journal.cli.journal.facet.link.observation.malformed = osservazione malformata i
 
 journal.cli.journal.facet.link.occupied = la cartella '{ $id }' tiene un'altra entità o non si può leggere
 
-journal.cli.journal.facet.link.repair.destination = la cartella per '{ $id }' nella facetta verso cui si unisce tiene un'altra entità o non si può leggere, quindi non è stato cambiato niente; esegui '{ $doctor_command }' per vedere che cosa va riparato
+journal.cli.journal.facet.link.repair.destination = la cartella per '{ $id }' nella faccetta verso cui si unisce tiene un'altra entità o non si può leggere, quindi non è stato cambiato niente; esegui '{ $doctor_command }' per vedere che cosa va riparato
 
-journal.cli.journal.facet.link.repair.named = la cartella per '{ $id }' nella facetta '{ $facet }' tiene un'altra entità o non si può leggere, quindi non è stato cambiato niente; esegui '{ $doctor_command }' per vedere che cosa va riparato
+journal.cli.journal.facet.link.repair.named = la cartella per '{ $id }' nella faccetta '{ $facet }' tiene un'altra entità o non si può leggere, quindi non è stato cambiato niente; esegui '{ $doctor_command }' per vedere che cosa va riparato
 
 journal.cli.journal.facet.link.successor.missing = non si trova l'entità di destinazione dell'unione
 
 journal.cli.journal.facet.log.action.queue = impossibile accodare l'aggiornamento della ricerca per il registro delle azioni: { $error }
 
-journal.cli.journal.facet.log.detections.queue = rilevamenti di facetta non in coda per la ricerca facet={ $facet } cause={ $error }
+journal.cli.journal.facet.log.detections.queue = rilevamenti di faccetta non in coda per la ricerca facet={ $facet } cause={ $error }
 
 journal.cli.journal.facet.log.trash.unfinished = elemento del cestino { $id }: spostato, da finire più tardi: { $error }
 
@@ -754,35 +754,35 @@ journal.cli.journal.facet.merge.argument.source = { $source_argument } è obblig
 
 journal.cli.journal.facet.merge.cleanup.failed = l'unione è finita, ma non è stato possibile rimuovere le sue cartelle residue: { $error }; esegui '{ $repair_command }' per sistemarle
 
-journal.cli.journal.facet.merge.collisions.kept = Entrambe le facette avevano questi file. '{ $destination }' ha tenuto la propria copia; la copia in '{ $source }' è stata tenuta, e '{ $repair_command }' la sposta nel cestino:
+journal.cli.journal.facet.merge.collisions.kept = Entrambe le faccette avevano questi file. '{ $destination }' ha tenuto la propria copia; la copia in '{ $source }' è stata tenuta, e '{ $repair_command }' la sposta nel cestino:
 
-journal.cli.journal.facet.merge.collisions.trashed = Entrambe le facette avevano questi file. '{ $destination }' ha tenuto la propria copia; la copia in '{ $source }' è nel cestino:
+journal.cli.journal.facet.merge.collisions.trashed = Entrambe le faccette avevano questi file. '{ $destination }' ha tenuto la propria copia; la copia in '{ $source }' è nel cestino:
 
 journal.cli.journal.facet.merge.complete = Unita '{ $source }' in '{ $destination }'. Ricostruzione dell'indice completata.
 
-journal.cli.journal.facet.merge.destination.absent = '{ $destination }' non è una facetta
+journal.cli.journal.facet.merge.destination.absent = '{ $destination }' non è una faccetta
 
 journal.cli.journal.facet.merge.destination.id = '{ $destination }' non ha ancora un id stabile; esegui '{ $backfill_command }' prima
 
-journal.cli.journal.facet.merge.destination.retired = '{ $destination }' è registrato come nome di facetta ritirato; esegui '{ $doctor_command }' per i dettagli
+journal.cli.journal.facet.merge.destination.retired = '{ $destination }' è registrato come nome di faccetta ritirato; esegui '{ $doctor_command }' per i dettagli
 
 journal.cli.journal.facet.merge.detections.failed = i suoi rilevamenti non sono stati messi in coda
 
-journal.cli.journal.facet.merge.failed = unione di facette non riuscita
+journal.cli.journal.facet.merge.failed = unione di faccette non riuscita
 
 journal.cli.journal.facet.merge.help = Uso: { $syntax }
 
 journal.cli.journal.facet.merge.preview.empty = Niente.
 
 journal.cli.journal.facet.merge.preview.entities = { $count ->
-    [one] { $count } entità è collegata in entrambe le facette; finirebbe con un solo collegamento, tenendo ogni nota.
-    [many] { $count } di entità sono collegate in entrambe le facette; ognuna finirebbe con un solo collegamento, tenendo ogni nota.
-   *[other] { $count } entità sono collegate in entrambe le facette; ognuna finirebbe con un solo collegamento, tenendo ogni nota.
+    [one] { $count } entità è collegata in entrambe le faccette; finirebbe con un solo collegamento, tenendo ogni nota.
+    [many] { $count } di entità sono collegate in entrambe le faccette; ognuna finirebbe con un solo collegamento, tenendo ogni nota.
+   *[other] { $count } entità sono collegate in entrambe le faccette; ognuna finirebbe con un solo collegamento, tenendo ogni nota.
 }
 
 journal.cli.journal.facet.merge.preview.fields = Campi di entità in cui '{ $destination }' terrebbe il proprio valore, diverso:
 
-journal.cli.journal.facet.merge.preview.files = File che entrambe le facette hanno e che non si possono combinare. '{ $destination }' terrebbe la propria copia e la copia in '{ $source }' andrebbe nel cestino:
+journal.cli.journal.facet.merge.preview.files = File che entrambe le faccette hanno e che non si possono combinare. '{ $destination }' terrebbe la propria copia e la copia in '{ $source }' andrebbe nel cestino:
 
 journal.cli.journal.facet.merge.preview.heading = Simulazione: nulla è cambiato. Ecco cosa si perderebbe unendo '{ $source }' a '{ $destination }':
 
@@ -800,19 +800,19 @@ journal.cli.journal.facet.merge.queue.failed = la riparazione è finita, ma l'ag
 
 journal.cli.journal.facet.merge.scratch.failed = la simulazione non ha rimosso la copia di lavoro { $path }: { $error }. Non è cambiato altro. Puoi eliminare la cartella
 
-journal.cli.journal.facet.merge.source.absent = '{ $source }' non è una facetta
+journal.cli.journal.facet.merge.source.absent = '{ $source }' non è una faccetta
 
-journal.cli.journal.facet.merge.source.declared = '{ $source }' è una facetta dichiarata, non una cartella orfana
+journal.cli.journal.facet.merge.source.declared = '{ $source }' è una faccetta dichiarata, non una cartella orfana
 
-journal.cli.journal.facet.merge.source.only = '{ $source }' è l'unica facetta non silenziata. Un diario ne mantiene almeno una. Disattiva prima il silenziamento di '{ $destination }'
+journal.cli.journal.facet.merge.source.only = '{ $source }' è l'unica faccetta non silenziata. Un diario ne mantiene almeno una. Disattiva prima il silenziamento di '{ $destination }'
 
-journal.cli.journal.facet.merge.source.retired = '{ $source }' è un nome di facetta ritirato
+journal.cli.journal.facet.merge.source.retired = '{ $source }' è un nome di faccetta ritirato
 
 journal.cli.journal.facet.merge.trash.failed = l'unione è finita, ma i file sostituiti non sono stati spostati nel cestino: { $error }. I file sono conservati. '{ $repair_command }' li sposta nel cestino
 
-journal.cli.journal.facet.name.encoding = il nome della facetta non è { $encoding }
+journal.cli.journal.facet.name.encoding = il nome della faccetta non è { $encoding }
 
-journal.cli.journal.facet.name.unsafe = dichiarazione di facetta non sicura per { $slug }
+journal.cli.journal.facet.name.unsafe = dichiarazione di faccetta non sicura per { $slug }
 
 journal.cli.journal.facet.notify.queue = non è stato possibile mettere in coda l'aggiornamento della ricerca: { $error }
 
@@ -822,35 +822,35 @@ journal.cli.journal.facet.path.encoding = { $path } non è { $encoding }
 
 journal.cli.journal.facet.path.plain = { $path } non è un percorso semplice
 
-journal.cli.journal.facet.record.declaration.damaged = la dichiarazione di facetta è danneggiata: { $detail }
+journal.cli.journal.facet.record.declaration.damaged = la dichiarazione di faccetta è danneggiata: { $detail }
 
-journal.cli.journal.facet.record.declaration.exists = la dichiarazione di facetta esiste già: { $path }
+journal.cli.journal.facet.record.declaration.exists = la dichiarazione di faccetta esiste già: { $path }
 
-journal.cli.journal.facet.record.declaration.invalid = la dichiarazione di facetta non è un oggetto: { $path }
+journal.cli.journal.facet.record.declaration.invalid = la dichiarazione di faccetta non è un oggetto: { $path }
 
-journal.cli.journal.facet.record.declaration.missing = manca la dichiarazione di facetta: { $path }
+journal.cli.journal.facet.record.declaration.missing = manca la dichiarazione di faccetta: { $path }
 
-journal.cli.journal.facet.record.declaration.unreadable = non è stato possibile leggere la dichiarazione di facetta: { $detail }
+journal.cli.journal.facet.record.declaration.unreadable = non è stato possibile leggere la dichiarazione di faccetta: { $detail }
 
-journal.cli.journal.facet.record.id.duplicate = identificatore di facetta ben formato duplicato già sul disco: { $id }
+journal.cli.journal.facet.record.id.duplicate = identificatore di faccetta ben formato duplicato già sul disco: { $id }
 
 journal.cli.journal.facet.record.id.entropy = non è stato possibile ottenere byte casuali per l'identificatore: { $error }
 
-journal.cli.journal.facet.record.id.exhausted = tentativi esauriti durante la generazione di un identificatore di facetta univoco
+journal.cli.journal.facet.record.id.exhausted = tentativi esauriti durante la generazione di un identificatore di faccetta univoco
 
-journal.cli.journal.facet.record.link.invalid = il collegamento di entità della facetta non è un oggetto: { $path }
+journal.cli.journal.facet.record.link.invalid = il collegamento di entità della faccetta non è un oggetto: { $path }
 
 journal.cli.journal.facet.record.malformed.activity = non è stato possibile leggere le definizioni di attività in { $path } riga { $line }: { $reason }
 
 journal.cli.journal.facet.record.malformed.observation = osservazione malformata { $source } riga { $line }: { $reason }
 
-journal.cli.journal.facet.record.marker.invalid = marcatore di fine riparazione del collegamento di entità della facetta vuoto o malformato: { $path }
+journal.cli.journal.facet.record.marker.invalid = marcatore di fine riparazione del collegamento di entità della faccetta vuoto o malformato: { $path }
 
-journal.cli.journal.facet.record.minimum = la facetta '{ $facet }' è l'unica facetta attiva; un diario ne tiene almeno una
+journal.cli.journal.facet.record.minimum = la faccetta '{ $facet }' è l'unica faccetta attiva; un diario ne tiene almeno una
 
 journal.cli.journal.facet.record.missing.names = oggetto { $names_field } mancante
 
-journal.cli.journal.facet.record.name.retired = il nome '{ $name }' era di una facetta unita o rinominata e ora rimanda a quella facetta
+journal.cli.journal.facet.record.name.retired = il nome '{ $name }' era di una faccetta unita o rinominata e ora rimanda a quella faccetta
 
 journal.cli.journal.facet.record.not.object = non è un oggetto { $json_format }
 
@@ -868,7 +868,7 @@ journal.cli.journal.facet.record.reason.relation = atteso un oggetto con contenu
 
 journal.cli.journal.facet.record.reason.retired = campo { $retired_field } non valido
 
-journal.cli.journal.facet.record.retired.conflict = il nome di facetta '{ $name }' è già registrato come ritirato con un esito diverso
+journal.cli.journal.facet.record.retired.conflict = il nome di faccetta '{ $name }' è già registrato come ritirato con un esito diverso
 
 journal.cli.journal.facet.record.retired.damaged = non è stato possibile leggere { $retired_path } ({ $detail }); esegui '{ $repair_command }'
 
@@ -884,9 +884,9 @@ journal.cli.journal.facet.retire.folder = '{ $name }' è una cartella in questo 
 
 journal.cli.journal.facet.retire.merged = Registrato '{ $name }' come unito in '{ $target }'. la ricerca si sta aggiornando.
 
-journal.cli.journal.facet.retire.name = '{ $name }' non è un nome di facetta
+journal.cli.journal.facet.retire.name = '{ $name }' non è un nome di faccetta
 
-journal.cli.journal.facet.retire.target = '{ $target }' non è una facetta con un id stabile; esegui '{ $backfill_command }' prima
+journal.cli.journal.facet.retire.target = '{ $target }' non è una faccetta con un id stabile; esegui '{ $backfill_command }' prima
 
 journal.cli.journal.facet.transaction.exists = il percorso della transazione esiste già: { $path }
 
@@ -902,7 +902,7 @@ journal.cli.journal.facet.trash.io = non è stato possibile modificare il tuo ce
 
 journal.cli.journal.facet.trash.missing = non esiste { $item } nel tuo diario
 
-journal.cli.journal.facet.trash.unfinished = è già nel cestino. lo spostamento sarà completato lì
+journal.cli.journal.facet.trash.unfinished = è nel cestino. lo spostamento verrà completato lì
 
 journal.cli.journal.facet.trash.unknown = con questa build non è possibile recuperare l'elemento
 
@@ -1204,7 +1204,7 @@ journal.cli.journal.indexer.files.classification.insert = inserimento della clas
 
 journal.cli.journal.indexer.files.content.read = lettura del contenuto non riuscita per { $rel }: { $error }
 
-journal.cli.journal.indexer.files.facet = scansione della dichiarazione della facetta non riuscita per { $rel }: { $error }
+journal.cli.journal.indexer.files.facet = scansione della dichiarazione della faccetta non riuscita per { $rel }: { $error }
 
 journal.cli.journal.indexer.files.hidden = { $rel } resta fuori dalla ricerca per ora: { $cause }
 
@@ -1300,7 +1300,7 @@ journal.cli.journal.indexer.query.column.agent = Agente
 
 journal.cli.journal.indexer.query.column.day = Giorno
 
-journal.cli.journal.indexer.query.column.facet = Facetta
+journal.cli.journal.indexer.query.column.facet = Faccetta
 
 journal.cli.journal.indexer.query.empty = l'indice del diario è vuoto: { $path }
 
@@ -1448,7 +1448,7 @@ journal.cli.journal.local.resolution.home = diario non individuato: directory ho
 
 journal.cli.journal.local.unknown = operazione locale sconosciuta
 
-journal.cli.journal.notify.error.facet = { $invocation }: errore: { $option } non è più supportato. Specifica la facetta con { $action_flag }; per esempio, { $action_flag } { $example }.
+journal.cli.journal.notify.error.facet = { $invocation }: errore: { $option } non è più supportato. Specifica la faccetta con { $action_flag }; per esempio, { $action_flag } { $example }.
 
 journal.cli.journal.notify.error.integer = { $invocation }: errore: argomento { $auto_dismiss_flag }: valore intero non valido: '{ $value }'
 
@@ -1488,9 +1488,9 @@ journal.cli.sol.call.activities.empty = Nessuna attività trovata.
 
 journal.cli.sol.call.activities.exists = Errore: l'attività esiste già: { $detail }
 
-journal.cli.sol.call.activities.facet.missing = Errore: la facetta è obbligatoria (passala come argomento o imposta { $literal_1 }).
+journal.cli.sol.call.activities.facet.missing = Errore: la faccetta è obbligatoria (passala come argomento o imposta { $literal_1 }).
 
-journal.cli.sol.call.activities.facet.unknown = Errore: attività sconosciuta per la facetta '{ $facet }': { $activity_type }
+journal.cli.sol.call.activities.facet.unknown = Errore: attività sconosciuta per la faccetta '{ $facet }': { $activity_type }
 
 journal.cli.sol.call.activities.kind.option = Errore: manca l'opzione { $literal_1 }.
 
@@ -1552,19 +1552,19 @@ journal.cli.sol.call.body.sources = fonti: { $sources }
 
 journal.cli.sol.call.body.unreadable = non è stato possibile leggere la risposta dell'app del corpo.
 
-journal.cli.sol.call.facets.accepted = Accettata la facetta candidata '{ $name_key }' come '{ $facet }'.
+journal.cli.sol.call.facets.accepted = Accettata la faccetta candidata '{ $name_key }' come '{ $facet }'.
 
 journal.cli.sol.call.facets.action = risultato di { $action } per '{ $name_key }': { $result }
 
-journal.cli.sol.call.facets.already.accepted = Facetta candidata '{ $name_key }' già accettata.
+journal.cli.sol.call.facets.already.accepted = Faccetta candidata '{ $name_key }' già accettata.
 
-journal.cli.sol.call.facets.already.dismissed = Facetta candidata '{ $name_key }' già ignorata.
+journal.cli.sol.call.facets.already.dismissed = Faccetta candidata '{ $name_key }' già ignorata.
 
 journal.cli.sol.call.facets.candidate = { $name }  [{ $status }]  count={ $count }  last={ $day }
 
-journal.cli.sol.call.facets.dismissed = Ignorata la facetta candidata '{ $name_key }'.
+journal.cli.sol.call.facets.dismissed = Ignorata la faccetta candidata '{ $name_key }'.
 
-journal.cli.sol.call.facets.empty = Nessuna facetta candidata trovata.
+journal.cli.sol.call.facets.empty = Nessuna faccetta candidata trovata.
 
 journal.cli.sol.call.thinking.attestation.expires = { $field_key }: { $value }
 
@@ -1680,7 +1680,7 @@ journal.cli.sol.entities.attach.entity.attached = Entità '{ $entity }' associat
 
 journal.cli.sol.entities.busy = non è stato possibile aggiornare l'entità perché era occupata. riprova tra un momento.
 
-journal.cli.sol.entities.delete.approval = L'eliminazione sposta l'entità e i suoi collegamenti alle facette nel cestino. { $option_erase } la cancella per sempre. Dopo l'approvazione di chi possiede il diario, esegui di nuovo il comando con { $option_yes }.
+journal.cli.sol.entities.delete.approval = L'eliminazione sposta l'entità e i suoi collegamenti alle faccette nel cestino. { $option_erase } la cancella per sempre. Dopo l'approvazione di chi possiede il diario, esegui di nuovo il comando con { $option_yes }.
 
 journal.cli.sol.entities.delete.entity.erased = Cancellata '{ $entity_id }'.
 
@@ -1774,7 +1774,7 @@ journal.cli.sol.entities.merge.preview.aliases.added = { $spacing_2 }alias aggiu
 
 journal.cli.sol.entities.merge.preview.emails.added = { $spacing_2 }indirizzi email aggiunti: { $emails }
 
-journal.cli.sol.entities.merge.preview.facet.links.moved.merged = { $spacing_2 }collegamenti di facetta: { $moved } spostati, { $merged } uniti
+journal.cli.sol.entities.merge.preview.facet.links.moved.merged = { $spacing_2 }collegamenti di faccetta: { $moved } spostati, { $merged } uniti
 
 journal.cli.sol.entities.merge.preview.merge.preview = Anteprima dell'unione:
 
@@ -1800,13 +1800,13 @@ journal.cli.sol.entities.merge.preview.speaker.labels.updated.labels.corrections
     }
 }
 
-journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }Questa anteprima mostra gli alias e gli indirizzi email che verrebbero aggiunti. L’unione può cambiare anche i collegamenti di facetta, le note, le etichette dei parlanti e i campioni di voce.
+journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }Questa anteprima mostra gli alias e gli indirizzi email che verrebbero aggiunti. L’unione può cambiare anche i collegamenti di faccetta, le note, le etichette dei parlanti e i campioni di voce.
 
 journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }campioni di voce spostati: { $added } aggiunti, { $total } in totale
 
-journal.cli.sol.entities.move.entity.error.facet.from.does.not = Errore: La facetta '{ $from_facet }' ({ $option_from }) non esiste.
+journal.cli.sol.entities.move.entity.error.facet.from.does.not = Errore: La faccetta '{ $from_facet }' ({ $option_from }) non esiste.
 
-journal.cli.sol.entities.move.entity.error.facet.to.does.not = Errore: La facetta '{ $to_facet }' ({ $option_to }) non esiste.
+journal.cli.sol.entities.move.entity.error.facet.to.does.not = Errore: La faccetta '{ $to_facet }' ({ $option_to }) non esiste.
 
 journal.cli.sol.entities.move.entity.moved.entity.from.to = Spostata l'entità '{ $entity_name }' da '{ $from_facet }' a '{ $to_facet }'.
 
@@ -1936,9 +1936,9 @@ journal.cli.sol.entities.resolve.error.error.entity.is.hidden = Errore: L'entit�
 
 journal.cli.sol.entities.resolve.error.error.entity.not.found.did = Errore: L'entità '{ $entity }' non è stata trovata. Intendevi: { $names }
 
-journal.cli.sol.entities.resolve.error.error.entity.not.found.in = Errore: L'entità '{ $entity }' non è stata trovata nella facetta '{ $facet }'.
+journal.cli.sol.entities.resolve.error.error.entity.not.found.in = Errore: L'entità '{ $entity }' non è stata trovata nella faccetta '{ $facet }'.
 
-journal.cli.sol.entities.resolve.facet.error.facet.is.required.pass = Errore: la facetta è obbligatoria (passala come argomento o imposta { $literal_sol_facet }).
+journal.cli.sol.entities.resolve.facet.error.facet.is.required.pass = Errore: la faccetta è obbligatoria (passala come argomento o imposta { $literal_sol_facet }).
 
 journal.cli.sol.entities.restore.review.error.missing.required.option.ambiguity = Errore: manca l'opzione obbligatoria { $option_ambiguity_id }
 
@@ -2020,7 +2020,7 @@ journal.cli.sol.entities.search.entities = { $quantity ->
    *[other] { $count } entità:
 }
 
-journal.cli.sol.entities.search.facets = { $spacing_4 }facette: { $facets }
+journal.cli.sol.entities.search.facets = { $spacing_4 }faccette: { $facets }
 
 journal.cli.sol.entities.search.index.busy = La ricerca delle entità non è disponibile mentre l'indicizzazione è in corso. Riprova quando finisce.
 
@@ -2240,7 +2240,7 @@ journal.cli.sol.health.backlog.thinking.media.days.incomplete = { $thinking_quan
 
 journal.cli.sol.health.backlog.unavailable = { $space_2 }Stato dell'analisi dei segmenti non disponibile
 
-journal.cli.sol.health.consumer = Segnali di consumo
+journal.cli.sol.health.consumer = Segnali dei componenti che usano i dati
 
 journal.cli.sol.health.coverage.ratio = { $space_2 }{ $coverage_ratio }: { $value }
 
@@ -2256,7 +2256,7 @@ journal.cli.sol.health.index = { $space_2 }search_index: { $state } (non aggiorn
 
 journal.cli.sol.health.index.activity.at = { $space_2 }{ $index_activity_at }: { $value }
 
-journal.cli.sol.health.intake = Ingresso
+journal.cli.sol.health.intake = Ricezione
 
 journal.cli.sol.health.last.segment.at = { $space_2 }{ $last_segment_at }: { $value }
 
@@ -2268,7 +2268,7 @@ journal.cli.sol.health.profile.entities.total = { $space_2 }{ $profile_entities_
 
 journal.cli.sol.health.range = Intervallo: { $start } -> { $end }
 
-journal.cli.sol.health.silent = Dettaglio delle facette silenziose
+journal.cli.sol.health.silent = Dettaglio delle faccette silenziose
 
 journal.cli.sol.health.synthesis = Sintesi
 
@@ -2312,11 +2312,11 @@ journal.cli.sol.help.command.entities.aka = Aggiungi un alias a un'entità assoc
 
 journal.cli.sol.help.command.entities.ambiguities = Elenca le ambiguità da esaminare nella risoluzione delle entità.
 
-journal.cli.sol.help.command.entities.attach = Associa un'entità in modo permanente a una facetta.
+journal.cli.sol.help.command.entities.attach = Associa un'entità in modo permanente a una faccetta.
 
-journal.cli.sol.help.command.entities.delete = Sposta un’entità e i suoi collegamenti di facetta nel cestino. { $erase_flag } la cancella subito. Con { $erase_flag }, { $from_backups_flag } la rimuove anche dai tuoi backup e { $not_from_backups_flag } la lascia lì. Se ometti entrambe le opzioni, vale l’impostazione del cestino.
+journal.cli.sol.help.command.entities.delete = Sposta un’entità e i suoi collegamenti di faccetta nel cestino. { $erase_flag } la cancella subito. Con { $erase_flag }, { $from_backups_flag } la rimuove anche dai tuoi backup e { $not_from_backups_flag } la lascia lì. Se ometti entrambe le opzioni, vale l’impostazione del cestino.
 
-journal.cli.sol.help.command.entities.detect = Registra in una facetta l’entità rilevata in un giorno.
+journal.cli.sol.help.command.entities.detect = Registra in una faccetta l’entità rilevata in un giorno.
 
 journal.cli.sol.help.command.entities.dismiss.merge.candidate = Scarta un candidato registrato per l’unione di entità.
 
@@ -2324,13 +2324,13 @@ journal.cli.sol.help.command.entities.entity.history = Mostra le versioni persis
 
 journal.cli.sol.help.command.entities.history = Mostra la prova di connessione registrata per una coppia di entità.
 
-journal.cli.sol.help.command.entities.list = Elenca le entità di una facetta.
+journal.cli.sol.help.command.entities.list = Elenca le entità di una faccetta.
 
 journal.cli.sol.help.command.entities.merge = Pianifica o esegui un'unione di entità del diario.
 
 journal.cli.sol.help.command.entities.merge.candidates = Elenca i candidati registrati per l’unione di entità.
 
-journal.cli.sol.help.command.entities.move = Sposta un'entità da una facetta a un'altra.
+journal.cli.sol.help.command.entities.move = Sposta un'entità da una faccetta a un'altra.
 
 journal.cli.sol.help.command.entities.network = Mostra le connessioni dirette registrate per un’entità.
 
@@ -2352,17 +2352,17 @@ journal.cli.sol.help.command.entities.restore.version = Ripristina una versione 
 
 journal.cli.sol.help.command.entities.review = Elenca le schede di revisione delle entità raggruppate e gli elementi messi da parte.
 
-journal.cli.sol.help.command.entities.search = Cerca entità per testo, tipo, facetta o attività.
+journal.cli.sol.help.command.entities.search = Cerca entità per testo, tipo, faccetta o attività.
 
 journal.cli.sol.help.command.entities.sweep.review = Esegui la revisione delle entità secondo i criteri previsti.
 
 journal.cli.sol.help.command.entities.update = Aggiorna la descrizione di un'entità.
 
-journal.cli.sol.help.command.facets.accept = Accetta un candidato di revisione di facetta.
+journal.cli.sol.help.command.facets.accept = Accetta un candidato di revisione di faccetta.
 
-journal.cli.sol.help.command.facets.dismiss = Ignora un candidato di revisione di facetta.
+journal.cli.sol.help.command.facets.dismiss = Ignora un candidato di revisione di faccetta.
 
-journal.cli.sol.help.command.facets.list.candidates = Elenca i candidati di revisione di facetta registrati.
+journal.cli.sol.help.command.facets.list.candidates = Elenca i candidati di revisione di faccetta registrati.
 
 journal.cli.sol.help.command.health.for.range = Mostra il rapporto di fiducia sui dati del diario per un intervallo di giorni, estremi inclusi.
 
@@ -2376,21 +2376,21 @@ journal.cli.sol.help.command.import.top.level = Importa contenuti multimediali a
 
 journal.cli.sol.help.command.journal.agents = Elenca i risultati degli agenti disponibili per un giorno.
 
-journal.cli.sol.help.command.journal.facet.create = Crea una nuova facetta.{ $line_break }{ $line_break }{ $consent_flag } registra nel registro di audit della facetta che l'hai approvato. Un{ $line_break }agente lo passa dopo che approvi una modifica che l'agente ha proposto, non per{ $line_break }una che hai chiesto tu. Non cambia ciò che viene creato.
+journal.cli.sol.help.command.journal.facet.create = Crea una nuova faccetta.{ $line_break }{ $line_break }{ $consent_flag } registra nel registro di audit della faccetta che l'hai approvato. Un{ $line_break }agente lo passa dopo che approvi una modifica che l'agente ha proposto, non per{ $line_break }una che hai chiesto tu. Non cambia ciò che viene creato.
 
-journal.cli.sol.help.command.journal.facet.delete = Sposta la facetta e il suo contenuto nel cestino. Puoi ripristinarli fino alla cancellazione definitiva.{ $line_break }{ $line_break }Il comando si ferma senza { $yes_flag }. Ogni eliminazione risulta approvata da te{ $line_break }nel registro delle azioni del diario. Il comando accetta { $consent_flag },{ $line_break }che non cambia nulla.
+journal.cli.sol.help.command.journal.facet.delete = Sposta la faccetta e il suo contenuto nel cestino. Puoi ripristinarli fino alla cancellazione definitiva.{ $line_break }{ $line_break }Il comando si ferma senza { $yes_flag }. Ogni eliminazione risulta approvata da te{ $line_break }nel registro delle azioni del diario. Il comando accetta { $consent_flag },{ $line_break }che non cambia nulla.
 
-journal.cli.sol.help.command.journal.facet.mute = Silenzia una facetta (nascondila dagli elenchi predefiniti).
+journal.cli.sol.help.command.journal.facet.mute = Silenzia una faccetta (nascondila dagli elenchi predefiniti).
 
-journal.cli.sol.help.command.journal.facet.rename = Rinomina una facetta.{ $line_break }{ $line_break }{ $consent_flag } registra nel registro di audit della facetta che l'hai approvato. Un{ $line_break }agente lo passa dopo che approvi una modifica che l'agente ha proposto, non per{ $line_break }una che hai chiesto tu. Non cambia la rinomina.
+journal.cli.sol.help.command.journal.facet.rename = Rinomina una faccetta.{ $line_break }{ $line_break }{ $consent_flag } registra nel registro di audit della faccetta che l'hai approvato. Un{ $line_break }agente lo passa dopo che approvi una modifica che l'agente ha proposto, non per{ $line_break }una che hai chiesto tu. Non cambia la rinomina.
 
-journal.cli.sol.help.command.journal.facet.show = Mostra il riepilogo della facetta.
+journal.cli.sol.help.command.journal.facet.show = Mostra il riepilogo della faccetta.
 
-journal.cli.sol.help.command.journal.facet.unmute = Riattiva una facetta (mostrala negli elenchi predefiniti).
+journal.cli.sol.help.command.journal.facet.unmute = Riattiva una faccetta (mostrala negli elenchi predefiniti).
 
-journal.cli.sol.help.command.journal.facet.update = Aggiorna la configurazione della facetta.
+journal.cli.sol.help.command.journal.facet.update = Aggiorna la configurazione della faccetta.
 
-journal.cli.sol.help.command.journal.facets = Elenca le facette.
+journal.cli.sol.help.command.journal.facets = Elenca le faccette.
 
 journal.cli.sol.help.command.journal.import = Mostra i metadati completi di una singola importazione.
 
@@ -2402,7 +2402,7 @@ journal.cli.sol.help.command.journal.retention.config = Mostra o aggiorna la con
 
 journal.cli.sol.help.command.journal.retention.list = Elenca i contenuti multimediali originali pronti per la rimozione.
 
-journal.cli.sol.help.command.journal.search = Cerca nell'indice del diario.{ $line_break }{ $line_break }Usa 2-4 termini di contenuto invece di domande in linguaggio naturale; le parole di domanda{ $line_break }come { $example_terms } aggiungono rumore in questo indice di parole chiave/{ $bm25 }. Sintassi: { $or_operator } per{ $line_break }qualsiasi termine, frasi tra virgolette per il testo esatto e { $wildcard } per le corrispondenze di prefisso.{ $line_break }{ $n_flag }/{ $limit_flag } è il massimo di risultati per giorno. I risultati sono raggruppati per giorno,{ $line_break }prima i più recenti, fino a 20 giorni per pagina. { $offset_flag } salta i giorni. { $d_flag }/{ $day_flag } è un{ $line_break }giorno esatto e non si può combinare con { $day_from_flag } o { $day_to_flag }. Quando niente{ $line_break }corrisponde a ogni termine dentro gli altri filtri (facetta, agente, flusso, fascia di{ $line_break }tempo) in tutto il diario, la risposta è marcata { $relaxed } e quei{ $line_break }risultati sono meno pertinenti. La valutazione precede il filtro per data. Un{ $line_break }giorno o intervallo senza risultati non prova che i termini non compaiano lì. Allarga{ $line_break }togliendo termini, poi { $or_operator }, poi { $wildcard }. { $json_flag } non cambia l'uscita{ $line_break }perché è { $json } in ogni caso.{ $line_break }Leggi un risultato com’era all’ultima indicizzazione con `{ $command }`. Copia tutti e tre i campi dallo stesso risultato; non usare il suo ID visualizzato come percorso di file.
+journal.cli.sol.help.command.journal.search = Cerca nell'indice del diario.{ $line_break }{ $line_break }Usa 2-4 termini di contenuto invece di domande in linguaggio naturale; le parole di domanda{ $line_break }come { $example_terms } aggiungono rumore in questo indice di parole chiave/{ $bm25 }. Sintassi: { $or_operator } per{ $line_break }qualsiasi termine, frasi tra virgolette per il testo esatto e { $wildcard } per le corrispondenze di prefisso.{ $line_break }{ $n_flag }/{ $limit_flag } è il massimo di risultati per giorno. I risultati sono raggruppati per giorno,{ $line_break }prima i più recenti, fino a 20 giorni per pagina. { $offset_flag } salta i giorni. { $d_flag }/{ $day_flag } è un{ $line_break }giorno esatto e non si può combinare con { $day_from_flag } o { $day_to_flag }. Quando niente{ $line_break }corrisponde a ogni termine dentro gli altri filtri (faccetta, agente, flusso, fascia di{ $line_break }tempo) in tutto il diario, la risposta è marcata { $relaxed } e quei{ $line_break }risultati sono meno pertinenti. La valutazione precede il filtro per data. Un{ $line_break }giorno o intervallo senza risultati non prova che i termini non compaiano lì. Allarga{ $line_break }togliendo termini, poi { $or_operator }, poi { $wildcard }. { $json_flag } non cambia l'uscita{ $line_break }perché è { $json } in ogni caso.{ $line_break }Leggi un risultato com’era all’ultima indicizzazione con `{ $command }`. Copia tutti e tre i campi dallo stesso risultato; non usare il suo ID visualizzato come percorso di file.
 
 journal.cli.sol.help.command.journal.storage.summary = Mostra il riepilogo dello spazio del diario.
 
@@ -2410,9 +2410,9 @@ journal.cli.sol.help.command.link.authorized.clients = Elenca i certificati clie
 
 journal.cli.sol.help.command.link.confirm = conferma la marca del diario per un link che la attende
 
-journal.cli.sol.help.command.link.join = unisciti a un { $solstone } con un codice breve o un link di accoppiamento
+journal.cli.sol.help.command.link.join = unisciti a un { $solstone } con un codice breve o un link di abbinamento
 
-journal.cli.sol.help.command.link.list = Elenca i dispositivi accoppiati con l’ora in cui sono stati visti l’ultima volta.
+journal.cli.sol.help.command.link.list = Elenca i dispositivi abbinati con l’ora in cui sono stati visti l’ultima volta.
 
 journal.cli.sol.help.command.link.local.network.close = Chiudi il tuo diario ai dispositivi sulla tua rete.
 
@@ -2422,7 +2422,7 @@ journal.cli.sol.help.command.link.local.network.status = Mostra se il tuo diario
 
 journal.cli.sol.help.command.link.observer.pause = metti in pausa i dispositivi collegati (non ancora disponibile).
 
-journal.cli.sol.help.command.link.pair = Avvia un link di accoppiamento, mostra le credenziali di accesso e attendi su richiesta.
+journal.cli.sol.help.command.link.pair = Avvia un link di abbinamento, mostra le credenziali di accesso e attendi su richiesta.
 
 journal.cli.sol.help.command.link.private.link.disable = Disattiva la rete privata.
 
@@ -2430,15 +2430,15 @@ journal.cli.sol.help.command.link.private.link.setup = Configura la rete privata
 
 journal.cli.sol.help.command.link.private.link.status = Mostra lo stato della rete privata.
 
-journal.cli.sol.help.command.link.serve = rendi disponibile il diario accoppiato tramite il bridge del link locale
+journal.cli.sol.help.command.link.serve = rendi disponibile il diario abbinato tramite il bridge del link locale
 
-journal.cli.sol.help.command.link.set.label = Imposta o rimuovi la tua etichetta per un dispositivo accoppiato.
+journal.cli.sol.help.command.link.set.label = Imposta o rimuovi la tua etichetta per un dispositivo abbinato.
 
 journal.cli.sol.help.command.link.status = Segnala l'iscrizione, lo stato di { $listen_ws }, il numero di tunnel attivi, l'endpoint del relay.
 
 journal.cli.sol.help.command.link.top.level.status = mostra lo stato del link e la versione osservata del diario remoto
 
-journal.cli.sol.help.command.link.unpair = Revoca l’accesso per un dispositivo accoppiato. Al prossimo tentativo fallirà l’handshake { $tls }.
+journal.cli.sol.help.command.link.unpair = Revoca l’accesso per un dispositivo abbinato. Al prossimo tentativo fallirà l’handshake { $tls }.
 
 journal.cli.sol.help.command.moved.navigate = Comando spostato in `{ $command }`.
 
@@ -2737,7 +2737,7 @@ journal.cli.sol.import.task.started = già avviato come compito { $task_id }{ $l
 
 journal.cli.sol.import.usage.error = uso: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importa i contenuti multimediali tramite il diario{ $line_break }{ $solstone_import }: errore: { $error }{ $line_break }
 
-journal.cli.sol.journal.facet.delete.yes = Errore: usa { $yes } per eliminare una facetta.
+journal.cli.sol.journal.facet.delete.yes = Errore: usa { $yes } per eliminare una faccetta.
 
 journal.cli.sol.launcher.cycle.mac = { $solstone_name }: rilevato un ciclo di collegamenti simbolici del programma di avvio nativo. Reinstalla l'app del diario.
 
@@ -2755,7 +2755,7 @@ journal.cli.sol.launcher.missing.mac = { $solstone_name }: manca il file nativo 
 
 journal.cli.sol.launcher.missing.unix = { $solstone_name }: manca il file nativo { $sibling }: { $path }. Reinstalla { $solstone_name } e { $sibling }.
 
-journal.cli.sol.link.argument.expected = l’opzione { $option } richiede un valore
+journal.cli.sol.link.argument.expected = l'opzione { $option } richiede un argomento
 
 journal.cli.sol.link.argument.unrecognized = argomenti non riconosciuti: { $unknown }
 
@@ -2773,19 +2773,19 @@ journal.cli.sol.link.bundle.endpoints.objects = gli elementi di { $peer_json } {
 
 journal.cli.sol.link.bundle.exists = Il percorso delle credenziali esiste già: { $path }. Rimuovilo ed esegui di nuovo se accoppi di nuovo.
 
-journal.cli.sol.link.bundle.exists.spent = Il percorso delle credenziali esiste già: { $path }. Il codice di accoppiamento è già stato usato. Rimuovi il percorso, genera un nuovo codice e ripeti il comando.
+journal.cli.sol.link.bundle.exists.spent = Il percorso delle credenziali esiste già: { $path }. Il codice di abbinamento è già stato usato. Rimuovi il percorso, genera un nuovo codice e ripeti il comando.
 
 journal.cli.sol.link.bundle.files.incomplete = l'insieme dei file del pacchetto di credenziali è incompleto
 
 journal.cli.sol.link.bundle.files.missing = manca il file del pacchetto { $pl }: { $paths }
 
-journal.cli.sol.link.bundle.home.missing = impossibile individuare la directory home per le credenziali di accoppiamento di questo dispositivo.
+journal.cli.sol.link.bundle.home.missing = impossibile individuare la directory home per le credenziali di abbinamento di questo dispositivo.
 
-journal.cli.sol.link.bundle.invalid = pacchetto di link non valido per l'etichetta '{ $label }' in { $path }: { $error }. Esegui `{ $solstone_link_join }` per accoppiare questo dispositivo.
+journal.cli.sol.link.bundle.invalid = pacchetto di link non valido per l'etichetta '{ $label }' in { $path }: { $error }. Esegui `{ $solstone_link_join }` per abbinare questo dispositivo.
 
 journal.cli.sol.link.bundle.multiple = trovati più pacchetti di link: { $labels }. passa { $label } per sceglierne uno.
 
-journal.cli.sol.link.bundle.none = nessun pacchetto di link trovato sotto { $path }. esegui `{ $solstone_link_join }` per accoppiare questo dispositivo.
+journal.cli.sol.link.bundle.none = nessun pacchetto di link trovato sotto { $path }. esegui `{ $solstone_link_join }` per abbinare questo dispositivo.
 
 journal.cli.sol.link.bundle.path.missing = pacchetto { $pl } non trovato: { $path }
 
@@ -2795,37 +2795,37 @@ journal.cli.sol.link.confirm.done = la marca del tuo diario è già confermata. 
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: errore: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = uso: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Conferma la marca del diario per un link che la attende.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $label_label }{ $space_2 }Etichetta del pacchetto di link (per impostazione predefinita l'unico link accoppiato){ $line_break }{ $mark_mark }{ $space_4 }le due parole della marca che mostra l'app di rete del tuo diario.{ $line_break }{ $space_17 }serve quando non c'è un terminale su cui chiederti.{ $line_break }
+journal.cli.sol.link.confirm.help = uso: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Conferma la marca del diario per un link che la attende.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $label_label }{ $space_2 }Etichetta del pacchetto di link (per impostazione predefinita l'unico link abbinato){ $line_break }{ $mark_mark }{ $space_4 }le due parole della marca che mostra l'app di rete del tuo diario.{ $line_break }{ $space_17 }serve quando non c'è un terminale su cui chiederti.{ $line_break }
 
-journal.cli.sol.link.confirm.success = accoppiato.{ $line_break }
+journal.cli.sol.link.confirm.success = abbinato.{ $line_break }
 
 journal.cli.sol.link.confirm.usage.error = uso: { $solstone_link_confirm_h_label_ }{ $line_break }{ $solstone_link_confirm }: errore: { $error }{ $line_break }
 
 journal.cli.sol.link.held = in attesa che tu confermi la marca del tuo diario. niente di ciò che è in attesa entra nel tuo diario finché non lo fai.{ $line_break }per confermare, esegui: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
 
-journal.cli.sol.link.join.code.invalid = Il codice di accoppiamento non corrispondeva a una forma accettata. Usa un link di accoppiamento come { $https_go_solstone_app_p }... da '{ $solstone_call_link_pair }'.
+journal.cli.sol.link.join.code.invalid = Il codice di abbinamento non corrispondeva a una forma accettata. Usa un link di abbinamento come { $https_go_solstone_app_p }... da '{ $solstone_call_link_pair }'.
 
-journal.cli.sol.link.join.code.malformed = Link di accoppiamento malformato. Usa il valore completo { $https_go_solstone_app_p }... dall'output di accoppiamento.
+journal.cli.sol.link.join.code.malformed = Link di abbinamento malformato. Usa il valore completo { $https_go_solstone_app_p }... dall'output di abbinamento.
 
-journal.cli.sol.link.join.code.nonlocal = Il link di accoppiamento punta a un indirizzo fuori dalla rete locale di questo dispositivo.
+journal.cli.sol.link.join.code.nonlocal = Il link di abbinamento punta a un indirizzo fuori dalla rete locale di questo dispositivo.
 
-journal.cli.sol.link.join.help = uso: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $home_home }{ $space_4 }{ $url } di base del ricevitore{ $line_break }{ $code_code }{ $space_4 }{ $url } del link di accoppiamento{ $line_break }{ $as_as_role }{ $space_3 }Tag facoltativo con cui unirsi{ $line_break }{ $label_label }{ $space_2 }Etichetta delle credenziali locali (per impostazione predefinita il nome host di questa macchina){ $line_break }{ $mark_mark }{ $space_4 }le due parole della marca che mostra l'app di rete del tuo diario.{ $line_break }{ $space_17 }serve quando non c'è un terminale su cui chiederti.{ $line_break }
+journal.cli.sol.link.join.help = uso: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $home_home }{ $space_4 }{ $url } di base del ricevitore{ $line_break }{ $code_code }{ $space_4 }{ $url } del link di abbinamento{ $line_break }{ $as_as_role }{ $space_3 }Tag facoltativo con cui unirsi{ $line_break }{ $label_label }{ $space_2 }Etichetta delle credenziali locali (per impostazione predefinita il nome host di questa macchina){ $line_break }{ $mark_mark }{ $space_4 }le due parole della marca che mostra l'app di rete del tuo diario.{ $line_break }{ $space_17 }serve quando non c'è un terminale su cui chiederti.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = ruolo non valido; atteso uno tra: { $phone }, { $observer }{ $line_break }
 
 journal.cli.sol.link.join.lock.error = { $solstone_link_join }: errore: { $err }{ $line_break }
 
-journal.cli.sol.link.join.paired = accoppiato.{ $line_break }credenziali: { $path }{ $line_break }
+journal.cli.sol.link.join.paired = abbinato.{ $line_break }credenziali: { $path }{ $line_break }
 
-journal.cli.sol.link.join.pairing.unavailable = L’accoppiamento tramite link non è disponibile.{ $line_break }
+journal.cli.sol.link.join.pairing.unavailable = L’abbinamento tramite link non è disponibile.{ $line_break }
 
 journal.cli.sol.link.join.required.code = i seguenti argomenti sono obbligatori: { $code }
 
-journal.cli.sol.link.join.response.large = Risposta di accoppiamento: { $local_endpoints } è troppo grande.{ $line_break }
+journal.cli.sol.link.join.response.large = Risposta di abbinamento: { $local_endpoints } è troppo grande.{ $line_break }
 
-journal.cli.sol.link.join.target.host = Alla destinazione del link di accoppiamento manca l'host.
+journal.cli.sol.link.join.target.host = Alla destinazione del link di abbinamento manca l'host.
 
-journal.cli.sol.link.join.target.port = Alla destinazione del link di accoppiamento manca la porta esplicita.
+journal.cli.sol.link.join.target.port = Alla destinazione del link di abbinamento manca la porta esplicita.
 
 journal.cli.sol.link.join.usage.error = uso: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $solstone_link_join }: errore: { $error }{ $line_break }
 
@@ -2843,47 +2843,47 @@ journal.cli.sol.link.label.traversal = { $label } non deve contenere '..'
 
 journal.cli.sol.link.mark.ask.identified = corrisponde alla marca del tuo diario? scrivi { $yes } o { $no }:
 
-journal.cli.sol.link.mark.ask.unavailable = scrivi { $continue } per accoppiare comunque, o { $cancel } per interrompere:
+journal.cli.sol.link.mark.ask.unavailable = scrivi { $continue } per abbinare comunque, o { $cancel } per interrompere:
 
-journal.cli.sol.link.mark.confirm.cancel = accoppiamento annullato. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join } quando vuoi riprovare.{ $line_break }
+journal.cli.sol.link.mark.confirm.cancel = abbinamento annullato. ottieni un nuovo link di abbinamento dal tuo diario ed esegui di nuovo { $solstone_link_join } quando vuoi riprovare.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.mismatch = accoppiamento non riuscito.{ $line_break }hai detto che questa marca non corrisponde a quella che mostra il tuo diario, quindi questo computer non è accoppiato. potresti aver incollato il link sbagliato, o qualcosa non va. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }, o scrivi a { $support_solstone_app } e ti aiuteremo.{ $line_break }
+journal.cli.sol.link.mark.confirm.mismatch = abbinamento non riuscito.{ $line_break }hai detto che questa marca non corrisponde a quella che mostra il tuo diario, quindi questo computer non è abbinato. potresti aver incollato il link sbagliato, o qualcosa non va. ottieni un nuovo link di abbinamento dal tuo diario ed esegui di nuovo { $solstone_link_join }, o scrivi a { $support_solstone_app } e ti aiuteremo.{ $line_break }
 
 journal.cli.sol.link.mark.confirm.terminal = { $solstone_link_confirm } non può chiederti della marca del tuo diario qui. eseguilo in un terminale, o indica le due parole della marca con { $mark_word_word }.{ $line_break }
 
 journal.cli.sol.link.mark.confirm.unavailable = non è stato possibile ricavare la marca del diario su questo computer, quindi non è possibile confrontare le parole che hai inserito. in attesa che tu confermi la marca del tuo diario. nulla di ciò che è in attesa entrerà nel diario prima della tua conferma. esegui { $solstone_link_confirm } in un terminale per decidere da te.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.wrong = accoppiamento non riuscito.{ $line_break }le parole della marca che hai dato non corrispondono alla marca del diario, quindi questo computer non è accoppiato. controlla le parole, ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }.{ $line_break }
+journal.cli.sol.link.mark.confirm.wrong = abbinamento non riuscito.{ $line_break }le parole della marca che hai dato non corrispondono alla marca del diario, quindi questo computer non è abbinato. controlla le parole, ottieni un nuovo link di abbinamento dal tuo diario ed esegui di nuovo { $solstone_link_join }.{ $line_break }
 
-journal.cli.sol.link.mark.join.cancel = accoppiamento annullato. niente di ciò che questo computer ha tenuto è andato a quel diario attraverso questo link. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join } quando vuoi riprovare.{ $line_break }
+journal.cli.sol.link.mark.join.cancel = abbinamento annullato. niente di ciò che questo computer ha tenuto è andato a quel diario attraverso questo link. ottieni un nuovo link di abbinamento dal tuo diario ed esegui di nuovo { $solstone_link_join } quando vuoi riprovare.{ $line_break }
 
-journal.cli.sol.link.mark.join.mismatch = accoppiamento non riuscito.{ $line_break }hai detto che questa marca non corrisponde a quella che mostra il tuo diario, quindi questo computer non è accoppiato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. potresti aver incollato il link sbagliato, o qualcosa non va. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }, o scrivi a { $support_solstone_app } e ti aiuteremo.{ $line_break }
+journal.cli.sol.link.mark.join.mismatch = abbinamento non riuscito.{ $line_break }hai detto che questa marca non corrisponde a quella che mostra il tuo diario, quindi questo computer non è abbinato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. potresti aver incollato il link sbagliato, o qualcosa non va. ottieni un nuovo link di abbinamento dal tuo diario ed esegui di nuovo { $solstone_link_join }, o scrivi a { $support_solstone_app } e ti aiuteremo.{ $line_break }
 
-journal.cli.sol.link.mark.join.unverifiable = non è stato possibile verificare.{ $line_break }non è stato possibile ricavare la marca del diario su questo computer, quindi non è possibile confrontare le parole che hai inserito. questo computer non è accoppiato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. ottieni un nuovo link di accoppiamento dal tuo diario ed esegui { $solstone_link_join } in un terminale per decidere da te.{ $line_break }
+journal.cli.sol.link.mark.join.unverifiable = non è stato possibile verificare.{ $line_break }non è stato possibile ricavare la marca del diario su questo computer, quindi non è possibile confrontare le parole che hai inserito. questo computer non è abbinato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. ottieni un nuovo link di abbinamento dal tuo diario ed esegui { $solstone_link_join } in un terminale per decidere da te.{ $line_break }
 
-journal.cli.sol.link.mark.join.wrong = accoppiamento non riuscito.{ $line_break }le parole della marca che hai dato non corrispondono alla marca del diario, quindi questo computer non è accoppiato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. controlla le parole, ottieni un nuovo link di accoppiamento dal tuo diario ed esegui di nuovo { $solstone_link_join }.{ $line_break }
+journal.cli.sol.link.mark.join.wrong = abbinamento non riuscito.{ $line_break }le parole della marca che hai dato non corrispondono alla marca del diario, quindi questo computer non è abbinato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. controlla le parole, ottieni un nuovo link di abbinamento dal tuo diario ed esegui di nuovo { $solstone_link_join }.{ $line_break }
 
 journal.cli.sol.link.mark.prompt.identified = ancora un passo: controlla la marca del tuo diario.{ $line_break }{ $line_break }{ $space_2 }la marca del tuo diario: { $spoken }{ $line_break }{ $line_break }il tuo diario mostra questa stessa marca nella propria app di rete. dovrebbe corrispondere, esattamente.{ $line_break }corrisponde alla marca del tuo diario? scrivi { $yes } o { $no }:{ $line_break }
 
-journal.cli.sol.link.mark.prompt.unavailable = ancora un passo: controlla la marca del tuo diario.{ $line_break }{ $line_break }{ $space_2 }la marca del tuo diario: non disponibile in questo momento{ $line_break }{ $line_break }non è stato possibile verificare.{ $line_break }non è stato possibile ricavare la marca del tuo diario su questo computer, quindi non c'è niente da confrontare. { $continue } solo se hai la certezza che il link viene dal tuo diario.{ $line_break }scrivi { $continue } per accoppiare comunque, o { $cancel } per interrompere:{ $line_break }
+journal.cli.sol.link.mark.prompt.unavailable = ancora un passo: controlla la marca del tuo diario.{ $line_break }{ $line_break }{ $space_2 }la marca del tuo diario: non disponibile in questo momento{ $line_break }{ $line_break }non è stato possibile verificare.{ $line_break }non è stato possibile ricavare la marca del tuo diario su questo computer, quindi non c'è niente da confrontare. { $continue } solo se hai la certezza che il link viene dal tuo diario.{ $line_break }scrivi { $continue } per abbinare comunque, o { $cancel } per interrompere:{ $line_break }
 
 journal.cli.sol.link.mark.terminal.required = { $solstone_link_join } non può chiederti della marca del tuo diario qui. eseguilo in un terminale, o indica le due parole della marca con { $mark_word_word }.{ $line_break }
 
 journal.cli.sol.link.mark.usage = dai le due parole della marca del tuo diario, come { $mark_bramble_quokka }.{ $line_break }
 
-journal.cli.sol.link.pair.closed = Accoppiamento non riuscito: la finestra di accoppiamento è chiusa o scaduta. Genera un nuovo codice di accoppiamento e riprova.
+journal.cli.sol.link.pair.closed = Abbinamento non riuscito: la finestra di abbinamento è chiusa o scaduta. Genera un nuovo codice di abbinamento e riprova.
 
 journal.cli.sol.link.pair.enrollment = Il relay ha rifiutato l'iscrizione del dispositivo ({ $endpoint } { $http } { $status }).
 
-journal.cli.sol.link.pair.failed = Accoppiamento non riuscito ({ $code }). Genera un nuovo codice di accoppiamento e riprova.
+journal.cli.sol.link.pair.failed = Abbinamento non riuscito ({ $code }). Genera un nuovo codice di abbinamento e riprova.
 
-journal.cli.sol.link.pair.listener = Non è stato possibile connettersi al listener di accoppiamento.
+journal.cli.sol.link.pair.listener = Non è stato possibile connettersi al listener di abbinamento.
 
-journal.cli.sol.link.pair.rejected = Accoppiamento non riuscito ({ $http } { $status }): la finestra di accoppiamento è chiusa o il codice è già stato usato.
+journal.cli.sol.link.pair.rejected = Abbinamento non riuscito ({ $http } { $status }): la finestra di abbinamento è chiusa o il codice è già stato usato.
 
 journal.cli.sol.link.relay.abnormal = La connessione del relay si è chiusa in modo anomalo. Riprova o usa { $direct } su { $lan_vpn }.
 
-journal.cli.sol.link.relay.closed = La finestra di accoppiamento del relay è chiusa. Esegui di nuovo { $solstone_link_join } da un codice nuovo.
+journal.cli.sol.link.relay.closed = La finestra di abbinamento del relay è chiusa. Esegui di nuovo { $solstone_link_join } da un codice nuovo.
 
 journal.cli.sol.link.relay.offline = il relay segnala che il tuo diario non è in linea. avvia il diario o usa { $direct } su lan/vpn.
 
@@ -2899,17 +2899,17 @@ journal.cli.sol.link.relay.unpaid = L'account del relay non è disponibile. Cont
 
 journal.cli.sol.link.relay.upgrade = Il relay ha rifiutato il passaggio a WebSocket. Controlla { $relay_url } e riprova.
 
-journal.cli.sol.link.response.attestation = Nella risposta di accoppiamento manca { $home_attestation }
+journal.cli.sol.link.response.attestation = Nella risposta di abbinamento manca { $home_attestation }
 
-journal.cli.sol.link.response.cert = Nella risposta di accoppiamento manca { $client_cert }
+journal.cli.sol.link.response.cert = Nella risposta di abbinamento manca { $client_cert }
 
-journal.cli.sol.link.response.chain = Nella risposta di accoppiamento manca { $ca_chain }
+journal.cli.sol.link.response.chain = Nella risposta di abbinamento manca { $ca_chain }
 
-journal.cli.sol.link.response.endpoints = Risposta di accoppiamento: { $local_endpoints } deve essere un array.
+journal.cli.sol.link.response.endpoints = Risposta di abbinamento: { $local_endpoints } deve essere un array.
 
-journal.cli.sol.link.response.instance = Nella risposta di accoppiamento manca { $instance_id }
+journal.cli.sol.link.response.instance = Nella risposta di abbinamento manca { $instance_id }
 
-journal.cli.sol.link.response.key = Nella risposta di accoppiamento manca la chiave del client generata
+journal.cli.sol.link.response.key = Nella risposta di abbinamento manca la chiave del client generata
 
 journal.cli.sol.link.serve.bind.failed = impossibile aprire la porta su { $value_127_0_0_1 }{ $port }
 
@@ -2947,7 +2947,7 @@ journal.cli.sol.link.serve.unavailable = L'inoltro tramite link non è disponibi
 
 journal.cli.sol.link.serve.usage.error = uso: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $solstone_link_serve }: errore: { $error }{ $line_break }
 
-journal.cli.sol.link.serve.warning = avviso: uso di sviluppo solo su sistemi attendibili.{ $line_break }questo ponte concede a chi lo chiama in locale tutti i permessi { $api } del titolare accoppiato al diario.{ $line_break }eseguilo solo dove ti fidi di tutto il software in esecuzione su questo sistema.
+journal.cli.sol.link.serve.warning = avviso: uso di sviluppo solo su sistemi attendibili.{ $line_break }questo ponte concede a chi lo chiama in locale tutti i permessi { $api } del titolare abbinato al diario.{ $line_break }eseguilo solo dove ti fidi di tutto il software in esecuzione su questo sistema.
 
 journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }ciò offre meno certezza di una connessione diretta.
 
@@ -2963,11 +2963,11 @@ journal.cli.sol.link.sighting.no.identity = cosa ha risposto:{ $space_2 }nessuna
 
 journal.cli.sol.link.sighting.relay = un diario sconosciuto ha risposto tramite il relay:
 
-journal.cli.sol.link.sighting.reset = { $line_break }{ $line_break }se hai reimpostato di recente il tuo diario, accoppia di nuovo questo dispositivo.
+journal.cli.sol.link.sighting.reset = { $line_break }{ $line_break }se hai reimpostato di recente il tuo diario, abbina di nuovo questo dispositivo.
 
 journal.cli.sol.link.status.error = { $solstone_link_status }: errore: { $error }{ $line_break }
 
-journal.cli.sol.link.status.help = uso: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }Mostra lo stato del link e la versione rilevata del diario remoto.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $label_label }{ $space_2 }Etichetta del bundle di link (il predefinito è l'unico link accoppiato){ $line_break }
+journal.cli.sol.link.status.help = uso: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }Mostra lo stato del link e la versione rilevata del diario remoto.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $label_label }{ $space_2 }Etichetta del bundle di link (il predefinito è l'unico link abbinato){ $line_break }
 
 journal.cli.sol.link.status.label = Etichetta: { $label }{ $line_break }
 
@@ -2991,7 +2991,7 @@ journal.cli.sol.link.transport.enroll.rejected = L'iscrizione al relay è stata 
 
 journal.cli.sol.link.transport.enrollment = La credenziale del link o l'iscrizione al relay non è riuscita. Esegui di nuovo { $solstone_link_join } se riprovare non lo risolve.
 
-journal.cli.sol.link.transport.framing = il framing del flusso { $spl } non è riuscito durante il servizio. Riprova; accoppia di nuovo se continua.
+journal.cli.sol.link.transport.framing = il framing del flusso { $spl } non è riuscito durante il servizio. Riprova; abbina di nuovo se continua.
 
 journal.cli.sol.link.transport.http = Non è stato possibile analizzare la risposta del diario sul link. Aggiorna entrambi i peer o riprova.
 
@@ -3005,15 +3005,15 @@ journal.cli.sol.link.transport.not.paired = Mancano le credenziali del link. Ese
 
 journal.cli.sol.link.transport.offset = La ricerca dell'offset locale non è riuscita. Controlla l'orologio di sistema e riprova.
 
-journal.cli.sol.link.transport.pair.data = i dati di accoppiamento memorizzati non sono validi. esegui di nuovo { $solstone_link_join } per questo dispositivo.
+journal.cli.sol.link.transport.pair.data = i dati di abbinamento memorizzati non sono validi. esegui di nuovo { $solstone_link_join } per questo dispositivo.
 
 journal.cli.sol.link.transport.refresh.rejected = l'aggiornamento del token del relay è stato rifiutato con { $http } { $status }. esegui di nuovo { $solstone_link_join } per questo dispositivo.
 
-journal.cli.sol.link.transport.rejected = Il diario accoppiato ha rifiutato la richiesta di link con { $http } { $status }.
+journal.cli.sol.link.transport.rejected = Il diario abbinato ha rifiutato la richiesta di link con { $http } { $status }.
 
-journal.cli.sol.link.transport.tls = L'handshake sicuro del link non è riuscito. Esegui di nuovo { $solstone_link_join } se il certificato del diario o l'accoppiamento sono cambiati.
+journal.cli.sol.link.transport.tls = L'handshake sicuro del link non è riuscito. Esegui di nuovo { $solstone_link_join } se il certificato del diario o l'abbinamento sono cambiati.
 
-journal.cli.sol.link.unpaired.instructions = Questo dispositivo non può connettersi al tuo diario con l'accoppiamento salvato. Per accoppiarlo di nuovo, ferma '{ $solstone_link_serve }', rimuovi la cartella { $path }, esegui '{ $solstone_link_join_code_new_pa }', poi avvia di nuovo '{ $solstone_link_serve }'.{ $line_break }
+journal.cli.sol.link.unpaired.instructions = Questo dispositivo non può connettersi al tuo diario con l'abbinamento salvato. Per abbinarlo di nuovo, ferma '{ $solstone_link_serve }', rimuovi la cartella { $path }, esegui '{ $solstone_link_join_code_new_pa }', poi avvia di nuovo '{ $solstone_link_serve }'.{ $line_break }
 
 journal.cli.sol.moved = '{ $command }' è stato spostato in '{ $journal_command } { $command }'; esegui quello invece.{ $line_break }(i comandi che eseguono il diario su questo computer sono sotto '{ $journal_command }'; vedi '{ $journal_help }'.)
 
@@ -3023,7 +3023,7 @@ journal.cli.sol.profile.cadence = Cadenza:
 
 journal.cli.sol.profile.description = descrizione: { $value }
 
-journal.cli.sol.profile.detached = facette separate: { $detached_label }
+journal.cli.sol.profile.detached = faccette separate: { $detached_label }
 
 journal.cli.sol.profile.entity.id = entity_id: { $value }
 

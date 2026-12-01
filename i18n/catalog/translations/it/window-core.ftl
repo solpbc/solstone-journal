@@ -38,7 +38,7 @@ journal.setup.downloads.error = non è stato possibile scaricare. riprova.
 
 journal.setup.downloads.idle = non avviato
 
-journal.setup.downloads.progress = scaricamento…
+journal.setup.downloads.progress = download in corso…
 
 journal.setup.downloads.retry = riprova
 
@@ -298,7 +298,7 @@ journal.setup.step.warning = avviso del passaggio
 
 journal.setup.thinking.change = cambia
 
-journal.setup.thinking.check.unknown = impossibile verificare la configurazione locale.
+journal.setup.thinking.check.unknown = non è stato possibile controllare la configurazione locale.
 
 journal.setup.thinking.choose.later = scegli il ragionamento quando te la senti. il tuo diario conserva tutto fino ad allora.
 
@@ -314,9 +314,9 @@ journal.setup.welcome.title = ti diamo il benvenuto in { $platform_name }.
 
 journal.setup.wrapper.legacy = il servizio si avvia ancora tramite { $path }
 
-journal.setup.wrapper.legacy.retry = dopo l'avvio del servizio tramite { $path }, la configurazione iniziale rimuove l'involucro.
+journal.setup.wrapper.legacy.retry = dopo l'avvio del servizio tramite { $path }, la configurazione iniziale rimuove il wrapper.
 
-journal.setup.wrapper.provision = non è stato possibile predisporre l'involucro di { $command } in { $path } ({ $kind }: { $error })
+journal.setup.wrapper.provision = non è stato possibile predisporre il wrapper di { $command } in { $path } ({ $kind }: { $error })
 
 journal.setup.wrapper.provision.remedy = correggi i permessi su ~/.local/bin ed esegui di nuovo `solstone journal setup`, oppure invoca solstone direttamente dall'ambiente di esecuzione
 
@@ -922,7 +922,7 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = sposta nel cestin
 
 journal.window.body.workout.copy.open.trash.open.trash = apri il cestino
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = viene rimosso dal diario ora e non si può recuperare.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = esce ora dal tuo diario e non si può recuperare.
 
 journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = viene rimosso dal diario ora e resta nel cestino fino alla cancellazione. fino ad allora puoi ripristinarlo.
 
@@ -1032,7 +1032,7 @@ journal.window.chrome.console.reporting.off = l'invio delle segnalazioni è disa
 
 journal.window.chrome.console.summary.load.failed = non è stato possibile caricare una parte di questa pagina.
 
-journal.window.chrome.console.summary.request.failed = non è stato possibile finire quella richiesta.
+journal.window.chrome.console.summary.request.failed = non è stato possibile completare la richiesta.
 
 journal.window.chrome.console.summary.unexpected = qualcosa in questa pagina non ha funzionato.
 
@@ -1127,7 +1127,7 @@ journal.window.content.activity.field.description = - Descrizione: { $value }
 
 journal.window.content.activity.field.details = - Dettagli: { $value }
 
-journal.window.content.activity.field.facet = - Facetta: { $value }
+journal.window.content.activity.field.facet = - Faccetta: { $value }
 
 journal.window.content.activity.field.kind = - Tipo: { $value }
 
@@ -1357,13 +1357,13 @@ journal.window.content.observation.observed = - { $content } (osservato: { $day 
 
 journal.window.content.possible.name = possibile nome: { $name }
 
-journal.window.content.protected.video.body = Una finestra di { $service } era sullo schermo per circa { $duration } mentre l'ingresso (schermo e audio) era in pausa.
+journal.window.content.protected.video.body = Una finestra di { $service } era sullo schermo per circa { $duration } mentre la ricezione (schermo e audio) era in pausa.
 
-journal.window.content.protected.video.body.app = Una finestra di { $service } era sullo schermo in { $app } per circa { $duration } mentre l'ingresso (schermo e audio) era in pausa.
+journal.window.content.protected.video.body.app = Una finestra di { $service } era sullo schermo in { $app } per circa { $duration } mentre la ricezione (schermo e audio) era in pausa.
 
-journal.window.content.protected.video.body.app.title = Una finestra di { $service } era sullo schermo in { $app }, con titolo "{ $title }", per circa { $duration } mentre l'ingresso (schermo e audio) era in pausa.
+journal.window.content.protected.video.body.app.title = Una finestra di { $service } era sullo schermo in { $app }, con titolo "{ $title }", per circa { $duration } mentre la ricezione (schermo e audio) era in pausa.
 
-journal.window.content.protected.video.body.title = Una finestra di { $service } era sullo schermo, con titolo "{ $title }", per circa { $duration } mentre l'ingresso (schermo e audio) era in pausa.
+journal.window.content.protected.video.body.title = Una finestra di { $service } era sullo schermo, con titolo "{ $title }", per circa { $duration } mentre la ricezione (schermo e audio) era in pausa.
 
 journal.window.content.protected.video.heading = ## Video protetto: { $service }
 
@@ -1648,9 +1648,9 @@ journal.window.home.device.last.added.week = { $quantity ->
    *[other] l'app di solstone su { $name } ha aggiunto qualcosa al tuo diario l'ultima volta { $count } settimane fa.
 }
 
-journal.window.home.device.paired = l'app di solstone su{ $slot1 }{ $name }{ $slot2 }è accoppiata.
+journal.window.home.device.paired = l'app di solstone su{ $slot1 }{ $name }{ $slot2 }è abbinata.
 
-journal.window.home.device.paired.awaiting = l'app di solstone su{ $slot1 }{ $name }{ $slot2 }è accoppiata. ciò che condividi con lei arriva nel tuo diario circa ogni 5 minuti.
+journal.window.home.device.paired.awaiting = l'app di solstone su{ $slot1 }{ $name }{ $slot2 }è abbinata. ciò che condividi con lei arriva nel tuo diario circa ogni 5 minuti.
 
 journal.window.home.disclosure.label.review.originals = rivedi gli originali
 
@@ -1778,9 +1778,9 @@ journal.window.home.link.label.health = stato →
 
 journal.window.home.link.label.name.voices.in.speakers = dai un nome alle voci nella pagina dei parlanti →
 
-journal.window.home.link.label.other.agents.and.pairing.codes = altri agenti e codici di accoppiamento →
+journal.window.home.link.label.other.agents.and.pairing.codes = altri agenti e codici di abbinamento →
 
-journal.window.home.link.label.pair.a.device = accoppia un dispositivo →
+journal.window.home.link.label.pair.a.device = abbina un dispositivo →
 
 journal.window.home.link.label.try.again.on.the.thinking.page = riprova nella pagina di ragionamento →
 
@@ -2266,7 +2266,7 @@ journal.window.home.setup.agent.choose.connector = in{ $slot1 }{ $agent }, scegl
 
 journal.window.home.setup.agent.description = lascia che{ $slot1 }{ $agent }{ $slot2 }o un altro agente legga il tuo diario.
 
-journal.window.home.setup.phone.download = scarica solstone sul telefono da{ $slot1 }{ $site }, poi accoppialo al tuo diario.
+journal.window.home.setup.phone.download = scarica solstone sul telefono da{ $slot1 }{ $site }, poi abbinalo al tuo diario.
 
 journal.window.home.setup.speech.package.repair = ripara o reinstalla l'app del diario, poi riavvia il tuo diario.
 
@@ -2361,9 +2361,9 @@ journal.window.home.today.duration.minute.count = { $quantity ->
 }
 
 journal.window.home.today.facets.measured.count = { $quantity ->
-    [one] tempo in ogni facetta · misurato per { $measured_count } attività su 1
-    [many] tempo in ogni facetta · misurato per { $measured_count } attività su { $activity_count }
-   *[other] tempo in ogni facetta · misurato per { $measured_count } attività su { $activity_count }
+    [one] tempo in ogni faccetta · misurato per { $measured_count } attività su 1
+    [many] tempo in ogni faccetta · misurato per { $measured_count } attività su { $activity_count }
+   *[other] tempo in ogni faccetta · misurato per { $measured_count } attività su { $activity_count }
 }
 
 journal.window.home.visible.text.add.your.phone = aggiungi il tuo telefono
@@ -2664,7 +2664,7 @@ journal.window.home.window.explanation.service.status.is.unavailable.right.now =
 
 journal.window.home.window.explanation.this.is.where.your.day.comes = qui ritrovi la tua giornata: il racconto di cosa è successo, con le persone e le cose che ne hanno fatto parte. le sezioni compaiono man mano che ciò che condividi con l’app di solstone arriva nel tuo diario.
 
-journal.window.home.window.explanation.time.in.each.facet = tempo in ogni facetta
+journal.window.home.window.explanation.time.in.each.facet = tempo in ogni faccetta
 
 journal.window.home.window.explanation.yesterday.shows.here.once.confidential.processing = ieri compare qui quando l'elaborazione confidenziale è configurata.
 
@@ -2678,11 +2678,11 @@ journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = 
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = il tuo primo giorno compare qui entro le 10 di mattina, dopo la prima notte del tuo diario.
 
-journal.window.home.window.explanation.your.journal.s.computer.can.t = il computer su cui si trova il tuo diario non può ragionare in locale
+journal.window.home.window.explanation.your.journal.s.computer.can.t = il computer del tuo diario non può eseguire il ragionamento in locale
 
 journal.window.loading.activities = caricamento delle attività…
 
-journal.window.loading.agents = caricamento degli agenti…
+journal.window.loading.agents = caricamento degli agenti in corso…
 
 journal.window.loading.backup = caricamento del backup…
 
@@ -2690,7 +2690,7 @@ journal.window.loading.day = caricamento del giorno…
 
 journal.window.loading.entities = caricamento delle entità…
 
-journal.window.loading.facets = caricamento delle facette…
+journal.window.loading.facets = caricamento delle faccette…
 
 journal.window.loading.health = caricamento dello stato…
 
@@ -2702,7 +2702,7 @@ journal.window.loading.map = caricamento della mappa…
 
 journal.window.loading.more = caricamento di altro…
 
-journal.window.loading.network = caricamento dei dispositivi…
+journal.window.loading.network = caricamento dei dispositivi in corso…
 
 journal.window.loading.profile = caricamento del profilo…
 
@@ -2714,7 +2714,7 @@ journal.window.loading.settings = caricamento delle impostazioni…
 
 journal.window.loading.sources = caricamento delle fonti…
 
-journal.window.loading.speakers = caricamento dei parlanti…
+journal.window.loading.speakers = caricamento dei parlanti in corso…
 
 journal.window.loading.stats = caricamento delle statistiche…
 
@@ -3040,7 +3040,7 @@ journal.window.search.response.file.read.failed = non è stato possibile leggere
 
 journal.window.search.response.filter.agent = non esiste un agente di nome{ $slot1 }{ $name }. agenti:{ $slot2 }{ $available }
 
-journal.window.search.response.filter.facet = non esiste una facetta di nome{ $slot1 }{ $name }. facette:{ $slot2 }{ $available }
+journal.window.search.response.filter.facet = non esiste una faccetta di nome{ $slot1 }{ $name }. faccette:{ $slot2 }{ $available }
 
 journal.window.search.response.index.read.detail = non è stato possibile leggere l'indice di ricerca. riprova.
 
@@ -3858,15 +3858,15 @@ journal.window.shell.error.view.must.be.a.string = view deve essere una stringa
 
 journal.window.shell.error.your.settings.couldn.t.be.read = non è stato possibile leggere le impostazioni.
 
-journal.window.shell.guard.authorization.revoked = impossibile usare il dispositivo accoppiato perché il suo accesso è stato revocato.
+journal.window.shell.guard.authorization.revoked = impossibile usare il dispositivo abbinato perché il suo accesso è stato revocato.
 
-journal.window.shell.guard.authorization.revoked.detail = accesso del dispositivo accoppiato revocato
+journal.window.shell.guard.authorization.revoked.detail = accesso del dispositivo abbinato revocato
 
-journal.window.shell.guard.authorization.unavailable.detail = autorizzazione del dispositivo accoppiato non disponibile
+journal.window.shell.guard.authorization.unavailable.detail = autorizzazione del dispositivo abbinato non disponibile
 
-journal.window.shell.guard.authorization.unavailable.mac = non è stato possibile controllare quali dispositivi sono accoppiati al tuo diario. se continua a succedere, apri il terminale di amministrazione dal menu journal dell'app del diario, sul mac su cui il tuo diario è in esecuzione, ed esegui `{ $slot1 }`.
+journal.window.shell.guard.authorization.unavailable.mac = non è stato possibile controllare quali dispositivi sono abbinati al tuo diario. se continua a succedere, apri il terminale di amministrazione dal menu journal dell'app del diario, sul mac su cui il tuo diario è in esecuzione, ed esegui `{ $slot1 }`.
 
-journal.window.shell.guard.authorization.unavailable.other = non è stato possibile controllare quali dispositivi sono accoppiati al tuo diario. se continua a succedere, esegui `{ $slot1 }` sul computer su cui il tuo diario è in esecuzione.
+journal.window.shell.guard.authorization.unavailable.other = non è stato possibile controllare quali dispositivi sono abbinati al tuo diario. se continua a succedere, esegui `{ $slot1 }` sul computer su cui il tuo diario è in esecuzione.
 
 journal.window.shell.guard.form.denied = il tuo diario ha respinto questa richiesta perché non è stata inviata dalle pagine del tuo diario.
 
@@ -3946,7 +3946,7 @@ journal.window.view.activities.date.one = attività
 
 journal.window.view.activities.date.other = attività
 
-journal.window.view.activities.description = cosa hai fatto ogni giorno, per facetta
+journal.window.view.activities.description = cosa hai fatto ogni giorno, per faccetta
 
 journal.window.view.activities.label = attività
 
@@ -4032,7 +4032,7 @@ journal.window.view.map.source = dall'app di solstone sul tuo telefono, dopo che
 
 journal.window.view.more.label = altro
 
-journal.window.view.network.description = accoppia telefono o computer e vedi come i dispositivi si connettono al tuo diario
+journal.window.view.network.description = abbina telefono o computer e vedi come i dispositivi si connettono al tuo diario
 
 journal.window.view.network.label = rete
 
@@ -4044,15 +4044,15 @@ journal.window.view.search.label = ricerca
 
 journal.window.view.search.source = tutto ciò che il tuo diario tiene
 
-journal.window.view.settings.description = profilo, chiavi, trascrizione, spazio di archiviazione e facette
+journal.window.view.settings.description = profilo, chiavi, trascrizione, spazio di archiviazione e faccette
 
 journal.window.view.settings.label = impostazioni
 
-journal.window.view.sources.description = l'ultima volta che i tuoi dispositivi hanno aggiunto qualcosa al diario.
+journal.window.view.sources.description = quando i tuoi dispositivi hanno aggiunto qualcosa al tuo diario l'ultima volta.
 
 journal.window.view.sources.label = fonti
 
-journal.window.view.sources.source = i tuoi dispositivi accoppiati
+journal.window.view.sources.source = i tuoi dispositivi abbinati
 
 journal.window.view.speakers.date.count = { $quantity ->
     [one] 1 segmento

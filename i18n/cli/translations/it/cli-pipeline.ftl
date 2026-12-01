@@ -542,29 +542,29 @@ journal.cli.client.lock.open = non è possibile aprire il file di blocco: { $err
 
 journal.cli.client.missing.argument = Errore: argomento mancante { $argument }
 
-journal.cli.client.network.cli.pair.join.hint = accoppia questo dispositivo con:
+journal.cli.client.network.cli.pair.join.hint = abbina questo dispositivo con:
 
-journal.cli.client.network.cli.pair.local.network.closed = non è possibile avviare l'accoppiamento. il tuo diario è chiuso ai dispositivi sulla tua rete. esegui `{ $call_open }` per accoppiare un altro dispositivo sulla tua rete, oppure attiva la tua rete privata per accoppiare tramite il relay.
+journal.cli.client.network.cli.pair.local.network.closed = non è possibile avviare l'abbinamento. il tuo diario è chiuso ai dispositivi sulla tua rete. esegui `{ $call_open }` per abbinare un altro dispositivo sulla tua rete, oppure attiva la tua rete privata per abbinare tramite il relay.
 
-journal.cli.client.network.cli.pair.no.lan.address = non è possibile avviare l'accoppiamento. il tuo diario non è ancora raggiungibile su un indirizzo di rete. attiva la tua rete privata per accoppiare da qualsiasi luogo, oppure connetti questo dispositivo alla tua rete di casa.
+journal.cli.client.network.cli.pair.no.lan.address = non è possibile avviare l'abbinamento. il tuo diario non è ancora raggiungibile su un indirizzo di rete. attiva la tua rete privata per abbinare da qualsiasi luogo, oppure connetti questo dispositivo alla tua rete di casa.
 
 journal.cli.client.network.clients.empty = Nessun client autorizzato.
 
 journal.cli.client.network.clients.seen = { $fingerprint }  { $label }  visto l'ultima volta { $when }
 
-journal.cli.client.network.device.fingerprint.absent = Nessun dispositivo accoppiato con impronta { $fingerprint }
+journal.cli.client.network.device.fingerprint.absent = Nessun dispositivo abbinato con impronta { $fingerprint }
 
-journal.cli.client.network.device.label.absent = Nessun dispositivo accoppiato con etichetta { $label }
+journal.cli.client.network.device.label.absent = Nessun dispositivo abbinato con etichetta { $label }
 
 journal.cli.client.network.device.label.cleared = Etichetta del dispositivo rimossa.
 
 journal.cli.client.network.device.label.set = Etichetta del dispositivo impostata su: { $label }
 
-journal.cli.client.network.devices.empty = Ancora nessun dispositivo accoppiato.
+journal.cli.client.network.devices.empty = Ancora nessun dispositivo abbinato.
 
 journal.cli.client.network.devices.seen = - { $label } · aggiunto { $added } · visto l'ultima volta { $seen } [{ $fingerprint }]
 
-journal.cli.client.network.devices.total = Dispositivi accoppiati: { $total }
+journal.cli.client.network.devices.total = Dispositivi abbinati: { $total }
 
 journal.cli.client.network.journal.id = id del diario:     { $id }
 
@@ -574,9 +574,9 @@ journal.cli.client.network.linked.systems.heading = Sistemi collegati:
 
 journal.cli.client.network.listen.state = { $protocol } stato: (interroga { $convey } { $path } per lo stato in tempo reale)
 
-journal.cli.client.network.local.network.open = il tuo diario è aperto ai dispositivi sulla tua rete. i dispositivi sulla stessa rete possono accoppiarsi direttamente al tuo diario.
+journal.cli.client.network.local.network.open = il tuo diario è aperto ai dispositivi sulla tua rete. i dispositivi sulla stessa rete possono abbinarsi direttamente al tuo diario.
 
-journal.cli.client.network.local.network.this.pc = il tuo diario è chiuso ai dispositivi sulla tua rete. puoi ancora accoppiare l'app di { $brand } su questo computer. puoi accoppiare dispositivi tramite il relay una volta attivata la tua rete privata.
+journal.cli.client.network.local.network.this.pc = il tuo diario è chiuso ai dispositivi sulla tua rete. puoi ancora abbinare l'app di { $brand } su questo computer. puoi abbinare dispositivi tramite il relay una volta attivata la tua rete privata.
 
 journal.cli.client.network.local.network.windows.asks = windows potrebbe chiedere se journal può usare la tua rete. con un account standard, un amministratore deve consentirlo. se windows non ha chiesto e da un dispositivo non è ancora stato possibile connettersi al tuo diario, una scelta precedente in windows potrebbe bloccare journal. un amministratore può consentirlo in { $security }, sotto { $firewall }.
 
@@ -590,17 +590,17 @@ journal.cli.client.network.operation = operazione: { $phase }
 
 journal.cli.client.network.option.float = Errore: l'opzione richiede un valore in virgola mobile.
 
-journal.cli.client.network.pair.complete = Richiesta di accoppiamento completata; il dispositivo dovrebbe comparire in `{ $command }`.
+journal.cli.client.network.pair.complete = Richiesta di abbinamento completata; il dispositivo dovrebbe comparire in `{ $command }`.
 
 journal.cli.client.network.pair.device = Dispositivo: { $device }
 
-journal.cli.client.network.pair.expired = Tempo scaduto. Codice di accoppiamento scaduto.
+journal.cli.client.network.pair.expired = Tempo scaduto. Codice di abbinamento scaduto.
 
 journal.cli.client.network.pair.fingerprint = { $ca } impronta: { $algorithm }{ $fingerprint }
 
 journal.cli.client.network.pair.link = { $token }: { $link }
 
-journal.cli.client.network.pair.paired = Accoppiato: { $label }
+journal.cli.client.network.pair.paired = Abbinato: { $label }
 
 journal.cli.client.network.pair.result.date = { $indent }paired_at:{ $indent } { $date }
 
@@ -698,7 +698,7 @@ journal.cli.client.network.time.week = { $quantity ->
 
 journal.cli.client.network.timeout.integer = Errore: l'opzione { $flag } richiede un intero.
 
-journal.cli.client.network.unpaired = Disaccoppiato.
+journal.cli.client.network.unpaired = Dissociato.
 
 journal.cli.client.option.required = Errore: l'opzione { $option } è obbligatoria.
 
@@ -813,9 +813,9 @@ journal.cli.importer.body.apple.card.only = --import-id serve solo a salvare un'
 journal.cli.importer.body.apple.preview.intro = sembra un'esportazione di Apple Health. il salvataggio legge questi dati: { $head } e { $tail }.
 
 journal.cli.importer.body.apple.preview.moves = { $quantity ->
-    [one] dire di sì può spostare fino a 1 registro già elencato sotto un'altra facetta.
-    [many] dire di sì può spostare fino a { $count } di registri già elencati sotto un'altra facetta.
-   *[other] dire di sì può spostare fino a { $count } registri già elencati sotto un'altra facetta.
+    [one] dire di sì può spostare fino a 1 voce già elencata sotto un'altra faccetta.
+    [many] dire di sì può spostare fino a { $count } di voci già elencate sotto un'altra faccetta.
+   *[other] dire di sì può spostare fino a { $count } voci già elencate sotto un'altra faccetta.
 }
 
 journal.cli.importer.body.apple.preview.span = va da { $first } a { $last }: { $workouts }, { $nights } messe insieme dalle fasi del sonno, { $mindful }, { $readings }, { $daily } e { $logged }.
@@ -844,16 +844,16 @@ journal.cli.importer.body.days.hidden = { $quantity ->
    *[other] { $count } giorni di dati del corpo sono stati nascosti nell'archivio compresso, quindi sono nascosti anche in questo diario.
 }
 
-journal.cli.importer.body.facet.ask.existing = vuoi archiviare i tuoi allenamenti, il sonno e gli altri dati del corpo nella facetta che hai chiamato { $facet }?
+journal.cli.importer.body.facet.ask.existing = vuoi archiviare i tuoi allenamenti, il sonno e gli altri dati del corpo nella faccetta che hai chiamato { $facet }?
 
-journal.cli.importer.body.facet.ask.make.body = vuoi creare una facetta del corpo per i tuoi allenamenti, il sonno e gli altri dati del corpo?
+journal.cli.importer.body.facet.ask.make.body = vuoi creare una faccetta del corpo per i tuoi allenamenti, il sonno e gli altri dati del corpo?
 
-journal.cli.importer.body.facet.ask.unmute = la tua facetta del corpo è silenziata. vuoi riattivarla per i tuoi allenamenti, il sonno e gli altri dati del corpo?
+journal.cli.importer.body.facet.ask.unmute = la tua faccetta del corpo è silenziata. vuoi riattivarla per i tuoi allenamenti, il sonno e gli altri dati del corpo?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
-    [one] un sì può spostare fino a 1 registro già elencato nella pagina delle attività, da { $from }.
-    [many] un sì può spostare fino a { $count } di registri già elencati nella pagina delle attività, da { $from }.
-   *[other] un sì può spostare fino a { $count } registri già elencati nella pagina delle attività, da { $from }.
+    [one] un sì può spostare fino a 1 voce già elencata nella pagina delle attività, da { $from }.
+    [many] un sì può spostare fino a { $count } di voci già elencate nella pagina delle attività, da { $from }.
+   *[other] un sì può spostare fino a { $count } voci già elencate nella pagina delle attività, da { $from }.
 }
 
 journal.cli.importer.body.facet.moves.strava = { $quantity ->
@@ -862,9 +862,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] un sì sposta { $count } allenamenti già archiviati, da { $from }.
 }
 
-journal.cli.importer.body.facet.no.means.body = se rispondi di no, i nuovi allenamenti e i nuovi dati sul sonno non appariranno nella pagina delle attività. gli agenti con accesso limitato ad alcune facette non li vedranno. la ricerca e l'app del corpo continueranno a mostrarli.
+journal.cli.importer.body.facet.no.means.body = se rispondi di no, i nuovi allenamenti e i nuovi dati sul sonno non appariranno nella pagina delle attività. gli agenti con accesso limitato ad alcune faccette non li vedranno. la ricerca e l'app del corpo continueranno a mostrarli.
 
-journal.cli.importer.body.facet.no.means.strava = se rispondi di no, i nuovi allenamenti non appariranno nella pagina delle attività. da lì non verranno ricavate persone o cose, e gli agenti con accesso limitato ad alcune facette non li vedranno. la ricerca e l'app del corpo continueranno a mostrarli.
+journal.cli.importer.body.facet.no.means.strava = se rispondi di no, i nuovi allenamenti non appariranno nella pagina delle attività. da lì non verranno ricavate persone o cose, e gli agenti con accesso limitato ad alcune faccette non li vedranno. la ricerca e l'app del corpo continueranno a mostrarli.
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -886,7 +886,7 @@ journal.cli.importer.body.zones.hours = { $quantity ->
    *[other] { $count } ore di { $source } possono comparire all'ora sbagliata: sono state salvate in un fuso orario diverso da quello che questo diario tiene per { $source }.
 }
 
-journal.cli.importer.body.zones.under.hour = i dati di meno di un'ora di { $source } potrebbero apparire all'ora sbagliata. sono stati salvati in un fuso orario diverso da quello che questo diario conserva per { $source }.
+journal.cli.importer.body.zones.under.hour = meno di un'ora di { $source } può comparire all'ora sbagliata: è stata salvata in un fuso orario diverso da quello che questo diario ha per { $source }.
 
 journal.cli.importer.connect.available = Backend collegabili: oura, plaud
 
@@ -941,9 +941,9 @@ journal.cli.importer.count.event = { $quantity ->
 }
 
 journal.cli.importer.count.facet = { $quantity ->
-    [one] 1 facetta
-    [many] { $count } di facette
-   *[other] { $count } facette
+    [one] 1 faccetta
+    [many] { $count } di faccette
+   *[other] { $count } faccette
 }
 
 journal.cli.importer.count.logged.entry = { $quantity ->
@@ -1044,11 +1044,11 @@ journal.cli.importer.embedded.body.refusal = Le esportazioni di Apple Health e i
 
 journal.cli.importer.error.apple.inspect = non è stato possibile esaminare l'esportazione di Apple Health; riprova con un'esportazione valida
 
-journal.cli.importer.error.facet.not.unmuted = "{ $facet }" non è una delle tue facette non silenziate, quindi non è stato importato niente. le tue facette non silenziate: { $enabled }
+journal.cli.importer.error.facet.not.unmuted = "{ $facet }" non è una delle tue faccette non silenziate, quindi non è stato importato niente. le tue faccette non silenziate: { $enabled }
 
 journal.cli.importer.error.facet.scope = --facet si applica solo a un file audio, a un file di testo semplice o a un'importazione di dati del corpo. non è stato importato niente. ripeti l'importazione senza questa opzione
 
-journal.cli.importer.error.facets.unreadable = non è stato possibile leggere le tue facette, quindi non è stato importato niente: { $error }
+journal.cli.importer.error.facets.unreadable = non è stato possibile leggere le tue faccette, quindi non è stato importato niente: { $error }
 
 journal.cli.importer.error.no.facet.conflict = argomento --no-facet: non consentito con l'argomento --facet
 
@@ -1112,9 +1112,9 @@ journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             Mostra 
 
 journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         Archivia questo file audio o di testo, o questa importazione del corpo, sotto FACET,
 
-journal.cli.importer.help.opt.facet.line2 = { $indent }una delle tue facette non silenziate, invece di lasciare che il tuo diario scelga
+journal.cli.importer.help.opt.facet.line2 = { $indent }una delle tue faccette non silenziate, invece di lasciare che il tuo diario scelga
 
-journal.cli.importer.help.opt.facet.line3 = { $indent }(per i dati del corpo: la facetta che il diario ha memorizzato, oppure nessuna)
+journal.cli.importer.help.opt.facet.line3 = { $indent }(per i dati del corpo: la faccetta che il diario ha memorizzato, oppure nessuna)
 
 journal.cli.importer.help.opt.force = { $indent }--force               Importa di nuovo. I segmenti precedenti di una registrazione vengono conservati, quindi la registrazione è presente due volte. Le fonti di dati del corpo creano un'importazione separata
 
@@ -1128,15 +1128,15 @@ journal.cli.importer.help.opt.limit = { $indent }--limit LIMIT         Numero ma
 
 journal.cli.importer.help.opt.list.importers = { $indent }--list-importers      Elenca gli importatori di file disponibili
 
-journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            Archivia questa importazione di dati del corpo senza facetta,
+journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            Archivia questa importazione di dati del corpo senza faccetta,
 
-journal.cli.importer.help.opt.no.facet.line2 = { $indent }qualunque sia la facetta predefinita salvata
+journal.cli.importer.help.opt.no.facet.line2 = { $indent }qualunque sia la faccetta predefinita salvata
 
 journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       Posizione da cui iniziare a elencare i membri
 
 journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    Completa le parti non salvate del piano già fissato per un archivio compresso audio
 
-journal.cli.importer.help.opt.save = { $indent }--save                Con --sync: scarica e importa i nuovi file (per impostazione predefinita esegue un dry-run)
+journal.cli.importer.help.opt.save = { $indent }--save                Con --sync: scarica e importa i nuovi file (per impostazione predefinita esegue una simulazione)
 
 journal.cli.importer.help.opt.source = { $indent }--source SOURCE       Necessario per indicare l'origine di questi formati (ics, esportazione di chat, immagine, PDF)
 
@@ -1327,9 +1327,9 @@ journal.cli.importer.registry.summary.pdf = importazione completata: { $document
 journal.cli.importer.registry.unconfirmed = l'importazione di { $source } è stata salvata nel tuo diario, ma non è stato possibile confermare che gli elementi siano disponibili nella ricerca; esegui di nuovo il comando
 
 journal.cli.importer.size.listed.moves = { $quantity ->
-    [one] 1 allenamento già elencato nella pagina delle attività passerebbe alla facetta di questa importazione da { $from }
-    [many] { $count } di allenamenti già elencati nella pagina delle attività passerebbero alla facetta di questa importazione da { $from }
-   *[other] { $count } allenamenti già elencati nella pagina delle attività passerebbero alla facetta di questa importazione da { $from }
+    [one] 1 allenamento già elencato nella pagina delle attività passerebbe alla faccetta di questa importazione da { $from }
+    [many] { $count } di allenamenti già elencati nella pagina delle attività passerebbero alla faccetta di questa importazione da { $from }
+   *[other] { $count } allenamenti già elencati nella pagina delle attività passerebbero alla faccetta di questa importazione da { $from }
 }
 
 journal.cli.importer.size.recordings.across = { $recordings } nell'arco di { $days }
@@ -1456,7 +1456,7 @@ journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] servizio: { $
 
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }posizione del servizio non disponibile: { $error }
 
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] involucro: { $path }
+journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] wrapper: { $path }
 
 journal.cli.setup.clean.journal.line = diario: { $path }
 
@@ -1480,7 +1480,7 @@ journal.cli.setup.clean.outcome.stopped.failed = la disinstallazione pulita si �
 
 journal.cli.setup.clean.preflight.census.error = impossibile leggere l'inventario dell'identità di installazione: { $error }
 
-journal.cli.setup.clean.preflight.census.unreadable = impossibile leggere l'inventario dell'identità di installazione
+journal.cli.setup.clean.preflight.census.unreadable = impossibile leggere l'inventario delle identità di installazione
 
 journal.cli.setup.clean.preflight.config.mismatch = il journal della configurazione non corrisponde all'identità di installazione
 
@@ -1504,7 +1504,7 @@ journal.cli.setup.clean.reason.preserved.non.dir = destinazione conservata che n
 
 journal.cli.setup.clean.reason.preserved.symlink = collegamento simbolico conservato
 
-journal.cli.setup.clean.reason.service.guard.mismatch = i dati di verifica del servizio o dell'involucro non corrispondono a questa installazione; l'elemento viene conservato
+journal.cli.setup.clean.reason.service.guard.mismatch = i dati di verifica del servizio o del wrapper non corrispondono a questa installazione; l'elemento viene conservato
 
 journal.cli.setup.clean.reason.skill.foreign = la destinazione del collegamento simbolico è estranea
 
@@ -1518,7 +1518,7 @@ journal.cli.setup.clean.reason.wrapper.dangling = l'alias punta a { $target }, c
 
 journal.cli.setup.clean.reason.wrapper.foreign = l'alias non è un collegamento simbolico gestito, non si rimuove
 
-journal.cli.setup.clean.reason.wrapper.guard.mismatch = i dati di verifica dell'involucro non corrispondono a questa installazione; l'involucro viene conservato
+journal.cli.setup.clean.reason.wrapper.guard.mismatch = i dati di verifica del wrapper non corrispondono a questa installazione; il wrapper viene conservato
 
 journal.cli.setup.clean.reason.wrapper.unexpected = stato dell'alias imprevisto: { $state }
 
@@ -1554,7 +1554,7 @@ journal.cli.setup.identity.finish.recovery.first = finisci la configurazione ini
 
 journal.cli.setup.identity.finish.setup.first = finisci la configurazione iniziale del diario prima di cambiare la sua cartella
 
-journal.cli.setup.identity.foreign.artifacts = gli artefatti esistenti di involucro o di servizio sono legati a un'installazione diversa
+journal.cli.setup.identity.foreign.artifacts = gli artefatti esistenti di wrapper o di servizio sono legati a un'installazione diversa
 
 journal.cli.setup.identity.generation.decimal = la generazione non è un decimale canonico
 
@@ -1576,7 +1576,7 @@ journal.cli.setup.identity.guard.missing = i dati di verifica dell'identità han
 
 journal.cli.setup.identity.guard.root.mismatch = i dati di verifica dell'artefatto non corrispondono alla directory radice ammessa
 
-journal.cli.setup.identity.guarded.no.record = i componenti dell'involucro o del servizio hanno dati di verifica, ma nell'archivio delle identità manca il record di installazione corrispondente
+journal.cli.setup.identity.guarded.no.record = i componenti del wrapper o del servizio hanno dati di verifica, ma nell'archivio delle identità manca il record di installazione corrispondente
 
 journal.cli.setup.identity.home.unset = HOME non è impostato
 
@@ -1616,7 +1616,7 @@ journal.cli.setup.identity.windows.path.odd = Il percorso di Windows ha un numer
 
 journal.cli.setup.identity.windows.platform.mismatch = la tua piattaforma non corrisponde a questa compilazione di Windows
 
-journal.cli.setup.identity.wrapper.journal.unsafe = il percorso effettivo del diario non può essere rappresentato in modo sicuro negli involucri gestiti
+journal.cli.setup.identity.wrapper.journal.unsafe = il percorso effettivo del diario non può essere rappresentato in modo sicuro nei wrapper gestiti
 
 journal.cli.setup.narrate.artifacts.header = artefatti:
 
@@ -1696,13 +1696,13 @@ journal.cli.setup.path.already = percorso: ~/.local/bin è già nel PATH
 
 journal.cli.setup.path.manual = percorso: non è stato possibile aggiungere in automatico ~/.local/bin al PATH — aggiungi a mano questa riga nel rc della shell: export PATH="$HOME/.local/bin:$PATH"
 
-journal.cli.setup.path.windows = I pacchetti Windows rendono solstone disponibile direttamente; non è stato installato alcun involucro POSIX del PATH.
+journal.cli.setup.path.windows = I pacchetti Windows rendono solstone disponibile direttamente; non è stato installato alcun wrapper POSIX del PATH.
 
 journal.cli.setup.plan.brain = imposterebbe il fornitore locale se questo computer può eseguire il modello locale e lo inizializzerebbe se nulla lo impedisce
 
 journal.cli.setup.plan.doctor = eseguirebbe: { $binary } journal doctor --readiness
 
-journal.cli.setup.plan.heading.dry.run = dry-run della configurazione iniziale:
+journal.cli.setup.plan.heading.dry.run = simulazione della configurazione iniziale:
 
 journal.cli.setup.plan.heading.explain = piano della configurazione iniziale:
 
@@ -1734,9 +1734,9 @@ journal.cli.setup.plan.step.timeout = { $indent }step_timeout_seconds: { $value 
 
 journal.cli.setup.plan.variant = { $indent }variante: { $value } ({ $source })
 
-journal.cli.setup.plan.wrapper.unix = predisporrebbe nel processo gli involucri gestiti solstone e journal
+journal.cli.setup.plan.wrapper.unix = predisporrebbe nel processo i wrapper gestiti solstone e journal
 
-journal.cli.setup.plan.wrapper.windows = salterebbe la predisposizione dell'involucro POSIX; il pacchetto Windows espone i comandi direttamente
+journal.cli.setup.plan.wrapper.windows = salterebbe la predisposizione del wrapper POSIX; il pacchetto Windows espone i comandi direttamente
 
 journal.cli.setup.plan.write.config = scriverebbe: { $path }
 
@@ -1764,33 +1764,33 @@ journal.cli.think.activity.day.missing = manca il file del giorno dell'attività
 
 journal.cli.think.activity.fingerprint.failed = non è possibile calcolare l'impronta degli input dell'attività
 
-journal.cli.think.activity.malformed = la dichiarazione della facetta è malformata. correggila, poi riprova con { $reactivate_flag }.
+journal.cli.think.activity.malformed = la dichiarazione della faccetta è malformata. correggila, poi riprova con { $reactivate_flag }.
 
-journal.cli.think.activity.missing = manca la facetta di destinazione. dopo aver ripristinato la sua dichiarazione, riprova con { $reactivate_flag }; altrimenti riclassifica il segmento di origine.
+journal.cli.think.activity.missing = manca la faccetta di destinazione. dopo aver ripristinato la sua dichiarazione, riprova con { $reactivate_flag }; altrimenti riclassifica il segmento di origine.
 
-journal.cli.think.activity.muted.blocked = la facetta di destinazione è silenziata. riattivala, poi riprova l'attività bloccata con { $reactivate_flag }.
+journal.cli.think.activity.muted.blocked = la faccetta di destinazione è silenziata. riattivala, poi riprova l'attività bloccata con { $reactivate_flag }.
 
-journal.cli.think.activity.muted.retry = la facetta di destinazione è silenziata. riattivala per riprendere l'elaborazione dell'attività non finita.
+journal.cli.think.activity.muted.retry = la faccetta di destinazione è silenziata. riattivala per riprendere l'elaborazione dell'attività non finita.
 
 journal.cli.think.activity.owner.field.held = hai bloccato il risultato dell'attività
 
 journal.cli.think.activity.pending = nuovo tentativo dell'attività in attesa
 
-journal.cli.think.activity.read.blocked = non è stato possibile leggere la dichiarazione della facetta. dopo aver ripristinato l'accesso, riprova l'attività bloccata con { $reactivate_flag }.
+journal.cli.think.activity.read.blocked = non è stato possibile leggere la dichiarazione della faccetta. dopo aver ripristinato l'accesso, riprova l'attività bloccata con { $reactivate_flag }.
 
-journal.cli.think.activity.read.retry = impossibile leggere la dichiarazione della facetta. l'elaborazione dell'attività verrà ritentata automaticamente.
+journal.cli.think.activity.read.retry = impossibile leggere la dichiarazione della faccetta. l'elaborazione dell'attività verrà ritentata automaticamente.
 
 journal.cli.think.activity.record.missing = non esiste un registro dell'attività per questa classificazione. dopo aver corretto la dichiarazione, rielabora il segmento di origine.
 
 journal.cli.think.activity.repair.required = richiede una riparazione
 
-journal.cli.think.activity.replaced = la facetta di destinazione è stata sostituita. riclassifica il segmento di origine. i risultati precedenti non si applicano alla nuova facetta.
+journal.cli.think.activity.replaced = la faccetta di destinazione è stata sostituita. riclassifica il segmento di origine. i risultati precedenti non si applicano alla nuova faccetta.
 
 journal.cli.think.activity.retry.identity = mancata corrispondenza dell'identità del lavoro dell'attività
 
 journal.cli.think.activity.retry.kind = non è un lavoro dell'attività
 
-journal.cli.think.activity.retry.muted = la facetta dell'attività è silenziata
+journal.cli.think.activity.retry.muted = la faccetta dell'attività è silenziata
 
 journal.cli.think.activity.routing = correggi la dichiarazione, poi rielabora questo segmento di origine.
 
@@ -1816,7 +1816,7 @@ journal.cli.think.argument.integer = argomento { $option }: numero intero non va
 
 journal.cli.think.argument.unknown = argomenti non riconosciuti: { $argument }
 
-journal.cli.think.argument.value = argomento { $option }: atteso un argomento
+journal.cli.think.argument.value = l'opzione { $option } richiede un argomento
 
 journal.cli.think.cancelled = ragionamento annullato
 
@@ -2014,7 +2014,7 @@ journal.cli.think.markdown.quotes = Citazioni
 
 journal.cli.think.markdown.sense.entities = ### Entità
 
-journal.cli.think.markdown.sense.facets = ### Facette
+journal.cli.think.markdown.sense.facets = ### Faccette
 
 journal.cli.think.markdown.sense.record = ## Sense: { $kind }
 
@@ -2034,7 +2034,7 @@ journal.cli.think.outcome.failed = { $command }: { $count } non riusciti
 
 journal.cli.think.phase.daily.prerequisites = il lavoro giornaliero è in attesa dei prerequisiti dei suoi segmenti
 
-journal.cli.think.phase.exit = uscita { $code }
+journal.cli.think.phase.exit = codice di uscita { $code }
 
 journal.cli.think.phase.segment.prerequisites = i prerequisiti del segmento sono cambiati
 
@@ -2047,7 +2047,7 @@ journal.cli.think.plan.activity.heading = { $operation ->
    *[ordinary] Giorno { $day } { $activity_flag } { $activity } { $facet_flag } { $facet }
     }
 
-journal.cli.think.plan.activity.missing = Attività non trovata: { $activity } nella facetta '{ $facet }' il { $day }
+journal.cli.think.plan.activity.missing = Attività non trovata: { $activity } nella faccetta '{ $facet }' il { $day }
 
 journal.cli.think.plan.activity.type = tipo:     { $kind }
 
@@ -3130,7 +3130,7 @@ journal.cli.transcribe.feed.pool.lock = il blocco del pool di candidati non è r
 
 journal.cli.transcribe.feed.pool.read = la lettura del pool di candidati non è riuscita: { $detail }
 
-journal.cli.transcribe.feed.pool.width = dimensione del centroide del pool di candidati errata
+journal.cli.transcribe.feed.pool.width = discrepanza nella larghezza del centroide del pool di candidati
 
 journal.cli.transcribe.feed.pool.write = la scrittura del pool di candidati non è riuscita: { $detail }
 

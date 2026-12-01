@@ -1273,43 +1273,43 @@ journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close 
 
 journal.window.import.apple.words.reading.reading.your.export = lettura della tua esportazione…
 
-journal.window.import.body.facet.apple.ask.make.body = crea una facetta corpo per i tuoi allenamenti, il sonno e gli altri dati del corpo?
+journal.window.import.body.facet.apple.ask.make.body = crea una faccetta corpo per i tuoi allenamenti, il sonno e gli altri dati del corpo?
 
-journal.window.import.body.facet.apple.ask.named = vuoi archiviare i tuoi allenamenti, il sonno e gli altri dati del corpo nella facetta che hai chiamato { $facet_name }?
+journal.window.import.body.facet.apple.ask.named = vuoi archiviare i tuoi allenamenti, il sonno e gli altri dati del corpo nella faccetta che hai chiamato { $facet_name }?
 
-journal.window.import.body.facet.apple.ask.unmute = la tua facetta corpo è silenziata. riattivala per i tuoi allenamenti, il sonno e gli altri dati del corpo?
+journal.window.import.body.facet.apple.ask.unmute = la tua faccetta del corpo è silenziata. vuoi riattivarla per i tuoi allenamenti, il sonno e gli altri dati del corpo?
 
 journal.window.import.body.facet.apple.files.named = questo archivia tutto il contenuto di questa esportazione sotto { $facet_name }, compreso ciò che è già nella pagina delle attività. l'anteprima dice quanti, al massimo, potrebbero spostarsi.
 
-journal.window.import.body.facet.apple.no.means = se dici no, i nuovi allenamenti e il sonno non sono nella pagina delle attività, e gli agenti limitati ad alcune facette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+journal.window.import.body.facet.apple.no.means = se dici no, i nuovi allenamenti e il sonno non sono nella pagina delle attività, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
 
-journal.window.import.body.facet.apple.none.hint = i nuovi allenamenti e il sonno in questa importazione non sono nella pagina delle attività, e gli agenti limitati ad alcune facette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+journal.window.import.body.facet.apple.none.hint = i nuovi allenamenti e il sonno in questa importazione non sono nella pagina delle attività, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
 
 journal.window.import.body.facet.shared.answer.failed = non è stato possibile salvare la tua risposta. riprova.
 
-journal.window.import.body.facet.shared.ask.make.body = crea una facetta del corpo per i tuoi allenamenti?
+journal.window.import.body.facet.shared.ask.make.body = crea una faccetta del corpo per i tuoi allenamenti?
 
-journal.window.import.body.facet.shared.ask.named = archivia i tuoi allenamenti sotto la facetta a cui hai dato il nome { $facet_name }?
+journal.window.import.body.facet.shared.ask.named = archivia i tuoi allenamenti sotto la faccetta a cui hai dato il nome { $facet_name }?
 
-journal.window.import.body.facet.shared.ask.unmute = la tua facetta del corpo è silenziata. riattivala per i tuoi allenamenti?
+journal.window.import.body.facet.shared.ask.unmute = la tua faccetta del corpo è silenziata. riattivala per i tuoi allenamenti?
 
 journal.window.import.body.facet.shared.files.named = questo archivia ogni allenamento di questo scaricamento sotto { $facet_name }, compresi quelli già nella pagina delle attività. l'anteprima dice quanti si sposterebbero.
 
-journal.window.import.body.facet.shared.heading = facetta
+journal.window.import.body.facet.shared.heading = faccetta
 
 journal.window.import.body.facet.shared.no = no
 
-journal.window.import.body.facet.shared.no.means = se dici no, i nuovi allenamenti non sono nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune facette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+journal.window.import.body.facet.shared.no.means = se dici no, i nuovi allenamenti non sono nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
 
-journal.window.import.body.facet.shared.none.hint = i nuovi allenamenti in questa importazione non sono nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune facette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+journal.window.import.body.facet.shared.none.hint = i nuovi allenamenti in questa importazione non sono nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
 
-journal.window.import.body.facet.shared.none.option = nessuna facetta
+journal.window.import.body.facet.shared.none.option = nessuna faccetta
 
-journal.window.import.body.facet.shared.offer.changed = la domanda sulla facetta è cambiata dopo che l'hai vista, quindi la tua risposta non è stata salvata. la scheda ora mostra a che punto è.
+journal.window.import.body.facet.shared.offer.changed = la domanda sulla faccetta è cambiata dopo che l'hai vista, quindi la tua risposta non è stata salvata. la scheda ora mostra a che punto è.
 
-journal.window.import.body.facet.shared.this.import = facetta per questa importazione
+journal.window.import.body.facet.shared.this.import = faccetta per questa importazione
 
-journal.window.import.body.facet.shared.unanswered = rispondi prima alla domanda sulla facetta, poi mostra di nuovo l'anteprima.
+journal.window.import.body.facet.shared.unanswered = rispondi prima alla domanda sulla faccetta, poi mostra di nuovo l'anteprima.
 
 journal.window.import.body.facet.shared.yes = sì
 
@@ -1363,7 +1363,7 @@ journal.window.import.body.status.reason.export.too.large = una volta decompress
 
 journal.window.import.body.status.reason.export.unreadable = non è stato possibile leggere questa esportazione. esportala di nuovo da { $slot1 } e importa la nuova copia.
 
-journal.window.import.body.status.reason.facet = la facetta scelta è silenziata o assente, quindi non è stato importato niente.
+journal.window.import.body.status.reason.facet = la faccetta scelta è silenziata o assente, quindi non è stato importato niente.
 
 journal.window.import.body.status.reason.go.ahead = non aveva la tua via libera, quindi non è stato importato niente.
 
@@ -1377,7 +1377,7 @@ journal.window.import.body.status.reason.other = si è fermata prima di finire.
 
 journal.window.import.body.status.reason.permission = non è stato consentito al diario di aprire l'esportazione.
 
-journal.window.import.body.status.reason.preview.again = la facetta, il fuso orario o l'esportazione sono cambiati dopo l'anteprima, quindi non è stato importato niente. importa di nuovo l'esportazione dalla scheda { $slot1 }.
+journal.window.import.body.status.reason.preview.again = la faccetta, il fuso orario o l'esportazione sono cambiati dopo l'anteprima, quindi non è stato importato niente. importa di nuovo l'esportazione dalla scheda { $slot1 }.
 
 journal.window.import.body.status.reason.whole.export = un'importazione di { $slot1 } legge sempre tutta l'esportazione, quindi non è stato importato niente.
 
@@ -2199,13 +2199,13 @@ journal.window.import.ox.detail.expired.recovery = se l'hai aggiunto da un'app d
 
 journal.window.import.ox.detail.expiry.note = se esci senza avviare, il tuo diario rimuove la copia in attesa dopo un'ora.
 
-journal.window.import.ox.detail.facet.label = in quale facetta devono andare?
+journal.window.import.ox.detail.facet.label = in quale faccetta devono andare?
 
 journal.window.import.ox.detail.found.heading = che cosa ha trovato il tuo diario
 
 journal.window.import.ox.detail.keep.originals.hint = vale per questa importazione e per quelle future dello stesso tipo. se disattivi l’opzione, le copie caricate vengono rimosse dal tuo diario dopo la lettura. le importazioni precedenti restano come sono.
 
-journal.window.import.ox.detail.no.facet = nessuna facetta
+journal.window.import.ox.detail.no.facet = nessuna faccetta
 
 journal.window.import.ox.detail.nothing.new = niente di nuovo da importare da questo file.
 
@@ -2229,7 +2229,7 @@ journal.window.import.ox.discard.not.waiting = l'importazione non è più in att
 
 journal.window.import.ox.history.review.link = rivedi e conferma
 
-journal.window.import.ox.status.ready.to.review = pronta per la revisione
+journal.window.import.ox.status.ready.to.review = pronta da rivedere
 
 journal.window.import.ox.tray.attention.badge = richiede attenzione
 
@@ -2302,9 +2302,9 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
 }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-    [one] dire sì può spostare fino a { $count } elemento già elencato nella pagina delle attività nella facetta di questa importazione
-    [many] dire sì può spostare fino a { $count } di elementi già elencati nella pagina delle attività nella facetta di questa importazione
-   *[other] dire sì può spostare fino a { $count } elementi già elencati nella pagina delle attività nella facetta di questa importazione
+    [one] dire sì può spostare fino a { $count } elemento già elencato nella pagina delle attività nella faccetta di questa importazione
+    [many] dire sì può spostare fino a { $count } di elementi già elencati nella pagina delle attività nella faccetta di questa importazione
+   *[other] dire sì può spostare fino a { $count } elementi già elencati nella pagina delle attività nella faccetta di questa importazione
 }
 
 journal.window.import.preview.apple.nights = { $quantity ->
@@ -2384,9 +2384,9 @@ journal.window.import.preview.skipped = { $quantity ->
 journal.window.import.preview.storage.available = servono circa { $needed } di spazio. ne hai { $free } disponibili
 
 journal.window.import.preview.workouts.move.listed = { $quantity ->
-    [one] { $count } allenamento già elencato nella pagina delle attività si sposterebbe nella facetta di questa importazione da { $sources }
-    [many] { $count } di allenamenti già elencati nella pagina delle attività si sposterebbero nella facetta di questa importazione da { $sources }
-   *[other] { $count } allenamenti già elencati nella pagina delle attività si sposterebbero nella facetta di questa importazione da { $sources }
+    [one] { $count } allenamento già elencato nella pagina delle attività si sposterebbe nella faccetta di questa importazione da { $sources }
+    [many] { $count } di allenamenti già elencati nella pagina delle attività si sposterebbero nella faccetta di questa importazione da { $sources }
+   *[other] { $count } allenamenti già elencati nella pagina delle attività si sposterebbero nella faccetta di questa importazione da { $sources }
 }
 
 journal.window.import.progress.archive.left.out = { $quantity ->
@@ -2754,7 +2754,7 @@ journal.window.import.response.error.this.looks.like.a.strava.download = questo 
 
 journal.window.import.response.error.your.journal.can.t.open.heic = il tuo diario non può aprire direttamente le foto { $slot1 } o { $slot2 }. aggiungila con l'app di solstone sul telefono o sul computer, o convertila prima in { $slot3 }.
 
-journal.window.import.response.error.your.journal.couldn.t.finish.that = il tuo diario non ha potuto completare l'eliminazione. ricarica per verificare.
+journal.window.import.response.error.your.journal.couldn.t.finish.that = il tuo diario non ha potuto completare l'eliminazione. ricarica per controllare.
 
 journal.window.import.response.error.your.journal.couldn.t.move.that = il tuo diario non ha potuto spostarla nel cestino, quindi non ha eliminato nulla.
 
@@ -2844,7 +2844,7 @@ journal.window.import.response.originals.write = non è stato possibile salvare 
 
 journal.window.import.response.preview.apple.go.ahead = per salvare un'esportazione di { $slot1 } serve il tuo via libera, quindi non è stato importato nulla.{ $slot2 }{ $where }: { $slot3 }{ $slot4 }
 
-journal.window.import.response.preview.apple.other.records = registri di { $slot1 }
+journal.window.import.response.preview.apple.other.records = voci di { $slot1 }
 
 journal.window.import.response.preview.archive.other.files = altri file dell'archivio compresso
 
@@ -2970,7 +2970,7 @@ journal.window.import.stage.names.entities.merging.entities = unione delle entit
 
 journal.window.import.stage.names.execution.reading.the.import = lettura dell'importazione…
 
-journal.window.import.stage.names.facets.merging.facets = unione delle facette…
+journal.window.import.stage.names.facets.merging.facets = unione delle faccette…
 
 journal.window.import.stage.names.importing.reading.the.import = lettura dell'importazione…
 
@@ -3064,7 +3064,7 @@ journal.window.import.strings.body.stopped.stopped = fermato
 
 journal.window.import.strings.check.status.check.status = controlla lo stato
 
-journal.window.import.strings.checking.status.checking.status = controllo dello stato…
+journal.window.import.strings.checking.status.checking.status = controllo dello stato in corso…
 
 journal.window.import.strings.collision.title.owner.identity.differs.between.journals = la tua identità è diversa tra i diari
 
@@ -3100,7 +3100,7 @@ journal.window.import.strings.entries.entries = elementi
 
 journal.window.import.strings.error.error = errore
 
-journal.window.import.strings.facets.facets = facette
+journal.window.import.strings.facets.facets = faccette
 
 journal.window.import.strings.failed.at.failed.at = non riuscito il
 
@@ -3146,7 +3146,7 @@ journal.window.import.strings.owner.identity.differs.owner.identity.differs = la
 
 journal.window.import.strings.pending.pending = in attesa
 
-journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = foto senza data · usata l'ora di importazione
+journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = nessuna data nella foto · collocata all'ora di importazione
 
 journal.window.import.strings.preparing.preview.preparing.preview = preparazione dell'anteprima…
 
@@ -3214,9 +3214,9 @@ journal.window.import.strings.uploaded.at.uploaded.at = caricato il
 
 journal.window.import.strings.view.day.view.that.day = vedi quel giorno
 
-journal.window.import.unit.record = registro
+journal.window.import.unit.record = voce
 
-journal.window.import.unit.records = registri
+journal.window.import.unit.records = voci
 
 journal.window.import.upload.accepted.formats = accetta { $formats }
 
@@ -3399,9 +3399,9 @@ journal.window.link.wrong.journal.detail = potrebbe essere per un altro diario, 
 journal.window.link.wrong.journal.heading = questo collegamento non si può aprire qui.
 
 journal.window.stored.body.summary.activities.no.facet = { $quantity ->
-    [one] 1 allenamento, una notte di sonno o una sessione di consapevolezza non compare nella pagina delle attività, perché quella parte del tuo diario non ha nessuna facetta.
-    [many] { $count } di allenamenti, notti di sonno e sessioni di consapevolezza non compaiono nella pagina delle attività, perché quelle parti del tuo diario non hanno nessuna facetta.
-   *[other] { $count } degli allenamenti, delle notti di sonno e delle sessioni di consapevolezza non compaiono nella pagina delle attività, perché quelle parti del tuo diario non hanno nessuna facetta.
+    [one] 1 allenamento, una notte di sonno o una sessione di consapevolezza non compare nella pagina delle attività, perché quella parte del tuo diario non ha nessuna faccetta.
+    [many] { $count } di allenamenti, notti di sonno e sessioni di consapevolezza non compaiono nella pagina delle attività, perché quelle parti del tuo diario non hanno nessuna faccetta.
+   *[other] { $count } degli allenamenti, delle notti di sonno e delle sessioni di consapevolezza non compaiono nella pagina delle attività, perché quelle parti del tuo diario non hanno nessuna faccetta.
 }
 
 journal.window.stored.body.summary.activities.refreshed = { $quantity ->
@@ -3440,17 +3440,17 @@ journal.window.stored.body.summary.entries.stayed.deleted = { $quantity ->
    *[other] { $count } elementi non sono stati aggiunti, perché hai eliminato la parte del diario a cui appartengono.
 }
 
-journal.window.stored.body.summary.facet.chosen = i nuovi elementi sono archiviati sotto la facetta { $facet }.
+journal.window.stored.body.summary.facet.chosen = i nuovi elementi sono archiviati sotto la faccetta { $facet }.
 
-journal.window.stored.body.summary.facet.none = per questa importazione non è stata scelta una facetta. solo gli agenti con accesso a tutto il tuo diario possono leggere gli elementi senza facetta. gli agenti con accesso limitato a determinate facette non possono leggerli.
+journal.window.stored.body.summary.facet.none = per questa importazione non è stata scelta una faccetta. solo gli agenti con accesso a tutto il tuo diario possono leggere gli elementi senza faccetta. gli agenti con accesso limitato a determinate faccette non possono leggerli.
 
-journal.window.stored.body.summary.facets.another = un'altra facetta
+journal.window.stored.body.summary.facets.another = un'altra faccetta
 
 journal.window.stored.body.summary.facets.earlier.only = un'archiviazione precedente
 
-journal.window.stored.body.summary.facets.many = le tue facette { $rest } e { $last }
+journal.window.stored.body.summary.facets.many = le tue faccette { $rest } e { $last }
 
-journal.window.stored.body.summary.facets.one = la tua facetta { $facet }
+journal.window.stored.body.summary.facets.one = la tua faccetta { $facet }
 
 journal.window.stored.body.summary.facets.with.earlier = { $named } e un'archiviazione precedente
 
@@ -3475,47 +3475,47 @@ journal.window.stored.body.summary.hole.record.refused = - { $endpoint }, { $pla
 journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: non è stato possibile leggere la parte del diario in cui va; un'importazione che richiede di nuovo questo giorno riprova
 
 journal.window.stored.body.summary.joined.hidden = { $quantity ->
-    [one] 1 record si è unito a un allenamento che avevi nascosto, quindi anche il registro risulta nascosto.
-    [many] { $count } di record si sono uniti a un allenamento che avevi nascosto, quindi anche questi registri risultano nascosti.
-   *[other] { $count } record si sono uniti a un allenamento che avevi nascosto, quindi anche questi registri risultano nascosti.
+    [one] 1 voce si è unita a un allenamento che avevi nascosto, quindi anche la voce risulta nascosta.
+    [many] { $count } di voci si sono unite a un allenamento che avevi nascosto, quindi anche questi voci risultano nascoste.
+   *[other] { $count } voci si sono unite a un allenamento che avevi nascosto, quindi anche questi voci risultano nascoste.
 }
 
 journal.window.stored.body.summary.kept.facet = { $quantity ->
-    [one] 1 parte del tuo diario porta già una facetta da un'importazione precedente, quindi ciò che questa importazione ha aggiunto è leggibile anche sotto quella facetta.
-    [many] { $count } di parti del tuo diario portano già una facetta da un'importazione precedente, quindi ciò che questa importazione ha aggiunto è leggibile anche sotto quella facetta.
-   *[other] { $count } parti del tuo diario portano già una facetta da un'importazione precedente, quindi ciò che questa importazione ha aggiunto è leggibile anche sotto quella facetta.
+    [one] 1 parte del tuo diario porta già una faccetta da un'importazione precedente, quindi ciò che questa importazione ha aggiunto è leggibile anche sotto quella faccetta.
+    [many] { $count } di parti del tuo diario portano già una faccetta da un'importazione precedente, quindi ciò che questa importazione ha aggiunto è leggibile anche sotto quella faccetta.
+   *[other] { $count } parti del tuo diario portano già una faccetta da un'importazione precedente, quindi ciò che questa importazione ha aggiunto è leggibile anche sotto quella faccetta.
 }
 
-journal.window.stored.body.summary.kept.unfiled = alcuni elementi precedenti sono rimasti senza una facetta. solo un agente che può leggere tutto il tuo diario può leggerli.
+journal.window.stored.body.summary.kept.unfiled = alcuni elementi precedenti sono rimasti senza una faccetta. solo un agente che può leggere tutto il tuo diario può leggerli.
 
 journal.window.stored.body.summary.listed.moved = { $quantity ->
-    [one] 1 registro già in elenco nella pagina delle attività si è spostato nella facetta di questa importazione, da { $facets }.
-    [many] { $count } di registri già in elenco nella pagina delle attività si sono spostati nella facetta di questa importazione, da { $facets }.
-   *[other] { $count } registri già in elenco nella pagina delle attività si sono spostati nella facetta di questa importazione, da { $facets }.
+    [one] 1 voce già in elenco nella pagina delle attività si è spostata nella faccetta di questa importazione, da { $facets }.
+    [many] { $count } di voci già in elenco nella pagina delle attività si sono spostate nella faccetta di questa importazione, da { $facets }.
+   *[other] { $count } voci già in elenco nella pagina delle attività si sono spostate nella faccetta di questa importazione, da { $facets }.
 }
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
-    [one] niente di già in elenco si è spostato: 1 registro lo avrebbe fatto, e non te ne è stato mostrato nessuno.
-    [many] niente di già in elenco si è spostato: { $count } di registri lo avrebbero fatto, e non te ne è stato mostrato nessuno.
-   *[other] niente di già in elenco si è spostato: { $count } registri lo avrebbero fatto, e non te ne è stato mostrato nessuno.
+    [one] niente di già in elenco si è spostato: 1 voce avrebbe cambiato posto, e non te ne è stata mostrata nessuna.
+    [many] niente di già in elenco si è spostato: { $count } di voci avrebbero cambiato posto, e non te ne è stata mostrata nessuna.
+   *[other] niente di già in elenco si è spostato: { $count } voci avrebbero cambiato posto, e non te ne è stata mostrata nessuna.
 }
 
 journal.window.stored.body.summary.listed.over.none.shown = { $quantity ->
-    [one] niente di già in elenco si è spostato: 1 registro lo avrebbe fatto, e ti è stato detto { $shown }.
-    [many] niente di già in elenco si è spostato: { $count } di registri lo avrebbero fatto, e ti è stato detto { $shown }.
-   *[other] niente di già in elenco si è spostato: { $count } registri lo avrebbero fatto, e ti è stato detto { $shown }.
+    [one] niente di già in elenco si è spostato: 1 voce avrebbe cambiato posto, e ti è stato detto { $shown }.
+    [many] niente di già in elenco si è spostato: { $count } di voci avrebbero cambiato posto, e ti è stato detto { $shown }.
+   *[other] niente di già in elenco si è spostato: { $count } voci avrebbero cambiato posto, e ti è stato detto { $shown }.
 }
 
 journal.window.stored.body.summary.listed.over.some.none.shown = { $quantity ->
-    [one] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbe spostato 1 registro, e non te ne è stato mostrato nessuno.
-    [many] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbero spostati { $count } di registri, e non te ne è stato mostrato nessuno.
-   *[other] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbero spostati { $count } registri, e non te ne è stato mostrato nessuno.
+    [one] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbe spostata una voce, e non te ne è stata mostrata nessuna.
+    [many] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbero spostate { $count } di voci, e non te ne è stata mostrata nessuna.
+   *[other] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbero spostate { $count } voci, e non te ne è stata mostrata nessuna.
 }
 
 journal.window.stored.body.summary.listed.over.some.shown = { $quantity ->
-    [one] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbe spostato 1 registro, e ti è stato detto { $shown }.
-    [many] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbero spostati { $count } di registri, e ti è stato detto { $shown }.
-   *[other] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbero spostati { $count } registri, e ti è stato detto { $shown }.
+    [one] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbe spostata una voce, e ti è stato detto { $shown }.
+    [many] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbero spostate { $count } di voci, e ti è stato detto { $shown }.
+   *[other] il resto di ciò che è già in elenco è rimasto dov'era: in tutto si sarebbero spostate { $count } voci, e ti è stato detto { $shown }.
 }
 
 journal.window.stored.body.summary.metric.daily.activity = attività giornaliera
@@ -3601,9 +3601,9 @@ journal.window.stored.body.summary.overlapping.nights = { $count } notti di Oura
 journal.window.stored.body.summary.placed.zone = Giorni e orari assegnati in base a { $zone }.
 
 journal.window.stored.body.summary.refiled = { $quantity ->
-    [one] 1 parte del tuo diario conteneva già dei registri, e quelli ora sono archiviati sotto questa facetta invece di quella che avevano.
-    [many] { $count } di parti del tuo diario contenevano già dei registri, e quelli ora sono archiviati sotto questa facetta invece di quella che avevano.
-   *[other] { $count } parti del tuo diario contenevano già dei registri, e quelli ora sono archiviati sotto questa facetta invece di quella che avevano.
+    [one] 1 parte del tuo diario conteneva già delle voci, e ora sono archiviate sotto questa faccetta invece di quella che avevano.
+    [many] { $count } di parti del tuo diario contenevano già delle voci, e ora sono archiviate sotto questa faccetta invece di quella che avevano.
+   *[other] { $count } parti del tuo diario contenevano già delle voci, e ora sono archiviate sotto questa faccetta invece di quella che avevano.
 }
 
 journal.window.stored.body.summary.replaced = Questa importazione è stata sostituita da una successiva prima che finisse.
@@ -3633,9 +3633,9 @@ journal.window.stored.body.summary.section.not.written.in.full.intro = Oura ha r
 journal.window.stored.body.summary.section.read = ## letti
 
 journal.window.stored.body.summary.split.rows = { $quantity ->
-    [one] 1 nuovo elemento è stato salvato separatamente dagli elementi precedenti nello stesso intervallo di tempo, così ognuno conserva la propria facetta.
-    [many] { $count } di nuovi elementi sono stati salvati separatamente dagli elementi precedenti nello stesso intervallo di tempo, così ognuno conserva la propria facetta.
-   *[other] { $count } nuovi elementi sono stati salvati separatamente dagli elementi precedenti nello stesso intervallo di tempo, così ognuno conserva la propria facetta.
+    [one] 1 nuovo elemento è stato salvato separatamente dagli elementi precedenti nello stesso intervallo di tempo, così ognuno conserva la propria faccetta.
+    [many] { $count } di nuovi elementi sono stati salvati separatamente dagli elementi precedenti nello stesso intervallo di tempo, così ognuno conserva la propria faccetta.
+   *[other] { $count } nuovi elementi sono stati salvati separatamente dagli elementi precedenti nello stesso intervallo di tempo, così ognuno conserva la propria faccetta.
 }
 
 journal.window.stored.body.summary.stage.end.before.start = finito prima di iniziare
@@ -3669,26 +3669,26 @@ journal.window.stored.body.summary.strava.added.only = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.conversion.moves.open = { $quantity ->
-    [one] non è ancora stato possibile finire di spostare 1 registro. il tuo diario riprova la prossima volta che si avvia, e dopo puoi modificarlo.
-    [many] non è ancora stato possibile finire di spostare { $count } di registri. il tuo diario riprova la prossima volta che si avvia, e dopo puoi modificarli.
-   *[other] non è ancora stato possibile finire di spostare { $count } registri. il tuo diario riprova la prossima volta che si avvia, e dopo puoi modificarli.
+    [one] non è ancora stato possibile finire di spostare 1 voce. il tuo diario riprova la prossima volta che si avvia, e dopo puoi modificarla.
+    [many] non è ancora stato possibile finire di spostare { $count } di voci. il tuo diario riprova la prossima volta che si avvia, e dopo puoi modificarle.
+   *[other] non è ancora stato possibile finire di spostare { $count } voci. il tuo diario riprova la prossima volta che si avvia, e dopo puoi modificarle.
 }
 
 journal.window.stored.body.summary.strava.conversion.no.workout = { $quantity ->
-    [one] 1 registro precedente è stato lasciato invariato perché non è stato possibile confermare a quale allenamento appartenesse.
-    [many] { $count } di registri precedenti sono stati lasciati invariati perché non è stato possibile confermare a quali allenamenti appartenessero.
-   *[other] { $count } registri precedenti sono stati lasciati invariati perché non è stato possibile confermare a quali allenamenti appartenessero.
+    [one] 1 voce precedente è stata lasciata invariata perché non è stato possibile confermare a quale allenamento appartenesse.
+    [many] { $count } di voci precedenti sono state lasciate invariate perché non è stato possibile confermare a quali allenamenti appartenessero.
+   *[other] { $count } voci precedenti sono state lasciate invariate perché non è stato possibile confermare a quali allenamenti appartenessero.
 }
 
 journal.window.stored.body.summary.strava.conversion.waiting = non è ancora stato possibile aggiornare alcuni allenamenti precedenti. il tuo diario riprova la prossima volta che si avvia.
 
-journal.window.stored.body.summary.strava.facet.chosen = hai scelto la facetta { $facet } per questa importazione.
+journal.window.stored.body.summary.strava.facet.chosen = hai scelto la faccetta { $facet } per questa importazione.
 
-journal.window.stored.body.summary.strava.facet.chosen.none = non hai scelto nessuna facetta per questa importazione: un allenamento senza facetta non è in elenco nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune facette non lo vedono. la ricerca e l'app body lo mostrano ancora.
+journal.window.stored.body.summary.strava.facet.chosen.none = non hai scelto nessuna faccetta per questa importazione: un allenamento senza faccetta non è in elenco nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non lo vedono. la ricerca e l'app body lo mostrano ancora.
 
-journal.window.stored.body.summary.strava.facet.default = i nuovi allenamenti sono archiviati sotto la facetta { $facet }, quella che hai scelto per le importazioni da Strava.
+journal.window.stored.body.summary.strava.facet.default = i nuovi allenamenti sono archiviati sotto la faccetta { $facet }, quella che hai scelto per le importazioni da Strava.
 
-journal.window.stored.body.summary.strava.facet.unset = i nuovi allenamenti non hanno una facetta, perché non ne è stata scelta una per questa importazione e non ne è impostata una per le importazioni da Strava, oppure quella impostata è disattivata o assente: un allenamento senza facetta non è in elenco nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune facette non lo vedono. la ricerca e l'app body lo mostrano ancora.
+journal.window.stored.body.summary.strava.facet.unset = i nuovi allenamenti non hanno una faccetta, perché non ne è stata scelta una per questa importazione e non ne è impostata una per le importazioni da Strava, oppure quella impostata è disattivata o assente: un allenamento senza faccetta non è in elenco nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non lo vedono. la ricerca e l'app body lo mostrano ancora.
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
     [one] 1 allenamento è ora archiviato sotto { $facet }.
@@ -3696,12 +3696,12 @@ journal.window.stored.body.summary.strava.filed = { $quantity ->
    *[other] { $count } allenamenti sono ora archiviati sotto { $facet }.
 }
 
-journal.window.stored.body.summary.strava.filed.one.moved = 1 allenamento è ora archiviato sotto { $facet }. si è spostato da un'altra facetta.
+journal.window.stored.body.summary.strava.filed.one.moved = 1 allenamento è ora archiviato sotto { $facet }. si è spostato da un'altra faccetta.
 
 journal.window.stored.body.summary.strava.filed.some.moved = { $quantity ->
-    [one] 1 allenamento è ora archiviato sotto { $facet }. { $moved } di essi si sono spostati da un'altra facetta.
-    [many] { $count } di allenamenti sono ora archiviati sotto { $facet }. { $moved } di essi si sono spostati da un'altra facetta.
-   *[other] { $count } allenamenti sono ora archiviati sotto { $facet }. { $moved } di essi si sono spostati da un'altra facetta.
+    [one] 1 allenamento è ora archiviato sotto { $facet }. { $moved } di essi si sono spostati da un'altra faccetta.
+    [many] { $count } di allenamenti sono ora archiviati sotto { $facet }. { $moved } di essi si sono spostati da un'altra faccetta.
+   *[other] { $count } allenamenti sono ora archiviati sotto { $facet }. { $moved } di essi si sono spostati da un'altra faccetta.
 }
 
 journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
@@ -3723,9 +3723,9 @@ journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
-    [one] 1 allenamento si è spostato nella facetta di questa importazione, da { $facets }.
-    [many] { $count } di allenamenti si sono spostati nella facetta di questa importazione, da { $facets }.
-   *[other] { $count } allenamenti si sono spostati nella facetta di questa importazione, da { $facets }.
+    [one] 1 allenamento si è spostato nella faccetta di questa importazione, da { $facets }.
+    [many] { $count } di allenamenti si sono spostati nella faccetta di questa importazione, da { $facets }.
+   *[other] { $count } allenamenti si sono spostati nella faccetta di questa importazione, da { $facets }.
 }
 
 journal.window.stored.body.summary.strava.listed.over.none.shown = { $quantity ->
@@ -3766,7 +3766,7 @@ journal.window.stored.body.summary.strava.names.failed = { $quantity ->
 
 journal.window.stored.body.summary.strava.names.none.created = non sono state aggiunte persone o cose questa volta.
 
-journal.window.stored.body.summary.strava.names.promotion.unavailable = non è stato possibile aggiungere persone o cose questa volta, perché non è stato possibile leggere le tue facette. il diario riproverà alla prossima importazione.
+journal.window.stored.body.summary.strava.names.promotion.unavailable = non è stato possibile aggiungere persone o cose questa volta, perché non è stato possibile leggere le tue faccette. il diario riproverà alla prossima importazione.
 
 journal.window.stored.body.summary.strava.names.read = { $quantity ->
     [one] il testo di 1 allenamento è stato letto per individuare le persone e l'attrezzatura citate.
@@ -3775,9 +3775,9 @@ journal.window.stored.body.summary.strava.names.read = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.names.set.aside = { $quantity ->
-    [one] le parole di 1 allenamento non sono state lette, perché è archiviato sotto una facetta disattivata o assente. vengono lette una volta che quella facetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra facetta.
-    [many] le parole di { $count } di allenamenti non sono state lette, perché sono archiviati sotto una facetta disattivata o assente. vengono lette una volta che quella facetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra facetta.
-   *[other] le parole di { $count } allenamenti non sono state lette, perché sono archiviati sotto una facetta disattivata o assente. vengono lette una volta che quella facetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra facetta.
+    [one] le parole di 1 allenamento non sono state lette, perché è archiviato sotto una faccetta disattivata o assente. vengono lette una volta che quella faccetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra faccetta.
+    [many] le parole di { $count } di allenamenti non sono state lette, perché sono archiviati sotto una faccetta disattivata o assente. vengono lette una volta che quella faccetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra faccetta.
+   *[other] le parole di { $count } allenamenti non sono state lette, perché sono archiviati sotto una faccetta disattivata o assente. vengono lette una volta che quella faccetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra faccetta.
 }
 
 journal.window.stored.body.summary.strava.names.store.unavailable = il tuo diario non ha potuto aprire o salvare quanto aveva annotato dai tuoi allenamenti. per questo, alcune persone o attrezzature non sono state lette o aggiunte. il diario riproverà alla prossima importazione.
@@ -3813,9 +3813,9 @@ journal.window.stored.body.summary.strava.names.waiting.window = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
-    [one] 1 allenamento non ha una facetta, quindi non è in elenco nella pagina delle attività.
-    [many] { $count } di allenamenti non hanno una facetta, quindi non sono in elenco nella pagina delle attività.
-   *[other] { $count } allenamenti non hanno una facetta, quindi non sono in elenco nella pagina delle attività.
+    [one] 1 allenamento non ha una faccetta, quindi non è in elenco nella pagina delle attività.
+    [many] { $count } di allenamenti non hanno una faccetta, quindi non sono in elenco nella pagina delle attività.
+   *[other] { $count } allenamenti non hanno una faccetta, quindi non sono in elenco nella pagina delle attività.
 }
 
 journal.window.stored.body.summary.strava.records.refused = non è stato possibile mettere in elenco ogni allenamento nella pagina delle attività questa volta. il diario riproverà alla prossima importazione.
@@ -3834,7 +3834,7 @@ journal.window.stored.body.summary.strava.replaced = { $quantity ->
 
 journal.window.stored.body.summary.strava.section.activities = ## attività
 
-journal.window.stored.body.summary.strava.section.facet = ## facetta
+journal.window.stored.body.summary.strava.section.facet = ## faccetta
 
 journal.window.stored.body.summary.strava.section.people.and.gear = ## persone e attrezzatura
 
@@ -3845,9 +3845,9 @@ journal.window.stored.body.summary.strava.updated.only = { $quantity ->
 }
 
 journal.window.stored.body.summary.took.facet = { $quantity ->
-    [one] 1 parte del tuo diario ha preso la facetta dell'elemento che Oura ha spostato al suo interno, quindi ciò che contiene è leggibile sotto quella facetta.
-    [many] { $count } di parti del tuo diario hanno preso ciascuna la facetta dell'elemento che Oura ha spostato al loro interno, quindi ciò che contengono è leggibile sotto quella facetta.
-   *[other] { $count } parti del tuo diario hanno preso ciascuna la facetta dell'elemento che Oura ha spostato al loro interno, quindi ciò che contengono è leggibile sotto quella facetta.
+    [one] 1 parte del tuo diario ha preso la faccetta dell'elemento che Oura ha spostato al suo interno, quindi ciò che contiene è leggibile sotto quella faccetta.
+    [many] { $count } di parti del tuo diario hanno preso ciascuna la faccetta dell'elemento che Oura ha spostato al loro interno, quindi ciò che contengono è leggibile sotto quella faccetta.
+   *[other] { $count } parti del tuo diario hanno preso ciascuna la faccetta dell'elemento che Oura ha spostato al loro interno, quindi ciò che contengono è leggibile sotto quella faccetta.
 }
 
 journal.window.stored.body.summary.unsure.bullet = { $quantity ->
