@@ -2770,9 +2770,9 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = cose che hai importato
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = tutto ciò di allora che è già nel cestino, che tiene la propria data
+journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = i contenuti di quel periodo già nel cestino, che conservano la loro data
 
-journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = per spostarli, elimina di nuovo questo intervallo quando è tutto finito.
+journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = per spostarli, elimina di nuovo questo intervallo quando saranno pronti.
 
 journal.window.transcripts.consent.stretch.copy.location.location = posizione
 
@@ -2780,11 +2780,11 @@ journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending
 
 journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and.variant2 = le entità di cui hai cura, e ciò che il tuo diario ha scritto su di esse, che non si cancellano e possono ancora menzionarlo
 
-journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from = attività, riepiloghi ed entità ricavati da esso, che possono ancora menzionarlo
+journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from = attività, riepiloghi ed entità ricavati da quei dati, che possono ancora menzionare l'intervallo
 
-journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = attività, riepiloghi ed entità ricavati da esso, che non si cancellano e possono ancora menzionarlo
+journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = attività, riepiloghi ed entità ricavati da quei dati, che non si cancellano e possono ancora menzionare l'intervallo
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = le attività ricavate da esso vengono scartate ora, e i resoconti dei suoi giorni e delle sue settimane lasciano la ricerca. il tuo diario poi li riscrive da ciò che resta, con il ragionamento che hai scelto. anche le entità rilevate vengono scartate, e ogni campione di voce proveniente da esso lascia le tue voci note.
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = le attività derivate perdono subito il riferimento all'intervallo. i resoconti di giorni e settimane escono dalla ricerca. il tuo diario li riscrive con ciò che resta e il ragionamento scelto. anche le entità rilevate perdono il riferimento e le voci note i campioni dell'intervallo.
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = ricordi che i tuoi agenti hanno salvato su quel momento
 
@@ -2804,7 +2804,7 @@ journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time =
 
 journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now = cancella questo intervallo ora?
 
-journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = dati del corpo dell'intero giorno, come il punteggio del sonno o di prontezza di un giorno, per un giorno che questo non copre del tutto
+journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = dati del corpo dell'intera giornata, come il punteggio del sonno o di prontezza, nei giorni che l'intervallo copre solo in parte
 
 journal.window.transcripts.consent.stretch.erase.range = questo cancella tutto nel tuo diario da { $start_time } a { $end_time }.
 
@@ -2818,27 +2818,27 @@ journal.window.transcripts.consent.trash.copy.audio.audio = audio
 
 journal.window.transcripts.consent.trash.copy.conversation.conversation = conversazione
 
-journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = se è l'ultimo segmento della sua importazione, l'importazione, qualsiasi file che ha conservato e qualsiasi dei suoi segmenti nel cestino vengono cancellati con esso.
+journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = se è l'ultimo segmento dell'importazione, si cancellano con lui l'importazione, gli eventuali file conservati e i suoi segmenti nel cestino.
 
-journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = se questi includono gli ultimi segmenti di un'importazione, l'importazione, qualsiasi file che ha conservato e qualsiasi dei suoi segmenti nel cestino vengono cancellati con essi.
+journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = se sono compresi gli ultimi segmenti di un'importazione, si cancellano insieme l'importazione, gli eventuali file conservati e i suoi segmenti nel cestino.
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = le entità rilevate vengono scartate anch'esse, e ogni campione di voce da essi lascia le tue voci note. le entità di cui hai cura non vengono cancellate, e ciò che il tuo diario ha scritto su di esse può ancora menzionarli.
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = le entità rilevate perdono il riferimento a quei segmenti e le voci note perdono quei campioni. le entità che curi non vengono cancellate e ciò che il tuo diario ha scritto su di loro può ancora citarli.
 
-journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = questo cancella ciò che è proprio di ogni segmento:
+journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = questo cancella i dati di ogni segmento:
 
 journal.window.transcripts.consent.trash.copy.erasenow.erase.now = cancella ora
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = escono ora dal tuo diario e non si possono recuperare.
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = le attività ricavate da essi vengono scartate ora, e i resoconti dei loro giorni e delle loro settimane lasciano la ricerca. il tuo diario poi li riscrive da ciò che resta, con il ragionamento che hai scelto.
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = le attività derivate perdono i riferimenti ai segmenti. i relativi resoconti giornalieri e settimanali escono dalla ricerca. il tuo diario li riscrive da ciò che resta, col ragionamento che hai scelto.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = le entità rilevate vengono scartate anch'esse, e ogni campione di voce da esso lascia le tue voci note. le entità di cui hai cura restano, e ciò che il tuo diario ha scritto su di esse può ancora menzionarlo.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = le entità rilevate perdono il riferimento al segmento e le voci note perdono quei campioni. le entità che curi restano e ciò che il tuo diario ha scritto su di loro può ancora citarlo.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = le entità rilevate vengono scartate anch'esse, e ogni campione di voce da esso lascia le tue voci note. le entità di cui hai cura non vengono cancellate, e ciò che il tuo diario ha scritto su di esse può ancora menzionarlo.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = le entità rilevate perdono il riferimento al segmento e le voci note perdono quei campioni. le entità che curi non vengono cancellate e ciò che il tuo diario ha scritto su di loro può ancora citarlo.
 
-journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = questo cancella ciò che è proprio del segmento:
+journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = questo cancella i dati del segmento:
 
-journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own = questo sposta ciò che è proprio del segmento:
+journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own = questo sposta i dati del segmento:
 
 journal.window.transcripts.consent.trash.copy.location.location = posizione
 
@@ -2854,37 +2854,37 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = se
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = se questi includono gli ultimi segmenti di un'importazione, l'importazione e qualsiasi file che ha conservato vanno nel cestino con essi.
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = le entità rilevate vengono scartate anch'esse, e ogni campione di voce da essi lascia le tue voci note. le entità di cui hai cura restano, e ciò che il tuo diario ha scritto su di esse può ancora menzionarli.
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = le entità rilevate perdono il riferimento a quei segmenti e le voci note perdono quei campioni. le entità che curi restano e ciò che il tuo diario ha scritto su di loro può ancora citarli.
 
-journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = questo sposta ciò che è proprio di ogni segmento:
+journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = questo sposta i dati di ogni segmento:
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = lasciano il tuo diario ora e aspettano nel cestino, poi vengono cancellati. puoi ripristinare ognuno fino ad allora.
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = le attività ricavate da essi vengono scartate ora, e i resoconti dei loro giorni e delle loro settimane lasciano la ricerca. il tuo diario poi li riscrive da ciò che resta, con il ragionamento che hai scelto.
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = le attività derivate perdono i riferimenti ai segmenti. i relativi resoconti giornalieri e settimanali escono dalla ricerca. il tuo diario li riscrive da ciò che resta, col ragionamento che hai scelto.
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = sposta nel cestino
 
-journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from = è l'ultimo segmento della sua importazione, quindi la sua riga nella tua cronologia delle importazioni viene cancellata con esso.
+journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from = è l'ultimo segmento dell'importazione. si cancella con lui anche la voce nella tua cronologia delle importazioni.
 
 journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.variant2 = è l'ultimo segmento della sua importazione, quindi la sua riga nella tua cronologia delle importazioni va nel cestino con esso.
 
-journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = è l'ultimo segmento della sua importazione, quindi il file che ha conservato e la sua riga nella tua cronologia delle importazioni vengono cancellati con esso.
+journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = è l'ultimo segmento dell'importazione. si cancellano con lui il file conservato e la relativa voce nella tua cronologia delle importazioni.
 
-journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = è l'ultimo segmento della sua importazione, quindi il file che ha conservato e la sua riga nella tua cronologia delle importazioni vanno nel cestino con esso.
+journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = è l'ultimo segmento dell'importazione. vanno con lui nel cestino il file conservato e la relativa voce nella tua cronologia delle importazioni.
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = i suoi contenuti originali nel cestino vengono cancellati con questo.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = il file che 1 importazione ha conservato resta nel tuo diario, perché altri segmenti provengono ancora da esso. per rimuoverlo, elimina l'importazione nella pagina di importazione.
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = il file conservato da 1 importazione resta nel tuo diario perché ne provengono altri segmenti. per rimuoverlo, elimina l'importazione dalla sua pagina.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = il file da cui proviene resta nel tuo diario, perché altri segmenti provengono ancora da esso. per rimuoverlo, elimina l'importazione.
 
 journal.window.transcripts.consent.trash.copy.one.the.import.s.other.segment.in = l'altro segmento dell'importazione nel cestino viene cancellato con esso.
 
-journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the = questo include l'ultimo dei segmenti di 1 importazione, quindi il file che ha conservato e la sua riga nella tua cronologia delle importazioni vengono cancellati anch'essi.
+journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the = è compreso l'ultimo segmento di 1 importazione. si cancellano anche il file conservato e la relativa voce nella tua cronologia delle importazioni.
 
-journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2 = questo include l'ultimo dei segmenti di 1 importazione, quindi il file che ha conservato e la sua riga nella tua cronologia delle importazioni vanno nel cestino anch'essi.
+journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2 = è compreso l'ultimo segmento di 1 importazione. vanno nel cestino anche il file conservato e la relativa voce nella tua cronologia delle importazioni.
 
-journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the = questo include l'ultimo dei segmenti di 1 importazione, quindi la sua riga nella tua cronologia delle importazioni viene cancellata anch'essa.
+journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the = è compreso l'ultimo segmento di 1 importazione. si cancella anche la relativa voce nella tua cronologia delle importazioni.
 
 journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the.variant2 = questo include l'ultimo dei segmenti di 1 importazione, quindi la sua riga nella tua cronologia delle importazioni va nel cestino anch'essa.
 
@@ -2902,7 +2902,7 @@ journal.window.transcripts.consent.trash.copy.screen.screen.frames = fotogrammi
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = screenshot
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = le attività ricavate da esso vengono scartate ora, e i resoconti del suo giorno e della sua settimana lasciano la ricerca. il tuo diario poi li riscrive da ciò che resta, con il ragionamento che hai scelto.
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = le attività derivate perdono il riferimento al segmento. i resoconti del giorno e della settimana escono dalla ricerca. il tuo diario li riscrive da ciò che resta, col ragionamento che hai scelto.
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = elimina il segmento?
 
@@ -2910,11 +2910,11 @@ journal.window.transcripts.consent.trash.copy.title.erase.this.segment.now = can
 
 journal.window.transcripts.consent.trash.copy.transcript.transcript = trascrizione
 
-journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays = qualsiasi file che la sua importazione ha conservato resta nel tuo diario, perché altri segmenti provengono ancora da esso. per rimuoverlo, elimina l'importazione.
+journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays = se l'importazione ha conservato un file, resta nel tuo diario perché ne provengono altri segmenti. per rimuoverlo, elimina l'importazione.
 
-journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from = è l'ultimo segmento della sua importazione, quindi qualsiasi file che ha conservato e la sua riga nella tua cronologia delle importazioni vengono cancellati con esso.
+journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from = è l'ultimo segmento dell'importazione. si cancellano con lui eventuali file conservati e la voce nella tua cronologia delle importazioni.
 
-journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from.variant2 = è l'ultimo segmento della sua importazione, quindi qualsiasi file che ha conservato e la sua riga nella tua cronologia delle importazioni vanno nel cestino con esso.
+journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from.variant2 = è l'ultimo segmento dell'importazione. vanno con lui nel cestino eventuali file conservati e la voce nella tua cronologia delle importazioni.
 
 journal.window.transcripts.consent.trash.import.erase.files.count = { $retained_files_quantity ->
 [one] è l'ultimo segmento della sua importazione, quindi { $retained_files } file che ha conservato e la sua riga nella tua cronologia delle importazioni vengono cancellati con esso.
@@ -2952,26 +2952,26 @@ journal.window.transcripts.consent.trash.import.stay.named = { $import_name }, i
 
 journal.window.transcripts.consent.trash.imports.set.erase.count = { $imports_quantity ->
 [one] questo include l'ultimo dei segmenti di { $imports } importazione, quindi i file che ha conservato e la sua riga nella tua cronologia delle importazioni vengono cancellati anch'essi.
-[many] questo include l'ultimo dei segmenti di { $imports } di importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vengono cancellati anch'essi.
-*[other] questo include l'ultimo dei segmenti di { $imports } importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vengono cancellati anch'essi.
+[many] questo include gli ultimi segmenti di { $imports } di importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vengono cancellati anch'essi.
+*[other] questo include gli ultimi segmenti di { $imports } importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vengono cancellati anch'essi.
 }
 
 journal.window.transcripts.consent.trash.imports.set.erase.without.files.count = { $imports_quantity ->
 [one] questo include l'ultimo dei segmenti di { $imports } importazione, quindi la sua riga nella tua cronologia delle importazioni viene cancellata anch'essa.
-[many] questo include l'ultimo dei segmenti di { $imports } di importazioni, quindi le loro righe nella tua cronologia delle importazioni vengono cancellate anch'esse.
-*[other] questo include l'ultimo dei segmenti di { $imports } importazioni, quindi le loro righe nella tua cronologia delle importazioni vengono cancellate anch'esse.
+[many] questo include gli ultimi segmenti di { $imports } di importazioni, quindi le loro righe nella tua cronologia delle importazioni vengono cancellate anch'esse.
+*[other] questo include gli ultimi segmenti di { $imports } importazioni, quindi le loro righe nella tua cronologia delle importazioni vengono cancellate anch'esse.
 }
 
 journal.window.transcripts.consent.trash.imports.set.move.count = { $imports_quantity ->
 [one] questo include l'ultimo dei segmenti di { $imports } importazione, quindi i file che ha conservato e la sua riga nella tua cronologia delle importazioni vanno nel cestino anch'essi.
-[many] questo include l'ultimo dei segmenti di { $imports } di importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'essi.
-*[other] questo include l'ultimo dei segmenti di { $imports } importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'essi.
+[many] questo include gli ultimi segmenti di { $imports } di importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'essi.
+*[other] questo include gli ultimi segmenti di { $imports } importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'essi.
 }
 
 journal.window.transcripts.consent.trash.imports.set.move.without.files.count = { $imports_quantity ->
 [one] questo include l'ultimo dei segmenti di { $imports } importazione, quindi la sua riga nella tua cronologia delle importazioni va nel cestino anch'essa.
-[many] questo include l'ultimo dei segmenti di { $imports } di importazioni, quindi le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'esse.
-*[other] questo include l'ultimo dei segmenti di { $imports } importazioni, quindi le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'esse.
+[many] questo include gli ultimi segmenti di { $imports } di importazioni, quindi le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'esse.
+*[other] questo include gli ultimi segmenti di { $imports } importazioni, quindi le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'esse.
 }
 
 journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_segments_quantity ->
@@ -2982,8 +2982,8 @@ journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_
 
 journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
 [one] i file che { $imports } importazione ha conservato restano nel tuo diario, perché altri segmenti provengono ancora da essa. per rimuoverli, elimina l'importazione nella pagina di importazione.
-[many] i file che { $imports } di importazioni hanno conservato restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne una, elimina la sua importazione nella pagina di importazione.
-*[other] i file che { $imports } importazioni hanno conservato restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne una, elimina la sua importazione nella pagina di importazione.
+[many] i file che { $imports } di importazioni hanno conservato restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne uno, elimina la sua importazione nella pagina di importazione.
+*[other] i file che { $imports } importazioni hanno conservato restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne uno, elimina la sua importazione nella pagina di importazione.
 }
 
 journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } resta nel tuo diario, perché altri segmenti provengono ancora da esso. per rimuoverlo, elimina la sua importazione nella pagina di importazione.
@@ -3008,13 +3008,13 @@ journal.window.transcripts.consent.trash.selection.move.title = { $segments_quan
 *[other] elimina { $segments } segmenti?
 }
 
-journal.window.transcripts.conversation.reason.insufficient.evidence = il file da cui proviene non mostra se era parlata o scritta.
+journal.window.transcripts.conversation.reason.insufficient.evidence = il file di origine non indica se la conversazione fosse a voce o per iscritto.
 
 journal.window.transcripts.conversation.reason.origin.unknown = il tuo diario non può stabilire da quale file proviene.
 
 journal.window.transcripts.conversation.reason.original.missing = il file da cui proviene non è nel tuo diario.
 
-journal.window.transcripts.conversation.unresolved = il tuo diario non può stabilire se questa conversazione era parlata o scritta.
+journal.window.transcripts.conversation.unresolved = il tuo diario non riesce a capire se la conversazione è avvenuta a voce o per iscritto.
 
 journal.window.transcripts.conversation.why = perché
 
@@ -3118,7 +3118,7 @@ journal.window.transcripts.kind.pages = pagine
 
 journal.window.transcripts.kind.photos = foto
 
-journal.window.transcripts.link.label.open.full.body.day = apri il giorno completo del corpo
+journal.window.transcripts.link.label.open.full.body.day = apri tutti i dati del corpo del giorno
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
 [one] questo segmento tiene solo la posizione: 1 lettura.
@@ -3172,9 +3172,9 @@ journal.window.transcripts.media.original.audio = l'audio originale di questo se
 
 journal.window.transcripts.media.original.audio.waiting = l'audio originale di questo segmento è nel cestino
 
-journal.window.transcripts.media.original.screen = i contenuti multimediali originali dello schermo di questo segmento
+journal.window.transcripts.media.original.screen = contenuti originali dello schermo del segmento
 
-journal.window.transcripts.media.original.screen.waiting = i contenuti multimediali originali dello schermo di questo segmento sono nel cestino
+journal.window.transcripts.media.original.screen.waiting = i contenuti originali dello schermo del segmento sono nel cestino
 
 journal.window.transcripts.media.pending.duration = durata{ $slot1 }{ $value }
 
@@ -3312,7 +3312,7 @@ journal.window.transcripts.raw.json.summary = { $json_label } grezzo, { $summary
 
 journal.window.transcripts.response.detail.day.not.found = Giorno non trovato
 
-journal.window.transcripts.response.detail.day.stream.and.segment.name.one = giorno, flusso e nome del segmento un segmento
+journal.window.transcripts.response.detail.day.stream.and.segment.name.one = giorno, flusso e chiave identificano un segmento
 
 journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail = Non è stato possibile creare il marcatore di analisi:{ $slot1 }{ $detail }
 
@@ -3322,7 +3322,7 @@ journal.window.transcripts.response.detail.file.not.found = File non trovato
 
 journal.window.transcripts.response.detail.invalid.day.format = Formato del giorno non valido
 
-journal.window.transcripts.response.detail.invalid.delete.body = Corpo dell'eliminazione non valido
+journal.window.transcripts.response.detail.invalid.delete.body = Contenuto della richiesta di eliminazione non valido
 
 journal.window.transcripts.response.detail.invalid.month.format = Formato del mese non valido
 
@@ -3334,13 +3334,13 @@ journal.window.transcripts.response.detail.invalid.segment.path = Percorso del s
 
 journal.window.transcripts.response.detail.invalid.stream.format = Formato del flusso non valido
 
-journal.window.transcripts.response.detail.invalid.stretch.body = Corpo dell'intervallo non valido
+journal.window.transcripts.response.detail.invalid.stretch.body = Contenuto della richiesta per l'intervallo non valido
 
 journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = la modalità deve essere { $slot1 }
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = I contenuti grezzi non sono più disponibili
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = dire chi ha detto una riga richiede il titolare
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = solo il titolare può indicare chi ha detto una riga
 
 journal.window.transcripts.response.detail.segment.directory.not.found = Directory del segmento non trovata
 
@@ -3348,7 +3348,7 @@ journal.window.transcripts.response.detail.segment.modality.is.already.analyzed 
 
 journal.window.transcripts.response.detail.segment.not.found = Segmento non trovato
 
-journal.window.transcripts.response.detail.source.and.sentence.id.name.the = la fonte e { $slot1 } nominano la riga
+journal.window.transcripts.response.detail.source.and.sentence.id.name.the = la fonte e { $slot1 } identificano la riga
 
 journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = il parlante è { $slot1 }, { $slot2 } o { $slot3 }
 
@@ -3356,7 +3356,7 @@ journal.window.transcripts.response.detail.the.delete.task.stopped = il compito 
 
 journal.window.transcripts.response.detail.the.preview.task.stopped = il compito di anteprima si è fermato
 
-journal.window.transcripts.response.detail.the.stretch.holds.no.segment = l'intervallo non tiene nessun segmento
+journal.window.transcripts.response.detail.the.stretch.holds.no.segment = non ci sono segmenti nell'intervallo
 
 journal.window.transcripts.response.detail.the.stretch.task.stopped = il compito dell'intervallo si è fermato
 
@@ -3380,7 +3380,7 @@ journal.window.transcripts.response.error.that.action.isn.t.available.in = quell
 
 journal.window.transcripts.response.error.that.day.couldn.t.be.used = non è stato possibile usare quel giorno.
 
-journal.window.transcripts.response.error.that.delete.couldn.t.be.read = non è stato possibile leggere quell'eliminazione, quindi niente è stato eliminato.
+journal.window.transcripts.response.error.that.delete.couldn.t.be.read = la richiesta di eliminazione non è leggibile. non è stato eliminato nulla.
 
 journal.window.transcripts.response.error.that.file.couldn.t.be.read = non è stato possibile leggere quel file.
 
@@ -3394,7 +3394,7 @@ journal.window.transcripts.response.error.that.request.didn.t.finish = quella ri
 
 journal.window.transcripts.response.error.that.segment.or.stream.couldn.t = non è stato possibile usare quel segmento o quel flusso.
 
-journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = non è stato possibile leggere quell'intervallo, quindi niente è stato eliminato.
+journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = l'intervallo indicato non è leggibile. non è stato eliminato nulla.
 
 journal.window.transcripts.response.error.that.workout.isn.t.in.your = quell'allenamento non è nel tuo diario.
 
@@ -3402,15 +3402,15 @@ journal.window.transcripts.response.error.the.end.has.to.be.after = la fine deve
 
 journal.window.transcripts.response.error.who.said.that.line.couldn.t = non è stato possibile salvare chi ha detto quella riga.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = non è stato possibile finire quell'eliminazione. ricarica per controllare.
+journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = il tuo diario non ha completato l'eliminazione. ricarica per verificare.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that = non è stato possibile spostare quello nel cestino, quindi niente è stato eliminato.
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that = il tuo diario non ha potuto spostarlo nel cestino. non è stato eliminato nulla.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = non è stato possibile spostare quello nel cestino.
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = il tuo diario non ha potuto spostarlo nel cestino.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.read.what = non è stato possibile leggere cosa quell'eliminazione porterebbe via.
+journal.window.transcripts.response.error.your.journal.couldn.t.read.what = il tuo diario non è riuscito a capire cosa sarebbe stato eliminato.
 
-journal.window.transcripts.response.set.member.failed = non è stato possibile spostarlo nel cestino.
+journal.window.transcripts.response.set.member.failed = il tuo diario non ha potuto spostarlo nel cestino.
 
 journal.window.transcripts.response.set.member.held = { $reason }.
 
@@ -3484,7 +3484,7 @@ journal.window.transcripts.signals.row.latest = più recente
 
 journal.window.transcripts.signals.row.latitude = latitudine
 
-journal.window.transcripts.signals.row.level = livello
+journal.window.transcripts.signals.row.level = livello di carica
 
 journal.window.transcripts.signals.row.longitude = longitudine
 
@@ -3524,7 +3524,7 @@ journal.window.transcripts.speaker.chip.voice.number = voce { $voice_number }
 
 journal.window.transcripts.speaker.copy.action.unavailable = cambio di parlante non disponibile
 
-journal.window.transcripts.speaker.copy.already.correct = già impostato
+journal.window.transcripts.speaker.copy.already.correct = già assegnato
 
 journal.window.transcripts.speaker.copy.assign.label = aggiungi parlante
 
@@ -3534,7 +3534,7 @@ journal.window.transcripts.speaker.copy.confidence.high = confidenza alta
 
 journal.window.transcripts.speaker.copy.confidence.unknown = confidenza non disponibile
 
-journal.window.transcripts.speaker.copy.correct.busy = i file del parlante sono occupati
+journal.window.transcripts.speaker.copy.correct.busy = i file del parlante sono in uso
 
 journal.window.transcripts.speaker.copy.correct.retry = riprova il cambio di parlante
 
@@ -3560,9 +3560,9 @@ journal.window.transcripts.speaker.copy.line.source = questa riga non può ricev
 
 journal.window.transcripts.speaker.copy.line.unreadable = non è possibile leggere le tue risposte precedenti su chi ha parlato qui, quindi questa non è stata salvata
 
-journal.window.transcripts.speaker.copy.margin.acoustic = corrispondenza vocale ravvicinata
+journal.window.transcripts.speaker.copy.margin.acoustic = voce molto simile
 
-journal.window.transcripts.speaker.copy.margin.owner = corrispondenza ravvicinata con il titolare
+journal.window.transcripts.speaker.copy.margin.owner = voce molto simile alla tua
 
 journal.window.transcripts.speaker.copy.no.embedding = campione di voce non disponibile
 
@@ -3572,7 +3572,7 @@ journal.window.transcripts.speaker.copy.owner.name = tu
 
 journal.window.transcripts.speaker.copy.owner.set = la tua risposta
 
-journal.window.transcripts.speaker.copy.owner.too.close = quella voce è troppo simile alla tua per salvarla lì
+journal.window.transcripts.speaker.copy.owner.too.close = quella voce è troppo simile alla tua per poterla salvare lì
 
 journal.window.transcripts.speaker.copy.owner.unknown.chip = qualcuno che non conosci
 
@@ -3636,13 +3636,13 @@ journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after = la f
 
 journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time = elimina un intervallo di tempo
 
-journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = controllo di cosa c'è nel tuo diario di quel momento in corso…
+journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = verifica di cosa c'è nel tuo diario per quel periodo…
 
 journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go = niente di quel momento può andare nel cestino.
 
 journal.window.transcripts.stretch.copy.emptynone.your.journal.has.nothing.from.that = il tuo diario non ha niente di quel momento.
 
-journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = non è stato possibile controllare cosa c'è nel tuo diario di quel momento.
+journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = non è stato possibile verificare cosa c'è nel tuo diario per quel periodo.
 
 journal.window.transcripts.stretch.copy.from.from = da
 
@@ -3672,7 +3672,7 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = scegli 31 
 
 journal.window.transcripts.stretch.delete.start.label = elimina un intervallo di tempo, a partire da { $day }
 
-journal.window.transcripts.stretch.receipt.erase.date = lo cancella { $erase_date }, a meno che tu non lo ripristini.
+journal.window.transcripts.stretch.receipt.erase.date = verrà cancellato il { $erase_date } se non lo ripristini.
 
 journal.window.transcripts.stretch.receipt.erase.range = cancellato { $date_range } dal tuo diario
 
@@ -3680,9 +3680,9 @@ journal.window.transcripts.stretch.receipt.move.range = spostato { $date_range }
 
 journal.window.transcripts.stretch.receipt.recover.range = { $date_range } ripristinato
 
-journal.window.transcripts.stretch.removed.erase.date = lo cancella { $erase_date }, a meno che tu non lo ripristini.
+journal.window.transcripts.stretch.removed.erase.date = verrà cancellato il { $erase_date } se non lo ripristini.
 
-journal.window.transcripts.stretch.removed.range.and.date = è andato via con tutto da { $date_range }, e torna solo con tutto. lo cancella { $erase_date }, a meno che tu non lo ripristini.
+journal.window.transcripts.stretch.removed.range.and.date = è stato spostato insieme a tutto il periodo { $date_range }. puoi ripristinare solo l'intero gruppo, altrimenti verrà cancellato il { $erase_date }.
 
 journal.window.transcripts.tab.names = nomi
 
@@ -3706,7 +3706,7 @@ journal.window.transcripts.timeline.detail.range = linea del tempo del dettaglio
 
 journal.window.transcripts.timeline.duration.minute = { $quantity ->
         [one] { $minutes } min
-        [many] { $minutes } di min
+        [many] { $minutes } min
        *[other] { $minutes } min
     }
 
@@ -3820,12 +3820,12 @@ journal.window.transcripts.trash.receipt.partial.erase = { $processed_quantity -
         [many] { $segments }
        *[other] { $segments }
     }
-        [many] cancellato { $processed } di { $segments_quantity ->
+        [many] cancellati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
     }
-       *[other] cancellato { $processed } di { $segments_quantity ->
+       *[other] cancellati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
@@ -3838,12 +3838,12 @@ journal.window.transcripts.trash.receipt.partial.move = { $processed_quantity ->
         [many] { $segments }
        *[other] { $segments }
     } nel cestino
-        [many] spostato { $processed } di { $segments_quantity ->
+        [many] spostati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
     } nel cestino
-       *[other] spostato { $processed } di { $segments_quantity ->
+       *[other] spostati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
@@ -3856,12 +3856,12 @@ journal.window.transcripts.trash.receipt.partial.recovery = { $processed_quantit
         [many] { $segments }
        *[other] { $segments }
     }
-        [many] ripristinato { $processed } di { $segments_quantity ->
+        [many] ripristinati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
     }
-       *[other] ripristinato { $processed } di { $segments_quantity ->
+       *[other] ripristinati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
@@ -3874,7 +3874,7 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
        *[other] gli altri sono ancora nel cestino. puoi riprovare da lì.
     }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = lo cancella { $erase_date }, a meno che tu non lo ripristini.
+journal.window.transcripts.trash.receipt.segment.erase.date = verrà cancellato il { $erase_date } se non lo ripristini.
 
 journal.window.transcripts.trash.receipt.segment.erase.failed = non è stato possibile cancellare quel segmento
 
@@ -3884,18 +3884,18 @@ journal.window.transcripts.trash.receipt.segment.recovered = segmento ripristina
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = non è stato possibile ripristinare quel segmento
 
-journal.window.transcripts.trash.receipt.segments.erase.date = li cancella { $erase_date }, a meno che tu non li ripristini.
+journal.window.transcripts.trash.receipt.segments.erase.date = verranno cancellati il { $erase_date } se non li ripristini.
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
         [one] cancellato { $segments } segmento dal tuo diario
-        [many] cancellato { $segments } di segmenti dal tuo diario
-       *[other] cancellato { $segments } segmenti dal tuo diario
+        [many] cancellati { $segments } di segmenti dal tuo diario
+       *[other] cancellati { $segments } segmenti dal tuo diario
     }
 
 journal.window.transcripts.trash.receipt.segments.moved = { $segments_quantity ->
         [one] spostato { $segments } segmento nel cestino
-        [many] spostato { $segments } di segmenti nel cestino
-       *[other] spostato { $segments } segmenti nel cestino
+        [many] spostati { $segments } di segmenti nel cestino
+       *[other] spostati { $segments } segmenti nel cestino
     }
 
 journal.window.transcripts.trash.receipt.segments.recovered = { $segments_quantity ->
@@ -3914,7 +3914,7 @@ journal.window.transcripts.trash.selection.range = { $start_time } – { $end_ti
 
 journal.window.transcripts.visible.text.an.earlier.audio.copy.attempt.had = un tentativo precedente di copia dell'audio ha avuto un problema.
 
-journal.window.transcripts.visible.text.analysis.errored.for.this.segment = analisi in errore per questo segmento
+journal.window.transcripts.visible.text.analysis.errored.for.this.segment = analisi del segmento non riuscita
 
 journal.window.transcripts.visible.text.analysis.request.failed = richiesta di analisi non riuscita
 
@@ -3950,7 +3950,7 @@ journal.window.transcripts.visible.text.now = ora
 
 journal.window.transcripts.visible.text.pages = pagine:
 
-journal.window.transcripts.visible.text.rendering.screen.entries = Resa degli elementi dello schermo in corso…
+journal.window.transcripts.visible.text.rendering.screen.entries = Visualizzazione degli elementi dello schermo…
 
 journal.window.transcripts.visible.text.screen = schermo
 
@@ -3992,17 +3992,17 @@ journal.window.transcripts.warning.time.unknown = ora sconosciuta
 
 journal.window.transcripts.window.explanation.audio.may.be.incomplete.for.this = l'audio può essere incompleto per questo segmento.
 
-journal.window.transcripts.window.explanation.body.context.unavailable.for.this.day = contesto del corpo non disponibile per questa finestra del giorno.
+journal.window.transcripts.window.explanation.body.context.unavailable.for.this.day = contesto del corpo non disponibile per questo periodo del giorno.
 
 journal.window.transcripts.window.explanation.body.data.present.for.this.day = dati del corpo presenti per questo giorno.
 
-journal.window.transcripts.window.explanation.body.during.this.hour = corpo durante quest'ora
+journal.window.transcripts.window.explanation.body.during.this.hour = dati del corpo durante quest'ora
 
-journal.window.transcripts.window.explanation.body.during.this.segment = corpo durante questo segmento
+journal.window.transcripts.window.explanation.body.during.this.segment = dati del corpo durante questo segmento
 
 journal.window.transcripts.window.explanation.failed.to.fetch.ranges = Non è stato possibile ottenere gli intervalli
 
-journal.window.transcripts.window.explanation.no.compact.body.context.in.this = nessun contesto compatto del corpo in questa finestra del giorno.
+journal.window.transcripts.window.explanation.no.compact.body.context.in.this = nessun contesto compatto del corpo in questo periodo del giorno.
 
 journal.window.transcripts.window.explanation.photos.and.button.presses = foto e pressioni dei pulsanti
 
