@@ -486,7 +486,7 @@ journal.cli.depict.admission.wait.incomplete = లాంచ్ { $io } వేచ
 
 journal.cli.depict.detection.unavailable = వస్తువుల గుర్తింపు అందుబాటులో లేదు. { $engine } అసెట్‌లను సరిచూడటానికి లేదా బాగుచేయడానికి `{ $command }` రన్ చేయండి.
 
-journal.cli.depict.detection.unavailable.windows = వస్తువుల గుర్తింపు అందుబాటులో లేదు. మీ జర్నల్‌ను బాగుచేయండి లేదా మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.depict.detection.unavailable.windows = వస్తువు గుర్తించడం అందుబాటులో లేదు. మీ జర్నల్‌ను బాగుచేయండి లేదా మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
 journal.cli.depict.help = usage: { $syntax }
 
@@ -714,7 +714,7 @@ journal.cli.describe.pipeline.root.open.journal.directory = జర్నల్ �
 
 journal.cli.describe.pipeline.root.open.journal.root = జర్నల్ రూట్ తెరవడం: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root.ancestor = జర్నల్ రూట్ పూర్వీకం తెరవడం: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root.ancestor = జర్నల్ రూట్‌కు పై డైరెక్టరీ తెరవడం: { $detail }
 
 journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = జర్నల్ రూట్ నేమ్‌స్పేస్ మానిటర్ తెరవడం: { $detail }
 
@@ -722,7 +722,7 @@ journal.cli.describe.pipeline.root.open.verified.drive.root = ధృవీకర
 
 journal.cli.describe.pipeline.root.open.verified.journal.root = ధృవీకరించిన జర్నల్ రూట్ తెరవడం: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.ancestor.attributes = జర్నల్ రూట్ పూర్వీకం ఆట్రిబ్యూట్‌లు క్వెరీ చేయడం: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.ancestor.attributes = జర్నల్ రూట్‌కు పై డైరెక్టరీ ఆట్రిబ్యూట్‌లు క్వెరీ చేయడం: { $detail }
 
 journal.cli.describe.pipeline.root.query.journal.root.attributes = జర్నల్ రూట్ ఆట్రిబ్యూట్‌లు క్వెరీ చేయడం: { $detail }
 
@@ -802,7 +802,7 @@ journal.cli.describe.pipeline.windows.path.classify.install.source = ఇన్�
 
 journal.cli.describe.pipeline.windows.path.component = ప్రచురణ పాత్ కాంపోనెంట్ పోర్టబుల్ కాదు: { $detail }
 
-journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = ప్రచురణ పాత్ పూర్వీకం సృష్టించడం: { $detail }
+journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = ప్రచురణ పాత్‌లోని పై డైరెక్టరీ సృష్టించడం: { $detail }
 
 journal.cli.describe.pipeline.windows.path.dot.component = ప్రచురణ పాత్‌లో '.' లేదా '..' ఉంది
 
@@ -812,7 +812,7 @@ journal.cli.describe.pipeline.windows.path.empty = ప్రచురణ పా�
 
 journal.cli.describe.pipeline.windows.path.identity.changed = నిలుపుకున్న స్థాయి { $level } వద్ద ప్రచురణ పాత్ గుర్తింపు మారింది
 
-journal.cli.describe.pipeline.windows.path.identity.mismatch = ప్రచురణ పాత్ పూర్వీకం '{ $component }' గుర్తింపు సృష్టించడం మరియు మళ్ళీ తెరవడం మధ్య మారింది
+journal.cli.describe.pipeline.windows.path.identity.mismatch = ప్రచురణ పాత్‌లోని పై డైరెక్టరీ '{ $component }' గుర్తింపు సృష్టించడం మరియు మళ్ళీ తెరవడం మధ్య మారింది
 
 journal.cli.describe.pipeline.windows.path.interior.nul = ప్రచురణ పాత్ మధ్యలో { $nul } ఉంది
 
@@ -820,13 +820,13 @@ journal.cli.describe.pipeline.windows.path.missing = ప్రచురణ ప�
 
 journal.cli.describe.pipeline.windows.path.move.spelling.diverged = తరలింపుకు వాడే ప్రచురణ పాత్ నేరుగా పేరెంట్ డైరెక్టరీని ఇక సూచించదు
 
-journal.cli.describe.pipeline.windows.path.not.directory = ప్రచురణ పాత్ పూర్వీకం '{ $component }' డైరెక్టరీ కాదు
+journal.cli.describe.pipeline.windows.path.not.directory = ప్రచురణ పాత్‌లోని పై డైరెక్టరీ '{ $component }' డైరెక్టరీ కాదు
 
 journal.cli.describe.pipeline.windows.path.not.regular.file = ప్రచురణ పాత్ చివరి భాగం '{ $component }' సాధారణ ఫైల్ కాదు
 
 journal.cli.describe.pipeline.windows.path.open.install.source = ఇన్‌స్టాల్ మూలం తెరవడం: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = ప్రచురణ పాత్ పూర్వీకం తెరవడం: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = ప్రచురణ పాత్‌లోని పై డైరెక్టరీ తెరవడం: { $detail }
 
 journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = ప్రచురణ పాత్ యాంకర్ తెరవడం: { $detail }
 
@@ -842,7 +842,7 @@ journal.cli.describe.pipeline.windows.path.query.publication.path.attributes = �
 
 journal.cli.describe.pipeline.windows.path.query.publication.path.identity = ప్రచురణ పాత్ గుర్తింపు క్వెరీ చేయడం: { $detail }
 
-journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = ప్రచురణ పాత్ పూర్వీకం మళ్ళీ తెరవడం: { $detail }
+journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = ప్రచురణ పాత్‌లోని పై డైరెక్టరీ మళ్ళీ తెరవడం: { $detail }
 
 journal.cli.describe.pipeline.windows.path.reparse.point = ప్రచురణ పాత్‌లోని పై డైరెక్టరీ '{ $component }' ఒక రీపార్స్ పాయింట్
 
@@ -1406,9 +1406,9 @@ journal.cli.offload.result.backup.failing = మీ చివరి బ్యా�
 
 journal.cli.offload.result.backup.not.ready = మీ బ్యాకప్ సెటప్ కాలేదు లేదా ఇంకా విజయవంతమైన రన్ పూర్తి కాలేదు
 
-journal.cli.offload.result.budget.already.satisfied = బయటికి తరలించడం బడ్జెట్ ఇప్పటికే తీరింది, కాబట్టి విడుదల కోసం ఏదీ గుర్తు పెట్టాల్సిన పని లేదు
+journal.cli.offload.result.budget.already.satisfied = స్థానిక నిల్వ ఇప్పటికే పరిమితిలో ఉంది. కాబట్టి విడుదల కోసం ఏదీ గుర్తు పెట్టాల్సిన అవసరం లేదు
 
-journal.cli.offload.result.budget.satisfied = బయటికి తరలించడం బడ్జెట్ తీరేంత మీడియా విడుదల కోసం గుర్తు పెట్టబడింది
+journal.cli.offload.result.budget.satisfied = స్థానిక నిల్వను పరిమితిలో ఉంచడానికి సరిపడా మీడియాను విడుదల కోసం గుర్తు పెట్టాం
 
 journal.cli.offload.result.confirm.failed = ఆర్కైవ్ అయిన ఫైల్‌లు నిజంగా బ్యాకప్‌కు చేరాయని బయటికి తరలించడం నిర్ధారించలేకపోయింది
 
@@ -2228,15 +2228,15 @@ journal.cli.speakers.backfill.error.not.found = బ్యాక్‌ఫిల�
 
 journal.cli.speakers.backfill.error.scan = బ్యాక్‌ఫిల్ స్కాన్ చేయలేకపోయింది: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = కాన్ఫిగ్ చేసిన మీ గుర్తింపు అంగీకరించబడలేదు
+journal.cli.speakers.owner.voice.error.identity.invalid = సెటప్ చేసిన మీ గుర్తింపును అంగీకరించలేదు
 
-journal.cli.speakers.owner.voice.error.no.candidate = అభ్యర్థి అందుబాటులో లేదు
+journal.cli.speakers.owner.voice.error.no.candidate = ప్రతిపాదించిన గొంతు అందుబాటులో లేదు
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = మీ గొంతు సేవ్ చేసి లేదు
+journal.cli.speakers.owner.voice.error.no.saved.voice = మీ గొంతు ఇంకా సేవ్ కాలేదు
 
 journal.cli.speakers.owner.voice.error.stale.candidate = అభ్యర్థి వెర్షన్ సరిపోలేదు లేదా జనరేషన్ పాతబడింది
 
-journal.cli.speakers.pool.error.centroid.width = అభ్యర్థి పూల్ సెంట్రాయిడ్ వెడల్పు సరిపోలేదు
+journal.cli.speakers.pool.error.centroid.width = అభ్యర్థి పూల్ సెంట్రాయిడ్ డైమెన్షన్ సరిపోలేదు
 
 journal.cli.speakers.pool.error.lock = అభ్యర్థి పూల్ లాక్ చేయలేకపోయింది: { $error }
 
@@ -2716,9 +2716,9 @@ journal.cli.talent.hook.lookup.separator = చెల్లని పాత్ �
 
 journal.cli.talent.hook.possible.no.prompt = టాలెంట్‌కు ప్రాంప్ట్ లేదు
 
-journal.cli.talent.hook.resolution.absent = పరిష్కరించిన అయోమయం { $ambiguity } ఈ పరిష్కార కాల్‌లో లేని ఎంటిటీని పేర్కొంటుంది: { $entity }
+journal.cli.talent.hook.resolution.absent = పరిష్కరించిన అస్పష్టత { $ambiguity } ఈ పరిష్కార కాల్‌లో లేని ఎంటిటీని పేర్కొంటుంది: { $entity }
 
-journal.cli.talent.hook.resolution.hidden = పరిష్కరించిన అయోమయం { $ambiguity } దాచిన ఎంటిటీని సూచిస్తోంది: { $entity }
+journal.cli.talent.hook.resolution.hidden = పరిష్కరించిన అస్పష్టత { $ambiguity } దాచిన ఎంటిటీని సూచిస్తోంది: { $entity }
 
 journal.cli.talent.hook.review.changed = సిద్ధం చేసే సమయంలో సమీక్ష ఇన్‌పుట్‌లు మారాయి
 
