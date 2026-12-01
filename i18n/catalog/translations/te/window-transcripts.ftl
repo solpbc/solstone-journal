@@ -20,7 +20,7 @@ journal.window.date.months.short.nov = నవం
 
 journal.window.date.months.short.oct = అక్టో
 
-journal.window.date.months.short.sep = సెప్టె
+journal.window.date.months.short.sep = సెప్టెం
 
 journal.window.date.today = ఈ రోజు
 
@@ -62,7 +62,7 @@ journal.window.health.accessible.label.none = ఏదీ లేదు
 
 journal.window.health.accessible.label.services.all.running = సేవలు: అన్నీ నడుస్తున్నాయి
 
-journal.window.health.accessible.label.services.need.attention = సేవలు: శ్రద్ధ కావాలి
+journal.window.health.accessible.label.services.need.attention = సేవలు: శ్రద్ధ అవసరం
 
 journal.window.health.accessible.label.services.status.unavailable = సేవలు: స్థితి అందుబాటులో లేదు
 
@@ -74,31 +74,31 @@ journal.window.health.accessible.label.stale.not.responding = పాతబడి
 
 journal.window.health.accessible.name.health.loading = స్థితి: లోడ్ అవుతోంది
 
-journal.window.health.accessible.name.health.summary.metrics = స్థితి సారాంశం కొలతలు
+journal.window.health.accessible.name.health.summary.metrics = స్థితి సారాంశంలోని కొలతలు
 
-journal.window.health.accessible.name.queues.loading = వరుసలు: లోడ్ అవుతోంది
+journal.window.health.accessible.name.queues.loading = వరుసలు: లోడ్ అవుతున్నాయి
 
-journal.window.health.accessible.name.schedules.loading = షెడ్యూల్‌లు: లోడ్ అవుతోంది
+journal.window.health.accessible.name.schedules.loading = షెడ్యూల్‌లు: లోడ్ అవుతున్నాయి
 
-journal.window.health.accessible.name.services.loading = సేవలు: లోడ్ అవుతోంది
+journal.window.health.accessible.name.services.loading = సేవలు: లోడ్ అవుతున్నాయి
 
 journal.window.health.accessible.name.set.aside.work.pages = పక్కన పెట్టిన పని పేజీలు
 
-journal.window.health.accessible.name.tasks.loading = పనులు: లోడ్ అవుతోంది
+journal.window.health.accessible.name.tasks.loading = పనులు: లోడ్ అవుతున్నాయి
 
 journal.window.health.accessible.name.thinking.loading = ఆలోచన: లోడ్ అవుతోంది
 
 journal.window.health.action.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
-journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = ఇంపోర్ట్ మళ్ళీ ప్రయత్నం స్టేజ్{ $slot1 }{ $stage }{ $slot2 }నుండి భవిష్యత్ అప్‌డేట్‌లో అందుబాటులో ఉంటుంది
+journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = భవిష్యత్ అప్‌డేట్‌లో దశ{ $slot1 }{ $stage }{ $slot2 }నుంచి మళ్ళీ ఇంపోర్ట్ చేయగలరు
 
-journal.window.health.action.import.retry.will.be.available.in.a.future.update = ఇంపోర్ట్ మళ్ళీ ప్రయత్నం భవిష్యత్ అప్‌డేట్‌లో అందుబాటులో ఉంటుంది
+journal.window.health.action.import.retry.will.be.available.in.a.future.update = భవిష్యత్ అప్‌డేట్‌లో మళ్ళీ ఇంపోర్ట్ చేయగలరు
 
-journal.window.health.action.missing.day = లేదు { $slot1 }
+journal.window.health.action.missing.day = { $slot1 } లేదు
 
-journal.window.health.action.missing.import.id = లేదు { $slot1 }
+journal.window.health.action.missing.import.id = { $slot1 } లేదు
 
-journal.window.health.action.missing.unit = లేదు { $slot1 }
+journal.window.health.action.missing.unit = { $slot1 } లేదు
 
 journal.window.health.action.no.model.is.chosen.yet.choose.one.in.thinking = ఇంకా మోడల్ ఎంచుకోలేదు. ఆలోచనలో ఒకదాన్ని ఎంచుకోండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
 
@@ -128,7 +128,7 @@ journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = �
 
 journal.window.health.action.this.work.is.still.held.after.checking.its.source = మూలాన్ని సరిచూసిన తర్వాత కూడా ఈ పని ఇంకా నిలిచి ఉంది
 
-journal.window.health.action.unknown.reprocess.flavor = తెలియని మళ్ళీ ప్రాసెస్ ఫ్లేవర్
+journal.window.health.action.unknown.reprocess.flavor = మళ్ళీ ప్రాసెస్ చేసే విధానం తెలియదు
 
 journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = మీరు గత రోజులను మాత్రమే మళ్ళీ ప్రాసెస్ చేయగలరు — ఈ రోజు, భవిష్యత్ రోజులు ఇంకా సిద్ధంగా లేవు.
 
@@ -142,13 +142,13 @@ journal.window.health.agent.errors.one = ఈ రోజు లోపం
 
 journal.window.health.backlog.action.process.now = రోజుకు ప్రాధాన్యం ఇవ్వండి
 
-journal.window.health.backlog.action.redo.scratch = మొదటి నుండి మళ్ళీ చేయండి
+journal.window.health.backlog.action.redo.scratch = సారాంశాలను మళ్ళీ రాయండి
 
-journal.window.health.backlog.bucket.description = కొన్ని రోజులు స్వయంచాలకంగా మళ్ళీ ప్రయత్నిస్తాయి; మరికొన్నికి మీ సహాయం కావాలి. ప్రతి రోజు తన ప్రస్తుత స్థితిని చూపుతుంది.
+journal.window.health.backlog.bucket.description = కొన్ని రోజుల పనిని ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది. మిగతావాటికి మీ సహాయం కావాలి. ప్రతి రోజు స్థితి కనిపిస్తుంది.
 
 journal.window.health.backlog.bucket.heading = సహాయం కావలసిన రోజులు
 
-journal.window.health.backlog.catching.up.day = { $day } ఇంకా తాజా అవుతోంది →
+journal.window.health.backlog.catching.up.day = { $day } ఇంకా తాజాగా అవుతోంది →
 
 journal.window.health.backlog.confirm.redo.scratch = ఈ రోజు మొత్తాన్ని మొదటి నుండి మళ్ళీ చేయాలా? ఇది ఇప్పటికే పూర్తయిన భాగాలను మళ్ళీ చేస్తుంది, కాబట్టి ఎక్కువ సమయం పడుతుంది.
 
@@ -159,7 +159,7 @@ journal.window.health.backlog.media.segments = { $quantity ->
        *[other] { $count } సెగ్మెంట్‌లు మీడియా ప్రాసెసింగ్ కోసం వేచి ఉన్నాయి
     }
 
-journal.window.health.backlog.queued.feedback = అభ్యర్థన సేవ్ అయింది; ఈ రోజు పని ముందు
+journal.window.health.backlog.queued.feedback = అభ్యర్థన సేవ్ అయింది. ఈ రోజు పనికే మొదటి ప్రాధాన్యం
 
 journal.window.health.backlog.scope = ఇటీవలి రోజులు
 
@@ -167,7 +167,7 @@ journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
 journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }అన్నిటికంటే పాతది: { $day } →{ $oldest_link_end }
 
-journal.window.health.brain.brain.record.unavailable = brain నమోదు అందుబాటులో లేదు
+journal.window.health.brain.brain.record.unavailable = ఆలోచన నమోదు అందుబాటులో లేదు
 
 journal.window.health.brain.check.again = మళ్ళీ సరిచూడండి
 
@@ -177,7 +177,7 @@ journal.window.health.brain.unknown = తెలియదు
 
 journal.window.health.button.label.allow.older.work = పాత పనిని అనుమతించండి
 
-journal.window.health.button.label.back.to.dashboard = ← డాష్‌బోర్డ్‌కు వెనుకకు
+journal.window.health.button.label.back.to.dashboard = ← డాష్‌బోర్డ్‌కు తిరిగి వెళ్లండి
 
 journal.window.health.button.label.check.again = మళ్ళీ సరిచూడండి
 
@@ -208,7 +208,7 @@ journal.window.health.capture.screen.displays = { $quantity ->
             [one] { $minutes } ని
            *[other] { $minutes } ని
         }
-       *[other] { $count } స్క్రీన్‌లను స్వీకరిస్తున్నాయి, ~{ $minute_quantity ->
+       *[other] { $count } స్క్రీన్‌లను స్వీకరిస్తోంది, ~{ $minute_quantity ->
             [one] { $minutes } ని
            *[other] { $minutes } ని
         }
@@ -219,7 +219,7 @@ journal.window.health.capture.terminal.snapshots = { $quantity ->
             [one] { $minutes } ని
            *[other] { $minutes } ని
         }
-       *[other] { $count } స్నాప్‌షాట్‌లను చేర్చుతున్నాయి, ~{ $minute_quantity ->
+       *[other] { $count } స్నాప్‌షాట్‌లను చేర్చుతోంది, ~{ $minute_quantity ->
             [one] { $minutes } ని
            *[other] { $minutes } ని
         }
@@ -236,17 +236,17 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
        *[other] పని లేకుండా: { $seconds } సె
     }
 
-journal.window.health.device.capture.offline.adding = { $device } మీ జర్నల్‌కు చేర్చుతోంది. లైవ్ వివరం ఇప్పుడు నివేదించడం లేదు.
+journal.window.health.device.capture.offline.adding = { $device } మీ జర్నల్‌కు డేటా చేర్చుతోంది. ప్రస్తుతం లైవ్ వివరాలు అందడం లేదు.
 
-journal.window.health.device.capture.offline.last.added = { $device } మీ జర్నల్‌కు చేర్చింది { $age }. లైవ్ వివరం ఇప్పుడు నివేదించడం లేదు.
+journal.window.health.device.capture.offline.last.added = { $device } { $age } మీ జర్నల్‌కు డేటా చేర్చింది. ప్రస్తుతం లైవ్ వివరాలు అందడం లేదు.
 
-journal.window.health.device.delivery.last.known = చివరి తెలిసినది: { $status }
+journal.window.health.device.delivery.last.known = చివరిగా తెలిసిన స్థితి: { $status }
 
 journal.window.health.device.delivery.unavailable = చేరవేత స్థితిని సరిచూడలేకపోయింది.
 
-journal.window.health.device.delivery.unavailable.checked = చేరవేత స్థితిని సరిచూడలేకపోయింది. చివరి సఫలమైన సరిచూపు: { $checked_at }.
+journal.window.health.device.delivery.unavailable.checked = చేరవేత స్థితిని సరిచూడలేకపోయింది. చివరిసారి సరిచూసిన సమయం: { $checked_at }.
 
-journal.window.health.device.delivery.unavailable.checked.rows = చేరవేత స్థితిని సరిచూడలేకపోయింది. చివరి సఫలమైన సరిచూపు: { $checked_at }. కింది వరుసలు ఆ చివరి సరిచూపును చూపిస్తాయి.
+journal.window.health.device.delivery.unavailable.checked.rows = చేరవేత స్థితిని సరిచూడలేకపోయింది. చివరిసారి సరిచూసిన సమయం: { $checked_at }. కింది వరుసలు ఆ చివరి సరిచూపును చూపిస్తాయి.
 
 journal.window.health.device.delivery.unavailable.rows = చేరవేత స్థితిని సరిచూడలేకపోయింది. కింది వరుసలు ఆ చివరి సరిచూపును చూపిస్తాయి.
 
@@ -298,7 +298,7 @@ journal.window.health.device.upload.count.source.since = { $quantity ->
        *[other] { $source }: { $count } అప్‌లోడ్‌లు { $day } నుండి తిరస్కరించబడ్డాయి
     }
 
-journal.window.health.device.upload.reason.code = కారణం కోడ్: { $code }
+journal.window.health.device.upload.reason.code = కారణ కోడ్: { $code }
 
 journal.window.health.device.upload.unknown = ఒక అప్‌లోడ్ తిరస్కరించబడింది
 
@@ -310,23 +310,23 @@ journal.window.health.device.upload.unknown.source.since = { $source }: ఒక �
 
 journal.window.health.disclosure.label.inspection.details = పరిశీలన వివరాలు
 
-journal.window.health.disclosure.label.review.items.on.hold = నిలిచి ఉన్న సమీక్ష అంశాలు
+journal.window.health.disclosure.label.review.items.on.hold = నిలిపిన అంశాలను సమీక్షించండి
 
 journal.window.health.errors.advice.import = ఇంపోర్ట్ విఫలమైంది. మూల ఫైల్‌ను సరిచూడండి, మళ్ళీ ప్రయత్నించండి, లేదా { $log_link_start }ఫైల్ ఇంపోర్టర్ లాగ్‌లు చూడండి{ $log_link_end }.
 
 journal.window.health.errors.advice.import.stage = ఇంపోర్ట్ { $stage } వద్ద విఫలమైంది. మూల ఫైల్‌ను సరిచూడండి, మళ్ళీ ప్రయత్నించండి, లేదా { $log_link_start }ఫైల్ ఇంపోర్టర్ లాగ్‌లు చూడండి{ $log_link_end }.
 
-journal.window.health.errors.advice.service = సేవ లోపం గుర్తించబడింది. { $log_link_start }సిస్టమ్ మేనేజర్ లాగ్‌లు చూడండి{ $log_link_end } వివరాల కోసం.
+journal.window.health.errors.advice.service = సేవలో లోపం గుర్తించబడింది. వివరాల కోసం { $log_link_start }సిస్టమ్ మేనేజర్ లాగ్‌లు చూడండి{ $log_link_end }.
 
-journal.window.health.errors.advice.thinking = ఆలోచన లోపాలు సాధారణంగా తర్వాతి రన్‌లో సరిపోతాయి. { $log_link_start }మోడల్ రన్‌టైమ్ లాగ్‌లు చూడండి{ $log_link_end } వివరాల కోసం.
+journal.window.health.errors.advice.thinking = ఆలోచనలో లోపాలు సాధారణంగా తర్వాతి రన్‌లో తీరిపోతాయి. వివరాల కోసం { $log_link_start }మోడల్ రన్‌టైమ్ లాగ్‌లు చూడండి{ $log_link_end }.
 
 journal.window.health.errors.filter.day = { $day } లోపాలు చూపిస్తోంది
 
-journal.window.health.errors.filter.day.talent = { $day } లోపాలు { $talent } కోసం చూపిస్తోంది
+journal.window.health.errors.filter.day.talent = { $day } నాటి { $talent } లోపాలు చూపిస్తోంది
 
 journal.window.health.errors.filter.today = ఈ రోజు లోపాలు చూపిస్తోంది
 
-journal.window.health.errors.filter.today.talent = ఈ రోజు లోపాలు { $talent } కోసం చూపిస్తోంది
+journal.window.health.errors.filter.today.talent = { $talent }లో ఈ రోజు వచ్చిన లోపాలు చూపిస్తోంది
 
 journal.window.health.glance.catching.up = { $quantity ->
         [one] { $count } పని బ్యాక్‌గ్రౌండ్‌లో తాజా అవుతోంది. చివరి అప్‌డేట్ { $age }.
@@ -342,13 +342,13 @@ journal.window.health.glance.checkins.stale = { $quantity ->
 
 journal.window.health.glance.device.failing = మీ జర్నల్ { $device } నుండి అప్‌లోడ్‌లను అంగీకరించలేకపోయింది.
 
-journal.window.health.glance.device.silent = { $device } { $age } నుండి మీ జర్నల్‌కు చేర్చలేదు.
+journal.window.health.glance.device.silent = { $device } { $age } నుంచి మీ జర్నల్‌కు ఏమీ చేర్చలేదు.
 
-journal.window.health.glance.device.silent.no.age = { $device } ఇటీవల మీ జర్నల్‌కు చేర్చలేదు.
+journal.window.health.glance.device.silent.no.age = { $device } ఇటీవల మీ జర్నల్‌కు ఏమీ చేర్చలేదు.
 
 journal.window.health.glance.devices.count.many = { $quantity ->
-        [one] 1 పరికరం మీ జర్నల్‌కు చేర్చుతోంది.
-       *[other] { $count } పరికరాలు మీ జర్నల్‌కు చేర్చుతున్నాయి.
+        [one] 1 పరికరం మీ జర్నల్‌కు డేటా చేర్చుతోంది.
+       *[other] { $count } పరికరాలు మీ జర్నల్‌కు డేటా చేర్చుతున్నాయి.
     }
 
 journal.window.health.glance.devices.empty.no.devices.are.paired.yet = ఇంకా పరికరాలు ఏవీ పెయిర్ కాలేదు.
@@ -365,13 +365,13 @@ journal.window.health.glance.devices.pair.pair.a.device = పరికరాన�
 journal.window.health.glance.devices.see.see.your.devices.in.network = నెట్‌వర్క్‌లో మీ పరికరాలు చూడండి →
 
 journal.window.health.glance.devices.silent = { $quantity ->
-    [one] { $count } పరికరం ఇటీవల మీ జర్నల్‌కు చేర్చలేదు: { $devices }.
-    *[other] { $count } పరికరాలు ఇటీవల మీ జర్నల్‌కు చేర్చలేదు: { $devices }.
+    [one] { $count } పరికరం ఇటీవల మీ జర్నల్‌కు ఏమీ చేర్చలేదు: { $devices }.
+    *[other] { $count } పరికరాలు ఇటీవల మీ జర్నల్‌కు ఏమీ చేర్చలేదు: { $devices }.
 }
 
 journal.window.health.glance.glance.checking.checking.where.your.journal.stands = మీ జర్నల్ ఎలా ఉందో సరిచూస్తోంది…
 
-journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = మీ పరికరాల్లో ఒకటి ఇటీవల మీ జర్నల్‌కు చేరలేదు.
+journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = మీ పరికరాల్లో ఒకటి ఇటీవల మీ జర్నల్‌కు కనెక్ట్ కాలేదు.
 
 journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = మీ కొన్ని పరికరాల నుండి చేరవేత ఇప్పుడు తెలియదు.
 
@@ -408,14 +408,14 @@ journal.window.health.heading.no.devices.are.linked.to.your = ఇంకా ఏ �
 
 journal.window.health.history.caught.up.since = చరిత్ర { $day } వరకు తాజాగా ఉంది
 
-journal.window.health.history.cost.consent = { $recordings } పాత రికార్డింగ్‌లు, { $day_outputs } రోజువారీ అవుట్‌పుట్‌లు మరియు { $activities } కార్యకలాపాలు పూర్తి చేయడం మీ ఎంచుకున్న మోడల్‌ను వాడుతుంది మరియు మీ ప్రొవైడర్ నుండి ఛార్జీలు చేరవచ్చు. ఈ రోజు పని ముందు.
+journal.window.health.history.cost.consent = పాత సెగ్మెంట్‌లు { $recordings }, రోజువారీ అవుట్‌పుట్‌లు { $day_outputs }, కార్యకలాపాలు { $activities } పూర్తి చేయడానికి మీరు ఎంచుకున్న మోడల్‌ను వాడుతుంది. మీ ప్రొవైడర్ ఛార్జీలు విధించవచ్చు. ఈ రోజు పనికి మొదటి ప్రాధాన్యం.
 
 journal.window.health.history.counts = { $recording_quantity ->
-        [one] { $recordings } రికార్డింగ్ మరియు { $output_quantity ->
+        [one] { $recordings } సెగ్మెంట్, ఇంకా { $output_quantity ->
             [one] { $outputs } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది
            *[other] { $outputs } రోజువారీ అవుట్‌పుట్‌లు మిగిలి ఉన్నాయి
         }
-       *[other] { $recordings } రికార్డింగ్‌లు మరియు { $output_quantity ->
+       *[other] { $recordings } సెగ్మెంట్‌లు, ఇంకా { $output_quantity ->
             [one] { $outputs } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది
            *[other] { $outputs } రోజువారీ అవుట్‌పుట్‌లు మిగిలి ఉన్నాయి
         }
@@ -426,7 +426,7 @@ journal.window.health.history.held.count = { $quantity ->
        *[other] { $count } అంశాలు పక్కన పెట్టబడ్డాయి
     }
 
-journal.window.health.history.rate.hourly = దాదాపు { $rate } గంటకు
+journal.window.health.history.rate.hourly = గంటకు దాదాపు { $rate }
 
 journal.window.health.history.summary.current = { $metrics }. { $through_day } వరకు; ఈ రోజు, నిన్న వేరుగా ఉన్నాయి.
 
@@ -488,14 +488,14 @@ journal.window.health.logs.lines.count = { $quantity ->
 
 journal.window.health.logs.log.file.not.found = లాగ్ ఫైల్ దొరకలేదు
 
-journal.window.health.logs.missing.path.parameter = లేని { $slot1 }పరామితి
+journal.window.health.logs.missing.path.parameter = { $slot1 } పరామితి లేదు
 
 journal.window.health.logs.service.collapsed = { $line_quantity ->
-        [one] ── { $service } ── ({ $lines } లైన్, ★ { $error_quantity ->
+        [one] ── { $service } ── ({ $lines } పంక్తి, ★ { $error_quantity ->
             [one] { $errors } లోపం
            *[other] { $errors } లోపాలు
         })
-       *[other] ── { $service } ── ({ $lines } లైన్‌లు, ★ { $error_quantity ->
+       *[other] ── { $service } ── ({ $lines } పంక్తి‌లు, ★ { $error_quantity ->
             [one] { $errors } లోపం
            *[other] { $errors } లోపాలు
         })
@@ -529,7 +529,7 @@ journal.window.health.report.missing = తప్పనిసరి ఫీల్�
 
 journal.window.health.report.unavailable = స్థితి నివేదిక అందుబాటులో లేదు
 
-journal.window.health.schedule.names.brain.processing.check = ప్రాసెసింగ్ సరిచూపు
+journal.window.health.schedule.names.brain.processing.check = ప్రాసెసింగ్ పరిశీలన
 
 journal.window.health.schedule.names.cadence.processing.schedule = ప్రాసెసింగ్ షెడ్యూల్
 
@@ -543,25 +543,25 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = �
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = బ్యాకప్
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = బ్యాకప్ సరిచూపు
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = బ్యాకప్ పరిశీలన
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = అసలు మీడియా సమీక్ష
 
 journal.window.health.schedule.names.maintenance.health.prune.logs.log.cleanup = లాగ్ క్లీనప్
 
-journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = ఆడియో తొలగింపు తాజా అవడం
+journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = మిగిలిన ఆడియో తొలగింపు
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = మాట్లాడిన వారి పేరు తాజా అవడం
+journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = మాట్లాడిన వారికి పేర్లు పెట్టే మిగిలిన పని
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = గొంతుల జాబితా తాజా అవడం
+journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = గొంతుల జాబితాకు మిగిలిన అప్‌డేట్‌లు
 
-journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = మాట్లాడిన వారి సూచనలు
+journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = మాట్లాడిన వారిని గుర్తించడానికి సూచనలు
 
-journal.window.health.schedule.names.maintenance.speakers.consolidate.pool.speaker.cleanup = మాట్లాడిన వారి క్లీనప్
+journal.window.health.schedule.names.maintenance.speakers.consolidate.pool.speaker.cleanup = మాట్లాడిన వారి నమోదుల క్లీనప్
 
-journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.discovery = గొంతు కనుగోలు
+journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.discovery = గొంతులను కనుగొనడం
 
-journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = మాట్లాడిన వారి పేరు సూచనలు
+journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = మాట్లాడిన వారికి పేర్ల సూచనలు
 
 journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = ట్రాష్ తుడిచివేత
 
@@ -686,7 +686,7 @@ journal.window.health.speech.setup.copy.state.installing = ఇన్‌స్ట
 
 journal.window.health.speech.setup.copy.state.setup.couldn.t.finish = సెటప్ పూర్తి కాలేకపోయింది
 
-journal.window.health.speech.setup.copy.state.setup.needs.attention = సెటప్‌కు శ్రద్ధ కావాలి
+journal.window.health.speech.setup.copy.state.setup.needs.attention = సెటప్‌కు శ్రద్ధ అవసరం
 
 journal.window.health.speech.setup.copy.state.setup.paused = సెటప్ పాజ్ అయి ఉంది
 
@@ -728,7 +728,7 @@ journal.window.health.status.didn.t.finish = పూర్తి కాలేద�
 
 journal.window.health.status.didn.t.finish.importing = ఇంపోర్ట్ పూర్తి కాలేదు
 
-journal.window.health.status.due.now = ఇప్పుడు గడువు
+journal.window.health.status.due.now = ఇప్పుడే చేయాల్సి ఉంది
 
 journal.window.health.status.facet = ఫాసెట్
 
@@ -754,9 +754,9 @@ journal.window.health.status.never.reported = ఎప్పుడూ నివే
 
 journal.window.health.status.no.devices = పరికరాలు లేవు
 
-journal.window.health.status.no.recorded.days = నమోదు అయిన రోజులు లేవు
+journal.window.health.status.no.recorded.days = ఇంకా రోజులు లేవు
 
-journal.window.health.status.ok = సరే
+journal.window.health.status.ok = ok
 
 journal.window.health.status.organizing.segments = సెగ్మెంట్‌లను సర్దుతోంది…
 
@@ -784,11 +784,11 @@ journal.window.health.status.segment.processing = సెగ్మెంట్ �
 
 journal.window.health.status.setup.details = సెటప్ వివరాలు
 
-journal.window.health.status.starting = స్టార్ట్ అవుతోంది…
+journal.window.health.status.starting = మొదలవుతోంది…
 
 journal.window.health.status.today = ఈ రోజు
 
-journal.window.health.status.transcribing.audio = ఆడియో ట్రాన్స్క్రిప్ట్ అవుతోంది…
+journal.window.health.status.transcribing.audio = ఆడియోను ట్రాన్స్క్రిప్ట్‌గా మారుస్తోంది…
 
 journal.window.health.status.unavailable = అందుబాటులో లేదు
 
@@ -816,7 +816,7 @@ journal.window.health.storage.privacy.changed = మీ జర్నల్ ని
 
 journal.window.health.storage.privacy.heading = జర్నల్ ఫోల్డర్ గోప్యత
 
-journal.window.health.storage.privacy.private = మీ జర్నల్ ఫోల్డర్ ఈ కంప్యూటర్‌లోని మీ ఖాతాకు ప్రైవేట్‌గా ఉంది.
+journal.window.health.storage.privacy.private = ఈ కంప్యూటర్‌లో మీ ఖాతా నుంచే మీ జర్నల్ ఫోల్డర్‌ను తెరవగలరు.
 
 journal.window.health.storage.privacy.save.failed = మీ ఎంపికను సేవ్ చేయడం సాధ్యం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.
 
@@ -824,7 +824,7 @@ journal.window.health.storage.privacy.unavailable = మీ జర్నల్ �
 
 journal.window.health.storage.privacy.warning = ఈ కంప్యూటర్‌లోని ఇతర ఖాతాలు మీ జర్నల్‌ను చదవగలిగే అవకాశం ఉంది. ఈ డ్రైవ్‌లో దాని ఫోల్డర్‌ను ప్రైవేట్ చేయలేకపోయింది. మీరు దీన్ని ఈ డ్రైవ్‌లో ఉంచవచ్చు, లేదా ఫోల్డర్‌లను ప్రైవేట్‌గా ఉంచే డ్రైవ్‌కు తరలించవచ్చు.
 
-journal.window.health.talent.names.entities.detection.entity.detection = ఎంటిటీ గుర్తించడం
+journal.window.health.talent.names.entities.detection.entity.detection = ఎంటిటీలను గుర్తించడం
 
 journal.window.health.talent.names.entities.entity.observer.entity.facts = ఎంటిటీ వాస్తవాలు
 
@@ -900,7 +900,7 @@ journal.window.health.visible.text.errors.today = ఈ రోజు లోపా�
 
 journal.window.health.visible.text.everything.is.idle = అంతా పని లేకుండా ఉంది
 
-journal.window.health.visible.text.finishing.older.recordings.and.day.updates = పాత రికార్డింగ్‌లను, రోజు అప్‌డేట్‌లను పూర్తి చేయడం మీ ఎంచుకున్న మోడల్‌ను వాడుతుంది, మీ ప్రొవైడర్ నుండి ఛార్జీలు చేరవచ్చు. ఈ రోజు పని ముందు.
+journal.window.health.visible.text.finishing.older.recordings.and.day.updates = పాత సెగ్మెంట్‌లు, రోజు అప్‌డేట్‌లు పూర్తి చేయడానికి మీరు ఎంచుకున్న మోడల్‌ను వాడుతుంది. ప్రొవైడర్ ఛార్జీలు విధించవచ్చు. ఈ రోజు పనికి మొదటి ప్రాధాన్యం.
 
 journal.window.health.visible.text.health = స్థితి
 
@@ -924,9 +924,9 @@ journal.window.health.visible.text.no.recent.errors.variant2 = ఇటీవల�
 
 journal.window.health.visible.text.none.since.this.journal.started = ఈ జర్నల్ స్టార్ట్ అయినప్పటి నుండి ఏమీ లేదు.
 
-journal.window.health.visible.text.ok = సరే
+journal.window.health.visible.text.ok = ok
 
-journal.window.health.visible.text.older.work.is.allowed.to.use = పాత పని మీ ఎంచుకున్న మోడల్‌ను వాడటానికి అనుమతించబడింది, మీ ప్రొవైడర్ నుండి ఛార్జీలు చేరవచ్చు. ఈ రోజు పని ముందు.
+journal.window.health.visible.text.older.work.is.allowed.to.use = పాత పనికి మీరు ఎంచుకున్న మోడల్‌ను వాడవచ్చు. మీ ప్రొవైడర్ ఛార్జీలు విధించవచ్చు. ఈ రోజు పనికి మొదటి ప్రాధాన్యం.
 
 journal.window.health.visible.text.on.the.computer.running.your.journal = మీ జర్నల్ నడుస్తున్న కంప్యూటర్‌లో:
 
@@ -934,7 +934,7 @@ journal.window.health.visible.text.processing.details = ప్రాసెస్
 
 journal.window.health.visible.text.processing.status.unavailable = ప్రాసెసింగ్ స్థితి అందుబాటులో లేదు.
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = బ్రౌజర్ లేకుండా మీ జర్నల్‌తో కనెక్ట్ అయ్యే ప్రోగ్రామ్‌లు, మీ జర్నల్ స్టార్ట్ అయినప్పటి నుండి. ఈ జాబితా ఈ కంప్యూటర్‌లో ఉంటుంది.
+journal.window.health.visible.text.programs.that.reach.your.journal.without = మీ జర్నల్ మొదలైనప్పటి నుంచి బ్రౌజర్ లేకుండా దానికి కనెక్ట్ అయిన ప్రోగ్రామ్‌లు. ఈ జాబితా ఈ కంప్యూటర్‌లోనే ఉంటుంది.
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = వరుసలో పని స్థితి అందుబాటులో లేదు.
 
@@ -976,13 +976,13 @@ journal.window.health.visible.text.show = ▶ చూపండి
 
 journal.window.health.visible.text.some.services.slow.to.respond = కొన్ని సేవలు స్పందించడంలో నెమ్మదిగా ఉన్నాయి
 
-journal.window.health.visible.text.sources.adding.to.your.journal = మీ జర్నల్‌కు చేరుతున్న మూలాలు
+journal.window.health.visible.text.sources.adding.to.your.journal = మీ జర్నల్‌కు డేటా చేరుస్తున్న మూలాలు
 
 journal.window.health.visible.text.stale = పాతబడింది
 
 journal.window.health.visible.text.system.activity = సిస్టమ్ కార్యకలాపం
 
-journal.window.health.visible.text.system.vitals = సిస్టమ్ వైటల్స్
+journal.window.health.visible.text.system.vitals = సిస్టమ్ సూచికలు
 
 journal.window.health.visible.text.taking.in.your.screen = మీ స్క్రీన్‌ను స్వీకరిస్తోంది
 
@@ -1020,7 +1020,7 @@ journal.window.health.visible.text.waiting.for.live.updates = లైవ్ అ�
 
 journal.window.health.visible.text.warning = హెచ్చరిక
 
-journal.window.health.visible.text.what.s.going.into.your.journal = మీ జర్నల్‌లోకి వెళ్తున్నది
+journal.window.health.visible.text.what.s.going.into.your.journal = మీ జర్నల్‌లోకి చేరుతున్నది
 
 journal.window.health.visible.text.your.choice.could.not.be.saved = మీ ఎంపికను సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
@@ -1102,13 +1102,13 @@ journal.window.health.window.explanation.error.services.need.attention = లో�
 
 journal.window.health.window.explanation.in.under.a.minute = ఒక నిమిషం లోపు
 
-journal.window.health.window.explanation.last.added.from.future = భవిష్యత్ నుండి చివరిసారి చేర్చబడింది
+journal.window.health.window.explanation.last.added.from.future = చివరి చేర్పు సమయం భవిష్యత్తులో ఉంది
 
-journal.window.health.window.explanation.last.seen.from.future = భవిష్యత్ నుండి చివరిసారి కనబడింది
+journal.window.health.window.explanation.last.seen.from.future = చివరిగా కనిపించిన సమయం భవిష్యత్తులో ఉంది
 
 journal.window.health.window.explanation.network.error.loading.log.file = లాగ్ ఫైల్‌ను లోడ్ చేయడంలో నెట్‌వర్క్ లోపం
 
-journal.window.health.window.explanation.no.finished.search.check.yet = పూర్తయిన సెర్చ్ సరిచూపు ఇంకా లేదు
+journal.window.health.window.explanation.no.finished.search.check.yet = సెర్చ్ పరిశీలన ఇంకా పూర్తి కాలేదు
 
 journal.window.health.window.explanation.no.older.history.to.check = సరిచూడటానికి పాత చరిత్ర లేదు
 
@@ -1116,7 +1116,7 @@ journal.window.health.window.explanation.older.history.is.still.catching.up = �
 
 journal.window.health.window.explanation.ran.into.a.problem = ఒక సమస్య ఎదురైంది
 
-journal.window.health.window.explanation.reload.to.try.again = మళ్ళీ ప్రయత్నించడానికి మళ్ళీ లోడ్ చేయండి.
+journal.window.health.window.explanation.reload.to.try.again = పేజీని రీలోడ్ చేసి మళ్ళీ ప్రయత్నించండి.
 
 journal.window.health.window.explanation.the.model.repeatedly.returned.an.unusable = మోడల్ పదే పదే వాడలేని ఫలితం ఇచ్చింది.
 
@@ -1126,15 +1126,15 @@ journal.window.health.window.explanation.the.recording.has.no.audio.stream = ర
 
 journal.window.health.window.explanation.this.processing.step.has.been.set = ఈ ప్రాసెసింగ్ దశ పక్కన పెట్టబడింది.
 
-journal.window.health.window.explanation.this.recording.exceeds.the.audio.processing = ఈ రికార్డింగ్ ఈ పరికరంలోని ఆడియో ప్రాసెసింగ్ పరిమితిని దాటింది. అసలు ఉంచబడింది. తక్కువ నిడివి గల రికార్డింగ్‌ను వాడండి, దాని ఆడియో ట్రాక్‌లను తగ్గించండి, లేదా దీన్ని కంప్యూటర్‌లో ప్రాసెస్ చేయండి.
+journal.window.health.window.explanation.this.recording.exceeds.the.audio.processing = ఈ రికార్డింగ్ ఈ పరికరంలో ఆడియో ప్రాసెసింగ్ పరిమితిని దాటింది. అసలు రికార్డింగ్ ఉంటుంది. తక్కువ నిడివి ఉన్నది వాడండి, ఆడియో ట్రాక్‌లను తగ్గించండి లేదా కంప్యూటర్‌లో ప్రాసెస్ చేయండి.
 
-journal.window.health.window.explanation.this.recording.is.larger.than.the = ఈ రికార్డింగ్ ఈ పరికరంలోని 16 mib పరిమితి కంటే పెద్దది. అసలు ఉంచబడింది. చిన్న రికార్డింగ్‌ను వాడండి, లేదా దీన్ని కంప్యూటర్‌లో ప్రాసెస్ చేయండి.
+journal.window.health.window.explanation.this.recording.is.larger.than.the = ఈ రికార్డింగ్ ఈ పరికరంలోని 16 mib పరిమితి కంటే పెద్దది. అసలు రికార్డింగ్ ఉంటుంది. చిన్న రికార్డింగ్‌ను వాడండి, లేదా దీన్ని కంప్యూటర్‌లో ప్రాసెస్ చేయండి.
 
 journal.window.health.window.explanation.waiting.before.another.attempt = మరో ప్రయత్నానికి ముందు వేచి ఉంది.
 
 journal.window.health.window.explanation.waiting.for.permission.to.process.older = పాత పనిని ప్రాసెస్ చేయడానికి అనుమతి కోసం వేచి ఉంది.
 
-journal.window.health.window.explanation.waiting.for.the.recordings.on.this = ఈ రోజు రికార్డింగ్‌ల కోసం వేచి ఉంది.
+journal.window.health.window.explanation.waiting.for.the.recordings.on.this = ఆ రోజు సెగ్మెంట్‌ల కోసం వేచి ఉంది.
 
 journal.window.health.window.explanation.your.requests.and.yesterday = మీ అభ్యర్థనలు మరియు నిన్న
 
@@ -1154,7 +1154,7 @@ journal.window.health.work.band.permission = { $quantity ->
     }
 
 journal.window.health.work.band.progress = { $recordings_ready_quantity ->
-        [one] { $band }: { $recordings_ready } రికార్డింగ్ సిద్ధంగా ఉంది, { $recordings_left_quantity ->
+        [one] { $band }: { $recordings_ready } సెగ్మెంట్ సిద్ధంగా ఉంది, { $recordings_left_quantity ->
             [one] { $recordings_left } మిగిలి ఉంది
            *[other] { $recordings_left } మిగిలి ఉన్నాయి
         }; { $outputs_ready_quantity ->
@@ -1164,7 +1164,7 @@ journal.window.health.work.band.progress = { $recordings_ready_quantity ->
             [one] { $outputs_left } మిగిలి ఉంది
            *[other] { $outputs_left } మిగిలి ఉన్నాయి
         }.
-       *[other] { $band }: { $recordings_ready } రికార్డింగ్‌లు సిద్ధంగా ఉన్నాయి, { $recordings_left_quantity ->
+       *[other] { $band }: { $recordings_ready } సెగ్మెంట్‌లు సిద్ధంగా ఉన్నాయి, { $recordings_left_quantity ->
             [one] { $recordings_left } మిగిలి ఉంది
            *[other] { $recordings_left } మిగిలి ఉన్నాయి
         }; { $outputs_ready_quantity ->
@@ -1177,7 +1177,7 @@ journal.window.health.work.band.progress = { $recordings_ready_quantity ->
     }
 
 journal.window.health.work.band.progress.details = { $recordings_ready_quantity ->
-        [one] { $band }: { $recordings_ready } రికార్డింగ్ సిద్ధంగా ఉంది, { $recordings_left_quantity ->
+        [one] { $band }: { $recordings_ready } సెగ్మెంట్ సిద్ధంగా ఉంది, { $recordings_left_quantity ->
             [one] { $recordings_left } మిగిలి ఉంది
            *[other] { $recordings_left } మిగిలి ఉన్నాయి
         }; { $outputs_ready_quantity ->
@@ -1187,7 +1187,7 @@ journal.window.health.work.band.progress.details = { $recordings_ready_quantity 
             [one] { $outputs_left } మిగిలి ఉంది
            *[other] { $outputs_left } మిగిలి ఉన్నాయి
         }; { $details }.
-       *[other] { $band }: { $recordings_ready } రికార్డింగ్‌లు సిద్ధంగా ఉన్నాయి, { $recordings_left_quantity ->
+       *[other] { $band }: { $recordings_ready } సెగ్మెంట్‌లు సిద్ధంగా ఉన్నాయి, { $recordings_left_quantity ->
             [one] { $recordings_left } మిగిలి ఉంది
            *[other] { $recordings_left } మిగిలి ఉన్నాయి
         }; { $outputs_ready_quantity ->
@@ -1200,8 +1200,8 @@ journal.window.health.work.band.progress.details = { $recordings_ready_quantity 
     }
 
 journal.window.health.work.band.recordings = { $quantity ->
-        [one] { $count } రికార్డింగ్‌ల కోసం వేచి ఉంది
-       *[other] { $count } రికార్డింగ్‌ల కోసం వేచి ఉన్నాయి
+        [one] { $count } సెగ్మెంట్‌ల కోసం వేచి ఉంది
+       *[other] { $count } సెగ్మెంట్‌ల కోసం వేచి ఉన్నాయి
     }
 
 journal.window.health.work.hold.page = పేజీ { $page } / { $pages }
@@ -1216,8 +1216,8 @@ journal.window.health.work.hold.reason.count = { $quantity ->
 journal.window.health.work.hold.stale = పక్కన పెట్టబడిన పనిని చివరిసారి సరిచూసింది { $checked_at }. దాని స్థితిని మళ్ళీ సరిచూస్తోంది.
 
 journal.window.health.work.hold.tasks.current = { $quantity ->
-        [one] { $scope }: { $count } పని భద్రతా సరిచూపు కోసం నిలిచి ఉంది.
-       *[other] { $scope }: { $count } పనులు భద్రతా సరిచూపు కోసం నిలిచి ఉన్నాయి.
+        [one] { $scope }: { $count } పని భద్రతా పరిశీలన కోసం నిలిచి ఉంది.
+       *[other] { $scope }: { $count } పనులు భద్రతా పరిశీలన కోసం నిలిచి ఉన్నాయి.
     }
 
 journal.window.health.work.hold.tasks.last.check = { $quantity ->
@@ -1279,7 +1279,7 @@ journal.window.speakers.accessible.name.apply.correction = దిద్దుబ
 
 journal.window.speakers.accessible.name.assign.speaker = మాట్లాడిన వారిని కేటాయించండి
 
-journal.window.speakers.accessible.name.correct.attribution = ఆపాదింపు దిద్దండి
+journal.window.speakers.accessible.name.correct.attribution = మాట్లాడింది ఎవరో సరిదిద్దండి
 
 journal.window.speakers.accessible.name.dismiss = వదిలివేయండి
 
@@ -1287,7 +1287,7 @@ journal.window.speakers.accessible.name.find.a.voice.by.name = పేరుత�
 
 journal.window.speakers.accessible.name.segments = సెగ్మెంట్‌లు
 
-journal.window.speakers.accessible.name.sort.voices = గొంతుల క్రమం
+journal.window.speakers.accessible.name.sort.voices = గొంతులను క్రమబద్ధం చేయండి
 
 journal.window.speakers.attribution.attribution.response.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
@@ -1432,13 +1432,13 @@ journal.window.speakers.copy.anchor.has.voice = మీ జర్నల్‌ల�
 
 journal.window.speakers.copy.check.name.error = ఈ పేరు సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.speakers.copy.correct.propagate.apply = ఈ మార్పులను అమలు చేయండి
+journal.window.speakers.copy.correct.propagate.apply = సరిపోలిన పంక్తులను సరిదిద్దండి
 
-journal.window.speakers.copy.correct.propagate.none = మరేమీ మారదు.
+journal.window.speakers.copy.correct.propagate.none = ఇంకేమీ మారదు.
 
 journal.window.speakers.copy.correct.propagate.offer = ఈ రెండూ సెగ్మెంట్‌లలో లుకప్ అయి, ఇంకేమి మారుతుందో మీకు చూపవచ్చు.
 
-journal.window.speakers.copy.correct.scope = ఇది ఈ ఒక్క మాటను దిద్దుతుంది.
+journal.window.speakers.copy.correct.scope = ఈ పంక్తి సరిదిద్దబడింది.
 
 journal.window.speakers.copy.discovery.error = కొత్త గొంతుల కోసం ఇప్పుడు చూడలేకపోయింది.
 
@@ -1580,7 +1580,7 @@ journal.window.speakers.copy.owner.not.ready.needs.more = మీ జర్నల
 
 journal.window.speakers.copy.owner.not.ready.short.or.mixed = ఇప్పటి వరకు మీ మాటలు ఎక్కువగా చిన్నవి, లేదా ఇతర గొంతులతో కలిసి ఉన్నాయి, కాబట్టి మీ గొంతు నేర్పడమే అన్నిటికంటే ఎక్కువ పనికి వస్తుంది.
 
-journal.window.speakers.copy.owner.redo.body = మీవైన మాటలను గుర్తు పెట్టండి, తర్వాత మీ గొంతు అప్‌డేట్ చేయండి. అవి సేవ్ అయిన మీ గొంతుతో సరిపడా దగ్గరగా సరిపోకపోతే, ఏమీ మారదు.
+journal.window.speakers.copy.owner.redo.body = మీరు మాట్లాడిన పొడవైన మాటలను గుర్తించండి. తర్వాత "నా గొంతు అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త పంక్తులు తగినంతగా సరిపోలితే, నాణ్యత పరిశీలనలో ఉత్తీర్ణమైతేనే సేవ్ చేసిన గొంతు మారుతుంది.
 
 journal.window.speakers.copy.owner.redo.done = మీ గొంతు అప్‌డేట్ అయింది
 
@@ -1588,7 +1588,7 @@ journal.window.speakers.copy.owner.redo.label = నా గొంతు మళ్
 
 journal.window.speakers.copy.owner.redo.not.enough = మరికొన్ని పొడవైన మాటలు నేర్పండి, తర్వాత మీ గొంతు అప్‌డేట్ చేయండి.
 
-journal.window.speakers.copy.owner.redo.refused = మీరు నేర్పినది సేవ్ అయిన మీ గొంతుతో సరిపడా దగ్గరగా సరిపోలేదు, కాబట్టి మీ జర్నల్ సేవ్ అయినదాన్ని ఉంచుకుంది. మీ గొంతు మారి ఉంటే, మాట్లాడిన వారు పేజీలో సేవ్ అయినదాన్ని తీసివేయండి, తర్వాత మళ్ళీ నేర్పండి.
+journal.window.speakers.copy.owner.redo.refused = మీరు నేర్పిన పంక్తులు సేవ్ చేసిన గొంతుతో తగినంతగా సరిపోలలేదు. అందుకే మీ జర్నల్ ఆ గొంతును ఉంచుకుంది. వేరొకరి గొంతు సేవ్ అయి ఉంటే లేదా మీ గొంతు మారి ఉంటే, ముందు సేవ్ చేసిన గొంతును తీసివేసి మళ్ళీ నేర్పండి.
 
 journal.window.speakers.copy.owner.redo.save.label = నా గొంతు అప్‌డేట్ చేయండి
 
@@ -1600,7 +1600,7 @@ journal.window.speakers.copy.owner.relabel.done = గత సంభాషణల�
 
 journal.window.speakers.copy.owner.relabel.scope = ఈ రోజు, గత 7 రోజుల కార్యకలాపాల వ్యక్తులు, కథ సరిపోయేలా మళ్ళీ రాయబడతాయి, పాతవి రాసినట్లే ఉంటాయి. కొత్త సంభాషణలు ఇకపై మీ లైన్‌లను "మీరు"గా చూపిస్తాయి.
 
-journal.window.speakers.copy.owner.relabel.started = గత సంభాషణలు ఏ లైన్‌లు మీవో చూపేలా అప్‌డేట్ అవుతున్నాయి.
+journal.window.speakers.copy.owner.relabel.started = మీ గొంతు సేవ్ అయింది. మీ జర్నల్ అన్ని నెలల్లోని గత సంభాషణల లేబుల్‌లను మారుస్తోంది. మీరు ఈ పేజీ నుంచి వెళ్లవచ్చు.
 
 journal.window.speakers.copy.owner.relabel.waiting = గత సంభాషణలు ఒక రోజులోపు అప్‌డేట్ అవుతాయి.
 
@@ -1608,7 +1608,7 @@ journal.window.speakers.copy.owner.reveal.close.label = కొనసాగిం
 
 journal.window.speakers.copy.owner.reveal.title = మీ గొంతు నిర్ధారించబడింది
 
-journal.window.speakers.copy.owner.teach.body = మీవైన పొడవైన మాటలను ఎంచుకోండి. అవి మీ గొంతును ఇతర మాట్లాడిన వారి నుండి వేరుగా ఉంచుతాయి.
+journal.window.speakers.copy.owner.teach.body = మీరు మాట్లాడిన పొడవైన మాటలకు లేబుల్‌లు పెట్టండి. అవి నాణ్యత పరిశీలనలో ఉత్తీర్ణమైతే, మీ గొంతు ఆటోమేటిక్‌గా సేవ్ అవుతుంది. మీ జర్నల్ అన్ని నెలల్లోని గత సంభాషణలకు కొత్త లేబుల్‌లు పెట్టడం మొదలుపెడుతుంది.
 
 journal.window.speakers.copy.owner.teach.busy = గొంతు అప్‌డేట్ బిజీగా ఉంది; ఒక క్షణంలో తర్వాతి మాటను ప్రయత్నించండి
 
@@ -1642,19 +1642,19 @@ journal.window.speakers.copy.owner.teach.start.label = నేర్పడం స
 
 journal.window.speakers.copy.owner.teach.title = మీ గొంతు నేర్పండి
 
-journal.window.speakers.copy.owner.undo.cancel.label = దీన్ని ఉంచండి
+journal.window.speakers.copy.owner.undo.cancel.label = సేవ్ చేసిన గొంతును ఉంచండి
 
-journal.window.speakers.copy.owner.undo.confirm.body = గత సంభాషణలు పేరు లేని గొంతులకు తిరిగి వెళ్తాయి. మీ జర్నల్ మీ గొంతు కోసం మళ్ళీ చూస్తుంది, కానీ ఈ గొంతును సూచించదు. మీరే పెట్టిన లేబుల్‌లు అలాగే ఉంటాయి, మీరు పేరు పెట్టిన వ్యక్తులు అలాగే ఉంటారు. ఈ రోజు, గత 7 రోజుల కార్యకలాపాల వ్యక్తులు, కథ సరిపోయేలా మళ్ళీ రాయబడతాయి, పాతవి రాసినట్లే ఉంటాయి.
+journal.window.speakers.copy.owner.undo.confirm.body = సేవ్ చేసిన గొంతు శాశ్వతంగా తీసివేయబడుతుంది. మీరు కొత్త గొంతును నేర్పేవరకు గత సంభాషణల్లో మాట్లాడిన వారి ఆటోమేటిక్ లేబుల్‌లు తొలగిపోతాయి. ఇందులో ఇతరుల లేబుల్‌లు కూడా ఉన్నాయి.
 
-journal.window.speakers.copy.owner.undo.confirm.label = నా గొంతు తీసివేయండి
+journal.window.speakers.copy.owner.undo.confirm.label = సేవ్ చేసిన గొంతును తీసివేయండి
 
 journal.window.speakers.copy.owner.undo.confirm.title = సేవ్ అయిన మీ గొంతు తీసివేయాలా?
 
-journal.window.speakers.copy.owner.undo.done = గత సంభాషణలు పేరు లేని గొంతులకు తిరిగి వచ్చాయి. మీరే పెట్టిన లేబుల్‌లు అలాగే ఉన్నాయి, మీరు పేరు పెట్టిన వ్యక్తులు అలాగే ఉన్నారు.
+journal.window.speakers.copy.owner.undo.done = సేవ్ చేసిన గొంతు తీసివేయబడింది. ఇప్పుడు మీ గొంతును నేర్పండి. మీ జర్నల్ అన్ని నెలల్లో మీ గొంతుతో సరిపోలిన పంక్తుల లేబుల్‌లను ఆటోమేటిక్‌గా మారుస్తుంది.
 
 journal.window.speakers.copy.owner.undo.failed = మీ గొంతు తీసివేయలేకపోయింది. ఒక క్షణంలో మళ్ళీ ప్రయత్నించండి.
 
-journal.window.speakers.copy.owner.undo.label = నా గొంతు తీసివేయండి
+journal.window.speakers.copy.owner.undo.label = సేవ్ చేసిన గొంతును తీసివేయండి
 
 journal.window.speakers.copy.play.from.here.label = ఇక్కడి నుండి ప్లే చేయండి
 
@@ -1684,7 +1684,7 @@ journal.window.speakers.copy.shelf.no.evidence = ఈ గొంతు చుట�
 
 journal.window.speakers.copy.this.is.me = ఇది నేను
 
-journal.window.speakers.copy.this.is.me.guidance = మీ గొంతు వేరుగా నేర్పబడుతుంది. మీ గొంతు సెట్టింగ్‌లలో దాన్ని నేర్పండి.
+journal.window.speakers.copy.this.is.me.guidance = ఈ పేజీలోని "మీ గొంతు" కార్డ్‌లో మీ గొంతును నేర్పండి. ఇతరుల గొంతులను విడిగా నేర్పవచ్చు.
 
 journal.window.speakers.copy.tr.not.in.new.voices = ఈ గొంతు ఇంకా కొత్త గొంతుల్లో లేదు. మరికొన్ని సార్లు కనిపించాలి.
 
@@ -1922,13 +1922,13 @@ journal.window.speakers.owner.relabel.progress = { $completed_quantity ->
     }
 
 journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
-        [one] గత సంభాషణలను పేరు లేని గొంతులకు తిరిగి మారుస్తోంది: { $completed }, మొత్తం { $total_quantity ->
-        [one] { $total } రికార్డింగ్
-       *[other] { $total } రికార్డింగ్‌లు
+        [one] మాట్లాడిన వారి ఆటోమేటిక్ లేబుల్‌లను తొలగిస్తోంది: { $completed }, మొత్తం { $total_quantity ->
+        [one] { $total } రికార్డింగ్ అప్‌డేట్ అయింది
+       *[other] { $total } రికార్డింగ్‌లు అప్‌డేట్ అయ్యాయి
     }
-       *[other] గత సంభాషణలను పేరు లేని గొంతులకు తిరిగి మారుస్తోంది: { $completed }, మొత్తం { $total_quantity ->
-        [one] { $total } రికార్డింగ్
-       *[other] { $total } రికార్డింగ్‌లు
+       *[other] మాట్లాడిన వారి ఆటోమేటిక్ లేబుల్‌లను తొలగిస్తోంది: { $completed }, మొత్తం { $total_quantity ->
+        [one] { $total } రికార్డింగ్ అప్‌డేట్ అయింది
+       *[other] { $total } రికార్డింగ్‌లు అప్‌డేట్ అయ్యాయి
     }
     }
 
