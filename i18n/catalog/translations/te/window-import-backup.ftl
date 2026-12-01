@@ -720,7 +720,7 @@ journal.window.backup.copy.status.last.backup.never.run = ఈ కంప్యూ
 
 journal.window.backup.detail.bin.directory = ప్రస్తుత ఎగ్జిక్యూటబుల్ { $bin_directory } డైరెక్టరీలో లేదు
 
-journal.window.backup.detail.bin.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పై డైరెక్టరీ లేదు
+journal.window.backup.detail.bin.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
 
 journal.window.backup.detail.package.root = ప్యాకేజీ రూట్ డైరెక్టరీ దొరకలేదు
 
