@@ -2407,14 +2407,16 @@ link.test.statute = cancel contracts here
 }
 
 #[test]
-fn test_es_419_registry_and_formatting_locale() {
+fn test_draft_registry_and_formatting_locales() {
     let reg = LocaleRegistry::embedded().unwrap();
     for (tag, cardinal, android_qual, webext) in [
-        ("es-419", "one-many", "b+es+419", "es_419"),
-        ("de", "en", "de", "de"),
-        ("it", "one-many", "it", "it"),
-        ("te", "en", "te", "te"),
-        ("th", "other", "th", "th"),
+        ("es-419", "one-many", "b+es+419", Some("es_419")),
+        ("de", "en", "de", Some("de")),
+        ("it", "one-many", "it", Some("it")),
+        ("te", "en", "te", Some("te")),
+        ("th", "other", "th", Some("th")),
+        ("my", "other", "my", None),
+        ("hi", "one-zero", "hi", Some("hi")),
     ] {
         let entry = reg
             .locales
@@ -2438,7 +2440,7 @@ fn test_es_419_registry_and_formatting_locale() {
             Some(android_qual),
             "{tag}"
         );
-        assert_eq!(entry.webextension_folder.as_deref(), Some(webext), "{tag}");
+        assert_eq!(entry.webextension_folder.as_deref(), webext, "{tag}");
         assert!(crate::locale::is_standard_formatting_locale(tag), "{tag}");
     }
     assert!(!crate::locale::is_standard_formatting_locale("en-x-synth"));
@@ -2471,12 +2473,140 @@ fn test_es_419_registry_and_formatting_locale() {
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
-        for tag in ["es-419", "de", "it", "te", "th"] {
+        for tag in ["es-419", "de", "it", "te", "th", "my", "hi"] {
             assert!(
                 dev.iter().any(|l| l == tag),
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
             );
         }
+    }
+}
+
+#[test]
+fn test_burmese_and_hindi_development_targets() {
+    let cat = build_draft_test_catalog("burmese_hindi_targets");
+    let meta = cat.join("meta/link.test.hello.json");
+    let mut sidecar: serde_json::Value = serde_json::from_slice(&fs::read(&meta).unwrap()).unwrap();
+    sidecar["webextension"] = true.into();
+    fs::write(meta, serde_json::to_vec(&sidecar).unwrap()).unwrap();
+
+    let targets = |channel: &str, locale: Option<&str>, out: &Path| {
+        let mut args = vec![
+            "i18n-catalog",
+            "targets",
+            cat.to_str().unwrap(),
+            "--channel",
+            channel,
+            "--target",
+            "classic",
+            "--target",
+            "webextension",
+            "--target",
+            "android",
+            "--target",
+            "apple",
+            "--out",
+            out.to_str().unwrap(),
+        ];
+        if let Some(locale) = locale {
+            args.extend(["--locale", locale]);
+        }
+        assert_eq!(
+            crate::cli::run(args.into_iter().map(std::ffi::OsString::from)),
+            0
+        );
+    };
+    let production = unique_temp_dir("burmese_hindi_production");
+    targets("production", None, &production);
+
+    for (locale, fixture) in [
+        (
+            "my",
+            "link.test.hello = မင်္ဂလာပါ\nlink.test.count = { $count ->\n   *[other] { $count } ခု\n}\n",
+        ),
+        (
+            "hi",
+            "link.test.hello = नमस्ते\nlink.test.count = { $count ->\n    [one] { $count } वस्तु\n   *[other] { $count } वस्तुएँ\n}\n",
+        ),
+    ] {
+        fs::write(cat.join(format!("translations/{locale}.ftl")), fixture).unwrap();
+        assert_eq!(
+            crate::cli::run(
+                [
+                    "i18n-catalog",
+                    "lock",
+                    cat.to_str().unwrap(),
+                    "--acknowledge",
+                    locale
+                ]
+                .into_iter()
+                .map(std::ffi::OsString::from)
+            ),
+            0
+        );
+    }
+
+    let dev = unique_temp_dir("burmese_hindi_development");
+    targets("development", None, &dev);
+    let classic = fs::read_to_string(dev.join("classic/link-host/api.js")).unwrap();
+    assert!(classic.contains(r#""my":"#));
+    let native = dev.join("webextension/link-host/_locales");
+    assert!(native.join("en_US/messages.json").is_file());
+    let hindi = fs::read_to_string(native.join("hi/messages.json")).unwrap();
+    assert!(hindi.contains("नमस्ते"));
+    assert!(!native.join("my").exists());
+    let cases: serde_json::Value =
+        serde_json::from_slice(&fs::read(dev.join("cases.json")).unwrap()).unwrap();
+    let cases = cases["cases"].as_array().unwrap();
+    assert!(
+        cases
+            .iter()
+            .any(|case| case["target"] == "classic" && case["locale"] == "my")
+    );
+    assert!(
+        !cases
+            .iter()
+            .any(|case| case["target"] == "webextension" && case["locale"] == "my")
+    );
+    assert!(
+        cases
+            .iter()
+            .any(|case| case["target"] == "webextension" && case["locale"] == "hi")
+    );
+
+    let apple: serde_json::Value =
+        serde_json::from_slice(&fs::read(dev.join("apple/link-host.xcstrings")).unwrap()).unwrap();
+    let hello_key = crate::history::compute_resource_key("link.test.hello");
+    for locale in ["my", "hi"] {
+        assert!(
+            dev.join(format!("android/link-host/values-{locale}/strings.xml"))
+                .is_file()
+        );
+        assert!(apple["strings"][&hello_key]["localizations"][locale].is_object());
+    }
+
+    let my_only = unique_temp_dir("burmese_only_development");
+    targets("development", Some("my"), &my_only);
+    assert!(my_only.join("classic/link-host/api.js").is_file());
+    assert!(!my_only.join("webextension").exists());
+
+    let production_with_drafts = unique_temp_dir("burmese_hindi_withheld");
+    targets("production", None, &production_with_drafts);
+    for path in [
+        "cases.json",
+        "classic/link-host/api.js",
+        "apple/link-host.xcstrings",
+        "android/link-host/values-en-rUS/strings.xml",
+        "webextension/link-host/_locales/en_US/messages.json",
+    ] {
+        assert_eq!(
+            fs::read(production.join(path)).unwrap(),
+            fs::read(production_with_drafts.join(path)).unwrap(),
+            "{path}"
+        );
+    }
+    for dir in [cat, production, dev, my_only, production_with_drafts] {
+        fs::remove_dir_all(dir).unwrap();
     }
 }
 

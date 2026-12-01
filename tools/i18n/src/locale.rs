@@ -170,6 +170,14 @@ pub struct LocaleEntry {
 }
 
 impl LocaleEntry {
+    /// Unsupported draft locales can use extension UI translations without native manifest resources.
+    pub(crate) fn uses_webextension_fallback(&self) -> bool {
+        self.tier == LocaleTier::Draft
+            && self.production == ReleaseState::Withheld
+            && self.webextension_folder.is_none()
+            && !validate_webextension_folder(&self.tag.replace('-', "_"))
+    }
+
     pub fn is_eligible_for_channel(&self, channel: Channel) -> bool {
         match channel {
             Channel::Production => {

@@ -105,6 +105,9 @@ pub fn generate_cases(
                 }
 
                 for loc in &bundle.locales {
+                    if tgt == Target::Webextension && loc.uses_webextension_fallback() {
+                        continue;
+                    }
                     if !msg.translations.contains_key(&loc.tag) {
                         continue;
                     }

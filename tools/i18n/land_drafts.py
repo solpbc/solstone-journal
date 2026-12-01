@@ -819,7 +819,7 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument(
             "--locale",
             required=True,
-            help="Draft locale tag (for example es-419, de, it, te, th)",
+            help="Draft locale tag (for example es-419, de, it, te, th, my, hi)",
         )
         p.add_argument(
             "--fixed-terms",
