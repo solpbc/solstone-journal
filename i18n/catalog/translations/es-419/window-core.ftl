@@ -1044,9 +1044,9 @@ journal.window.chrome.console.tab.info = información
 
 journal.window.chrome.console.tab.warnings = advertencias
 
-journal.window.chrome.day.zones.all = las horas de este día están en { $zones }
+journal.window.chrome.day.zones.all = los horarios de este día se muestran en { $zones }
 
-journal.window.chrome.day.zones.part = algunas horas de este día están en { $zones }
+journal.window.chrome.day.zones.part = algunos horarios de este día se muestran en { $zones }
 
 journal.window.chrome.log.read.failed = no se pudo leer ese registro. recarga para volver a intentarlo.
 
@@ -1054,7 +1054,7 @@ journal.window.chrome.reload.hint = recarga para volver a intentarlo.
 
 journal.window.chrome.report.action.cancel = cancelar
 
-journal.window.chrome.report.action.send = continuar al soporte
+journal.window.chrome.report.action.send = ir al sitio de soporte
 
 journal.window.chrome.report.app.label = app
 
@@ -1076,7 +1076,7 @@ journal.window.chrome.retry = reintentar
 
 journal.window.chrome.section.error = no se pudo cargar esta sección
 
-journal.window.chrome.still.working = todavía trabajando…
+journal.window.chrome.still.working = todavía en curso…
 
 journal.window.chrome.unknown.error = algo salió mal. recarga para volver a intentarlo.
 
@@ -1087,7 +1087,7 @@ journal.window.chrome.view.document.title = { $view ->
         [body] cuerpo - journal
         [curation] sugerencias - journal
         [entities] entidades - journal
-        [health] salud - journal
+        [health] estado - journal
         [home] inicio - journal
         [import] importación - journal
         [map] mapa - journal
@@ -1131,9 +1131,9 @@ journal.window.content.activity.field.facet = - Faceta: { $value }
 
 journal.window.content.activity.field.kind = - Tipo: { $value }
 
-journal.window.content.activity.field.level = - Nivel del último segmento en uso: { $value }
+journal.window.content.activity.field.level = - Nivel del último segmento con actividad: { $value }
 
-journal.window.content.activity.field.time = - Tiempo: { $value }
+journal.window.content.activity.field.time = - Horario: { $value }
 
 journal.window.content.activity.hidden = - Oculto: sí
 
@@ -1191,15 +1191,15 @@ journal.window.content.browser.media.playing.muted = contenido multimedia en rep
 
 journal.window.content.browser.page.default = Página del navegador
 
-journal.window.content.browser.tab.age = pestaña abierta al menos { $duration }
+journal.window.content.browser.tab.age = pestaña abierta desde hace al menos { $duration }
 
 journal.window.content.browser.tab.background = pestaña en segundo plano
 
-journal.window.content.browser.tab.front = pestaña al frente
+journal.window.content.browser.tab.front = pestaña en primer plano
 
-journal.window.content.browser.tab.front.focused = pestaña al frente, ventana enfocada
+journal.window.content.browser.tab.front.focused = pestaña en primer plano, ventana activa
 
-journal.window.content.browser.tab.front.unfocused = pestaña al frente, ventana sin enfocar
+journal.window.content.browser.tab.front.unfocused = pestaña en primer plano, ventana inactiva
 
 journal.window.content.chat.speaker.assistant = Asistente
 
@@ -1209,7 +1209,7 @@ journal.window.content.chat.speaker.unknown = Desconocido
 
 journal.window.content.chat.speaker.you = Tú
 
-journal.window.content.chat.turn = **{ $speaker }**: { $text }
+journal.window.content.chat.turn = **{ $speaker }:** { $text }
 
 journal.window.content.desktop.activity.field.app = app: { $value }
 
@@ -1253,13 +1253,13 @@ journal.window.content.document.absent = No especificado en este documento
 
 journal.window.content.document.asset.unnamed = Bien sin nombre
 
-journal.window.content.document.detail.applies = Aplica a: { $value }
+journal.window.content.document.detail.applies = Se aplica a: { $value }
 
 journal.window.content.document.detail.timing = Plazo: { $value }
 
 journal.window.content.document.party.unnamed = Parte sin nombre
 
-journal.window.content.document.section.assets = Bienes y propiedad
+journal.window.content.document.section.assets = Bienes y propiedades
 
 journal.window.content.document.section.conditions = Condiciones y desencadenantes
 
@@ -1287,7 +1287,7 @@ journal.window.content.event.created = **Creado el:** { $date }
 
 journal.window.content.event.heading.occurred = ### { $kind }: { $title }
 
-journal.window.content.event.heading.planned = ### Planificado: { $kind }: { $title }
+journal.window.content.event.heading.planned = ### En agenda: { $kind }: { $title }
 
 journal.window.content.event.participants.occurred = **Participantes:** { $names }
 
@@ -1339,7 +1339,7 @@ journal.window.content.objects.class.cell.phone = teléfono celular
 
 journal.window.content.objects.class.cup = taza
 
-journal.window.content.objects.class.laptop = portátil
+journal.window.content.objects.class.laptop = computadora portátil
 
 journal.window.content.objects.class.person = persona
 
@@ -1399,7 +1399,7 @@ journal.window.content.workout.distance = { $km } km
 
 journal.window.content.workout.duration.h = { $hours } h
 
-journal.window.content.workout.duration.hm = { $hours } h y { $minutes } min
+journal.window.content.workout.duration.hm = { $hours } h { $minutes } min
 
 journal.window.content.workout.duration.m = { $minutes } min
 
@@ -1407,7 +1407,7 @@ journal.window.content.workout.elapsed = { $duration } transcurrido
 
 journal.window.content.workout.elevation = desnivel positivo { $m } m
 
-journal.window.content.workout.flag.commute = viaje al trabajo
+journal.window.content.workout.flag.commute = trayecto entre casa y el trabajo
 
 journal.window.content.workout.flag.manual = ingresado a mano
 
@@ -1433,7 +1433,7 @@ journal.window.content.workout.power.weighted = potencia ponderada { $weighted }
 
 journal.window.content.workout.recorded = como lo registró Strava: { $details }
 
-journal.window.content.workout.started = empezó { $time }
+journal.window.content.workout.started = comenzó a las { $time }
 
 journal.window.home.accessible.name.days.of.the.week = días de la semana
 
@@ -1457,7 +1457,7 @@ journal.window.home.action.open.it = abrirlo →
 
 journal.window.home.action.open.your.week = abrir tu semana →
 
-journal.window.home.action.see.health = ver salud →
+journal.window.home.action.see.health = ver estado →
 
 journal.window.home.action.see.the.run = ver la ejecución →
 
@@ -1513,7 +1513,7 @@ journal.window.home.attention.agent.errors.count = { $quantity ->
    *[other] { $count } errores de agente hoy. pregunta qué pasó
 }
 
-journal.window.home.attention.heading = esperándote
+journal.window.home.attention.heading = pendiente de tu acción
 
 journal.window.home.attention.import.complete = importación completa.
 
@@ -1523,48 +1523,48 @@ journal.window.home.body.account.sleep = sueño
 
 journal.window.home.body.activity.line = { $arrangement ->
        *[untimed-no-distance-no-source-intact] { $activity }.
-        [untimed-no-distance-no-source-part-removed] { $activity }, con una parte eliminada.
+        [untimed-no-distance-no-source-part-removed] { $activity }, con una parte que se quitó.
         [untimed-no-distance-logged-intact] { $activity }, que registraste.
-        [untimed-no-distance-logged-part-removed] { $activity }, que registraste, con una parte eliminada.
+        [untimed-no-distance-logged-part-removed] { $activity }, que registraste, con una parte que se quitó.
         [untimed-no-distance-recorded-intact] { $activity }, de { $source_names }.
-        [untimed-no-distance-recorded-part-removed] { $activity }, de { $source_names }, con una parte eliminada.
+        [untimed-no-distance-recorded-part-removed] { $activity }, de { $source_names }, con una parte que se quitó.
         [untimed-distance-no-source-intact] { $activity }, { $distance }.
-        [untimed-distance-no-source-part-removed] { $activity }, { $distance }, con una parte eliminada.
+        [untimed-distance-no-source-part-removed] { $activity }, { $distance }, con una parte que se quitó.
         [untimed-distance-logged-intact] { $activity }, { $distance }, que registraste.
-        [untimed-distance-logged-part-removed] { $activity }, { $distance }, que registraste, con una parte eliminada.
+        [untimed-distance-logged-part-removed] { $activity }, { $distance }, que registraste, con una parte que se quitó.
         [untimed-distance-recorded-intact] { $activity }, { $distance }, de { $source_names }.
-        [untimed-distance-recorded-part-removed] { $activity }, { $distance }, de { $source_names }, con una parte eliminada.
+        [untimed-distance-recorded-part-removed] { $activity }, { $distance }, de { $source_names }, con una parte que se quitó.
         [start-no-distance-no-source-intact] { $activity }, desde { $started_at }.
-        [start-no-distance-no-source-part-removed] { $activity }, desde { $started_at }, con una parte eliminada.
+        [start-no-distance-no-source-part-removed] { $activity }, desde { $started_at }, con una parte que se quitó.
         [start-no-distance-logged-intact] { $activity }, desde { $started_at }, que registraste.
-        [start-no-distance-logged-part-removed] { $activity }, desde { $started_at }, que registraste, con una parte eliminada.
+        [start-no-distance-logged-part-removed] { $activity }, desde { $started_at }, que registraste, con una parte que se quitó.
         [start-no-distance-recorded-intact] { $activity }, desde { $started_at }, de { $source_names }.
-        [start-no-distance-recorded-part-removed] { $activity }, desde { $started_at }, de { $source_names }, con una parte eliminada.
+        [start-no-distance-recorded-part-removed] { $activity }, desde { $started_at }, de { $source_names }, con una parte que se quitó.
         [start-distance-no-source-intact] { $activity }, desde { $started_at }, { $distance }.
-        [start-distance-no-source-part-removed] { $activity }, desde { $started_at }, { $distance }, con una parte eliminada.
+        [start-distance-no-source-part-removed] { $activity }, desde { $started_at }, { $distance }, con una parte que se quitó.
         [start-distance-logged-intact] { $activity }, desde { $started_at }, { $distance }, que registraste.
-        [start-distance-logged-part-removed] { $activity }, desde { $started_at }, { $distance }, que registraste, con una parte eliminada.
+        [start-distance-logged-part-removed] { $activity }, desde { $started_at }, { $distance }, que registraste, con una parte que se quitó.
         [start-distance-recorded-intact] { $activity }, desde { $started_at }, { $distance }, de { $source_names }.
-        [start-distance-recorded-part-removed] { $activity }, desde { $started_at }, { $distance }, de { $source_names }, con una parte eliminada.
+        [start-distance-recorded-part-removed] { $activity }, desde { $started_at }, { $distance }, de { $source_names }, con una parte que se quitó.
         [range-no-distance-no-source-intact] { $activity }, de { $started_at } a { $ended_at }.
-        [range-no-distance-no-source-part-removed] { $activity }, de { $started_at } a { $ended_at }, con una parte eliminada.
+        [range-no-distance-no-source-part-removed] { $activity }, de { $started_at } a { $ended_at }, con una parte que se quitó.
         [range-no-distance-logged-intact] { $activity }, de { $started_at } a { $ended_at }, que registraste.
-        [range-no-distance-logged-part-removed] { $activity }, de { $started_at } a { $ended_at }, que registraste, con una parte eliminada.
+        [range-no-distance-logged-part-removed] { $activity }, de { $started_at } a { $ended_at }, que registraste, con una parte que se quitó.
         [range-no-distance-recorded-intact] { $activity }, de { $started_at } a { $ended_at }, de { $source_names }.
-        [range-no-distance-recorded-part-removed] { $activity }, de { $started_at } a { $ended_at }, de { $source_names }, con una parte eliminada.
+        [range-no-distance-recorded-part-removed] { $activity }, de { $started_at } a { $ended_at }, de { $source_names }, con una parte que se quitó.
         [range-distance-no-source-intact] { $activity }, de { $started_at } a { $ended_at }, { $distance }.
-        [range-distance-no-source-part-removed] { $activity }, de { $started_at } a { $ended_at }, { $distance }, con una parte eliminada.
+        [range-distance-no-source-part-removed] { $activity }, de { $started_at } a { $ended_at }, { $distance }, con una parte que se quitó.
         [range-distance-logged-intact] { $activity }, de { $started_at } a { $ended_at }, { $distance }, que registraste.
-        [range-distance-logged-part-removed] { $activity }, de { $started_at } a { $ended_at }, { $distance }, que registraste, con una parte eliminada.
+        [range-distance-logged-part-removed] { $activity }, de { $started_at } a { $ended_at }, { $distance }, que registraste, con una parte que se quitó.
         [range-distance-recorded-intact] { $activity }, de { $started_at } a { $ended_at }, { $distance }, de { $source_names }.
-        [range-distance-recorded-part-removed] { $activity }, de { $started_at } a { $ended_at }, { $distance }, de { $source_names }, con una parte eliminada.
+        [range-distance-recorded-part-removed] { $activity }, de { $started_at } a { $ended_at }, { $distance }, de { $source_names }, con una parte que se quitó.
     }
 
 journal.window.home.body.sources.and = { $start }{ $slot1 }y{ $slot2 }{ $last }
 
 journal.window.home.body.time.with.day = { $time }{ $slot1 }el{ $slot2 }{ $day }
 
-journal.window.home.briefing.expected.time = ayer suele estar escrito para las 10 a. m.
+journal.window.home.briefing.expected.time = el resumen de ayer suele estar listo a las 10 a. m.
 
 journal.window.home.briefing.late.hour.count = { $quantity ->
     [one] lleva { $hours } h de retraso.
@@ -1586,12 +1586,12 @@ journal.window.home.connections.events.count = { $quantity ->
 
 journal.window.home.connections.evidence.transcription = se transcribió como "{ $label }"
 
-journal.window.home.connections.horizon.day = las conexiones de tiempo en el mismo lugar se remontan solo hasta { $day }.
+journal.window.home.connections.horizon.day = las conexiones por haber estado en el mismo lugar solo se remontan al { $day }.
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
-    [one] un día anterior sigue en tu diario; esas conexiones todavía no se han construido.
-    [many] los { $earlier_days } días anteriores siguen en tu diario; esas conexiones todavía no se han construido.
-   *[other] los { $earlier_days } días anteriores siguen en tu diario; esas conexiones todavía no se han construido.
+    [one] un día anterior sigue en tu diario; esas conexiones todavía no se han generado.
+    [many] los { $earlier_days } días anteriores siguen en tu diario; esas conexiones todavía no se han generado.
+   *[other] los { $earlier_days } días anteriores siguen en tu diario; esas conexiones todavía no se han generado.
 }
 
 journal.window.home.connections.mentions.count = { $quantity ->
@@ -1613,39 +1613,39 @@ journal.window.home.connections.moments.recent.count = { $quantity ->
 }
 
 journal.window.home.device.last.added.day = { $quantity ->
-    [one] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } día.
-    [many] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } días.
-   *[other] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } días.
+    [one] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } día.
+    [many] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } días.
+   *[other] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } días.
 }
 
 journal.window.home.device.last.added.hour = { $quantity ->
-    [one] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } hora.
-    [many] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } horas.
-   *[other] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } horas.
+    [one] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } hora.
+    [many] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } horas.
+   *[other] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } horas.
 }
 
 journal.window.home.device.last.added.minute = { $quantity ->
-    [one] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } minuto.
-    [many] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } minutos.
-   *[other] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } minutos.
+    [one] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } minuto.
+    [many] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } minutos.
+   *[other] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } minutos.
 }
 
 journal.window.home.device.last.added.month = { $quantity ->
-    [one] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } mes.
-    [many] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } meses.
-   *[other] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } meses.
+    [one] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } mes.
+    [many] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } meses.
+   *[other] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } meses.
 }
 
 journal.window.home.device.last.added.second = { $quantity ->
-    [one] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } segundo.
-    [many] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } segundos.
-   *[other] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } segundos.
+    [one] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } segundo.
+    [many] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } segundos.
+   *[other] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } segundos.
 }
 
 journal.window.home.device.last.added.week = { $quantity ->
-    [one] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } semana.
-    [many] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } semanas.
-   *[other] la app de solstone en { $name } agregó a tu diario por última vez hace { $count } semanas.
+    [one] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } semana.
+    [many] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } semanas.
+   *[other] la app de solstone en { $name } agregó contenido a tu diario por última vez hace { $count } semanas.
 }
 
 journal.window.home.device.paired = la app de solstone en{ $slot1 }{ $name }{ $slot2 }está vinculada.
@@ -1660,11 +1660,11 @@ journal.window.home.download.speech.progress = descargando el modelo de habla ·
 
 journal.window.home.download.thinking.progress = descargando el modelo local · { $downloaded_gb } GB de { $total_gb } GB
 
-journal.window.home.first.segment.arrived = tu primer segmento, desde{ $slot1 }{ $time }, llegó.
+journal.window.home.first.segment.arrived = tu primer segmento, de las{ $slot1 }{ $time }, llegó.
 
-journal.window.home.first.segment.pending = tu primer segmento, desde{ $slot1 }{ $time }, llegó. el razonamiento todavía no se puso al día con él.
+journal.window.home.first.segment.pending = tu primer segmento, de las{ $slot1 }{ $time }, llegó. el razonamiento todavía tiene que leerlo.
 
-journal.window.home.first.segment.read = tu primer segmento, desde{ $slot1 }{ $time }, llegó, y el razonamiento lo leyó.
+journal.window.home.first.segment.read = tu primer segmento, de las{ $slot1 }{ $time }, llegó, y el razonamiento lo leyó.
 
 journal.window.home.health.age.just.now = justo ahora
 
@@ -1676,7 +1676,7 @@ journal.window.home.health.attention.count = { $quantity ->
 
 journal.window.home.health.awaiting.first.headline = la app de solstone en uno de tus dispositivos todavía no ha agregado nada a tu diario.
 
-journal.window.home.health.backlog.day.needs.help = un día del diario necesita una mano.
+journal.window.home.health.backlog.day.needs.help = un día del diario necesita tu ayuda.
 
 journal.window.home.health.device.age = { $device } ({ $age })
 
@@ -1690,7 +1690,7 @@ journal.window.home.health.empty.registry.headline = todavía no hay dispositivo
 
 journal.window.home.health.no.eligible.headline = ninguno de tus dispositivos tiene la app de solstone configurada para agregar a tu diario ahora mismo.
 
-journal.window.home.health.not.yet.active.headline = la app de solstone está agregando a tu diario.
+journal.window.home.health.not.yet.active.headline = la app de solstone está agregando contenido a tu diario.
 
 journal.window.home.health.quiet.devices = { $quantity ->
     [one] { $count } dispositivo no ha agregado nada a tu diario recientemente: { $devices }.
@@ -1774,9 +1774,9 @@ journal.window.home.link.label.cancel.on.the.thinking.page = cancelar en la pág
 
 journal.window.home.link.label.check.system.health = revisar el estado del sistema →
 
-journal.window.home.link.label.health = salud →
+journal.window.home.link.label.health = estado →
 
-journal.window.home.link.label.name.voices.in.speakers = nombrar voces en hablantes →
+journal.window.home.link.label.name.voices.in.speakers = poner nombre a las voces en hablantes →
 
 journal.window.home.link.label.other.agents.and.pairing.codes = otros agentes y códigos de vinculación →
 
@@ -1802,7 +1802,7 @@ journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
     } en este lote.
 }
 
-journal.window.home.narrative.coverage.clock = esto es tiempo de procesamiento, no cuándo ocurrió la actividad.
+journal.window.home.narrative.coverage.clock = esta es la hora del procesamiento, no la de la actividad.
 
 journal.window.home.narrative.coverage.overlap = las entradas pueden superponerse; esto no es un resumen de todo el día.
 
@@ -1810,18 +1810,18 @@ journal.window.home.narrative.coverage.started = la ventana de procesamiento emp
 
 journal.window.home.narrative.updated.timestamp = actualizado a las { $updated_at }
 
-journal.window.home.needs.device.one = { $name }{ $slot1 }no está llegando a tu diario.
+journal.window.home.needs.device.one = { $name }{ $slot1 }no logra enviar datos a tu diario.
 
 journal.window.home.needs.devices.named = { $quantity ->
-    [one] { $count } dispositivo no está llegando a tu diario: { $names }.
-    [many] { $count } dispositivos no están llegando a tu diario: { $names }.
-   *[other] { $count } dispositivos no están llegando a tu diario: { $names }.
+    [one] { $count } dispositivo no logra enviar datos a tu diario: { $names }.
+    [many] { $count } dispositivos no logran enviar datos a tu diario: { $names }.
+   *[other] { $count } dispositivos no logran enviar datos a tu diario: { $names }.
 }
 
 journal.window.home.needs.devices.unnamed = { $quantity ->
-    [one] { $count } dispositivo no está llegando a tu diario.
-    [many] { $count } dispositivos no están llegando a tu diario.
-   *[other] { $count } dispositivos no están llegando a tu diario.
+    [one] { $count } dispositivo no logra enviar datos a tu diario.
+    [many] { $count } dispositivos no logran enviar datos a tu diario.
+   *[other] { $count } dispositivos no logran enviar datos a tu diario.
 }
 
 journal.window.home.needs.devices.unnamed.count = { $quantity ->
@@ -1834,19 +1834,19 @@ journal.window.home.needs.sources.failing = la app de solstone en uno de tus dis
 
 journal.window.home.needs.voice.candidate.ready = puede que tu diario haya encontrado tu voz. reproduce algunas muestras y di si eres tú.
 
-journal.window.home.needs.voice.damaged = no se puede leer tu voz guardada. quítala en la página de hablantes y luego enséñala de nuevo.
+journal.window.home.needs.voice.damaged = no se puede leer tu voz guardada. quítala en hablantes y vuelve a enseñársela al diario.
 
 journal.window.home.needs.voice.declined.template = tu voz todavía no está configurada. tu diario vuelve a buscarla después de{ $slot1 }{ $date }, o puedes enseñarla ahora.
 
 journal.window.home.needs.voice.needs.more.audio = tu voz todavía no está configurada. tu diario la busca cada día, o puedes enseñarla ahora.
 
-journal.window.home.needs.voice.next.look.date = { $weekday }{ $slot1 }{ $month }{ $slot2 }{ $day }
+journal.window.home.needs.voice.next.look.date = { $weekday },{ $slot1 }{ $day }{ $slot2 }de { $month }
 
 journal.window.home.needs.voice.too.short.or.mixed = tu voz todavía no está configurada. hasta ahora lo que dices es sobre todo breve o está mezclado con otras voces, así que enseñarla ayuda más.
 
 journal.window.home.needs.voice.unusable = no se puede configurar tu voz con lo que hay. enséñala en la página de hablantes.
 
-journal.window.home.night.briefing.not.written = ayer no se redactó.
+journal.window.home.night.briefing.not.written = no se escribió el resumen de ayer.
 
 journal.window.home.night.gap.additional = { $quantity ->
     [one] …y { $count } más no terminó.
@@ -1918,18 +1918,18 @@ journal.window.home.originals.card.page.total = { $quantity ->
 
 journal.window.home.originals.confirm.bulk.delete.first = esto elimina { $original_count } originales.
 
-journal.window.home.originals.confirm.bulk.delete.third = no va nada más con ellos.
+journal.window.home.originals.confirm.bulk.delete.third = no se elimina nada más.
 
-journal.window.home.originals.confirm.bulk.trash.third = esperan en la papelera, luego la papelera los borra y su espacio vuelve.
+journal.window.home.originals.confirm.bulk.trash.third = esperan en la papelera, luego la papelera los borra y se libera el espacio ocupado.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.first = esto mueve { $original_count } originales a la papelera.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = puedes recuperarlos hasta entonces.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.third = { $days_quantity ->
-    [one] la papelera los borra después de 1 día, y entonces vuelve su espacio.
-    [many] la papelera los borra después de { $retention_days } días, y entonces vuelve su espacio.
-   *[other] la papelera los borra después de { $retention_days } días, y entonces vuelve su espacio.
+    [one] la papelera los borra después de 1 día, y se libera el espacio ocupado.
+    [many] la papelera los borra después de { $retention_days } días, y se libera el espacio ocupado.
+   *[other] la papelera los borra después de { $retention_days } días, y se libera el espacio ocupado.
 }
 
 journal.window.home.originals.confirm.delete.action = { $quantity ->
@@ -1961,9 +1961,9 @@ journal.window.home.originals.confirm.delete.named.stream.fourth = no se puede d
 journal.window.home.originals.confirm.delete.named.stream.second = tu copia de seguridad tiene una copia que no se puede revisar desde aquí.
 
 journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
-    [one] no va nada más con él.
-    [many] no va nada más con ellos.
-   *[other] no va nada más con ellos.
+    [one] no se elimina nada más.
+    [many] no se elimina nada más.
+   *[other] no se elimina nada más.
 }
 
 journal.window.home.originals.confirm.mixed.delete.first = { $quantity ->
@@ -1978,12 +1978,12 @@ journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
    *[other] eliminarlos no se puede deshacer.
 }
 
-journal.window.home.originals.confirm.mixed.summary = esto elimina { $deleted_count } de estos originales y mueve { $trashed_count } a la papelera. no va nada más con ellos.
+journal.window.home.originals.confirm.mixed.summary = esto elimina { $deleted_count } de estos originales y mueve { $trashed_count } a la papelera. la acción solo afecta a esos originales.
 
 journal.window.home.originals.confirm.mixed.trash.first = { $quantity ->
-    [one] el que va a la papelera espera ahí, luego la papelera lo borra y su espacio vuelve.
-    [many] los que van a la papelera esperan ahí, luego la papelera los borra y su espacio vuelve.
-   *[other] los que van a la papelera esperan ahí, luego la papelera los borra y su espacio vuelve.
+    [one] el que va a la papelera espera ahí, luego la papelera lo borra y se libera el espacio ocupado.
+    [many] los que van a la papelera esperan ahí, luego la papelera los borra y se libera el espacio ocupado.
+   *[other] los que van a la papelera esperan ahí, luego la papelera los borra y se libera el espacio ocupado.
 }
 
 journal.window.home.originals.confirm.mixed.trash.until.erase.first = { $quantity ->
@@ -1991,23 +1991,23 @@ journal.window.home.originals.confirm.mixed.trash.until.erase.first = { $quantit
         [one] 1 día
         [many] { $retention_days } días
        *[other] { $retention_days } días
-    }, y su espacio vuelve entonces.
+    }, y se libera el espacio ocupado.
     [many] los que se mueven a la papelera se borran después de { $days_quantity ->
         [one] 1 día
         [many] { $retention_days } días
        *[other] { $retention_days } días
-    }, y su espacio vuelve entonces.
+    }, y se libera el espacio ocupado.
    *[other] los que se mueven a la papelera se borran después de { $days_quantity ->
         [one] 1 día
         [many] { $retention_days } días
        *[other] { $retention_days } días
-    }, y su espacio vuelve entonces.
+    }, y se libera el espacio ocupado.
 }
 
 journal.window.home.originals.confirm.trash.named.stream.third = { $quantity ->
-    [one] espera en la papelera, luego la papelera lo borra y su espacio vuelve.
-    [many] esperan en la papelera, luego la papelera los borra y su espacio vuelve.
-   *[other] esperan en la papelera, luego la papelera los borra y su espacio vuelve.
+    [one] espera en la papelera, luego la papelera lo borra y se libera el espacio ocupado.
+    [many] esperan en la papelera, luego la papelera los borra y se libera el espacio ocupado.
+   *[other] esperan en la papelera, luego la papelera los borra y se libera el espacio ocupado.
 }
 
 journal.window.home.originals.confirm.trash.until.erase.default.stream.first = { $quantity ->
@@ -2033,34 +2033,34 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $
         [one] 1 día
         [many] { $retention_days } días
        *[other] { $retention_days } días
-    }, y su espacio vuelve entonces.
+    }, y se libera el espacio ocupado.
     [many] la papelera los borra después de { $days_quantity ->
         [one] 1 día
         [many] { $retention_days } días
        *[other] { $retention_days } días
-    }, y su espacio vuelve entonces.
+    }, y se libera el espacio ocupado.
    *[other] la papelera los borra después de { $days_quantity ->
         [one] 1 día
         [many] { $retention_days } días
        *[other] { $retention_days } días
-    }, y su espacio vuelve entonces.
+    }, y se libera el espacio ocupado.
 }
 
-journal.window.home.originals.copy.bulk.clear = limpiar la selección
+journal.window.home.originals.copy.bulk.clear = quitar la selección
 
 journal.window.home.originals.copy.bulk.delete = eliminar lo seleccionado
 
 journal.window.home.originals.copy.bulk.keep = conservar lo seleccionado
 
-journal.window.home.originals.copy.bulk.select.all = seleccionar esta página
+journal.window.home.originals.copy.bulk.select.all = seleccionar todo en esta página
 
 journal.window.home.originals.copy.card.empty = nada te está esperando.
 
-journal.window.home.originals.copy.card.heading = originales que te esperan
+journal.window.home.originals.copy.card.heading = originales pendientes de revisión
 
 journal.window.home.originals.copy.card.loading = cargando originales…
 
-journal.window.home.originals.copy.card.subhead = audio y video originales marcados para eliminación, más lo que una eliminación dejó sin terminar. nada de lo marcado aquí se elimina hasta que lo digas.
+journal.window.home.originals.copy.card.subhead = audio y video originales marcados para eliminar y elementos de eliminaciones interrumpidas. nada de lo marcado se elimina sin tu confirmación.
 
 journal.window.home.originals.copy.card.support = contactar a soporte para pedir ayuda
 
@@ -2086,7 +2086,7 @@ journal.window.home.originals.copy.done.declined.failed = no se pudo quitar de l
 
 journal.window.home.originals.copy.done.declined.unknown = no se eliminó nada. no está claro si sigue en la lista.
 
-journal.window.home.originals.copy.done.kept.offload = se conservó por ahora. volverá después de tu próxima copia de seguridad.
+journal.window.home.originals.copy.done.kept.offload = se conservó por ahora. reaparecerá tras tu próxima copia de seguridad.
 
 journal.window.home.originals.copy.done.kept.policy = se conservó por ahora. volverá la próxima vez que esta parte de la lista se reconstruya.
 
@@ -2122,7 +2122,7 @@ journal.window.home.originals.copy.operation.running = la eliminación está en 
 
 journal.window.home.originals.copy.operation.stop = dejar de eliminar
 
-journal.window.home.originals.copy.operation.stop.pending = pidiendo una detención.
+journal.window.home.originals.copy.operation.stop.pending = solicitando que se detenga la eliminación.
 
 journal.window.home.originals.copy.operation.stopping = se pidió detener. en espera de que el trabajo termine.
 
