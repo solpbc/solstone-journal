@@ -208,7 +208,7 @@ journal.window.backup.copy.action.labels.understand = నాకు అర్థ�
 
 journal.window.backup.copy.action.labels.view.key = రికవరీ కీ చూడండి
 
-journal.window.backup.copy.brand.lock = మీ జర్నల్ ఎప్పుడూ ప్రైవేట్‌గా ఉంటుంది. అది మీకు మాత్రమే చెందుతుంది.
+journal.window.backup.copy.brand.lock = మీ జర్నల్ ఎప్పుడూ ప్రైవేట్, మీదే.
 
 journal.window.backup.copy.confirm.escape = కీని మళ్ళీ చూడండి
 
@@ -720,7 +720,7 @@ journal.window.backup.copy.status.last.backup.never.run = ఈ కంప్యూ
 
 journal.window.backup.detail.bin.directory = ప్రస్తుత ఎగ్జిక్యూటబుల్ { $bin_directory } డైరెక్టరీలో లేదు
 
-journal.window.backup.detail.bin.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
+journal.window.backup.detail.bin.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పై డైరెక్టరీ లేదు
 
 journal.window.backup.detail.package.root = ప్యాకేజీ రూట్ డైరెక్టరీ దొరకలేదు
 
@@ -830,7 +830,7 @@ journal.window.backup.response.backup.refusal.restore.couldn.t.start = రీస
 
 journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = ఆ చర్య ప్రస్తుత స్థితిలో అందుబాటులో లేదు.
 
-journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = ఆ రోజు ఉపయోగించలేకపోయింది.
+journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = అది మీ రికవరీ కీతో సరిపోలలేదు.
 
@@ -1290,7 +1290,7 @@ journal.window.import.body.facet.apple.ask.make.body = మీ వ్యాయా
 
 journal.window.import.body.facet.apple.ask.named = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటాను మీరు { $facet_name } అని పేరు పెట్టిన ఫాసెట్‌లో ఉంచాలా?
 
-journal.window.import.body.facet.apple.ask.unmute = మీ శరీర ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాలు, నిద్ర, ఇతర శరీరం డేటా కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
+journal.window.import.body.facet.apple.ask.unmute = మీ శరీర ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటా కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
 
 journal.window.import.body.facet.apple.files.named = ఈ ఎక్స్‌పోర్ట్‌లోని అంతా { $facet_name } కింద ఉంచబడుతుంది, కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్నది కూడా. ప్రివ్యూ వాటిలో గరిష్ఠంగా ఎన్ని తరలవచ్చో చెబుతుంది.
 
@@ -1312,7 +1312,7 @@ journal.window.import.body.facet.shared.heading = ఫాసెట్
 
 journal.window.import.body.facet.shared.no = కాదు
 
-journal.window.import.body.facet.shared.no.means = మీరు కాదు అంటే, కొత్త వ్యాయామాలు కార్యకలాపాల పేజీలో కనిపించవు, వాటి నుండి వ్యక్తులూ, వస్తువులూ రారు, కొన్ని ఫాసెట్‌లకు పరిమితమైన ఏజెంట్‌లు వాటిని చూడవు. సెర్చ్, శరీరం యాప్ ఇంకా వాటిని చూపుతాయి.
+journal.window.import.body.facet.shared.no.means = మీరు కాదు అంటే, కొత్త వ్యాయామాలు కార్యకలాపాల పేజీలో కనిపించవు. వాటి నుంచి వ్యక్తులు లేదా వస్తువులు గుర్తించబడవు. కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌లు వాటిని చూడలేరు. సెర్చ్, శరీరం యాప్ వాటిని ఇంకా చూపుతాయి.
 
 journal.window.import.body.facet.shared.none.hint = ఈ ఇంపోర్ట్‌లోని కొత్త వ్యాయామాలు కార్యకలాపాల పేజీలో కనిపించవు, వాటి నుండి వ్యక్తులూ, వస్తువులూ రారు, కొన్ని ఫాసెట్‌లకు పరిమితమైన ఏజెంట్‌లు వాటిని చూడవు. సెర్చ్, శరీరం యాప్ ఇంకా వాటిని చూపుతాయి.
 
@@ -1452,7 +1452,7 @@ journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.an
 
 journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = అవి ఇప్పుడు మీ జర్నల్ నుంచి తొలగిపోతాయి. వాటిని రీస్టోర్ చేయలేరు.
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = అవి ఇప్పుడే మీ జర్నల్ నుంచి తొలగిపోతాయి. వాటిని రీస్టోర్ చేయలేరు.
 
 journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = అవి ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత తుడిచివేయబడతాయి. అప్పటి వరకు ప్రతిదాన్ని రీస్టోర్ చేయవచ్చు.
 
@@ -1644,13 +1644,12 @@ journal.window.import.detail.merge.body.days.hidden = { $quantity ->
    *[other] ఆర్కైవ్‌లో { $count } రోజుల శరీర డేటా దాచబడ్డాయి, అందుకే ఈ జర్నల్‌లో కూడా అవి దాచబడ్డాయి.
 }
 
-journal.window.import.detail.merge.clock.hours =
-    { $quantity ->
-        [one] { $source } లో 1 గంట తప్పు సమయంలో కనిపించవచ్చు: ఈ జర్నల్ { $source } కోసం ఉంచుకున్న టైమ్‌జోన్ కాక, వేరే టైమ్‌జోన్‌లో అది సేవ్ అయింది.
-       *[other] { $source } లో { $count } గంటలు తప్పు సమయంలో కనిపించవచ్చు: ఈ జర్నల్ { $source } కోసం ఉంచుకున్న టైమ్‌జోన్ కాక, వేరే టైమ్‌జోన్‌లో అవి సేవ్ అయ్యాయి.
-    }
+journal.window.import.detail.merge.clock.hours = { $quantity ->
+    [one] { $source } నుంచి వచ్చిన 1 గంట డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
+   *[other] { $source } నుంచి వచ్చిన { $count } గంటల డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
+}
 
-journal.window.import.detail.merge.clock.under.hour = { $source } లో ఒక గంట కంటే తక్కువ తప్పు సమయంలో కనిపించవచ్చు: అది ఈ జర్నల్ { $source } కోసం ఉంచిన దాని కంటే మరో టైమ్‌జోన్‌లో సేవ్ అయింది.
+journal.window.import.detail.merge.clock.under.hour = { $source } నుంచి వచ్చిన ఒక గంటలోపు డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
 
 journal.window.import.detail.merge.copied =
     { $quantity ->
@@ -2005,7 +2004,7 @@ journal.window.import.import.delete.copy.back.back = వెనుకకు
 
 journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = తీసుకువచ్చిన శరీర డేటా
 
-journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = ఇది ఇప్పటికే తరలించబడుతోంది, లేదా తుడిచివేయబడుతోంది. సరిచూడటానికి ఒక నిమిషం తర్వాత మళ్ళీ లోడ్ చేయండి.
+journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = ఇది ఇప్పటికే తరలుతోంది లేదా తుడిచివేయబడుతోంది. ఒక నిమిషం తర్వాత మళ్ళీ లోడ్ చేసి చూడండి.
 
 journal.window.import.import.delete.copy.cancel.cancel = రద్దు చేయండి
 
@@ -2027,7 +2026,7 @@ journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload
 
 journal.window.import.import.delete.copy.message.it.may.already.be.in.the = ఇది ఇప్పటికే ట్రాష్‌లో ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
 
-journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లోకి తిరిగి వచ్చింది.
+journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లో తిరిగి ఉంది.
 
 journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = అది ట్రాష్‌లో ఉంది. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
@@ -2949,9 +2948,9 @@ journal.window.import.stage.names.segmenting.preparing.segments = సెగ్�
 
 journal.window.import.stage.names.segments.merging.segments = సెగ్మెంట్‌లను కలుపుతోంది…
 
-journal.window.import.stage.names.transcribing.transcribing.audio = ఆడియో ట్రాన్స్క్రిప్ట్ అవుతోంది…
+journal.window.import.stage.names.transcribing.transcribing.audio = ఆడియోను ట్రాన్స్క్రిప్ట్‌గా మారుస్తోంది…
 
-journal.window.import.stage.names.transcription.transcribing.audio = ఆడియో ట్రాన్స్క్రిప్ట్ అవుతోంది…
+journal.window.import.stage.names.transcription.transcribing.audio = ఆడియోను ట్రాన్స్క్రిప్ట్‌గా మారుస్తోంది…
 
 journal.window.import.stage.names.writing.writing.to.journal = జర్నల్‌కు రాస్తోంది…
 
@@ -3025,9 +3024,9 @@ journal.window.import.strings.body.partly.saved.partly.saved = పాక్ష�
 
 journal.window.import.strings.body.stopped.stopped = ఆగింది
 
-journal.window.import.strings.check.status.check.status = స్థితిని చూడండి
+journal.window.import.strings.check.status.check.status = స్థితిని సరిచూడండి
 
-journal.window.import.strings.checking.status.checking.status = స్థితిని తనిఖీ చేస్తోంది…
+journal.window.import.strings.checking.status.checking.status = స్థితిని సరిచూస్తోంది…
 
 journal.window.import.strings.collision.title.owner.identity.differs.between.journals = జర్నల్‌ల మధ్య మీ గుర్తింపు వేరు
 
@@ -3131,7 +3130,7 @@ journal.window.import.strings.saved.saved = సేవ్ అయింది
 
 journal.window.import.strings.segments.segments = సెగ్మెంట్‌లు
 
-journal.window.import.strings.setting.setting = సెట్టింగ్
+journal.window.import.strings.setting.setting = సందర్భం
 
 journal.window.import.strings.source.source = మూలం
 
