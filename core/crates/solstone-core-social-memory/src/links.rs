@@ -113,7 +113,10 @@ pub(crate) fn save(root: &Path, links: &[Link]) -> Result<(), Error> {
             "journal.window.facets.experiences.error.read.or.save.sharing.settings",
         ));
     }
-    Ok(store::write_compact(&root.join("social/links.json"), &links)?)
+    Ok(store::write_compact(
+        &root.join("social/links.json"),
+        &links,
+    )?)
 }
 
 pub(crate) fn network<T>(

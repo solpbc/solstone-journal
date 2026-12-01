@@ -1363,11 +1363,22 @@ mod tests {
             status: 410,
             error: Some("SpaceDeleted".into()),
         };
-        authority_error(root, &mut a_deleted, std::slice::from_ref(&b_deleted), deleted.clone())
-            .unwrap();
+        authority_error(
+            root,
+            &mut a_deleted,
+            std::slice::from_ref(&b_deleted),
+            deleted.clone(),
+        )
+        .unwrap();
         assert!(a_deleted.access_lost);
         assert!(shared.iter().all(|p| p.exists()));
-        authority_error(root, &mut b_deleted, std::slice::from_ref(&a_deleted), deleted).unwrap();
+        authority_error(
+            root,
+            &mut b_deleted,
+            std::slice::from_ref(&a_deleted),
+            deleted,
+        )
+        .unwrap();
         assert!(b_deleted.access_lost);
         assert!(shared.iter().all(|p| !p.exists()));
     }
