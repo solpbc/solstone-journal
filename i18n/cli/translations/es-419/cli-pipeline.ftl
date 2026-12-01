@@ -10,13 +10,13 @@ journal.cli.backup.config.hosted.read = no se pudo leer el enlace alojado.
 
 journal.cli.backup.config.hosted.write = no se pudo guardar el enlace alojado.
 
-journal.cli.backup.config.invalid.destination.shape = el destino de copia de seguridad debe ser un objeto { $JSON }
+journal.cli.backup.config.invalid.destination.shape = el destino de la copia de seguridad debe ser un objeto { $JSON }
 
-journal.cli.backup.config.invalid.mode = el modo de copia de seguridad debe ser { $byo } o { $operated }
+journal.cli.backup.config.invalid.mode = el modo de la copia de seguridad debe ser { $byo } o { $operated }
 
-journal.cli.backup.config.invalid.offload.bytes = los valores de bytes del traslado de copia de seguridad deben ser enteros positivos o null
+journal.cli.backup.config.invalid.offload.bytes = los valores en bytes del traslado de la copia de seguridad deben ser enteros positivos o null
 
-journal.cli.backup.config.invalid.offload.enabled = el enabled del traslado de copia de seguridad debe ser un booleano
+journal.cli.backup.config.invalid.offload.enabled = el campo enabled del traslado de la copia debe ser booleano
 
 journal.cli.backup.config.invalid.offload.shape = el traslado de copia de seguridad debe incluir { $enabled }, { $budget_bytes }, { $floor_bytes }
 
@@ -34,21 +34,21 @@ journal.cli.backup.config.invalid.retention.value = los valores de retención de
 
 journal.cli.backup.config.invalid.verification.status = el estado de la verificación de copia de seguridad debe ser { $ok_value }, { $skipped_value } o { $error_value }
 
-journal.cli.backup.config.lock.timeout = no se pudo adquirir el bloqueo para { $path } dentro de { $seconds }s
+journal.cli.backup.config.lock.timeout = no se pudo obtener el bloqueo de { $path } en { $seconds } s
 
 journal.cli.backup.config.missing.credential = falta la credencial de copia de seguridad: { $key }
 
-journal.cli.backup.config.recovery.parse = la clave de recuperación debe contener exactamente 64 caracteres { $Crockford } después de la limpieza
+journal.cli.backup.config.recovery.parse = una vez normalizada, la clave de recuperación debe tener exactamente 64 caracteres { $Crockford }
 
-journal.cli.backup.config.stored.keys = las claves de copia de seguridad deben ser cadenas cuando existen
+journal.cli.backup.config.stored.keys = si se especifican, las claves de copia de seguridad deben ser cadenas
 
-journal.cli.backup.config.teardown.recovery.corrupt = registro de recuperación del desmontaje corrupto o no válido.
+journal.cli.backup.config.teardown.recovery.corrupt = el registro de recuperación al desactivar la copia está dañado o no es válido.
 
-journal.cli.backup.config.teardown.recovery.delete = no se pudo eliminar el registro de recuperación del desmontaje.
+journal.cli.backup.config.teardown.recovery.delete = no se pudo eliminar el registro de recuperación al desactivar la copia.
 
-journal.cli.backup.config.teardown.recovery.read = no se pudo leer el registro de recuperación del desmontaje.
+journal.cli.backup.config.teardown.recovery.read = no se pudo leer el registro de recuperación al desactivar la copia.
 
-journal.cli.backup.config.teardown.recovery.write = no se pudo guardar el registro de recuperación del desmontaje.
+journal.cli.backup.config.teardown.recovery.write = no se pudo guardar el registro de recuperación al desactivar la copia.
 
 journal.cli.backup.config.unsupported.backend = backend de copia de seguridad no admitido
 
@@ -80,13 +80,13 @@ journal.cli.backup.enable.complete = Copia de seguridad activada.
 
 journal.cli.backup.enable.complete.key = Copia de seguridad activada. Tu clave de recuperación:{ $line_break }{ $key_grid }
 
-journal.cli.backup.enable.confirm.key = Tu clave de recuperación (anótala - es la única forma de restaurar):{ $line_break }{ $key_grid }{ $line_break }Confirma canalizando la clave de vuelta: { $command_enable }
+journal.cli.backup.enable.confirm.key = Tu clave de recuperación (anótala: es la única forma de restaurar):{ $line_break }{ $key_grid }{ $line_break }Para confirmar, pasa la clave al comando con una tubería: { $command_enable }
 
-journal.cli.backup.enable.destination.required = Establece un destino primero: { $command_destination_set }
+journal.cli.backup.enable.destination.required = Primero establece un destino: { $command_destination_set }
 
 journal.cli.backup.enable.key.mismatch = La clave de recuperación no coincidió.
 
-journal.cli.backup.enable.repository.missing = Repositorio no encontrado; preinicialízalo o establece { $recovery_setting } en la configuración.
+journal.cli.backup.enable.repository.missing = No se encontró el repositorio. Inicialízalo antes o establece { $recovery_setting } en la configuración.
 
 journal.cli.backup.error = Error: { $message }
 
@@ -104,9 +104,9 @@ journal.cli.backup.init.code = Falló la inicialización del repositorio ({ $cod
 
 journal.cli.backup.init.failed = falló la inicialización del repositorio.
 
-journal.cli.backup.init.retained = falló la inicialización del repositorio; el estado de la operación conservado requiere revisión.
+journal.cli.backup.init.retained = falló la inicialización del repositorio; revisa el estado guardado de la operación.
 
-journal.cli.backup.input.io = { $stdin_stream } error de E/S.
+journal.cli.backup.input.io = { $stdin_stream }: error de E/S.
 
 journal.cli.backup.input.json = { $json_format } no válido en { $stdin_stream }: { $error }
 
@@ -114,11 +114,11 @@ journal.cli.backup.input.limit = la solicitud de { $stdin_stream } supera el lí
 
 journal.cli.backup.input.object = se esperaba un objeto { $json_format } en { $stdin_stream }.
 
-journal.cli.backup.offload.media.byte.overflow = desbordamiento del total de bytes de multimedia
+journal.cli.backup.offload.media.byte.overflow = desbordamiento del total de bytes multimedia
 
-journal.cli.backup.offload.media.file.overflow = desbordamiento del total de archivos de multimedia
+journal.cli.backup.offload.media.file.overflow = desbordamiento del total de archivos multimedia
 
-journal.cli.backup.offload.preview.held = una vista previa de solo lectura del traslado no está disponible. no se inició un trabajo de traslado.
+journal.cli.backup.offload.preview.held = no está disponible la vista previa de solo lectura del traslado. no se inició ningún traslado.
 
 journal.cli.backup.offload.restore.day.invalid = Día no válido.
 
@@ -126,25 +126,25 @@ journal.cli.backup.offload.restore.day.or.all = Usa un día o { $all_flag }, no 
 
 journal.cli.backup.offload.restore.day.required = Proporciona un día o { $all_flag }.
 
-journal.cli.backup.offload.restore.heading = restauración del traslado de copia de seguridad:
+journal.cli.backup.offload.restore.heading = restauración de archivos trasladados a la copia de seguridad:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = el registro de copia de seguridad no identifica el archivo comprimido necesario para restaurar estos archivos
+journal.cli.backup.offload.restore.reason.archive.unbound = el registro de la copia de seguridad no identifica el archivo necesario para restaurar estos archivos
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = tu copia de seguridad no está configurada, así que no se pueden recuperar los archivos trasladados
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = no se pudo alcanzar el destino de la copia de seguridad
+journal.cli.backup.offload.restore.reason.destination.admission.failed = no se pudo conectar con el destino de la copia de seguridad
 
 journal.cli.backup.offload.restore.reason.failed = el intento de restauración falló por un motivo no especificado
 
-journal.cli.backup.offload.restore.reason.insufficient.free.space = no hay suficiente espacio libre en esta computadora para traer los archivos de vuelta
+journal.cli.backup.offload.restore.reason.insufficient.free.space = no hay suficiente espacio libre en esta computadora para recuperar los archivos
 
 journal.cli.backup.offload.restore.reason.ledger.degraded = el registro de lo trasladado está dañado y no se puede usar para restaurar
 
-journal.cli.backup.offload.restore.reason.legacy.read.failed = no se pudo leer la copia de seguridad del multimedia trasladado por una versión anterior de tu diario, así que no se restauró
+journal.cli.backup.offload.restore.reason.legacy.read.failed = no se pudo leer la copia del contenido multimedia que trasladó una versión anterior de tu diario, así que no se restauró
 
-journal.cli.backup.offload.restore.reason.legacy.review.held = no se pudo revisar el multimedia trasladado por una versión anterior de tu diario contra tu copia de seguridad, así que no se restauró
+journal.cli.backup.offload.restore.reason.legacy.review.held = no se pudo cotejar con tu copia de seguridad el contenido multimedia que trasladó una versión anterior de tu diario. por eso no se restauró
 
-journal.cli.backup.offload.restore.reason.legacy.verification.failed = la copia de seguridad del multimedia trasladado por una versión anterior de tu diario no coincidió con su registro, así que no se restauró
+journal.cli.backup.offload.restore.reason.legacy.verification.failed = la copia del contenido multimedia que trasladó una versión anterior de tu diario no coincidía con su registro. por eso no se restauró
 
 journal.cli.backup.offload.restore.reason.locked = la copia de seguridad en el destino está bloqueada, normalmente por una ejecución que sigue en curso o por una que se interrumpió
 
@@ -158,13 +158,13 @@ journal.cli.backup.offload.restore.reason.repo.missing = todavía no hay una cop
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = el programa de copia de seguridad { $restic_program } no está disponible
 
-journal.cli.backup.offload.restore.reason.restore.conflict = ya hay un archivo distinto en el lugar que le corresponde a al menos uno de estos archivos, así que se conservó el que ya estaba y no se restauró la copia de seguridad
+journal.cli.backup.offload.restore.reason.restore.conflict = ya hay un archivo distinto en el lugar de al menos uno de los archivos a restaurar. se conservó el archivo que ya estaba y no se restauró su copia
 
 journal.cli.backup.offload.restore.reason.restore.held = la restauración de los archivos trasladados no está disponible temporalmente
 
 journal.cli.backup.offload.restore.reason.restore.not.published = esta vez no se pudo volver a poner al menos un archivo en tu diario y no se puso nada en su lugar, así que vuelve a intentarlo más tarde
 
-journal.cli.backup.offload.restore.reason.segment.identity = no se pudo verificar una de las grabaciones de tu diario contra su propio registro de identidad
+journal.cli.backup.offload.restore.reason.segment.identity = no se pudo cotejar una grabación de tu diario con su propio registro de identidad
 
 journal.cli.backup.offload.restore.reason.segment.missing = la ubicación del diario a la que pertenecen estos archivos ya no existe en esta computadora
 
@@ -174,9 +174,9 @@ journal.cli.backup.offload.restore.reason.timeout = se ejecutó demasiado tiempo
 
 journal.cli.backup.offload.restore.reason.unknown.code = se detuvo sin un motivo ({ $code })
 
-journal.cli.backup.offload.restore.reason.verification.failed = un archivo restaurado no coincidió con lo que debía ser, así que puede estar dañado
+journal.cli.backup.offload.restore.reason.verification.failed = un archivo restaurado no coincide con lo esperado y podría estar dañado
 
-journal.cli.backup.offload.restore.unfinished = la restauración no terminó limpiamente, así que vuelve a intentarlo más tarde.
+journal.cli.backup.offload.restore.unfinished = la restauración no se completó correctamente. vuelve a intentarlo más tarde.
 
 journal.cli.backup.offload.status.heading = traslado de copia de seguridad:
 
@@ -186,7 +186,7 @@ journal.cli.backup.offload.status.overflow = desbordamiento del total de estado 
 
 journal.cli.backup.offload.use.installed = ejecuta `{ $command_offload_run }` con el comando { $program } instalado.
 
-journal.cli.backup.output.json = no se pudo representar la salida { $json_format }.
+journal.cli.backup.output.json = no se pudo generar la salida en { $json_format }.
 
 journal.cli.backup.pause.already = la copia de seguridad ya está en pausa.
 
@@ -206,63 +206,63 @@ journal.cli.backup.payload.repository = Falta el repositorio.
 
 journal.cli.backup.payload.unsupported = Backend no admitido.
 
-journal.cli.backup.prune.complete = Recorte de retención completado.
+journal.cli.backup.prune.complete = Limpieza según la política de retención completada.
 
-journal.cli.backup.prune.detail.failure.rclone.unavailable = Falló el recorte: el programa { $rclone_program } no está disponible. { $detail_field }{ $detail }
+journal.cli.backup.prune.detail.failure.rclone.unavailable = Falló la limpieza: el programa { $rclone_program } no está disponible. { $detail_field }{ $detail }
 
-journal.cli.backup.prune.detail.failure.restic.unavailable = Falló el recorte: el programa de copia de seguridad { $restic_program } no está disponible. { $detail_field }{ $detail }
+journal.cli.backup.prune.detail.failure.restic.unavailable = Falló la limpieza: el programa de copia de seguridad { $restic_program } no está disponible. { $detail_field }{ $detail }
 
-journal.cli.backup.prune.failure.access = Falló el recorte: el destino denegó el permiso para esta escritura.
+journal.cli.backup.prune.failure.access = Falló la limpieza: el destino denegó el permiso para esta escritura.
 
-journal.cli.backup.prune.failure.auth.failed = Falló el recorte: el destino rechazó las credenciales.
+journal.cli.backup.prune.failure.auth.failed = Falló la limpieza: el destino rechazó las credenciales.
 
-journal.cli.backup.prune.failure.binding.invalid = Falló el recorte: la configuración de copia de seguridad de tu diario ya no es válida.
+journal.cli.backup.prune.failure.binding.invalid = Falló la limpieza: la configuración de copia de seguridad de tu diario ya no es válida.
 
-journal.cli.backup.prune.failure.binding.superseded = Falló el recorte: una configuración de copia de seguridad más nueva la reemplazó.
+journal.cli.backup.prune.failure.binding.superseded = Falló la limpieza: una configuración de copia de seguridad más nueva la reemplazó.
 
-journal.cli.backup.prune.failure.broker.error = Falló el recorte: el servicio de copia de seguridad que { $company } opera no pudo completar la solicitud.
+journal.cli.backup.prune.failure.broker.error = Falló la limpieza: el servicio de copia de seguridad que { $company } opera no pudo completar la solicitud.
 
-journal.cli.backup.prune.failure.broker.unreachable = Falló el recorte: no se pudo alcanzar el servicio de copia de seguridad que { $company } opera.
+journal.cli.backup.prune.failure.broker.unreachable = Falló la limpieza: no se pudo conectar con el servicio de copia de seguridad que opera { $company }.
 
-journal.cli.backup.prune.failure.bucket.not.found = Falló el recorte: tus credenciales no pueden abrir el bucket que nombra el repositorio.
+journal.cli.backup.prune.failure.bucket.not.found = Falló la limpieza: tus credenciales no permiten abrir el bucket indicado en el repositorio.
 
-journal.cli.backup.prune.failure.failed = Falló el recorte: no se dio un motivo.
+journal.cli.backup.prune.failure.failed = Falló la limpieza: no se dio un motivo.
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = Falló el recorte: { $company } no está operando la copia de seguridad para ti.
+journal.cli.backup.prune.failure.hosted.entitlement.inactive = Falló la limpieza: { $company } no está operando la copia de seguridad para ti.
 
-journal.cli.backup.prune.failure.journal.path.unresolved = Falló el recorte: no se pudo encontrar tu diario.
+journal.cli.backup.prune.failure.journal.path.unresolved = Falló la limpieza: no se pudo encontrar tu diario.
 
-journal.cli.backup.prune.failure.locked = Falló el recorte: la copia de seguridad en el destino está bloqueada, normalmente por una ejecución que sigue en curso o por una que se interrumpió.
+journal.cli.backup.prune.failure.locked = Falló la limpieza: la copia de seguridad en el destino está bloqueada, normalmente por una ejecución que sigue en curso o por una que se interrumpió.
 
-journal.cli.backup.prune.failure.rclone.unavailable = Falló el recorte: el programa { $rclone_program } no está disponible.
+journal.cli.backup.prune.failure.rclone.unavailable = Falló la limpieza: el programa { $rclone_program } no está disponible.
 
-journal.cli.backup.prune.failure.repo.exists = Falló el recorte: ya hay una copia de seguridad ahí.
+journal.cli.backup.prune.failure.repo.exists = Falló la limpieza: ya hay una copia de seguridad ahí.
 
-journal.cli.backup.prune.failure.repo.missing = Falló el recorte: todavía no hay una copia de seguridad en el destino.
+journal.cli.backup.prune.failure.repo.missing = Falló la limpieza: todavía no hay una copia de seguridad en el destino.
 
-journal.cli.backup.prune.failure.repository.unsupported = Falló el recorte: el repositorio en tu configuración de copia de seguridad no empieza con { $s3_backend } ni con { $b2_backend } para coincidir con su backend.
+journal.cli.backup.prune.failure.repository.unsupported = Falló la limpieza: el repositorio de tu configuración no tiene el prefijo de su backend ({ $s3_backend } o { $b2_backend }).
 
-journal.cli.backup.prune.failure.restic.unavailable = Falló el recorte: el programa de copia de seguridad { $restic_program } no está disponible.
+journal.cli.backup.prune.failure.restic.unavailable = Falló la limpieza: el programa de copia de seguridad { $restic_program } no está disponible.
 
-journal.cli.backup.prune.failure.timeout = Falló el recorte: se ejecutó demasiado tiempo y se detuvo.
+journal.cli.backup.prune.failure.timeout = Falló la limpieza: se ejecutó demasiado tiempo y se detuvo.
 
-journal.cli.backup.prune.failure.unknown.code = El recorte falló: se detuvo sin un motivo ({ $code }).
+journal.cli.backup.prune.failure.unknown.code = Falló la limpieza: se detuvo sin un motivo ({ $code }).
 
-journal.cli.backup.prune.failure.unreachable = El recorte falló: no se pudo alcanzar el destino.
+journal.cli.backup.prune.failure.unreachable = Falló la limpieza: no se pudo conectar con el destino.
 
-journal.cli.backup.prune.skipped = Recorte omitido (no activado o no configurado).
+journal.cli.backup.prune.skipped = Se omitió la limpieza (está desactivada o sin configurar).
 
 journal.cli.backup.recovery.key.missing = No hay una clave de recuperación configurada.
 
-journal.cli.backup.restore.already.set.up = no se pudo iniciar la restauración: tu diario ya está configurado, así que no se puede restaurar encima. para usar una copia de seguridad, inicia otro diario y elige restaurar en la configuración inicial.
+journal.cli.backup.restore.already.set.up = no se pudo iniciar la restauración: tu diario ya está configurado y no se puede sobrescribir. para usar una copia de seguridad, elige restaurar al configurar un diario nuevo.
 
 journal.cli.backup.restore.complete = restauración completa: { $counters }, { $integrity_field }{ $integrity }, { $resume_field }{ $resumable }.
 
-journal.cli.backup.restore.degraded.integrity.failed = la restauración terminó con un problema: { $counters }; la copia de seguridad falló su revisión de integridad y puede estar dañada, así que tu diario no está establecido en la copia de seguridad ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.failed = la restauración terminó con un problema: { $counters }. la copia de seguridad no pasó la verificación de integridad y podría estar dañada. tu diario no quedó configurado para usarla ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = la restauración terminó con un problema: { $counters }; no se pudo ejecutar la revisión de integridad (la copia de seguridad estaba ocupada o se agotó el tiempo), así que tu diario no está establecido en la copia de seguridad ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = la restauración terminó con un problema: { $counters }. no se pudo verificar la integridad: la copia de seguridad estaba ocupada o se agotó el tiempo. tu diario no quedó configurado para usarla ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.other = la restauración terminó con un problema: { $counters }; la restauración se completó con evidencia degradada ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.other = la restauración terminó con un problema: { $counters }. se completó, pero la evidencia es limitada ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.restore.summary.missing = la restauración terminó con un problema: { $counters }; el resumen de la restauración faltaba o estaba mal formado ({ $reason_field }{ $code }).
 
@@ -270,25 +270,25 @@ journal.cli.backup.restore.failed.counters = la restauración falló: { $counter
 
 journal.cli.backup.restore.failure.body.rebuild.failed = la restauración falló: no se pudo reconstruir tu diario a partir de los archivos restaurados; { $counters }.
 
-journal.cli.backup.restore.failure.destination.admission.failed = la restauración falló: no se pudo alcanzar el destino de la copia de seguridad; { $counters }.
+journal.cli.backup.restore.failure.destination.admission.failed = la restauración falló: no se pudo conectar con el destino de la copia de seguridad; { $counters }.
 
 journal.cli.backup.restore.failure.destination.invalid = la restauración falló: el destino de la copia de seguridad no es válido; { $counters }.
 
 journal.cli.backup.restore.failure.destination.publish.failed = la restauración falló: no se pudo guardar el diario restaurado en su destino; { $counters }.
 
-journal.cli.backup.restore.failure.full.scan.failed = la restauración falló: un escaneo completo del diario restaurado falló; { $counters }.
+journal.cli.backup.restore.failure.full.scan.failed = la restauración falló: no se pudo completar el escaneo del diario restaurado; { $counters }.
 
 journal.cli.backup.restore.failure.insufficient.free.space = la restauración falló: no hay suficiente espacio libre para esta restauración, así que no cambió nada; { $counters }.
 
 journal.cli.backup.restore.failure.integrity.check.io.failed = la restauración falló: no se pudieron revisar los archivos restaurados; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.failed = la restauración falló: la copia de seguridad falló su revisión de integridad y puede estar dañada, así que tu diario no está establecido en la copia de seguridad; { $counters }.
+journal.cli.backup.restore.failure.integrity.failed = la restauración falló: la copia de seguridad no pasó la verificación de integridad y podría estar dañada. tu diario no quedó configurado para usarla; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = la restauración falló: no se pudo ejecutar la revisión de integridad (la copia de seguridad estaba ocupada o se agotó el tiempo), así que tu diario no está establecido en la copia de seguridad; { $counters }.
+journal.cli.backup.restore.failure.integrity.unverified = la restauración falló: no se pudo verificar la integridad: la copia de seguridad estaba ocupada o se agotó el tiempo. tu diario no quedó configurado para usarla; { $counters }.
 
 journal.cli.backup.restore.failure.invalid.key = la restauración falló: la clave de recuperación ingresada no coincide con esta copia de seguridad; { $counters }.
 
-journal.cli.backup.restore.failure.journal.already.set.up = la restauración falló: tu diario ya está configurado, así que no se puede restaurar encima. para usar una copia de seguridad, inicia otro diario y elige restaurar en la configuración inicial; { $counters }.
+journal.cli.backup.restore.failure.journal.already.set.up = falló la restauración: tu diario ya está configurado y no se puede sobrescribir. para usar una copia de seguridad, elige restaurar al configurar un diario nuevo; { $counters }.
 
 journal.cli.backup.restore.failure.journal.snapshot.not.found = la restauración falló: no se encontró una copia de seguridad de tu diario; { $counters }.
 
@@ -318,7 +318,7 @@ journal.cli.backup.restore.failure.unknown.code = la restauración falló: se de
 
 journal.cli.backup.restore.recording.failure.body.rebuild.failed = También falló el registro del resultado: no se pudo reconstruir tu diario a partir de los archivos restaurados.
 
-journal.cli.backup.restore.recording.failure.destination.admission.failed = También falló el registro del resultado: no se pudo alcanzar el destino de la copia de seguridad.
+journal.cli.backup.restore.recording.failure.destination.admission.failed = Tampoco se pudo registrar el resultado: no se pudo conectar con el destino de la copia de seguridad.
 
 journal.cli.backup.restore.recording.failure.destination.invalid = También falló el registro del resultado: el destino de la copia de seguridad no es válido.
 
@@ -330,13 +330,13 @@ journal.cli.backup.restore.recording.failure.insufficient.free.space = También 
 
 journal.cli.backup.restore.recording.failure.integrity.check.io.failed = También falló el registro del resultado: no se pudieron revisar los archivos restaurados.
 
-journal.cli.backup.restore.recording.failure.integrity.failed = También falló el registro del resultado: la copia de seguridad falló su revisión de integridad y puede estar dañada, así que tu diario no está establecido en la copia de seguridad.
+journal.cli.backup.restore.recording.failure.integrity.failed = Tampoco se pudo registrar el resultado: la copia de seguridad no pasó la verificación de integridad y podría estar dañada. tu diario no quedó configurado para usarla.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = También falló el registro del resultado: no se pudo ejecutar la revisión de integridad (la copia de seguridad estaba ocupada o se agotó el tiempo), así que tu diario no está establecido en la copia de seguridad.
+journal.cli.backup.restore.recording.failure.integrity.unverified = Tampoco se pudo registrar el resultado: no se pudo verificar la integridad: la copia de seguridad estaba ocupada o se agotó el tiempo. tu diario no quedó configurado para usarla.
 
 journal.cli.backup.restore.recording.failure.invalid.key = También falló el registro del resultado: la clave de recuperación ingresada no coincide con esta copia de seguridad.
 
-journal.cli.backup.restore.recording.failure.journal.already.set.up = También falló el registro del resultado: tu diario ya está configurado, así que no se puede restaurar encima. para usar una copia de seguridad, inicia otro diario y elige restaurar en la configuración inicial.
+journal.cli.backup.restore.recording.failure.journal.already.set.up = tampoco se pudo registrar el resultado: tu diario ya está configurado y no se puede sobrescribir. para usar una copia de seguridad, elige restaurar al configurar un diario nuevo.
 
 journal.cli.backup.restore.recording.failure.journal.snapshot.not.found = También falló el registro del resultado: no se encontró una copia de seguridad de tu diario.
 
@@ -370,7 +370,7 @@ journal.cli.backup.resume.complete = se reanudó la copia de seguridad. la próx
 
 journal.cli.backup.resume.not.paused = la copia de seguridad no está en pausa.
 
-journal.cli.backup.rotation.failed = La rotación falló: falló.
+journal.cli.backup.rotation.failed = Falló la rotación de la clave de recuperación.
 
 journal.cli.backup.rotation.failure.access = La rotación falló: el destino denegó el permiso para esta escritura.
 
@@ -378,17 +378,17 @@ journal.cli.backup.rotation.failure.auth.failed = La rotación falló: el destin
 
 journal.cli.backup.rotation.failure.binding.invalid = La rotación falló: la configuración de copia de seguridad de tu diario ya no es válida.
 
-journal.cli.backup.rotation.failure.binding.superseded = La rotación falló: configuración de copia de seguridad más reciente reemplazó esta.
+journal.cli.backup.rotation.failure.binding.superseded = La rotación falló: se reemplazó la configuración por otra más reciente.
 
-journal.cli.backup.rotation.failure.broker.error = La rotación falló: el servicio de copia de seguridad que { $company } ejecuta no pudo completar la solicitud.
+journal.cli.backup.rotation.failure.broker.error = La rotación falló: el servicio de copia de seguridad que opera { $company } no pudo completar la solicitud.
 
-journal.cli.backup.rotation.failure.broker.unreachable = La rotación falló: no se pudo alcanzar el servicio de copia de seguridad que { $company } ejecuta.
+journal.cli.backup.rotation.failure.broker.unreachable = La rotación falló: no se pudo conectar con el servicio de copia de seguridad que opera { $company }.
 
-journal.cli.backup.rotation.failure.bucket.not.found = La rotación falló: tus credenciales no pueden abrir el bucket que nombra el repositorio.
+journal.cli.backup.rotation.failure.bucket.not.found = La rotación falló: tus credenciales no permiten abrir el bucket indicado en el repositorio.
 
 journal.cli.backup.rotation.failure.failed = La rotación falló: no se dio un motivo.
 
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = La rotación falló: { $company } no está ejecutando la copia de seguridad para ti.
+journal.cli.backup.rotation.failure.hosted.entitlement.inactive = La rotación falló: { $company } no opera tu copia de seguridad.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = La rotación falló: no se pudo encontrar tu diario.
 
@@ -400,7 +400,7 @@ journal.cli.backup.rotation.failure.repo.exists = La rotación falló: ya hay un
 
 journal.cli.backup.rotation.failure.repo.missing = La rotación falló: todavía no hay una copia de seguridad en el destino.
 
-journal.cli.backup.rotation.failure.repository.unsupported = La rotación falló: el repositorio en tu configuración de copia de seguridad no empieza ni con { $s3_backend } ni con { $b2_backend } para coincidir con su backend.
+journal.cli.backup.rotation.failure.repository.unsupported = La rotación falló: el repositorio de tu configuración no tiene el prefijo de su backend ({ $s3_backend } o { $b2_backend }).
 
 journal.cli.backup.rotation.failure.restic.unavailable = La rotación falló: el programa de copia de seguridad { $restic_program } no está disponible.
 
@@ -408,7 +408,7 @@ journal.cli.backup.rotation.failure.timeout = La rotación falló: se ejecutó d
 
 journal.cli.backup.rotation.failure.unknown.code = La rotación falló: se detuvo sin un motivo ({ $code }).
 
-journal.cli.backup.rotation.failure.unreachable = La rotación falló: no se pudo alcanzar el destino.
+journal.cli.backup.rotation.failure.unreachable = La rotación falló: no se pudo conectar con el destino.
 
 journal.cli.backup.rotation.key = Nueva clave de recuperación (anótala):{ $line_break }{ $key_grid }
 
@@ -422,17 +422,17 @@ journal.cli.backup.run.failure.auth.failed = La copia de seguridad falló: el de
 
 journal.cli.backup.run.failure.binding.invalid = La copia de seguridad falló: la configuración de copia de seguridad de tu diario ya no es válida.
 
-journal.cli.backup.run.failure.binding.superseded = La copia de seguridad falló: configuración de copia de seguridad más reciente reemplazó esta.
+journal.cli.backup.run.failure.binding.superseded = La copia de seguridad falló: se reemplazó su configuración por otra más reciente.
 
-journal.cli.backup.run.failure.broker.error = La copia de seguridad falló: el servicio de copia de seguridad que { $company } ejecuta no pudo completar la solicitud.
+journal.cli.backup.run.failure.broker.error = La copia de seguridad falló: el servicio de copia de seguridad que opera { $company } no pudo completar la solicitud.
 
-journal.cli.backup.run.failure.broker.unreachable = La copia de seguridad falló: no se pudo alcanzar el servicio de copia de seguridad que { $company } ejecuta.
+journal.cli.backup.run.failure.broker.unreachable = La copia de seguridad falló: sin conexión con el servicio de copia de seguridad de { $company }.
 
-journal.cli.backup.run.failure.bucket.not.found = La copia de seguridad falló: tus credenciales no pueden abrir el bucket que nombra el repositorio.
+journal.cli.backup.run.failure.bucket.not.found = La copia de seguridad falló: tus credenciales no permiten abrir el bucket indicado en el repositorio.
 
 journal.cli.backup.run.failure.failed = La copia de seguridad falló: no se dio un motivo.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = La copia de seguridad falló: { $company } no está ejecutando la copia de seguridad para ti.
+journal.cli.backup.run.failure.hosted.entitlement.inactive = La copia de seguridad falló: { $company } no opera tu copia de seguridad.
 
 journal.cli.backup.run.failure.journal.path.unresolved = La copia de seguridad falló: no se pudo encontrar tu diario.
 
@@ -444,7 +444,7 @@ journal.cli.backup.run.failure.repo.exists = La copia de seguridad falló: ya ha
 
 journal.cli.backup.run.failure.repo.missing = La copia de seguridad falló: todavía no hay una copia de seguridad en el destino.
 
-journal.cli.backup.run.failure.repository.unsupported = La copia de seguridad falló: el repositorio en tu configuración de copia de seguridad no empieza ni con { $s3_backend } ni con { $b2_backend } para coincidir con su backend.
+journal.cli.backup.run.failure.repository.unsupported = La copia de seguridad falló: el repositorio de tu configuración no tiene el prefijo de su backend ({ $s3_backend } o { $b2_backend }).
 
 journal.cli.backup.run.failure.restic.unavailable = La copia de seguridad falló: el programa de copia de seguridad { $restic_program } no está disponible.
 
@@ -452,49 +452,45 @@ journal.cli.backup.run.failure.timeout = La copia de seguridad falló: se ejecut
 
 journal.cli.backup.run.failure.unknown.code = La copia de seguridad falló: se detuvo sin un motivo ({ $code }).
 
-journal.cli.backup.run.failure.unreachable = La copia de seguridad falló: no se pudo alcanzar el destino.
+journal.cli.backup.run.failure.unreachable = La copia de seguridad falló: no se pudo conectar con el destino.
 
-journal.cli.backup.run.partial.snapshot.count =
-    { $quantity ->
-        [one] Copia de seguridad parcial (instantánea { $snapshot }). 1 archivo no se pudo leer, así que no está en ella. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-        [many] Copia de seguridad parcial (instantánea { $snapshot }). { $count } archivos no se pudieron leer, así que no están en ella. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-       *[other] Copia de seguridad parcial (instantánea { $snapshot }). { $count } archivos no se pudieron leer, así que no están en ella. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-    }
+journal.cli.backup.run.partial.snapshot.count = { $quantity ->
+        [one] Copia de seguridad parcial (instantánea { $snapshot }). No se pudo leer 1 archivo y quedó fuera de la copia. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+        [many] Copia de seguridad parcial (instantánea { $snapshot }). { $count } archivos quedaron fuera de la copia porque no se pudieron leer. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+       *[other] Copia de seguridad parcial (instantánea { $snapshot }). { $count } archivos quedaron fuera de la copia porque no se pudieron leer. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+        }
 
-journal.cli.backup.run.partial.snapshot.count.reason =
-    { $quantity ->
-        [one] Copia de seguridad parcial (instantánea { $snapshot }). 1 archivo no se pudo leer, así que no está en ella. El primero: { $reason }. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-        [many] Copia de seguridad parcial (instantánea { $snapshot }). { $count } archivos no se pudieron leer, así que no están en ella. El primero: { $reason }. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-       *[other] Copia de seguridad parcial (instantánea { $snapshot }). { $count } archivos no se pudieron leer, así que no están en ella. El primero: { $reason }. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-    }
+journal.cli.backup.run.partial.snapshot.count.reason = { $quantity ->
+        [one] Copia de seguridad parcial (instantánea { $snapshot }). No se pudo leer 1 archivo y quedó fuera de la copia. El primero: { $reason }. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+        [many] Copia de seguridad parcial (instantánea { $snapshot }). { $count } archivos quedaron fuera de la copia porque no se pudieron leer. El primero: { $reason }. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+       *[other] Copia de seguridad parcial (instantánea { $snapshot }). { $count } archivos quedaron fuera de la copia porque no se pudieron leer. El primero: { $reason }. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+        }
 
-journal.cli.backup.run.partial.snapshot.unmeasured = Copia de seguridad parcial (instantánea { $snapshot }). algunos archivos no se pudieron leer, así que no están en ella. Ejecuta `{ $command_run }` de nuevo una vez que eso esté corregido.
+journal.cli.backup.run.partial.snapshot.unmeasured = Copia de seguridad parcial (instantánea { $snapshot }). quedaron fuera archivos que no se pudieron leer. Ejecuta `{ $command_run }` cuando lo resuelvas.
 
-journal.cli.backup.run.partial.unconfirmed.count =
-    { $quantity ->
-        [one] Copia de seguridad parcial. 1 archivo no se pudo leer, así que no está en ella, y no se pudo confirmar la instantánea. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-        [many] Copia de seguridad parcial. { $count } archivos no se pudieron leer, así que no están en ella, y no se pudo confirmar la instantánea. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-       *[other] Copia de seguridad parcial. { $count } archivos no se pudieron leer, así que no están en ella, y no se pudo confirmar la instantánea. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-    }
+journal.cli.backup.run.partial.unconfirmed.count = { $quantity ->
+        [one] Copia de seguridad parcial. No se pudo leer 1 archivo y quedó fuera de la copia. tampoco se pudo confirmar la instantánea. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+        [many] Copia de seguridad parcial. { $count } archivos quedaron fuera de la copia porque no se pudieron leer. tampoco se pudo confirmar la instantánea. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+       *[other] Copia de seguridad parcial. { $count } archivos quedaron fuera de la copia porque no se pudieron leer. tampoco se pudo confirmar la instantánea. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+        }
 
-journal.cli.backup.run.partial.unconfirmed.count.reason =
-    { $quantity ->
-        [one] Copia de seguridad parcial. 1 archivo no se pudo leer, así que no está en ella, y no se pudo confirmar la instantánea. El primero: { $reason }. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-        [many] Copia de seguridad parcial. { $count } archivos no se pudieron leer, así que no están en ella, y no se pudo confirmar la instantánea. El primero: { $reason }. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-       *[other] Copia de seguridad parcial. { $count } archivos no se pudieron leer, así que no están en ella, y no se pudo confirmar la instantánea. El primero: { $reason }. Ejecuta `{ $command }` de nuevo una vez que eso esté corregido.
-    }
+journal.cli.backup.run.partial.unconfirmed.count.reason = { $quantity ->
+        [one] Copia de seguridad parcial. No se pudo leer 1 archivo y quedó fuera de la copia. tampoco se pudo confirmar la instantánea. El primero: { $reason }. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+        [many] Copia de seguridad parcial. { $count } archivos quedaron fuera de la copia porque no se pudieron leer. tampoco se pudo confirmar la instantánea. El primero: { $reason }. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+       *[other] Copia de seguridad parcial. { $count } archivos quedaron fuera de la copia porque no se pudieron leer. tampoco se pudo confirmar la instantánea. El primero: { $reason }. Ejecuta `{ $command }` de nuevo cuando se resuelva el problema.
+        }
 
-journal.cli.backup.run.partial.unconfirmed.unmeasured = Copia de seguridad parcial. algunos archivos no se pudieron leer, así que no están en ella, y no se pudo confirmar la instantánea. Ejecuta `{ $command_run }` de nuevo una vez que eso esté corregido.
+journal.cli.backup.run.partial.unconfirmed.unmeasured = Copia de seguridad parcial. quedaron fuera archivos que no se pudieron leer y no se confirmó la instantánea. Ejecuta `{ $command_run }` cuando lo resuelvas.
 
 journal.cli.backup.run.skipped = Copia de seguridad omitida (no activada o no configurada).
 
-journal.cli.backup.teardown.backup.only.held = tu copia de seguridad tiene la única copia de algunos de tus medios, así que no hubo cambios en la copia de seguridad. restaura todo desde la página de copia de seguridad primero y luego vuelve a intentarlo.
+journal.cli.backup.teardown.backup.only.held = tu copia de seguridad guarda la única copia de parte de tu contenido multimedia. por eso no se hizo ningún cambio en ella. restaura todo desde la página de copia de seguridad y luego vuelve a intentarlo.
 
-journal.cli.backup.teardown.confirm = Se rechaza desmontar la copia de seguridad sin { $yes_flag }. Esto olvida todas las instantáneas.
+journal.cli.backup.teardown.confirm = Para desactivar y eliminar la copia, debes usar { $yes_flag }. Se quitarán todas las instantáneas.
 
 journal.cli.backup.teardown.not.started = no se pudo empezar a desactivar y eliminar tu copia de seguridad. no hubo cambios en la copia de seguridad.
 
-journal.cli.backup.teardown.partial = desmontaje de la copia de seguridad no terminó. conserva archivos de recuperación y revisa efectos registrados antes de reintentar.
+journal.cli.backup.teardown.partial = la eliminación de la copia no terminó. conserva los archivos de recuperación y revisa los efectos registrados antes de reintentar.
 
 journal.cli.backup.teardown.prelaunch.held = desactivar y eliminar tu copia de seguridad no está disponible aquí. no hubo cambios en la copia de seguridad.
 
@@ -514,9 +510,9 @@ journal.cli.backup.usage.recovery.key = { $command }: error: argumentos no recon
 
 journal.cli.backup.usage.root = { $command }: error: argumentos no reconocidos: { $arguments }
 
-journal.cli.client.date.short = { $weekday } { $month } { $day }
+journal.cli.client.date.short = { $weekday } { $day } de { $month }
 
-journal.cli.client.date.short.year = { $weekday } { $month } { $day } '{ $year }
+journal.cli.client.date.short.year = { $weekday } { $day } de { $month } del '{ $year }
 
 journal.cli.client.erase.backups.conflict = Error: elige { $from_backups } o { $skip_backups }, no ambos.
 
@@ -528,7 +524,7 @@ journal.cli.client.erase.backups.resume = Se quitará de tus copias de seguridad
 
 journal.cli.client.erase.backups.unavailable = Error: este diario todavía no puede quitar cosas de tus copias de seguridad.
 
-journal.cli.client.erase.backups.unchecked = Error: tu diario no pudo revisar tus copias de seguridad ahora mismo. Vuelve a intentarlo, o pasa { $skip_backups } para borrar sin quitarlo de tus copias de seguridad.
+journal.cli.client.erase.backups.unchecked = Error: tu diario no pudo revisar tus copias de seguridad justo ahora. Vuelve a intentarlo o usa { $skip_backups } para borrar sin quitarlo de tus copias de seguridad.
 
 journal.cli.client.error.detail = Error: { $detail }
 
@@ -540,7 +536,7 @@ journal.cli.client.error.unreachable = no se pudo conectar con tu diario por { $
 
 journal.cli.client.error.unreadable = El diario devolvió un error ilegible.
 
-journal.cli.client.lock.acquire = no se pudo adquirir el bloqueo sidecar: { $error }
+journal.cli.client.lock.acquire = no se pudo obtener el bloqueo del sidecar: { $error }
 
 journal.cli.client.lock.open = no se puede abrir el archivo de bloqueo: { $error }
 
@@ -550,7 +546,7 @@ journal.cli.client.network.cli.pair.join.hint = vincula este dispositivo con:
 
 journal.cli.client.network.cli.pair.local.network.closed = no se puede iniciar la vinculación. tu diario está cerrado a los dispositivos de tu red. ejecuta `{ $call_open }` para vincular otro dispositivo por tu red, o activa tu red privada para vincular a través del servidor de retransmisión.
 
-journal.cli.client.network.cli.pair.no.lan.address = no se puede iniciar la vinculación. tu diario todavía no está accesible en una dirección de red. activa tu red privada para vincular desde cualquier lugar, o conecta este dispositivo a tu red doméstica.
+journal.cli.client.network.cli.pair.no.lan.address = no se puede iniciar la vinculación. todavía no se puede conectar con tu diario mediante una dirección de red. activa tu red privada para vincular desde cualquier lugar, o conecta este dispositivo a tu red doméstica.
 
 journal.cli.client.network.clients.empty = No hay clientes autorizados.
 
@@ -560,7 +556,7 @@ journal.cli.client.network.device.fingerprint.absent = No hay ningún dispositiv
 
 journal.cli.client.network.device.label.absent = No hay ningún dispositivo vinculado con la etiqueta { $label }
 
-journal.cli.client.network.device.label.cleared = Etiqueta del dispositivo establecida en: (vacía)
+journal.cli.client.network.device.label.cleared = Se borró la etiqueta del dispositivo.
 
 journal.cli.client.network.device.label.set = Etiqueta del dispositivo establecida en: { $label }
 
@@ -570,7 +566,7 @@ journal.cli.client.network.devices.seen = - { $label } · agregado { $added } ·
 
 journal.cli.client.network.devices.total = Dispositivos vinculados: { $total }
 
-journal.cli.client.network.journal.id = journal id:     { $id }
+journal.cli.client.network.journal.id = id del diario:     { $id }
 
 journal.cli.client.network.label.options = Error: especifica { $label } o { $clear }
 
@@ -580,7 +576,7 @@ journal.cli.client.network.listen.state = { $protocol } state: (consulta { $conv
 
 journal.cli.client.network.local.network.open = tu diario está abierto a los dispositivos de tu red. los dispositivos de la misma red pueden vincularse con él directamente.
 
-journal.cli.client.network.local.network.this.pc = tu diario está cerrado a los dispositivos de tu red. la app de { $brand } en esta computadora todavía puede vincularse, y los dispositivos a través del servidor de retransmisión también, cuando tu red privada esté activada.
+journal.cli.client.network.local.network.this.pc = tu diario está cerrado a los dispositivos de tu red. la app de { $brand } en esta computadora todavía puede vincularse. cuando actives tu red privada, también podrán vincularse los dispositivos a través del servidor de retransmisión.
 
 journal.cli.client.network.local.network.windows.asks = windows puede preguntar si journal puede usar tu red. en una cuenta estándar, un administrador tiene que permitirlo. si windows no preguntó y un dispositivo todavía no puede conectar con tu diario, una decisión anterior en windows puede estar bloqueando journal. un administrador puede permitirlo en { $security }, bajo { $firewall }.
 
@@ -596,15 +592,15 @@ journal.cli.client.network.option.float = Error: la opción requiere un valor de
 
 journal.cli.client.network.pair.complete = Solicitud de vinculación completada; el dispositivo debería aparecer en `{ $command }`.
 
-journal.cli.client.network.pair.device = Device: { $device }
+journal.cli.client.network.pair.device = Dispositivo: { $device }
 
 journal.cli.client.network.pair.expired = Se agotó el tiempo. El código de vinculación venció.
 
-journal.cli.client.network.pair.fingerprint = { $ca } fingerprint: { $algorithm }{ $fingerprint }
+journal.cli.client.network.pair.fingerprint = huella de { $ca }: { $algorithm }{ $fingerprint }
 
 journal.cli.client.network.pair.link = { $token }: { $link }
 
-journal.cli.client.network.pair.paired = Paired: { $label }
+journal.cli.client.network.pair.paired = Vinculado: { $label }
 
 journal.cli.client.network.pair.result.date = { $indent }paired_at:{ $indent } { $date }
 
@@ -614,9 +610,9 @@ journal.cli.client.network.pair.wait = En espera del sistema vinculado…
 
 journal.cli.client.network.portal.approve = continúa para aprobar → { $url }
 
-journal.cli.client.network.posture.direct = postura: directa
+journal.cli.client.network.posture.direct = modo de conexión: directo
 
-journal.cli.client.network.posture.private = postura: red privada
+journal.cli.client.network.posture.private = modo de conexión: red privada
 
 journal.cli.client.network.private.enrolled = inscrito: sí
 
@@ -624,7 +620,7 @@ journal.cli.client.network.private.link.needs.subscription = tu red privada toda
 
 journal.cli.client.network.private.link.setting.up = configurando tu red privada...
 
-journal.cli.client.network.private.link.subscribing = tu red privada todavía no está activada. tu consentimiento está guardado. termina de activarla en el portal de servicios dentro de la hora, y tu diario la toma por su cuenta:
+journal.cli.client.network.private.link.subscribing = tu red privada todavía no está activada. tu consentimiento está guardado. termina de activarla en el portal de servicios en el plazo de una hora y tu diario reconocerá el cambio automáticamente:
 
 journal.cli.client.network.private.state.enabled = state: activada
 
@@ -638,9 +634,9 @@ journal.cli.client.network.private.state.unknown = state: desconocida
 
 journal.cli.client.network.private.unenrolled = inscrito: no
 
-journal.cli.client.network.reach.direct = Postura de alcance: directa
+journal.cli.client.network.reach.direct = Modo de conexión: directo
 
-journal.cli.client.network.reach.private = Postura de alcance: red privada
+journal.cli.client.network.reach.private = Modo de conexión: red privada
 
 journal.cli.client.network.relay.url = url del servidor de retransmisión: { $url }
 
@@ -718,7 +714,7 @@ journal.cli.client.option.value = Error: la opción { $option } requiere un argu
 
 journal.cli.client.port.invalid = { $variable } debe ser un entero de 1 a 65535.
 
-journal.cli.client.stdin.read = no se pudo leer el { $input } nativo de { $brand }: { $error }
+journal.cli.client.stdin.read = no se pudo leer { $input } en el cliente nativo de { $brand }: { $error }
 
 journal.cli.client.transport.timeout = { $method } { $path } excedió el tiempo de espera local de { $service } (connect={ $connect }s, read={ $read }s, total={ $total }s)
 
@@ -726,11 +722,11 @@ journal.cli.client.transport.timeout.open = { $method } { $path } excedió el ti
 
 journal.cli.client.trash.moved = Se movió '{ $name }' a la papelera.
 
-journal.cli.client.trash.moved.day = Se movió '{ $name }' a la papelera. Se borra { $day } a menos que se recupere.
+journal.cli.client.trash.moved.day = Se movió '{ $name }' a la papelera. Se borrará el { $day } si no lo recuperas.
 
-journal.cli.client.trash.moved.failed = Se movió '{ $name }' a la papelera. No se pudo borrar ahora.
+journal.cli.client.trash.moved.failed = Se movió '{ $name }' a la papelera. No se pudo borrar en este momento.
 
-journal.cli.client.trash.moved.failed.day = Se movió '{ $name }' a la papelera. No se pudo borrar ahora. Se borra { $day } a menos que se recupere.
+journal.cli.client.trash.moved.failed.day = Se movió '{ $name }' a la papelera. No se pudo borrar en este momento. Se borrará el { $day } si no lo recuperas.
 
 journal.cli.importer.arg.archive.conflict.commands = argumentos no reconocidos: comandos en conflicto del archivo de audio
 
@@ -738,13 +734,13 @@ journal.cli.importer.arg.archive.conflict.flags = argumentos no reconocidos: opc
 
 journal.cli.importer.arg.archive.identity.scope = --archive-identity solo es válido con --audio-archive
 
-journal.cli.importer.arg.archive.identity.sha256 = --archive-identity debe ser una identidad SHA-256
+journal.cli.importer.arg.archive.identity.sha256 = --archive-identity debe ser un identificador SHA-256
 
 journal.cli.importer.arg.error = solstone journal importer: error: { $detail }
 
-journal.cli.importer.arg.expected.one = argumento { $argument }: se esperaba un argumento
+journal.cli.importer.arg.expected.one = argumento { $argument }: falta un valor
 
-journal.cli.importer.arg.facet.scope = --facet solo es válido al importar un archivo de audio o de texto, o una importación del cuerpo
+journal.cli.importer.arg.facet.scope = --facet solo es válido al importar un archivo de audio o de texto, o datos del cuerpo
 
 journal.cli.importer.arg.invalid.int = argumento { $flag }: valor int no válido: '{ $value }'
 
@@ -762,45 +758,45 @@ journal.cli.importer.arg.usage = uso: solstone journal importer [-h] [options] m
 
 journal.cli.importer.audio.archive.admitted.line1 = archivo de audio { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
 
-journal.cli.importer.audio.archive.changed = el archivo de audio cambió después de la vista previa; previsualízalo de nuevo
+journal.cli.importer.audio.archive.changed = el archivo de audio cambió después de la vista previa. vuelve a previsualizarlo
 
 journal.cli.importer.audio.archive.complete.line1 = archivo de audio { $operation }: { $run_id }
 
 journal.cli.importer.audio.archive.complete.line2 = se guardaron { $parts } en { $tiles }; { $pending } pendientes de procesamiento, { $processed } procesadas, { $unavailable } no disponibles, { $rejected } rechazadas
 
-journal.cli.importer.audio.archive.dry.run.resume = usa --audio-archive-status para revisar una ejecución admitida
+journal.cli.importer.audio.archive.dry.run.resume = usa --audio-archive-status para revisar una ejecución que ya fue admitida
 
 journal.cli.importer.audio.archive.failed = el archivo de audio falló: { $error }
 
 journal.cli.importer.audio.archive.folder.needs.zone = una carpeta requiere --source-zone
 
-journal.cli.importer.audio.archive.left.out.header = fuera:
+journal.cli.importer.audio.archive.left.out.header = elementos omitidos:
 
-journal.cli.importer.audio.archive.left.out.inline = fuera: { $counts }
+journal.cli.importer.audio.archive.left.out.inline = elementos omitidos: { $counts }
 
-journal.cli.importer.audio.archive.members.failed = los miembros del archivo de audio fallaron: { $error }
+journal.cli.importer.audio.archive.members.failed = no se pudieron listar los elementos del archivo de audio: { $error }
 
-journal.cli.importer.audio.archive.members.summary = miembros del archivo de audio: run_id={ $run_id } offset={ $offset } count={ $count }
+journal.cli.importer.audio.archive.members.summary = elementos del archivo de audio: run_id={ $run_id } offset={ $offset } count={ $count }
 
 journal.cli.importer.audio.archive.preview.line1 = vista previa del archivo de audio: { $members }, { $source_bytes }, { $days }, { $tiles }
 
 journal.cli.importer.audio.archive.progress.saved = se guardaron { $saved } de { $total } ({ $tiles })
 
-journal.cli.importer.audio.archive.span.line = span: { $span }
+journal.cli.importer.audio.archive.span.line = intervalo: { $span }
 
 journal.cli.importer.audio.archive.span.none = ninguno
 
 journal.cli.importer.audio.archive.span.range = { $first } a { $last }
 
-journal.cli.importer.audio.archive.status.failed = el estado del archivo de audio falló: { $error }
+journal.cli.importer.audio.archive.status.failed = no se pudo consultar el estado del archivo de audio: { $error }
 
 journal.cli.importer.audio.archive.status.summary = estado del archivo de audio: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
 
-journal.cli.importer.audio.archive.zone.changed = la zona horaria cambió después de la vista previa; previsualízalo de nuevo
+journal.cli.importer.audio.archive.zone.changed = la zona horaria cambió después de la vista previa. vuelve a ver la vista previa
 
 journal.cli.importer.audio.complete = Importación genérica de audio completa: { $outcome }
 
-journal.cli.importer.audio.dropped.notice = no se pudo importar parte de esta grabación: { $ranges } en la grabación. las otras partes están en tu diario, e importar el archivo de nuevo las agregaría una segunda vez.
+journal.cli.importer.audio.dropped.notice = no se pudo importar parte de esta grabación: { $ranges } desde el inicio. las demás partes están en tu diario. si vuelves a importar el archivo, se agregarán por segunda vez.
 
 journal.cli.importer.audio.dropped.range = { $start } a { $end }
 
@@ -810,17 +806,17 @@ journal.cli.importer.audio.manifest.failed = la importación de audio se guardó
 
 journal.cli.importer.audio.processing.failed = el procesamiento de la importación de audio falló: { $segments }
 
-journal.cli.importer.audio.processing.stalled = la importación de audio seguía procesándose cuando el importer dejó de esperar: { $segments }
+journal.cli.importer.audio.processing.stalled = el audio todavía se estaba procesando cuando terminó la espera del importador: { $segments }
 
-journal.cli.importer.audio.runtime.failed = el tiempo de ejecución de la importación de audio falló: { $error }
+journal.cli.importer.audio.runtime.failed = falló el entorno de ejecución de la importación de audio: { $error }
 
 journal.cli.importer.backends.header = Backends sincronizables:
 
-journal.cli.importer.body.apple.already.ran = esta importación ya se ejecutó, así que no se trajo nada. inicia una nueva desde la tarjeta de Apple Health.
+journal.cli.importer.body.apple.already.ran = esta importación ya se ejecutó y no se importó nada. inicia una nueva desde la tarjeta de Apple Health.
 
-journal.cli.importer.body.apple.card.only = --import-id solo es para guardar una exportación de Apple Health desde su tarjeta, así que no se trajo nada.
+journal.cli.importer.body.apple.card.only = --import-id solo sirve para guardar una exportación de Apple Health desde su tarjeta. no se importó nada.
 
-journal.cli.importer.body.apple.preview.intro = esto parece una exportación de Apple Health. guardarla lee { $head }, y { $tail }.
+journal.cli.importer.body.apple.preview.intro = esto parece una exportación de Apple Health. al guardarla se lee lo siguiente: { $head } y { $tail }.
 
 journal.cli.importer.body.apple.preview.moves =
     { $quantity ->
@@ -829,7 +825,7 @@ journal.cli.importer.body.apple.preview.moves =
        *[other] decir que sí puede mover hasta { $count } registros ya listados bajo otra faceta.
     }
 
-journal.cli.importer.body.apple.preview.span = va de { $first } a { $last }: { $workouts }, { $nights } reunidas a partir de etapas de sueño, { $mindful }, { $readings }, { $daily } y { $logged }.
+journal.cli.importer.body.apple.preview.span = abarca del { $first } al { $last }: { $workouts }, { $nights } reconstruidas a partir de las fases del sueño, { $mindful }, { $readings }, { $daily } y { $logged }.
 
 journal.cli.importer.body.apple.reads.daily = totales diarios como pasos y distancia
 
@@ -837,13 +833,13 @@ journal.cli.importer.body.apple.reads.logged = entradas registradas como comida 
 
 journal.cli.importer.body.apple.reads.mindful = tiempo de atención plena
 
-journal.cli.importer.body.apple.reads.readings = frecuencia cardíaca y otras lecturas
+journal.cli.importer.body.apple.reads.readings = frecuencia cardíaca y otras mediciones
 
 journal.cli.importer.body.apple.reads.sleep = sueño
 
 journal.cli.importer.body.apple.reads.workouts = entrenamientos
 
-journal.cli.importer.body.apple.unknown.import = --import-id no nombra ninguna importación, así que no se trajo nada.
+journal.cli.importer.body.apple.unknown.import = --import-id no corresponde a ninguna importación. no se importó nada.
 
 journal.cli.importer.body.apple.whole = una importación de Apple Health siempre lee toda la exportación, así que no acepta --date-from, --date-to ni --force. no se guardó nada; ejecútala de nuevo sin ellos.
 
@@ -856,39 +852,37 @@ journal.cli.importer.body.days.hidden =
        *[other] { $count } días de datos del cuerpo estaban ocultos en el archivo comprimido, así que también están ocultos en este diario.
     }
 
-journal.cli.importer.body.facet.ask.existing = ¿clasificar tus entrenamientos, el sueño y otros datos del cuerpo bajo la faceta que nombraste { $facet }?
+journal.cli.importer.body.facet.ask.existing = ¿quieres clasificar tus entrenamientos, tu sueño y otros datos del cuerpo en la faceta que llamaste { $facet }?
 
 journal.cli.importer.body.facet.ask.make.body = ¿crear una faceta del cuerpo para tus entrenamientos, tu sueño y otros datos del cuerpo?
 
 journal.cli.importer.body.facet.ask.unmute = tu faceta del cuerpo está silenciada. ¿la vuelves a activar para tus entrenamientos, tu sueño y otros datos del cuerpo?
 
-journal.cli.importer.body.facet.moves.body =
-    { $quantity ->
-        [one] un sí puede mover hasta 1 registro ya listado en la página de actividades, desde { $from }.
-        [many] un sí puede mover hasta { $count } registros ya listados en la página de actividades, desde { $from }.
-       *[other] un sí puede mover hasta { $count } registros ya listados en la página de actividades, desde { $from }.
-    }
+journal.cli.importer.body.facet.moves.body = { $quantity ->
+    [one] si dices que sí, se puede mover hasta 1 registro de { $from } que ya aparece en la página de actividades.
+    [many] si dices que sí, se pueden mover hasta { $count } registros de { $from } que ya aparecen en la página de actividades.
+   *[other] si dices que sí, se pueden mover hasta { $count } registros de { $from } que ya aparecen en la página de actividades.
+}
 
-journal.cli.importer.body.facet.moves.strava =
-    { $quantity ->
-        [one] un sí mueve 1 entrenamiento ya clasificado, desde { $from }.
-        [many] un sí mueve { $count } entrenamientos ya clasificados, desde { $from }.
-       *[other] un sí mueve { $count } entrenamientos ya clasificados, desde { $from }.
-    }
+journal.cli.importer.body.facet.moves.strava = { $quantity ->
+    [one] si dices que sí, se moverá 1 entrenamiento que ya está en { $from }.
+    [many] si dices que sí, se moverán { $count } entrenamientos que ya están en { $from }.
+   *[other] si dices que sí, se moverán { $count } entrenamientos que ya están en { $from }.
+}
 
-journal.cli.importer.body.facet.no.means.body = si dices que no, los entrenamientos nuevos y el sueño no se listan en la página de actividades, y los agentes limitados a algunas facetas no los verán. la búsqueda y la app del cuerpo siguen mostrándolos.
+journal.cli.importer.body.facet.no.means.body = si dices que no, los nuevos entrenamientos y datos de sueño no aparecerán en la página de actividades. los agentes con acceso limitado a ciertas facetas no los verán. la búsqueda y la app del cuerpo seguirán mostrándolos.
 
-journal.cli.importer.body.facet.no.means.strava = si dices que no, los entrenamientos nuevos no se listan en la página de actividades, no salen personas ni cosas de ellos, y los agentes limitados a algunas facetas no los verán. la búsqueda y la app del cuerpo siguen mostrándolos.
+journal.cli.importer.body.facet.no.means.strava = si dices que no, los nuevos entrenamientos no aparecerán en la página de actividades. de ellos no se extraerán personas ni cosas, y los agentes con acceso limitado a ciertas facetas no los verán. la búsqueda y la app del cuerpo seguirán mostrándolos.
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
 journal.cli.importer.body.facet.save.failed = no se pudo guardar tu respuesta: { $error }
 
-journal.cli.importer.body.oura.bad.date = { $flag } toma una fecha como 2026-01-31, y { $text } no es una. no se leyó nada.
+journal.cli.importer.body.oura.bad.date = { $flag } requiere una fecha como 2026-01-31. { $text } no tiene ese formato. no se leyó nada.
 
-journal.cli.importer.body.oura.date.to.needs.from = --date-to necesita un --date-from que lo acompañe. no se leyó nada.
+journal.cli.importer.body.oura.date.to.needs.from = para usar --date-to, indica también --date-from. no se leyó nada.
 
-journal.cli.importer.body.oura.range.future = ese intervalo pasa de hoy, y Oura todavía no tiene nada ahí. no se leyó nada.
+journal.cli.importer.body.oura.range.future = el intervalo se extiende más allá de hoy. Oura todavía no tiene datos para esos días y no se leyó nada.
 
 journal.cli.importer.body.oura.window.conflict = usa --window-days o fechas, no ambos. no se leyó nada.
 
@@ -902,22 +896,21 @@ journal.cli.importer.body.zones.hours = { $quantity ->
 
 journal.cli.importer.body.zones.under.hour = menos de una hora de { $source } puede mostrarse a la hora equivocada: se guardó en una zona horaria distinta de la que este diario guarda para { $source }.
 
-journal.cli.importer.connect.available = Backends conectables: oura, plaud
+journal.cli.importer.connect.available = Backends que puedes conectar: oura, plaud
 
 journal.cli.importer.connect.oura.both.required = Oura necesita tanto el ID de cliente como el secreto de cliente, así que no se guardó nada.
 
-journal.cli.importer.connect.oura.done = Oura está conectado, y la conexión está guardada en la configuración de este diario.
+journal.cli.importer.connect.oura.done = Se estableció la conexión con Oura y quedó guardada en la configuración de este diario.
 
 journal.cli.importer.connect.oura.scopes = permisos solicitados: { $scopes }
 
 journal.cli.importer.connect.unknown.backend = Backend de conexión desconocido: { $backend }
 
-journal.cli.importer.count.attendee =
-    { $quantity ->
-        [one] 1 asistente único
-        [many] { $count } asistentes únicos
-       *[other] { $count } asistentes únicos
-    }
+journal.cli.importer.count.attendee = { $quantity ->
+    [one] 1 asistente distinto
+    [many] { $count } asistentes distintos
+   *[other] { $count } asistentes distintos
+}
 
 journal.cli.importer.count.calendar.event =
     { $quantity ->
@@ -975,12 +968,11 @@ journal.cli.importer.count.logged.entry =
        *[other] { $count } entradas registradas
     }
 
-journal.cli.importer.count.member =
-    { $quantity ->
-        [one] 1 miembro
-        [many] { $count } miembros
-       *[other] { $count } miembros
-    }
+journal.cli.importer.count.member = { $quantity ->
+    [one] 1 elemento
+    [many] { $count } elementos
+   *[other] { $count } elementos
+}
 
 journal.cli.importer.count.message =
     { $quantity ->
@@ -1010,19 +1002,17 @@ journal.cli.importer.count.part =
        *[other] { $count } partes
     }
 
-journal.cli.importer.count.pdf.document =
-    { $quantity ->
-        [one] 1 documento PDF
-        [many] { $count } documentos PDF
-       *[other] { $count } documentos PDF
-    }
+journal.cli.importer.count.pdf.document = { $quantity ->
+    [one] 1 documento
+    [many] { $count } documentos
+   *[other] { $count } documentos
+}
 
-journal.cli.importer.count.reading =
-    { $quantity ->
-        [one] 1 lectura
-        [many] { $count } lecturas
-       *[other] { $count } lecturas
-    }
+journal.cli.importer.count.reading = { $quantity ->
+    [one] 1 medición
+    [many] { $count } mediciones
+   *[other] { $count } mediciones
+}
 
 journal.cli.importer.count.recording =
     { $quantity ->
@@ -1038,12 +1028,11 @@ journal.cli.importer.count.segment =
        *[other] { $count } segmentos
     }
 
-journal.cli.importer.count.source.byte =
-    { $quantity ->
-        [one] 1 byte de fuente
-        [many] { $count } bytes de fuente
-       *[other] { $count } bytes de fuente
-    }
+journal.cli.importer.count.source.byte = { $quantity ->
+    [one] 1 byte de origen
+    [many] { $count } bytes de origen
+   *[other] { $count } bytes de origen
+}
 
 journal.cli.importer.count.tile =
     { $quantity ->
@@ -1052,12 +1041,11 @@ journal.cli.importer.count.tile =
        *[other] { $count } mosaicos
     }
 
-journal.cli.importer.count.total.page =
-    { $quantity ->
-        [one] 1 página total
-        [many] { $count } páginas totales
-       *[other] { $count } páginas totales
-    }
+journal.cli.importer.count.total.page = { $quantity ->
+    [one] 1 página en total
+    [many] { $count } páginas en total
+   *[other] { $count } páginas en total
+}
 
 journal.cli.importer.count.warning =
     { $quantity ->
@@ -1075,21 +1063,21 @@ journal.cli.importer.count.workout =
 
 journal.cli.importer.desktop.exe.no.parent = el ejecutable actual no tiene directorio padre
 
-journal.cli.importer.desktop.missing.sibling = falta el ejecutable hermano { $path }
+journal.cli.importer.desktop.missing.sibling = falta el ejecutable del mismo directorio: { $path }
 
-journal.cli.importer.embedded.body.refusal = Las exportaciones de Apple Health y los datos de Oura se traen con un diario en una computadora, así que no se trajo nada.
+journal.cli.importer.embedded.body.refusal = Un diario en una computadora importa las exportaciones de Apple Health y los datos de Oura. aquí no se importó nada.
 
-journal.cli.importer.error.apple.inspect = no se pudo revisar la exportación de Apple Health; reintenta con una exportación válida
+journal.cli.importer.error.apple.inspect = no se pudo revisar la exportación de Apple Health. vuelve a intentarlo con una exportación válida
 
-journal.cli.importer.error.facet.not.unmuted = "{ $facet }" no es una de tus facetas no silenciadas, así que no se importó nada. tus facetas no silenciadas: { $enabled }
+journal.cli.importer.error.facet.not.unmuted = "{ $facet }" no está entre tus facetas sin silenciar. no se importó nada. tus facetas sin silenciar: { $enabled }
 
-journal.cli.importer.error.facet.scope = --facet solo aplica a un archivo de audio, un archivo de texto sin formato o una importación del cuerpo, así que no se importó nada; importa este sin eso
+journal.cli.importer.error.facet.scope = --facet solo se puede usar con un archivo de audio, texto sin formato o datos del cuerpo. no se importó nada. vuelve a importar sin esa opción
 
 journal.cli.importer.error.facets.unreadable = no se pudieron leer tus facetas, así que no se importó nada: { $error }
 
 journal.cli.importer.error.no.facet.conflict = argumento --no-facet: no se permite con el argumento --facet
 
-journal.cli.importer.error.no.facet.scope = --no-facet solo aplica a una importación del cuerpo, así que no se importó nada; importa este sin eso
+journal.cli.importer.error.no.facet.scope = --no-facet solo se puede usar al importar datos del cuerpo. no se importó nada. vuelve a importar sin esa opción
 
 journal.cli.importer.error.preview.failed = no se pudo previsualizar la importación: { $error }
 
@@ -1097,25 +1085,25 @@ journal.cli.importer.error.stopped = se detuvo la importación
 
 journal.cli.importer.error.timestamp.format = la marca de tiempo debe tener formato YYYYMMDD_HHMMSS
 
-journal.cli.importer.error.timestamp.format.offset = la marca de tiempo debe ser YYYYMMDD_HHMMSS, o una fecha y hora con su desfase, como 2025-11-02T01:30:00-07:00
+journal.cli.importer.error.timestamp.format.offset = la marca de tiempo debe usar YYYYMMDD_HHMMSS o indicar una fecha y hora con su desfase, como 2025-11-02T01:30:00-07:00
 
-journal.cli.importer.error.unknown.source = fuente de importer desconocida: { $source }
+journal.cli.importer.error.unknown.source = fuente de importación desconocida: { $source }
 
-journal.cli.importer.error.zone.changed.preview = la zona horaria cambió después de la vista previa; previsualiza de nuevo antes de importar
+journal.cli.importer.error.zone.changed.preview = la zona horaria cambió después de la vista previa. vuelve a ver la vista previa antes de importar
 
-journal.cli.importer.force.day.notice = nota: este archivo data de { $fresh }, y una importación anterior usó { $stored }. esta importación con --force usará { $planned }. las grabaciones existentes no se mueven.
+journal.cli.importer.force.day.notice = nota: la fecha de este archivo es { $fresh } y una importación anterior usó { $stored }. esta importación con --force usará { $planned }. los segmentos existentes no se mueven.
 
-journal.cli.importer.force.pdf.day.notice = nota: el nombre de este archivo data de { $fresh }, y una importación anterior quedó registrada el { $stored }. las fechas propias del PDF pueden elegir un día distinto. elige --timestamp para fijar su fecha. las grabaciones existentes no se mueven.
+journal.cli.importer.force.pdf.day.notice = nota: el nombre de este archivo indica { $fresh } y una importación anterior usó { $stored }. las fechas del PDF pueden determinar un día distinto. usa --timestamp para fijar la fecha. los segmentos existentes no se mueven.
 
 journal.cli.importer.generic.text.complete = Importación genérica de texto completa: segments={ $segments }
 
-journal.cli.importer.generic.text.untimed.line1 = no se encontraron tiempos de turno en este archivo, así que quedó como un segmento a la hora de inicio de la importación, cada línea tal como está escrita.
+journal.cli.importer.generic.text.untimed.line1 = no se encontraron marcas de tiempo en las intervenciones de este archivo. quedó como un solo segmento a la hora de inicio de la importación, con cada línea tal como estaba escrita.
 
-journal.cli.importer.generic.text.untimed.line2 = si tus transcripciones marcan los tiempos de una forma que el diario todavía no lee, pídenos que lo agreguemos: { $url }
+journal.cli.importer.generic.text.untimed.line2 = si tus transcripciones usan un formato de tiempo que el diario todavía no puede leer, pídenos que lo agreguemos: { $url }
 
-journal.cli.importer.help.opt.archive.members = { $indent }Listar los miembros de una ejecución de archivo de audio (úsalos con --offset y --limit)
+journal.cli.importer.help.opt.archive.members = { $indent }Listar los elementos de una importación de archivo de audio (usar con --offset y --limit)
 
-journal.cli.importer.help.opt.archive.status = { $indent }Imprimir el estado compacto de una ejecución de archivo de audio
+journal.cli.importer.help.opt.archive.status = { $indent }Mostrar un resumen del estado de una importación de archivo de audio
 
 journal.cli.importer.help.opt.audio.archive.line1 = { $indent }--audio-archive PATH  Importar una carpeta de grabaciones Ogg Opus o un manifiesto JSON
 
@@ -1123,21 +1111,21 @@ journal.cli.importer.help.opt.audio.archive.line2 = { $indent }Carpeta: los nomb
 
 journal.cli.importer.help.opt.audio.archive.line3 = { $indent }Manifiesto: { $example }
 
-journal.cli.importer.help.opt.audio.archive.line4 = { $indent }O usa local_civil y source_zone para la hora de un miembro.
+journal.cli.importer.help.opt.audio.archive.line4 = { $indent }O usa local_civil y source_zone para indicar la hora de un elemento.
 
 journal.cli.importer.help.opt.audio.archive.line5 = { $indent }Las rutas son absolutas o relativas al manifiesto.
 
-journal.cli.importer.help.opt.audio.archive.line6 = { $indent }Los tiempos explícitos del manifiesto tienen prioridad sobre los nombres de archivo.
+journal.cli.importer.help.opt.audio.archive.line6 = { $indent }Las horas indicadas explícitamente en el manifiesto tienen prioridad sobre las de los nombres de archivo.
 
 journal.cli.importer.help.opt.audio.archive.line7 = { $indent }Admite Ogg Opus mono/estéreo de un solo flujo; los demás contenedores quedan fuera.
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }Muestra el tamaño antes de guardar; --dry-run no guarda nada.
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         Adoptar la marca de tiempo detectada; AUTO es orientación, no la ruta del archivo
+journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         Usar la marca de tiempo detectada. AUTO orienta la detección y no es la ruta del archivo
 
-journal.cli.importer.help.opt.backends = { $indent }--backends            Listar los backends sincronizables de importer
+journal.cli.importer.help.opt.backends = { $indent }--backends            Listar los backends de importación que se pueden sincronizar
 
-journal.cli.importer.help.opt.confirm.body = { $indent }--confirm-body-save   Confirmar que esta ejecución puede guardar salida sensible del importer del cuerpo
+journal.cli.importer.help.opt.confirm.body = { $indent }--confirm-body-save   Confirmar que esta ejecución puede guardar resultados sensibles de la importación de datos del cuerpo
 
 journal.cli.importer.help.opt.debug = { $indent }-d, --debug            Activar el registro de depuración
 
@@ -1147,21 +1135,21 @@ journal.cli.importer.help.opt.deterministic.line2 = { $indent }en lugar de falla
 
 journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             Mostrar lo que se importaría sin escribir en el diario
 
-journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         Archivar este archivo de audio o de texto, o esta importación del cuerpo, bajo FACET,
+journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         Clasificar este archivo de audio o de texto, o estos datos del cuerpo, en FACET,
 
 journal.cli.importer.help.opt.facet.line2 = { $indent }una de tus facetas que no están silenciadas, en vez de dejar que tu diario elija
 
-journal.cli.importer.help.opt.facet.line3 = { $indent }(para una importación del cuerpo: tu faceta recordada, o ninguna)
+journal.cli.importer.help.opt.facet.line3 = { $indent }(para datos del cuerpo: la faceta que guardó tu diario, o ninguna)
 
-journal.cli.importer.help.opt.force = { $indent }--force               Forzar la reimportación; las fuentes del cuerpo crean una importación aparte
+journal.cli.importer.help.opt.force = { $indent }--force               Volver a importar. Los segmentos previos de una grabación se conservan y la grabación queda duplicada. Las fuentes de datos del cuerpo crean una importación aparte
 
 journal.cli.importer.help.opt.help = { $indent }-h, --help            mostrar este mensaje de ayuda y salir
 
-journal.cli.importer.help.opt.json.line1 = { $indent }--json                Mostrar los resultados como JSON; los guardados de archivo comprimido emiten objetos de progreso
+journal.cli.importer.help.opt.json.line1 = { $indent }--json                Mostrar resultados en JSON. Al guardar el archivo de audio, se emiten objetos de progreso
 
 journal.cli.importer.help.opt.json.line2 = { $indent }y un resultado final, un objeto JSON por línea.
 
-journal.cli.importer.help.opt.limit = { $indent }--limit LIMIT         Máximo de miembros a listar (predeterminado 100, máx. 1000)
+journal.cli.importer.help.opt.limit = { $indent }--limit LIMIT         Cantidad máxima de elementos que se listan (100 por defecto, máximo 1000)
 
 journal.cli.importer.help.opt.list.importers = { $indent }--list-importers      Listar los importadores de archivos disponibles
 
@@ -1199,7 +1187,7 @@ journal.cli.importer.list.desc.chatgpt = Importar conversaciones de una exportac
 
 journal.cli.importer.list.desc.claude = Importar conversaciones de una exportación de chat de Claude
 
-journal.cli.importer.list.desc.document = Importar documentos PDF con extracción de texto y ráster mediante un proceso
+journal.cli.importer.list.desc.document = Importar documentos y extraer texto e imágenes ráster mediante un proceso auxiliar
 
 journal.cli.importer.list.desc.evernote = Notas de una exportación de Evernote
 
@@ -1309,7 +1297,7 @@ journal.cli.importer.preview.claude = { $messages } de una exportación de chat 
 
 journal.cli.importer.preview.document.counts = { $documents }, { $pages }
 
-journal.cli.importer.preview.document.none = No se encontraron documentos PDF
+journal.cli.importer.preview.document.none = No se encontraron documentos
 
 journal.cli.importer.preview.document.unreadable = { $documents }, { $pages }; { $unreadable } ilegibles ({ $failures })
 
