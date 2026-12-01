@@ -2,7 +2,7 @@ journal.cli.backup.config.canonical.recovery.characters = క్యానాన�
 
 journal.cli.backup.config.canonical.recovery.length = క్యానానికల్ రికవరీ కీ ఖచ్చితంగా 64 అక్షరాలు ఉండాలి
 
-journal.cli.backup.config.entropy = బ్యాకప్ కీని జనరేట్ చేయలేకపోయింది.
+journal.cli.backup.config.entropy = బ్యాకప్ కీని రూపొందించడం సాధ్యం కాలేదు.
 
 journal.cli.backup.config.hosted.delete = హోస్ట్ చేసిన బైండింగ్‌ను తొలగించలేకపోయింది.
 
@@ -14,13 +14,13 @@ journal.cli.backup.config.invalid.destination.shape = బ్యాకప్ గ�
 
 journal.cli.backup.config.invalid.mode = బ్యాకప్ మోడ్ { $byo } లేదా { $operated } అయి ఉండాలి
 
-journal.cli.backup.config.invalid.offload.bytes = బ్యాకప్ బయటికి తరలించడం బైట్ విలువలు ధనాత్మక పూర్ణాంకాలు లేదా null అయి ఉండాలి
+journal.cli.backup.config.invalid.offload.bytes = బ్యాకప్ బయటికి తరలించే బైట్ విలువలు ధనాత్మక పూర్ణాంకాలు లేదా null అయి ఉండాలి
 
-journal.cli.backup.config.invalid.offload.enabled = బ్యాకప్ బయటికి తరలించడం ఎనేబుల్ బూలియన్ అయి ఉండాలి
+journal.cli.backup.config.invalid.offload.enabled = బ్యాకప్ బయటికి తరలించే సెట్టింగ్‌లో enabled విలువ బూలియన్ అయి ఉండాలి
 
 journal.cli.backup.config.invalid.offload.shape = బ్యాకప్ బయటికి తరలించడంలో { $enabled }, { $budget_bytes }, { $floor_bytes } ఉండాలి
 
-journal.cli.backup.config.invalid.offload.status = బ్యాకప్ బయటికి తరలించడం స్థితి { $ok_value }, { $skipped_value }, { $stalled_value }, లేదా { $error_value } అయి ఉండాలి
+journal.cli.backup.config.invalid.offload.status = బ్యాకప్ బయటికి తరలించే స్థితి { $ok_value }, { $skipped_value }, { $stalled_value } లేదా { $error_value } అయి ఉండాలి
 
 journal.cli.backup.config.invalid.restore.counters = బ్యాకప్ రీస్టోర్ కౌంటర్‌లు ఋణాత్మకం కాని పూర్ణాంకాలు అయి ఉండాలి
 
@@ -34,7 +34,7 @@ journal.cli.backup.config.invalid.retention.value = బ్యాకప్ ని
 
 journal.cli.backup.config.invalid.verification.status = బ్యాకప్ ధృవీకరణ స్థితి { $ok_value }, { $skipped_value }, లేదా { $error_value } అయి ఉండాలి
 
-journal.cli.backup.config.lock.timeout = { $path } కోసం { $seconds } సె లోపు లాక్ తీసుకోలేకపోయింది
+journal.cli.backup.config.lock.timeout = { $path } కోసం { $seconds } సెకన్లలో లాక్ పొందడం సాధ్యం కాలేదు
 
 journal.cli.backup.config.missing.credential = బ్యాకప్ క్రెడెన్షియల్ లేదు: { $key }
 
@@ -42,13 +42,13 @@ journal.cli.backup.config.recovery.parse = క్లీనప్ తర్వా
 
 journal.cli.backup.config.stored.keys = ఉన్నప్పుడు బ్యాకప్ కీలు స్ట్రింగ్‌లు అయి ఉండాలి
 
-journal.cli.backup.config.teardown.recovery.corrupt = టియర్‌డౌన్ రికవరీ నమోదు పాడైంది లేదా చెల్లదు.
+journal.cli.backup.config.teardown.recovery.corrupt = బ్యాకప్ ఆఫ్ చేసే ప్రక్రియకు సంబంధించిన రికవరీ రికార్డు పాడైంది లేదా చెల్లదు.
 
-journal.cli.backup.config.teardown.recovery.delete = టియర్‌డౌన్ రికవరీ నమోదును తొలగించలేకపోయింది.
+journal.cli.backup.config.teardown.recovery.delete = బ్యాకప్ ఆఫ్ చేసే రికవరీ రికార్డును తొలగించడం సాధ్యం కాలేదు.
 
-journal.cli.backup.config.teardown.recovery.read = టియర్‌డౌన్ రికవరీ నమోదును చదవలేకపోయింది.
+journal.cli.backup.config.teardown.recovery.read = బ్యాకప్ ఆఫ్ చేసే రికవరీ రికార్డును చదవడం సాధ్యం కాలేదు.
 
-journal.cli.backup.config.teardown.recovery.write = టియర్‌డౌన్ రికవరీ నమోదును సేవ్ చేయలేకపోయింది.
+journal.cli.backup.config.teardown.recovery.write = బ్యాకప్ ఆఫ్ చేసే రికవరీ రికార్డును సేవ్ చేయడం సాధ్యం కాలేదు.
 
 journal.cli.backup.config.unsupported.backend = మద్దతు లేని బ్యాకప్ backend
 
@@ -66,7 +66,7 @@ journal.cli.backup.destination.refused.other = గమ్యం తెరవల�
 
 journal.cli.backup.destination.refused.repo.missing = ఈ క్రెడెన్షియల్స్‌తో అక్కడ బ్యాకప్ కనుగొనబడలేదు. ఏదీ సేవ్ కాలేదు.
 
-journal.cli.backup.destination.refused.repository.key.refused = అక్కడ ఇప్పటికే బ్యాకప్ ఉంది, మీ రికవరీ కీ దాన్ని తెరవలేదు. వేరే గమ్యం ఎంచుకోండి. ఏదీ సేవ్ కాలేదు.
+journal.cli.backup.destination.refused.repository.key.refused = అక్కడ ఇప్పటికే ఒక బ్యాకప్ ఉంది. మీ రికవరీ కీతో దాన్ని తెరవడం సాధ్యం కాదు. వేరే గమ్యం ఎంచుకోండి. ఏదీ సేవ్ కాలేదు.
 
 journal.cli.backup.destination.refused.timeout = గమ్యం సమయానికి స్పందించలేదు. రిపోజిటరీని, క్రెడెన్షియల్స్‌ను సరిచూడండి, ఆపై మళ్ళీ ప్రయత్నించండి. ఏదీ సేవ్ కాలేదు.
 
@@ -76,11 +76,11 @@ journal.cli.backup.destination.switch.confirm = మార్చాలంటే {
 
 journal.cli.backup.destination.switch.lead = అది వేరే రిపోజిటరీ. మీ ప్రస్తుత బ్యాకప్ అక్కడే తాకకుండా ఉంటుంది, మీ జర్నల్ దానికి బ్యాకప్ చేయదు, దాని నుండి రీస్టోర్ చేయదు.
 
-journal.cli.backup.enable.complete = బ్యాకప్ ఎనేబుల్ అయి ఉంది.
+journal.cli.backup.enable.complete = బ్యాకప్ ఆన్ అయింది.
 
-journal.cli.backup.enable.complete.key = బ్యాకప్ ఎనేబుల్ అయి ఉంది. మీ రికవరీ కీ:{ $line_break }{ $key_grid }
+journal.cli.backup.enable.complete.key = బ్యాకప్ ఆన్ అయింది. మీ రికవరీ కీ:{ $line_break }{ $key_grid }
 
-journal.cli.backup.enable.confirm.key = మీ రికవరీ కీ (రాసి పెట్టుకోండి - రీస్టోర్ చేయడానికి ఇదే ఏకైక మార్గం):{ $line_break }{ $key_grid }{ $line_break }కీని తిరిగి పైప్ చేసి నిర్ధారించండి: { $command_enable }
+journal.cli.backup.enable.confirm.key = మీ రికవరీ కీ (రాసి పెట్టుకోండి: రీస్టోర్ చేయడానికి ఇదే ఏకైక మార్గం):{ $line_break }{ $key_grid }{ $line_break }నిర్ధారించడానికి కీని కమాండ్‌కు పైప్ చేయండి: { $command_enable }
 
 journal.cli.backup.enable.destination.required = ముందు గమ్యం సెట్ చేయండి: { $command_destination_set }
 
@@ -104,21 +104,21 @@ journal.cli.backup.init.code = రిపోజిటరీ ఇనిషియల
 
 journal.cli.backup.init.failed = రిపోజిటరీ ఇనిషియలైజేషన్ విఫలమైంది.
 
-journal.cli.backup.init.retained = రిపోజిటరీ ఇనిషియలైజేషన్ విఫలమైంది; నిలుపుకున్న ఆపరేషన్ స్థితికి సమీక్ష అవసరం.
+journal.cli.backup.init.retained = రిపోజిటరీ ఇనిషియలైజేషన్ విఫలమైంది. సేవ్ చేసిన ఆపరేషన్ స్థితిని సమీక్షించండి.
 
 journal.cli.backup.input.io = { $stdin_stream } I/O లోపం.
 
-journal.cli.backup.input.json = చెల్లని { $json_format } { $stdin_stream } మీద: { $error }
+journal.cli.backup.input.json = { $stdin_stream }లో చెల్లని { $json_format }: { $error }
 
 journal.cli.backup.input.limit = { $stdin_stream } అభ్యర్థన { $json_format } ఇన్‌పుట్ పరిమితిని మించింది.
 
-journal.cli.backup.input.object = { $json_format } ఆబ్జెక్ట్ { $stdin_stream } మీద ఉండాలి.
+journal.cli.backup.input.object = { $stdin_stream }లో { $json_format } ఆబ్జెక్ట్ ఉండాలి.
 
 journal.cli.backup.offload.media.byte.overflow = మీడియా బైట్ మొత్తం ఓవర్‌ఫ్లో
 
 journal.cli.backup.offload.media.file.overflow = మీడియా ఫైల్ మొత్తం ఓవర్‌ఫ్లో
 
-journal.cli.backup.offload.preview.held = చదవడానికి మాత్రమే అయిన బయటికి తరలించడం ప్రివ్యూ అందుబాటులో లేదు. బయటికి తరలించడం పని ఏదీ స్టార్ట్ అవలేదు.
+journal.cli.backup.offload.preview.held = బయటికి తరలించే ప్రివ్యూ (చదవడానికి మాత్రమే) అందుబాటులో లేదు. తరలించే పని ఏదీ మొదలు కాలేదు.
 
 journal.cli.backup.offload.restore.day.invalid = చెల్లని రోజు.
 
@@ -126,7 +126,7 @@ journal.cli.backup.offload.restore.day.or.all = ఒక రోజు లేదా
 
 journal.cli.backup.offload.restore.day.required = ఒక రోజు లేదా { $all_flag } ఇవ్వండి.
 
-journal.cli.backup.offload.restore.heading = బ్యాకప్ బయటికి తరలించడం రీస్టోర్:
+journal.cli.backup.offload.restore.heading = బ్యాకప్‌కు బయటికి తరలించిన ఫైల్‌ల రీస్టోర్:
 
 journal.cli.backup.offload.restore.reason.archive.unbound = ఈ ఫైల్‌లను రీస్టోర్ చేయడానికి కావలసిన ఆర్కైవ్‌ను బ్యాకప్ నమోదు గుర్తించదు
 
@@ -162,11 +162,11 @@ journal.cli.backup.offload.restore.reason.restore.conflict = ఈ ఫైల్‌
 
 journal.cli.backup.offload.restore.reason.restore.held = బయటికి తరలించిన ఫైల్‌లను రీస్టోర్ చేయడం తాత్కాలికంగా అందుబాటులో లేదు
 
-journal.cli.backup.offload.restore.reason.restore.not.published = ఈ సారి కనీసం ఒక ఫైల్‌ను మీ జర్నల్‌లో తిరిగి పెట్టలేకపోయింది, దాని స్థానంలో ఏదీ పెట్టలేదు, కాబట్టి తర్వాత మళ్ళీ ప్రయత్నించండి
+journal.cli.backup.offload.restore.reason.restore.not.published = ఈసారి కనీసం ఒక ఫైల్‌ను మీ జర్నల్‌లో తిరిగి పెట్టడం సాధ్యం కాలేదు. దాని స్థానంలో ఏదీ పెట్టలేదు. తర్వాత మళ్ళీ ప్రయత్నించండి
 
 journal.cli.backup.offload.restore.reason.segment.identity = మీ జర్నల్‌లోని రికార్డింగ్‌లలో ఒకదాన్ని దాని సొంత గుర్తింపు నమోదుతో ధృవీకరించలేకపోయింది
 
-journal.cli.backup.offload.restore.reason.segment.missing = ఈ ఫైల్‌లు చెందే జర్నల్ స్థానం ఈ కంప్యూటర్‌లో ఇక లేదు
+journal.cli.backup.offload.restore.reason.segment.missing = జర్నల్‌లో ఈ ఫైల్‌లు ఉండాల్సిన చోటు ఈ కంప్యూటర్‌లో ఇక లేదు
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = ఫైల్‌లు రీస్టోర్ అయ్యాయి, కానీ ఆ తర్వాత జర్నల్ నమోదులను అప్‌డేట్ చేయడం విఫలమైంది
 
@@ -176,21 +176,21 @@ journal.cli.backup.offload.restore.reason.unknown.code = కారణం లే�
 
 journal.cli.backup.offload.restore.reason.verification.failed = రీస్టోర్ అయిన ఫైల్ ఉండవలసినదానితో సరిపోలేదు, అందుకే అది దెబ్బతిని ఉండవచ్చు
 
-journal.cli.backup.offload.restore.unfinished = రీస్టోర్ శుభ్రంగా ముగియలేదు, కాబట్టి తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.cli.backup.offload.restore.unfinished = రీస్టోర్ సరిగా పూర్తి కాలేదు. తర్వాత మళ్ళీ ప్రయత్నించండి.
 
 journal.cli.backup.offload.status.heading = బ్యాకప్ బయటికి తరలించడం:
 
-journal.cli.backup.offload.status.invalid = చెల్లని బయటికి తరలించడం స్థితి.
+journal.cli.backup.offload.status.invalid = బయటికి తరలించే స్థితి చెల్లదు.
 
 journal.cli.backup.offload.status.overflow = మీడియా స్థితి మొత్తం ఓవర్‌ఫ్లో
 
 journal.cli.backup.offload.use.installed = `{ $command_offload_run }` రన్ చేయండి, ఇన్‌స్టాల్ అయిన { $program } కమాండ్‌తో.
 
-journal.cli.backup.output.json = { $json_format } అవుట్‌పుట్‌ను రెండర్ చేయలేకపోయింది.
+journal.cli.backup.output.json = { $json_format } అవుట్‌పుట్‌ను రూపొందించడం సాధ్యం కాలేదు.
 
 journal.cli.backup.pause.already = బ్యాకప్ ఇప్పటికే పాజ్ అయి ఉంది.
 
-journal.cli.backup.pause.complete = బ్యాకప్ పాజ్ అయి ఉంది. మళ్ళీ స్టార్ట్ చేయడానికి `{ $command_resume }` రన్ చేయండి.
+journal.cli.backup.pause.complete = బ్యాకప్ పాజ్ అయింది. దాన్ని మళ్ళీ ప్రారంభించడానికి `{ $command_resume }` రన్ చేయండి.
 
 journal.cli.backup.pause.off = బ్యాకప్ ఆఫ్‌లో ఉంది, అందుకే పాజ్ చేయడానికి ఏమీ లేదు.
 
@@ -212,7 +212,7 @@ journal.cli.backup.prune.detail.failure.rclone.unavailable = ప్రూన్ 
 
 journal.cli.backup.prune.detail.failure.restic.unavailable = ప్రూన్ విఫలమైంది: { $restic_program } బ్యాకప్ ప్రోగ్రామ్ అందుబాటులో లేదు. { $detail_field }{ $detail }
 
-journal.cli.backup.prune.failure.access = ప్రూన్ విఫలమైంది: ఈ రాయడానికి గమ్యం అనుమతి నిరాకరించింది.
+journal.cli.backup.prune.failure.access = ప్రూన్ విఫలమైంది: ఈ మార్పును రాయడానికి గమ్యం అనుమతి ఇవ్వలేదు.
 
 journal.cli.backup.prune.failure.auth.failed = ప్రూన్ విఫలమైంది: గమ్యం క్రెడెన్షియల్స్‌ను తిరస్కరించింది.
 
@@ -240,7 +240,7 @@ journal.cli.backup.prune.failure.repo.exists = ప్రూన్ విఫల�
 
 journal.cli.backup.prune.failure.repo.missing = ప్రూన్ విఫలమైంది: గమ్యంలో ఇంకా బ్యాకప్ లేదు.
 
-journal.cli.backup.prune.failure.repository.unsupported = ప్రూన్ విఫలమైంది: మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ మొదలు { $s3_backend } లేదా { $b2_backend } కాదు, దాని backend‌తో సరిపోయేలా.
+journal.cli.backup.prune.failure.repository.unsupported = ప్రూన్ విఫలమైంది: మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ సంబంధిత backend‌కు సరిపోయే { $s3_backend } లేదా { $b2_backend }తో మొదలవడం లేదు.
 
 journal.cli.backup.prune.failure.restic.unavailable = ప్రూన్ విఫలమైంది: { $restic_program } బ్యాకప్ ప్రోగ్రామ్ అందుబాటులో లేదు.
 
@@ -250,25 +250,25 @@ journal.cli.backup.prune.failure.unknown.code = ప్రూన్ విఫల�
 
 journal.cli.backup.prune.failure.unreachable = ప్రూన్ విఫలమైంది: గమ్యంతో కనెక్ట్ కాలేదు.
 
-journal.cli.backup.prune.skipped = ప్రూన్ దాటవేయబడింది (ఎనేబుల్ అయి లేదు లేదా కాన్ఫిగ్ అయి లేదు).
+journal.cli.backup.prune.skipped = ప్రూన్ చేయలేదు (ఆన్ చేయలేదు లేదా సెటప్ కాలేదు).
 
 journal.cli.backup.recovery.key.missing = రికవరీ కీ సెట్ కాలేదు.
 
-journal.cli.backup.restore.already.set.up = రీస్టోర్ స్టార్ట్ చేయలేకపోయింది: మీ జర్నల్ ఇప్పటికే సెటప్ అయింది, అందుకే దానిపై రీస్టోర్ చేయలేం. బ్యాకప్ వాడాలంటే కొత్త జర్నల్ స్టార్ట్ చేసి, సెటప్‌లో రీస్టోర్ ఎంచుకోండి.
+journal.cli.backup.restore.already.set.up = రీస్టోర్ ప్రారంభం కాలేదు: మీ జర్నల్ ఇప్పటికే సెటప్ అయింది. రీస్టోర్‌తో దాన్ని భర్తీ చేయడం సాధ్యం కాదు. బ్యాకప్ వాడాలంటే కొత్త జర్నల్ ప్రారంభించి, ప్రారంభ సెటప్‌లో రీస్టోర్ ఎంచుకోండి.
 
 journal.cli.backup.restore.complete = రీస్టోర్ పూర్తయింది: { $counters }, { $integrity_field }{ $integrity }, { $resume_field }{ $resumable }.
 
-journal.cli.backup.restore.degraded.integrity.failed = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }; బ్యాకప్ సమగ్రత సరిచూపులో విఫలమైంది, దెబ్బతిని ఉండవచ్చు, అందుకే మీ జర్నల్ బ్యాకప్‌కు సెట్ కాలేదు ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.failed = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. బ్యాకప్ సమగ్రత తనిఖీలో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }; సమగ్రత సరిచూపు నడవలేకపోయింది (బ్యాకప్ బిజీగా ఉంది లేదా టైమ్‌అవుట్ అయింది), అందుకే మీ జర్నల్ బ్యాకప్‌కు సెట్ కాలేదు ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. సమగ్రత తనిఖీ చేయడం సాధ్యం కాలేదు: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.other = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }; రీస్టోర్ బలహీనమైన ఆధారంతో పూర్తయింది ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.other = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. రీస్టోర్ పూర్తయింది, కానీ దాని ఆధారాలు బలహీనంగా ఉన్నాయి ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.restore.summary.missing = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }; రీస్టోర్ సారాంశం లేదు లేదా ఆకృతి తప్పు ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.restore.summary.missing = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. రీస్టోర్ సారాంశం లేదు లేదా దాని ఫార్మాట్ చెల్లదు ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.failed.counters = రీస్టోర్ విఫలమైంది: { $counters }.
 
-journal.cli.backup.restore.failure.body.rebuild.failed = రీస్టోర్ విఫలమైంది: రీస్టోర్ అయిన ఫైల్‌ల నుండి మీ జర్నల్‌ను మళ్ళీ బిల్డ్ చేయలేకపోయింది; { $counters }.
+journal.cli.backup.restore.failure.body.rebuild.failed = రీస్టోర్ విఫలమైంది: రీస్టోర్ అయిన ఫైల్‌లతో మీ జర్నల్‌ను మళ్ళీ నిర్మించడం సాధ్యం కాలేదు; { $counters }.
 
 journal.cli.backup.restore.failure.destination.admission.failed = రీస్టోర్ విఫలమైంది: బ్యాకప్ గమ్యంతో కనెక్ట్ కాలేదు; { $counters }.
 
@@ -282,13 +282,13 @@ journal.cli.backup.restore.failure.insufficient.free.space = రీస్టో�
 
 journal.cli.backup.restore.failure.integrity.check.io.failed = రీస్టోర్ విఫలమైంది: రీస్టోర్ అయిన ఫైల్‌లను సరిచూడలేకపోయింది; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.failed = రీస్టోర్ విఫలమైంది: బ్యాకప్ సమగ్రత సరిచూపులో విఫలమైంది, దెబ్బతిని ఉండవచ్చు, అందుకే మీ జర్నల్ బ్యాకప్‌కు సెట్ కాలేదు; { $counters }.
+journal.cli.backup.restore.failure.integrity.failed = రీస్టోర్ విఫలమైంది: బ్యాకప్ సమగ్రత తనిఖీలో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = రీస్టోర్ విఫలమైంది: సమగ్రత సరిచూపు నడవలేకపోయింది (బ్యాకప్ బిజీగా ఉంది లేదా టైమ్‌అవుట్ అయింది), అందుకే మీ జర్నల్ బ్యాకప్‌కు సెట్ కాలేదు; { $counters }.
+journal.cli.backup.restore.failure.integrity.unverified = రీస్టోర్ విఫలమైంది: సమగ్రత తనిఖీ చేయడం సాధ్యం కాలేదు: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు; { $counters }.
 
 journal.cli.backup.restore.failure.invalid.key = రీస్టోర్ విఫలమైంది: ఇచ్చిన రికవరీ కీ ఈ బ్యాకప్‌తో సరిపోలేదు; { $counters }.
 
-journal.cli.backup.restore.failure.journal.already.set.up = రీస్టోర్ విఫలమైంది: మీ జర్నల్ ఇప్పటికే సెటప్ అయింది, అందుకే దానిపై రీస్టోర్ చేయలేం. బ్యాకప్ వాడాలంటే కొత్త జర్నల్ స్టార్ట్ చేసి, సెటప్‌లో రీస్టోర్ ఎంచుకోండి; { $counters }.
+journal.cli.backup.restore.failure.journal.already.set.up = రీస్టోర్ విఫలమైంది: మీ జర్నల్ ఇప్పటికే సెటప్ అయింది. రీస్టోర్‌తో దాన్ని భర్తీ చేయడం సాధ్యం కాదు. బ్యాకప్ వాడాలంటే కొత్త జర్నల్ ప్రారంభించి, ప్రారంభ సెటప్‌లో రీస్టోర్ ఎంచుకోండి; { $counters }.
 
 journal.cli.backup.restore.failure.journal.snapshot.not.found = రీస్టోర్ విఫలమైంది: మీ జర్నల్ బ్యాకప్ కనుగొనబడలేదు; { $counters }.
 
@@ -304,7 +304,7 @@ journal.cli.backup.restore.failure.restore.io.failed = రీస్టోర్ 
 
 journal.cli.backup.restore.failure.restore.record.failed = రీస్టోర్ విఫలమైంది: రీస్టోర్ ఫలితాన్ని నమోదు చేయలేకపోయింది; { $counters }.
 
-journal.cli.backup.restore.failure.restore.summary.missing = రీస్టోర్ విఫలమైంది: రీస్టోర్ ముగిసింది కానీ దాని సారాంశం లేదు; { $counters }.
+journal.cli.backup.restore.failure.restore.summary.missing = రీస్టోర్ విఫలమైంది: రీస్టోర్ ముగిసింది, కానీ దాని సారాంశం లేదు; { $counters }.
 
 journal.cli.backup.restore.failure.snapshot.catalog.invalid = రీస్టోర్ విఫలమైంది: బ్యాకప్‌ల జాబితా చెల్లదు; { $counters }.
 
@@ -316,63 +316,63 @@ journal.cli.backup.restore.failure.snapshot.selection.ambiguous = రీస్�
 
 journal.cli.backup.restore.failure.unknown.code = రీస్టోర్ విఫలమైంది: కారణం లేకుండా ఆగింది ({ $code }); { $counters }.
 
-journal.cli.backup.restore.recording.failure.body.rebuild.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: రీస్టోర్ అయిన ఫైల్‌ల నుండి మీ జర్నల్‌ను మళ్ళీ బిల్డ్ చేయలేకపోయింది.
+journal.cli.backup.restore.recording.failure.body.rebuild.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రీస్టోర్ అయిన ఫైల్‌లతో మీ జర్నల్‌ను మళ్ళీ నిర్మించడం సాధ్యం కాలేదు.
 
-journal.cli.backup.restore.recording.failure.destination.admission.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: బ్యాకప్ గమ్యంతో కనెక్ట్ కాలేదు.
+journal.cli.backup.restore.recording.failure.destination.admission.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: బ్యాకప్ గమ్యంతో కనెక్ట్ కాలేదు.
 
-journal.cli.backup.restore.recording.failure.destination.invalid = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: బ్యాకప్ గమ్యం చెల్లదు.
+journal.cli.backup.restore.recording.failure.destination.invalid = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: బ్యాకప్ గమ్యం చెల్లదు.
 
-journal.cli.backup.restore.recording.failure.destination.publish.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: రీస్టోర్ అయిన జర్నల్‌ను దాని గమ్యానికి సేవ్ చేయలేకపోయింది.
+journal.cli.backup.restore.recording.failure.destination.publish.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రీస్టోర్ అయిన జర్నల్‌ను దాని గమ్యానికి సేవ్ చేయలేకపోయింది.
 
-journal.cli.backup.restore.recording.failure.full.scan.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: రీస్టోర్ అయిన జర్నల్ మొత్తం స్కాన్ విఫలమైంది.
+journal.cli.backup.restore.recording.failure.full.scan.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రీస్టోర్ అయిన జర్నల్ మొత్తం స్కాన్ విఫలమైంది.
 
-journal.cli.backup.restore.recording.failure.insufficient.free.space = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: ఈ రీస్టోర్‌కు చాలినంత ఖాళీ చోటు లేదు, అందుకే ఏ మార్పూ లేదు.
+journal.cli.backup.restore.recording.failure.insufficient.free.space = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: ఈ రీస్టోర్‌కు చాలినంత ఖాళీ చోటు లేదు, అందుకే ఏ మార్పూ లేదు.
 
-journal.cli.backup.restore.recording.failure.integrity.check.io.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: రీస్టోర్ అయిన ఫైల్‌లను సరిచూడలేకపోయింది.
+journal.cli.backup.restore.recording.failure.integrity.check.io.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రీస్టోర్ అయిన ఫైల్‌లను సరిచూడలేకపోయింది.
 
-journal.cli.backup.restore.recording.failure.integrity.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: బ్యాకప్ సమగ్రత సరిచూపులో విఫలమైంది, దెబ్బతిని ఉండవచ్చు, అందుకే మీ జర్నల్ బ్యాకప్‌కు సెట్ కాలేదు.
+journal.cli.backup.restore.recording.failure.integrity.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: బ్యాకప్ సమగ్రత తనిఖీలో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: సమగ్రత సరిచూపు నడవలేకపోయింది (బ్యాకప్ బిజీగా ఉంది లేదా టైమ్‌అవుట్ అయింది), అందుకే మీ జర్నల్ బ్యాకప్‌కు సెట్ కాలేదు.
+journal.cli.backup.restore.recording.failure.integrity.unverified = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: సమగ్రత తనిఖీ చేయడం సాధ్యం కాలేదు: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు.
 
-journal.cli.backup.restore.recording.failure.invalid.key = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: ఇచ్చిన రికవరీ కీ ఈ బ్యాకప్‌తో సరిపోలేదు.
+journal.cli.backup.restore.recording.failure.invalid.key = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: ఇచ్చిన రికవరీ కీ ఈ బ్యాకప్‌తో సరిపోలేదు.
 
-journal.cli.backup.restore.recording.failure.journal.already.set.up = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: మీ జర్నల్ ఇప్పటికే సెటప్ అయింది, అందుకే దానిపై రీస్టోర్ చేయలేం. బ్యాకప్ వాడాలంటే కొత్త జర్నల్ స్టార్ట్ చేసి, సెటప్‌లో రీస్టోర్ ఎంచుకోండి.
+journal.cli.backup.restore.recording.failure.journal.already.set.up = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: మీ జర్నల్ ఇప్పటికే సెటప్ అయింది. రీస్టోర్‌తో దాన్ని భర్తీ చేయడం సాధ్యం కాదు. బ్యాకప్ వాడాలంటే కొత్త జర్నల్ ప్రారంభించి, ప్రారంభ సెటప్‌లో రీస్టోర్ ఎంచుకోండి.
 
-journal.cli.backup.restore.recording.failure.journal.snapshot.not.found = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: మీ జర్నల్ బ్యాకప్ కనుగొనబడలేదు.
+journal.cli.backup.restore.recording.failure.journal.snapshot.not.found = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: మీ జర్నల్ బ్యాకప్ కనుగొనబడలేదు.
 
-journal.cli.backup.restore.recording.failure.recovery.confirmation.publish.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: రికవరీ నిర్ధారణను సేవ్ చేయలేకపోయింది.
+journal.cli.backup.restore.recording.failure.recovery.confirmation.publish.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రికవరీ నిర్ధారణను సేవ్ చేయలేకపోయింది.
 
-journal.cli.backup.restore.recording.failure.recovery.key.publish.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: రికవరీ కీని సేవ్ చేయలేకపోయింది.
+journal.cli.backup.restore.recording.failure.recovery.key.publish.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రికవరీ కీని సేవ్ చేయలేకపోయింది.
 
-journal.cli.backup.restore.recording.failure.restic.unavailable = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: { $restic_program } బ్యాకప్ ప్రోగ్రామ్ అందుబాటులో లేదు.
+journal.cli.backup.restore.recording.failure.restic.unavailable = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: { $restic_program } బ్యాకప్ ప్రోగ్రామ్ అందుబాటులో లేదు.
 
-journal.cli.backup.restore.recording.failure.restore.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: రీస్టోర్ పూర్తి కాలేదు.
+journal.cli.backup.restore.recording.failure.restore.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రీస్టోర్ పూర్తి కాలేదు.
 
-journal.cli.backup.restore.recording.failure.restore.io.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: రీస్టోర్‌లో ఫైల్‌లను రాయలేకపోయింది.
+journal.cli.backup.restore.recording.failure.restore.io.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రీస్టోర్‌లో ఫైల్‌లను రాయలేకపోయింది.
 
-journal.cli.backup.restore.recording.failure.restore.record.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: రీస్టోర్ ఫలితాన్ని నమోదు చేయలేకపోయింది.
+journal.cli.backup.restore.recording.failure.restore.record.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రీస్టోర్ ఫలితాన్ని నమోదు చేయలేకపోయింది.
 
-journal.cli.backup.restore.recording.failure.restore.summary.missing = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: రీస్టోర్ ముగిసింది కానీ దాని సారాంశం లేదు.
+journal.cli.backup.restore.recording.failure.restore.summary.missing = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రీస్టోర్ ముగిసింది కానీ దాని సారాంశం లేదు.
 
-journal.cli.backup.restore.recording.failure.snapshot.catalog.invalid = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: బ్యాకప్‌ల జాబితా చెల్లదు.
+journal.cli.backup.restore.recording.failure.snapshot.catalog.invalid = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: బ్యాకప్‌ల జాబితా చెల్లదు.
 
-journal.cli.backup.restore.recording.failure.snapshot.list.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: బ్యాకప్‌ల జాబితాను తీసుకురాలేకపోయింది.
+journal.cli.backup.restore.recording.failure.snapshot.list.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: బ్యాకప్‌ల జాబితాను తీసుకురాలేకపోయింది.
 
-journal.cli.backup.restore.recording.failure.snapshot.list.io.failed = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: బ్యాకప్‌ల జాబితాను చదవలేకపోయింది.
+journal.cli.backup.restore.recording.failure.snapshot.list.io.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: బ్యాకప్‌ల జాబితాను చదవలేకపోయింది.
 
-journal.cli.backup.restore.recording.failure.snapshot.selection.ambiguous = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: ఒకటి కంటే ఎక్కువ బ్యాకప్‌లు సరిపోయాయి, ఏదీ స్వయంచాలకంగా ఎంచుకోలేకపోయింది.
+journal.cli.backup.restore.recording.failure.snapshot.selection.ambiguous = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: ఒకటి కంటే ఎక్కువ బ్యాకప్‌లు సరిపోయాయి, ఏదీ స్వయంచాలకంగా ఎంచుకోలేకపోయింది.
 
-journal.cli.backup.restore.recording.failure.unknown.code = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: కారణం లేకుండా ఆగింది ({ $code }).
+journal.cli.backup.restore.recording.failure.unknown.code = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: కారణం లేకుండా ఆగింది ({ $code }).
 
-journal.cli.backup.restore.unrecorded = రీస్టోర్ పూర్తయింది, కానీ ఫలితాన్ని నమోదు చేయడం విఫలమైంది: { $counters } ({ $reason_field }{ $restore_record }).
+journal.cli.backup.restore.unrecorded = రీస్టోర్ పూర్తయింది, కానీ ఫలితాన్ని నమోదు చేయడం సాధ్యం కాలేదు: { $counters } ({ $reason_field }{ $restore_record }).
 
 journal.cli.backup.resume.complete = బ్యాకప్ కొనసాగింది. తర్వాతి బ్యాకప్ ఎప్పటి షెడ్యూల్‌లోనే నడుస్తుంది.
 
 journal.cli.backup.resume.not.paused = బ్యాకప్ పాజ్ అయి లేదు.
 
-journal.cli.backup.rotation.failed = రొటేషన్ విఫలమైంది: విఫలమైంది.
+journal.cli.backup.rotation.failed = రికవరీ కీ రొటేషన్ విఫలమైంది.
 
-journal.cli.backup.rotation.failure.access = రొటేషన్ విఫలమైంది: ఈ రాయడానికి గమ్యం అనుమతి నిరాకరించింది.
+journal.cli.backup.rotation.failure.access = రొటేషన్ విఫలమైంది: ఈ మార్పును రాయడానికి గమ్యం అనుమతి ఇవ్వలేదు.
 
 journal.cli.backup.rotation.failure.auth.failed = రొటేషన్ విఫలమైంది: గమ్యం క్రెడెన్షియల్స్‌ను తిరస్కరించింది.
 
@@ -400,7 +400,7 @@ journal.cli.backup.rotation.failure.repo.exists = రొటేషన్ వి�
 
 journal.cli.backup.rotation.failure.repo.missing = రొటేషన్ విఫలమైంది: గమ్యంలో ఇంకా బ్యాకప్ లేదు.
 
-journal.cli.backup.rotation.failure.repository.unsupported = రొటేషన్ విఫలమైంది: మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ మొదలు { $s3_backend } లేదా { $b2_backend } కాదు, దాని backend‌తో సరిపోయేలా.
+journal.cli.backup.rotation.failure.repository.unsupported = రొటేషన్ విఫలమైంది: మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ సంబంధిత backend‌కు సరిపోయే { $s3_backend } లేదా { $b2_backend }తో మొదలవడం లేదు.
 
 journal.cli.backup.rotation.failure.restic.unavailable = రొటేషన్ విఫలమైంది: { $restic_program } బ్యాకప్ ప్రోగ్రామ్ అందుబాటులో లేదు.
 
@@ -412,11 +412,11 @@ journal.cli.backup.rotation.failure.unreachable = రొటేషన్ వి�
 
 journal.cli.backup.rotation.key = కొత్త రికవరీ కీ (రాసి పెట్టుకోండి):{ $line_break }{ $key_grid }
 
-journal.cli.backup.rotation.skipped = రికవరీ కీ రొటేషన్ దాటవేయబడింది (బ్యాకప్ కాన్ఫిగ్ అయి లేదు).
+journal.cli.backup.rotation.skipped = రికవరీ కీ రొటేషన్ చేయలేదు (బ్యాకప్ సెటప్ కాలేదు).
 
 journal.cli.backup.run.complete = బ్యాకప్ పూర్తయింది (స్నాప్‌షాట్ { $snapshot }).
 
-journal.cli.backup.run.failure.access = బ్యాకప్ విఫలమైంది: ఈ రాయడానికి గమ్యం అనుమతి నిరాకరించింది.
+journal.cli.backup.run.failure.access = బ్యాకప్ విఫలమైంది: ఈ మార్పును రాయడానికి గమ్యం అనుమతి ఇవ్వలేదు.
 
 journal.cli.backup.run.failure.auth.failed = బ్యాకప్ విఫలమైంది: గమ్యం క్రెడెన్షియల్స్‌ను తిరస్కరించింది.
 
@@ -444,7 +444,7 @@ journal.cli.backup.run.failure.repo.exists = బ్యాకప్ విఫల�
 
 journal.cli.backup.run.failure.repo.missing = బ్యాకప్ విఫలమైంది: గమ్యంలో ఇంకా బ్యాకప్ లేదు.
 
-journal.cli.backup.run.failure.repository.unsupported = బ్యాకప్ విఫలమైంది: మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ మొదలు { $s3_backend } లేదా { $b2_backend } కాదు, దాని backend‌తో సరిపోయేలా.
+journal.cli.backup.run.failure.repository.unsupported = బ్యాకప్ విఫలమైంది: మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ సంబంధిత backend‌కు సరిపోయే { $s3_backend } లేదా { $b2_backend }తో మొదలవడం లేదు.
 
 journal.cli.backup.run.failure.restic.unavailable = బ్యాకప్ విఫలమైంది: { $restic_program } బ్యాకప్ ప్రోగ్రామ్ అందుబాటులో లేదు.
 
@@ -455,38 +455,38 @@ journal.cli.backup.run.failure.unknown.code = బ్యాకప్ విఫల
 journal.cli.backup.run.failure.unreachable = బ్యాకప్ విఫలమైంది: గమ్యంతో కనెక్ట్ కాలేదు.
 
 journal.cli.backup.run.partial.snapshot.count = { $quantity ->
-    [one] బ్యాకప్ పాక్షికం (స్నాప్‌షాట్ { $snapshot }). 1 ఫైల్ చదవలేకపోయింది, అందుకే అది దానిలో లేదు. అది బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
-   *[other] బ్యాకప్ పాక్షికం (స్నాప్‌షాట్ { $snapshot }). { $count } ఫైల్‌లు చదవలేకపోయాయి, అందుకే అవి దానిలో లేవు. అది బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
+    [one] బ్యాకప్ పాక్షికం (స్నాప్‌షాట్ { $snapshot }). 1 ఫైల్‌ను చదవడం సాధ్యం కాలేదు. అందుకే అది బ్యాకప్‌లో లేదు. సమస్యను బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
+   *[other] బ్యాకప్ పాక్షికం (స్నాప్‌షాట్ { $snapshot }). { $count } ఫైల్‌లను చదవడం సాధ్యం కాలేదు. అందుకే అవి బ్యాకప్‌లో లేవు. సమస్యను బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
 }
 
 journal.cli.backup.run.partial.snapshot.count.reason = { $quantity ->
-    [one] బ్యాకప్ పాక్షికం (స్నాప్‌షాట్ { $snapshot }). 1 ఫైల్ చదవలేకపోయింది, అందుకే అది దానిలో లేదు. మొదటిది: { $reason }. అది బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
-   *[other] బ్యాకప్ పాక్షికం (స్నాప్‌షాట్ { $snapshot }). { $count } ఫైల్‌లు చదవలేకపోయాయి, అందుకే అవి దానిలో లేవు. మొదటిది: { $reason }. అది బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
+    [one] బ్యాకప్ పాక్షికం (స్నాప్‌షాట్ { $snapshot }). 1 ఫైల్‌ను చదవడం సాధ్యం కాలేదు. అందుకే అది బ్యాకప్‌లో లేదు. మొదటిది: { $reason }. సమస్యను బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
+   *[other] బ్యాకప్ పాక్షికం (స్నాప్‌షాట్ { $snapshot }). { $count } ఫైల్‌లను చదవడం సాధ్యం కాలేదు. అందుకే అవి బ్యాకప్‌లో లేవు. మొదటిది: { $reason }. సమస్యను బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
 }
 
-journal.cli.backup.run.partial.snapshot.unmeasured = బ్యాకప్ పాక్షికం (స్నాప్‌షాట్ { $snapshot }). కొన్ని ఫైల్‌లు చదవలేకపోయాయి, అందుకే అవి దానిలో లేవు. అది బాగుచేసిన తర్వాత `{ $command_run }` మళ్ళీ రన్ చేయండి.
+journal.cli.backup.run.partial.snapshot.unmeasured = బ్యాకప్ పాక్షికం (స్నాప్‌షాట్ { $snapshot }). కొన్ని ఫైల్‌లను చదవడం సాధ్యం కాలేదు. అందుకే అవి బ్యాకప్‌లో లేవు. సమస్యను బాగుచేసిన తర్వాత `{ $command_run }` మళ్ళీ రన్ చేయండి.
 
 journal.cli.backup.run.partial.unconfirmed.count = { $quantity ->
-    [one] బ్యాకప్ పాక్షికం. 1 ఫైల్ చదవలేకపోయింది, అందుకే అది దానిలో లేదు, స్నాప్‌షాట్‌ను నిర్ధారించలేకపోయింది. అది బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
-   *[other] బ్యాకప్ పాక్షికం. { $count } ఫైల్‌లు చదవలేకపోయాయి, అందుకే అవి దానిలో లేవు, స్నాప్‌షాట్‌ను నిర్ధారించలేకపోయింది. అది బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
+    [one] బ్యాకప్ పాక్షికం. 1 ఫైల్‌ను చదవడం సాధ్యం కాలేదు. అందుకే అది బ్యాకప్‌లో లేదు. స్నాప్‌షాట్‌ను నిర్ధారించడం కూడా సాధ్యం కాలేదు. సమస్యను బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
+   *[other] బ్యాకప్ పాక్షికం. { $count } ఫైల్‌లను చదవడం సాధ్యం కాలేదు. అందుకే అవి బ్యాకప్‌లో లేవు. స్నాప్‌షాట్‌ను నిర్ధారించడం కూడా సాధ్యం కాలేదు. సమస్యను బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
 }
 
 journal.cli.backup.run.partial.unconfirmed.count.reason = { $quantity ->
-    [one] బ్యాకప్ పాక్షికం. 1 ఫైల్ చదవలేకపోయింది, అందుకే అది దానిలో లేదు, స్నాప్‌షాట్‌ను నిర్ధారించలేకపోయింది. మొదటిది: { $reason }. అది బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
-   *[other] బ్యాకప్ పాక్షికం. { $count } ఫైల్‌లు చదవలేకపోయాయి, అందుకే అవి దానిలో లేవు, స్నాప్‌షాట్‌ను నిర్ధారించలేకపోయింది. మొదటిది: { $reason }. అది బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
+    [one] బ్యాకప్ పాక్షికం. 1 ఫైల్‌ను చదవడం సాధ్యం కాలేదు. అందుకే అది బ్యాకప్‌లో లేదు. స్నాప్‌షాట్‌ను నిర్ధారించడం కూడా సాధ్యం కాలేదు. మొదటిది: { $reason }. సమస్యను బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
+   *[other] బ్యాకప్ పాక్షికం. { $count } ఫైల్‌లను చదవడం సాధ్యం కాలేదు. అందుకే అవి బ్యాకప్‌లో లేవు. స్నాప్‌షాట్‌ను నిర్ధారించడం కూడా సాధ్యం కాలేదు. మొదటిది: { $reason }. సమస్యను బాగుచేసిన తర్వాత `{ $command }` మళ్ళీ రన్ చేయండి.
 }
 
-journal.cli.backup.run.partial.unconfirmed.unmeasured = బ్యాకప్ పాక్షికం. కొన్ని ఫైల్‌లు చదవలేకపోయాయి, అందుకే అవి దానిలో లేవు, స్నాప్‌షాట్‌ను నిర్ధారించలేకపోయింది. అది బాగుచేసిన తర్వాత `{ $command_run }` మళ్ళీ రన్ చేయండి.
+journal.cli.backup.run.partial.unconfirmed.unmeasured = బ్యాకప్ పాక్షికం. కొన్ని ఫైల్‌లను చదవడం సాధ్యం కాలేదు. అందుకే అవి బ్యాకప్‌లో లేవు. స్నాప్‌షాట్‌ను నిర్ధారించడం కూడా సాధ్యం కాలేదు. సమస్యను బాగుచేసిన తర్వాత `{ $command_run }` మళ్ళీ రన్ చేయండి.
 
-journal.cli.backup.run.skipped = బ్యాకప్ దాటవేయబడింది (ఎనేబుల్ అయి లేదు లేదా కాన్ఫిగ్ అయి లేదు).
+journal.cli.backup.run.skipped = బ్యాకప్ చేయలేదు (ఆన్ చేయలేదు లేదా సెటప్ కాలేదు).
 
 journal.cli.backup.teardown.backup.only.held = మీ బ్యాకప్ మీ మీడియాలో కొంతకు ఏకైక కాపీని ఉంచుతుంది, అందుకే బ్యాకప్ మార్పులు ఏవీ చేయలేదు. ముందు బ్యాకప్ పేజీ నుండి అన్నీ రీస్టోర్ చేసి, ఆపై మళ్ళీ ప్రయత్నించండి.
 
-journal.cli.backup.teardown.confirm = { $yes_flag } లేకుండా బ్యాకప్ టియర్‌డౌన్‌ను నిరాకరిస్తోంది. ఇది స్నాప్‌షాట్‌లన్నీ మర్చిపోతుంది.
+journal.cli.backup.teardown.confirm = { $yes_flag } లేకుండా బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం సాధ్యం కాదు. ఈ చర్య అన్ని స్నాప్‌షాట్‌లను తీసివేస్తుంది.
 
 journal.cli.backup.teardown.not.started = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం స్టార్ట్ చేయలేకపోయింది. బ్యాకప్ మార్పులు ఏవీ చేయలేదు.
 
-journal.cli.backup.teardown.partial = బ్యాకప్ టియర్‌డౌన్ ముగియలేదు. రికవరీ ఫైల్‌లను ఉంచుకుని, మళ్ళీ ప్రయత్నించే ముందు నమోదు అయిన ప్రభావాలను సమీక్షించండి.
+journal.cli.backup.teardown.partial = బ్యాకప్‌ను ఆఫ్ చేసి తొలగించే ప్రక్రియ పూర్తి కాలేదు. రికవరీ ఫైల్‌లను ఉంచుకోండి. మళ్ళీ ప్రయత్నించే ముందు నమోదైన ప్రభావాలను సమీక్షించండి.
 
 journal.cli.backup.teardown.prelaunch.held = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం ఇక్కడ అందుబాటులో లేదు. బ్యాకప్ మార్పులు ఏవీ చేయలేదు.
 
@@ -506,17 +506,17 @@ journal.cli.backup.usage.recovery.key = { $command }: లోపం: గుర్
 
 journal.cli.backup.usage.root = { $command }: లోపం: గుర్తించని ఆర్గ్యుమెంట్‌లు: { $arguments }
 
-journal.cli.client.date.short = { $weekday } { $month } { $day }
+journal.cli.client.date.short = { $weekday }, { $day } { $month }
 
-journal.cli.client.date.short.year = { $weekday } { $month } { $day } '{ $year }
+journal.cli.client.date.short.year = { $weekday }, { $day } { $month } '{ $year }
 
 journal.cli.client.erase.backups.conflict = లోపం: { $from_backups } లేదా { $skip_backups } ఎంచుకోండి, రెండూ కాదు.
 
 journal.cli.client.erase.backups.missing = లోపం: బ్యాకప్ సెటప్ కాలేదు, అందుకే దాన్ని తీసివేయడానికి బ్యాకప్‌లు లేవు.
 
-journal.cli.client.erase.backups.next = మీ బ్యాకప్‌ల నుండి తర్వాత దాన్ని తీసివేస్తోంది.
+journal.cli.client.erase.backups.next = తర్వాత దాన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తుంది.
 
-journal.cli.client.erase.backups.resume = మీరు బ్యాకప్ కొనసాగించిన తర్వాత దాన్ని మీ బ్యాకప్‌ల నుండి తీసివేస్తోంది.
+journal.cli.client.erase.backups.resume = మీరు బ్యాకప్‌ను కొనసాగించిన తర్వాత దాన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తుంది.
 
 journal.cli.client.erase.backups.unavailable = లోపం: ఈ జర్నల్ ఇంకా మీ బ్యాకప్‌ల నుండి వాటిని తీసివేయలేకపోతోంది.
 
@@ -524,7 +524,7 @@ journal.cli.client.erase.backups.unchecked = లోపం: మీ జర్న�
 
 journal.cli.client.error.detail = లోపం: { $detail }
 
-journal.cli.client.error.malformed = జర్నల్ రెస్పాన్స్ చదవలేకపోయింది.
+journal.cli.client.error.malformed = జర్నల్ స్పందనను చదవడం సాధ్యం కాలేదు.
 
 journal.cli.client.error.timeout = జర్నల్ సమయానికి సమాధానం ఇవ్వలేదు.
 
@@ -538,11 +538,11 @@ journal.cli.client.lock.open = లాక్ ఫైల్ తెరవలేక�
 
 journal.cli.client.missing.argument = లోపం: ఆర్గ్యుమెంట్ { $argument } లేదు
 
-journal.cli.client.network.cli.pair.join.hint = ఈ పరికరాన్ని దీనితో లింక్ చేయండి:
+journal.cli.client.network.cli.pair.join.hint = ఈ పరికరాన్ని దీనితో పెయిర్ చేయండి:
 
-journal.cli.client.network.cli.pair.local.network.closed = పెయిరింగ్ స్టార్ట్ చేయలేకపోయింది. మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. మీ నెట్‌వర్క్ ద్వారా మరో పరికరంతో పెయిరింగ్ చేయడానికి `{ $call_open }` రన్ చేయండి, లేదా రిలే ద్వారా పెయిరింగ్ చేయడానికి మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి.
+journal.cli.client.network.cli.pair.local.network.closed = పెయిరింగ్ ప్రారంభం కాలేదు. మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. మీ నెట్‌వర్క్ ద్వారా మరో పరికరాన్ని పెయిర్ చేయడానికి `{ $call_open }` రన్ చేయండి, లేదా రిలే ద్వారా పెయిర్ చేయడానికి మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి.
 
-journal.cli.client.network.cli.pair.no.lan.address = పెయిరింగ్ స్టార్ట్ చేయలేకపోయింది. మీ జర్నల్ ఇంకా నెట్‌వర్క్ చిరునామాపై కనెక్ట్ అవ్వలేదు. ఎక్కడి నుండైనా పెయిరింగ్ చేయడానికి మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి, లేదా ఈ పరికరాన్ని మీ ఇంటి నెట్‌వర్క్‌కు కనెక్ట్ చేయండి.
+journal.cli.client.network.cli.pair.no.lan.address = పెయిరింగ్ ప్రారంభం కాలేదు. నెట్‌వర్క్ చిరునామా ద్వారా మీ జర్నల్‌తో ఇంకా కనెక్ట్ కావడం సాధ్యం కాదు. ఎక్కడి నుంచైనా పెయిర్ చేయడానికి మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి లేదా ఈ పరికరాన్ని మీ ఇంటి నెట్‌వర్క్‌కు కనెక్ట్ చేయండి.
 
 journal.cli.client.network.clients.empty = అనుమతి ఉన్న క్లయింట్‌లు లేవు.
 
@@ -552,11 +552,11 @@ journal.cli.client.network.device.fingerprint.absent = ఫింగర్‌ప�
 
 journal.cli.client.network.device.label.absent = లేబుల్ { $label } ఉన్న పెయిర్ అయిన పరికరం లేదు
 
-journal.cli.client.network.device.label.cleared = పరికరం లేబుల్ ఇలా పెట్టబడింది: (ఖాళీ)
+journal.cli.client.network.device.label.cleared = పరికరం లేబుల్ తీసివేయబడింది.
 
-journal.cli.client.network.device.label.set = పరికరం లేబుల్ ఇలా పెట్టబడింది: { $label }
+journal.cli.client.network.device.label.set = పరికరం లేబుల్: { $label }
 
-journal.cli.client.network.devices.empty = ఇంకా లింక్ అయిన పరికరాలు లేవు.
+journal.cli.client.network.devices.empty = ఇంకా ఏ పరికరాన్నీ పెయిర్ చేయలేదు.
 
 journal.cli.client.network.devices.seen = - { $label } · చేర్చబడింది { $added } · చివరిసారి కనిపించింది { $seen } [{ $fingerprint }]
 
@@ -574,7 +574,7 @@ journal.cli.client.network.local.network.open = మీ జర్నల్ మీ
 
 journal.cli.client.network.local.network.this.pc = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. ఈ కంప్యూటర్‌లోని { $brand } యాప్ ఇంకా పెయిరింగ్ అవుతుంది, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయిన తర్వాత రిలే ద్వారా పరికరాలు కూడా పెయిరింగ్ అవుతాయి.
 
-journal.cli.client.network.local.network.windows.asks = journal మీ నెట్‌వర్క్‌ను వాడగలదా అని windows అడగవచ్చు. సాధారణ ఖాతాలో అడ్మినిస్ట్రేటర్ దాన్ని అనుమతించాలి. windows అడగకపోయి, ఒక పరికరం ఇంకా మీ జర్నల్‌తో కనెక్ట్ కాలేదు అయితే, windows లో మునుపటి ఎంపిక journal‌ను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ దాన్ని { $security } లో, { $firewall } కింద అనుమతించవచ్చు.
+journal.cli.client.network.local.network.windows.asks = journal మీ నెట్‌వర్క్‌ను వాడవచ్చా అని windows అడగవచ్చు. సాధారణ ఖాతా అయితే అడ్మినిస్ట్రేటర్ అనుమతి ఇవ్వాలి. windows అడగకపోయినా పరికరం మీ జర్నల్‌కు కనెక్ట్ కాలేకపోతే, windowsలో గతంలో ఎంచుకున్న సెట్టింగ్ journalను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ { $security }లో { $firewall } కింద అనుమతి ఇవ్వవచ్చు.
 
 journal.cli.client.network.mark.none = మీ జర్నల్ గుర్తింపు సెటప్‌లో దాని మార్క్ లాక్ అయినప్పుడు ఏర్పడుతుంది.
 
@@ -606,9 +606,9 @@ journal.cli.client.network.pair.wait = లింక్ అయిన సిస్
 
 journal.cli.client.network.portal.approve = ఆమోదించడానికి కొనసాగించండి → { $url }
 
-journal.cli.client.network.posture.direct = పోస్చర్: డైరెక్ట్
+journal.cli.client.network.posture.direct = కనెక్షన్ మోడ్: నేరుగా
 
-journal.cli.client.network.posture.private = పోస్చర్: ప్రైవేట్ నెట్‌వర్క్
+journal.cli.client.network.posture.private = కనెక్షన్ మోడ్: ప్రైవేట్ నెట్‌వర్క్
 
 journal.cli.client.network.private.enrolled = చేరిక: అవును
 
@@ -616,13 +616,13 @@ journal.cli.client.network.private.link.needs.subscription = మీ ప్రై
 
 journal.cli.client.network.private.link.setting.up = మీ ప్రైవేట్ నెట్‌వర్క్‌ను సెటప్ చేస్తోంది...
 
-journal.cli.client.network.private.link.subscribing = మీ ప్రైవేట్ నెట్‌వర్క్ ఇంకా ఆన్ కాలేదు. మీ సమ్మతి సేవ్ అయి ఉంది. ఒక గంటలోపు సేవల పోర్టల్‌లో దాన్ని ఆన్ చేయడం పూర్తి చేయండి, మీ జర్నల్ దానంతట అదే దాన్ని చేర్చుకుంటుంది:
+journal.cli.client.network.private.link.subscribing = మీ ప్రైవేట్ నెట్‌వర్క్ ఇంకా ఆన్ కాలేదు. మీ సమ్మతి సేవ్ అయింది. ఒక గంటలోపు సేవల పోర్టల్‌లో దాన్ని ఆన్ చేయడం పూర్తి చేయండి. మీ జర్నల్ ఆ మార్పును దానంతట అదే గుర్తిస్తుంది:
 
-journal.cli.client.network.private.state.enabled = స్థితి: ఎనేబుల్ అయి ఉంది
+journal.cli.client.network.private.state.enabled = స్థితి: ఆన్ అయి ఉంది
 
 journal.cli.client.network.private.state.inconsistent = స్థితి: బాగుచేయాలి
 
-journal.cli.client.network.private.state.not.enabled = స్థితి: ఎనేబుల్ అయి లేదు
+journal.cli.client.network.private.state.not.enabled = స్థితి: ఆన్ అయి లేదు
 
 journal.cli.client.network.private.state.other = స్థితి: { $state }
 
@@ -630,9 +630,9 @@ journal.cli.client.network.private.state.unknown = స్థితి: తెల
 
 journal.cli.client.network.private.unenrolled = చేరిక: కాదు
 
-journal.cli.client.network.reach.direct = కనెక్ట్ పోస్చర్: డైరెక్ట్
+journal.cli.client.network.reach.direct = కనెక్షన్ మోడ్: నేరుగా
 
-journal.cli.client.network.reach.private = కనెక్ట్ పోస్చర్: ప్రైవేట్ నెట్‌వర్క్
+journal.cli.client.network.reach.private = కనెక్షన్ మోడ్: ప్రైవేట్ నెట్‌వర్క్
 
 journal.cli.client.network.relay.url = రిలే URL: { $url }
 
@@ -640,11 +640,11 @@ journal.cli.client.network.role.invalid = చెల్లని రోల్; �
 
 journal.cli.client.network.status.enrolled = చేరిక:      అవును
 
-journal.cli.client.network.status.network.enabled = ప్రైవేట్ నెట్‌వర్క్: ఎనేబుల్ అయి ఉంది
+journal.cli.client.network.status.network.enabled = ప్రైవేట్ నెట్‌వర్క్: ఆన్ అయి ఉంది
 
 journal.cli.client.network.status.network.inconsistent = ప్రైవేట్ నెట్‌వర్క్: బాగుచేయాలి
 
-journal.cli.client.network.status.network.not.enabled = ప్రైవేట్ నెట్‌వర్క్: ఎనేబుల్ అయి లేదు
+journal.cli.client.network.status.network.not.enabled = ప్రైవేట్ నెట్‌వర్క్: ఆన్ అయి లేదు
 
 journal.cli.client.network.status.network.other = ప్రైవేట్ నెట్‌వర్క్: { $state }
 
@@ -688,7 +688,7 @@ journal.cli.client.network.time.week = { $quantity ->
 
 journal.cli.client.network.timeout.integer = లోపం: ఆప్షన్ { $flag } కు పూర్ణాంకం అవసరం.
 
-journal.cli.client.network.unpaired = పెయిరింగ్ తీసివేయబడింది.
+journal.cli.client.network.unpaired = పెయిరింగ్ తీసివేశారు.
 
 journal.cli.client.option.required = లోపం: ఆప్షన్ { $option } అవసరం.
 
@@ -706,11 +706,11 @@ journal.cli.client.transport.timeout.open = { $method } { $path } లోకల�
 
 journal.cli.client.trash.moved = '{ $name }' ట్రాష్‌కు తరలించబడింది.
 
-journal.cli.client.trash.moved.day = '{ $name }' ట్రాష్‌కు తరలించబడింది. రీస్టోర్ కాకపోతే { $day } అది తుడిచివేయబడుతుంది.
+journal.cli.client.trash.moved.day = '{ $name }' ట్రాష్‌కు తరలించబడింది. రీస్టోర్ చేయకపోతే { $day } దాన్ని తుడిచివేస్తుంది.
 
 journal.cli.client.trash.moved.failed = '{ $name }' ట్రాష్‌కు తరలించబడింది. ఇప్పుడు అది తుడిచివేయలేకపోయింది.
 
-journal.cli.client.trash.moved.failed.day = '{ $name }' ట్రాష్‌కు తరలించబడింది. ఇప్పుడు అది తుడిచివేయలేకపోయింది. రీస్టోర్ కాకపోతే { $day } అది తుడిచివేయబడుతుంది.
+journal.cli.client.trash.moved.failed.day = '{ $name }' ట్రాష్‌కు తరలించబడింది. ఇప్పుడు దాన్ని తుడిచివేయడం సాధ్యం కాలేదు. రీస్టోర్ చేయకపోతే { $day } దాన్ని తుడిచివేస్తుంది.
 
 journal.cli.importer.arg.archive.conflict.commands = గుర్తించని ఆర్గ్యుమెంట్‌లు: విరుద్ధమైన ఆడియో ఆర్కైవ్ కమాండ్‌లు
 
@@ -722,11 +722,11 @@ journal.cli.importer.arg.archive.identity.sha256 = --archive-identity SHA-256 �
 
 journal.cli.importer.arg.error = solstone journal importer: లోపం: { $detail }
 
-journal.cli.importer.arg.expected.one = ఆర్గ్యుమెంట్ { $argument }: ఒక ఆర్గ్యుమెంట్ అయి ఉండాలి
+journal.cli.importer.arg.expected.one = ఆర్గ్యుమెంట్ { $argument }: ఒక విలువ అవసరం
 
-journal.cli.importer.arg.facet.scope = --facet ఒక ఆడియో లేదా వచన ఫైల్‌ను, లేదా శరీరం ఇంపోర్ట్‌ను ఇంపోర్ట్ చేస్తున్నప్పుడు మాత్రమే చెల్లుతుంది
+journal.cli.importer.arg.facet.scope = --facet ఒక ఆడియో లేదా వచన ఫైల్‌ను లేదా శరీర డేటాను ఇంపోర్ట్ చేసేటప్పుడు మాత్రమే చెల్లుతుంది
 
-journal.cli.importer.arg.invalid.int = ఆర్గ్యుమెంట్ { $flag }: చెల్లని పూర్ణాంకం విలువ: '{ $value }'
+journal.cli.importer.arg.invalid.int = ఆర్గ్యుమెంట్ { $flag }: చెల్లని int విలువ: '{ $value }'
 
 journal.cli.importer.arg.media.required = ఈ కింది ఆర్గ్యుమెంట్‌లు అవసరం: media
 
@@ -740,13 +740,13 @@ journal.cli.importer.arg.unrecognized = గుర్తించని ఆర్
 
 journal.cli.importer.arg.usage = usage: solstone journal importer [-h] [options] media [timestamp]
 
-journal.cli.importer.audio.archive.admitted.line1 = ఆర్కైవ్ { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
+journal.cli.importer.audio.archive.admitted.line1 = ఆడియో ఆర్కైవ్ { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
 
-journal.cli.importer.audio.archive.changed = ప్రివ్యూ తర్వాత ఆర్కైవ్ మారింది; దాన్ని మళ్ళీ ప్రివ్యూ చూడండి
+journal.cli.importer.audio.archive.changed = ప్రివ్యూ తర్వాత ఆర్కైవ్ మారింది. మళ్ళీ ప్రివ్యూ చూడండి
 
 journal.cli.importer.audio.archive.complete.line1 = ఆడియో ఆర్కైవ్ { $operation }: { $run_id }
 
-journal.cli.importer.audio.archive.complete.line2 = { $parts } సేవ్ అయ్యాయి, { $tiles } లో; { $pending } ప్రాసెసింగ్ కోసం వేచి ఉంది, { $processed } ప్రాసెస్ అయింది, { $unavailable } అందుబాటులో లేదు, { $rejected } తిరస్కరించబడింది
+journal.cli.importer.audio.archive.complete.line2 = { $tiles }లో { $parts } సేవ్ అయ్యాయి; { $pending } ప్రాసెసింగ్ కోసం వేచి ఉన్నాయి, { $processed } ప్రాసెస్ అయ్యాయి, { $unavailable } అందుబాటులో లేవు, { $rejected } తిరస్కరించబడ్డాయి
 
 journal.cli.importer.audio.archive.dry.run.resume = అంగీకరించబడిన రన్‌ను పరిశీలించడానికి --audio-archive-status వాడండి
 
@@ -754,17 +754,17 @@ journal.cli.importer.audio.archive.failed = ఆడియో ఆర్కైవ�
 
 journal.cli.importer.audio.archive.folder.needs.zone = ఫోల్డర్‌కు --source-zone అవసరం
 
-journal.cli.importer.audio.archive.left.out.header = మినహాయించబడింది:
+journal.cli.importer.audio.archive.left.out.header = మినహాయించినవి:
 
-journal.cli.importer.audio.archive.left.out.inline = మినహాయించబడింది: { $counts }
+journal.cli.importer.audio.archive.left.out.inline = మినహాయించినవి: { $counts }
 
-journal.cli.importer.audio.archive.members.failed = ఆడియో ఆర్కైవ్ అంశాలు విఫలమైంది: { $error }
+journal.cli.importer.audio.archive.members.failed = ఆడియో ఆర్కైవ్ అంశాలను జాబితా చేయడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.importer.audio.archive.members.summary = ఆడియో ఆర్కైవ్ అంశాలు: run_id={ $run_id } offset={ $offset } count={ $count }
 
 journal.cli.importer.audio.archive.preview.line1 = ఆడియో ఆర్కైవ్ ప్రివ్యూ: { $members }, { $source_bytes }, { $days }, { $tiles }
 
-journal.cli.importer.audio.archive.progress.saved = { $saved } సేవ్ అయ్యాయి, { $total } లో ({ $tiles })
+journal.cli.importer.audio.archive.progress.saved = { $total }లో { $saved } సేవ్ అయ్యాయి ({ $tiles })
 
 journal.cli.importer.audio.archive.span.line = వ్యవధి: { $span }
 
@@ -772,15 +772,15 @@ journal.cli.importer.audio.archive.span.none = ఏదీ లేదు
 
 journal.cli.importer.audio.archive.span.range = { $first } నుండి { $last } వరకు
 
-journal.cli.importer.audio.archive.status.failed = ఆడియో ఆర్కైవ్ స్థితి విఫలమైంది: { $error }
+journal.cli.importer.audio.archive.status.failed = ఆడియో ఆర్కైవ్ స్థితిని చదవడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.importer.audio.archive.status.summary = ఆడియో ఆర్కైవ్ స్థితి: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
 
-journal.cli.importer.audio.archive.zone.changed = ప్రివ్యూ తర్వాత టైమ్‌జోన్ మారింది; దాన్ని మళ్ళీ ప్రివ్యూ చూడండి
+journal.cli.importer.audio.archive.zone.changed = ప్రివ్యూ తర్వాత టైమ్‌జోన్ మారింది. మళ్ళీ ప్రివ్యూ చూడండి
 
 journal.cli.importer.audio.complete = జెనరిక్ ఆడియో ఇంపోర్ట్ పూర్తయింది: { $outcome }
 
-journal.cli.importer.audio.dropped.notice = ఈ రికార్డింగ్‌లో కొంత భాగం ఇంపోర్ట్ చేయలేకపోయింది: { $ranges } రికార్డింగ్‌లోకి. మిగతా భాగాలు మీ జర్నల్‌లో ఉన్నాయి, ఫైల్‌ను మళ్ళీ ఇంపోర్ట్ చేస్తే అవి రెండోసారి చేరతాయి.
+journal.cli.importer.audio.dropped.notice = ఈ రికార్డింగ్‌లో కొంత భాగాన్ని ఇంపోర్ట్ చేయడం సాధ్యం కాలేదు: ప్రారంభం నుంచి { $ranges } వద్ద. మిగతా భాగాలు మీ జర్నల్‌లో ఉన్నాయి. ఫైల్‌ను మళ్ళీ ఇంపోర్ట్ చేస్తే అవి రెండోసారి చేరతాయి.
 
 journal.cli.importer.audio.dropped.range = { $start } నుండి { $end } వరకు
 
@@ -796,18 +796,18 @@ journal.cli.importer.audio.runtime.failed = ఆడియో ఇంపోర్�
 
 journal.cli.importer.backends.header = సింక్ అయ్యే backend‌లు:
 
-journal.cli.importer.body.apple.already.ran = ఈ ఇంపోర్ట్ ఇప్పటికే రన్ అయింది, అందుకే ఏమీ తీసుకురాలేదు. Apple Health కార్డు నుండి కొత్తది స్టార్ట్ చేయండి.
+journal.cli.importer.body.apple.already.ran = ఈ ఇంపోర్ట్ ఇప్పటికే జరిగింది. ఏమీ ఇంపోర్ట్ కాలేదు. Apple Health కార్డు నుంచి కొత్తది ప్రారంభించండి.
 
 journal.cli.importer.body.apple.card.only = --import-id Apple Health ఎక్స్‌పోర్ట్‌ను దాని కార్డు నుండి సేవ్ చేయడానికి మాత్రమే, అందుకే ఏమీ తీసుకురాలేదు.
 
-journal.cli.importer.body.apple.preview.intro = ఇది Apple Health ఎక్స్‌పోర్ట్ లాగా ఉంది. దీన్ని సేవ్ చేయడం { $head }, మరియు { $tail } చదువుతుంది.
+journal.cli.importer.body.apple.preview.intro = ఇది Apple Health ఎక్స్‌పోర్ట్‌లా ఉంది. సేవ్ చేస్తే ఈ డేటా చదవబడుతుంది: { $head }, { $tail }.
 
 journal.cli.importer.body.apple.preview.moves = { $quantity ->
     [one] అవును అంటే మరో ఫాసెట్ కింద ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు వరకు తరలించవచ్చు.
    *[other] అవును అంటే మరో ఫాసెట్ కింద ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదుల వరకు తరలించవచ్చు.
 }
 
-journal.cli.importer.body.apple.preview.span = ఇది { $first } నుండి { $last } వరకు ఉంటుంది: { $workouts }, { $nights } నిద్ర దశల నుండి కలిపినవి, { $mindful }, { $readings }, { $daily } మరియు { $logged }.
+journal.cli.importer.body.apple.preview.span = ఈ ఎక్స్‌పోర్ట్ { $first } నుంచి { $last } వరకు ఉంది: { $workouts }, నిద్ర దశలను కలిపి లెక్కించిన { $nights }, { $mindful }, { $readings }, { $daily }, { $logged }.
 
 journal.cli.importer.body.apple.reads.daily = అడుగులు, దూరం లాంటి రోజు మొత్తాలు
 
@@ -850,7 +850,7 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
 
 journal.cli.importer.body.facet.no.means.body = మీరు కాదు అంటే, కొత్త వ్యాయామాలు, నిద్ర కార్యకలాపాల పేజీలో కనిపించవు, కొన్ని ఫాసెట్‌లకు పరిమితమైన ఏజెంట్‌లు వాటిని చూడవు. సెర్చ్, శరీరం యాప్ ఇంకా వాటిని చూపుతాయి.
 
-journal.cli.importer.body.facet.no.means.strava = మీరు కాదు అంటే, కొత్త వ్యాయామాలు కార్యకలాపాల పేజీలో కనిపించవు, వాటి నుండి వ్యక్తులూ, వస్తువులూ రారు, కొన్ని ఫాసెట్‌లకు పరిమితమైన ఏజెంట్‌లు వాటిని చూడవు. సెర్చ్, శరీరం యాప్ ఇంకా వాటిని చూపుతాయి.
+journal.cli.importer.body.facet.no.means.strava = మీరు కాదు అంటే, కొత్త వ్యాయామాలు కార్యకలాపాల పేజీలో కనిపించవు. వాటి నుంచి వ్యక్తులు లేదా వస్తువులు గుర్తించబడవు. కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌లు వాటిని చూడలేరు. సెర్చ్, శరీరం యాప్ వాటిని ఇంకా చూపుతాయి.
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -866,13 +866,12 @@ journal.cli.importer.body.oura.window.conflict = --window-days లేదా త�
 
 journal.cli.importer.body.oura.window.zero = --window-days కు కనీసం ఒక రోజు అవసరం. ఏమీ చదవలేదు.
 
-journal.cli.importer.body.zones.hours =
-    { $quantity ->
-        [one] { $source } లో 1 గంట తప్పు సమయంలో కనిపించవచ్చు: ఈ జర్నల్ { $source } కోసం ఉంచుకున్న టైమ్‌జోన్ కాక, వేరే టైమ్‌జోన్‌లో అది సేవ్ అయింది.
-       *[other] { $source } లో { $count } గంటలు తప్పు సమయంలో కనిపించవచ్చు: ఈ జర్నల్ { $source } కోసం ఉంచుకున్న టైమ్‌జోన్ కాక, వేరే టైమ్‌జోన్‌లో అవి సేవ్ అయ్యాయి.
-    }
+journal.cli.importer.body.zones.hours = { $quantity ->
+    [one] { $source } నుంచి వచ్చిన 1 గంట డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
+   *[other] { $source } నుంచి వచ్చిన { $count } గంటల డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
+}
 
-journal.cli.importer.body.zones.under.hour = { $source } లో ఒక గంట కంటే తక్కువ తప్పు సమయంలో కనిపించవచ్చు: అది ఈ జర్నల్ { $source } కోసం ఉంచిన దాని కంటే మరో టైమ్‌జోన్‌లో సేవ్ అయింది.
+journal.cli.importer.body.zones.under.hour = { $source } నుంచి వచ్చిన ఒక గంటలోపు డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
 
 journal.cli.importer.connect.available = కనెక్ట్ చేయగల backend‌లు: oura, plaud
 
@@ -885,8 +884,8 @@ journal.cli.importer.connect.oura.scopes = అడిగిన అనుమతు
 journal.cli.importer.connect.unknown.backend = తెలియని కనెక్ట్ backend: { $backend }
 
 journal.cli.importer.count.attendee = { $quantity ->
-    [one] 1 ప్రత్యేక హాజరైనవారు
-   *[other] { $count } ప్రత్యేక హాజరైనవారు
+    [one] హాజరైనవారు: 1 వ్యక్తి
+   *[other] హాజరైన వేర్వేరు వ్యక్తులు: { $count }
 }
 
 journal.cli.importer.count.calendar.event = { $quantity ->
@@ -955,8 +954,8 @@ journal.cli.importer.count.part = { $quantity ->
 }
 
 journal.cli.importer.count.pdf.document = { $quantity ->
-    [one] 1 PDF డాక్యుమెంట్
-   *[other] { $count } PDF డాక్యుమెంట్‌లు
+    [one] 1 డాక్యుమెంట్
+   *[other] { $count } డాక్యుమెంట్‌లు
 }
 
 journal.cli.importer.count.reading = { $quantity ->
@@ -975,8 +974,8 @@ journal.cli.importer.count.segment = { $quantity ->
 }
 
 journal.cli.importer.count.source.byte = { $quantity ->
-    [one] 1 మూలం బైట్
-   *[other] { $count } మూలం బైట్‌లు
+    [one] మూల డేటా: 1 బైట్
+   *[other] మూల డేటా: { $count } బైట్‌లు
 }
 
 journal.cli.importer.count.tile = { $quantity ->
@@ -985,8 +984,8 @@ journal.cli.importer.count.tile = { $quantity ->
 }
 
 journal.cli.importer.count.total.page = { $quantity ->
-    [one] 1 మొత్తం పేజీ
-   *[other] { $count } మొత్తం పేజీలు
+    [one] మొత్తం 1 పేజీ
+   *[other] మొత్తం { $count } పేజీలు
 }
 
 journal.cli.importer.count.warning = { $quantity ->
@@ -999,15 +998,15 @@ journal.cli.importer.count.workout = { $quantity ->
    *[other] { $count } వ్యాయామాలు
 }
 
-journal.cli.importer.desktop.exe.no.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ లేదు
+journal.cli.importer.desktop.exe.no.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పై స్థాయి డైరెక్టరీ లేదు
 
-journal.cli.importer.desktop.missing.sibling = సిబ్లింగ్ ఎగ్జిక్యూటబుల్ { $path } లేదు
+journal.cli.importer.desktop.missing.sibling = అదే డైరెక్టరీలో ఉండాల్సిన ఎగ్జిక్యూటబుల్ లేదు: { $path }
 
-journal.cli.importer.embedded.body.refusal = Apple Health ఎక్స్‌పోర్ట్‌లను, Oura డేటాను కంప్యూటర్‌లోని జర్నల్ తీసుకువస్తుంది, అందుకే ఏమీ తీసుకురాలేదు.
+journal.cli.importer.embedded.body.refusal = Apple Health ఎక్స్‌పోర్ట్‌లను, Oura డేటాను కంప్యూటర్‌లోని జర్నల్ ఇంపోర్ట్ చేస్తుంది. ఇక్కడ ఏమీ ఇంపోర్ట్ కాలేదు.
 
 journal.cli.importer.error.apple.inspect = Apple Health ఎక్స్‌పోర్ట్ పరిశీలించలేకపోయింది; చెల్లే ఎక్స్‌పోర్ట్‌తో మళ్ళీ ప్రయత్నించండి
 
-journal.cli.importer.error.facet.not.unmuted = "{ $facet }" మీ మ్యూట్ తీసివేసిన ఫాసెట్‌లలో ఒకటి కాదు, అందుకే ఏమీ ఇంపోర్ట్ కాలేదు. మీ మ్యూట్ తీసివేసిన ఫాసెట్‌లు: { $enabled }
+journal.cli.importer.error.facet.not.unmuted = "{ $facet }" మీ మ్యూట్ కాని ఫాసెట్‌లలో లేదు. ఏమీ ఇంపోర్ట్ కాలేదు. మీ మ్యూట్ కాని ఫాసెట్‌లు: { $enabled }
 
 journal.cli.importer.error.facet.scope = --facet ఆడియో ఫైల్‌కు, సాదా వచన ఫైల్‌కు లేదా శరీరం ఇంపోర్ట్‌కు మాత్రమే వర్తిస్తుంది, అందుకే ఏమీ ఇంపోర్ట్ కాలేదు; దీన్ని లేకుండా ఇంపోర్ట్ చేయండి
 
@@ -1029,13 +1028,13 @@ journal.cli.importer.error.unknown.source = తెలియని ఇంపో�
 
 journal.cli.importer.error.zone.changed.preview = ప్రివ్యూ తర్వాత టైమ్‌జోన్ మారింది; ఇంపోర్ట్ చేయడానికి ముందు మళ్ళీ ప్రివ్యూ చూడండి
 
-journal.cli.importer.force.day.notice = గమనిక: ఈ ఫైల్ తేదీ { $fresh } కు చెందుతుంది, మునుపటి ఇంపోర్ట్ { $stored } వాడింది. ఈ --force ఇంపోర్ట్ { $planned } వాడుతుంది. ఉన్న రికార్డింగ్‌లు తరలవు.
+journal.cli.importer.force.day.notice = గమనిక: ఈ ఫైల్ తేదీ { $fresh }. మునుపటి ఇంపోర్ట్ { $stored } తేదీని వాడింది. ఈ --force ఇంపోర్ట్ { $planned } తేదీని వాడుతుంది. ఇప్పటికే ఉన్న సెగ్మెంట్‌లు తరలించబడవు.
 
-journal.cli.importer.force.pdf.day.notice = గమనిక: ఈ ఫైల్ పేరు తేదీ { $fresh } కు చెందుతుంది, మునుపటి ఇంపోర్ట్ { $stored } తేదీన నమోదు అయింది. PDF సొంత తేదీలు వేరే రోజును ఎంచుకోవచ్చు. దాని తేదీ పెట్టడానికి --timestamp ఎంచుకోండి. ఉన్న రికార్డింగ్‌లు తరలవు.
+journal.cli.importer.force.pdf.day.notice = గమనిక: ఈ ఫైల్ పేరు { $fresh } తేదీని సూచిస్తుంది. మునుపటి ఇంపోర్ట్ { $stored } తేదీని వాడింది. PDFలోని తేదీల వల్ల వేరే రోజును ఎంచుకోవచ్చు. తేదీ పెట్టడానికి --timestamp వాడండి. ఇప్పటికే ఉన్న సెగ్మెంట్‌లు తరలించబడవు.
 
 journal.cli.importer.generic.text.complete = జెనరిక్ వచన ఇంపోర్ట్ పూర్తయింది: segments={ $segments }
 
-journal.cli.importer.generic.text.untimed.line1 = ఈ ఫైల్‌లో వంతు సమయాలు కనబడలేదు, అందుకే ఇది ఇంపోర్ట్ ప్రారంభ సమయంలో ఒక సెగ్మెంట్‌గా చేరింది, ప్రతి పంక్తి రాసినట్లే.
+journal.cli.importer.generic.text.untimed.line1 = ఈ ఫైల్‌లో మాట్లాడిన వంతుల సమయాలు దొరకలేదు. అందుకే ప్రతి పంక్తినీ ఉన్నట్టే, ఇంపోర్ట్ ప్రారంభ సమయానికి ఒకే సెగ్మెంట్‌గా చేర్చింది.
 
 journal.cli.importer.generic.text.untimed.line2 = మీ ట్రాన్స్క్రిప్ట్‌లు జర్నల్ ఇంకా చదవని విధంగా సమయాలను గుర్తిస్తే, దాన్ని చేర్చమని మమ్మల్ని అడగండి: { $url }
 
@@ -1059,7 +1058,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }ఒకే ప్�
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }సేవ్ చేయడానికి ముందు పరిమాణం చూపిస్తుంది; --dry-run ఏమీ సేవ్ చేయదు.
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         గుర్తించిన టైమ్‌స్టాంప్‌ను అడాప్షన్ చేయండి; AUTO మార్గదర్శకం, ఫైల్ పాత్ కాదు
+journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         గుర్తించిన టైమ్‌స్టాంప్‌ను వాడండి. AUTO ఒక సూచన, ఫైల్ పాత్ కాదు
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            సింక్ అయ్యే ఇంపోర్టర్ backend‌లను జాబితా చేయండి
 
@@ -1067,19 +1066,19 @@ journal.cli.importer.help.opt.confirm.body = { $indent }--confirm-body-save   �
 
 journal.cli.importer.help.opt.debug = { $indent }-d, --debug            డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
-journal.cli.importer.help.opt.deterministic.line1 = { $indent }--deterministic-only  ఫైల్ నుండి తేదీ చదవలేనప్పుడు, దాన్ని దాటవేయండి (ఎగ్జిట్ 0)
+journal.cli.importer.help.opt.deterministic.line1 = { $indent }--deterministic-only  ఫైల్ నుంచి తేదీ చదవడం సాధ్యం కాకపోతే దాన్ని దాటవేయండి (exit 0)
 
 journal.cli.importer.help.opt.deterministic.line2 = { $indent }విఫలమవ్వడానికి బదులు
 
 journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             జర్నల్‌లో రాయకుండా ఏమి ఇంపోర్ట్ అవుతుందో చూపండి
 
-journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         ఈ ఆడియో లేదా వచన ఫైల్‌ను, లేదా ఈ శరీరం ఇంపోర్ట్‌ను FACET కింద ఫైల్ చేయండి,
+journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         ఈ ఆడియో లేదా వచన ఫైల్‌ను లేదా ఈ శరీర డేటా ఇంపోర్ట్‌ను FACET కింద ఫైల్ చేయండి,
 
-journal.cli.importer.help.opt.facet.line2 = { $indent }మీ జర్నల్ ఎంచుకోవడానికి బదులు, మీ మ్యూట్ తీసివేసిన ఫాసెట్‌లలో ఒకటి
+journal.cli.importer.help.opt.facet.line2 = { $indent }మీ జర్నల్ ఎంచుకోవడానికి బదులు, మీ మ్యూట్ కాని ఫాసెట్‌లలో ఒకదాన్ని వాడండి
 
-journal.cli.importer.help.opt.facet.line3 = { $indent }(శరీరం ఇంపోర్ట్ కోసం: మీరు గుర్తుంచుకున్న ఫాసెట్, లేదా ఏదీ లేదు)
+journal.cli.importer.help.opt.facet.line3 = { $indent }(శరీర డేటా ఇంపోర్ట్‌కు: మీ జర్నల్ గుర్తుంచుకున్న ఫాసెట్ లేదా ఏ ఫాసెట్‌ లేకుండా)
 
-journal.cli.importer.help.opt.force = { $indent }--force               మళ్ళీ ఇంపోర్ట్‌ను బలవంతం చేయండి; శరీరం మూలాలు వేరే ఇంపోర్ట్‌ను తయారు చేస్తాయి
+journal.cli.importer.help.opt.force = { $indent }--force               మళ్ళీ ఇంపోర్ట్ చేయండి. రికార్డింగ్ పాత సెగ్మెంట్‌లు అలాగే ఉంటాయి. అందుకే రికార్డింగ్ రెండుసార్లు ఉంటుంది. శరీర డేటా మూలాలు వేరే ఇంపోర్ట్‌ను సృష్టిస్తాయి
 
 journal.cli.importer.help.opt.help = { $indent }-h, --help            ఈ సహాయ సందేశాన్ని చూపి ఎగ్జిట్ అవ్వండి
 
@@ -1125,7 +1124,7 @@ journal.cli.importer.list.desc.chatgpt = ChatGPT ఎక్స్‌పోర్�
 
 journal.cli.importer.list.desc.claude = Claude చాట్ ఎక్స్‌పోర్ట్ నుండి సంభాషణలను ఇంపోర్ట్ చేయండి
 
-journal.cli.importer.list.desc.document = వర్కర్ ఆధారిత వచనం మరియు రాస్టర్ వెలికితీతతో PDF డాక్యుమెంట్‌లను ఇంపోర్ట్ చేయండి
+journal.cli.importer.list.desc.document = డాక్యుమెంట్‌లను ఇంపోర్ట్ చేసి, సహాయక ప్రాసెస్ ద్వారా వచనాన్ని, రాస్టర్ చిత్రాలను వెలికితీయండి
 
 journal.cli.importer.list.desc.evernote = Evernote ఎక్స్‌పోర్ట్ నుండి నోట్‌లు
 
@@ -1235,7 +1234,7 @@ journal.cli.importer.preview.claude = { $messages } Claude చాట్ ఎక�
 
 journal.cli.importer.preview.document.counts = { $documents }, { $pages }
 
-journal.cli.importer.preview.document.none = PDF డాక్యుమెంట్‌లు ఏవీ దొరకలేదు
+journal.cli.importer.preview.document.none = డాక్యుమెంట్‌లు ఏవీ దొరకలేదు
 
 journal.cli.importer.preview.document.unreadable = { $documents }, { $pages }; { $unreadable } చదవలేనవి ({ $failures })
 
