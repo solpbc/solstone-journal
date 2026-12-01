@@ -4175,3 +4175,2093 @@ journal.window.system.health.unfinished.template.many.days = { $slot1 } కా�
 journal.window.system.health.unfinished.template.many.one.day = { $slot2 } నుండి { $slot1 } కార్యకలాపాల ప్రాసెసింగ్ పూర్తి చేయలేకపోయింది
 
 journal.window.system.health.unfinished.template.one = { $slot1 } నుండి ఒక కార్యకలాపం ప్రాసెసింగ్ పూర్తి చేయలేకపోయింది
+
+journal.window.network.private.link.disable.keep = ఆన్‌లోనే ఉంచండి
+
+journal.window.network.unpair.body.named = { $device_name } వెంటనే యాక్సెస్ కోల్పోతుంది. మీరు మళ్ళీ పెయిరింగ్ చేసే వరకు దాని ఫోటో లైబ్రరీ సింక్, నోటిఫికేషన్‌లు ఆగుతాయి. మీ జర్నల్‌కు ఇంకా చేరనిది ఆ పరికరంలోనే ఉంటుంది. ఇప్పటికే మీ జర్నల్‌లోని జ్ఞాపకాలు సురక్షితంగా ఉంటాయి.
+
+journal.window.network.unpair.cancel = పెయిర్ అయి ఉండనివ్వండి
+
+journal.window.settings.faces.state.off.note = ప్రొఫైల్ చిత్రాలు దాచబడ్డాయి. కొత్త ముఖాలు కనుగొనబడవు. ఏదీ తుడిచివేయబడలేదు. వాటిని మళ్ళీ చూపడానికి ఎప్పుడైనా ఆన్ చేయండి.
+
+journal.window.settings.faces.state.on.note = దీన్ని ఆఫ్ చేస్తే మీ జర్నల్ అంతటా ఎంచుకున్న ప్రొఫైల్ చిత్రాలు దాచబడతాయి. కొత్త ముఖాలను కనుగొనడం ఆగుతుంది. ఏదీ తుడిచివేయబడదు.
+
+journal.window.settings.facet.mute.scope.note = పాత చరిత్ర, నోట్‌లు చెక్కుచెదరవు. ఈ ఫాసెట్‌లో కొత్త క్షణాలను ఉంచడం ఆగుతుంది. డిఫాల్ట్ వ్యూస్, ఆధారాల్లో ఈ ఫాసెట్ దాచబడుతుంది.
+
+journal.window.settings.facet.mute.toast = "{ $facet }" మ్యూట్ అయింది. పాత చరిత్ర, నోట్‌లు ఉంటాయి. కొత్త క్షణాలు ఇక్కడ ఉంచబడవు.
+
+journal.window.settings.facet.mute.toast.unmute = మ్యూట్ తీసివేయండి
+
+journal.window.settings.garmin.facet.one.time.note = ఒకసారి చేసే ఎంపిక. ఇకపై Garmin శరీర డేటా, ఇతర శరీర ఇంపోర్ట్‌లకు డిఫాల్ట్ ఫాసెట్‌ను సెట్ చేస్తుంది. తర్వాత సెట్టింగ్‌లలో మార్చలేరు. ఫాసెట్ ఎంచుకోకపోతే కొత్త శరీర డేటా వెతుకులాటలో, శరీరం విభాగంలో మాత్రమే ఉంటుంది. కార్యకలాపాల్లో, కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్లకు కనిపించదు.
+
+journal.window.settings.garmin.facet.use.named = "{ $facet }" ఫాసెట్‌ను వాడండి
+
+journal.window.settings.garmin.facet.use.none = ఫాసెట్ వాడవద్దు
+
+journal.window.settings.logs.class.awareness = బ్యాక్‌గ్రౌండ్ కార్యకలాప లాగ్‌లు
+
+journal.window.settings.logs.class.chronicle.health = జర్నల్ స్థితి లాగ్‌లు
+
+journal.window.settings.logs.class.chronicle.task.log = రోజువారీ పని లాగ్‌లు
+
+journal.window.settings.logs.class.cogitate.history = ఆలోచన కాష్
+
+journal.window.settings.logs.class.config.actions = సెట్టింగ్‌ల మార్పుల లాగ్‌లు
+
+journal.window.settings.logs.class.facet = ఫాసెట్ కార్యకలాప లాగ్‌లు
+
+journal.window.settings.logs.class.health.diagnostic = డయాగ్నస్టిక్ లాగ్‌లు
+
+journal.window.settings.logs.class.local.inference = లోకల్ మోడల్ లాగ్‌లు
+
+journal.window.settings.logs.class.oplog.retention = ముగిసిన ఆపరేషన్ లాగ్‌లు
+
+journal.window.settings.logs.class.pruning.runs = పాత క్లీనప్ లాగ్‌లు
+
+journal.window.settings.logs.class.root.task.log = జర్నల్ పని లాగ్‌లు
+
+journal.window.settings.logs.class.supervisor = బ్యాక్‌గ్రౌండ్ సేవల లాగ్‌లు
+
+journal.window.settings.logs.class.talent.day.index = రోజువారీ ఆలోచన లాగ్‌లు
+
+journal.window.settings.logs.class.talent.run = ఆలోచన రన్‌ల లాగ్‌లు
+
+journal.window.settings.logs.class.tokens = టోకెన్ వినియోగ లాగ్‌లు
+
+journal.window.settings.logs.fold.body = డయాగ్నస్టిక్, సేవల లాగ్‌లు, పని లాగ్‌లు, ఫాసెట్ కార్యకలాప లాగ్‌లు, సెట్టింగ్‌ల చరిత్ర, టోకెన్ వినియోగ లాగ్‌లు, ఆలోచన లాగ్‌లు, కాష్, ఇతర ఆపరేషన్ లాగ్‌లు.
+
+journal.window.settings.logs.fold.summary = పాత లాగ్‌లతో పాటు తుడిచివేసేవి
+
+journal.window.settings.storage.mark.review.link =
+    { $count_quantity ->
+        [one] { $count } అసలు ప్రతిని సమీక్షించండి
+       *[other] { $count } అసలు ప్రతులను సమీక్షించండి
+    }
+
+journal.window.settings.storage.mark.summary.added =
+    { $added_quantity ->
+        [one] { $added } అంశం చేర్చబడింది. { $total_quantity ->
+            [one] అసలు ప్రతుల పేజీలో { $total } అసలు ప్రతి సమీక్షించడానికి సిద్ధంగా ఉంది.
+           *[other] అసలు ప్రతుల పేజీలో { $total } అసలు ప్రతులు సమీక్షించడానికి సిద్ధంగా ఉన్నాయి.
+        }
+       *[other] { $added } అంశాలు చేర్చబడ్డాయి. { $total_quantity ->
+            [one] అసలు ప్రతుల పేజీలో { $total } అసలు ప్రతి సమీక్షించడానికి సిద్ధంగా ఉంది.
+           *[other] అసలు ప్రతుల పేజీలో { $total } అసలు ప్రతులు సమీక్షించడానికి సిద్ధంగా ఉన్నాయి.
+        }
+    }
+
+journal.window.settings.storage.retention.keep.all = అన్నీ ఉంచండి
+
+journal.window.settings.storage.retention.safe.note = ట్రాన్స్క్రిప్ట్‌లు, స్క్రీన్ వివరణలు, కార్యకలాపాలు, సారాంశాలు, జ్ఞాపకాలు చెక్కుచెదరవు. మీరు అసలు ప్రతుల పేజీలో ఆమోదించే వరకు ఈ కంప్యూటర్ నుండి ఏదీ తీసివేయబడదు.
+
+journal.window.settings.timezone.save.action = టైమ్‌జోన్‌ను సేవ్ చేయండి
+
+journal.window.settings.timezone.saved.receipt = ఇంటి టైమ్‌జోన్ { $tz }కు సెట్ అయింది. క్యాలెండర్ తేదీలు, వెతుకులాట సమయాలు బ్యాక్‌గ్రౌండ్‌లో అప్‌డేట్ అవుతున్నాయి.
+
+journal.window.settings.timezone.scope.generic = సేవ్ చేస్తే ఇప్పటికే మీ జర్నల్‌లోని క్యాలెండర్ ఈవెంట్ తేదీలు, వెతుకులాట సమయాలు మీరు ఎంచుకున్న టైమ్‌జోన్‌కు అనుగుణంగా అప్‌డేట్ అవుతాయి. రోజువారీ మెయింటెనెన్స్ జరిగే సమయం కూడా మారుతుంది. ఏదీ తీసివేయబడదు.
+
+journal.window.settings.timezone.scope.named = సేవ్ చేస్తే ఇప్పటికే మీ జర్నల్‌లోని క్యాలెండర్ ఈవెంట్ తేదీలు, వెతుకులాట సమయాలు { $tz }కు అనుగుణంగా అప్‌డేట్ అవుతాయి. రోజువారీ మెయింటెనెన్స్ జరిగే సమయం కూడా మారుతుంది. ఏదీ తీసివేయబడదు.
+
+journal.window.settings.trash.replace.item.body.dated = ఇది ప్రస్తుతం మీ జర్నల్‌లోని కాపీని శాశ్వతంగా తుడిచివేస్తుంది. { $day }న ట్రాష్‌కు పంపిన కాపీని దాని స్థానంలో తిరిగి ఉంచుతుంది. అప్పటి నుండి చేసిన మార్పులు పోతాయి.
+
+journal.window.settings.trash.replace.item.body.many =
+    { $count_quantity ->
+        [one] రీస్టోర్ చేస్తే ఇప్పటికే మీ జర్నల్‌లో ఉన్న { $count } కాపీ శాశ్వతంగా భర్తీ అవుతుంది. అప్పటి నుండి చేసిన మార్పులు పోతాయి.
+       *[other] రీస్టోర్ చేస్తే ఇప్పటికే మీ జర్నల్‌లో ఉన్న { $count } కాపీలు శాశ్వతంగా భర్తీ అవుతాయి. అప్పటి నుండి చేసిన మార్పులు పోతాయి.
+    }
+
+journal.window.settings.trash.replace.item.body.undated = ఇది ప్రస్తుతం మీ జర్నల్‌లోని కాపీని శాశ్వతంగా తుడిచివేస్తుంది. ట్రాష్‌కు పంపిన కాపీని దాని స్థానంలో తిరిగి ఉంచుతుంది. అప్పటి నుండి చేసిన మార్పులు పోతాయి.
+
+journal.window.settings.trash.replace.item.title.many = మీ జర్నల్‌లోని కాపీలను భర్తీ చేయాలా?
+
+journal.window.settings.trash.replace.item.title.one = మీ జర్నల్‌లోని కాపీని భర్తీ చేయాలా?
+
+journal.window.settings.trash.replace.keep.newer = మీ జర్నల్‌లో ఉన్నదాన్ని ఉంచండి
+
+journal.window.sources.email.steady.boundary.fold.body = మీరు జవాబు ఇచ్చిన ఈమెయిల్‌ను మీ మెయిల్‌బాక్స్‌లో తొలగిస్తే, తొలగించిన సందేశం లేకుండానే మీ జవాబు ఉంటుంది. తొలగించిన ఈమెయిల్‌కు మాత్రమే చెందిన జోడింపులు దానితో పాటు తీసివేయబడతాయి.
+
+journal.window.sources.email.steady.boundary.fold.summary = జవాబులు, జోడింపులకు ఏమవుతుంది
+
+journal.window.sources.switcher.aria.label = మూలాలు, ఇంపోర్ట్‌లు
+
+journal.window.sources.switcher.tab.imports = ఇంపోర్ట్‌లు
+
+journal.window.sources.switcher.lede = మీ పరికరాలు, సింక్‌లు మీ జర్నల్‌కు చివరిసారి ఏదైనా చేర్చిన సమయం.
+
+journal.window.sources.syncs.heading = సింక్‌లు
+
+journal.window.sources.syncs.manage = సెట్టింగ్‌లలో సింక్‌లను నిర్వహించండి
+
+journal.window.sources.syncs.empty.hint = సెట్టింగ్‌లలో కనెక్ట్ చేసిన తర్వాత { $plaud }, { $granola } ఇక్కడ కనిపిస్తాయి.
+
+journal.window.sources.syncs.provider.plaud = { $provider }
+
+journal.window.sources.syncs.provider.granola = { $provider }
+
+journal.window.sources.syncs.last.added = చివరిసారి చేర్చింది { $when }
+
+journal.window.sources.syncs.last.checked = చివరిసారి సరిచూసింది { $when }
+
+journal.window.sources.syncs.state.syncing = సింక్ అవుతోంది
+
+journal.window.sources.syncs.state.paused = గంటకోసారి సింక్ ఆఫ్‌లో ఉంది
+
+journal.window.sources.syncs.unavailable = స్థితిని లోడ్ చేయలేకపోయింది
+
+journal.window.settings.garmin.response.invalidkey = అది పూర్తి { $slot1 } Personal API కీ కాదు. అది { $slot2 }తో మొదలవుతుంది.
+
+journal.window.settings.garmin.response.invalidexpiry = గడువు ముగింపు తేదీని { $slot1 } ఆకృతిలో ఇవ్వండి లేదా ఖాళీగా ఉంచండి.
+
+journal.window.settings.garmin.response.invalidrange = ఈ రోజు లేదా అంతకు ముందే ముగిసే చెల్లుబాటు అయ్యే తేదీ పరిధి ఇవ్వండి.
+
+journal.window.settings.garmin.response.key = { $slot1 } ఈ కీని ఇక అంగీకరించదు. దాని గడువు అయి ఉండవచ్చు, రివోక్ అయి ఉండవచ్చు లేదా కొత్త కీ దానిని భర్తీ చేసి ఉండవచ్చు. కొనసాగించడానికి కొత్త కీని చేర్చండి.
+
+journal.window.settings.garmin.response.keyexpiring = మీ { $slot1 } కీ గడువు త్వరలో ముగుస్తుంది. సింక్‌లో ఖాళీ రాకుండా { $slot2 }లో కొత్త కీ తయారు చేసి ఇక్కడ చేర్చండి.
+
+journal.window.settings.garmin.response.access = { $slot1 } ఈ కీని తిరస్కరించింది. { $slot2 }లో మీ కీని సరిచూడండి లేదా కొనసాగించడానికి కొత్త కీని చేర్చండి.
+
+journal.window.settings.garmin.response.limited = వేగం తగ్గించమని { $slot1 } మీ జర్నల్‌ను కోరింది. మీ జర్నల్ తదుపరి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.settings.garmin.response.unavailable = { $slot1 }తో కనెక్ట్ కాలేదు. మీ జర్నల్ తదుపరి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.settings.garmin.response.response = మీ జర్నల్ చదవలేనిది { $slot1 } పంపింది. మీ జర్నల్ తదుపరి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.settings.garmin.response.storage = { $slot1 } నుండి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ ఉందో సరిచూడండి.
+
+journal.window.settings.garmin.response.busy = మీ జర్నల్ ఇప్పటికే { $slot1 }ను సరిచూస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.garmin.response.stopped = సరిచూపు పూర్తవకముందే ఆగింది. మీ జర్నల్ తదుపరి సరిచూపులో దాన్ని కొనసాగిస్తుంది.
+
+journal.window.settings.garmin.response.notconnected = { $slot1 } కనెక్ట్ అయి లేదు.
+
+journal.window.settings.garmin.response.mobileunavailable = { $slot1 } సింక్ కంప్యూటర్‌లో నడుస్తుంది. ఫోన్‌లో నడవదు.
+
+journal.window.settings.garmin.paste.key = { $slot1 } ఆ కీని అంగీకరించలేదు. { $slot2 } నుండి దాన్ని మళ్ళీ కాపీ చేయండి లేదా కొత్తది సృష్టించండి.
+
+journal.window.settings.garmin.paste.access = { $slot1 } ఆ కీని తిరస్కరించింది. { $slot2 }లో మీ Personal API కీని సరిచూడండి లేదా కొత్తది సృష్టించండి.
+
+journal.window.settings.garmin.run.notfound = ఆ { $slot1 } సింక్ రన్ మీ జర్నల్‌లో లేదు.
+
+journal.window.settings.garmin.run.deletefailed = మీ జర్నల్ ఆ సింక్ రన్‌ను ట్రాష్‌కు తరలించలేకపోయింది.
+
+journal.window.settings.garmin.run.deleteheld = ప్రస్తుతం ఆ సింక్ రన్‌ను ట్రాష్‌కు తరలించలేకపోయింది. జరుగుతున్న సరిచూపు లేదా తీసివేత పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.garmin.run.invalidrequest = ఆ సింక్ రన్‌ను ట్రాష్‌కు తరలించలేకపోయింది. మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
+
+journal.window.settings.garmin.description = మీ సొంత Personal API కీతో, మీ { $garmin_connect } వ్యాయామాలు, నిద్ర, HRV, గుండె రేటు, { $body_battery }, ఒత్తిడి, SpO2, బరువు, అడుగులు, నీరు తీసుకున్నది, చక్రం, పోషకాహార లాగ్‌లు ఆటోమేటిక్‌గా మీ జర్నల్‌కు చేరతాయి.
+
+journal.window.settings.garmin.guide.intro = { $garmin } ఒక్కో ఖాతాకు ఒక యాక్టివ్ Personal API కీని సృష్టించనిస్తుంది. వేరే చోట కొత్త కీ తయారు చేస్తే ఇక్కడిది పనిచేయడం ఆగుతుంది. { $garmin } కీని ఒక్కసారే చూపుతుంది. కీలు 30, 90 లేదా 180 రోజులకు, లేదా 1 సంవత్సరానికి గడువు ముగుస్తాయి.
+
+journal.window.settings.garmin.guide.link.label = { $garmin_connect } Personal API సెట్టింగ్‌లు
+
+journal.window.settings.garmin.guide.step.open = { $link } తెరిచి మీ { $garmin_connect } ఖాతాలో సైన్ ఇన్ చేయండి.
+
+journal.window.settings.garmin.guide.step.create = { $garmin } Personal API నిబంధనలను అంగీకరించి, గడువు (1 సంవత్సరం వరకు) ఎంచుకుని మీ కీని సృష్టించండి.
+
+journal.window.settings.garmin.guide.step.paste = { $key_prefix }తో మొదలయ్యే కీని వెంటనే కాపీ చేసి కింద పేస్ట్ చేయండి.
+
+journal.window.settings.garmin.guide.scope.note = { $garmin } Personal APIలో Training Readiness, Training Status లేదా చర్మ ఉష్ణోగ్రత ఉండవు. మీ జర్నల్ ముడి FIT ఫైళ్లను డౌన్‌లోడ్ చేయదు. అందువల్ల అవి మీ జర్నల్‌కు రావు.
+
+journal.window.settings.garmin.key.note = మీ జర్నల్ కీని ఉంచుతుంది. { $garmin_connect }తో నేరుగా మాట్లాడుతుంది.
+
+journal.window.settings.garmin.expires.label = గడువు ముగిసే తేదీ
+
+journal.window.settings.garmin.expires.note = { $garmin_connect }లో ఎంచుకున్న తేదీ ఇస్తే, మీ జర్నల్ వారం ముందే ఇక్కడ, మూలాల్లో నోటీసు చూపుతుంది. లేకపోయినా చివరి 24 గంటల్లో ఒకటి చూపుతుంది.
+
+journal.window.settings.garmin.key.empty = ముందు { $garmin_connect } నుండి మీ Personal API కీని పేస్ట్ చేయండి.
+
+journal.window.settings.garmin.key.save.failed = కీని సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.garmin.replace.note = మీరు కీలు మార్చుతున్నప్పుడు మీ { $garmin } డేటా మీ జర్నల్‌లోనే ఉంటుంది.
+
+journal.window.settings.garmin.disconnect.note = డిస్‌కనెక్ట్ చేస్తే కొత్త { $garmin } డేటా రావడం ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది.
+
+journal.window.settings.garmin.load.failed = { $garmin } లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించడానికి సింక్ తెరవండి.
+
+journal.window.settings.garmin.disconnect.failed = { $garmin } డిస్‌కనెక్ట్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.garmin.progress.starting = ఇటీవలి వారాల నుండి మీ { $garmin } డేటాను తీసుకొస్తోంది.
+
+journal.window.settings.garmin.progress.queued = మీ జర్నల్ కొద్దిసేపట్లో మీ { $garmin } డేటాను తీసుకురావడం ప్రారంభిస్తుంది.
+
+journal.window.settings.garmin.progress.days =
+    { $quantity ->
+        [one] మీ { $garmin } డేటాను తీసుకొస్తోంది. ఇప్పటివరకు మీ జర్నల్‌లో { $days } రోజు ఉంది.
+       *[other] మీ { $garmin } డేటాను తీసుకొస్తోంది. ఇప్పటివరకు మీ జర్నల్‌లో { $days } రోజులు ఉన్నాయి.
+    }
+
+journal.window.settings.garmin.progress.reached = పాత { $garmin } చరిత్రను { $day } వరకు తీసుకొస్తోంది.
+
+journal.window.settings.garmin.progress.earlier = పాత { $garmin } చరిత్రను తీసుకొస్తోంది.
+
+journal.window.settings.garmin.facts.data.label = మీ జర్నల్‌లో
+
+journal.window.settings.garmin.facts.data.none = ఇంకా ఏమీ లేదు
+
+journal.window.settings.garmin.facts.days =
+    { $quantity ->
+        [one] { $days } రోజు
+       *[other] { $days } రోజులు
+    }
+
+journal.window.settings.garmin.facts.workouts =
+    { $quantity ->
+        [one] { $workouts } వ్యాయామం
+       *[other] { $workouts } వ్యాయామాలు
+    }
+
+journal.window.settings.garmin.facts.days.and.workouts = { $days_text }, { $workouts_text }
+
+journal.window.settings.garmin.facts.expires.label = కీ గడువు
+
+journal.window.settings.garmin.expiring.soon = మీ { $garmin } Personal API కీ గడువు త్వరలో ముగుస్తుంది. సింక్ పాజ్ కాకముందే { $link }లో కొత్త కీని సృష్టించి కింద "కొత్త కీ వాడండి" ఎంచుకోండి.
+
+journal.window.settings.garmin.expiring.on = మీ { $garmin } Personal API కీ గడువు { $date }న ముగుస్తుంది. సింక్ పాజ్ కాకముందే { $link }లో కొత్త కీని సృష్టించి కింద "కొత్త కీ వాడండి" ఎంచుకోండి.
+
+journal.window.settings.garmin.attention.kept.days =
+    { $quantity ->
+        [one] { $garmin } డేటాలో { $days } రోజు మీ జర్నల్‌లో ఇంకా ఉంది.
+       *[other] { $garmin } డేటాలో { $days } రోజులు మీ జర్నల్‌లో ఇంకా ఉన్నాయి.
+    }
+
+journal.window.settings.garmin.attention.kept.none = మీ జర్నల్‌లో ఏదీ మారలేదు.
+
+journal.window.settings.garmin.attention.key.hint = { $garmin } కీల గడువు 30, 90 లేదా 180 రోజులకు, లేదా 1 సంవత్సరానికి ముగుస్తుంది. వేరే చోట మరో కీ సృష్టిస్తే ఈ కీ పనిచేయడం ఆగుతుంది. ఎందుకంటే { $garmin } ఒక్కో ఖాతాకు ఒక యాక్టివ్ కీని మాత్రమే అనుమతిస్తుంది.
+
+journal.window.settings.garmin.disconnected.days =
+    { $quantity ->
+        [one] డిస్‌కనెక్ట్ అయింది. { $garmin } డేటాలో { $days } రోజు మీ జర్నల్‌లో ఉంటుంది. సింక్ కొనసాగించడానికి మళ్ళీ కనెక్ట్ చేయండి. ఏదీ రెండుసార్లు రాదు.
+       *[other] డిస్‌కనెక్ట్ అయింది. { $garmin } డేటాలో { $days } రోజులు మీ జర్నల్‌లో ఉంటాయి. సింక్ కొనసాగించడానికి మళ్ళీ కనెక్ట్ చేయండి. ఏదీ రెండుసార్లు రాదు.
+    }
+
+journal.window.settings.garmin.runs.summary =
+    { $quantity ->
+        [one] సింక్ రన్‌లు ({ $count })
+       *[other] సింక్ రన్‌లు ({ $count })
+    }
+
+journal.window.settings.garmin.runs.note = ప్రతి వరుస { $garmin } డేటాను చేర్చిన లేదా అప్‌డేట్ చేసిన ఒక సింక్ రన్. రన్‌ను ట్రాష్‌కు తరలిస్తే ఆ రన్ ఒక్కటే తీసుకొచ్చినది మాత్రమే తీసివేయబడుతుంది.
+
+journal.window.settings.garmin.runs.synced.on = సింక్ అయింది { $day }
+
+journal.window.settings.garmin.runs.rows =
+    { $quantity ->
+        [one] { $count } నమోదు
+       *[other] { $count } నమోదులు
+    }
+
+journal.window.settings.garmin.runs.move.to.trash = ట్రాష్‌కు తరలించండి
+
+journal.window.settings.garmin.runs.modal.title = ఈ సింక్ రన్‌ను ట్రాష్‌కు తరలించాలా?
+
+journal.window.settings.garmin.runs.modal.scope = ఈ సింక్ రన్ ఒక్కటే తీసుకొచ్చినది మాత్రమే ట్రాష్‌కు తరలుతుంది. మరో సింక్ రన్ లేదా మరో మూలం తీసుకొచ్చినదంతా మీ జర్నల్‌లోనే ఉంటుంది.
+
+journal.window.settings.garmin.runs.modal.shared =
+    { $quantity ->
+        [one] ఈ పరిధిలోని { $count } రోజుకు మరో { $garmin } సింక్ రన్ డేటా కూడా ఉంది. ఆ డేటా అలాగే ఉంటుంది.
+       *[other] ఈ పరిధిలోని { $count } రోజులకు మరో { $garmin } సింక్ రన్ డేటా కూడా ఉంది. ఆ డేటా అలాగే ఉంటుంది.
+    }
+
+journal.window.settings.garmin.runs.modal.recovery = తుడిచివేసే వరకు సెట్టింగ్‌లలోని ట్రాష్ నుండి దాన్ని రీస్టోర్ చేయవచ్చు. క్రమం తప్పకుండా జరిగే గంటకోసారి సరిచూపులు తీసివేసిన అంశాలను వాటంతట అవే తిరిగి తీసుకురావు.
+
+journal.window.settings.garmin.runs.receipt.moved = ఆ { $garmin } సింక్ రన్ ట్రాష్‌కు తరలించబడింది.
+
+journal.window.settings.garmin.runs.receipt.moved.erases = ఆ { $garmin } సింక్ రన్ ట్రాష్‌కు తరలించబడింది. మీరు రీస్టోర్ చేయకపోతే { $date }న తుడిచివేయబడుతుంది.
+
+journal.window.settings.garmin.runs.receipt.recovered = ఆ { $garmin } సింక్ రన్ రీస్టోర్ అయింది.
+
+journal.window.settings.garmin.runs.receipt.recover.failed = ఆ సింక్ రన్‌ను ఇక్కడ రీస్టోర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించడానికి ట్రాష్ తెరవండి.
+
+journal.window.settings.garmin.runs.receipt.failed = ఆ సింక్ రన్‌ను ట్రాష్‌కు తరలించలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.garmin.runs.open.trash = ట్రాష్ తెరవండి
+
+journal.window.sources.syncs.provider.garmin = { $provider }
+
+journal.window.sources.syncs.empty.hint.with.garmin = సెట్టింగ్‌లలో కనెక్ట్ చేసిన తర్వాత { $plaud }, { $granola }, { $garmin } ఇక్కడ కనిపిస్తాయి.
+
+journal.window.sources.syncs.garmin.expiring = కీ గడువు త్వరలో ముగుస్తుంది
+
+journal.window.settings.http.detail.status = ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
+
+journal.window.settings.visible.text.see.in.status = స్థితిలో చూడండి ›
+
+journal.window.settings.storage.originals.summary =
+    { $quantity ->
+        [one] అసలు ప్రతులు ఉన్నవి { $raw } · { $purged_quantity ->
+            [one] అసలు ప్రతులు తీసివేసినవి { $purged }
+           *[other] అసలు ప్రతులు తీసివేసినవి { $purged }
+        }
+       *[other] అసలు ప్రతులు ఉన్నవి { $raw } · { $purged_quantity ->
+            [one] అసలు ప్రతులు తీసివేసినవి { $purged }
+           *[other] అసలు ప్రతులు తీసివేసినవి { $purged }
+        }
+    }
+
+journal.window.settings.storage.originals.missing.link =
+    { $missing_quantity ->
+        [one] తొలగించిన నమోదు లేకుండా { $missing } లేదు
+       *[other] తొలగించిన నమోదు లేకుండా { $missing } లేవు
+    }
+
+journal.window.settings.storage.originals.zero.byte.note =
+    { $quantity ->
+        [one] డిస్క్‌లో 1 సెగ్మెంట్‌కు 0 బైట్‌ల అసలు ప్రతి ఉంది.
+       *[other] డిస్క్‌లో { $count } సెగ్మెంట్‌లకు 0 బైట్‌ల అసలు ప్రతులు ఉన్నాయి.
+    }
+
+journal.window.settings.storage.originals.zero.byte.link = స్థితిని తెరవండి
+
+journal.window.settings.trash.kind.label.quarantined.ingest = పక్కన పెట్టిన వచ్చిన ఫైల్
+
+journal.window.settings.removal.kind.quarantined.ingest = పక్కన పెట్టిన వచ్చిన ఫైల్
+
+journal.window.settings.removal.history.group.quarantined.ingest.count =
+    { $quantity ->
+        [one] పక్కన పెట్టిన { $count } వచ్చిన ఫైల్
+       *[other] పక్కన పెట్టిన { $count } వచ్చిన ఫైళ్లు
+    }
+
+journal.window.settings.removal.kind.email = ఈమెయిల్
+
+journal.window.settings.removal.kind.email.attachment = జోడించిన ఫైల్
+
+journal.window.settings.removal.history.group.email.count =
+    { $quantity ->
+        [one] { $count } ఈమెయిల్
+       *[other] { $count } ఈమెయిల్‌లు
+    }
+
+journal.window.settings.removal.history.group.email.attachment.count =
+    { $quantity ->
+        [one] జోడించిన { $count } ఫైల్
+       *[other] జోడించిన { $count } ఫైళ్లు
+    }
+
+journal.window.settings.removal.history.group.email.with.attachments.count =
+    { $quantity ->
+        [one] { $count } ఈమెయిల్, { $files_quantity ->
+            [one] జోడించిన { $files } ఫైల్
+           *[other] జోడించిన { $files } ఫైళ్లు
+        }
+       *[other] { $count } ఈమెయిల్‌లు, { $files_quantity ->
+            [one] జోడించిన { $files } ఫైల్
+           *[other] జోడించిన { $files } ఫైళ్లు
+        }
+    }
+
+journal.window.settings.removal.history.action.mailbox.delete =
+    { $quantity ->
+        [one] మీ మెయిల్‌బాక్స్‌లో తొలగించబడింది కాబట్టి తీసివేయబడింది
+       *[other] మీ మెయిల్‌బాక్స్‌లో తొలగించబడ్డాయి కాబట్టి తీసివేయబడ్డాయి
+    }
+
+journal.window.settings.field.label.suggest.profile.pics.from.meetings.and.photos = సమావేశాలు, ఫోటోల నుండి ప్రొఫైల్ చిత్రాలు
+
+journal.window.settings.visible.text.faces.photos.description = మీ జర్నల్ మీ సమావేశ రికార్డింగ్‌లు, ఫోటోల్లో ముఖాల కోసం చూస్తుంది. సమావేశాల నుండి గుర్తించిన వ్యక్తులను ఆ ఫోటోలతో లింక్ చేస్తుంది. వారికి ప్రొఫైల్ చిత్రాలను సూచిస్తుంది. చిత్రాన్ని ఎంచుకోవడం లేదా ఏదీ ఎంచుకోకపోవడం మీ చేతిలో ఉంటుంది.
+
+journal.window.settings.visible.text.faces.photos.how.runs = మీ జర్నల్ ఉన్న చోటే ఇది నడుస్తుంది. మీ సమావేశ రికార్డింగ్‌లలోని ఫ్రేమ్‌లు, మీ జర్నల్ సరిచూసే లేదా ఉంచే ఫోటోలపై పనిచేస్తుంది.
+
+journal.window.settings.visible.text.faces.photos.how.pace = మీ పాత సమావేశ రికార్డింగ్‌లు మీ జర్నల్‌లో ఇంకా ఉన్నంత వరకు బ్యాక్‌గ్రౌండ్‌లో కొద్దికొద్దిగా చదవబడతాయి. ఫోటోలు వచ్చినప్పుడే సరిచూడబడతాయి.
+
+journal.window.settings.visible.text.faces.photos.how.agents = మీరు మీ జర్నల్‌కు కనెక్ట్ చేసిన ఏజెంట్లకు ఒక వ్యక్తి ప్రొఫైల్ చిత్రం అందవచ్చు. అది సూచించిన చిత్రమైతే ఆ గుర్తుతో వస్తుంది. ఒక్కో ఏజెంట్‌కు ప్రొఫైల్ చిత్రాలను ఆఫ్ చేయవచ్చు. కొన్ని ఫాసెట్‌లను మాత్రమే చూడగల కనెక్ట్ అయిన ఏజెంట్‌కు, వాటిలోని సమావేశం లేదా ఫోటో నుండి వచ్చిన చిత్రమే అందుతుంది.
+
+journal.window.settings.visible.text.faces.photos.how.matching = సమావేశాల్లో, ముఖం ఆ వ్యక్తి పేరు పక్కన లేదా వారి వీడియో టైల్‌లో ఒక్కటే ఉన్నప్పుడే వ్యక్తితో సరిపోలుస్తుంది. ఫోటోల్లో, సమావేశాల నుండి మీ జర్నల్‌కు ఇప్పటికే తెలిసిన వ్యక్తులతో మాత్రమే సరిపోలుస్తుంది. ఫోటోలు ఆన్‌లో ఉన్నప్పుడు, మీ క్షణాలకు దగ్గరలో ఇతరులు తీసిన, సేవ్ చేసిన లేదా పంచుకున్న ఫోటోలను కూడా తీసుకురావాలో లేదో నిర్ణయించడానికి సరిచూస్తుంది. మీరు ఎంచుకున్నాకే చిత్రం ఆ వ్యక్తికి చెందుతుంది.
+
+journal.window.settings.visible.text.faces.photos.clear.body = ఇది మీ సమావేశ రికార్డింగ్‌లు, ఫోటోల్లో మీ జర్నల్ కనుగొన్న ముఖ డేటా అంతటినీ తుడిచివేస్తుంది. వ్యక్తులకు మీరు ఎంచుకున్న ప్రొఫైల్ చిత్రాలు, ముఖాల గురించి మీ జవాబులు, ముఖాల నుండి వచ్చిన జత సూచనలను కూడా తుడిచివేస్తుంది. ట్రాష్‌లోని కాపీలు కూడా పోతాయి. దీన్ని అన్‌డూ చేయలేరు.
+
+journal.window.settings.visible.text.faces.photos.clear.stays = మీ వ్యక్తులు, వారి పేర్లు, మీ రికార్డింగ్‌లు, మీ ఫోటోలు అలాగే ఉంటాయి. దీనికి ముందు చేసిన బ్యాకప్‌లో ముఖ డేటా ఇంకా ఉండవచ్చు.
+
+journal.window.settings.sync.email.title = ఈమెయిల్
+
+journal.window.settings.sync.email.description = మూలాల్లో ఈమెయిల్‌ను కనెక్ట్ చేసి, నిర్వహించండి.
+
+journal.window.settings.sync.email.open = మూలాల్లో తెరవండి
+
+journal.window.sources.selective.state.ready = సెటప్ చేయడానికి సిద్ధంగా ఉంది
+
+journal.window.sources.selective.state.setting.up = సెటప్ చేస్తోంది
+
+journal.window.sources.selective.state.on = ఆన్
+
+journal.window.sources.selective.state.needs.attention = సరిచూడాలి
+
+journal.window.sources.selective.state.off = ఆఫ్
+
+journal.window.sources.selective.state.paused = పాజ్ అయి ఉంది
+
+journal.window.sources.selective.state.unavailable = అందుబాటులో లేదు
+
+journal.window.sources.selective.back.sources = మూలాలు
+
+journal.window.sources.selective.range.heading = ఈ రోజుకు ముందువి
+
+journal.window.sources.selective.range.thirty.days = గత 30 రోజులు
+
+journal.window.sources.selective.range.six.months = గత 6 నెలలు
+
+journal.window.sources.selective.range.one.year = గత సంవత్సరం
+
+journal.window.sources.selective.range.all = మొత్తం
+
+journal.window.sources.selective.range.all.since = { $month } నుండి
+
+journal.window.sources.selective.range.none = ఈ రోజుకు ముందువి ఏవీ వద్దు
+
+journal.window.sources.selective.range.already.brought.in = ఇప్పటికే స్వీకరించబడింది
+
+journal.window.sources.selective.estimate.heading = ఈ ఎంపికతో ప్రాసెస్ అయ్యేవి
+
+journal.window.sources.selective.estimate.delta.heading = అదనపు ఎంపికతో ప్రాసెస్ అయ్యేవి
+
+journal.window.sources.selective.estimate.segments =
+    { $quantity ->
+        [one] ~1 సెగ్మెంట్
+       *[other] ~{ $count } సెగ్మెంట్‌లు
+    }
+
+journal.window.sources.selective.estimate.new.segments =
+    { $quantity ->
+        [one] ~1 కొత్త సెగ్మెంట్
+       *[other] ~{ $count } కొత్త సెగ్మెంట్‌లు
+    }
+
+journal.window.sources.selective.estimate.days =
+    { $quantity ->
+        [one] 1 రోజు
+       *[other] { $count } రోజులు
+    }
+
+journal.window.sources.selective.estimate.more.days =
+    { $quantity ->
+        [one] మరో 1 రోజు
+       *[other] మరో { $count } రోజులు
+    }
+
+journal.window.sources.selective.estimate.thoughts =
+    { $quantity ->
+        [one] ~1 ఆలోచన
+       *[other] ~{ $count } ఆలోచనలు
+    }
+
+journal.window.sources.selective.action.start.from.today = ఈ రోజు నుండి ప్రారంభించండి
+
+journal.window.sources.selective.action.save.choice = ఎంపికను సేవ్ చేయండి
+
+journal.window.sources.selective.action.cancel = రద్దు చేయండి
+
+journal.window.sources.selective.action.disconnect = డిస్‌కనెక్ట్ చేయండి
+
+journal.window.sources.selective.action.try.again = మళ్ళీ ప్రయత్నించండి
+
+journal.window.sources.selective.action.show = చూపండి
+
+journal.window.sources.selective.action.hide = దాచండి
+
+journal.window.sources.email.title = ఈమెయిల్
+
+journal.window.sources.email.provider.gmail = Gmail
+
+journal.window.sources.email.gmail.sign.in = Googleతో సైన్ ఇన్ చేయండి
+
+journal.window.sources.email.provider.auth.kind.offer = Google సైన్-ఇన్ లేదా యాప్ పాస్‌వర్డ్
+
+journal.window.sources.email.connect.help.body.offer = యాప్ పాస్‌వర్డ్ సృష్టించే ముందు 2-Step Verification కావాలని Google కోరుతుంది. సెక్యూరిటీ కీలు మాత్రమే వాడే ఖాతాలకు, Advanced Protectionలో చేరిన ఖాతాలకు, Google Workspaceతో నిర్వహించే కొన్ని పని లేదా పాఠశాల ఖాతాలకు Google యాప్ పాస్‌వర్డ్‌లను ఆఫ్ చేస్తుంది. IMAP ద్వారా కనెక్ట్ చేయడానికి యాప్ పాస్‌వర్డ్ కావాలి. బదులుగా పైన Googleతో సైన్ ఇన్ చేయడానికి ప్రయత్నించండి. Advanced Protection, కొన్ని Google Workspace ఖాతాలు మూడో పక్ష యాప్‌లను ఇంకా నిరోధించవచ్చు.
+
+journal.window.sources.email.gmail.signin.starting = Google సైన్-ఇన్ తెరుచుకుంటోంది...
+
+journal.window.sources.email.gmail.reassure = మీ బ్రౌజర్‌లో Google తెరుచుకుంటుంది. కనుగొన్నవి మీరు సమీక్షించి, ఏవి స్వీకరించాలో ఎంచుకునే వరకు ఏదీ సింక్ కాదు.
+
+journal.window.sources.email.gmail.reassure.memory = మీ బ్రౌజర్‌లో Google తెరుచుకుంటుంది. కనుగొన్నవి మీరు సమీక్షించి, ఏవి స్వీకరించాలో ఎంచుకునే వరకు ఏదీ సింక్ కాదు. మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు.
+
+journal.window.sources.email.gmail.trust.surface = మీ ఈమెయిల్ సందేశాలు, సెట్టింగ్‌లను చూడటానికి మాత్రమే మీ జర్నల్ Googleను అడుగుతుంది. Gmailలో దేనినీ పంపదు, మార్చదు, తొలగించదు. మీ జర్నల్ నేరుగా Googleతో కనెక్ట్ అవుతుంది. సైన్-ఇన్, సింక్‌లో sol pbc ఉండదు. మీరు స్వీకరించే మెయిల్‌ను మీరు ఎంచుకున్న మోడల్‌తో మీ జర్నల్ సారాంశం చేస్తుంది.
+
+journal.window.sources.email.gmail.fold.scan = ముందుగా హెడర్‌లను ఇండెక్స్ చేయడానికి మీ జర్నల్ Google మెయిల్ ఇంటర్‌ఫేస్ ద్వారా మీ మెయిల్‌బాక్స్‌ను సరిచూస్తుంది. మీరు ఎంచుకున్న సందేశాలను మాత్రమే సేవ్ చేస్తుంది. మీరు ఎంచుకునే వరకు మీ జర్నల్‌కు ఏదీ చేరదు.
+
+journal.window.sources.email.gmail.fold.index = స్కాన్‌లు వేగంగా ఉండటానికి మీ జర్నల్ లోకల్ హెడర్ ఇండెక్స్‌ను ఉంచుతుంది. Gmailలో ఈమెయిల్‌ను తొలగిస్తే మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది మీ జర్నల్ నుండి తీసివేయబడుతుంది. మీరు డిస్‌కనెక్ట్ చేసినా లేదా సైన్-ఇన్ ఆగినా, ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.gmail.fold.storage.hardware = మీ జర్నల్ నడిచే కంప్యూటర్‌లోని అంతర్నిర్మిత కీతో మీ Google సైన్-ఇన్ సీల్ అయి ఉంటుంది. అందువల్ల అది అక్కడే తెరుచుకుంటుంది. బ్యాకప్‌లలో చేర్చబడదు. మీ జర్నల్‌ను తరలించినా లేదా రీస్టోర్ చేసినా, ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ పోకుండా మళ్ళీ సైన్ ఇన్ చేస్తారు.
+
+journal.window.sources.email.gmail.fold.storage.osstore = మీ ఖాతాకు మీ ఆపరేటింగ్ సిస్టమ్ ఇచ్చే రక్షణతో Google సైన్-ఇన్ సేవ్ అవుతుంది. అది బ్యాకప్‌లలో చేర్చబడదు. మీ జర్నల్‌ను తరలించినా లేదా రీస్టోర్ చేసినా మళ్ళీ సైన్ ఇన్ చేయాల్సి రావచ్చు. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
+
+journal.window.sources.email.gmail.fold.storage.memory = మీ జర్నల్ నడిచే కంప్యూటర్‌లో, అది నడుస్తున్నంత వరకే మీ Google సైన్-ఇన్ ఉంచబడుతుంది. డిస్క్‌కు ఎప్పుడూ రాయబడదు. అందువల్ల అప్‌డేట్‌లతో సహా, ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
+
+journal.window.sources.email.gmail.fold.provider = మీ జర్నల్‌కు బయటి మోడల్ ప్రొవైడర్‌ను ఎంచుకుంటే, మీ జర్నల్ దానికి పంపేదానికి ఆ ప్రొవైడర్ నిబంధనలు వర్తిస్తాయి.
+
+journal.window.sources.email.gmail.fold.revoke = డిస్‌కనెక్ట్ చేస్తే మీ సేవ్ చేసిన Google సైన్-ఇన్ తీసివేయబడుతుంది, సింక్ ఆగుతుంది. మీ Google ఖాతాలో మూడో పక్ష యాక్సెస్ సెట్టింగ్‌లలో కూడా solstoneను ఎప్పుడైనా తీసివేయవచ్చు. మీ Google పాస్‌వర్డ్ మార్చినా ఈ సైన్-ఇన్ ఆగుతుంది.
+
+journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
+
+journal.window.sources.email.gmail.error.denied = Googleలో సైన్-ఇన్ రద్దయింది. మళ్ళీ ప్రయత్నించండి లేదా కింద Google యాప్ పాస్‌వర్డ్ వాడండి.
+
+journal.window.sources.email.gmail.error.expired = ఆ Google సైన్-ఇన్ ప్రయత్నం గడువు అయింది. మళ్ళీ సైన్ ఇన్ చేయడానికి ప్రయత్నించండి.
+
+journal.window.sources.email.gmail.error.scope = మెయిల్ చూడటానికి మాత్రమే ఇచ్చే అనుమతి కాకుండా Google వేరే అనుమతి ఇచ్చింది. అందువల్ల మీ జర్నల్ సైన్-ఇన్‌ను ఉంచలేదు. మళ్ళీ ప్రయత్నించి మెయిల్ చూడటానికి మాత్రమే అనుమతించండి లేదా కింద Google యాప్ పాస్‌వర్డ్ వాడండి.
+
+journal.window.sources.email.gmail.error.exchange = Googleతో సైన్ ఇన్ పూర్తి చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి లేదా కింద Google యాప్ పాస్‌వర్డ్ వాడండి.
+
+journal.window.sources.email.gmail.error.network = ప్రస్తుతం Googleతో కనెక్ట్ కాలేదు. మీ జర్నల్ ఇంటర్నెట్ కనెక్షన్‌ని సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.gmail.error.unavailable = ఈ జర్నల్ Google సైన్-ఇన్‌ను ఉంచడం లేదు. బదులుగా కింద Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
+
+journal.window.sources.email.gmail.password.route = బదులుగా Google యాప్ పాస్‌వర్డ్ వాడండి
+
+journal.window.sources.email.gmail.password.fold.summary = యాప్ పాస్‌వర్డ్ ఎలా పనిచేస్తుంది, దాన్ని ఎలా రివోక్ చేయాలి
+
+journal.window.sources.email.gmail.password.fold.scan = మీ జర్నల్ చదవడానికి మాత్రమే ఉన్న IMAP కమాండ్‌లతో ముందుగా హెడర్‌లను స్కాన్ చేస్తుంది. ఆపై మీరు ఎంచుకున్న సందేశాలను మాత్రమే చదువుతుంది.
+
+journal.window.sources.email.gmail.password.fold.index = స్కాన్‌లు వేగంగా ఉండటానికి మీ జర్నల్ లోకల్ హెడర్ ఇండెక్స్‌ను ఉంచుతుంది. Gmailలో ఈమెయిల్‌ను తొలగిస్తే మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది మీ జర్నల్ నుండి తీసివేయబడుతుంది. మీరు డిస్‌కనెక్ట్ చేసినా లేదా యాప్ పాస్‌వర్డ్ పనిచేయడం ఆగినా, ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.gmail.password.fold.revoke = డిస్‌కనెక్ట్ చేస్తే మీ యాప్ పాస్‌వర్డ్ తీసివేయబడుతుంది, సింక్ ఆగుతుంది. మీ Google ఖాతాలో ఈ యాప్ పాస్‌వర్డ్‌ను ఎప్పుడైనా రివోక్ చేయవచ్చు. మీ Google పాస్‌వర్డ్ మారిస్తే అన్ని యాప్ పాస్‌వర్డ్‌లు ఆటోమేటిక్‌గా రివోక్ అవుతాయి.
+
+journal.window.sources.email.steady.fact.connected = కనెక్ట్ చేసిన పద్ధతి
+
+journal.window.sources.email.steady.fact.connected.password = యాప్ పాస్‌వర్డ్
+
+journal.window.sources.email.steady.fact.connected.password.sub = పూర్తి Google ఖాతా యాక్సెస్ (మీ జర్నల్ చదవడం మాత్రమే చేస్తుంది)
+
+journal.window.sources.email.steady.fact.connected.google = Googleతో సైన్ ఇన్
+
+journal.window.sources.email.steady.fact.connected.google.sub = మెయిల్ చూడటానికి మాత్రమే అనుమతి
+
+journal.window.sources.email.gmail.switch.heading = Googleతో సైన్ ఇన్‌కు మారండి
+
+journal.window.sources.email.gmail.switch.body = { $account }ను యాప్ పాస్‌వర్డ్ నుండి మెయిల్ చూడటానికి మాత్రమే ఉన్న Google సైన్-ఇన్‌కు మార్చండి. మీ జర్నల్ సేవ్ చేసిన యాప్ పాస్‌వర్డ్‌ను తీసివేస్తుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు, మీ ప్రస్తుత ఎంపిక అలాగే ఉంటాయి. మీరు స్వీకరించే మెయిల్‌ను మీరు ఎంచుకున్న మోడల్‌తో మీ జర్నల్ సారాంశం చేస్తుంది.
+
+journal.window.sources.email.gmail.switch.action = Googleతో సైన్ ఇన్‌కు మారండి
+
+journal.window.sources.email.gmail.switch.error.account = మీరు { $expected }కు బదులుగా { $actual }లో సైన్ ఇన్ చేశారు. మీ యాప్ పాస్‌వర్డ్ ఇంకా యాక్టివ్‌గా ఉంది. ఈ మెయిల్‌బాక్స్‌ను మార్చడానికి { $expected }తో సైన్ ఇన్ చేయండి. వేరే మెయిల్‌బాక్స్ కనెక్ట్ చేయాలంటే ముందు డిస్‌కనెక్ట్ చేయండి.
+
+journal.window.sources.email.gmail.switch.error.denied = Googleలో సైన్-ఇన్ రద్దయింది. మీ యాప్ పాస్‌వర్డ్ ఇంకా యాక్టివ్‌గా ఉంది.
+
+journal.window.sources.email.gmail.switch.error.scope = మెయిల్ చూడటానికి మాత్రమే ఇచ్చే అనుమతి కాకుండా Google వేరే అనుమతి ఇచ్చింది. అందువల్ల మీ జర్నల్ మీ యాప్ పాస్‌వర్డ్‌ను ఉంచింది. మళ్ళీ ప్రయత్నించి మెయిల్ చూడటానికి మాత్రమే అనుమతించండి.
+
+journal.window.sources.email.gmail.switch.error.failed = Google సైన్-ఇన్‌కు మారడం పూర్తి కాలేదు. మీ యాప్ పాస్‌వర్డ్ ఇంకా యాక్టివ్‌గా ఉంది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.gmail.switch.receipt = Googleతో సైన్ ఇన్‌కు మారింది. మీ జర్నల్ నుండి యాప్ పాస్‌వర్డ్ తీసివేయబడింది. మీ మెయిల్, ఎంపిక అలాగే ఉన్నాయి. పాత యాప్ పాస్‌వర్డ్ ఇక అవసరం లేకపోతే Googleలో తొలగించవచ్చు.
+
+journal.window.sources.email.gmail.disconnect.modal.body = ఇది మీ సేవ్ చేసిన Google సైన్-ఇన్‌ను తీసివేసి, కొత్త ఈమెయిల్ సింక్ ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.gmail.stopped.row = Google ఈ సైన్-ఇన్‌ను ఆపింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి లేదా యాప్ పాస్‌వర్డ్ వాడండి.
+
+journal.window.sources.email.gmail.stopped.row.nooffer = Google ఈ సైన్-ఇన్‌ను ఆపింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
+
+journal.window.sources.email.gmail.stopped.alert = Google ఈ సైన్-ఇన్‌ను ఆపింది. కొత్తవి ఏవీ రావడం లేదు. మీరు Google పాస్‌వర్డ్ మార్చినా, Googleలో యాక్సెస్ తీసివేసినా, లేదా solstoneకు Google సైన్-ఇన్ అనుమతించడం ఆపినా ఇది జరగవచ్చు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.gmail.stopped.alert.nooffer = Google ఈ సైన్-ఇన్‌ను ఆపింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. సింక్ కొనసాగించడానికి కింద Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
+
+journal.window.sources.email.gmail.stopped.signin = Googleతో మళ్ళీ సైన్ ఇన్ చేయండి
+
+journal.window.sources.email.gmail.stopped.hint = మీ Google పాస్‌వర్డ్ మార్చి ఉంటే లేదా Googleలో యాక్సెస్ తీసివేసి ఉంటే ముందు ఇది ప్రయత్నించండి.
+
+journal.window.sources.email.gmail.reconnect.error.account = మీరు { $expected }కు బదులుగా { $actual }లో సైన్ ఇన్ చేశారు. ఈ మెయిల్‌బాక్స్ కొనసాగించడానికి { $expected }తో సైన్ ఇన్ చేయండి. వేరే మెయిల్‌బాక్స్ కనెక్ట్ చేయాలంటే ముందు డిస్‌కనెక్ట్ చేయండి.
+
+journal.window.sources.email.gmail.recover.heading = లేదా Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి
+
+journal.window.sources.email.gmail.recover.heading.nooffer = Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి
+
+journal.window.sources.email.gmail.recover.intro = Google మిమ్మల్ని సైన్ ఇన్ చేయనివ్వకపోతే యాప్ పాస్‌వర్డ్‌తో సింక్ కొనసాగించవచ్చు. మీ సందేశాలు, ఎంపిక అలాగే ఉంటాయి.
+
+journal.window.sources.email.gmail.recover.intro.nooffer = మీ సందేశాలు, ఎంపిక అలాగే ఉంటాయి.
+
+journal.window.sources.email.gmail.recover.scope = Google యాప్ పాస్‌వర్డ్ మీ Google ఖాతాకు పూర్తి యాక్సెస్ ఇస్తుంది. అందులో మెయిల్ పంపడం, తొలగించడం కూడా ఉన్నాయి. మీ జర్నల్ చదవడం మాత్రమే చేస్తుంది.
+
+journal.window.sources.email.gmail.recover.submit = యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి
+
+journal.window.sources.email.gmail.recover.saved = యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ అయింది.
+
+journal.window.sources.email.gmail.needed.row = ఈ జర్నల్‌కు కొత్త Google సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి లేదా యాప్ పాస్‌వర్డ్ వాడండి.
+
+journal.window.sources.email.gmail.needed.row.nooffer = ఈ జర్నల్‌కు కొత్త Gmail కనెక్షన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
+
+journal.window.sources.email.gmail.needed.alert = ఈ జర్నల్‌కు కొత్త Google సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.gmail.needed.alert.nooffer = ఈ జర్నల్‌కు కొత్త Gmail కనెక్షన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. కింద Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
+
+journal.window.sources.email.gmail.needed.memory.row = మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత ఈ జర్నల్‌కు కొత్త Google సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి లేదా యాప్ పాస్‌వర్డ్ వాడండి.
+
+journal.window.sources.email.gmail.needed.memory.row.nooffer = ఈ జర్నల్‌కు కొత్త Gmail కనెక్షన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
+
+journal.window.sources.email.gmail.needed.memory.alert = ఈ జర్నల్‌కు కొత్త Google సైన్-ఇన్ కావాలి. మీ జర్నల్ నడిచే కంప్యూటర్‌లో అది నడుస్తున్నంత వరకే మీ Google సైన్-ఇన్ ఉంచబడుతుంది. అందువల్ల అప్‌డేట్‌లతో సహా ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.gmail.needed.memory.alert.nooffer = ఈ జర్నల్‌కు కొత్త Gmail కనెక్షన్ కావాలి. మీ జర్నల్ నడిచే కంప్యూటర్‌లో అది నడుస్తున్నంత వరకే మీ Google సైన్-ఇన్ ఉంచబడింది. మీ జర్నల్ రీస్టార్ట్ అయినప్పుడు సైన్-ఇన్ ముగిసింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. కింద Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
+
+journal.window.sources.email.gmail.needed.memory.password.intro = యాప్ పాస్‌వర్డ్ మీ జర్నల్ సెట్టింగ్‌లలో సేవ్ అవుతుంది. అందువల్ల రీస్టార్ట్ తర్వాత కూడా పనిచేస్తుంది. మీ సందేశాలు, ఎంపిక అలాగే ఉంటాయి.
+
+journal.window.sources.email.imap.row.attention.needed = ఈ జర్నల్‌కు కొత్త మెయిల్ సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.imap.row.attention.needed.memory = మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత ఈ జర్నల్‌కు కొత్త మెయిల్ సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.oauth.needed.alert = ఈ జర్నల్‌కు కొత్త మెయిల్ సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. సింక్ కొనసాగించడానికి మళ్ళీ సైన్ ఇన్ చేయండి. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.oauth.needed.memory.alert = ఈ జర్నల్‌కు కొత్త మెయిల్ సైన్-ఇన్ కావాలి. మీ జర్నల్ నడిచే కంప్యూటర్‌లో అది నడుస్తున్నంత వరకే మెయిల్ సైన్-ఇన్ ఉంచబడుతుంది. అందువల్ల అప్‌డేట్‌లతో సహా ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.provider.auth.kind = యాప్ పాస్‌వర్డ్
+
+journal.window.sources.email.row.ready = మీరు పంపిన సందేశాలను తీసుకురావడానికి మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయండి.
+
+journal.window.sources.email.row.connect = ఈమెయిల్ కనెక్ట్ చేయండి
+
+journal.window.sources.email.row.scanning = హెడర్‌లు స్కాన్ అవుతున్నాయి: మొత్తం { $total }లో { $checked } సందేశాలు. సందేశాల వచనం ఇంకా చదవబడలేదు.
+
+journal.window.sources.email.row.scanning.empty = హెడర్‌లు స్కాన్ అవుతున్నాయి. సందేశాల వచనం ఇంకా చదవబడలేదు.
+
+journal.window.sources.email.row.open = ఈమెయిల్ తెరవండి
+
+journal.window.sources.email.row.scan.done =
+    { $quantity ->
+        [one] స్కాన్ పూర్తయింది. పంపిన 1 సందేశం ఎంపికకు సిద్ధంగా ఉంది.
+       *[other] స్కాన్ పూర్తయింది. పంపిన { $count } సందేశాలు ఎంపికకు సిద్ధంగా ఉన్నాయి.
+    }
+
+journal.window.sources.email.row.choose = స్వీకరించేవి ఎంచుకోండి
+
+journal.window.sources.email.row.bringing.in = మొత్తం { $total }లో { $done } సందేశాలను తీసుకొస్తోంది
+
+journal.window.sources.email.row.follow.status = పాత మెయిల్ ప్రోగ్రెస్ స్థితిలో చూడండి
+
+journal.window.sources.email.row.in.journal = { $count } మీ జర్నల్‌లో ఉన్నాయి
+
+journal.window.sources.email.row.left.out.summary = { $count } మినహాయించబడ్డాయి
+
+journal.window.sources.email.row.left.out.note = మినహాయించిన మెయిల్‌కు సందేశ కంటెంట్ ఏదీ ఉంచబడదు.
+
+journal.window.sources.email.row.manage = ఈమెయిల్ నిర్వహించండి
+
+journal.window.sources.email.row.attention.password = Gmail ఈ యాప్ పాస్‌వర్డ్‌ను అంగీకరించడం ఆపింది. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.row.attention.imap = IMAP ద్వారా All Mail చదవడానికి Gmail మీ జర్నల్‌ను అనుమతించడం లేదు. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.row.attention.unreachable = ప్రస్తుతం Gmailతో కనెక్ట్ కాలేదు. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.row.attention.incomplete = మీ ఇటీవలి ఈమెయిల్ సింక్‌లు పూర్తి కాలేదు. మీ జర్నల్ ప్రయత్నిస్తూనే ఉంటుంది.
+
+journal.window.sources.email.row.fix = ఈమెయిల్‌లో సరిచేయండి
+
+journal.window.sources.email.row.disconnected =
+    { $quantity ->
+        [one] డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లోని 1 సందేశం అలాగే ఉంటుంది.
+       *[other] డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లోని { $count } సందేశాలు అలాగే ఉంటాయి.
+    }
+
+journal.window.sources.email.row.disconnected.none = డిస్‌కనెక్ట్ అయింది.
+
+journal.window.sources.email.row.reconnect = ఈమెయిల్‌ను మళ్ళీ కనెక్ట్ చేయండి
+
+journal.window.sources.email.connect.lede = మీరు రాసిన ఈమెయిల్‌ను, ప్రతి జవాబు ఇచ్చిన అసలు సందేశాన్ని తీసుకురండి. మీ జర్నల్ ముందుగా మీ మెయిల్‌బాక్స్‌ను స్కాన్ చేస్తుంది. ఏదైనా సింక్ అయ్యే ముందు స్వీకరించేవి ఎంచుకోనిస్తుంది.
+
+journal.window.sources.email.connect.provider.label = మెయిల్ ప్రొవైడర్
+
+journal.window.sources.email.connect.provider.note = Google సెటప్ మార్గదర్శకానికి Gmail ఎంచుకోండి. పాస్‌వర్డ్ లేదా యాప్ పాస్‌వర్డ్‌తో IMAPకు మద్దతిచ్చే ప్రొవైడర్ కోసం IMAP ఎంచుకోండి.
+
+journal.window.sources.email.connect.trust.surface = Google యాప్ పాస్‌వర్డ్ మీ Google ఖాతాకు పూర్తి యాక్సెస్ ఇస్తుంది. అందులో మెయిల్ పంపడం, తొలగించడం కూడా ఉన్నాయి. మీ జర్నల్ మెయిల్‌ను చదవడం మాత్రమే చేస్తుంది. ఎప్పుడూ పంపదు, చదివినట్లు గుర్తు పెట్టదు, లేబుల్ పెట్టదు, తరలించదు, తొలగించదు. మీ జర్నల్ నేరుగా Googleతో కనెక్ట్ అవుతుంది. సైన్-ఇన్, సింక్‌లో sol pbc ఉండదు.
+
+journal.window.sources.email.connect.trust.summary = ఇది ఎలా పనిచేస్తుంది, ఎలా రివోక్ చేయాలి
+
+journal.window.sources.email.connect.trust.bullet1 = మీ జర్నల్ చదవడానికి మాత్రమే ఉన్న IMAP కమాండ్‌లతో ముందుగా హెడర్‌లను స్కాన్ చేస్తుంది. ఆపై మీరు ఎంచుకున్న సందేశాలను మాత్రమే చదువుతుంది.
+
+journal.window.sources.email.connect.trust.bullet2 = మీరు రాసిన మాటలు, జవాబు ఇచ్చిన సందేశం, మీరు ఫార్వర్డ్ చేసిన సందేశ వచనం (ఒక్కోదానికి పరిమాణ పరిమితి ఉంది), జోడింపుల పేర్లు, స్వీకరించడానికి మీరు ఎంచుకున్న జోడించిన ఫైళ్ల నుండి చదివినది ఉంచుతుంది. అసలు ఫైళ్లు మీరు ఆన్ చేస్తేనే ఉంచుతుంది. ముడి సందేశాలు, పూర్తి హెడర్‌లు, HTML ఉంచదు.
+
+journal.window.sources.email.connect.trust.bullet3 = స్కాన్‌లు వేగంగా ఉండటానికి మీ జర్నల్ లోకల్ హెడర్ ఇండెక్స్‌ను ఉంచుతుంది. డిస్‌కనెక్ట్ చేస్తే మీ యాప్ పాస్‌వర్డ్ తీసివేయబడుతుంది, సింక్ ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.connect.trust.bullet4 = మీ Google ఖాతాలో ఈ యాప్ పాస్‌వర్డ్‌ను ఎప్పుడైనా రివోక్ చేయవచ్చు. మీ Google పాస్‌వర్డ్ మారిస్తే అన్ని యాప్ పాస్‌వర్డ్‌లు ఆటోమేటిక్‌గా రివోక్ అవుతాయి.
+
+journal.window.sources.email.connect.guide.heading = Google యాప్ పాస్‌వర్డ్‌ను సృష్టించండి
+
+journal.window.sources.email.connect.guide.step1.link = Google యాప్ పాస్‌వర్డ్‌లను తెరవండి
+
+journal.window.sources.email.connect.guide.step1.after = ఆపై మీ Google ఖాతాలో సైన్ ఇన్ చేయండి.
+
+journal.window.sources.email.connect.guide.step2 = "solstone" లాంటి పేరు ఇచ్చి, సృష్టించండి ఎంచుకోండి.
+
+journal.window.sources.email.connect.guide.step3 = 16 అక్షరాల పాస్‌వర్డ్‌ను కాపీ చేసి కింద పేస్ట్ చేయండి. ఖాళీలు ఉన్నా పరవాలేదు.
+
+journal.window.sources.email.connect.help.summary = Googleలో యాప్ పాస్‌వర్డ్‌లు కనిపించడం లేదా?
+
+journal.window.sources.email.connect.help.body = యాప్ పాస్‌వర్డ్ సృష్టించే ముందు 2-Step Verification కావాలని Google కోరుతుంది. సెక్యూరిటీ కీలు మాత్రమే వాడే ఖాతాలకు, Advanced Protectionలో చేరిన ఖాతాలకు, Google Workspaceతో నిర్వహించే కొన్ని పని లేదా పాఠశాల ఖాతాలకు Google యాప్ పాస్‌వర్డ్‌లను ఆఫ్ చేస్తుంది. Gmailను IMAP ద్వారా కనెక్ట్ చేయడానికి యాప్ పాస్‌వర్డ్ కావాలి.
+
+journal.window.sources.email.connect.field.email = Gmail చిరునామా
+
+journal.window.sources.email.connect.placeholder.email = you@gmail.com
+
+journal.window.sources.email.connect.field.password = యాప్ పాస్‌వర్డ్
+
+journal.window.sources.email.connect.placeholder.password = xxxx xxxx xxxx xxxx
+
+journal.window.sources.email.connect.submit = కనెక్ట్ చేసి హెడర్‌లను స్కాన్ చేయండి
+
+journal.window.sources.email.connect.submitting = కనెక్ట్ అవుతోంది…
+
+journal.window.sources.email.connect.reassurance = స్కాన్ సమయంలో ఏదీ సింక్ కాదు. ఏ సందేశమైనా స్వీకరించే ముందు కనుగొన్నవి సమీక్షిస్తారు.
+
+journal.window.sources.email.error.auth = Gmail ఈ ఈమెయిల్ చిరునామాను, యాప్ పాస్‌వర్డ్‌ను అంగీకరించలేదు. మీ సాధారణ Google పాస్‌వర్డ్‌కు బదులుగా 16 అక్షరాల యాప్ పాస్‌వర్డ్ ఇచ్చారో సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.imap = IMAP ద్వారా All Mail చదవలేకపోయింది. Gmail సెట్టింగ్‌లలో Labels కింద All Mail కోసం "Show in IMAP" ఆన్ చేయండి. లేదా IMAP ఆఫ్‌లో ఉంటే మీ Google Workspace అడ్మిన్‌తో సరిచూడండి. ఆపై మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.unreachable = ప్రస్తుతం Gmailతో కనెక్ట్ కాలేదు. మీ జర్నల్ ఇంటర్నెట్ కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.missing.email = మీ Gmail చిరునామా ఇవ్వండి.
+
+journal.window.sources.email.error.missing.password = మీ 16 అక్షరాల Google యాప్ పాస్‌వర్డ్ ఇవ్వండి.
+
+journal.window.sources.email.error.load = ఈమెయిల్ స్థితిని లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.preview = సందేశాల లెక్కలను అప్‌డేట్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.action = ప్రస్తుతం దాన్ని పూర్తి చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.busy = ఇప్పటికే ఈమెయిల్ స్కాన్ లేదా సింక్ నడుస్తోంది. కాసేపు వేచి ఉండి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.scan.heading = మీ మెయిల్‌బాక్స్ హెడర్‌లను స్కాన్ చేస్తోంది
+
+journal.window.sources.email.scan.progress = మొత్తం { $total }లో { $checked } సందేశాలను సరిచూసింది
+
+journal.window.sources.email.scan.stat.sent = ఇప్పటివరకు కనుగొన్న పంపిన సందేశాలు
+
+journal.window.sources.email.scan.stat.earliest = ఇప్పటివరకు కనుగొన్న అన్నిటికంటే పాత పంపిన సందేశం
+
+journal.window.sources.email.scan.stat.bodies = చదివిన సందేశ వచనాలు
+
+journal.window.sources.email.scan.reassurance = స్కాన్ నడుస్తుండగా ఈ పేజీ నుండి వెళ్ళవచ్చు. మీరు తిరిగి వచ్చి ఎంచుకునే వరకు ఏదీ సింక్ కాదు.
+
+journal.window.sources.email.scan.cancel = స్కాన్ రద్దు చేయండి
+
+journal.window.sources.email.scan.paused.notice = మొత్తం { $total } సందేశాల్లో { $checked } వద్ద స్కాన్ పాజ్ అయింది. స్కాన్ చేసినది సేవ్ అయింది.
+
+journal.window.sources.email.scan.resume = స్కాన్ కొనసాగించండి
+
+journal.window.sources.email.choose.heading = స్వీకరించేవి ఎంచుకోండి
+
+journal.window.sources.email.choose.summary = మీ మెయిల్‌బాక్స్‌లో { $scanned } సందేశాలు స్కాన్ చేసింది. { $earliest } నుండి ఈ రోజు వరకు మీరు పంపిన { $eligible } సందేశాలు స్వీకరించవచ్చు. మరో { $left_out } మినహాయించబడ్డాయి.
+
+journal.window.sources.email.choose.summary.no.leftout = మీ మెయిల్‌బాక్స్‌లో { $scanned } సందేశాలు స్కాన్ చేసింది. { $earliest } నుండి ఈ రోజు వరకు మీరు పంపిన { $eligible } సందేశాలు స్వీకరించవచ్చు.
+
+journal.window.sources.email.choose.summary.no.sent = మీ మెయిల్‌బాక్స్‌లో { $scanned } సందేశాలు స్కాన్ చేసింది. స్వీకరించడానికి పంపిన సందేశాలేవీ సిద్ధంగా లేవు.
+
+journal.window.sources.email.choose.folder.cap = Gmail ఖచ్చితమైన గుండ్రని సంఖ్య ఇచ్చింది. అది IMAP ఫోల్డర్ పరిమితి వల్ల కావచ్చు. మీరు పంపిన పాత మెయిల్ కనిపించకపోతే Gmail సెట్టింగ్‌లలో Forwarding and POP/IMAP కింద సరిచూడండి.
+
+journal.window.sources.email.choose.left.out.summary = { $count } ఆటోమేటిక్‌గా మినహాయించబడ్డాయి
+
+journal.window.sources.email.choose.left.out.note = ఇవి ఆటోమేటిక్‌గా దాటవేయబడతాయి. వీటి సందేశ కంటెంట్ ఏదీ ఉంచబడదు.
+
+journal.window.sources.email.reason.calendar = క్యాలెండర్ ప్రతిస్పందనలు
+
+journal.window.sources.email.reason.auto = ఆటోమేటిక్ జవాబులు
+
+journal.window.sources.email.reason.drafts = ముసాయిదాలు
+
+journal.window.sources.email.reason.bounces = చేరవేత నివేదికలు
+
+journal.window.sources.email.choose.range.count =
+    { $quantity ->
+        [one] 1 సందేశం
+       *[other] { $count } సందేశాలు
+    }
+
+journal.window.sources.email.choose.range.none.count = పాత సందేశాలు 0
+
+journal.window.sources.email.choose.range.delta =
+    { $quantity ->
+        [one] +1 అదనపు సందేశం
+       *[other] +{ $count } అదనపు సందేశాలు
+    }
+
+journal.window.sources.email.choose.range.helper = మీరు మొదలుపెట్టిన తర్వాత, మీరు ఎంచుకున్న రకాలకు చెందిన కొత్తగా పంపిన సందేశాలు వాటంతట అవే వస్తాయి. దీన్ని తర్వాత మార్చవచ్చు.
+
+journal.window.sources.email.choose.types.heading = సందేశాల రకాలు
+
+journal.window.sources.email.type.replies = జవాబులు
+
+journal.window.sources.email.type.replies.desc = మీరు ఒకరికి జవాబుగా పంపిన సందేశాలు. మీ సందేశం పక్కన మీరు జవాబిచ్చిన సందేశం కూడా ఉంటుంది.
+
+journal.window.sources.email.type.new = కొత్త సందేశాలు
+
+journal.window.sources.email.type.new.desc = మీరు మొదలుపెట్టిన సందేశాలు, వాటి విషయంతో పాటు.
+
+journal.window.sources.email.type.forwards = ఫార్వర్డ్‌లు
+
+journal.window.sources.email.type.forwards.desc = మీరు ఫార్వర్డ్ చేసిన సందేశాలు, మీ నోట్, ఫార్వర్డ్ చేసిన వచనంతో పాటు.
+
+journal.window.sources.email.choose.types.validation = కనీసం ఒక సందేశ రకాన్ని ఎంచుకోండి.
+
+journal.window.sources.email.choose.estimate.zero = 0 పాత సెగ్మెంట్‌లు · 0 గత రోజులు · పూర్తి చేయడానికి 0 ఆలోచనలు
+
+journal.window.sources.email.choose.estimate.gloss1 = దగ్గరి సమయాల్లో పంపిన సందేశాలు ఒకే సెగ్మెంట్‌లో చేరతాయి.
+
+journal.window.sources.email.choose.estimate.gloss2.before = ఈ రోజు కార్యకలాపం తర్వాత పాత మెయిల్ ప్రాసెస్ అవుతుంది. అందులో కొత్తవి ముందు వస్తాయి. ఎప్పుడైనా పాజ్ చేయడానికి లేదా కొనసాగించడానికి తెరవండి:
+
+journal.window.sources.email.choose.estimate.gloss2.link = స్థితి
+
+journal.window.sources.email.choose.confirm =
+    { $quantity ->
+        [one] 1 సందేశాన్ని తీసుకురండి
+       *[other] { $count } సందేశాలను తీసుకురండి
+    }
+
+journal.window.sources.email.widen.heading = స్వీకరించేవి మార్చండి
+
+journal.window.sources.email.widen.intro = ఇంకా వెనక్కి వెళ్ళవచ్చు లేదా స్వీకరించే రకాలను మార్చవచ్చు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు మళ్ళీ స్వీకరించబడవు.
+
+journal.window.sources.email.widen.untick.note = ఒక రకం ఎంపిక తీసివేస్తే భవిష్యత్తులో ఆ రకం సందేశాలు రావడం ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.widen.confirm =
+    { $quantity ->
+        [one] మరో 1 సందేశాన్ని తీసుకురండి
+       *[other] మరో { $count } సందేశాలను తీసుకురండి
+    }
+
+journal.window.sources.email.files.heading = జోడించిన ఫైళ్లు
+
+journal.window.sources.email.files.option.names = పేర్లు మాత్రమే
+
+journal.window.sources.email.files.option.names.desc = ఒక్కో ఫైల్ పేరు దాని సందేశంలో ఉంటుంది. దానిలోని ఏదీ చదవబడదు.
+
+journal.window.sources.email.files.option.sent = మీరు పంపిన మెయిల్‌లోని ఫైళ్లు
+
+journal.window.sources.email.files.option.sent.desc = మీరు జోడించిన PDFలు, వచన ఫైళ్లు, చిత్రాలు.
+
+journal.window.sources.email.files.option.both = రెండు వైపులా ఫైళ్లు
+
+journal.window.sources.email.files.option.both.desc = మీరు జవాబిచ్చిన ప్రతి సందేశంలోని ఫైళ్లు కూడా.
+
+journal.window.sources.email.files.option.count =
+    { $quantity ->
+        [one] 1 ఫైల్
+       *[other] { $count } ఫైళ్లు
+    }
+
+journal.window.sources.email.files.found =
+    { $quantity ->
+        [one] జోడించిన 1 ఫైల్, { $size } వరకు
+       *[other] జోడించిన { $count } ఫైళ్లు, { $size } వరకు
+    }
+
+journal.window.sources.email.files.names.too.large = పేరు మాత్రమే: ఆటోమేటిక్‌గా స్వీకరించడానికి మరీ పెద్దది
+
+journal.window.sources.email.files.names.uncertain = సందేశంలోనే ఉన్న ఫైళ్లు, కొన్ని అలంకరణ కావచ్చు
+
+journal.window.sources.email.files.names.unsupported = పేరు మాత్రమే: మీ జర్నల్ చదవని ఫైల్ రకాలు
+
+journal.window.sources.email.files.pdfs.deferred = పేరు మాత్రమే: మీ జర్నల్ PDFలను చదవగలిగే వరకు
+
+journal.window.sources.email.files.already.synced = ఈ ఫైళ్లలో, ఇప్పటికే మీ జర్నల్‌లోని మెయిల్‌లో ఉన్నవి
+
+journal.window.sources.email.files.found.note = సందేశంలోనే ఉన్న ఫైల్‌ను లేదా ఆటోమేటిక్‌గా స్వీకరించడానికి మరీ పెద్ద ఫైల్‌ను దాని సందేశం నుండి తీసుకురావచ్చు. మీ జర్నల్ చదవడానికి మరీ పెద్ద ఫైల్ పేరుగానే ఉంటుంది. ఏదైనా చదవకముందే సందేశ హెడర్‌లను బట్టి లెక్కించాం. అందువల్ల స్వీకరించేవి వేరుగా ఉండవచ్చు.
+
+journal.window.sources.email.files.originals.label = అసలు ఫైళ్లను కూడా ఉంచండి
+
+journal.window.sources.email.files.originals.desc = మీ జర్నల్ ప్రతి ఫైల్ నుండి చదివినదాన్ని ఎప్పుడూ ఉంచుతుంది. ఇది ఫైల్‌ను కూడా ఉంచుతుంది.
+
+journal.window.sources.email.files.originals.later = ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫైళ్లకు వాటి నుండి చదివినది మాత్రమే ఉంటుంది.
+
+journal.window.sources.email.files.narrow.note = ఇప్పటికే మీ జర్నల్‌లోని ఫైళ్లు అలాగే ఉంటాయి. ఇంకా చదవని ఫైళ్లు మీ కొత్త ఎంపికను అనుసరిస్తాయి.
+
+journal.window.sources.email.files.estimate.heading = ఫైళ్లు చేర్చేవి
+
+journal.window.sources.email.files.estimate.files =
+    { $quantity ->
+        [one] ~1 ఫైల్
+       *[other] ~{ $count } ఫైళ్లు
+    }
+
+journal.window.sources.email.files.estimate.thoughts =
+    { $quantity ->
+        [one] 1 ఆలోచన వరకు
+       *[other] { $count } ఆలోచనల వరకు
+    }
+
+journal.window.sources.email.files.estimate.zero = చదవడానికి కొత్త ఫైళ్లు లేవు
+
+journal.window.sources.email.files.estimate.gloss = ఒక్కో చిత్రానికి ఒక ఆలోచన పట్టవచ్చు. స్క్రీన్‌షాట్‌లు, స్కాన్ చేసిన PDF పేజీలను ఆలోచనలు లేకుండా మీ జర్నల్ స్వయంగా చదువుతుంది. అవి చేరాక నిజంగా ఎంత పట్టిందో ఈ పేజీ చూపుతుంది.
+
+journal.window.sources.email.files.confirm = ఫైళ్లను తీసుకురండి
+
+journal.window.sources.email.steady.fact.files = జోడించిన ఫైళ్లు
+
+journal.window.sources.email.steady.fact.files.originals.kept = అసలు ఫైళ్లు ఉంచబడ్డాయి
+
+journal.window.sources.email.steady.fact.files.originals.not.kept = అసలు ఫైళ్లు ఉంచబడలేదు
+
+journal.window.sources.email.steady.fact.files.history = పాత మెయిల్‌లోని ఫైళ్లు
+
+journal.window.sources.email.steady.fact.files.history.value = మొత్తం { $total }లో { $done } సందేశాలు సరిచూసింది
+
+journal.window.sources.email.steady.fact.files.history.sub = ఈ రోజు కార్యకలాపం తర్వాత, కొత్తవి ముందుగా
+
+journal.window.sources.email.steady.fact.files.thoughts = ఫైళ్ల కోసం ఆలోచనలు
+
+journal.window.sources.email.steady.fact.files.thoughts.value = వాడినవి { $actual } · అంచనా { $estimated }
+
+journal.window.sources.email.steady.fact.files.thoughts.more =
+    { $quantity ->
+        [one] అంచనాకంటే 1 ఎక్కువ
+       *[other] అంచనాకంటే { $count } ఎక్కువ
+    }
+
+journal.window.sources.email.steady.fact.files.thoughts.fewer =
+    { $quantity ->
+        [one] అంచనాకంటే 1 తక్కువ
+       *[other] అంచనాకంటే { $count } తక్కువ
+    }
+
+journal.window.sources.email.steady.fact.files.thoughts.same = అంచనా ప్రకారమే
+
+journal.window.sources.email.file.state.ambiguous = సందేశంలోనే ఉంది, పేరుగా ఉంచబడింది
+
+journal.window.sources.email.file.state.too.large = ఆటోమేటిక్‌గా స్వీకరించడానికి మరీ పెద్దది
+
+journal.window.sources.email.file.state.over.limit = మీ జర్నల్ చదవడానికి మరీ పెద్దది
+
+journal.window.sources.email.file.state.unsupported = మీ జర్నల్ చదవని ఫైల్ రకం
+
+journal.window.sources.email.file.state.unavailable = మీ మెయిల్‌బాక్స్‌లో ఇక లేదు
+
+journal.window.sources.email.file.state.pending = చదవడం కోసం వేచి ఉంది
+
+journal.window.sources.email.file.state.failed = మీ జర్నల్ ఈ ఫైల్‌ను చదవలేకపోయింది
+
+journal.window.sources.email.file.state.removed = మీ జర్నల్ నుండి తీసివేయబడింది
+
+journal.window.sources.email.file.state.decorative = సంతకం లేదా పాత మెయిల్‌లో భాగం, పేరుగా ఉంచబడింది
+
+journal.window.sources.email.file.state.names.only = పేరు మాత్రమే
+
+journal.window.sources.email.file.state.partial = ఈ ఫైల్‌లో కొంత భాగం మాత్రమే చదవగలిగింది
+
+journal.window.sources.email.file.state.encrypted = ఎన్‌క్రిప్ట్ అయింది, అందువల్ల చదవలేరు
+
+journal.window.sources.email.file.state.reader.unavailable = మీ జర్నల్ PDFలను చదవగలిగే వరకు పేరుగా ఉంచబడుతుంది
+
+journal.window.sources.email.file.action.bring.in = తీసుకురండి
+
+journal.window.sources.email.file.action.download = అసలు ప్రతిని డౌన్‌లోడ్ చేయండి
+
+journal.window.sources.email.fetch.heading = మీరు ఎంచుకున్న సందేశాలను తీసుకొస్తోంది
+
+journal.window.sources.email.fetch.progress = మొత్తం { $total }లో { $done } సందేశాలు మీ జర్నల్‌లో ఉన్నాయి
+
+journal.window.sources.email.fetch.explanation = మీ జర్నల్ ఎంచుకున్న సందేశాలను కొత్తవి ముందుగా తెస్తుంది. ఆపై ఈ రోజు కార్యకలాపం తర్వాత పాత రోజులను ప్రాసెస్ చేస్తుంది.
+
+journal.window.sources.email.fetch.status.link = పాత చరిత్రను స్థితిలో చూసి, పాజ్ చేయండి
+
+journal.window.sources.email.steady.fact.sent = కనుగొన్న పంపిన సందేశాలు
+
+journal.window.sources.email.steady.fact.sent.span = { $earliest } నుండి ఈ రోజు వరకు
+
+journal.window.sources.email.steady.fact.in.journal = మీ జర్నల్‌లో
+
+journal.window.sources.email.steady.fact.deleted = మీరు తొలగించినవి
+
+journal.window.sources.email.steady.fact.outside = మీ ఎంపికకు బయట
+
+journal.window.sources.email.steady.fact.outside.thirty.days = గత 30 రోజుల కంటే పాతవి
+
+journal.window.sources.email.steady.fact.outside.six.months = గత 6 నెలల కంటే పాతవి
+
+journal.window.sources.email.steady.fact.outside.one.year = గత సంవత్సరం కంటే పాతవి
+
+journal.window.sources.email.steady.fact.outside.none = మీరు మొదలుపెట్టడానికి ముందువి
+
+journal.window.sources.email.steady.fact.left.out = మినహాయించబడినవి
+
+journal.window.sources.email.steady.fact.choice = ఎంపిక
+
+journal.window.sources.email.steady.fact.last.added = చివరిసారి చేర్చిన సమయం
+
+journal.window.sources.email.steady.fact.last.checked = చివరిసారి సరిచూసిన సమయం
+
+journal.window.sources.email.steady.boundary1 = ఇప్పటికే మీ జర్నల్‌లోని ఈమెయిల్‌ను Gmailలో తొలగిస్తే మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది జర్నల్ ట్రాష్ వాడకుండా తీసివేయబడుతుంది. దాన్ని వెనక్కి తీసుకురావడానికి Gmailలో ఇంకా ఉన్నప్పుడే Gmailలో రీస్టోర్ చేయండి.
+
+journal.window.sources.email.steady.boundary2 = మీ జర్నల్‌లో మీరు తొలగించిన సందేశాలు జర్నల్ ట్రాష్‌కు వెళ్తాయి. తర్వాతి సింక్‌లో తిరిగి రావు.
+
+journal.window.sources.email.steady.boundary3 = ఈమెయిల్‌ను ట్రాష్‌కు తరలించడానికి ట్రాన్స్క్రిప్ట్‌లలో తెరిచి తొలగించండి.
+
+journal.window.sources.email.steady.action.change = స్వీకరించేవి మార్చండి
+
+journal.window.sources.email.steady.action.check = ఇప్పుడు సరిచూడండి
+
+journal.window.sources.email.steady.action.password = కొత్త పాస్‌వర్డ్ వాడండి
+
+journal.window.sources.email.steady.check.started = కొత్త సందేశాల కోసం Gmailను సరిచూస్తోంది.
+
+journal.window.sources.email.runs.summary = గత సింక్‌లు
+
+journal.window.sources.email.runs.move.to.trash = ట్రాష్‌కు తరలించండి
+
+journal.window.sources.email.runs.modal.title = ఈ సింక్ సందేశాలను ట్రాష్‌కు తరలించాలా?
+
+journal.window.sources.email.runs.modal.body =
+    { $quantity ->
+        [one] ఇది { $date } నాటి సింక్ నుండి 1 ఈమెయిల్ సందేశాన్ని మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. Gmailలో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
+       *[other] ఇది { $date } నాటి సింక్ నుండి { $count } ఈమెయిల్ సందేశాలను మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. Gmailలో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
+    }
+
+journal.window.sources.email.runs.modal.confirm =
+    { $quantity ->
+        [one] 1 సందేశాన్ని ట్రాష్‌కు తరలించండి
+       *[other] { $count } సందేశాలను ట్రాష్‌కు తరలించండి
+    }
+
+journal.window.sources.email.runs.receipt.moved =
+    { $quantity ->
+        [one] 1 సందేశం ట్రాష్‌కు తరలించబడింది.
+       *[other] { $count } సందేశాలు ట్రాష్‌కు తరలించబడ్డాయి.
+    }
+
+journal.window.sources.email.runs.receipt.recover = రీస్టోర్ చేయండి
+
+journal.window.sources.email.runs.receipt.open.trash = ట్రాష్ తెరవండి
+
+journal.window.sources.email.runs.receipt.recovered = ట్రాష్ నుండి సందేశాలు రీస్టోర్ అయ్యాయి.
+
+journal.window.sources.email.runs.receipt.recover.failed = ఆ సందేశాలను ఇక్కడ రీస్టోర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించడానికి ట్రాష్ తెరవండి.
+
+journal.window.sources.email.attention.password.alert = Gmail ఈ యాప్ పాస్‌వర్డ్‌ను అంగీకరించడం ఆపింది. మీ Google పాస్‌వర్డ్ మారిస్తే యాప్ పాస్‌వర్డ్‌లు ఆటోమేటిక్‌గా రివోక్ అవుతాయి. సింక్ కొనసాగించడానికి Googleలో కొత్త యాప్ పాస్‌వర్డ్ తయారు చేసి ఇక్కడ సేవ్ చేయండి. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.attention.password.field = కొత్త యాప్ పాస్‌వర్డ్
+
+journal.window.sources.email.attention.password.save = కొత్త పాస్‌వర్డ్ సేవ్ చేయండి
+
+journal.window.sources.email.attention.password.saved = కొత్త యాప్ పాస్‌వర్డ్ సేవ్ అయింది.
+
+journal.window.sources.email.disconnect.modal.title = Gmail డిస్‌కనెక్ట్ చేయాలా?
+
+journal.window.sources.email.disconnect.modal.body = ఇది మీ యాప్ పాస్‌వర్డ్‌ను తీసివేసి, కొత్త ఈమెయిల్ సింక్‌ను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.disconnected.note =
+    { $quantity ->
+        [one] Gmail డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లోని 1 సందేశం అలాగే ఉంటుంది.
+       *[other] Gmail డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లోని { $count } సందేశాలు అలాగే ఉంటాయి.
+    }
+
+journal.window.sources.email.disconnected.note.none = Gmail డిస్‌కనెక్ట్ అయింది.
+
+journal.window.sources.email.disconnected.reconnect = Gmailను మళ్ళీ కనెక్ట్ చేయండి
+
+journal.window.sources.email.provider.imap = IMAP
+
+journal.window.sources.email.provider.imap.kind = ఏదైనా IMAP సర్వర్
+
+journal.window.sources.email.connect.imap.trust.surface = IMAP పాస్‌వర్డ్ లేదా యాప్ పాస్‌వర్డ్ సాధారణంగా మీ మెయిల్‌బాక్స్‌కు పూర్తి యాక్సెస్ ఇస్తుంది. అందులో మెయిల్ పంపడం, తొలగించడం కూడా ఉన్నాయి. మీ జర్నల్ చదవడం మాత్రమే చేస్తుంది. ఎప్పుడూ పంపదు, చదివినట్లు గుర్తు పెట్టదు, తరలించదు, తొలగించదు. మీ జర్నల్ నేరుగా మీ మెయిల్ సర్వర్‌తో కనెక్ట్ అవుతుంది. సైన్-ఇన్, సింక్‌లో sol pbc ఉండదు.
+
+journal.window.sources.email.connect.imap.trust.bullet1 = మీ జర్నల్ చదవడానికి మాత్రమే ఉన్న IMAP కమాండ్‌లతో ముందుగా మీ మెయిల్ ఫోల్డర్‌లన్నింటిలో హెడర్‌లను స్కాన్ చేస్తుంది. ఆపై మీరు ఎంచుకున్న సందేశాలను మాత్రమే చదువుతుంది.
+
+journal.window.sources.email.connect.imap.trust.bullet2 = ముసాయిదాలు, ట్రాష్, జంక్ ఫోల్డర్‌లను ఆటోమేటిక్‌గా దాటవేస్తుంది. మీరు రాసిన మాటలు, జవాబు ఇచ్చిన సందేశం, మీరు ఫార్వర్డ్ చేసిన సందేశ వచనం (ఒక్కోదానికి పరిమాణ పరిమితి ఉంది), జోడింపుల పేర్లు, స్వీకరించడానికి మీరు ఎంచుకున్న జోడించిన ఫైళ్ల నుండి చదివినది ఉంచుతుంది. అసలు ఫైళ్లు మీరు ఆన్ చేస్తేనే ఉంచుతుంది.
+
+journal.window.sources.email.connect.imap.trust.bullet3 = స్కాన్‌లు వేగంగా ఉండటానికి మీ జర్నల్ లోకల్ హెడర్ ఇండెక్స్‌ను ఉంచుతుంది. డిస్‌కనెక్ట్ చేస్తే మీ సేవ్ చేసిన పాస్‌వర్డ్ తీసివేయబడుతుంది, సింక్ ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.connect.imap.trust.bullet4 = మీ ప్రొవైడర్ యాప్ పాస్‌వర్డ్‌లకు మద్దతిస్తే మీ జర్నల్ కోసం ప్రత్యేకంగా ఒకటి సృష్టించండి. దాన్ని మీ మెయిల్ ప్రొవైడర్ ఖాతా సెట్టింగ్‌లలో ఎప్పుడైనా రివోక్ చేయవచ్చు.
+
+journal.window.sources.email.connect.imap.field.email = ఈమెయిల్ చిరునామా
+
+journal.window.sources.email.connect.imap.placeholder.email = you@example.com
+
+journal.window.sources.email.connect.imap.field.password = పాస్‌వర్డ్ లేదా యాప్ పాస్‌వర్డ్
+
+journal.window.sources.email.connect.imap.placeholder.password = మీ IMAP పాస్‌వర్డ్ ఇవ్వండి
+
+journal.window.sources.email.connect.imap.field.host = IMAP సర్వర్
+
+journal.window.sources.email.connect.imap.placeholder.host = imap.example.com
+
+journal.window.sources.email.connect.imap.field.port = పోర్ట్
+
+journal.window.sources.email.connect.imap.field.tls = కనెక్షన్ భద్రత
+
+journal.window.sources.email.connect.imap.tls.implicit = TLS (పోర్ట్ 993)
+
+journal.window.sources.email.connect.imap.tls.starttls = STARTTLS (పోర్ట్ 143)
+
+journal.window.sources.email.connect.imap.advanced.summary = ఐచ్ఛిక సర్వర్ సెట్టింగ్‌లు
+
+journal.window.sources.email.connect.imap.field.username = IMAP లాగిన్ పేరు (ఈమెయిల్‌కు భిన్నమైతే)
+
+journal.window.sources.email.connect.imap.placeholder.username = మీ ఈమెయిల్ చిరునామా వాడటానికి ఖాళీగా ఉంచండి
+
+journal.window.sources.email.connect.imap.field.sent = పంపిన మెయిల్ ఫోల్డర్ పేరు (గుర్తించలేకపోతే)
+
+journal.window.sources.email.connect.imap.placeholder.sent = ఆటోమేటిక్‌గా గుర్తించడానికి ఖాళీగా ఉంచండి
+
+journal.window.sources.email.connect.imap.field.aliases = మీరు పంపే ఇతర చిరునామాలు
+
+journal.window.sources.email.connect.imap.placeholder.aliases = కామాలతో వేరు చేసిన ఈమెయిల్ చిరునామాలు
+
+journal.window.sources.email.connect.imap.cert.notice = ఈ లోకల్ IMAP సర్వర్ డిఫాల్ట్‌గా నమ్మని సర్టిఫికెట్‌ను ఇచ్చింది. దాన్ని నమ్మే ముందు కింది SHA-256 ఫింగర్‌ప్రింట్‌ను మీ లోకల్ బ్రిడ్జ్ లేదా మెయిల్ సర్వర్‌తో సరిచూడండి.
+
+journal.window.sources.email.connect.imap.cert.fingerprint = సర్టిఫికెట్ SHA-256: { $fingerprint }
+
+journal.window.sources.email.connect.imap.cert.trust = ఈ లోకల్ సర్టిఫికెట్‌ను నమ్మి కనెక్ట్ చేయండి
+
+journal.window.sources.email.error.imap.missing.email = మీ ఈమెయిల్ చిరునామా ఇవ్వండి.
+
+journal.window.sources.email.error.imap.missing.password = మీ IMAP పాస్‌వర్డ్ లేదా యాప్ పాస్‌వర్డ్ ఇవ్వండి.
+
+journal.window.sources.email.error.imap.missing.host = మీ IMAP సర్వర్ చిరునామా ఇవ్వండి.
+
+journal.window.sources.email.error.imap.auth = మీ మెయిల్ సర్వర్ ఈ సైన్-ఇన్‌ను అంగీకరించలేదు. మీ చిరునామా, లాగిన్ పేరు, పాస్‌వర్డ్ లేదా యాప్ పాస్‌వర్డ్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.app.password.required = ఈ ప్రొవైడర్ IMAP కోసం మీ సాధారణ ఖాతా పాస్‌వర్డ్‌కు బదులుగా యాప్ కోసం ప్రత్యేక పాస్‌వర్డ్ కోరుతుంది. మీ మెయిల్ ప్రొవైడర్ సెట్టింగ్‌లలో ఒకటి సృష్టించి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.web.login.required = IMAP యాక్సెస్ అనుమతించే ముందు వెబ్‌లో సైన్ ఇన్ చేయమని మీ మెయిల్ ప్రొవైడర్ కోరింది. అక్కడ సైన్ ఇన్ చేసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.password.expired = మీ మెయిల్ పాస్‌వర్డ్ గడువు అయింది. మీ మెయిల్ ప్రొవైడర్ వద్ద దాన్ని అప్‌డేట్ చేసి, కొత్త పాస్‌వర్డ్ ఇక్కడ ఇవ్వండి.
+
+journal.window.sources.email.error.oauth.required = ఈ మెయిల్ సర్వర్ OAuth సైన్-ఇన్‌ను మాత్రమే అంగీకరిస్తుంది. IMAP పాస్‌వర్డ్‌లను అనుమతించదు.
+
+journal.window.sources.email.error.imap.disabled = ఈ మెయిల్‌బాక్స్‌కు IMAP యాక్సెస్ ఆఫ్‌లో ఉన్నట్టుంది. మీ మెయిల్ ప్రొవైడర్ సెట్టింగ్‌లలో IMAP ఆన్ చేసి, మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.rate.limited = వేగం తగ్గించమని మీ మెయిల్ సర్వర్ మీ జర్నల్‌ను కోరింది. కొన్ని నిమిషాలు వేచి ఉండి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.tls.untrusted = మీరు నమ్మిన సర్టిఫికెట్‌కు బదులుగా మీ లోకల్ మెయిల్ సర్వర్ వేరే సర్టిఫికెట్ ఇచ్చింది. కొత్త ఫింగర్‌ప్రింట్‌ను సమీక్షించి నమ్మడానికి డిస్‌కనెక్ట్ చేసి మళ్ళీ కనెక్ట్ చేయండి.
+
+journal.window.sources.email.error.tls.failed = ఈ మెయిల్ సర్వర్‌కు సురక్షిత TLS కనెక్షన్ ఏర్పాటు కాలేదు. సర్వర్ చిరునామా, పోర్ట్, కనెక్షన్ భద్రతను సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.imap.unreachable = ప్రస్తుతం మీ మెయిల్ సర్వర్‌తో కనెక్ట్ కాలేదు. సర్వర్ చిరునామా, పోర్ట్, ఇంటర్నెట్ కనెక్షన్ సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.error.sync.incomplete = మీ ఇటీవలి ఈమెయిల్ సింక్‌లు పూర్తికాక ముందే ఆగాయి. మీ జర్నల్ దానంతట అదే ప్రయత్నిస్తూనే ఉంటుంది. లేదా ఇప్పుడు మళ్ళీ ప్రయత్నించవచ్చు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.error.invalid.input = మీరు ఇచ్చినదాన్ని సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.imap.steady.boundary1 = ఇప్పటికే మీ జర్నల్‌లోని ఈమెయిల్‌ను మీ మెయిల్ సర్వర్‌లో తొలగిస్తే, మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది జర్నల్ ట్రాష్ వాడకుండా తీసివేయబడుతుంది. దాన్ని వెనక్కి తీసుకురావడానికి, మీ సర్వర్‌లో ఇంకా ఉన్నప్పుడే అక్కడ రీస్టోర్ చేయండి.
+
+journal.window.sources.email.imap.steady.check.started = కొత్త సందేశాల కోసం మీ మెయిల్‌బాక్స్‌ను సరిచూస్తోంది.
+
+journal.window.sources.email.imap.runs.modal.body =
+    { $quantity ->
+        [one] ఇది { $date } నాటి సింక్ నుండి 1 ఈమెయిల్ సందేశాన్ని మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. మీ మెయిల్ సర్వర్‌లో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
+       *[other] ఇది { $date } నాటి సింక్ నుండి { $count } ఈమెయిల్ సందేశాలను మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. మీ మెయిల్ సర్వర్‌లో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
+    }
+
+journal.window.sources.email.imap.attention.password.alert = మీ మెయిల్ సర్వర్ ఈ పాస్‌వర్డ్‌ను అంగీకరించడం ఆపింది. మీ మెయిల్ ప్రొవైడర్ సెట్టింగ్‌లలో పాస్‌వర్డ్‌ను అప్‌డేట్ చేయండి లేదా కొత్తది సృష్టించండి. సింక్ కొనసాగించడానికి దాన్ని ఇక్కడ సేవ్ చేయండి. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.imap.attention.password.field = కొత్త పాస్‌వర్డ్
+
+journal.window.sources.email.imap.attention.password.saved = కొత్త పాస్‌వర్డ్ సేవ్ అయింది.
+
+journal.window.sources.email.imap.disconnect.modal.title = ఈమెయిల్ డిస్‌కనెక్ట్ చేయాలా?
+
+journal.window.sources.email.imap.disconnect.modal.body = ఇది మీ సేవ్ చేసిన పాస్‌వర్డ్‌ను తీసివేసి, కొత్త ఈమెయిల్ సింక్‌ను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.imap.disconnected.note =
+    { $quantity ->
+        [one] ఈమెయిల్ డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లోని 1 సందేశం అలాగే ఉంటుంది.
+       *[other] ఈమెయిల్ డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లోని { $count } సందేశాలు అలాగే ఉంటాయి.
+    }
+
+journal.window.sources.email.imap.disconnected.note.none = ఈమెయిల్ డిస్‌కనెక్ట్ అయింది.
+
+journal.window.sources.email.imap.disconnected.reconnect = ఈమెయిల్‌ను మళ్ళీ కనెక్ట్ చేయండి
+
+journal.window.sources.email.row.attention.general = సింక్ కొనసాగడానికి ముందుగా Gmailను సరిచూడాలి. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.imap.row.attention.password = మీ మెయిల్ సర్వర్ ఈ పాస్‌వర్డ్‌ను అంగీకరించడం ఆపింది. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.imap.row.attention.imap = మీ మెయిల్ సర్వర్ ప్రస్తుతం IMAP యాక్సెస్ అనుమతించడం లేదు. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.imap.row.attention.unreachable = ప్రస్తుతం మీ మెయిల్ సర్వర్‌తో కనెక్ట్ కాలేదు. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.imap.row.attention.general = సింక్ కొనసాగడానికి ముందుగా ఈమెయిల్‌ను సరిచూడాలి. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.discover.action = సెట్టింగ్‌లను కనుగొనండి
+
+journal.window.sources.email.discover.checking = సరిచూస్తోంది...
+
+journal.window.sources.email.discover.error = ప్రస్తుతం ఆ చిరునామా సెట్టింగ్‌లను కనుగొనలేకపోయింది. మీ IMAP సర్వర్ వివరాలను కింద ఇవ్వవచ్చు.
+
+journal.window.sources.email.discover.detected = { $provider } ({ $host }:{ $port })
+
+journal.window.sources.email.discover.manual = { $domain } కోసం ఆటోమేటిక్ IMAP సెట్టింగ్‌లను కనుగొనలేకపోయింది. మీ మెయిల్ సర్వర్ వివరాలు కింద ఇవ్వండి.
+
+journal.window.sources.email.discover.gmail.notice = { $provider } మార్గదర్శకంతో కూడిన Gmail సెటప్‌ను వాడుతుంది.
+
+journal.window.sources.email.discover.gmail.switch = Gmail సెటప్ వాడండి
+
+journal.window.sources.email.discover.help.link = { $provider } సెటప్ సహాయం తెరవండి
+
+journal.window.sources.email.discover.help.bridge = Proton Mail Bridge పేజీని తెరవండి
+
+journal.window.sources.email.discover.help.generic = ప్రొవైడర్ సెటప్ సహాయం తెరవండి
+
+journal.window.sources.email.discover.primary.username.note = కింద IMAP లాగిన్ పేరు ఫీల్డ్‌లో మీ ప్రధాన @icloud.com చిరునామా ఇవ్వండి. మీ కస్టమ్ డొమైన్ చిరునామా ఇవ్వవద్దు.
+
+journal.window.sources.email.discover.hint.icloud.app.password = మీ Apple Account సెట్టింగ్‌లలో Sign-In and Security కింద యాప్ కోసం ప్రత్యేక పాస్‌వర్డ్‌ను సృష్టించి కింద పేస్ట్ చేయండి.
+
+journal.window.sources.email.discover.hint.icloud.custom.domain = iCloud+ కస్టమ్ డొమైన్‌లు మీ ప్రధాన @icloud.com చిరునామా, Apple యాప్ కోసం ప్రత్యేక పాస్‌వర్డ్‌తో IMAPలో సైన్ ఇన్ అవుతాయి. కింద IMAP లాగిన్ పేరులో మీ ప్రధాన @icloud.com చిరునామా ఇవ్వండి.
+
+journal.window.sources.email.discover.hint.yahoo.app.password = Yahoo Account Securityలో యాప్ పాస్‌వర్డ్ సృష్టించండి. యాప్ పాస్‌వర్డ్‌లు అందుబాటులో లేవని Yahoo చెబితే, మీరు సాధారణంగా Yahoo కోసం వాడే బ్రౌజర్‌లో సైన్ ఇన్ చేసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.discover.hint.aol.app.password = AOL Account Securityలో యాప్ పాస్‌వర్డ్ సృష్టించండి. యాప్ పాస్‌వర్డ్‌లు అందుబాటులో లేవని AOL చెబితే, మీరు సాధారణంగా AOL కోసం వాడే బ్రౌజర్‌లో సైన్ ఇన్ చేసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.discover.hint.att.secure.mail.key = AT&T Mail మీ సాధారణ పాస్‌వర్డ్‌కు బదులుగా Secure Mail Key కోరుతుంది. మీ AT&T ప్రొఫైల్ సెట్టింగ్‌లలో ఒకటి సృష్టించి కింద పేస్ట్ చేయండి.
+
+journal.window.sources.email.discover.hint.comcast.split = కొన్ని comcast.net మెయిల్‌బాక్స్‌లు Xfinity Mailలోనే ఉన్నాయి, మరికొన్ని Yahoo Mailకు తరలాయి. మీరు సైన్ ఇన్ అయ్యేదాన్ని ఎంచుకోండి.
+
+journal.window.sources.email.discover.hint.comcast.xfinity = Xfinity Email సెట్టింగ్‌లలో మూడో పక్ష యాక్సెస్ ఆన్ చేసి, మీ పూర్తి comcast.net చిరునామా, Xfinity పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి.
+
+journal.window.sources.email.discover.hint.fastmail.plan = కింద Fastmailతో నేరుగా సైన్ ఇన్ చేయండి లేదా Fastmail యాప్ పాస్‌వర్డ్ వాడండి. Fastmail Basicలో మూడో పక్ష IMAP ఉండదు.
+
+journal.window.sources.email.discover.hint.fastmail.custom = కింద Fastmailతో నేరుగా సైన్ ఇన్ చేయండి. బదులుగా యాప్ పాస్‌వర్డ్ వాడితే, ఐచ్ఛిక సర్వర్ సెట్టింగ్‌ల కింద IMAP లాగిన్ పేరులో మీ ప్రధాన Fastmail ఖాతా ఈమెయిల్ ఇవ్వండి.
+
+journal.window.sources.email.discover.hint.zoho = Zoho Mail IMAPకు Mail Lite లేదా చెల్లించే మరో Zoho మెయిల్‌బాక్స్ కావాలి. Zoho సెట్టింగ్‌లలో IMAP ఆన్ అయి ఉండాలి. ఆర్కైవ్ చేసిన పాత మెయిల్ కావాలంటే అక్కడ "Include Archived emails" ఆన్ చేయండి. 2FA ఆన్‌లో ఉంటే Zoho యాప్ పాస్‌వర్డ్ వాడండి.
+
+journal.window.sources.email.discover.hint.gmx.webde = ముందు మీ ప్రొవైడర్ మెయిల్ సెట్టింగ్‌లలో POP3, IMAP యాక్సెస్ ఆన్ చేయండి. 2FA వాడితే యాప్ కోసం ప్రత్యేక పాస్‌వర్డ్ వాడండి.
+
+journal.window.sources.email.discover.hint.mail.com = mail.comలో IMAP యాక్సెస్ కోసం చెల్లించే mail.com యాక్సెస్ కావాలి. సెట్టింగ్‌లలో POP3, IMAP ఆన్ అయి ఉండాలి.
+
+journal.window.sources.email.discover.hint.proton.bridge = ఈ కంప్యూటర్‌లో Proton Mail Bridge ద్వారా Proton Mail లోకల్‌గా కనెక్ట్ అవుతుంది (STARTTLSతో 127.0.0.1:1143). దానికి చెల్లించే Proton Mail కావాలి. Bridge IMAP పాస్‌వర్డ్‌ను కింద పేస్ట్ చేసి దాని లోకల్ సర్టిఫికెట్‌ను నమ్మండి. ఉచిత Proton ఖాతాలు Proton Mail Export Toolతో సందేశాలను ఎక్స్‌పోర్ట్ చేయవచ్చు.
+
+journal.window.sources.email.discover.hint.yandex = Yandex Mail సెట్టింగ్‌లలో రెండు IMAP ఆప్షన్‌లను ఆన్ చేసి, యాప్ పాస్‌వర్డ్ సృష్టించండి. కొత్త యాప్ పాస్‌వర్డ్ పనిచేయడానికి Yandexలో 2 నుండి 3 గంటలు పట్టవచ్చు.
+
+journal.window.sources.email.discover.hint.open.oauth = కింద నేరుగా సైన్ ఇన్ చేయండి లేదా IMAP పాస్‌వర్డ్‌ను మీరే ఇవ్వండి.
+
+journal.window.sources.email.discover.hint.optional.twofa = మీ మెయిల్ పాస్‌వర్డ్ వాడండి. 2FA ఆన్‌లో ఉంటే మీ ప్రొవైడర్ సెట్టింగ్‌లలో యాప్ పాస్‌వర్డ్ సృష్టించండి.
+
+journal.window.sources.email.discover.hint.per.device = మీ ప్రొవైడర్ భద్రతా సెట్టింగ్‌లలో ఈ పరికరానికి IMAP పాస్‌వర్డ్ సృష్టించి కింద పేస్ట్ చేయండి.
+
+journal.window.sources.email.discover.hint.paid.imap = ఈ ప్రొవైడర్ వద్ద IMAP యాక్సెస్‌కు చెల్లించే మెయిల్‌బాక్స్ కావాలి.
+
+journal.window.sources.email.discover.hint.infomaniak = మీ Infomaniak భద్రతా సెట్టింగ్‌లలో యాప్ పాస్‌వర్డ్ సృష్టించి కింద పేస్ట్ చేయండి.
+
+journal.window.sources.email.discover.hint.imap.toggle.app.pw = మీ వెబ్‌మెయిల్ సెట్టింగ్‌లలో IMAP ఆన్ చేసి సాధారణ పాస్‌వర్డ్‌కు బదులుగా యాప్ పాస్‌వర్డ్ లేదా అధీకరణ కోడ్ వాడండి.
+
+journal.window.sources.email.discover.hint.generic.app.pw = మీ మెయిల్ ప్రొవైడర్ భద్రతా సెట్టింగ్‌లలో IMAP కోసం యాప్ పాస్‌వర్డ్ సృష్టించి కింద పేస్ట్ చేయండి.
+
+journal.window.sources.email.discover.hint.titan = సైన్-ఇన్ తిరస్కరించబడితే మీ Titan వెబ్‌మెయిల్ సెట్టింగ్‌లలో మూడో పక్ష ఈమెయిల్ యాప్‌లను ఆన్ చేయండి.
+
+journal.window.sources.email.discover.hint.forwardemail.split = ForwardEmail ఉచిత ఈమెయిల్ ఫార్వర్డింగ్, చెల్లించే IMAP మెయిల్‌బాక్స్‌లు రెండూ అందిస్తుంది. మీరు వాడేదాన్ని ఎంచుకోండి.
+
+journal.window.sources.email.discover.hint.forwardemail.paid = మీ ForwardEmail అలియాస్ సెట్టింగ్‌లలో తయారైన IMAP పాస్‌వర్డ్ వాడండి.
+
+journal.window.sources.email.discover.forwarder = { $provider } మెయిల్‌ను మరో మెయిల్‌బాక్స్‌కు ఫార్వర్డ్ చేస్తుంది. IMAP ద్వారా సందేశాలను నిల్వ చేయదు. బదులుగా మీ మెయిల్ చేరే ఈమెయిల్ చిరునామా ఇవ్వండి.
+
+journal.window.sources.email.discover.unsupported.microsoft = Outlook, Hotmail, Live, Microsoft 365 మెయిల్‌బాక్స్‌లకు Microsoft IMAP పాస్‌వర్డ్‌లను నిలిపివేసింది. Microsoft సైన్-ఇన్ ఇక్కడ ఇంకా అందుబాటులో లేదు.
+
+journal.window.sources.email.discover.unsupported.spectrum = Spectrum IMAP సర్వర్ పాత TLS సెటప్‌ను వాడుతుంది. భద్రతా కారణాలతో మీ జర్నల్ దాన్ని తిరస్కరిస్తుంది. అందువల్ల ఈ మెయిల్‌బాక్స్ నేరుగా కనెక్ట్ కాలేదు.
+
+journal.window.sources.email.discover.unsupported.rogers = ఇతర సంస్థల IMAP యాప్‌ల కోసం యాప్ పాస్‌వర్డ్‌లను Rogers నిలిపివేసింది. దాంతో ఈ మెయిల్‌బాక్స్‌ను IMAP ద్వారా కనెక్ట్ చేయడం సాధ్యం కాదు.
+
+journal.window.sources.email.discover.unsupported.tuta = Tutaలో IMAP యాక్సెస్ లేదు. Tuta డెస్క్‌టాప్ యాప్ నుంచి సందేశాలను ఎగుమతి చేసుకోవచ్చు.
+
+journal.window.sources.email.discover.unsupported.hey = HEYలో IMAP యాక్సెస్ లేదు. దాంతో ఈ మెయిల్‌బాక్స్‌ను నేరుగా కనెక్ట్ చేయడం సాధ్యం కాదు.
+
+journal.window.sources.email.discover.unsupported.rediffmail = ఉచిత Rediffmail మెయిల్‌బాక్స్‌లకు IMAP యాక్సెస్ లేదు. మీకు Rediffmail Pro ఉంటే, కింద మీ సర్వర్ సెట్టింగ్‌లను నమోదు చేయండి.
+
+journal.window.sources.email.oauth.scope.disclosure = { $provider } సైన్-ఇన్ అనుమతి మెయిల్‌ను చదవడానికి, పంపడానికి, నిర్వహించడానికి వీలు కల్పిస్తుంది. మీ జర్నల్ మెయిల్‌ను చదవడం మాత్రమే చేస్తుంది. అది మెయిల్‌ను ఎప్పుడూ పంపదు, చదివినట్లు గుర్తు పెట్టదు, తరలించదు, తొలగించదు. మీ జర్నల్ { $provider }తో నేరుగా కనెక్ట్ అవుతుంది. మెయిల్ గానీ సైన్-ఇన్ టోకెన్‌లు గానీ sol pbc ద్వారా వెళ్లవు.
+
+journal.window.sources.email.oauth.signin = { $provider }తో సైన్ ఇన్ చేయండి
+
+journal.window.sources.email.oauth.signin.starting = సైన్-ఇన్ తెరుస్తోంది...
+
+journal.window.sources.email.oauth.or.password = లేదా కింద యాప్ పాస్‌వర్డ్ లేదా పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
+
+journal.window.sources.email.oauth.waiting = మీ బ్రౌజర్‌లో { $provider }తో సైన్-ఇన్ పూర్తి చేసి, ఇక్కడికి తిరిగి రండి.
+
+journal.window.sources.email.oauth.open.again = సైన్-ఇన్ పేజీని మళ్ళీ తెరవండి
+
+journal.window.sources.email.oauth.cancel = సైన్-ఇన్ రద్దు చేయండి
+
+journal.window.sources.email.oauth.paste.summary = మళ్ళీ ఇక్కడికి రాలేదా? సైన్-ఇన్ చిరునామాను పేస్ట్ చేయండి
+
+journal.window.sources.email.oauth.paste.label = మీ బ్రౌజర్‌లోని సైన్-ఇన్ చిరునామా
+
+journal.window.sources.email.oauth.paste.placeholder = http://127.0.0.1:... లేదా app.solstone:/callback?...
+
+journal.window.sources.email.oauth.paste.submit = సైన్-ఇన్ పూర్తి చేయండి
+
+journal.window.sources.email.oauth.error.denied = మీ మెయిల్ ప్రొవైడర్ వద్ద సైన్-ఇన్ రద్దయింది.
+
+journal.window.sources.email.oauth.error.expired = ఆ సైన్-ఇన్ ప్రయత్నానికి గడువు ముగిసింది. మళ్ళీ సైన్ ఇన్ చేసి చూడండి.
+
+journal.window.sources.email.oauth.error.callback = ఆ చిరునామా ఈ సైన్-ఇన్ ప్రయత్నంతో సరిపోలలేదు. మీ బ్రౌజర్ నుంచి పూర్తి చిరునామాను కాపీ చేసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.oauth.error.exchange = మీ మెయిల్ ప్రొవైడర్‌తో సైన్-ఇన్ పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.oauth.error.unavailable = ప్రస్తుతం ఈ మెయిల్ ప్రొవైడర్‌తో సైన్-ఇన్ ప్రారంభించలేకపోయాం. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.oauth.error.imap = సైన్-ఇన్ పూర్తయింది, కానీ మీ జర్నల్ IMAP ద్వారా కనెక్ట్ కాలేకపోయింది. మీ మెయిల్ ప్రొవైడర్ వద్ద IMAP ఆన్‌లో ఉందో చూసి, మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.oauth.attention.alert = మీ మెయిల్ సైన్-ఇన్‌ను పునరుద్ధరించాలి. సింక్ మళ్ళీ మొదలవడానికి సైన్ ఇన్ చేయండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.oauth.attention.signin = మళ్ళీ సైన్ ఇన్ చేయండి
+
+journal.window.sources.email.oauth.disconnect.modal.body = దీనితో సేవ్ చేసిన సైన్-ఇన్ తొలగిపోతుంది, కొత్త ఇమెయిల్ సింక్ ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.imap.row.attention.oauth = మీ మెయిల్ సైన్-ఇన్‌ను పునరుద్ధరించాలి. కొత్త సందేశాలు రావడం లేదు.
+
+journal.window.sources.source.or.date.unit.label.photos = ఫోటోలు
+
+journal.window.sources.photos.title = ఫోటోలు
+
+journal.window.sources.photos.devices.multi = { $devices } · ఒకేలా ఉన్న ఫోటోలు ఆటోమేటిక్‌గా వదిలివేయబడతాయి
+
+journal.window.sources.photos.row.ready = మీ లైబ్రరీని స్కాన్ చేయడానికి మీ iPhone లేదా iPadలోని solstone యాప్‌లో ఫోటోలను ఆన్ చేయండి.
+
+journal.window.sources.photos.row.ready.device = మీ లైబ్రరీని స్కాన్ చేయడానికి మీ { $device_kind }లోని solstone యాప్‌లో ఫోటోలను ఆన్ చేయండి.
+
+journal.window.sources.photos.row.scanning = మీ లైబ్రరీని స్కాన్ చేస్తోంది: మొత్తం { $total }లో { $checked } ఐటమ్‌లు తనిఖీ అయ్యాయి. ఇంకా ఫోటోలేవీ తీసుకురాలేదు.
+
+journal.window.sources.photos.row.scanning.empty = మీ లైబ్రరీని స్కాన్ చేస్తోంది. ఇంకా ఫోటోలేవీ తీసుకురాలేదు.
+
+journal.window.sources.photos.row.scan.paused = మొత్తం { $total } ఐటమ్‌లలో { $checked } వద్ద స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి { $device }లో solstone యాప్‌ను మళ్ళీ తెరవండి.
+
+journal.window.sources.photos.row.scan.paused.nodevice = మొత్తం { $total } ఐటమ్‌లలో { $checked } వద్ద స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి మీ iPhone లేదా iPadలో solstone యాప్‌ను మళ్ళీ తెరవండి.
+
+journal.window.sources.photos.row.scan.done =
+    { $quantity ->
+        [one] స్కాన్ పూర్తయింది. గత ఏడాదిలో 1 ఫోటో సిద్ధంగా ఉంది. ఏవి తీసుకురావాలో ఎంచుకోండి.
+       *[other] స్కాన్ పూర్తయింది. గత ఏడాదిలో { $count } ఫోటోలు సిద్ధంగా ఉన్నాయి. ఏవి తీసుకురావాలో ఎంచుకోండి.
+    }
+
+journal.window.sources.photos.row.scan.done.generic = స్కాన్ పూర్తయింది. ఏవి తీసుకురావాలో ఎంచుకోండి.
+
+journal.window.sources.photos.row.bringing.in =
+    { $quantity ->
+        [one] మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాయి
+       *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాయి
+    }
+
+journal.window.sources.photos.row.follow.status = పాత రోజుల పురోగతిని స్థితిలో చూడండి
+
+journal.window.sources.photos.row.paused.backfill =
+    { $quantity ->
+        [one] మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాక ఆగింది. ఇక ఫోటోలు రావు.
+       *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాక ఆగింది. ఇక ఫోటోలు రావు.
+    }
+
+journal.window.sources.photos.row.paused.steady = పాజ్ అయింది. ఫోటోలు రావడం లేదు.
+
+journal.window.sources.photos.row.in.journal =
+    { $quantity ->
+        [one] మీ జర్నల్‌లో 1 ఫోటో
+       *[other] మీ జర్నల్‌లో { $count } ఫోటోలు
+    }
+
+journal.window.sources.photos.row.last.scan = చివరిసారి స్కాన్ చేసిన సమయం { $when }
+
+journal.window.sources.photos.row.left.out.summary = { $count } మినహాయించబడ్డాయి
+
+journal.window.sources.photos.row.left.out.note = మినహాయించిన ఫోటోల కంటెంట్ ఏదీ ఉంచబడదు.
+
+journal.window.sources.photos.row.attention.access = { $device }లో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. కొత్త ఫోటోలు రావడం లేదు.
+
+journal.window.sources.photos.row.attention.access.nodevice = మీ iPhone లేదా iPadలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. కొత్త ఫోటోలు రావడం లేదు.
+
+journal.window.sources.photos.row.attention.album = మీరు తీసిన ఫోటోలు ఏవో మీ జర్నల్ నిర్ధారించలేకపోయింది. ఫోటో సింక్ ఆగింది. solstone అప్‌డేట్ ఉందో చూడండి.
+
+journal.window.sources.photos.row.off.stay =
+    { $quantity ->
+        [one] ఆఫ్‌లో ఉంది. మీ జర్నల్‌లో ఇప్పటికే ఉన్న 1 ఫోటో అలాగే ఉంటుంది.
+       *[other] ఆఫ్‌లో ఉంది. మీ జర్నల్‌లో ఇప్పటికే ఉన్న { $count } ఫోటోలు అలాగే ఉంటాయి.
+    }
+
+journal.window.sources.photos.row.off.none = ఆఫ్‌లో ఉంది.
+
+journal.window.sources.photos.row.open = ఫోటోలను తెరవండి
+
+journal.window.sources.photos.row.choose = ఏవి తీసుకురావాలో ఎంచుకోండి
+
+journal.window.sources.photos.row.manage = ఫోటోలను నిర్వహించండి
+
+journal.window.sources.photos.ready.lede = మీ లైబ్రరీని స్కాన్ చేయడానికి మీ iPhone లేదా iPadలోని solstone యాప్‌లో ఫోటోలను ఆన్ చేయండి. మీరు ఇక్కడికి తిరిగి వచ్చి ఎంత పాత ఫోటోల వరకు తీసుకురావాలో ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+
+journal.window.sources.photos.ready.note = ఒరిజినల్ ఫోటోలు మీ ఫోటో లైబ్రరీలోనే ఉంటాయి. దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు.
+
+journal.window.sources.photos.unavailable.lede = ఈ జర్నల్‌లో ఫోటోలు ఎనేబుల్ కాలేదు.
+
+journal.window.sources.photos.scan.heading = మీ ఫోటో లైబ్రరీని స్కాన్ చేస్తోంది
+
+journal.window.sources.photos.scan.progress = { $device }లో మొత్తం { $total }లో { $checked } ఐటమ్‌లు తనిఖీ అయ్యాయి
+
+journal.window.sources.photos.scan.progress.nodevice = మొత్తం { $total }లో { $checked } ఐటమ్‌లు తనిఖీ అయ్యాయి
+
+journal.window.sources.photos.scan.progress.empty = { $device }లో మీ ఫోటో లైబ్రరీని స్కాన్ చేస్తోంది
+
+journal.window.sources.photos.scan.progress.empty.nodevice = మీ ఫోటో లైబ్రరీని స్కాన్ చేస్తోంది
+
+journal.window.sources.photos.scan.stat.checked = తనిఖీ చేసిన ఐటమ్‌లు
+
+journal.window.sources.photos.scan.stat.brought = ఇప్పటివరకు తీసుకొచ్చిన ఫోటోలు
+
+journal.window.sources.photos.scan.stat.brought.zero = 0 (వివరాలు మాత్రమే)
+
+journal.window.sources.photos.scan.stat.earliest = ఇప్పటివరకు తనిఖీ చేసిన వాటిలో అతి పాత ఐటమ్
+
+journal.window.sources.photos.scan.note = దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు. స్కాన్ జరుగుతున్నప్పుడు ఈ పేజీ నుంచి వెళ్ళవచ్చు. మీరు తిరిగి వచ్చి ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+
+journal.window.sources.photos.scan.paused = మొత్తం { $total } ఐటమ్‌లలో { $checked } వద్ద స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి { $device }లో solstone యాప్‌ను మళ్ళీ తెరవండి.
+
+journal.window.sources.photos.scan.paused.nodevice = మొత్తం { $total } ఐటమ్‌లలో { $checked } వద్ద స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి మీ iPhone లేదా iPadలో solstone యాప్‌ను మళ్ళీ తెరవండి.
+
+journal.window.sources.photos.choose.heading = ఏవి తీసుకురావాలో ఎంచుకోండి
+
+journal.window.sources.photos.choose.summary = { $device }లో { $earliest } వరకు వెనక్కి వెళ్ళి { $total } ఐటమ్‌లను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+
+journal.window.sources.photos.choose.summary.noearliest = { $device }లో { $total } ఐటమ్‌లను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+
+journal.window.sources.photos.choose.summary.nodevice = { $earliest } వరకు వెనక్కి వెళ్ళి { $total } ఐటమ్‌లను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+
+journal.window.sources.photos.choose.summary.bare = స్కాన్ పూర్తయింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+
+journal.window.sources.photos.choose.rules = మీరు తీసినవి, మీరు గుర్తు పెట్టినవి (ఇష్టమైనవిగా పెట్టినవి, ఎడిట్ చేసినవి లేదా మీ సొంత ఆల్బమ్‌లలోనివి) మీ జర్నల్ ఎంచుకుంటుంది. ప్రొఫైల్ ఫోటో సూచనలు ఆన్‌లో ఉంటే, మీ క్షణాలకు దగ్గరగా ఇతరులు తీసిన ఫోటోలలో మీటింగ్‌ల నుంచి జర్నల్ గుర్తుపట్టినవారు కనిపించే ఫోటోలను కూడా ఎంచుకుంటుంది. ఒరిజినల్‌లు మీ ఫోటో లైబ్రరీలోనే ఉంటాయి. మీరు ఎంచుకున్న కాలపరిధిలోని చిన్న కాపీలను మాత్రమే మీ జర్నల్ అడుగుతుంది.
+
+journal.window.sources.photos.choose.range.count =
+    { $quantity ->
+        [one] 1 ఫోటో
+       *[other] { $count } ఫోటోలు
+    }
+
+journal.window.sources.photos.choose.range.none.count = 0 పాత ఫోటోలు
+
+journal.window.sources.photos.choose.range.helper = మీరు ప్రారంభించిన తర్వాత solstone యాప్ తెరిచినప్పుడు సరిపోలే కొత్త ఫోటోలు వస్తాయి. తర్వాత ఈ కాలపరిధిని పెంచవచ్చు.
+
+journal.window.sources.photos.estimate.photos =
+    { $quantity ->
+        [one] 1 ఫోటో
+       *[other] { $count } ఫోటోలు
+    }
+
+journal.window.sources.photos.estimate.more.photos =
+    { $quantity ->
+        [one] మరో 1 ఫోటో
+       *[other] మరో { $count } ఫోటోలు
+    }
+
+journal.window.sources.photos.estimate.zero.photos = 0 పాత ఫోటోలు
+
+journal.window.sources.photos.estimate.zero.days = 0 గత రోజులు
+
+journal.window.sources.photos.estimate.zero.thoughts = పూర్తి చేయాల్సినవి 0 ఆలోచనలు
+
+journal.window.sources.photos.estimate.gloss1 = మీరు వెతకగలిగేలా ప్రతి ఫోటోకు ఒకసారి వివరణ తయారవుతుంది.
+
+journal.window.sources.photos.estimate.gloss2.before = ఇటీవలి రోజుల తర్వాత పాత రోజుల ప్రాసెసింగ్ జరుగుతుంది. వాటిలో కొత్త వాటితో మొదలవుతుంది. పాత చరిత్ర ప్రాసెసింగ్‌ను ఎప్పుడైనా పాజ్ చేయడానికి లేదా కొనసాగించడానికి చూడండి:
+
+journal.window.sources.photos.estimate.gloss2.link = స్థితి
+
+journal.window.sources.photos.estimate.gloss2.after = .
+
+journal.window.sources.photos.estimate.no.thinking = ఆలోచన ఇంకా సెటప్ కాలేదు. మీ ఫోటోలు ఇప్పుడే వచ్చి, వివరణ తయారయ్యే వరకు వేచి ఉండవచ్చు.
+
+journal.window.sources.photos.leftout.choose.summary =
+    { $quantity ->
+        [one] { $range } కాలపరిధిలో 1 ఐటమ్ మినహాయించబడింది
+       *[other] { $range } కాలపరిధిలో { $count } ఐటమ్‌లు మినహాయించబడ్డాయి
+    }
+
+journal.window.sources.photos.leftout.choose.summary.all =
+    { $quantity ->
+        [one] మీ లైబ్రరీ మొత్తంలో 1 ఐటమ్ మినహాయించబడింది
+       *[other] మీ లైబ్రరీ మొత్తంలో { $count } ఐటమ్‌లు మినహాయించబడ్డాయి
+    }
+
+journal.window.sources.photos.leftout.none.summary = ఆటోమేటిక్‌గా మినహాయించేవి
+
+journal.window.sources.photos.leftout.none.body.faces = వీడియోలు, స్క్రీన్‌షాట్‌లు, దాదాపు ఒకేలా ఉన్న ఫోటోలు, ఎక్కువ ఫోటోలు తీసిన క్షణాల్లోని అదనపు షాట్‌లు ఆటోమేటిక్‌గా మినహాయించబడతాయి. సేవ్ చేసిన లేదా షేర్ చేసిన చిత్రాలను మీరు గుర్తు పెట్టకపోతే, వాటిలో మీ క్షణాలకు దగ్గరగా, మీటింగ్‌ల నుంచి మీ జర్నల్ గుర్తుపట్టినవారు కనిపించకపోతే, అవీ మినహాయించబడతాయి.
+
+journal.window.sources.photos.leftout.none.body.nofaces = వీడియోలు, స్క్రీన్‌షాట్‌లు, దాదాపు ఒకేలా ఉన్న ఫోటోలు, ఎక్కువ ఫోటోలు తీసిన క్షణాల్లోని అదనపు షాట్‌లు, మీరు గుర్తు పెట్టని సేవ్ చేసిన లేదా షేర్ చేసిన చిత్రాలు ఆటోమేటిక్‌గా మినహాయించబడతాయి.
+
+journal.window.sources.photos.leftout.none.footer = దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు. మినహాయించిన ఫోటోల కంటెంట్ ఏదీ ఉంచబడదు.
+
+journal.window.sources.photos.leftout.note.choose.faces = సేవ్ చేసిన, షేర్ చేసిన చిత్రాలు అంటే మీరు గుర్తు పెట్టని సేవ్ చేసిన లేదా షేర్ చేసిన చిత్రాలు. మీరు ప్రారంభించిన తర్వాత మీ క్షణాలకు దగ్గరగా ఉన్న చిత్రాలను తనిఖీ చేస్తుంది. మీటింగ్‌ల నుంచి మీ జర్నల్ గుర్తుపట్టినవారు కనిపిస్తేనే వాటిని ఉంచుతుంది. స్క్రీన్‌షాట్‌లకు సొంత మూలం ఉంది. దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు. మినహాయించిన ఫోటోల కంటెంట్ ఏదీ ఉంచబడదు.
+
+journal.window.sources.photos.leftout.note.choose.nofaces = సేవ్ చేసిన, షేర్ చేసిన చిత్రాలు అంటే మీరు గుర్తు పెట్టని సేవ్ చేసిన లేదా షేర్ చేసిన చిత్రాలు. స్క్రీన్‌షాట్‌లకు సొంత మూలం ఉంది. దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు. మినహాయించిన ఫోటోల కంటెంట్ ఏదీ ఉంచబడదు.
+
+journal.window.sources.photos.leftout.steady.summary =
+    { $quantity ->
+        [one] 1 ఐటమ్ మినహాయించబడింది
+       *[other] { $count } ఐటమ్‌లు మినహాయించబడ్డాయి
+    }
+
+journal.window.sources.photos.leftout.note.steady.faces = సేవ్ చేసిన, షేర్ చేసిన చిత్రాలు అంటే మీరు గుర్తు పెట్టని, మీ క్షణాలకు దగ్గరగా మీటింగ్‌ల నుంచి మీ జర్నల్ గుర్తుపట్టినవారు కనిపించని సేవ్ చేసిన లేదా షేర్ చేసిన చిత్రాలు. స్క్రీన్‌షాట్‌లకు సొంత మూలం ఉంది. పనికిరానివిగా మినహాయించినవి అంటే వివరణ తయారుచేసేటప్పుడు మినహాయించిన మసక ఫోటోలు, పొరపాటున తీసినవి లేదా ఖాళీ షాట్‌లు. మినహాయించిన ఫోటోల కంటెంట్ ఏదీ ఉంచబడదు. దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు.
+
+journal.window.sources.photos.leftout.note.steady.nofaces = సేవ్ చేసిన, షేర్ చేసిన చిత్రాలు అంటే మీరు గుర్తు పెట్టని సేవ్ చేసిన లేదా షేర్ చేసిన చిత్రాలు. స్క్రీన్‌షాట్‌లకు సొంత మూలం ఉంది. పనికిరానివిగా మినహాయించినవి అంటే వివరణ తయారుచేసేటప్పుడు మినహాయించిన మసక ఫోటోలు, పొరపాటున తీసినవి లేదా ఖాళీ షాట్‌లు. మినహాయించిన ఫోటోల కంటెంట్ ఏదీ ఉంచబడదు. దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు.
+
+journal.window.sources.photos.reason.near.duplicates = దాదాపు ఒకేలా ఉన్న ఫోటోలు
+
+journal.window.sources.photos.reason.videos = వీడియోలు
+
+journal.window.sources.photos.reason.saved.shared = సేవ్ చేసిన, షేర్ చేసిన చిత్రాలు
+
+journal.window.sources.photos.reason.busy.moments = ఎక్కువ ఫోటోలు తీసిన క్షణాల్లోని అదనపు షాట్‌లు
+
+journal.window.sources.photos.reason.screenshots = స్క్రీన్‌షాట్‌లు
+
+journal.window.sources.photos.reason.noise = పనికిరానివిగా మినహాయించినవి
+
+journal.window.sources.photos.choose.confirm =
+    { $quantity ->
+        [one] 1 ఫోటోను తీసుకురండి
+       *[other] { $count } ఫోటోలను తీసుకురండి
+    }
+
+journal.window.sources.photos.action.turn.off = ఫోటోలను ఆఫ్ చేయండి
+
+journal.window.sources.photos.action.pause = పాజ్ చేయండి
+
+journal.window.sources.photos.action.resume = కొనసాగించండి
+
+journal.window.sources.photos.action.widen = కాలపరిధిని పెంచండి
+
+journal.window.sources.photos.bringing.heading = మీరు ఎంచుకున్న ఫోటోలను తీసుకొస్తోంది
+
+journal.window.sources.photos.bringing.progress =
+    { $quantity ->
+        [one] { $device } నుంచి మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాయి.
+       *[other] { $device } నుంచి మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాయి.
+    }
+
+journal.window.sources.photos.bringing.progress.nodevice =
+    { $quantity ->
+        [one] మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాయి.
+       *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాయి.
+    }
+
+journal.window.sources.photos.bringing.honesty = solstone యాప్ తెరిచి ఉన్నప్పుడు ఫోటోలు మీ జర్నల్‌కు చేరతాయి. ఎక్కువ ఫోటోలు ఉంటే, మీరు యాప్ తెరిచినప్పుడల్లా కొన్ని చొప్పున వస్తాయి.
+
+journal.window.sources.photos.bringing.offline =
+    { $quantity ->
+        [one] { $device } మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా 1 ఫోటో వేచి ఉంది.
+       *[other] { $device } మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా { $waiting } ఫోటోలు వేచి ఉన్నాయి.
+    }
+
+journal.window.sources.photos.bringing.offline.nodevice =
+    { $quantity ->
+        [one] మీ పరికరం మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా 1 ఫోటో వేచి ఉంది.
+       *[other] మీ పరికరం మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా { $waiting } ఫోటోలు వేచి ఉన్నాయి.
+    }
+
+journal.window.sources.photos.bringing.icloud =
+    { $quantity ->
+        [one] { $device }లో 1 ఫోటో iCloud నుంచి డౌన్‌లోడ్ అయ్యేందుకు వేచి ఉంది.
+       *[other] { $device }లో { $count } ఫోటోలు iCloud నుంచి డౌన్‌లోడ్ అయ్యేందుకు వేచి ఉన్నాయి.
+    }
+
+journal.window.sources.photos.bringing.icloud.nodevice =
+    { $quantity ->
+        [one] 1 ఫోటో iCloud నుంచి డౌన్‌లోడ్ అయ్యేందుకు వేచి ఉంది.
+       *[other] { $count } ఫోటోలు iCloud నుంచి డౌన్‌లోడ్ అయ్యేందుకు వేచి ఉన్నాయి.
+    }
+
+journal.window.sources.photos.bringing.pause.caption = పాజ్ చేస్తే, మీరు కొనసాగించే వరకు { $device } నుంచి ఫోటోలను అడగడం ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.photos.bringing.pause.caption.nodevice = పాజ్ చేస్తే, మీరు కొనసాగించే వరకు మీ iPhone లేదా iPad నుంచి ఫోటోలను అడగడం ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.photos.bringing.status.active = ఇటీవలి రోజుల తర్వాత పాత రోజుల ప్రాసెసింగ్ జరుగుతుంది.
+
+journal.window.sources.photos.bringing.status.active.link = స్థితిలో పాత చరిత్ర పురోగతిని చూడండి లేదా పాజ్ చేయండి
+
+journal.window.sources.photos.bringing.status.paused = స్థితిలో పాత చరిత్ర ప్రాసెసింగ్ పాజ్ అయింది. { $device } నుంచి ఫోటోలు చేరినప్పుడు వాటి వివరణలు తయారవుతాయి. పాత రోజులు మాత్రం ప్రాసెసింగ్ కోసం వేచి ఉంటాయి.
+
+journal.window.sources.photos.bringing.status.paused.nodevice = స్థితిలో పాత చరిత్ర ప్రాసెసింగ్ పాజ్ అయింది. ఫోటోలు చేరినప్పుడు వాటి వివరణలు తయారవుతాయి. పాత రోజులు మాత్రం ప్రాసెసింగ్ కోసం వేచి ఉంటాయి.
+
+journal.window.sources.photos.bringing.status.paused.link = స్థితిని తెరవండి
+
+journal.window.sources.photos.paused.heading = ఫోటో సింక్ పాజ్ అయింది
+
+journal.window.sources.photos.paused.backfill =
+    { $quantity ->
+        [one] మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాక ఆగింది. మీరు కొనసాగించే వరకు ఇంకే ఫోటోలూ రావు.
+       *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాక ఆగింది. మీరు కొనసాగించే వరకు ఇంకే ఫోటోలూ రావు.
+    }
+
+journal.window.sources.photos.paused.steady = పాజ్‌లో ఉన్నంతసేపూ ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.photos.fact.in.journal = మీ జర్నల్‌లో
+
+journal.window.sources.photos.fact.in.journal.value =
+    { $quantity ->
+        [one] 1 ఫోటో
+       *[other] { $count } ఫోటోలు
+    }
+
+journal.window.sources.photos.fact.range = కాలపరిధి
+
+journal.window.sources.photos.fact.range.since = { $start } నుంచి ఈ రోజు వరకు
+
+journal.window.sources.photos.fact.range.today = మీరు ప్రారంభించినప్పటి నుంచి
+
+journal.window.sources.photos.fact.device = పరికరం
+
+journal.window.sources.photos.fact.devices = పరికరాలు
+
+journal.window.sources.photos.fact.last.added = చివరిగా చేర్చిన ఫోటో
+
+journal.window.sources.photos.fact.last.scan = లైబ్రరీని చివరిసారి స్కాన్ చేసిన సమయం
+
+journal.window.sources.photos.fact.trashed = మీరు ట్రాష్‌కు తరలించినవి
+
+journal.window.sources.photos.boundary.stays = మీరు Photos నుంచి ఒక ఫోటోను తొలగించినా, ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఆ ఫోటో అలాగే ఉంటుంది.
+
+journal.window.sources.photos.widen.heading = మరింత పాత ఫోటోలను చేర్చండి
+
+journal.window.sources.photos.widen.intro = మీ లైబ్రరీలో మరింత పాత ఫోటోలను తీసుకురండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు మళ్ళీ తీసుకురాబడవు.
+
+journal.window.sources.photos.widen.delta =
+    { $quantity ->
+        [one] + మరో 1 ఫోటో
+       *[other] + మరో { $count } ఫోటోలు
+    }
+
+journal.window.sources.photos.widen.total = మొత్తం { $count }
+
+journal.window.sources.photos.widen.estimate.heading = పెంచిన కాలపరిధిలో ప్రాసెస్ చేసేవి
+
+journal.window.sources.photos.widen.estimate.gloss = మీరు వెతకగలిగేలా ప్రతి ఫోటోకు ఒకసారి వివరణ తయారవుతుంది. ఇటీవలి రోజుల తర్వాత పాత రోజుల ప్రాసెసింగ్ జరుగుతుంది. వాటిలో కొత్త వాటితో మొదలవుతుంది.
+
+journal.window.sources.photos.widen.confirm =
+    { $quantity ->
+        [one] మరో 1 ఫోటోను తీసుకురండి
+       *[other] మరో { $count } ఫోటోలను తీసుకురండి
+    }
+
+journal.window.sources.photos.picker.heading = మీ జర్నల్‌లోని ఫోటోలు
+
+journal.window.sources.photos.picker.intro = మీ జర్నల్ ట్రాష్‌కు తరలించడానికి ఒకటి లేదా అంతకంటే ఎక్కువ ఫోటోలను ఎంచుకోండి. ట్రాన్స్‌క్రిప్ట్‌లలో ఫోటో ఉన్న రోజు నుంచి కూడా దాన్ని తొలగించవచ్చు.
+
+journal.window.sources.photos.picker.month.label = నెల
+
+journal.window.sources.photos.picker.month.all = అన్ని నెలలు
+
+journal.window.sources.photos.picker.bar.empty = ట్రాష్‌కు తరలించడానికి ఫోటోలను ఎంచుకోండి.
+
+journal.window.sources.photos.picker.bar.selected = { $count } ఎంచుకున్నారు
+
+journal.window.sources.photos.picker.bar.clear = ఎంపికను తీసివేయండి
+
+journal.window.sources.photos.picker.bar.move =
+    { $quantity ->
+        [one] 1 ఫోటోను ట్రాష్‌కు తరలించండి
+       *[other] { $count } ఫోటోలను ట్రాష్‌కు తరలించండి
+    }
+
+journal.window.sources.photos.picker.open.day = రోజును తెరవండి
+
+journal.window.sources.photos.picker.select.aria = { $when } నాటి ఫోటోను ఎంచుకోండి
+
+journal.window.sources.photos.picker.empty = ఈ నెలలో ఫోటోలేవీ లేవు.
+
+journal.window.sources.photos.picker.load.more = మరిన్ని లోడ్ చేయండి
+
+journal.window.sources.photos.trash.modal.title =
+    { $quantity ->
+        [one] 1 ఫోటోను ట్రాష్‌కు తరలించాలా?
+       *[other] { $count } ఫోటోలను ట్రాష్‌కు తరలించాలా?
+    }
+
+journal.window.sources.photos.trash.modal.body =
+    { $quantity ->
+        [one] ఈ ఫోటో ఇప్పుడు మీ జర్నల్ నుంచి ట్రాష్‌కు వెళ్తుంది. కొంతకాలం తర్వాత శాశ్వతంగా తొలగిపోతుంది. అంతవరకు దాన్ని రీస్టోర్ చేయవచ్చు. ఫోటోతో పాటు దాని విశ్లేషణ, ఉంటే దాని స్థానం కూడా ట్రాష్‌కు వెళ్తాయి. ఈ ఫోటో ఆధారంగా తయారైన కార్యకలాపాల నుంచి అది ఇప్పుడే తొలగిపోతుంది. అది ఉన్న రోజు, వారం గురించి రాసినవి వెతుకులాటలో కనిపించవు. మిగిలిన వాటితో, మీరు ఎంచుకున్న ఆలోచనను ఉపయోగించి, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. మీరు చూసుకుంటున్న ఎంటిటీలు అలాగే ఉంటాయి. వాటి గురించి జర్నల్ రాసిన వాటిలో ఈ ఫోటో ప్రస్తావన ఇంకా ఉండవచ్చు. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు. తొలగించిన ఫోటో తర్వాత సింక్‌లో తిరిగి రాదు.
+       *[other] ఈ ఫోటోలు ఇప్పుడు మీ జర్నల్ నుంచి ట్రాష్‌కు వెళ్తాయి. కొంతకాలం తర్వాత శాశ్వతంగా తొలగిపోతాయి. అంతవరకు వాటిని రీస్టోర్ చేయవచ్చు. ప్రతి ఫోటోతో పాటు దాని విశ్లేషణ, ఉంటే దాని స్థానం కూడా ట్రాష్‌కు వెళ్తాయి. ఈ ఫోటోల ఆధారంగా తయారైన కార్యకలాపాల నుంచి అవి ఇప్పుడే తొలగిపోతాయి. అవి ఉన్న రోజులు, వారాల గురించి రాసినవి వెతుకులాటలో కనిపించవు. మిగిలిన వాటితో, మీరు ఎంచుకున్న ఆలోచనను ఉపయోగించి, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. మీరు చూసుకుంటున్న ఎంటిటీలు అలాగే ఉంటాయి. వాటి గురించి జర్నల్ రాసిన వాటిలో ఈ ఫోటోల ప్రస్తావన ఇంకా ఉండవచ్చు. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు. తొలగించిన ఫోటోలు తర్వాత సింక్‌లో తిరిగి రావు.
+    }
+
+journal.window.sources.photos.trash.modal.confirm = ట్రాష్‌కు తరలించండి
+
+journal.window.sources.photos.trash.receipt =
+    { $quantity ->
+        [one] 1 ఫోటో ట్రాష్‌కు తరలించబడింది.
+       *[other] { $count } ఫోటోలు ట్రాష్‌కు తరలించబడ్డాయి.
+    }
+
+journal.window.sources.photos.trash.receipt.open = ట్రాష్‌ను తెరవండి
+
+journal.window.sources.photos.turnoff.modal.title = ఫోటోలను ఆఫ్ చేయాలా?
+
+journal.window.sources.photos.turnoff.modal.body = దీనితో { $device } నుంచి సింక్ ఆగుతుంది. స్కాన్ చేసిన లైబ్రరీ వివరాలు (ఫోటోల సమయాలు, ప్రదేశాలు, మినహాయించిన వాటి సంఖ్యలు) తొలగిపోతాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు.
+
+journal.window.sources.photos.turnoff.modal.body.nodevice = దీనితో ఫోటో సింక్ ఆగుతుంది. స్కాన్ చేసిన లైబ్రరీ వివరాలు (ఫోటోల సమయాలు, ప్రదేశాలు, మినహాయించిన వాటి సంఖ్యలు) తొలగిపోతాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు.
+
+journal.window.sources.photos.off.note.stay =
+    { $quantity ->
+        [one] ఫోటోలు ఆఫ్‌లో ఉన్నాయి. స్కాన్ చేసిన లైబ్రరీ వివరాలు తొలగిపోయాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న 1 ఫోటో అలాగే ఉంటుంది.
+       *[other] ఫోటోలు ఆఫ్‌లో ఉన్నాయి. స్కాన్ చేసిన లైబ్రరీ వివరాలు తొలగిపోయాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న { $count } ఫోటోలు అలాగే ఉంటాయి.
+    }
+
+journal.window.sources.photos.off.note.none = ఫోటోలు ఆఫ్‌లో ఉన్నాయి. స్కాన్ చేసిన లైబ్రరీ వివరాలు తొలగిపోయాయి.
+
+journal.window.sources.photos.off.reentry = మళ్ళీ ఆన్ చేయడానికి { $device }లోని solstone యాప్‌లో ఫోటోలను తెరవండి.
+
+journal.window.sources.photos.off.reentry.nodevice = మళ్ళీ ఆన్ చేయడానికి మీ iPhone లేదా iPadలోని solstone యాప్‌లో ఫోటోలను తెరవండి.
+
+journal.window.sources.photos.attention.access = { $device }లో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. దాంతో కొత్త ఫోటోలు రావు. { $device }లో సెట్టింగ్‌లకు వెళ్ళి పూర్తి యాక్సెస్ ఇవ్వండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.photos.attention.access.nodevice = మీ iPhone లేదా iPadలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. దాంతో కొత్త ఫోటోలు రావు. మీ iPhone లేదా iPadలో సెట్టింగ్‌లకు వెళ్ళి పూర్తి యాక్సెస్ ఇవ్వండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.photos.attention.restricted = పరికర పరిమితి వల్ల { $device }లో ఫోటో యాక్సెస్ ఆఫ్ అయింది. దాంతో కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.photos.attention.restricted.nodevice = పరికర పరిమితి వల్ల మీ iPhone లేదా iPadలో ఫోటో యాక్సెస్ ఆఫ్ అయింది. దాంతో కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.photos.attention.album = { $device }లో మీరు తీసిన ఫోటోలు ఏవో మీ జర్నల్ నిర్ధారించలేకపోయింది. మీ ఫోటోలు తప్పిపోకుండా ఫోటో సింక్ ఆగింది. solstone అప్‌డేట్ ఉందో చూడండి.
+
+journal.window.sources.photos.attention.album.nodevice = మీరు తీసిన ఫోటోలు ఏవో మీ జర్నల్ నిర్ధారించలేకపోయింది. మీ ఫోటోలు తప్పిపోకుండా ఫోటో సింక్ ఆగింది. solstone అప్‌డేట్ ఉందో చూడండి.
+
+journal.window.sources.photos.error.load = ఇది లోడ్ కాలేదు.
+
+journal.window.sources.photos.error.action = ఆ చర్య పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.photos.row.scanning.rescan = మీ లైబ్రరీని స్కాన్ చేస్తోంది: మొత్తం { $total }లో { $checked } ఐటమ్‌లు తనిఖీ అయ్యాయి.
+
+journal.window.sources.photos.row.scanning.rescan.empty = మీ లైబ్రరీని స్కాన్ చేస్తోంది.
+
+journal.window.sources.photos.scan.note.rescan = దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు. స్కాన్ జరుగుతున్నప్పుడు ఈ పేజీ నుంచి వెళ్ళవచ్చు.
+
+journal.window.sources.photos.scan.paused.empty = స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి { $device }లో solstone యాప్‌ను మళ్ళీ తెరవండి.
+
+journal.window.sources.photos.scan.paused.empty.nodevice = స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి మీ iPhone లేదా iPadలో solstone యాప్‌ను మళ్ళీ తెరవండి.
+
+journal.window.settings.visible.text.export = ఎగుమతి
+
+journal.window.settings.visible.text.take.a.portable.copy.of.your.journal = మీ జర్నల్‌ను వెంట తీసుకెళ్ళగల కాపీగా తీసుకోండి లేదా మరో కంప్యూటర్‌కు తరలించండి
+
+journal.window.settings.visible.text.want.a.copy.before.trimming.original.media = ఒరిజినల్ మీడియాను తగ్గించే ముందు కాపీ కావాలా?
+
+journal.window.settings.link.label.open.export = ఎగుమతి తెరవండి
+
+journal.window.settings.maintenance.time.label = రోజువారీ నిర్వహణ సమయం
+
+journal.window.settings.maintenance.time.zone = మీ జర్నల్ టైమ్ జోన్‌ను ఉపయోగిస్తుంది.
+
+journal.window.settings.maintenance.time.invalid = గంట, నిమిషం ఎంచుకోండి.
+
+journal.window.sources.source.or.date.unit.label.folders = ఫోల్డర్‌లు
+
+journal.window.sources.folders.heading = ఫోల్డర్‌లు
+
+journal.window.sources.folders.lede = ప్రతి ఫోల్డర్‌ను అది ఉన్న పరికరంలోని solstone యాప్‌లో సెటప్ చేస్తారు.
+
+journal.window.sources.folders.items =
+    { $quantity ->
+        [one] 1 ఐటమ్
+       *[other] { $count } ఐటమ్‌లు
+    }
+
+journal.window.sources.folders.segments =
+    { $quantity ->
+        [one] 1 సెగ్మెంట్
+       *[other] { $count } సెగ్మెంట్‌లు
+    }
+
+journal.window.sources.folders.backfill.link = పాత ఫైళ్ళను తీసుకొస్తోంది · పురోగతిని స్థితిలో చూడండి
+
+journal.window.sources.folders.attention = ఈ ఫోల్డర్ సమస్యను పరిష్కరించడానికి { $device }లో solstone యాప్‌ను తెరవండి.
+
+journal.window.sources.folders.kind.notes = నోట్‌లు
+
+journal.window.sources.folders.kind.documents = డాక్యుమెంట్‌లు
+
+journal.window.sources.folders.kind.transcripts = ట్రాన్స్‌క్రిప్ట్‌లు
+
+journal.window.sources.folders.kind.screenshots = స్క్రీన్‌షాట్‌లు
+
+journal.window.sources.folders.kind.photos = ఫోటోలు
+
+journal.window.sources.folders.kind.other = ఇతర ఫైళ్ళు
+
+journal.window.settings.clues.section.desc = ఫాసెట్‌లు మీ జీవితంలోని భాగాలను వేరుగా ఉంచుతాయి. ప్రతి ఫాసెట్ వివరణను, ఆధారాలుగా గరిష్ఠంగా 20 పేర్లను ఉపయోగించి మీ జర్నల్ ప్రతి రోజు క్షణాలను యాక్టివ్ ఫాసెట్‌లలో ఉంచుతుంది.
+
+journal.window.settings.clues.tab.your.facets = మీ ఫాసెట్‌లు
+
+journal.window.settings.clues.tab.telling.apart = ఫాసెట్‌లను వేరుగా గుర్తించడం
+
+journal.window.settings.clues.tab.clues = ఆధారాలు
+
+journal.window.settings.clues.overview.heading = మీ జర్నల్ మీ ఫాసెట్‌లను ఎలా వేరుగా గుర్తిస్తుంది
+
+journal.window.settings.clues.overview.intro = క్షణాలను ఫాసెట్‌లలో ఉంచేటప్పుడు మీ జర్నల్ ప్రతి యాక్టివ్ ఫాసెట్ వివరణను, ఎక్కువగా ఆ ఫాసెట్‌కే చెందిన గరిష్ఠంగా 20 పేర్లను చదువుతుంది. పలు ఫాసెట్‌లలో ఉండి ప్రధానంగా దేనికీ చెందని పేర్లు మినహాయించబడతాయి. దాంతో ఉమ్మడి టూల్స్, వ్యక్తుల వల్ల క్షణాలు తప్పు ఫాసెట్‌లో పడవు.
+
+journal.window.settings.clues.rules.trigger = మీ జర్నల్ ఈ 20 ఆధారాలను ఎలా ఎంచుకుంటుంది
+
+journal.window.settings.clues.rules.single = ఒకే యాక్టివ్ ఫాసెట్‌లో ఉంటే, నోట్‌లు లేకపోయినా ఎప్పుడూ అర్హమే.
+
+journal.window.settings.clues.rules.multi = ఒకటి కంటే ఎక్కువ యాక్టివ్ ఫాసెట్‌లలో ఉంటే, అన్నింటిలో సేవ్ చేసిన నోట్‌లలో సగానికి పైగా ఉన్న ఒక్క ఫాసెట్‌లోనే పేరు కనిపిస్తుంది. నోట్‌లు సమంగా ఉన్నా, ఉమ్మడి పేరుకు ఇంకా నోట్‌లు లేకపోయినా, ఆ పేరు ఏ ఫాసెట్‌కూ ఆధారంగా ఉండదు.
+
+journal.window.settings.clues.rules.order = ఆ ఫాసెట్‌లో ఎక్కువ నోట్‌లు సేవ్ అయిన పేరు ముందు వస్తుంది. తర్వాత తాజా నోట్ సమయాన్ని బట్టి, ఆపై పేరును బట్టి క్రమం నిర్ణయించబడుతుంది. మొదటి 20 మాత్రమే కనిపిస్తాయి. మిగతావాటి సంఖ్య మాత్రమే కనిపిస్తుంది.
+
+journal.window.settings.clues.rules.excluded = మీ సొంత పేరు, దాచిన పేర్లు, మీరు ఫాసెట్ నుంచి మినహాయించిన పేర్లు, మ్యూట్ చేసిన ఫాసెట్‌లు ఎప్పుడూ జాబితాలో కనిపించవు. ఉమ్మడి పేర్ల నోట్‌ల లెక్కలో కూడా మ్యూట్ చేసిన ఫాసెట్‌లను చేర్చదు.
+
+journal.window.settings.clues.rules.actions = పేరును తరలిస్తే, ఈ ఫాసెట్‌లోని దాని నోట్‌లు మీరు ఎంచుకున్న ఫాసెట్‌కు వెళ్తాయి. ఆ పేరు ఇక్కడ మినహాయించబడుతుంది. పేరును మినహాయిస్తే, దాని చరిత్రను తొలగించకుండానే ఈ ఫాసెట్ నుంచి, దాని ఆధారాల నుంచి పేరు తొలగుతుంది. మీ జర్నల్ ఆ పేరును తనంతట తానే ఇక్కడ మళ్ళీ చేర్చదు.
+
+journal.window.settings.clues.rules.mute = కొత్త రోజులకు ఈ ఫాసెట్ అవసరం లేదా? దాన్ని మ్యూట్ చేస్తే దాని చరిత్ర అలాగే ఉంటుంది. కొత్త క్షణాలు అందులో చేరవు. దాని నోట్‌ల వల్ల ఇతర యాక్టివ్ ఫాసెట్‌లలో ఉమ్మడి పేర్లు ఆగిపోవు.
+
+journal.window.settings.clues.card.meta.listed.waiting = మొత్తం { $cap } ఆధారాల్లో { $listed } · { $waiting } వేచి ఉన్నాయి
+
+journal.window.settings.clues.card.meta.listed =
+    { $quantity ->
+        [one] మొత్తం { $cap } ఆధారాల్లో 1
+       *[other] మొత్తం { $cap } ఆధారాల్లో { $listed }
+    }
+
+journal.window.settings.clues.card.meta.none.shared = మొత్తం { $cap } ఆధారాల్లో 0 · { $shared } ఉమ్మడి పేర్లు
+
+journal.window.settings.clues.card.meta.empty = ఇంకా పేర్లు లేవు
+
+journal.window.settings.clues.card.shift.added = +{ $count } ఇప్పుడు జాబితాలో ఉన్నాయి
+
+journal.window.settings.clues.card.edit.desc = వివరణను ఎడిట్ చేయండి
+
+journal.window.settings.clues.card.add.desc = వివరణను చేర్చండి
+
+journal.window.settings.clues.card.manage = ఆధారాలను సమీక్షించండి
+
+journal.window.settings.clues.appearance.bridge.listed =
+    { $quantity ->
+        [one] క్షణాలను ఫాసెట్‌లలో ఉంచేటప్పుడు మీ జర్నల్ ఈ వివరణను, ఈ ఫాసెట్‌లోని 1 పేరును ఆధారంగా చదువుతుంది.
+       *[other] క్షణాలను ఫాసెట్‌లలో ఉంచేటప్పుడు మీ జర్నల్ ఈ వివరణను, ఈ ఫాసెట్‌లోని { $count } పేర్లను ఆధారాలుగా చదువుతుంది.
+    }
+
+journal.window.settings.clues.appearance.bridge.review = ఆధారాలను సమీక్షించండి
+
+journal.window.settings.clues.appearance.bridge.shared =
+    { $quantity ->
+        [one] ఈ ఫాసెట్‌లోని పేర్లు ఇంకా ఆధారాలుగా వాడబడడం లేదు. ఉమ్మడి పేరుకు యాక్టివ్ ఫాసెట్‌లన్నింటిలో ఉన్న నోట్‌లలో సగానికి పైగా ఇక్కడ లేవు.
+       *[other] ఈ ఫాసెట్‌లోని పేర్లు ఇంకా ఆధారాలుగా వాడబడడం లేదు. ఉమ్మడి పేర్లకు యాక్టివ్ ఫాసెట్‌లన్నింటిలో ఉన్న నోట్‌లలో సగానికి పైగా ఇక్కడ లేవు.
+    }
+
+journal.window.settings.clues.appearance.bridge.why = కారణం చూడండి
+
+journal.window.settings.clues.appearance.bridge.empty = ఈ ఫాసెట్‌కు ఇంకా పేర్లు జత కాలేదు.
+
+journal.window.settings.clues.appearance.bridge.add = ఆధారాలను చేర్చండి
+
+journal.window.settings.clues.detail.heading = ఆధారాలు
+
+journal.window.settings.clues.detail.intro = మీ జర్నల్ క్షణాలను ఫాసెట్‌లలో ఉంచేటప్పుడు ఈ ఫాసెట్ వివరణను, కింద ఉన్న గరిష్ఠంగా 20 పేర్లను చదువుతుంది. { $facet_name }కు చెందిన పేర్లను చేర్చండి. తప్పుగా ఇక్కడికి వచ్చిన పేర్లను సరైన ఫాసెట్‌కు తరలించండి లేదా ఇక్కడ ఉండకూడని పేర్లను మినహాయించండి.
+
+journal.window.settings.clues.detail.desc.label = ఈ ఆధారాలతో పాటు చదివే వివరణ
+
+journal.window.settings.clues.detail.desc.edit = ఎడిట్ చేయండి
+
+journal.window.settings.clues.detail.desc.empty = వివరణ సెట్ కాలేదు. మీ ఇతర ఫాసెట్‌ల నుంచి “{ $facet_name }”ను వేరుగా గుర్తించడానికి మీ జర్నల్‌కు వీలుగా ఒక వివరణ చేర్చండి.
+
+journal.window.settings.clues.list.heading = ఆధారాలుగా వాడే పేర్లు
+
+journal.window.settings.clues.list.sub = మీ రోజులో ఈ పేర్లు వచ్చినప్పుడు, క్షణాలను { $facet_name }లో ఉంచేందుకు అవి సహాయపడతాయి.
+
+journal.window.settings.clues.list.count = మొత్తం { $cap }లో { $listed }
+
+journal.window.settings.clues.filter.placeholder = { $facet_name }లో పేర్లను ఫిల్టర్ చేయండి
+
+journal.window.settings.clues.add.button = + పేరును చేర్చండి
+
+journal.window.settings.clues.select.button = ఎంచుకోండి
+
+journal.window.settings.clues.add.placeholder = ఉన్న పేర్లలో వెతకండి లేదా కొత్త పేరును టైప్ చేయండి
+
+journal.window.settings.clues.add.create = “{ $name }”ను { $facet_name }లో చేర్చండి
+
+journal.window.settings.clues.add.in.other.notes =
+    { $quantity ->
+        [one] { $name } ప్రస్తుతం { $other_facet }లో ఉంది (1 నోట్).
+       *[other] { $name } ప్రస్తుతం { $other_facet }లో ఉంది ({ $count } నోట్‌లు).
+    }
+
+journal.window.settings.clues.add.in.other.plain = { $name } ప్రస్తుతం { $other_facet }లో ఉంది.
+
+journal.window.settings.clues.add.move.here = ఇక్కడికి తరలించండి
+
+journal.window.settings.clues.add.also.add = { $facet_name }లో కూడా చేర్చండి
+
+journal.window.settings.clues.add.already.here = ఇప్పటికే { $facet_name }లో ఉంది
+
+journal.window.settings.clues.add.kept.out.here = { $facet_name } నుంచి మినహాయించబడింది
+
+journal.window.settings.clues.add.add.back = మళ్ళీ చేర్చండి
+
+journal.window.settings.clues.add.hint = { $facet_name }లో మాత్రమే ఉన్న పేరు, ఇంకా నోట్‌లు లేకపోయినా, వెంటనే ఆధారం కావడానికి అర్హం.
+
+journal.window.settings.clues.add.type.label = రకం
+
+journal.window.settings.clues.row.only.here.notes =
+    { $quantity ->
+        [one] ఇక్కడే ఉంది · 1 నోట్
+       *[other] ఇక్కడే ఉంది · { $count } నోట్‌లు
+    }
+
+journal.window.settings.clues.row.only.here.none = ఇక్కడే ఉంది · ఇంకా నోట్‌లు లేవు
+
+journal.window.settings.clues.row.majority.notes =
+    { $quantity ->
+        [one] మొత్తం 1 నోట్‌లో { $here } ఇక్కడ
+       *[other] మొత్తం { $total } నోట్‌లలో { $here } ఇక్కడ
+    }
+
+journal.window.settings.clues.row.see.split = ఫాసెట్‌ల వారీ లెక్క చూడండి
+
+journal.window.settings.clues.row.hide.split = ఫాసెట్‌ల వారీ లెక్కను దాచండి
+
+journal.window.settings.clues.row.move = తరలించండి
+
+journal.window.settings.clues.row.keep.out = మినహాయించండి
+
+journal.window.settings.clues.waiting.summary =
+    { $quantity ->
+        [one] #{ $cap } తర్వాత మరో 1 పేరు వేచి ఉంది
+       *[other] #{ $cap } తర్వాత మరో { $count } పేర్లు వేచి ఉన్నాయి
+    }
+
+journal.window.settings.clues.waiting.next = పై జాబితాలో చోటు ఖాళీ అయితే తర్వాత వచ్చేవి: { $names }
+
+journal.window.settings.clues.waiting.note = మీ జర్నల్ మొదటి { $cap } పేర్లను మాత్రమే ఆధారాలుగా చదువుతుంది. ఇక్కడ తప్పుగా ఉన్న పేర్లను తరలిస్తే లేదా మినహాయిస్తే, మీరు మొదటి { $cap } పేర్లను సరిచేసేటప్పుడు అవి పై జాబితాకు రావు.
+
+journal.window.settings.clues.shared.summary =
+    { $quantity ->
+        [one] { $facet_name }లో 1 పేరు ఇక్కడ ఆధారంగా వాడబడడం లేదు
+       *[other] { $facet_name }లో { $count } పేర్లు ఇక్కడ ఆధారాలుగా వాడబడడం లేదు
+    }
+
+journal.window.settings.clues.shared.listed.in =
+    { $quantity ->
+        [one] { $other_facet }కు ఆధారం (మొత్తం 1 నోట్‌లో అక్కడ { $other_notes } · ఇక్కడ { $here })
+       *[other] { $other_facet }కు ఆధారం (మొత్తం { $total } నోట్‌లలో అక్కడ { $other_notes } · ఇక్కడ { $here })
+    }
+
+journal.window.settings.clues.shared.waiting.in =
+    { $quantity ->
+        [one] { $other_facet }లో #{ $cap } తర్వాత వేచి ఉంది (మొత్తం 1 నోట్‌లో అక్కడ { $other_notes } · ఇక్కడ { $here })
+       *[other] { $other_facet }లో #{ $cap } తర్వాత వేచి ఉంది (మొత్తం { $total } నోట్‌లలో అక్కడ { $other_notes } · ఇక్కడ { $here })
+    }
+
+journal.window.settings.clues.shared.tied = { $facets }లో ఉమ్మడిగా ఉంది · ఎక్కడా ఆధారంగా వాడడం లేదు
+
+journal.window.settings.clues.shared.none = { $facets }తో ఉమ్మడిగా ఉంది · ఇంకా నోట్‌లు లేవు
+
+journal.window.settings.clues.shared.open = { $other_facet }ను తెరవండి
+
+journal.window.settings.clues.owner.footnote = ఒక ఫాసెట్‌ను మరొకటి నుంచి వేరుగా గుర్తించడానికి అది సహాయపడదు కాబట్టి మీ సొంత పేరు ఈ జాబితాలో ఎప్పుడూ కనిపించదు.
+
+journal.window.settings.clues.select.all = కనిపిస్తున్నవన్నీ ఎంచుకోండి
+
+journal.window.settings.clues.select.count =
+    { $quantity ->
+        [one] 1 ఎంచుకున్నారు
+       *[other] { $count } ఎంచుకున్నారు
+    }
+
+journal.window.settings.clues.select.move = దీనికి తరలించండి…
+
+journal.window.settings.clues.select.keep.out = మినహాయించండి
+
+journal.window.settings.clues.select.done = పూర్తయింది
+
+journal.window.settings.clues.move.heading.one = { $entity_name }ను మరో ఫాసెట్‌కు తరలించండి
+
+journal.window.settings.clues.move.heading.many = { $count } పేర్లను మరో ఫాసెట్‌కు తరలించండి
+
+journal.window.settings.clues.move.dest.label = { $from_facet } నుంచి ఎక్కడికి తరలించాలి
+
+journal.window.settings.clues.move.effect.one.notes =
+    { $quantity ->
+        [one] { $entity_name }ను, దానికి { $from_facet }లో ఉన్న 1 నోట్‌ను { $to_facet }కు తరలిస్తుంది. ఇకపై ఆ పేరు { $from_facet }లో మినహాయించబడుతుంది.
+       *[other] { $entity_name }ను, దానికి { $from_facet }లో ఉన్న { $count } నోట్‌లను { $to_facet }కు తరలిస్తుంది. ఇకపై ఆ పేరు { $from_facet }లో మినహాయించబడుతుంది.
+    }
+
+journal.window.settings.clues.move.effect.one.none = { $entity_name }ను { $to_facet }కు తరలిస్తుంది. ఇకపై ఆ పేరు { $from_facet }లో మినహాయించబడుతుంది.
+
+journal.window.settings.clues.move.effect.many.notes =
+    { $quantity ->
+        [one] { $entities } పేర్లను, వాటికి { $from_facet }లో ఉన్న 1 నోట్‌ను { $to_facet }కు తరలిస్తుంది. ఇకపై ఆ పేర్లు { $from_facet }లో మినహాయించబడతాయి.
+       *[other] { $entities } పేర్లను, వాటికి { $from_facet }లో ఉన్న { $notes } నోట్‌లను { $to_facet }కు తరలిస్తుంది. ఇకపై ఆ పేర్లు { $from_facet }లో మినహాయించబడతాయి.
+    }
+
+journal.window.settings.clues.move.effect.many.none = { $entities } పేర్లను { $to_facet }కు తరలిస్తుంది. ఇకపై ఆ పేర్లు { $from_facet }లో మినహాయించబడతాయి.
+
+journal.window.settings.clues.move.submit = { $to_facet }కు తరలించండి
+
+journal.window.settings.clues.keepout.heading.one = { $entity_name }ను { $facet_name } నుంచి మినహాయించాలా?
+
+journal.window.settings.clues.keepout.heading.many = { $count } పేర్లను { $facet_name } నుంచి మినహాయించాలా?
+
+journal.window.settings.clues.keepout.body.one.notes =
+    { $quantity ->
+        [one] { $entity_name } మీ జర్నల్‌లోనే ఉంటుంది. మీ జర్నల్ ఆ పేరును తనంతట తానే { $facet_name }లో మళ్ళీ చేర్చదు. ఆ పేరుకు { $facet_name }లో ఉన్న 1 నోట్ { $facet_name }లో గానీ దాని ఆధారాల్లో గానీ కనిపించదు. తర్వాత మీరు పేరును మళ్ళీ చేర్చితే ఆ నోట్ సేవ్ అయి ఉంటుంది.
+       *[other] { $entity_name } మీ జర్నల్‌లోనే ఉంటుంది. మీ జర్నల్ ఆ పేరును తనంతట తానే { $facet_name }లో మళ్ళీ చేర్చదు. ఆ పేరుకు { $facet_name }లో ఉన్న { $count } నోట్‌లు { $facet_name }లో గానీ దాని ఆధారాల్లో గానీ కనిపించవు. తర్వాత మీరు పేరును మళ్ళీ చేర్చితే ఆ నోట్‌లు సేవ్ అయి ఉంటాయి.
+    }
+
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } మీ జర్నల్‌లోనే ఉంటుంది. మీ జర్నల్ ఆ పేరును తనంతట తానే { $facet_name }లో మళ్ళీ చేర్చదు. దాని ఎంటిటీ పేజీ నుంచి ఎప్పుడైనా మళ్ళీ చేర్చవచ్చు.
+
+journal.window.settings.clues.keepout.body.many.notes =
+    { $quantity ->
+        [one] ఆ పేర్లు మీ జర్నల్‌లోనే ఉంటాయి. మీ జర్నల్ వాటిని తనంతట తానే { $facet_name }లో మళ్ళీ చేర్చదు. వాటికి { $facet_name }లో ఉన్న 1 నోట్ { $facet_name }లో గానీ దాని ఆధారాల్లో గానీ కనిపించదు. తర్వాత మీరు పేర్లను మళ్ళీ చేర్చితే ఆ నోట్ సేవ్ అయి ఉంటుంది.
+       *[other] ఆ పేర్లు మీ జర్నల్‌లోనే ఉంటాయి. మీ జర్నల్ వాటిని తనంతట తానే { $facet_name }లో మళ్ళీ చేర్చదు. వాటికి { $facet_name }లో ఉన్న { $notes } నోట్‌లు { $facet_name }లో గానీ దాని ఆధారాల్లో గానీ కనిపించవు. తర్వాత మీరు పేర్లను మళ్ళీ చేర్చితే ఆ నోట్‌లు సేవ్ అయి ఉంటాయి.
+    }
+
+journal.window.settings.clues.keepout.body.many.none = ఆ పేర్లు మీ జర్నల్‌లోనే ఉంటాయి. మీ జర్నల్ వాటిని తనంతట తానే { $facet_name }లో మళ్ళీ చేర్చదు. మీరు ఏ పేరునైనా తర్వాత దాని ఎంటిటీ పేజీ నుంచి మళ్ళీ చేర్చవచ్చు.
+
+journal.window.settings.clues.keepout.rescue.prompt = ఆ నోట్‌లను మరో ఫాసెట్‌లో ఉంచాలనుకుంటున్నారా?
+
+journal.window.settings.clues.keepout.rescue.button = నోట్‌లను మరో ఫాసెట్‌కు తరలించండి
+
+journal.window.settings.clues.keepout.submit = { $facet_name } నుంచి మినహాయించండి
+
+journal.window.settings.clues.ripple.heading = మీ ఆధారాల్లో మారేవి
+
+journal.window.settings.clues.ripple.leaves = { $facet_name } మొదటి { $cap } పేర్ల నుంచి తొలగేవి: { $names }
+
+journal.window.settings.clues.ripple.moves.up = { $facet_name } మొదటి { $cap } పేర్లలోకి పైకి వచ్చేవి: { $names }
+
+journal.window.settings.clues.ripple.enters.one = { $other_facet } మొదటి { $cap } పేర్లలోకి చేరేది: { $name } ({ $reason })
+
+journal.window.settings.clues.ripple.enters.many = { $other_facet } మొదటి { $cap } పేర్లలోకి చేరేవి: { $names }
+
+journal.window.settings.clues.ripple.waiting = { $other_facet } వేచి ఉన్న జాబితాలో (#{ $cap } తర్వాత) చేరేవి: { $names }
+
+journal.window.settings.clues.ripple.reason.majority = మిగిలిన యాక్టివ్ ఫాసెట్‌లలో ఈ పేరుకు ఉన్న మొత్తం { $remaining_total } నోట్‌లలో { $other_notes } { $other_facet }లో ఉంటాయి
+
+journal.window.settings.clues.ripple.reason.only.note = మిగిలిన యాక్టివ్ ఫాసెట్‌లలో ఈ పేరుకున్న ఒకే నోట్ { $other_facet }లో ఉంటుంది
+
+journal.window.settings.clues.ripple.reason.only.facet = ఈ పేరుకు మిగిలే ఒకే యాక్టివ్ ఫాసెట్ { $other_facet }
+
+journal.window.settings.clues.ripple.hint.one = ఆ పేరు { $other_facet }కు చెందకపోతే, వెంటనే { $other_facet }ను సమీక్షించవచ్చు.
+
+journal.window.settings.clues.ripple.hint.many = ఈ పేర్లలో ఏవైనా { $other_facet }కు చెందకపోతే, వెంటనే { $other_facet }ను సమీక్షించవచ్చు.
+
+journal.window.settings.clues.ripple.none = ఏ ఫాసెట్‌లోనూ మొదటి { $cap } ఆధారాలు మారవు.
+
+journal.window.settings.clues.banner.moved.one = { $entity_name }ను { $to_facet }కు తరలించి { $from_facet } నుంచి మినహాయించాం.
+
+journal.window.settings.clues.banner.moved.many = { $count } పేర్లను { $to_facet }కు తరలించి { $from_facet } నుంచి మినహాయించాం.
+
+journal.window.settings.clues.banner.kept.out.one = { $entity_name }ను { $facet_name } నుంచి మినహాయించాం.
+
+journal.window.settings.clues.banner.kept.out.many = { $count } పేర్లను { $facet_name } నుంచి మినహాయించాం.
+
+journal.window.settings.clues.banner.moved.up =
+    { $quantity ->
+        [one] మొదటి { $cap } పేర్లలోకి 1 పైకి వచ్చింది.
+       *[other] మొదటి { $cap } పేర్లలోకి { $count } పైకి వచ్చాయి.
+    }
+
+journal.window.settings.clues.banner.neighbor =
+    { $quantity ->
+        [one] ఇప్పుడు { $other_facet } ఆధారాల్లో 1 పేరు కనిపిస్తోంది.
+       *[other] ఇప్పుడు { $other_facet } ఆధారాల్లో { $count } పేర్లు కనిపిస్తున్నాయి.
+    }
+
+journal.window.settings.clues.banner.review = { $facet_name }ను సమీక్షించండి
+
+journal.window.settings.clues.banner.partial = { $facet_name }లో మొత్తం { $total } పేర్లలో { $done } అప్‌డేట్ అయ్యాయి. { $failed } మార్చడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించడానికి అవి ఎంపికలోనే ఉన్నాయి.
+
+journal.window.settings.clues.banner.added = { $entity_name }ను { $facet_name }లో చేర్చాం.
+
+journal.window.settings.clues.banner.dismiss = మూసివేయండి
+
+journal.window.settings.clues.state.single.facet = ఇప్పుడు మీకు ఒకే యాక్టివ్ ఫాసెట్ ఉంది. మీరు మరో ఫాసెట్‌ను చేరిస్తే, వాటిని వేరుగా గుర్తించడానికి మీ జర్నల్ ఒక్కో ఫాసెట్ వివరణను, గరిష్ఠంగా 20 ఆధార పేర్లను చదువుతుంది.
+
+journal.window.settings.clues.state.shared.only = ఇక్కడ ఇంకా ఏ పేరూ ఆధారంగా వాడబడడం లేదు. { $facet_name }లోని ఉమ్మడి పేర్లకు యాక్టివ్ ఫాసెట్‌లన్నింటిలో ఉన్న నోట్‌లలో సగానికి పైగా ఇక్కడ లేవు. { $facet_name }కు మాత్రమే చెందిన పేరును చేర్చండి లేదా తప్పు ఫాసెట్‌లలో ఉన్న పేర్లను ఇక్కడికి తరలించండి.
+
+journal.window.settings.clues.state.empty = { $facet_name }లో ఇంకా పేర్లు లేవు. ఈ ఫాసెట్‌కు వెంటనే దిశ చూపడానికి ముఖ్యమైన వ్యక్తులు, ప్రాజెక్టులు లేదా టూల్స్ పేర్లను పైన చేర్చండి. లేదా మీ రోజుల్లో అవి వచ్చినప్పుడు మీ జర్నల్ వాటిని చేర్చనివ్వండి.
+
+journal.window.settings.clues.state.muted = { $facet_name } మ్యూట్ అయింది. మ్యూట్ చేసిన ఫాసెట్‌లలో మీ జర్నల్ కొత్త క్షణాలను ఉంచదు. ఇతర ఫాసెట్‌లకు ఆధారాలను ఎంచుకునేటప్పుడు వాటి నోట్‌లను లెక్కించదు. మళ్ళీ యాక్టివ్ చేయడానికి పైన మ్యూట్ తీసివేయండి.
+
+journal.window.settings.clues.state.loading = మీ జర్నల్ ఆధారాలుగా వాడే పేర్లను చదువుతోంది…
+
+journal.window.settings.clues.state.error.heading = ఆధారాలు లోడ్ కాలేదు
+
+journal.window.settings.clues.state.error.body = మీ జర్నల్ నుంచి ఆధారాల జాబితా లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.clues.state.retry = మళ్ళీ ప్రయత్నించండి
+
+journal.window.settings.clues.state.no.match = “{ $query }”కు సరిపోలే పేర్లు లేవు.
+
+journal.window.settings.config.detail.processing.unload.when.idle.boolean = processing unload_when_idle విలువ బూలియన్ అయి ఉండాలి
+
+journal.window.settings.config.detail.processing.pause.on.battery.boolean = processing pause_on_battery విలువ బూలియన్ అయి ఉండాలి
