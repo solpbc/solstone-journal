@@ -1307,9 +1307,9 @@ journal.cli.host.config.prepare.folder.relocation.requires.managed.posix = die V
 
 journal.cli.host.config.read.wrapper.targets.cannot.read.path.e = solstone journal config: abgelehnt: { $path } kann nicht gelesen werden: { $e }
 
-journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command = der Journal-Ort hat sich geändert, während dieser Befehl gewartet hat; versuch die Ordneränderung noch einmal
+journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command = der Speicherort des Journals hat sich geändert, während der Befehl gewartet hat. Versuch noch einmal, den Ordner zu ändern
 
-journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: abgelehnt: aktuell ist { $current_state } und das Ziel ist { $target_state }; gültige Flags: { $flags }
+journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: abgelehnt. aktueller Zustand: { $current_state }; Zustand am Ziel: { $target_state }; gültige Flags: { $flags }
 
 journal.cli.host.config.rewrite.preflighted.with.path.not.utf8 = Journal-Pfad ist nicht { $literal_1 }
 
@@ -1321,7 +1321,7 @@ journal.cli.host.config.run.move.move.failed.e = solstone journal config: Versch
 
 journal.cli.host.config.run.move.moved.wrapper.updated.service.restarted = Journal verschoben; Wrapper aktualisiert; Dienst neu gestartet.
 
-journal.cli.host.config.run.move.remains.at.target.could.not = Journal bleibt unter { $target }; der neue Ort konnte nicht fertig gespeichert werden: { $e }; erneut versuchen: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.move.remains.at.target.could.not = Journal bleibt unter { $target }. Der neue Speicherort konnte nicht vollständig gespeichert werden: { $e }. Versuch es erneut: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.move.remains.at.target.retry.path = Journal bleibt unter { $target }; erneut versuchen: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
@@ -1337,9 +1337,9 @@ journal.cli.host.config.run.switch.cannot.inspect.managed.wrappers = solstone jo
 
 journal.cli.host.config.run.switch.cannot.lock.managed.wrappers = solstone journal config: abgelehnt: verwaltete Wrapper können nicht gesperrt werden: { $error }
 
-journal.cli.host.config.run.switch.could.not.finish.saving.new = der neue Journal-Ort konnte nicht fertig gespeichert werden: { $message }; erneut versuchen: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.switch.could.not.finish.saving.new = der neue Speicherort des Journals konnte nicht vollständig gespeichert werden: { $message }. Versuch es erneut: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
-journal.cli.host.config.run.switch.could.not.finish.saving.new.journal.path.switch.yes = der neue Journal-Ort konnte nicht fertig gespeichert werden: { $e }; erneut versuchen: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.switch.could.not.finish.saving.new.journal.path.switch.yes = der neue Speicherort des Journals konnte nicht vollständig gespeichert werden: { $e }. Versuch es erneut: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.switch.could.not.stop.service.before = der Dienst konnte vor der Änderung des Journal-Ordners nicht beendet werden
 
@@ -1357,25 +1357,25 @@ journal.cli.host.config.run.switch.wrapper.updated.service.restarted = Wrapper a
 
 journal.cli.host.config.run.unsupported.folder.service.action = nicht unterstützte Dienstaktion für den Journal-Ordner
 
-journal.cli.host.config.service.summary.service.installed.and.running.will = Dienst: installiert und läuft; wird beenden, verschieben, den Wrapper umschreiben und neu starten
+journal.cli.host.config.service.summary.service.installed.and.running.will = Dienst: installiert und läuft. Der Dienst wird gestoppt, das Journal verschoben, der Wrapper umgeschrieben und der Dienst neu gestartet
 
-journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = Dienst: installiert und läuft; wird den Wrapper umschreiben und neu starten
+journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = Dienst: installiert und läuft. Der Wrapper wird umgeschrieben und der Dienst neu gestartet
 
-journal.cli.host.config.service.summary.service.installed.but.not.running = Dienst: installiert, läuft aber nicht; wird verschieben und den Wrapper umschreiben
+journal.cli.host.config.service.summary.service.installed.but.not.running = Dienst: installiert, läuft aber nicht; das Journal wird verschoben und der Wrapper umgeschrieben
 
-journal.cli.host.config.service.summary.service.installed.but.not.running.running.will.rewrite.wrapper = Dienst: installiert, läuft aber nicht; wird den Wrapper umschreiben
+journal.cli.host.config.service.summary.service.installed.but.not.running.running.will.rewrite.wrapper = Dienst: installiert, läuft aber nicht; der Wrapper wird umgeschrieben
 
-journal.cli.host.config.service.summary.service.not.installed.will.move = Dienst: nicht installiert; wird verschieben und den Wrapper umschreiben
+journal.cli.host.config.service.summary.service.not.installed.will.move = Dienst: nicht installiert; das Journal wird verschoben und der Wrapper umgeschrieben
 
-journal.cli.host.config.service.summary.service.not.installed.will.rewrite = Dienst: nicht installiert; wird den Wrapper umschreiben
+journal.cli.host.config.service.summary.service.not.installed.will.rewrite = Dienst: nicht installiert; der Wrapper wird umgeschrieben
 
 journal.cli.host.config.show.next.next = nächstes: { $next }
 
 journal.cli.host.config.show.source.built.in.default = eingebauter Standard ({ $literal_1 })
 
-journal.cli.host.config.show.source.source.tree.fallback = Quellbaum-Rückfall
+journal.cli.host.config.show.source.source.tree.fallback = Ausweichpfad aus dem Quellcode-Verzeichnis
 
-journal.cli.host.config.show.source.user.toml = user-Konfiguration ({ $literal_1 })
+journal.cli.host.config.show.source.user.toml = Benutzerkonfiguration ({ $literal_1 })
 
 journal.cli.host.config.state.active = aktiv
 
@@ -1478,7 +1478,7 @@ journal.cli.host.contract.walk.schema.files.cannot.read.path = Vertrag: { $path 
 
 journal.cli.host.contract.walk.schema.files.cannot.read.schema.entry = Vertrag: Schemaeintrag kann nicht gelesen werden: { $error }
 
-journal.cli.host.convey.help = Verwendung: { $syntax }{ $line_break }{ $line_break }{ $term }-Weboberfläche{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Port, auf dem bereitgestellt wird{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }Ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }Debug-Protokollierung aktivieren{ $line_break }
+journal.cli.host.convey.help = Verwendung: { $syntax }{ $line_break }{ $line_break }{ $term }-Weboberfläche{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Port für die Weboberfläche{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }Ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }Debug-Protokollierung aktivieren{ $line_break }
 
 journal.cli.host.convey.usage = Verwendung: { $syntax }{ $line_break }
 
@@ -1536,7 +1536,7 @@ journal.cli.host.health.held = { $space_2 }zurückgehalten { $partition } { $rea
 
 journal.cli.host.health.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Zeigt den vom Supervisor gespeicherten Dienststatus an.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }detaillierte Debug-Ausgabe aktivieren{ $line_break }
 
-journal.cli.host.health.logs.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Zeige betriebliche Dienstprotokolle.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }Anzahl der anzuzeigenden Zeilen (Standard: 5){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }Protokollausgabe folgen{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }Zeilen ab { $argument } anzeigen{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }Zeilen für einen Dienst anzeigen{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Zeilen anzeigen, die zu { $argument_16 } passen{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }detaillierte Debug-Ausgabe aktivieren{ $line_break }
+journal.cli.host.health.logs.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Zeige betriebliche Dienstprotokolle.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }Anzahl der anzuzeigenden Zeilen (Standard: 5){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }Neue Protokolleinträge laufend anzeigen{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }Zeilen ab { $argument } anzeigen{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }Zeilen für einen Dienst anzeigen{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Zeilen anzeigen, die zu { $argument_16 } passen{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }detaillierte Debug-Ausgabe aktivieren{ $line_break }
 
 journal.cli.host.health.logs.usage = Verwendung: { $syntax }{ $line_break }
 
@@ -1604,13 +1604,13 @@ journal.cli.host.health.task.stuck = { $space_2 }{ $name } { $duration } s{ $spa
 
 journal.cli.host.health.tasks = Aufgaben:{ $line_break }
 
-journal.cli.host.health.tasks.empty = Aufgaben: nichts{ $line_break }
+journal.cli.host.health.tasks.empty = Aufgaben: keine{ $line_break }
 
 journal.cli.host.health.timeout = Zeitüberschreitung beim Warten auf den Supervisor-Status (10 s){ $line_break }
 
 journal.cli.host.health.timeout.malformed.frames = { $quantity ->
-    [one] Zeitüberschreitung beim Warten auf den Supervisor-Status (10 s; { $count } fehlerhafter Frame fallengelassen){ $line_break }
-   *[other] Zeitüberschreitung beim Warten auf den Supervisor-Status (10 s; { $count } fehlerhafte Frames fallengelassen){ $line_break }
+    [one] Zeitüberschreitung beim Warten auf den Supervisor-Status (10 s; { $count } fehlerhafter Frame verworfen){ $line_break }
+   *[other] Zeitüberschreitung beim Warten auf den Supervisor-Status (10 s; { $count } fehlerhafte Frames verworfen){ $line_break }
 }
 
 journal.cli.host.health.usage = Verwendung: { $syntax }{ $line_break }
@@ -1631,7 +1631,7 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = die 
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeet-Assets: das { $model }-{ $literal_4 }-Modell ({ $literal_3 }) wird von { $literal_2 } heruntergeladen. siehe { $literal_1 }.
 
-journal.cli.host.install.models.help = Verwendung: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }mitgelieferte { $argument }-Modelle von { $term } installieren und prüfen (lokale { $argument_8 } plus mitgelieferte{ $line_break }{ $term_9 }{ $path }-Assets). die Standardaktion prüft die lokalen { $argument_8 }-Artefakte und{ $line_break }holt sie, wenn sie fehlen; { $flag } holt erneut; { $flag_12 } prüft nur und beendet{ $line_break }bei jedem Problem mit einem Wert ungleich null.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }mitgelieferte Assets und lokale { $argument_8 }-Artefakte prüfen, ohne{ $line_break }{ $spaces_24 }etwas zu holen.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }Bereitschaft ignorieren und erneut holen{ $path_20 } lokale { $argument_8 }{ $line_break }{ $spaces_24 }Artefakte.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }nur mitgelieferte Modelle installieren oder prüfen, die für die{ $line_break }{ $spaces_24 }Journal-Bereitschaft nötig sind; optionale Anbieter nicht holen.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }Journal-Variante zum Installieren oder Prüfen. { $literal } berücksichtigt{ $line_break }{ $spaces_24 }{ $argument_26 } auf { $literal_27 }{ $path_28 }, danach erkennt { $literal } automatisch.{ $line_break }
+journal.cli.host.install.models.help = Verwendung: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }mitgelieferte { $argument }-Modelle von { $term } installieren und prüfen (lokale { $argument_8 } plus mitgelieferte{ $line_break }{ $term_9 }{ $path }-Assets). die Standardaktion prüft die lokalen { $argument_8 }-Artefakte und{ $line_break }holt sie, wenn sie fehlen; { $flag } holt erneut; { $flag_12 } prüft nur und beendet{ $line_break }bei jedem Problem mit einem Wert ungleich null.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }mitgelieferte Assets und lokale { $argument_8 }-Artefakte prüfen, ohne{ $line_break }{ $spaces_24 }etwas zu holen.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }Bereitschaft ignorieren und erneut holen{ $path_20 } lokale { $argument_8 }{ $line_break }{ $spaces_24 }Artefakte.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }nur mitgelieferte Modelle installieren oder prüfen, die für den{ $line_break }{ $spaces_24 }Betrieb des Journals nötig sind; keine Dateien optionaler Anbieter herunterladen.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }Journal-Variante zum Installieren oder Prüfen. { $literal } berücksichtigt{ $line_break }{ $spaces_24 }{ $argument_26 } auf { $literal_27 }{ $path_28 }, danach erkennt { $literal } automatisch.{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 }-Installation: Plattform { $os }/{ $arch } wird nicht unterstützt; { $literal_1 }-Objekterkennungs-Assets werden übersprungen
 
@@ -1681,11 +1681,11 @@ journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.v
 
 journal.cli.host.install.models.rfdetr.repair.object.detection.unavailable.repair.or = Objekterkennung ist nicht verfügbar. repariere dein Journal oder installiere es neu. { $error }
 
-journal.cli.host.install.models.run.inner.speech.install.already.running.wait = die Sprachinstallation läuft bereits; warte, bis sie fertig ist
+journal.cli.host.install.models.run.inner.speech.install.already.running.wait = die Installation der Spracherkennung läuft bereits. Warte, bis sie abgeschlossen ist
 
 journal.cli.host.install.models.run.inner.with.bundled.asset.verification.failed = Prüfung der mitgelieferten Assets fehlgeschlagen: { $error }
 
-journal.cli.host.install.models.run.inner.with.observing.parakeet.install.state.suffix = parakeet-Installation wird beobachtet: { $state }{ $suffix }
+journal.cli.host.install.models.run.inner.with.observing.parakeet.install.state.suffix = Fortschritt der parakeet-Installation: { $state }{ $suffix }
 
 journal.cli.host.install.models.run.inner.with.parakeet.install.already.running.for = parakeet-Installation läuft bereits für ein anderes Ziel
 
@@ -1733,13 +1733,13 @@ journal.cli.host.installation.executable = aktuelle Programmdatei konnte nicht b
 
 journal.cli.host.installation.executable.parent = aktuelle Programmdatei hat kein übergeordnetes Verzeichnis
 
-journal.cli.host.installation.recovery = diese Installation konnte nicht überprüft werden.{ $line_break }führe `{ $setup }` aus, um sie zu prüfen. wenn die Ersteinrichtung erfolgreich abschließt, versuch es noch einmal.{ $line_break }Details: { $detail }
+journal.cli.host.installation.recovery = diese Installation konnte nicht überprüft werden.{ $line_break }führe `{ $setup }` aus, um sie zu prüfen. wenn der Befehl erfolgreich abgeschlossen ist, versuch es noch einmal.{ $line_break }Details: { $detail }
 
 journal.cli.host.installation.root = Wurzel der Installationsidentität konnte von { $directory } aus nicht bestimmt werden
 
 journal.cli.host.logs.count = ungültige Anzahl: { $detail }
 
-journal.cli.host.logs.follow.descriptor = Katalog für { $path } fehlgeschlagen: der oplog-Deskriptor hat sich beim Folgen geändert
+journal.cli.host.logs.follow.descriptor = { $path } konnte nicht katalogisiert werden: der oplog-Deskriptor hat sich beim Verfolgen des Protokolls geändert
 
 journal.cli.host.logs.follow.empty = Keine Protokolldateien gefunden.
 
@@ -1759,7 +1759,7 @@ journal.cli.host.logs.health.error = Zustandsprotokolle: { $detail }
 
 journal.cli.host.logs.health.usage = { $command }: Fehler: { $detail }
 
-journal.cli.host.logs.service.empty = === Dienstprotokolle === (keine oplog-Blätter)
+journal.cli.host.logs.service.empty = === Dienstprotokolle === (keine oplog-Dateien)
 
 journal.cli.host.logs.service.error = Dienstprotokolle: { $detail }
 
@@ -1771,7 +1771,7 @@ journal.cli.host.logs.service.unsupported = Fehler: nicht unterstützte Plattfor
 
 journal.cli.host.logs.since.invalid = Ungültige Zeit: '{ $input }'. Verwende z. B. { $examples }
 
-journal.cli.host.logs.since.overflow = Python-int zu groß, um in ein C-int umgewandelt zu werden
+journal.cli.host.logs.since.overflow = Python-Ganzzahl zu groß für die Umwandlung in eine C-Ganzzahl
 
 journal.cli.host.main.windows.service.admission.failed = Windows-Dienst-Zulassung fehlgeschlagen: { $error }
 
@@ -1792,8 +1792,8 @@ journal.cli.host.mcp.activity.created = { $space_4 }erstellt: { $created }
 journal.cli.host.mcp.activity.help = Verwendung: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }Anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }nur eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }nur eine { $term }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }mit { $flag }, welche Gewährung, wenn eine Client-ID mehrere hat{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }nur Anfragen an dieses Tool{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }nur Anfragen, die so geendet sind{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }ab diesem Tag{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }bis einschließlich dieses Tages{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }höchstens N Anfragen, 1 bis 1000 (Standard: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }{ $term_25 } ausgeben{ $line_break }
 
 journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
-    [one] Kein Treffer in { $examined } untersuchtem Datensatz; weiter zurück kann es mehr geben.
-    *[other] Kein Treffer in { $examined } untersuchten Datensätzen; weiter zurück kann es mehr geben.
+    [one] Kein Treffer im geprüften Datensatz (Anzahl: { $examined }); es kann ältere Datensätze geben.
+    *[other] Kein Treffer in { $examined } untersuchten Datensätzen; es kann ältere Datensätze geben.
     }
 
 journal.cli.host.mcp.activity.no.recorded.mcp.activity.matches = Keine aufgezeichnete { $literal_mcp }-Aktivität passt.
@@ -1840,8 +1840,8 @@ journal.cli.host.mcp.activity.shown.partial = { $shown_quantity ->
     }
 
 journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
-    [one] { $count } Datensatz im Bereich konnte nicht eingelesen werden und wird oben nicht mitgezählt.
-    *[other] { $count } Datensätze im Bereich konnten nicht eingelesen werden und werden oben nicht mitgezählt.
+    [one] { $count } Datensatz im Bereich konnte nicht ausgewertet werden und wird oben nicht mitgezählt.
+    *[other] { $count } Datensätze im Bereich konnten nicht ausgewertet werden und werden oben nicht mitgezählt.
     }
 
 journal.cli.host.mcp.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $line_break }Unterbefehle:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Den { $term }-endpoint ausführen{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }Die Verbindung für Agenten auf diesem Computer ausführen{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }Status des { $term }-endpoints anzeigen{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term }-Bearer-Tokens verwalten{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }Den Kopplungscode des Agenten verwalten{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }Registrierte { $term_16 }-Clients verwalten{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }Leseberechtigungen von Verbindungen verwalten{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }Anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }Einen { $term }-Lesevorgang aufrufen, ohne einen Port zu öffnen{ $line_break }
@@ -1866,17 +1866,17 @@ journal.cli.host.mcp.oauth.revoke.help = Verwendung: { $syntax }{ $line_break }{
 
 journal.cli.host.mcp.oauth.revoked.oauth.client = { $literal_oauth }-Client { $client_id } widerrufen.
 
-journal.cli.host.mcp.pairing.at.expires.at = Läuft ab um { $expires_at }.
+journal.cli.host.mcp.pairing.at.expires.at = Ablaufzeitpunkt: { $expires_at }.
 
-journal.cli.host.mcp.pairing.at.it.works.only.at.your.own.domain = Es gilt nur für deine eigene Domäne.
+journal.cli.host.mcp.pairing.at.it.works.only.at.your.own.domain = Der Code funktioniert nur für deine eigene Domäne.
 
-journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.this.computer = Es gilt nur für einen Agenten auf diesem Computer.
+journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.this.computer = Der Code funktioniert nur für einen Agenten auf diesem Computer.
 
-journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.this.computer.to = Es gilt nur für einen Agenten auf diesem Computer. Um einen Agenten anders zu verbinden, verwende { $literal_door } lan, { $literal_solstone_me } oder hostname.
+journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.this.computer.to = Der Code funktioniert nur für einen Agenten auf diesem Computer. Um einen Agenten anders zu verbinden, verwende { $literal_door } lan, { $literal_solstone_me } oder hostname.
 
-journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.your.network = Es gilt nur für einen Agenten in deinem Netzwerk.
+journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.your.network = Der Code funktioniert nur für einen Agenten in deinem Netzwerk.
 
-journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = Es gilt nur über { $literal_solstone_me }.
+journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = Der Code funktioniert nur über { $literal_solstone_me }.
 
 journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: für dieses Journal ist kein Hostname eingerichtet. richte zuerst einen in der Agenten-App ein.
 
@@ -1926,15 +1926,15 @@ journal.cli.host.mcp.permission.permission.set = { $command_solstone_journal_mcp
 
 journal.cli.host.mcp.permission.permission.set.choose.a.category.from = { $command_solstone_journal_mcp_permission_set }: wähle eine Kategorie aus { $categories }
 
-journal.cli.host.mcp.permission.permission.set.choose.places.precision = { $command_solstone_journal_mcp_permission_set }: wähle einen Detailgrad für Orte aus { $levels }
+journal.cli.host.mcp.permission.permission.set.choose.places.precision = { $command_solstone_journal_mcp_permission_set }: wähle eine Detailstufe für Orte aus { $levels }
 
-journal.cli.host.mcp.permission.permission.set.places.precision.requires.places = { $command_solstone_journal_mcp_permission_set }: { $flag } requires { $category_flag }
+journal.cli.host.mcp.permission.permission.set.places.precision.requires.places = { $command_solstone_journal_mcp_permission_set }: { $flag } setzt { $category_flag } voraus
 
 journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mcp_permission_show }: { $error }
 
-journal.cli.host.mcp.permission.places.precision = Ortsdetail: { $precision }
+journal.cli.host.mcp.permission.places.precision = Detailstufe für Orte: { $precision }
 
-journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }Ortsdetail, wenn { $flag } gesetzt ist: { $values } (Standard: { $default }){ $line_break }
+journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }Detailstufe für Orte, wenn { $flag } gesetzt ist: { $values } (Standard: { $default }){ $line_break }
 
 journal.cli.host.mcp.permission.set.help.v2 = Verwendung: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }Festlegen, was eine Verbindung lesen darf.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }eine Bearer-Token-Verbindung, nach ihrer Beschriftung{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }eine { $term }-Verbindung, nach ihrer Client-ID{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }mit { $flag }, welche Gewährung, wenn eine Client-ID mehrere hat{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }eine Art, die diese Verbindung lesen darf (für jede Art wiederholen){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }nur diese Facette, nach Name; für weitere wiederholen (Standard: das ganze Journal){ $line_break }
 
@@ -1960,13 +1960,13 @@ journal.cli.host.mcp.status.capability.error = Fähigkeit: Fehler
 
 journal.cli.host.mcp.status.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Status des { $term }-endpoints anzeigen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfenachricht anzeigen und beenden{ $line_break }
 
-journal.cli.host.mcp.status.lan.disabled = LAN-Tür: aus an Port { $port }
+journal.cli.host.mcp.status.lan.disabled = LAN-Zugang: aus an Port { $port }
 
-journal.cli.host.mcp.status.lan.enabled = LAN-Tür: aktiviert an Port { $port }
+journal.cli.host.mcp.status.lan.enabled = LAN-Zugang: aktiviert an Port { $port }
 
-journal.cli.host.mcp.status.local.disabled = lokale Tür: nicht aktiviert bei { $resource }
+journal.cli.host.mcp.status.local.disabled = lokaler Zugang: nicht aktiviert unter { $resource }
 
-journal.cli.host.mcp.status.local.enabled = lokale Tür: aktiviert bei { $resource }
+journal.cli.host.mcp.status.local.enabled = lokaler Zugang: aktiviert unter { $resource }
 
 journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = nur { $literal_mcp }-Status zu Fähigkeit und Konfiguration; das meldet nicht, ob der Dienst läuft.
 
@@ -1986,7 +1986,7 @@ journal.cli.host.mcp.token.create.help = Verwendung: { $syntax }{ $line_break }{
 
 journal.cli.host.mcp.token.created.bearer.token.for.label = Bearer-Token für Beschriftung { $label } erstellt.
 
-journal.cli.host.mcp.token.grant.before.the.agent.connects.an.agent.that.connected.first = Gewähre, bevor der Agent sich verbindet. Ein Agent, der sich zuerst verbunden hat, behält seine alte Tool-Liste, bis er sich neu verbindet.
+journal.cli.host.mcp.token.grant.before.the.agent.connects.an.agent.that.connected.first = Gewähre den Zugriff, bevor sich der Agent verbindet. Ein Agent, der schon verbunden war, behält seine bisherige Tool-Liste, bis er sich erneut verbindet.
 
 journal.cli.host.mcp.token.help = Verwendung: { $syntax }{ $line_break }{ $line_break }{ $term }-Bearer-Tokens verwalten.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $line_break }Unterbefehle:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_6 }Ein Bearer-Token für eine Verbindung erstellen{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_8 }Tokens auflisten{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_6 }Ein Token widerrufen{ $line_break }
 
@@ -2006,7 +2006,7 @@ journal.cli.host.mcp.usage = Verwendung: { $syntax }{ $line_break }
 
 journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: Fehler: { $option } wird nicht mehr unterstützt. Leg die Facettenauswahl in die Ziel-{ $term }; zum Beispiel, { $path }
 
-journal.cli.host.navigate.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Den Browser zu einem Pfad führen.{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }{ $term }-Pfad, zu dem geführt wird.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }
+journal.cli.host.navigate.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Einen Pfad im Browser öffnen.{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }{ $term }-Pfad, den der Browser öffnen soll.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }
 
 journal.cli.host.navigate.print.navigation.navigate.path = Navigation: { $path }
 
@@ -2048,9 +2048,9 @@ journal.cli.host.parser.convey.argument.journal.expected.one.argument = { $comma
 
 journal.cli.host.parser.convey.argument.port.expected.one.argument = { $command }: Fehler: Argument { $flag }: ein Argument erwartet
 
-journal.cli.host.parser.convey.argument.port.invalid.int.value = { $command }: Fehler: Argument { $flag }: ungültiger int-Wert
+journal.cli.host.parser.convey.argument.port.invalid.int.value = { $command }: Fehler: Argument { $flag }: ungültige Ganzzahl
 
-journal.cli.host.parser.convey.argument.port.invalid.int.value.value = { $command }: Fehler: Argument { $flag }: ungültiger int-Wert: '{ $value }'
+journal.cli.host.parser.convey.argument.port.invalid.int.value.value = { $command }: Fehler: Argument { $flag }: ungültige Ganzzahl: '{ $value }'
 
 journal.cli.host.parser.convey.argument.port.must.be.between.n1.and.n65535 = { $command }: Fehler: Argument { $flag }: muss zwischen 1 und 65535 liegen
 
@@ -2060,7 +2060,7 @@ journal.cli.host.parser.convey.unrecognized.arguments.arguments = { $command }: 
 
 journal.cli.host.parser.cortex.unrecognized.arguments.arguments = { $command }: Fehler: unbekannte Argumente: { $arguments }
 
-journal.cli.host.parser.direct.port.value.argument.direct.port.invalid.int.value.value = { $command }: Fehler: Argument { $flag }: ungültiger int-Wert: '{ $value }'
+journal.cli.host.parser.direct.port.value.argument.direct.port.invalid.int.value.value = { $command }: Fehler: Argument { $flag }: ungültige Ganzzahl: '{ $value }'
 
 journal.cli.host.parser.direct.port.value.argument.direct.port.must.be.between.n1.and.n65535 = { $command }: Fehler: Argument { $flag }: muss zwischen 1 und 65535 liegen
 
@@ -2080,7 +2080,7 @@ journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created
 
 journal.cli.host.parser.mcp.invalid.mcp.command.value = { $command }: Fehler: ungültiger { $term }-Befehl: { $value }
 
-journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Client-ID muss gültiges { $term } sein und darf nicht leer sein
+journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Die Client-ID muss in gültigem { $term } kodiert sein und darf nicht leer sein
 
 journal.cli.host.parser.mcp.oauth.client.id.expected.exactly.one.client.id.client.id.argument = { $command }: Fehler: genau ein { $flag } { $argument }-Argument erwartet
 
@@ -2096,7 +2096,7 @@ journal.cli.host.parser.mcp.pairing.invalid.mcp.pairing.command.value = { $comma
 
 journal.cli.host.parser.mcp.pairing.the.following.arguments.are.required.generate.revoke = { $command }: Fehler: die folgenden Argumente sind erforderlich: { $literal }, { $literal_2 }
 
-journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: Fehler: unbekannte Tür, wähle eines von { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
+journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: Fehler: unbekannter Zugang. Wähle einen dieser Werte: { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
 
 journal.cli.host.parser.mcp.permission.invalid.mcp.permission.command.value = { $command }: Fehler: ungültiger { $term }-permission-Befehl: { $value }
 
@@ -2116,9 +2116,9 @@ journal.cli.host.parser.mcp.permission.set.facet.name.must.be.nonempty = { $comm
 
 journal.cli.host.parser.mcp.permission.set.facet.name.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Facettenname muss gültiges { $term } sein und darf nicht leer sein
 
-journal.cli.host.parser.mcp.permission.set.places.precision.must.be.nonempty = { $command }: Fehler: Ortsgenauigkeit darf nicht leer sein
+journal.cli.host.parser.mcp.permission.set.places.precision.must.be.nonempty = { $command }: Fehler: die Detailstufe für Orte darf nicht leer sein
 
-journal.cli.host.parser.mcp.permission.set.places.precision.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Ortsgenauigkeit muss gültiges { $term } sein und darf nicht leer sein
+journal.cli.host.parser.mcp.permission.set.places.precision.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: die Detailstufe für Orte muss in gültigem { $term } kodiert sein und darf nicht leer sein
 
 journal.cli.host.parser.mcp.permission.set.places.precision.repeated = { $command }: Fehler: { $flag } darf nur einmal angegeben werden
 
@@ -2136,7 +2136,7 @@ journal.cli.host.parser.mcp.target.created.cannot.be.used.with.token = { $comman
 
 journal.cli.host.parser.mcp.target.created.timestamp.must.be.nonempty = { $command }: Fehler: Erstellungszeitstempel darf nicht leer sein
 
-journal.cli.host.parser.mcp.target.created.timestamp.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Erstellungszeitstempel muss gültiges { $term } sein und darf nicht leer sein
+journal.cli.host.parser.mcp.target.created.timestamp.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Erstellungszeitstempel muss in gültigem { $term } kodiert sein und darf nicht leer sein
 
 journal.cli.host.parser.mcp.target.expected.argument.after.created = { $command }: Fehler: Argument nach { $flag } erwartet
 
@@ -2146,15 +2146,15 @@ journal.cli.host.parser.mcp.target.expected.argument.after.token = { $command }:
 
 journal.cli.host.parser.mcp.target.oauth.client.id.must.be.nonempty = { $command }: Fehler: oauth-Client-ID darf nicht leer sein
 
-journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: oauth-Client-ID muss gültiges { $term } sein und darf nicht leer sein
+journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: oauth-Client-ID muss in gültigem { $term } kodiert sein und darf nicht leer sein
 
-journal.cli.host.parser.mcp.target.one.of.token.or.oauth.is.required = { $command }: Fehler: one of { $flag } or { $flag_2 } ist erforderlich
+journal.cli.host.parser.mcp.target.one.of.token.or.oauth.is.required = { $command }: Fehler: gib entweder { $flag } oder { $flag_2 } an
 
 journal.cli.host.parser.mcp.target.specify.either.token.or.oauth.not.both = { $command }: Fehler: gib entweder { $flag } oder { $flag_2 } an, nicht beides
 
 journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command }: Fehler: Token-Beschriftung darf nicht leer sein
 
-journal.cli.host.parser.mcp.target.token.label.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Token-Beschriftung muss gültiges { $term } sein und darf nicht leer sein
+journal.cli.host.parser.mcp.target.token.label.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Token-Beschriftung muss in gültigem { $term } kodiert sein und darf nicht leer sein
 
 journal.cli.host.parser.mcp.target.unexpected.argument.option = { $command }: Fehler: unerwartetes Argument: { $option }
 
@@ -2164,7 +2164,7 @@ journal.cli.host.parser.mcp.token.invalid.mcp.token.command.value = { $command }
 
 journal.cli.host.parser.mcp.token.label.expected.exactly.one.label.label.argument = { $command }: Fehler: genau ein { $flag } { $argument }-Argument erwartet
 
-journal.cli.host.parser.mcp.token.label.label.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Beschriftung muss gültiges { $term } sein und darf nicht leer sein
+journal.cli.host.parser.mcp.token.label.label.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Beschriftung muss in gültigem { $term } kodiert sein und darf nicht leer sein
 
 journal.cli.host.parser.mcp.token.label.the.following.arguments.are.required.label.label = { $command }: Fehler: die folgenden Argumente sind erforderlich: { $flag } { $argument }
 
@@ -2182,11 +2182,11 @@ journal.cli.host.parser.supervisor.argument.direct.port.cannot.be.repeated = { $
 
 journal.cli.host.parser.supervisor.argument.direct.port.expected.one.argument = { $command }: Fehler: Argument { $flag }: ein Argument erwartet
 
-journal.cli.host.parser.supervisor.argument.direct.port.invalid.int.value = { $command }: Fehler: Argument { $flag }: ungültiger int-Wert
+journal.cli.host.parser.supervisor.argument.direct.port.invalid.int.value = { $command }: Fehler: Argument { $flag }: ungültige Ganzzahl
 
-journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: Fehler: der Tag muss acht Ziffern haben ({ $argument }), erhalten { $value }
+journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: Fehler: das Datum muss acht Ziffern haben ({ $argument}). Eingabe: { $value }
 
-journal.cli.host.process.admission = Zulassung des journal-Prozesses fehlgeschlagen: { $error }
+journal.cli.host.process.admission = Zulassung des Journal-Prozesses fehlgeschlagen: { $error }
 
 journal.cli.host.read.error.error.solstone.observe.utils.error.reading = { $literal_error_solstone_observe_utils }:Fehler beim Lesen von { $path }: { $error }
 
@@ -2194,9 +2194,9 @@ journal.cli.host.render.oauth.store.error.no.active.pairing.code = { $command_so
 
 journal.cli.host.render.oauth.store.error.no.such.oauth.client = { $command_solstone_journal_mcp } { $command } { $operation }: kein solcher { $literal_oauth }-Client
 
-journal.cli.host.render.supervisor.host.outcome.supervisor.failed.to.boot = supervisor konnte nicht starten: { $reason }
+journal.cli.host.render.supervisor.host.outcome.supervisor.failed.to.boot = Supervisor konnte nicht starten: { $reason }
 
-journal.cli.host.render.supervisor.host.outcome.supervisor.lifecycle.shutdown.failed.cause.readiness.self.heartbeat.identity = Herunterfahren im supervisor-Lebenszyklus fehlgeschlagen: Ursache={ $cause }, Bereitschaft={ $readiness }, self_heartbeat={ $self_heartbeat }, Identität={ $identity }
+journal.cli.host.render.supervisor.host.outcome.supervisor.lifecycle.shutdown.failed.cause.readiness.self.heartbeat.identity = Herunterfahren des Supervisors im Lebenszyklus fehlgeschlagen: cause={ $cause }, readiness={ $readiness }, self_heartbeat={ $self_heartbeat }, identity={ $identity }
 
 journal.cli.host.render.token.store.error.token = { $command_solstone_journal_mcp_token } { $operation }: { $error }
 
@@ -2220,11 +2220,11 @@ journal.cli.host.schedule.help = Verwendung: { $syntax }{ $line_break }{ $line_b
 
 journal.cli.host.schedule.usage = Verwendung: { $syntax }{ $line_break }
 
-journal.cli.host.sense.help = Verwendung: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }Einheitlicher Dateiprozessor für observe{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }Dateien eines bestimmten Tags verarbeiten ({ $argument }-Format), statt zu beobachten{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }Maximal gleichzeitige screen-describe-Aufträge bei { $flag } (Standard: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }Vorhandene Bildschirm- oder Audio-Ausgaben löschen und neu verarbeiten (erfordert { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }Auf ein bestimmtes Segment filtern ({ $argument_19 }-Format, erfordert { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }Auf einen bestimmten Datenstrom filtern (erfordert { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }Anzeigen, was verarbeitet (oder mit { $flag_14 } gelöscht) würde, ohne etwas zu ändern{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }Ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }Debug-Protokollierung aktivieren{ $line_break }
+journal.cli.host.sense.help = Verwendung: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }Einheitlicher Dateiprozessor für observe{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }Dateien eines bestimmten Tages verarbeiten ({ $argument }-Format), statt laufend nach neuen Dateien zu suchen{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }Höchstzahl gleichzeitiger screen-describe-Aufträge bei { $flag } (Standard: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }Vorhandene Bildschirm- oder Audio-Ausgaben löschen und neu verarbeiten (erfordert { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }Auf ein bestimmtes Segment filtern ({ $argument_19 }-Format, erfordert { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }Auf einen bestimmten Datenstrom filtern (erfordert { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }Anzeigen, was verarbeitet (oder mit { $flag_14 } gelöscht) würde, ohne etwas zu ändern{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }Ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }Debug-Protokollierung aktivieren{ $line_break }
 
-journal.cli.host.sense.sense.batch.failed = sense batch fehlgeschlagen: { $error }
+journal.cli.host.sense.sense.batch.failed = sense-Stapelverarbeitung fehlgeschlagen: { $error }
 
-journal.cli.host.sense.sense.parent.loss.admission.failed = Zulassung für sense parent-loss fehlgeschlagen: { $error }
+journal.cli.host.sense.sense.parent.loss.admission.failed = sense konnte die Zulassung für den überwachten Start nicht bestätigen: { $error }
 
 journal.cli.host.sense.service.sense.service.failed = sense service fehlgeschlagen: { $class }
 
@@ -2236,13 +2236,13 @@ journal.cli.host.service.argument.range = Fehler: unerwartetes Argument '{ $text
 
 journal.cli.host.service.argument.unexpected = Fehler: unerwartetes Argument '{ $text }'; gib den Port als { $flag } { $argument } an
 
-journal.cli.host.service.conflicting.absent.systemd.state = widersprüchlicher fehlender { $systemd }-Zustand
+journal.cli.host.service.conflicting.absent.systemd.state = { $systemd } meldet den Dienst als nicht vorhanden, aber die übrigen Angaben widersprechen dem
 
 journal.cli.host.service.could.not.clear.the.service.s.ready.state = der Bereitschaftszustand des Dienstes konnte nicht aufgehoben werden: { $error }
 
 journal.cli.host.service.could.not.find.the.solstone.installation.from = die { $solstone }-Installation konnte von { $path } aus nicht gefunden werden
 
-journal.cli.host.service.could.not.resolve.journal = journal konnte nicht aufgelöst werden
+journal.cli.host.service.could.not.resolve.journal = der Pfad zum Journal konnte nicht ermittelt werden
 
 journal.cli.host.service.could.not.resolve.the.solstone.executable = die { $solstone }-Programmdatei konnte nicht aufgelöst werden: { $error }
 
@@ -2252,7 +2252,7 @@ journal.cli.host.service.could.not.verify.the.solstone.installation = die { $sol
 
 journal.cli.host.service.could.not.verify.the.solstone.setup.storage = der Speicher der { $solstone }-Ersteinrichtung konnte nicht überprüft werden: { $error }
 
-journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = das ließ sich nicht bestätigen, dass der Dienst dieses Journal nutzt. führe '{ $setup }' aus, um den gespeicherten Ort zu aktualisieren.
+journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = es ließ sich nicht bestätigen, dass der Dienst dieses Journal nutzt. Führe '{ $setup }' aus, um den gespeicherten Pfad zu aktualisieren.
 
 journal.cli.host.service.create.service.directory = Dienstverzeichnis erstellen: { $source }
 
@@ -2267,47 +2267,47 @@ journal.cli.host.service.error.details = Fehler: { $detail }
 journal.cli.host.service.executable.parent = die Programmdatei des Dienstes hat kein übergeordnetes Verzeichnis
 
 journal.cli.host.service.file.absent = { $operation ->
-    [change-journal-folder] Wechsel des Journal-Ordners durch den Dienst abgelehnt { $path }: nicht vorhanden
-    [install] Installation des Dienstes abgelehnt { $path }: nicht vorhanden
-    [operate] Betrieb des Dienstes abgelehnt { $path }: nicht vorhanden
-    [restart] Neustart des Dienstes abgelehnt { $path }: nicht vorhanden
-    [route-repair] Routenreparatur des Dienstes abgelehnt { $path }: nicht vorhanden
-    [status] Status des Dienstes abgelehnt { $path }: nicht vorhanden
-    [stop] Stopp des Dienstes abgelehnt { $path }: nicht vorhanden
-   *[uninstall] Deinstallation des Dienstes abgelehnt { $path }: nicht vorhanden
+    [change-journal-folder] Journal-Ordner wechseln abgelehnt ({ $path }): Dienstdatei nicht vorhanden
+    [install] Dienst installieren abgelehnt ({ $path }): Dienstdatei nicht vorhanden
+    [operate] Dienst betreiben abgelehnt ({ $path }): Dienstdatei nicht vorhanden
+    [restart] Dienst neu starten abgelehnt ({ $path }): Dienstdatei nicht vorhanden
+    [route-repair] Dienststartkonfiguration reparieren abgelehnt ({ $path }): Dienstdatei nicht vorhanden
+    [status] Dienststatus abfragen abgelehnt ({ $path }): Dienstdatei nicht vorhanden
+    [stop] Dienst stoppen abgelehnt ({ $path }): Dienstdatei nicht vorhanden
+   *[uninstall] Dienst deinstallieren abgelehnt ({ $path }): Dienstdatei nicht vorhanden
     }
 
 journal.cli.host.service.file.foreign = { $operation ->
-    [change-journal-folder] Wechsel des Journal-Ordners durch den Dienst abgelehnt { $path }: nicht als Dienstdatei erkannt, die journal erstellt hat
-    [install] Installation des Dienstes abgelehnt { $path }: nicht als Dienstdatei erkannt, die journal erstellt hat
-    [operate] Betrieb des Dienstes abgelehnt { $path }: nicht als Dienstdatei erkannt, die journal erstellt hat
-    [restart] Neustart des Dienstes abgelehnt { $path }: nicht als Dienstdatei erkannt, die journal erstellt hat
-    [route-repair] Routenreparatur des Dienstes abgelehnt { $path }: nicht als Dienstdatei erkannt, die journal erstellt hat
-    [status] Status des Dienstes abgelehnt { $path }: nicht als Dienstdatei erkannt, die journal erstellt hat
-    [stop] Stopp des Dienstes abgelehnt { $path }: nicht als Dienstdatei erkannt, die journal erstellt hat
-   *[uninstall] Deinstallation des Dienstes abgelehnt { $path }: nicht als Dienstdatei erkannt, die journal erstellt hat
+    [change-journal-folder] Journal-Ordner wechseln abgelehnt ({ $path }): Datei wurde nicht als vom Journal erstellte Dienstdatei erkannt
+    [install] Dienst installieren abgelehnt ({ $path }): Datei wurde nicht als vom Journal erstellte Dienstdatei erkannt
+    [operate] Dienst betreiben abgelehnt ({ $path }): Datei wurde nicht als vom Journal erstellte Dienstdatei erkannt
+    [restart] Dienst neu starten abgelehnt ({ $path }): Datei wurde nicht als vom Journal erstellte Dienstdatei erkannt
+    [route-repair] Dienststartkonfiguration reparieren abgelehnt ({ $path }): Datei wurde nicht als vom Journal erstellte Dienstdatei erkannt
+    [status] Dienststatus abfragen abgelehnt ({ $path }): Datei wurde nicht als vom Journal erstellte Dienstdatei erkannt
+    [stop] Dienst stoppen abgelehnt ({ $path }): Datei wurde nicht als vom Journal erstellte Dienstdatei erkannt
+   *[uninstall] Dienst deinstallieren abgelehnt ({ $path }): Datei wurde nicht als vom Journal erstellte Dienstdatei erkannt
     }
 
 journal.cli.host.service.file.managed = { $operation ->
-    [change-journal-folder] Wechsel des Journal-Ordners durch den Dienst abgelehnt { $path }: verwaltet
-    [install] Installation des Dienstes abgelehnt { $path }: verwaltet
-    [operate] Betrieb des Dienstes abgelehnt { $path }: verwaltet
-    [restart] Neustart des Dienstes abgelehnt { $path }: verwaltet
-    [route-repair] Routenreparatur des Dienstes abgelehnt { $path }: verwaltet
-    [status] Status des Dienstes abgelehnt { $path }: verwaltet
-    [stop] Stopp des Dienstes abgelehnt { $path }: verwaltet
-   *[uninstall] Deinstallation des Dienstes abgelehnt { $path }: verwaltet
+    [change-journal-folder] Journal-Ordner wechseln abgelehnt ({ $path }): Dienstdatei wird verwaltet
+    [install] Dienst installieren abgelehnt ({ $path }): Dienstdatei wird verwaltet
+    [operate] Dienst betreiben abgelehnt ({ $path }): Dienstdatei wird verwaltet
+    [restart] Dienst neu starten abgelehnt ({ $path }): Dienstdatei wird verwaltet
+    [route-repair] Dienststartkonfiguration reparieren abgelehnt ({ $path }): Dienstdatei wird verwaltet
+    [status] Dienststatus abfragen abgelehnt ({ $path }): Dienstdatei wird verwaltet
+    [stop] Dienst stoppen abgelehnt ({ $path }): Dienstdatei wird verwaltet
+   *[uninstall] Dienst deinstallieren abgelehnt ({ $path }): Dienstdatei wird verwaltet
     }
 
 journal.cli.host.service.file.unknown = { $operation ->
-    [change-journal-folder] Wechsel des Journal-Ordners durch den Dienst abgelehnt { $path }: die Dienstdatei konnte nicht überprüft werden: { $cause }
-    [install] Installation des Dienstes abgelehnt { $path }: die Dienstdatei konnte nicht überprüft werden: { $cause }
-    [operate] Betrieb des Dienstes abgelehnt { $path }: die Dienstdatei konnte nicht überprüft werden: { $cause }
-    [restart] Neustart des Dienstes abgelehnt { $path }: die Dienstdatei konnte nicht überprüft werden: { $cause }
-    [route-repair] Routenreparatur des Dienstes abgelehnt { $path }: die Dienstdatei konnte nicht überprüft werden: { $cause }
-    [status] Status des Dienstes abgelehnt { $path }: die Dienstdatei konnte nicht überprüft werden: { $cause }
-    [stop] Stopp des Dienstes abgelehnt { $path }: die Dienstdatei konnte nicht überprüft werden: { $cause }
-   *[uninstall] Deinstallation des Dienstes abgelehnt { $path }: die Dienstdatei konnte nicht überprüft werden: { $cause }
+    [change-journal-folder] Journal-Ordner wechseln abgelehnt ({ $path }): Dienstdatei konnte nicht überprüft werden: { $cause }
+    [install] Dienst installieren abgelehnt ({ $path }): Dienstdatei konnte nicht überprüft werden: { $cause }
+    [operate] Dienst betreiben abgelehnt ({ $path }): Dienstdatei konnte nicht überprüft werden: { $cause }
+    [restart] Dienst neu starten abgelehnt ({ $path }): Dienstdatei konnte nicht überprüft werden: { $cause }
+    [route-repair] Dienststartkonfiguration reparieren abgelehnt ({ $path }): Dienstdatei konnte nicht überprüft werden: { $cause }
+    [status] Dienststatus abfragen abgelehnt ({ $path }): Dienstdatei konnte nicht überprüft werden: { $cause }
+    [stop] Dienst stoppen abgelehnt ({ $path }): Dienstdatei konnte nicht überprüft werden: { $cause }
+   *[uninstall] Dienst deinstallieren abgelehnt ({ $path }): Dienstdatei konnte nicht überprüft werden: { $cause }
     }
 
 journal.cli.host.service.incomplete.systemd.property.set = unvollständiger { $systemd }-Eigenschaftssatz
@@ -2352,13 +2352,13 @@ journal.cli.host.service.manager.reload.service.after.changing.journal.folder = 
 
 journal.cli.host.service.manager.reload.systemd = Neuladen von systemd fehlgeschlagen: { $result }
 
-journal.cli.host.service.manager.reload.systemd.for.route.repair = Neuladen von systemd für die Routenreparatur fehlgeschlagen: { $result }
+journal.cli.host.service.manager.reload.systemd.for.route.repair = Neuladen von systemd für die Reparatur der Dienststartkonfiguration fehlgeschlagen: { $result }
 
-journal.cli.host.service.manager.request.launchd.unload = Anfordern des Entladens von launchd fehlgeschlagen: { $result }
+journal.cli.host.service.manager.request.launchd.unload = die Anforderung an launchd, den Dienst zu entladen, ist fehlgeschlagen: { $result }
 
 journal.cli.host.service.manager.restart.service = Neustart des Dienstes fehlgeschlagen: { $result }
 
-journal.cli.host.service.manager.restart.service.for.route.repair = Neustart des Dienstes für die Routenreparatur fehlgeschlagen: { $result }
+journal.cli.host.service.manager.restart.service.for.route.repair = Neustart des Dienstes für die Reparatur der Dienststartkonfiguration fehlgeschlagen: { $result }
 
 journal.cli.host.service.manager.start.after.changing.journal.folder = Start nach dem Ändern des Journal-Ordners fehlgeschlagen: { $result }
 
@@ -2386,7 +2386,7 @@ journal.cli.host.service.parse.stale.launchd.unit = veraltete { $launchd }-Unit 
 
 journal.cli.host.service.port.invalid = Fehler: ungültiger Port '{ $value }'
 
-journal.cli.host.service.preserved.service.unit = bewahrte Dienst-Unit { $path }
+journal.cli.host.service.preserved.service.unit = Dienst-Unit beibehalten: { $path }
 
 journal.cli.host.service.read = lesen: { $error }
 
