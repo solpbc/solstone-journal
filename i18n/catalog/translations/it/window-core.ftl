@@ -3308,7 +3308,7 @@ journal.window.shared.date.format.source.watch = il tuo orologio
 
 journal.window.shared.date.format.time.unavailable = ora non disponibile
 
-journal.window.shared.date.nav.accessible.name.change.date.level = cambia il livello della data
+journal.window.shared.date.nav.accessible.name.change.date.level = cambia la scala temporale
 
 journal.window.shared.date.nav.accessible.name.go.to.today = vai a oggi
 
@@ -3372,19 +3372,19 @@ journal.window.shared.date.nav.week.option.month.day = settimana del{ $slot1 }{ 
 
 journal.window.shared.date.nav.week.previous = La settimana scorsa
 
-journal.window.shared.date.nav.window.explanation.couldn.t.load.which.days.have = non è stato possibile caricare quali giorni hanno materiale.
+journal.window.shared.date.nav.window.explanation.couldn.t.load.which.days.have = impossibile caricare l'elenco dei giorni con contenuti.
 
-journal.window.shared.date.nav.window.explanation.couldn.t.load.which.months.have = non è stato possibile caricare quali mesi hanno materiale.
+journal.window.shared.date.nav.window.explanation.couldn.t.load.which.months.have = impossibile caricare l'elenco dei mesi con contenuti.
 
 journal.window.shared.day.grid.calendar.year = { $year }{ $slot1 }calendario
 
 journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity_label }
 
-journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, riepilogo in attesa
+journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, aggregazione in corso
 
 journal.window.shared.day.grid.range.anchor = completa l'intervallo da{ $slot1 }{ $start_day }
 
-journal.window.shared.day.grid.range.cleared = intervallo azzerato
+journal.window.shared.day.grid.range.cleared = selezione dell'intervallo rimossa
 
 journal.window.shared.day.grid.range.start = l'intervallo inizia{ $slot1 }{ $start_day }. scegli l'ultimo giorno.
 
@@ -3396,7 +3396,7 @@ journal.window.shared.day.grid.visible.text.none = nessuno
 
 journal.window.shared.day.grid.visible.text.open = apri →
 
-journal.window.shared.day.grid.visible.text.pending.rollup = riepilogo in attesa
+journal.window.shared.day.grid.visible.text.pending.rollup = aggregazione in corso
 
 journal.window.shared.day.grid.visible.text.yes = sì
 
@@ -3424,17 +3424,17 @@ journal.window.shared.gate.drawer.manual.tags.count = { $quantity ->
    *[other] frasi che hai insegnato: { $count }
 }
 
-journal.window.shared.gate.drawer.median.length = lunghezza mediana
+journal.window.shared.gate.drawer.median.length = durata mediana
 
-journal.window.shared.gate.drawer.open.label = perché non ancora?
+journal.window.shared.gate.drawer.open.label = perché non è ancora pronto?
 
-journal.window.shared.gate.drawer.statement.median.required.seconds = lunghezza mediana della frase { $observed }s, servono { $minimum }s
+journal.window.shared.gate.drawer.statement.median.required.seconds = durata mediana della frase { $observed } s, servono { $minimum } s
 
-journal.window.shared.gate.drawer.statement.median.seconds = lunghezza mediana della frase { $observed }s
+journal.window.shared.gate.drawer.statement.median.seconds = durata mediana della frase { $observed } s
 
-journal.window.shared.gate.drawer.statement.median.unavailable = lunghezza mediana della frase n/a
+journal.window.shared.gate.drawer.statement.median.unavailable = durata mediana della frase n/a
 
-journal.window.shared.gate.drawer.statement.median.unavailable.required.seconds = lunghezza mediana della frase n/a, servono { $minimum }s
+journal.window.shared.gate.drawer.statement.median.unavailable.required.seconds = durata mediana della frase n/a, servono { $minimum } s
 
 journal.window.shared.gate.drawer.statements.observed.and.required.count = { $quantity ->
     [one] { $observed } frase più lunga finora, { $minimum_quantity ->
@@ -3460,15 +3460,15 @@ journal.window.shared.gate.drawer.statements.observed.count = { $quantity ->
    *[other] { $observed } frasi più lunghe finora
 }
 
-journal.window.shared.gate.drawer.threshold = servono { $threshold }
+journal.window.shared.gate.drawer.threshold = minimo richiesto: { $threshold }
 
-journal.window.shared.gate.drawer.window.explanation.pick.longer.statements.when.you.teach = scegli frasi più lunghe quando insegni la tua voce.
+journal.window.shared.gate.drawer.window.explanation.pick.longer.statements.when.you.teach = scegli frasi più lunghe quando insegni al diario la tua voce.
 
 journal.window.shared.gate.drawer.window.explanation.pick.statements.where.only.you.are = scegli frasi in cui parli solo tu.
 
-journal.window.shared.gate.drawer.window.explanation.teach.a.few.more.of.your = insegna ancora alcune delle tue frasi più lunghe.
+journal.window.shared.gate.drawer.window.explanation.teach.a.few.more.of.your = insegna ancora qualche frase più lunga.
 
-journal.window.shared.gate.drawer.window.explanation.voice.pattern.is.still.too.spread = il pattern vocale è ancora troppo disperso
+journal.window.shared.gate.drawer.window.explanation.voice.pattern.is.still.too.spread = il pattern vocale è ancora troppo variabile
 
 journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.save = hai insegnato abbastanza per salvare la tua voce.
 
@@ -3498,7 +3498,7 @@ journal.window.shared.import.item.source.evernote = Evernote
 
 journal.window.shared.import.item.source.gemini = Gemini
 
-journal.window.shared.import.item.source.imported = importato
+journal.window.shared.import.item.source.imported = da un'importazione
 
 journal.window.shared.import.item.source.obsidian = Obsidian
 
@@ -3538,13 +3538,13 @@ journal.window.shared.shell.boot.visible.text.reload.to.try.again = ricarica per
 
 journal.window.shared.shell.boot.window.explanation.no.system.messages.this.session = nessun messaggio di sistema in questa sessione.
 
-journal.window.shared.shell.boot.window.explanation.sending.reports.is.off = l'invio delle segnalazioni è disattivo.
+journal.window.shared.shell.boot.window.explanation.sending.reports.is.off = l'invio delle segnalazioni è disattivato.
 
 journal.window.shared.status.pane.accessible.label.browser.notifications.enabled = notifiche del browser attive
 
 journal.window.shared.status.pane.accessible.label.enable.browser.notifications = attiva le notifiche del browser
 
-journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings = notifiche bloccate. aggiorna nelle impostazioni del browser
+journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings = notifiche bloccate. modificale nelle impostazioni del browser
 
 journal.window.shared.status.pane.age.elapsed.day = { $quantity ->
     [one] { $count } giorno fa
@@ -3586,11 +3586,11 @@ journal.window.shared.status.pane.automatic.decline = no grazie
 
 journal.window.shared.status.pane.automatic.enable = attiva
 
-journal.window.shared.status.pane.automatic.held = gli aggiornamenti sono trattenuti
+journal.window.shared.status.pane.automatic.held = aggiornamenti bloccati
 
 journal.window.shared.status.pane.automatic.installs = si installa automaticamente
 
-journal.window.shared.status.pane.automatic.paused = gli aggiornamenti automatici si sono fermati dopo due tentativi che non hanno funzionato.
+journal.window.shared.status.pane.automatic.paused = gli aggiornamenti automatici si sono fermati dopo due tentativi non riusciti.
 
 journal.window.shared.status.pane.automatic.retry = riprova
 
@@ -3698,13 +3698,13 @@ journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = un 
 
 journal.window.shared.status.pane.status.text.a.device.needs.attention = un dispositivo richiede attenzione
 
-journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = aggiornala o riavviala su quel dispositivo, poi un caricamento valido risolve questo.
+journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = aggiorna o riavvia l'app sul dispositivo. Un caricamento valido rimuove l'avviso.
 
 journal.window.shared.status.pane.tooltip.browser.notifications.enabled = notifiche del browser attive
 
 journal.window.shared.status.pane.tooltip.enable.browser.notifications = attiva le notifiche del browser
 
-journal.window.shared.status.pane.tooltip.notifications.blocked.update.in.browser.settings = notifiche bloccate. aggiorna nelle impostazioni del browser
+journal.window.shared.status.pane.tooltip.notifications.blocked.update.in.browser.settings = notifiche bloccate. modificale nelle impostazioni del browser
 
 journal.window.shared.status.pane.update.just.now = aggiornato proprio ora
 
@@ -3748,19 +3748,19 @@ journal.window.shared.status.pane.version.current.up.to.date = v{ $current_versi
 
 journal.window.shared.status.pane.version.package.repository.link = installato da un pacchetto. per ricevere gli aggiornamenti tramite il programma di aggiornamento del sistema, aggiungi il repository di solstone: { $repository_link }
 
-journal.window.shared.status.pane.version.unknown.up.to.date = vsconosciuto · aggiornato
+journal.window.shared.status.pane.version.unknown.up.to.date = versione sconosciuta · aggiornato
 
 journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start }aggiornamento disponibile (v{ $available_version }){ $notice_end }
 
-journal.window.shared.status.pane.version.update.installed = v{ $current_version } · v{ $installed_version } è installata e si avvia la prossima volta che si avvia il tuo diario
+journal.window.shared.status.pane.version.update.installed = v{ $current_version } · la v{ $installed_version } è installata e sarà in uso al prossimo avvio del diario
 
-journal.window.shared.status.pane.visible.text.a.security.update.is.installed.restart = un aggiornamento di sicurezza è installato. riavvia il tuo diario per completarlo.
+journal.window.shared.status.pane.visible.text.a.security.update.is.installed.restart = aggiornamento di sicurezza installato. riavvia il tuo diario per completarlo.
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = non è stato possibile cercare aggiornamenti di sicurezza.
 
 journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = lo stato del dispositivo non è disponibile in questo momento.
 
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = i dispositivi stanno aggiungendo al tuo diario
+journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = i dispositivi aggiungono contenuti al tuo diario
 
 journal.window.shared.status.pane.visible.text.hide.details = nascondi i dettagli
 
@@ -3774,7 +3774,7 @@ journal.window.shared.status.pane.visible.text.no.notifications.held.back = ness
 
 journal.window.shared.status.pane.visible.text.no.notifications.yet = ancora nessuna notifica
 
-journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = niente di trattenuto, niente di nuovo
+journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = niente trattenuto, niente di nuovo
 
 journal.window.shared.status.pane.visible.text.notifications = notifiche
 
@@ -3786,17 +3786,17 @@ journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packag
 
 journal.window.shared.status.pane.visible.text.under.a.minute = meno di un minuto
 
-journal.window.shared.status.pane.visible.text.unknown = sconosciuto
+journal.window.shared.status.pane.visible.text.unknown = sconosciuta
 
 journal.window.shared.status.pane.visible.text.update.status.unknown = stato dell'aggiornamento sconosciuto
 
 journal.window.shared.status.pane.visible.text.view.device.health = vedi lo stato del dispositivo →
 
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = un dispositivo non ha aggiunto al tuo diario di recente.
+journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = un dispositivo non ha aggiunto nulla al tuo diario di recente.
 
 journal.window.shared.status.pane.window.explanation.a.device.needs.attention = un dispositivo richiede attenzione
 
-journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = installato da un pacchetto. gli aggiornamenti arrivano tramite il programma di aggiornamento del sistema.
+journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = installato da un pacchetto. gli aggiornamenti passano dal gestore del sistema.
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = si installa su una connessione che non è a consumo
 
@@ -3808,7 +3808,7 @@ journal.window.shared.status.pane.window.explanation.update.your.journal.automat
 
 journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = ciò che aggiunge non arriva nel tuo diario.
 
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = un dispositivo non ha aggiunto di recente
+journal.window.shared.websocket.label.a.device.hasn.t.added.recently = un dispositivo non ha aggiunto nulla di recente
 
 journal.window.shared.websocket.label.a.device.needs.attention = un dispositivo richiede attenzione
 
@@ -3820,7 +3820,7 @@ journal.window.shared.websocket.label.connecting = connessione in corso
 
 journal.window.shared.websocket.label.disconnected = disconnesso
 
-journal.window.shared.websocket.label.going.in = in ingresso
+journal.window.shared.websocket.label.going.in = ricezione in corso
 
 journal.window.shared.websocket.label.no.devices.connected = nessun dispositivo connesso
 
@@ -3830,7 +3830,7 @@ journal.window.shared.websocket.label.show.details = Mostra i dettagli
 
 journal.window.shared.websocket.message.last.reconnect.attempt.failed = l'ultimo tentativo di riconnessione non è riuscito.
 
-journal.window.shared.websocket.message.live.updates.connected = aggiornamenti in diretta connessi
+journal.window.shared.websocket.message.live.updates.connected = connessione agli aggiornamenti in tempo reale attiva
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = riconnessione in corso. alcune funzioni possono essere in ritardo
 
@@ -3844,7 +3844,7 @@ journal.window.shared.websocket.title.reconnected = riconnesso
 
 journal.window.shell.connecting = connessione in corso…
 
-journal.window.shell.error.pinned.must.be.a.boolean = fissato deve essere un booleano
+journal.window.shell.error.pinned.must.be.a.boolean = pinned deve essere un valore booleano
 
 journal.window.shell.error.pins.request.must.be.an.object = la richiesta di fissaggio deve essere un oggetto
 
@@ -3854,13 +3854,13 @@ journal.window.shell.error.the.pins.request.could.not.be.read = non è stato pos
 
 journal.window.shell.error.unknown.view = vista sconosciuta
 
-journal.window.shell.error.view.must.be.a.string = la vista deve essere una stringa
+journal.window.shell.error.view.must.be.a.string = view deve essere una stringa
 
 journal.window.shell.error.your.settings.couldn.t.be.read = non è stato possibile leggere le impostazioni.
 
-journal.window.shell.guard.authorization.revoked = non è stato possibile usare quel dispositivo accoppiato perché è stato revocato.
+journal.window.shell.guard.authorization.revoked = impossibile usare il dispositivo accoppiato perché il suo accesso è stato revocato.
 
-journal.window.shell.guard.authorization.revoked.detail = dispositivo accoppiato revocato
+journal.window.shell.guard.authorization.revoked.detail = accesso del dispositivo accoppiato revocato
 
 journal.window.shell.guard.authorization.unavailable.detail = autorizzazione del dispositivo accoppiato non disponibile
 
@@ -3894,7 +3894,7 @@ journal.window.shell.notifications.label = notifiche
 
 journal.window.shell.notifications.quiet = notifiche silenziose
 
-journal.window.shell.notifications.quiet.explanation = errori che non sono stati mostrati come notifiche, da servizi in secondo piano.
+journal.window.shell.notifications.quiet.explanation = errori dei servizi in secondo piano che non sono comparsi come notifiche.
 
 journal.window.shell.notifications.recent = notifiche recenti
 
@@ -3902,7 +3902,7 @@ journal.window.shell.pin.error.invalid = non è stato possibile salvare quell'im
 
 journal.window.shell.pin.error.save = non è stato possibile salvare le tue impostazioni.
 
-journal.window.shell.presentation.banner = PRESENT — Maiusc+P per uscire
+journal.window.shell.presentation.banner = PRESENTAZIONE — Maiusc+P per uscire
 
 journal.window.shell.redirect.instruction = Reindirizzamento automatico all'URL di destinazione: { $destination_link }. Se non succede, clicca il link.
 
@@ -3918,7 +3918,7 @@ journal.window.shell.status = stato
 
 journal.window.shell.status.details = dettagli dello stato del diario
 
-journal.window.shell.status.silent.devices = { $count }{ $slot1 }dispositivi non hanno aggiunto di recente
+journal.window.shell.status.silent.devices = { $count }{ $slot1 }dispositivi non hanno aggiunto nulla di recente
 
 journal.window.shell.technical.details = dettagli tecnici
 
@@ -3930,7 +3930,7 @@ journal.window.shell.uptime = tempo di attività:
 
 journal.window.shell.version = versione
 
-journal.window.shell.version.unknown = vsconosciuto
+journal.window.shell.version.unknown = versione sconosciuta
 
 journal.window.shell.views = viste
 
@@ -3946,19 +3946,19 @@ journal.window.view.activities.date.one = attività
 
 journal.window.view.activities.date.other = attività
 
-journal.window.view.activities.description = cosa hai fatto ogni giorno, ordinata per facetta
+journal.window.view.activities.description = cosa hai fatto ogni giorno, per facetta
 
 journal.window.view.activities.label = attività
 
-journal.window.view.activities.source = resoconto del tuo diario da ciò che hai condiviso
+journal.window.view.activities.source = il tuo diario lo racconta a partire da ciò che hai condiviso
 
-journal.window.view.agents.description = connetti un agente per leggere e cercare nel tuo diario, entro ciò che scegli
+journal.window.view.agents.description = connetti un agente per consentirgli di leggere e cercare nel tuo diario entro i limiti che scegli
 
 journal.window.view.agents.label = agenti
 
 journal.window.view.agents.source = agenti che connetti
 
-journal.window.view.backup.description = una copia cifrata del tuo diario che solo tu puoi leggere
+journal.window.view.backup.description = un backup cifrato del tuo diario che solo tu puoi leggere
 
 journal.window.view.backup.label = backup
 
@@ -4000,7 +4000,7 @@ journal.window.view.health.label = stato
 
 journal.window.view.health.source = i controlli del tuo diario
 
-journal.window.view.home.description = oggi e ieri, in resoconto, e tutto ciò di cui il tuo diario ha bisogno da te
+journal.window.view.home.description = il resoconto di oggi e ieri e tutto ciò che il tuo diario ti chiede
 
 journal.window.view.home.label = inizio
 
@@ -4024,15 +4024,15 @@ journal.window.view.map.date.one = registro
 
 journal.window.view.map.date.other = registri
 
-journal.window.view.map.description = dove eri, giorno per giorno, e i luoghi che nomini
+journal.window.view.map.description = dove sei stato giorno per giorno e i luoghi a cui dai un nome
 
 journal.window.view.map.label = mappa
 
-journal.window.view.map.source = dall'app di solstone sul tuo telefono, una volta che la posizione è attiva lì
+journal.window.view.map.source = dall'app di solstone sul tuo telefono, dopo che attivi la posizione
 
 journal.window.view.more.label = altro
 
-journal.window.view.network.description = accoppia un telefono o un computer, e come i tuoi dispositivi si connettono al tuo diario
+journal.window.view.network.description = accoppia telefono o computer e vedi come i dispositivi si connettono al tuo diario
 
 journal.window.view.network.label = rete
 
@@ -4044,11 +4044,11 @@ journal.window.view.search.label = ricerca
 
 journal.window.view.search.source = tutto ciò che il tuo diario tiene
 
-journal.window.view.settings.description = il tuo profilo, le chiavi, la trascrizione, lo spazio di archiviazione e le facette
+journal.window.view.settings.description = profilo, chiavi, trascrizione, spazio di archiviazione e facette
 
 journal.window.view.settings.label = impostazioni
 
-journal.window.view.sources.description = quando i tuoi dispositivi hanno aggiunto qualcosa al tuo diario l'ultima volta.
+journal.window.view.sources.description = l'ultima volta che i tuoi dispositivi hanno aggiunto qualcosa al diario.
 
 journal.window.view.sources.label = fonti
 
@@ -4072,21 +4072,21 @@ journal.window.view.speakers.label = parlanti
 
 journal.window.view.speakers.source = voci nell'audio che hai condiviso
 
-journal.window.view.stats.description = quanto tiene il tuo diario, e quanta elaborazione ha fatto
+journal.window.view.stats.description = quanto tiene il tuo diario e quanto ha elaborato
 
 journal.window.view.stats.label = statistiche
 
 journal.window.view.stats.source = i conteggi del tuo diario
 
-journal.window.view.support.description = crea una segnalazione, o seguine una che hai creata
+journal.window.view.support.description = crea una segnalazione o consulta lo stato di una già inviata
 
 journal.window.view.support.label = supporto
 
-journal.window.view.thinking.description = dove avviene il ragionamento, e ogni esecuzione
+journal.window.view.thinking.description = dove avviene il ragionamento e le singole esecuzioni
 
 journal.window.view.thinking.label = ragionamento
 
-journal.window.view.thinking.source = sul computer del tuo diario, sull'elaborazione confidenziale gestita da { $slot1 }, o con il tuo modello
+journal.window.view.thinking.source = sul computer del tuo diario, con l'elaborazione confidenziale gestita da { $slot1 } o con il tuo modello
 
 journal.window.view.transcripts.date.count = { $quantity ->
     [one] 1 segmento
@@ -4106,7 +4106,7 @@ journal.window.view.transcripts.label = trascrizioni
 
 journal.window.view.transcripts.source = dal tuo microfono e dallo schermo tramite l'app di solstone, e dalle importazioni
 
-journal.window.view.year.description = un anno intero tutto in una volta: ogni giorno, e ogni luogo e nome per settimana
+journal.window.view.year.description = un anno a colpo d'occhio: ogni giorno, e luoghi e nomi per settimana
 
 journal.window.view.year.label = anno
 
@@ -4118,7 +4118,7 @@ journal.window.year.copy.days.lede.each.square.is.a.day.colored = ogni casella �
 
 journal.window.year.copy.empty.action.see.your.sources = vedi le tue fonti
 
-journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = una volta che il tuo diario ha attività, luoghi o nomi per un giorno, il suo anno compare qui.
+journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = un anno appare qui appena il diario ha attività, luoghi o nomi per almeno un giorno.
 
 journal.window.year.copy.empty.nothing.here.yet = qui non c'è ancora niente.
 
@@ -4132,7 +4132,7 @@ journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = i 
 
 journal.window.year.copy.other.names.other.names = altri nomi
 
-journal.window.year.copy.peek.hint.choose.a.row.or.a.week = scegli una riga, o una settimana su di essa, per vederne i giorni.
+journal.window.year.copy.peek.hint.choose.a.row.or.a.week = scegli una riga o una delle sue settimane per vederne i giorni.
 
 journal.window.year.copy.places.places = luoghi
 
@@ -4142,17 +4142,17 @@ journal.window.year.copy.retry.try.again = riprova
 
 journal.window.year.copy.step.label.other.years = altri anni
 
-journal.window.year.copy.switch.label.how.to.see.this.year = come vedere questo anno
+journal.window.year.copy.switch.label.how.to.see.this.year = come vedere quest'anno
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = ogni riga è un luogo o un nome trovato dal tuo diario. ogni casella è una settimana, colorata per quanti giorni di quella settimana vi compare il luogo o il nome. le righe sono in ordine di prima comparsa.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = ogni riga mostra un luogo o nome trovato dal diario. ogni casella è una settimana. il colore indica in quanti giorni è comparso il luogo o nome. le righe seguono l'ordine di prima comparsa.
 
-journal.window.year.copy.threads.threads = fili
+journal.window.year.copy.threads.threads = tracce
 
 journal.window.year.copy.title.year = anno
 
-journal.window.year.copy.week.after.the.later.week.with.days.on = la settimana più avanti con giorni su questa riga
+journal.window.year.copy.week.after.the.later.week.with.days.on = la prossima settimana con giorni su questa riga
 
-journal.window.year.copy.week.before.the.earlier.week.with.days.on = la settimana più indietro con giorni su questa riga
+journal.window.year.copy.week.before.the.earlier.week.with.days.on = la settimana precedente con giorni su questa riga
 
 journal.window.year.days.empty = niente di questo tipo nel { $year }.
 
@@ -4258,4 +4258,4 @@ journal.window.year.view.empty = niente da mostrare qui per il { $year }.
 
 journal.window.year.year.invalid = non è stato possibile usare quell'anno.
 
-journal.window.year.year.invalid.detail = Anno non valido, previsto YYYY
+journal.window.year.year.invalid.detail = Anno non valido. Usa il formato YYYY
