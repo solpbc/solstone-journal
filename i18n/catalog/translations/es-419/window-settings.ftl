@@ -6401,7 +6401,7 @@ journal.window.settings.clues.banner.kept.out.one = { $entity_name } quedó fuer
 journal.window.settings.clues.banner.kept.out.many = { $count } nombres quedaron fuera de { $facet_name }.
 
 journal.window.settings.clues.banner.moved.up = { $quantity ->
-    [one] 1 nombre subió a los primeros { $cap }. 
+    [one] 1 nombre subió a los primeros { $cap }.
     [many] { $count } nombres subieron a los primeros { $cap }.
    *[other] { $count } nombres subieron a los primeros { $cap }.
 }
