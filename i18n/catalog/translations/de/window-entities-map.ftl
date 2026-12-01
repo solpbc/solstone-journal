@@ -26,7 +26,7 @@ journal.window.entities.button.label.hide = ausblenden
 
 journal.window.entities.button.label.next = weiter
 
-journal.window.entities.button.label.previous = vorherige
+journal.window.entities.button.label.previous = zurück
 
 journal.window.entities.button.label.save.changes = Änderungen speichern
 
@@ -37,14 +37,14 @@ journal.window.entities.column.heading.name = Name
 journal.window.entities.connections.calendar.last.day = { $day }
 
 journal.window.entities.connections.evidence.show.more = { $shown_quantity ->
-    [one] { $shown } von { $total_quantity ->
+    [one] angezeigt: { $shown } von { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } werden angezeigt. mehr anzeigen
-   *[other] { $shown } von { $total_quantity ->
+    }. mehr anzeigen
+   *[other] angezeigt: { $shown } von { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } werden angezeigt. mehr anzeigen
+    }. mehr anzeigen
 }
 
 journal.window.entities.connections.row.attendance = { $total_quantity ->
@@ -93,8 +93,8 @@ journal.window.entities.connections.you.latest.attended.with = { $moments_quanti
 }
 
 journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: nahe beieinander ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: nahe beieinander ({ $day })
+    [one] 1 gemeinsamer Moment · zuletzt: am selben Ort ({ $day })
+   *[other] { $moments } gemeinsame Momente · zuletzt: am selben Ort ({ $day })
 }
 
 journal.window.entities.connections.you.latest.created = { $moments_quantity ->
@@ -167,7 +167,7 @@ journal.window.entities.connections.you.latest.works.with = { $moments_quantity 
    *[other] { $moments } gemeinsame Momente · zuletzt: arbeitet mit ({ $day })
 }
 
-journal.window.entities.copy.cards.empty = noch keine Entitäten in dieser Facette. markiere unten mit einem Stern, was du behalten willst, oder füge selbst eine hinzu.
+journal.window.entities.copy.cards.empty = noch keine Entitäten in dieser Facette. markiere unten mit einem Stern, was du behalten willst, oder füge eine hinzu.
 
 journal.window.entities.copy.conn.ambiguous = das stimmt vielleicht mit mehr als einer Entität überein.
 
@@ -185,9 +185,9 @@ journal.window.entities.copy.conn.evidence.more = zeigt { $slot1 } von { $slot2 
 
 journal.window.entities.copy.conn.evidence.view.entity = Entität anzeigen →
 
-journal.window.entities.copy.conn.horizon = Verbindungen von Zeit am selben Ort reichen nur bis { $slot1 } zurück. die { $slot2 } früheren Tage sind noch in deinem Journal; diese Verbindungen sind noch nicht aufgebaut.
+journal.window.entities.copy.conn.horizon = Verbindungen aus gemeinsamer Zeit am selben Ort reichen nur bis { $slot1 }. die { $slot2 } Tage davor sind noch in deinem Journal. diese Verbindungen wurden noch nicht hergestellt.
 
-journal.window.entities.copy.conn.horizon.one = Verbindungen von Zeit am selben Ort reichen nur bis { $slot1 } zurück. ein früherer Tag ist noch in deinem Journal; diese Verbindungen sind noch nicht aufgebaut.
+journal.window.entities.copy.conn.horizon.one = Verbindungen aus gemeinsamer Zeit am selben Ort reichen nur bis { $slot1 }. ein Tag davor ist noch in deinem Journal. seine Verbindungen wurden noch nicht hergestellt.
 
 journal.window.entities.copy.conn.index.action = Systemzustand prüfen →
 
@@ -197,7 +197,7 @@ journal.window.entities.copy.conn.kind.chip.words.mentioned = Erwähnungen
 
 journal.window.entities.copy.conn.kind.words.attended.with = Ereignisse
 
-journal.window.entities.copy.conn.kind.words.co.present = beieinander
+journal.window.entities.copy.conn.kind.words.co.present = am selben Ort
 
 journal.window.entities.copy.conn.kind.words.created = erstellt
 
@@ -207,9 +207,9 @@ journal.window.entities.copy.conn.kind.words.knows = kennt
 
 journal.window.entities.copy.conn.kind.words.mentioned = erwähnt
 
-journal.window.entities.copy.conn.kind.words.messaged.with = per Nachricht
+journal.window.entities.copy.conn.kind.words.messaged.with = Nachricht
 
-journal.window.entities.copy.conn.kind.words.other = in Beziehung
+journal.window.entities.copy.conn.kind.words.other = verbunden
 
 journal.window.entities.copy.conn.kind.words.party.of = beteiligt
 
@@ -235,11 +235,11 @@ journal.window.entities.copy.conn.load.failed = Verbindungen konnten nicht gelad
 
 journal.window.entities.copy.conn.row.meta = { $slot1 } Momente · { $slot2 }
 
-journal.window.entities.copy.conn.row.meta.attendance = { $slot1 } Ereignisse zusammen · { $slot2 }
+journal.window.entities.copy.conn.row.meta.attendance = { $slot1 } gemeinsame Ereignisse · { $slot2 }
 
 journal.window.entities.copy.conn.row.meta.one = 1 Moment · { $slot1 }
 
-journal.window.entities.copy.conn.row.meta.one.attendance = 1 Ereignis zusammen · { $slot1 }
+journal.window.entities.copy.conn.row.meta.one.attendance = 1 gemeinsames Ereignis · { $slot1 }
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
@@ -281,7 +281,7 @@ journal.window.entities.copy.conn.with.you.summary.scheduled = nur in deinem Kal
 
 journal.window.entities.copy.conn.with.you.toggle = die Momente dahinter ›
 
-journal.window.entities.copy.detach.confirm = { $slot1 } von { $slot2 } lösen? bleibt in deinem Journal und du kannst jederzeit wieder anhängen.
+journal.window.entities.copy.detach.confirm = { $slot1 } von { $slot2 } lösen? bleibt im Journal und du kannst es jederzeit wieder anhängen.
 
 journal.window.entities.copy.detach.done = von { $slot1 } gelöst. { $slot2 } ist noch in deinem Journal.
 
@@ -303,7 +303,7 @@ journal.window.entities.copy.detected.hidden.heading = ausgeblendet in { $slot1 
 
 journal.window.entities.copy.detected.hidden.last = zuletzt erkannt { $slot1 }
 
-journal.window.entities.copy.detected.hidden.lede = ein ausgeblendeter Name bleibt in deinem Journal und bleibt ausgeblendet, egal wie oft er erneut erkannt wird. seine Erkennungen hier sind aus der Suche ausgelassen, verbundene Agenten können sie nicht erreichen, und dein Journal fügt ihn dieser Facette nicht hinzu.
+journal.window.entities.copy.detected.hidden.lede = ein ausgeblendeter Name bleibt in deinem Journal und bleibt auch bei erneuter Erkennung verborgen. Treffer hier fehlen in der Suche und sind für verbundene Agenten unzugänglich. dein Journal fügt ihn dieser Facette nicht hinzu.
 
 journal.window.entities.copy.detected.hidden.show = Ausgeblendete anzeigen
 
@@ -315,9 +315,9 @@ journal.window.entities.copy.detected.hide.done = { $slot1 } ist in { $slot2 } a
 
 journal.window.entities.copy.detected.hide.done.detail = es bleibt ausgeblendet, egal wie oft es erneut erkannt wird.
 
-journal.window.entities.copy.detected.hide.failed = { $slot1 } konnte nicht ausgeblendet werden. nichts hat sich geändert.
+journal.window.entities.copy.detected.hide.failed = { $slot1 } ließ sich nicht ausblenden. nichts geändert.
 
-journal.window.entities.copy.detected.hide.no.search = die Suche und verbundene Agenten können deren Erkennungen hier noch finden.
+journal.window.entities.copy.detected.hide.no.search = die Suche und verbundene Agenten finden Treffer dazu hier möglicherweise noch.
 
 journal.window.entities.copy.detected.hide.try.again = erneut versuchen
 
@@ -327,15 +327,15 @@ journal.window.entities.copy.detected.still.hidden.open = { $slot1 } öffnen
 
 journal.window.entities.copy.detected.unhide = wieder einblenden
 
-journal.window.entities.copy.detected.unhide.failed = { $slot1 } konnte nicht wieder eingeblendet werden. nichts hat sich geändert.
+journal.window.entities.copy.detected.unhide.failed = { $slot1 } ließ sich nicht einblenden. nichts geändert.
 
-journal.window.entities.copy.detected.unreadable = Erkennungen können hier nicht angezeigt werden. dein Journal konnte nicht lesen, welche Namen du in dieser Facette ausgeblendet hast.
+journal.window.entities.copy.detected.unreadable = hier fehlen die Treffer. dein Journal konnte nicht lesen, welche Namen du in dieser Facette ausgeblendet hast.
 
 journal.window.entities.copy.faces.busy = dein Journal ist gerade mit Gesichtsdaten beschäftigt, deshalb hat sich nichts geändert.
 
 journal.window.entities.copy.faces.change = Profilbild ändern
 
-journal.window.entities.copy.faces.changed = das hat sich seit dem Laden der Seite geändert, deshalb wurde es nicht rückgängig gemacht.
+journal.window.entities.copy.faces.changed = das hat sich seit dem Laden geändert und wurde nicht rückgängig gemacht.
 
 journal.window.entities.copy.faces.chosen.alt = Profilbild von { $slot1 }
 
@@ -343,7 +343,7 @@ journal.window.entities.copy.faces.confirmed.lede = du hast dieses Profilbild f�
 
 journal.window.entities.copy.faces.disabled = Profilbildvorschläge sind aus, deshalb hat sich nichts geändert.
 
-journal.window.entities.copy.faces.dismissed.lede = du hast kein Profilbild für { $slot1 } gewählt. wenn weitere Gesichter auftauchen, die { $slot2 } sein könnten, können sie hier erscheinen.
+journal.window.entities.copy.faces.dismissed.lede = du hast für { $slot1 } kein Profilbild gewählt. weitere Gesichter, die { $slot2 } sein könnten, können hier erscheinen.
 
 journal.window.entities.copy.faces.done.chosen = Profilbild für { $slot1 } gespeichert.
 
@@ -381,7 +381,7 @@ journal.window.entities.copy.faces.remove = kein Profilbild verwenden
 
 journal.window.entities.copy.faces.retry = erneut versuchen
 
-journal.window.entities.copy.faces.see.others = anderes wählen
+journal.window.entities.copy.faces.see.others = ein anderes wählen
 
 journal.window.entities.copy.faces.settings.link = schalte sie in den Einstellungen ein
 
@@ -395,7 +395,7 @@ journal.window.entities.copy.faces.stale = das hat sich seit dem Laden der Seite
 
 journal.window.entities.copy.faces.suggested.badge = vorgeschlagen
 
-journal.window.entities.copy.faces.suggested.lede = dein Journal hat dieses Gesicht aus deinen Besprechungsaufnahmen gewählt. es ist nur ein Vorschlag, bis du ja sagst.
+journal.window.entities.copy.faces.suggested.lede = dein Journal hat dieses Gesicht aus deinen Besprechungsaufnahmen gewählt. es bleibt ein Vorschlag, bis du zustimmst.
 
 journal.window.entities.copy.faces.suggested.title = ist das { $slot1 }?
 
@@ -411,7 +411,7 @@ journal.window.entities.copy.faces.use = dieses Profilbild verwenden
 
 journal.window.entities.copy.faces.yes = ja, dieses Profilbild verwenden
 
-journal.window.entities.copy.grid.clear.range = Zeitraum leeren
+journal.window.entities.copy.grid.clear.range = Zeitraum zurücksetzen
 
 journal.window.entities.copy.grid.day.one = Tag
 
@@ -433,7 +433,7 @@ journal.window.entities.copy.grid.unit.one = Moment
 
 journal.window.entities.copy.grid.unit.other = Momente
 
-journal.window.entities.copy.hide.pane.help = verschiebt es zu den Ausgeblendeten, wo du es wieder einblenden kannst. die Suche lässt seine Notizen und seine Erkennungen in seinen Facetten aus, und verbundene Agenten können sie nicht erreichen.
+journal.window.entities.copy.hide.pane.help = sie kommt zu den Ausgeblendeten und lässt sich wieder einblenden. ihre Notizen und Facettentreffer fehlen in der Suche und sind für verbundene Agenten unzugänglich.
 
 journal.window.entities.copy.obs.disclosure = zeigt die { $slot1 } neuesten von { $slot2 } Momenten
 
@@ -451,7 +451,7 @@ journal.window.entities.copy.scope.empty.body = Entitäten erscheinen hier, soba
 
 journal.window.entities.copy.scope.empty.title = noch nichts in { $slot1 }.
 
-journal.window.entities.copy.scope.facet.missing = diese Facette ist nicht mehr in deinem Journal, also ist das dein ganzes Journal.
+journal.window.entities.copy.scope.facet.missing = diese Facette ist nicht mehr in deinem Journal. Du siehst jetzt das ganze Journal.
 
 journal.window.entities.copy.scope.showing = zeigt
 
@@ -475,11 +475,11 @@ journal.window.entities.copy.trust.identity.none = keine frühere Identität
 
 journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · auch bekannt als: { $slot3 }
 
-journal.window.entities.copy.trust.load.failed = die Details zum Identitätsvertrauen konnten nicht geladen werden. versuch es noch einmal.
+journal.window.entities.copy.trust.load.failed = Details zum Identitätsvertrauen fehlen. versuch es noch einmal.
 
 journal.window.entities.copy.trust.merge.action = Zusammenführung als Vorschau anzeigen
 
-journal.window.entities.copy.trust.merge.confirm = { $slot1 } in { $slot2 } zusammenführen? eine Zusammenführung lässt sich nicht rückgängig machen.
+journal.window.entities.copy.trust.merge.confirm = { $slot1 } in { $slot2 } zusammenführen? das lässt sich nicht rückgängig machen.
 
 journal.window.entities.copy.trust.merge.confirm.action = Zusammenführen bestätigen
 
@@ -487,7 +487,7 @@ journal.window.entities.copy.trust.merge.done = zusammengeführt.
 
 journal.window.entities.copy.trust.merge.label = zusammenführen in
 
-journal.window.entities.copy.trust.preview.counts = Stimmproben hinzugefügt: { $slot1 } · Proben nach dem Zusammenführen: { $slot2 } · Notizen unter dem Namen, der zusammengeführt wird: { $slot3 } · Sprecherbeschriftungen geändert: { $slot4 } · Aktivitätsdatensätze geändert: { $slot5 }
+journal.window.entities.copy.trust.preview.counts = Stimmproben hinzu: { $slot1 } · Proben danach: { $slot2 } · Notizen zum aufgelösten Namen: { $slot3 } · Sprecherlabels geändert: { $slot4 } · Aktivitätsdatensätze geändert: { $slot5 }
 
 journal.window.entities.copy.trust.preview.summary = Aliasse hinzugefügt: { $slot1 } · E-Mails hinzugefügt: { $slot2 }
 
@@ -551,8 +551,8 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
 journal.window.entities.delete.erases.unless.you.recover.it = wird { $erase_day } endgültig gelöscht, außer du stellst es wieder her.
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
-    [one] ihr Ort und ihre Notizen in { $facets } Facette
-   *[other] ihr Ort und ihre Notizen in { $facets } Facetten
+    [one] ihr Platz und ihre Notizen in { $facets } Facette
+   *[other] ihr Platz und ihre Notizen in { $facets } Facetten
 }
 
 journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gone_quantity ->
@@ -688,7 +688,7 @@ journal.window.entities.detected.hide.done = { $entity_name } ist in { $facet_na
 journal.window.entities.detected.hide.failed = { $entity_name } konnte nicht ausgeblendet werden. nichts hat sich geändert.
 
 journal.window.entities.detected.page.range = { $total_quantity ->
-    [one] { $first }–{ $last } von { $total } erkannter Entität werden angezeigt
+    [one] erkannte Entität: { $first }–{ $last } von { $total }
    *[other] { $first }–{ $last } von { $total } erkannten Entitäten werden angezeigt
 }
 
@@ -718,17 +718,17 @@ journal.window.entities.entity.delete.copy.done.done = fertig
 
 journal.window.entities.entity.delete.copy.erase.now.erase.now = jetzt endgültig löschen
 
-journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = ihr Ort und ihre Notizen in 1 Facette
+journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = ihr Platz und ihre Notizen in 1 Facette
 
-journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = ihr Ort und ihre Notizen in jeder Facette, in der sie ist
+journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = ihr Platz und ihre Notizen in jeder Facette, in der sie ist
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = sie ist nicht mehr in deinem Journal.
 
 journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = dein Journal braucht mindestens eine Facette, die nicht stummgeschaltet ist.
 
-journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = das löscht endgültig bei der Entität selbst:
+journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = endgültig gelöscht werden diese Daten der Entität:
 
-journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = das verschiebt bei der Entität selbst:
+journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = verschoben werden diese Daten der Entität:
 
 journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = in den Papierkorb verschieben
 
@@ -738,27 +738,27 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = das wurde nicht verschoben. versuch es noch einmal.
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = das löscht endgültig von jeder einzelnen die eigenen Details, den Versionsverlauf, den Ort und die Notizen in jeder Facette und das, was dein Journal über ihre Stimme behält, falls überhaupt etwas.
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = endgültig gelöscht werden je Entität Details, Versionsverlauf, Platz und Notizen in jeder Facette sowie das, was dein Journal zu ihrer Stimme behält, falls vorhanden.
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = das verschiebt von jeder einzelnen die eigenen Details, den Versionsverlauf, den Ort und die Notizen in jeder Facette und das, was dein Journal über ihre Stimme behält, falls überhaupt etwas.
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = verschoben werden je Entität Details, Versionsverlauf, Platz und Notizen in jeder Facette sowie das, was dein Journal zu ihrer Stimme behält, falls vorhanden.
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = das bist du, also kann es nicht gelöscht werden.
 
 journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = sie verlässt dein Journal jetzt und kann nicht wiederhergestellt werden.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = sie verlässt dein Journal jetzt und wartet im Papierkorb, danach wird sie endgültig gelöscht. bis dahin kannst du sie wiederherstellen.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = sie verlässt jetzt dein Journal, bleibt bis zum endgültigen Löschen im Papierkorb und lässt sich bis dahin wiederherstellen.
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = sie verlassen dein Journal jetzt und können nicht wiederhergestellt werden.
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = sie verlassen dein Journal jetzt und warten im Papierkorb, danach werden sie endgültig gelöscht. bis dahin kannst du jede einzelne wiederherstellen.
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = sie verlassen jetzt dein Journal, bleiben bis zum endgültigen Löschen im Papierkorb und lassen sich bis dahin einzeln wiederherstellen.
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = der Datensatz der Entitäten deines Journals konnte nicht aktualisiert werden. nichts wurde verschoben.
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = dein Journal konnte sein Entitätsregister nicht aktualisieren. nichts verschoben.
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant2 = der Datensatz der Entitäten deines Journals konnte nicht aktualisiert werden. nichts wurde endgültig gelöscht.
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant2 = dein Journal konnte sein Entitätsregister nicht aktualisieren. nichts endgültig gelöscht.
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant3 = der Datensatz der Entitäten deines Journals konnte nicht aktualisiert werden, also wurde das nicht verschoben.
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant3 = dein Journal konnte sein Entitätsregister nicht aktualisieren. kein Verschieben erfolgt.
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = der Datensatz der Entitäten deines Journals konnte nicht aktualisiert werden, also wurde das nicht endgültig gelöscht.
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = dein Journal konnte sein Entitätsregister nicht aktualisieren. nicht endgültig gelöscht.
 
 journal.window.entities.entity.delete.copy.recover.recover = wiederherstellen
 
@@ -772,7 +772,7 @@ journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.
 
 journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = Transkripte, Zusammenfassungen und Aktivitäten anderswo in deinem Journal bleiben, wo sie sind, und können sie noch erwähnen.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = Transkripte, Zusammenfassungen und Aktivitäten anderswo in deinem Journal werden nicht endgültig gelöscht und können sie noch erwähnen.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = andere Transkripte, Zusammenfassungen und Aktivitäten im Journal bleiben erhalten und können die Entität noch erwähnen.
 
 journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = Transkripte, Zusammenfassungen und Aktivitäten anderswo in deinem Journal bleiben, wo sie sind, und können sie noch erwähnen.
 
@@ -867,7 +867,7 @@ journal.window.entities.hide.already.absent.count = { $existing_quantity ->
    *[other] { $existing } waren schon ausgeblendet oder weg.
 }
 
-journal.window.entities.hide.detail.action.help = { $action_start }ausblenden{ $action_end } { $description_start }verschiebt sie nach ausgeblendet, wo du sie wieder einblenden kannst. ihre Notizen und ihre Erkennungen in ihren Facetten verlassen die Suche, und verbundene Agenten können sie nicht erreichen.{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }ausblenden{ $action_end } { $description_start }verschiebt die Entität zu den ausgeblendeten Entitäten. dort kannst du sie wieder einblenden. ihre Notizen und Treffer in ihren Facetten fehlen in der Suche und sind für verbundene Agenten unzugänglich.{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
     [one] 1 Entität ausgeblendet.
@@ -1023,9 +1023,9 @@ journal.window.entities.list.selected.count = { $selected_quantity ->
     } angehakt
 }
 
-journal.window.entities.list.sort.name = nach Name
+journal.window.entities.list.sort.name = nach Namen
 
-journal.window.entities.list.sort.recent = zuletzt
+journal.window.entities.list.sort.recent = nach Aktualität
 
 journal.window.entities.list.sort.type = nach Typ
 
@@ -1095,7 +1095,7 @@ journal.window.entities.merge.pair.confirm.heading = { $pairs_quantity ->
    *[other] { $pairs } Paare zusammenführen?
 }
 
-journal.window.entities.merge.preview.direction = { $source_name } wird in { $target_name } zusammengeführt
+journal.window.entities.merge.preview.direction = { $source_name } geht in { $target_name } auf
 
 journal.window.entities.merge.progress = { $done_quantity ->
     [one] wird zusammengeführt… { $done } von { $total_quantity ->
@@ -1114,8 +1114,8 @@ journal.window.entities.merge.progress.initial = { $total_quantity ->
 }
 
 journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
-    [one] 1 weiteres Paar verlässt die Liste, ohne zusammengeführt zu werden: es enthält eine Entität, die oben zusammengeführt wurde.
-   *[other] { $pairs } weitere Paare verlassen die Liste, ohne zusammengeführt zu werden: jedes enthält eine Entität, die oben zusammengeführt wurde.
+    [one] 1 weiteres Paar verlässt die Liste, ohne zusammengeführt zu werden: es enthält eine Entität, die bei einer obigen Zusammenführung in einer anderen aufgeht.
+   *[other] { $pairs } weitere Paare verlassen die Liste, ohne zusammengeführt zu werden: jedes enthält eine Entität, die bei einer obigen Zusammenführung in einer anderen aufgeht.
 }
 
 journal.window.entities.message.it.may.already.be.back.in = sie kann schon wieder in deinem Journal sein. lade neu, um zu prüfen.
@@ -1161,14 +1161,14 @@ journal.window.entities.observation.coverage = { $observations_quantity ->
 }
 
 journal.window.entities.observation.disclosure = { $visible_quantity ->
-    [one] die { $visible } neuesten von { $total_quantity ->
+    [one] neuester Moment angezeigt: { $visible } von { $total_quantity ->
         [one] { $total } Moment
-       *[other] { $total } Momente
-    } werden angezeigt
-   *[other] die { $visible } neuesten von { $total_quantity ->
+       *[other] { $total } Momenten
+    }
+   *[other] neueste Momente angezeigt: { $visible } von { $total_quantity ->
         [one] { $total } Moment
-       *[other] { $total } Momente
-    } werden angezeigt
+       *[other] { $total } Momenten
+    }
 }
 
 journal.window.entities.observation.grid.count = { $quantity ->
@@ -1207,7 +1207,7 @@ journal.window.entities.response.candidate.facet.facet.creation.failed = die Fac
 
 journal.window.entities.response.candidate.facet.facet.lookup.failed = die Facette konnte nicht nachgeschlagen werden
 
-journal.window.entities.response.candidate.facet.slug.invalid = Ungültiger Facettenname '{ $facet }': muss kleingeschrieben sein, mit einem Buchstaben beginnen und nur Buchstaben, Ziffern, Bindestriche oder Unterstriche enthalten
+journal.window.entities.response.candidate.facet.slug.invalid = Ungültiger Facettenname '{ $facet }': mit Kleinbuchstaben beginnen und nur Kleinbuchstaben, Ziffern, Binde- oder Unterstriche verwenden
 
 journal.window.entities.response.candidate.not.found = Kandidat nicht gefunden
 
@@ -1221,7 +1221,7 @@ journal.window.entities.response.candidate.status.preview = Vorschau für Kandid
 
 journal.window.entities.response.delete.refusal.ambiguities.unreadable = die Mehrdeutigkeitsdatensätze deines Journals konnten nicht gelesen werden
 
-journal.window.entities.response.delete.refusal.bad.request = dieses Löschen konnte nicht gelesen werden
+journal.window.entities.response.delete.refusal.bad.request = Löschanfrage konnte nicht gelesen werden
 
 journal.window.entities.response.delete.refusal.busy = dein Journal ist beschäftigt; versuch es in einem Moment noch einmal.
 
@@ -1237,11 +1237,11 @@ journal.window.entities.response.delete.refusal.record.damaged = der Datensatz g
 
 journal.window.entities.response.detail.access.denied = Zugriff verweigert
 
-journal.window.entities.response.detail.after.id.and.offset.cannot.be.used.together = { $slot1 } und Offset können nicht zusammen verwendet werden
+journal.window.entities.response.detail.after.id.and.offset.cannot.be.used.together = { $slot1 } und offset können nicht zusammen angegeben werden
 
 journal.window.entities.response.detail.after.id.must.be.a.non.negative.integer = { $slot1 } muss eine nichtnegative ganze Zahl sein
 
-journal.window.entities.response.detail.aka.is.required = AKA ist erforderlich
+journal.window.entities.response.detail.aka.is.required = Alias ist erforderlich
 
 journal.window.entities.response.detail.ambiguity.dismiss.failed = die Mehrdeutigkeit konnte nicht verworfen werden
 
@@ -1257,9 +1257,9 @@ journal.window.entities.response.detail.batch.block.failed = der Stapel konnte n
 
 journal.window.entities.response.detail.batch.unblock.failed = die Blockierung des Stapels konnte nicht aufgehoben werden
 
-journal.window.entities.response.detail.body.is.not.valid.json = der Text ist kein gültiges { $slot1 }
+journal.window.entities.response.detail.body.is.not.valid.json = Anfrageinhalt ist kein gültiges { $slot1 }
 
-journal.window.entities.response.detail.body.must.be.a.json.object = der Text muss ein { $slot1 }-Objekt sein
+journal.window.entities.response.detail.body.must.be.a.json.object = Anfrageinhalt muss ein { $slot1 }-Objekt sein
 
 journal.window.entities.response.detail.candidate.read.failed = der Kandidat konnte nicht gelesen werden
 
@@ -1283,7 +1283,7 @@ journal.window.entities.response.detail.detected.entity.update.failed = die erka
 
 journal.window.entities.response.detail.detected.read.failed = das Erkannte konnte nicht gelesen werden
 
-journal.window.entities.response.detail.detections.can.t.be.shown.here.which.names.are = Erkennungen können hier nicht angezeigt werden: welche Namen ausgeblendet sind, lässt sich nicht lesen
+journal.window.entities.response.detail.detections.can.t.be.shown.here.which.names.are = Treffer hier nicht verfügbar: ausgeblendete Namen konnten nicht gelesen werden
 
 journal.window.entities.response.detail.entity.alias.update.failed = der Alias der Entität konnte nicht aktualisiert werden
 
@@ -1359,7 +1359,7 @@ journal.window.entities.response.detail.ids.is.required = ids ist erforderlich
 
 journal.window.entities.response.detail.ids.must.be.an.array = ids muss ein Array sein
 
-journal.window.entities.response.detail.index.plate.task.failed = Index-Plate-Aufgabe ist nicht gelungen
+journal.window.entities.response.detail.index.plate.task.failed = Indexvorgang fehlgeschlagen
 
 journal.window.entities.response.detail.invalid.detected.entity = ungültige erkannte Entität
 
@@ -1896,7 +1896,7 @@ journal.window.facets.activities.copy.heading.summary = Zusammenfassung
 
 journal.window.facets.activities.copy.hidden.outline = ausgeblendet
 
-journal.window.facets.activities.copy.history.remove = entfernen
+journal.window.facets.activities.copy.history.remove = Bearbeitung rückgängig machen
 
 journal.window.facets.activities.copy.history.removed = entfernt
 
@@ -2461,7 +2461,7 @@ journal.window.facets.curation.response.copy.facet.body = Journalaktivität pass
 
 journal.window.facets.curation.response.copy.facet.create.action = Facette erstellen
 
-journal.window.facets.curation.response.copy.facet.dismiss.action = nicht jetzt
+journal.window.facets.curation.response.copy.facet.dismiss.action = nicht erneut vorschlagen
 
 journal.window.facets.curation.response.copy.heading = Vorschläge
 
@@ -2497,7 +2497,7 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.acti
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.intervals.label = Intervalle
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action = Kandidaten zusammenführen
+journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action = Stimmen zusammenführen
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = Kosinus
 
