@@ -2055,16 +2055,16 @@ journal.window.home.originals.receipt.refused.named = { $original_name }: { $rea
 journal.window.home.originals.receipt.refused.reason = { $reason }
 
 journal.window.home.originals.receipt.space.after.erase = { $quantity ->
-    [one] es wird { $erase_day } endgültig gelöscht, und sein Speicherplatz kommt dann zurück. du kannst es früher aus dem Papierkorb endgültig löschen.
-   *[other] sie werden { $erase_day } endgültig gelöscht, und ihr Speicherplatz kommt dann zurück. du kannst sie früher aus dem Papierkorb endgültig löschen.
-    }
+    [one] es wird { $erase_day } endgültig gelöscht. dann wird der Speicherplatz frei. du kannst es vorher im Papierkorb endgültig löschen.
+   *[other] sie werden { $erase_day } endgültig gelöscht. dann wird der Speicherplatz frei. du kannst sie vorher im Papierkorb endgültig löschen.
+}
 
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
-    [one] sein Platz kommt zurück, wenn es aus dem Papierkorb endgültig gelöscht wird.
-   *[other] ihr Platz kommt zurück, wenn sie aus dem Papierkorb endgültig gelöscht werden.
-    }
+    [one] der Speicherplatz wird frei, wenn es im Papierkorb endgültig gelöscht wird.
+   *[other] der Speicherplatz wird frei, wenn sie im Papierkorb endgültig gelöscht werden.
+}
 
-journal.window.home.originals.review.unfinished = Originale prüfen · unabgeschlossene Löschungen brauchen eine Prüfung
+journal.window.home.originals.review.unfinished = Originale prüfen · offene Löschvorgänge prüfen
 
 journal.window.home.originals.row.contents.count = { $quantity ->
     [one] 1 Original · { $size }
@@ -2091,9 +2091,9 @@ journal.window.home.originals.row.marked.by.retention = { $quantity ->
 journal.window.home.originals.row.marked.by.retention.detail = dieser Teil der Liste wird jeden Tag neu aufgebaut.
 
 journal.window.home.originals.row.nothing.else.goes = { $quantity ->
-    [one] es geht nichts anderes damit.
-   *[other] es geht nichts anderes mit ihnen.
-    }
+    [one] wenn du es löschst, wird nichts anderes gelöscht.
+   *[other] wenn du sie löschst, wird nichts anderes gelöscht.
+}
 
 journal.window.home.originals.selection.label = { $checkbox } dieses Element auswählen
 
@@ -2101,7 +2101,7 @@ journal.window.home.response.briefing.invalid = Fehlerhafte Briefing-Antwort
 
 journal.window.home.response.pulse.failed = Puls konnte nicht geladen werden
 
-journal.window.home.response.pulse.invalid = Fehlerhafte pulse-Antwort
+journal.window.home.response.pulse.invalid = Fehlerhafte Puls-Antwort
 
 journal.window.home.response.yesterday.failed = gestern konnte nicht geladen werden.
 
@@ -2129,7 +2129,7 @@ journal.window.home.setup.agent.description = lass{ $slot1 }{ $agent }{ $slot2 }
 
 journal.window.home.setup.phone.download = hol dir solstone auf dein Telefon unter{ $slot1 }{ $site }, dann kopple es mit deinem Journal.
 
-journal.window.home.setup.speech.package.repair = repariere die journal-App oder installiere sie neu, dann starte dein Journal neu.
+journal.window.home.setup.speech.package.repair = repariere die Journal-App oder installiere sie neu, dann starte dein Journal neu.
 
 journal.window.home.text.backup.status.is.unavailable = Status der Sicherung ist nicht verfügbar.
 
@@ -2221,7 +2221,7 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = Verbind
 
 journal.window.home.visible.text.connections.found.in.your.journal = in deinem Journal gefundene Verbindungen
 
-journal.window.home.visible.text.couldn.t.be.written.out = ließ sich nicht ausschreiben.
+journal.window.home.visible.text.couldn.t.be.written.out = konnte nicht transkribiert werden.
 
 journal.window.home.visible.text.downloading.the.local.model = das lokale Modell wird heruntergeladen
 
@@ -2231,13 +2231,13 @@ journal.window.home.visible.text.from = von
 
 journal.window.home.visible.text.from.your.devices.and.apps = von deinen Geräten und Apps
 
-journal.window.home.visible.text.hasn.t.been.written.out.yet = ist noch nicht ausformuliert.
+journal.window.home.visible.text.hasn.t.been.written.out.yet = wurde noch nicht transkribiert.
 
 journal.window.home.visible.text.it.appears.here.as.text = es erscheint hier als Text.
 
-journal.window.home.visible.text.leave.out.of.this.week = aus dieser Woche auslassen
+journal.window.home.visible.text.leave.out.of.this.week = in dieser Woche auslassen
 
-journal.window.home.visible.text.left.out.of.this.week = aus dieser Woche ausgelassen ·
+journal.window.home.visible.text.left.out.of.this.week = in dieser Woche ausgelassen ·
 
 journal.window.home.visible.text.loading.your.week = deine Woche wird geladen…
 
@@ -2247,9 +2247,9 @@ journal.window.home.visible.text.no.direct.connections.yet = noch keine direkten
 
 journal.window.home.visible.text.no.named.connections.yet = noch keine benannten Verbindungen.
 
-journal.window.home.visible.text.no.recent.activity.yet.today = heute noch keine Aktivität aus letzter Zeit.
+journal.window.home.visible.text.no.recent.activity.yet.today = heute noch keine aktuelle Aktivität.
 
-journal.window.home.visible.text.no.speech.was.found.in.the = kein Gesprochenes gefunden im Segment von
+journal.window.home.visible.text.no.speech.was.found.in.the = in diesem Segment wurde nichts Gesprochenes erkannt:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = nichts von gestern zum Aufschreiben.
 
@@ -2257,21 +2257,21 @@ journal.window.home.visible.text.nothing.from.yesterday.was.written.up = von ges
 
 journal.window.home.visible.text.nothing.with.sound.has.reached.your = noch hat nichts mit Ton dein Journal erreicht. schalte das Mikrofon in der solstone-App ein, um das zu versuchen.
 
-journal.window.home.visible.text.often.around.events.only = oft in der Nähe, nur Termine
+journal.window.home.visible.text.often.around.events.only = oft gemeinsam da · nur bei Terminen
 
 journal.window.home.visible.text.on.your.calendar.only = nur in deinem Kalender
 
-journal.window.home.visible.text.on.your.journal.s.computer.run = auf dem Computer deines Journals, führe aus:
+journal.window.home.visible.text.on.your.journal.s.computer.run = führe auf dem Computer mit deinem Journal Folgendes aus:
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = nur diese Woche ändert sich. das Gedächtnis bleibt in deinem Journal.
+journal.window.home.visible.text.only.this.week.changes.the.memory = nur diese Woche ändert sich. die Erinnerung bleibt in deinem Journal.
 
-journal.window.home.visible.text.opens.where.it.came.from.so = öffnet, woher es kam, damit du es prüfen kannst.
+journal.window.home.visible.text.opens.where.it.came.from.so = öffnet die Fundstelle, damit du sie prüfen kannst.
 
-journal.window.home.visible.text.previous = vorherige
+journal.window.home.visible.text.previous = zurück
 
 journal.window.home.visible.text.say.a.sentence.out.loud = sag einen Satz laut
 
-journal.window.home.visible.text.some.source.material.was.unavailable = einiges Quellmaterial war nicht verfügbar:
+journal.window.home.visible.text.some.source.material.was.unavailable = ein Teil des Quellmaterials war nicht verfügbar:
 
 journal.window.home.visible.text.speech.from = Gesprochenes von
 
@@ -2289,7 +2289,7 @@ journal.window.home.visible.text.try.again = erneut versuchen
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = wartet auf das nächste Segment. das kann ein paar Minuten dauern.
 
-journal.window.home.visible.text.was.written.out = wurde ausgeschrieben.
+journal.window.home.visible.text.was.written.out = wurde transkribiert.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = was diese Zusammenfassung umfasst, wurde nicht mit ihr gespeichert.
 
@@ -2305,37 +2305,37 @@ journal.window.home.vitals.last.reached.timestamp = zuletzt dein Journal erreich
 
 journal.window.home.week.card.empty = nichts aus dieser Woche wird angezeigt.
 
-journal.window.home.week.card.first.choose = deine erste Woche kommt, sobald du wählst, wo das Denken geschieht.
+journal.window.home.week.card.first.choose = dein erster Wochenrückblick kommt, sobald du wählst, wo das Denken stattfindet.
 
-journal.window.home.week.card.first.due.friday = deine erste Woche kommt am Freitag.
+journal.window.home.week.card.first.due.friday = dein erster Wochenrückblick kommt am Freitag.
 
-journal.window.home.week.card.first.due.monday = deine erste Woche kommt am Montag.
+journal.window.home.week.card.first.due.monday = dein erster Wochenrückblick kommt am Montag.
 
-journal.window.home.week.card.first.due.saturday = deine erste Woche kommt am Samstag.
+journal.window.home.week.card.first.due.saturday = dein erster Wochenrückblick kommt am Samstag.
 
-journal.window.home.week.card.first.due.sunday = deine erste Woche kommt am Sonntag.
+journal.window.home.week.card.first.due.sunday = dein erster Wochenrückblick kommt am Sonntag.
 
-journal.window.home.week.card.first.due.thursday = deine erste Woche kommt am Donnerstag.
+journal.window.home.week.card.first.due.thursday = dein erster Wochenrückblick kommt am Donnerstag.
 
-journal.window.home.week.card.first.due.tuesday = deine erste Woche kommt am Dienstag.
+journal.window.home.week.card.first.due.tuesday = dein erster Wochenrückblick kommt am Dienstag.
 
-journal.window.home.week.card.first.due.wednesday = deine erste Woche kommt am Mittwoch.
+journal.window.home.week.card.first.due.wednesday = dein erster Wochenrückblick kommt am Mittwoch.
 
-journal.window.home.week.card.next.choose = deine nächste Woche kommt, sobald du wählst, wo das Denken stattfindet.
+journal.window.home.week.card.next.choose = dein nächster Wochenrückblick kommt, sobald du wählst, wo das Denken stattfindet.
 
-journal.window.home.week.card.next.due.friday = deine nächste Woche kommt am Freitag.
+journal.window.home.week.card.next.due.friday = dein nächster Wochenrückblick kommt am Freitag.
 
-journal.window.home.week.card.next.due.monday = deine nächste Woche kommt am Montag.
+journal.window.home.week.card.next.due.monday = dein nächster Wochenrückblick kommt am Montag.
 
-journal.window.home.week.card.next.due.saturday = deine nächste Woche kommt am Samstag.
+journal.window.home.week.card.next.due.saturday = dein nächster Wochenrückblick kommt am Samstag.
 
-journal.window.home.week.card.next.due.sunday = deine nächste Woche kommt am Sonntag.
+journal.window.home.week.card.next.due.sunday = dein nächster Wochenrückblick kommt am Sonntag.
 
-journal.window.home.week.card.next.due.thursday = deine nächste Woche kommt am Donnerstag.
+journal.window.home.week.card.next.due.thursday = dein nächster Wochenrückblick kommt am Donnerstag.
 
-journal.window.home.week.card.next.due.tuesday = deine nächste Woche kommt am Dienstag.
+journal.window.home.week.card.next.due.tuesday = dein nächster Wochenrückblick kommt am Dienstag.
 
-journal.window.home.week.card.next.due.wednesday = deine nächste Woche kommt am Mittwoch.
+journal.window.home.week.card.next.due.wednesday = dein nächster Wochenrückblick kommt am Mittwoch.
 
 journal.window.home.week.card.unchecked = deine Woche konnte nicht geprüft werden.
 
@@ -2402,24 +2402,24 @@ journal.window.home.week.days.unready = { $quantity ->
        *[other] { $days } waren nicht rechtzeitig bereit.
     }
 
-journal.window.home.week.end = das ist die Woche.
+journal.window.home.week.end = das war deine Woche.
 
 journal.window.home.week.intro.empty = nichts aus dieser Woche ist auf dieser Seite.
 
 journal.window.home.week.intro.memories = { $quantity ->
-        [one] deine Woche, eine Erinnerung von einem Tag.
-       *[other] deine Woche, eine Erinnerung von jedem der { $count } Tage.
-    }
+    [one] deine Woche mit einer Erinnerung von einem Tag.
+   *[other] deine Woche mit je einer Erinnerung aus { $count } Tagen.
+}
 
 journal.window.home.week.leave.out.apply.failed = das konnte nicht ausgelassen werden. nichts hat sich geändert.
 
-journal.window.home.week.leave.out.undo.failed = das konnte nicht zurückgebracht werden. nichts hat sich geändert.
+journal.window.home.week.leave.out.undo.failed = das ließ sich nicht wieder anzeigen. nichts hat sich geändert.
 
 journal.window.home.week.left.out.unreadable = deine ausgelassenen Erinnerungen ließen sich nicht prüfen, also wird alles angezeigt.
 
 journal.window.home.week.load.failed = diese Woche ließ sich nicht laden. lade neu und versuch es noch einmal.
 
-journal.window.home.week.menu.accessible.name = mehr für{ $slot1 }{ $day }
+journal.window.home.week.menu.accessible.name = weitere Optionen für{ $slot1 }{ $day }
 
 journal.window.home.week.month.april = April
 
@@ -2465,15 +2465,15 @@ journal.window.home.week.said.unreadable = die Liste "von dir gesagt" konnte nic
 
 journal.window.home.week.source.link = Quelle
 
-journal.window.home.week.title.current = Woche von{ $slot1 }{ $month }{ $slot2 }{ $day }
+journal.window.home.week.title.current = Woche vom{ $slot1 }{ $day }.{ $slot2 }{ $month }
 
 journal.window.home.week.title.with.year = Woche vom{ $slot1 }{ $day }.{ $slot2 }{ $month }{ $slot3 }{ $year }
 
-journal.window.home.week.unreadable.current = die Woche von{ $slot1 }{ $month }{ $slot2 }{ $day }{ $slot3 }konnte nicht gelesen werden.
+journal.window.home.week.unreadable.current = die Woche vom{ $slot1 }{ $day }.{ $slot2 }{ $month }{ $slot3 }ließ sich nicht lesen.
 
-journal.window.home.week.unreadable.with.year = Woche von{ $slot1 }{ $month }{ $slot2 }{ $day },{ $slot3 }{ $year }, ließ sich nicht lesen.
+journal.window.home.week.unreadable.with.year = die Woche vom{ $slot1 }{ $day }.{ $slot2 }{ $month }{ $slot3 }{ $year } ließ sich nicht lesen.
 
-journal.window.home.welcome.first.week.framing = das meiste, was dein Journal behält, wird nach etwa einer Woche nützlich, sobald dein Journal genug deiner Tage darin hat, um Muster zu zeigen. vorerst ist hier, was schon geschieht:
+journal.window.home.welcome.first.week.framing = das meiste, was dein Journal behält, wird nach etwa einer Woche nützlich. dann hat es genug von deinen Tagen, um Muster zu zeigen. hier siehst du, was schon passiert:
 
 journal.window.home.window.explanation.analysis.will.be.available.after.the = die Analyse ist nach dem nächsten Verarbeitungszyklus verfügbar.
 
@@ -2481,11 +2481,11 @@ journal.window.home.window.explanation.backup.status.is.unavailable.right.now = 
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = wähle, wo das Denken stattfindet
 
-journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = das konnte nicht zurückgebracht werden. nichts hat sich geändert.
+journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = das ließ sich nicht wieder anzeigen. nichts hat sich geändert.
 
 journal.window.home.window.explanation.couldn.t.leave.this.out.nothing = das konnte nicht ausgelassen werden. nichts hat sich geändert.
 
-journal.window.home.window.explanation.couldn.t.refresh.narrative.showing.last = Narrativ konnte nicht aktualisiert werden. letzter bekannter Stand wird gezeigt.
+journal.window.home.window.explanation.couldn.t.refresh.narrative.showing.last = Erzählung ließ sich nicht aktualisieren. du siehst den letzten bekannten Stand.
 
 journal.window.home.window.explanation.couldn.t.refresh.service.status.showing = Dienststatus konnte nicht aktualisiert werden. letzter bekannter Zustand wird angezeigt.
 
@@ -2503,7 +2503,7 @@ journal.window.home.window.explanation.reload.to.try.again = neu laden, um es er
 
 journal.window.home.window.explanation.service.status.is.unavailable.right.now = Dienststatus ist gerade nicht verfügbar.
 
-journal.window.home.window.explanation.this.is.where.your.day.comes = hier kommt dein Tag zusammen: was geschehen ist, aufgeschrieben, und die Personen und Dinge, um die es ging. Abschnitte erscheinen hier, so wie das, was du mit der solstone-App teilst, in dein Journal eingeht.
+journal.window.home.window.explanation.this.is.where.your.day.comes = hier findest du deinen Tag: was passiert ist, als Erzählung, und die Menschen und Dinge, die dabei waren. neue Abschnitte erscheinen, sobald das, was du mit der solstone-App teilst, in dein Journal eingeht.
 
 journal.window.home.window.explanation.time.in.each.facet = Zeit in jeder Facette
 
@@ -2519,7 +2519,7 @@ journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = 
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = dein erster Tag erscheint hier spätestens um 10 Uhr, nach der ersten Nacht deines Journals.
 
-journal.window.home.window.explanation.your.journal.s.computer.can.t = der Computer deines Journals kann lokales Denken nicht ausführen
+journal.window.home.window.explanation.your.journal.s.computer.can.t = auf dem Computer deines Journals kann das Denken nicht lokal laufen
 
 journal.window.loading.activities = Aktivitäten werden geladen…
 
@@ -2675,7 +2675,7 @@ journal.window.more.window.explanation.set.it.up.and.keep.it = richte es ein und
 
 journal.window.more.window.explanation.what.your.journal.keeps = was dein Journal behält
 
-journal.window.more.window.explanation.your.days.as.your.journal.holds = deine Tage, wie dein Journal sie hält
+journal.window.more.window.explanation.your.days.as.your.journal.holds = deine Tage, wie dein Journal sie festhält
 
 journal.window.search.agent.action = Aktion
 
@@ -2695,17 +2695,17 @@ journal.window.search.agent.calendar = Kalender
 
 journal.window.search.agent.conversation.transcript = Gesprächstranskript
 
-journal.window.search.agent.describe = beschreiben
+journal.window.search.agent.describe = Beschreibung
 
-journal.window.search.agent.desktop.activity = Schreibtischaktivität
+journal.window.search.agent.desktop.activity = Desktop-Aktivität
 
 journal.window.search.agent.document.transcript = Dokument-Transkript
 
 journal.window.search.agent.documents = Dokumente
 
-journal.window.search.agent.entity.attached = Entität:angehängt
+journal.window.search.agent.entity.attached = angehängte Entität
 
-journal.window.search.agent.entity.detected = entity:detected
+journal.window.search.agent.entity.detected = erkannte Entität
 
 journal.window.search.agent.event = Ereignis
 
@@ -2747,7 +2747,7 @@ journal.window.search.agent.screen.text = Bildschirmtext
 
 journal.window.search.agent.screenshot.transcript = Bildschirmfoto-Transkript
 
-journal.window.search.agent.sense = Sinn
+journal.window.search.agent.sense = Segmentanalyse
 
 journal.window.search.agent.session.review = Sitzungsprüfung
 
@@ -2768,12 +2768,12 @@ journal.window.search.count.results.across.days = { $match_quantity ->
 
 journal.window.search.count.results.shown.for.day = { $match_quantity ->
     [one] { $shown_quantity ->
-        [one] zeigt die obersten { $shown_count } von { $match_count } Treffer für diesen Tag.
-       *[other] zeigt die obersten { $shown_count } von { $match_count } Treffer für diesen Tag.
+        [one] bester Treffer für diesen Tag: { $shown_count } von { $match_count }.
+       *[other] beste Treffer für diesen Tag: { $shown_count } von { $match_count }.
     }
    *[other] { $shown_quantity ->
-        [one] zeigt die obersten { $shown_count } von { $match_count } Treffern für diesen Tag.
-       *[other] zeigt die obersten { $shown_count } von { $match_count } Treffern für diesen Tag.
+        [one] bester Treffer für diesen Tag: { $shown_count } von { $match_count }.
+       *[other] beste Treffer für diesen Tag: { $shown_count } von { $match_count }.
     }
 }
 
@@ -2813,7 +2813,7 @@ journal.window.search.link.map = auf der Karte öffnen
 
 journal.window.search.link.transcript = Transkript öffnen
 
-journal.window.search.link.week = jene Woche öffnen →
+journal.window.search.link.week = diese Woche öffnen →
 
 journal.window.search.message.assistant = Assistent
 
@@ -2831,9 +2831,9 @@ journal.window.search.paging.day = mehr von diesem Tag
 
 journal.window.search.paging.first = zurück zu den ersten Ergebnissen
 
-journal.window.search.paging.newer = neuere passende Tage
+journal.window.search.paging.newer = neuere Tage mit Treffern
 
-journal.window.search.paging.older = ältere passende Tage
+journal.window.search.paging.older = ältere Tage mit Treffern
 
 journal.window.search.query.label = Wörter oder Ausdruck
 
@@ -2841,11 +2841,11 @@ journal.window.search.query.placeholder = was möchtest du finden?
 
 journal.window.search.query.submit = suchen
 
-journal.window.search.response.agent.name = Agent muss ein bloßer Talentname sein
+journal.window.search.response.agent.name = gib als Agent nur den Talentnamen an
 
 journal.window.search.response.date.format = { $field }{ $slot1 }muss { $slot2 } sein
 
-journal.window.search.response.date.real = { $field }{ $slot1 }muss ein echter Tag sein
+journal.window.search.response.date.real = { $field }{ $slot1 }muss ein gültiges Datum sein
 
 journal.window.search.response.date.reverse = { $slot1 } muss <= { $slot2 } sein
 
@@ -2873,13 +2873,13 @@ journal.window.search.response.invalid.path = dieser Pfad konnte nicht verwendet
 
 journal.window.search.response.invalid.value = einer dieser Werte konnte nicht verwendet werden.
 
-journal.window.search.response.read.agent.absent = keine Ausgabe dieser Art wurde für diesen Tag gefunden
+journal.window.search.response.read.agent.absent = für diesen Tag wurde keine Ausgabe dieser Art gefunden
 
 journal.window.search.response.read.bound = { $slot1 } muss { $slot2 } sein für { $slot3 }-Lesezugriffe
 
 journal.window.search.response.read.entity = Entitätsergebnisse haben keine Datei zum Lesen
 
-journal.window.search.response.read.entry.fields = ein indizierter Eintrag braucht { $slot1 }, { $slot2 } und { $slot3 } aus demselben Suchergebnis
+journal.window.search.response.read.entry.fields = ein indexierter Eintrag braucht { $slot1 }, { $slot2 } und { $slot3 } aus demselben Suchergebnis
 
 journal.window.search.response.read.failed = Journal-Datei konnte nicht gelesen werden.
 
@@ -2919,7 +2919,7 @@ journal.window.search.status.failure.retry = dein Journal ließ sich nicht durch
 
 journal.window.search.status.index.rebuilding = die Suche wird neu aufgebaut, daher können ältere Tage vorerst fehlen.
 
-journal.window.search.status.initial = durchsuch dein ganzes Journal. setz eine "genaue Phrase" in Anführungszeichen, oder grenz oben auf einen Tagesbereich ein, für schnellere Ergebnisse.
+journal.window.search.status.initial = durchsuche dein ganzes Journal. setz eine "genaue Wortfolge" in Anführungszeichen oder grenz oben die Tage ein. das geht schneller.
 
 journal.window.search.status.loading = dein Journal wird durchsucht…
 
@@ -2931,7 +2931,7 @@ journal.window.search.status.progress = sucht noch…{ $slot1 }{ $seconds }{ $sl
 
 journal.window.search.status.progress.all.days = sucht noch…{ $slot1 }{ $seconds }{ $slot2 }s. ein einzelner Tag ist meist viel schneller.
 
-journal.window.search.status.relaxed = nichts hat deiner genauen Suche entsprochen, also sind das breitere Treffer.
+journal.window.search.status.relaxed = deine genaue Suche hatte keine Treffer. hier sind Treffer einer breiteren Suche.
 
 journal.window.search.status.retry = erneut versuchen
 
@@ -2943,7 +2943,7 @@ journal.window.shared.api.malformed.response = Fehlerhafte Serverantwort
 
 journal.window.shared.api.request.failed = Anfrage fehlgeschlagen
 
-journal.window.shared.api.request.failed.http = Anfrage ist nicht gelungen (HTTP{ $slot1 }{ $http_status })
+journal.window.shared.api.request.failed.http = Anfrage fehlgeschlagen (HTTP{ $slot1 }{ $http_status })
 
 journal.window.shared.api.window.explanation.couldn.t.finish.that.request = diese Anfrage konnte nicht abgeschlossen werden.
 
@@ -2967,19 +2967,19 @@ journal.window.shared.app.visible.text.reason.code = Ursachencode:
 
 journal.window.shared.app.visible.text.reference = Referenz:
 
-journal.window.shared.app.visible.text.server.reason = Servergrund:
+journal.window.shared.app.visible.text.server.reason = Grund laut Server:
 
 journal.window.shared.app.visible.text.still.working = arbeitet noch…
 
 journal.window.shared.app.visible.text.time = Zeit:
 
-journal.window.shared.app.window.explanation.also.remove.it.from.your.backups = entferne es auch aus deinen Sicherungen
+journal.window.shared.app.window.explanation.also.remove.it.from.your.backups = es auch aus deinen Sicherungen entfernen
 
 journal.window.shared.app.window.explanation.also.remove.them.from.your.backups = sie auch aus deinen Sicherungen entfernen
 
 journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = die Sicherung ist pausiert, also passiert das, sobald du sie fortsetzt.
 
-journal.window.shared.app.window.explanation.couldn.t.load.this.section = dieser Abschnitt konnte nicht geladen werden
+journal.window.shared.app.window.explanation.couldn.t.load.this.section = dieser Abschnitt ließ sich nicht laden
 
 journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = dein Journal war nicht erreichbar. einige Hintergrundaktualisierungen sind pausiert.
 
@@ -2987,17 +2987,17 @@ journal.window.shared.app.window.explanation.reload.to.try.again = neu laden, um
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = es wird als Nächstes aus deinen Sicherungen entfernt.
 
-journal.window.shared.app.window.explanation.removing.it.from.your.backups.once = es aus deinen Sicherungen entfernen, sobald du die Sicherung fortsetzt.
+journal.window.shared.app.window.explanation.removing.it.from.your.backups.once = es wird aus deinen Sicherungen entfernt, sobald du die Sicherung fortsetzt.
 
-journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = sie als Nächstes aus deinen Sicherungen entfernen.
+journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = sie werden als Nächstes aus deinen Sicherungen entfernt.
 
-journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = sie aus deinen Sicherungen entfernen, sobald du die Sicherung fortsetzt.
+journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = sie werden aus deinen Sicherungen entfernt, sobald du die Sicherung fortsetzt.
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = dann kann das Wiederherstellen deines Journals aus einer Sicherung es nicht zurückholen. deine Sicherungen bleiben, mit allem anderen darin.
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = dann kann das Wiederherstellen deines Journals aus einer Sicherung sie nicht zurückbringen. deine Sicherungen bleiben, mit allem anderen darin.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = dein Journal konnte deine Sicherungen gerade eben nicht prüfen, daher lässt dies sie, wie sie sind.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = dein Journal konnte deine Sicherungen gerade nicht prüfen. deshalb bleiben sie unverändert.
 
 journal.window.shared.console.link.message.count = { $quantity ->
         [one] Systemnachrichten ({ $count })
@@ -3010,9 +3010,9 @@ journal.window.shared.console.link.unread.count = { $quantity ->
     }
 
 journal.window.shared.console.snapshot.message.count = { $quantity ->
-        [one] Abbild von { $count } Systemnachricht
-       *[other] Abbild von { $count } Systemnachrichten
-    }
+    [one] Momentaufnahme mit { $count } Systemnachricht
+   *[other] Momentaufnahme mit { $count } Systemnachrichten
+}
 
 journal.window.shared.date.format.duration.hour.and.minute.count = { $quantity ->
         [one] { $hours } h { $minutes_quantity ->
