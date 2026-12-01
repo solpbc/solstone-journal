@@ -2529,115 +2529,115 @@ journal.cli.host.service.ready.timeout = il servizio non è diventato pronto ent
 journal.cli.host.service.recheck.stale.launchd.unit = nuovo controllo dell'unità { $launchd } non aggiornata: { $error }
 
 journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario rifiutato: un'unità diversa risponde a questo nome. il diario non lo sovrascriverà. Se è intenzionale, completa da te il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] servizio pulizia del servizio launchd non aggiornato rifiutato: un'unità diversa risponde a questo nome. il diario non lo sovrascriverà. Se è intenzionale, completa da te la pulizia del servizio launchd non aggiornato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [install] servizio installazione rifiutato: un'unità diversa risponde a questo nome. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'installazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [operate] servizio operazione rifiutato: un'unità diversa risponde a questo nome. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'operazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] servizio avvio dopo il cambio della cartella del diario rifiutato: un'unità diversa risponde a questo nome. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'avvio dopo il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [status] servizio stato rifiutato: un'unità diversa risponde a questo nome. il diario non lo sovrascriverà. Se è intenzionale, completa da te lo stato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [stop] servizio arresto rifiutato: un'unità diversa risponde a questo nome. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'arresto -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [uninstall] servizio disinstallazione rifiutato: un'unità diversa risponde a questo nome. il diario non lo sovrascriverà. Se è intenzionale, completa da te la disinstallazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [up] servizio messa in funzione rifiutato: un'unità diversa risponde a questo nome. il diario non lo sovrascriverà. Se è intenzionale, completa da te la messa in funzione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] servizio verifica dell'arresto del servizio rifiutato: un'unità diversa risponde a questo nome. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica dell'arresto del servizio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] servizio verifica del rilascio rifiutato: un'unità diversa risponde a questo nome. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica del rilascio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
+    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [install] operazione rifiutata (installare il servizio): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [operate] operazione rifiutata (gestire il servizio): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [status] operazione rifiutata (consultare lo stato del servizio): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [stop] operazione rifiutata (arrestare il servizio): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [uninstall] operazione rifiutata (disinstallare il servizio): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [up] operazione rifiutata (eseguire up): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): c'è già un'altra unità registrata con questo nome. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario rifiutato: l'agente di avvio non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] servizio pulizia del servizio launchd non aggiornato rifiutato: l'agente di avvio non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la pulizia del servizio launchd non aggiornato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [install] servizio installazione rifiutato: l'agente di avvio non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'installazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [operate] servizio operazione rifiutato: l'agente di avvio non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'operazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] servizio avvio dopo il cambio della cartella del diario rifiutato: l'agente di avvio non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'avvio dopo il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [status] servizio stato rifiutato: l'agente di avvio non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te lo stato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [stop] servizio arresto rifiutato: l'agente di avvio non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'arresto -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [uninstall] servizio disinstallazione rifiutato: l'agente di avvio non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la disinstallazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [up] servizio messa in funzione rifiutato: l'agente di avvio non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la messa in funzione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] servizio verifica dell'arresto del servizio rifiutato: l'agente di avvio non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica dell'arresto del servizio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] servizio verifica del rilascio rifiutato: l'agente di avvio non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica del rilascio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
+    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [install] operazione rifiutata (installare il servizio): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [operate] operazione rifiutata (gestire il servizio): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [status] operazione rifiutata (consultare lo stato del servizio): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [stop] operazione rifiutata (arrestare il servizio): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [uninstall] operazione rifiutata (disinstallare il servizio): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [up] operazione rifiutata (eseguire up): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): l'agente di avvio non è quello che gestisce il diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journal = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario rifiutato: il programma dell'agente di avvio non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] servizio pulizia del servizio launchd non aggiornato rifiutato: il programma dell'agente di avvio non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la pulizia del servizio launchd non aggiornato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [install] servizio installazione rifiutato: il programma dell'agente di avvio non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'installazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [operate] servizio operazione rifiutato: il programma dell'agente di avvio non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'operazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] servizio avvio dopo il cambio della cartella del diario rifiutato: il programma dell'agente di avvio non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'avvio dopo il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [status] servizio stato rifiutato: il programma dell'agente di avvio non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te lo stato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [stop] servizio arresto rifiutato: il programma dell'agente di avvio non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'arresto -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [uninstall] servizio disinstallazione rifiutato: il programma dell'agente di avvio non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la disinstallazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [up] servizio messa in funzione rifiutato: il programma dell'agente di avvio non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la messa in funzione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] servizio verifica dell'arresto del servizio rifiutato: il programma dell'agente di avvio non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica dell'arresto del servizio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] servizio verifica del rilascio rifiutato: il programma dell'agente di avvio non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica del rilascio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
+    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [install] operazione rifiutata (installare il servizio): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [operate] operazione rifiutata (gestire il servizio): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [status] operazione rifiutata (consultare lo stato del servizio): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [stop] operazione rifiutata (arrestare il servizio): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [uninstall] operazione rifiutata (disinstallare il servizio): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [up] operazione rifiutata (eseguire up): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): il programma dell'agente di avvio non è un programma di avvio del diario. il diario non sovrascriverà il programma. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario rifiutato: l'unità ha un drop-in che il diario non ha scritto. il diario non lo sovrascriverà. Se è intenzionale, completa da te il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] servizio pulizia del servizio launchd non aggiornato rifiutato: l'unità ha un drop-in che il diario non ha scritto. il diario non lo sovrascriverà. Se è intenzionale, completa da te la pulizia del servizio launchd non aggiornato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [install] servizio installazione rifiutato: l'unità ha un drop-in che il diario non ha scritto. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'installazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [operate] servizio operazione rifiutato: l'unità ha un drop-in che il diario non ha scritto. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'operazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] servizio avvio dopo il cambio della cartella del diario rifiutato: l'unità ha un drop-in che il diario non ha scritto. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'avvio dopo il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [status] servizio stato rifiutato: l'unità ha un drop-in che il diario non ha scritto. il diario non lo sovrascriverà. Se è intenzionale, completa da te lo stato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [stop] servizio arresto rifiutato: l'unità ha un drop-in che il diario non ha scritto. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'arresto -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [uninstall] servizio disinstallazione rifiutato: l'unità ha un drop-in che il diario non ha scritto. il diario non lo sovrascriverà. Se è intenzionale, completa da te la disinstallazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [up] servizio messa in funzione rifiutato: l'unità ha un drop-in che il diario non ha scritto. il diario non lo sovrascriverà. Se è intenzionale, completa da te la messa in funzione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] servizio verifica dell'arresto del servizio rifiutato: l'unità ha un drop-in che il diario non ha scritto. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica dell'arresto del servizio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] servizio verifica del rilascio rifiutato: l'unità ha un drop-in che il diario non ha scritto. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica del rilascio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
+    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [install] operazione rifiutata (installare il servizio): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [operate] operazione rifiutata (gestire il servizio): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [status] operazione rifiutata (consultare lo stato del servizio): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [stop] operazione rifiutata (arrestare il servizio): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [uninstall] operazione rifiutata (disinstallare il servizio): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [up] operazione rifiutata (eseguire up): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): l'unità contiene un file di configurazione aggiuntivo (drop-in) che il diario non ha scritto. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario rifiutato: il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] servizio pulizia del servizio launchd non aggiornato rifiutato: il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la pulizia del servizio launchd non aggiornato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [install] servizio installazione rifiutato: il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'installazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [operate] servizio operazione rifiutato: il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'operazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] servizio avvio dopo il cambio della cartella del diario rifiutato: il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'avvio dopo il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [status] servizio stato rifiutato: il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te lo stato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [stop] servizio arresto rifiutato: il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'arresto -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [uninstall] servizio disinstallazione rifiutato: il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la disinstallazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [up] servizio messa in funzione rifiutato: il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la messa in funzione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] servizio verifica dell'arresto del servizio rifiutato: il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica dell'arresto del servizio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] servizio verifica del rilascio rifiutato: il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica del rilascio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
+    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [install] operazione rifiutata (installare il servizio): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [operate] operazione rifiutata (gestire il servizio): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [status] operazione rifiutata (consultare lo stato del servizio): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [stop] operazione rifiutata (arrestare il servizio): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [uninstall] operazione rifiutata (disinstallare il servizio): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [up] operazione rifiutata (eseguire up): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): il file dell'unità non è quello gestito dal diario. il diario non lo sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario rifiutato: l'unità è in uno stato imprevisto. il diario non lo sovrascriverà. Se è intenzionale, completa da te il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] servizio pulizia del servizio launchd non aggiornato rifiutato: l'unità è in uno stato imprevisto. il diario non lo sovrascriverà. Se è intenzionale, completa da te la pulizia del servizio launchd non aggiornato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [install] servizio installazione rifiutato: l'unità è in uno stato imprevisto. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'installazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [operate] servizio operazione rifiutato: l'unità è in uno stato imprevisto. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'operazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] servizio avvio dopo il cambio della cartella del diario rifiutato: l'unità è in uno stato imprevisto. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'avvio dopo il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [status] servizio stato rifiutato: l'unità è in uno stato imprevisto. il diario non lo sovrascriverà. Se è intenzionale, completa da te lo stato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [stop] servizio arresto rifiutato: l'unità è in uno stato imprevisto. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'arresto -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [uninstall] servizio disinstallazione rifiutato: l'unità è in uno stato imprevisto. il diario non lo sovrascriverà. Se è intenzionale, completa da te la disinstallazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [up] servizio messa in funzione rifiutato: l'unità è in uno stato imprevisto. il diario non lo sovrascriverà. Se è intenzionale, completa da te la messa in funzione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] servizio verifica dell'arresto del servizio rifiutato: l'unità è in uno stato imprevisto. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica dell'arresto del servizio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] servizio verifica del rilascio rifiutato: l'unità è in uno stato imprevisto. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica del rilascio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
+    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [install] operazione rifiutata (installare il servizio): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [operate] operazione rifiutata (gestire il servizio): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [status] operazione rifiutata (consultare lo stato del servizio): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [stop] operazione rifiutata (arrestare il servizio): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [uninstall] operazione rifiutata (disinstallare il servizio): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [up] operazione rifiutata (eseguire up): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): l'unità è in uno stato imprevisto. il diario non la sovrascriverà. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal.launcher = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario rifiutato: ExecStart dell'unità non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [clean-stale-launchd-service] servizio pulizia del servizio launchd non aggiornato rifiutato: ExecStart dell'unità non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la pulizia del servizio launchd non aggiornato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [install] servizio installazione rifiutato: ExecStart dell'unità non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'installazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [operate] servizio operazione rifiutato: ExecStart dell'unità non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'operazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [start-after-changing-journal-folder] servizio avvio dopo il cambio della cartella del diario rifiutato: ExecStart dell'unità non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'avvio dopo il cambio della cartella del diario -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [status] servizio stato rifiutato: ExecStart dell'unità non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te lo stato -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [stop] servizio arresto rifiutato: ExecStart dell'unità non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te l'arresto -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [uninstall] servizio disinstallazione rifiutato: ExecStart dell'unità non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la disinstallazione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [up] servizio messa in funzione rifiutato: ExecStart dell'unità non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la messa in funzione -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-    [verify-service-stop] servizio verifica dell'arresto del servizio rifiutato: ExecStart dell'unità non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica dell'arresto del servizio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
-   *[verify-unload] servizio verifica del rilascio rifiutato: ExecStart dell'unità non è un programma di avvio del diario. il diario non lo sovrascriverà. Se è intenzionale, completa da te la verifica del rilascio -- su Linux: `{ $restart_command }` -- poi conferma la build in esecuzione con `{ $inspect_command }`
+    [change-journal-folder] operazione rifiutata (cambiare la cartella del diario): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [clean-stale-launchd-service] operazione rifiutata (rimuovere la registrazione non aggiornata del servizio in launchd): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [install] operazione rifiutata (installare il servizio): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [operate] operazione rifiutata (gestire il servizio): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [start-after-changing-journal-folder] operazione rifiutata (avviare il servizio dopo il cambio della cartella del diario): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [status] operazione rifiutata (consultare lo stato del servizio): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [stop] operazione rifiutata (arrestare il servizio): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [uninstall] operazione rifiutata (disinstallare il servizio): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [up] operazione rifiutata (eseguire up): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+    [verify-service-stop] operazione rifiutata (verificare che il servizio si sia fermato): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
+   *[verify-unload] operazione rifiutata (verificare che il servizio sia stato rimosso da launchd): ExecStart dell'unità non punta a un programma di avvio del diario. il diario non sovrascriverà l'unità. Se è voluto, completa l'operazione manualmente. Su Linux esegui `{ $restart_command }`, poi verifica la build in esecuzione con `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.unknown = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario: non è stato possibile controllare la registrazione del servizio: { $cause }
-    [clean-stale-launchd-service] servizio pulizia del servizio launchd non aggiornato: non è stato possibile controllare la registrazione del servizio: { $cause }
-    [install] servizio installazione: non è stato possibile controllare la registrazione del servizio: { $cause }
-    [operate] servizio operazione: non è stato possibile controllare la registrazione del servizio: { $cause }
-    [start-after-changing-journal-folder] servizio avvio dopo il cambio della cartella del diario: non è stato possibile controllare la registrazione del servizio: { $cause }
-    [status] servizio stato: non è stato possibile controllare la registrazione del servizio: { $cause }
-    [stop] servizio arresto: non è stato possibile controllare la registrazione del servizio: { $cause }
-    [uninstall] servizio disinstallazione: non è stato possibile controllare la registrazione del servizio: { $cause }
-    [up] servizio messa in funzione: non è stato possibile controllare la registrazione del servizio: { $cause }
-    [verify-service-stop] servizio verifica dell'arresto del servizio: non è stato possibile controllare la registrazione del servizio: { $cause }
-   *[verify-unload] servizio verifica del rilascio: non è stato possibile controllare la registrazione del servizio: { $cause }
+    [change-journal-folder] impossibile verificare la registrazione del servizio (cambiare la cartella del diario): { $cause }
+    [clean-stale-launchd-service] impossibile verificare la registrazione del servizio (rimuovere la registrazione non aggiornata del servizio in launchd): { $cause }
+    [install] impossibile verificare la registrazione del servizio (installare il servizio): { $cause }
+    [operate] impossibile verificare la registrazione del servizio (gestire il servizio): { $cause }
+    [start-after-changing-journal-folder] impossibile verificare la registrazione del servizio (avviare il servizio dopo il cambio della cartella del diario): { $cause }
+    [status] impossibile verificare la registrazione del servizio (consultare lo stato del servizio): { $cause }
+    [stop] impossibile verificare la registrazione del servizio (arrestare il servizio): { $cause }
+    [uninstall] impossibile verificare la registrazione del servizio (disinstallare il servizio): { $cause }
+    [up] impossibile verificare la registrazione del servizio (eseguire up): { $cause }
+    [verify-service-stop] impossibile verificare la registrazione del servizio (verificare che il servizio si sia fermato): { $cause }
+   *[verify-unload] impossibile verificare la registrazione del servizio (verificare che il servizio sia stato rimosso da launchd): { $cause }
 }
 
 journal.cli.host.service.remove.service.unit = rimozione dell'unità del servizio: { $error }
@@ -2650,17 +2650,17 @@ journal.cli.host.service.removed.stale.launchd.plist = rimosso il plist { $launc
 
 journal.cli.host.service.removed.stale.service.registration = rimossa la registrazione non aggiornata del servizio
 
-journal.cli.host.service.route.repair.service.launcher.is.not.an.executable.regular = il programma di avvio del servizio di riparazione del percorso non è un file regolare eseguibile
+journal.cli.host.service.route.repair.service.launcher.is.not.an.executable.regular = riparazione del percorso di avvio: il programma di avvio del servizio non è un file regolare eseguibile
 
-journal.cli.host.service.route.repair.service.launcher.is.unavailable = il programma di avvio del servizio di riparazione del percorso non è disponibile: { $error }
+journal.cli.host.service.route.repair.service.launcher.is.unavailable = riparazione del percorso di avvio: il programma di avvio del servizio non è disponibile: { $error }
 
-journal.cli.host.service.route.repair.service.unit.has.an.invalid.command.tail = l'unità del servizio di riparazione del percorso ha una coda di comando non valida
+journal.cli.host.service.route.repair.service.unit.has.an.invalid.command.tail = riparazione del percorso di avvio: l'unità del servizio contiene argomenti non validi dopo l'eseguibile
 
-journal.cli.host.service.route.repair.service.unit.has.an.invalid.execstart = l'unità del servizio di riparazione del percorso ha un { $exec_start } non valido
+journal.cli.host.service.route.repair.service.unit.has.an.invalid.execstart = riparazione del percorso di avvio: { $exec_start } non valido nell'unità del servizio
 
-journal.cli.host.service.route.repair.service.unit.has.no.execstart = l'unità del servizio di riparazione del percorso non ha { $exec_start }
+journal.cli.host.service.route.repair.service.unit.has.no.execstart = riparazione del percorso di avvio: { $exec_start } assente nell'unità del servizio
 
-journal.cli.host.service.route.repair.service.unit.is.not.utf = l'unità del servizio di riparazione del percorso non è UTF-8
+journal.cli.host.service.route.repair.service.unit.is.not.utf = riparazione del percorso di avvio: l'unità del servizio non è codificata in UTF-8
 
 journal.cli.host.service.run.solstone.journal.setup.or.solstone.journal.service.install = esegui '{ $setup }' o '{ $install }' per installarlo.
 
@@ -2674,15 +2674,15 @@ journal.cli.host.service.service.command.output.exceeded.kib = l'output del coma
 
 journal.cli.host.service.service.command.output.failed = non è stato possibile ottenere l'output del comando del servizio: { $error }
 
-journal.cli.host.service.service.command.spawn.failed = non è stato possibile avviare il processo del comando del servizio: { $error }
+journal.cli.host.service.service.command.spawn.failed = impossibile avviare il comando del servizio: { $error }
 
-journal.cli.host.service.service.command.timed.out = il comando del servizio è scaduto
+journal.cli.host.service.service.command.timed.out = tempo di attesa del comando del servizio scaduto
 
-journal.cli.host.service.service.command.wait.failed = non è stato possibile attendere il comando del servizio: { $error }
+journal.cli.host.service.service.command.wait.failed = impossibile attendere la fine del comando del servizio: { $error }
 
 journal.cli.host.service.service.directory.contains.unsafe.component = la directory del servizio contiene un componente non sicuro
 
-journal.cli.host.service.service.directory.escaped.home = la directory del servizio è uscita dalla directory personale
+journal.cli.host.service.service.directory.escaped.home = la directory del servizio è al di fuori della directory personale
 
 journal.cli.host.service.service.enabled = servizio attivato
 
@@ -2690,11 +2690,11 @@ journal.cli.host.service.service.health.path.is.not.a.real.directory = il percor
 
 journal.cli.host.service.service.home = directory personale del servizio: { $error }
 
-journal.cli.host.service.service.install.could.not.resolve.journal = servizio installazione: non è stato possibile risolvere il diario
+journal.cli.host.service.service.install.could.not.resolve.journal = installazione del servizio: impossibile individuare il diario
 
-journal.cli.host.service.service.install.current.executable.has.no.directory = servizio installazione: l'eseguibile attuale non ha una directory
+journal.cli.host.service.service.install.current.executable.has.no.directory = installazione del servizio: l'eseguibile attuale non ha una directory superiore
 
-journal.cli.host.service.service.install.invalid.installation.identity.arguments = servizio installazione: argomenti di identità dell'installazione non validi: { $error }
+journal.cli.host.service.service.install.invalid.installation.identity.arguments = installazione del servizio: argomenti di identità dell'installazione non validi: { $error }
 
 journal.cli.host.service.service.install.requires.installation.identity.arguments = l'installazione del servizio richiede argomenti di identità dell'installazione
 
@@ -2716,7 +2716,7 @@ journal.cli.host.service.service.not.installed = servizio: non installato
 
 journal.cli.host.service.service.not.installed.run.solstone.journal.service.install.first = servizio non installato. esegui '{ $install }' prima.
 
-journal.cli.host.service.service.path.is.not.utf = il percorso del servizio non è UTF-8
+journal.cli.host.service.service.path.is.not.utf = il percorso del servizio non è codificato in UTF-8
 
 journal.cli.host.service.service.registration.has.no.matching.managed.file = la registrazione del servizio non ha un file gestito corrispondente
 
@@ -2725,17 +2725,17 @@ journal.cli.host.service.service.registration.has.no.valid.port = la registrazio
 journal.cli.host.service.service.restarted = servizio riavviato
 
 journal.cli.host.service.service.runtime.state.was.unexpected = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario: lo stato dell'ambiente di esecuzione era imprevisto
-    [clean-stale-launchd-service] servizio pulizia del servizio launchd non aggiornato: lo stato dell'ambiente di esecuzione era imprevisto
-    [install] servizio installazione: lo stato dell'ambiente di esecuzione era imprevisto
-    [operate] servizio operazione: lo stato dell'ambiente di esecuzione era imprevisto
-    [start-after-changing-journal-folder] servizio avvio dopo il cambio della cartella del diario: lo stato dell'ambiente di esecuzione era imprevisto
-    [status] servizio stato: lo stato dell'ambiente di esecuzione era imprevisto
-    [stop] servizio arresto: lo stato dell'ambiente di esecuzione era imprevisto
-    [uninstall] servizio disinstallazione: lo stato dell'ambiente di esecuzione era imprevisto
-    [up] servizio messa in funzione: lo stato dell'ambiente di esecuzione era imprevisto
-    [verify-service-stop] servizio verifica dell'arresto del servizio: lo stato dell'ambiente di esecuzione era imprevisto
-   *[verify-unload] servizio verifica del rilascio: lo stato dell'ambiente di esecuzione era imprevisto
+    [change-journal-folder] stato imprevisto del servizio durante l'esecuzione (cambiare la cartella del diario)
+    [clean-stale-launchd-service] stato imprevisto del servizio durante l'esecuzione (rimuovere la registrazione non aggiornata del servizio in launchd)
+    [install] stato imprevisto del servizio durante l'esecuzione (installare il servizio)
+    [operate] stato imprevisto del servizio durante l'esecuzione (gestire il servizio)
+    [start-after-changing-journal-folder] stato imprevisto del servizio durante l'esecuzione (avviare il servizio dopo il cambio della cartella del diario)
+    [status] stato imprevisto del servizio durante l'esecuzione (consultare lo stato del servizio)
+    [stop] stato imprevisto del servizio durante l'esecuzione (arrestare il servizio)
+    [uninstall] stato imprevisto del servizio durante l'esecuzione (disinstallare il servizio)
+    [up] stato imprevisto del servizio durante l'esecuzione (eseguire up)
+    [verify-service-stop] stato imprevisto del servizio durante l'esecuzione (verificare che il servizio si sia fermato)
+   *[verify-unload] stato imprevisto del servizio durante l'esecuzione (verificare che il servizio sia stato rimosso da launchd)
 }
 
 journal.cli.host.service.service.started = servizio avviato
@@ -2750,25 +2750,25 @@ journal.cli.host.service.service.stdout.unavailable = stdout del servizio non di
 
 journal.cli.host.service.service.stopped = servizio fermato
 
-journal.cli.host.service.service.stopped.but.its.ready.state.could.not.be = servizio fermato, ma non è stato possibile azzerare il suo stato pronto: { $error }
+journal.cli.host.service.service.stopped.but.its.ready.state.could.not.be = servizio arrestato, ma non è stato possibile cancellarne l'indicatore di disponibilità: { $error }
 
 journal.cli.host.service.service.unit.changed.before.publication.nothing.was.written = l'unità del servizio è cambiata prima della pubblicazione; non è stato scritto niente
 
-journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = l'unità del servizio è cambiata durante l'operazione; sostituzione preservata
+journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = l'unità del servizio è cambiata durante l'operazione. Il nuovo file è stato conservato
 
 journal.cli.host.service.service.unit.has.no.parent = l'unità del servizio non ha una directory superiore
 
-journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = l'unità del servizio non ha un antenato attendibile della directory personale
+journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = nessuna directory personale attendibile nel percorso dell'unità del servizio
 
 journal.cli.host.service.service.unit.publication.failed = non è stato possibile pubblicare l'unità del servizio: { $error }
 
-journal.cli.host.service.service.unit.published.with.uncertain.durability = unità del servizio pubblicata con durabilità incerta: { $other }
+journal.cli.host.service.service.unit.published.with.uncertain.durability = unità del servizio scritta, ma non è stato possibile verificare che la scrittura sia persistente: { $other }
 
 journal.cli.host.service.service.was.not.installed = il servizio non era installato
 
 journal.cli.host.service.sign.in.invalid = errore: { $flag } si aspetta { $literal } o { $literal_3 }
 
-journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = il plist { $launchd } non aggiornato è cambiato durante la pulizia; preservato { $path }
+journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = il plist non aggiornato di { $launchd } è cambiato durante la pulizia. { $path } è stato conservato
 
 journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = l'unità { $launchd } non aggiornata ha un'etichetta estranea
 
@@ -2788,7 +2788,7 @@ journal.cli.host.service.state.stopped = stato: fermato
 
 journal.cli.host.service.subcommand.unknown = sottocomando sconosciuto: { $value }; disponibili: { $literal }
 
-journal.cli.host.service.systemd.observation.was.not.utf = l'osservazione di { $systemd } non era UTF-8
+journal.cli.host.service.systemd.observation.was.not.utf = i dati di stato di { $systemd } non erano codificati in UTF-8
 
 journal.cli.host.service.the.previous.service.did.not.stop.before.replacement = il servizio precedente non si è fermato prima della sostituzione
 
@@ -2796,7 +2796,7 @@ journal.cli.host.service.the.solstone.executable.has.no.containing.directory = l
 
 journal.cli.host.service.unit.exceeds.mib = l'unità supera 1 MiB
 
-journal.cli.host.service.unit.path.has.no.trusted.home.ancestor = il percorso dell'unità non ha un antenato che sia una directory personale attendibile
+journal.cli.host.service.unit.path.has.no.trusted.home.ancestor = nessuna directory personale attendibile nel percorso dell'unità
 
 journal.cli.host.service.unrecognized.systemd.active.substate.pair = coppia active/substate di { $systemd } non riconosciuta
 
@@ -2812,7 +2812,7 @@ journal.cli.host.settings.bind = convey{ $line_break }{ $space_2 }riserva:{ $spa
 
 journal.cli.host.settings.convey.error.argument.convey.command.invalid.choice.choose.from.status = { $command }: errore: argomento { $literal }: scelta non valida: '{ $value }' (scegli tra { $literal_3 })
 
-journal.cli.host.settings.convey.help = uso: { $syntax }{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_4 }Mostra lo stato della riserva di convey e { $term } del pannello{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }
+journal.cli.host.settings.convey.help = uso: { $syntax }{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_4 }Mostra lo stato della riserva di convey e lo stato dell'{ $term } del pannello{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }
 
 journal.cli.host.settings.convey.usage = uso: { $syntax }{ $line_break }
 
@@ -2842,7 +2842,7 @@ journal.cli.host.spl.service.spl.service.failed = servizio spl non riuscito: { $
 
 journal.cli.host.spl.usage = uso: { $syntax }{ $line_break }
 
-journal.cli.host.start.help = uso: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }Segui lo stato del sistema del diario{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }porta di { $term } (0 = selezione automatica della porta disponibile){ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Disattiva l'esecuzione di elaborazione giornaliera a mezzanotte{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Non avviare il server { $term_17 } (eseguilo manualmente per{ $line_break }{ $spaces_21 }il debug){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }Non avviare il relay della rete privata{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }Non avviare l'applicazione web di { $term }{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }Non inizializzare né eseguire il pianificatore{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }Richiedi che il processo superiore diretto resti in esecuzione{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }Usa questo percorso come radice del diario invece della risoluzione{ $line_break }{ $spaces_21 }normale del diario.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Porta door del dispositivo accoppiato (predefinito: 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }Attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }Attiva il registro di debug{ $line_break }
+journal.cli.host.start.help = uso: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }Segui lo stato del sistema del diario{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }porta di { $term } (0 = selezione automatica della porta disponibile){ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Disattiva l'elaborazione giornaliera di mezzanotte{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Non avviare il server { $term_17 } (eseguilo manualmente per{ $line_break }{ $spaces_21 }il debug){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }Non avviare il relay della rete privata{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }Non avviare l'applicazione web di { $term }{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }Non inizializzare né eseguire il pianificatore{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }Richiedi che il processo padre diretto resti in esecuzione{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }Usa questo percorso come radice del diario invece della risoluzione{ $line_break }{ $spaces_21 }normale del diario.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Porta di connessione per dispositivi accoppiati (predefinito: 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }Attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }Attiva il registro di debug{ $line_break }
 
 journal.cli.host.start.usage = uso: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }
 
@@ -2856,27 +2856,27 @@ journal.cli.host.supervisor.already.running = il tuo diario è già in esecuzion
 
 journal.cli.host.supervisor.binding.home = directory personale: { $error }
 
-journal.cli.host.supervisor.binding.installation.root = radice dell'installazione: { $error }
+journal.cli.host.supervisor.binding.installation.root = directory principale dell'installazione: { $error }
 
 journal.cli.host.supervisor.binding.journal.token = token del diario: { $error }
 
 journal.cli.host.supervisor.binding.owner.storage = archiviazione del titolare: { $error }
 
-journal.cli.host.supervisor.binding.root.token = token root: { $error }
+journal.cli.host.supervisor.binding.root.token = token della directory principale: { $error }
 
 journal.cli.host.supervisor.binding.saved.binding = vincolo salvato: { $error }
 
 journal.cli.host.supervisor.binding.unreadable = non è stato possibile caricare il vincolo di installazione salvato
 
-journal.cli.host.supervisor.help = uso: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Segui lo stato del sistema del diario{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }porta di { $term } (0 = selezione automatica della porta disponibile){ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Disattiva l'esecuzione di elaborazione giornaliera a mezzanotte{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Non avviare il server { $term_17 } (eseguilo manualmente per{ $line_break }{ $spaces_21 }il debug){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }Non avviare il relay della rete privata{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }Non avviare l'applicazione web di { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }Non inizializzare né eseguire il pianificatore{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Usa questo percorso come radice del diario invece della risoluzione{ $line_break }{ $spaces_21 }normale del diario.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Porta door del dispositivo accoppiato (predefinito: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Attiva il registro di debug{ $line_break }
+journal.cli.host.supervisor.help = uso: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Segui lo stato del sistema del diario{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }porta di { $term } (0 = selezione automatica della porta disponibile){ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Disattiva l'elaborazione giornaliera di mezzanotte{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Non avviare il server { $term_17 } (eseguilo manualmente per{ $line_break }{ $spaces_21 }il debug){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }Non avviare il relay della rete privata{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }Non avviare l'applicazione web di { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }Non inizializzare né eseguire il pianificatore{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Usa questo percorso come radice del diario invece della risoluzione{ $line_break }{ $spaces_21 }normale del diario.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Porta di connessione per dispositivi accoppiati (predefinito: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Attiva il registro di debug{ $line_break }
 
-journal.cli.host.supervisor.journal.program.folder = Reinstallare o disinstallare rimuove questa cartella del programma. Scegli una posizione del diario al di fuori di essa. Se il tuo diario è già lì, esci dall'app del diario. Se la configurazione iniziale è completata, esegui `{ $stop }`, poi `{ $uninstall }` e attendi che riesca. Sposta l'intera cartella del diario fuori dalla cartella del programma prima di reinstallare o disinstallare, poi seleziona la nuova posizione con `{ $setup }`, sostituendo { $path } con la nuova posizione.
+journal.cli.host.supervisor.journal.program.folder = Reinstallare o disinstallare rimuove questa cartella del programma. Scegli una posizione del diario al di fuori di essa. Se il tuo diario è già lì, esci dall'app del diario. Se la configurazione iniziale è completata, esegui `{ $stop }`, poi `{ $uninstall }` e attendi che il comando si concluda correttamente. Sposta l'intera cartella del diario fuori dalla cartella del programma prima di reinstallare o disinstallare, poi seleziona la nuova posizione con `{ $setup }`, sostituendo { $path } con la nuova posizione.
 
 journal.cli.host.supervisor.journal.token.mismatch = non è stato possibile verificare questa installazione.{ $line_break }esegui `{ $setup }` per controllarla. se la configurazione iniziale si conclude correttamente, riprova.{ $line_break }dettagli: il vincolo di installazione salvato è per un diario diverso
 
 journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } è il comando di avvio del server (prende una porta). Per il ciclo di vita, usa: { $service_verb }. Intendevi: { $requested }?
 
-journal.cli.host.supervisor.recovery.closing = non è stato possibile continuare questo avvio.{ $line_break }{ $line_break }l'ultima esecuzione si sta ancora chiudendo. aspetta un momento, poi riprova.{ $line_break }{ $line_break }i tuoi ricordi non sono stati toccati.{ $line_break }
+journal.cli.host.supervisor.recovery.closing = non è stato possibile continuare questo avvio.{ $line_break }{ $line_break }l'ultima esecuzione si sta ancora chiudendo. aspetta un momento, poi riprova.{ $line_break }{ $line_break }i tuoi ricordi sono rimasti intatti.{ $line_break }
 
 journal.cli.host.supervisor.recovery.coordinator.retirement.unverified = dettagli: non è stato possibile confermare l'arresto di un processo ausiliario
 
@@ -2888,11 +2888,11 @@ journal.cli.host.supervisor.recovery.initial.admission.handshake = dettagli: un 
 
 journal.cli.host.supervisor.recovery.launch = dettagli: non è stato possibile avviare un processo ausiliario
 
-journal.cli.host.supervisor.recovery.retry = non è stato possibile continuare questo avvio.{ $line_break }{ $line_break }aspetta un momento, poi riprova.{ $line_break }{ $line_break }i tuoi ricordi non sono stati toccati.{ $line_break }
+journal.cli.host.supervisor.recovery.retry = non è stato possibile continuare questo avvio.{ $line_break }{ $line_break }aspetta un momento, poi riprova.{ $line_break }{ $line_break }i tuoi ricordi sono rimasti intatti.{ $line_break }
 
 journal.cli.host.supervisor.supervisor.runtime.unavailable = ambiente di esecuzione del supervisor non disponibile: { $error }
 
-journal.cli.host.supervisor.supervisor.service.capture.unavailable = lettura del servizio del supervisor non disponibile: { $error }
+journal.cli.host.supervisor.supervisor.service.capture.unavailable = impossibile acquisire l'output del servizio del supervisore: { $error }
 
 journal.cli.host.supervisor.usage = uso: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }
 
@@ -2924,7 +2924,7 @@ journal.cli.host.thinking.credential.chatgpt.auth.server.temporarily.unavailable
 
 journal.cli.host.thinking.credential.chatgpt.credential.store.busy = l'archivio delle credenziali di { $literal_1 } è occupato
 
-journal.cli.host.thinking.credential.chatgpt.request.was.by.auth = la richiesta di { $literal_1 } è stata rifiutata dal server di autenticazione
+journal.cli.host.thinking.credential.chatgpt.request.was.by.auth = il server di autenticazione ha rifiutato la richiesta di { $literal_1 }
 
 journal.cli.host.thinking.credential.chatgpt.request.was.code = la richiesta di { $literal_1 } è stata rifiutata: { $code }
 
@@ -2942,7 +2942,7 @@ journal.cli.host.thinking.credential.path.credential.storage.unreadable.or = { $
 
 journal.cli.host.thinking.credential.this.chatgpt.account.isn.t = questo account { $literal_1 } non è idoneo
 
-journal.cli.host.thinking.help = uso: { $syntax }{ $line_break }{ $line_break }Seleziona la corsia di ragionamento del diario o gestisci l'autenticazione di { $term }.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }Imposta la corsia di ragionamento ({ $literal }, { $literal_10 } o { $literal_11 }){ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }Gestisci l'accesso a { $term } e i token{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }mostra questo messaggio di aiuto ed esci{ $line_break }
+journal.cli.host.thinking.help = uso: { $syntax }{ $line_break }{ $line_break }Seleziona la modalità di ragionamento del diario o gestisci l'autenticazione di { $term }.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }Imposta la modalità di ragionamento ({ $literal }, { $literal_10 } o { $literal_11 }){ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }Gestisci l'accesso a { $term } e i token{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }mostra questo messaggio di aiuto ed esci{ $line_break }
 
 journal.cli.host.thinking.run.chatgpt.sign.in.account.mismatch.run.thinking.chatgpt = account non corrispondente: esegui '{ $literal_1 }'
 
@@ -2956,13 +2956,13 @@ journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt = uscita da { 
 
 journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt.complete.sign = uscita da { $literal_1 }.{ $line_break }Per completare l'uscita, disconnetti solstone nelle impostazioni del tuo account { $literal_1 }.
 
-journal.cli.host.thinking.run.chatgpt.status.plan.usage.declined = utilizzo del piano: rifiutato
+journal.cli.host.thinking.run.chatgpt.status.plan.usage.declined = utilizzo del piano: negato
 
-journal.cli.host.thinking.run.chatgpt.status.status.not.signed.in = stato: senza accesso
+journal.cli.host.thinking.run.chatgpt.status.status.not.signed.in = stato: accesso non effettuato
 
-journal.cli.host.thinking.run.chatgpt.status.status.signed.in = stato: con accesso
+journal.cli.host.thinking.run.chatgpt.status.status.signed.in = stato: accesso effettuato
 
-journal.cli.host.thinking.set.lane.help = uso: { $syntax }{ $line_break }{ $line_break }Imposta la corsia di ragionamento usata da { $literal }.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_24 }Corsia di ragionamento da attivare.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_3 }fornitore { $argument }: { $literal_12 }, { $literal_13 }, { $literal_14 }, { $literal_15 } o { $literal_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }Nome del modello cloud { $argument }{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_8 }Radice del diario{ $line_break }
+journal.cli.host.thinking.set.lane.help = uso: { $syntax }{ $line_break }{ $line_break }Imposta la modalità di ragionamento usata da { $literal }.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_24 }Modalità di ragionamento da attivare.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_3 }fornitore { $argument }: { $literal_12 }, { $literal_13 }, { $literal_14 }, { $literal_15 } o { $literal_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }Nome del modello cloud { $argument }{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_8 }Radice del diario{ $line_break }
 
 journal.cli.host.thinking.set.lane.usage = uso: { $syntax }{ $line_break }
 
@@ -2970,7 +2970,7 @@ journal.cli.host.thinking.usage = uso: { $syntax }{ $line_break }
 
 journal.cli.host.top.failure = { $command_solstone_journal } top: { $error }
 
-journal.cli.host.top.help = uso: { $syntax }{ $line_break }{ $line_break }Mostra in modo interattivo il servizio, l'osservazione, il compito e l'attività del brain.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }attiva l'output di debug{ $line_break }
+journal.cli.host.top.help = uso: { $syntax }{ $line_break }{ $line_break }Mostra in modo interattivo l'attività di servizi, osservazione, compiti e ragionamento.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }attiva l'output di debug{ $line_break }
 
 journal.cli.host.top.usage = uso: { $syntax }{ $line_break }
 
@@ -2978,9 +2978,9 @@ journal.cli.host.up.help = uso: { $syntax }{ $line_break }{ $line_break }Avvia i
 
 journal.cli.host.usage.commands = Uso:{ $line_break }{ $commands }
 
-journal.cli.host.warm.development = Un GAP è un elemento fratello della disposizione di sviluppo che non è stato compilato e quindi non è stato esercitato; viene riportato per nome ma non fa fallire warm.
+journal.cli.host.warm.development = Un GAP indica un componente accanto all'eseguibile di sviluppo che non è stato compilato e quindi non è stato verificato. warm lo indica per nome, senza considerarlo un errore.
 
-journal.cli.host.warm.inventory = Warm controlla i { $count } binari nativi dichiarati dalle foglie di pacchettizzazione maturin { $bindings } dell'host.
+journal.cli.host.warm.inventory = Warm verifica i { $count } binari nativi dichiarati nei pacchetti maturin { $bindings } dello strumento host.
 
 journal.cli.host.warm.linux.dynamic = Su Linux, { $solstone_core_speakers_analyze } e { $solstone_core_vad_analyze } caricano dinamicamente { $onnx } incluso nel pacchetto, e { $solstone_core_vulkan_probe } carica dinamicamente il loader { $vulkan } dell'host. Warm dimostra la risoluzione del loro loader e anche il loro avvio. { $solstone_core_describe } qui non è affermato né statico né dinamico; la validazione della wheel vieta solo { $ffmpeg } collegato dinamicamente.
 
@@ -3002,7 +3002,7 @@ journal.cli.host.warm.row.development = GAP { $binary }: { $path } è assente ac
 
 journal.cli.host.warm.row.executable = CANNOT LOAD { $binary }: non è possibile risolvere l'eseguibile attuale: { $error }
 
-journal.cli.host.warm.row.exit = RAN { $binary }: ha restituito l'uscita { $code }
+journal.cli.host.warm.row.exit = RAN { $binary }: ha restituito il codice di uscita { $code }
 
 journal.cli.host.warm.row.library = CANNOT LOAD { $binary }: non è stato possibile caricare la libreria condivisa { $library }
 
@@ -3014,11 +3014,11 @@ journal.cli.host.warm.row.platform = NOT APPLICABLE { $binary }: il binario solo
 
 journal.cli.host.warm.row.signal = CANNOT LOAD { $binary }: terminato dal segnale { $signal }
 
-journal.cli.host.warm.row.spawn = CANNOT LOAD { $binary }: non è stato possibile generare { $path }: { $error }
+journal.cli.host.warm.row.spawn = CANNOT LOAD { $binary }: impossibile avviare { $path }: { $error }
 
 journal.cli.host.warm.summary = { $quantity ->
     [one] Riepilogo: { $ran } eseguiti, { $missing } mancanti, { $cannot_load } non caricabili, { $gaps } lacuna, { $not_applicable } non applicabili.
-    [many] Riepilogo: { $ran } eseguiti, { $missing } mancanti, { $cannot_load } non caricabili, { $gaps } di lacune, { $not_applicable } non applicabili.
+    [many] Riepilogo: { $ran } eseguiti, { $missing } mancanti, { $cannot_load } non caricabili, { $gaps } lacune, { $not_applicable } non applicabili.
    *[other] Riepilogo: { $ran } eseguiti, { $missing } mancanti, { $cannot_load } non caricabili, { $gaps } lacune, { $not_applicable } non applicabili.
 }
 
@@ -3036,7 +3036,7 @@ journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be
 
 journal.cli.host.windows.service.before.uninstall.deadline.is.out.of.range = la scadenza prima della disinstallazione è fuori intervallo
 
-journal.cli.host.windows.service.cannot.identify.one.running.service.task = non è possibile identificare un solo compito di servizio in esecuzione
+journal.cli.host.windows.service.cannot.identify.one.running.service.task = impossibile identificare un unico compito del servizio in esecuzione
 
 journal.cli.host.windows.service.cannot.resolve.task.artifact.directory = non è possibile risolvere la directory dell'artefatto del compito
 
@@ -3044,7 +3044,7 @@ journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installatio
 
 journal.cli.host.windows.service.could.not.clear.prior.update.intent = non è stato possibile cancellare l'intento di aggiornamento precedente: { $error }
 
-journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = non è stato possibile cancellare la ripresa all'accesso di { $literal_windows }: { $error }
+journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = impossibile cancellare la configurazione per riprendere il servizio all'accesso a { $literal_windows }: { $error }
 
 journal.cli.host.windows.service.could.not.consume.update.intent = non è stato possibile consumare l'intento di aggiornamento: { $error }
 
@@ -3052,15 +3052,15 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = non è s
 
 journal.cli.host.windows.service.could.not.load.installation.binding = non è stato possibile caricare il vincolo di installazione: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = non è stato possibile individuare la base del titolare: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = impossibile trovare la directory di base dell'utente: { $error }
 
-journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = non è stato possibile preparare la ripresa all'accesso di { $literal_windows }: { $error }
+journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = impossibile predisporre la ripresa del servizio all'accesso a { $literal_windows }: { $error }
 
 journal.cli.host.windows.service.could.not.read.update.intent.record = non è stato possibile leggere il registro dell'intento di aggiornamento: { $error }
 
 journal.cli.host.windows.service.could.not.resolve.identity.root.from.executable.directory = non è stato possibile risolvere la radice dell'identità dalla directory dell'eseguibile
 
-journal.cli.host.windows.service.could.not.resolve.root.token = non è stato possibile risolvere il token root: { $error }
+journal.cli.host.windows.service.could.not.resolve.root.token = impossibile determinare il token della directory principale: { $error }
 
 journal.cli.host.windows.service.could.not.resolve.uninstall.root = non è stato possibile risolvere la radice di disinstallazione
 
@@ -3072,13 +3072,13 @@ journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observ
 
 journal.cli.host.windows.service.error.invalid.port = errore: porta non valida '{ $port }'
 
-journal.cli.host.windows.service.installation.identity.census.is.unreadable = il censimento dell'identità di installazione è illeggibile
+journal.cli.host.windows.service.installation.identity.census.is.unreadable = impossibile leggere l'elenco delle identità di installazione
 
 journal.cli.host.windows.service.installation.provider.location.is.unavailable = la posizione del fornitore di installazione non è disponibile
 
 journal.cli.host.windows.service.installed.command.contains.invalid.text = il comando installato contiene testo non valido
 
-journal.cli.host.windows.service.installed.task.action.did.not.match.its.readback = l'azione del compito installato non corrisponde alla sua rilettura
+journal.cli.host.windows.service.installed.task.action.did.not.match.its.readback = l'azione riletta dal compito installato non corrisponde a quella configurata
 
 journal.cli.host.windows.service.is.registered.expected = { $registered } è registrato, atteso { $expected }
 
@@ -3092,9 +3092,9 @@ journal.cli.host.windows.service.journal = diario: { $error }
 
 journal.cli.host.windows.service.journal.path.contains.invalid.text = il percorso del diario contiene testo non valido
 
-journal.cli.host.windows.service.native.process.birth.changed = la nascita del processo nativo è cambiata
+journal.cli.host.windows.service.native.process.birth.changed = l'ora di creazione del processo nativo è cambiata
 
-journal.cli.host.windows.service.native.process.birth.is.missing = manca la nascita del processo nativo
+journal.cli.host.windows.service.native.process.birth.is.missing = l'ora di creazione del processo nativo è assente
 
 journal.cli.host.windows.service.native.process.pid.is.invalid = il PID del processo nativo non è valido
 
@@ -3102,9 +3102,9 @@ journal.cli.host.windows.service.native.windows.directory.is.unavailable = la di
 
 journal.cli.host.windows.service.no.reason = windows non ha dato alcuna ragione.
 
-journal.cli.host.windows.service.scheduler.returned.no.task.run.instance = lo scheduler non ha restituito alcuna istanza di esecuzione del compito
+journal.cli.host.windows.service.scheduler.returned.no.task.run.instance = l'Utilità di pianificazione non ha restituito un'istanza di esecuzione del compito
 
-journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; l'RPC dello scheduler può avere cambiato lo stato; è necessaria una nuova ispezione
+journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; la chiamata RPC dell'Utilità di pianificazione potrebbe aver cambiato lo stato. Ripeti il controllo
 
 journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = il diario selezionato è diverso dal vincolo di installazione salvato
 
@@ -3112,15 +3112,15 @@ journal.cli.host.windows.service.service.exited.abnormally.cleanup.remains.unver
 
 journal.cli.host.windows.service.service.forwarder.admission.is.invalid = l'ammissione del forwarder del servizio non è valida
 
-journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = la guardia di installazione del servizio è diversa dal vincolo salvato
+journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = i dati di protezione dell'installazione del servizio non corrispondono al vincolo salvato
 
-journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = la prontezza del servizio non ha un'identità nativa esatta
+journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = nella segnalazione di disponibilità del servizio manca l'identità nativa esatta del processo
 
-journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = la prontezza del servizio non ha un'ammissione del forwarder installato
+journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = nella segnalazione di disponibilità del servizio manca l'ammissione del forwarder installato
 
-journal.cli.host.windows.service.service.readiness.identity.changed = l'identità della prontezza del servizio è cambiata
+journal.cli.host.windows.service.service.readiness.identity.changed = è cambiata l'identità del processo che ha segnalato la disponibilità del servizio
 
-journal.cli.host.windows.service.service.run.exited.during.admission = l'esecuzione del servizio è uscita durante l'ammissione
+journal.cli.host.windows.service.service.run.exited.during.admission = il processo del servizio è terminato durante l'ammissione
 
 journal.cli.host.windows.service.service.scheduler.instance.does.not.match.its.admitted.forwarder = l'istanza dello scheduler del servizio non corrisponde al suo forwarder ammesso
 
@@ -3140,41 +3140,41 @@ journal.cli.host.windows.service.service.task.differs.from.the.current.installat
 
 journal.cli.host.windows.service.service.task.instance.changed.during.stop = l'istanza del compito di servizio è cambiata durante l'arresto
 
-journal.cli.host.windows.service.service.task.instance.changed.while.retaining.native.handles = l'istanza del compito di servizio è cambiata mentre tratteneva gli handle nativi
+journal.cli.host.windows.service.service.task.instance.changed.while.retaining.native.handles = l'istanza del compito del servizio è cambiata mentre gli handle nativi erano ancora aperti
 
 journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanup.cannot.be = il compito di servizio è assente e non è possibile verificare la pulizia del suo forwarder
 
 journal.cli.host.windows.service.service.task.is.not.installed = il compito di servizio non è installato
 
-journal.cli.host.windows.service.stopped.background.support.for.your.journal.starts.again.when.you = Fermato: il supporto in secondo piano del tuo diario si avvia di nuovo al prossimo accesso.
+journal.cli.host.windows.service.stopped.background.support.for.your.journal.starts.again.when.you = Arrestato: il supporto in secondo piano per il tuo diario riprenderà al prossimo accesso.
 
-journal.cli.host.windows.service.stopped.background.support.for.your.journal.stays.off.until.you = Fermato: il supporto in secondo piano del tuo diario resta disattivo finché non lo avvii o non apri l'app del diario.
+journal.cli.host.windows.service.stopped.background.support.for.your.journal.stays.off.until.you = Arrestato: il supporto in secondo piano per il tuo diario resta disattivato finché non lo avvii o non apri l'app del diario.
 
-journal.cli.host.windows.service.supervisor.readiness.not.ready = Prontezza del supervisore: non pronta
+journal.cli.host.windows.service.supervisor.readiness.not.ready = Stato del supervisore: non pronto
 
-journal.cli.host.windows.service.supervisor.readiness.ready = Prontezza del supervisore: pronta
+journal.cli.host.windows.service.supervisor.readiness.ready = Stato del supervisore: pronto
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot non è disponibile
 
 journal.cli.host.windows.service.task = Compito: { $task }
 
-journal.cli.host.windows.service.task.control.deadline.elapsed.before.spawn = la scadenza di controllo del compito è trascorsa prima della generazione
+journal.cli.host.windows.service.task.control.deadline.elapsed.before.spawn = il tempo per il controllo del compito è scaduto prima di avviare il processo
 
 journal.cli.host.windows.service.task.control.exchange.failed = scambio di controllo del compito non riuscito: { $error }
 
 journal.cli.host.windows.service.task.control.exchange.failed.worker.channel.closed = scambio di controllo del compito non riuscito: canale del worker chiuso
 
-journal.cli.host.windows.service.task.control.exchange.timed.out = lo scambio di controllo del compito è scaduto
+journal.cli.host.windows.service.task.control.exchange.timed.out = tempo di attesa della comunicazione per il controllo del compito scaduto
 
 journal.cli.host.windows.service.task.control.input.exceeds.its.byte.limit = l'input di controllo del compito supera il suo limite di byte
 
 journal.cli.host.windows.service.task.control.output.exceeds.its.byte.limit = l'output di controllo del compito supera il suo limite di byte
 
-journal.cli.host.windows.service.task.control.spawn.failed = generazione di controllo del compito non riuscita: { $error }
+journal.cli.host.windows.service.task.control.spawn.failed = impossibile avviare il processo di controllo del compito: { $error }
 
 journal.cli.host.windows.service.task.control.stdio.missing = stdio di controllo del compito mancante
 
-journal.cli.host.windows.service.task.control.worker.exited = il worker di controllo del compito è uscito
+journal.cli.host.windows.service.task.control.worker.exited = il processo di controllo del compito è terminato
 
 journal.cli.host.windows.service.task.operation.returned.inconsistent.evidence = l'operazione del compito ha restituito una prova incoerente
 
@@ -3182,7 +3182,7 @@ journal.cli.host.windows.service.task.operation.returned.invalid.json = l'operaz
 
 journal.cli.host.windows.service.task.request.is.not.a.json.object = la richiesta del compito non è un oggetto { $literal_json }
 
-journal.cli.host.windows.service.task.xml.readback.missing = rilettura XML del compito mancante
+journal.cli.host.windows.service.task.xml.readback.missing = manca l'XML riletto dal compito
 
 journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = la facciata solstone.exe installata non è disponibile
 
@@ -3198,11 +3198,11 @@ journal.cli.host.windows.service.windows.service.action.differs.from.the.complet
 
 journal.cli.host.windows.service.windows.service.binding.unavailable = vincolo del servizio windows non disponibile
 
-journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = il comando di ripresa all'accesso di { $literal_windows } supera il limite della chiave Run o ha un percorso non valido
+journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = il comando per riprendere il servizio all'accesso a { $literal_windows } supera il limite della chiave Run o contiene un percorso non valido
 
-journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = ripresa all'accesso di { $literal_windows } { $action } non riuscita (errore di { $literal_windows } { $code })
+journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = operazione { $action } non riuscita durante la ripresa del servizio all'accesso a { $literal_windows } (errore di { $literal_windows } { $code })
 
-journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = la rilettura del registro di sistema della ripresa all'accesso di { $literal_windows } è diversa
+journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = il valore riletto nel registro per riprendere il servizio all'accesso a { $literal_windows } differisce da quello previsto
 
 journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = il tuo diario non ha segnalato di essere pronto, quindi l'avvio non può essere confermato. esegui `{ $command_solstone_journal_service } logs` per vedere perché
 
@@ -3214,13 +3214,13 @@ journal.cli.install.archive.digest = { $algorithm } non corrispondente: atteso {
 
 journal.cli.install.archive.download = non è stato possibile scaricare: { $message }
 
-journal.cli.install.archive.host = host di scaricamento rifiutato: { $host }
+journal.cli.install.archive.host = download da questo host rifiutato: { $host }
 
 journal.cli.install.archive.origin = origine dello scaricamento non disponibile su { $host }: { $message }
 
-journal.cli.install.archive.path = l'elemento dell'archivio compresso fuoriesce dalla destinazione: { $path }
+journal.cli.install.archive.path = il percorso di una voce dell'archivio compresso è al di fuori della directory di estrazione: { $path }
 
-journal.cli.install.archive.redirect = limite di salti di reindirizzamento dello scaricamento superato: { $limit }
+journal.cli.install.archive.redirect = superato il numero massimo di reindirizzamenti per il download: { $limit }
 
 journal.cli.install.archive.scheme = schema di scaricamento rifiutato per { $host }: { $scheme }
 
@@ -3230,7 +3230,7 @@ journal.cli.install.archive.size = { $quantity ->
    *[other] dimensione dello scaricamento non corrispondente: atteso { $expected } byte, ottenuto { $actual }
 }
 
-journal.cli.install.archive.userinfo = l'authority dell'URL di scaricamento non deve includere userinfo: { $authority }
+journal.cli.install.archive.userinfo = la sezione di autorità dell'URL di download non può contenere informazioni utente (userinfo): { $authority }
 
 journal.cli.install.backend.metal = il backend deve essere "metal" quando è fornito
 
@@ -3318,7 +3318,7 @@ journal.cli.install.fit.disk.item.parakeet.cpu = tarball del server CPU di parak
 
 journal.cli.install.fit.disk.item.parakeet.model = modello GGUF di parakeet
 
-journal.cli.install.fit.disk.item.parakeet.vulkan = tarball del server Vulkan di parakeet
+journal.cli.install.fit.disk.item.parakeet.vulkan = tarball del server parakeet per Vulkan
 
 journal.cli.install.fit.disk.item.rfdetr.cli = binario CLI di rf-detr
 
@@ -3340,31 +3340,31 @@ journal.cli.install.fit.disk.unavailable.unknown = non è stato possibile verifi
 
 journal.cli.install.fit.disk.unsupported = l'ispezione dello spazio su disco non è supportata su questa piattaforma
 
-journal.cli.install.fit.gpu.cuda.memory.unknown = il backend risolto è { $backend }: { $reason }; la memoria della GPU è sconosciuta
+journal.cli.install.fit.gpu.cuda.memory.unknown = backend individuato: { $backend }: { $reason }; la memoria della GPU è sconosciuta
 
 journal.cli.install.fit.gpu.cuda.ok = CUDA backend selezionato: { $reason }
 
 journal.cli.install.fit.gpu.cuda.ok.cpu = CUDA backend selezionato: { $reason }; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
 
-journal.cli.install.fit.gpu.cuda.ok.unified = CUDA backend selezionato: { $reason }; la memoria di tiering della GPU usa MemAvailable di sistema
+journal.cli.install.fit.gpu.cuda.ok.unified = CUDA backend selezionato: { $reason }; la valutazione della memoria della GPU usa il valore MemAvailable del sistema
 
-journal.cli.install.fit.gpu.cuda.ok.unified.cpu = CUDA backend selezionato: { $reason }; la memoria di tiering della GPU usa MemAvailable di sistema; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
+journal.cli.install.fit.gpu.cuda.ok.unified.cpu = CUDA backend selezionato: { $reason }; la valutazione della memoria della GPU usa il valore MemAvailable del sistema; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
 
-journal.cli.install.fit.gpu.cuda.probe.unavailable = Sonda della GPU NVIDIA non disponibile; il backend risolto è { $backend }: { $reason }
+journal.cli.install.fit.gpu.cuda.probe.unavailable = Sonda della GPU NVIDIA non disponibile; backend individuato: { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.below.bar = GPU { $name } ha { $available } GB; i modelli locali inclusi richiedono almeno 6 GB; il backend risolto è { $backend }: { $reason }
+journal.cli.install.fit.gpu.vulkan.below.bar = GPU { $name } ha { $available } GB; i modelli locali inclusi richiedono almeno 6 GB; backend individuato: { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.below.bar.cpu = GPU { $name } ha { $available } GB; i modelli locali inclusi richiedono almeno 6 GB; il backend risolto è { $backend }: { $reason }; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
+journal.cli.install.fit.gpu.vulkan.below.bar.cpu = GPU { $name } ha { $available } GB; i modelli locali inclusi richiedono almeno 6 GB; backend individuato: { $backend }: { $reason }; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
 
-journal.cli.install.fit.gpu.vulkan.eligible = GPU Vulkan selezionata: { $name }; il backend risolto è { $backend }: { $reason }
+journal.cli.install.fit.gpu.vulkan.eligible = GPU Vulkan selezionata: { $name }; backend individuato: { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.eligible.cpu = GPU Vulkan selezionata: { $name }; il backend risolto è { $backend }: { $reason }; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
+journal.cli.install.fit.gpu.vulkan.eligible.cpu = GPU Vulkan selezionata: { $name }; backend individuato: { $backend }: { $reason }; un modello viene eseguito sulla tua GPU; la trascrizione viene eseguita sulla tua CPU su questa macchina
 
-journal.cli.install.fit.gpu.vulkan.memory.unknown = Non è stato possibile leggere la memoria della GPU; il backend risolto è { $backend }: { $reason }
+journal.cli.install.fit.gpu.vulkan.memory.unknown = Non è stato possibile leggere la memoria della GPU; backend individuato: { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.no.hardware = nessuna GPU hardware Vulkan selezionata; il backend risolto è { $backend }: { $reason }
+journal.cli.install.fit.gpu.vulkan.no.hardware = nessuna GPU hardware Vulkan selezionata; backend individuato: { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.probe.incomplete = La sonda della GPU Vulkan non è stata completata; il backend risolto è { $backend }: { $reason }
+journal.cli.install.fit.gpu.vulkan.probe.incomplete = La sonda della GPU Vulkan non è stata completata; backend individuato: { $backend }: { $reason }
 
 journal.cli.install.fit.header = { $artifact } controllo di compatibilità: { $overall }
 
@@ -3422,9 +3422,9 @@ journal.cli.install.hardware.no.hardware = nessuna GPU hardware { $vulkan } trov
 
 journal.cli.install.hardware.probe.required = osservazione della GPU { $vulkan } richiesta su Windows
 
-journal.cli.install.lease.held = il lease di installazione di { $provider } è trattenuto
+journal.cli.install.lease.held = il blocco dell'installazione di { $provider } è già in uso
 
-journal.cli.install.lease.regular = il lease di installazione non è un file regolare
+journal.cli.install.lease.regular = il blocco dell'installazione non è un file regolare
 
 journal.cli.install.member.cuda.arch = architettura cuda { $arch } non supportata
 
@@ -3458,7 +3458,7 @@ journal.cli.install.metal.platform = l'inferenza locale { $metal } non è suppor
 
 journal.cli.install.mlx.digest.read = non è stato possibile eseguire { $function } per { $file }: { $error }
 
-journal.cli.install.mlx.directory.explicit = la directory esplicita del modello { $mlx } non esiste: { $path }
+journal.cli.install.mlx.directory.explicit = la directory indicata per il modello { $mlx } non esiste: { $path }
 
 journal.cli.install.mlx.directory.invalid = la directory del modello non è una directory: { $path }
 
@@ -3478,7 +3478,7 @@ journal.cli.install.mlx.file.regular = non è un file regolare: { $file }
 
 journal.cli.install.mlx.file.size = discrepanza di dimensione per { $file }: atteso { $expected } ottenuto { $actual }
 
-journal.cli.install.mlx.helper.explicit = l'ausiliario esplicito { $mlx } non è valido o manca { $library }: { $path }
+journal.cli.install.mlx.helper.explicit = il programma ausiliario { $mlx } indicato non è valido oppure manca { $library }: { $path }
 
 journal.cli.install.mlx.helper.invalid = il binario dell'ausiliario non è valido: { $path }
 
@@ -3490,7 +3490,7 @@ journal.cli.install.mlx.input.extra = input aggiuntivo non verificato del modell
 
 journal.cli.install.mlx.metadata.read = non è stato possibile leggere i metadati di { $file }: { $error }
 
-journal.cli.install.mlx.override.failed = non è stato possibile verificare l'override { $mlx }
+journal.cli.install.mlx.override.failed = non è stato possibile verificare la configurazione alternativa di { $mlx }
 
 journal.cli.install.mlx.pins.empty = elenco dei pin vuoto
 
@@ -3498,7 +3498,7 @@ journal.cli.install.mlx.pins.missing = nessun pin fornito
 
 journal.cli.install.mlx.platform = { $mlx } richiede { $os }
 
-journal.cli.install.mlx.type.read = tipo di file non riuscito: { $error }
+journal.cli.install.mlx.type.read = impossibile determinare il tipo di file: { $error }
 
 journal.cli.install.pdfium.windows.executable.location = l'eseguibile del diario in esecuzione non è nella directory bin del pacchetto: { $path }
 
@@ -3528,15 +3528,15 @@ journal.cli.install.rfdetr.binary.missing = L'archivio compresso estratto non co
 
 journal.cli.install.rfdetr.bundled.missing = risorsa rf-detr inclusa mancante: { $filename }; reinstalla il pacchetto del diario
 
-journal.cli.install.rfdetr.contract.missing = contratto di consegna compilato di rf-detr mancante
+journal.cli.install.rfdetr.contract.missing = specifica di distribuzione di rf-detr incorporata in fase di compilazione mancante
 
-journal.cli.install.rfdetr.contract.slot = lo slot { $actual } del contratto di consegna compilato di rf-detr non corrisponde a { $expected }
+journal.cli.install.rfdetr.contract.slot = lo slot { $actual } della specifica di distribuzione di rf-detr incorporata in fase di compilazione non corrisponde a { $expected }
 
 journal.cli.install.rfdetr.member.mismatch = il membro binario rf-detr { $actual } non corrisponde a { $expected }
 
 journal.cli.install.rfdetr.member.outside = il binario rf-detr era fuori dalla radice di estrazione: { $error }
 
-journal.cli.install.rfdetr.probe.failed = sonda del modello rf-detr non riuscita: { $result }
+journal.cli.install.rfdetr.probe.failed = verifica del motore di rf-detr non riuscita: { $result }
 
 journal.cli.install.rfdetr.sha256.mismatch = discrepanza sha256 per { $label }
 
@@ -3578,19 +3578,19 @@ journal.cli.install.staging.target.parent = la destinazione non ha una directory
 
 journal.cli.install.status.conflict.different.attempt.while.install.in.flight = conflitto dello stato di installazione: tentativo diverso durante un'installazione in corso
 
-journal.cli.install.status.conflict.illegal.install.status.transition = conflitto dello stato di installazione: transizione illegale
+journal.cli.install.status.conflict.illegal.install.status.transition = conflitto dello stato di installazione: cambio di stato non consentito
 
 journal.cli.install.status.conflict.install.attempt.id.changed = conflitto dello stato di installazione: l'id del tentativo di installazione è cambiato
 
 journal.cli.install.status.conflict.install.attempt.is.no.longer.in.flight = conflitto dello stato di installazione: il tentativo di installazione non è più in corso
 
-journal.cli.install.status.conflict.install.progress.can.only.be.bumped.for = conflitto dello stato di installazione: il progresso dell'installazione può essere incrementato solo per gli stati in corso
+journal.cli.install.status.conflict.install.progress.can.only.be.bumped.for = conflitto dello stato di installazione: l'avanzamento si può aggiornare solo con un'installazione in corso
 
 journal.cli.install.status.conflict.install.target.fingerprint.changed = conflitto dello stato di installazione: l'impronta della destinazione di installazione è cambiata
 
 journal.cli.install.status.conflict.interrupted.attempt.id.does.not.match = conflitto dello stato di installazione: l'id del tentativo interrotto non corrisponde
 
-journal.cli.install.status.conflict.interrupted.target.fingerprint.does.not.match = conflitto dello stato di installazione: l'impronta della destinazione interrotta non corrisponde
+journal.cli.install.status.conflict.interrupted.target.fingerprint.does.not.match = conflitto dello stato di installazione: l'impronta della destinazione del tentativo interrotto non corrisponde
 
 journal.cli.install.status.conflict.new.in.flight.attempt.reused.attempt.id = conflitto dello stato di installazione: un nuovo tentativo in corso ha riutilizzato l'id del tentativo
 
@@ -3646,9 +3646,9 @@ journal.cli.install.windows.payload.missing = mancante{ $line_break }  { $detail
 
 journal.cli.install.windows.payload.missing.member = membro mancante{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.not.regular = non regolare{ $line_break }  { $detail }
+journal.cli.install.windows.payload.not.regular = non è un file regolare{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.reparse.or.symlink = reparse o collegamento simbolico{ $line_break }  { $detail }
+journal.cli.install.windows.payload.reparse.or.symlink = reparse point o collegamento simbolico{ $line_break }  { $detail }
 
 journal.cli.install.windows.payload.schema = schema{ $line_break }  { $detail }
 
@@ -3674,4 +3674,4 @@ journal.cli.path.create = non è stato possibile creare la directory del diario 
 
 journal.cli.path.home = journal-path non riuscito: non è stato possibile determinare la directory personale
 
-journal.cli.path.utf8 = journal-path non riuscito: la configurazione non è un { $encoding } valido
+journal.cli.path.utf8 = journal-path non riuscito: codifica { $encoding } non valida nella configurazione
