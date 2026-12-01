@@ -190,9 +190,9 @@ journal.window.health.brain.brain.record.unavailable = विश्लेषण 
 
 journal.window.health.brain.check.again = फिर जाँचें
 
-journal.window.health.brain.thinking.status.unavailable = विश्लेषण की स्थिति उपलब्ध नहीं
+journal.window.health.brain.thinking.status.unavailable = विश्लेषण की स्थिति उपलब्ध नहीं है
 
-journal.window.health.brain.unknown = अज्ञात
+journal.window.health.brain.unknown = मालूम नहीं
 
 journal.window.health.button.label.allow.older.work = पुराने काम की अनुमति दें
 
@@ -386,7 +386,7 @@ journal.window.health.glance.devices.count.many =
        *[other] { $count } डिवाइस आपके जर्नल में डेटा जोड़ रहे हैं।
     }
 
-journal.window.health.glance.devices.empty.no.devices.are.paired.yet = अभी किसी डिवाइस की जोड़ी नहीं बनी है।
+journal.window.health.glance.devices.empty.no.devices.are.paired.yet = अभी तक किसी डिवाइस की जोड़ी नहीं बनी है।
 
 journal.window.health.glance.devices.failing =
     { $quantity ->
@@ -400,7 +400,7 @@ journal.window.health.glance.devices.pair.pair.a.device = डिवाइस क
 
 journal.window.health.glance.devices.see.see.your.devices.in.network = नेटवर्क में अपने डिवाइस देखें →
 
-journal.window.health.glance.devices.silent =
+journal.window.health.glance.devices.silent = 
     { $quantity ->
         [one] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
        *[other] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
@@ -418,7 +418,7 @@ journal.window.health.glance.glance.ok.the.journal.s.live.services.and = जर�
 
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = जर्नल की सेवाओं से संपर्क नहीं हो सका। जाँचें कि आपका जर्नल चल रहा है।
 
-journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = कतार में लगे काम की स्थिति अभी उपलब्ध नहीं है।
+journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = कतार में मौजूद काम की स्थिति अभी उपलब्ध नहीं है।
 
 journal.window.health.glance.glance.work.some.queued.work.is.on.hold = कतार में लगे कुछ काम सुरक्षा जाँच के लिए रोके गए हैं।
 
@@ -740,7 +740,7 @@ journal.window.health.integrity.headline.needs.attention.unreadable =
         }
     }
 
-journal.window.health.integrity.headline.not.checked = अखंडता की कोई जाँच अभी नहीं चली है।
+journal.window.health.integrity.headline.not.checked = डेटा की अखंडता की जाँच अभी तक नहीं हुई है।
 
 journal.window.health.integrity.headline.ok.checksums.full = आपके जर्नल के रिकॉर्ड सही सलामत लगते हैं और जिन मूल फ़ाइलों की जाँच हुई वे मेल खाती हैं।
 
@@ -748,7 +748,7 @@ journal.window.health.integrity.headline.ok.checksums.partial = आपके ज
 
 journal.window.health.integrity.headline.ok.routine = आपके जर्नल के रिकॉर्ड सही सलामत लगते हैं।
 
-journal.window.health.integrity.headline.unavailable = जर्नल की अखंडता की पिछली जाँच पढ़ी नहीं जा सकी।
+journal.window.health.integrity.headline.unavailable = डेटा की अखंडता की सबसे हाल की जाँच पढ़ी नहीं जा सकी।
 
 journal.window.health.integrity.link.open.backup = बैकअप की स्थिति खोलें
 
@@ -918,10 +918,9 @@ journal.window.health.logs.labels.logs.service.filter.service = सेवा
 
 journal.window.health.logs.labels.logs.stream.filter.stream = डेटा स्ट्रीम
 
-journal.window.health.logs.lines.count =
-    { $quantity ->
-        [one] 1 पंक्ति
-       *[other] { $count } पंक्तियाँ
+journal.window.health.logs.lines.count = { $quantity ->
+    [one] 1 पंक्ति
+    *[other] { $count } पंक्तियाँ
     }
 
 journal.window.health.logs.log.file.not.found = लॉग फ़ाइल नहीं मिली
@@ -1240,7 +1239,7 @@ journal.window.health.status.unavailable = उपलब्ध नहीं
 
 journal.window.health.status.under.a.minute = एक मिनट से कम
 
-journal.window.health.status.unknown = अज्ञात
+journal.window.health.status.unknown = मालूम नहीं
 
 journal.window.health.status.unnamed = बिना नाम का
 
@@ -1264,13 +1263,13 @@ journal.window.health.storage.privacy.heading = जर्नल फ़ोल्�
 
 journal.window.health.storage.privacy.private = इस कंप्यूटर पर आपके जर्नल का फ़ोल्डर सिर्फ़ आपके खाते के लिए निजी है।
 
-journal.window.health.storage.privacy.save.failed = आपकी पसंद सहेजी नहीं जा सकी। फिर कोशिश करें।
+journal.window.health.storage.privacy.save.failed = आपका विकल्प सहेजा नहीं जा सका। फिर कोशिश करें।
 
 journal.window.health.storage.privacy.unavailable = आपके जर्नल के फ़ोल्डर की निजता जाँची नहीं जा सकी।
 
 journal.window.health.storage.privacy.warning = इस कंप्यूटर के दूसरे खातों से आपका जर्नल पढ़ पाना संभव हो सकता है। इस ड्राइव पर इसका फ़ोल्डर निजी नहीं बनाया जा सका। इसे इसी ड्राइव पर रखें या किसी ऐसी ड्राइव पर ले जाएँ जो फ़ोल्डर निजी रखती हो।
 
-journal.window.health.talent.names.entities.detection.entity.detection = पहचानी गई इकाइयाँ ढूँढना
+journal.window.health.talent.names.entities.detection.entity.detection = इकाइयों की पहचान
 
 journal.window.health.talent.names.entities.entity.observer.entity.facts = पहचानी गई इकाइयों के बारे में तथ्य
 
@@ -1278,7 +1277,7 @@ journal.window.health.talent.names.entities.possible.names.possible.names = स�
 
 journal.window.health.talent.names.screen.screen.descriptions = स्क्रीन के विवरण
 
-journal.window.health.text.checking.backup.status = बैकअप की स्थिति जाँची जा रही है…
+journal.window.health.text.checking.backup.status = बैकअप की स्थिति की जाँच जारी है…
 
 journal.window.health.thinking.brain.checked = { $lane }, जाँच: { $age }
 
@@ -1320,7 +1319,7 @@ journal.window.health.visible.text.background.analysis = बैकग्रा�
 
 journal.window.health.visible.text.check.again = फिर जाँचें
 
-journal.window.health.visible.text.checking.backup.status = बैकअप की स्थिति जाँची जा रही है…
+journal.window.health.visible.text.checking.backup.status = बैकअप की स्थिति की जाँच जारी है…
 
 journal.window.health.visible.text.checking.journal.backlog = जर्नल का बाकी काम जाँचा जा रहा है…
 
@@ -1340,7 +1339,7 @@ journal.window.health.visible.text.default = डिफ़ॉल्ट
 
 journal.window.health.visible.text.dismiss = बंद करें
 
-journal.window.health.visible.text.error = गड़बड़ी
+journal.window.health.visible.text.error = त्रुटि
 
 journal.window.health.visible.text.error.today = आज की गड़बड़ी
 
@@ -1384,7 +1383,7 @@ journal.window.health.visible.text.processing.status.unavailable = प्रो�
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = इस जर्नल के शुरू होने के बाद जिन प्रोग्रामों ने बिना ब्राउज़र के इस तक पहुँच बनाई, उनकी सूची। यह सूची इसी कंप्यूटर पर रहती है।
 
-journal.window.health.visible.text.queued.work.status.is.unavailable = कतार में लगे काम की स्थिति उपलब्ध नहीं है।
+journal.window.health.visible.text.queued.work.status.is.unavailable = कतार में मौजूद काम की स्थिति उपलब्ध नहीं है।
 
 journal.window.health.visible.text.queues = कतारें
 
@@ -1456,7 +1455,7 @@ journal.window.health.visible.text.try.again = फिर कोशिश कर�
 
 journal.window.health.visible.text.unavailable = उपलब्ध नहीं
 
-journal.window.health.visible.text.unknown = अज्ञात
+journal.window.health.visible.text.unknown = मालूम नहीं
 
 journal.window.health.visible.text.unnamed.device = बिना नाम का डिवाइस
 
@@ -1474,7 +1473,7 @@ journal.window.health.visible.text.what.s.going.into.your.journal = आपके
 
 journal.window.health.visible.text.your.choice.could.not.be.saved = आपकी पसंद सहेजी नहीं जा सकी। फिर कोशिश करें।
 
-journal.window.health.visible.text.your.choice.could.not.be.saved.variant2 = आपकी पसंद सहेजी नहीं जा सकी। फिर कोशिश करें।
+journal.window.health.visible.text.your.choice.could.not.be.saved.variant2 = आपका विकल्प सहेजा नहीं जा सका। फिर कोशिश करें।
 
 journal.window.health.visible.text.your.devices = आपके डिवाइस
 
@@ -1576,7 +1575,7 @@ journal.window.health.window.explanation.older.history.is.still.catching.up = �
 
 journal.window.health.window.explanation.ran.into.a.problem = एक समस्या आई
 
-journal.window.health.window.explanation.reload.to.try.again = फिर कोशिश करने के लिए पेज फिर लोड करें।
+journal.window.health.window.explanation.reload.to.try.again = फिर कोशिश करने के लिए दोबारा लोड करें।
 
 journal.window.health.window.explanation.the.model.repeatedly.returned.an.unusable = मॉडल से बार-बार ऐसा नतीजा मिला जिसका इस्तेमाल नहीं हो सका।
 
@@ -1716,7 +1715,7 @@ journal.window.health.work.hold.backfill.consolidation.label = पुरान�
 
 journal.window.health.work.hold.backfill.consolidation.unreadable = अपडेट की स्थिति पढ़ी नहीं जा सकी।
 
-journal.window.health.work.hold.open.transcripts = बातचीत के टेक्स्ट वाले पेज पर खोलें
+journal.window.health.work.hold.open.transcripts = बातचीत के टेक्स्ट में खोलें
 
 journal.window.health.work.hold.page = { $pages } में से पेज { $page }
 
@@ -2044,7 +2043,7 @@ journal.window.speakers.copy.overview.owner.build.from.tags.label = मेरी
 
 journal.window.speakers.copy.overview.owner.built.prefix = बन गया
 
-journal.window.speakers.copy.overview.owner.built.unknown = अज्ञात
+journal.window.speakers.copy.overview.owner.built.unknown = मालूम नहीं
 
 journal.window.speakers.copy.overview.owner.cohesion.label = एकरूपता
 
@@ -2226,7 +2225,7 @@ journal.window.speakers.copy.preview.back = वापस
 
 journal.window.speakers.copy.preview.body.fresh = हर बातचीत में जहाँ-जहाँ यह आवाज़ मिली है, अभी और आगे भी।
 
-journal.window.speakers.copy.receipt.undo = पहले जैसा करें
+journal.window.speakers.copy.receipt.undo = बदलाव वापस लें
 
 journal.window.speakers.copy.sample.unavailable = यह नमूना उपलब्ध नहीं है
 
@@ -2372,7 +2371,7 @@ journal.window.speakers.error.change.recoverable = वक्ता का वह
 
 journal.window.speakers.error.change.repair.required = वक्ता का वह बदलाव बीच में रुक गया और अभी पूरा नहीं हो सकता।
 
-journal.window.speakers.error.configured.owner.identity.is.not.admitted = सेटअप में तय आपकी पहचान स्वीकार नहीं हुई
+journal.window.speakers.error.configured.owner.identity.is.not.admitted = सेटअप में तय आपकी पहचान स्वीकार नहीं हुई।
 
 journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = एम्बेडिंग आपकी आवाज़ से बहुत मिलती है। इसे सहेजा नहीं जा सकता
 
@@ -2616,9 +2615,9 @@ journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.b
 
 journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = पहचान की स्थिति संभावित आवाज़ वाली नहीं है
 
-journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = संभावित आवाज़ का वर्शन मेल नहीं खाता या उसकी जानकारी पुरानी है
+journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = संभावित मिलान का वर्शन मेल नहीं खाता या उसे बनाने वाला रन पुराना है।
 
-journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = सेटअप में तय आपकी पहचान स्वीकार नहीं हुई
+journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = सेटअप में तय आपकी पहचान स्वीकार नहीं हुई।
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = दिन का फ़ॉर्मैट अमान्य है
 
@@ -2626,11 +2625,11 @@ journal.window.speakers.owner.write.owner.voice.error.detail.invalid.segment.key
 
 journal.window.speakers.owner.write.owner.voice.error.detail.missing.required.fields = ज़रूरी फ़ील्ड मौजूद नहीं हैं
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = कोई संभावित आवाज़ उपलब्ध नहीं
+journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = कोई संभावित मिलान उपलब्ध नहीं है।
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = कोई डेटा नहीं दिया गया
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = आपकी कोई आवाज़ सहेजी नहीं गई है
+journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = आपकी आवाज़ सहेजी नहीं गई है।
 
 journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = आपकी आवाज़ की पहचान का नमूना नहीं बन सका
 
@@ -2726,7 +2725,7 @@ journal.window.speakers.segment.meeting.matching.prompt =
        *[other] इस मीटिंग में { $count } वक्ताओं के नाम हैं, लेकिन अभी उनकी आवाज़ों से मेल नहीं हो सका। कुछ वाक्यों के वक्ता तय करने से आगे की मीटिंग में आवाज़ का मेल बेहतर होगा।
     }
 
-journal.window.speakers.segment.review.badge =
+journal.window.speakers.segment.review.badge = 
     { $quantity ->
         [one] समीक्षा के लिए { $count }
        *[other] समीक्षा के लिए { $count }
@@ -3132,7 +3131,7 @@ journal.window.transcripts.body.panel.more.count =
        *[other] शरीर में +{ $count } और
     }
 
-journal.window.transcripts.body.section.brief = संक्षेप
+journal.window.transcripts.body.section.brief = संक्षिप्त सार
 
 journal.window.transcripts.body.section.events = इवेंट
 
@@ -3230,7 +3229,7 @@ journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = अगर इनमें किसी इंपोर्ट के आखिरी खंड शामिल हैं, तो उनके साथ इंपोर्ट, उसकी रखी हुई फ़ाइल और ट्रैश में पड़े उसके सभी खंड भी पूरी तरह मिट जाएँगे।
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = पहचानी गई इकाइयों से इनके संदर्भ और पहचानी हुई आवाज़ों से इनके नमूने हटेंगे। आपकी सँभाली जा रही पहचानी गई इकाइयाँ पूरी तरह नहीं मिटेंगी। उनके बारे में जर्नल के लिखे में इनका ज़िक्र अब भी हो सकता है।
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = पहचानी गई इकाइयों से इनके संदर्भ भी हटते हैं। इनकी आवाज़ के नमूने पहचानी हुई आवाज़ों से हटते हैं। आप जिन इकाइयों को सँभाल रहे हैं वे मिटाई नहीं जातीं, और जर्नल ने उनके बारे में जो लिखा है उसमें इनका ज़िक्र अब भी हो सकता है।
 
 journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = इससे हर खंड की अपनी ये चीज़ें पूरी तरह मिट जाएँगी:
 
@@ -3240,9 +3239,9 @@ journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal
 
 journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = इनसे बनी गतिविधियों से इनके संदर्भ अभी हट जाएँगे और इनके दिनों व हफ़्तों के लिखे हुए विवरण खोज से हट जाएँगे। फिर आपका जर्नल आपके चुने हुए विश्लेषण की मदद से बची हुई सामग्री से उन्हें फिर लिखेगा।
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = पहचानी गई इकाइयों से इसका संदर्भ और पहचानी हुई आवाज़ों से इसके नमूने हटेंगे। आपकी सँभाली जा रही पहचानी गई इकाइयाँ रहेंगी। उनके बारे में जर्नल के लिखे में इसका ज़िक्र अब भी हो सकता है।
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = पहचानी गई इकाइयों से भी इसका संदर्भ हटता है। इसकी आवाज़ के नमूने पहचानी हुई आवाज़ों से हटते हैं। आप जिन इकाइयों को सँभाल रहे हैं वे रहती हैं, और जर्नल ने उनके बारे में जो लिखा है उसमें इसका ज़िक्र अब भी हो सकता है।
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = पहचानी गई इकाइयों से इसका संदर्भ और पहचानी हुई आवाज़ों से इसके नमूने हटेंगे। आपकी सँभाली जा रही पहचानी गई इकाइयाँ पूरी तरह नहीं मिटेंगी। उनके बारे में जर्नल के लिखे में इसका ज़िक्र अब भी हो सकता है।
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = पहचानी गई इकाइयों से भी इसका संदर्भ हटता है। इसकी आवाज़ के नमूने पहचानी हुई आवाज़ों से हटते हैं। आप जिन इकाइयों को सँभाल रहे हैं वे मिटाई नहीं जातीं, और जर्नल ने उनके बारे में जो लिखा है उसमें इसका ज़िक्र अब भी हो सकता है।
 
 journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = इससे खंड की अपनी ये चीज़ें पूरी तरह मिट जाएँगी:
 
@@ -3264,7 +3263,7 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = अगर इनमें किसी इंपोर्ट के आखिरी खंड शामिल हैं, तो उनके साथ इंपोर्ट और उसकी रखी हुई फ़ाइल भी ट्रैश में जाएँगे।
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = पहचानी गई इकाइयों से इनके संदर्भ और पहचानी हुई आवाज़ों से इनके नमूने हटेंगे। आपकी सँभाली जा रही पहचानी गई इकाइयाँ रहेंगी। उनके बारे में जर्नल के लिखे में इनका ज़िक्र अब भी हो सकता है।
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = पहचानी गई इकाइयों से इनके संदर्भ भी हटते हैं। इनकी आवाज़ के नमूने पहचानी हुई आवाज़ों से हटते हैं। आप जिन इकाइयों को सँभाल रहे हैं वे रहती हैं, और जर्नल ने उनके बारे में जो लिखा है उसमें इनका ज़िक्र अब भी हो सकता है।
 
 journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = इससे हर खंड की अपनी ये चीज़ें ट्रैश में जाएँगी:
 
@@ -3304,7 +3303,7 @@ journal.window.transcripts.consent.trash.copy.openimport.open.the.import = इ�
 
 journal.window.transcripts.consent.trash.copy.photo.photo = फ़ोटो
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगा और वापस नहीं लाया जा सकेगा।
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगा और इसे वापस नहीं ला सकेंगे।
 
 journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगा, फिर पूरी तरह मिट जाएगा। तब तक इसे वापस ला सकते हैं।
 
@@ -3428,7 +3427,7 @@ journal.window.transcripts.conversation.reason.original.missing = जिस फ�
 
 journal.window.transcripts.conversation.unresolved = आपका जर्नल नहीं बता सकता कि यह बातचीत बोलकर हुई थी या लिखकर।
 
-journal.window.transcripts.conversation.why = वजह
+journal.window.transcripts.conversation.why = क्यों
 
 journal.window.transcripts.damaged.body.kept =
     { $valid_quantity ->
@@ -3636,7 +3635,7 @@ journal.window.transcripts.granola.copy.privatenotes.your.notes = आपके �
 
 journal.window.transcripts.granola.copy.speakerassistive.as.granola.labelled.the.speaker = { $slot1 } ने वक्ता को जो नाम दिया
 
-journal.window.transcripts.granola.copy.summary.summary = सारांश
+journal.window.transcripts.granola.copy.summary.summary = सार
 
 journal.window.transcripts.kind.audio.and.screen = ऑडियो और स्क्रीन
 
@@ -3738,7 +3737,7 @@ journal.window.transcripts.media.trash.copy.link.open.trash = ट्रैश �
 
 journal.window.transcripts.media.video.error.code = कोड{ $slot1 }{ $code }
 
-journal.window.transcripts.message.assistant = असिस्टेंट
+journal.window.transcripts.message.assistant = सहायक
 
 journal.window.transcripts.message.attached = { $name } अटैच किया गया
 
@@ -3774,7 +3773,7 @@ journal.window.transcripts.message.truncated.chars =
        *[other] इस संदेश का बाकी हिस्सा नहीं रखा गया ({ $chars } अक्षर काटे गए)।
     }
 
-journal.window.transcripts.message.unknown = अज्ञात
+journal.window.transcripts.message.unknown = मालूम नहीं
 
 journal.window.transcripts.message.words.before =
     { $words_quantity ->
@@ -3798,7 +3797,7 @@ journal.window.transcripts.owner.desc.now.pick.a.block.in.the = अब पढ़
 
 journal.window.transcripts.owner.desc.pick.part.of.the.day.on = बाईं ओर दिन का कोई हिस्सा चुनें। फिर पढ़ने के लिए विवरण में एक हिस्सा चुनें
 
-journal.window.transcripts.owner.desc.reload.to.try.again = फिर कोशिश करने के लिए पेज फिर लोड करें।
+journal.window.transcripts.owner.desc.reload.to.try.again = फिर कोशिश करने के लिए दोबारा लोड करें।
 
 journal.window.transcripts.owner.desc.something.went.wrong.decoding.the.screen = स्क्रीन डेटा डीकोड करते समय कुछ गड़बड़ी हुई। खंड फिर चुनकर देखें।
 
@@ -3896,7 +3895,7 @@ journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = mo
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = मूल मीडिया अब उपलब्ध नहीं है
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = किसने कोई पंक्ति कही, यह जर्नल के मालिक को बताना होगा
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = पंक्ति किसने कही, यह सिर्फ़ वही व्यक्ति बता सकता है जिसका जर्नल है
 
 journal.window.transcripts.response.detail.segment.directory.not.found = खंड की डायरेक्टरी नहीं मिली
 
@@ -3936,7 +3935,7 @@ journal.window.transcripts.response.error.that.action.isn.t.available.in = व�
 
 journal.window.transcripts.response.error.that.day.couldn.t.be.used = उस दिन का इस्तेमाल नहीं हो सका।
 
-journal.window.transcripts.response.error.that.delete.couldn.t.be.read = मिटाने का वह अनुरोध पढ़ा नहीं जा सका, इसलिए कुछ भी नहीं मिटाया गया।
+journal.window.transcripts.response.error.that.delete.couldn.t.be.read = मिटाने का अनुरोध पढ़ा नहीं जा सका, इसलिए कुछ भी नहीं मिटाया गया।
 
 journal.window.transcripts.response.error.that.file.couldn.t.be.read = वह फ़ाइल पढ़ी नहीं जा सकी।
 
@@ -4106,9 +4105,9 @@ journal.window.transcripts.speaker.copy.line.only.body = आपका जवा�
 
 journal.window.transcripts.speaker.copy.line.only.link = वक्ता
 
-journal.window.transcripts.speaker.copy.line.owner = आपका जर्नल अभी नहीं जानता कि इनमें आप कौन हैं, इसलिए वह आपकी पंक्तियों पर आपका लेबल नहीं लगा सकता।
+journal.window.transcripts.speaker.copy.line.owner = आपका जर्नल अभी नहीं जानता कि इनमें आप कौन हैं, इसलिए वह पंक्तियों को आपकी बताकर चिह्नित नहीं कर सकता।
 
-journal.window.transcripts.speaker.copy.line.person = उस व्यक्ति को नहीं चुन सकते। कोई दूसरा व्यक्ति चुनें, या ऐसा व्यक्ति चुनें जिसे आप नहीं जानते।
+journal.window.transcripts.speaker.copy.line.person = उस व्यक्ति को नहीं चुन सकते। किसी और को चुनें या "मेरे लिए अनजान व्यक्ति" चुनें।
 
 journal.window.transcripts.speaker.copy.line.refused = वह जवाब सहेजा नहीं जा सका
 
@@ -4144,7 +4143,7 @@ journal.window.transcripts.speaker.copy.picker.search.placeholder = व्यक
 
 journal.window.transcripts.speaker.copy.picker.title = वक्ता चुनें
 
-journal.window.transcripts.speaker.copy.picker.unknown = मेरे लिए अपरिचित व्यक्ति
+journal.window.transcripts.speaker.copy.picker.unknown = मेरे लिए अनजान व्यक्ति
 
 journal.window.transcripts.speaker.copy.propagation.dismiss = बंद करें
 
@@ -4344,7 +4343,7 @@ journal.window.transcripts.timeline.day.range = दिन की समयरे
 
 journal.window.transcripts.timeline.detail.range = विवरण की समयरेखा ({ $start_time }–{ $end_time })
 
-journal.window.transcripts.timeline.duration.minute =
+journal.window.transcripts.timeline.duration.minute = 
     { $quantity ->
         [one] { $minutes } मिनट
        *[other] { $minutes } मिनट
@@ -4370,7 +4369,7 @@ journal.window.transcripts.tooltip.previous.frame.left.arrow = पिछला �
 
 journal.window.transcripts.trash.copy.back.back = वापस
 
-journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = इसे ट्रैश में भेजना या पूरी तरह मिटाना जारी है। जाँचने के लिए एक मिनट बाद पेज फिर लोड करें।
+journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = इसे ट्रैश में भेजने या पूरी तरह मिटाने का काम पहले से जारी है। एक मिनट बाद दोबारा लोड करके जाँचें।
 
 journal.window.transcripts.trash.copy.cancel.cancel = रद्द करें
 
@@ -4384,11 +4383,11 @@ journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again = 
 
 journal.window.transcripts.trash.copy.importing.this.wasn.t.moved.because.it = इसे ट्रैश में नहीं भेजा गया क्योंकि इसका इंपोर्ट जारी है। इंपोर्ट पूरा होने पर फिर कोशिश करें।
 
-journal.window.transcripts.trash.copy.message.it.may.already.be.back.in = हो सकता है यह आपके जर्नल में वापस आ गया हो। जाँचने के लिए पेज फिर लोड करें।
+journal.window.transcripts.trash.copy.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गया हो। जाँचने के लिए फिर से लोड करें।
 
-journal.window.transcripts.trash.copy.message.it.may.already.be.erased.reload = हो सकता है यह पूरी तरह मिट चुका हो। जाँचने के लिए पेज फिर लोड करें।
+journal.window.transcripts.trash.copy.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गया हो। जाँचने के लिए फिर लोड करें।
 
-journal.window.transcripts.trash.copy.message.it.may.already.be.in.the = हो सकता है यह ट्रैश में पहुँच गया हो। जाँचने के लिए पेज फिर लोड करें।
+journal.window.transcripts.trash.copy.message.it.may.already.be.in.the = हो सकता है यह पहले ही ट्रैश में हो। जाँचने के लिए फिर लोड करें।
 
 journal.window.transcripts.trash.copy.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गया है।
 
@@ -4398,11 +4397,11 @@ journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash = यह �
 
 journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal = यह अब भी आपके जर्नल में है।
 
-journal.window.transcripts.trash.copy.message.they.may.already.be.back.in = हो सकता है ये आपके जर्नल में वापस आ गए हों। जाँचने के लिए पेज फिर लोड करें।
+journal.window.transcripts.trash.copy.message.they.may.already.be.back.in = हो सकता है ये पहले ही आपके जर्नल में वापस आ गए हों। जाँचने के लिए फिर से लोड करें।
 
-journal.window.transcripts.trash.copy.message.they.may.already.be.erased.reload = हो सकता है ये पूरी तरह मिट चुके हों। जाँचने के लिए पेज फिर लोड करें।
+journal.window.transcripts.trash.copy.message.they.may.already.be.erased.reload = हो सकता है ये पहले ही पूरी तरह मिट गए हों। जाँचने के लिए फिर लोड करें।
 
-journal.window.transcripts.trash.copy.message.they.may.already.be.in.the = हो सकता है ये ट्रैश में पहुँच गए हों। जाँचने के लिए पेज फिर लोड करें।
+journal.window.transcripts.trash.copy.message.they.may.already.be.in.the = हो सकता है ये पहले ही ट्रैश में हों। जाँचने के लिए फिर लोड करें।
 
 journal.window.transcripts.trash.copy.message.they.re.back.in.your.journal = ये आपके जर्नल में वापस आ गए हैं।
 
@@ -4410,7 +4409,7 @@ journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash = य�
 
 journal.window.transcripts.trash.copy.opentrash.open.trash = ट्रैश खोलें
 
-journal.window.transcripts.trash.copy.other.this.wasn.t.moved.try.again = इसे भेजा नहीं गया। फिर कोशिश करें।
+journal.window.transcripts.trash.copy.other.this.wasn.t.moved.try.again = इसे ट्रैश में नहीं भेजा गया। फिर कोशिश करें।
 
 journal.window.transcripts.trash.copy.recover.recover = वापस लाएँ
 
@@ -4418,22 +4417,21 @@ journal.window.transcripts.trash.copy.select.select = चुनें
 
 journal.window.transcripts.trash.copy.selectall.select.all = सभी चुनें
 
-journal.window.transcripts.trash.copy.title.couldn.t.erase.those = उन्हें पूरी तरह नहीं मिटा सके
+journal.window.transcripts.trash.copy.title.couldn.t.erase.those = इन्हें पूरी तरह मिटाया नहीं जा सका
 
-journal.window.transcripts.trash.copy.title.couldn.t.move.that.to.the = उसे ट्रैश में नहीं भेज सके
+journal.window.transcripts.trash.copy.title.couldn.t.move.that.to.the = इसे ट्रैश में नहीं भेजा जा सका
 
-journal.window.transcripts.trash.copy.title.couldn.t.move.those.to.the = उन्हें ट्रैश में नहीं भेज सके
+journal.window.transcripts.trash.copy.title.couldn.t.move.those.to.the = इन्हें ट्रैश में नहीं भेजा जा सका
 
-journal.window.transcripts.trash.copy.title.couldn.t.recover.those = उन्हें वापस नहीं ला सके
+journal.window.transcripts.trash.copy.title.couldn.t.recover.those = इन्हें वापस नहीं लाया जा सका
 
-journal.window.transcripts.trash.copy.title.moved.to.the.trash = ट्रैश में भेज दिया गया
+journal.window.transcripts.trash.copy.title.moved.to.the.trash = ट्रैश में भेजा गया
 
 journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer = आपके जर्नल ने जवाब नहीं दिया
 
-journal.window.transcripts.trash.receipt.erase.none.help =
-    { $remaining_quantity ->
-        [one] उसे नीचे या ट्रैश में ढूँढें।
-       *[other] उन्हें नीचे या ट्रैश में ढूँढें।
+journal.window.transcripts.trash.receipt.erase.none.help = { $remaining_quantity ->
+    [one] इसे नीचे या ट्रैश में ढूँढें।
+    *[other] इन्हें नीचे या ट्रैश में ढूँढें।
     }
 
 journal.window.transcripts.trash.receipt.erase.partial.help =
@@ -4442,13 +4440,13 @@ journal.window.transcripts.trash.receipt.erase.partial.help =
        *[other] बाकी आइटम पूरी तरह नहीं मिटे। उन्हें नीचे या ट्रैश में ढूँढें।
     }
 
-journal.window.transcripts.trash.receipt.keep.remaining =
+journal.window.transcripts.trash.receipt.keep.remaining = 
     { $remaining_quantity ->
         [one] { $remaining } अब भी आपके जर्नल में है और उस पर नीचे निशान लगा है।
        *[other] { $remaining } अब भी आपके जर्नल में हैं और उन पर नीचे निशान लगा है।
     }
 
-journal.window.transcripts.trash.receipt.marked.remaining =
+journal.window.transcripts.trash.receipt.marked.remaining = 
     { $remaining_quantity ->
         [one] { $remaining } भेजा नहीं जा सका और अब भी आपके जर्नल में है। उस पर नीचे निशान लगा है।
        *[other] { $remaining } भेजे नहीं जा सके और अब भी आपके जर्नल में हैं। उन पर नीचे निशान लगा है।
@@ -4490,10 +4488,9 @@ journal.window.transcripts.trash.receipt.partial.recovery =
         } में से { $processed } वापस आ गए
     }
 
-journal.window.transcripts.trash.receipt.recovery.partial.help =
-    { $remaining_quantity ->
-        [one] बाकी वाला अब भी ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
-       *[other] बाकी आइटम अब भी ट्रैश में हैं। वहाँ से फिर कोशिश कर सकते हैं।
+journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_quantity ->
+    [one] बाकी एक अब भी ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
+   *[other] बाकी अब भी ट्रैश में हैं। वहाँ से फिर कोशिश कर सकते हैं।
     }
 
 journal.window.transcripts.trash.receipt.segment.erase.date = अगर इसे वापस नहीं लाते, तो यह { $erase_date } को पूरी तरह मिट जाएगा।

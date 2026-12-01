@@ -341,7 +341,7 @@ journal.cli.doctor.backup.invalid.history = बैकअप चालू है�
 
 journal.cli.doctor.backup.paused.history = आपने { $date } से बैकअप रोक रखा है। { $history }
 
-journal.cli.doctor.backup.snapshot.unknown = पता नहीं
+journal.cli.doctor.backup.snapshot.unknown = मालूम नहीं
 
 journal.cli.doctor.backup.status.invalid.pause = बैकअप की स्थिति उपलब्ध नहीं: रोकने की सेटिंग अमान्य है
 
@@ -359,7 +359,7 @@ journal.cli.doctor.backup.status.unavailable.settings = बैकअप की �
 
 journal.cli.doctor.backup.status.unconfigured = बैकअप सेट अप नहीं है
 
-journal.cli.doctor.brain.age.unknown = पता नहीं
+journal.cli.doctor.brain.age.unknown = मालूम नहीं
 
 journal.cli.doctor.brain.no.component = कोई नहीं
 
@@ -2266,7 +2266,7 @@ journal.cli.host.service.create.service.health.directory = सेवा की �
 
 journal.cli.host.service.duplicate.systemd.property = { $systemd } की प्रॉपर्टी दो बार है: { $key }
 
-journal.cli.host.service.entry.is.not.a.regular.file = प्रविष्टि सामान्य फ़ाइल नहीं है
+journal.cli.host.service.entry.is.not.a.regular.file = प्रविष्टि सामान्य फ़ाइल नहीं है।
 
 journal.cli.host.service.error.details = त्रुटि: { $detail }
 
@@ -3198,7 +3198,7 @@ journal.cli.install.fit.disk.ok = { $required } GB के { $requirement } क�
 
 journal.cli.install.fit.disk.ok.unknown = { $available } GB खाली हैं। { $requirement } के लिए { $required } GB चाहिए। { $unknown } के डाउनलोड का आकार पता नहीं है।
 
-journal.cli.install.fit.disk.overflow = डिस्क की खाली जगह का माप सीमा से बाहर है।
+journal.cli.install.fit.disk.overflow = डिस्क की खाली जगह का मान सीमा से बाहर है
 
 journal.cli.install.fit.disk.requirement.bundled = साथ दी गई फ़ाइलों का इंस्टॉलेशन
 
@@ -3274,7 +3274,7 @@ journal.cli.install.fit.severity.blocked = रुका है
 
 journal.cli.install.fit.severity.ok = ok
 
-journal.cli.install.fit.severity.unknown = पता नहीं
+journal.cli.install.fit.severity.unknown = मालूम नहीं
 
 journal.cli.install.fit.severity.warning = चेतावनी
 

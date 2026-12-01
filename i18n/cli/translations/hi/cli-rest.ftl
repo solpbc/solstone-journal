@@ -38,7 +38,7 @@ journal.cli.backfill.stream.directory = डेटा स्ट्रीम ड�
 
 journal.cli.backfill.stream.encoding = खंड की डेटा स्ट्रीम { $encoding } में नहीं लिखी जा सकती: { $path }
 
-journal.cli.brain.arguments.invalid = { $command }: त्रुटि: अमान्य तर्क
+journal.cli.brain.arguments.invalid = { $command }: त्रुटि: अमान्य आर्ग्युमेंट
 
 journal.cli.brain.busy = विश्लेषण व्यस्त है: एक जाँच पहले से जारी है।
 
@@ -316,7 +316,7 @@ journal.cli.brain.writer.validation.result.does.not.match.its.credential = स�
 
 journal.cli.brain.writer.validation.result.is.not.an.object = सत्यापन का नतीजा ऑब्जेक्ट नहीं है।
 
-journal.cli.depict.admission = जर्नल प्रोसेस को अनुमति नहीं मिल सकी: { $detail }
+journal.cli.depict.admission = जर्नल की प्रक्रिया को चलाने की अनुमति नहीं मिली: { $detail }
 
 journal.cli.depict.admission.binding.mismatch = लॉन्च की इंस्टॉलेशन बाइंडिंग मेल नहीं खाती।
 
@@ -486,7 +486,7 @@ journal.cli.depict.admission.wait.incomplete = लॉन्च के { $io } �
 
 journal.cli.depict.detection.unavailable = चीज़ों की पहचान उपलब्ध नहीं है। { $engine } की संसाधन फ़ाइलों की जाँच या मरम्मत के लिए `{ $command }` चलाएँ।
 
-journal.cli.depict.detection.unavailable.windows = चीज़ों की पहचान उपलब्ध नहीं है। अपने जर्नल की मरम्मत करें या उसे फिर इंस्टॉल करें।
+journal.cli.depict.detection.unavailable.windows = वस्तुओं की पहचान उपलब्ध नहीं है। अपना जर्नल ठीक करें या फिर से इंस्टॉल करें।
 
 journal.cli.depict.help = इस्तेमाल: { $syntax }
 
@@ -2047,7 +2047,7 @@ journal.cli.share.transport.field.boolean = { $field } का मान बू�
 
 journal.cli.share.transport.field.optional = { $field } स्ट्रिंग या null होना चाहिए।
 
-journal.cli.share.transport.field.string = { $field } स्ट्रिंग होनी चाहिए।
+journal.cli.share.transport.field.string = { $field } का मान स्ट्रिंग होना चाहिए।
 
 journal.cli.share.transport.field.strings = { $field } में सिर्फ़ स्ट्रिंग होनी चाहिए।
 
@@ -2171,13 +2171,13 @@ journal.cli.speakers.backfill.error.not.found = पिछली जानका�
 
 journal.cli.speakers.backfill.error.scan = पिछली जानकारी भरने का स्कैन विफल रहा: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = कॉन्फ़िगर की गई जर्नल मालिक की पहचान स्वीकार नहीं हुई।
+journal.cli.speakers.owner.voice.error.identity.invalid = सेटअप में तय आपकी पहचान स्वीकार नहीं हुई।
 
 journal.cli.speakers.owner.voice.error.no.candidate = कोई संभावित मिलान उपलब्ध नहीं है।
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = आपकी आवाज़ अभी सहेजी नहीं गई है।
+journal.cli.speakers.owner.voice.error.no.saved.voice = आपकी आवाज़ सहेजी नहीं गई है।
 
-journal.cli.speakers.owner.voice.error.stale.candidate = संभावित मिलान का वर्शन मेल नहीं खाता या इसका रन पुराना है।
+journal.cli.speakers.owner.voice.error.stale.candidate = संभावित मिलान का वर्शन मेल नहीं खाता या उसे बनाने वाला रन पुराना है।
 
 journal.cli.speakers.pool.error.centroid.width = संभावित वक्ताओं के संग्रह के सेंट्रॉइड की चौड़ाई मेल नहीं खाती।
 
@@ -3035,7 +3035,7 @@ journal.cli.top.thinking.unavailable = (स्थिति उपलब्ध �
 
 journal.cli.top.title = solstone गतिविधि प्रबंधक
 
-journal.cli.top.unknown = अज्ञात
+journal.cli.top.unknown = मालूम नहीं
 
 journal.cli.top.waiting.services = (सेवाओं की प्रतीक्षा)
 

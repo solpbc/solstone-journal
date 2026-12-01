@@ -20,7 +20,7 @@ journal.window.local.access.invalid.open = बताएँ कि स्था�
 
 journal.window.local.access.link.expired = यह लिंक पहले इस्तेमाल हो चुका है या इसकी अवधि खत्म हो गई है।
 
-journal.window.local.access.save.failed = आपका चुनाव सहेजा नहीं जा सका। फिर कोशिश करें।
+journal.window.local.access.save.failed = आपका विकल्प सहेजा नहीं जा सका। फिर कोशिश करें।
 
 journal.window.local.access.unavailable = इस चुनाव के लिए इस कंप्यूटर पर आपके जर्नल का निजी कनेक्शन चाहिए, जो अभी नहीं चल रहा है। उसके चलने तक स्थानीय पहुँच खुली रहेगी।
 
@@ -170,7 +170,7 @@ journal.window.settings.activity.default.writing.name = लिखना
 
 journal.window.settings.activity.icon.placeholder = जैसे 🔬
 
-journal.window.settings.button.label.about = परिचय
+journal.window.settings.button.label.about = जानकारी
 
 journal.window.settings.button.label.activities = गतिविधियाँ
 
@@ -208,7 +208,7 @@ journal.window.settings.button.label.copy = कॉपी करें
 
 journal.window.settings.button.label.delete.logs = पुराने लॉग पूरी तरह मिटाएँ
 
-journal.window.settings.button.label.disconnect = कनेक्शन हटाएँ
+journal.window.settings.button.label.disconnect = कनेक्शन तोड़ें
 
 journal.window.settings.button.label.done = हो गया
 
@@ -304,7 +304,7 @@ journal.window.settings.clues.appearance.bridge.shared =
        *[other] अभी इस पहलू का कोई नाम संकेत नहीं है, क्योंकि इसके साझा नामों के सभी सक्रिय पहलुओं के नोटों में से आधे से ज़्यादा यहाँ नहीं हैं।
     }
 
-journal.window.settings.clues.appearance.bridge.why = वजह देखें
+journal.window.settings.clues.appearance.bridge.why = कारण देखें
 
 journal.window.settings.clues.banner.added = { $entity_name } का नाम { $facet_name } में जोड़ा गया।
 
@@ -614,7 +614,7 @@ journal.window.settings.config.detail.unknown.section = अनजान अन�
 
 journal.window.settings.consent.facet.delete.copy.back.back = वापस
 
-journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = अभी कुछ और इसमें बदलाव कर रहा है। एक मिनट में फिर कोशिश करें।
+journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = अभी किसी और काम से इसमें बदलाव हो रहा है। एक मिनट बाद फिर कोशिश करें।
 
 journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = इस पहलू को मिटाएँ
 
@@ -640,17 +640,17 @@ journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.a
 
 journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = उसकी पहचानी गई इकाइयों के बारे में उसके रखे नोट
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में लौट आया हो। जाँचने के लिए फिर लोड करें।
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गया हो। जाँचने के लिए फिर से लोड करें।
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गया हो। जाँचने के लिए फिर लोड करें।
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = हो सकता है यह पहले ही ट्रैश में हो। जाँचने के लिए फिर लोड करें।
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = यह आपके जर्नल में लौट आया है।
+journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गया है।
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = यह ट्रैश में है। वहाँ से फिर कोशिश करें।
+journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = यह ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = यह अब भी ट्रैश में है। वहाँ से फिर कोशिश करें।
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = यह अब भी ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = यह अब भी आपके जर्नल में है।
 
@@ -660,11 +660,11 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = ट्रैश खोलें
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हटता है और वापस नहीं पाया जा सकता।
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगा और इसे वापस नहीं ला सकेंगे।
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से निकलकर ट्रैश में रहता है, फिर पूरी तरह मिट जाता है। तब तक इसे वापस पा सकते हैं।
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगा, फिर पूरी तरह मिट जाएगा। तब तक इसे वापस ला सकते हैं।
 
-journal.window.settings.consent.facet.delete.copy.recover.recover = वापस पाएँ
+journal.window.settings.consent.facet.delete.copy.recover.recover = वापस लाएँ
 
 journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = इसे वापस पाने पर, इसके ट्रैश में रहते हुए आपके जर्नल में जो आया था, वह इस पहलू में नहीं रखा जाता। दूसरे पहलू के साथ साझा खंड भी शायद इसमें वापस न आए।
 
@@ -672,7 +672,7 @@ journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.
 
 journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = इसमें रखे खंड और इससे जुड़ी पहचानी गई इकाइयाँ आपके जर्नल में बनी रहती हैं। जर्नल में दूसरी जगहों के सार वहीं बने रहते हैं और उनमें इसका ज़िक्र अब भी हो सकता है।
 
-journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = उसे ट्रैश में नहीं भेज सके
+journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = इसे ट्रैश में नहीं भेजा जा सका
 
 journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = क्या इस पहलू को मिटाएँ?
 
@@ -680,7 +680,7 @@ journal.window.settings.consent.facet.delete.copy.title.erase.this.facet.now = �
 
 journal.window.settings.consent.facet.delete.copy.title.moved.to.the.trash = ट्रैश में भेजा गया
 
-journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer = आपके जर्नल से जवाब नहीं मिला
+journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer = आपके जर्नल ने जवाब नहीं दिया
 
 journal.window.settings.consent.settings.feedback.close.local.access = स्थानीय पहुँच बंद करें
 
@@ -750,7 +750,7 @@ journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the = व
 
 journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.uses.for = आपके जर्नल की B2 कुंजी फ़ाइलें मिटा नहीं सकती, इसलिए B2 ने प्रतियाँ छिपा दीं। वे आपके बकेट में तब तक रहती हैं जब तक आप वहीं से उन्हें मिटाएँ या लाइफ़साइकल का कोई नियम छिपी फ़ाइलें हटा दे।
 
-journal.window.settings.consent.trash.copy.imported.things.you.imported = आपकी इंपोर्ट की हुई चीज़ें
+journal.window.settings.consent.trash.copy.imported.things.you.imported = आपके इंपोर्ट किए आइटम
 
 journal.window.settings.consent.trash.copy.importgone.its.import.is.no.longer.in = इसका इंपोर्ट अब आपके जर्नल में नहीं है, इसलिए इसे वापस नहीं पा सकते।
 
@@ -778,9 +778,9 @@ journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these
 
 journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = जब तक खंड में इसकी जगह कोई दूसरी फ़ाइल है, इसे वापस नहीं पा सकते।
 
-journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash = ट्रैश में रखा उनका मूल मीडिया उनके साथ पूरी तरह मिट जाता है।
+journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash = ट्रैश में पड़ा इनका मूल मीडिया भी इनके साथ पूरी तरह मिट जाएगा।
 
-journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = ट्रैश में रखा इसका मूल मीडिया इसके साथ पूरी तरह मिट जाता है।
+journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = ट्रैश में पड़ा इसका मूल मीडिया इसके साथ पूरी तरह मिट जाएगा।
 
 journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = वापस पाने पर यह अपने खंड में लौट आता है। अगर डेटा रखने की सेटिंग में यह अब भी चिह्नित है, तो होम की सूची अगली बार बनने पर यह उसमें फिर आ जाएगा।
 
@@ -792,13 +792,13 @@ journal.window.settings.consent.trash.copy.originalsstaysmany.their.segments.and
 
 journal.window.settings.consent.trash.copy.originalsstaysone.its.segment.and.everything.made.from = इसका खंड और इससे बनी चीज़ें इसके साथ पूरी तरह नहीं मिटतीं।
 
-journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = आपके जर्नल की दूसरी चीज़ें
+journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = आपके जर्नल के दूसरे आइटम
 
 journal.window.settings.consent.trash.copy.range.choose.a.number.from.to = 1 से 30 तक की कोई संख्या चुनें।
 
 journal.window.settings.consent.trash.copy.recordingintrash.recover.its.segment.from.the.trash = पहले इसका खंड ट्रैश से वापस पाएँ, फिर इसे।
 
-journal.window.settings.consent.trash.copy.recover.recover = वापस पाएँ
+journal.window.settings.consent.trash.copy.recover.recover = वापस लाएँ
 
 journal.window.settings.consent.trash.copy.recoverfailedmany.couldn.t.recover.those.so.they = उन्हें वापस नहीं पा सके, इसलिए वे अब भी ट्रैश में हैं। फिर कोशिश करें।
 
@@ -856,7 +856,7 @@ journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back
 
 journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = आपके जर्नल में दूसरी जगह इनसे बने सार पूरी तरह नहीं मिटते और उनमें इनका ज़िक्र अब भी हो सकता है।
 
-journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = आपके जर्नल में दूसरी जगह इससे बने सार पूरी तरह नहीं मिटते और उनमें इसका ज़िक्र अब भी हो सकता है।
+journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = आपके जर्नल में दूसरी जगह इससे बने सार नहीं मिटते और उनमें इसका ज़िक्र अब भी हो सकता है।
 
 journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = बैकअप से पूरी तरह मिटाई गई चीज़ें हटाने का काम बीच में रुक गया। आपका जर्नल इसे अपने आप फिर शुरू करता है।
 
@@ -888,7 +888,7 @@ journal.window.settings.consent.trash.copy.waitingownoneone.the.segment.from.it.
 
 journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = आपका जर्नल अभी बैकअप स्टोरेज तक नहीं पहुँच सकता। कोशिश जारी है।
 
-journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = बैकअप रुका हुआ है। यह काम बैकअप फिर शुरू करने पर होगा।
+journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = बैकअप रुका है, इसलिए यह आपके फिर शुरू करने पर होगा।
 
 journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = पहले वे खंड और इंपोर्ट वापस पाएँ जिनसे इसने आवाज़ का डेटा साफ़ किया था। वे ट्रैश में हैं।
 
@@ -1338,9 +1338,9 @@ journal.window.settings.granola.guide.paste.key = { $key_prefix } से शु�
 
 journal.window.settings.granola.guide.settings = नीचे बाईं ओर अपने वर्कस्पेस के नाम पर क्लिक करें, फिर { $settings } पर क्लिक करें।
 
-journal.window.settings.granola.last.added = आखिरी बार जोड़ा गया
+journal.window.settings.granola.last.added = आख़िरी बार जोड़ा गया
 
-journal.window.settings.granola.last.checked = पिछली जाँच
+journal.window.settings.granola.last.checked = आख़िरी जाँच
 
 journal.window.settings.granola.meetings = मीटिंग
 
@@ -1380,7 +1380,7 @@ journal.window.settings.granola.response.transcript = { $slot1 } ने एक �
 
 journal.window.settings.granola.response.unavailable = { $slot1 } से संपर्क नहीं हो सका। आपका जर्नल अगली जाँच पर फिर कोशिश करेगा।
 
-journal.window.settings.granola.state.words.attention.needs.attention = ध्यान देने की ज़रूरत है
+journal.window.settings.granola.state.words.attention.needs.attention = ध्यान देने की ज़रूरत
 
 journal.window.settings.granola.state.words.off.off = बंद
 
@@ -1418,11 +1418,11 @@ journal.window.settings.http.activity.settings.unavailable.those.activity.settin
 
 journal.window.settings.http.config.busy.settings.configuration.is.busy = सेटिंग्स में अभी बदलाव हो रहा है
 
-journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = इन सेटिंग्स में अभी बदलाव हो रहा था, इसलिए इन्हें सहेज नहीं सके। थोड़ी देर में फिर कोशिश करें।
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = सेटिंग्स अभी इस्तेमाल में थीं, इसलिए सहेजी नहीं जा सकीं। थोड़ी देर में फिर कोशिश करें।
 
 journal.window.settings.http.detail.something.went.wrong.try.again.and = कुछ गड़बड़ हुई। फिर कोशिश करें। गड़बड़ी बनी रहे, तो सिस्टम की स्थिति का डैशबोर्ड देखें।
 
-journal.window.settings.http.detail.status = कुछ गड़बड़ हुई। फिर कोशिश करें। गड़बड़ी बनी रहे, तो जर्नल की स्थिति देखें।
+journal.window.settings.http.detail.status = कुछ गड़बड़ी हुई। फिर कोशिश करें। यह समस्या बार-बार आए तो जर्नल की स्थिति देखें।
 
 journal.window.settings.http.facet.not.found.facet.not.found = पहलू नहीं मिला
 
@@ -1430,7 +1430,7 @@ journal.window.settings.http.facet.not.found.that.facet.isn.t.in.your = वह �
 
 journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = एक मान अमान्य था, इसलिए वह सेटिंग सहेजी नहीं जा सकी।
 
-journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = उनमें से एक मान इस्तेमाल नहीं हो सका।
+journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = उन मानों में से एक का इस्तेमाल नहीं हो सका।
 
 journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = पहले किसी और पहलू का म्यूट हटाएँ या पहलू जोड़ें, फिर कोशिश करें
 
@@ -1572,7 +1572,7 @@ journal.window.settings.maintenance.time.label = रोज़ के रखर�
 
 journal.window.settings.maintenance.time.zone = आपके जर्नल का समय क्षेत्र इस्तेमाल होता है।
 
-journal.window.settings.option.label.about = परिचय
+journal.window.settings.option.label.about = जानकारी
 
 journal.window.settings.option.label.all.streams = सभी डेटा स्ट्रीम
 
@@ -1678,7 +1678,7 @@ journal.window.settings.plaud.response.audio.not.ready = { $provider } में
 
 journal.window.settings.plaud.response.auth = { $provider } अब यह साइन-इन स्वीकार नहीं करता। जारी रखने के लिए फिर साइन इन करें।
 
-journal.window.settings.plaud.response.busy = आपका जर्नल { $provider } की जाँच पहले से कर रहा है। जाँच पूरी होने पर फिर कोशिश करें।
+journal.window.settings.plaud.response.busy = आपका जर्नल पहले से { $provider } की जाँच कर रहा है। जाँच पूरी होने पर फिर कोशिश करें।
 
 journal.window.settings.plaud.response.callback.invalid = वह { $provider } का साइन-इन पता नहीं था। ब्राउज़र की पता पट्टी से पूरा पता कॉपी करें और फिर कोशिश करें।
 
@@ -1706,7 +1706,7 @@ journal.window.settings.plaud.signin.paste.placeholder = ब्राउज़�
 
 journal.window.settings.plaud.signin.waiting = अपने ब्राउज़र में { $provider } से साइन इन पूरा करें।
 
-journal.window.settings.plaud.state.connected = कनेक्शन बना है
+journal.window.settings.plaud.state.connected = कनेक्शन है
 
 journal.window.settings.plaud.state.signing.in = साइन इन जारी है
 
@@ -1714,7 +1714,7 @@ journal.window.settings.redaction.many = { $count }{ $slot1 }नियम
 
 journal.window.settings.redaction.one = { $count }{ $slot1 }नियम
 
-journal.window.settings.removal.backup.operated.storage.sol.pbc.operates = { $slot1 } का संचालित स्टोरेज
+journal.window.settings.removal.backup.operated.storage.sol.pbc.operates = { $slot1 } के संचालन में स्टोरेज
 
 journal.window.settings.removal.backup.own.your.own.storage = आपका अपना स्टोरेज
 
@@ -2718,7 +2718,7 @@ journal.window.settings.removal.kind.workout.workout = कसरत
 
 journal.window.settings.removal.response.action.failure = आपका जर्नल यह काम पूरा नहीं कर सका। जाँचने के लिए ट्रैश दोबारा लोड करें।
 
-journal.window.settings.removal.response.busy = इसे वापस पाने या पूरी तरह मिटाने का काम पहले से जारी है
+journal.window.settings.removal.response.busy = इसे वापस लाने या पूरी तरह मिटाने का काम पहले से जारी है
 
 journal.window.settings.removal.response.finishing = यह ट्रैश में है। इसे वहाँ भेजने का बाकी काम पूरा होगा।
 
@@ -2738,11 +2738,11 @@ journal.window.settings.removal.source.document.document = दस्तावे
 
 journal.window.settings.removal.source.ics.calendar = कैलेंडर
 
-journal.window.settings.removal.source.image.image = तस्वीर
+journal.window.settings.removal.source.image.image = इमेज
 
 journal.window.settings.removal.source.journal.archive.journal = जर्नल
 
-journal.window.settings.removal.source.quick.quick.import = झटपट इंपोर्ट
+journal.window.settings.removal.source.quick.quick.import = त्वरित इंपोर्ट
 
 journal.window.settings.removal.source.recording.meeting.audio = मीटिंग का ऑडियो
 
@@ -2814,13 +2814,13 @@ journal.window.settings.retention.originals.after.days.include.silent.audio =
        *[other] फ़िलहाल: मूल प्रतियाँ { $days } दिन बाद और बिना बोल वाला ऑडियो प्रोसेसिंग के बाद हटाने के लिए सूची में डालें।
     }
 
-journal.window.settings.retention.unknown.error = अज्ञात गड़बड़ी
+journal.window.settings.retention.unknown.error = अज्ञात त्रुटि
 
 journal.window.settings.save.failed = सहेजा नहीं जा सका
 
 journal.window.settings.save.not.saved = सहेजा नहीं गया
 
-journal.window.settings.section.heading.about = परिचय
+journal.window.settings.section.heading.about = जानकारी
 
 journal.window.settings.section.heading.activities = गतिविधियाँ
 
@@ -2884,7 +2884,7 @@ journal.window.settings.settings.content.no.instructions = कोई निर�
 
 journal.window.settings.settings.content.save.failed = सहेजा नहीं जा सका
 
-journal.window.settings.settings.content.unknown.error = अज्ञात गड़बड़ी
+journal.window.settings.settings.content.unknown.error = अज्ञात त्रुटि
 
 journal.window.settings.settings.copy.heading.couldn.t.load.settings = सेटिंग्स लोड नहीं हो सकीं
 
@@ -3726,7 +3726,7 @@ journal.window.settings.visible.text.copy = कॉपी करें
 
 journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = कौन-सा चुनाव सहेजा है, इसकी पुष्टि नहीं हो सकी। जाँचने के लिए पेज दोबारा लोड करें।
 
-journal.window.settings.visible.text.couldn.t.copy.select.the.text = कॉपी नहीं हो सका। टेक्स्ट चुनें और कॉपी करें।
+journal.window.settings.visible.text.couldn.t.copy.select.the.text = कॉपी नहीं हो सकी। टेक्स्ट चुनें और कॉपी करें।
 
 journal.window.settings.visible.text.couldn.t.disconnect.granola.try.again = { $slot1 } का कनेक्शन नहीं हट सका। फिर कोशिश करें।
 
@@ -3770,7 +3770,7 @@ journal.window.settings.visible.text.double.click.or.press.enter.to = बदल�
 
 journal.window.settings.visible.text.emoji = इमोजी
 
-journal.window.settings.visible.text.error = गड़बड़ी
+journal.window.settings.visible.text.error = त्रुटि
 
 journal.window.settings.visible.text.error.loading.activities = गतिविधियाँ लोड करने में गड़बड़ी
 
@@ -3778,9 +3778,9 @@ journal.window.settings.visible.text.error.loading.categories = श्रेण�
 
 journal.window.settings.visible.text.error.loading.logs = लॉग लोड करने में गड़बड़ी
 
-journal.window.settings.visible.text.error.variant2 = गड़बड़ी
+journal.window.settings.visible.text.error.variant2 = त्रुटि
 
-journal.window.settings.visible.text.errors = गड़बड़ियाँ
+journal.window.settings.visible.text.errors = त्रुटियाँ
 
 journal.window.settings.visible.text.export = एक्सपोर्ट
 
@@ -3954,7 +3954,7 @@ journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = �
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = इस होस्ट पर { $slot1 } सर्वर के लिए पसंदीदा रनटाइम
 
-journal.window.settings.visible.text.saved = सहेजा गया
+journal.window.settings.visible.text.saved = सहेज लिया गया
 
 journal.window.settings.visible.text.see.in.health = सिस्टम की स्थिति में देखें ›
 
@@ -4028,7 +4028,7 @@ journal.window.settings.visible.text.you.can.change.both.later = दोनों
 
 journal.window.settings.visible.text.your.browser.your.programs.and.the = आपका ब्राउज़र, आपके प्रोग्राम और जोड़े गए एजेंट काम करते रहते हैं। सेवा की तरह, दूसरे खाते से या WSL के अंदर चल रहे प्रोग्राम आपके जर्नल तक नहीं पहुँचेंगे।
 
-journal.window.settings.visible.text.your.choice.could.not.be.saved = आपका चुनाव सहेजा नहीं जा सका। फिर कोशिश करें।
+journal.window.settings.visible.text.your.choice.could.not.be.saved = आपका विकल्प सहेजा नहीं जा सका। फिर कोशिश करें।
 
 journal.window.settings.visible.text.your.full.legal.or.formal.name = आपका पूरा कानूनी या औपचारिक नाम
 
@@ -4096,17 +4096,17 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redact स्�
 
 journal.window.settings.vision.detail.unknown.category = अनजान श्रेणी:{ $slot1 }{ $name }
 
-journal.window.sources.copy.empty.no.devices.are.paired.yet = अभी किसी डिवाइस से जोड़ी नहीं बनी है।
+journal.window.sources.copy.empty.no.devices.are.paired.yet = अभी तक किसी डिवाइस की जोड़ी नहीं बनी है।
 
-journal.window.sources.copy.error.this.didn.t.load = यह लोड नहीं हुआ।
+journal.window.sources.copy.error.this.didn.t.load = यह लोड नहीं हो सका।
 
 journal.window.sources.copy.import.import.files.from.other.apps = दूसरे ऐप से फ़ाइलें इंपोर्ट करें
 
 journal.window.sources.copy.manage.manage.devices = डिवाइस प्रबंधित करें
 
-journal.window.sources.copy.nothing.nothing.added.yet = अभी कुछ नहीं जोड़ा गया
+journal.window.sources.copy.nothing.nothing.added.yet = अभी तक कुछ नहीं जोड़ा गया
 
-journal.window.sources.copy.pair.pair.a.device = डिवाइस से जोड़ी बनाएँ
+journal.window.sources.copy.pair.pair.a.device = डिवाइस की जोड़ी बनाएँ
 
 journal.window.sources.copy.retry.try.again = फिर कोशिश करें
 
@@ -4136,7 +4136,7 @@ journal.window.sources.email.choose.estimate.zero = 0 पुराने खं�
 
 journal.window.sources.email.choose.folder.cap = Gmail ने एक ठीक गोल संख्या लौटाई, जो IMAP फ़ोल्डर की सीमा हो सकती है। पुराने भेजे ईमेल गायब लगें तो Gmail की सेटिंग्स में "Forwarding and POP/IMAP" देखें।
 
-journal.window.sources.email.choose.heading = चुनें क्या लाना है
+journal.window.sources.email.choose.heading = चुनें कि क्या आएगा
 
 journal.window.sources.email.choose.left.out.note = इन्हें अपने आप छोड़ दिया जाता है और इनके संदेशों की सामग्री नहीं रखी जाती।
 
@@ -4746,7 +4746,7 @@ journal.window.sources.email.row.attention.unreachable = Gmail से अभी 
 
 journal.window.sources.email.row.bringing.in = { $total } में से { $done } संदेश आ रहे हैं
 
-journal.window.sources.email.row.choose = चुनें क्या लाना है
+journal.window.sources.email.row.choose = चुनें कि क्या आएगा
 
 journal.window.sources.email.row.connect = ईमेल कनेक्ट करें
 
@@ -4810,7 +4810,7 @@ journal.window.sources.email.runs.receipt.moved =
 
 journal.window.sources.email.runs.receipt.open.trash = ट्रैश खोलें
 
-journal.window.sources.email.runs.receipt.recover = वापस पाएँ
+journal.window.sources.email.runs.receipt.recover = वापस लाएँ
 
 journal.window.sources.email.runs.receipt.recover.failed = वे संदेश यहाँ से वापस नहीं पाए जा सके। फिर कोशिश करने के लिए ट्रैश खोलें।
 
@@ -4900,9 +4900,9 @@ journal.window.sources.email.steady.fact.files.thoughts.value = इस्ते�
 
 journal.window.sources.email.steady.fact.in.journal = आपके जर्नल में
 
-journal.window.sources.email.steady.fact.last.added = आखिरी बार जोड़ा गया
+journal.window.sources.email.steady.fact.last.added = आख़िरी बार जोड़ा गया
 
-journal.window.sources.email.steady.fact.last.checked = पिछली जाँच
+journal.window.sources.email.steady.fact.last.checked = आख़िरी जाँच
 
 journal.window.sources.email.steady.fact.left.out = शामिल नहीं
 
@@ -4978,7 +4978,7 @@ journal.window.sources.folders.segments =
        *[other] { $count } खंड
     }
 
-journal.window.sources.lede.when.your.devices.last.added.something = आपके डिवाइस ने आपके जर्नल में आखिरी बार कुछ कब जोड़ा।
+journal.window.sources.lede.when.your.devices.last.added.something = आपके डिवाइसों ने आपके जर्नल में आख़िरी बार कब कुछ जोड़ा।
 
 journal.window.sources.months.label.april = अप्रैल
 
@@ -5018,7 +5018,7 @@ journal.window.sources.photos.attention.access.nodevice = आपके iphone �
 
 journal.window.sources.photos.attention.album = आपका जर्नल पुष्टि नहीं कर सका कि { $device } पर कौन-सी फ़ोटो आपने लीं। आपकी फ़ोटो छूट न जाएँ, इसलिए सिंक रुक गया। solstone अपडेट की जाँच करें।
 
-journal.window.sources.photos.attention.album.nodevice = आपका जर्नल पुष्टि नहीं कर सका कि कौन-सी फ़ोटो आपने लीं। आपकी फ़ोटो छूट न जाएँ, इसलिए सिंक रुक गया। solstone अपडेट की जाँच करें।
+journal.window.sources.photos.attention.album.nodevice = आपका जर्नल पुष्टि नहीं कर सका कि कौन-सी फ़ोटो आपने ली थीं, इसलिए आपकी फ़ोटो छूटने से बचाने के लिए फ़ोटो सिंक रुक गया। solstone के अपडेट की जाँच करें।
 
 journal.window.sources.photos.attention.restricted = डिवाइस की पाबंदी के कारण { $device } पर फ़ोटो की पहुँच बंद है, इसलिए नई फ़ोटो नहीं आ सकतीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
 
@@ -5086,9 +5086,9 @@ journal.window.sources.photos.choose.confirm =
        *[other] { $count } फ़ोटो लाएँ
     }
 
-journal.window.sources.photos.choose.heading = चुनें क्या लाना है
+journal.window.sources.photos.choose.heading = चुनें कि क्या आएगा
 
-journal.window.sources.photos.choose.range.count =
+journal.window.sources.photos.choose.range.count = 
     { $quantity ->
         [one] 1 फ़ोटो
        *[other] { $count } फ़ोटो
@@ -5112,7 +5112,7 @@ journal.window.sources.photos.devices.multi = { $devices } · दोहराई
 
 journal.window.sources.photos.error.action = वह काम पूरा नहीं हुआ। फिर कोशिश करें।
 
-journal.window.sources.photos.error.load = यह लोड नहीं हुआ।
+journal.window.sources.photos.error.load = यह लोड नहीं हो सका।
 
 journal.window.sources.photos.estimate.gloss1 = हर फ़ोटो का विवरण एक बार तैयार होता है, ताकि उसे खोज सकें।
 
@@ -5130,7 +5130,7 @@ journal.window.sources.photos.estimate.more.photos =
 
 journal.window.sources.photos.estimate.no.thinking = विश्लेषण अभी सेट अप नहीं है। आपकी फ़ोटो अभी भी आ सकती हैं और उनके विवरण का काम बाद में होगा।
 
-journal.window.sources.photos.estimate.photos =
+journal.window.sources.photos.estimate.photos = 
     { $quantity ->
         [one] 1 फ़ोटो
        *[other] { $count } फ़ोटो
@@ -5148,7 +5148,7 @@ journal.window.sources.photos.fact.devices = डिवाइस
 
 journal.window.sources.photos.fact.in.journal = आपके जर्नल में
 
-journal.window.sources.photos.fact.in.journal.value =
+journal.window.sources.photos.fact.in.journal.value = 
     { $quantity ->
         [one] 1 फ़ोटो
        *[other] { $count } फ़ोटो
@@ -5278,7 +5278,7 @@ journal.window.sources.photos.row.bringing.in =
        *[other] { $total } में से { $done } फ़ोटो जाँची गईं
     }
 
-journal.window.sources.photos.row.choose = चुनें क्या लाना है
+journal.window.sources.photos.row.choose = चुनें कि क्या आएगा
 
 journal.window.sources.photos.row.follow.status = स्थिति में पुराने दिनों की प्रगति देखें
 
@@ -5312,7 +5312,7 @@ journal.window.sources.photos.row.paused.backfill =
        *[other] { $total } में से { $done } फ़ोटो की जाँच पर रुका। अब और फ़ोटो नहीं आ रही हैं।
     }
 
-journal.window.sources.photos.row.paused.steady = रुका हुआ है। कोई फ़ोटो नहीं आ रही है।
+journal.window.sources.photos.row.paused.steady = रुका है। कोई फ़ोटो नहीं आ रही है।
 
 journal.window.sources.photos.row.ready = लाइब्रेरी स्कैन करने के लिए अपने iphone या ipad पर solstone ऐप में फ़ोटो चालू करें।
 
@@ -5424,7 +5424,7 @@ journal.window.sources.photos.widen.total = कुल { $count }
 
 journal.window.sources.selective.action.cancel = रद्द करें
 
-journal.window.sources.selective.action.disconnect = कनेक्शन हटाएँ
+journal.window.sources.selective.action.disconnect = कनेक्शन तोड़ें
 
 journal.window.sources.selective.action.hide = छिपाएँ
 
@@ -5472,7 +5472,7 @@ journal.window.sources.selective.estimate.thoughts =
        *[other] ~{ $count } विचार
     }
 
-journal.window.sources.selective.range.all = पूरा डेटा
+journal.window.sources.selective.range.all = सब कुछ
 
 journal.window.sources.selective.range.all.since = { $month } से
 
@@ -5482,19 +5482,19 @@ journal.window.sources.selective.range.heading = आज से पहले क�
 
 journal.window.sources.selective.range.none = आज से पहले का कुछ नहीं
 
-journal.window.sources.selective.range.one.year = पिछला साल
+journal.window.sources.selective.range.one.year = बीते 12 महीने
 
 journal.window.sources.selective.range.six.months = पिछले 6 महीने
 
 journal.window.sources.selective.range.thirty.days = पिछले 30 दिन
 
-journal.window.sources.selective.state.needs.attention = ध्यान देने की ज़रूरत है
+journal.window.sources.selective.state.needs.attention = ध्यान देने की ज़रूरत
 
 journal.window.sources.selective.state.off = बंद
 
 journal.window.sources.selective.state.on = चालू
 
-journal.window.sources.selective.state.paused = रुका हुआ है
+journal.window.sources.selective.state.paused = रुका है
 
 journal.window.sources.selective.state.ready = सेटअप के लिए तैयार
 
@@ -5602,7 +5602,7 @@ journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = �
 
 journal.window.system.health.backlog.day.repairing.itself.check.back.soon = अपने आप मरम्मत हो रही है। थोड़ी देर में फिर देखें।
 
-journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = ChatGPT से साइन आउट है। विश्लेषण पेज पर फिर साइन इन करें।
+journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = ChatGPT से साइन आउट हो गया। विश्लेषण पेज पर फिर साइन इन करें
 
 journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = AI मॉडल का पूरा जवाब विश्लेषण में खर्च हो गया। विश्लेषण पेज पर कोई दूसरा मॉडल आज़माएँ।
 
@@ -5616,7 +5616,7 @@ journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = अपने आप फिर कोशिश होने तक प्रतीक्षा है। अभी कुछ करने की ज़रूरत नहीं है।
 
-journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = आपके AI प्रदाता ने आपकी कुंजी अस्वीकार कर दी। विश्लेषण पेज पर उसे जाँचें।
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = आपके AI प्रदाता ने आपकी कुंजी स्वीकार नहीं की। विश्लेषण पेज पर इसकी जाँच करें
 
 journal.window.system.health.backlog.verdict.age.unknown = आखिरी स्थिति अपडेट का भरोसेमंद समय न होने से आपका जर्नल नहीं बता सकता कि उसका बाकी काम पूरा हुआ या नहीं।
 
@@ -5662,7 +5662,7 @@ journal.window.system.health.backlog.verdict.stuck =
        *[other] बाकी काम पूरा है। { $count } दिनों के लिए मदद चाहिए।
     }
 
-journal.window.system.health.backlog.verdict.unclear.now = अभी साफ़ नहीं है कि आपके जर्नल का बाकी काम पूरा हुआ या नहीं।
+journal.window.system.health.backlog.verdict.unclear.now = यह स्पष्ट नहीं है कि आपके जर्नल का सारा काम अभी पूरा है या नहीं।
 
 journal.window.system.health.index.behind.count =
     { $quantity ->

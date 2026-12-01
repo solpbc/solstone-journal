@@ -1,4 +1,4 @@
-journal.window.agents.access.disconnect = कनेक्शन हटाएँ
+journal.window.agents.access.disconnect = कनेक्शन तोड़ें
 
 journal.window.agents.access.revoke = वापस लें
 
@@ -193,7 +193,7 @@ journal.window.agents.button.label.set.up.solstone.me = solstone.me सेट �
 
 journal.window.agents.button.label.show.all = सभी दिखाएँ
 
-journal.window.agents.button.label.show.older = पुराने दिखाएँ
+journal.window.agents.button.label.show.older = और पुराने दिखाएँ
 
 journal.window.agents.button.label.trust.it.again = इस पर फिर भरोसा करें
 
@@ -584,11 +584,11 @@ journal.window.agents.memory.see.all.count = { $quantity ->
 
 journal.window.agents.message.changing.your.journal.s.address.disconnects = आपके जर्नल का पता बदलने पर पुराने पते से जोड़े गए एजेंटों का कनेक्शन टूट जाएगा। आगे बढ़ें?
 
-journal.window.agents.message.it.may.already.be.back.in = हो सकता है यह आपके जर्नल में पहले ही वापस आ गया हो। जाँचने के लिए पेज फिर लोड करें।
+journal.window.agents.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गया हो। जाँचने के लिए फिर से लोड करें।
 
-journal.window.agents.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही मिट गया हो। जाँचने के लिए पेज फिर लोड करें।
+journal.window.agents.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गया हो। जाँचने के लिए फिर लोड करें।
 
-journal.window.agents.message.it.may.already.be.in.the = हो सकता है यह पहले ही ट्रैश में हो। जाँचने के लिए पेज फिर लोड करें।
+journal.window.agents.message.it.may.already.be.in.the = हो सकता है यह पहले ही ट्रैश में हो। जाँचने के लिए फिर लोड करें।
 
 journal.window.agents.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गया है।
 
@@ -857,7 +857,7 @@ journal.window.agents.status.not.on = अभी चालू नहीं है
 
 journal.window.agents.status.not.on.variant2 = चालू नहीं है
 
-journal.window.agents.status.not.running = नहीं चल रहा
+journal.window.agents.status.not.running = चल नहीं रहा है
 
 journal.window.agents.status.not.set.up = सेट अप नहीं है
 
@@ -881,13 +881,13 @@ journal.window.agents.status.text.activity.could.not.be.read = गतिवि�
 
 journal.window.agents.status.text.agents.could.not.open = एजेंट पेज नहीं खुल सका।
 
-journal.window.agents.status.text.an.earlier.agent = पहले का एजेंट
+journal.window.agents.status.text.an.earlier.agent = पहले का एक एजेंट
 
 journal.window.agents.status.text.checking = जाँच जारी है…
 
 journal.window.agents.status.text.couldn.t.finish.turning.on.solstone = solstone.me चालू करना पूरा नहीं हो सका। फिर कोशिश करें।
 
-journal.window.agents.status.text.couldn.t.start.turning.on.solstone = solstone.me चालू करना शुरू नहीं हो सका। फिर कोशिश करें।
+journal.window.agents.status.text.couldn.t.start.turning.on.solstone = solstone.me चालू करने की प्रक्रिया शुरू नहीं हो सकी। फिर कोशिश करें।
 
 journal.window.agents.status.text.enter.your.journal.s.address.first = पहले अपने जर्नल का पता डालें
 
@@ -966,31 +966,31 @@ journal.window.agents.suggestions.waiting.count = { $quantity ->
        *[other] { $agent_name } के { $count } सुझाव बाकी हैं
     }
 
-journal.window.agents.title.couldn.t.move.that.to.the = उसे ट्रैश में नहीं भेजा जा सका
+journal.window.agents.title.couldn.t.move.that.to.the = इसे ट्रैश में नहीं भेजा जा सका
 
 journal.window.agents.title.delete.this.memory = यह याद मिटाएँ?
 
 journal.window.agents.title.erase.this.memory.now = यह याद अभी हमेशा के लिए मिटाएँ?
 
-journal.window.agents.title.moved.to.the.trash = ट्रैश में भेज दिया गया
+journal.window.agents.title.moved.to.the.trash = ट्रैश में भेजा गया
 
 journal.window.agents.title.your.journal.didn.t.answer = आपके जर्नल ने जवाब नहीं दिया
 
-journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = एजेंट ने पहले जो कुछ पढ़ा है, वह उसके पास रहता है।
+journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = एजेंट ने जो पहले ही पढ़ लिया है, वह एजेंट के पास रहता है।
 
 journal.window.agents.trash.copy.back.back = वापस
 
 journal.window.agents.trash.copy.cancel.cancel = रद्द करें
 
-journal.window.agents.trash.copy.erase.now.erase.now = अभी हमेशा के लिए मिटाएँ
+journal.window.agents.trash.copy.erase.now.erase.now = अभी पूरी तरह मिटाएँ
 
 journal.window.agents.trash.copy.move.to.trash.move.to.trash = ट्रैश में भेजें
 
 journal.window.agents.trash.copy.open.trash.open.trash = ट्रैश खोलें
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगा और वापस नहीं लाया जा सकेगा।
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगा और इसे वापस नहीं ला सकेंगे।
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से ट्रैश में जाएगा, फिर मिट जाएगा। तब तक इसे वापस ला सकते हैं।
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगा, फिर पूरी तरह मिट जाएगा। तब तक इसे वापस ला सकते हैं।
 
 journal.window.agents.trash.copy.recover.recover = वापस लाएँ
 
@@ -1350,7 +1350,7 @@ journal.window.agents.window.explanation.your.server.s.public.ipv4.address = आ
 
 journal.window.agents.window.state.text.already.stored = पहले से सहेजा है
 
-journal.window.agents.window.state.text.an.earlier.agent = पहले का एजेंट
+journal.window.agents.window.state.text.an.earlier.agent = पहले का एक एजेंट
 
 journal.window.agents.window.state.text.another.address = दूसरा पता
 
@@ -1374,7 +1374,7 @@ journal.window.agents.window.state.text.no.address.yet = अभी कोई प
 
 journal.window.agents.window.state.text.not.checked.yet = अभी जाँच नहीं हुई
 
-journal.window.agents.window.state.text.not.ready.yet = अभी तैयार नहीं है
+journal.window.agents.window.state.text.not.ready.yet = अभी तैयार नहीं
 
 journal.window.agents.window.state.text.nothing.matched = कुछ भी मेल नहीं खाता
 
@@ -1444,7 +1444,7 @@ journal.window.briefing.section.attention = ध्यान देने की 
 
 journal.window.briefing.section.empty = बताने के लिए कुछ नहीं है।
 
-journal.window.describe.notification.blocked.chatgpt.not.eligible = विश्लेषण के लिए इस ChatGPT खाते का इस्तेमाल नहीं हो सकता। विश्लेषण पेज पर दूसरा प्रदाता चुनें
+journal.window.describe.notification.blocked.chatgpt.not.eligible = इस ChatGPT खाते से विश्लेषण नहीं हो सकता। विश्लेषण पेज पर कोई दूसरा प्रदाता चुनें।
 
 journal.window.describe.notification.blocked.chatgpt.sign.in.required = ChatGPT से साइन आउट हो गया। विश्लेषण पेज पर फिर साइन इन करें
 
@@ -1562,7 +1562,7 @@ journal.window.mcp.owner.diagnostic.token.unsupported.schema = { $literal_mcp } 
 
 journal.window.mcp.owner.diagnostic.token.write = { $literal_mcp } टोकन भंडार में लिखा नहीं जा सका: { $error }
 
-journal.window.network.accessible.label.your.journal.not.set.up.yet = आपका जर्नल, अभी सेट अप नहीं है
+journal.window.network.accessible.label.your.journal.not.set.up.yet = आपका जर्नल, सेटअप अभी बाकी है
 
 journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = आपके जर्नल का निशान, अभी उपलब्ध नहीं
 
@@ -1610,7 +1610,7 @@ journal.window.network.check.pairing.cta = जोड़ी की जाँच �
 
 journal.window.network.client.last.added.at = आखिरी बार जोड़ा: { $timestamp }
 
-journal.window.network.computer.linux.note = Linux पर लिंक को { $filename } के नाम से सहेजकर यह भी चला सकते हैं:
+journal.window.network.computer.linux.note = Linux पर एक और तरीका है: लिंक को { $filename } नाम से सहेजें और यह कमांड चलाएँ:
 
 journal.window.network.computer.step.one = नीचे का जोड़ी लिंक उस कंप्यूटर पर भेजें और वहीं खोलें
 
@@ -1666,7 +1666,7 @@ journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now =
 
 journal.window.network.delivery.group.labels.failing.not.adding.right.now = अभी कुछ नहीं जोड़ा जा रहा
 
-journal.window.network.delivery.group.labels.never.nothing.added.yet = अभी कुछ नहीं जोड़ा गया
+journal.window.network.delivery.group.labels.never.nothing.added.yet = अभी तक कुछ नहीं जोड़ा गया
 
 journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = कुछ समय से कोई गतिविधि नहीं
 
@@ -1674,7 +1674,7 @@ journal.window.network.delivery.group.labels.recent.added.recently = हाल �
 
 journal.window.network.delivery.group.labels.unknown.delivery.unavailable = पहुँचाने की जानकारी उपलब्ध नहीं
 
-journal.window.network.delivery.never = अभी कुछ नहीं जोड़ा गया
+journal.window.network.delivery.never = अभी तक कुछ नहीं जोड़ा गया
 
 journal.window.network.delivery.pair.image = जोड़ी बनाने का QR कोड
 
@@ -1782,15 +1782,15 @@ journal.window.network.identity.id.label = जर्नल ID
 
 journal.window.network.local.network.agents.closes.note = एजेंट पेज पर उसे बंद करने से इन डिवाइस के लिए जर्नल बंद हो जाएगा।
 
-journal.window.network.local.network.agents.note = जब तक "आपके नेटवर्क पर एजेंट" चालू है, आपका जर्नल आपके नेटवर्क के डिवाइस के लिए खुला रहता है।
+journal.window.network.local.network.agents.note = "आपके नेटवर्क पर एजेंट" चालू रहने तक आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए खुला रहता है।
 
 journal.window.network.local.network.agents.on = जब तक "आपके नेटवर्क पर एजेंट" चालू है, आपका जर्नल आपके नेटवर्क के डिवाइस के लिए खुला रहता है। एजेंट पेज पर उसे बंद करने से इन डिवाइस के लिए जर्नल बंद हो जाएगा।
 
-journal.window.network.local.network.close.confirm = अपने नेटवर्क के डिवाइस के लिए जर्नल बंद करें? अभी आपके नेटवर्क से कनेक्ट हर डिवाइस का कनेक्शन टूट जाएगा।
+journal.window.network.local.network.close.confirm = अपने नेटवर्क के डिवाइसों के लिए अपना जर्नल बंद करें? अभी आपके नेटवर्क के ज़रिए जुड़े सभी डिवाइस डिस्कनेक्ट हो जाएँगे।
 
-journal.window.network.local.network.close.cta = अपने नेटवर्क के डिवाइस के लिए बंद करें
+journal.window.network.local.network.close.cta = अपने नेटवर्क के डिवाइसों के लिए बंद करें
 
-journal.window.network.local.network.failed = आपका जर्नल आपके नेटवर्क के डिवाइस के लिए खुला है या नहीं, यह सेटिंग बदली नहीं जा सकी। फिर कोशिश करें।
+journal.window.network.local.network.failed = आपके नेटवर्क के डिवाइसों के लिए आपका जर्नल खुला है या नहीं, यह सेटिंग बदली नहीं जा सकी। फिर कोशिश करें।
 
 journal.window.network.local.network.firewall.blocked = Windows आपके नेटवर्क के डिवाइस को आपके जर्नल तक पहुँचने से रोक रहा है।
 
@@ -1798,17 +1798,17 @@ journal.window.network.local.network.firewall.blocked.note = Windows में J
 
 journal.window.network.local.network.firewall.note = अगर Windows ने कुछ नहीं पूछा और कोई डिवाइस अब भी आपके जर्नल तक नहीं पहुँच पा रहा है, तो हो सकता है कि Windows में पहले की किसी सेटिंग ने Journal को रोक रखा हो। कोई एडमिन { $windowsSecurity } में { $windowsPath } के तहत इसकी अनुमति दे सकता है।
 
-journal.window.network.local.network.not.reachable = डिवाइस अभी आपके जर्नल तक नहीं पहुँच पा रहे हैं।
+journal.window.network.local.network.not.reachable = डिवाइस अभी आपके जर्नल तक नहीं पहुँच सकते।
 
-journal.window.network.local.network.open = आपके नेटवर्क के डिवाइस के लिए खुला
+journal.window.network.local.network.open = आपके नेटवर्क के डिवाइसों के लिए खुला
 
-journal.window.network.local.network.open.cta = अपने नेटवर्क के डिवाइस के लिए खोलें
+journal.window.network.local.network.open.cta = अपने नेटवर्क के डिवाइसों के लिए खोलें
 
 journal.window.network.local.network.open.note = उसी नेटवर्क पर मौजूद डिवाइस सीधे आपके जर्नल से जोड़ी बना सकते हैं।
 
 journal.window.network.local.network.other.devices.note = निजी नेटवर्क चालू हो तो डिवाइस उसके ज़रिए जोड़ी बना सकते हैं। सीधे जोड़ी बनाने के लिए अपने जर्नल को अपने नेटवर्क के डिवाइस के लिए खोलें।
 
-journal.window.network.local.network.this.pc = आपके नेटवर्क के डिवाइस के लिए बंद
+journal.window.network.local.network.this.pc = आपके नेटवर्क के डिवाइसों के लिए बंद
 
 journal.window.network.local.network.this.pc.note = इस कंप्यूटर का solstone ऐप अब भी "डिवाइस की जोड़ी बनाएँ" से जोड़ी बना सकता है। निजी नेटवर्क चालू होने पर कोई दूसरा डिवाइस भी ऐसा कर सकता है। अपने नेटवर्क पर किसी फ़ोन या दूसरे कंप्यूटर की जोड़ी बनाने के लिए जर्नल को उस डिवाइस के लिए खोलें।
 
@@ -1852,7 +1852,7 @@ journal.window.network.pair.link.copy.label = लिंक कॉपी कर�
 
 journal.window.network.pair.link.copy.success.toast = जोड़ी लिंक कॉपी हो गया
 
-journal.window.network.pair.link.field.label = जोड़ी लिंक
+journal.window.network.pair.link.field.label = जोड़ी बनाने का लिंक
 
 journal.window.network.pair.local.network.closed.body = आपका जर्नल आपके नेटवर्क के डिवाइस के लिए बंद है, इसलिए फ़ोन या दूसरा कंप्यूटर अभी जोड़ी बनाने के लिए उस तक नहीं पहुँच सकता। इसे खोलने पर उसी Wi‑Fi या VPN पर मौजूद डिवाइस सीधे जर्नल से जोड़ी बना सकते हैं। आप इस कंप्यूटर के solstone ऐप की जोड़ी भी बना सकते हैं, या कहीं से भी जोड़ी बनाने के लिए { $company } का रिले सेट अप कर सकते हैं।
 
@@ -2022,13 +2022,13 @@ journal.window.network.success.remove.fail = इस डिवाइस की �
 
 journal.window.network.success.remove.label = इस डिवाइस की जोड़ी हटाएँ
 
-journal.window.network.success.removed = जोड़ी हटा दी गई। फिर जोड़ी बनने तक डिवाइस आपके जर्नल तक नहीं पहुँच सकता।
+journal.window.network.success.removed = जोड़ी हट गई। फिर से जोड़ी बनने तक यह डिवाइस आपके जर्नल तक नहीं पहुँच सकता।
 
-journal.window.network.success.verify.note = उस डिवाइस पर देखें कि यही निशान दिख रहा है, फिर वहीं जवाब दें। यह जोड़ी आपने नहीं बनाई?
+journal.window.network.success.verify.note = उस डिवाइस पर देखें कि यही निशान दिख रहा है, फिर वहीं जवाब दें। क्या इसकी जोड़ी आपने नहीं बनाई?
 
-journal.window.network.success.verify.note.anywhere = उस डिवाइस पर देखें कि यही निशान दिख रहा है, फिर वहीं जवाब दें। वह कहीं से भी आपके जर्नल तक पहुँच सकता है। यह जोड़ी आपने नहीं बनाई?
+journal.window.network.success.verify.note.anywhere = उस डिवाइस पर देखें कि यही निशान दिख रहा है, फिर वहीं जवाब दें। वह कहीं से भी आपके जर्नल तक पहुँच सकता है। क्या इसकी जोड़ी आपने नहीं बनाई?
 
-journal.window.network.success.verify.note.this.computer = solstone ऐप पूछे तो देखें कि यही निशान दिख रहा है, फिर वहीं जवाब दें। यह जोड़ी आपने नहीं बनाई?
+journal.window.network.success.verify.note.this.computer = अगर solstone ऐप पूछे, तो देखें कि यही निशान दिख रहा है, फिर वहीं जवाब दें। क्या इसकी जोड़ी आपने नहीं बनाई?
 
 journal.window.network.text.loading.network = नेटवर्क लोड हो रहा है…
 
@@ -2060,9 +2060,9 @@ journal.window.network.visible.text.device.id = डिवाइस ID
 
 journal.window.network.visible.text.journal = जर्नल
 
-journal.window.network.visible.text.last.added = आखिरी बार जोड़ा
+journal.window.network.visible.text.last.added = आख़िरी बार जोड़ा गया
 
-journal.window.network.visible.text.last.check.in = आखिरी बार संपर्क
+journal.window.network.visible.text.last.check.in = आख़िरी बार संपर्क
 
 journal.window.network.visible.text.last.journal.segment = जर्नल का आखिरी खंड
 
@@ -2124,7 +2124,7 @@ journal.window.network.window.state.text.this.device = यह डिवाइस
 
 journal.window.oauth.callback.failure = साइन-इन पूरा नहीं हुआ। अपने जर्नल पर लौटें और फिर कोशिश करें
 
-journal.window.oauth.callback.success = साइन इन हो गया। यह टैब बंद करके अपने जर्नल पर लौटें
+journal.window.oauth.callback.success = साइन इन पूरा हुआ। आप यह टैब बंद करके अपने जर्नल पर लौट सकते हैं।
 
 journal.window.oauth.cancel.after.code = इरादा बदल गया? यह टैब बंद करें। कोई कनेक्शन नहीं बना है और यह कोड दोबारा काम नहीं करेगा।
 
@@ -2138,7 +2138,7 @@ journal.window.oauth.closed.instructions = एजेंट कनेक्ट �
 
 journal.window.oauth.code.explanation = अपने जर्नल में कोड पढ़ पाना ही साबित करता है कि यह आप हैं। पासवर्ड या साइन-इन की ज़रूरत नहीं है।
 
-journal.window.oauth.code.heading = जोड़ी कोड
+journal.window.oauth.code.heading = जोड़ी बनाने का कोड
 
 journal.window.oauth.code.label = अपने जर्नल में "एजेंट" › "एजेंट कनेक्ट करें" में दिखाया गया कोड डालें
 
@@ -2218,7 +2218,7 @@ journal.window.oauth.scope.whole.detail = आपके जर्नल में
 
 journal.window.oauth.wrong.code = वह कोड मेल नहीं खाता। उसे फिर डालें, या एजेंट ऐप में नया कोड बनाएँ और अपने एजेंट से दोबारा कनेक्ट करें।
 
-journal.window.sol.link.capability.runtime.unavailable = जर्नल ऐप में यह स्थानीय रनटाइम उपलब्ध नहीं है
+journal.window.sol.link.capability.runtime.unavailable = जर्नल ऐप में यह स्थानीय रनटाइम नहीं है।
 
 journal.window.sol.link.fit.blocked.gpu.absent = इस कंप्यूटर में स्थानीय विश्लेषण के लिए समर्थित GPU नहीं है, इसलिए यहाँ आपका अपना मॉडल पहले से चुना गया है।
 
@@ -2292,15 +2292,15 @@ journal.window.stats.backlog.remaining.count = { $quantity ->
        *[other] { $count } चरण बाकी
     }
 
-journal.window.stats.backlog.repair.fallback = प्रोसेसिंग का एक चरण बार-बार विफल हो रहा है। फिर कोशिश करें
+journal.window.stats.backlog.repair.fallback = प्रोसेसिंग का एक चरण बार-बार विफल हो रहा है। फिर कोशिश करें।
 
 journal.window.stats.backlog.scope = पिछले 30 दिन
 
 journal.window.stats.backlog.stuck.badge = अटका है
 
-journal.window.stats.backlog.stuck.description = कुछ दिनों की प्रोसेसिंग अपने आप फिर शुरू होती है। बाकी में आपकी मदद चाहिए। हर दिन की मौजूदा स्थिति दिखाई जाती है।
+journal.window.stats.backlog.stuck.description = कुछ दिनों के काम की फिर कोशिश अपने आप होती है। कुछ दिनों के लिए आपकी मदद चाहिए। हर दिन की मौजूदा स्थिति दिखाई गई है।
 
-journal.window.stats.backlog.stuck.heading = जिन दिनों के लिए मदद चाहिए
+journal.window.stats.backlog.stuck.heading = वे दिन जिनके लिए आपकी मदद चाहिए
 
 journal.window.stats.backlog.unfinished.multiple.days = { $quantity ->
         [one] प्रोसेसिंग पूरी नहीं हुई: { $count } गतिविधि। सबसे पुरानी: { $oldest_day } →
@@ -2430,7 +2430,7 @@ journal.window.stats.response.invalid.day.detail = दिन का फ़ॉर
 
 journal.window.stats.response.invalid.day.error = उस दिन का इस्तेमाल नहीं हो सका।
 
-journal.window.stats.response.invalid.month.detail = महीने का फ़ॉर्मैट अमान्य है। { $slot1 } चाहिए
+journal.window.stats.response.invalid.month.detail = महीने का फ़ॉर्मैट अमान्य है। { $slot1 } होना चाहिए
 
 journal.window.stats.response.invalid.month.error = उस महीने का इस्तेमाल नहीं हो सका।
 
@@ -2982,11 +2982,11 @@ journal.window.thinking.copy.model.id = मॉडल ID
 
 journal.window.thinking.copy.needs.attention = ध्यान देने की ज़रूरत
 
-journal.window.thinking.copy.no.content.is.retained.no.human = सामग्री रखी नहीं जाती · कोई इंसान इसे नहीं जाँचता · ट्रेनिंग में कुछ इस्तेमाल नहीं होता
+journal.window.thinking.copy.no.content.is.retained.no.human = कोई सामग्री रखी नहीं जाती · कोई व्यक्ति उसकी समीक्षा नहीं करता · प्रशिक्षण में कुछ भी इस्तेमाल नहीं होता
 
 journal.window.thinking.copy.not.on.your.journal.s.computer = आपके जर्नल वाले कंप्यूटर पर नहीं हैं?
 
-journal.window.thinking.copy.not.ready = तैयार नहीं है
+journal.window.thinking.copy.not.ready = तैयार नहीं
 
 journal.window.thinking.copy.not.thinking.yet = विश्लेषण अभी शुरू नहीं हुआ
 
@@ -3036,7 +3036,7 @@ journal.window.thinking.copy.runs.right.on.your.journal.s = सीधे आप�
 
 journal.window.thinking.copy.save.key = कुंजी सहेजें
 
-journal.window.thinking.copy.saved = सहेजा गया
+journal.window.thinking.copy.saved = सहेज लिया गया
 
 journal.window.thinking.copy.setting.up = सेटअप जारी है
 
@@ -3172,7 +3172,7 @@ journal.window.thinking.copy.validating = मान्य होने की �
 
 journal.window.thinking.copy.verifying = सत्यापन जारी है
 
-journal.window.thinking.copy.waiting = प्रतीक्षा है
+journal.window.thinking.copy.waiting = प्रतीक्षा में
 
 journal.window.thinking.copy.waiting.for.chatgpt = ChatGPT की प्रतीक्षा…
 
@@ -3370,7 +3370,7 @@ journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = 
 
 journal.window.thinking.lane.check.failed.keep.active = स्थानीय सेटअप की जाँच नहीं हो सकी। आप अब भी { $active_lane } इस्तेमाल कर सकते हैं।
 
-journal.window.thinking.lane.claims.no.content.is.retained.no.human = सामग्री रखी नहीं जाती · कोई इंसान इसे नहीं जाँचता · ट्रेनिंग में कुछ इस्तेमाल नहीं होता
+journal.window.thinking.lane.claims.no.content.is.retained.no.human = कोई सामग्री रखी नहीं जाती · कोई व्यक्ति उसकी समीक्षा नहीं करता · प्रशिक्षण में कुछ भी इस्तेमाल नहीं होता
 
 journal.window.thinking.lane.current.can.continue = आप अब भी { $active_lane } इस्तेमाल कर सकते हैं।
 
@@ -3565,7 +3565,7 @@ journal.window.thinking.pace.typical.level = आम तौर पर { $level }
 
 journal.window.thinking.pace.unfinished.share = आपके जर्नल ने जो चलाया, उसका { $share }
 
-journal.window.thinking.pressure.dismiss = खारिज करें
+journal.window.thinking.pressure.dismiss = बंद करें
 
 journal.window.thinking.pressure.local.body = स्थानीय विश्लेषण के कई हाल के रन पूरे नहीं हुए। प्रोसेसिंग को इस्तेमाल के समय से बाहर के लिए तय करें, किसी दूसरी मशीन पर चलने वाला विकल्प चुनें या अलग कंप्यूटर पर अपना जर्नल चलाएँ।
 
@@ -3689,7 +3689,7 @@ journal.window.thinking.runs.show.more = { $next_quantity ->
 
 journal.window.thinking.runs.status.failed = विफल
 
-journal.window.thinking.runs.status.unknown = अज्ञात
+journal.window.thinking.runs.status.unknown = मालूम नहीं
 
 journal.window.thinking.runs.talent.exact.id = सटीक ID: { $talent_id }
 
@@ -3988,7 +3988,7 @@ journal.window.thinking.thinking.brain.reason.your.endpoint.isn.t.fully.set = �
 
 journal.window.thinking.thinking.brain.reason.your.journal.needs.to.verify.the = आपके जर्नल को सेवा का फिर सत्यापन करना होगा
 
-journal.window.thinking.thinking.component.status.unknown.unknown = अज्ञात
+journal.window.thinking.thinking.component.status.unknown.unknown = मालूम नहीं
 
 journal.window.thinking.thinking.response.error.or.detail.a.required.field.is.missing = एक ज़रूरी फ़ील्ड मौजूद नहीं है।
 
@@ -4020,7 +4020,7 @@ journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.em
 
 journal.window.thinking.thinking.response.error.or.detail.no.data.provided = कोई डेटा नहीं दिया गया
 
-journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t = उन मानों में से एक इस्तेमाल नहीं हो सका।
+journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t = उन मानों में से एक का इस्तेमाल नहीं हो सका।
 
 journal.window.thinking.thinking.response.error.or.detail.operation.already.running = कार्रवाई पहले से जारी है
 
@@ -4028,7 +4028,7 @@ journal.window.thinking.thinking.response.error.or.detail.runtime.retry.requires
 
 journal.window.thinking.thinking.response.error.or.detail.that.request.had.no.data.in = उस अनुरोध में कोई डेटा नहीं था।
 
-journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.be.saved = वह सेटिंग सहेजी नहीं जा सकी, क्योंकि एक मान अमान्य था।
+journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.be.saved = एक मान अमान्य था, इसलिए वह सेटिंग सहेजी नहीं जा सकी।
 
 journal.window.thinking.thinking.response.error.or.detail.that.url.needs.to.start.with = URL की शुरुआत http:// या https:// से होनी चाहिए और उसमें होस्ट का नाम होना चाहिए।
 
@@ -4244,13 +4244,13 @@ journal.window.thinking.window.state.text.endpoint.saved = एंडपॉइं
 
 journal.window.thinking.window.state.text.entity.detection = इकाइयों की पहचान
 
-journal.window.thinking.window.state.text.entity.facts = पहचानी गई इकाइयों से जुड़े तथ्य
+journal.window.thinking.window.state.text.entity.facts = पहचानी गई इकाइयों के बारे में तथ्य
 
 journal.window.thinking.window.state.text.just.now = अभी-अभी
 
 journal.window.thinking.window.state.text.not.active = सक्रिय नहीं
 
-journal.window.thinking.window.state.text.not.ready = तैयार नहीं है
+journal.window.thinking.window.state.text.not.ready = तैयार नहीं
 
 journal.window.thinking.window.state.text.not.yet = अभी तक नहीं
 

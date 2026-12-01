@@ -188,7 +188,7 @@ journal.cli.journal.archive.import.stage.changed = आर्काइव की 
 
 journal.cli.journal.archive.import.stopped = इंपोर्ट रुक गया
 
-journal.cli.journal.archive.import.symlink = सिमलिंक
+journal.cli.journal.archive.import.symlink = सिम्बॉलिक लिंक
 
 journal.cli.journal.archive.import.traversal = निरपेक्ष पाथ या डायरेक्टरी के बाहर जाने वाला पाथ
 
@@ -240,7 +240,7 @@ journal.cli.journal.archive.metadata.reason.second.must.be.in.seconds = से�
 
 journal.cli.journal.archive.metadata.reason.year.must.be.in.years = साल का मान 1980..=2107 में होना चाहिए
 
-journal.cli.journal.archive.negative.identity = मूल की पहचान ऋणात्मक है
+journal.cli.journal.archive.negative.identity = स्रोत की पहचान का मान ऋणात्मक है।
 
 journal.cli.journal.archive.negative.size = सामान्य फ़ाइल का आकार ऋणात्मक है
 
@@ -454,7 +454,7 @@ journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.
 
 journal.cli.journal.archive.space.overflow = डिस्क की खाली जगह का मान सीमा से बाहर है
 
-journal.cli.journal.archive.space.platform = इस प्लैटफ़ॉर्म पर डिस्क की जगह की जाँच समर्थित नहीं है
+journal.cli.journal.archive.space.platform = इस प्लेटफ़ॉर्म पर डिस्क की खाली जगह की जाँच समर्थित नहीं है।
 
 journal.cli.journal.archive.summary = आर्काइव मिलाना: { $committed } लागू, { $skipped } छोड़े गए, { $failed } विफल।
 
@@ -908,13 +908,13 @@ journal.cli.journal.facet.transaction.rollback.failed = ट्रांज़ै
 
 journal.cli.journal.facet.trash.absent = वह अब ट्रैश में नहीं है
 
-journal.cli.journal.facet.trash.busy = उसे वापस लाने या मिटाने का काम पहले से चल रहा है
+journal.cli.journal.facet.trash.busy = इसे वापस लाने या पूरी तरह मिटाने का काम पहले से जारी है
 
 journal.cli.journal.facet.trash.io = आपके ट्रैश में बदलाव नहीं हो सका: { $error }
 
 journal.cli.journal.facet.trash.missing = आपके जर्नल में { $item } नहीं है
 
-journal.cli.journal.facet.trash.unfinished = वह ट्रैश में है। उसे वहाँ रखने का बाकी काम पूरा होगा।
+journal.cli.journal.facet.trash.unfinished = यह ट्रैश में है। इसे वहाँ भेजने का बाकी काम पूरा होगा।
 
 journal.cli.journal.facet.trash.unknown = इस बिल्ड में उसे वापस नहीं ला सकते
 
@@ -1274,7 +1274,7 @@ journal.cli.journal.indexer.original.incomplete = { $rel } की याद क�
 
 journal.cli.journal.indexer.original.retained = { $rel } की याद की मूल प्रति की जाँच नहीं हो सकी। कैश किया इंडेक्स रखा गया: { $state }
 
-journal.cli.journal.indexer.original.state.absent = मौजूद नहीं है
+journal.cli.journal.indexer.original.state.absent = मौजूद नहीं
 
 journal.cli.journal.indexer.original.state.corrupt = खराब है
 
@@ -1700,7 +1700,7 @@ journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity 
 
 journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = त्रुटि: पहचानी गई इकाई 'entity' छिपी है।
 
-journal.cli.sol.entities.evidence.kind.missing.unknown = अज्ञात
+journal.cli.sol.entities.evidence.kind.missing.unknown = मालूम नहीं
 
 journal.cli.sol.entities.history.all.evidence.rows.for =
     { $quantity ->
@@ -2451,7 +2451,7 @@ journal.cli.sol.help.tools = टूल
 
 journal.cli.sol.import.already.started = पहले से शुरू है{ $line_break }
 
-journal.cli.sol.import.argument.media = ये आर्ग्युमेंट देना ज़रूरी है: media
+journal.cli.sol.import.argument.media = ये आर्ग्युमेंट ज़रूरी हैं: media
 
 journal.cli.sol.import.argument.unexpected = अनपेक्षित आर्ग्युमेंट: { $arguments }
 
@@ -2549,7 +2549,7 @@ journal.cli.sol.launcher.missing.mac = { $solstone_name }: साथ वाल�
 
 journal.cli.sol.launcher.missing.unix = { $solstone_name }: साथ वाला नेटिव { $sibling } नहीं मिला: { $path }। { $solstone_name } और { $sibling } फिर इंस्टॉल करें।
 
-journal.cli.sol.link.argument.expected = आर्ग्युमेंट { $option } के लिए एक मान चाहिए
+journal.cli.sol.link.argument.expected = आर्ग्युमेंट { $option }: एक मान चाहिए
 
 journal.cli.sol.link.argument.unrecognized = आर्ग्युमेंट पहचाने नहीं गए: { $unknown }
 

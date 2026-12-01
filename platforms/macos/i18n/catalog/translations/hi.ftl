@@ -157,7 +157,7 @@ journal.mac.events.step.failed = चरण { $step } विफल: { $message }
 
 journal.mac.events.step.indexed = चरण { $index }/{ $total }: { $step }
 
-journal.mac.events.unknown = अज्ञात
+journal.mac.events.unknown = मालूम नहीं
 
 journal.mac.events.unparseable = [लाइन पढ़ी नहीं जा सकी] { $raw }
 
@@ -253,7 +253,7 @@ journal.mac.runtime.journal.child.breaker.tripped = आपका जर्नल
 
 journal.mac.runtime.journal.child.containment.unresolved = आपका जर्नल रुक गया और उसकी सभी प्रोसेस के बंद होने की पुष्टि नहीं हो सकी
 
-journal.mac.runtime.journal.drive.cannot.run = आपका जर्नल इस ड्राइव पर नहीं चल सकता, क्योंकि ड्राइव फ़ाइलों को उस तरीके से नहीं सहेज सकती जिसकी जर्नल को ज़रूरत है। अपने जर्नल के लिए Mac के लिए फ़ॉर्मैट की गई ड्राइव इस्तेमाल करें।
+journal.mac.runtime.journal.drive.cannot.run = आपका जर्नल इस ड्राइव पर नहीं चल सकता, क्योंकि यह ड्राइव फ़ाइलों को उस तरीके से नहीं सहेज सकती जिसकी जर्नल को ज़रूरत है। अपने जर्नल के लिए Mac के फ़ॉर्मैट वाली ड्राइव इस्तेमाल करें।
 
 journal.mac.runtime.journal.materialize.failed = जर्नल का रनटाइम तैयार नहीं हो सका
 
@@ -281,7 +281,7 @@ journal.mac.settings.copied = कॉपी हो गया
 
 journal.mac.settings.copy = कॉपी करें
 
-journal.mac.settings.couldn.t.copy.select.the.text.and.copy.it = कॉपी नहीं हो सका। टेक्स्ट चुनें और कॉपी करें।
+journal.mac.settings.couldn.t.copy.select.the.text.and.copy.it = कॉपी नहीं हो सकी। टेक्स्ट चुनें और कॉपी करें।
 
 journal.mac.settings.disk.used = इस्तेमाल हुई डिस्क जगह
 
@@ -329,7 +329,7 @@ journal.mac.setup.adopt.opening = यह जर्नल खुल रहा ह
 
 journal.mac.setup.adopt.title = जर्नल मिला
 
-journal.mac.setup.back = वापस जाएँ
+journal.mac.setup.back = वापस
 
 journal.mac.setup.choose.location = चुनें
 
@@ -425,7 +425,7 @@ journal.mac.updates.ready.to.install = जर्नल ऐप का वर्�
 
 journal.mac.window.model.backup = बैकअप
 
-journal.mac.window.model.blocked = रुका हुआ
+journal.mac.window.model.blocked = रुका है
 
 journal.mac.window.model.devices = डिवाइस
 
@@ -449,6 +449,6 @@ journal.mac.window.model.startup = शुरू होना
 
 journal.mac.window.model.stopped = बंद है
 
-journal.mac.window.model.unknown = अज्ञात
+journal.mac.window.model.unknown = मालूम नहीं
 
 journal.mac.window.model.updates = अपडेट

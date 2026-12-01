@@ -490,7 +490,7 @@ journal.cli.backup.teardown.partial = बैकअप हटाने का क
 
 journal.cli.backup.teardown.prelaunch.held = यहाँ आपका बैकअप बंद करके हटाने की सुविधा उपलब्ध नहीं है। बैकअप में कोई बदलाव नहीं हुआ।
 
-journal.cli.backup.usage.destination = { $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
+journal.cli.backup.usage.destination = { $command }: त्रुटि: ये आर्ग्युमेंट पहचाने नहीं गए: { $arguments }
 
 journal.cli.backup.usage.missing.destination = { $command }: त्रुटि: ये आर्ग्युमेंट ज़रूरी हैं: { $required }
 
@@ -500,11 +500,11 @@ journal.cli.backup.usage.missing.recovery.key = { $command }: त्रुटि
 
 journal.cli.backup.usage.missing.root = { $command }: त्रुटि: ये आर्ग्युमेंट ज़रूरी हैं: { $required }
 
-journal.cli.backup.usage.offload = { $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
+journal.cli.backup.usage.offload = { $command }: त्रुटि: ये आर्ग्युमेंट पहचाने नहीं गए: { $arguments }
 
-journal.cli.backup.usage.recovery.key = { $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
+journal.cli.backup.usage.recovery.key = { $command }: त्रुटि: ये आर्ग्युमेंट पहचाने नहीं गए: { $arguments }
 
-journal.cli.backup.usage.root = { $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
+journal.cli.backup.usage.root = { $command }: त्रुटि: ये आर्ग्युमेंट पहचाने नहीं गए: { $arguments }
 
 journal.cli.client.date.short = { $weekday } { $day } { $month }
 
@@ -848,9 +848,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
     *[other] हाँ चुनने पर पहले से दर्ज { $count } कसरतें { $from } से हटकर यहाँ आ जाएँगी।
     }
 
-journal.cli.importer.body.facet.no.means.body = नहीं चुनने पर नई कसरतें और नींद गतिविधियाँ पेज पर नहीं दिखेंगी और सिर्फ़ कुछ पहलुओं की पहुँच वाले एजेंट उन्हें नहीं देख पाएँगे। वे खोज में और शरीर पेज पर फिर भी दिखेंगी।
+journal.cli.importer.body.facet.no.means.body = नहीं चुनने पर नई कसरतें और नींद गतिविधियाँ पेज पर नहीं दिखेंगी। सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट भी उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
 
-journal.cli.importer.body.facet.no.means.strava = नहीं चुनने पर नई कसरतें गतिविधियाँ पेज पर नहीं दिखेंगी, उनसे किसी व्यक्ति या चीज़ की पहचान नहीं होगी और सिर्फ़ कुछ पहलुओं की पहुँच वाले एजेंट उन्हें नहीं देख पाएँगे। वे खोज में और शरीर पेज पर फिर भी दिखेंगी।
+journal.cli.importer.body.facet.no.means.strava = नहीं चुनने पर नई कसरतें गतिविधियाँ पेज पर नहीं दिखेंगी, उनसे किसी व्यक्ति या चीज़ की पहचान नहीं होगी और सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -1212,7 +1212,7 @@ journal.cli.importer.plaud.failure.download = डाउनलोड विफल
 
 journal.cli.importer.plaud.failure.manifest = इंपोर्ट का मिलान विफल रहा
 
-journal.cli.importer.plaud.failure.pipeline = इंपोर्ट विफल रहा
+journal.cli.importer.plaud.failure.pipeline = इंपोर्ट विफल
 
 journal.cli.importer.plaud.failure.temporary.url = डाउनलोड URL नहीं मिल सका
 
@@ -1357,7 +1357,7 @@ journal.cli.importer.text.unconfirmed = टेक्स्ट इंपोर्
 
 journal.cli.importer.timestamp.confirm = पहचाना गया टाइमस्टैम्प { $timestamp }। --timestamp { $timestamp } या --auto के साथ फिर चलाएँ।
 
-journal.cli.oauth.callback.failure = साइन इन पूरा नहीं हुआ। अपने जर्नल पर लौटें और फिर कोशिश करें।
+journal.cli.oauth.callback.failure = साइन-इन पूरा नहीं हुआ। अपने जर्नल पर लौटें और फिर कोशिश करें
 
 journal.cli.oauth.callback.success = साइन इन पूरा हुआ। आप यह टैब बंद करके अपने जर्नल पर लौट सकते हैं।
 
@@ -1425,7 +1425,7 @@ journal.cli.setup.clean.no.owned.path = इंस्टॉलेशन के �
 
 journal.cli.setup.clean.outcome.already.complete = पूरी तरह अनइंस्टॉल करने का काम पहले ही पूरा हो चुका है
 
-journal.cli.setup.clean.outcome.cancelled = रद्द किया गया
+journal.cli.setup.clean.outcome.cancelled = रद्द हुआ
 
 journal.cli.setup.clean.outcome.complete = पूरी तरह अनइंस्टॉल करने का काम पूरा हुआ: { $removed } हटाए गए, { $already_absent } पहले से मौजूद नहीं थे, { $preserved } रखे गए, { $skipped } छोड़ दिए गए, { $failed } विफल रहे
 
@@ -1439,7 +1439,7 @@ journal.cli.setup.clean.outcome.stopped.failed = एक चरण विफल �
 
 journal.cli.setup.clean.preflight.census.error = इंस्टॉलेशन पहचान की सूची पढ़ी नहीं जा सकी: { $error }
 
-journal.cli.setup.clean.preflight.census.unreadable = इंस्टॉलेशन पहचान की सूची पढ़ी नहीं जा सकी
+journal.cli.setup.clean.preflight.census.unreadable = इंस्टॉलेशन पहचान की सूची पढ़ी नहीं जा सकी।
 
 journal.cli.setup.clean.preflight.config.mismatch = कॉन्फ़िगरेशन का जर्नल इंस्टॉलेशन पहचान से मेल नहीं खाता
 
@@ -1481,7 +1481,7 @@ journal.cli.setup.clean.reason.wrapper.guard.mismatch = रैपर की स�
 
 journal.cli.setup.clean.reason.wrapper.unexpected = एलियस की अनपेक्षित स्थिति: { $state }
 
-journal.cli.setup.clean.reason.wrapper.unknown = पता नहीं
+journal.cli.setup.clean.reason.wrapper.unknown = मालूम नहीं
 
 journal.cli.setup.clean.reason.wrapper.worktree = git वर्कट्री से यह काम नहीं किया जाएगा
 
@@ -1967,7 +1967,7 @@ journal.cli.think.outcome.failed = { $command }: { $count } विफल रह�
 
 journal.cli.think.phase.daily.prerequisites = दैनिक काम उन खंडों की प्रतीक्षा में है जिन पर वह निर्भर है
 
-journal.cli.think.phase.exit = एग्ज़िट { $code }
+journal.cli.think.phase.exit = एग्ज़िट कोड { $code }
 
 journal.cli.think.phase.segment.prerequisites = खंड की ज़रूरी पूर्वशर्तें बदल गईं
 
@@ -2851,11 +2851,11 @@ journal.cli.transcribe.error.writer.durations.s.must.be.finite.f32.values = { $c
 
 journal.cli.transcribe.error.writer.encoder.must.be.nonempty = encoder खाली नहीं होना चाहिए
 
-journal.cli.transcribe.error.writer.field.must.be.a.boolean = { $field } बूलियन होना चाहिए
+journal.cli.transcribe.error.writer.field.must.be.a.boolean = { $field } का मान बूलियन होना चाहिए।
 
 journal.cli.transcribe.error.writer.field.must.be.a.finite.number = { $field } सीमित संख्या होनी चाहिए
 
-journal.cli.transcribe.error.writer.field.must.be.a.string = { $field } स्ट्रिंग होना चाहिए
+journal.cli.transcribe.error.writer.field.must.be.a.string = { $field } का मान स्ट्रिंग होना चाहिए।
 
 journal.cli.transcribe.error.writer.field.must.be.an.array = { $field } ऐरे होना चाहिए
 
@@ -2875,7 +2875,7 @@ journal.cli.transcribe.error.writer.missing.required.field.key = ज़रूर
 
 journal.cli.transcribe.error.writer.noisy.s.is.required.when.noisy.rms.is.present = { $code_noisy_rms } मौजूद हो तो { $code_noisy_s } ज़रूरी है
 
-journal.cli.transcribe.error.writer.npz.cancelled = रद्द किया गया
+journal.cli.transcribe.error.writer.npz.cancelled = रद्द हुआ
 
 journal.cli.transcribe.error.writer.npz.count = { $code_npz } में प्रविष्टियों की संख्या अपेक्षा से अलग है
 
@@ -3035,7 +3035,7 @@ journal.cli.transcribe.feed.pool.lock = संभावित वक्ताओ
 
 journal.cli.transcribe.feed.pool.read = संभावित वक्ताओं का समूह पढ़ा नहीं जा सका: { $detail }
 
-journal.cli.transcribe.feed.pool.width = संभावित वक्ताओं के समूह के केंद्रक की चौड़ाई मेल नहीं खाती
+journal.cli.transcribe.feed.pool.width = संभावित वक्ताओं के संग्रह के सेंट्रॉइड की चौड़ाई मेल नहीं खाती।
 
 journal.cli.transcribe.feed.pool.write = संभावित वक्ताओं का समूह लिखा नहीं जा सका: { $detail }
 
@@ -3105,7 +3105,7 @@ journal.cli.transcribe.sound.helper.large = ced का जवाब 64 MiB स�
 
 journal.cli.transcribe.sound.helper.missing = ced की सहायक बाइनरी मौजूद नहीं है: { $path }
 
-journal.cli.transcribe.sound.helper.parent = मौजूदा एग्ज़ीक्यूटेबल की कोई ठीक ऊपर की डायरेक्टरी नहीं है
+journal.cli.transcribe.sound.helper.parent = मौजूदा चलाने योग्य फ़ाइल की कोई मूल डायरेक्टरी नहीं है
 
 journal.cli.transcribe.sound.helper.response = ced के सहायक प्रोग्राम का जवाब मान्य JSON नहीं था: { $detail }
 
@@ -3147,7 +3147,7 @@ journal.cli.transcribe.sound.windows.package.member = हस्ताक्ष�
 
 journal.cli.transcribe.sound.windows.package.parent = चल रहे एग्ज़ीक्यूटेबल की कोई ठीक ऊपर की डायरेक्टरी नहीं है
 
-journal.cli.transcribe.sound.windows.package.root = पैकेज की bin डायरेक्टरी की मूल पैकेज डायरेक्टरी नहीं है
+journal.cli.transcribe.sound.windows.package.root = पैकेज की bin डायरेक्टरी का पैकेज रूट नहीं है।
 
 journal.cli.transcribe.sound.windows.probe = CED के सहायक प्रोग्राम ने जाँच का अमान्य जवाब दिया
 

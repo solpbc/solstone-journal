@@ -24,7 +24,7 @@ journal.window.entities.button.label.detach = अलग करें
 
 journal.window.entities.button.label.hide = छिपाएँ
 
-journal.window.entities.button.label.next = अगला
+journal.window.entities.button.label.next = आगे
 
 journal.window.entities.button.label.previous = पिछला
 
@@ -431,7 +431,7 @@ journal.window.entities.copy.grid.show.all = सभी { $slot1 } { $slot2 } द
 
 journal.window.entities.copy.grid.title = समय के साथ दर्ज पल
 
-journal.window.entities.copy.grid.unit.none = अभी तक कुछ नहीं
+journal.window.entities.copy.grid.unit.none = अभी कुछ नहीं
 
 journal.window.entities.copy.grid.unit.one = पल
 
@@ -579,7 +579,7 @@ journal.window.entities.curation.facets.keep.out = बाहर रखें
 
 journal.window.entities.curation.facets.kept.out.label = इनसे बाहर:
 
-journal.window.entities.curation.facets.move = इसमें ले जाएँ…
+journal.window.entities.curation.facets.move = दूसरी जगह ले जाएँ…
 
 journal.window.entities.curation.facets.none.active = अभी किसी भी पहलू में शामिल नहीं है।
 
@@ -619,7 +619,7 @@ journal.window.entities.curation.notes.edit.helper = रोज़ के अप�
 
 journal.window.entities.curation.notes.edit.save = सहेजें
 
-journal.window.entities.curation.notes.edited.tag = बदला गया
+journal.window.entities.curation.notes.edited.tag = संपादित
 
 journal.window.entities.curation.notes.error.hide = नोट छिपाया नहीं जा सका। फिर कोशिश करें।
 
@@ -648,7 +648,7 @@ journal.window.entities.curation.notes.menu.hide = नोट छिपाएँ
 
 journal.window.entities.curation.notes.menu.label = नोट के विकल्प
 
-journal.window.entities.curation.notes.menu.move = इसमें ले जाएँ…
+journal.window.entities.curation.notes.menu.move = दूसरी जगह ले जाएँ…
 
 journal.window.entities.curation.notes.move.effect = यह नोट { $to_facet } में चला जाएगा। अगर { $entity_name } अभी { $to_facet } में नहीं है, तो वह भी वहाँ जुड़ जाएगा।
 
@@ -734,9 +734,10 @@ journal.window.entities.delete.moved.to.the.trash = { $total_quantity ->
     *[other] { $total } पहचानी गई इकाइयाँ ट्रैश में भेजी गईं
     }
 
-journal.window.entities.delete.none.still.many.are.still.in.your.journal = { $remaining_quantity ->
-    [one] { $remaining } अब भी आपके जर्नल में है। नीचे निशान है।
-    *[other] { $remaining } अब भी आपके जर्नल में हैं। नीचे निशान लगे हैं।
+journal.window.entities.delete.none.still.many.are.still.in.your.journal = 
+    { $remaining_quantity ->
+        [one] { $remaining } अब भी आपके जर्नल में है और उस पर नीचे निशान लगा है।
+       *[other] { $remaining } अब भी आपके जर्नल में हैं और उन पर नीचे निशान लगा है।
     }
 
 journal.window.entities.delete.noun.erased.from.your.journal = पहचानी गई इकाई आपके जर्नल से पूरी तरह मिटाई गई
@@ -753,7 +754,7 @@ journal.window.entities.delete.partial.items.not.erased = { $remaining_quantity 
 
 journal.window.entities.delete.partial.items.not.recovered = { $remaining_quantity ->
     [one] बाकी एक अब भी ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
-    *[other] बाकी अब भी ट्रैश में हैं। वहाँ से फिर कोशिश कर सकते हैं।
+   *[other] बाकी अब भी ट्रैश में हैं। वहाँ से फिर कोशिश कर सकते हैं।
     }
 
 journal.window.entities.delete.pick.label.select.name = { $entity_name } चुनें
@@ -781,9 +782,10 @@ journal.window.entities.delete.selected.selected = { $selected_quantity ->
     *[other] चुने गए: { $selected }
     }
 
-journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_quantity ->
-    [one] { $remaining } को भेजा नहीं जा सका और यह अब भी आपके जर्नल में है। नीचे निशान है।
-    *[other] { $remaining } को भेजा नहीं जा सका और ये अब भी आपके जर्नल में हैं। नीचे निशान लगे हैं।
+journal.window.entities.delete.still.many.couldn.t.be.moved.and = 
+    { $remaining_quantity ->
+        [one] { $remaining } भेजा नहीं जा सका और अब भी आपके जर्नल में है। उस पर नीचे निशान लगा है।
+       *[other] { $remaining } भेजे नहीं जा सके और अब भी आपके जर्नल में हैं। उन पर नीचे निशान लगा है।
     }
 
 journal.window.entities.delete.they.erase.unless.you.recover = बहाल करने पर ये बच जाएँगी। वरना { $erase_day } को पूरी तरह मिट जाएँगी।
@@ -863,7 +865,7 @@ journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = यह अब आपके जर्नल में नहीं है।
 
-journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = आपके जर्नल में कम से कम एक ऐसा पहलू चाहिए जिसे म्यूट न किया गया हो।
+journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = आपके जर्नल को कम से कम एक ऐसा पहलू चाहिए जो म्यूट न हो।
 
 journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = इससे इस पहचानी गई इकाई की ये चीज़ें पूरी तरह मिट जाएँगी:
 
@@ -873,9 +875,9 @@ journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = ट्�
 
 journal.window.entities.entity.delete.copy.open.trash.open.trash = ट्रैश खोलें
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = यह पूरी तरह नहीं मिटा। फिर कोशिश करें।
+journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = इसे पूरी तरह नहीं मिटाया गया। फिर कोशिश करें।
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = यह दूसरी जगह नहीं गया। फिर कोशिश करें।
+journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = इसे ट्रैश में नहीं भेजा गया। फिर कोशिश करें।
 
 journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = इससे हर इकाई का अपना विवरण, संस्करणों का इतिहास, हर पहलू में उसकी जगह और नोट, और उसकी आवाज़ के बारे में आपके जर्नल में जो भी है, वह पूरी तरह मिट जाएगा।
 
@@ -883,13 +885,13 @@ journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = 
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = यह आपकी अपनी प्रविष्टि है, इसलिए इसे मिटाया नहीं जा सकता।
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगा और बहाल नहीं हो सकेगा।
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगा और इसे वापस नहीं ला सकेंगे।
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से ट्रैश में जाएगा, फिर पूरी तरह मिट जाएगा। तब तक इसे बहाल कर सकते हैं।
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगा, फिर पूरी तरह मिट जाएगा। तब तक इसे वापस ला सकते हैं।
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = ये अभी आपके जर्नल से हट जाएँगे और बहाल नहीं हो सकेंगे।
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = ये अभी आपके जर्नल से हट जाएँगे और वापस नहीं लाए जा सकेंगे।
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = ये अभी आपके जर्नल से ट्रैश में जाएँगे, फिर पूरी तरह मिट जाएँगे। तब तक हर एक को बहाल कर सकते हैं।
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = ये अभी आपके जर्नल से हटकर ट्रैश में रहेंगे, फिर पूरी तरह मिट जाएँगे। तब तक हर एक को वापस ला सकते हैं।
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = आपका जर्नल पहचानी गई इकाइयों का अपना रिकॉर्ड अपडेट नहीं कर सका। कुछ भी दूसरी जगह नहीं गया।
 
@@ -899,7 +901,7 @@ journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = आपका जर्नल पहचानी गई इकाइयों का अपना रिकॉर्ड अपडेट नहीं कर सका, इसलिए यह पूरी तरह नहीं मिटा।
 
-journal.window.entities.entity.delete.copy.recover.recover = बहाल करें
+journal.window.entities.entity.delete.copy.recover.recover = वापस लाएँ
 
 journal.window.entities.entity.delete.copy.select.all.page.select.all.on.this.page = इस पेज पर सभी चुनें
 
@@ -1297,13 +1299,13 @@ journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
     *[other] { $pairs } और जोड़ियाँ बिना मिले सूची से हट जाएँगी: हर जोड़ी में शामिल एक पहचानी गई इकाई ऊपर किसी और में मिला दी गई।
     }
 
-journal.window.entities.message.it.may.already.be.back.in = हो सकता है यह आपके जर्नल में लौट आया हो। जाँचने के लिए फिर लोड करें।
+journal.window.entities.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गया हो। जाँचने के लिए फिर से लोड करें।
 
 journal.window.entities.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गया हो। जाँचने के लिए फिर लोड करें।
 
 journal.window.entities.message.it.may.already.be.in.the = हो सकता है यह पहले ही ट्रैश में हो। जाँचने के लिए फिर लोड करें।
 
-journal.window.entities.message.it.s.back.in.your.journal = यह आपके जर्नल में लौट आया है।
+journal.window.entities.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गया है।
 
 journal.window.entities.message.it.s.in.the.trash.you = यह ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
 
@@ -1311,13 +1313,13 @@ journal.window.entities.message.it.s.still.in.the.trash = यह अब भी �
 
 journal.window.entities.message.it.s.still.in.your.journal = यह अब भी आपके जर्नल में है।
 
-journal.window.entities.message.they.may.already.be.back.in = हो सकता है ये आपके जर्नल में लौट आए हों। जाँचने के लिए फिर लोड करें।
+journal.window.entities.message.they.may.already.be.back.in = हो सकता है ये पहले ही आपके जर्नल में वापस आ गए हों। जाँचने के लिए फिर से लोड करें।
 
 journal.window.entities.message.they.may.already.be.erased.reload = हो सकता है ये पहले ही पूरी तरह मिट गए हों। जाँचने के लिए फिर लोड करें।
 
 journal.window.entities.message.they.may.already.be.in.the = हो सकता है ये पहले ही ट्रैश में हों। जाँचने के लिए फिर लोड करें।
 
-journal.window.entities.message.they.re.back.in.your.journal = ये आपके जर्नल में लौट आए हैं।
+journal.window.entities.message.they.re.back.in.your.journal = ये आपके जर्नल में वापस आ गए हैं।
 
 journal.window.entities.message.they.re.still.in.the.trash = ये अब भी ट्रैश में हैं। वहाँ से फिर कोशिश कर सकते हैं।
 
@@ -1763,15 +1765,15 @@ journal.window.entities.title.couldn.t.move.that.to.the = इसे ट्रै
 
 journal.window.entities.title.couldn.t.move.those.to.the = इन्हें ट्रैश में नहीं भेजा जा सका
 
-journal.window.entities.title.couldn.t.recover.those = इन्हें बहाल नहीं किया जा सका
+journal.window.entities.title.couldn.t.recover.those = इन्हें वापस नहीं लाया जा सका
 
 journal.window.entities.title.delete.this.entity = यह पहचानी गई इकाई मिटाएँ?
 
 journal.window.entities.title.erase.this.entity.now = यह पहचानी गई इकाई अभी पूरी तरह मिटाएँ?
 
-journal.window.entities.title.moved.to.the.trash = ट्रैश में भेज दिया गया
+journal.window.entities.title.moved.to.the.trash = ट्रैश में भेजा गया
 
-journal.window.entities.title.your.journal.didn.t.answer = आपके जर्नल से जवाब नहीं मिला
+journal.window.entities.title.your.journal.didn.t.answer = आपके जर्नल ने जवाब नहीं दिया
 
 journal.window.entities.tooltip.add.to.facet = पहलू से जोड़ें
 
@@ -1876,7 +1878,7 @@ journal.window.entities.visible.text.attaching = जोड़ा जा रह�
 
 journal.window.entities.visible.text.cancel = रद्द करें
 
-journal.window.entities.visible.text.clear.selection = चुने हुए विकल्प हटाएँ
+journal.window.entities.visible.text.clear.selection = चयन हटाएँ
 
 journal.window.entities.visible.text.comma.separated.list.of.alternative.names = बोली को टेक्स्ट में बदलने के लिए दूसरे नामों की सूची, कॉमा से अलग करें
 
@@ -2045,7 +2047,7 @@ journal.window.entities.window.state.text.loading.this.entity = यह पहच
 
 journal.window.entities.window.state.text.next.page = अगला पेज
 
-journal.window.entities.window.state.text.not.set = तय नहीं है
+journal.window.entities.window.state.text.not.set = सेट नहीं है
 
 journal.window.entities.window.state.text.previous.page = पिछला पेज
 
@@ -2295,7 +2297,7 @@ journal.window.facets.activities.months.short.may = मई
 
 journal.window.facets.activities.months.short.nov = नव॰
 
-journal.window.facets.activities.months.short.oct = अक्तू॰
+journal.window.facets.activities.months.short.oct = अक्टू॰
 
 journal.window.facets.activities.months.short.sep = सित॰
 
@@ -2492,7 +2494,7 @@ journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticke
 
 journal.window.facets.activities.window.explanation.yes.it.was.playing = हाँ, यह चल रहा था
 
-journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = आपने इस दिन का शरीर से जुड़ा डेटा छिपाया
+journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = आपने इस दिन का शरीर का डेटा छिपाया है
 
 journal.window.facets.activities.window.explanation.you.said.this.was.a.recording = आपने बताया कि कोई रिकॉर्डिंग या वीडियो चल रहा था
 
@@ -2502,7 +2504,7 @@ journal.window.facets.activities.window.explanation.your.account.of.it = आप�
 
 journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = यहाँ किसने बोला, इस बारे में आपके पहले जवाब पढ़े नहीं जा सके, इसलिए यह जवाब सहेजा नहीं गया।
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = आपका जर्नल अभी नहीं जानता कि इनमें से आप कौन हैं, इसलिए वह पंक्तियों पर आपका नाम नहीं लगा सकता।
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = आपका जर्नल अभी नहीं जानता कि इनमें आप कौन हैं, इसलिए वह पंक्तियों को आपकी बताकर चिह्नित नहीं कर सकता।
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = आपका जर्नल इसका फिर से विश्लेषण करेगा, यह मानकर कि आपने कुछ देखा या सुना और उसमें किसी दूसरे व्यक्ति ने हिस्सा नहीं लिया।
 
@@ -2532,7 +2534,7 @@ journal.window.facets.awareness.response.error.message.that.request.had.no.data.
 
 journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = जानकारी वाले अनुभाग पर अभी काम चल रहा है।
 
-journal.window.facets.awareness.response.error.message.your.settings.couldn.t.be.read = आपकी सेटिंग पढ़ी नहीं जा सकीं।
+journal.window.facets.awareness.response.error.message.your.settings.couldn.t.be.read = आपकी सेटिंग्स पढ़ी नहीं जा सकीं।
 
 journal.window.facets.awareness.response.imports.busy.detail = अभी इंपोर्ट पर काम चल रहा है। फिर कोशिश करें।
 
@@ -2804,7 +2806,7 @@ journal.window.facets.curation.response.error.message.that.list.isn.t.one.curati
 
 journal.window.facets.curation.response.error.message.the.entity.operation.is.busy = पहचानी गई इकाई पर अभी काम चल रहा है।
 
-journal.window.facets.curation.response.error.message.your.settings.couldn.t.be.read = आपकी सेटिंग पढ़ी नहीं जा सकीं।
+journal.window.facets.curation.response.error.message.your.settings.couldn.t.be.read = आपकी सेटिंग्स पढ़ी नहीं जा सकीं।
 
 journal.window.facets.curation.response.pair.already.confirmed = पुष्टि किए गए दो सुझावों को नहीं मिला सकते
 
@@ -3473,7 +3475,7 @@ journal.window.facets.experiences.link.shareback.help = उनका जर्�
 
 journal.window.facets.experiences.link.shared.list = आपने यहाँ जो साझा किया है
 
-journal.window.facets.experiences.link.shared.none = अभी तक कुछ नहीं।
+journal.window.facets.experiences.link.shared.none = अभी कुछ नहीं है।
 
 journal.window.facets.experiences.link.title = किसी को जोड़ें
 
@@ -3512,9 +3514,10 @@ journal.window.facets.experiences.meta.moments.count = { $quantity ->
     *[other] { $count } पल
     }
 
-journal.window.facets.experiences.meta.photos.count = { $quantity ->
-    [one] 1 फ़ोटो
-    *[other] { $count } फ़ोटो
+journal.window.facets.experiences.meta.photos.count = 
+    { $quantity ->
+        [one] 1 फ़ोटो
+       *[other] { $count } फ़ोटो
     }
 
 journal.window.facets.experiences.meta.with = { $people } के साथ
@@ -3656,9 +3659,10 @@ journal.window.facets.experiences.scope.people = { $quantity ->
     *[other] { $count } लोग
     }
 
-journal.window.facets.experiences.scope.photos = { $quantity ->
-    [one] 1 फ़ोटो
-    *[other] { $count } फ़ोटो
+journal.window.facets.experiences.scope.photos = 
+    { $quantity ->
+        [one] 1 फ़ोटो
+       *[other] { $count } फ़ोटो
     }
 
 journal.window.facets.experiences.scope.places = { $quantity ->
@@ -3683,7 +3687,7 @@ journal.window.facets.experiences.shared.left.out = { $quantity ->
 
 journal.window.facets.experiences.shared.state.ok = अपडेट है
 
-journal.window.facets.experiences.shared.state.review = आपकी समीक्षा बाकी है
+journal.window.facets.experiences.shared.state.review = आपकी समीक्षा की प्रतीक्षा
 
 journal.window.facets.experiences.shared.state.review.body = आपके जर्नल ने इस अनुभव में { $parts } जोड़े। आपकी समीक्षा तक इनमें से कुछ भी { $name } के पास नहीं जाएगा।
 
@@ -3761,7 +3765,7 @@ journal.window.facets.experiences.sheet.named.fix.words = भाषा बदल
 
 journal.window.facets.experiences.sheet.pane.choose = चुनें
 
-journal.window.facets.experiences.sheet.pane.preview = झलक
+journal.window.facets.experiences.sheet.pane.preview = प्रीव्यू
 
 journal.window.facets.experiences.sheet.person.linked = उनका Atmosphere हैंडल साथ जाता है।
 
@@ -3954,7 +3958,7 @@ journal.window.map.accessible.name.edit.this.place = यह जगह बदल�
 
 journal.window.map.accessible.name.location.accuracy = स्थान की सटीकता
 
-journal.window.map.accessible.name.map = नक्शा
+journal.window.map.accessible.name.map = मैप
 
 journal.window.map.accessible.name.map.of.the.records.listed.here = यहाँ दिए रिकॉर्ड का नक्शा, कस्बों और सीमाओं समेत
 
@@ -4071,7 +4075,7 @@ journal.window.map.count.area = { $quantity ->
 
 journal.window.map.count.day = { $quantity ->
     [one] { $count } दिन
-    *[other] { $count } दिन
+   *[other] { $count } दिन
     }
 
 journal.window.map.count.night = { $quantity ->
@@ -4081,7 +4085,7 @@ journal.window.map.count.night = { $quantity ->
 
 journal.window.map.count.reading = { $quantity ->
     [one] { $count } रीडिंग
-    *[other] { $count } रीडिंग
+   *[other] { $count } रीडिंग
     }
 
 journal.window.map.count.record = { $quantity ->
@@ -4615,7 +4619,7 @@ journal.window.map.month.strip.faded.bar = फीकी होती पट्�
 
 journal.window.map.month.strip.visits.and.stays = भरी पट्टियाँ फ़ोन की रिपोर्ट वाले पड़ाव हैं। सिर्फ़ रूपरेखा वाली पट्टियाँ आपके जर्नल के निकाले ठहराव हैं।
 
-journal.window.map.month.time.all.day = पूरा दिन
+journal.window.map.month.time.all.day = पूरे दिन
 
 journal.window.map.month.time.from = { $time }{ $slot1 }से
 
@@ -4643,7 +4647,7 @@ journal.window.map.months.label.may = मई
 
 journal.window.map.months.label.november = नवंबर
 
-journal.window.map.months.label.october = अक्तूबर
+journal.window.map.months.label.october = अक्टूबर
 
 journal.window.map.months.label.september = सितंबर
 
@@ -4723,7 +4727,7 @@ journal.window.map.response.place.unknown.detail = जगह नहीं मि
 
 journal.window.map.section.heading.areas.this.month = इस महीने के इलाके
 
-journal.window.map.section.heading.day.by.day = हर दिन का ब्यौरा
+journal.window.map.section.heading.day.by.day = दिन-ब-दिन
 
 journal.window.map.section.heading.deleting.any.of.this = इसमें से कुछ मिटाना
 

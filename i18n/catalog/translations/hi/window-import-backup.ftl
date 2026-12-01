@@ -291,7 +291,7 @@ journal.window.backup.copy.error.intro = पहले रिकवरी कु�
 
 journal.window.backup.copy.hosted.location.detail.summary = स्टोरेज की सटीक जगह
 
-journal.window.backup.copy.hosted.location.label = { $slot1 } के संचालन वाला स्टोरेज
+journal.window.backup.copy.hosted.location.label = { $slot1 } के संचालन में स्टोरेज
 
 journal.window.backup.copy.hosted.manage.label = सेवा पोर्टल में अपना बैकअप संभालें →
 
@@ -425,7 +425,7 @@ journal.window.backup.copy.offload.actions.prepare = कॉपियाँ त�
 
 journal.window.backup.copy.offload.actions.restore.day = इस दिन का डेटा रीस्टोर करें
 
-journal.window.backup.copy.offload.actions.review.originals = मूल प्रतियाँ देखें
+journal.window.backup.copy.offload.actions.review.originals = मूल प्रतियों की समीक्षा करें
 
 journal.window.backup.copy.offload.actions.save = सीमाएँ सहेजें
 
@@ -731,7 +731,7 @@ journal.window.backup.copy.status.last.backup.never.run = इस कंप्य
 
 journal.window.backup.detail.bin.directory = मौजूदा चलाने योग्य फ़ाइल किसी { $bin_directory } डायरेक्टरी में नहीं है
 
-journal.window.backup.detail.bin.parent = मौजूदा चलाने योग्य फ़ाइल की ऊपर वाली डायरेक्टरी नहीं है
+journal.window.backup.detail.bin.parent = मौजूदा चलाने योग्य फ़ाइल की कोई मूल डायरेक्टरी नहीं है
 
 journal.window.backup.detail.package.root = पैकेज की मूल डायरेक्टरी नहीं मिली
 
@@ -803,7 +803,7 @@ journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = आ
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = वहाँ बैकअप सेट अप नहीं हो सका। कुछ भी सहेजा नहीं गया।
 
-journal.window.backup.response.backup.refusal.a.required.field.is.missing = एक ज़रूरी खाना खाली है।
+journal.window.backup.response.backup.refusal.a.required.field.is.missing = एक ज़रूरी फ़ील्ड मौजूद नहीं है।
 
 journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = रिकवरी कुंजी की पुष्टि से पहले बैकअप चालू नहीं हो सकता।
 
@@ -835,13 +835,13 @@ journal.window.backup.response.backup.refusal.detail.unsupported.backend = इ�
 
 journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = होस्ट किए गए बैकअप को रीस्टोर करने की तैयारी वाला तरीका इस्तेमाल करें
 
-journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = उनमें से एक मान इस्तेमाल नहीं हो सका।
+journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = उन मानों में से एक का इस्तेमाल नहीं हो सका।
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = रीस्टोर शुरू नहीं हो सका।
 
-journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = वह कार्रवाई अभी की स्थिति में उपलब्ध नहीं है।
+journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = वह कार्रवाई मौजूदा स्थिति में उपलब्ध नहीं है।
 
-journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = उस दिन का डेटा इस्तेमाल नहीं हो सका।
+journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = उस दिन का इस्तेमाल नहीं हो सका।
 
 journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = यह आपकी रिकवरी कुंजी से मेल नहीं खाता।
 
@@ -851,7 +851,7 @@ journal.window.backup.response.backup.refusal.that.s.a.different.repository.conf
 
 journal.window.backup.response.backup.refusal.that.s.already.your.destination = बैकअप की जगह पहले से यही है।
 
-journal.window.backup.response.backup.refusal.that.setting.couldn.t.be.saved = वह सेटिंग सहेजी नहीं जा सकी, क्योंकि एक मान अमान्य था।
+journal.window.backup.response.backup.refusal.that.setting.couldn.t.be.saved = एक मान अमान्य था, इसलिए वह सेटिंग सहेजी नहीं जा सकी।
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.couldn = एन्क्रिप्टेड बैकअप से रीस्टोर करने की तैयारी नहीं हो सकी।
 
@@ -1653,15 +1653,15 @@ journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close 
 
 journal.window.import.apple.words.reading.reading.your.export = आपका एक्सपोर्ट पढ़ा जा रहा है…
 
-journal.window.import.body.facet.apple.ask.make.body = कसरत, नींद और शरीर के दूसरे डेटा के लिए शरीर का पहलू बनाएँ?
+journal.window.import.body.facet.apple.ask.make.body = आपकी कसरतों, नींद और शरीर के दूसरे डेटा के लिए शरीर का पहलू बनाएँ?
 
 journal.window.import.body.facet.apple.ask.named = कसरत, नींद और शरीर का दूसरा डेटा आपके चुने नाम वाले पहलू { $facet_name } में रखें?
 
-journal.window.import.body.facet.apple.ask.unmute = शरीर का पहलू म्यूट है। कसरत, नींद और शरीर के दूसरे डेटा के लिए म्यूट हटाएँ?
+journal.window.import.body.facet.apple.ask.unmute = शरीर का आपका पहलू म्यूट है। उसे अपनी कसरतों, नींद और शरीर के दूसरे डेटा के लिए फिर चालू करें?
 
 journal.window.import.body.facet.apple.files.named = इस एक्सपोर्ट का सारा डेटा { $facet_name } में रखा जाएगा, जिसमें गतिविधियाँ पेज पर पहले से दिख रहा डेटा भी शामिल है। पूर्वावलोकन में बताया गया है कि उसमें से ज़्यादा से ज़्यादा कितना डेटा दूसरी जगह जा सकता है।
 
-journal.window.import.body.facet.apple.no.means = नहीं चुनने पर नई कसरत और नींद गतिविधियाँ पेज पर नहीं दिखेंगी। सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट भी उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
+journal.window.import.body.facet.apple.no.means = नहीं चुनने पर नई कसरतें और नींद गतिविधियाँ पेज पर नहीं दिखेंगी। सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट भी उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
 
 journal.window.import.body.facet.apple.none.hint = इस इंपोर्ट की नई कसरत और नींद गतिविधियाँ पेज पर नहीं दिखेंगी। सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट भी उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
 
@@ -1679,7 +1679,7 @@ journal.window.import.body.facet.shared.heading = पहलू
 
 journal.window.import.body.facet.shared.no = नहीं
 
-journal.window.import.body.facet.shared.no.means = नहीं चुनने पर नई कसरत गतिविधियाँ पेज पर नहीं दिखेंगी, उनसे कोई व्यक्ति या चीज़ नहीं निकाली जाएगी, और सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
+journal.window.import.body.facet.shared.no.means = नहीं चुनने पर नई कसरतें गतिविधियाँ पेज पर नहीं दिखेंगी, उनसे किसी व्यक्ति या चीज़ की पहचान नहीं होगी और सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
 
 journal.window.import.body.facet.shared.none.hint = इस इंपोर्ट की नई कसरत गतिविधियाँ पेज पर नहीं दिखेंगी, उनसे कोई व्यक्ति या चीज़ नहीं निकाली जाएगी, और सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
 
@@ -1815,13 +1815,13 @@ journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.o
 
 journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = इससे हर इंपोर्ट के अपने खंड, उसकी रखी गई कोई भी मूल फ़ाइल और इंपोर्ट इतिहास में उसकी पंक्ति ट्रैश में जाएगी।
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = यह अभी जर्नल से हट जाएगा और इसे वापस नहीं ला सकेंगे।
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगा और इसे वापस नहीं ला सकेंगे।
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = यह अभी जर्नल से हटकर ट्रैश में रहेगा। फिर पूरी तरह मिट जाएगा। तब तक इसे वापस ला सकते हैं।
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगा, फिर पूरी तरह मिट जाएगा। तब तक इसे वापस ला सकते हैं।
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = ये अभी जर्नल से हट जाएँगे और इन्हें वापस नहीं ला सकेंगे।
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = ये अभी आपके जर्नल से हट जाएँगे और वापस नहीं लाए जा सकेंगे।
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = ये अभी जर्नल से हटकर ट्रैश में रहेंगे। फिर पूरी तरह मिट जाएँगे। तब तक हर एक को वापस ला सकते हैं।
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = ये अभी आपके जर्नल से हटकर ट्रैश में रहेंगे, फिर पूरी तरह मिट जाएँगे। तब तक हर एक को वापस ला सकते हैं।
 
 journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = इनसे आया कुछ डेटा रह सकता है, क्योंकि उसे जर्नल में पहले किसी पुराने इंपोर्ट ने लाया था। वह डेटा उसी पुराने इंपोर्ट के साथ रहता है।
 
@@ -1833,15 +1833,15 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = इससे बनी गतिविधियों से इसका संदर्भ अभी हटता है। इससे जुड़े दिनों और हफ़्तों का लिखा सार खोज से हटता है। फिर जर्नल बचे डेटा और आपके चुने विश्लेषण से उन्हें दोबारा लिखता है।
 
-journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = जर्नल में दूसरी जगह इससे बनी गतिविधियाँ, सार और पहचानी गई इकाइयाँ मिटाई नहीं जातीं। उनमें इसका ज़िक्र अब भी हो सकता है।
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = आपके जर्नल में दूसरी जगह इससे बनी गतिविधियाँ, सार और पहचानी गई इकाइयाँ मिटती नहीं हैं और उनमें इसका ज़िक्र अब भी हो सकता है।
 
-journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = जर्नल में दूसरी जगह इससे बनी गतिविधियाँ, सार और पहचानी गई इकाइयाँ वहीं रहती हैं। उनमें इसका ज़िक्र अब भी हो सकता है।
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = आपके जर्नल में दूसरी जगह इससे बनी गतिविधियाँ, सार और पहचानी गई इकाइयाँ वहीं रहती हैं और उनमें इसका ज़िक्र अब भी हो सकता है।
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from = जर्नल में दूसरी जगह इनसे बनी गतिविधियाँ, सार और पहचानी गई इकाइयाँ मिटाई नहीं जातीं। उनमें इनका ज़िक्र अब भी हो सकता है।
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = जर्नल में दूसरी जगह इनसे बनी गतिविधियाँ, सार और पहचानी गई इकाइयाँ वहीं रहती हैं। उनमें इनका ज़िक्र अब भी हो सकता है।
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = इनसे बनी गतिविधियों से इनके संदर्भ अभी हटते हैं। इनसे जुड़े दिनों और हफ़्तों का लिखा सार खोज से हटता है। फिर जर्नल बचे डेटा और आपके चुने विश्लेषण से उन्हें दोबारा लिखता है।
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = इनसे बनी गतिविधियों से इनके संदर्भ अभी हट जाएँगे और इनके दिनों व हफ़्तों के लिखे हुए विवरण खोज से हट जाएँगे। फिर आपका जर्नल आपके चुने हुए विश्लेषण की मदद से बची हुई सामग्री से उन्हें फिर लिखेगा।
 
 journal.window.import.consent.import.removal.title.delete.this.import = यह इंपोर्ट ट्रैश में भेजें?
 
@@ -2001,7 +2001,7 @@ journal.window.import.detail.merge.clock.hours = { $quantity ->
    *[other] { $source } का { $count } घंटे का डेटा गलत समय पर दिख सकता है। वह { $source } के लिए इस जर्नल में रखे गए समय क्षेत्र से अलग समय क्षेत्र में सहेजा गया था।
     }
 
-journal.window.import.detail.merge.clock.under.hour = { $source } का एक घंटे से कम का डेटा गलत समय पर दिख सकता है। वह { $source } के लिए इस जर्नल में रखे गए समय क्षेत्र से अलग समय क्षेत्र में सहेजा गया था।
+journal.window.import.detail.merge.clock.under.hour = { $source } का एक घंटे से कम का डेटा गलत समय पर दिख सकता है। यह उस समय क्षेत्र से अलग समय क्षेत्र में सहेजा गया था जो इस जर्नल में { $source } के लिए दर्ज है।
 
 journal.window.import.detail.merge.copied = { $quantity ->
     [one] { $count } कॉपी हुए
@@ -2360,37 +2360,37 @@ journal.window.import.import.delete.copy.delete.delete = मिटाएँ
 
 journal.window.import.import.delete.copy.done.done = हो गया
 
-journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = इसका इंपोर्ट अभी चल रहा है, इसलिए इसे पूरी तरह नहीं मिटाया गया। काम पूरा होने पर फिर कोशिश करें।
+journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = इसे पूरी तरह नहीं मिटाया गया क्योंकि इसका इंपोर्ट जारी है। इंपोर्ट पूरा होने पर फिर कोशिश करें।
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = इसे पूरी तरह नहीं मिटाया गया। फिर कोशिश करें।
 
 journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = शरीर पेज पर छिपाया गया दिन उसे फिर इंपोर्ट या सिंक करने पर छिपा रहता है।
 
-journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = इसका इंपोर्ट अभी चल रहा है, इसलिए इसे ट्रैश में नहीं भेजा गया। काम पूरा होने पर फिर कोशिश करें।
+journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = इसे ट्रैश में नहीं भेजा गया क्योंकि इसका इंपोर्ट जारी है। इंपोर्ट पूरा होने पर फिर कोशिश करें।
 
-journal.window.import.import.delete.copy.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गया हो। जाँचने के लिए दोबारा लोड करें।
+journal.window.import.import.delete.copy.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गया हो। जाँचने के लिए फिर से लोड करें।
 
-journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गया हो। जाँचने के लिए दोबारा लोड करें।
+journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गया हो। जाँचने के लिए फिर लोड करें।
 
-journal.window.import.import.delete.copy.message.it.may.already.be.in.the = हो सकता है यह पहले से ट्रैश में हो। जाँचने के लिए दोबारा लोड करें।
+journal.window.import.import.delete.copy.message.it.may.already.be.in.the = हो सकता है यह पहले ही ट्रैश में हो। जाँचने के लिए फिर लोड करें।
 
-journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस है।
+journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गया है।
 
-journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = यह ट्रैश में है। वहीं से फिर कोशिश कर सकते हैं।
+journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = यह ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
 
-journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = यह अब भी ट्रैश में है। वहीं से फिर कोशिश कर सकते हैं।
+journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = यह अब भी ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
 
 journal.window.import.import.delete.copy.message.it.s.still.in.your.journal = यह अब भी आपके जर्नल में है।
 
-journal.window.import.import.delete.copy.message.they.may.already.be.back.in = हो सकता है ये पहले ही जर्नल में वापस आ गए हों। जाँचने के लिए दोबारा लोड करें।
+journal.window.import.import.delete.copy.message.they.may.already.be.back.in = हो सकता है ये पहले ही आपके जर्नल में वापस आ गए हों। जाँचने के लिए फिर से लोड करें।
 
-journal.window.import.import.delete.copy.message.they.may.already.be.erased.reload = हो सकता है ये पहले ही पूरी तरह मिट गए हों। जाँचने के लिए दोबारा लोड करें।
+journal.window.import.import.delete.copy.message.they.may.already.be.erased.reload = हो सकता है ये पहले ही पूरी तरह मिट गए हों। जाँचने के लिए फिर लोड करें।
 
-journal.window.import.import.delete.copy.message.they.may.already.be.in.the = हो सकता है ये पहले से ट्रैश में हों। जाँचने के लिए दोबारा लोड करें।
+journal.window.import.import.delete.copy.message.they.may.already.be.in.the = हो सकता है ये पहले ही ट्रैश में हों। जाँचने के लिए फिर लोड करें।
 
-journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = ये आपके जर्नल में वापस हैं।
+journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = ये आपके जर्नल में वापस आ गए हैं।
 
-journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = ये अब भी ट्रैश में हैं। वहीं से फिर कोशिश कर सकते हैं।
+journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = ये अब भी ट्रैश में हैं। वहाँ से फिर कोशिश कर सकते हैं।
 
 journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = इसके जो खंड अलग से ट्रैश में हैं, वे भी इसके साथ पूरी तरह मिट जाते हैं।
 
@@ -2424,7 +2424,7 @@ journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = आ�
 
 journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = इससे लाई गई कसरतें
 
-journal.window.import.import.source.names.audio.archive.audio.archive = ऑडियो संग्रह
+journal.window.import.import.source.names.audio.archive.audio.archive = ऑडियो आर्काइव
 
 journal.window.import.import.source.names.audio.audio.folder = ऑडियो फ़ोल्डर
 
@@ -2448,7 +2448,7 @@ journal.window.import.import.view.could.not.read.the.archive.size = आर्क
 
 journal.window.import.import.view.could.not.read.the.import.size = इंपोर्ट का आकार पढ़ा नहीं जा सका
 
-journal.window.import.import.view.import.failed = इंपोर्ट विफल रहा
+journal.window.import.import.view.import.failed = इंपोर्ट विफल
 
 journal.window.import.import.view.import.status.unavailable = इंपोर्ट की स्थिति उपलब्ध नहीं
 
@@ -2545,7 +2545,7 @@ journal.window.import.ox.detail.discard.confirm = हटाएँ
 
 journal.window.import.ox.detail.discard.title = प्रतीक्षा में रखी यह कॉपी हटाएँ?
 
-journal.window.import.ox.detail.expired.badge = समय सीमा पूरी हो गई
+journal.window.import.ox.detail.expired.badge = समय सीमा पूरी
 
 journal.window.import.ox.detail.expired.body = एक घंटे तक इंपोर्ट शुरू न होने पर प्रतीक्षा में रखी कॉपी हटा दी गई।
 
@@ -2601,7 +2601,7 @@ journal.window.import.ox.tray.in.journal.stage = आपके जर्नल �
 
 journal.window.import.ox.tray.review.action = समीक्षा करें और पुष्टि करें
 
-journal.window.import.ox.tray.review.detail = जर्नल में सहेजा गया। शुरू करने के लिए पूर्वावलोकन देखें और पुष्टि करें।
+journal.window.import.ox.tray.review.detail = आपके जर्नल में सहेजा गया है। शुरू करने के लिए पूर्वावलोकन देखें और पुष्टि करें।
 
 journal.window.import.ox.tray.review.heading = आपकी समीक्षा की प्रतीक्षा
 
@@ -2981,15 +2981,15 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = इस इंपोर्ट के लिए लगभग{ $slot1 }{ $need }{ $slot2 }जगह खाली चाहिए। सिस्टम के मुताबिक डिस्क पर{ $slot3 }{ $free }{ $slot4 }खाली है। लगभग{ $slot5 }{ $difference } जगह खाली करें, फिर इंपोर्ट शुरू करें।
 
-journal.window.import.response.error.a.required.field.is.missing = एक ज़रूरी खाना खाली है।
+journal.window.import.response.error.a.required.field.is.missing = एक ज़रूरी फ़ील्ड मौजूद नहीं है।
 
 journal.window.import.response.error.could.not.read.progress = इंपोर्ट की प्रगति पढ़ी नहीं जा सकी
 
-journal.window.import.response.error.one.of.those.values.couldn.t = उनमें से एक मान इस्तेमाल नहीं हो सका।
+journal.window.import.response.error.one.of.those.values.couldn.t = उन मानों में से एक का इस्तेमाल नहीं हो सका।
 
 journal.window.import.response.error.something.changed.so.choose.the.source = कुछ बदल गया। डेटा स्रोत फिर चुनें।
 
-journal.window.import.response.error.that.action.isn.t.available.in = वह कार्रवाई अभी की स्थिति में उपलब्ध नहीं है।
+journal.window.import.response.error.that.action.isn.t.available.in = वह कार्रवाई मौजूदा स्थिति में उपलब्ध नहीं है।
 
 journal.window.import.response.error.that.archive.couldn.t.be.previewed = उस आर्काइव का पूर्वावलोकन नहीं दिखाया जा सका।
 
@@ -3035,9 +3035,9 @@ journal.window.import.response.error.this.looks.like.a.strava.download = यह 
 
 journal.window.import.response.error.your.journal.can.t.open.heic = जर्नल { $slot1 } या { $slot2 } फ़ोटो सीधे नहीं खोल सकता। उसे फ़ोन या कंप्यूटर के solstone ऐप से जोड़ें, या पहले { $slot3 } में बदलें।
 
-journal.window.import.response.error.your.journal.couldn.t.finish.that = जर्नल यह डेटा मिटाने का काम पूरा नहीं कर सका। जाँचने के लिए दोबारा लोड करें।
+journal.window.import.response.error.your.journal.couldn.t.finish.that = आपका जर्नल मिटाने का वह काम पूरा नहीं कर सका। जाँचने के लिए पेज फिर लोड करें।
 
-journal.window.import.response.error.your.journal.couldn.t.move.that = जर्नल इसे ट्रैश में नहीं भेज सका, इसलिए कुछ भी नहीं मिटाया गया।
+journal.window.import.response.error.your.journal.couldn.t.move.that = आपका जर्नल उसे ट्रैश में नहीं भेज सका, इसलिए कुछ भी नहीं मिटाया गया।
 
 journal.window.import.response.error.your.journal.s.background.service.isn = जर्नल की सेवा बैकग्राउंड में नहीं चल रही है। उसे शुरू करें और फिर कोशिश करें।
 
@@ -3123,7 +3123,7 @@ journal.window.import.response.preview.embedded.body = { $slot1 } एक्स�
 
 journal.window.import.response.preview.force.day = सूचना: इस फ़ाइल की तारीख है{ $slot1 }{ $fileday } और पिछले इंपोर्ट की तारीख थी{ $slot2 }{ $previous }। इस { $slot3 } इंपोर्ट में यह तारीख इस्तेमाल होगी:{ $slot4 }{ $planned }। मौजूदा खंड अपनी जगह से नहीं हटेंगे।{ $slot5 }
 
-journal.window.import.response.removal.set.failed = जर्नल इसे ट्रैश में नहीं भेज सका।
+journal.window.import.response.removal.set.failed = आपका जर्नल उसे ट्रैश में नहीं भेज सका।
 
 journal.window.import.response.removal.set.held = { $reason }।
 
@@ -3159,7 +3159,7 @@ journal.window.import.source.apple.health.upload.prompt = अपने iPhone �
 
 journal.window.import.source.audio.archive.description = { $slot1 } रिकॉर्डिंग उनके मूल रिकॉर्डिंग समय के साथ लाएँ
 
-journal.window.import.source.audio.archive.name = ऑडियो संग्रह
+journal.window.import.source.audio.archive.name = ऑडियो आर्काइव
 
 journal.window.import.source.audio.archive.upload.prompt = रिकॉर्डिंग फ़ोल्डर का पूरा पाथ पेस्ट करें
 
@@ -3269,7 +3269,7 @@ journal.window.import.status.conflict.already.started = यह इंपोर�
 
 journal.window.import.status.conflict.changed = यह इंपोर्ट बदल गया है। पेज फिर लोड करें और कोशिश करें।
 
-journal.window.import.status.error.failed = इंपोर्ट विफल रहा
+journal.window.import.status.error.failed = इंपोर्ट विफल
 
 journal.window.import.status.error.never.completed = इंपोर्ट कभी पूरा नहीं हुआ
 
@@ -3415,7 +3415,7 @@ journal.window.import.strings.owner.identity.differs.owner.identity.differs = �
 
 journal.window.import.strings.pending.pending = प्रतीक्षा में
 
-journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = फ़ोटो में तारीख नहीं है · इंपोर्ट के समय रखा गया
+journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = फ़ोटो में तारीख़ नहीं है · इंपोर्ट के समय पर रखी गई
 
 journal.window.import.strings.preparing.preview.preparing.preview = पूर्वावलोकन तैयार हो रहा है…
 
@@ -3513,7 +3513,7 @@ journal.window.import.transfer.error.expired = यह अधूरा इंप�
 
 journal.window.import.transfer.error.integrity = फ़ाइल सही-सलामत नहीं पहुँची। उसे फिर भेजने की कोशिश करें।
 
-journal.window.import.transfer.error.no.space = { $total } की इस फ़ाइल के लिए अभी पर्याप्त जगह नहीं है। जहाँ जर्नल है वहाँ जगह खाली करें, या अधूरे इंपोर्ट रद्द करें। फिर कोशिश करें।
+journal.window.import.transfer.error.no.space = अभी { $total } की इस फ़ाइल के लिए जगह कम है। जहाँ आपका जर्नल है वहाँ जगह खाली करें या अधूरे इंपोर्ट रद्द करें, फिर कोशिश करें।
 
 journal.window.import.transfer.paused.device.detail = { $filename } · { $total } में से { $sent } · आपके { $device } से दोबारा भेजने पर यहीं से जारी होगा
 
@@ -3619,7 +3619,7 @@ journal.window.import.visible.text.optional = (वैकल्पिक)
 
 journal.window.import.visible.text.original.saved.description.unavailable = मूल प्रति सहेजी गई (वर्णन उपलब्ध नहीं)
 
-journal.window.import.visible.text.overview = अवलोकन
+journal.window.import.visible.text.overview = एक नज़र में
 
 journal.window.import.visible.text.overview.unavailable = अवलोकन उपलब्ध नहीं
 
@@ -4270,7 +4270,7 @@ journal.window.stored.event.rrule.yearly = हर साल
 
 journal.window.stored.event.timed.duration = **{ $when }** ({ $minutes } मिनट)
 
-journal.window.stored.event.where = जगह: { $location }
+journal.window.stored.event.where = कहाँ: { $location }
 
 journal.window.stored.event.with = साथ में: { $names }
 

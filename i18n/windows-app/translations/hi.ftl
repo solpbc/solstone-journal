@@ -34,7 +34,7 @@ journal.windows.copied.about = कॉपी हो गया
 
 journal.windows.copy.about = कॉपी करें
 
-journal.windows.copy.about.failed = कॉपी नहीं हो सका। टेक्स्ट चुनें और कॉपी करें।
+journal.windows.copy.about.failed = कॉपी नहीं हो सकी। टेक्स्ट चुनें और कॉपी करें।
 
 journal.windows.copy.link = जोड़ी बनाने का लिंक कॉपी करें
 
@@ -52,7 +52,7 @@ journal.windows.devices.not.running.body = जर्नल शुरू कर�
 
 journal.windows.devices.not.running.title = आपका जर्नल चल नहीं रहा है
 
-journal.windows.devices.peer = एक और जर्नल
+journal.windows.devices.peer = दूसरा जर्नल
 
 journal.windows.devices.title = डिवाइस
 
@@ -154,7 +154,7 @@ journal.windows.error.step.save = यह चरण सहेजा नहीं 
 
 journal.windows.error.terminal.open = टर्मिनल नहीं खुल सका: { $error }
 
-journal.windows.error.thinking.choice = विश्लेषण का अज्ञात विकल्प
+journal.windows.error.thinking.choice = विश्लेषण का विकल्प मालूम नहीं
 
 journal.windows.error.thinking.unavailable = इस डिवाइस पर स्थानीय विश्लेषण उपलब्ध नहीं है
 
@@ -202,7 +202,7 @@ journal.windows.mark.unavailable.words = निशान·उपलब्ध न
 
 journal.windows.models.downloading = डाउनलोड हो रहा है…
 
-journal.windows.models.missing = जर्नल ऐप की मरम्मत करें या उसे फिर इंस्टॉल करें। फिर अपना जर्नल दोबारा शुरू करें।
+journal.windows.models.missing = जर्नल ऐप ठीक करें या फिर इंस्टॉल करें। फिर अपना जर्नल दोबारा शुरू करें।
 
 journal.windows.network.close.confirm = अपने नेटवर्क के डिवाइसों के लिए अपना जर्नल बंद करें? अभी आपके नेटवर्क के ज़रिए जुड़े सभी डिवाइस डिस्कनेक्ट हो जाएँगे।
 
@@ -214,7 +214,7 @@ journal.windows.network.closed.help = इस PC पर solstone ऐप अब �
 
 journal.windows.network.closed.help.windows = इस PC पर solstone ऐप अब भी यहीं से जोड़ी बना सकता है। निजी नेटवर्क चालू होने पर दूसरा डिवाइस भी जोड़ी बना सकता है। अपने नेटवर्क के ज़रिए फ़ोन या किसी दूसरे कंप्यूटर की जोड़ी बनाने के लिए अपना जर्नल उसके लिए खोलें। इसके बाद Windows पूछ सकता है कि जर्नल नेटवर्क इस्तेमाल कर सकता है या नहीं। सामान्य खाते पर एडमिन को इसकी अनुमति देनी होगी।
 
-journal.windows.network.failed = आपके नेटवर्क के डिवाइसों के लिए जर्नल की पहुँच नहीं बदली जा सकी। फिर कोशिश करें।
+journal.windows.network.failed = आपके नेटवर्क के डिवाइसों के लिए आपका जर्नल खुला है या नहीं, यह सेटिंग बदली नहीं जा सकी। फिर कोशिश करें।
 
 journal.windows.network.not.reachable = डिवाइस अभी आपके जर्नल तक नहीं पहुँच सकते।
 
@@ -226,7 +226,7 @@ journal.windows.network.open.agents.windows = "आपके नेटवर्�
 
 journal.windows.network.open.cta = अपने नेटवर्क के डिवाइसों के लिए खोलें
 
-journal.windows.network.open.direct = एक ही नेटवर्क के डिवाइस आपके जर्नल के साथ सीधे जोड़ी बना सकते हैं।
+journal.windows.network.open.direct = उसी नेटवर्क पर मौजूद डिवाइस सीधे आपके जर्नल से जोड़ी बना सकते हैं।
 
 journal.windows.network.open.direct.windows = एक ही नेटवर्क के डिवाइस आपके जर्नल के साथ सीधे जोड़ी बना सकते हैं। अगर Windows ने नहीं पूछा और कोई डिवाइस अब भी आपके जर्नल तक नहीं पहुँच पा रहा, तो Windows में किया गया कोई पिछला चुनाव जर्नल को रोक रहा हो सकता है। एडमिन Windows Security में Firewall & network protection › Allow an app through firewall में इसकी अनुमति दे सकते हैं।
 
@@ -401,7 +401,7 @@ journal.windows.title = journal
 
 journal.windows.try.again = फिर कोशिश करें
 
-journal.windows.unknown = अज्ञात
+journal.windows.unknown = मालूम नहीं
 
 journal.windows.unnamed.device = बिना नाम का डिवाइस
 
@@ -409,7 +409,7 @@ journal.windows.updates.auto.check = अपडेट अपने आप जा�
 
 journal.windows.updates.auto.download = बैकग्राउंड में अपडेट डाउनलोड करें
 
-journal.windows.updates.automatic = अपने आप होने वाले अपडेट
+journal.windows.updates.automatic = अपने आप अपडेट
 
 journal.windows.updates.available.subtitle = जब यह कनेक्शन अनुमति देगा, तब जर्नल ऐप इसे बैकग्राउंड में डाउनलोड करेगा।
 
@@ -417,7 +417,7 @@ journal.windows.updates.available.title = वर्शन { $target } उपल�
 
 journal.windows.updates.check.again = फिर जाँचें
 
-journal.windows.updates.check.now = अभी अपडेट की जाँच करें
+journal.windows.updates.check.now = अभी जाँचें
 
 journal.windows.updates.checking = जाँच जारी है…
 
