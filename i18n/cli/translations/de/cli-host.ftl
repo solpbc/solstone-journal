@@ -1,6 +1,6 @@
 journal.cli.about.os.release.unavailable = about: { $release_file } nicht verfügbar: { $error }
 
-journal.cli.about.resource.unavailable = die about-Informationen des Journals konnten nicht gelesen werden. prüfe, ob dein Journal läuft, dann versuch es noch einmal.
+journal.cli.about.resource.unavailable = die Informationen zum Journal konnten nicht gelesen werden. prüfe, ob dein Journal läuft, und versuch es erneut.
 
 journal.cli.about.usage.journal = Verwendung: { $syntax }
 
@@ -10,7 +10,7 @@ journal.cli.check.disk.error = freier Speicherplatz bei { $path } konnte nicht �
 
 journal.cli.check.disk.free = { $gb } GB frei bei { $path } (20 GB nötig)
 
-journal.cli.check.disk.low = das Journal und lokale Modelle brauchen mindestens 20 GB frei — { $path } hat { $gb } GB
+journal.cli.check.disk.low = das Journal und lokale Modelle brauchen mindestens 20 GB freien Speicher. bei { $path } sind { $gb } GB frei.
 
 journal.cli.check.disk.overflow = Überlauf des freien Speicherplatzes
 
@@ -36,7 +36,7 @@ journal.cli.check.gpu.nvidia.unknown = Nvidia-GPU erkannt, aber ihr Speicher kon
 
 journal.cli.check.gpu.readiness.unknown = die GPU-Bereitschaft konnte nicht bestimmt werden: { $error }
 
-journal.cli.check.gpu.render.permission = ein GPU-Render-Knoten liegt unter { $path }, aber dieses Konto kann ihn nicht öffnen — füge dich mit `{ $repair }` zur Gruppe render hinzu, melde dich dann ab und wieder an und führe `{ $command }` erneut aus
+journal.cli.check.gpu.render.permission = unter { $path } liegt ein GPU-Render-Knoten, den dein Konto nicht öffnen kann. füge dein Konto mit `{ $repair }` zur Gruppe render hinzu, melde dich ab und wieder an und führe `{ $command }` erneut aus
 
 journal.cli.check.gpu.unified = Nvidia-GPU mit { $gb } GB (gemeinsamer Speicher)
 
@@ -105,7 +105,7 @@ journal.cli.check.ram.unknown = Arbeitsspeicher konnte nicht überprüft werden
 journal.cli.check.title = { $command } — kann dieser Computer das Journal mit den mitgelieferten lokalen Modellen ausführen?
 
 journal.cli.doctor.backlog.band = { $recording_count ->
-    [one] Band { $band }: { $recordings } Aufnahme bereit / { $recordings_left } übrig, { $outputs } tägliche { $output_count ->
+    [one] Zeitraum { $band }: { $recordings } Segment bereit / { $recordings_left } übrig, { $outputs } tägliche { $output_count ->
         [one] Ausgabe
         *[other] Ausgaben
     } bereit / { $outputs_left } übrig, { $activities } { $activity_count ->
@@ -115,7 +115,7 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [one] Anfrage von dir
         *[other] Anfragen von dir
     }, { $permission } wartet auf Berechtigung, { $prerequisites } wartet auf Voraussetzungen
-    *[other] Band { $band }: { $recordings } Aufnahmen bereit / { $recordings_left } übrig, { $outputs } tägliche { $output_count ->
+    *[other] Zeitraum { $band }: { $recordings } Segmente bereit / { $recordings_left } übrig, { $outputs } tägliche { $output_count ->
         [one] Ausgabe
         *[other] Ausgaben
     } bereit / { $outputs_left } übrig, { $activities } { $activity_count ->
@@ -140,9 +140,9 @@ journal.cli.doctor.backlog.caught.capped = { $day_count ->
     }
 }
 
-journal.cli.doctor.backlog.change.recorded = { $name } hat auf { $location } eine Änderung aufgezeichnet; löse die aufgezeichnete Änderung auf, bevor dieser Tag neu gemacht wird
+journal.cli.doctor.backlog.change.recorded = { $name } hat bei { $location } eine Änderung erfasst. kläre sie, bevor der Tag erneut verarbeitet wird
 
-journal.cli.doctor.backlog.change.started = { $name } hat auf { $location } vielleicht eine Änderung begonnen, den Abschluss aber nicht bestätigt; löse die laufende Änderung auf, bevor neu verarbeitet wird
+journal.cli.doctor.backlog.change.started = { $name } hat bei { $location } eventuell eine Änderung begonnen, aber nicht bestätigt, dass sie fertig ist. kläre das vor der erneuten Verarbeitung
 
 journal.cli.doctor.backlog.checked = jüngste Arbeit geprüft
 
@@ -157,9 +157,9 @@ journal.cli.doctor.backlog.checked.capped = { $day_count ->
     }
 }
 
-journal.cli.doctor.backlog.deferred = { $name } hat bei { $location } gestoppt; es kann es bei einem späteren Lauf erneut versuchen, nachdem sich der lokale Tag ändert
+journal.cli.doctor.backlog.deferred = { $name } stoppte bei { $location }. ein neuer Versuch ist bei einem späteren Lauf nach dem lokalen Tageswechsel möglich
 
-journal.cli.doctor.backlog.deferred.reason = { $name } hat bei { $location } mit dem Grund { $reason } gestoppt; es kann es bei einem späteren Lauf erneut versuchen, nachdem sich der lokale Tag ändert
+journal.cli.doctor.backlog.deferred.reason = { $name } stoppte bei { $location }: { $reason }. ein neuer Versuch ist bei einem späteren Lauf nach dem lokalen Tageswechsel möglich
 
 journal.cli.doctor.backlog.eligible = { $name } hat bei { $location } gestoppt; es kann es beim nächsten infrage kommenden Lauf erneut versuchen
 
@@ -268,11 +268,11 @@ journal.cli.doctor.backlog.unknown.count = { $quantity ->
 }
 
 journal.cli.doctor.backup.association = { $association ->
-    [unbound] Zuordnung der Ersteinrichtung unbekannt; nur Verlauf
-    [unknown] aktuelle Zuordnung der Ersteinrichtung nicht verfügbar
-    [superseded] überholte Ersteinrichtung; nur Verlauf
-    [current] stimmt mit der ausgewählten Ersteinrichtung überein
-    *[invalid] aufgezeichnete Zuordnung der Ersteinrichtung nicht verfügbar
+    [unbound] Zuordnung der Konfiguration unbekannt; nur Verlauf
+    [unknown] aktuelle Zuordnung der Konfiguration nicht verfügbar
+    [superseded] überholte Konfiguration; nur Verlauf
+    [current] stimmt mit der ausgewählten Konfiguration überein
+    *[invalid] aufgezeichnete Zuordnung der Konfiguration nicht verfügbar
 }
 
 journal.cli.doctor.backup.attempt.incomplete = { $outcome ->
@@ -313,7 +313,7 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = unbekanntes Datum
 
-journal.cli.doctor.backup.details = öffne Sicherung oder Zustand in deinem Journal für Details
+journal.cli.doctor.backup.details = weitere Einzelheiten findest du in deinem Journal unter Sicherung oder Zustand
 
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
     [one] letzte erfolgreiche Kopie (historisch): Abbild { $snapshot } am { $date }, Alter { $seconds } Sekunde; unvollständige Kopie, einige Dateien wurden nicht kopiert; aktuelle Abdeckung und Überprüfung unbekannt
@@ -359,11 +359,11 @@ journal.cli.doctor.brain.no.component = nichts
 
 journal.cli.doctor.brain.report = { $headline }; { $state_key }={ $state }; { $reason_key }={ $reason }; { $component_key }={ $component }; { $age_key }={ $age }
 
-journal.cli.doctor.brain.unknown = unbekannt: brain-Zustand nicht verfügbar
+journal.cli.doctor.brain.unknown = unbekannt: Zustand des Denkens nicht verfügbar
 
 journal.cli.doctor.brain.unknown.reason = unbekannt: { $reason }
 
-journal.cli.doctor.capture.health.active = { $rollup }; die { $brand }-App auf jedem Gerät, das zu deinem Journal hinzugefügt hat, ist aktuell
+journal.cli.doctor.capture.health.active = { $rollup }; die { $brand }-App ist auf jedem Gerät aktuell, das etwas zu deinem Journal beigetragen hat
 
 journal.cli.doctor.capture.health.data.unavailable = { $rollup }; Geräteaktivität nicht verfügbar
 
@@ -417,7 +417,7 @@ journal.cli.doctor.client.transport.refusal.healthy = bei keinem Gerät wurden i
 
 journal.cli.doctor.client.transport.refusal.repair = das ist eine ausgelastete Verbindung, keine verlorene; melde es, wenn es weiter vorkommt
 
-journal.cli.doctor.clients.ledger.unavailable = autorisierte Client-Liste nicht verfügbar: { $reason }
+journal.cli.doctor.clients.ledger.unavailable = Liste autorisierter Clients nicht verfügbar: { $reason }
 
 journal.cli.doctor.config.dir.readable.config.unwritable = das Konfigurationsverzeichnis des Dienstes ist nicht beschreibbar: { $path }
 
@@ -429,9 +429,9 @@ journal.cli.doctor.config.dir.readable.home.missing = Home-Verzeichnis existiert
 
 journal.cli.doctor.config.dir.readable.home.unusable = Home-Verzeichnis ist nicht les- und beschreibbar: { $path }
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = die Owner-Basis konnte nicht gefunden werden: { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = das Basisverzeichnis des Benutzerkontos konnte nicht gefunden werden: { $error }
 
-journal.cli.doctor.config.dir.readable.owner.windows = die Windows-Owner-Basis ist nur unter Windows lesbar
+journal.cli.doctor.config.dir.readable.owner.windows = das Basisverzeichnis des Windows-Benutzerkontos ist nur unter Windows lesbar
 
 journal.cli.doctor.config.restore = repariere { $config_file } oder stelle sie aus einer Sicherung wieder her
 
@@ -503,7 +503,7 @@ journal.cli.doctor.disk.space.space.unreadable = freier Speicherplatz ist bei { 
 
 journal.cli.doctor.durability.action.recovered = keine Aktion ist nötig: wiederhergestellte Datensätze bleiben neben den Originalen und sind hier aufgeführt
 
-journal.cli.doctor.durability.action.refused = das Journal wird nicht starten, bis sich das klärt; jede Zeile oben sagt, ob es sich nach einem Neustart des Computers klärt oder Hilfe braucht
+journal.cli.doctor.durability.action.refused = das Journal startet erst, wenn die Sperre aufgehoben ist. jede Zeile oben zeigt, ob ein Neustart des Computers reicht oder ob du Hilfe brauchst
 
 journal.cli.doctor.durability.action.unreadable = prüfe die Pfade unter 'konnte nicht untersuchen'; etwaige wiederhergestellte Datensätze bleiben neben den Originalen und sind hier aufgeführt
 
@@ -532,8 +532,8 @@ journal.cli.doctor.durability.admission.service = { $finding ->
 journal.cli.doctor.durability.clean = keine aufgezeichnete Wiederherstellung zu melden
 
 journal.cli.doctor.durability.clean.outstanding = { $quantity ->
-    [one] keine aufgezeichnete Wiederherstellung zu melden; der neueste Lauf (Generation { $generation }) schuldet noch { $launches } Start
-    *[other] keine aufgezeichnete Wiederherstellung zu melden; der neueste Lauf (Generation { $generation }) schuldet noch { $launches } Starts
+    [one] keine aufgezeichnete Wiederherstellung zu melden; beim neuesten Lauf (Generation { $generation }) fehlt noch { $launches } Start
+    *[other] keine aufgezeichnete Wiederherstellung zu melden; beim neuesten Lauf (Generation { $generation }) fehlen noch { $launches } Starts
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
@@ -559,13 +559,13 @@ journal.cli.doctor.durability.heading.unresolved = Läufe, die nicht sauber gest
 journal.cli.doctor.durability.more = ... und { $count } weitere
 
 journal.cli.doctor.durability.outstanding = { $quantity ->
-    [one] der neueste Lauf (Generation { $generation }) schuldet noch { $launches } Start
-    *[other] der neueste Lauf (Generation { $generation }) schuldet noch { $launches } Starts
+    [one] beim neuesten Lauf (Generation { $generation }) fehlt noch { $launches } Start
+    *[other] beim neuesten Lauf (Generation { $generation }) fehlen noch { $launches } Starts
 }
 
-journal.cli.doctor.durability.refusal.restart = Generation { $generation }: der Datensatz der Prozesse, die eine Stilllegung gestartet hat, ist verloren, daher wird das Journal nicht starten; es klärt sich, nachdem der Computer neu startet
+journal.cli.doctor.durability.refusal.restart = Generation { $generation }: die Aufzeichnung der beim Stilllegen gestarteten Prozesse fehlt. das Journal startet erst nach einem Neustart des Computers
 
-journal.cli.doctor.durability.refusal.support = Generation { $generation }: der Datensatz der Prozesse, die eine Stilllegung gestartet hat, ist verloren, daher wird das Journal nicht starten; es klärt sich nicht von selbst und braucht Hilfe vom Support
+journal.cli.doctor.durability.refusal.support = Generation { $generation }: die Aufzeichnung der beim Stilllegen gestarteten Prozesse fehlt. das Journal bleibt gesperrt. wende dich an den Support
 
 journal.cli.doctor.durability.unresolved = Generation { $generation }: { $reason }
 
@@ -576,8 +576,8 @@ journal.cli.doctor.execution.error = Ausführung der Prüfung fehlgeschlagen: { 
 journal.cli.doctor.execution.error.detail = Ausführung der Prüfung fehlgeschlagen: { $kind }: { $error }
 
 journal.cli.doctor.facet.fix = { $unrouted_quantity ->
-    [one] dieses Segment fehlt in den Aktivitätslisten; prüfe die Facetten-Deklarationen mit `{ $doctor_command }` und die jüngsten sense-Läufe mit `{ $logs_command }`
-    *[other] diese Segmente fehlen in den Aktivitätslisten; prüfe die Facetten-Deklarationen mit `{ $doctor_command }` und die jüngsten sense-Läufe mit `{ $logs_command }`
+    [one] dieses Segment fehlt in den Aktivitätslisten; prüfe die Facettendeklarationen mit `{ $doctor_command }` und die jüngsten sense-Läufe mit `{ $logs_command }`
+    *[other] diese Segmente fehlen in den Aktivitätslisten; prüfe die Facettendeklarationen mit `{ $doctor_command }` und die jüngsten sense-Läufe mit `{ $logs_command }`
 }
 
 journal.cli.doctor.facet.no.active = keine aktiven Segmente in den neuesten Tagen
@@ -662,9 +662,9 @@ journal.cli.doctor.journal.caught.up.facets.day.unavailable = das ließ sich nic
 
 journal.cli.doctor.journal.caught.up.facets.unavailable = das ließ sich nicht vollständig bestimmen; die Facetten konnten nicht gelesen werden: { $error }
 
-journal.cli.doctor.journal.caught.up.inspect = öffne den Zustand, um wartende Arbeit und eine Aufwandsbestätigung zu sehen; verarbeite einen vergangenen Tag neu, um ihm nach heute Vorrang zu geben
+journal.cli.doctor.journal.caught.up.inspect = öffne den Zustand für ausstehende Arbeit und Kosten, die du bestätigen musst. verarbeite einen früheren Tag neu, um ihn nach heute vorzuziehen
 
-journal.cli.doctor.journal.caught.up.inventory.fix = öffne den Zustand, um wartende Arbeit und ihren nächsten Schritt zu sehen
+journal.cli.doctor.journal.caught.up.inventory.fix = öffne den Zustand. dort siehst du ausstehende Arbeit und den nächsten Schritt
 
 journal.cli.doctor.journal.caught.up.inventory.unavailable = Prüfung des ganzen Journals nicht verfügbar: { $error }
 
@@ -672,7 +672,7 @@ journal.cli.doctor.journal.caught.up.inventory.waiting = Prüfung des ganzen Jou
 
 journal.cli.doctor.journal.caught.up.outside.backlog = Tageseinheit außerhalb des jüngsten Rückstands am { $day }
 
-journal.cli.doctor.journal.caught.up.repair = führe { $doctor_command } erneut aus; prüfe die Zustandsprotokolle, wenn es bleibt
+journal.cli.doctor.journal.caught.up.repair = führe { $doctor_command } erneut aus. bleibt das Problem, prüfe die Protokolle deines Journals
 
 journal.cli.doctor.journal.caught.up.unit.identity = Tageseinheitendatei { $file_name } am Tag { $day } konnte nicht gelesen werden: die Identität des Datensatzes stimmt nicht mit seinem Pfad überein
 
@@ -690,7 +690,7 @@ journal.cli.doctor.journal.dir.writable.move = verschiebe oder entferne { $path 
 
 journal.cli.doctor.journal.dir.writable.not.directory = Journal-Pfad existiert, ist aber kein Verzeichnis: { $path }
 
-journal.cli.doctor.journal.dir.writable.parent.unwritable = Journal-Verzeichnis fehlt; der nächste vorhandene Vorfahre ist nicht beschreibbar: { $path }
+journal.cli.doctor.journal.dir.writable.parent.unwritable = Journal-Verzeichnis fehlt. das nächste vorhandene übergeordnete Verzeichnis ist nicht beschreibbar: { $path }
 
 journal.cli.doctor.journal.dir.writable.parent.writable = Journal-Verzeichnis fehlt; übergeordnetes Verzeichnis { $path } ist beschreibbar
 
@@ -718,7 +718,7 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = plist enthält { $pli
 
 journal.cli.doctor.launchd.stale.plist.invalid = plist konnte nicht ausgewertet werden: { $plist_error }: { $error }
 
-journal.cli.doctor.launchd.stale.plist.repair = führe { $uninstall_command } aus, und führe dann { $install_command } einzeln aus, um einen kopflosen Hintergrunddienst neu zu installieren
+journal.cli.doctor.launchd.stale.plist.repair = führe { $uninstall_command } aus. führe danach separat { $install_command } aus, um den Hintergrunddienst ohne Oberfläche neu zu installieren
 
 journal.cli.doctor.launchd.stale.plist.target.exists = Ziel der launchd-plist vorhanden ({ $path })
 
@@ -761,7 +761,7 @@ journal.cli.doctor.orphan.segment.pdf.repair = füge { $transcript_file } lesbar
 
 journal.cli.doctor.package.executable.parent = Programmdatei hat kein übergeordnetes Verzeichnis
 
-journal.cli.doctor.package.layout = gepackte Talent-Wurzeln konnten nicht aus dem Verzeichnis der Programmdatei { $directory } gefunden werden{ $newline }durchlaufener Vorfahre { $ancestor }{ $newline }site-packages-Kandidat: { $site }{ $newline }Checkout-Kandidat ({ $pyproject } + { $git_dir }): { $checkout }{ $newline }Layout-share-Anker { $bundle }, { $layout }, { $template }: { $install }{ $newline }Apple-Bundle { $journal_payload }-Kandidat: { $embedded }
+journal.cli.doctor.package.layout = Wurzelverzeichnisse der mitgelieferten Talente konnten vom Programmverzeichnis { $directory } aus nicht ermittelt werden{ $newline }geprüftes übergeordnetes Verzeichnis: { $ancestor }{ $newline }möglicher site-packages-Pfad: { $site }{ $newline }möglicher Checkout ({ $pyproject } + { $git_dir }): { $checkout }{ $newline }Kennzeichnungsdateien unter share ({ $bundle }, { $layout }, { $template }): { $install }{ $newline }möglicher Pfad im Apple-Bundle { $journal_payload }: { $embedded }
 
 journal.cli.doctor.package.missing = in der Installationswurzel { $root } fehlt das Verzeichnis { $path }
 
@@ -823,7 +823,7 @@ journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } wird n
 
 journal.cli.doctor.parakeet.phase = { $server } nicht erreichbar: dein Journal meldet seinen Zustand als { $phase }
 
-journal.cli.doctor.parakeet.phase.checking = { $server } nicht erreichbar: dein Journal meldet seinen Zustand als wird geprüft
+journal.cli.doctor.parakeet.phase.checking = { $server } nicht erreichbar: dein Journal meldet den Zustand "wird geprüft"
 
 journal.cli.doctor.parakeet.reinstall = installiere das Journal neu
 
@@ -839,7 +839,7 @@ journal.cli.doctor.path.repair = korrigiere Eigentümer und Berechtigungen von {
 
 journal.cli.doctor.platform.unsupported = wird auf { $platform } nicht unterstützt
 
-journal.cli.doctor.progress.check = { $seconds } s prüft { $name }
+journal.cli.doctor.progress.check = { $seconds } s { $name } wird geprüft
 
 journal.cli.doctor.progress.hash = { $seconds } s überprüft { $member }: { $hashed } von { $total } { $megabytes }
 
@@ -870,11 +870,11 @@ journal.cli.doctor.sense.dispatch.errors.unknown = { $quantity ->
 }
 
 journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
-    [absent] Sense-Dispatch-Zustand konnte nicht bestätigt werden: nichts lauscht
-    [unknown] Sense-Dispatch-Zustand konnte nicht bestätigt werden: es lässt sich nicht feststellen, ob etwas lauscht
-    [runtime] Sense-Dispatch-Zustand konnte nicht bestätigt werden: nichts hat geantwortet
-    [timeout] Sense-Dispatch-Zustand konnte nicht bestätigt werden: die Antwort hat zu lange gedauert
-   *[transport] Sense-Dispatch-Zustand konnte nicht bestätigt werden: die Verbindung ist abgebrochen
+    [absent] Status des Sense-Dispatchs konnte nicht bestätigt werden: kein Prozess lauscht
+    [unknown] Status des Sense-Dispatchs konnte nicht bestätigt werden: es lässt sich nicht feststellen, ob ein Prozess lauscht
+    [runtime] Status des Sense-Dispatchs konnte nicht bestätigt werden: nichts hat geantwortet
+    [timeout] Status des Sense-Dispatchs konnte nicht bestätigt werden: die Antwort hat zu lange gedauert
+   *[transport] Status des Sense-Dispatchs konnte nicht bestätigt werden: die Verbindung ist abgebrochen
 }
 
 journal.cli.doctor.service.absent = kein lokaler Journal-Dienst
@@ -906,7 +906,7 @@ journal.cli.doctor.service.restart.attempts = { $quantity ->
 
 journal.cli.doctor.service.running.logs = führe { $logs_command } aus
 
-journal.cli.doctor.service.running.pid.invalid = Kind-PID der Probe passt nicht in eine Prozessgruppen-ID
+journal.cli.doctor.service.running.pid.invalid = die PID des Prüfprozesses lässt sich nicht als Prozessgruppen-ID darstellen
 
 journal.cli.doctor.service.running.registration.no.reader = kein Leser für die Dienstregistrierung
 
@@ -951,7 +951,7 @@ journal.cli.doctor.sources.fold.failed = { $quantity ->
    *[other] { $count } Tage haben die Verarbeitung nicht abgeschlossen ({ $days })
 }
 
-journal.cli.doctor.sources.statistics.refresh = führe { $command } aus; prüfe die Zustandsprotokolle, wenn es anhält
+journal.cli.doctor.sources.statistics.refresh = führe { $command } aus. bleibt das Problem, prüfe die Protokolle deines Journals
 
 journal.cli.doctor.sources.statistics.stale = das ließ sich nicht prüfen — die Statistiken sind { $hours } Stunden alt
 
@@ -992,7 +992,7 @@ journal.cli.doctor.status.warn = WARN
 
 journal.cli.doctor.storage.inspection.log = Speicher-Datenschutz: { $error }
 
-journal.cli.doctor.storage.privacy.choice = andere Konten auf diesem Computer können dein Journal möglicherweise lesen. sein Ordner konnte auf diesem Laufwerk nicht privat gemacht werden. du kannst es auf diesem Laufwerk behalten oder es auf ein Laufwerk verschieben, das Ordner privat behält. um es auf diesem Laufwerk zu behalten, wähle das auf der Seite Zustand deines Journals.
+journal.cli.doctor.storage.privacy.choice = andere Konten auf diesem Computer können dein Journal möglicherweise lesen. sein Ordner ließ sich auf diesem Laufwerk nicht privat machen. du kannst es hier lassen oder auf ein Laufwerk verschieben, das Ordner privat hält. zum Behalten wähle die Option auf der Seite Zustand deines Journals.
 
 journal.cli.doctor.summary = { $total_quantity ->
     [one] doctor: { $total } Prüfung, { $failed } fehlgeschlagen, { $warnings } { $warning_quantity ->
@@ -1076,11 +1076,11 @@ journal.cli.doctor.sync.local = nur dieser Computer ({ $host })
 
 journal.cli.doctor.sync.path.invalid = ungültiger Pfad im flachen Verzeichnis { $path }: { $reason }
 
-journal.cli.doctor.sync.peer.legacy = nur dieser Computer ({ $host }){ $newline }  letzter anderer Schreiber: { $writer } (Legacy-Rechner { $prefix }...)
+journal.cli.doctor.sync.peer.legacy = nur dieser Computer ({ $host }){ $newline }  zuletzt schrieb ein anderer Computer: { $writer } (älteres Format { $prefix }...)
 
-journal.cli.doctor.sync.peer.unknown = nur dieser Computer ({ $host }){ $newline }  letzter anderer Schreiber: { $writer } (nicht erkannter heartbeat)
+journal.cli.doctor.sync.peer.unknown = nur dieser Computer ({ $host }){ $newline }  zuletzt schrieb ein anderer Computer: { $writer } (nicht erkannter heartbeat)
 
-journal.cli.doctor.sync.peer.writer = nur dieser Computer ({ $host }){ $newline }  letzter anderer Schreiber: { $writer } (Schreiber { $prefix }... Lauf { $run })
+journal.cli.doctor.sync.peer.writer = nur dieser Computer ({ $host }){ $newline }  zuletzt schrieb ein anderer Computer: { $writer } (Schreib-ID { $prefix }... Lauf { $run })
 
 journal.cli.doctor.sync.reason.disappeared = Eintrag ist während der Beobachtung verschwunden
 
@@ -1153,7 +1153,7 @@ journal.cli.doctor.usage.formats = Verwendung: { $syntax }{ $line_break }{ $comm
 
 journal.cli.doctor.usage.port = Verwendung: { $syntax }{ $line_break }{ $command }: Fehler: { $port_flag } erfordert eine ganze Zahl
 
-journal.cli.doctor.vad.contract = { $vad }-Helfer lief, hat aber den Verwendungsvertrag bei geschlossenem stdin nicht gemeldet (Exit { $exit_code }): { $stderr }
+journal.cli.doctor.vad.contract = der { $vad }-Helfer lief mit geschlossenem stdin, meldete aber nicht den erwarteten Aufruffehler (Exit { $exit_code }): { $stderr }
 
 journal.cli.doctor.vad.executable = die aktuelle Programmdatei für den { $vad }-Helfer konnte nicht bestimmt werden: { $error }
 
@@ -1167,7 +1167,7 @@ journal.cli.doctor.vad.parent = aktuelle Programmdatei hat kein übergeordnetes 
 
 journal.cli.doctor.vad.probe.log = { $vad }-Helfer-Probe fehlgeschlagen: { $error }
 
-journal.cli.doctor.vad.ready = { $vad }-Helfer startbar (Verwendungsvertrag bei geschlossenem stdin)
+journal.cli.doctor.vad.ready = { $vad }-Helfer startbar (erwarteter Aufruffehler bei geschlossenem stdin)
 
 journal.cli.doctor.vad.repair.install = installiere das Journal neu, und führe dann { $doctor_command } erneut aus
 
@@ -1235,13 +1235,13 @@ journal.cli.host.backfill.facets.dry = { $scanned_quantity ->
         }
     }
 
-journal.cli.host.check.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Bereitschaftsurteil für mitgelieferte lokale Journal-Modelle.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_6 }das Bereitschaftsurteil als { $term } für Agenten ausgeben{ $line_break }
+journal.cli.host.check.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Prüft, ob der Computer die mitgelieferten lokalen Modelle des Journals ausführen kann.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_6 }das Prüfergebnis als { $term } für Agenten ausgeben{ $line_break }
 
 journal.cli.host.check.usage = Verwendung: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: Identitätszulassung abgelehnt: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: Identität owner abgelehnt: { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: Basisverzeichnis des Benutzerkontos für die Installationsidentität abgelehnt: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: Identitätswurzel abgelehnt: { $error }
 
@@ -1534,7 +1534,7 @@ journal.cli.host.health.heartbeat.stale = { $line_break }Herzschlag: VERALTET ({
 
 journal.cli.host.health.held = { $space_2 }zurückgehalten { $partition } { $reason }
 
-journal.cli.host.health.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Zeige den behaltenen Dienstzustand des Supervisors.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }detaillierte Debug-Ausgabe aktivieren{ $line_break }
+journal.cli.host.health.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Zeigt den vom Supervisor gespeicherten Dienststatus an.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }detaillierte Debug-Ausgabe aktivieren{ $line_break }
 
 journal.cli.host.health.logs.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Zeige betriebliche Dienstprotokolle.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }Anzahl der anzuzeigenden Zeilen (Standard: 5){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }Protokollausgabe folgen{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }Zeilen ab { $argument } anzeigen{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }Zeilen für einen Dienst anzeigen{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Zeilen anzeigen, die zu { $argument_16 } passen{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }detaillierte Debug-Ausgabe aktivieren{ $line_break }
 
