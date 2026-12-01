@@ -253,7 +253,7 @@ journal.mac.runtime.journal.child.breaker.tripped = dein Journal ist innerhalb e
 
 journal.mac.runtime.journal.child.containment.unresolved = dein Journal ist stehen geblieben. ob alle zugehörigen Prozesse beendet wurden, ließ sich nicht bestätigen
 
-journal.mac.runtime.journal.drive.cannot.run = dein Journal kann auf diesem Laufwerk nicht laufen, weil das Laufwerk Dateien nicht so speichern kann, wie dein Journal es braucht. verwende ein Mac-formatiertes Laufwerk für dein Journal.
+journal.mac.runtime.journal.drive.cannot.run = dein Journal läuft auf diesem Laufwerk nicht, weil es Dateien nicht wie benötigt speichern kann. verwende für dein Journal ein Mac-formatiertes Laufwerk.
 
 journal.mac.runtime.journal.materialize.failed = die Laufzeitumgebung des Journals konnte nicht vorbereitet werden
 
@@ -359,7 +359,7 @@ journal.mac.setup.handoff.pending = die Ersteinrichtung ist in der { $product }-
 
 journal.mac.setup.journal.folder = Journalordner
 
-journal.mac.setup.location.field = Ort
+journal.mac.setup.location.field = Speicherort
 
 journal.mac.setup.login.item.change.failed = der Start bei der Anmeldung konnte nicht geändert werden.
 

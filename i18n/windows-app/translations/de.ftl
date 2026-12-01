@@ -258,9 +258,9 @@ journal.windows.paired.heading = "{ $label }" kann dein Journal jetzt erreichen
 
 journal.windows.paired.heading.unnamed = ein neues Gerät kann dein Journal jetzt erreichen
 
-journal.windows.paired.note = prüfe auf diesem Gerät, ob es dieselbe mark zeigt, dann antworte dort. hast du es nicht gekoppelt?
+journal.windows.paired.note = prüfe auf dem anderen Gerät, ob es dieselbe mark zeigt, und antworte dann dort. hast du es nicht gekoppelt?
 
-journal.windows.paired.note.anywhere = prüfe auf diesem Gerät, ob es dieselbe mark zeigt, dann antworte dort. es kann dein Journal von überall erreichen. hast du es nicht gekoppelt?
+journal.windows.paired.note.anywhere = prüfe auf dem anderen Gerät, ob es dieselbe mark zeigt, und antworte dann dort. es kann dein Journal von überall erreichen. hast du es nicht gekoppelt?
 
 journal.windows.paired.note.this.pc = wenn die solstone-App dich fragt, prüfe, ob sie dieselbe mark zeigt, und antworte dann dort. hast du es nicht gekoppelt?
 
