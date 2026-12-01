@@ -1743,7 +1743,7 @@ journal.window.home.health.no.eligible.headline = आपके किसी भ�
 
 journal.window.home.health.not.yet.active.headline = solstone ऐप आपके जर्नल में डेटा जोड़ रहा है।
 
-journal.window.home.health.quiet.devices = 
+journal.window.home.health.quiet.devices =
     { $quantity ->
         [one] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
        *[other] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
@@ -2960,7 +2960,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
    *[other] { $view_name } को साइडबार से अनपिन करें
 }
 
-journal.window.more.review.count = 
+journal.window.more.review.count =
     { $quantity ->
         [one] समीक्षा के लिए { $count }
        *[other] समीक्षा के लिए { $count }
@@ -3435,7 +3435,7 @@ journal.window.shared.date.format.duration.minute.and.second.count = { $quantity
     }
 }
 
-journal.window.shared.date.format.duration.minute.count = 
+journal.window.shared.date.format.duration.minute.count =
     { $quantity ->
         [one] { $minutes } मिनट
        *[other] { $minutes } मिनट

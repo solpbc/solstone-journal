@@ -734,7 +734,7 @@ journal.window.entities.delete.moved.to.the.trash = { $total_quantity ->
     *[other] { $total } पहचानी गई इकाइयाँ ट्रैश में भेजी गईं
     }
 
-journal.window.entities.delete.none.still.many.are.still.in.your.journal = 
+journal.window.entities.delete.none.still.many.are.still.in.your.journal =
     { $remaining_quantity ->
         [one] { $remaining } अब भी आपके जर्नल में है और उस पर नीचे निशान लगा है।
        *[other] { $remaining } अब भी आपके जर्नल में हैं और उन पर नीचे निशान लगा है।
@@ -782,7 +782,7 @@ journal.window.entities.delete.selected.selected = { $selected_quantity ->
     *[other] चुने गए: { $selected }
     }
 
-journal.window.entities.delete.still.many.couldn.t.be.moved.and = 
+journal.window.entities.delete.still.many.couldn.t.be.moved.and =
     { $remaining_quantity ->
         [one] { $remaining } भेजा नहीं जा सका और अब भी आपके जर्नल में है। उस पर नीचे निशान लगा है।
        *[other] { $remaining } भेजे नहीं जा सके और अब भी आपके जर्नल में हैं। उन पर नीचे निशान लगा है।
@@ -3514,7 +3514,7 @@ journal.window.facets.experiences.meta.moments.count = { $quantity ->
     *[other] { $count } पल
     }
 
-journal.window.facets.experiences.meta.photos.count = 
+journal.window.facets.experiences.meta.photos.count =
     { $quantity ->
         [one] 1 फ़ोटो
        *[other] { $count } फ़ोटो
@@ -3659,7 +3659,7 @@ journal.window.facets.experiences.scope.people = { $quantity ->
     *[other] { $count } लोग
     }
 
-journal.window.facets.experiences.scope.photos = 
+journal.window.facets.experiences.scope.photos =
     { $quantity ->
         [one] 1 फ़ोटो
        *[other] { $count } फ़ोटो

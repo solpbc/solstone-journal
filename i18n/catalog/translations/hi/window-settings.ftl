@@ -5088,7 +5088,7 @@ journal.window.sources.photos.choose.confirm =
 
 journal.window.sources.photos.choose.heading = चुनें कि क्या आएगा
 
-journal.window.sources.photos.choose.range.count = 
+journal.window.sources.photos.choose.range.count =
     { $quantity ->
         [one] 1 फ़ोटो
        *[other] { $count } फ़ोटो
@@ -5130,7 +5130,7 @@ journal.window.sources.photos.estimate.more.photos =
 
 journal.window.sources.photos.estimate.no.thinking = विश्लेषण अभी सेट अप नहीं है। आपकी फ़ोटो अभी भी आ सकती हैं और उनके विवरण का काम बाद में होगा।
 
-journal.window.sources.photos.estimate.photos = 
+journal.window.sources.photos.estimate.photos =
     { $quantity ->
         [one] 1 फ़ोटो
        *[other] { $count } फ़ोटो
@@ -5148,7 +5148,7 @@ journal.window.sources.photos.fact.devices = डिवाइस
 
 journal.window.sources.photos.fact.in.journal = आपके जर्नल में
 
-journal.window.sources.photos.fact.in.journal.value = 
+journal.window.sources.photos.fact.in.journal.value =
     { $quantity ->
         [one] 1 फ़ोटो
        *[other] { $count } फ़ोटो

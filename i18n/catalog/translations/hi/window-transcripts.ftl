@@ -400,7 +400,7 @@ journal.window.health.glance.devices.pair.pair.a.device = डिवाइस क
 
 journal.window.health.glance.devices.see.see.your.devices.in.network = नेटवर्क में अपने डिवाइस देखें →
 
-journal.window.health.glance.devices.silent = 
+journal.window.health.glance.devices.silent =
     { $quantity ->
         [one] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
        *[other] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
@@ -2725,7 +2725,7 @@ journal.window.speakers.segment.meeting.matching.prompt =
        *[other] इस मीटिंग में { $count } वक्ताओं के नाम हैं, लेकिन अभी उनकी आवाज़ों से मेल नहीं हो सका। कुछ वाक्यों के वक्ता तय करने से आगे की मीटिंग में आवाज़ का मेल बेहतर होगा।
     }
 
-journal.window.speakers.segment.review.badge = 
+journal.window.speakers.segment.review.badge =
     { $quantity ->
         [one] समीक्षा के लिए { $count }
        *[other] समीक्षा के लिए { $count }
@@ -4343,7 +4343,7 @@ journal.window.transcripts.timeline.day.range = दिन की समयरे
 
 journal.window.transcripts.timeline.detail.range = विवरण की समयरेखा ({ $start_time }–{ $end_time })
 
-journal.window.transcripts.timeline.duration.minute = 
+journal.window.transcripts.timeline.duration.minute =
     { $quantity ->
         [one] { $minutes } मिनट
        *[other] { $minutes } मिनट
@@ -4440,13 +4440,13 @@ journal.window.transcripts.trash.receipt.erase.partial.help =
        *[other] बाकी आइटम पूरी तरह नहीं मिटे। उन्हें नीचे या ट्रैश में ढूँढें।
     }
 
-journal.window.transcripts.trash.receipt.keep.remaining = 
+journal.window.transcripts.trash.receipt.keep.remaining =
     { $remaining_quantity ->
         [one] { $remaining } अब भी आपके जर्नल में है और उस पर नीचे निशान लगा है।
        *[other] { $remaining } अब भी आपके जर्नल में हैं और उन पर नीचे निशान लगा है।
     }
 
-journal.window.transcripts.trash.receipt.marked.remaining = 
+journal.window.transcripts.trash.receipt.marked.remaining =
     { $remaining_quantity ->
         [one] { $remaining } भेजा नहीं जा सका और अब भी आपके जर्नल में है। उस पर नीचे निशान लगा है।
        *[other] { $remaining } भेजे नहीं जा सके और अब भी आपके जर्नल में हैं। उन पर नीचे निशान लगा है।
