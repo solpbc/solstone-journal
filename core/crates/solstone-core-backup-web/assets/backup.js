@@ -420,7 +420,7 @@
   let cleanupRequestRunning = false;
   const cleanupEligibility = new WeakMap();
   const cleanupMutationActions = new Set([
-    'understand', 'enable-backup', 'enable-hosted', 'backup-now', 'rotate-key', 'rotate-key-confirm',
+    'understand', 'enable-backup', 'enable-hosted', 'reconnect-hosted', 'backup-now', 'rotate-key', 'rotate-key-confirm',
     'teardown-confirm', 'teardown-restore-first', 'restore-hosted-unbound-start',
     'offload-enable', 'offload-save', 'offload-disable', 'offload-restore-day',
     'offload-prepare',
@@ -1115,6 +1115,8 @@
   }
 
   function renderHostedLocation() {
+    // An adopted backup can still have its former account's binding on disk.
+    setElementHidden('[data-hosted-reconnect]', state.mode !== 'operated');
     const section = root.querySelector('[data-hosted-location-section]');
     if (!section) return;
     const hosted = state.hosted || {};
@@ -2676,7 +2678,7 @@
           await startOperation('/app/backup/enable');
           showPanel('management');
         }
-        if (action === 'enable-hosted') {
+        if (action === 'enable-hosted' || action === 'reconnect-hosted') {
           const payload = await startOperation('/app/backup/enable-hosted');
           maybeOpenPortal(payload);
         }

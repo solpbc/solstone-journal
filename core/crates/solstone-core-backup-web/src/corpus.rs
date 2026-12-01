@@ -2696,6 +2696,44 @@ async fn handoff_binding_enables_operated_mode() {
     assert!(!rendered.contains(crate::test_support::RECOVERY_KEY));
 }
 
+#[cfg(all(unix, feature = "full-tests"))]
+#[test]
+fn reconnecting_an_existing_repository_never_initializes_or_reinstates_keys() {
+    for (result, expected_phase) in [(0, "done"), (12, "error"), (10, "error")] {
+        let root = crate::test_support::root("healthy");
+        let restic = tempfile::tempdir().unwrap();
+        crate::test_support::write_ready_restic(restic.path());
+        let mut credentials = credentials_response();
+        let mut body: Value = serde_json::from_slice(&credentials.body).unwrap();
+        body["reconnected_repository"] = json!(true);
+        credentials.body = serde_json::to_vec(&body).unwrap();
+        let runner = Arc::new(ScriptRunner::with_outputs(vec![
+            output(0, ""),
+            output(result, ""),
+        ]));
+        let deps = engine_deps(
+            root.path().to_owned(),
+            runner.clone(),
+            Arc::new(HttpScript::with_responses(vec![Ok(credentials)])),
+            Some(restic.path().to_owned()),
+        );
+        let terminal = crate::consume_hosted(
+            &deps,
+            "enable_hosted".into(),
+            crate::test_support::hosted_binding(),
+            None,
+        );
+        assert_eq!(terminal.phase, expected_phase, "{:?}", terminal.reason_code);
+        let calls = runner.calls.lock().unwrap();
+        assert_eq!(calls.len(), 2);
+        assert!(
+            calls
+                .iter()
+                .all(|(_, argv)| argv.windows(2).any(|pair| pair == ["cat", "config"]))
+        );
+    }
+}
+
 #[cfg(all(test, feature = "full-tests"))]
 // This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
 #[cfg(unix)]

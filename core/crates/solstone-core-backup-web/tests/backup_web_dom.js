@@ -325,6 +325,7 @@ function fixture(document) {
   add(display, 'div', { 'data-recovery-grid': '' });
   add(display, 'p', { 'data-recovery-error': '', hidden: '' });
   const management = add(panels, 'article', { 'data-backup-panel': 'management', hidden: '' });
+  add(management, 'button', { 'data-action': 'reconnect-hosted', 'data-hosted-reconnect': '', hidden: '' });
   const pausedSection = add(management, 'section', { 'data-paused-section': '', hidden: '' });
   const resume = add(pausedSection, 'button', { 'data-action': 'resume' });
   const byoLocation = add(management, 'section', { 'data-byo-location-section': '', hidden: '' });
@@ -2627,6 +2628,30 @@ asyncCase('a backend pick with no late blur keeps focus, leaves no wait behind a
   assert.strictEqual(listeners(), before);
   assert.strictEqual(harness.pendingTimers().length, timersBefore);
   assert.strictEqual(harness.calls.length, 0);
+});
+
+asyncCase('a restored hosted journal can open a signed setup from management', async () => {
+  for (const bound of [true, false]) {
+    let consentRequests = 0;
+    const snapshot = { ...status(null, { bound }), enabled: true, mode: 'operated', recovery_key_confirmed: true };
+    const harness = createHarness({
+      statusQueue: [snapshot],
+      respond(call) {
+        if (call.url === '/app/backup/enable-hosted') {
+          consentRequests++;
+          return response(snapshot);
+        }
+      },
+    });
+    await ready(harness);
+    const button = harness.management.querySelector('[data-hosted-reconnect]');
+    assert.strictEqual(harness.management.hidden, false);
+    assert.strictEqual(button.hidden, false);
+    assert.strictEqual(consentRequests, 0);
+    click(button);
+    await settle();
+    assert.strictEqual(consentRequests, 1);
+  }
 });
 
 asyncCase('recovery key rotation asks before rotating and hosted key confirm returns to management', async () => {

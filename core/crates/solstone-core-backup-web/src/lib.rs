@@ -2367,25 +2367,43 @@ pub(crate) fn consume_hosted(
             _ => return Terminal::error("invalid_operation_for_state"),
         };
         let runner = lifetime_runner(deps);
-        if let Err(reason) = init_and_enable(
-            &runner,
-            &destination,
-            &keys.daily_key,
-            &keys.recovery_key,
-            tools.restic.invocation(),
-        ) {
-            return Terminal::error(reason);
+        if credentials.reconnected_repository {
+            // A recovered snapshot can hold an old paper key. Check the existing
+            // repository without initializing it or adding that key back.
+            for key in [&keys.daily_key, &keys.recovery_key] {
+                match validate_destination(
+                    &runner,
+                    &destination,
+                    key,
+                    tools.restic.invocation(),
+                    None,
+                ) {
+                    Ok(status) if status.reason_code == "repo_exists" => {}
+                    Ok(status) => return Terminal::error(status.reason_code),
+                    Err(_) => return Terminal::error("failed"),
+                }
+            }
+        } else {
+            if let Err(reason) = init_and_enable(
+                &runner,
+                &destination,
+                &keys.daily_key,
+                &keys.recovery_key,
+                tools.restic.invocation(),
+            ) {
+                return Terminal::error(reason);
+            }
+            // `restic init` labels its key file with this machine's names. The repository
+            // already opens with both secrets, so a miss here waits for the daily prune.
+            log_key_label_outcome(neutralize_key_labels(
+                &runner,
+                &destination,
+                &keys.daily_key,
+                &keys.recovery_key,
+                tools.restic.invocation(),
+                None,
+            ));
         }
-        // `restic init` labels its key file with this machine's names. The repository
-        // already opens with both secrets, so a miss here waits for the daily prune.
-        log_key_label_outcome(neutralize_key_labels(
-            &runner,
-            &destination,
-            &keys.daily_key,
-            &keys.recovery_key,
-            tools.restic.invocation(),
-            None,
-        ));
         if credentials.supports_recovery_verifier {
             let root = match deps.retained_root() {
                 Ok(root) => root,
