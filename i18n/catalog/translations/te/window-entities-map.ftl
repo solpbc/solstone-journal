@@ -12,7 +12,7 @@ journal.window.entities.accessible.name.search.entity.cards = ఎంటిటీ
 
 journal.window.entities.accessible.name.sort.entities = ఎంటిటీలను క్రమబద్ధం చేయండి
 
-journal.window.entities.aliases.other.names = ఇలా కూడా: { $aliases }
+journal.window.entities.aliases.other.names = ఇతర పేర్లు: { $aliases }
 
 journal.window.entities.button.detail.reattach = మళ్ళీ జోడించండి
 
@@ -199,7 +199,7 @@ journal.window.entities.copy.conn.kind.words.attended.with = ఈవెంట్�
 
 journal.window.entities.copy.conn.kind.words.co.present = ఒకే చోట
 
-journal.window.entities.copy.conn.kind.words.created = సృష్టించారు
+journal.window.entities.copy.conn.kind.words.created = సృష్టించిన
 
 journal.window.entities.copy.conn.kind.words.family.of = కుటుంబం
 
@@ -655,7 +655,7 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
 
 journal.window.entities.delete.they.erase.unless.you.recover = వాటిని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేయబడతాయి.
 
-journal.window.entities.detail.aliases.other.names = ఇలా కూడా: { $aliases }
+journal.window.entities.detail.aliases.other.names = ఇతర పేర్లు: { $aliases }
 
 journal.window.entities.detail.facets.count = { $facets_quantity ->
     [one] 1 ఫాసెట్
@@ -724,7 +724,7 @@ journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = ఇది ఇక మీ జర్నల్‌లో లేదు.
 
-journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ చేయని ఫాసెట్ కనీసం ఒకటి కావాలి.
+journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ కాని ఫాసెట్ కనీసం ఒకటి కావాలి.
 
 journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = ఎంటిటీకి చెందిన ఇవి తుడిచివేయబడతాయి:
 
@@ -744,13 +744,13 @@ journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = 
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = ఇది మీరు, కాబట్టి దీన్ని తొలగించలేం.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = ఇది ఇప్పుడు మీ జర్నల్‌లో ఉండదు. దీన్ని రీస్టోర్ చేయలేరు.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి వెళ్తుంది, మరియు రీస్టోర్ చేయడం కుదరదు.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ఇది ఇప్పుడు మీ జర్నల్ నుంచి ట్రాష్‌కు వెళ్తుంది. తర్వాత తుడిచివేయబడుతుంది. అప్పటివరకు రీస్టోర్ చేయవచ్చు.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = ఇవి ఇప్పుడు మీ జర్నల్‌లో ఉండవు. వీటిని రీస్టోర్ చేయలేరు.
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = అవి ఇప్పుడే మీ జర్నల్ నుంచి తొలగిపోతాయి. వాటిని రీస్టోర్ చేయలేరు.
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = ఇవి ఇప్పుడు మీ జర్నల్ నుంచి ట్రాష్‌కు వెళ్తాయి. తర్వాత తుడిచివేయబడతాయి. అప్పటివరకు ఒక్కొక్కటి రీస్టోర్ చేయవచ్చు.
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = అవి ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత తుడిచివేయబడతాయి. అప్పటి వరకు ప్రతిదాన్ని రీస్టోర్ చేయవచ్చు.
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = ఎంటిటీల నమోదును మీ జర్నల్ అప్‌డేట్ చేయలేకపోయింది. ఏమీ తరలలేదు.
 
@@ -1124,7 +1124,7 @@ journal.window.entities.message.it.may.already.be.erased.reload = ఇది ఇ�
 
 journal.window.entities.message.it.may.already.be.in.the = ఇది ఇప్పటికే ట్రాష్‌లో ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
 
-journal.window.entities.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లోకి తిరిగి వచ్చింది.
+journal.window.entities.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లో తిరిగి ఉంది.
 
 journal.window.entities.message.it.s.in.the.trash.you = అది ట్రాష్‌లో ఉంది. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
@@ -1191,9 +1191,9 @@ journal.window.entities.response.alias.conflict = అలియాస్ '{ $alia
 
 journal.window.entities.response.alias.conflict.rename = అలియాస్ '{ $alias }' ఇప్పటికే ఉన్న ఎంటిటీకి సరిపోతోంది: '{ $conflicting_name }'
 
-journal.window.entities.response.ambiguity.dismiss.status = స్థితి { $ambiguity_status } ఉన్న అయోమయాన్ని వదిలివేయలేం
+journal.window.entities.response.ambiguity.dismiss.status = స్థితి { $ambiguity_status } ఉన్న అస్పష్టతను వదిలివేయలేం
 
-journal.window.entities.response.ambiguity.file.corrupt = అయోమయం ఫైల్ { $file_path } లో ఒక వరుస దెబ్బతింది
+journal.window.entities.response.ambiguity.file.corrupt = అస్పష్టతల ఫైల్ { $file_path } లో ఒక వరుస దెబ్బతింది
 
 journal.window.entities.response.candidate.facet.already.exists = ఫాసెట్ '{ $facet }' ఇప్పటికే ఉంది
 
@@ -1219,7 +1219,7 @@ journal.window.entities.response.candidate.status.dismiss = స్థితి{ 
 
 journal.window.entities.response.candidate.status.preview = స్థితి{ $slot1 }{ $status } ఉన్న అభ్యర్థి ప్రివ్యూ చూడలేం
 
-journal.window.entities.response.delete.refusal.ambiguities.unreadable = మీ జర్నల్ అయోమయ నమోదులను చదవలేకపోయింది
+journal.window.entities.response.delete.refusal.ambiguities.unreadable = మీ జర్నల్ అస్పష్టత నమోదులను చదవలేకపోయింది
 
 journal.window.entities.response.delete.refusal.bad.request = తొలగింపు అభ్యర్థనను చదవలేకపోయింది
 
@@ -1243,15 +1243,15 @@ journal.window.entities.response.detail.after.id.must.be.a.non.negative.integer 
 
 journal.window.entities.response.detail.aka.is.required = అలియాస్ అవసరం
 
-journal.window.entities.response.detail.ambiguity.dismiss.failed = అయోమయాన్ని వదిలివేయలేకపోయింది
+journal.window.entities.response.detail.ambiguity.dismiss.failed = అస్పష్టతను వదిలివేయలేకపోయింది
 
 journal.window.entities.response.detail.ambiguity.id.is.required = { $slot1 } అవసరం
 
-journal.window.entities.response.detail.ambiguity.not.found = అయోమయం దొరకలేదు
+journal.window.entities.response.detail.ambiguity.not.found = అస్పష్టత దొరకలేదు
 
-journal.window.entities.response.detail.ambiguity.read.failed = అయోమయాన్ని చదవలేకపోయింది
+journal.window.entities.response.detail.ambiguity.read.failed = అస్పష్టతను చదవలేకపోయింది
 
-journal.window.entities.response.detail.ambiguity.resolve.failed = అయోమయాన్ని పరిష్కరించలేకపోయింది
+journal.window.entities.response.detail.ambiguity.resolve.failed = అస్పష్టతను పరిష్కరించలేకపోయింది
 
 journal.window.entities.response.detail.batch.block.failed = బ్యాచ్ బ్లాక్ సాధ్యం కాలేదు
 
@@ -1864,7 +1864,7 @@ journal.window.facets.activities.copy.action.separate.yes = దాన్ని �
 
 journal.window.facets.activities.copy.action.unhide = మళ్ళీ చూపండి
 
-journal.window.facets.activities.copy.back = వెనక్కి
+journal.window.facets.activities.copy.back = వెనుకకు
 
 journal.window.facets.activities.copy.cancel = రద్దు చేయండి
 
@@ -2042,7 +2042,7 @@ journal.window.facets.activities.months.short.feb = ఫిబ్ర
 
 journal.window.facets.activities.months.short.jan = జన
 
-journal.window.facets.activities.months.short.jul = జులై
+journal.window.facets.activities.months.short.jul = జూలై
 
 journal.window.facets.activities.months.short.jun = జూన్
 
@@ -2127,7 +2127,7 @@ journal.window.facets.activities.response.error.message.that.day.couldn.t.be.use
 
 journal.window.facets.activities.response.error.message.that.edit.couldn.t.be.removed = ఆ సవరణను తీసివేయడం సాధ్యం కాలేదు.
 
-journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used = ఆ నెలను ఉపయోగించడం సాధ్యం కాలేదు.
+journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used = ఆ నెలను ఉపయోగించలేకపోయింది.
 
 journal.window.facets.activities.response.error.message.that.request.didn.t.finish = ఆ అభ్యర్థన పూర్తి కాలేదు.
 
@@ -2231,7 +2231,7 @@ journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticke
 
 journal.window.facets.activities.window.explanation.yes.it.was.playing = అవును, అది ప్లే అవుతోంది
 
-journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = మీరు ఆ రోజు శరీర డేటాను దాచారు
+journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = మీరు ఎంచుకున్న రోజు శరీర డేటాను దాచారు
 
 journal.window.facets.activities.window.explanation.you.said.this.was.a.recording = ఇది ప్లే అవుతున్న రికార్డింగ్ లేదా వీడియో అని మీరు చెప్పారు
 
@@ -2241,7 +2241,7 @@ journal.window.facets.activities.window.explanation.your.account.of.it = దా�
 
 journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = గత సమాధానాలు చదవడం సాధ్యం కాలేదు. ఈ సమాధానం సేవ్ కాలేదు.
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = మీరు ఏ వ్యక్తో మీ జర్నల్‌కు ఇంకా తెలియదు. అందుకే లైన్‌లను మీవిగా గుర్తించలేం.
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = మీరు ఎవరనేది మీ జర్నల్‌కు ఇంకా తెలియదు. అందుకే ఈ లైన్‌లను మీవిగా గుర్తించలేకపోతుంది.
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = మీరు చూసిన లేదా విన్న దానిగా, వేరే ఎవరూ పాల్గొనకుండా, మీ జర్నల్ దీన్ని మళ్ళీ ఆలోచిస్తుంది.
 
@@ -2259,7 +2259,7 @@ journal.window.facets.awareness.response.error.detail.request.body.must.be.a.jso
 
 journal.window.facets.awareness.response.error.message.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
-journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
+journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.
 
 journal.window.facets.awareness.response.error.message.that.json.request.couldn.t.be = ఆ { $slot1 } అభ్యర్థన చదవడం సాధ్యం కాలేదు.
 
@@ -2280,13 +2280,13 @@ journal.window.facets.awareness.response.one.import.answer = { $slot1 }లో �
 journal.window.facets.curation.ambiguity.choose.name = "{ $candidate_name }" పేరును ఎంచుకోండి
 
 journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
-    [one] { $count } సంఘటన
-   *[other] { $count } సంఘటనలు
+    [one] { $count } సారి నమోదైంది
+   *[other] { $count } సార్లు నమోదైంది
 }
 
 journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
-    [one] { $count } సంఘటన
-   *[other] { $count } సంఘటనలు
+    [one] { $count } సారి నమోదైంది
+   *[other] { $count } సార్లు నమోదైంది
 }
 
 journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" అనే పేరుకు సరిపోయే ఎంట్రీ ఏది?
@@ -2495,7 +2495,7 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.body = మ�
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = వేరుగా ఉంచండి
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.intervals.label = విరామాలు
+journal.window.facets.curation.response.copy.speaker.candidate.pair.intervals.label = కాలవ్యవధులు
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action = గొంతులను జత చేయండి
 
@@ -2523,7 +2523,7 @@ journal.window.facets.curation.response.error.detail.key.does.not.match.source.i
 
 journal.window.facets.curation.response.error.message.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
-journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
+journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.
 
 journal.window.facets.curation.response.error.message.that.entity.operation.couldn.t.be = ఆ ఎంటిటీ ఆపరేషన్ పూర్తి కాలేదు.
 
@@ -3611,7 +3611,7 @@ journal.window.map.response.accuracy.remove.failed = లొకేషన్ ఖ�
 
 journal.window.map.response.area.unavailable = మీ జర్నల్‌తో వచ్చే ప్రదేశాల పేర్లు చదవలేకపోయాయి.
 
-journal.window.map.response.day.invalid = ఆ రోజు ఉపయోగించలేకపోయింది.
+journal.window.map.response.day.invalid = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.map.response.day.invalid.detail = రోజు దొరకలేదు
 
