@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - when this app checks for updates, it no longer sends its installed app version to the update server.
 
+## [2.0.97 (build 149)] - 2026-12-01
+
+### Changed
+
+- updated the bundled journal to [2.0.97](https://solstone.app/releases#v2.0.97) →
+
 ## [2.0.96 (build 148)] - 2026-11-30
 
 ### Changed
