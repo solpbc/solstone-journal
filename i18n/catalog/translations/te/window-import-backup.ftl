@@ -1290,7 +1290,7 @@ journal.window.import.body.facet.apple.ask.make.body = మీ వ్యాయా
 
 journal.window.import.body.facet.apple.ask.named = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటాను మీరు { $facet_name } అని పేరు పెట్టిన ఫాసెట్‌లో ఉంచాలా?
 
-journal.window.import.body.facet.apple.ask.unmute = మీ శరీరం ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాలు, నిద్ర, ఇతర శరీరం డేటా కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
+journal.window.import.body.facet.apple.ask.unmute = మీ శరీర ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాలు, నిద్ర, ఇతర శరీరం డేటా కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
 
 journal.window.import.body.facet.apple.files.named = ఈ ఎక్స్‌పోర్ట్‌లోని అంతా { $facet_name } కింద ఉంచబడుతుంది, కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్నది కూడా. ప్రివ్యూ వాటిలో గరిష్ఠంగా ఎన్ని తరలవచ్చో చెబుతుంది.
 
@@ -1300,11 +1300,11 @@ journal.window.import.body.facet.apple.none.hint = ఈ ఇంపోర్ట్�
 
 journal.window.import.body.facet.shared.answer.failed = మీ సమాధానం సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.import.body.facet.shared.ask.make.body = మీ వ్యాయామాలకు శరీరం ఫాసెట్ తయారు చేయాలా?
+journal.window.import.body.facet.shared.ask.make.body = మీ వ్యాయామాలకు శరీర ఫాసెట్ తయారు చేయాలా?
 
 journal.window.import.body.facet.shared.ask.named = మీ వ్యాయామాలను, మీరు { $facet_name } అని పెట్టిన ఫాసెట్ కింద ఉంచాలా?
 
-journal.window.import.body.facet.shared.ask.unmute = మీ శరీరం ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాల కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
+journal.window.import.body.facet.shared.ask.unmute = మీ శరీర ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాల కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
 
 journal.window.import.body.facet.shared.files.named = ఈ డౌన్‌లోడ్‌లోని ప్రతి వ్యాయామం { $facet_name } కింద ఉంచబడుతుంది, కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్నవి కూడా. ప్రివ్యూ వాటిలో ఎన్ని తరలవచ్చో చెబుతుంది.
 
@@ -1318,7 +1318,7 @@ journal.window.import.body.facet.shared.none.hint = ఈ ఇంపోర్ట్
 
 journal.window.import.body.facet.shared.none.option = ఫాసెట్ లేదు
 
-journal.window.import.body.facet.shared.offer.changed = మీరు చూసిన తర్వాత ఫాసెట్ ప్రశ్న మారింది, కాబట్టి మీ సమాధానం సేవ్ కాలేదు. కార్డు ఇప్పుడు ఎక్కడ ఉందో చూపుతుంది.
+journal.window.import.body.facet.shared.offer.changed = మీరు చూసిన తర్వాత ఫాసెట్ ప్రశ్న మారింది. అందుకే మీ సమాధానం సేవ్ కాలేదు. ప్రస్తుత స్థితి కార్డులో కనిపిస్తుంది.
 
 journal.window.import.body.facet.shared.this.import = ఈ ఇంపోర్ట్‌కు ఫాసెట్
 
@@ -1346,7 +1346,7 @@ journal.window.import.body.history.stopped.default = అది పూర్త�
 
 journal.window.import.body.history.time.label = { $month }{ $slot1 }{ $day },{ $slot2 }{ $clock }
 
-journal.window.import.body.label.didnt.start = స్టార్ట్ కాలేదు
+journal.window.import.body.label.didnt.start = మొదలు కాలేదు
 
 journal.window.import.body.label.failed = తీసుకురాలేదు
 
@@ -1366,7 +1366,7 @@ journal.window.import.body.phase.words.scan.reading.your.export = మీ ఎక�
 
 journal.window.import.body.phase.words.write.saving = సేవ్ చేస్తోంది
 
-journal.window.import.body.status.reason.busy = మరో { $slot1 } ఇంపోర్ట్ నడుస్తోంది, కాబట్టి ఇది స్టార్ట్ కాలేదు.
+journal.window.import.body.status.reason.busy = మరో { $slot1 } ఇంపోర్ట్ నడుస్తోంది, కాబట్టి ఇది మొదలు కాలేదు.
 
 journal.window.import.body.status.reason.disk.full = మీ జర్నల్ నడిచే కంప్యూటర్ డిస్క్, పూర్తి కాకముందే నిండిపోయింది.
 
@@ -1380,9 +1380,9 @@ journal.window.import.body.status.reason.facet = దీనికి ఎంచు
 
 journal.window.import.body.status.reason.go.ahead = మీ అనుమతి లేదు, కాబట్టి ఏమీ తీసుకురాలేదు.
 
-journal.window.import.body.status.reason.no.room = మీ జర్నల్ నడిచే కంప్యూటర్‌లో దీన్ని స్టార్ట్ చేయడానికి చోటు లేదు, కాబట్టి ఏమీ తీసుకురాలేదు. ఖాళీ చోటు చేసి, ఎక్స్‌పోర్ట్‌ను మళ్ళీ ఇంపోర్ట్ చేయండి.
+journal.window.import.body.status.reason.no.room = మీ జర్నల్ నడిచే కంప్యూటర్‌లో ఇంపోర్ట్ మొదలుపెట్టడానికి ఖాళీ సరిపోలేదు. ఏమీ ఇంపోర్ట్ కాలేదు. కొంత స్థలం ఖాళీ చేసి ఎక్స్‌పోర్ట్‌ను మళ్ళీ ఇంపోర్ట్ చేయండి.
 
-journal.window.import.body.status.reason.not.started = అది స్టార్ట్ కాలేదు, కాబట్టి ఏమీ తీసుకురాలేదు.
+journal.window.import.body.status.reason.not.started = అది మొదలు కాలేదు, కాబట్టి ఏమీ తీసుకురాలేదు.
 
 journal.window.import.body.status.reason.not.this.import = ఈ ఇంపోర్ట్ ఆ ఎక్స్‌పోర్ట్‌ను ఉంచలేదు, కాబట్టి ఏమీ తీసుకురాలేదు.
 
@@ -1420,9 +1420,9 @@ journal.window.import.column.heading.entries = ఎంట్రీలు
 
 journal.window.import.column.heading.file = ఫైల్
 
-journal.window.import.column.heading.imported.at = ఇంపోర్ట్ అయినప్పుడు
+journal.window.import.column.heading.imported.at = ఇంపోర్ట్ చేసిన తేదీ, సమయం
 
-journal.window.import.column.heading.imported.to = ఇంపోర్ట్ అయిన చోటు
+journal.window.import.column.heading.imported.to = జర్నల్‌లో రోజు
 
 journal.window.import.column.heading.source = మూలం
 
@@ -1430,13 +1430,13 @@ journal.window.import.column.heading.status = స్థితి
 
 journal.window.import.consent.import.removal.erasenow.erase.now = ఇప్పుడు తుడిచివేయండి
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = గుర్తించిన ఎంటిటీలు దీన్ని కూడా వదులుతాయి, దాని నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి, మీ జర్నల్ వాటి గురించి రాసింది దీన్ని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = గుర్తించిన ఎంటిటీలకు ఈ ఇంపోర్ట్‌తో ఉన్న సంబంధం తొలగుతుంది. దీని నుంచి వచ్చిన గొంతు నమూనాలు మీకు తెలిసిన గొంతుల జాబితా నుంచి తొలగిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి, మీ జర్నల్ వాటి గురించి రాసింది దీన్ని ఇంకా ప్రస్తావించవచ్చు.
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = గుర్తించిన ఎంటిటీలు దీన్ని కూడా వదులుతాయి, దాని నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు, మీ జర్నల్ వాటి గురించి రాసింది దీన్ని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = గుర్తించిన ఎంటిటీలకు ఈ ఇంపోర్ట్‌తో ఉన్న సంబంధం తొలగుతుంది. దీని నుంచి వచ్చిన గొంతు నమూనాలు మీకు తెలిసిన గొంతుల జాబితా నుంచి తొలగిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు, మీ జర్నల్ వాటి గురించి రాసింది దీన్ని ఇంకా ప్రస్తావించవచ్చు.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = గుర్తించిన ఎంటిటీలు వాటిని కూడా వదులుతాయి, వాటి నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి, మీ జర్నల్ వాటి గురించి రాసింది వాటిని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = గుర్తించిన ఎంటిటీలకు ఈ ఇంపోర్ట్‌లతో ఉన్న సంబంధం తొలగుతుంది. వీటి నుంచి వచ్చిన గొంతు నమూనాలు మీకు తెలిసిన గొంతుల జాబితా నుంచి తొలగిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి, మీ జర్నల్ వాటి గురించి రాసింది వాటిని ఇంకా ప్రస్తావించవచ్చు.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = గుర్తించిన ఎంటిటీలు వాటిని కూడా వదులుతాయి, వాటి నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు, మీ జర్నల్ వాటి గురించి రాసింది వాటిని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = గుర్తించిన ఎంటిటీలకు ఈ ఇంపోర్ట్‌లతో ఉన్న సంబంధం తొలగుతుంది. వీటి నుంచి వచ్చిన గొంతు నమూనాలు మీకు తెలిసిన గొంతుల జాబితా నుంచి తొలగిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు, మీ జర్నల్ వాటి గురించి రాసింది వాటిని ఇంకా ప్రస్తావించవచ్చు.
 
 journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = ఇది ఇంపోర్ట్ సొంతవాటిని తుడిచివేస్తుంది:
 
@@ -1452,7 +1452,7 @@ journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.an
 
 journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = అవి ఇప్పుడు మీ జర్నల్‌ను వదిలి, రీస్టోర్ చేయలేరు.
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = అవి ఇప్పుడు మీ జర్నల్ నుంచి తొలగిపోతాయి. వాటిని రీస్టోర్ చేయలేరు.
 
 journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = అవి ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత తుడిచివేయబడతాయి. అప్పటి వరకు ప్రతిదాన్ని రీస్టోర్ చేయవచ్చు.
 
@@ -1464,7 +1464,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = అది తీసుకువచ్చిన దానిలో కొంత ఉండవచ్చు, తుడిచివేయబడకపోవచ్చు, ఎందుకంటే మీ జర్నల్‌లో ముందటి ఇంపోర్ట్ దాన్ని ముందు తీసుకువచ్చింది. అది ఆ ఇంపోర్ట్‌తో ఉంటుంది.
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = దీని నుండి తయారైన కార్యకలాపాలు దీన్ని ఇప్పుడు వదులుతాయి, దాని రోజుల, వారాల రాతలు సెర్చ్ నుండి వెళ్ళిపోతాయి. మీ జర్నల్ మిగిలిన దాని నుండి, మీరు ఎంచుకున్న ఆలోచనతో, వాటిని మళ్ళీ రాస్తుంది.
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = దీని నుంచి ఏర్పడిన కార్యకలాపాలకు ఈ ఇంపోర్ట్‌తో ఉన్న సంబంధం ఇప్పుడు తొలగుతుంది. సంబంధిత రోజులు, వారాల రాతలు సెర్చ్‌లో ఇక కనిపించవు. మిగిలిన డేటా ఆధారంగా మీరు ఎంచుకున్న ఆలోచనతో మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది.
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = మీ జర్నల్‌లో మరెక్కడైనా దీని నుండి తయారైన కార్యకలాపాలు, సారాంశాలు, ఎంటిటీలు తుడిచివేయబడవు, దీన్ని ఇంకా ప్రస్తావించవచ్చు.
 
@@ -1474,7 +1474,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = మీ జర్నల్‌లో మరెక్కడైనా వాటి నుండి తయారైన కార్యకలాపాలు, సారాంశాలు, ఎంటిటీలు అక్కడే ఉంటాయి, వాటిని ఇంకా ప్రస్తావించవచ్చు.
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = వాటి నుండి తయారైన కార్యకలాపాలు ఇప్పుడు వాటిని డ్రాప్ చేస్తాయి, మరియు వాటి రోజులు మరియు వారాల రాతలు సెర్చ్ నుండి వెళ్తాయి. మీ జర్నల్ తర్వాత మిగిలిన దాని నుండి, మీరు ఎంచుకున్న ఆలోచనతో, వాటిని మళ్ళీ రాస్తుంది.
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = వీటి నుంచి ఏర్పడిన కార్యకలాపాలకు ఈ ఇంపోర్ట్‌లతో ఉన్న సంబంధం ఇప్పుడు తొలగుతుంది. సంబంధిత రోజులు, వారాల రాతలు సెర్చ్‌లో ఇక కనిపించవు. మిగిలిన డేటా ఆధారంగా మీరు ఎంచుకున్న ఆలోచనతో మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది.
 
 journal.window.import.consent.import.removal.title.delete.this.import = ఈ ఇంపోర్ట్‌ను తొలగించాలా?
 
@@ -1488,9 +1488,9 @@ journal.window.import.consent.removal.again.apple.health.erase = ప్రతి
 
 journal.window.import.consent.removal.again.apple.health.move = ప్రతి Apple Health ఎక్స్‌పోర్ట్ మీ చరిత్ర అంతా ఉంచుతుంది, కాబట్టి ఒకదాన్ని మళ్ళీ ఇంపోర్ట్ చేయడం ఇది తొలగించినది తిరిగి తెస్తుంది.
 
-journal.window.import.consent.removal.again.oura.erase = Oura సింక్ ఇది తుడిచివేసినది వదిలివేస్తుంది. అది కప్పిన రోజుల కోసం మీరు అడిగే సింక్ దాన్ని తిరిగి తెస్తుంది.
+journal.window.import.consent.removal.again.oura.erase = మీరు ఇక్కడ తుడిచివేసిన డేటాను Oura సింక్ వదిలేస్తుంది. దాన్ని తిరిగి పొందడానికి, ఇంపోర్ట్‌ చేసిన రోజుల కోసం సింక్ కోరండి.
 
-journal.window.import.consent.removal.again.oura.move = Oura సింక్ ఇది తొలగించినది వదిలివేస్తుంది. అది కప్పిన రోజుల కోసం మీరు అడిగే సింక్ దాన్ని తిరిగి తెస్తుంది.
+journal.window.import.consent.removal.again.oura.move = మీరు ఇక్కడ తొలగించిన డేటాను Oura సింక్ వదిలేస్తుంది. దాన్ని తిరిగి పొందడానికి, ఇంపోర్ట్‌ చేసిన రోజుల కోసం సింక్ కోరండి.
 
 journal.window.import.consent.removal.again.strava.erase = Strava డౌన్‌లోడ్‌ను మళ్ళీ ఇంపోర్ట్ చేయడం ఇది తుడిచివేసిన వ్యాయామాలను తిరిగి తెస్తుంది.
 
@@ -1554,9 +1554,8 @@ journal.window.import.content.type.note = నోట్
 
 journal.window.import.content.type.pdf = pdf
 
-journal.window.import.detail.content.attendees =
-    { $quantity ->
-        [one] { $count } హాజరైన వారు
+journal.window.import.detail.content.attendees = { $quantity ->
+        [one] హాజరైన { $count } మంది
        *[other] { $count } మంది హాజరైనవారు
     }
 
@@ -1665,10 +1664,9 @@ journal.window.import.detail.merge.created =
        *[other] { $count } తయారయ్యాయి
     }
 
-journal.window.import.detail.merge.errored =
-    { $quantity ->
-        [one] { $count } లోపం వచ్చింది
-       *[other] { $count } లోపాలు వచ్చాయి
+journal.window.import.detail.merge.errored = { $quantity ->
+        [one] { $count } అంశంలో లోపం
+       *[other] { $count } అంశాల్లో లోపాలు
     }
 
 journal.window.import.detail.merge.links.left.out =
@@ -1683,9 +1681,9 @@ journal.window.import.detail.merge.merged =
        *[other] { $count } జత అయ్యాయి
     }
 
-journal.window.import.detail.merge.owner.collision = ఈ జర్నల్ { $journal_owner } కు చెందుతుంది, అది అలాగే ఉంటుంది. ఇంపోర్ట్ అయిన జర్నల్ తనదిగా { $archive_owner } ను గుర్తించింది. ఆ మరో వ్యక్తి సాధారణ ఎంటిటీగా వచ్చారు.
+journal.window.import.detail.merge.owner.collision = ఈ జర్నల్ { $journal_owner } కు చెందుతుంది, అది అలాగే ఉంటుంది. ఇంపోర్ట్ అయిన జర్నల్ తన యజమానిగా { $archive_owner }ను గుర్తించింది. ఆ మరో వ్యక్తి సాధారణ ఎంటిటీగా వచ్చారు.
 
-journal.window.import.detail.merge.owner.collision.staged = ఈ జర్నల్ { $journal_owner } కు చెందుతుంది, అది అలాగే ఉంటుంది. ఇంపోర్ట్ అయిన జర్నల్ తనదిగా { $archive_owner } ను గుర్తించింది. ఆ మరో వ్యక్తి సూచించబడ్డారు, చేర్చబడలేదు.
+journal.window.import.detail.merge.owner.collision.staged = ఈ జర్నల్ { $journal_owner } కు చెందుతుంది, అది అలాగే ఉంటుంది. ఇంపోర్ట్ అయిన జర్నల్ తన యజమానిగా { $archive_owner }ను గుర్తించింది. ఆ మరో వ్యక్తి సూచించబడ్డారు, చేర్చబడలేదు.
 
 journal.window.import.detail.merge.skipped =
     { $quantity ->
@@ -1743,7 +1741,7 @@ journal.window.import.field.label.time.zone.in.recording.filenames = రిక�
 
 journal.window.import.field.placeholder.e.g.paste.from.notes.app = ఉదాహరణ: నోట్స్ యాప్ నుండి పేస్ట్ చేయండి
 
-journal.window.import.field.placeholder.e.g.rae.lunch.with.joe = ఉదాహరణ: rae, joeతో భోజనం
+journal.window.import.field.placeholder.e.g.rae.lunch.with.joe = ఉదాహరణ: rae: joeతో మధ్యాహ్న భోజనం
 
 journal.window.import.field.placeholder.e.g.weekly.planning = ఉదాహరణ: వారపు ప్లానింగ్
 
@@ -1755,17 +1753,17 @@ journal.window.import.guide.apple.health.line1 = మీ { $slot1 } ఎక్స�
 
 journal.window.import.guide.apple.health.line11 = ఇంపోర్ట్ చేయడానికి ముందు
 
-journal.window.import.guide.apple.health.line13 = ఈ ఇంపోర్ట్ వ్యాయామాలు, నిద్ర, మైండ్‌ఫుల్ సమయం, గుండె రేటు, ఇతర కొలతలు, అడుగులు, దూరం లాంటి రోజువారీ మొత్తాలు, ఆహారం, లక్షణాలు లాంటి నమోదైన ఎంట్రీలు చదువుతుంది. ఎక్స్‌పోర్ట్‌లో మిగతాది మినహాయించబడుతుంది, సారాంశం అది దాటవేసిన ఇతర నమోదు రకాల పేర్లు చెబుతుంది. అది మీ జర్నల్ ఫోల్డర్‌లో ఉంచబడుతుంది, కాబట్టి ఆ ఫోల్డర్ ఎక్కడికి కాపీ అయితే అక్కడికి వెళ్తుంది, మీరు వాడితే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ దాన్ని చేర్చుతుంది. ఇంపోర్ట్ తర్వాత ఎక్స్‌పోర్ట్ అంతా ఉంచబడదు.
+journal.window.import.guide.apple.health.line13 = ఈ ఇంపోర్ట్ వ్యాయామాలు, నిద్ర, మైండ్‌ఫుల్ సమయం, గుండె స్పందన రేటు, ఇతర కొలతలు, అడుగులు, దూరం వంటి రోజువారీ మొత్తాలు, ఆహారం, లక్షణాలు వంటి నమోదులను చదువుతుంది. ఎక్స్‌పోర్ట్‌లో మిగతావి ఇంపోర్ట్ కావు. వదిలేసిన నమోదు రకాలు సారాంశంలో కనిపిస్తాయి. ఇంపోర్ట్ అయిన డేటా మీ జర్నల్ ఫోల్డర్‌లో ఉంటుంది. ఫోల్డర్‌తో పాటు అది కాపీ అవుతుంది. మీరు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాడితే అందులోనూ ఉంటుంది. ఇంపోర్ట్ తర్వాత ఎక్స్‌పోర్ట్ ఫైల్‌ను ఉంచదు.
 
 journal.window.import.guide.apple.health.line15 = అదే ఎక్స్‌పోర్ట్‌ను మళ్ళీ ఇంపోర్ట్ చేయడం మీరు తొలగించినది మాత్రమే తిరిగి తెస్తుంది, కొత్త ఎక్స్‌పోర్ట్ కొత్తది కూడా చేరుస్తుంది. శరీరం పేజీలో మీరు దాచిన రోజు దాచి ఉంటుంది.
 
 journal.window.import.guide.apple.health.line3 = మీ iphoneలో { $slot1 } యాప్ తెరవండి
 
-journal.window.import.guide.apple.health.line4 = { $slot1 } నొక్కండి, తర్వాత పై కుడివైపు మీ చిత్రం లేదా మొదటి అక్షరాలు
+journal.window.import.guide.apple.health.line4 = { $slot1 } నొక్కండి. తర్వాత పైన కుడివైపు మీ ఫోటో లేదా పేరులోని మొదటి అక్షరాలను నొక్కండి
 
 journal.window.import.guide.apple.health.line5 = { $slot1 } నొక్కండి, తర్వాత { $slot2 }. పెద్ద చరిత్రకు కొంత సేపు పట్టవచ్చు, కాబట్టి అది పూర్తయ్యే వరకు యాప్ తెరిచి ఉంచండి
 
-journal.window.import.guide.apple.health.line6 = { $slot1 } ను ఈ కంప్యూటర్‌కు పంపండి. mac కు { $slot2 }, లేదా Files లో సేవ్ చేసి కాపీ చేయడం, రెండూ పని చేస్తాయి
+journal.window.import.guide.apple.health.line6 = { $slot1 }ను ఈ కంప్యూటర్‌కు పంపండి. macకు { $slot2 } ద్వారా పంపవచ్చు లేదా Filesలో సేవ్ చేసి కాపీ చేయవచ్చు
 
 journal.window.import.guide.apple.health.line7 = దీన్ని ఇక్కడ అప్‌లోడ్ చేయండి
 
@@ -1881,11 +1879,11 @@ journal.window.import.guide.strava.line10 = డౌన్‌లోడ్ పె�
 
 journal.window.import.guide.strava.line12 = ఇంపోర్ట్ చేయడానికి ముందు
 
-journal.window.import.guide.strava.line14 = ఈ వ్యాయామాలు మీ జర్నల్ ఫోల్డర్‌లో ఉంచబడతాయి, కాబట్టి ఆ ఫోల్డర్ ఎక్కడికి కాపీ అయితే అక్కడికి వెళ్తాయి, మీరు వాడితే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాటిని చేర్చుతుంది. మీ { $slot1 } డౌన్‌లోడ్ అంతా ఇంపోర్ట్ తర్వాత ఉంచబడదు.
+journal.window.import.guide.strava.line14 = ఈ వ్యాయామాలు మీ జర్నల్ ఫోల్డర్‌లో ఉంటాయి. ఫోల్డర్‌తో పాటు అవీ కాపీ అవుతాయి. మీరు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాడితే అందులోనూ ఉంటాయి. ఇంపోర్ట్ తర్వాత { $slot1 } నుంచి డౌన్‌లోడ్ చేసిన ఫైల్‌ను ఉంచదు.
 
 journal.window.import.guide.strava.line3 = కంప్యూటర్‌లో strava.com లో సైన్ ఇన్ చేయండి. { $slot1 } డౌన్‌లోడ్‌ను తన వెబ్‌సైట్‌లో మాత్రమే ఇస్తుంది, యాప్‌లో కాదు
 
-journal.window.import.guide.strava.line4 = పై కుడి వైపు మీ పేరు మీద ఉంచి { $slot1 } ఎంచుకోండి
+journal.window.import.guide.strava.line4 = పైన కుడివైపు మీ పేరు మీద కర్సర్ ఉంచి { $slot1 } ఎంచుకోండి
 
 journal.window.import.guide.strava.line5 = { $slot1 } ఎంచుకోండి, తర్వాత { $slot3 } కింద { $slot2 }
 
@@ -1937,10 +1935,9 @@ journal.window.import.handoff.sending = { $name } పంపుతోంది
 
 journal.window.import.handoff.waiting = { $name } పంపడానికి వేచి ఉంది
 
-journal.window.import.history.archive.left.out =
-    { $quantity ->
-        [one] { $count } సభ్యుడు మినహాయించబడ్డారు
-       *[other] { $count } సభ్యులు మినహాయించబడ్డారు
+journal.window.import.history.archive.left.out = { $quantity ->
+        [one] { $count } ఆర్కైవ్ అంశాన్ని వదిలేసింది
+       *[other] { $count } ఆర్కైవ్ అంశాలను వదిలేసింది
     }
 
 journal.window.import.history.archive.processing =
@@ -1991,15 +1988,14 @@ journal.window.import.history.count.summary =
         }
     }
 
-journal.window.import.history.load.more.count =
-    { $total_quantity ->
+journal.window.import.history.load.more.count = { $total_quantity ->
         [one] { $shown_quantity ->
-            [one] ఇంకా లోడ్ చేయండి ({ $total_count } లో { $shown_count } చూపబడింది)
-           *[other] ఇంకా లోడ్ చేయండి ({ $total_count } లో { $shown_count } చూపబడింది)
+            [one] ఇంకా లోడ్ చేయండి (మొత్తం { $total_count }లో { $shown_count } కనిపిస్తున్నాయి)
+           *[other] ఇంకా లోడ్ చేయండి (మొత్తం { $total_count }లో { $shown_count } కనిపిస్తున్నాయి)
         }
        *[other] { $shown_quantity ->
-            [one] ఇంకా లోడ్ చేయండి ({ $total_count } లో { $shown_count } చూపబడింది)
-           *[other] ఇంకా లోడ్ చేయండి ({ $total_count } లో { $shown_count } చూపబడింది)
+            [one] ఇంకా లోడ్ చేయండి (మొత్తం { $total_count }లో { $shown_count } కనిపిస్తున్నాయి)
+           *[other] ఇంకా లోడ్ చేయండి (మొత్తం { $total_count }లో { $shown_count } కనిపిస్తున్నాయి)
         }
     }
 
@@ -2007,7 +2003,7 @@ journal.window.import.history.stalled.import = ఇరుక్కుంది: 1
 
 journal.window.import.import.delete.copy.back.back = వెనుకకు
 
-journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = తీసుకువచ్చిన శరీరం డేటా
+journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = తీసుకువచ్చిన శరీర డేటా
 
 journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = ఇది ఇప్పటికే తరలించబడుతోంది, లేదా తుడిచివేయబడుతోంది. సరిచూడటానికి ఒక నిమిషం తర్వాత మళ్ళీ లోడ్ చేయండి.
 
@@ -2021,7 +2017,7 @@ journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.becau
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = ఇది తుడిచివేయబడలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = శరీరం పేజీలో మీరు దాచే రోజు, మళ్ళీ ఇంపోర్ట్ చేసినా సింక్ చేసినా దాచి ఉంటుంది.
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = శరీర పేజీలో మీరు దాచిన రోజు, మళ్ళీ ఇంపోర్ట్ లేదా సింక్ చేసినా కనిపించదు.
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = ఇది ఇంకా ఇంపోర్ట్ అవుతోంది, కాబట్టి తరలించబడలేదు. అది పూర్తయిన తర్వాత మళ్ళీ ప్రయత్నించండి.
 
@@ -2031,7 +2027,7 @@ journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload
 
 journal.window.import.import.delete.copy.message.it.may.already.be.in.the = ఇది ఇప్పటికే ట్రాష్‌లో ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
 
-journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లో తిరిగి ఉంది.
+journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లోకి తిరిగి వచ్చింది.
 
 journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = అది ట్రాష్‌లో ఉంది. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
@@ -2049,7 +2045,7 @@ journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = 
 
 journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = అవి ఇంకా ట్రాష్‌లో ఉన్నాయి. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
-journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = ట్రాష్‌లో విడిగా వేచి ఉన్న దాని సెగ్మెంట్‌లు దీనితో పాటు తుడిచివేయబడతాయి.
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = ఈ ఇంపోర్ట్‌లోని సెగ్మెంట్‌లు ఏవైనా విడిగా ట్రాష్‌లో ఉంటే, అవీ దీనితో పాటు తుడిచివేయబడతాయి.
 
 journal.window.import.import.delete.copy.opentrash.open.trash = ట్రాష్ తెరవండి
 
@@ -2123,7 +2119,7 @@ journal.window.import.import.view.recordings.saved = ఇంపోర్ట్ �
 
 journal.window.import.import.view.recordings.saved.processing.continues = రికార్డింగ్‌లు సేవ్ అయ్యాయి; ప్రాసెసింగ్ కొనసాగుతోంది
 
-journal.window.import.import.view.validation.failed = సరిచూపు విఫలమైంది
+journal.window.import.import.view.validation.failed = సరిచూడటం సాధ్యం కాలేదు
 
 journal.window.import.label.source.obsidian = { $slot1 }
 
@@ -2131,9 +2127,9 @@ journal.window.import.label.source.oura = { $slot1 }
 
 journal.window.import.label.source.plaud = { $slot1 }
 
-journal.window.import.link.label.back.to.imports = ← ఇంపోర్ట్‌లకు వెనుకకు
+journal.window.import.link.label.back.to.imports = ← ఇంపోర్ట్‌లకు తిరిగి వెళ్ళండి
 
-journal.window.import.link.label.back.to.sources = ← మూలాలకు వెనుకకు
+journal.window.import.link.label.back.to.sources = ← మూలాలకు తిరిగి వెళ్ళండి
 
 journal.window.import.link.label.browse.what.was.imported = ఇంపోర్ట్ అయినది బ్రౌజ్ చేయండి →
 
@@ -2167,7 +2163,7 @@ journal.window.import.owner.message.check.your.import.history.before.trying = �
 
 journal.window.import.owner.title.upload.interrupted = అప్‌లోడ్‌కు అంతరాయం
 
-journal.window.import.ox.detail.back.to.imports = ఇంపోర్ట్‌లకు వెనుకకు
+journal.window.import.ox.detail.back.to.imports = ఇంపోర్ట్‌లకు తిరిగి వెళ్ళండి
 
 journal.window.import.ox.detail.checking = { $name } లోపల ఏముందో సరిచూస్తోంది…
 
@@ -2175,7 +2171,7 @@ journal.window.import.ox.detail.context.hint = తర్వాత సులభ�
 
 journal.window.import.ox.detail.context.label = సందర్భం (ఐచ్ఛికం)
 
-journal.window.import.ox.detail.discard.body = ఇది స్టార్ట్ కాని ఫైల్‌ను మీ జర్నల్ నుండి తీసివేస్తుంది. ఇంకా ఏమీ ఇంపోర్ట్ కాలేదు.
+journal.window.import.ox.detail.discard.body = ఇది మీ జర్నల్‌లో వేచి ఉన్న ఫైల్‌ను తీసివేస్తుంది. ఇంకా ఏమీ ఇంపోర్ట్ కాలేదు.
 
 journal.window.import.ox.detail.discard.button = వేచి ఉన్న కాపీని విస్మరించండి
 
@@ -2187,11 +2183,11 @@ journal.window.import.ox.detail.discard.title = ఈ వేచి ఉన్న �
 
 journal.window.import.ox.detail.expired.badge = గడువు అయింది
 
-journal.window.import.ox.detail.expired.body = స్టార్ట్ కాకుండా ఒక గంట తర్వాత ఈ వేచి ఉన్న కాపీ తీసివేయబడింది.
+journal.window.import.ox.detail.expired.body = గంటలోపు ఇంపోర్ట్ మొదలు కాలేదు. అందుకే వేచి ఉన్న కాపీ తీసివేయబడింది.
 
 journal.window.import.ox.detail.expired.recovery = solstone యాప్ నుండి చేర్చి ఉంటే, మళ్ళీ పంపడానికి అక్కడ ఇంపోర్ట్ తెరవండి, లేదా ఫైల్ మళ్ళీ ఎంచుకోవడానికి ఇంపోర్ట్‌లకు వెనుకకు వెళ్ళండి.
 
-journal.window.import.ox.detail.expiry.note = స్టార్ట్ చేయకుండా వెళ్ళిపోతే, ఒక గంట తర్వాత మీ జర్నల్ వేచి ఉన్న కాపీని తీసివేస్తుంది.
+journal.window.import.ox.detail.expiry.note = ఇంపోర్ట్ మొదలుపెట్టకుండా వెళ్తే, గంట తర్వాత మీ జర్నల్ వేచి ఉన్న కాపీని తీసివేస్తుంది.
 
 journal.window.import.ox.detail.facet.label = ఇవి ఏ ఫాసెట్‌లోకి వెళ్ళాలి?
 
@@ -2201,15 +2197,15 @@ journal.window.import.ox.detail.keep.originals.hint = ఈ ఇంపోర్ట�
 
 journal.window.import.ox.detail.no.facet = ఫాసెట్ లేదు
 
-journal.window.import.ox.detail.nothing.new = ఈ ఫైల్ నుండి తీసుకురావడానికి కొత్తది ఏమీ లేదు.
+journal.window.import.ox.detail.nothing.new = ఈ ఫైల్‌లో ఇంపోర్ట్ చేయడానికి కొత్తది ఏమీ లేదు.
 
-journal.window.import.ox.detail.space.available = మీ జర్నల్ ఉన్న చోట సుమారు { $need } · { $free } ఖాళీ కావాలి
+journal.window.import.ox.detail.space.available = సుమారు { $need } అవసరం · మీ జర్నల్ ఉన్న చోట { $free } ఖాళీ ఉంది
 
-journal.window.import.ox.detail.space.insufficient = మీ జర్నల్ ఉన్న చోట దీన్ని తీసుకురావడానికి ఖాళీ చోటు సరిపోదు. అక్కడ ఖాళీ చోటు చేసి మళ్ళీ ప్రయత్నించండి.
+journal.window.import.ox.detail.space.insufficient = ఇంపోర్ట్ చేయడానికి మీ జర్నల్ ఉన్న చోట ఖాళీ సరిపోదు. అక్కడ కొంత ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.import.ox.detail.try.preview.again = మళ్ళీ ప్రివ్యూ చూడండి
+journal.window.import.ox.detail.try.preview.again = ప్రివ్యూ మళ్ళీ ప్రయత్నించండి
 
-journal.window.import.ox.discard.already.started = ఇంపోర్ట్ ఇప్పటికే స్టార్ట్ అయింది లేదా ప్రాసెస్ అయింది
+journal.window.import.ox.discard.already.started = ఇంపోర్ట్ ఇప్పటికే మొదలైంది లేదా ప్రాసెస్ అయింది
 
 journal.window.import.ox.discard.import.active = ఇంపోర్ట్ ఇప్పుడు యాక్టివ్‌గా ఉంది
 
@@ -2219,7 +2215,7 @@ journal.window.import.ox.discard.journal.busy = జర్నల్ బిజీ�
 
 journal.window.import.ox.discard.metadata.unverified = ఇంపోర్ట్ మెటాడేటా ధృవీకరించలేం
 
-journal.window.import.ox.discard.not.waiting = ఇంపోర్ట్ స్టార్ట్ కావడానికి ఇక వేచి లేదు
+journal.window.import.ox.discard.not.waiting = ఇంపోర్ట్ మొదలవడానికి ఇక వేచి లేదు
 
 journal.window.import.ox.history.review.link = సమీక్షించి నిర్ధారించండి
 
@@ -2360,10 +2356,9 @@ journal.window.import.preview.archive.saved =
        *[other] { $count } ఆడియో భాగాలు ఇప్పటికే సేవ్ అయ్యాయి
     }
 
-journal.window.import.preview.archive.source.files =
-    { $quantity ->
-        [one] { $count } మూలం ఫైల్
-       *[other] { $count } మూలం ఫైల్‌లు
+journal.window.import.preview.archive.source.files = { $quantity ->
+        [one] { $count } మూల ఫైల్
+       *[other] { $count } మూల ఫైల్‌లు
     }
 
 journal.window.import.preview.date.range = { $first_date } నుండి { $last_date } వరకు
@@ -2374,7 +2369,7 @@ journal.window.import.preview.skipped =
        *[other] { $count } దాటవేయబడ్డాయి
     }
 
-journal.window.import.preview.storage.available = సుమారు { $needed } ఖాళీ చోటు కావాలి, { $free } ఖాళీగా ఉంది
+journal.window.import.preview.storage.available = సుమారు { $needed } ఖాళీ అవసరం. { $free } ఖాళీ ఉంది
 
 journal.window.import.preview.workouts.move.listed =
     { $quantity ->
@@ -2458,10 +2453,9 @@ journal.window.import.progress.repeat.image = మరో చిత్రం ఇ�
 
 journal.window.import.progress.stage.saving = సేవ్ చేస్తోంది…
 
-journal.window.import.progress.thinking.held =
-    { $quantity ->
-        [one] { $count } నిలిచి ఉంది — { $health_link_start }Health లో సమీక్ష{ $health_link_end }
-       *[other] { $count } నిలిచి ఉన్నాయి — { $health_link_start }Health లో సమీక్ష{ $health_link_end }
+journal.window.import.progress.thinking.held = { $quantity ->
+        [one] { $count } నిలిచి ఉంది — { $health_link_start }స్థితి పేజీలో సమీక్షించండి{ $health_link_end }
+       *[other] { $count } నిలిచి ఉన్నాయి — { $health_link_start }స్థితి పేజీలో సమీక్షించండి{ $health_link_end }
     }
 
 journal.window.import.progress.thinking.ready =
@@ -2494,9 +2488,9 @@ journal.window.import.progress.time.stage.total = { $stage_time } (మొత్�
 
 journal.window.import.removal.date.imported = { $day } ఇంపోర్ట్ అయింది
 
-journal.window.import.removal.items.body.day = { $day } నాటి శరీరం డేటా
+journal.window.import.removal.items.body.day = { $day } నాటి శరీర డేటా
 
-journal.window.import.removal.items.body.span = { $first_day } నుండి { $last_day } వరకు శరీరం డేటా
+journal.window.import.removal.items.body.span = { $first_day } నుండి { $last_day } వరకు శరీర డేటా
 
 journal.window.import.removal.items.originals =
     { $quantity ->
@@ -2530,7 +2524,7 @@ journal.window.import.removal.items.workout.span =
 
 journal.window.import.removal.receipt.erase.date.many = మీరు వాటిని రీస్టోర్ చేయకపోతే అవి { $scheduled_erase_day } నాడు తుడిచివేయబడతాయి.
 
-journal.window.import.removal.receipt.erase.date.one = మీరు రీస్టోర్ చేయకపోతే { $scheduled_erase_day } తుడిచివేస్తుంది.
+journal.window.import.removal.receipt.erase.date.one = మీరు దీన్ని రీస్టోర్ చేయకపోతే { $scheduled_erase_day }న ఇది తుడిచివేయబడుతుంది.
 
 journal.window.import.removal.receipt.erased.import = ఇంపోర్ట్ మీ జర్నల్ నుండి తుడిచివేయబడింది
 
@@ -2598,39 +2592,36 @@ journal.window.import.removal.receipt.part.recovered.note =
        *[other] మిగతావి ఇంకా ట్రాష్‌లో ఉన్నాయి. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
     }
 
-journal.window.import.removal.receipt.partial.erase =
-    { $quantity ->
+journal.window.import.removal.receipt.partial.erase = { $quantity ->
         [one] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } తుడిచివేయబడింది
-           *[other] { $import_count } లో { $completed_count } తుడిచివేయబడింది
+           *[other] { $import_count }లో { $completed_count } తుడిచివేయబడ్డాయి
         }
        *[other] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } తుడిచివేయబడింది
-           *[other] { $import_count } లో { $completed_count } తుడిచివేయబడింది
+           *[other] { $import_count }లో { $completed_count } తుడిచివేయబడ్డాయి
         }
     }
 
-journal.window.import.removal.receipt.partial.move =
-    { $quantity ->
+journal.window.import.removal.receipt.partial.move = { $quantity ->
         [one] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } ట్రాష్‌కు తరలించబడింది
-           *[other] { $import_count } లో { $completed_count } ట్రాష్‌కు తరలించబడింది
+           *[other] { $import_count }లో { $completed_count } ట్రాష్‌కు తరలించబడ్డాయి
         }
        *[other] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } ట్రాష్‌కు తరలించబడింది
-           *[other] { $import_count } లో { $completed_count } ట్రాష్‌కు తరలించబడింది
+           *[other] { $import_count }లో { $completed_count } ట్రాష్‌కు తరలించబడ్డాయి
         }
     }
 
-journal.window.import.removal.receipt.partial.recover =
-    { $quantity ->
+journal.window.import.removal.receipt.partial.recover = { $quantity ->
         [one] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } రీస్టోర్ అయింది
-           *[other] { $import_count } లో { $completed_count } రీస్టోర్ అయింది
+           *[other] { $import_count }లో { $completed_count } రీస్టోర్ అయ్యాయి
         }
        *[other] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } రీస్టోర్ అయింది
-           *[other] { $import_count } లో { $completed_count } రీస్టోర్ అయింది
+           *[other] { $import_count }లో { $completed_count } రీస్టోర్ అయ్యాయి
         }
     }
 
@@ -2660,16 +2651,14 @@ journal.window.import.removal.shared.move =
        *[other] { $shared_days } రోజుల్లో, అది తీసుకువచ్చిన దానిలో కొంత ఉంటుంది, ఎందుకంటే మీ జర్నల్‌లో ముందటి ఇంపోర్ట్ దాన్ని ముందు తీసుకువచ్చింది. అది ఆ ఇంపోర్ట్‌తో ఉంటుంది.
     }
 
-journal.window.import.removal.waiting.many.imports =
-    { $quantity ->
-        [one] వాటి నుండి వచ్చి, ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న సెగ్మెంట్ వాటితో పాటు తుడిచివేయబడుతుంది.
-       *[other] వాటి నుండి వచ్చి, ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న { $waiting_segments } సెగ్మెంట్‌లు వాటితో పాటు తుడిచివేయబడతాయి.
+journal.window.import.removal.waiting.many.imports = { $quantity ->
+        [one] వాటి నుండి వచ్చి, విడిగా ట్రాష్‌లో ఉన్న సెగ్మెంట్ వాటితో పాటు తుడిచివేయబడుతుంది.
+       *[other] వాటి నుండి వచ్చి, విడిగా ట్రాష్‌లో ఉన్న { $waiting_segments } సెగ్మెంట్‌లు వాటితో పాటు తుడిచివేయబడతాయి.
     }
 
-journal.window.import.removal.waiting.one.import =
-    { $quantity ->
-        [one] దాని నుండి వచ్చి, ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న సెగ్మెంట్ దానితో పాటు తుడిచివేయబడుతుంది.
-       *[other] దాని నుండి వచ్చి, ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న { $waiting_segments } సెగ్మెంట్‌లు దానితో పాటు తుడిచివేయబడతాయి.
+journal.window.import.removal.waiting.one.import = { $quantity ->
+        [one] దాని నుండి వచ్చి, విడిగా ట్రాష్‌లో ఉన్న సెగ్మెంట్ దానితో పాటు తుడిచివేయబడుతుంది.
+       *[other] దాని నుండి వచ్చి, విడిగా ట్రాష్‌లో ఉన్న { $waiting_segments } సెగ్మెంట్‌లు దానితో పాటు తుడిచివేయబడతాయి.
     }
 
 journal.window.import.response.apple.insufficient.space = ఈ ఇంపోర్ట్‌కు దాదాపు{ $slot1 }{ $need }{ $slot2 }ఖాళీ కావాలి, ఈ డిస్క్‌లో{ $slot3 }{ $free }{ $slot4 }ఖాళీ ఉంది, సిస్టమ్ చెప్పినట్టు. దాదాపు{ $slot5 }{ $difference } ఖాళీ చేసి, తర్వాత దాన్ని స్టార్ట్ చేయండి.
@@ -2686,15 +2675,15 @@ journal.window.import.response.error.that.action.isn.t.available.in = ఆ చర
 
 journal.window.import.response.error.that.archive.couldn.t.be.previewed = ఆ ఆర్కైవ్ ప్రివ్యూ చూడలేకపోయింది.
 
-journal.window.import.response.error.that.delete.couldn.t.be.read = ఆ తొలగింపు చదవలేకపోయింది, కాబట్టి ఏమీ తొలగలేదు.
+journal.window.import.response.error.that.delete.couldn.t.be.read = తొలగింపు అభ్యర్థనను చదవలేకపోయింది. ఏమీ తొలగించలేదు.
 
-journal.window.import.response.error.that.file.is.too.large.to = ఆ ఫైల్ తీసుకురావడానికి చాలా పెద్దది.
+journal.window.import.response.error.that.file.is.too.large.to = ఆ ఫైల్ ఇంపోర్ట్ చేయడానికి చాలా పెద్దది.
 
 journal.window.import.response.error.that.file.isn.t.available = ఆ ఫైల్ అందుబాటులో లేదు.
 
 journal.window.import.response.error.that.import.couldn.t.be.moved = ఆ ఇంపోర్ట్ తరలించలేకపోయింది, కాబట్టి ఏమీ తొలగలేదు.
 
-journal.window.import.response.error.that.import.couldn.t.be.started = ఆ ఇంపోర్ట్ ఇప్పటికే ఉంది, కాబట్టి స్టార్ట్ కాలేదు.
+journal.window.import.response.error.that.import.couldn.t.be.started = ఆ ఇంపోర్ట్ ఇప్పటికే ఉంది, కాబట్టి మొదలు కాలేదు.
 
 journal.window.import.response.error.that.import.isn.t.in.your = ఆ ఇంపోర్ట్ మీ జర్నల్‌లో లేదు.
 
@@ -2706,7 +2695,7 @@ journal.window.import.response.error.that.imported.content.couldn.t.be = ఆ ఇ
 
 journal.window.import.response.error.the.import.could.not.be.prepared = ఇంపోర్ట్ సిద్ధం కాలేదు.
 
-journal.window.import.response.error.there.are.no.files.to.bring = తీసుకురావడానికి ఫైళ్లు లేవు.
+journal.window.import.response.error.there.are.no.files.to.bring = ఇంపోర్ట్ చేయడానికి ఫైళ్లు లేవు.
 
 journal.window.import.response.error.there.is.nothing.new.in.this = ఈ మూలంలో ఇంపోర్ట్ చేయడానికి కొత్తది ఏమీ లేదు.
 
@@ -2716,7 +2705,7 @@ journal.window.import.response.error.this.export.is.over.gb.in = ఈ ఎక్�
 
 journal.window.import.response.error.this.import.can.t.be.deleted = ఈ ఇంపోర్ట్‌ను ఇక్కడ తొలగించలేం.
 
-journal.window.import.response.error.this.import.has.already.started = ఈ ఇంపోర్ట్ ఇప్పటికే స్టార్ట్ అయింది.
+journal.window.import.response.error.this.import.has.already.started = ఈ ఇంపోర్ట్ ఇప్పటికే మొదలైంది.
 
 journal.window.import.response.error.this.import.or.its.source.wasn = ఈ ఇంపోర్ట్, లేదా దాని మూలం, కనబడలేదు, కాబట్టి మూలం మళ్ళీ ఎంచుకోండి.
 
