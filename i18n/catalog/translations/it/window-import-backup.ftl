@@ -4029,3 +4029,517 @@ journal.window.stored.image.dimensions = **Dimensioni:** { $width }×{ $height }
 journal.window.stored.image.format = **Formato:** { $format }
 
 journal.window.stored.image.type = **Tipo:** Immagine
+
+journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
+    [one] questa operazione cancella definitivamente il backup, compreso { $days } giorno ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. cancellare il backup qui non cambia nulla nel portale dei servizi.
+    [many] questa operazione cancella definitivamente il backup, compresi { $days } di giorni ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. cancellare il backup qui non cambia nulla nel portale dei servizi.
+   *[other] questa operazione cancella definitivamente il backup, compresi { $days } giorni ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. cancellare il backup qui non cambia nulla nel portale dei servizi.
+    }
+
+journal.window.backup.copy.action.labels.confirm.rotated.key = conferma la nuova chiave
+
+journal.window.backup.copy.hosted.open.portal = apri il portale dei servizi
+
+journal.window.backup.copy.management.rotate.confirm.action = sostituisci la chiave
+
+journal.window.backup.copy.management.rotate.confirm.body = la vecchia chiave smette subito di funzionare e non ti serve per crearne una nuova qui. i backup esistenti restano intatti e si aprono con la nuova chiave, senza dover rifare i backup. nella prossima schermata salva e conferma la nuova chiave prima di uscire.
+
+journal.window.backup.copy.management.rotate.confirm.cancel = conserva la chiave attuale
+
+journal.window.backup.copy.management.rotate.confirm.title = vuoi sostituire la chiave di ripristino?
+
+journal.window.backup.copy.management.teardown.cancel.action = conserva il backup
+
+journal.window.backup.copy.management.teardown.confirm.action = cancella il backup
+
+journal.window.backup.copy.management.teardown.confirm.action.anyway = cancella comunque il backup
+
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = il tuo diario non ha potuto controllare se nel backup si trovano gli unici esemplari di originali meno recenti. se ce ne sono, cancellando il backup li cancellerai definitivamente. cancellare il backup qui non cambia nulla nel portale dei servizi.
+
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = questa operazione cancella definitivamente il backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto. cancellare il backup qui non cambia nulla nel portale dei servizi.
+
+journal.window.backup.copy.management.teardown.hosted.done = il backup è disattivato e cancellato. gestisci il backup cifrato nel portale dei servizi.
+
+journal.window.backup.copy.offload.stakes.v2 = il trasferimento dei contenuti multimediali verifica il backup, poi elenca gli originali meno recenti nella pagina originali. nulla viene rimosso da questo computer finché non lo approvi lì. dopo, il backup cifrato conserva l'unica copia, che si apre solo con la tua chiave di ripristino.
+
+journal.window.import.guide.journal.archive.v2.heading = unisci l'esportazione di un altro diario
+
+journal.window.import.guide.journal.archive.v2.intro = l'unione aggiunge dati a questo diario. non può riportarlo a uno stato precedente.
+
+journal.window.import.guide.journal.archive.v2.note = il file .zip è una copia leggibile del diario. rimuovilo dai download al termine dell'unione.
+
+journal.window.import.guide.journal.archive.v2.step1 = nell'altro diario, apri esporta per preparare una copia .zip completa.
+
+journal.window.import.guide.journal.archive.v2.step2 = porta quel file .zip su questo computer e caricalo qui sotto.
+
+journal.window.import.guide.journal.archive.v2.step3 = scegli anteprima per controllare cosa contiene, poi conferma per unirlo a questo diario.
+
+journal.window.import.journal.archive.confirm.action = unisci al diario
+
+journal.window.import.journal.archive.confirm.body.days = { $days_quantity ->
+    [one] aggiunge { $days } giorno, persone, faccette e importazioni a questo diario. non puoi annullare l'unione né rimuoverla come un'unica importazione. impostazioni, connessioni e backup di questo diario restano come sono.
+    [many] aggiunge { $days } di giorni, persone, faccette e importazioni a questo diario. non puoi annullare l'unione né rimuoverla come un'unica importazione. impostazioni, connessioni e backup di questo diario restano come sono.
+   *[other] aggiunge { $days } giorni, persone, faccette e importazioni a questo diario. non puoi annullare l'unione né rimuoverla come un'unica importazione. impostazioni, connessioni e backup di questo diario restano come sono.
+    }
+
+journal.window.import.journal.archive.confirm.body.generic = aggiunge giorni, persone, faccette e importazioni a questo diario. non puoi annullare l'unione né rimuoverla come un'unica importazione. impostazioni, connessioni e backup di questo diario restano come sono.
+
+journal.window.import.journal.archive.confirm.cancel = mantieni separati
+
+journal.window.import.journal.archive.confirm.title = vuoi unire questa esportazione al tuo diario?
+
+journal.window.import.journal.archive.start.merge = avvia l'unione
+
+journal.window.import.transfer.discard.action = scarta il caricamento
+
+journal.window.import.transfer.discard.body.device = scarta i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo { $device } non cambia nulla.
+
+journal.window.import.transfer.discard.body.empty = interrompe il caricamento, quindi dovrai ricominciarlo. sul tuo dispositivo non cambia nulla.
+
+journal.window.import.transfer.discard.body.generic = scarta i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo dispositivo non cambia nulla.
+
+journal.window.import.transfer.discard.keep.paused = conserva il caricamento in pausa
+
+journal.window.import.transfer.discard.keep.uploading = continua il caricamento
+
+journal.window.import.transfer.discard.title = vuoi scartare questo caricamento?
+
+journal.window.stored.document.extraction.recognized = **Estrazione:** { $engine } — { $text_layer } con livello di testo, { $recognized } con testo riconosciuto, { $model_extracted } con testo estratto dal modello, { $unavailable } non disponibili su { $pages }; { $image_described } con immagine descritta; { $model_calls }
+
+journal.window.import.switcher.lede = file ed esportazioni che hai scelto di importare.
+
+journal.window.import.switcher.review.sr = ({ $count } da rivedere)
+
+journal.window.backup.link.label.backup.details.in.status = dettagli del backup in stato →
+
+journal.window.import.progress.thinking.held.status = { $quantity ->
+    [one] { $count } in attesa · { $health_link_start }rivedi in stato{ $health_link_end }
+    [many] { $count } in attesa · { $health_link_start }rivedi in stato{ $health_link_end }
+   *[other] { $count } in attesa · { $health_link_start }rivedi in stato{ $health_link_end }
+    }
+
+journal.window.import.transfer.receiving.device = ricezione dal tuo { $device } in corso
+
+journal.window.import.transfer.receiving.generic = ricezione da un dispositivo abbinato in corso
+
+journal.window.import.transfer.sending.this.browser = invio da questo browser in corso
+
+journal.window.import.transfer.receiving.browser = ricezione da un browser in corso
+
+journal.window.import.transfer.detail.progress = { $filename } · { $sent } su { $total } ({ $percent }%)
+
+journal.window.import.transfer.browser.note = tieni aperta questa pagina fino al termine. se il trasferimento si interrompe, scegli di nuovo lo stesso file in questo browser per riprendere da dove si era interrotto.
+
+journal.window.import.transfer.checking = { $filename } · controllo del file completo
+
+journal.window.import.transfer.paused.device.heading = in pausa · dal tuo { $device }
+
+journal.window.import.transfer.paused.device.detail = { $filename } · { $sent } su { $total } · riprenderà da qui quando riparte l'invio dal tuo { $device }
+
+journal.window.import.transfer.paused.generic.heading = in pausa · da un dispositivo abbinato
+
+journal.window.import.transfer.paused.generic.detail = { $filename } · { $sent } su { $total } · riprenderà da qui quando riparte l'invio
+
+journal.window.import.transfer.paused.this.browser.heading = in pausa · da questo browser
+
+journal.window.import.transfer.paused.this.browser.detail = { $filename } · { $sent } su { $total } · scegli di nuovo lo stesso file in questo browser per riprendere da qui
+
+journal.window.import.transfer.paused.retrying.detail = { $filename } · { $sent } su { $total } · continuerà a riprovare finché questa pagina resta aperta
+
+journal.window.import.transfer.paused.other.browser.heading = in pausa · da un browser
+
+journal.window.import.transfer.paused.other.browser.detail = { $filename } · { $sent } su { $total } · scegli di nuovo lo stesso file in quel browser per riprendere da qui
+
+journal.window.import.transfer.action.cancel = annulla
+
+journal.window.import.transfer.error.no.space = al momento non c'è spazio per questo file da { $total }. libera spazio dove tieni il diario o annulla le importazioni incomplete, poi riprova.
+
+journal.window.import.transfer.error.integrity = il file non è arrivato integro. prova a inviarlo di nuovo.
+
+journal.window.import.transfer.error.expired = questa importazione incompleta non è più aperta. riprova per ricominciare.
+
+journal.window.backup.status.attempt.earlier.setup = l'ultimo tentativo registrato ha usato un'altra destinazione o altre credenziali per i backup.
+
+journal.window.backup.status.copy.setup = { $state ->
+    [current] questa copia ha usato la destinazione e le credenziali attuali dei backup.
+    [earlier] questa copia ha usato un'altra destinazione o altre credenziali per i backup.
+   *[unknown] il diario non sa se la copia ha usato la destinazione e le credenziali attuali.
+    }
+
+journal.window.backup.status.schedule.configuration = { $state ->
+    [scheduled] i backup automatici sono pianificati.
+    [off] non è pianificato alcun backup automatico.
+   *[unknown] la pianificazione dei backup automatici non è nota.
+    }
+
+journal.window.backup.visible.text.need.a.one.time.portable.zip = ti serve uno ZIP portatile una tantum invece di un backup periodico?
+
+journal.window.backup.link.label.open.export = apri esporta
+
+journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = per portare via una copia di questo diario, preparala nella pagina esporta.
+
+journal.window.import.link.label.open.export = apri esporta
+
+journal.window.export.title = esporta
+
+journal.window.export.subtitle = prepara uno ZIP portatile del tuo diario da conservare o spostare su un altro computer.
+
+journal.window.export.disambig.summary = esportazione, backup o unione?
+
+journal.window.export.disambig.export = esportazione: uno ZIP portatile una tantum di questo diario, con le tue impostazioni e credenziali.
+
+journal.window.export.disambig.backup = backup: copie cifrate periodiche secondo una pianificazione. configura il backup o ripristina dalla pagina backup.
+
+journal.window.export.disambig.merge = unione: unisci giorni, entità, faccette e importazioni di un altro diario a questo senza cambiarne impostazioni e connessioni. inizia dalla pagina importa.
+
+journal.window.export.measuring.initial = misurazione del diario…
+
+journal.window.export.measuring.partial = misurazione del diario: finora { $size } in { $days }…
+
+journal.window.export.sized.just.now = misurata proprio ora · { $days } · { $files }
+
+journal.window.export.sized.ago = misurata { $minutes } min fa · { $days } · { $files }
+
+journal.window.export.check.again = controlla di nuovo
+
+journal.window.export.measure.failed = non è stato possibile finire di misurare il diario. controlla di nuovo prima di preparare una copia.
+
+journal.window.export.try.again = riprova
+
+journal.window.export.days.count = { $count ->
+    [one] { $count } giorno
+    [many] { $count } di giorni
+   *[other] { $count } giorni
+    }
+
+journal.window.export.files.count = { $count ->
+    [one] { $count } file
+    [many] { $count } di file
+   *[other] { $count } file
+    }
+
+journal.window.export.mode.group.label = tipo di copia
+
+journal.window.export.mode.full.label = copia completa
+
+journal.window.export.mode.full.summary = tutto ciò che è ora in questo diario: giorni, riepiloghi, entità, faccette, trascrizioni, audio e video originali, foto, importazioni, impostazioni e credenziali.
+
+journal.window.export.mode.full.restore = ripristinando questa copia riavrai il diario com'è ora, con la possibilità di riprodurre e rielaborare le registrazioni che contiene.
+
+journal.window.export.mode.light.label = senza contenuti multimediali elaborati
+
+journal.window.export.mode.light.summary = conserva tutte le trascrizioni, i riepiloghi, le entità, le faccette, le foto, gli originali importati conservati, le importazioni non multimediali, le registrazioni non elaborate o con errori, le impostazioni e le credenziali.
+
+journal.window.export.mode.light.restore = non potrai riprodurre o rielaborare l'audio e i video esclusi se non li hai anche nel backup.
+
+journal.window.export.mode.measuring = misurazione…
+
+journal.window.export.mode.measuring.plus = circa { $size }
+
+journal.window.export.mode.savings = esclude { $size } di audio e video elaborati
+
+journal.window.export.mode.needs.space = serve più spazio
+
+journal.window.export.breakdown.summary = cosa è incluso e cosa è escluso
+
+journal.window.export.breakdown.intro = questo riepilogo usa gli stessi controlli di elaborazione del trasferimento dei contenuti multimediali. resta incluso tutto ciò che è ancora in elaborazione, ha avuto errori o non ha un esito confermato (trascrizione, descrizione o registrazione confermata vuota).
+
+journal.window.export.breakdown.col.category = categoria
+
+journal.window.export.breakdown.col.size = dimensione
+
+journal.window.export.breakdown.col.status = in questa copia
+
+journal.window.export.breakdown.counting = conteggio…
+
+journal.window.export.breakdown.processed.title = audio e video elaborati (compreso l'audio importato)
+
+journal.window.export.breakdown.processed.note = { $files } · trascrizioni e descrizioni restano sempre
+
+journal.window.export.breakdown.offloaded.title = già presenti solo nel backup
+
+journal.window.export.breakdown.offloaded.note = assenti da questo diario. il registro del trasferimento e le impostazioni di backup restano nello ZIP
+
+journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
+
+journal.window.export.breakdown.unprocessed.title = contenuti multimediali non elaborati, con errori o trattenuti
+
+journal.window.export.breakdown.unprocessed.note = { $files } · ancora in elaborazione, con errori o conservati in base ai controlli del diario
+
+journal.window.export.breakdown.rest.title = tutto il resto: trascrizioni, riepiloghi, foto, originali importati conservati, impostazioni e credenziali
+
+journal.window.export.breakdown.rest.note = { $files } · mai esclusi
+
+journal.window.export.breakdown.status.included = incluso
+
+journal.window.export.breakdown.status.omitted = escluso
+
+journal.window.export.breakdown.status.backup = solo nel backup
+
+journal.window.export.breakdown.status.unreadable = registro illeggibile
+
+journal.window.export.breakdown.status.none = nessuno
+
+journal.window.export.breakdown.unknown = sconosciuto
+
+journal.window.export.breakdown.always.excluded = sono esclusi i registri di elaborazione, gli indici di ricerca ricostruibili, le cache, i file di blocco e quelli temporanei.
+
+journal.window.export.breakdown.external.note = le fonti per cui hai scelto di non conservare gli originali contengono ciò che il diario ha estratto, insieme ai riferimenti.
+
+journal.window.export.offload.healthy.title = { $days } di registrazioni meno recenti sono solo nel tuo backup
+
+journal.window.export.offload.healthy.body = { $size } di registrazioni trasferite non sono in questo diario e non saranno nello ZIP. le impostazioni del backup e il registro dei trasferimenti sono inclusi, quindi un diario ripristinato può ancora recuperare quei giorni se hai il backup e la chiave di ripristino.
+
+journal.window.export.offload.healthy.link = ripristina prima i giorni dal backup
+
+journal.window.export.offload.paused.title = { $days } di registrazioni meno recenti sono solo nel tuo backup in pausa
+
+journal.window.export.offload.paused.body = { $size } di registrazioni trasferite non sono in questo diario e non saranno nello ZIP. il backup è in pausa. riprendilo o controllalo prima di ritirare questo diario.
+
+journal.window.export.offload.unreachable.title = { $days } di registrazioni meno recenti sono solo nel tuo backup non raggiungibile
+
+journal.window.export.offload.unreachable.body = { $size } di registrazioni trasferite non sono in questo diario e non saranno nello ZIP. al momento non è possibile connettersi al backup. controllalo prima di ritirare questo diario.
+
+journal.window.export.offload.degraded.title = impossibile leggere tutto il registro dei trasferimenti
+
+journal.window.export.offload.degraded.body = alcune registrazioni meno recenti potrebbero trovarsi solo nel backup ed essere assenti da questo ZIP. controlla il backup prima di spostare o ritirare questo diario.
+
+journal.window.export.open.backup = apri backup
+
+journal.window.export.space.ok = { $drive }: { $free } liberi · servono circa { $needed } per preparare questa copia
+
+journal.window.export.space.tight.title = spazio libero insufficiente su { $drive } per una copia completa
+
+journal.window.export.space.tight.macos = per preparare una copia completa servono circa { $needed } su { $drive }, che ha { $free } liberi. qui puoi preparare una copia senza contenuti multimediali elaborati ({ $light }) o scrivere una copia completa direttamente su un'unità esterna dal terminale di amministrazione dell'app del diario sul mac.
+
+journal.window.export.space.tight.other = per preparare una copia completa servono circa { $needed } su { $drive }, che ha { $free } liberi. qui puoi preparare una copia senza contenuti multimediali elaborati ({ $light }) o scrivere una copia completa direttamente su un'unità esterna da un terminale sul computer del diario.
+
+journal.window.export.space.switch.light = passa alla copia senza contenuti multimediali elaborati
+
+journal.window.export.space.cli.summary = esporta direttamente su un'unità esterna
+
+journal.window.export.space.cli.macos = sul mac su cui gira il diario, scegli "apri terminale di amministrazione" dal menu journal dell'app del diario ed esegui il comando qui sotto. scrive direttamente sull'unità esterna senza preparare una seconda copia sul computer del diario:
+
+journal.window.export.space.cli.other = da un terminale sul computer su cui gira il diario, esegui il comando qui sotto. scrive direttamente sull'unità esterna senza preparare una seconda copia sul computer del diario:
+
+journal.window.export.space.both.title = spazio libero insufficiente su { $drive }
+
+journal.window.export.space.both.macos = su { $drive } ci sono { $free } liberi. anche la copia più piccola richiede circa { $light }. libera spazio su { $drive } o esporta direttamente su un'unità esterna dal terminale di amministrazione dell'app del diario sul mac.
+
+journal.window.export.space.both.other = su { $drive } ci sono { $free } liberi. anche la copia più piccola richiede circa { $light }. libera spazio su { $drive } o esporta direttamente su un'unità esterna da un terminale sul computer del diario.
+
+journal.window.export.space.device.mobile.title = spazio libero insufficiente su questo dispositivo
+
+journal.window.export.space.device.mobile.body = questa copia occupa { $needed } e il dispositivo ha { $free } liberi. scegli una copia senza contenuti multimediali elaborati ({ $light }), salva su un'unità esterna o scarica da un computer.
+
+journal.window.export.space.device.desktop.title = spazio libero insufficiente sull'unità scelta
+
+journal.window.export.space.device.desktop.body = questa copia occupa { $needed } e l'unità ha { $free } liberi. scegli un'altra unità o prepara una copia senza contenuti multimediali elaborati ({ $light }).
+
+journal.window.export.space.choose.another = scegli un'altra posizione
+
+journal.window.export.browser.hint = ti serviranno circa { $size } liberi dove salvi questa copia.
+
+journal.window.export.browser.hint.measuring = dove salvi questa copia, ti servirà spazio libero all'incirca pari alla sua dimensione.
+
+journal.window.export.action.prepare.full = prepara una copia completa
+
+journal.window.export.action.prepare.light = prepara una copia senza contenuti multimediali elaborati
+
+journal.window.export.preparing.full = preparazione della copia completa
+
+journal.window.export.preparing.light = preparazione della copia senza contenuti multimediali elaborati
+
+journal.window.export.preparing.scanning = controllo del diario prima della compressione…
+
+journal.window.export.preparing.verifying = controllo della copia preparata…
+
+journal.window.export.preparing.progress = compressi { $done } su { $total } · { $files_done } su { $files_total }
+
+journal.window.export.preparing.background = il diario prepara la copia in secondo piano. puoi chiudere questa finestra o lasciare questa pagina e tornare quando è pronta.
+
+journal.window.export.preparing.cancel = annulla la preparazione
+
+journal.window.export.preparing.cancelling = annullamento e liberazione dello spazio…
+
+journal.window.export.cancelled.title = preparazione annullata
+
+journal.window.export.cancelled.body = la copia parziale è stata rimossa e lo spazio su { $drive } è stato liberato.
+
+journal.window.export.busy.other = un altro dispositivo sta preparando o scaricando una copia del tuo diario. riprova quando ha finito.
+
+journal.window.export.ready.title = copia pronta
+
+journal.window.export.ready.meta = { $mode } · { $size } · preparata { $when }
+
+journal.window.export.ready.credentials = questa copia include impostazioni e credenziali. tratta il file salvato come una chiave privata e scarta la copia preparata una volta salvata. una copia inutilizzata viene rimossa automaticamente dopo 24 ore di inattività.
+
+journal.window.export.ready.changed.title = il diario è cambiato da quando è stata preparata questa copia
+
+journal.window.export.ready.changed.body = puoi ancora scaricare questa copia o scartarla per prepararne una nuova.
+
+journal.window.export.ready.contents.summary = controlla cosa contiene questa copia
+
+journal.window.export.ready.contents.full = inclusi: { $days }, { $files }, audio e video originali di questo diario, foto, importazioni conservate, impostazioni e credenziali.
+
+journal.window.export.ready.contents.light = inclusi: { $days }, { $files }, trascrizioni, riepiloghi, foto, importazioni conservate, contenuti multimediali non elaborati, impostazioni e credenziali. esclusi: { $omitted_size } di audio e video elaborati ({ $omitted_files }).
+
+journal.window.export.ready.checksum.copy = copia la somma di controllo
+
+journal.window.export.ready.checksum.copied = copiato
+
+journal.window.export.ready.download = scarica la copia
+
+journal.window.export.ready.save = salva copia…
+
+journal.window.export.ready.discard = scarta la copia
+
+journal.window.export.ready.discard.prompt = vuoi scartare la copia preparata e liberare { $size } su { $drive }?
+
+journal.window.export.ready.discard.keep = conserva
+
+journal.window.export.ready.discarded.title = copia preparata scartata
+
+journal.window.export.ready.discarded.body = sono stati liberati { $size } su { $drive }.
+
+journal.window.export.ready.discard.active = c'è un download in corso. prima di scartare la copia, interrompi il trasferimento o aspetta che termini.
+
+journal.window.export.browser.started.title = download avviato
+
+journal.window.export.browser.started.body = il browser o l'app gestisce dove finisce il file e quando termina il salvataggio. se si interrompe, riprendilo da lì o scegli scarica copia di nuovo finché questa copia è pronta.
+
+journal.window.export.transfer.saving.mac = salvataggio su questo mac
+
+journal.window.export.transfer.saving.computer = salvataggio su questo computer
+
+journal.window.export.transfer.saving.device = salvataggio su questo dispositivo
+
+journal.window.export.transfer.destination = destinazione: { $dest }
+
+journal.window.export.transfer.progress.lan = { $done } su { $total } · { $rate } · via rete locale
+
+journal.window.export.transfer.progress.relay = { $done } su { $total } · { $rate } · via relay
+
+journal.window.export.transfer.progress.plain = { $done } su { $total }
+
+journal.window.export.transfer.rolling = la copia resta pronta mentre il trasferimento è attivo.
+
+journal.window.export.transfer.awake = il computer resta attivo durante il salvataggio.
+
+journal.window.export.transfer.mobile.keep.open = tieni aperta l'app di solstone durante i trasferimenti di grandi dimensioni oppure mettili in pausa e riprendili dopo.
+
+journal.window.export.transfer.pause = pausa
+
+journal.window.export.transfer.resume = riprendi il trasferimento
+
+journal.window.export.transfer.cancel = annulla il salvataggio
+
+journal.window.export.transfer.paused.title = trasferimento in pausa
+
+journal.window.export.transfer.paused.body = finora salvati { $done } su { $total }. i progressi restano su questo dispositivo e il salvataggio riprenderà da dove si era interrotto.
+
+journal.window.export.transfer.paused.disconnected = connessione al diario interrotta. il trasferimento riprenderà appena si riconnette.
+
+journal.window.export.transfer.paused.relay = passaggio al relay. fuori dalla rete locale i trasferimenti di grandi dimensioni richiedono più tempo.
+
+journal.window.export.transfer.verifying = controllo del file salvato…
+
+journal.window.export.transfer.saved.title = copia salvata e verificata
+
+journal.window.export.transfer.saved.body = { $size } salvati e verificati con la somma di controllo del diario.
+
+journal.window.export.transfer.handed.title = copia passata all'app File
+
+journal.window.export.transfer.handed.body = controlla nell'app File che il salvataggio sia terminato, poi scarta qui la copia preparata per liberare spazio.
+
+journal.window.export.transfer.handed.provider.title = copia passata alla posizione che hai scelto
+
+journal.window.export.transfer.handed.provider.body = controlla nella posizione scelta che il salvataggio sia terminato, poi scarta qui la copia preparata per liberare spazio.
+
+journal.window.export.transfer.reveal.finder = mostra nel Finder
+
+journal.window.export.transfer.reveal.explorer = mostra in Esplora file
+
+journal.window.export.transfer.reveal.files = mostra in File
+
+journal.window.export.transfer.cleanup.title = vuoi liberare ora { $size } su { $drive }?
+
+journal.window.export.transfer.cleanup.body = la copia salvata è stata verificata. rimuovere la copia preparata libera spazio su disco ed elimina la copia in più delle tue credenziali.
+
+journal.window.export.transfer.cleanup.discard = scarta la copia preparata
+
+journal.window.export.transfer.cleanup.keep = conserva per 24 ore
+
+journal.window.export.move.summary = vuoi spostare il diario su un nuovo computer?
+
+journal.window.export.move.step1 = salva o scarica questa copia e conferma che sia completa. le app di solstone aggiornate la verificano se usi salva copia. altrimenti controlla la somma di controllo SHA-256.
+
+journal.window.export.move.step2 = ferma il vecchio diario prima di avviare quello nuovo. non tenerli in esecuzione insieme.
+
+journal.window.export.move.step3 = estrai lo ZIP sul nuovo computer, scegli quella cartella quando configuri il diario e controlla alcuni giorni recenti, la rete e lo stato del backup.
+
+journal.window.export.move.step4 = quando il nuovo diario funziona senza problemi, elimina lo ZIP temporaneo e ritira la vecchia copia.
+
+journal.window.export.err.source.changed.title = il diario è cambiato durante la compressione
+
+journal.window.export.err.source.changed.body = qualcosa nel diario è cambiato prima del termine della compressione. non è stato conservato alcuno ZIP parziale. prova a prepararlo di nuovo.
+
+journal.window.export.err.source.changed.action = prepara di nuovo
+
+journal.window.export.err.no.space.title = spazio esaurito su { $drive }
+
+journal.window.export.err.no.space.macos = la copia incompleta è stata rimossa e lo spazio è stato liberato. prova una copia senza contenuti multimediali elaborati o esporta direttamente su un'unità esterna dal terminale di amministrazione dell'app del diario sul mac.
+
+journal.window.export.err.no.space.other = la copia incompleta è stata rimossa e lo spazio è stato liberato. prova una copia senza contenuti multimediali elaborati o esporta direttamente su un'unità esterna da un terminale sul computer del diario.
+
+journal.window.export.err.no.space.action = scegli senza contenuti multimediali elaborati
+
+journal.window.export.err.expired.title = copia preparata scaduta
+
+journal.window.export.err.expired.body = questa copia è rimasta inutilizzata per 24 ore ed è stata rimossa per liberare spazio. prepara una nuova copia quando vuoi.
+
+journal.window.export.err.expired.action = prepara una nuova copia
+
+journal.window.export.err.erased.title = copia preparata rimossa dopo la cancellazione dal cestino
+
+journal.window.export.err.erased.body = alcuni elementi sono stati cancellati definitivamente dal cestino, quindi la copia preparata in precedenza è stata rimossa. prepara una nuova copia quando vuoi.
+
+journal.window.export.err.checksum.title = il file salvato non corrispondeva al diario
+
+journal.window.export.err.checksum.body = il file scaricato non ha superato la verifica, quindi qualsiasi file già presente in quella posizione è rimasto intatto. riprova a salvare.
+
+journal.window.export.err.checksum.action = riprova a salvare
+
+journal.window.export.err.revoked.title = questo dispositivo non riesce a connettersi al tuo diario
+
+journal.window.export.err.revoked.body = il diario non accetta più questo dispositivo. il trasferimento si è interrotto e la copia preparata è stata rimossa. abbina di nuovo questo dispositivo, poi prepara una nuova copia.
+
+journal.window.export.err.dest.write.title = impossibile terminare la scrittura sull'unità scelta
+
+journal.window.export.err.dest.write.body = l'unità si è disconnessa o ha rifiutato la scrittura. non è stato possibile salvare lì i progressi. riconnetti l'unità o scegli un'altra posizione.
+
+journal.window.export.err.generic.title = impossibile preparare questa copia
+
+journal.window.export.err.generic.body = qualcosa ha interrotto la preparazione. non è stato conservato alcuno ZIP parziale. prova a prepararla di nuovo.
+
+journal.window.export.space.device.mobile.body.light = questa copia occupa { $needed } e il dispositivo ha { $free } liberi. libera spazio, salva su un'unità esterna o scarica da un computer.
+
+journal.window.export.space.device.desktop.body.light = questa copia occupa { $needed } e l'unità ha { $free } liberi. scegli un'altra unità con più spazio libero.
+
+journal.window.export.err.no.space.macos.light = la copia incompleta è stata rimossa e lo spazio è stato liberato. libera spazio su { $drive } o esporta direttamente su un'unità esterna dal terminale di amministrazione dell'app del diario sul mac.
+
+journal.window.export.err.no.space.other.light = la copia incompleta è stata rimossa e lo spazio è stato liberato. libera spazio su { $drive } o esporta direttamente su un'unità esterna da un terminale sul computer del diario.
+
+journal.window.export.drive.journal = l'unità del tuo diario
+
+journal.window.export.drive.temp = l'unità temporanea del tuo diario
+
+journal.window.export.drive.label.journal = unità del diario
+
+journal.window.export.drive.label.temp = unità temporanea del diario
+
+journal.window.export.err.copy.unconfirmed.title = impossibile confermare la copia preparata
+
+journal.window.export.err.copy.unconfirmed.body = non è stato possibile confermare che fosse ancora la stessa copia preparata. il salvataggio incompleto è stato cancellato e i file già presenti in quella posizione sono rimasti intatti. controlla la copia attuale prima di riprovare.
+
+journal.window.export.err.copy.unconfirmed.action = controlla la copia attuale

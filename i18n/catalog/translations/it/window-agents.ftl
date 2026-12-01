@@ -3345,3 +3345,361 @@ journal.window.thinking.window.state.text.tool.calls = chiamate di strumento
 journal.window.thinking.window.state.text.under = sotto l'1%
 
 journal.window.thinking.window.state.text.your.endpoint = il tuo endpoint
+
+journal.window.agents.byo.off.action = disattiva il dominio
+
+journal.window.agents.byo.off.receipt = il tuo dominio è disattivo. gli abbinamenti e le impostazioni degli agenti vengono conservati.
+
+journal.window.agents.byo.off.receipt.undo = riattiva
+
+journal.window.agents.byo.off.scope.note = disattivare il dominio ferma gli agenti che lo usano finché non lo riattivi. si conservano gli abbinamenti, le impostazioni del dominio e i ricordi salvati dagli agenti.
+
+journal.window.agents.lan.on.confirm.action = apri sulla mia rete wifi o VPN
+
+journal.window.agents.lan.on.confirm.body = attivando questa opzione apri anche l'accesso alla rete locale nelle impostazioni di rete, così i tuoi dispositivi abbinati possono connettersi via wifi o VPN. agli agenti serve ancora un codice di abbinamento.
+
+journal.window.agents.lan.on.confirm.cancel = lascia disattivo
+
+journal.window.agents.lan.on.confirm.title = vuoi consentire agli agenti di connettersi sulla tua rete wifi o VPN?
+
+journal.window.agents.me.off.confirm.action = disattiva solstone.me
+
+journal.window.agents.me.off.confirm.body = gli agenti su questo dispositivo, sulla tua rete wifi o VPN o sul tuo dominio continuano a funzionare. quelli che si connettono al diario tramite solstone.me non potranno più farlo, e il diario resta intatto. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.agents.me.off.receipt = solstone.me è disattivo. il tuo indirizzo e gli abbinamenti degli agenti vengono conservati.
+
+journal.window.stats.backlog.action.contrast = elabora ora completa il lavoro in attesa. rifai i resoconti riscrive i riepiloghi del giorno.
+
+journal.window.stats.backlog.redo.cancel = lascia così
+
+journal.window.stats.backlog.redo.confirm.day = vuoi rifare i resoconti del { $day }? registrazioni, trascrizioni, etichette dei parlanti e modifiche salvate restano intatte. il modello che hai scelto riscriverà le attività, le esperienze, i riepiloghi e il riepilogo del mattino di quel giorno.
+
+journal.window.stats.backlog.redo.confirm.day.own.key = vuoi rifare i resoconti del { $day }? registrazioni, trascrizioni, etichette dei parlanti e modifiche salvate restano intatte. il modello che hai scelto riscriverà le attività, le esperienze, i riepiloghi e il riepilogo del mattino di quel giorno. il fornitore potrebbe applicare altri addebiti.
+
+journal.window.thinking.byo.clear.key.confirm.action = cancella la chiave
+
+journal.window.thinking.byo.clear.key.confirm.body = cancella dal tuo diario la chiave { $provider } salvata e mette in pausa i nuovi ragionamenti finché non aggiungi una chiave o scegli un'altra configurazione. quello che è già nel diario resta intatto e la chiave non viene revocata presso { $provider }.
+
+journal.window.thinking.byo.clear.key.confirm.cancel = conserva la chiave
+
+journal.window.thinking.byo.clear.key.confirm.title = vuoi cancellare la tua chiave { $provider }?
+
+journal.window.thinking.chatgpt.signout.confirm.action = esci
+
+journal.window.thinking.chatgpt.signout.confirm.body = mette in pausa il ragionamento finché non accedi di nuovo o scegli un'altra configurazione. il collegamento a ChatGPT resta pronto per un nuovo accesso e quello che è già nel tuo diario resta intatto.
+
+journal.window.thinking.chatgpt.signout.confirm.cancel = resta connesso
+
+journal.window.thinking.chatgpt.signout.confirm.title = vuoi uscire da ChatGPT?
+
+journal.window.thinking.chatgpt.unlink.confirm.action = scollega l'account
+
+journal.window.thinking.chatgpt.unlink.confirm.body = mette in pausa il ragionamento e scollega subito il tuo account ChatGPT, anche se chiudi la scheda di accesso successiva. usa "esci" per lasciare il collegamento pronto per un nuovo accesso.
+
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = scollega subito il tuo account ChatGPT, anche se chiudi la scheda di accesso successiva. usa "esci" per lasciare il collegamento pronto per un nuovo accesso.
+
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = scollega subito il tuo account ChatGPT, anche se chiudi la scheda di accesso successiva.
+
+journal.window.thinking.chatgpt.unlink.confirm.cancel = lascia collegato
+
+journal.window.thinking.chatgpt.unlink.confirm.title = vuoi scollegare questo account ChatGPT?
+
+journal.window.thinking.confidential.off.body.chatgpt.local.speech = il nuovo ragionamento torna al tuo account ChatGPT e la trascrizione audio torna sul computer del tuo diario quando il riconoscimento vocale in locale è disponibile. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.chatgpt.no.speech = il nuovo ragionamento torna al tuo account ChatGPT. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.chatgpt.pause.speech = il nuovo ragionamento torna al tuo account ChatGPT e la trascrizione audio si mette in pausa finché non riattivi l'elaborazione confidenziale o il riconoscimento vocale in locale è disponibile. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.endpoint.local.speech = il nuovo ragionamento torna al tuo endpoint personalizzato e la trascrizione audio torna sul computer del tuo diario quando il riconoscimento vocale in locale è disponibile. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.endpoint.no.speech = il nuovo ragionamento torna al tuo endpoint personalizzato. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.endpoint.pause.speech = il nuovo ragionamento torna al tuo endpoint personalizzato e la trascrizione audio si mette in pausa finché non riattivi l'elaborazione confidenziale o il riconoscimento vocale in locale è disponibile. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.key.local.speech = il nuovo ragionamento torna alla tua chiave { $provider } e la trascrizione audio torna sul computer del tuo diario quando il riconoscimento vocale in locale è disponibile. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.key.no.speech = il nuovo ragionamento torna alla tua chiave { $provider }. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.key.pause.speech = il nuovo ragionamento torna alla tua chiave { $provider } e la trascrizione audio si mette in pausa finché non riattivi l'elaborazione confidenziale o il riconoscimento vocale in locale è disponibile. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.local.local.speech = il nuovo ragionamento torna al tuo modello in locale e la trascrizione audio torna sul computer del tuo diario quando il riconoscimento vocale in locale è disponibile. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.local.no.speech = il nuovo ragionamento torna al tuo modello in locale. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.local.pause.speech = il nuovo ragionamento torna al tuo modello in locale e la trascrizione audio si mette in pausa finché non riattivi l'elaborazione confidenziale o il riconoscimento vocale in locale è disponibile. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.pause.local.speech = il nuovo ragionamento si mette in pausa finché non scegli un altro modo per ragionare e la trascrizione audio torna sul computer del tuo diario quando il riconoscimento vocale in locale è disponibile. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.pause.no.speech = il nuovo ragionamento si mette in pausa finché non scegli un altro modo per ragionare. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.pause.pause.speech = il nuovo ragionamento si mette in pausa finché non scegli un modello o riattivi l'elaborazione confidenziale e la trascrizione audio si mette in pausa finché non riattivi l'elaborazione confidenziale o il riconoscimento vocale in locale è disponibile. quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.confirm.action.endpoint = disattiva e usa l'endpoint personalizzato
+
+journal.window.thinking.confidential.off.confirm.action.local = disattiva e usa il modello in locale
+
+journal.window.thinking.confidential.off.confirm.action.pause = disattiva e metti in pausa il ragionamento
+
+journal.window.thinking.confidential.off.confirm.action.provider = disattiva e usa { $provider }
+
+journal.window.thinking.confidential.off.confirm.keep = lascia attiva
+
+journal.window.thinking.confidential.off.confirm.title = vuoi disattivare l'elaborazione confidenziale?
+
+journal.window.thinking.confidential.off.receipt.chatgpt = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa il tuo account ChatGPT.
+
+journal.window.thinking.confidential.off.receipt.endpoint = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa il tuo endpoint personalizzato.
+
+journal.window.thinking.confidential.off.receipt.key = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa la tua chiave { $provider }.
+
+journal.window.thinking.confidential.off.receipt.local = l'elaborazione confidenziale è disattiva. il nuovo ragionamento usa il tuo modello in locale.
+
+journal.window.thinking.confidential.off.receipt.pause = l'elaborazione confidenziale è disattiva. il ragionamento è in pausa finché non scegli un modello.
+
+journal.window.thinking.confidential.open.portal = apri il portale dei servizi
+
+journal.window.thinking.endpoint.clear.confirm.action = cancella l'endpoint
+
+journal.window.thinking.endpoint.clear.confirm.body = rimuove le impostazioni dell'endpoint e riporta il ragionamento al modello in locale, oppure lo mette in pausa se il modello in locale non è configurato. quello che è già nel diario resta intatto.
+
+journal.window.thinking.endpoint.clear.confirm.cancel = conserva l'endpoint
+
+journal.window.thinking.endpoint.clear.confirm.title = vuoi cancellare il tuo endpoint personalizzato?
+
+journal.window.thinking.local.install.button.sized = installa il modello in locale ({ $size })
+
+journal.window.thinking.local.install.note.sized = scarica circa { $size } sul computer del tuo diario. non cambia da solo il modo di ragionare e non si può rimuovere dall'interno del diario.
+
+journal.window.thinking.local.install.note.unsized = scarica il modello in locale sul computer del tuo diario. non cambia da solo il modo di ragionare e non si può rimuovere dall'interno del diario.
+
+journal.window.agents.ideas.heading = idee da chiedere a { $agent_name }
+
+journal.window.agents.ideas.lead = in base a ciò che il tuo diario conserva e a ciò che { $agent_name } può vedere.
+
+journal.window.agents.ideas.prompt.chapter = trasforma la settimana scorsa del mio diario in un breve capitolo, con citazioni e link a ogni giorno.
+
+journal.window.agents.ideas.prompt.people.circles = raggruppa in cerchie le persone con cui ho passato più tempo quest'anno e mostrami i giorni che abbiamo condiviso.
+
+journal.window.agents.ideas.prompt.entities = chi sono le persone e quali sono i progetti nel mio diario, e che cosa ha annotato su ciascuno?
+
+journal.window.agents.ideas.prompt.places.map = crea una mappa dei luoghi in cui ho passato l'anno, con i viaggi che ho fatto.
+
+journal.window.agents.ideas.prompt.places.list = elenca i luoghi e i viaggi del mio anno.
+
+journal.window.agents.ideas.prompt.photos = crea un provino a contatto, giorno per giorno, con le foto di quest'anno e una breve riga per ognuna.
+
+journal.window.agents.ideas.prompt.today = di che cosa ho parlato di recente e quali persone o argomenti sono emersi?
+
+journal.window.agents.ideas.uses.transcripts.summaries = usa trascrizioni e riepiloghi
+
+journal.window.agents.ideas.uses.entities.summaries.transcripts = usa entità, riepiloghi e trascrizioni
+
+journal.window.agents.ideas.uses.entities = usa le entità
+
+journal.window.agents.ideas.uses.places = usa i luoghi
+
+journal.window.agents.ideas.uses.photos = usa le foto
+
+journal.window.agents.ideas.uses.transcripts = usa le trascrizioni
+
+journal.window.agents.permission.kind.womens.health.label = ciclo e gravidanza
+
+journal.window.agents.permission.kind.womens.health.description = ciclo mestruale, fertilità, gravidanza e relative annotazioni dalle tue fonti di corpo. serve corpo.
+
+journal.window.agents.activity.reason.read.womens.health = questa connessione non ha il permesso di leggere i dati su ciclo e gravidanza
+
+journal.window.stats.empty.processing.status.link = { $heading_start }ancora nessuna statistica. { $heading_end }controlla l'elaborazione in { $health_start }stato{ $health_end }.
+
+journal.window.thinking.error.status.generic = qualcosa è andato storto. riprova e, se succede ancora, controlla lo stato del diario.
+
+journal.window.thinking.error.status.save = non è stato possibile salvare le impostazioni. riprova e, se succede ancora, controlla lo stato del diario.
+
+journal.window.thinking.response.error.confidential.off.status = non è stato possibile disattivare l'elaborazione confidenziale. riprova e, se succede ancora, controlla lo stato del diario.
+
+journal.window.thinking.response.error.confidential.on.status = non è stato possibile attivare l'elaborazione confidenziale. riprova e, se succede ancora, controlla lo stato del diario.
+
+journal.window.thinking.response.error.log.unconfirmed.status = la modifica è stata salvata, ma il diario non ha potuto confermare la relativa voce del registro. controlla lo stato del diario.
+
+journal.window.thinking.response.error.key.check.status = non è stato possibile controllare la chiave. riprova e, se succede ancora, controlla lo stato del diario.
+
+journal.window.agents.permission.kind.transactions.label = transazioni
+
+journal.window.agents.permission.kind.transactions.description = ricevute, ordini, prenotazioni, pagamenti e trasferimenti.
+
+journal.window.agents.permission.kind.audio.media.label = includi audio
+
+journal.window.agents.permission.kind.audio.media.description = l'agente può chiedere clip audio delle tue trascrizioni se il diario conserva ancora la registrazione. servono le trascrizioni.
+
+journal.window.agents.activity.reason.read.audio.media = questa connessione richiede il permesso di includere l'audio
+
+journal.window.agents.permission.kind.shared.label = ricordi condivisi
+
+journal.window.agents.permission.kind.shared.description = le esperienze che altri hanno condiviso con te in qualsiasi spazio, anche se l'agente può leggere solo alcune faccette.
+
+journal.window.agents.activity.reason.read.shared = questa connessione non ha il permesso di leggere i ricordi condivisi
+
+journal.window.sol.link.fit.tight.mac.gb = questo mac ha { $gb } GB di memoria. il ragionamento in locale funziona qui, ma mentre è attivo usa diversi GB. per lasciare libero il computer è preselezionato il tuo modello. puoi anche scegliere il ragionamento in locale e pianificare l'elaborazione nelle ore in cui non usi il computer, in ragionamento.
+
+journal.window.sol.link.fit.tight.mac.available = questo mac ha al momento { $gb } GB di memoria libera. il ragionamento in locale usa diversi GB mentre è attivo. per lasciare libero il computer è preselezionato il tuo modello. puoi anche scegliere il ragionamento in locale e pianificare l'elaborazione nelle ore in cui non usi il computer, in ragionamento.
+
+journal.window.sol.link.fit.tight.gpu.vram = questo computer ha { $gb } GB di memoria GPU. il ragionamento in locale funziona qui, ma mentre è attivo usa diversi GB di memoria. per lasciare libero il computer è preselezionato il tuo modello. puoi anche scegliere il ragionamento in locale e pianificare l'elaborazione nelle ore in cui non usi il computer, in ragionamento.
+
+journal.window.sol.link.fit.tight.cpu.transcription = il ragionamento in locale funziona qui, ma la trascrizione del parlato userà nel frattempo la CPU. per lasciare libero il computer è preselezionato il tuo modello. puoi anche scegliere il ragionamento in locale e pianificare l'elaborazione nelle ore in cui non usi il computer, in ragionamento.
+
+journal.window.sol.link.fit.tight.low.ram = questo computer ha { $gb } GB di memoria. il ragionamento in locale usa diversi GB mentre è attivo. per lasciare libero il computer è preselezionato il tuo modello. puoi anche scegliere il ragionamento in locale e pianificare l'elaborazione nelle ore in cui non usi il computer, in ragionamento.
+
+journal.window.sol.link.fit.blocked.mac.memory = questo mac ha { $gb } GB di memoria. per il ragionamento in locale servono almeno 16 GB, perciò qui è preselezionato il tuo modello.
+
+journal.window.sol.link.fit.blocked.gpu.memory = questo computer ha { $gb } GB di memoria GPU. per il ragionamento in locale serve una GPU con almeno 6 GB, perciò qui è preselezionato il tuo modello.
+
+journal.window.sol.link.fit.blocked.gpu.absent = questo computer non ha una GPU supportata per il ragionamento in locale, perciò qui è preselezionato il tuo modello.
+
+journal.window.sol.link.fit.blocked.platform = il ragionamento in locale non è disponibile su questo computer, perciò qui è preselezionato il tuo modello.
+
+journal.window.thinking.setup.spare.summary = preferisci usare un altro computer per il tuo diario?
+
+journal.window.thinking.setup.spare.body = puoi anche eseguire il diario su un computer desktop di riserva o su un computer sempre acceso e connetterti da qui tramite la tua rete. completa prima la configurazione qui o installa solstone direttamente su quel computer.
+
+journal.window.thinking.lane.fact.computer.label = sul computer del tuo diario
+
+journal.window.thinking.lane.fact.where.label = dove avviene il ragionamento
+
+journal.window.thinking.lane.fact.local.computer = usa diversi GB di memoria mentre è attivo · il parlato resta in locale
+
+journal.window.thinking.lane.fact.local.where = resta sul computer del tuo diario
+
+journal.window.thinking.lane.fact.confidential.computer = nessun modello di ragionamento in locale
+
+journal.window.thinking.lane.fact.confidential.where = GPU confidenziali gestite da sol pbc
+
+journal.window.thinking.lane.fact.byo.computer = nessun modello di ragionamento in locale · il parlato resta in locale
+
+journal.window.thinking.lane.fact.byo.where = il fornitore o l'endpoint che scegli
+
+journal.window.thinking.lane.schedule.realtime = parte subito
+
+journal.window.thinking.lane.schedule.window = fuori orario · da { $start } a { $end }
+
+journal.window.thinking.lane.schedule.display = fuori orario · quando lo schermo va in stop
+
+journal.window.thinking.lane.schedule.paused = fuori orario · in pausa
+
+journal.window.thinking.chatgpt.model.lightness = un modello più piccolo e veloce funziona bene per i riepiloghi quotidiani del diario e ti permette di usarlo più a lungo. l'opzione che fa ragionare il modello più a lungo è disattiva per impostazione predefinita.
+
+journal.window.thinking.local.standby.deferred.pill = fuori orario
+
+journal.window.thinking.local.standby.deferred.verdict = in attesa della fascia fuori orario
+
+journal.window.thinking.local.standby.deferred.reason = il modello in locale viene scaricato per liberare memoria. si carica automaticamente all'inizio della fascia fuori orario.
+
+journal.window.thinking.local.standby.paused.pill = in pausa
+
+journal.window.thinking.local.standby.paused.verdict = elaborazione fuori orario in pausa
+
+journal.window.thinking.local.standby.paused.reason = attiva almeno una regola fuori orario qui sotto, altrimenti l'elaborazione resterà in pausa.
+
+journal.window.thinking.local.standby.battery.pill = a batteria
+
+journal.window.thinking.local.standby.battery.verdict = in pausa con alimentazione a batteria
+
+journal.window.thinking.local.standby.battery.reason = il modello in locale viene scaricato dalla memoria finché il computer del diario non è collegato alla corrente.
+
+journal.window.thinking.local.standby.idle.pill = in attesa
+
+journal.window.thinking.local.standby.idle.verdict = scaricato dalla memoria durante l'inattività
+
+journal.window.thinking.local.standby.idle.reason = il modello in locale ha liberato la memoria quando è andato in pari. si carica automaticamente quando arriva nuovo lavoro.
+
+journal.window.thinking.schedule.heading = quando elabora il tuo diario
+
+journal.window.thinking.schedule.intro = lascia tranquillo il computer del tuo diario durante il giorno. sposta l'elaborazione fuori orario o scarica il modello dalla memoria quando è in pari.
+
+journal.window.thinking.schedule.mode.realtime.label = subito
+
+journal.window.thinking.schedule.mode.realtime.sub = elabora le nuove registrazioni e schermate man mano che arrivano.
+
+journal.window.thinking.schedule.mode.deferred.label = solo fuori orario
+
+journal.window.thinking.schedule.mode.deferred.sub = mette in attesa l'elaborazione finché non si verifica una delle condizioni qui sotto.
+
+journal.window.thinking.schedule.window.label = durante una fascia oraria giornaliera
+
+journal.window.thinking.schedule.window.from = da
+
+journal.window.thinking.schedule.window.to = a
+
+journal.window.thinking.schedule.window.same.time = l'inizio e la fine devono essere a orari diversi, altrimenti la fascia resta chiusa.
+
+journal.window.thinking.schedule.display.label = quando lo schermo è in standby
+
+journal.window.thinking.schedule.display.sub = dopo lo spegnimento dello schermo, aspetta due minuti prima di iniziare.
+
+journal.window.thinking.schedule.display.windows = il rilevamento dello standby dello schermo non è ancora disponibile su windows.
+
+journal.window.thinking.schedule.no.active.rule = attiva almeno una regola fuori orario, altrimenti l'elaborazione resterà in pausa.
+
+journal.window.thinking.schedule.awake.mac.laptop = durante questa fascia il tuo diario elabora solo quando il mac è attivo. apri Impostazioni di Sistema, scegli Batteria, poi Opzioni, e attiva "Impedisci al Mac di andare automaticamente in standby quando è collegato a un alimentatore di corrente e lo schermo è spento". funziona con l'alimentatore collegato e il coperchio aperto. il diario sospende il lavoro del modello durante le brevi riattivazioni in secondo piano.
+
+journal.window.thinking.schedule.awake.mac.desktop = durante questa fascia il tuo diario elabora solo quando il mac è attivo. apri Impostazioni di Sistema, scegli Energia e attiva "Impedisci al Mac di andare automaticamente in standby quando lo schermo è spento". il diario sospende il lavoro del modello durante le brevi riattivazioni in secondo piano.
+
+journal.window.thinking.schedule.awake.other = durante questa fascia il tuo diario elabora solo finché il suo computer resta attivo.
+
+journal.window.thinking.schedule.unload.label = scarica il modello dalla memoria quando non ragiona
+
+journal.window.thinking.schedule.unload.note = libera la memoria del modello in locale dopo 10 minuti di inattività o al di fuori della fascia prevista e lo ricarica automaticamente quando serve.
+
+journal.window.thinking.schedule.battery.label = metti in pausa l'elaborazione quando è a batteria
+
+journal.window.thinking.schedule.battery.note = mette in pausa il ragionamento e scarica il modello dalla memoria finché il computer del diario non è collegato alla corrente.
+
+journal.window.thinking.schedule.save = salva la pianificazione
+
+journal.window.thinking.schedule.saved = pianificazione salvata.
+
+journal.window.thinking.schedule.save.error = non è stato possibile salvare la pianificazione. riprova.
+
+journal.window.thinking.pressure.stt.heading = la trascrizione del parlato è in attesa di memoria
+
+journal.window.thinking.pressure.stt.body.measured = la trascrizione del parlato in locale è in pausa perché la memoria libera è scesa sotto { $floor } GB ({ $available } GB liberi). le registrazioni sono al sicuro e la trascrizione recupererà quando si libera memoria. puoi anche aprire l'elaborazione confidenziale per trascrivere fuori da questo computer.
+
+journal.window.thinking.pressure.stt.body.fallback = la trascrizione del parlato in locale è in pausa in attesa di memoria libera. le tue registrazioni sono al sicuro e la trascrizione recupererà quando si libera memoria. puoi anche aprire l'elaborazione confidenziale per trascrivere fuori da questo computer.
+
+journal.window.thinking.pressure.stt.primary = apri l'elaborazione confidenziale
+
+journal.window.thinking.pressure.stt.secondary = sposta il tuo diario su un altro computer
+
+journal.window.thinking.pressure.local.heading = il ragionamento in locale sta impegnando il computer del tuo diario
+
+journal.window.thinking.pressure.local.body = diverse esecuzioni recenti del ragionamento in locale non si sono concluse. puoi spostare l'elaborazione fuori orario, passare a un'opzione che gira altrove o eseguire il diario su un altro computer.
+
+journal.window.thinking.pressure.local.primary = pianifica fuori orario
+
+journal.window.thinking.pressure.local.secondary = vedi le opzioni fuori da questo computer
+
+journal.window.thinking.pressure.local.tertiary = usa un altro computer
+
+journal.window.thinking.pressure.dismiss = ignora
+
+journal.window.thinking.spare.footer.prompt = vuoi lasciare completamente libero il computer che usi ogni giorno?
+
+journal.window.thinking.spare.footer.link = esegui il diario su un altro computer →
+
+journal.window.thinking.spare.heading = esegui il diario su un altro computer
+
+journal.window.thinking.spare.intro = il tuo diario può stare su un desktop più vecchio o su un computer sempre acceso a casa. il computer che usi ogni giorno resta libero e si connette tramite la tua rete. il tuo diario resta privato, solo tuo.
+
+journal.window.thinking.spare.step1.heading = 1. fai un backup di questo diario
+
+journal.window.thinking.spare.step1.body = attiva il backup cifrato e salva la chiave di ripristino per trasferire la tua cronologia.
+
+journal.window.thinking.spare.step1.action = apri backup
+
+journal.window.thinking.spare.step2.heading = 2. installa solstone sull'altro computer
+
+journal.window.thinking.spare.step2.body = installa solstone sull'altro computer e scegli "ripristina da un backup" durante la configurazione iniziale.
+
+journal.window.thinking.spare.step2.action = apri la guida all'installazione
+
+journal.window.thinking.spare.step3.heading = 3. abbina il computer che usi ogni giorno
+
+journal.window.thinking.spare.step3.body = quando l'altro computer è in funzione, apri rete su quel computer per abbinare quello che usi ogni giorno. potrai leggere, cercare e condividere con il tuo diario tramite la tua rete.
