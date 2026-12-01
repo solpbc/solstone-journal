@@ -452,7 +452,7 @@ fn put_with(
     let _guard = links::lock(root)?;
     let links = links::list(root)?;
     let link = links::find(&links, id)?;
-    if link.role == "reader" || link.access_lost {
+    if link.role == "reader" || link.access_lost || link.audience_unverified {
         return Err(Error(
             403,
             "journal.window.facets.experiences.error.link.sharing.access",
@@ -554,6 +554,12 @@ fn push(root: &Path, link: &Link, s: &mut Share) -> Result<(), Error> {
                     .iter()
                     .any(|a| !a.hidden && !a.missing)
         });
+    if !hide && (link.audience_unverified || link.role == "reader") {
+        return Err(Error(
+            403,
+            "journal.window.facets.experiences.error.verify.read.space",
+        ));
+    }
     if hide && !s.remove && s.digest.is_none() && s.state == "up_to_date" {
         return Ok(());
     }
@@ -937,6 +943,9 @@ mod tests {
             members: vec![],
             invited_at: None,
             pending: false,
+            moderation: Default::default(),
+            policy_kind: String::new(),
+            audience_unverified: false,
             access_lost: false,
             suspended_writers: BTreeSet::new(),
         };

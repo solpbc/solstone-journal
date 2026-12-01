@@ -1,0 +1,500 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+use super::*;
+use crate::{
+    ATGRP_ABOUT_COLLECTION, ATGRP_MEMBERS_SPACE_TYPE, ATGRP_MEMBERSHIP_COLLECTION,
+    ATGRP_META_SPACE_TYPE, ATGRP_POLICY_TYPE, ATGRP_SPACE_COLLECTION,
+};
+
+const POLICY_ERROR: Error = Error(
+    403,
+    "journal.window.facets.experiences.error.verify.read.space",
+);
+const ROSTER_ERROR: Error = Error(
+    502,
+    "journal.window.facets.experiences.error.verify.member.space",
+);
+const HANDLE_BUDGET: usize = 8;
+pub(super) const SIGN_IN: Error =
+    Error(401, "journal.window.facets.experiences.error.group.sign.in");
+
+pub(super) fn reference(authority: &str, kind: &str) -> String {
+    format!("at:space/{authority}/{kind}/self")
+}
+
+fn value<'a>(writer: &'a Writer, collection: &str) -> Option<&'a Value> {
+    writer
+        .entries
+        .get(&format!("{collection}/self"))?
+        .value
+        .as_ref()
+        .filter(|v| v["$type"] == collection)
+}
+
+pub(super) fn policy(writer: &Writer) -> Option<&Value> {
+    value(writer, "com.atproto.space.policy")?.get("policy")
+}
+
+type Grants = BTreeMap<String, (bool, bool)>;
+
+fn valid_role(role: &str) -> bool {
+    (3..=64).contains(&role.len()) && role.bytes().all(|b| b.is_ascii_lowercase() || b == b'-')
+}
+
+fn flag(obj: &Value, name: &str) -> Result<bool, Error> {
+    obj.get(name)
+        .map_or(Ok(false), |v| v.as_bool().ok_or(POLICY_ERROR))
+}
+
+fn grants(policy: &Value, allow_public: bool) -> Result<Grants, Error> {
+    if policy["$type"] != ATGRP_POLICY_TYPE || (flag(policy, "publicRead")? && !allow_public) {
+        return Err(POLICY_ERROR);
+    }
+    let rows = policy["grants"]
+        .as_array()
+        .filter(|v| v.len() <= 100)
+        .ok_or(POLICY_ERROR)?;
+    let mut result = Grants::new();
+    for row in rows {
+        let role = row["role"]
+            .as_str()
+            .filter(|s| valid_role(s))
+            .ok_or(POLICY_ERROR)?;
+        let rights = (flag(row, "read")?, flag(row, "write")?);
+        if result.insert(role.into(), rights).is_some() {
+            return Err(POLICY_ERROR);
+        }
+    }
+    Ok(result)
+}
+
+pub(super) struct AuthoritySpace {
+    space: String,
+    writer: Writer,
+}
+
+impl AuthoritySpace {
+    pub(super) fn read(
+        root: &Path,
+        net: &Net,
+        session: &Session<'_>,
+        authority: &str,
+        kind: &str,
+    ) -> Result<Self, Error> {
+        let space = reference(authority, kind);
+        let access = authorize(session, &space, &net.plc).map_err(|e| match e {
+            SpaceError::DelegationRejected {
+                status: 400..=403, ..
+            } if !crate::cli::groups_grant(root, session.did) => SIGN_IN,
+            SpaceError::Rejected { status: 403, .. } => Error(
+                403,
+                "journal.window.facets.experiences.error.account.member.space",
+            ),
+            other => other.into(),
+        })?;
+        let mut snap = load_checkpoint(root, &space);
+        snap.writers.retain(|did, _| did == authority);
+        let host = Peer {
+            http: net.http.as_ref(),
+            access: &access,
+            space: &space,
+            did: authority,
+            pds: &access.authority_pds,
+        };
+        sync_writer(
+            net,
+            &host,
+            authority,
+            &mut snap,
+            authority,
+            &mut BTreeMap::new(),
+        )?;
+        let writer = snap.writers.remove(authority).ok_or(POLICY_ERROR)?;
+        grants(
+            policy(&writer).ok_or(POLICY_ERROR)?,
+            kind == ATGRP_META_SPACE_TYPE,
+        )?;
+        Ok(Self { space, writer })
+    }
+
+    fn save(self, root: &Path, authority: &str) -> Result<(), Error> {
+        let snapshot = Snapshot {
+            writers: BTreeMap::from([(authority.to_owned(), self.writer)]),
+            ..Default::default()
+        };
+        store::write_compact(&checkpoint(root, &self.space), &snapshot)?;
+        Ok(())
+    }
+
+    fn discover(&self, authority: &str) -> Result<String, Error> {
+        let mut spaces = BTreeSet::new();
+        for (path, entry) in &self.writer.entries {
+            let Some((ATGRP_SPACE_COLLECTION, key)) = path.split_once('/') else {
+                continue;
+            };
+            let Some(v) = &entry.value else { continue };
+            if !tid(key) || v["$type"] != ATGRP_SPACE_COLLECTION {
+                continue;
+            }
+            if let Some(space) = v["space"].as_str()
+                && space_authority(space).ok() == Some(authority)
+                && experience_ref(space)
+            {
+                spaces.insert(space);
+            }
+        }
+        match spaces.len() {
+            0 => Err(Error(
+                404,
+                "journal.window.facets.experiences.error.group.no.listing",
+            )),
+            1 => Ok((*spaces.first().expect("one verified space")).into()),
+            _ => Err(Error(
+                409,
+                "journal.window.facets.experiences.error.group.choose.space",
+            )),
+        }
+    }
+}
+
+pub(super) fn experience_ref(space: &str) -> bool {
+    let mut parts = space.rsplit('/');
+    parts.next().is_some_and(tid) && parts.next() == Some(EXPERIENCE_SPACE_TYPE)
+}
+
+pub(super) fn target(
+    root: &Path,
+    net: &Net,
+    session: &Session<'_>,
+    input: &str,
+) -> Result<(String, Option<AuthoritySpace>), Error> {
+    let invalid = Error(
+        400,
+        "journal.window.facets.experiences.error.invite.valid.space.address",
+    );
+    let authority = if input.starts_with("at:") {
+        let did = space_authority(input).map_err(|_| invalid)?;
+        if experience_ref(input) {
+            return Ok((input.into(), None));
+        }
+        if ![ATGRP_META_SPACE_TYPE, ATGRP_MEMBERS_SPACE_TYPE]
+            .iter()
+            .any(|k| reference(did, k) == input)
+        {
+            return Err(Error(
+                400,
+                "journal.window.facets.experiences.error.invite.name.shared.memory.space",
+            ));
+        }
+        did.to_owned()
+    } else if is_atproto_did(input) {
+        input.into()
+    } else {
+        let handle = solstone_core_oauth::atproto_client::normalize_handle(input).ok_or(invalid)?;
+        resolve_identity(net.http.as_ref(), net.dns.as_ref(), &handle, &net.plc)
+            .map_err(|_| Error(404, "journal.window.facets.experiences.error.find.link"))?
+            .did
+    };
+    let members = AuthoritySpace::read(root, net, session, &authority, ATGRP_MEMBERS_SPACE_TYPE)?;
+    Ok((members.discover(&authority)?, Some(members)))
+}
+
+fn audience(writer: &Writer, grants: &Grants) -> Result<BTreeMap<String, (bool, bool)>, Error> {
+    let mut rights = BTreeMap::new();
+    for (path, entry) in &writer.entries {
+        let Some((ATGRP_MEMBERSHIP_COLLECTION, did)) = path.split_once('/') else {
+            continue;
+        };
+        let v = entry.value.as_ref().ok_or(ROSTER_ERROR)?;
+        if !is_atproto_did(did) || v["$type"] != ATGRP_MEMBERSHIP_COLLECTION {
+            return Err(ROSTER_ERROR);
+        }
+        let roles = v["roles"]
+            .as_array()
+            .filter(|r| r.len() <= 100)
+            .ok_or(ROSTER_ERROR)?;
+        let mut effective = (false, false);
+        for role in roles {
+            let role = role
+                .as_str()
+                .filter(|s| valid_role(s))
+                .ok_or(ROSTER_ERROR)?;
+            if let Some(&(r, w)) = grants.get(role) {
+                effective.0 |= r;
+                effective.1 |= w;
+            }
+        }
+        rights.insert(did.into(), effective);
+    }
+    Ok(rights)
+}
+
+fn name<'a>(writer: &'a Writer, collection: &str, field: &str) -> Option<&'a str> {
+    value(writer, collection)?[field]
+        .as_str()
+        .map(str::trim)
+        .filter(|n| !n.is_empty() && n.chars().count() <= 120)
+}
+
+pub(super) struct Context<'a, 'b> {
+    pub root: &'a Path,
+    pub net: &'a Net,
+    pub session: &'a Session<'b>,
+}
+
+impl Context<'_, '_> {
+    pub(super) fn link(
+        &self,
+        space: &str,
+        id: &str,
+        snap: &Snapshot,
+        old: Option<&Link>,
+        roster: Option<AuthoritySpace>,
+    ) -> Result<Link, Error> {
+        let authority = space_authority(space)?;
+        let writer = snap.writers.get(authority).ok_or(POLICY_ERROR)?;
+        let Some(policy) = policy(writer).filter(|p| p["$type"] == ATGRP_POLICY_TYPE) else {
+            let mut link = metadata(self.net, space, self.session.did, id, snap)?;
+            link.moderation = moderation(writer, None, space);
+            return Ok(link);
+        };
+        let rules = grants(policy, false)?;
+        let roster = match roster {
+            Some(v) => v,
+            None => AuthoritySpace::read(
+                self.root,
+                self.net,
+                self.session,
+                authority,
+                ATGRP_MEMBERS_SPACE_TYPE,
+            )?,
+        };
+        let mut audience = audience(&roster.writer, &rules)?;
+        let Some((true, can_write)) = audience.remove(self.session.did) else {
+            return Err(Error(
+                403,
+                "journal.window.facets.experiences.error.account.member.space",
+            ));
+        };
+        audience.remove(authority);
+        let meta = AuthoritySpace::read(
+            self.root,
+            self.net,
+            self.session,
+            authority,
+            ATGRP_META_SPACE_TYPE,
+        )?;
+        let name = name(writer, ABOUT_COLLECTION, "name")
+            .or_else(|| name(&meta.writer, ATGRP_ABOUT_COLLECTION, "displayName"))
+            .map(String::from)
+            .or_else(|| crate::cli::verified_handle(self.net, authority))
+            .unwrap_or_else(|| authority.into());
+        let cached: BTreeMap<_, _> = old
+            .into_iter()
+            .flat_map(|l| &l.members)
+            .map(|m| (m.did.as_str(), m.handle.as_str()))
+            .collect();
+        let mut budget = HANDLE_BUDGET;
+        let members = audience
+            .into_iter()
+            .filter(|(_, (read, _))| *read)
+            .map(|(did, (_, can_share))| {
+                let handle = cached
+                    .get(did.as_str())
+                    .copied()
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| {
+                        if budget == 0 {
+                            return did.clone();
+                        }
+                        budget -= 1;
+                        crate::cli::verified_handle(self.net, &did).unwrap_or_else(|| did.clone())
+                    });
+                Member {
+                    did,
+                    name: handle.clone(),
+                    handle,
+                    can_share,
+                }
+            })
+            .collect();
+        let moderation = moderation(writer, Some(&roster.writer), space);
+        roster.save(self.root, authority)?;
+        meta.save(self.root, authority)?;
+        Ok(Link {
+            id: id.into(),
+            account: self.session.did.into(),
+            space: space.into(),
+            kind: "group".into(),
+            name,
+            handle: None,
+            role: if can_write { "writer" } else { "reader" }.into(),
+            members,
+            invited_at: None,
+            pending: false,
+            policy_kind: ATGRP_POLICY_TYPE.into(),
+            audience_unverified: false,
+            access_lost: false,
+            suspended_writers: snap.suspended.clone(),
+            moderation,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::archive::Entry;
+    use serde_json::json;
+
+    fn put(writer: &mut Writer, key: &str, v: Value) {
+        writer.entries.insert(
+            key.into(),
+            Entry {
+                cid: String::new(),
+                value: Some(v),
+            },
+        );
+    }
+
+    #[test]
+    fn missing_group_delegation_asks_for_sign_in_before_reading_any_repo() {
+        use crate::space::tests::Routes;
+        use solstone_core_oauth::atproto::DpopKeyPair;
+
+        let root = tempfile::tempdir().unwrap();
+        let http = std::sync::Arc::new(Routes::new(vec![(
+            "https://pds.test/xrpc/com.atproto.space.getDelegationToken",
+            403,
+            json!({"error":"InsufficientScope"}),
+        )]));
+        let net = Net::for_test(http.clone());
+        let key = DpopKeyPair::generate().unwrap();
+        let session = Session {
+            http: http.as_ref(),
+            did: "did:plc:owner",
+            pds: "https://pds.test",
+            access_token: "test",
+            dpop_key: &key,
+            now_unix: 1,
+            nonce: Default::default(),
+        };
+        let result = AuthoritySpace::read(
+            root.path(),
+            &net,
+            &session,
+            "did:plc:group",
+            ATGRP_MEMBERS_SPACE_TYPE,
+        );
+        assert!(matches!(result, Err(Error(401, message)) if message == SIGN_IN.1));
+        assert_eq!(http.requests.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn role_union_counts_all_readers_even_without_confirmations() {
+        let policy = json!({"$type":ATGRP_POLICY_TYPE,"grants":[{"role":"reader","read":true},{"role":"editor","write":true}]});
+        let rules = grants(&policy, false).unwrap();
+        let mut roster = Writer::default();
+        put(
+            &mut roster,
+            "org.atgrp.membership/did:plc:reader",
+            json!({"$type":ATGRP_MEMBERSHIP_COLLECTION,"roles":["reader"]}),
+        );
+        put(
+            &mut roster,
+            "org.atgrp.membership/did:plc:editor",
+            json!({"$type":ATGRP_MEMBERSHIP_COLLECTION,"roles":["reader","editor"]}),
+        );
+        let members = audience(&roster, &rules).unwrap();
+        assert_eq!(members["did:plc:reader"], (true, false));
+        assert_eq!(members["did:plc:editor"], (true, true));
+        put(
+            &mut roster,
+            "org.atgrp.membership/did:plc:unknown",
+            json!({"$type":ATGRP_MEMBERSHIP_COLLECTION}),
+        );
+        assert!(audience(&roster, &rules).is_err());
+    }
+
+    #[test]
+    fn only_meta_allows_public_read_and_malformed_grants_are_refused() {
+        let p = json!({"$type":ATGRP_POLICY_TYPE,"publicRead":true,"grants":[]});
+        assert!(grants(&p, true).is_ok());
+        assert_eq!(grants(&p, false).unwrap_err().0, 403);
+        for rules in [
+            json!([{"role":".."}]),
+            json!([{"role":"member","read":1}]),
+            json!([{"role":"member"},{"role":"member"}]),
+            json!([{"role":"Admin"}]),
+            json!([{"role":"xy"}]),
+            json!([{"role":"a".repeat(65)}]),
+            json!(vec![json!({"role":"member"}); 101]),
+        ] {
+            assert_eq!(
+                grants(&json!({"$type":ATGRP_POLICY_TYPE,"grants":rules}), true)
+                    .unwrap_err()
+                    .0,
+                403
+            );
+        }
+    }
+
+    #[test]
+    fn discovery_filters_by_authority_and_requires_one_distinct_memory_space() {
+        let did = "did:plc:group";
+        let mut members = AuthoritySpace {
+            space: reference(did, ATGRP_MEMBERS_SPACE_TYPE),
+            writer: Writer::default(),
+        };
+        let make = |did: &str, key: &str| format!("at:space/{did}/{EXPERIENCE_SPACE_TYPE}/{key}");
+        let first = make(did, "3n2wamhgx6k2n");
+        let mut add = |slot: &str, target: String| {
+            put(
+                &mut members.writer,
+                &format!("org.atgrp.space/{slot}"),
+                json!({"$type":ATGRP_SPACE_COLLECTION,"space":target}),
+            )
+        };
+        add("3n2wamhgx6k2o", make("did:plc:else", "3n2wamhgx6k2n"));
+        assert_eq!(members.discover(did).unwrap_err().0, 404);
+        put(
+            &mut members.writer,
+            "org.atgrp.space/3n2wamhgx6k2n",
+            json!({"$type":ATGRP_SPACE_COLLECTION,"space":first}),
+        );
+        assert_eq!(members.discover(did).unwrap(), first);
+        put(
+            &mut members.writer,
+            "org.atgrp.space/3n2wamhgx6k2p",
+            json!({"$type":ATGRP_SPACE_COLLECTION,"space":make(did,"3n2wamhgx6k2p")}),
+        );
+        assert_eq!(members.discover(did).unwrap_err().0, 409);
+    }
+
+    #[test]
+    fn moderation_respects_scope_writer_cid_and_expiration() {
+        let space = "at:space/did:plc:group/app.solstone.memory.shared/3n2wamhgx6k2n";
+        let did = "did:plc:peer";
+        let path = "app.solstone.memory.experience/3n2wamhgx6k2o";
+        let uri = format!("{space}/{did}/{path}");
+        let mut authority = Writer::default();
+        let mut members = Writer::default();
+        let label = |uri: &str| json!({"$type":crate::LABEL_COLLECTION,"val":"!takedown","cts":"2026-01-01T00:00:00Z","uri":uri});
+        let mut pinned = label(&uri);
+        pinned["cid"] = "first".into();
+        put(&mut authority, "com.atproto.label.record/one", pinned);
+        put(&mut members, "com.atproto.label.record/two", label(&uri));
+        let m = moderation(&authority, Some(&members), space);
+        assert!(m.hides(space, did, path, "first"));
+        assert!(!m.hides(space, did, path, "second"));
+        put(&mut members, "com.atproto.label.record/three", label(did));
+        assert!(moderation(&authority, Some(&members), space).hides(space, did, path, "second"));
+        let mut expired = label(did);
+        expired["exp"] = "2000-01-01T00:00:00Z".into();
+        put(&mut members, "com.atproto.label.record/three", expired);
+        assert!(!moderation(&authority, Some(&members), space).hides(space, did, path, "second"));
+        authority.entries.clear();
+        assert!(!moderation(&authority, Some(&members), space).hides(space, did, path, "first"));
+    }
+}

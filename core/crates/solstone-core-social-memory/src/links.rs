@@ -38,6 +38,12 @@ pub struct Link {
     pub invited_at: Option<String>,
     pub pending: bool,
     #[serde(default)]
+    pub moderation: crate::received::Moderation,
+    #[serde(default)]
+    pub policy_kind: String,
+    #[serde(default)]
+    pub audience_unverified: bool,
+    #[serde(default)]
     pub access_lost: bool,
     #[serde(default)]
     pub suspended_writers: BTreeSet<String>,
@@ -350,6 +356,9 @@ fn create_signed(
                 members,
                 invited_at: Some(Timestamp::now().to_string()),
                 pending: true,
+                moderation: Default::default(),
+                policy_kind: String::new(),
+                audience_unverified: false,
                 access_lost: false,
                 suspended_writers: BTreeSet::new(),
             });
@@ -553,7 +562,9 @@ fn close_signed(root: &Path, session: &Session<'_>, id: &str, leave: bool) -> Re
         let has_local_shares = crate::shares::list(root)?
             .iter()
             .any(|s| s.link_id == link.id);
-        let skip_remote_clear = link.role == "reader" && !has_local_shares;
+        let skip_remote_clear = link.policy_kind != crate::ATGRP_POLICY_TYPE
+            && link.role == "reader"
+            && !has_local_shares;
         if !skip_remote_clear {
             match session.call(
                 "com.atproto.space.clearRecords",
@@ -751,6 +762,9 @@ mod tests {
             members: vec![],
             invited_at: None,
             pending: false,
+            moderation: Default::default(),
+            policy_kind: String::new(),
+            audience_unverified: false,
             access_lost: false,
             suspended_writers: BTreeSet::new(),
         };
@@ -759,13 +773,19 @@ mod tests {
             role: "reader".into(),
             ..writer_link.clone()
         };
-        save(journal.path(), &[writer_link, reader_link]).unwrap();
+        let group_reader = Link {
+            id: "group-reader".into(),
+            kind: "group".into(),
+            policy_kind: crate::ATGRP_POLICY_TYPE.into(),
+            ..reader_link.clone()
+        };
+        save(journal.path(), &[writer_link, reader_link, group_reader]).unwrap();
 
-        let http = Routes::new(vec![(
-            "https://bob.test/xrpc/com.atproto.space.clearRecords",
-            400,
-            json!({"error": "RepoNotFound"}),
-        )]);
+        let clear = "https://bob.test/xrpc/com.atproto.space.clearRecords";
+        let http = Routes::new(vec![
+            (clear, 400, json!({"error":"RepoNotFound"})),
+            (clear, 200, json!({})),
+        ]);
         let key = DpopKeyPair::generate().unwrap();
         let session = Session {
             http: &http,
@@ -778,9 +798,14 @@ mod tests {
         };
         close_signed(journal.path(), &session, "joined-writer", false).unwrap();
         close_signed(journal.path(), &session, "joined-reader", false).unwrap();
+        close_signed(journal.path(), &session, "group-reader", true).unwrap();
         assert!(list(journal.path()).unwrap().is_empty());
         let requests = http.requests.lock().unwrap();
-        assert_eq!(requests.len(), 1);
-        assert!(requests[0].url.contains("com.atproto.space.clearRecords"));
+        assert_eq!(requests.len(), 2);
+        for request in requests.iter() {
+            assert_eq!(request.url, clear);
+            let body: Value = serde_json::from_slice(request.body.as_ref().unwrap()).unwrap();
+            assert_eq!(body, json!({"space": space, "repo": session.did}));
+        }
     }
 }

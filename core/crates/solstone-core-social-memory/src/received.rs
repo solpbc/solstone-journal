@@ -49,6 +49,34 @@ pub struct ReceivedExperience {
     pub record: Value,
 }
 
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Moderation {
+    accounts: BTreeSet<String>,
+    records: BTreeMap<String, BTreeSet<Option<String>>>,
+}
+
+impl Moderation {
+    #[cfg(feature = "dev-command")]
+    pub(crate) fn add(&mut self, uri: &str, cid: Option<&str>) {
+        if is_atproto_did(uri) {
+            self.accounts.insert(uri.into());
+        } else {
+            self.records
+                .entry(uri.into())
+                .or_default()
+                .insert(cid.map(str::to_owned));
+        }
+    }
+
+    pub(crate) fn hides(&self, space: &str, did: &str, path: &str, cid: &str) -> bool {
+        self.accounts.contains(did)
+            || self
+                .records
+                .get(&format!("{space}/{did}/{path}"))
+                .is_some_and(|cids| cids.contains(&None) || cids.contains(&Some(cid.into())))
+    }
+}
+
 #[derive(Deserialize)]
 struct LinkVisibility {
     id: String,
@@ -58,6 +86,8 @@ struct LinkVisibility {
     pending: bool,
     #[serde(default)]
     suspended_writers: BTreeSet<String>,
+    #[serde(default)]
+    moderation: Moderation,
 }
 
 /// A bounded snapshot of published links and writers whose data may be displayed.
@@ -89,6 +119,12 @@ impl Visibility {
         self.0.get(&item.link_id).is_some_and(|link| {
             !link.pending
                 && link.space == item.space
+                && !link.moderation.hides(
+                    &link.space,
+                    &item.author.did,
+                    &format!("{}/{}", crate::EXPERIENCE_COLLECTION, item.rkey),
+                    &item.cid,
+                )
                 && !link.suspended_writers.contains(&item.author.did)
                 && crate::space::space_authority(&link.space)
                     .is_ok_and(|authority| !link.suspended_writers.contains(authority))
@@ -982,6 +1018,44 @@ mod tests {
         delete(journal.path(), &first.id()).unwrap();
         assert_eq!(list(journal.path()).unwrap()[0].id(), second.id());
         assert!(delete(journal.path(), "../outside").is_err());
+    }
+
+    #[test]
+    fn lifting_a_group_takedown_preserves_the_owners_hide_choice() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let owner_hidden = experience();
+        let mut visible = owner_hidden.clone();
+        visible.rkey = "3n2wamhgx6k2p".into();
+        for item in [&owner_hidden, &visible] {
+            store_verified(root, item).unwrap();
+        }
+        set_hidden(root, &owner_hidden.id(), true).unwrap();
+        let save = |accounts: &[&str]| {
+            let link = json!({"id":visible.link_id,"space":visible.space,"name":"Coffee","pending":false,
+                "moderation":{"accounts":accounts,"records":{}}});
+            std::fs::write(
+                root.join("social/links.json"),
+                serde_json::to_vec(&[link]).unwrap(),
+            )
+            .unwrap();
+        };
+        let available = || {
+            let visibility = Visibility::load(root).unwrap();
+            list(root)
+                .unwrap()
+                .into_iter()
+                .filter(|i| !i.hidden && visibility.allows(i))
+                .map(|i| i.id())
+                .collect::<Vec<_>>()
+        };
+        save(&[&visible.author.did]);
+        assert!(available().is_empty());
+        save(&[]);
+        for item in [&owner_hidden, &visible] {
+            store_verified(root, item).unwrap();
+        }
+        assert_eq!(available(), [visible.id()]);
     }
 
     #[test]

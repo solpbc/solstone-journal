@@ -27805,3 +27805,9 @@ journal.window.thinking.spare.step2.action = open install guide
 journal.window.thinking.spare.step3.heading = 3. pair your everyday computer
 
 journal.window.thinking.spare.step3.body = once the spare computer is running, open network on the spare computer to pair your everyday computer so you can read, search, and share with your journal over your network.
+
+journal.window.facets.experiences.error.group.sign.in = sign in to Atmosphere again so your journal can check who can read this group's memories.
+
+journal.window.facets.experiences.error.group.no.listing = this group hasn't listed a shared memories space yet.
+
+journal.window.facets.experiences.error.group.choose.space = this group lists more than one shared memories space. use the link for the space you want.

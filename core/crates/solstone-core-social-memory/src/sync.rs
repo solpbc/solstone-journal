@@ -5,6 +5,8 @@
 //! authenticated commit. A writer cannot grant membership, rename a group,
 //! or provide content for another writer.
 
+mod groups;
+
 use crate::{
     ABOUT_COLLECTION, EXPERIENCE_COLLECTION, EXPERIENCE_SPACE_TYPE,
     archive::{Writer, check_value, star, supported},
@@ -192,6 +194,10 @@ impl Peer<'_> {
         let now = Timestamp::now().as_second();
         let result = if let Some(old) = old.filter(|s| {
             s.pds == self.pds
+                && !s
+                    .entries
+                    .iter()
+                    .any(|(p, e)| supported(p) && e.value.is_none())
                 && now
                     .checked_sub(s.checked)
                     .is_some_and(|age| (0..THREE_DAYS).contains(&age))
@@ -475,6 +481,64 @@ fn refresh(
     Ok(access)
 }
 
+fn load_checkpoint(root: &Path, space: &str) -> Snapshot {
+    let path = checkpoint(root, space);
+    solstone_core_journal_io::JournalRoot::open(root)
+        .ok()
+        .and_then(|journal| {
+            let rel = path.strip_prefix(root).ok()?;
+            solstone_core_journal_io::read_relative_file_bounded(&journal, rel, 128 * 1024 * 1024)
+                .ok()
+                .flatten()
+        })
+        .and_then(|d| serde_json::from_slice(&d.bytes).ok())
+        .unwrap_or_default()
+}
+
+fn moderation(writer: &Writer, roster: Option<&Writer>, space: &str) -> received::Moderation {
+    let now = Timestamp::now();
+    let mut result = received::Moderation::default();
+    for (source, accounts_only) in std::iter::once((writer, false)).chain(roster.map(|w| (w, true)))
+    {
+        for (path, entry) in &source.entries {
+            let Some((crate::LABEL_COLLECTION, _)) = path.split_once('/') else {
+                continue;
+            };
+            let Some(label) = &entry.value else { continue };
+            if label["$type"] != crate::LABEL_COLLECTION
+                || label["val"] != "!takedown"
+                || label.get("exp").is_some_and(|v| {
+                    !v.as_str()
+                        .and_then(|s| s.parse::<Timestamp>().ok())
+                        .is_some_and(|t| t > now)
+                })
+            {
+                continue;
+            }
+            let Some(uri) = label["uri"].as_str() else {
+                continue;
+            };
+            if !is_atproto_did(uri)
+                && (accounts_only
+                    || !uri
+                        .strip_prefix(space)
+                        .is_some_and(|tail| tail.starts_with('/')))
+            {
+                continue;
+            }
+            let cid = match label.get("cid") {
+                None => None,
+                Some(v) => {
+                    let Some(s) = v.as_str() else { continue };
+                    Some(s)
+                }
+            };
+            result.add(uri, cid);
+        }
+    }
+    result
+}
+
 fn metadata(net: &Net, space: &str, owner: &str, id: &str, snap: &Snapshot) -> Result<Link, Error> {
     let authority = space_authority(space)?;
     let writer = snap.writers.get(authority).ok_or(Error(
@@ -571,6 +635,9 @@ fn metadata(net: &Net, space: &str, owner: &str, id: &str, snap: &Snapshot) -> R
         members,
         role: role.into(),
         pending: false,
+        moderation: Default::default(),
+        policy_kind: String::new(),
+        audience_unverified: false,
         access_lost: false,
         suspended_writers: snap.suspended.clone(),
         invited_at: None,
@@ -712,7 +779,16 @@ fn materialize(
             )
         })?
         .into_iter()
-        .filter(|i| i.space == link.space && link.suspended_writers.contains(&i.author.did))
+        .filter(|i| {
+            i.space == link.space
+                && (link.suspended_writers.contains(&i.author.did)
+                    || link.moderation.hides(
+                        &link.space,
+                        &i.author.did,
+                        &format!("{EXPERIENCE_COLLECTION}/{}", i.rkey),
+                        &i.cid,
+                    ))
+        })
         .map(|i| i.id())
         .collect::<BTreeSet<_>>();
     let (space_count, space_bytes) =
@@ -743,6 +819,9 @@ fn materialize(
             let Some((EXPERIENCE_COLLECTION, key)) = path.split_once('/') else {
                 continue;
             };
+            if link.moderation.hides(&link.space, did, path, &e.cid) {
+                continue;
+            }
             let Some(record) = &e.value else { continue };
             if !tid(key) || record["$type"] != EXPERIENCE_COLLECTION {
                 continue;
@@ -832,7 +911,8 @@ fn materialize(
 }
 
 pub(crate) fn clear_link(root: &Path, link: &Link) -> Result<(), Error> {
-    let shared_elsewhere = links::list(root)?
+    let links = links::list(root)?;
+    let shared_elsewhere = links
         .iter()
         .any(|l| l.id != link.id && l.space == link.space && !l.access_lost);
     if shared_elsewhere {
@@ -868,26 +948,39 @@ pub(crate) fn clear_link(root: &Path, link: &Link) -> Result<(), Error> {
         }
         photo::Uploads::forget_space(root, &link.space)?;
     }
+    if link.policy_kind == crate::ATGRP_POLICY_TYPE {
+        let authority = space_authority(&link.space)?;
+        if !links.iter().any(|l| {
+            l.id != link.id
+                && !l.access_lost
+                && l.policy_kind == crate::ATGRP_POLICY_TYPE
+                && space_authority(&l.space).ok() == Some(authority)
+        }) {
+            for kind in [
+                crate::ATGRP_META_SPACE_TYPE,
+                crate::ATGRP_MEMBERS_SPACE_TYPE,
+            ] {
+                let path = checkpoint(root, &groups::reference(authority, kind));
+                if let Err(e) = std::fs::remove_file(path)
+                    && e.kind() != std::io::ErrorKind::NotFound
+                {
+                    return Err(Error(
+                        500,
+                        "journal.window.facets.experiences.error.remove.received.copy",
+                    ));
+                }
+            }
+        }
+    }
     crate::shares::forget_link(root, &link.id)
 }
 
 pub fn join(root: &Path, space: &str) -> Result<Link, Error> {
-    let space = space.trim();
-    space_authority(space).map_err(|_| {
-        Error(
-            400,
-            "journal.window.facets.experiences.error.invite.valid.space.address",
-        )
-    })?;
-    let mut parts = space.rsplit('/');
-    if !parts.next().is_some_and(tid) || parts.next() != Some(EXPERIENCE_SPACE_TYPE) {
-        return Err(Error(
-            400,
-            "journal.window.facets.experiences.error.invite.name.shared.memory.space",
-        ));
-    }
+    let input = space.trim();
     links::network(root, |net, session| {
         let _guard = links::lock(root)?;
+        let (target, roster) = groups::target(root, net, session, input)?;
+        let space = target.as_str();
         let mut all = links::list(root)?;
         if let Some(l) = all
             .iter()
@@ -941,7 +1034,13 @@ pub fn join(root: &Path, space: &str) -> Result<Link, Error> {
             }
             other => other.into(),
         })?;
-        let link = metadata(net, space, session.did, &link_id, &snap)?;
+        let link = groups::Context { root, net, session }.link(
+            space,
+            &link_id,
+            &snap,
+            all.iter().find(|l| l.id == link_id),
+            roster,
+        )?;
         materialize(root, net, &link, &snap, &access)?;
         store::write_compact(&checkpoint(root, space), &snap)?;
         all.retain(|l| l.account != session.did || l.space != space);
@@ -992,23 +1091,16 @@ pub fn sync(root: &Path) -> Result<(), Error> {
                 continue;
             }
             let path = checkpoint(root, &link.space);
-            let mut snap: Snapshot = solstone_core_journal_io::JournalRoot::open(root)
-                .ok()
-                .and_then(|journal| {
-                    let rel = path.strip_prefix(root).ok()?;
-                    solstone_core_journal_io::read_relative_file_bounded(
-                        &journal,
-                        rel,
-                        128 * 1024 * 1024,
-                    )
-                    .ok()
-                    .flatten()
-                })
-                .and_then(|d| serde_json::from_slice(&d.bytes).ok())
-                .unwrap_or_default();
+            let mut snap = load_checkpoint(root, &link.space);
             let result = match refresh(net, session, &link.space, &mut snap) {
                 Ok(access) => (|| {
-                    let mut verified = metadata(net, &link.space, session.did, &link.id, &snap)?;
+                    let mut verified = groups::Context { root, net, session }.link(
+                        &link.space,
+                        &link.id,
+                        &snap,
+                        Some(link),
+                        None,
+                    )?;
                     verified.invited_at = link.invited_at.clone();
                     materialize(root, net, &verified, &snap, &access)?;
                     if snap
@@ -1025,6 +1117,9 @@ pub fn sync(root: &Path) -> Result<(), Error> {
                 Err(e) => authority_error(root, link, e),
             };
             if let Err(e) = result {
+                if link.policy_kind == crate::ATGRP_POLICY_TYPE {
+                    link.audience_unverified = true;
+                }
                 if e.0 == 403 {
                     link.access_lost = true;
                 }
@@ -1188,6 +1283,36 @@ mod tests {
         )
         .unwrap();
         assert!(snap.writers.contains_key(peer_good));
+    }
+
+    #[test]
+    fn last_group_link_owns_the_shared_authority_checkpoints() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let authority = "did:plc:group";
+        let link = |id: &str, key: &str| -> Link {
+            serde_json::from_value(json!({
+                "space": format!("at:space/{authority}/{EXPERIENCE_SPACE_TYPE}/{key}"),
+                "id":id, "account":"did:plc:owner", "name":"memories", "kind":"group",
+                "members":[], "role":"reader", "pending":false, "policy_kind":crate::ATGRP_POLICY_TYPE
+            })).unwrap()
+        };
+        let a = link("one", "3n2wamhgx6k2n");
+        let b = link("two", "3n2wamhgx6k2p");
+        let shared = [
+            crate::ATGRP_META_SPACE_TYPE,
+            crate::ATGRP_MEMBERS_SPACE_TYPE,
+        ]
+        .map(|kind| checkpoint(root, &groups::reference(authority, kind)));
+        for path in &shared {
+            store::write_compact(path, &Snapshot::default()).unwrap();
+        }
+        links::save(root, &[a.clone(), b.clone()]).unwrap();
+        clear_link(root, &a).unwrap();
+        assert!(shared.iter().all(|p| p.exists()));
+        links::save(root, std::slice::from_ref(&b)).unwrap();
+        clear_link(root, &b).unwrap();
+        assert!(shared.iter().all(|p| !p.exists()));
     }
 
     #[test]

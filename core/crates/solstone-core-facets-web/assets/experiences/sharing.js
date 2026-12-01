@@ -605,9 +605,11 @@
       const already = shared.some((s) => s.link_id === l.id) && !(sheet.editing && sheet.link === l.id);
       const isGroup = l.kind === 'group';
       const meta = [isGroup ? t('sheet.group.members', count((l.members || []).length + 1)) : (l.handle || '')];
+      const disabled = already || l.role === 'reader';
       if (already) meta.push(t('sheet.with.already'));
-      return `<label class="exp-share-pick${sheet.link === l.id ? ' exp-share-pick--on' : ''}${already ? ' exp-share-pick--dis' : ''}">`
-        + `<input type="radio" name="exp-share-with" value="${app.esc(l.id)}" data-share-pick${sheet.link === l.id ? ' checked' : ''}${already ? ' disabled' : ''}>`
+      if (l.role === 'reader') meta.push(t('member.can.see'));
+      return `<label class="exp-share-pick${sheet.link === l.id ? ' exp-share-pick--on' : ''}${disabled ? ' exp-share-pick--dis' : ''}">`
+        + `<input type="radio" name="exp-share-with" value="${app.esc(l.id)}" data-share-pick${sheet.link === l.id ? ' checked' : ''}${disabled ? ' disabled' : ''}>`
         + avatar(l.name || l.handle)
         + `<span class="exp-share-pick-main"><span class="exp-share-pick-name">${app.esc(l.name || l.handle || '')}</span><span class="exp-share-muted">${app.esc(meta.filter(Boolean).join(' · '))}</span></span>`
         + `</label>`;
@@ -1178,7 +1180,7 @@
     const members = Array.isArray(l.members) ? l.members : [];
     let roster = '';
     if (isGroup && owner && owner.handle) {
-      roster += `<li class="exp-share-mrow">${avatar(owner.handle)}<span class="exp-share-pick-main"><span>${app.esc(owner.handle)} <span class="exp-share-muted">(${te('member.you')})</span></span></span><span class="exp-share-muted">${te('member.can.share')}</span></li>`;
+      roster += `<li class="exp-share-mrow">${avatar(owner.handle)}<span class="exp-share-pick-main"><span>${app.esc(owner.handle)} <span class="exp-share-muted">(${te('member.you')})</span></span></span><span class="exp-share-muted">${te(l.role === 'reader' ? 'member.can.see' : 'member.can.share')}</span></li>`;
     }
     roster += members.map((m) => `<li class="exp-share-mrow">${avatar(m.name || m.handle)}<span class="exp-share-pick-main"><span>${app.esc(m.name || m.handle || '')}</span><span class="exp-share-muted">${app.esc(m.handle || '')}</span></span>`
       + `<span class="exp-share-muted">${te(m.can_share ? 'member.can.share' : 'member.can.see')}</span>`

@@ -215,8 +215,8 @@ fn dispatch(out: &Output<'_>, net: &Net, journal: &Path, args: &[String]) -> Res
             {
                 return Ok(());
             }
-            let sent = crate::shares::sync(journal);
             let received = crate::sync::sync(journal);
+            let sent = crate::shares::sync(journal);
             sent.and(received).map_err(|err| {
                 Failure::Detail(solstone_core_window_catalog::text(out.locale, err.1))
             })
@@ -361,6 +361,19 @@ impl From<StartError> for Failure {
     }
 }
 
+fn par_scopes(scope: &str) -> Vec<String> {
+    let group = format!("include:{}", crate::AUTH_GROUPS_PERMISSION_SET);
+    let mut candidates = vec![scope.to_owned()];
+    if let Some(no_blob) = scope.strip_suffix(" blob:image/*") {
+        candidates.push(no_blob.into());
+        if let Some(base) = no_blob.strip_suffix(&format!(" {group}")) {
+            candidates.push(format!("{base} blob:image/*"));
+            candidates.push(base.into());
+        }
+    }
+    candidates
+}
+
 fn start_attempt(
     net: &Net,
     who: Option<&str>,
@@ -434,16 +447,23 @@ fn start_attempt(
             },
         )
     };
-    let pending = match authorize(scope) {
-        Err(solstone_core_oauth::atproto_client::AtprotoClientError::Par(
-            solstone_core_oauth::atproto::ParError::Rejected {
-                error: Some(code), ..
-            },
-        )) if code == "invalid_scope" && scope.ends_with(" blob:image/*") => {
-            authorize(scope.trim_end_matches(" blob:image/*"))
-                .map_err(|e| StartError::Upstream(e.to_string()))?
+    let mut candidates = par_scopes(scope).into_iter();
+    let mut candidate = candidates.next().expect("initial scope");
+    let pending = loop {
+        match authorize(&candidate) {
+            Ok(pending) => break pending,
+            Err(err) => {
+                if matches!(&err, solstone_core_oauth::atproto_client::AtprotoClientError::Par(
+                    solstone_core_oauth::atproto::ParError::Rejected { error: Some(code), .. }
+                ) if code == "invalid_scope")
+                    && let Some(next) = candidates.next()
+                {
+                    candidate = next;
+                    continue;
+                }
+                return Err(StartError::Upstream(err.to_string()));
+            }
         }
-        result => result.map_err(|e| StartError::Upstream(e.to_string()))?,
     };
     Ok((
         Attempt {
@@ -659,6 +679,52 @@ pub(crate) fn photo_grant(journal: &Path, did: &str) -> bool {
                 )
             })
         })
+}
+
+pub(crate) fn groups_grant(journal: &Path, did: &str) -> bool {
+    let LoadResult::Present(doc) = load_credential_file(journal, &dashboard_service()) else {
+        return false;
+    };
+    doc.subject.as_deref() == Some(did)
+        && !expired(&doc)
+        && doc.tokens.is_some_and(|t| group_read_scopes(&t.scopes))
+}
+
+fn group_read_scopes(scopes: &[String]) -> bool {
+    let includes = format!("include:{}", crate::AUTH_GROUPS_PERMISSION_SET);
+    if scopes.contains(&includes) {
+        return true;
+    }
+    [
+        crate::ATGRP_META_SPACE_TYPE,
+        crate::ATGRP_MEMBERS_SPACE_TYPE,
+    ]
+    .iter()
+    .all(|kind| {
+        scopes.iter().any(|s| {
+            let Some((name, query)) = s.strip_prefix("space:").and_then(|s| s.split_once('?'))
+            else {
+                return false;
+            };
+            if name != "*" && name != *kind {
+                return false;
+            }
+            let mut any_authority = false;
+            let mut read = false;
+            for field in query.split('&') {
+                match field {
+                    "authority=*" => any_authority = true,
+                    "action=read" => read = true,
+                    key if key.starts_with("authority=") => return false,
+                    key if key.starts_with("skey=") && key != "skey=*" && key != "skey=self" => {
+                        return false;
+                    }
+                    _ => {}
+                }
+            }
+            any_authority && read
+        })
+    })
 }
 
 impl DashboardAccount {
@@ -1285,7 +1351,7 @@ fn unshare(
 // ---- receiving -----------------------------------------------------------
 
 /// The sharer's handle, only when it verifies both ways against their DID.
-fn verified_handle(net: &Net, did: &str) -> Option<String> {
+pub(crate) fn verified_handle(net: &Net, did: &str) -> Option<String> {
     is_atproto_did(did)
         .then(|| resolve_identity(net.http.as_ref(), net.dns.as_ref(), did, &net.plc).ok())
         .flatten()
@@ -1497,9 +1563,34 @@ mod tests {
 
     #[test]
     fn hosted_broker_signin_uses_client_metadata_and_single_use_gate() {
+        for rejected in 0..=3 {
+            hosted_flow(rejected);
+        }
+    }
+
+    #[test]
+    fn recognizes_only_group_read_grants_for_both_metadata_spaces() {
+        let meta = "space:org.atgrp.meta?authority=*&action=read&skey=self";
+        let members = "space:org.atgrp.members?skey=self&authority=*&collection=org.atgrp.confirmation&action=read&action=create";
+        assert!(group_read_scopes(&[meta.into(), members.into()]));
+        assert!(!group_read_scopes(&[meta.into()]));
+        assert!(!group_read_scopes(&[
+            meta.into(),
+            members.replace("authority=*", "authority=did:plc:other")
+        ]));
+        assert!(!group_read_scopes(&[
+            meta.into(),
+            members.replace("skey=self", "skey=other")
+        ]));
+        assert!(group_read_scopes(&[
+            "space:*?authority=*&action=read".into()
+        ]));
+    }
+
+    fn hosted_flow(rejected: usize) {
         use crate::space::tests::Routes;
         let dir = tempfile::tempdir().unwrap();
-        let http = Arc::new(Routes::new(vec![
+        let mut routes = vec![
             (
                 "https://auth.test/.well-known/oauth-authorization-server",
                 200,
@@ -1564,7 +1655,27 @@ mod tests {
                 200,
                 serde_json::json!("did:plc:alice1234567890123456"),
             ),
-        ]));
+        ];
+        let base = "atproto include:app.solstone.authSocial";
+        let grouped = format!("{base} include:org.atgrp.authParticipate");
+        let scopes = [
+            format!("{grouped} blob:image/*"),
+            grouped,
+            format!("{base} blob:image/*"),
+            base.to_owned(),
+        ];
+        routes[2].2["scope"] = scopes[rejected].clone().into();
+        for _ in 0..rejected {
+            routes.insert(
+                1,
+                (
+                    "https://auth.test/oauth/par",
+                    400,
+                    serde_json::json!({"error":"invalid_scope"}),
+                ),
+            );
+        }
+        let http = Arc::new(Routes::new(routes));
         let mut net = Net::for_test(http.clone());
         net.rig_mode = false;
         let account = DashboardAccount::new(dir.path().to_path_buf());
@@ -1581,16 +1692,25 @@ mod tests {
         // Verify PAR sent hosted client_id and published permission set.
         {
             let requests = http.requests.lock().unwrap();
-            let par = requests
+            let pars: Vec<_> = requests
                 .iter()
-                .find(|r| r.url.ends_with("/oauth/par"))
-                .expect("PAR sent");
-            let body = std::str::from_utf8(par.body.as_ref().unwrap()).unwrap();
-            assert!(
-                body.contains("client_id=https%3A%2F%2Fsolstone.app%2Foauth-client-metadata.json")
-            );
-            assert!(body.contains("redirect_uri=app.solstone%3A%2Fcallback"));
-            assert!(body.contains("include%3Aapp.solstone.authSocial"));
+                .filter(|r| r.url.ends_with("/oauth/par"))
+                .collect();
+            assert_eq!(pars.len(), rejected + 1);
+            for (par, scope) in pars.iter().zip(&scopes) {
+                let body = std::str::from_utf8(par.body.as_ref().unwrap()).unwrap();
+                assert!(
+                    body.contains(
+                        "client_id=https%3A%2F%2Fsolstone.app%2Foauth-client-metadata.json"
+                    )
+                );
+                assert!(body.contains("redirect_uri=app.solstone%3A%2Fcallback"));
+                assert_eq!(
+                    body.contains("include%3Aorg.atgrp.authParticipate"),
+                    scope.contains("org.atgrp.authParticipate")
+                );
+                assert_eq!(body.contains("blob%3Aimage"), scope.contains("blob:image"));
+            }
         }
 
         // Wrong state is ignored without consuming the pending attempt.
@@ -1617,7 +1737,14 @@ mod tests {
             .expect("finish callback");
         assert_eq!(done["ok"], true);
         assert_eq!(done["status"]["signed_in"], true);
-        assert!(photo_grant(dir.path(), "did:plc:alice1234567890123456"));
+        assert_eq!(
+            photo_grant(dir.path(), "did:plc:alice1234567890123456"),
+            scopes[rejected].contains("blob:")
+        );
+        assert_eq!(
+            groups_grant(dir.path(), "did:plc:alice1234567890123456"),
+            scopes[rejected].contains("org.atgrp")
+        );
         let LoadResult::Present(doc) = load_credential_file(dir.path(), &dashboard_service())
         else {
             panic!("saved credential");

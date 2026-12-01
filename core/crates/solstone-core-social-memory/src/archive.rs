@@ -56,7 +56,24 @@ fn valid_path(path: &str) -> bool {
 }
 
 pub fn supported(path: &str) -> bool {
-    path.starts_with("app.solstone.memory.experience/")
+    let Some((collection, key)) = path.split_once('/') else {
+        return false;
+    };
+    matches!(
+        collection,
+        crate::ATGRP_ROLE_COLLECTION
+            | crate::ATGRP_MEMBERSHIP_COLLECTION
+            | crate::ATGRP_SPACE_COLLECTION
+            | crate::ATGRP_INVITE_COLLECTION
+            | crate::LABEL_COLLECTION
+    ) || (key == "self"
+        && matches!(
+            collection,
+            crate::ATGRP_ABOUT_COLLECTION
+                | crate::ATGRP_CONFIG_COLLECTION
+                | crate::ATGRP_CONFIRMATION_COLLECTION
+        ))
+        || path.starts_with("app.solstone.memory.experience/")
         || path == "app.solstone.memory.about/self"
         || path == "com.atproto.space.policy/self"
         || path.starts_with("com.atproto.memberspace.member/")

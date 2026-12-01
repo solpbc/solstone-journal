@@ -67,9 +67,25 @@ pub const EXPERIENCE_SPACE_TYPE: &str = "app.solstone.memory.shared";
 pub const HOSTED_CLIENT_ID: &str = "https://solstone.app/oauth-client-metadata.json";
 pub const AUTH_SOCIAL_PERMISSION_SET: &str = "app.solstone.authSocial";
 
+pub const AUTH_GROUPS_PERMISSION_SET: &str = "org.atgrp.authParticipate";
+pub const ATGRP_POLICY_TYPE: &str = "org.atgrp.policy";
+pub const LABEL_COLLECTION: &str = "com.atproto.label.record";
+pub const ATGRP_META_SPACE_TYPE: &str = "org.atgrp.meta";
+pub const ATGRP_MEMBERS_SPACE_TYPE: &str = "org.atgrp.members";
+pub const ATGRP_INBOX_SPACE_TYPE: &str = "org.atgrp.inbox";
+pub const ATGRP_ABOUT_COLLECTION: &str = "org.atgrp.about";
+pub const ATGRP_CONFIG_COLLECTION: &str = "org.atgrp.config";
+pub const ATGRP_ROLE_COLLECTION: &str = "org.atgrp.role";
+pub const ATGRP_MEMBERSHIP_COLLECTION: &str = "org.atgrp.membership";
+pub const ATGRP_CONFIRMATION_COLLECTION: &str = "org.atgrp.confirmation";
+pub const ATGRP_SPACE_COLLECTION: &str = "org.atgrp.space";
+pub const ATGRP_INVITE_COLLECTION: &str = "org.atgrp.invite";
+
 /// Permissions requested by the hosted dashboard client (`HOSTED_CLIENT_ID`).
 pub fn experience_sign_in_scope() -> String {
-    format!("atproto include:{AUTH_SOCIAL_PERMISSION_SET} blob:image/*")
+    format!(
+        "atproto include:{AUTH_SOCIAL_PERMISSION_SET} include:{AUTH_GROUPS_PERMISSION_SET} blob:image/*"
+    )
 }
 
 /// Wildcard scope used only against local rehearsal rigs (`SOLSTONE_SOCIAL_RIG`)
@@ -97,7 +113,7 @@ mod tests {
     fn experience_scope_uses_published_permission_set() {
         assert_eq!(
             experience_sign_in_scope(),
-            "atproto include:app.solstone.authSocial blob:image/*"
+            "atproto include:app.solstone.authSocial include:org.atgrp.authParticipate blob:image/*"
         );
     }
 
