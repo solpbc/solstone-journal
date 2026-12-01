@@ -2929,9 +2929,9 @@ journal.cli.sol.link.serve.forward.either.unnamed = reenviando { $value_127_0_0_
 
 journal.cli.sol.link.serve.forward.relay = reenviando { $value_127_0_0_1 }{ $port } -> { $mark } solo por el servidor de retransmisión{ $line_break }
 
-journal.cli.sol.link.serve.forward.relay.unnamed = reenviando { $value_127_0_0_1 }{ $port } -> tu diario solo por el relé{ $line_break }
+journal.cli.sol.link.serve.forward.relay.unnamed = reenviando { $value_127_0_0_1 }{ $port } -> tu diario solo por el servidor de retransmisión{ $line_break }
 
-journal.cli.sol.link.serve.help = uso: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }opciones:{ $line_break }{ $h_help }{ $space_12 }mostrar este mensaje de ayuda y salir{ $line_break }{ $label_label }{ $space_9 }Etiqueta del paquete de vinculación{ $line_break }{ $port_port }{ $space_11 }Puerto de loopback en el que servir (predeterminado: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Reemplazar el { $url } del relé{ $line_break }{ $direct }{ $space_14 }Solo directo: llegar al diario por una conexión{ $line_break }{ $space_24 }directa, nunca por el relé. úsalo cuando tu diario esté{ $line_break }{ $space_24 }accesible de forma directa (la misma red o vpn) para evitar{ $line_break }{ $space_24 }depender del relé.{ $line_break }{ $relay_only }{ $space_10 }Solo relé: llegar al diario por el relé,{ $line_break }{ $space_24 }nunca por una conexión directa. úsalo cuando no se deban{ $line_break }{ $space_24 }intentar conexiones directas, aunque tu diario esté accesible{ $line_break }{ $space_24 }en la red local.{ $line_break }
+journal.cli.sol.link.serve.help = uso: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }opciones:{ $line_break }{ $h_help }{ $space_12 }mostrar este mensaje de ayuda y salir{ $line_break }{ $label_label }{ $space_9 }Etiqueta del paquete de vinculación{ $line_break }{ $port_port }{ $space_11 }Puerto de loopback donde se escuchan conexiones (predeterminado: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Reemplazar el { $url } del servidor de retransmisión{ $line_break }{ $direct }{ $space_14 }Solo directo: conectar con el diario por una conexión{ $line_break }{ $space_24 }directa, nunca por el servidor de retransmisión. úsalo cuando tu diario esté{ $line_break }{ $space_24 }accesible de forma directa (la misma red o vpn) para evitar{ $line_break }{ $space_24 }depender del servidor de retransmisión.{ $line_break }{ $relay_only }{ $space_10 }Solo relé: conectar con el diario por el servidor de retransmisión,{ $line_break }{ $space_24 }nunca por una conexión directa. úsalo cuando no se deban{ $line_break }{ $space_24 }intentar conexiones directas, aunque tu diario esté accesible{ $line_break }{ $space_24 }en la red local.{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = este paquete de vinculación no tiene id de diario, así que no se puede nombrar. vuelve a ejecutar { $solstone_link_join }.{ $line_break }
 
@@ -2943,31 +2943,31 @@ journal.cli.sol.link.serve.port.range = { $port } debe estar entre 1 y 65535
 
 journal.cli.sol.link.serve.runtime.unavailable = El entorno de ejecución nativo del enlace no está disponible. Vuelve a instalar { $solstone_core } y vuelve a intentarlo.
 
-journal.cli.sol.link.serve.unavailable = El mecanismo de servicio del enlace no está disponible.{ $line_break }
+journal.cli.sol.link.serve.unavailable = La función de reenvío del enlace no está disponible.{ $line_break }
 
 journal.cli.sol.link.serve.usage.error = uso: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $solstone_link_serve }: error: { $error }{ $line_break }
 
-journal.cli.sol.link.serve.warning = advertencia: solo para uso de desarrollo en sistemas de confianza.{ $line_break }este puente da a quienes llaman en local la autoridad completa del { $api } del diario del propietario vinculado.{ $line_break }ejecútalo solo donde confíes en todo el software que corre en este sistema.
+journal.cli.sol.link.serve.warning = advertencia: solo para uso de desarrollo en sistemas de confianza.{ $line_break }este puente otorga a los programas locales todos los permisos del propietario vinculado en la { $api } del diario.{ $line_break }ejecútalo solo donde confíes en todo el software que corre en este sistema.
 
-journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }esto es menos cierto que una conexión directa.
+journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }esto ofrece menos certeza que una conexión directa.
 
 journal.cli.sol.link.sighting.claim.unshown = qué respondió:{ $space_2 }no se pudo mostrar la identidad declarada (declarada, no verificada)
 
 journal.cli.sol.link.sighting.claimed = qué respondió:{ $space_2 }{ $spoken } (declarada, no verificada)
 
-journal.cli.sol.link.sighting.direct = diario desconocido visto en { $addr }:
+journal.cli.sol.link.sighting.direct = respondió un diario desconocido en { $addr }:
 
 journal.cli.sol.link.sighting.journal = tu diario:{ $space_3 }{ $spoken }
 
 journal.cli.sol.link.sighting.no.identity = qué respondió:{ $space_2 }no se presentó identidad
 
-journal.cli.sol.link.sighting.relay = diario desconocido visto a través del relé:
+journal.cli.sol.link.sighting.relay = respondió un diario desconocido a través del servidor de retransmisión:
 
 journal.cli.sol.link.sighting.reset = { $line_break }{ $line_break }si hace poco restableciste tu diario, vuelve a vincular este dispositivo.
 
 journal.cli.sol.link.status.error = { $solstone_link_status }: error: { $error }{ $line_break }
 
-journal.cli.sol.link.status.help = uso: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }Mostrar el estado del enlace y la versión observada del diario remoto.{ $line_break }{ $line_break }opciones:{ $line_break }{ $h_help }{ $space_5 }mostrar este mensaje de ayuda y salir{ $line_break }{ $label_label }{ $space_2 }Etiqueta del paquete de vinculación (predeterminado: el único enlace vinculado){ $line_break }
+journal.cli.sol.link.status.help = uso: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }Mostrar el estado del enlace y la versión del diario remoto que se detectó.{ $line_break }{ $line_break }opciones:{ $line_break }{ $h_help }{ $space_5 }mostrar este mensaje de ayuda y salir{ $line_break }{ $label_label }{ $space_2 }Etiqueta del paquete de vinculación (predeterminado: el único enlace vinculado){ $line_break }
 
 journal.cli.sol.link.status.label = Etiqueta: { $label }{ $line_break }
 
@@ -2985,35 +2985,35 @@ journal.cli.sol.link.status.version.last = Versión del diario: { $version } (ú
 
 journal.cli.sol.link.status.version.unknown = Versión del diario: desconocida{ $line_break }
 
-journal.cli.sol.link.transport.credential = el material de credenciales del enlace no es válido. vuelve a ejecutar { $solstone_link_join } para este dispositivo.
+journal.cli.sol.link.transport.credential = las credenciales del enlace no son válidas. vuelve a ejecutar { $solstone_link_join } para este dispositivo.
 
-journal.cli.sol.link.transport.enroll.rejected = La inscripción en el relé se rechazó con { $http } { $status }. Vuelve a ejecutar { $solstone_link_join } si la atestación del paquete está desactualizada.
+journal.cli.sol.link.transport.enroll.rejected = El servidor de retransmisión rechazó la inscripción con { $http } { $status }. Vuelve a ejecutar { $solstone_link_join } si la atestación del paquete está desactualizada.
 
-journal.cli.sol.link.transport.enrollment = Falló la credencial del enlace o la inscripción en el relé. Vuelve a ejecutar { $solstone_link_join } si volver a intentarlo no lo resuelve.
+journal.cli.sol.link.transport.enrollment = Falló la credencial del enlace o la inscripción en el servidor de retransmisión. Vuelve a ejecutar { $solstone_link_join } si volver a intentarlo no lo resuelve.
 
-journal.cli.sol.link.transport.framing = falló el encuadre del flujo { $spl } mientras servía. Vuelve a intentarlo; vuelve a vincular si continúa.
+journal.cli.sol.link.transport.framing = falló el procesamiento de las tramas del flujo { $spl } durante el reenvío. Vuelve a intentarlo; vuelve a vincular si continúa.
 
 journal.cli.sol.link.transport.http = No se pudo interpretar la respuesta del diario por el enlace. Actualiza ambos extremos o vuelve a intentarlo.
 
-journal.cli.sol.link.transport.io = Falló la E/S del transporte del enlace mientras servía. Revisa que el diario esté accesible en { $lan_vpn } o por el relé, y vuelve a intentarlo.
+journal.cli.sol.link.transport.io = Falló la E/S del transporte del enlace durante el reenvío. Revisa que el diario esté accesible en { $lan_vpn } o por el servidor de retransmisión, y vuelve a intentarlo.
 
-journal.cli.sol.link.transport.json = No se pudo interpretar el { $json } del relé o del puente. Revisa el { $url } del relé y vuelve a intentarlo.
+journal.cli.sol.link.transport.json = No se pudo interpretar el { $json } del servidor de retransmisión o del puente. Revisa la { $url } del servidor de retransmisión y vuelve a intentarlo.
 
 journal.cli.sol.link.transport.no.endpoint = No hay un punto de conexión del diario disponible. Vuelve a ejecutar { $solstone_link_join } o pasa { $relay_url }, a menos que uses { $direct } a propósito.
 
 journal.cli.sol.link.transport.not.paired = Faltan las credenciales de vinculación. Ejecuta { $solstone_link_join } antes de { $solstone_link_serve }.
 
-journal.cli.sol.link.transport.offset = Falló la búsqueda del desfase local. Revisa el reloj del sistema y vuelve a intentarlo.
+journal.cli.sol.link.transport.offset = No se pudo determinar el desfase horario local. Revisa el reloj del sistema y vuelve a intentarlo.
 
 journal.cli.sol.link.transport.pair.data = los datos de vinculación guardados no son válidos. vuelve a ejecutar { $solstone_link_join } para este dispositivo.
 
-journal.cli.sol.link.transport.refresh.rejected = el relé rechazó la renovación del token con { $http } { $status }. vuelve a ejecutar { $solstone_link_join } para este dispositivo.
+journal.cli.sol.link.transport.refresh.rejected = el servidor de retransmisión rechazó la renovación del token con { $http } { $status }. vuelve a ejecutar { $solstone_link_join } para este dispositivo.
 
 journal.cli.sol.link.transport.rejected = El diario vinculado rechazó la solicitud de enlace con { $http } { $status }.
 
-journal.cli.sol.link.transport.tls = Falló el saludo seguro del enlace. Vuelve a ejecutar { $solstone_link_join } si cambió el certificado del diario o la vinculación.
+journal.cli.sol.link.transport.tls = Falló la negociación de seguridad del enlace. Vuelve a ejecutar { $solstone_link_join } si cambió el certificado del diario o la vinculación.
 
-journal.cli.sol.link.unpaired.instructions = Este dispositivo no puede conectar con tu diario con la vinculación guardada. Para volver a vincularlo, detén '{ $solstone_link_serve }', quita la carpeta { $path }, ejecuta '{ $solstone_link_join_code_new_pa }' y luego vuelve a iniciar '{ $solstone_link_serve }'.{ $line_break }
+journal.cli.sol.link.unpaired.instructions = Este dispositivo no puede conectar con tu diario usando la vinculación guardada. Para volver a vincularlo, detén '{ $solstone_link_serve }', quita la carpeta { $path }, ejecuta '{ $solstone_link_join_code_new_pa }' y luego vuelve a iniciar '{ $solstone_link_serve }'.{ $line_break }
 
 journal.cli.sol.moved = '{ $command }' se movió a '{ $journal_command } { $command }'; ejecútalo en su lugar.{ $line_break }(los comandos que ejecutan el diario en esta computadora están bajo '{ $journal_command }'; consulta '{ $journal_help }'.)
 
@@ -3053,9 +3053,9 @@ journal.cli.sol.profile.type = tipo: { $value }
 
 journal.cli.sol.resident.platform = las señales de apagado no están disponibles en esta plataforma
 
-journal.cli.sol.resident.signal = falló la configuración de la señal del residente nativo { $solstone_name }: { $error }
+journal.cli.sol.resident.signal = no se pudo preparar el proceso nativo de { $solstone_name } para recibir la señal de cierre: { $error }
 
-journal.cli.sol.resident.startup = falló el vaciado de inicio del residente nativo { $solstone_name }: { $error }
+journal.cli.sol.resident.startup = no se pudo enviar a la salida el mensaje de inicio del proceso nativo de { $solstone_name }: { $error }
 
 journal.cli.sol.root.inspect = falló la resolución nativa de la raíz del proyecto de { $solstone_name }: no se pudo inspeccionar el ejecutable actual: { $error }
 
@@ -3069,7 +3069,7 @@ journal.cli.sol.skills.argument.invalid = { $skill_command }: error: argumento n
 
 journal.cli.sol.skills.bundle.linked = el skill empaquetado contiene elementos enlazados o especiales
 
-journal.cli.sol.skills.cleanup.failed = refrescar los skills del usuario: se instaló { $path }; no se pudo limpiar el skill anterior en { $backup }: { $error }
+journal.cli.sol.skills.cleanup.failed = actualizar tus skills: se instaló { $path }; no se pudo limpiar el skill anterior en { $backup }: { $error }
 
 journal.cli.sol.skills.config.decode = error al decodificar la configuración del diario: { $kind }
 
@@ -3079,7 +3079,7 @@ journal.cli.sol.skills.copy.special = no se permiten archivos especiales en los 
 
 journal.cli.sol.skills.copy.symlink = no se permiten enlaces simbólicos en los árboles de skills del usuario
 
-journal.cli.sol.skills.cwd.failed = { $solstone }: el directorio de trabajo de los skills nativos no está disponible: { $error }. Ejecuta este comando desde un directorio accesible.
+journal.cli.sol.skills.cwd.failed = { $solstone }: el directorio de trabajo de los skills nativos no está disponible: { $error }. Ejecuta el comando desde un directorio accesible.
 
 journal.cli.sol.skills.exe.current = no se puede determinar el ejecutable actual: { $error }
 
@@ -3091,7 +3091,7 @@ journal.cli.sol.skills.home.absolute = el directorio de inicio debe ser una ruta
 
 journal.cli.sol.skills.home.missing = { $solstone }: el directorio de inicio de los skills nativos no está disponible. Define { $home } como tu directorio de inicio.
 
-journal.cli.sol.skills.identity.census = no se pudo leer el censo: { $detail }
+journal.cli.sol.skills.identity.census = no se pudo leer el inventario de diarios: { $detail }
 
 journal.cli.sol.skills.identity.home.must.be.absolute = el directorio de inicio debe ser absoluto
 
@@ -3135,27 +3135,27 @@ journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = 
 
 journal.cli.sol.skills.install.done = se instaló { $agent } { $skill } -> { $path }
 
-journal.cli.sol.skills.journal.absolute = el diario seleccionado debe ser una ruta absoluta
+journal.cli.sol.skills.journal.absolute = la ruta del diario seleccionado debe ser absoluta
 
 journal.cli.sol.skills.journal.resolved = la ruta resuelta del diario no es absoluta
 
 journal.cli.sol.skills.operation.error = error: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = no se puede formar la base del propietario en { $path }: { $detail }
+journal.cli.sol.skills.owner.base = no se pudo establecer el directorio base en { $path }: { $detail }
 
 journal.cli.sol.skills.path.absolute = la ruta debe ser absoluta
 
-journal.cli.sol.skills.path.ancestor.absent = no se encontró un ancestro existente para { $path }
+journal.cli.sol.skills.path.ancestor.absent = no se encontró un directorio superior existente para { $path }
 
-journal.cli.sol.skills.path.canonical = no se pudo canonizar el ancestro { $path }: { $error }
+journal.cli.sol.skills.path.canonical = no se pudo resolver la ruta canónica del directorio superior { $path }: { $error }
 
-journal.cli.sol.skills.path.inspect = no se pudo inspeccionar el ancestro { $path }: { $error }
+journal.cli.sol.skills.path.inspect = no se pudo inspeccionar el directorio superior { $path }: { $error }
 
 journal.cli.sol.skills.path.overlap = la ruta { $path } se superpone con el diario protegido
 
-journal.cli.sol.skills.path.resolved.overlap = la ruta resuelta del ancestro { $path } se superpone con el diario protegido
+journal.cli.sol.skills.path.resolved.overlap = la ruta resuelta del directorio superior { $path } se superpone con el diario protegido
 
-journal.cli.sol.skills.payload.failed = { $solstone }: la raíz de la carga de los skills nativos no está disponible: { $detail }. Vuelve a instalar { $solstone } y { $core }.
+journal.cli.sol.skills.payload.failed = { $solstone }: el directorio raíz de los skills nativos no está disponible: { $detail }. Vuelve a instalar { $solstone } y { $core }.
 
 journal.cli.sol.skills.payload.project = error: se esperaba el skill del proyecto en { $path }
 
@@ -3199,7 +3199,7 @@ journal.cli.sol.skills.subcommand.missing = { $skill_command }: error: falta el 
 
 journal.cli.sol.skills.symlink.unsupported = no se admite crear enlaces simbólicos
 
-journal.cli.sol.skills.target.ineligible = el destino no es elegible para la instalación
+journal.cli.sol.skills.target.ineligible = no se puede instalar en ese destino
 
 journal.cli.sol.skills.target.parent = el destino no tiene directorio padre
 
@@ -3233,7 +3233,7 @@ journal.cli.sol.speakers.attribute.segment.embeddings = { $quantity ->
    *[other] { $spacing_2 }{ $entity_id }: { $embeddings } vectores
     }
 
-journal.cli.sol.speakers.attribute.segment.resolved = Resuelto:{ $spacing_2 }{ $resolved }
+journal.cli.sol.speakers.attribute.segment.resolved = Atribuidas:{ $spacing_2 }{ $resolved }
 
 journal.cli.sol.speakers.attribute.segment.sentences = Oraciones: { $count }
 
@@ -3241,7 +3241,7 @@ journal.cli.sol.speakers.attribute.segment.unmatched = Sin coincidencia: { $coun
 
 journal.cli.sol.speakers.attribute.segment.wrote = { $line_break }Se escribió: { $path }
 
-journal.cli.sol.speakers.backfill.completed.count = Cantidad completada:{ $spacing_11 }{ $count }
+journal.cli.sol.speakers.backfill.completed.count = Completados:{ $spacing_11 }{ $count }
 
 journal.cli.sol.speakers.backfill.elapsed.s = Transcurrido:{ $spacing_19 }{ $elapsed } s
 
@@ -3265,11 +3265,11 @@ journal.cli.sol.speakers.backfill.last.seen.speaker.label.files.read = Archivos 
 
 journal.cli.sol.speakers.backfill.last.seen.voiceprint.rows.scanned = Filas de huellas de voz escaneadas:{ $spacing_2 }{ $count }
 
-journal.cli.sol.speakers.backfill.note.backfill.operation.has.immutable = Nota: la operación de relleno { $id } tiene flags inmutables.{ $line_break }Para reanudar con una configuración compatible, prueba:{ $line_break }{ $spacing_2 }{ $command } { $option_operation_id } { $id } { $option_commit }{ $line_break }
+journal.cli.sol.speakers.backfill.note.backfill.operation.has.immutable = Nota: la operación de relleno { $id } tiene opciones que no se pueden cambiar.{ $line_break }Para reanudar con una configuración compatible, prueba:{ $line_break }{ $spacing_2 }{ $command } { $option_operation_id } { $id } { $option_commit }{ $line_break }
 
 journal.cli.sol.speakers.backfill.operation.id = ID de operación:{ $spacing_14 }{ $op_id }
 
-journal.cli.sol.speakers.backfill.pending.count = Cantidad pendiente:{ $spacing_13 }{ $count }
+journal.cli.sol.speakers.backfill.pending.count = Pendientes:{ $spacing_13 }{ $count }
 
 journal.cli.sol.speakers.backfill.protected.skipped = Protegidos (omitidos):{ $spacing_7 }{ $count }
 
@@ -3321,7 +3321,7 @@ journal.cli.sol.speakers.build.from.tags.reason = Motivo: { $reason }
 
 journal.cli.sol.speakers.build.from.tags.threshold = Umbral: { $threshold }
 
-journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = error: los candidatos de voz del propietario se deben confirmar en el navegador.{ $line_break }Revisa y confirma en { $review_entry }
+journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = error: las muestras que podrían corresponder a tu voz se deben confirmar en el navegador.{ $line_break }Revisa y confirma en { $review_entry }
 
 journal.cli.sol.speakers.correct.already.correct = Ya es correcto: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
@@ -3361,19 +3361,19 @@ journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
 
 journal.cli.sol.speakers.discover.cluster.samples.across.segments = { $quantity ->
     [one] { $segments_quantity ->
-    [one] { $spacing_2 }Clúster { $cluster }: { $samples } muestra a través de { $segments } segmento
-    [many] { $spacing_2 }Clúster { $cluster }: { $samples } muestra a través de { $segments } segmentos
-   *[other] { $spacing_2 }Clúster { $cluster }: { $samples } muestra a través de { $segments } segmentos
+    [one] { $spacing_2 }Clúster { $cluster }: { $samples } muestra en { $segments } segmento
+    [many] { $spacing_2 }Clúster { $cluster }: { $samples } muestra en { $segments } segmentos
+   *[other] { $spacing_2 }Clúster { $cluster }: { $samples } muestra en { $segments } segmentos
     }
     [many] { $segments_quantity ->
-    [one] { $spacing_2 }Clúster { $cluster }: { $samples } muestras a través de { $segments } segmento
-    [many] { $spacing_2 }Clúster { $cluster }: { $samples } muestras a través de { $segments } segmentos
-   *[other] { $spacing_2 }Clúster { $cluster }: { $samples } muestras a través de { $segments } segmentos
+    [one] { $spacing_2 }Clúster { $cluster }: { $samples } muestras en { $segments } segmento
+    [many] { $spacing_2 }Clúster { $cluster }: { $samples } muestras en { $segments } segmentos
+   *[other] { $spacing_2 }Clúster { $cluster }: { $samples } muestras en { $segments } segmentos
     }
    *[other] { $segments_quantity ->
-    [one] { $spacing_2 }Clúster { $cluster }: { $samples } muestras a través de { $segments } segmento
-    [many] { $spacing_2 }Clúster { $cluster }: { $samples } muestras a través de { $segments } segmentos
-   *[other] { $spacing_2 }Clúster { $cluster }: { $samples } muestras a través de { $segments } segmentos
+    [one] { $spacing_2 }Clúster { $cluster }: { $samples } muestras en { $segments } segmento
+    [many] { $spacing_2 }Clúster { $cluster }: { $samples } muestras en { $segments } segmentos
+   *[other] { $spacing_2 }Clúster { $cluster }: { $samples } muestras en { $segments } segmentos
     }
     }
 
@@ -3537,9 +3537,9 @@ journal.cli.sol.speakers.rebuild.owner.guidance = Orientación: { $step }
 
 journal.cli.sol.speakers.rebuild.owner.next.step = Siguiente paso: { $next_step }
 
-journal.cli.sol.speakers.rebuild.owner.override.applied.true = Anulación aplicada: true
+journal.cli.sol.speakers.rebuild.owner.override.applied.true = Se aplicó la opción para forzar la reconstrucción
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = La reconstrucción del centroide del propietario no escribió.
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = La reconstrucción no guardó el centroide del propietario.
 
 journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = Centroide del propietario reconstruido (principal: { $principal }, cluster_size: { $cluster_size })
 
@@ -3555,7 +3555,7 @@ journal.cli.sol.speakers.repair.dry.run.entities.with.voiceprints.to.remove = { 
 
 journal.cli.sol.speakers.repair.dry.run.gaps.detected = { $line_break }Huecos detectados ({ $gaps }):
 
-journal.cli.sol.speakers.repair.dry.run.mode.dry.run = Modo:{ $spacing_6 }prueba en seco
+journal.cli.sol.speakers.repair.dry.run.mode.dry.run = Modo:{ $spacing_6 }simulación
 
 journal.cli.sol.speakers.repair.dry.run.rows = { $quantity ->
     [one] { $spacing_2 }- { $id } ({ $rows } fila)
@@ -3567,9 +3567,9 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Segm
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }La reparación puede seguir en ejecución en el diario. No inicies otra.{ $line_break }Para revisar el estado:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Iniciando la reparación de contaminación de hablantes...
+journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Iniciando la reparación de atribuciones de voz incorrectas...
 
-journal.cli.sol.speakers.repair.status.clean = Limpio:{ $spacing_5 }{ $clean }
+journal.cli.sol.speakers.repair.status.clean = Sin problemas detectados:{ $spacing_5 }{ $clean }
 
 journal.cli.sol.speakers.repair.status.last.failure = Último fallo: { $stage } ({ $code })
 
@@ -3579,7 +3579,7 @@ journal.cli.sol.speakers.repair.status.status = Estado:{ $spacing_4 }{ $status }
 
 journal.cli.sol.speakers.repair.stopped.advice.to.resume.solstone.call.speakers = { $line_break }Para reanudar:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.report.only = SOLO INFORME: pasa { $option_commit } para persistir.{ $line_break }
+journal.cli.sol.speakers.report.only = SOLO INFORME: usa { $option_commit } para guardar los cambios.{ $line_break }
 
 journal.cli.sol.speakers.resolve.names.ambiguous = { $line_break }Ambiguos ({ $count }):
 
@@ -3595,7 +3595,7 @@ journal.cli.sol.speakers.resolve.names.pairs.compared = Pares comparados: { $cou
 
 journal.cli.sol.speakers.resolve.names.resolving.speaker.name.variants = Resolviendo variantes de nombres de hablantes...
 
-journal.cli.sol.speakers.seed.from.imports.seeding.voiceprints.from.import.segments = Sembrando huellas de voz a partir de segmentos importados...
+journal.cli.sol.speakers.seed.from.imports.seeding.voiceprints.from.import.segments = Generando huellas de voz a partir de segmentos importados...
 
 journal.cli.sol.speakers.seed.from.imports.segments.with.speakers = Segmentos con hablantes: { $count }
 
@@ -3609,7 +3609,7 @@ journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = La oración d
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = Se etiquetó la oración del propietario: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
-journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = no se pudo borrar ahora; espera en la papelera
+journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = no se pudo borrar ahora; sigue en la papelera
 
 journal.cli.sol.speakers.wipe.erase.needs.commit = { $option_erase } necesita { $option_commit }
 
@@ -3623,7 +3623,7 @@ journal.cli.sol.speakers.wipe.files.b = { $quantity ->
 
 journal.cli.sol.speakers.wipe.in.the.trash = en la papelera
 
-journal.cli.sol.speakers.wipe.in.the.trash.erases = en la papelera; borra { $day }
+journal.cli.sol.speakers.wipe.in.the.trash.erases = en la papelera; se borrará el { $day }
 
 journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
     [one] total{ $spacing_14 }: { $files } archivo ({ $bytes } B)
@@ -3637,7 +3637,7 @@ journal.cli.sol.update.automatic.choice = no se pudo guardar tu elección.
 
 journal.cli.sol.update.automatic.home = no se pudo encontrar tu directorio de datos.
 
-journal.cli.sol.update.automatic.ineligible = esta instalación no puede actualizarse sola. las actualizaciones automáticas funcionan en una instalación desde { $install_url }.
+journal.cli.sol.update.automatic.ineligible = esta instalación no se actualiza sola. para actualizaciones automáticas, instala desde { $install_url }.
 
 journal.cli.sol.update.automatic.ineligible.generic = esta instalación no puede actualizarse sola.
 
@@ -3645,9 +3645,9 @@ journal.cli.sol.update.automatic.linux = { $automatic_command } funciona en linu
 
 journal.cli.sol.update.automatic.off = las actualizaciones automáticas están desactivadas. para actualizar, ejecuta { $update_command }.
 
-journal.cli.sol.update.automatic.on = las actualizaciones automáticas están activadas. tu diario nunca se reinicia por su cuenta; una versión nueva se inicia la próxima vez que se reinicia.
+journal.cli.sol.update.automatic.on = actualizaciones automáticas activadas. tu diario nunca se reinicia por su cuenta; la nueva versión se inicia en el próximo reinicio.
 
-journal.cli.sol.update.automatic.package.add = se instaló desde un paquete. para recibir actualizaciones con el actualizador de tu sistema, agrega el repositorio de { $brand }: { $package_url }
+journal.cli.sol.update.automatic.package.add = se instaló desde un paquete. para actualizar con tu sistema, agrega el repositorio de { $brand }: { $package_url }
 
 journal.cli.sol.update.automatic.prefix = el nombre del directorio de instalación no puede ir en un archivo de servicio.
 
@@ -3659,87 +3659,87 @@ journal.cli.sol.update.automatic.run = { $result ->
     [held] actualización automática: las actualizaciones están retenidas
     [hold-unknown] actualización automática: no se pudo leer la retención de la actualización
     [offline] actualización automática: no se pudo conectar con el servicio de actualizaciones
-    [metered] actualización automática: esperando una conexión que no es de uso medido
+    [metered] actualización automática: esperando una conexión de uso no medido
     [waiting-for-signed-installer] actualización automática: esperando el próximo lanzamiento
     [busy] actualización automática: otra actualización estaba en ejecución
     [not-eligible] actualización automática: esta instalación no puede actualizarse sola
     *[failed] actualización automática: la actualización no funcionó ({ $code })
     }
 
-journal.cli.sol.update.automatic.session = no se pudo configurar la búsqueda diaria de actualizaciones. puede que tu sesión de usuario de systemd no esté en ejecución.
+journal.cli.sol.update.automatic.session = no se pudo configurar la búsqueda diaria de actualizaciones. quizá tu sesión de usuario de systemd no esté activa.
 
 journal.cli.sol.update.automatic.status = { $choice ->
-    [on] actualizaciones automáticas: activado
-    [off] actualizaciones automáticas: desactivado
+    [on] actualizaciones automáticas: activadas
+    [off] actualizaciones automáticas: desactivadas
     [unasked] actualizaciones automáticas: sin activar
     *[paused] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron
     }
 
 journal.cli.sol.update.automatic.status.checked = { $choice ->
-    [on] actualizaciones automáticas: activado · última revisión { $date }
-    [off] actualizaciones automáticas: desactivado · última revisión { $date }
+    [on] actualizaciones automáticas: activadas · última revisión { $date }
+    [off] actualizaciones automáticas: desactivadas · última revisión { $date }
     [unasked] actualizaciones automáticas: sin activar · última revisión { $date }
     *[paused] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date }
     }
 
 journal.cli.sol.update.automatic.status.off.result = { $result ->
-    [up-to-date] actualizaciones automáticas: desactivado · al día
-    [installed] actualizaciones automáticas: desactivado · se instaló una versión nueva
-    [off] actualizaciones automáticas: desactivado · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: desactivado · se detuvo tras dos intentos que no funcionaron
-    [held] actualizaciones automáticas: desactivado · las actualizaciones están retenidas
-    [hold-unknown] actualizaciones automáticas: desactivado · no se pudo leer la retención de la actualización
-    [offline] actualizaciones automáticas: desactivado · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: desactivado · esperando una conexión que no es de uso medido
-    [waiting-for-signed-installer] actualizaciones automáticas: desactivado · esperando el próximo lanzamiento
-    [busy] actualizaciones automáticas: desactivado · otra actualización estaba en ejecución
-    [not-eligible] actualizaciones automáticas: desactivado · esta instalación no puede actualizarse sola
-    *[failed] actualizaciones automáticas: desactivado · la actualización no funcionó ({ $code })
+    [up-to-date] actualizaciones automáticas: desactivadas · al día
+    [installed] actualizaciones automáticas: desactivadas · se instaló una versión nueva
+    [off] actualizaciones automáticas: desactivadas · las actualizaciones automáticas están desactivadas
+    [paused] actualizaciones automáticas: desactivadas · se detuvo tras dos intentos que no funcionaron
+    [held] actualizaciones automáticas: desactivadas · las actualizaciones están retenidas
+    [hold-unknown] actualizaciones automáticas: desactivadas · no se pudo leer la retención de la actualización
+    [offline] actualizaciones automáticas: desactivadas · no se pudo conectar con el servicio de actualizaciones
+    [metered] actualizaciones automáticas: desactivadas · esperando una conexión de uso no medido
+    [waiting-for-signed-installer] actualizaciones automáticas: desactivadas · esperando el próximo lanzamiento
+    [busy] actualizaciones automáticas: desactivadas · otra actualización estaba en ejecución
+    [not-eligible] actualizaciones automáticas: desactivadas · esta instalación no puede actualizarse sola
+    *[failed] actualizaciones automáticas: desactivadas · la actualización no funcionó ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
-    [up-to-date] actualizaciones automáticas: desactivado · última revisión { $date } · al día
-    [installed] actualizaciones automáticas: desactivado · última revisión { $date } · se instaló una versión nueva
-    [off] actualizaciones automáticas: desactivado · última revisión { $date } · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: desactivado · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
-    [held] actualizaciones automáticas: desactivado · última revisión { $date } · las actualizaciones están retenidas
-    [hold-unknown] actualizaciones automáticas: desactivado · última revisión { $date } · no se pudo leer la retención de la actualización
-    [offline] actualizaciones automáticas: desactivado · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: desactivado · última revisión { $date } · esperando una conexión que no es de uso medido
-    [waiting-for-signed-installer] actualizaciones automáticas: desactivado · última revisión { $date } · esperando el próximo lanzamiento
-    [busy] actualizaciones automáticas: desactivado · última revisión { $date } · otra actualización estaba en ejecución
-    [not-eligible] actualizaciones automáticas: desactivado · última revisión { $date } · esta instalación no puede actualizarse sola
-    *[failed] actualizaciones automáticas: desactivado · última revisión { $date } · la actualización no funcionó ({ $code })
+    [up-to-date] actualizaciones automáticas: desactivadas · última revisión { $date } · al día
+    [installed] actualizaciones automáticas: desactivadas · última revisión { $date } · se instaló una versión nueva
+    [off] actualizaciones automáticas: desactivadas · última revisión { $date } · las actualizaciones automáticas están desactivadas
+    [paused] actualizaciones automáticas: desactivadas · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
+    [held] actualizaciones automáticas: desactivadas · última revisión { $date } · las actualizaciones están retenidas
+    [hold-unknown] actualizaciones automáticas: desactivadas · última revisión { $date } · no se pudo leer la retención de la actualización
+    [offline] actualizaciones automáticas: desactivadas · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
+    [metered] actualizaciones automáticas: desactivadas · última revisión { $date } · esperando una conexión de uso no medido
+    [waiting-for-signed-installer] actualizaciones automáticas: desactivadas · última revisión { $date } · esperando el próximo lanzamiento
+    [busy] actualizaciones automáticas: desactivadas · última revisión { $date } · otra actualización estaba en ejecución
+    [not-eligible] actualizaciones automáticas: desactivadas · última revisión { $date } · esta instalación no puede actualizarse sola
+    *[failed] actualizaciones automáticas: desactivadas · última revisión { $date } · la actualización no funcionó ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.on.result = { $result ->
-    [up-to-date] actualizaciones automáticas: activado · al día
-    [installed] actualizaciones automáticas: activado · se instaló una versión nueva
-    [off] actualizaciones automáticas: activado · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: activado · se detuvo tras dos intentos que no funcionaron
-    [held] actualizaciones automáticas: activado · las actualizaciones están retenidas
-    [hold-unknown] actualizaciones automáticas: activado · no se pudo leer la retención de la actualización
-    [offline] actualizaciones automáticas: activado · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: activado · esperando una conexión que no es de uso medido
-    [waiting-for-signed-installer] actualizaciones automáticas: activado · esperando el próximo lanzamiento
-    [busy] actualizaciones automáticas: activado · otra actualización estaba en ejecución
-    [not-eligible] actualizaciones automáticas: activado · esta instalación no puede actualizarse sola
-    *[failed] actualizaciones automáticas: activado · la actualización no funcionó ({ $code })
+    [up-to-date] actualizaciones automáticas: activadas · al día
+    [installed] actualizaciones automáticas: activadas · se instaló una versión nueva
+    [off] actualizaciones automáticas: activadas · las actualizaciones automáticas están desactivadas
+    [paused] actualizaciones automáticas: activadas · se detuvo tras dos intentos que no funcionaron
+    [held] actualizaciones automáticas: activadas · las actualizaciones están retenidas
+    [hold-unknown] actualizaciones automáticas: activadas · no se pudo leer la retención de la actualización
+    [offline] actualizaciones automáticas: activadas · no se pudo conectar con el servicio de actualizaciones
+    [metered] actualizaciones automáticas: activadas · esperando una conexión de uso no medido
+    [waiting-for-signed-installer] actualizaciones automáticas: activadas · esperando el próximo lanzamiento
+    [busy] actualizaciones automáticas: activadas · otra actualización estaba en ejecución
+    [not-eligible] actualizaciones automáticas: activadas · esta instalación no puede actualizarse sola
+    *[failed] actualizaciones automáticas: activadas · la actualización no funcionó ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
-    [up-to-date] actualizaciones automáticas: activado · última revisión { $date } · al día
-    [installed] actualizaciones automáticas: activado · última revisión { $date } · se instaló una versión nueva
-    [off] actualizaciones automáticas: activado · última revisión { $date } · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: activado · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
-    [held] actualizaciones automáticas: activado · última revisión { $date } · las actualizaciones están retenidas
-    [hold-unknown] actualizaciones automáticas: activado · última revisión { $date } · no se pudo leer la retención de la actualización
-    [offline] actualizaciones automáticas: activado · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: activado · última revisión { $date } · esperando una conexión que no es de uso medido
-    [waiting-for-signed-installer] actualizaciones automáticas: activado · última revisión { $date } · esperando el próximo lanzamiento
-    [busy] actualizaciones automáticas: activado · última revisión { $date } · otra actualización estaba en ejecución
-    [not-eligible] actualizaciones automáticas: activado · última revisión { $date } · esta instalación no puede actualizarse sola
-    *[failed] actualizaciones automáticas: activado · última revisión { $date } · la actualización no funcionó ({ $code })
+    [up-to-date] actualizaciones automáticas: activadas · última revisión { $date } · al día
+    [installed] actualizaciones automáticas: activadas · última revisión { $date } · se instaló una versión nueva
+    [off] actualizaciones automáticas: activadas · última revisión { $date } · las actualizaciones automáticas están desactivadas
+    [paused] actualizaciones automáticas: activadas · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
+    [held] actualizaciones automáticas: activadas · última revisión { $date } · las actualizaciones están retenidas
+    [hold-unknown] actualizaciones automáticas: activadas · última revisión { $date } · no se pudo leer la retención de la actualización
+    [offline] actualizaciones automáticas: activadas · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
+    [metered] actualizaciones automáticas: activadas · última revisión { $date } · esperando una conexión de uso no medido
+    [waiting-for-signed-installer] actualizaciones automáticas: activadas · última revisión { $date } · esperando el próximo lanzamiento
+    [busy] actualizaciones automáticas: activadas · última revisión { $date } · otra actualización estaba en ejecución
+    [not-eligible] actualizaciones automáticas: activadas · última revisión { $date } · esta instalación no puede actualizarse sola
+    *[failed] actualizaciones automáticas: activadas · última revisión { $date } · la actualización no funcionó ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.paused.result = { $result ->
@@ -3750,7 +3750,7 @@ journal.cli.sol.update.automatic.status.paused.result = { $result ->
     [held] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · las actualizaciones están retenidas
     [hold-unknown] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · no se pudo leer la retención de la actualización
     [offline] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · esperando una conexión que no es de uso medido
+    [metered] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · esperando una conexión de uso no medido
     [waiting-for-signed-installer] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · esperando el próximo lanzamiento
     [busy] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · otra actualización estaba en ejecución
     [not-eligible] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · esta instalación no puede actualizarse sola
@@ -3765,7 +3765,7 @@ journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
     [held] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones están retenidas
     [hold-unknown] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · no se pudo leer la retención de la actualización
     [offline] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · esperando una conexión que no es de uso medido
+    [metered] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · esperando una conexión de uso no medido
     [waiting-for-signed-installer] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · esperando el próximo lanzamiento
     [busy] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · otra actualización estaba en ejecución
     [not-eligible] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · esta instalación no puede actualizarse sola
@@ -3780,7 +3780,7 @@ journal.cli.sol.update.automatic.status.unasked.result = { $result ->
     [held] actualizaciones automáticas: sin activar · las actualizaciones están retenidas
     [hold-unknown] actualizaciones automáticas: sin activar · no se pudo leer la retención de la actualización
     [offline] actualizaciones automáticas: sin activar · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: sin activar · esperando una conexión que no es de uso medido
+    [metered] actualizaciones automáticas: sin activar · esperando una conexión de uso no medido
     [waiting-for-signed-installer] actualizaciones automáticas: sin activar · esperando el próximo lanzamiento
     [busy] actualizaciones automáticas: sin activar · otra actualización estaba en ejecución
     [not-eligible] actualizaciones automáticas: sin activar · esta instalación no puede actualizarse sola
@@ -3795,7 +3795,7 @@ journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
     [held] actualizaciones automáticas: sin activar · última revisión { $date } · las actualizaciones están retenidas
     [hold-unknown] actualizaciones automáticas: sin activar · última revisión { $date } · no se pudo leer la retención de la actualización
     [offline] actualizaciones automáticas: sin activar · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: sin activar · última revisión { $date } · esperando una conexión que no es de uso medido
+    [metered] actualizaciones automáticas: sin activar · última revisión { $date } · esperando una conexión de uso no medido
     [waiting-for-signed-installer] actualizaciones automáticas: sin activar · última revisión { $date } · esperando el próximo lanzamiento
     [busy] actualizaciones automáticas: sin activar · última revisión { $date } · otra actualización estaba en ejecución
     [not-eligible] actualizaciones automáticas: sin activar · última revisión { $date } · esta instalación no puede actualizarse sola
@@ -3806,7 +3806,7 @@ journal.cli.sol.update.catalogue.download = no se pudo obtener el catálogo de l
 
 journal.cli.sol.update.catalogue.key = la clave de lanzamiento de esta compilación no se puede leer.
 
-journal.cli.sol.update.catalogue.lane = carril de lanzamiento desconocido: { $lane }
+journal.cli.sol.update.catalogue.lane = canal de lanzamiento desconocido: { $lane }
 
 journal.cli.sol.update.catalogue.latest = el marcador del último lanzamiento está mal formado.
 
@@ -3840,7 +3840,7 @@ journal.cli.sol.update.catalogue.signature = el catálogo de lanzamientos no pas
 
 journal.cli.sol.update.catalogue.version = la versión de la plataforma solicitada no es válida.
 
-journal.cli.sol.update.receipt.claimed.twice = componente { $component } reclamado por los recibos de tree y de paquete
+journal.cli.sol.update.receipt.claimed.twice = los recibos tree y package registran el mismo componente: { $component }
 
 journal.cli.sol.update.receipt.duplicate.roles = están registrados tanto el componente del diario como el de cli
 
@@ -3858,7 +3858,7 @@ journal.cli.sol.update.receipt.native.file = recibo nativo { $receipt_file } no 
 
 journal.cli.sol.update.receipt.native.malformed = recibo nativo { $receipt_file } mal formado: { $detail }
 
-journal.cli.sol.update.receipt.native.route = la ruta del recibo nativo debe ser tree
+journal.cli.sol.update.receipt.native.route = el campo route del recibo nativo debe ser tree
 
 journal.cli.sol.update.receipt.native.schema = { $schema_field } del recibo nativo debe ser 1
 
@@ -3876,7 +3876,7 @@ journal.cli.sol.update.receipt.section.unclosed = encabezado de sección sin cer
 
 journal.cli.sol.update.receipt.section.unknown = sección no reconocida en { $config_file }: { $section }
 
-journal.cli.sol.update.receipt.unrecorded = este diario se instaló desde un paquete sin el instalador de { $brand }, así que { $update_command } todavía no puede actualizarlo. ejecuta { $install_command } una vez. el comando revisa los archivos instalados contra el lanzamiento firmado, y { $update_command } lo actualiza después.
+journal.cli.sol.update.receipt.unrecorded = diario de un paquete sin el instalador de { $brand }. { $update_command } todavía no puede actualizarlo. ejecuta { $install_command } una vez para comparar los archivos instalados con la versión firmada. luego { $update_command } lo actualizará.
 
 journal.cli.sol.update.receipt.user.file = { $config_file } de usuario no es un archivo regular
 
@@ -3884,17 +3884,17 @@ journal.cli.sol.update.receipt.user.malformed = { $config_file } de usuario tien
 
 journal.cli.sol.update.report.available = hay una actualización disponible.
 
-journal.cli.sol.update.report.available.package.add = hay una actualización disponible. se instaló desde un paquete. para recibir actualizaciones con el actualizador de tu sistema, agrega el repositorio de { $brand }: { $package_url }
+journal.cli.sol.update.report.available.package.add = hay una actualización disponible. se instaló desde un paquete. para actualizar con tu sistema, agrega el repositorio de { $brand }: { $package_url }
 
 journal.cli.sol.update.report.available.package.configured = hay una actualización disponible. se instaló desde un paquete. las actualizaciones llegan con el actualizador de tu sistema.
 
 journal.cli.sol.update.report.catalogue.invalid = los metadatos del lanzamiento seleccionado no son válidos.
 
-journal.cli.sol.update.report.checkout = esta copia es una copia de trabajo de origen. instala el diario publicado para actualizarla.
+journal.cli.sol.update.report.checkout = esta es una copia de trabajo del código fuente. instala el diario publicado para actualizarla.
 
 journal.cli.sol.update.report.current = tu diario está al día.
 
-journal.cli.sol.update.report.current.package.add = tu diario está al día. se instaló desde un paquete. para recibir actualizaciones con el actualizador de tu sistema, agrega el repositorio de { $brand }: { $package_url }
+journal.cli.sol.update.report.current.package.add = tu diario está al día. se instaló desde un paquete. para actualizar con tu sistema, agrega el repositorio de { $brand }: { $package_url }
 
 journal.cli.sol.update.report.current.package.configured = tu diario está al día. se instaló desde un paquete. las actualizaciones llegan con el actualizador de tu sistema.
 
@@ -3902,7 +3902,7 @@ journal.cli.sol.update.report.held = las actualizaciones están retenidas. ejecu
 
 journal.cli.sol.update.report.hold.changed = no se pudo leer la retención de la actualización. no se cambió nada.
 
-journal.cli.sol.update.report.hold.off = las actualizaciones ya no están retenidas.
+journal.cli.sol.update.report.hold.off = se levantó el bloqueo de las actualizaciones.
 
 journal.cli.sol.update.report.hold.on = las actualizaciones están retenidas.
 
@@ -3914,13 +3914,13 @@ journal.cli.sol.update.report.install.directory = no se pudo identificar el dire
 
 journal.cli.sol.update.report.installer.arguments = argumentos del instalador no válidos.
 
-journal.cli.sol.update.report.installer.failed = la instalación no tuvo éxito. usa el instalador original para recuperar.
+journal.cli.sol.update.report.installer.failed = la instalación no tuvo éxito. usa el instalador original para recuperar la instalación.
 
 journal.cli.sol.update.report.installer.fetch = no se pudo obtener el instalador.
 
 journal.cli.sol.update.report.installer.run = no se pudo ejecutar el instalador.
 
-journal.cli.sol.update.report.installer.tookover = se actualizó tu diario. ahora se actualiza con el instalador de { $brand }, desde donde está.
+journal.cli.sol.update.report.installer.tookover = se actualizó tu diario. ahora se actualiza con el instalador de { $brand } en la misma ubicación.
 
 journal.cli.sol.update.report.installer.updated = se actualizó tu diario.
 
@@ -3930,25 +3930,25 @@ journal.cli.sol.update.report.mode = este modo no es una actualización.
 
 journal.cli.sol.update.report.owner.unknown = no se pudo identificar cómo se instaló esta copia de { $brand }. usa el instalador que la instaló para actualizarla.
 
-journal.cli.sol.update.report.platform.older = no se pudo hacer coincidir esta compilación anterior con un lanzamiento de la plataforma. elige una versión de la plataforma con { $version_flag }.
+journal.cli.sol.update.report.platform.older = no se pudo asociar esta compilación anterior con un lanzamiento de la plataforma. elige una versión de la plataforma con { $version_flag }.
 
-journal.cli.sol.update.report.rollback.package = esta ruta de paquete no puede instalar un diario anterior. no se cambió nada.
+journal.cli.sol.update.report.rollback.package = con este paquete no se puede instalar una versión anterior del diario. no se cambió nada.
 
 journal.cli.sol.update.report.unknown = el estado de la actualización es desconocido.
 
-journal.cli.sol.update.rollback.epoch = instala la versión actual u otro lanzamiento en esta época de actualización
+journal.cli.sol.update.rollback.epoch = instala la versión actual u otra versión de la misma generación de actualizaciones
 
 journal.cli.sol.update.rollback.link = falta el enlace de la versión actual o no se puede leer
 
 journal.cli.sol.update.rollback.metadata = los metadatos del lanzamiento instalado no se pueden leer
 
-journal.cli.sol.update.rollback.no.older = no se conserva ninguna compilación anterior elegible. elige una versión de la plataforma con { $version_flag }, o vuelve a instalar el lanzamiento actual.
+journal.cli.sol.update.rollback.no.older = no se conserva ninguna compilación anterior que se pueda instalar. elige una versión de la plataforma con { $version_flag }o reinstala la versión actual.
 
 journal.cli.sol.update.rollback.policy = el lanzamiento actual no tiene una política de retención compatible
 
-journal.cli.sol.update.rollback.range.absent = el lanzamiento instalado no tiene un rango de lectura declarado. no se cambió nada.
+journal.cli.sol.update.rollback.range.absent = el lanzamiento instalado no declara qué versiones pueden leer el diario. no se cambió nada.
 
-journal.cli.sol.update.rollback.range.outside = la versión seleccionada está fuera del rango de lectura declarado. no se cambió nada.
+journal.cli.sol.update.rollback.range.outside = la versión seleccionada no está entre las que se indican para leer el diario. no se cambió nada.
 
 journal.cli.sol.update.rollback.retained = esa compilación no se conserva; vuelve a instalar la versión actual
 
@@ -3966,11 +3966,11 @@ journal.cli.sol.update.summary.hold.unknown = retención: desconocida
 
 journal.cli.sol.update.summary.journal = diario: { $value }
 
-journal.cli.sol.update.summary.lane = carril: { $value }
+journal.cli.sol.update.summary.lane = canal: { $value }
 
 journal.cli.sol.update.summary.platform = plataforma: { $value }
 
-journal.cli.sol.update.summary.route = ruta: { $value }
+journal.cli.sol.update.summary.route = método de instalación: { $value }
 
 journal.cli.sol.update.summary.target = disponible: { $available } (diario { $journal })
 
