@@ -974,7 +974,7 @@ journal.window.settings.clues.appearance.bridge.why = Grund anzeigen
 
 journal.window.settings.clues.banner.added = { $entity_name } zu { $facet_name } hinzugefügt.
 
-journal.window.settings.clues.banner.dismiss = schließen
+journal.window.settings.clues.banner.dismiss = verwerfen
 
 journal.window.settings.clues.banner.kept.out.many = { $count } Namen aus { $facet_name } ausgeschlossen.
 
@@ -4668,7 +4668,7 @@ journal.window.sources.copy.retry.try.again = erneut versuchen
 
 journal.window.sources.copy.title.sources = Quellen
 
-journal.window.sources.email.attention.password.alert = Gmail akzeptiert dieses App-Passwort nicht mehr. wenn du dein Google-Passwort änderst, werden App-Passwörter automatisch widerrufen. erstelle bei Google ein neues App-Passwort und speichere es hier, um wieder zu synchronisieren. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.attention.password.alert = Gmail akzeptiert dieses App-Passwort nicht mehr. wenn du dein Google-Passwort änderst, werden App-Passwörter automatisch widerrufen. erstelle bei Google ein neues App-Passwort und speichere es hier, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.email.attention.password.field = neues App-Passwort
 
@@ -4788,11 +4788,11 @@ journal.window.sources.email.connect.imap.trust.bullet1 = dein Journal verwendet
 
 journal.window.sources.email.connect.imap.trust.bullet2 = Entwürfe, Papierkorb und Spam-Ordner werden automatisch ausgelassen. dein Journal behält deinen eigenen Text, die Nachricht, auf die du geantwortet hast, und den Text weitergeleiteter Nachrichten, jeweils bis zu einer Größenbegrenzung. es behält auch die Namen der Anhänge und was es aus den Anhängen liest, die du übernehmen möchtest. die Originaldateien behält es nur, wenn du das einschaltest.
 
-journal.window.sources.email.connect.imap.trust.bullet3 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. beim Trennen wird dein gespeichertes Passwort entfernt und die Synchronisierung beendet. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.connect.imap.trust.bullet3 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. beim Trennen wird dein gespeichertes Passwort entfernt und der Abgleich beendet. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.email.connect.imap.trust.bullet4 = wenn dein Anbieter App-Passwörter unterstützt, erstelle ein eigenes für dein Journal. du kannst es jederzeit in den Kontoeinstellungen deines E-Mail-Anbieters widerrufen.
 
-journal.window.sources.email.connect.imap.trust.surface = ein IMAP-Passwort oder App-Passwort erlaubt in der Regel vollen Zugriff auf dein Postfach, auch zum Senden und Löschen von E-Mails. dein Journal liest E-Mails nur. es sendet, verschiebt oder löscht keine E-Mails und markiert sie auch nie als gelesen. dein Journal verbindet sich direkt mit deinem E-Mail-Server. sol pbc ist weder an der Anmeldung noch an der Synchronisierung beteiligt.
+journal.window.sources.email.connect.imap.trust.surface = ein IMAP-Passwort oder App-Passwort erlaubt in der Regel vollen Zugriff auf dein Postfach, auch zum Senden und Löschen von E-Mails. dein Journal liest E-Mails nur. es sendet, verschiebt oder löscht keine E-Mails und markiert sie auch nie als gelesen. dein Journal verbindet sich direkt mit deinem E-Mail-Server. sol pbc ist weder an der Anmeldung noch am Abgleich beteiligt.
 
 journal.window.sources.email.connect.lede = übernimm E-Mails, die du geschrieben hast, und die Nachricht, auf die du jeweils geantwortet hast. Dein Journal prüft zuerst dein Postfach. Dann wählst du, was übernommen wird, bevor der Abgleich beginnt.
 
@@ -4804,11 +4804,11 @@ journal.window.sources.email.connect.provider.label = E-Mail-Anbieter
 
 journal.window.sources.email.connect.provider.note = wähle Gmail für die geführte Einrichtung bei Google oder IMAP für Anbieter, die IMAP mit einem Passwort oder App-Passwort unterstützen.
 
-journal.window.sources.email.connect.reassurance = während der Prüfung wird nichts synchronisiert. du siehst zuerst, was gefunden wurde, bevor eine Nachricht ins Journal kommt.
+journal.window.sources.email.connect.reassurance = während der Prüfung wird nichts abgeglichen. du siehst zuerst, was gefunden wurde, bevor eine Nachricht ins Journal kommt.
 
 journal.window.sources.email.connect.submit = verbinden und Kopfzeilen prüfen
 
-journal.window.sources.email.connect.submitting = Verbindung wird hergestellt…
+journal.window.sources.email.connect.submitting = wird verbunden…
 
 journal.window.sources.email.connect.trust.bullet1 = dein Journal prüft zuerst die Kopfzeilen mit lesenden IMAP-Befehlen. Danach liest es nur die Nachrichten, die du auswählst.
 
@@ -4822,7 +4822,7 @@ journal.window.sources.email.connect.trust.summary = wie das funktioniert und wi
 
 journal.window.sources.email.connect.trust.surface = ein Google-App-Passwort gibt vollen Zugriff auf dein Google-Konto, auch zum Senden und Löschen von E-Mails. Dein Journal liest nur. Es sendet, verschiebt und löscht nie E-Mails, markiert sie nie als gelesen und versieht sie nie mit Labels. Es verbindet sich direkt mit Google. sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
 
-journal.window.sources.email.disconnect.modal.body = dein App-Passwort wird entfernt. neue E-Mails werden nicht mehr synchronisiert. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.disconnect.modal.body = dein App-Passwort wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.email.disconnect.modal.title = Gmail trennen?
 
@@ -4926,7 +4926,7 @@ journal.window.sources.email.error.app.password.required = für IMAP verlangt di
 
 journal.window.sources.email.error.auth = Gmail hat diese E-Mail-Adresse und dieses App-Passwort abgelehnt. prüfe, ob du ein 16-stelliges App-Passwort eingegeben hast und versuche es erneut. dein normales Google-Passwort funktioniert hier nicht.
 
-journal.window.sources.email.error.busy = E-Mails werden bereits geprüft oder synchronisiert. warte einen Moment und versuche es erneut.
+journal.window.sources.email.error.busy = E-Mails werden bereits geprüft oder abgeglichen. warte einen Moment und versuche es erneut.
 
 journal.window.sources.email.error.imap = "Alle Nachrichten" konnte nicht über IMAP gelesen werden. aktiviere in den Gmail-Einstellungen unter "Labels" die Option "In IMAP anzeigen" für "Alle Nachrichten". Ist IMAP deaktiviert, wende dich an die Administration von Google Workspace. versuche es dann erneut.
 
@@ -4958,7 +4958,7 @@ journal.window.sources.email.error.preview = Anzahl der Nachrichten konnte nicht
 
 journal.window.sources.email.error.rate.limited = dein E-Mail-Server hat die Anfragen deines Journals vorübergehend begrenzt. warte ein paar Minuten und versuche es erneut.
 
-journal.window.sources.email.error.sync.incomplete = die letzten E-Mail-Synchronisierungen wurden vorzeitig beendet. dein Journal versucht es automatisch wieder. du kannst es auch jetzt erneut versuchen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.error.sync.incomplete = die letzten E-Mail-Abgleiche wurden vorzeitig beendet. dein Journal versucht es automatisch wieder. du kannst es auch jetzt erneut versuchen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.email.error.tls.failed = zu diesem E-Mail-Server konnte keine sichere TLS-Verbindung hergestellt werden. prüfe Serveradresse, Port und Verbindungssicherheit und versuche es erneut.
 
@@ -5184,13 +5184,13 @@ journal.window.sources.email.gmail.switch.receipt = zu "mit Google anmelden" gew
 
 journal.window.sources.email.gmail.trust.surface = dein Journal bittet Google nur um Lesezugriff auf deine E-Mails und Einstellungen. Es sendet, ändert oder löscht nie etwas in Gmail. Es verbindet sich direkt mit Google. sol pbc ist an Anmeldung und Abgleich nicht beteiligt. Dein Journal fasst die übernommenen E-Mails mit dem Modell zusammen, das du gewählt hast.
 
-journal.window.sources.email.imap.attention.password.alert = dein E-Mail-Server akzeptiert dieses Passwort nicht mehr. aktualisiere das Passwort in den Einstellungen deines E-Mail-Anbieters oder erstelle dort ein neues. speichere es hier, um wieder zu synchronisieren. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.imap.attention.password.alert = dein E-Mail-Server akzeptiert dieses Passwort nicht mehr. aktualisiere das Passwort in den Einstellungen deines E-Mail-Anbieters oder erstelle dort ein neues. speichere es hier, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.email.imap.attention.password.field = neues Passwort
 
 journal.window.sources.email.imap.attention.password.saved = neues Passwort gespeichert.
 
-journal.window.sources.email.imap.disconnect.modal.body = dein gespeichertes Passwort wird entfernt. neue E-Mails werden nicht mehr synchronisiert. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.imap.disconnect.modal.body = dein gespeichertes Passwort wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.email.imap.disconnect.modal.title = E-Mail trennen?
 
@@ -5204,7 +5204,7 @@ journal.window.sources.email.imap.disconnected.note.none = E-Mail ist getrennt.
 
 journal.window.sources.email.imap.disconnected.reconnect = E-Mail erneut verbinden
 
-journal.window.sources.email.imap.row.attention.general = E-Mail braucht deine Aufmerksamkeit, bevor die Synchronisierung weitergehen kann. es werden keine neuen Nachrichten übernommen.
+journal.window.sources.email.imap.row.attention.general = E-Mail braucht deine Aufmerksamkeit, bevor der Abgleich weitergehen kann. es werden keine neuen Nachrichten übernommen.
 
 journal.window.sources.email.imap.row.attention.imap = dein E-Mail-Server lässt gerade keinen IMAP-Zugriff zu. es werden keine neuen Nachrichten übernommen.
 
@@ -5220,21 +5220,21 @@ journal.window.sources.email.imap.row.attention.unreachable = dein E-Mail-Server
 
 journal.window.sources.email.imap.runs.modal.body =
     { $quantity ->
-        [one] dadurch kommt 1 E-Mail aus der Synchronisierung vom { $date } in den Papierkorb deines Journals. Auf deinem E-Mail-Server ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einer späteren Synchronisierung nicht zurück.
-       *[other] dadurch kommen { $count } E-Mails aus der Synchronisierung vom { $date } in den Papierkorb deines Journals. Auf deinem E-Mail-Server ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einer späteren Synchronisierung nicht zurück.
+        [one] dadurch kommt 1 E-Mail aus dem Abgleich vom { $date } in den Papierkorb deines Journals. Auf deinem E-Mail-Server ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
+       *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. Auf deinem E-Mail-Server ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
     }
 
-journal.window.sources.email.imap.steady.boundary1 = wenn du eine E-Mail auf deinem E-Mail-Server löschst, die schon in deinem Journal ist, verschwindet sie bei der Synchronisierung aus dem Journal, ohne in dessen Papierkorb zu landen. solange sie auf deinem Server noch vorhanden ist, kannst du sie dort wiederherstellen und so zurückholen.
+journal.window.sources.email.imap.steady.boundary1 = wenn du eine E-Mail auf deinem E-Mail-Server löschst, die schon in deinem Journal ist, verschwindet sie beim Abgleich aus dem Journal, ohne in dessen Papierkorb zu landen. solange sie auf deinem Server noch vorhanden ist, kannst du sie dort wiederherstellen und so zurückholen.
 
 journal.window.sources.email.imap.steady.check.started = dein Postfach wird auf neue Nachrichten geprüft.
 
-journal.window.sources.email.oauth.attention.alert = deine E-Mail-Anmeldung muss erneuert werden. melde dich erneut an, um die Synchronisierung fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.oauth.attention.alert = deine E-Mail-Anmeldung muss erneuert werden. melde dich erneut an, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.email.oauth.attention.signin = erneut anmelden
 
 journal.window.sources.email.oauth.cancel = Anmeldung abbrechen
 
-journal.window.sources.email.oauth.disconnect.modal.body = deine gespeicherte Anmeldung wird entfernt. neue E-Mails werden nicht mehr synchronisiert. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.oauth.disconnect.modal.body = deine gespeicherte Anmeldung wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.email.oauth.error.callback = diese Adresse passt nicht zu diesem Anmeldeversuch. kopiere die vollständige Adresse aus deinem Browser und versuche es erneut.
 
@@ -5290,7 +5290,7 @@ journal.window.sources.email.reason.calendar = Antworten auf Kalendereinladungen
 
 journal.window.sources.email.reason.drafts = Entwürfe
 
-journal.window.sources.email.row.attention.general = Gmail braucht deine Aufmerksamkeit, bevor die Synchronisierung weitergehen kann. es werden keine neuen Nachrichten übernommen.
+journal.window.sources.email.row.attention.general = Gmail braucht deine Aufmerksamkeit, bevor der Abgleich weitergehen kann. es werden keine neuen Nachrichten übernommen.
 
 journal.window.sources.email.row.attention.imap = Gmail lässt dein Journal "Alle E-Mails" nicht über IMAP lesen. Es kommt nichts Neues hinzu.
 
@@ -5302,7 +5302,7 @@ journal.window.sources.email.row.attention.unreachable = Gmail war gerade nicht 
 
 journal.window.sources.email.row.bringing.in = { $done } von { $total } Nachrichten werden übernommen
 
-journal.window.sources.email.row.choose = zur Übernahme auswählen
+journal.window.sources.email.row.choose = auswählen, was übernommen wird
 
 journal.window.sources.email.row.connect = E-Mail verbinden
 
@@ -5344,8 +5344,8 @@ journal.window.sources.email.row.scanning.empty = Kopfzeilen werden geprüft. Na
 
 journal.window.sources.email.runs.modal.body =
     { $quantity ->
-        [one] dadurch kommt 1 E-Mail aus der Synchronisierung vom { $date } in den Papierkorb deines Journals. In Gmail ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einer späteren Synchronisierung nicht zurück.
-       *[other] dadurch kommen { $count } E-Mails aus der Synchronisierung vom { $date } in den Papierkorb deines Journals. In Gmail ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einer späteren Synchronisierung nicht zurück.
+        [one] dadurch kommt 1 E-Mail aus dem Abgleich vom { $date } in den Papierkorb deines Journals. In Gmail ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
+       *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. In Gmail ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
     }
 
 journal.window.sources.email.runs.modal.confirm =
@@ -5354,7 +5354,7 @@ journal.window.sources.email.runs.modal.confirm =
        *[other] { $count } Nachrichten in den Papierkorb verschieben
     }
 
-journal.window.sources.email.runs.modal.title = Nachrichten dieser Synchronisierung in den Papierkorb verschieben?
+journal.window.sources.email.runs.modal.title = Nachrichten dieses Abgleichs in den Papierkorb verschieben?
 
 journal.window.sources.email.runs.move.to.trash = in den Papierkorb verschieben
 
@@ -5372,7 +5372,7 @@ journal.window.sources.email.runs.receipt.recover.failed = diese Nachrichten kon
 
 journal.window.sources.email.runs.receipt.recovered = Nachrichten aus dem Papierkorb wiederhergestellt.
 
-journal.window.sources.email.runs.summary = frühere Synchronisierungen
+journal.window.sources.email.runs.summary = frühere Abgleiche
 
 journal.window.sources.email.scan.cancel = Prüfung abbrechen
 
@@ -5382,7 +5382,7 @@ journal.window.sources.email.scan.paused.notice = die Prüfung wurde bei { $chec
 
 journal.window.sources.email.scan.progress = { $checked } von { $total } Nachrichten geprüft
 
-journal.window.sources.email.scan.reassurance = du kannst diese Seite während der Prüfung verlassen. erst wenn du zurückkommst und deine Auswahl triffst, wird synchronisiert.
+journal.window.sources.email.scan.reassurance = du kannst diese Seite während der Prüfung verlassen. erst wenn du zurückkommst und deine Auswahl triffst, beginnt der Abgleich.
 
 journal.window.sources.email.scan.resume = Prüfung fortsetzen
 
@@ -5402,9 +5402,9 @@ journal.window.sources.email.steady.boundary.fold.body = wenn du in deinem Postf
 
 journal.window.sources.email.steady.boundary.fold.summary = was mit Antworten und Anhängen passiert
 
-journal.window.sources.email.steady.boundary1 = wenn du eine E-Mail in Gmail löschst, die schon in deinem Journal ist, verschwindet sie bei der Synchronisierung aus dem Journal, ohne in dessen Papierkorb zu landen. solange sie in Gmail noch vorhanden ist, kannst du sie dort wiederherstellen und so zurückholen.
+journal.window.sources.email.steady.boundary1 = wenn du eine E-Mail in Gmail löschst, die schon in deinem Journal ist, verschwindet sie beim Abgleich aus dem Journal, ohne in dessen Papierkorb zu landen. solange sie in Gmail noch vorhanden ist, kannst du sie dort wiederherstellen und so zurückholen.
 
-journal.window.sources.email.steady.boundary2 = Nachrichten, die du im Journal löschst, landen in dessen Papierkorb und kommen bei einer späteren Synchronisierung nicht zurück.
+journal.window.sources.email.steady.boundary2 = Nachrichten, die du im Journal löschst, landen in dessen Papierkorb und kommen bei einem späteren Abgleich nicht zurück.
 
 journal.window.sources.email.steady.boundary3 = um eine E-Mail in den Papierkorb zu verschieben, öffne sie in den Transkripten und lösche sie.
 
@@ -5572,9 +5572,9 @@ journal.window.sources.photos.attention.access = der Fotozugriff auf { $device }
 
 journal.window.sources.photos.attention.access.nodevice = der Fotozugriff auf deinem iPhone oder iPad ist eingeschränkt oder ausgeschaltet. deshalb können keine neuen Fotos übernommen werden. erlaube in den Einstellungen auf deinem iPhone oder iPad den Vollzugriff. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
-journal.window.sources.photos.attention.album = dein Journal konnte nicht feststellen, welche Fotos du auf { $device } aufgenommen hast. die Synchronisierung wurde beendet, damit keine Fotos übergangen werden. prüfe, ob es ein solstone-Update gibt.
+journal.window.sources.photos.attention.album = dein Journal konnte nicht feststellen, welche Fotos du auf { $device } aufgenommen hast. der Abgleich wurde beendet, damit keine Fotos übergangen werden. prüfe, ob es ein solstone-Update gibt.
 
-journal.window.sources.photos.attention.album.nodevice = dein Journal konnte nicht feststellen, welche Fotos du aufgenommen hast. die Synchronisierung wurde beendet, damit keine Fotos übergangen werden. prüfe, ob es ein solstone-Update gibt.
+journal.window.sources.photos.attention.album.nodevice = dein Journal konnte nicht feststellen, welche Fotos du aufgenommen hast. der Abgleich wurde beendet, damit keine Fotos übergangen werden. prüfe, ob es ein solstone-Update gibt.
 
 journal.window.sources.photos.attention.restricted = eine Geräteeinschränkung hat den Fotozugriff auf { $device } ausgeschaltet. deshalb können keine neuen Fotos übernommen werden. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
@@ -5774,7 +5774,7 @@ journal.window.sources.photos.paused.backfill =
        *[other] pausiert bei { $done } von { $total } Fotos geprüft. erst wenn du fortsetzt, werden weitere Fotos übernommen.
     }
 
-journal.window.sources.photos.paused.heading = Fotosynchronisierung pausiert
+journal.window.sources.photos.paused.heading = Fotoabgleich pausiert
 
 journal.window.sources.photos.paused.steady = während der Pause werden keine Fotos übernommen. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
@@ -5826,7 +5826,7 @@ journal.window.sources.photos.row.attention.access = der Fotozugriff auf { $devi
 
 journal.window.sources.photos.row.attention.access.nodevice = der Fotozugriff auf deinem iPhone oder iPad ist eingeschränkt oder deaktiviert. es werden keine neuen Fotos übernommen.
 
-journal.window.sources.photos.row.attention.album = dein Journal konnte nicht feststellen, welche Fotos du aufgenommen hast. die Synchronisierung wurde beendet. prüfe, ob es ein solstone-Update gibt.
+journal.window.sources.photos.row.attention.album = dein Journal konnte nicht feststellen, welche Fotos du aufgenommen hast. der Abgleich wurde beendet. prüfe, ob es ein solstone-Update gibt.
 
 journal.window.sources.photos.row.bringing.in =
     { $quantity ->
@@ -5928,8 +5928,8 @@ journal.window.sources.photos.title = Fotos
 
 journal.window.sources.photos.trash.modal.body =
     { $quantity ->
-        [one] dieses Foto wird jetzt aus deinem Journal in den Papierkorb verschoben und später endgültig gelöscht. bis dahin kannst du es wiederherstellen. mit dem Foto werden auch seine Analyse und sein Standort verschoben, falls einer vorhanden ist. Aktivitäten, die daraus entstanden sind, enthalten es ab jetzt nicht mehr. die Zusammenfassungen seines Tages und seiner Woche verschwinden aus der Suche. dein Journal schreibt diese Zusammenfassungen mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, um die du dich kümmerst, bleiben erhalten. was dein Journal über sie geschrieben hat, kann das Foto weiterhin erwähnen. in deiner Fotomediathek ändert sich nichts. ein gelöschtes Foto kommt bei einer späteren Synchronisierung nicht zurück.
-       *[other] diese Fotos werden jetzt aus deinem Journal in den Papierkorb verschoben und später endgültig gelöscht. bis dahin kannst du sie wiederherstellen. mit jedem Foto werden auch seine Analyse und sein Standort verschoben, falls einer vorhanden ist. Aktivitäten, die daraus entstanden sind, enthalten diese Fotos ab jetzt nicht mehr. die Zusammenfassungen ihrer Tage und Wochen verschwinden aus der Suche. dein Journal schreibt diese Zusammenfassungen mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, um die du dich kümmerst, bleiben erhalten. was dein Journal über sie geschrieben hat, kann diese Fotos weiterhin erwähnen. in deiner Fotomediathek ändert sich nichts. gelöschte Fotos kommen bei einer späteren Synchronisierung nicht zurück.
+        [one] dieses Foto wird jetzt aus deinem Journal in den Papierkorb verschoben und später endgültig gelöscht. bis dahin kannst du es wiederherstellen. mit dem Foto werden auch seine Analyse und seine Ortsdaten verschoben, falls vorhanden. Aktivitäten, die daraus entstanden sind, enthalten es ab jetzt nicht mehr. die Zusammenfassungen seines Tages und seiner Woche verschwinden aus der Suche. dein Journal schreibt diese Zusammenfassungen mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, um die du dich kümmerst, bleiben erhalten. was dein Journal über sie geschrieben hat, kann das Foto weiterhin erwähnen. in deiner Fotomediathek ändert sich nichts. ein gelöschtes Foto kommt bei einem späteren Abgleich nicht zurück.
+       *[other] diese Fotos werden jetzt aus deinem Journal in den Papierkorb verschoben und später endgültig gelöscht. bis dahin kannst du sie wiederherstellen. mit jedem Foto werden auch seine Analyse und seine Ortsdaten verschoben, falls vorhanden. Aktivitäten, die daraus entstanden sind, enthalten diese Fotos ab jetzt nicht mehr. die Zusammenfassungen ihrer Tage und Wochen verschwinden aus der Suche. dein Journal schreibt diese Zusammenfassungen mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, um die du dich kümmerst, bleiben erhalten. was dein Journal über sie geschrieben hat, kann diese Fotos weiterhin erwähnen. in deiner Fotomediathek ändert sich nichts. gelöschte Fotos kommen bei einem späteren Abgleich nicht zurück.
     }
 
 journal.window.sources.photos.trash.modal.confirm = in den Papierkorb verschieben
@@ -5948,9 +5948,9 @@ journal.window.sources.photos.trash.receipt =
 
 journal.window.sources.photos.trash.receipt.open = Papierkorb öffnen
 
-journal.window.sources.photos.turnoff.modal.body = dadurch endet die Synchronisierung von { $device }. die bei der Prüfung erfassten Details der Fotomediathek werden entfernt: Aufnahmezeiten, Orte und die Anzahl ausgelassener Fotos. Fotos, die schon in deinem Journal sind, bleiben erhalten. in deiner Fotomediathek ändert sich nichts.
+journal.window.sources.photos.turnoff.modal.body = dadurch endet der Abgleich mit { $device }. die bei der Prüfung erfassten Details der Fotomediathek werden entfernt: Aufnahmezeiten, Orte und die Anzahl ausgelassener Fotos. Fotos, die schon in deinem Journal sind, bleiben erhalten. in deiner Fotomediathek ändert sich nichts.
 
-journal.window.sources.photos.turnoff.modal.body.nodevice = dadurch endet die Synchronisierung von Fotos. die bei der Prüfung erfassten Details der Fotomediathek werden entfernt: Aufnahmezeiten, Orte und die Anzahl ausgelassener Fotos. Fotos, die schon in deinem Journal sind, bleiben erhalten. in deiner Fotomediathek ändert sich nichts.
+journal.window.sources.photos.turnoff.modal.body.nodevice = dadurch endet der Abgleich von Fotos. die bei der Prüfung erfassten Details der Fotomediathek werden entfernt: Aufnahmezeiten, Orte und die Anzahl ausgelassener Fotos. Fotos, die schon in deinem Journal sind, bleiben erhalten. in deiner Fotomediathek ändert sich nichts.
 
 journal.window.sources.photos.turnoff.modal.title = Fotos ausschalten?
 
