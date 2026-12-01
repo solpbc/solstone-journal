@@ -189,7 +189,7 @@ journal.window.health.button.label.follow = అనుసరించండి
 
 journal.window.health.button.label.next = తర్వాత
 
-journal.window.health.button.label.previous = వెనక్కి
+journal.window.health.button.label.previous = మునుపటి
 
 journal.window.health.button.label.try.again = మళ్ళీ ప్రయత్నించండి
 
