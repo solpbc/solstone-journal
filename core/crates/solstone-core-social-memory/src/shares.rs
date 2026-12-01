@@ -555,10 +555,10 @@ fn push(root: &Path, link: &Link, s: &mut Share) -> Result<(), Error> {
                     .any(|a| !a.hidden && !a.missing)
         });
     if !hide && (link.audience_unverified || link.role == "reader") {
-        return Err(Error(
-            403,
-            "journal.window.facets.experiences.error.verify.read.space",
-        ));
+        // An existing outgoing share can outlive the owner's ability to update it.
+        // Keep it for a later pass while receipt and explicit withdrawal continue.
+        s.state = "waiting".into();
+        return Ok(());
     }
     if hide && !s.remove && s.digest.is_none() && s.state == "up_to_date" {
         return Ok(());
@@ -946,6 +946,7 @@ mod tests {
             moderation: Default::default(),
             policy_kind: String::new(),
             audience_unverified: false,
+            member_lookup_after: None,
             access_lost: false,
             suspended_writers: BTreeSet::new(),
         };

@@ -43,6 +43,8 @@ pub struct Link {
     pub policy_kind: String,
     #[serde(default)]
     pub audience_unverified: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub member_lookup_after: Option<String>,
     #[serde(default)]
     pub access_lost: bool,
     #[serde(default)]
@@ -359,6 +361,7 @@ fn create_signed(
                 moderation: Default::default(),
                 policy_kind: String::new(),
                 audience_unverified: false,
+                member_lookup_after: None,
                 access_lost: false,
                 suspended_writers: BTreeSet::new(),
             });
@@ -765,6 +768,7 @@ mod tests {
             moderation: Default::default(),
             policy_kind: String::new(),
             audience_unverified: false,
+            member_lookup_after: None,
             access_lost: false,
             suspended_writers: BTreeSet::new(),
         };

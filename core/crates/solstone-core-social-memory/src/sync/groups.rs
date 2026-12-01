@@ -110,6 +110,15 @@ impl AuthoritySpace {
             authority,
             &mut BTreeMap::new(),
         )?;
+        Self::from_snapshot(space, authority, kind, snap)
+    }
+
+    fn from_snapshot(
+        space: String,
+        authority: &str,
+        kind: &str,
+        mut snap: Snapshot,
+    ) -> Result<Self, Error> {
         let writer = snap.writers.remove(authority).ok_or(POLICY_ERROR)?;
         grants(
             policy(&writer).ok_or(POLICY_ERROR)?,
@@ -237,6 +246,54 @@ fn name<'a>(writer: &'a Writer, collection: &str, field: &str) -> Option<&'a str
         .filter(|n| !n.is_empty() && n.chars().count() <= 120)
 }
 
+fn resolve_audience(
+    audience: BTreeMap<String, (bool, bool)>,
+    old: Option<&Link>,
+    mut lookup: impl FnMut(&str) -> Option<String>,
+) -> (Vec<Member>, Option<String>) {
+    let mut handles: BTreeMap<_, _> = old
+        .into_iter()
+        .flat_map(|l| &l.members)
+        .filter(|m| m.handle != m.did)
+        .map(|m| (m.did.clone(), m.handle.clone()))
+        .collect();
+    let unresolved: Vec<_> = audience
+        .iter()
+        .filter(|(did, (read, _))| *read && !handles.contains_key(*did))
+        .map(|(did, _)| did)
+        .collect();
+    let start = old
+        .and_then(|l| l.member_lookup_after.as_ref())
+        .map_or(0, |last| unresolved.partition_point(|did| *did <= last));
+    let mut last = None;
+    // A peer that stays offline must not spend every later pass's lookup budget.
+    for did in unresolved[start..]
+        .iter()
+        .chain(&unresolved[..start])
+        .take(HANDLE_BUDGET)
+        .copied()
+    {
+        if let Some(handle) = lookup(did) {
+            handles.insert(did.clone(), handle);
+        }
+        last = Some(did.clone());
+    }
+    let members = audience
+        .into_iter()
+        .filter(|(_, (read, _))| *read)
+        .map(|(did, (_, can_share))| {
+            let handle = handles.remove(&did).unwrap_or_else(|| did.clone());
+            Member {
+                did,
+                name: handle.clone(),
+                handle,
+                can_share,
+            }
+        })
+        .collect();
+    (members, last)
+}
+
 pub(super) struct Context<'a, 'b> {
     pub root: &'a Path,
     pub net: &'a Net,
@@ -290,35 +347,9 @@ impl Context<'_, '_> {
             .map(String::from)
             .or_else(|| crate::cli::verified_handle(self.net, authority))
             .unwrap_or_else(|| authority.into());
-        let cached: BTreeMap<_, _> = old
-            .into_iter()
-            .flat_map(|l| &l.members)
-            .map(|m| (m.did.as_str(), m.handle.as_str()))
-            .collect();
-        let mut budget = HANDLE_BUDGET;
-        let members = audience
-            .into_iter()
-            .filter(|(_, (read, _))| *read)
-            .map(|(did, (_, can_share))| {
-                let handle = cached
-                    .get(did.as_str())
-                    .copied()
-                    .map(str::to_owned)
-                    .unwrap_or_else(|| {
-                        if budget == 0 {
-                            return did.clone();
-                        }
-                        budget -= 1;
-                        crate::cli::verified_handle(self.net, &did).unwrap_or_else(|| did.clone())
-                    });
-                Member {
-                    did,
-                    name: handle.clone(),
-                    handle,
-                    can_share,
-                }
-            })
-            .collect();
+        let (members, member_lookup_after) = resolve_audience(audience, old, |did| {
+            crate::cli::verified_handle(self.net, did)
+        });
         let moderation = moderation(writer, Some(&roster.writer), space);
         roster.save(self.root, authority)?;
         meta.save(self.root, authority)?;
@@ -335,6 +366,7 @@ impl Context<'_, '_> {
             pending: false,
             policy_kind: ATGRP_POLICY_TYPE.into(),
             audience_unverified: false,
+            member_lookup_after,
             access_lost: false,
             suspended_writers: snap.suspended.clone(),
             moderation,
@@ -418,6 +450,27 @@ mod tests {
     }
 
     #[test]
+    fn unresolved_handles_rotate_within_budget_and_keep_every_reader() {
+        let rights: BTreeMap<_, _> = (0..20)
+            .map(|n| (format!("did:plc:reader{n:02}"), (true, false)))
+            .collect();
+        let (members, last) = resolve_audience(rights.clone(), None, |_| None);
+        assert_eq!(members.len(), rights.len());
+        assert_eq!(last.as_deref(), Some("did:plc:reader07"));
+        let prior: Link = serde_json::from_value(json!({
+            "id":"group", "account":"did:plc:owner", "space":"at:space/did:plc:group/app.solstone.memory.shared/3n2wamhgx6k2n",
+            "name":"Readers", "kind":"group","role":"reader","pending":false,"members":members,"member_lookup_after":last
+        })).unwrap();
+        let (members, last) =
+            resolve_audience(rights, Some(&prior), |did| Some(format!("{did}.test")));
+        assert_eq!(last.as_deref(), Some("did:plc:reader15"));
+        assert_eq!(
+            members.iter().filter(|m| m.handle != m.did).count(),
+            HANDLE_BUDGET
+        );
+    }
+
+    #[test]
     fn only_meta_allows_public_read_and_malformed_grants_are_refused() {
         let p = json!({"$type":ATGRP_POLICY_TYPE,"publicRead":true,"grants":[]});
         assert!(grants(&p, true).is_ok());
@@ -470,6 +523,86 @@ mod tests {
             json!({"$type":ATGRP_SPACE_COLLECTION,"space":make(did,"3n2wamhgx6k2p")}),
         );
         assert_eq!(members.discover(did).unwrap_err().0, 409);
+    }
+
+    #[test]
+    fn metadata_uses_only_the_group_writer_in_a_verified_snapshot() {
+        let group = "did:plc:group";
+        let reader = "did:plc:reader";
+        let mut authority = Writer::default();
+        let mut peer = Writer::default();
+        let policy_path = "com.atproto.space.policy/self";
+        for (writer, label, role) in [
+            (&mut authority, "Riders", "member"),
+            (&mut peer, "Other", "guest"),
+        ] {
+            put(
+                writer,
+                policy_path,
+                json!({"$type":"com.atproto.space.policy","policy":{"$type":ATGRP_POLICY_TYPE,"grants":[{"role":role,"read":true}]}}),
+            );
+            put(
+                writer,
+                "org.atgrp.about/self",
+                json!({"$type":ATGRP_ABOUT_COLLECTION,"displayName":label}),
+            );
+            put(
+                writer,
+                "app.solstone.memory.about/self",
+                json!({"$type":ABOUT_COLLECTION,"name":label}),
+            );
+            put(
+                writer,
+                &format!("{ATGRP_MEMBERSHIP_COLLECTION}/{reader}"),
+                json!({"$type":ATGRP_MEMBERSHIP_COLLECTION,"roles":[role]}),
+            );
+        }
+        put(
+            &mut peer,
+            "com.atproto.label.record/label",
+            json!({"$type":crate::LABEL_COLLECTION,"uri":reader,"val":"!takedown"}),
+        );
+        let make_snapshot = |a, b| Snapshot {
+            writers: BTreeMap::from([(group.to_owned(), a), (reader.to_owned(), b)]),
+            ..Default::default()
+        };
+        for (snapshot, label, role, hidden) in [
+            (
+                make_snapshot(authority.clone(), peer.clone()),
+                "Riders",
+                "member",
+                false,
+            ),
+            (make_snapshot(peer, authority), "Other", "guest", true),
+        ] {
+            let data = AuthoritySpace::from_snapshot(
+                reference(group, ATGRP_MEMBERS_SPACE_TYPE),
+                group,
+                ATGRP_MEMBERS_SPACE_TYPE,
+                snapshot,
+            )
+            .unwrap();
+            let rules = grants(policy(&data.writer).unwrap(), false).unwrap();
+            assert_eq!(rules.keys().collect::<Vec<_>>(), [role]);
+            assert_eq!(
+                audience(&data.writer, &rules).unwrap()[reader],
+                (true, false)
+            );
+            assert_eq!(
+                name(&data.writer, ATGRP_ABOUT_COLLECTION, "displayName"),
+                Some(label)
+            );
+            assert_eq!(name(&data.writer, ABOUT_COLLECTION, "name"), Some(label));
+            assert_eq!(
+                moderation(&data.writer, None, &data.space).hides(
+                    &data.space,
+                    reader,
+                    "record",
+                    "cid"
+                ),
+                hidden
+            );
+        }
     }
 
     #[test]

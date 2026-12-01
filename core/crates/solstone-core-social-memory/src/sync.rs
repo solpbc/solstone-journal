@@ -638,6 +638,7 @@ fn metadata(net: &Net, space: &str, owner: &str, id: &str, snap: &Snapshot) -> R
         moderation: Default::default(),
         policy_kind: String::new(),
         audience_unverified: false,
+        member_lookup_after: None,
         access_lost: false,
         suspended_writers: snap.suspended.clone(),
         invited_at: None,
