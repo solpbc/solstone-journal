@@ -65,7 +65,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - local setup on the thinking page now lets you schedule processing for off-hours (a daily time window, or on mac and linux when the display sleeps), unload the local model to free its memory while idle or outside off-hours, and pause processing while on battery.
-- the thinking page now shows a banner when several recent local thinking runs didn't finish, or when local speech transcription is waiting for free memory, with direct paths to off-hours scheduling, off-machine options, or running your journal on a spare computer.
+- the thinking page now shows a banner when several recent local thinking runs didn't finish, with direct paths to off-hours scheduling, off-machine options, or running your journal on a spare computer.
 - the thinking page now includes a step-by-step guide for moving your journal to a spare computer.
 
 ### Changed
