@@ -372,11 +372,11 @@ journal.window.network.local.network.firewall.blocked.note = windows tiene una r
 
 journal.window.network.local.network.firewall.note = si windows no preguntó y un dispositivo todavía no puede conectar con tu diario, una elección anterior en windows puede estar bloqueando journal. un administrador puede permitirlo en { $windowsSecurity }, bajo { $windowsPath }.
 
-journal.window.network.local.network.not.reachable = los dispositivos no pueden conectar con tu diario en este momento.
+journal.window.network.local.network.not.reachable = los dispositivos no pueden conectarse con tu diario en este momento.
 
 journal.window.network.local.network.open = abierto a los dispositivos de tu red
 
-journal.window.network.local.network.open.cta = abrir para los dispositivos de tu red
+journal.window.network.local.network.open.cta = abrir a los dispositivos de tu red
 
 journal.window.network.local.network.open.note = los dispositivos en la misma red pueden vincularse directamente con tu diario.
 
@@ -588,17 +588,17 @@ journal.window.network.status.text.try.again = reintentar
 
 journal.window.network.success.done = listo
 
-journal.window.network.success.heading.unnamed = un dispositivo nuevo ahora puede conectar con tu diario
+journal.window.network.success.heading.unnamed = un dispositivo nuevo ya puede conectarse con tu diario
 
 journal.window.network.success.remove.fail = no se pudo desvincular este dispositivo. vuelve a intentarlo, o desvincúlalo en dispositivos.
 
 journal.window.network.success.remove.label = desvincular este dispositivo
 
-journal.window.network.success.removed = desvinculado. el dispositivo no puede conectar con tu diario hasta que se vuelva a vincular.
+journal.window.network.success.removed = desvinculado. el dispositivo no puede conectarse con tu diario hasta que se vuelva a vincular.
 
 journal.window.network.success.verify.note = en ese dispositivo, revisa que muestre esta misma marca y responde ahí. ¿no lo vinculaste?
 
-journal.window.network.success.verify.note.anywhere = en ese dispositivo, revisa que muestre esta misma marca y responde ahí. puede conectar con tu diario desde cualquier lugar. ¿no lo vinculaste?
+journal.window.network.success.verify.note.anywhere = en ese dispositivo, revisa que muestre esta misma marca y responde ahí. puede conectarse con tu diario desde cualquier lugar. ¿no lo vinculaste?
 
 journal.window.network.success.verify.note.this.computer = si la app de solstone pregunta, revisa que muestre esta misma marca y responde ahí. ¿no lo vinculaste?
 
@@ -996,7 +996,7 @@ journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.a
 
 journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = las notas que conserva sobre sus entidades
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = puede que ya haya vuelto a tu diario. recarga la página para revisar.
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = puede que ya haya vuelto a tu diario. recarga para revisar.
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = puede que ya se haya borrado. recarga para revisar.
 
@@ -1016,9 +1016,9 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = abrir la papelera
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = se quita de tu diario ahora y no podrás recuperarla.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = sale de tu diario ahora y no se puede recuperar.
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = sale ahora de tu diario y queda en la papelera hasta que se borre. puedes recuperarla hasta entonces.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y se queda en la papelera. después se borra. puedes recuperarla hasta entonces.
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = recuperar
 
@@ -1368,7 +1368,7 @@ journal.window.settings.field.label.description = descripción
 
 journal.window.settings.field.label.device = dispositivo
 
-journal.window.settings.field.label.email.addresses = direcciones de correo electrónico
+journal.window.settings.field.label.email.addresses = correos electrónicos
 
 journal.window.settings.field.label.erase.after = borrar después de
 
@@ -1588,7 +1588,7 @@ journal.window.settings.http.activity.settings.unavailable.those.activity.settin
 
 journal.window.settings.http.config.busy.settings.configuration.is.busy = la configuración está ocupada
 
-journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = la configuración estaba ocupada y no se pudo guardar. vuelve a intentarlo en un momento.
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = no se pudo guardar esa configuración ahora mismo porque estaba en uso. vuelve a intentarlo en un momento.
 
 journal.window.settings.http.detail.something.went.wrong.try.again.and = algo salió mal. vuelve a intentarlo. si vuelve a pasar, revisa el panel de estado.
 
@@ -2800,7 +2800,7 @@ journal.window.settings.removal.response.action.failure = tu diario no pudo term
 
 journal.window.settings.removal.response.busy = eso ya se está recuperando o borrando
 
-journal.window.settings.removal.response.finishing = ya está en la papelera y se terminará de trasladar
+journal.window.settings.removal.response.finishing = ya está en la papelera y el traslado terminará ahí
 
 journal.window.settings.removal.response.gone = eso ya no está en la papelera
 
