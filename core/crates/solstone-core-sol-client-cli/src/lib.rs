@@ -49,7 +49,7 @@ fn unsupported_command(env: &BTreeMap<String, String>, args: &[String]) -> Comma
     let locale = if args.iter().any(|arg| arg == "--json" || arg == "--jsonl") {
         solstone_core_cli_copy::ENGLISH
     } else {
-        solstone_core_cli_copy::packaged_locale(env.get("SOLSTONE_LOCALE").map(String::as_str))
+        solstone_core_cli_copy::cli_locale_from_env(|key| env.get(key))
     };
     let message = solstone_core_cli_copy::render_for(
         locale,

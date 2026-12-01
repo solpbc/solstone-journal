@@ -6,7 +6,6 @@ use std::sync::OnceLock;
 use axum::http::HeaderMap;
 use serde_json::Value;
 
-#[cfg(test)]
 pub(crate) use solstone_core_convey_http::window_catalog::packaged_locale;
 pub(crate) use solstone_core_convey_http::window_catalog::{
     ENGLISH, MissingPage, Value as CopyValue, escape_html, html, language_tag, not_found, render,
@@ -64,5 +63,5 @@ pub(crate) fn request_locale(headers: &HeaderMap) -> &'static str {
     if values.next().is_some() {
         return ENGLISH;
     }
-    crate::assets::localized_shell(value).map_or(ENGLISH, |(locale, _)| locale)
+    packaged_locale(Some(value))
 }

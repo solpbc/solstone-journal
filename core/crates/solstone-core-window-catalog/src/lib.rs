@@ -11,24 +11,20 @@ mod compiled {
     ));
 }
 
+mod locale;
+pub use locale::{message_locale_from_env, negotiate_locale};
+
 pub const ENGLISH: &str = "en-US";
 
 pub use compiled::Value;
 
 pub fn packaged_locale(requested: Option<&str>) -> &'static str {
     const LOCALES: &[&str] = include!(concat!(env!("OUT_DIR"), "/locales.rs"));
-    requested
-        .and_then(|tag| {
-            LOCALES
-                .iter()
-                .copied()
-                .find(|locale| locale.eq_ignore_ascii_case(tag))
-        })
-        .unwrap_or(ENGLISH)
+    negotiate_locale(requested, LOCALES)
 }
 
 pub fn cli_locale() -> &'static str {
-    packaged_locale(std::env::var("SOLSTONE_LOCALE").ok().as_deref())
+    message_locale_from_env(|key| std::env::var(key).ok(), packaged_locale)
 }
 
 pub fn text(locale: &str, id: &str) -> String {
