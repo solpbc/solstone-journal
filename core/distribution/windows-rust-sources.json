@@ -1,9 +1,9 @@
 {
-  "cargo_lock_sha256": "c7f9082f6554837ffd1422252823242105a1a1f2a81ef3fcc4f82e8ffe87c2e2",
+  "cargo_lock_sha256": "6d6b7406b72fda22a6f93282fde873bd4d93cc70badb5ddfadf75be0fd5c930e",
   "dependency_source_companion": {
-    "bytes": 111541621,
-    "filename": "windows-rust-dependencies-c7f9082f6554837f.tar.gz",
-    "sha256": "11aaa2dbcb4086874163b8c7dcf8722fba33bd58fe7d5e330fe23e8d4846809d"
+    "bytes": 111565064,
+    "filename": "windows-rust-dependencies-6d6b7406b72fda22.tar.gz",
+    "sha256": "0abc18e5097b4e6d571b2069e0631fde518f0239b3568582f171671117322b47"
   },
   "notice_texts": [
     {
@@ -25069,7 +25069,7 @@
     },
     {
       "archive_sha256": null,
-      "identity": "spl-core@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a)",
+      "identity": "spl-core@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.16.1#14e6244229881b21419f053266a19196acdec0b7)",
       "license_expression": "AGPL-3.0-only",
       "name": "spl-core",
       "notice_references": [
@@ -25080,17 +25080,17 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "24ca8c6d1e644d41c40d46c45280abc42a23693a",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/24ca8c6d1e644d41c40d46c45280abc42a23693a/LICENSE"
+            "revision": "14e6244229881b21419f053266a19196acdec0b7",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/14e6244229881b21419f053266a19196acdec0b7/LICENSE"
           }
         }
       ],
       "notice_status": "texts-acquired",
       "repository": "https://github.com/solpbc/spl-rust",
-      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a",
+      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.16.1#14e6244229881b21419f053266a19196acdec0b7",
       "vcs": {
         "git": {
-          "sha1": "24ca8c6d1e644d41c40d46c45280abc42a23693a"
+          "sha1": "14e6244229881b21419f053266a19196acdec0b7"
         },
         "path_in_vcs": "crates/spl-core"
       },
@@ -25099,7 +25099,7 @@
     },
     {
       "archive_sha256": null,
-      "identity": "spl-home@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a)",
+      "identity": "spl-home@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.16.1#14e6244229881b21419f053266a19196acdec0b7)",
       "license_expression": "AGPL-3.0-only",
       "name": "spl-home",
       "notice_references": [
@@ -25110,17 +25110,17 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "24ca8c6d1e644d41c40d46c45280abc42a23693a",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/24ca8c6d1e644d41c40d46c45280abc42a23693a/LICENSE"
+            "revision": "14e6244229881b21419f053266a19196acdec0b7",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/14e6244229881b21419f053266a19196acdec0b7/LICENSE"
           }
         }
       ],
       "notice_status": "texts-acquired",
       "repository": "https://github.com/solpbc/spl-rust",
-      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a",
+      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.16.1#14e6244229881b21419f053266a19196acdec0b7",
       "vcs": {
         "git": {
-          "sha1": "24ca8c6d1e644d41c40d46c45280abc42a23693a"
+          "sha1": "14e6244229881b21419f053266a19196acdec0b7"
         },
         "path_in_vcs": "crates/spl-home"
       },
@@ -25129,7 +25129,7 @@
     },
     {
       "archive_sha256": null,
-      "identity": "spl-transport@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a)",
+      "identity": "spl-transport@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.16.1#14e6244229881b21419f053266a19196acdec0b7)",
       "license_expression": "AGPL-3.0-only",
       "name": "spl-transport",
       "notice_references": [
@@ -25140,17 +25140,17 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "24ca8c6d1e644d41c40d46c45280abc42a23693a",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/24ca8c6d1e644d41c40d46c45280abc42a23693a/LICENSE"
+            "revision": "14e6244229881b21419f053266a19196acdec0b7",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/14e6244229881b21419f053266a19196acdec0b7/LICENSE"
           }
         }
       ],
       "notice_status": "texts-acquired",
       "repository": "https://github.com/solpbc/spl-rust",
-      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.16.0#24ca8c6d1e644d41c40d46c45280abc42a23693a",
+      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.16.1#14e6244229881b21419f053266a19196acdec0b7",
       "vcs": {
         "git": {
-          "sha1": "24ca8c6d1e644d41c40d46c45280abc42a23693a"
+          "sha1": "14e6244229881b21419f053266a19196acdec0b7"
         },
         "path_in_vcs": "crates/spl-transport"
       },
@@ -31376,14 +31376,14 @@
     "metadata_feature_scope": "workspace unified; conservative inclusion, not exact PE link graph",
     "notices": "non-dev dependency closure from Windows inventory binary roots in Windows-filtered Cargo metadata",
     "query": "cargo metadata --manifest-path core/Cargo.toml --locked --offline --format-version 1 --filter-platform x86_64-pc-windows-msvc --features solstone-core/journal-mcp-endpoint; inventory roots; follow non-dev dependency edges",
-    "query_utc": "2026-11-30T08:12:54.299529+00:00",
+    "query_utc": "2026-12-01T07:05:01.129910+00:00",
     "shipped_feature_arguments": [
       "--features",
       "solstone-core/journal-mcp-endpoint"
     ],
     "source": "complete Cargo.lock external-source set",
     "source_package_count": 627,
-    "source_sha256": "f6b5c67a0dfd9464eb6f24027e1dda41fabc7b68a163c910a27547127ae8ea6d",
+    "source_sha256": "b8485c4b3c92f12163f6bbdc4b29552cd65ac45de6b766f9146b117dcd92ce2b",
     "windows_notice_package_count": 544,
     "windows_notice_path_package_count": 1
   },
