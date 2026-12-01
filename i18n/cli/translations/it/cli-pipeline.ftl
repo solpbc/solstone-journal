@@ -1128,21 +1128,21 @@ journal.cli.importer.help.opt.limit = { $indent }--limit LIMIT         Numero ma
 
 journal.cli.importer.help.opt.list.importers = { $indent }--list-importers      Elenca gli importatori di file disponibili
 
-journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            Archivia questa importazione del corpo senza facetta, qualunque sia il predefinito
+journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            Archivia questa importazione di dati del corpo senza facetta,
 
-journal.cli.importer.help.opt.no.facet.line2 = { $indent }ricordato
+journal.cli.importer.help.opt.no.facet.line2 = { $indent }qualunque sia la facetta predefinita salvata
 
-journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       Scostamento iniziale del membro per l'elenco dei membri
+journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       Posizione da cui iniziare a elencare i membri
 
-journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    Completa le parti non salvate del piano congelato di un archivio compresso audio
+journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    Completa le parti non salvate del piano già fissato per un archivio compresso audio
 
-journal.cli.importer.help.opt.save = { $indent }--save                Con --sync: scarica e importa i file nuovi (il predefinito è il dry-run)
+journal.cli.importer.help.opt.save = { $indent }--save                Con --sync: scarica e importa i nuovi file (per impostazione predefinita esegue un dry-run)
 
-journal.cli.importer.help.opt.source = { $indent }--source SOURCE       Obbligatorio per i formati classificati (ics, esportazione di chat, immagine, PDF)
+journal.cli.importer.help.opt.source = { $indent }--source SOURCE       Necessario per indicare l'origine di questi formati (ics, esportazione di chat, immagine, PDF)
 
-journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    Fuso orario per gli archivi compressi audio in cartella o per le ore civili (es. America/New_York)
+journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    Fuso orario per gli archivi compressi audio in cartella o per gli orari locali (es. America/New_York)
 
-journal.cli.importer.help.opt.timestamp = { $indent }I .txt/.md generici usano questo, o --auto per adottare un timestamp rilevato (--timestamp YYYYMMDD_HHMMSS, o una data e un'ora con il suo scostamento, come 2025-11-02T01:30:00-07:00)
+journal.cli.importer.help.opt.timestamp = { $indent }Per i file .txt/.md generici, usa --timestamp YYYYMMDD_HHMMSS oppure indica data e ora con il relativo scostamento, come 2025-11-02T01:30:00-07:00. Usa --auto per usare il timestamp rilevato.
 
 journal.cli.importer.help.opt.verbose = { $indent }-v, --verbose         Attiva l'output dettagliato
 
@@ -1152,7 +1152,7 @@ journal.cli.importer.help.positional.header = argomenti posizionali:
 
 journal.cli.importer.help.positional.media = { $indent }media                 Percorso di un file audio o di testo
 
-journal.cli.importer.help.summary = Importa un file di contenuti multimediali nel diario
+journal.cli.importer.help.summary = Importa un file multimediale nel diario
 
 journal.cli.importer.help.usage = uso: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
 
@@ -1170,17 +1170,17 @@ journal.cli.importer.list.desc.gemini = Importa le conversazioni da un'esportazi
 
 journal.cli.importer.list.desc.ics = Importa eventi da file di calendario ICS o da uno ZIP di esportazione di Google Calendar
 
-journal.cli.importer.list.desc.image = Importa una sola immagine e descrivi i suoi contenuti con la visione
+journal.cli.importer.list.desc.image = Importa una sola immagine e descrivine il contenuto con un modello di visione
 
-journal.cli.importer.list.desc.journal.archive = Unisci un archivio compresso di diario esportato nel diario attuale
+journal.cli.importer.list.desc.journal.archive = Integra nel diario attuale un archivio compresso esportato da un diario
 
-journal.cli.importer.list.desc.oura = Mostra l'anteprima dei documenti JSON dell'API v2 di Oura (fixture sintetiche; il percorso di salvataggio è una fase successiva e condizionata)
+journal.cli.importer.list.desc.oura = Mostra l'anteprima di documenti JSON dell'API v2 di Oura (dati di prova sintetici; il salvataggio sarà abilitato in una fase successiva)
 
-journal.cli.importer.list.desc.strava = Allenamenti da uno scaricamento di Strava (si legge solo il suo activities.csv)
+journal.cli.importer.list.desc.strava = Allenamenti dai dati scaricati da Strava (viene letto solo activities.csv)
 
 journal.cli.importer.list.header = Importatori di file:
 
-journal.cli.importer.notes.folder.retired = l'importazione di una cartella di note non c'è più; un vault di Obsidian arriva nel tuo diario quando lo attivi nell'app di solstone sul computer dove vive il vault
+journal.cli.importer.notes.folder.retired = l'importazione di cartelle di note non è più disponibile. per far arrivare un vault di Obsidian nel tuo diario, attivalo nell'app di solstone sul computer in cui si trova
 
 journal.cli.importer.oura.app.needed = questo diario non è ancora connesso a un'app che hai registrato con Oura. registrane una, poi esegui `solstone journal importer --connect oura` in un terminale e incolla il suo ID client e il suo segreto client. come: { $how }
 
@@ -1190,7 +1190,7 @@ journal.cli.importer.oura.app.prompt.client.secret = segreto client:
 
 journal.cli.importer.oura.app.prompt.intro = questo diario non è ancora connesso a un'app che hai registrato con Oura. per connetterne una:
 
-journal.cli.importer.oura.app.prompt.note = sono conservati nelle impostazioni di questo diario e si usano solo per connettersi a Oura. non si salva niente finché Oura non dice sì. come: { $how }
+journal.cli.importer.oura.app.prompt.note = vengono conservati nelle impostazioni di questo diario e usati solo per connettersi a Oura. non viene salvato nulla finché Oura non dà il consenso. come: { $how }
 
 journal.cli.importer.oura.app.prompt.step1 = { $indent }1. accedi a https://cloud.ouraring.com/oauth/applications e crea un'app
 
@@ -1200,17 +1200,17 @@ journal.cli.importer.oura.app.prompt.step3 = { $indent }3. incolla sotto l'ID cl
 
 journal.cli.importer.oura.connect.failed.browser = non è stato possibile aprire un browser qui. eseguilo sul computer del diario, non in una sessione remota.
 
-journal.cli.importer.oura.connect.failed.callback = L'accesso di Oura torna su questo computer alla porta 8765, e qualcos'altro la sta usando. chiudi quello e rieseguilo.
+journal.cli.importer.oura.connect.failed.callback = L'accesso di Oura usa la porta 8765 su questo computer, ma un altro programma la sta già usando. chiudilo ed esegui di nuovo il comando.
 
 journal.cli.importer.oura.connect.failed.declined = Oura non si è connesso, quindi non è stato salvato niente.
 
 journal.cli.importer.oura.connect.failed.exchange = Oura non ha accettato la connessione, quindi non è stato salvato niente. controlla il segreto client nella pagina della tua app su Oura e rieseguilo.
 
-journal.cli.importer.oura.connect.failed.timeout = L'accesso di Oura non è finito entro cinque minuti, quindi non è stato salvato niente. rieseguilo per riprovare.
+journal.cli.importer.oura.connect.failed.timeout = L'accesso a Oura non è stato completato entro cinque minuti, quindi non è stato salvato nulla. esegui di nuovo il comando.
 
-journal.cli.importer.plaud.begin.invalid.redirect = URI di reindirizzamento del callback di Plaud non valido
+journal.cli.importer.plaud.begin.invalid.redirect = URI di reindirizzamento di Plaud non valido
 
-journal.cli.importer.plaud.begin.loopback.bind = non è stato possibile riservare il listener locale di callback
+journal.cli.importer.plaud.begin.loopback.bind = non è stato possibile avviare il listener locale per la risposta di accesso
 
 journal.cli.importer.plaud.begin.random.failed = non è stato possibile generare l'identificatore di accesso
 
@@ -1222,7 +1222,7 @@ journal.cli.importer.plaud.connect.detail.cancelled = accesso annullato
 
 journal.cli.importer.plaud.connect.detail.denied = l'accesso non è stato approvato
 
-journal.cli.importer.plaud.connect.detail.exchange.failed = non è stato possibile finire di accedere
+journal.cli.importer.plaud.connect.detail.exchange.failed = non è stato possibile completare l'accesso
 
 journal.cli.importer.plaud.connect.detail.expired = il tentativo di accesso è scaduto
 
@@ -1234,25 +1234,25 @@ journal.cli.importer.plaud.connect.done.account = { $provider } è connesso come
 
 journal.cli.importer.plaud.connect.failed = non è stato possibile connettere { $provider }: { $detail }
 
-journal.cli.importer.plaud.connect.next = esegui { $command } per far arrivare le registrazioni ora, oppure attiva la sincronizzazione oraria nelle impostazioni.
+journal.cli.importer.plaud.connect.next = esegui { $command } per importare subito le registrazioni, oppure attiva la sincronizzazione oraria nelle impostazioni.
 
 journal.cli.importer.plaud.connect.open = apri questo link per accedere con { $provider }:
 
-journal.cli.importer.plaud.connect.retry.url = quello non era l'indirizzo di accesso di { $provider }. incolla l'indirizzo completo dalla barra del browser, oppure finisci nel browser.
+journal.cli.importer.plaud.connect.retry.url = quello non era l'indirizzo di accesso di { $provider }. incolla l'indirizzo completo dalla barra degli indirizzi o completa l'accesso nel browser.
 
 journal.cli.importer.plaud.connect.waiting = in attesa che { $provider } finisca l'accesso. se il tuo browser è su un altro dispositivo, incolla l'indirizzo finale dalla barra del browser e premi invio:
 
-journal.cli.importer.plaud.failure.audio.not.ready = il link di scaricamento dell'audio non è ancora pronto; si riproverà alla prossima sincronizzazione
+journal.cli.importer.plaud.failure.audio.not.ready = il link per scaricare l'audio non è ancora pronto; verrà fatto un nuovo tentativo alla prossima sincronizzazione
 
-journal.cli.importer.plaud.failure.catalogue = catalogo non riuscito
+journal.cli.importer.plaud.failure.catalogue = impossibile consultare il catalogo
 
-journal.cli.importer.plaud.failure.download = scaricamento non riuscito
+journal.cli.importer.plaud.failure.download = download non riuscito
 
-journal.cli.importer.plaud.failure.manifest = corrispondenza dell'importazione non riuscita
+journal.cli.importer.plaud.failure.manifest = non è stato possibile trovare una corrispondenza per l'importazione
 
 journal.cli.importer.plaud.failure.pipeline = importazione non riuscita
 
-journal.cli.importer.plaud.failure.temporary.url = non è stato possibile ottenere l'URL di scaricamento
+journal.cli.importer.plaud.failure.temporary.url = non è stato possibile ottenere l'URL per il download
 
 journal.cli.importer.plaud.failure.token.refused = l'accesso è scaduto o è stato revocato; accedi di nuovo nelle impostazioni
 
@@ -1264,7 +1264,7 @@ journal.cli.importer.plaud.sync.missing.credential = La credenziale di Plaud non
 
 journal.cli.importer.plaud.sync.operation = Plaud { $detail }
 
-journal.cli.importer.plaud.sync.state.failed = Stato della sincronizzazione Plaud non riuscito: { $message }
+journal.cli.importer.plaud.sync.state.failed = Non è stato possibile salvare lo stato della sincronizzazione Plaud: { $message }
 
 journal.cli.importer.preview.chatgpt = { $messages } dall'esportazione di ChatGPT
 
@@ -1288,7 +1288,7 @@ journal.cli.importer.preview.image.one = 1 immagine ({ $format }, { $width }×{ 
 
 journal.cli.importer.registry.archive.error.and.record.failed = importazione di { $source } non riuscita: { $error }; non è stato possibile annotare il tentativo: { $record_error }
 
-journal.cli.importer.registry.archive.missing.facts = importazione di { $source } non riuscita: fatti del tentativo mancanti per { $attempt }
+journal.cli.importer.registry.archive.missing.facts = importazione di { $source } non riuscita: mancano i dati del tentativo { $attempt }
 
 journal.cli.importer.registry.archive.missing.provenance = importazione di { $source } non riuscita: provenienza mancante per il tentativo { $attempt }
 
@@ -1308,13 +1308,13 @@ journal.cli.importer.registry.gemini.folder.unreadable = Importazione di Gemini 
 
 journal.cli.importer.registry.originals.choice.unreadable = non è stato possibile leggere la scelta di conservare gli originali. riapri l'importazione per riprovare.
 
-journal.cli.importer.registry.originals.cleanup.failed = salvato nel tuo diario. non è stato possibile rimuovere la copia extra.
+journal.cli.importer.registry.originals.cleanup.failed = salvataggio nel tuo diario completato. non è stato possibile rimuovere la copia extra.
 
 journal.cli.importer.registry.originals.keep.failed = non è stato possibile conservare una copia dell'originale. riprova.
 
 journal.cli.importer.registry.preview.failed = anteprima dell'importazione non riuscita: { $error }
 
-journal.cli.importer.registry.strava.discard.failed = non è stato possibile rimuovere lo scaricamento di Strava preparato: { $error }
+journal.cli.importer.registry.strava.discard.failed = non è stato possibile rimuovere il file di Strava preparato per l'importazione: { $error }
 
 journal.cli.importer.registry.strava.filing.failed = importazione di { $source } non riuscita: non è stato possibile archiviare gli allenamenti: { $error }
 
@@ -1322,9 +1322,9 @@ journal.cli.importer.registry.strava.release.failed = non è stato possibile ril
 
 journal.cli.importer.registry.summary.image = importata 1 immagine
 
-journal.cli.importer.registry.summary.pdf = importati { $documents }
+journal.cli.importer.registry.summary.pdf = importazione completata: { $documents }
 
-journal.cli.importer.registry.unconfirmed = l'importazione di { $source } è stata salvata nel tuo diario, ma non è stato possibile confermare che gli elementi siano pronti per la ricerca; rieseguila
+journal.cli.importer.registry.unconfirmed = l'importazione di { $source } è stata salvata nel tuo diario, ma non è stato possibile confermare che gli elementi siano disponibili nella ricerca; esegui di nuovo il comando
 
 journal.cli.importer.size.listed.moves = { $quantity ->
     [one] 1 allenamento già elencato nella pagina delle attività passerebbe alla facetta di questa importazione da { $from }
@@ -1334,7 +1334,7 @@ journal.cli.importer.size.listed.moves = { $quantity ->
 
 journal.cli.importer.size.recordings.across = { $recordings } nell'arco di { $days }
 
-journal.cli.importer.size.skipped = { $count } omessi
+journal.cli.importer.size.skipped = omissioni: { $count }
 
 journal.cli.importer.skipped.already = Importazione omessa: questo file è già stato importato; usa --force per importarlo di nuovo
 
@@ -1356,32 +1356,32 @@ journal.cli.importer.source.preview = anteprima di { $source }: date_range={ $st
 
 journal.cli.importer.summary.archive = esportazione del diario: { $days }, { $entities }, { $facets } ({ $warnings })
 
-journal.cli.importer.summary.conversations = importati { $messages } da { $conversations } nell'arco di { $days }
+journal.cli.importer.summary.conversations = importazione completata: { $messages } da { $conversations } nell'arco di { $days }
 
-journal.cli.importer.summary.document = importati { $documents } nell'arco di { $days } in { $segments }
+journal.cli.importer.summary.document = importazione completata: { $documents } nell'arco di { $days } in { $segments }
 
-journal.cli.importer.summary.ics.base = importati { $events } nell'arco di { $days }
+journal.cli.importer.summary.ics.base = importazione completata: { $events } nell'arco di { $days }
 
-journal.cli.importer.summary.ics.over.limit = ; { $count } non elencati per il giorno in cui avvengono, oltre le { $limit } date che un'importazione elenca
+journal.cli.importer.summary.ics.over.limit = ; { $count } senza indicazione del giorno in cui si svolgono, oltre il limite di { $limit } date per importazione
 
 journal.cli.importer.summary.ics.reason.invalid = { $count } illeggibili
 
-journal.cli.importer.summary.ics.reason.no.change = { $count } senza orario di modifica
+journal.cli.importer.summary.ics.reason.no.change = { $count } senza data e ora di modifica
 
 journal.cli.importer.summary.ics.reason.unknown.zone = { $count } in un fuso orario sconosciuto
 
 journal.cli.importer.summary.ics.skipped = ; { $skipped } non elencati per il giorno in cui avvengono ({ $reasons })
 
 journal.cli.importer.summary.ics.truncated.series = { $quantity ->
-    [one] ; 1 serie ripetuta elencata solo per le sue ultime { $limit } date
-    [many] ; { $count } di serie ripetute elencate solo per le loro ultime { $limit } date
-   *[other] ; { $count } serie ripetute elencate solo per le loro ultime { $limit } date
+    [one] ; 1 serie ricorrente elencata solo per le sue ultime { $limit } date
+    [many] ; { $count } di serie ricorrenti elencate solo per le loro ultime { $limit } date
+   *[other] ; { $count } serie ricorrenti elencate solo per le loro ultime { $limit } date
 }
 
 journal.cli.importer.summary.ics.unexpandable.series = { $quantity ->
-    [one] ; 1 serie ripetuta elencata solo per la sua prima data
-    [many] ; { $count } di serie ripetute elencate solo per la loro prima data
-   *[other] ; { $count } serie ripetute elencate solo per la loro prima data
+    [one] ; 1 serie ricorrente elencata solo per la sua prima data
+    [many] ; { $count } di serie ricorrenti elencate solo per la loro prima data
+   *[other] ; { $count } serie ricorrenti elencate solo per la loro prima data
 }
 
 journal.cli.importer.summary.image.none = Nessuna immagine leggibile trovata
@@ -1394,15 +1394,15 @@ journal.cli.importer.sync.unknown.backend = Backend di sincronizzazione sconosci
 
 journal.cli.importer.text.failed = importazione di testo non riuscita: { $error }
 
-journal.cli.importer.text.unconfirmed = l'importazione di testo è stata salvata nel tuo diario, ma non è stato possibile confermare che gli elementi siano pronti per la ricerca; rieseguila
+journal.cli.importer.text.unconfirmed = l'importazione di testo è stata salvata nel tuo diario, ma non è stato possibile confermare che gli elementi siano disponibili nella ricerca; esegui di nuovo il comando
 
 journal.cli.importer.timestamp.confirm = timestamp rilevato { $timestamp }; rieseguilo con --timestamp { $timestamp } o --auto
 
-journal.cli.oauth.callback.failure = l'accesso non è finito. torna al tuo diario e riprova
+journal.cli.oauth.callback.failure = l'accesso non è stato completato. torna al tuo diario e riprova
 
 journal.cli.oauth.callback.success = accesso eseguito. puoi chiudere questa scheda e tornare al tuo diario
 
-journal.cli.oauth.oura.callback.allowed = l'hai consentito su Oura. puoi chiudere questa scheda; il terminale dice quando è connesso.
+journal.cli.oauth.oura.callback.allowed = hai dato il consenso su Oura. puoi chiudere la scheda. il terminale ti avvisa quando Oura si connette.
 
 journal.cli.oauth.oura.callback.declined = Oura non è stato connesso. puoi chiudere questa scheda.
 
@@ -1410,13 +1410,13 @@ journal.cli.oauth.oura.callback.rejected = Autorizzazione di Oura rifiutata.
 
 journal.cli.setup.clean.changed.during.service = l'installazione è cambiata mentre il suo servizio veniva rimosso
 
-journal.cli.setup.clean.child.exited = la disinstallazione del servizio è uscita con { $code }
+journal.cli.setup.clean.child.exited = la disinstallazione del servizio è terminata con codice { $code }
 
-journal.cli.setup.clean.child.exited.detail = la disinstallazione del servizio è uscita con { $code }: { $detail }
+journal.cli.setup.clean.child.exited.detail = la disinstallazione del servizio è terminata con codice { $code }: { $detail }
 
-journal.cli.setup.clean.child.timed.out = la disinstallazione del servizio è uscita con { $code } (tempo scaduto)
+journal.cli.setup.clean.child.timed.out = la disinstallazione del servizio è terminata con codice { $code } (tempo scaduto)
 
-journal.cli.setup.clean.child.timed.out.detail = la disinstallazione del servizio è uscita con { $code } (tempo scaduto): { $detail }
+journal.cli.setup.clean.child.timed.out.detail = la disinstallazione del servizio è terminata con codice { $code } (tempo scaduto): { $detail }
 
 journal.cli.setup.clean.config.invalid.toml = la configurazione non è un TOML valido
 
@@ -1430,7 +1430,7 @@ journal.cli.setup.clean.config.not.string = il valore journal della configurazio
 
 journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] configurazione: { $path }
 
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall rimuoverà questi artefatti dell'ambiente di esecuzione:
+journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall rimuoverà questi componenti dell'ambiente di esecuzione:
 
 journal.cli.setup.clean.confirm.keep.header = non rimuoverà:
 
@@ -1478,9 +1478,9 @@ journal.cli.setup.clean.outcome.service.unavailable = posizione del servizio non
 
 journal.cli.setup.clean.outcome.stopped.failed = la disinstallazione pulita si è fermata dopo un passo non riuscito
 
-journal.cli.setup.clean.preflight.census.error = il censimento dell'identità di installazione è illeggibile: { $error }
+journal.cli.setup.clean.preflight.census.error = impossibile leggere l'inventario dell'identità di installazione: { $error }
 
-journal.cli.setup.clean.preflight.census.unreadable = il censimento dell'identità di installazione è illeggibile
+journal.cli.setup.clean.preflight.census.unreadable = impossibile leggere l'inventario dell'identità di installazione
 
 journal.cli.setup.clean.preflight.config.mismatch = il journal della configurazione non corrisponde all'identità di installazione
 
@@ -1504,7 +1504,7 @@ journal.cli.setup.clean.reason.preserved.non.dir = destinazione conservata che n
 
 journal.cli.setup.clean.reason.preserved.symlink = collegamento simbolico conservato
 
-journal.cli.setup.clean.reason.service.guard.mismatch = la guardia del servizio o dell'involucro non corrisponde a questa installazione, non si rimuove
+journal.cli.setup.clean.reason.service.guard.mismatch = i dati di verifica del servizio o dell'involucro non corrispondono a questa installazione; l'elemento viene conservato
 
 journal.cli.setup.clean.reason.skill.foreign = la destinazione del collegamento simbolico è estranea
 
@@ -1514,11 +1514,11 @@ journal.cli.setup.clean.reason.skipped.after.failure = il passo non è stato ese
 
 journal.cli.setup.clean.reason.wrapper.cross.repo = l'alias punta a { $target }, non si rimuove
 
-journal.cli.setup.clean.reason.wrapper.dangling = l'alias è pendente (manca la destinazione { $target }), non si rimuove
+journal.cli.setup.clean.reason.wrapper.dangling = l'alias punta a { $target }, che non esiste; viene conservato
 
 journal.cli.setup.clean.reason.wrapper.foreign = l'alias non è un collegamento simbolico gestito, non si rimuove
 
-journal.cli.setup.clean.reason.wrapper.guard.mismatch = la guardia dell'involucro non corrisponde a questa installazione, non si rimuove
+journal.cli.setup.clean.reason.wrapper.guard.mismatch = i dati di verifica dell'involucro non corrispondono a questa installazione; l'involucro viene conservato
 
 journal.cli.setup.clean.reason.wrapper.unexpected = stato dell'alias imprevisto: { $state }
 
@@ -1542,7 +1542,7 @@ journal.cli.setup.error.sign.in.windows.only = solstone journal setup: --initial
 
 journal.cli.setup.host.journal.binding.changed = l'associazione del diario è cambiata
 
-journal.cli.setup.host.packaged.speech.unavailable = prova del parlato pacchettizzata non disponibile
+journal.cli.setup.host.packaged.speech.unavailable = prova del riconoscimento vocale incluso non disponibile
 
 journal.cli.setup.identity.adopted.no.marker = il registro adottato non ha un marcatore di adozione
 
@@ -1564,19 +1564,19 @@ journal.cli.setup.identity.generation.overflow = overflow della generazione
 
 journal.cli.setup.identity.generation.range = la generazione è fuori intervallo
 
-journal.cli.setup.identity.guard.duplicate = guardia di identità duplicata { $field }
+journal.cli.setup.identity.guard.duplicate = campo di verifica dell'identità duplicato: { $field }
 
-journal.cli.setup.identity.guard.incomplete = la guardia dell'artefatto non è un'identità corrispondente completa
+journal.cli.setup.identity.guard.incomplete = i dati di verifica dell'artefatto non contengono un'identità completa corrispondente
 
-journal.cli.setup.identity.guard.invalid = guardia di identità non valida { $field }
+journal.cli.setup.identity.guard.invalid = campo di verifica dell'identità non valido: { $field }
 
-journal.cli.setup.identity.guard.mismatch = la guardia dell'artefatto non corrisponde all'identità
+journal.cli.setup.identity.guard.mismatch = i dati di verifica dell'artefatto non corrispondono all'identità
 
-journal.cli.setup.identity.guard.missing = i campi della guardia di identità sono incompleti
+journal.cli.setup.identity.guard.missing = i dati di verifica dell'identità hanno campi mancanti
 
-journal.cli.setup.identity.guard.root.mismatch = la guardia dell'artefatto non corrisponde alla radice ammessa
+journal.cli.setup.identity.guard.root.mismatch = i dati di verifica dell'artefatto non corrispondono alla directory radice ammessa
 
-journal.cli.setup.identity.guarded.no.record = gli artefatti esistenti di involucro o di servizio sono sotto guardia, ma nell'archiviazione dell'identità non esiste un registro di installazione corrispondente
+journal.cli.setup.identity.guarded.no.record = i componenti dell'involucro o del servizio hanno dati di verifica, ma nell'archivio delle identità manca il record di installazione corrispondente
 
 journal.cli.setup.identity.home.unset = HOME non è impostato
 
@@ -1592,7 +1592,7 @@ journal.cli.setup.identity.no.bootstrap.evidence = gli artefatti esistenti non h
 
 journal.cli.setup.identity.not.found = l'identità di installazione non esiste
 
-journal.cli.setup.identity.owner.root.changed = la radice di ammissione del titolare è cambiata durante il blocco
+journal.cli.setup.identity.owner.root.changed = la tua directory radice di ammissione è cambiata durante il blocco
 
 journal.cli.setup.identity.path.outside = PATH si risolve fuori dall'installazione V2
 
@@ -1602,19 +1602,19 @@ journal.cli.setup.identity.provider.app.dir = la base del fornitore di installaz
 
 journal.cli.setup.identity.provider.parent = la base del fornitore di installazione non ha una directory superiore
 
-journal.cli.setup.identity.record.stage.malformed = fase del registro malformata
+journal.cli.setup.identity.record.stage.malformed = file temporaneo del registro non valido
 
-journal.cli.setup.identity.record.stage.stale = la fase del registro non aggiornata non corrisponde al suo nome
+journal.cli.setup.identity.record.stage.stale = il file temporaneo non aggiornato del registro non corrisponde al suo nome
 
 journal.cli.setup.identity.root.unavailable = la radice di installazione non è disponibile
 
-journal.cli.setup.identity.tombstoned.no.marker = il registro con lapide non ha un marcatore di adozione
+journal.cli.setup.identity.tombstoned.no.marker = il registro contrassegnato come eliminato non ha un marcatore di adozione
 
 journal.cli.setup.identity.uncertain.artifacts = l'associazione dell'artefatto è malformata o ambigua
 
 journal.cli.setup.identity.windows.path.odd = Il percorso di Windows ha un numero dispari di byte
 
-journal.cli.setup.identity.windows.platform.mismatch = la piattaforma del titolare non corrisponde a questa compilazione di Windows
+journal.cli.setup.identity.windows.platform.mismatch = la tua piattaforma non corrisponde a questa compilazione di Windows
 
 journal.cli.setup.identity.wrapper.journal.unsafe = il percorso effettivo del diario non può essere rappresentato in modo sicuro negli involucri gestiti
 
@@ -1656,7 +1656,7 @@ journal.cli.setup.narrate.prior.incomplete.hint = Una nuova esecuzione verifiche
 
 journal.cli.setup.narrate.prior.incomplete.item = { $indent }- { $name } (non riuscito)
 
-journal.cli.setup.narrate.sol.keeps.journal = solstone su questo Mac tiene già questo diario, quindi la configurazione iniziale non ha installato un lanciatore in secondo piano.{ $line_break }Esegui solstone journal doctor se qualcosa non va.
+journal.cli.setup.narrate.sol.keeps.journal = solstone su questo Mac si occupa già di questo diario, quindi la configurazione iniziale non ha installato un lanciatore in secondo piano.{ $line_break }Esegui solstone journal doctor se qualcosa non va.
 
 journal.cli.setup.narrate.step.failed = solstone journal setup: { $name } non riuscito: { $message }
 
@@ -1682,7 +1682,7 @@ journal.cli.setup.parser.sign.in.invalid = argomento { $sign_in_flag }: scelta n
 
 journal.cli.setup.parser.sign.in.repeated = argomento { $sign_in_flag }: non deve essere ripetuto
 
-journal.cli.setup.parser.timeout = argomento { $timeout_flag }: valore int non valido
+journal.cli.setup.parser.timeout = argomento { $timeout_flag }: numero intero non valido
 
 journal.cli.setup.parser.unknown = argomenti non riconosciuti
 
@@ -1696,9 +1696,9 @@ journal.cli.setup.path.already = percorso: ~/.local/bin è già nel PATH
 
 journal.cli.setup.path.manual = percorso: non è stato possibile aggiungere in automatico ~/.local/bin al PATH — aggiungi a mano questa riga nel rc della shell: export PATH="$HOME/.local/bin:$PATH"
 
-journal.cli.setup.path.windows = I pacchetti Windows espongono solstone direttamente; non è stato installato alcun involucro POSIX del PATH.
+journal.cli.setup.path.windows = I pacchetti Windows rendono solstone disponibile direttamente; non è stato installato alcun involucro POSIX del PATH.
 
-journal.cli.setup.plan.brain = imposterebbe la corsia del fornitore locale se questo computer può eseguire il modello locale, e lo inizializzerebbe se niente lo blocca
+journal.cli.setup.plan.brain = imposterebbe il fornitore locale se questo computer può eseguire il modello locale e lo inizializzerebbe se nulla lo impedisce
 
 journal.cli.setup.plan.doctor = eseguirebbe: { $binary } journal doctor --readiness
 
@@ -1744,13 +1744,13 @@ journal.cli.setup.prompt.existing.journal = { $path } contiene già dati del dia
 
 journal.cli.setup.prompt.proceed = procedi? [y/N]:
 
-journal.cli.setup.service.restart.exited = il riavvio del servizio è uscito con { $code }
+journal.cli.setup.service.restart.exited = il riavvio del servizio è terminato con codice { $code }
 
 journal.cli.setup.warning.launcher.ownership = avviso: non è stato possibile esaminare la proprietà del lanciatore di solstone: { $error }
 
 journal.cli.setup.warning.manifest = avviso: non è stato possibile scrivere il manifest della configurazione iniziale: { $error }
 
-journal.cli.setup.warning.package.receipt = solstone journal setup: avviso: la ricevuta del pacchetto non è stata scritta: { $error }
+journal.cli.setup.warning.package.receipt = solstone journal setup: avviso: non è stato scritto il registro di installazione del pacchetto: { $error }
 
 journal.cli.setup.wrapper.retired.note = rimossi gli strumenti da riga di comando della versione precedente; i loro backup sono in ~/.local/share/solstone/setup-backups
 
@@ -1758,7 +1758,7 @@ journal.cli.setup.wrapper.skip.path = lasciati invariati i file di login della s
 
 journal.cli.think.activity.blocked = attività bloccata
 
-journal.cli.think.activity.body.data = questa attività proviene da un allenamento { $provider }, che è un dato del corpo; non viene eseguito nient'altro su di esso.
+journal.cli.think.activity.body.data = questa attività proviene da un allenamento { $provider } e riguarda dati del corpo; non viene elaborata ulteriormente.
 
 journal.cli.think.activity.day.missing = manca il file del giorno dell'attività: { $path }
 
@@ -1772,19 +1772,19 @@ journal.cli.think.activity.muted.blocked = la facetta di destinazione è silenzi
 
 journal.cli.think.activity.muted.retry = la facetta di destinazione è silenziata. riattivala per riprendere l'elaborazione dell'attività non finita.
 
-journal.cli.think.activity.owner.field.held = l'output dell'attività è trattenuto da te
+journal.cli.think.activity.owner.field.held = hai bloccato il risultato dell'attività
 
 journal.cli.think.activity.pending = nuovo tentativo dell'attività in attesa
 
 journal.cli.think.activity.read.blocked = non è stato possibile leggere la dichiarazione della facetta. dopo aver ripristinato l'accesso, riprova l'attività bloccata con { $reactivate_flag }.
 
-journal.cli.think.activity.read.retry = non è stato possibile leggere la dichiarazione della facetta. l'attività non finita riproverà automaticamente.
+journal.cli.think.activity.read.retry = impossibile leggere la dichiarazione della facetta. l'elaborazione dell'attività verrà ritentata automaticamente.
 
 journal.cli.think.activity.record.missing = non esiste un registro dell'attività per questa classificazione. dopo aver corretto la dichiarazione, rielabora il segmento di origine.
 
 journal.cli.think.activity.repair.required = richiede una riparazione
 
-journal.cli.think.activity.replaced = la facetta di destinazione è stata sostituita. riclassifica il segmento di origine; un risultato vecchio non può essere applicato al sostituto.
+journal.cli.think.activity.replaced = la facetta di destinazione è stata sostituita. riclassifica il segmento di origine. i risultati precedenti non si applicano alla nuova facetta.
 
 journal.cli.think.activity.retry.identity = mancata corrispondenza dell'identità del lavoro dell'attività
 
@@ -1796,7 +1796,7 @@ journal.cli.think.activity.routing = correggi la dichiarazione, poi rielabora qu
 
 journal.cli.think.activity.row.missing = manca la riga dell'attività: { $path }
 
-journal.cli.think.activity.settled = { $facet }/{ $activity } conclusa: questa attività proviene da un allenamento { $provider }, che è un dato del corpo; non viene eseguito nient'altro su di esso.
+journal.cli.think.activity.settled = { $facet }/{ $activity } conclusa: questa attività proviene da un allenamento { $provider } e riguarda dati del corpo; non viene elaborata ulteriormente.
 
 journal.cli.think.activity.state = stato dell'attività non salvato: { $error }
 
@@ -1812,7 +1812,7 @@ journal.cli.think.activity.work.unreadable = non è possibile leggere il lavoro 
 
 journal.cli.think.activity.work.version = versione non supportata del lavoro dell'attività
 
-journal.cli.think.argument.integer = argomento { $option }: valore int non valido
+journal.cli.think.argument.integer = argomento { $option }: numero intero non valido
 
 journal.cli.think.argument.unknown = argomenti non riconosciuti: { $argument }
 
@@ -1824,27 +1824,27 @@ journal.cli.think.daily.blockers.more = { $names }, +{ $count } in più
 
 journal.cli.think.daily.incomplete = { $units ->
     [one] { $blockers ->
-        [one] { $phase } ({ $units } unità giornaliera non terminale; { $blockers } bloccante di segmento resta{ $details })
-        [many] { $phase } ({ $units } unità giornaliera non terminale; { $blockers } di bloccanti di segmento restano{ $details })
-       *[other] { $phase } ({ $units } unità giornaliera non terminale; { $blockers } bloccanti di segmento restano{ $details })
+        [one] { $phase } ({ $units } unità giornaliera non conclusa; { $blockers } blocco di segmento ancora presente{ $details })
+        [many] { $phase } ({ $units } unità giornaliera non conclusa; { $blockers } di blocchi di segmento ancora presenti{ $details })
+       *[other] { $phase } ({ $units } unità giornaliera non conclusa; { $blockers } blocchi di segmento ancora presenti{ $details })
     }
     [many] { $blockers ->
-        [one] { $phase } ({ $units } di unità giornaliere non terminali; { $blockers } bloccante di segmento resta{ $details })
-        [many] { $phase } ({ $units } di unità giornaliere non terminali; { $blockers } di bloccanti di segmento restano{ $details })
-       *[other] { $phase } ({ $units } di unità giornaliere non terminali; { $blockers } bloccanti di segmento restano{ $details })
+        [one] { $phase } ({ $units } di unità giornaliere non concluse; { $blockers } blocco di segmento ancora presente{ $details })
+        [many] { $phase } ({ $units } di unità giornaliere non concluse; { $blockers } di blocchi di segmento ancora presenti{ $details })
+       *[other] { $phase } ({ $units } di unità giornaliere non concluse; { $blockers } blocchi di segmento ancora presenti{ $details })
     }
    *[other] { $blockers ->
-        [one] { $phase } ({ $units } unità giornaliere non terminali; { $blockers } bloccante di segmento resta{ $details })
-        [many] { $phase } ({ $units } unità giornaliere non terminali; { $blockers } di bloccanti di segmento restano{ $details })
-       *[other] { $phase } ({ $units } unità giornaliere non terminali; { $blockers } bloccanti di segmento restano{ $details })
+        [one] { $phase } ({ $units } unità giornaliere non concluse; { $blockers } blocco di segmento ancora presente{ $details })
+        [many] { $phase } ({ $units } unità giornaliere non concluse; { $blockers } di blocchi di segmento ancora presenti{ $details })
+       *[other] { $phase } ({ $units } unità giornaliere non concluse; { $blockers } blocchi di segmento ancora presenti{ $details })
     }
     }
 
-journal.cli.think.daily.incomplete.record = { $phase } ({ $units } unità giornaliere non terminali; { $blockers } bloccanti di segmento restano{ $details })
+journal.cli.think.daily.incomplete.record = { $phase } (unità giornaliere non concluse: { $units }; blocchi di segmento ancora presenti: { $blockers }{ $details })
 
 journal.cli.think.daily.inputs.changed = l'input grezzo è cambiato durante l'elaborazione dell'intera giornata
 
-journal.cli.think.daily.location.packet = il riutilizzo della posizione giornaliera non ha un pacchetto memorizzato
+journal.cli.think.daily.location.packet = manca il pacchetto di dati salvato per riusare la posizione del giorno
 
 journal.cli.think.daily.location.read = non è stato possibile leggere la posizione giornaliera
 
@@ -1898,17 +1898,17 @@ journal.cli.think.log.activity.join = { $command }: { $day }/{ $segment } in rit
 
 journal.cli.think.log.activity.no.advance = { $command }: { $day }/{ $segment } non fa avanzare lo stato in corso dell'attività
 
-journal.cli.think.log.activity.replay = { $command }: { $day }/{ $segment } in ritardo viene rieseguito con il giorno del suo flusso
+journal.cli.think.log.activity.replay = { $command }: il segmento in ritardo { $day }/{ $segment } viene rielaborato col giorno del suo flusso
 
 journal.cli.think.log.activity.turn = avanzamento dello stato dell'attività di { $stream } senza il suo turno: { $error }
 
-journal.cli.think.log.budget = l'esito del ragionamento supera il budget di registri del registro operativo
+journal.cli.think.log.budget = l'esito del ragionamento supera il limite di un record del registro operativo
 
 journal.cli.think.log.cadence.read = Non è stato possibile caricare lo stato della cadenza: { $error }
 
-journal.cli.think.log.cadence.set.aside = Non è stato possibile caricare lo stato della cadenza: artefatto danneggiato messo da parte
+journal.cli.think.log.cadence.set.aside = Impossibile caricare lo stato di cadenza: file danneggiato accantonato
 
-journal.cli.think.log.daily.search = non è stato possibile esaminare il lavoro di ricerca prima del ragionamento giornaliero: { $error }
+journal.cli.think.log.daily.search = impossibile esaminare il lavoro di ricerca prima del ragionamento giornaliero: { $error }
 
 journal.cli.think.log.day.format = il giorno deve essere { $date_format }
 
@@ -1916,15 +1916,15 @@ journal.cli.think.log.day.local = giorno locale non valido
 
 journal.cli.think.log.display.metadata = non è stato possibile salvare i metadati di visualizzazione per { $path }: { $error }
 
-journal.cli.think.log.failed = registro dell'esecuzione del ragionamento { $path } non riuscito: { $detail }
+journal.cli.think.log.failed = errore nel registro di esecuzione del ragionamento { $path }: { $detail }
 
-journal.cli.think.log.failure.lock = blocco compromesso dell'errore del registro dell'esecuzione del ragionamento
+journal.cli.think.log.failure.lock = blocco errori del registro del ragionamento compromesso
 
 journal.cli.think.log.held.release = non è stato possibile rilasciare il trattenimento di { $name } per { $segment }: { $error }
 
-journal.cli.think.log.lock = blocco compromesso del registro dell'esecuzione del ragionamento
+journal.cli.think.log.lock = blocco del registro del ragionamento compromesso
 
-journal.cli.think.log.name.answers = risposte sui nomi: { $answers } cambiate, { $judged } attività giudicate di nuovo, { $changed } cambiati, { $waiting } in attesa
+journal.cli.think.log.name.answers = risposte sui nomi: { $answers } modificate, { $judged } attività rivalutate, { $changed } con modifiche, { $waiting } in attesa
 
 journal.cli.think.log.provider = { $left ->
     [one] il fornitore di ragionamento non è disponibile; { $left } segmento attende la prossima esecuzione
@@ -2006,7 +2006,7 @@ journal.cli.think.markdown.objects = Oggetti
 
 journal.cli.think.markdown.partial.counts = Omesso: { $details }
 
-journal.cli.think.markdown.partial.input = Omesso: Una parte dell'input non ci stava. Questo risultato è stato scritto da una parte dell'input.
+journal.cli.think.markdown.partial.input = Parte dell'input non è rientrata nei limiti. Questo risultato è stato scritto usando solo la parte inclusa.
 
 journal.cli.think.markdown.partial.story = Questo racconto, e tutto ciò che è stato salvato con esso, è stato scritto da una parte dell'attività, non da tutta.
 
@@ -2024,7 +2024,7 @@ journal.cli.think.markdown.speaker = Parlante { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · terminale
 
-journal.cli.think.markdown.terminal.notice = testo mostrato nel tuo terminale. questo dice ciò che era visibile, non ciò che hai letto, digitato o fatto. mascherare password e altri segreti è al meglio delle possibilità; le tue regole di oscuramento non si applicano.
+journal.cli.think.markdown.terminal.notice = testo dal tuo terminale. mostra cosa era visibile, non cosa hai letto, digitato o fatto. password e altri segreti sono mascherati per quanto possibile. le tue regole di oscuramento non si applicano.
 
 journal.cli.think.markdown.topics = Temi
 
@@ -2100,7 +2100,7 @@ journal.cli.think.plan.flush.talent = { $kind ->
 
 journal.cli.think.plan.idle = segmenti inattivi: scrivi solo stub (a meno di { $refresh_flag })
 
-journal.cli.think.plan.orchestrator = Sense orchestratore (lineare):
+journal.cli.think.plan.orchestrator = Orchestratore di Sense (lineare):
 
 journal.cli.think.plan.post.indexer = Fase successiva: { $command }
 
@@ -2127,15 +2127,15 @@ journal.cli.think.plan.skip = salta { $name } — nessuna attività: { $facets }
 journal.cli.think.plan.state = macchina a stati dell'attività: aggiornamenti per segmento
 
 journal.cli.think.plan.step.entities = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (esiste) — sempre per i non inattivi
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (nuovo) — sempre per i non inattivi
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — sempre per i non inattivi
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (esiste) — sempre se il segmento è attivo
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (nuovo) — sempre se il segmento è attivo
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — sempre se il segmento è attivo
     }
 
 journal.cli.think.plan.step.possible = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (esiste) — se una trascrizione del parlato (non blocca mai il segmento)
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (nuovo) — se una trascrizione del parlato (non blocca mai il segmento)
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — se una trascrizione del parlato (non blocca mai il segmento)
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (esiste) — se c'è una trascrizione del parlato (non blocca mai il segmento)
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (nuovo) — se c'è una trascrizione del parlato (non blocca mai il segmento)
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — se c'è una trascrizione del parlato (non blocca mai il segmento)
     }
 
 journal.cli.think.plan.step.screen = { $presence ->
@@ -2151,9 +2151,9 @@ journal.cli.think.plan.step.sense = { $presence ->
     }
 
 journal.cli.think.plan.step.speaker.attribution = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (esiste) — se embeddings audio (lo strato del modello solo se { $recommend_speaker_attribution })
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (nuovo) — se embeddings audio (lo strato del modello solo se { $recommend_speaker_attribution })
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — se embeddings audio (lo strato del modello solo se { $recommend_speaker_attribution })
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (esiste) — se ci sono embedding audio (il livello del modello si attiva solo se { $recommend_speaker_attribution })
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (nuovo) — se ci sono embedding audio (il livello del modello si attiva solo se { $recommend_speaker_attribution })
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — se ci sono embedding audio (il livello del modello si attiva solo se { $recommend_speaker_attribution })
     }
 
 journal.cli.think.plan.table.facet = { $row ->
@@ -2184,7 +2184,7 @@ journal.cli.think.plan.total.record = Totale: { $total } agenti
 
 journal.cli.think.plan.weekly = Giorno { $day } — agenti settimanali
 
-journal.cli.think.preflight.disk = Il tuo diario ha esaurito lo spazio sul suo disco ({ $detail }). Riparazione: libera spazio su quel disco, poi avvia di nuovo il tuo diario.
+journal.cli.think.preflight.disk = Il disco del tuo diario è pieno ({ $detail }). Libera spazio su quel disco e riavvia il diario.
 
 journal.cli.think.preflight.held = { $reason }: { $role_key }{ $role } { $pid_key }{ $pid } { $time_key }{ $started } { $generation_key }{ $generation } { $age_key }{ $age }; usa il percorso supervisionato o arresta quel processo in modo pulito
 
@@ -2238,11 +2238,11 @@ journal.cli.think.retry.raw.parent.missing = l'output nativo non ha una director
 
 journal.cli.think.retry.raw.permission.unused = lo scrittore nativo non ha consumato il permesso del nuovo tentativo
 
-journal.cli.think.retry.raw.receipt.changed = ricevuta finale nativa cambiata
+journal.cli.think.retry.raw.receipt.changed = è cambiata l'attestazione finale dell'elaborazione nativa
 
-journal.cli.think.retry.raw.receipt.missing = manca la ricevuta finale nativa
+journal.cli.think.retry.raw.receipt.missing = manca l'attestazione finale dell'elaborazione nativa
 
-journal.cli.think.retry.raw.receipt.unpublished = lo scrittore nativo non ha pubblicato la ricevuta finale di questo nuovo tentativo
+journal.cli.think.retry.raw.receipt.unpublished = il processo nativo non ha pubblicato l'attestazione finale di questo tentativo
 
 journal.cli.think.retry.raw.receipt.unreadable = la ricevuta nativa del terminale è illeggibile
 
