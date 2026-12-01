@@ -1424,13 +1424,13 @@ journal.cli.host.config.preflight.coordinates.saved.location.not.recognized.or =
 
 journal.cli.host.config.preflight.coordinates.settings.could.not.be.read = non è stato possibile leggere le tue impostazioni; le impostazioni non sono state modificate: { $error }
 
-journal.cli.host.config.prepare.folder.relocation.requires.managed.posix = la ricollocazione della cartella del diario richiede un'installazione { $literal_1 } gestita
+journal.cli.host.config.prepare.folder.relocation.requires.managed.posix = per spostare la cartella del diario serve un'installazione { $literal_1 } gestita
 
 journal.cli.host.config.read.wrapper.targets.cannot.read.path.e = solstone journal config: rifiutato: non è stato possibile leggere { $path }: { $e }
 
 journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command = la posizione del diario è cambiata mentre questo comando era in attesa; riprova a cambiare la cartella
 
-journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: rifiutato: l'attuale è { $current_state } e la destinazione è { $target_state }; flag validi: { $flags }
+journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: operazione rifiutata. stato attuale: { $current_state }; stato della destinazione: { $target_state }; flag validi: { $flags }
 
 journal.cli.host.config.rewrite.preflighted.with.path.not.utf8 = il percorso del diario non è { $literal_1 }
 
@@ -1438,7 +1438,7 @@ journal.cli.host.config.run.move.could.not.stop.service.before = solstone journa
 
 journal.cli.host.config.run.move.could.not.stop.service.before.stop.service.before.move = solstone journal config: non è stato possibile fermare il servizio prima dello spostamento
 
-journal.cli.host.config.run.move.move.failed.e = solstone journal config: non è stato possibile spostare: { $e }
+journal.cli.host.config.run.move.move.failed.e = solstone journal config: spostamento non riuscito: { $e }
 
 journal.cli.host.config.run.move.moved.wrapper.updated.service.restarted = diario spostato; involucro aggiornato; servizio riavviato.
 
@@ -1472,29 +1472,29 @@ journal.cli.host.config.run.switch.service.not.installed.wrapper.updated = servi
 
 journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal config: involucro riscritto su { $target } ma non è stato possibile eseguire il riavvio del servizio del diario ({ $error }); riavvia manualmente
 
-journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: involucro riscritto su { $target } ma '{ $literal_1 }' è uscito con { $code }; indaga e riavvia manualmente
+journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: involucro riscritto per usare { $target }, ma '{ $literal_1 }' è terminato con il codice { $code }. Verifica la causa e riavvia manualmente il servizio
 
 journal.cli.host.config.run.switch.wrapper.updated.service.restarted = involucro aggiornato; servizio riavviato.
 
 journal.cli.host.config.run.unsupported.folder.service.action = azione di servizio non supportata per la cartella del diario
 
-journal.cli.host.config.service.summary.service.installed.and.running.will = servizio: installato e in esecuzione; si fermerà, sposterà, riscriverà l'involucro, riavvierà
+journal.cli.host.config.service.summary.service.installed.and.running.will = servizio: installato e in esecuzione. Il servizio verrà fermato, il diario spostato, l'involucro riscritto e il servizio riavviato
 
-journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = servizio: installato e in esecuzione; riscriverà l'involucro, riavvierà
+journal.cli.host.config.service.summary.service.installed.and.running.will.will.rewrite.wrapper.restart = servizio: installato e in esecuzione. L'involucro verrà riscritto e il servizio riavviato
 
-journal.cli.host.config.service.summary.service.installed.but.not.running = servizio: installato ma non in esecuzione; sposterà e riscriverà l'involucro
+journal.cli.host.config.service.summary.service.installed.but.not.running = servizio: installato ma non in esecuzione; il diario verrà spostato e l'involucro riscritto
 
-journal.cli.host.config.service.summary.service.installed.but.not.running.running.will.rewrite.wrapper = servizio: installato ma non in esecuzione; riscriverà l'involucro
+journal.cli.host.config.service.summary.service.installed.but.not.running.running.will.rewrite.wrapper = servizio: installato ma non in esecuzione; l'involucro verrà riscritto
 
-journal.cli.host.config.service.summary.service.not.installed.will.move = servizio: non installato; sposterà e riscriverà l'involucro
+journal.cli.host.config.service.summary.service.not.installed.will.move = servizio: non installato; il diario verrà spostato e l'involucro riscritto
 
-journal.cli.host.config.service.summary.service.not.installed.will.rewrite = servizio: non installato; riscriverà l'involucro
+journal.cli.host.config.service.summary.service.not.installed.will.rewrite = servizio: non installato; l'involucro verrà riscritto
 
 journal.cli.host.config.show.next.next = prossimo: { $next }
 
 journal.cli.host.config.show.source.built.in.default = predefinito integrato ({ $literal_1 })
 
-journal.cli.host.config.show.source.source.tree.fallback = ripiego dell'albero dei sorgenti
+journal.cli.host.config.show.source.source.tree.fallback = percorso alternativo dall'albero dei sorgenti
 
 journal.cli.host.config.show.source.user.toml = configurazione utente ({ $literal_1 })
 
@@ -1508,11 +1508,11 @@ journal.cli.host.config.wrapper.next.move.path.aside.then.run = sposta { $path }
 
 journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: rifiutato: { $wrapper } non è un involucro gestito (esegui '{ $literal_1 }' dal checkout dei sorgenti di solstone per installare prima l'involucro)
 
-journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contratto: i byte dello schema del browser sono divergiti da { $literal_1 }
+journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contratto: i byte dello schema del browser non corrispondono più a { $literal_1 }
 
 journal.cli.host.contract.build.bundle.cannot.read.browser.schema.path = contratto: non è stato possibile leggere lo schema del browser { $path }: { $error }
 
-journal.cli.host.contract.build.bundle.invalid.json.schema.path = contratto: { $literal_1 } Schema non valido { $path }: { $error }
+journal.cli.host.contract.build.bundle.invalid.json.schema.path = contratto: schema { $literal_1 } non valido in { $path }: { $error }
 
 journal.cli.host.contract.build.bundle.missing.required.schema.sources.sources = contratto: fonti dello schema obbligatorie mancanti: { $sources }
 
@@ -1540,9 +1540,9 @@ journal.cli.host.contract.classify.breaking.changes.format.removed.producer.path
 
 journal.cli.host.contract.discover.schema.sources.path.missing.meta = contratto: { $path }: manca { $contract_meta }
 
-journal.cli.host.contract.fixture.journal.fixture.missing.path = contratto: fixture del diario mancante: { $path }
+journal.cli.host.contract.fixture.journal.fixture.missing.path = contratto: manca il diario di prova: { $path }
 
-journal.cli.host.contract.format.errors.invalid.json.schema = { $literal_1 } Schema non valido: { $error }
+journal.cli.host.contract.format.errors.invalid.json.schema = schema { $literal_1 } non valido: { $error }
 
 journal.cli.host.contract.from.root.package.tree.not.found.path = contratto: albero del pacchetto solstone non trovato: { $path }
 
@@ -1598,9 +1598,9 @@ journal.cli.host.contract.walk.four.levels.cannot.read.entry = contratto: non è
 
 journal.cli.host.contract.walk.schema.files.cannot.read.path = contratto: non è stato possibile leggere { $path }: { $error }
 
-journal.cli.host.contract.walk.schema.files.cannot.read.schema.entry = contratto: non è stato possibile leggere l'elemento dello schema: { $error }
+journal.cli.host.contract.walk.schema.files.cannot.read.schema.entry = contratto: non è stato possibile leggere una voce della directory degli schemi: { $error }
 
-journal.cli.host.convey.help = uso: { $syntax }{ $line_break }{ $line_break }{ $term } interfaccia web{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Porta su cui servire{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }Attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }Attiva il registro di debug{ $line_break }
+journal.cli.host.convey.help = uso: { $syntax }{ $line_break }{ $line_break }Interfaccia web di { $term }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Porta su cui ascoltare{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }Attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }Attiva il registro di debug{ $line_break }
 
 journal.cli.host.convey.usage = uso: { $syntax }{ $line_break }
 
@@ -1612,7 +1612,7 @@ journal.cli.host.cortex.usage = uso: { $syntax }{ $line_break }
 
 journal.cli.host.down.help = uso: { $syntax }{ $line_break }{ $line_break }Ferma il servizio del diario.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }
 
-journal.cli.host.facet.candidates.help = uso: { $syntax }{ $line_break }{ $line_break }Salva le facette candidate ricorrenti per la revisione.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }Attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Attiva il registro di debug{ $line_break }
+journal.cli.host.facet.candidates.help = uso: { $syntax }{ $line_break }{ $line_break }Registra le proposte ricorrenti per la revisione delle facette.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }Attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Attiva il registro di debug{ $line_break }
 
 journal.cli.host.facet.candidates.recorded = { $quantity ->
     [one] Salvata/aggiornata { $display_count } facetta candidata.
@@ -1626,7 +1626,7 @@ journal.cli.host.facet.candidates.run.facet.candidates.root.path.not = solstone 
 
 journal.cli.host.facet.candidates.usage = uso: { $syntax }{ $line_break }
 
-journal.cli.host.grab.help = uso: { $syntax }{ $line_break }{ $line_break }Percorri i fotogrammi dello schermo presi e, in opzione, scrivi le immagini dei fotogrammi.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }Token di percorso: { $path_tokens }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }Scrivi qui l'immagine del fotogramma selezionato ({ $extension }, { $extension_12 }, { $extension_13 } o{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }Sostituisci un percorso di output esistente.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }Emetti { $term } invece di una tabella o dell'output semplice.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }Attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }Attiva il registro di debug{ $line_break }
+journal.cli.host.grab.help = uso: { $syntax }{ $line_break }{ $line_break }Scorri i fotogrammi dello schermo registrati e, se vuoi, salva le immagini.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }Token di percorso: { $path_tokens }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }Scrivi qui l'immagine del fotogramma selezionato ({ $extension }, { $extension_12 }, { $extension_13 } o{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }Sovrascrivi il file presente nel percorso di output.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }Mostra { $term } invece di una tabella o dell'output semplice.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }Attiva l'output dettagliato{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }Attiva il registro di debug{ $line_break }
 
 journal.cli.host.grab.usage = uso: { $syntax }{ $line_break }
 
@@ -1636,7 +1636,7 @@ journal.cli.host.health.callosum.clients = { $quantity ->
    *[other] Callosum: { $clients } client
 }
 
-journal.cli.host.health.ced.ready = l'engine di tag audio ced.cpp e il modello sono pronti
+journal.cli.host.health.ced.ready = l'engine ced.cpp per i tag audio e il modello sono pronti
 
 journal.cli.host.health.ced.unsupported = installazione ced: piattaforma { $os }/{ $arch } non supportata; si saltano le risorse di tag audio ced
 
@@ -1668,13 +1668,13 @@ journal.cli.host.health.logs.usage = uso: { $syntax }{ $line_break }
 
 journal.cli.host.health.media.absent = Processore dei contenuti multimediali: non segnala
 
-journal.cli.host.health.media.depth.stale = Processore dei contenuti multimediali: { $depth } in attesa (non aggiornato, { $seconds } s dal faro)
+journal.cli.host.health.media.depth.stale = Processore dei contenuti multimediali: { $depth } in attesa (non aggiornato, { $seconds } s dall'ultimo segnale)
 
 journal.cli.host.health.media.idle = Processore dei contenuti multimediali: inattivo
 
 journal.cli.host.health.media.pending = Processore dei contenuti multimediali: { $depth } in attesa
 
-journal.cli.host.health.media.stale = Processore dei contenuti multimediali: non aggiornato ({ $seconds } s dal faro)
+journal.cli.host.health.media.stale = Processore dei contenuti multimediali: non aggiornato ({ $seconds } s dall'ultimo segnale)
 
 journal.cli.host.health.not.running = Non è stato possibile connettersi: il tuo diario non è in esecuzione{ $line_break }
 
@@ -1682,15 +1682,15 @@ journal.cli.host.health.queue = { $space_2 }in coda { $name } { $count }
 
 journal.cli.host.health.queue.hold = { $space_2 }blocco-coda { $reason } { $details }
 
-journal.cli.host.health.rfdetr.assets = Il rilevamento degli oggetti è degradato perché le sue risorse RF-DETR non sono disponibili. Le descrizioni dello schermo continueranno. Usa `{ $command }` per controllare o riparare le risorse RF-DETR.
+journal.cli.host.health.rfdetr.assets = Il rilevamento degli oggetti funziona in modo limitato perché le risorse RF-DETR non sono disponibili. Le descrizioni dello schermo continueranno. Usa `{ $command }` per controllare o riparare le risorse RF-DETR.
 
 journal.cli.host.health.rfdetr.package = il rilevamento degli oggetti non è disponibile. ripara o reinstalla il tuo diario.
 
-journal.cli.host.health.rfdetr.ready = l'engine di rilevamento degli oggetti rf-detr.cpp e il modello sono pronti
+journal.cli.host.health.rfdetr.ready = l'engine rf-detr.cpp per il rilevamento degli oggetti e il modello sono pronti
 
 journal.cli.host.health.rfdetr.unsupported = installazione rf-detr: piattaforma { $os }/{ $arch } non supportata; si saltano le risorse di rilevamento degli oggetti rf-detr
 
-journal.cli.host.health.runtime = Non è stato possibile connettersi: ambiente di esecuzione dello stato non disponibile: { $message }{ $line_break }
+journal.cli.host.health.runtime = Connessione non riuscita: ambiente di esecuzione della diagnostica non disponibile: { $message }{ $line_break }
 
 journal.cli.host.health.service.days = { $space_2 }{ $name } pid { $pid }{ $space_2 }tempo di attività { $days } d
 
@@ -1724,9 +1724,9 @@ journal.cli.host.health.status.invalid = Non è stato possibile connettersi: il 
 
 journal.cli.host.health.task.running = { $space_2 }{ $name } { $duration } s
 
-journal.cli.host.health.task.slow = { $space_2 }{ $name } { $duration } s{ $space_2 }LENTO (cap { $limit } s)
+journal.cli.host.health.task.slow = { $space_2 }{ $name } { $duration } s{ $space_2 }LENTO (limite di { $limit } s)
 
-journal.cli.host.health.task.stuck = { $space_2 }{ $name } { $duration } s{ $space_2 }IN STALLO (cap { $limit } s)
+journal.cli.host.health.task.stuck = { $space_2 }{ $name } { $duration } s{ $space_2 }IN STALLO (limite di { $limit } s)
 
 journal.cli.host.health.tasks = Compiti:{ $line_break }
 
@@ -1735,16 +1735,16 @@ journal.cli.host.health.tasks.empty = Compiti: nessuno{ $line_break }
 journal.cli.host.health.timeout = tempo scaduto in attesa dello stato del supervisore (10 s){ $line_break }
 
 journal.cli.host.health.timeout.malformed.frames = { $quantity ->
-    [one] tempo scaduto in attesa dello stato del supervisore (10 s; scartato { $count } fotogramma malformato){ $line_break }
-    [many] tempo scaduto in attesa dello stato del supervisore (10 s; scartati { $count } di fotogrammi malformati){ $line_break }
-   *[other] tempo scaduto in attesa dello stato del supervisore (10 s; scartati { $count } fotogrammi malformati){ $line_break }
+    [one] tempo scaduto in attesa dello stato del supervisore (10 s; scartato { $count } frame non valido){ $line_break }
+    [many] tempo scaduto in attesa dello stato del supervisore (10 s; scartati { $count } di frame non validi){ $line_break }
+   *[other] tempo scaduto in attesa dello stato del supervisore (10 s; scartati { $count } frame non validi){ $line_break }
 }
 
 journal.cli.host.health.usage = uso: { $syntax }{ $line_break }
 
 journal.cli.host.heartbeat.error = { $command }: { $detail }
 
-journal.cli.host.heartbeat.help = uso: { $syntax }{ $line_break }{ $line_break }Esegui il passaggio deterministico di riparazione dello stato{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }Esegui il controllo completo indipendentemente dalla recenza{ $line_break }
+journal.cli.host.heartbeat.help = uso: { $syntax }{ $line_break }{ $line_break }Esegui la riparazione deterministica dei problemi rilevati{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }Esegui il controllo completo anche se è stato eseguito di recente{ $line_break }
 
 journal.cli.host.heartbeat.oplog = non è stato possibile creare l'oplog heartbeat: { $detail }
 
@@ -1758,7 +1758,7 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = non 
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = risorse di parakeet: scaricamento del modello { $model } { $literal_4 } ({ $literal_3 }) da { $literal_2 }. vedi { $literal_1 }.
 
-journal.cli.host.install.models.help = uso: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }installa e verifica i modelli { $argument } inclusi di { $term } ({ $argument_8 } locale più le risorse incluse{ $line_break }{ $term_9 }{ $path }). l'azione predefinita controlla gli artefatti { $argument_8 } locali e{ $line_break }scarica se mancano; { $flag } riscarica; { $flag_12 } verifica soltanto ed esce{ $line_break }con un valore diverso da zero se c'è un problema.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }verifica le risorse incluse e gli artefatti { $argument_8 } locali senza{ $line_break }{ $spaces_24 }scaricare.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }ignora la prontezza e riscarica{ $path_20 } gli artefatti { $argument_8 }{ $line_break }{ $spaces_24 }locali.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }installa o verifica solo i modelli inclusi richiesti per{ $line_break }{ $spaces_24 }la prontezza del diario; non scaricare i fornitori facoltativi.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }variante del diario da installare o verificare. { $literal } rispetta{ $line_break }{ $spaces_24 }{ $argument_26 } su { $literal_27 }{ $path_28 }, poi { $literal } rileva automaticamente.{ $line_break }
+journal.cli.host.install.models.help = uso: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }installa e verifica i modelli { $argument } inclusi di { $term } ({ $argument_8 } locale più le risorse incluse{ $line_break }{ $term_9 }{ $path }). l'azione predefinita controlla gli artefatti { $argument_8 } locali e{ $line_break }scarica se mancano; { $flag } riscarica; { $flag_12 } verifica soltanto ed termina{ $line_break }con un codice di uscita diverso da zero se c'è un problema.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }verifica le risorse incluse e gli artefatti { $argument_8 } locali senza{ $line_break }{ $spaces_24 }scaricare.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }ignora la prontezza e riscarica{ $path_20 } gli artefatti { $argument_8 }{ $line_break }{ $spaces_24 }locali.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }installa o verifica solo i modelli inclusi richiesti per{ $line_break }{ $spaces_24 }la prontezza del diario; non scaricare i fornitori facoltativi.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }variante del diario da installare o verificare. { $literal } rispetta{ $line_break }{ $spaces_24 }{ $argument_26 } su { $literal_27 }{ $path_28 }, poi { $literal } rileva automaticamente.{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 } installazione: piattaforma { $os }/{ $arch } non supportata; salto delle risorse di rilevamento oggetti { $literal_1 }
 
@@ -1772,11 +1772,11 @@ journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downlo
 
 journal.cli.host.install.models.install.with.live.progress.preparing.parakeet.speech.model.model = preparazione in corso del modello del parlato parakeet: { $model_name }
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.model = { $literal_1 } controllo non riuscito: modello mancante in { $path }
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.model = controllo di { $literal_1 } non riuscito: modello mancante in { $path }
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name = { $literal_1 } controllo non riuscito: { $name } mancante in { $path }
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name = controllo di { $literal_1 } non riuscito: { $name } mancante in { $path }
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name.not.executable.at.path = { $literal_1 } controllo non riuscito: { $name } non eseguibile in { $path }
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name.not.executable.at.path = controllo di { $literal_1 } non riuscito: { $name } non eseguibile in { $path }
 
 journal.cli.host.install.models.parakeet.ready.parakeet.model.path.missing = percorso del modello parakeet mancante
 
@@ -1804,15 +1804,15 @@ journal.cli.host.install.models.resolve.variant.variant.cuda.not.supported.on = 
 
 journal.cli.host.install.models.resolve.variant.variant.cuda.not.supported.on.supported.on.os.arch = variante { $literal_1 } non supportata su { $os }/{ $arch }
 
-journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.verifying.bundled = risorse di rf-detr: verifica del modello incluso { $literal_2 } { $version } ({ $literal_3 }) e dei pesi { $literal_4 } nano { $literal_5 } ({ $literal_3 }). vedi { $literal_1 }.
+journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.verifying.bundled = risorse di rf-detr: verifica dell'engine incluso { $literal_2 } { $version } ({ $literal_3 }) e dei pesi { $literal_4 } nano { $literal_5 } ({ $literal_3 }). vedi { $literal_1 }.
 
 journal.cli.host.install.models.rfdetr.repair.object.detection.unavailable.repair.or = il rilevamento di oggetti non è disponibile. ripara o reinstalla il tuo diario. { $error }
 
-journal.cli.host.install.models.run.inner.speech.install.already.running.wait = l'installazione del parlato è già in esecuzione; attendi che finisca
+journal.cli.host.install.models.run.inner.speech.install.already.running.wait = l'installazione del riconoscimento vocale è già in corso. Attendi che finisca
 
 journal.cli.host.install.models.run.inner.with.bundled.asset.verification.failed = verifica della risorsa inclusa non riuscita: { $error }
 
-journal.cli.host.install.models.run.inner.with.observing.parakeet.install.state.suffix = osservazione dell'installazione parakeet: { $state }{ $suffix }
+journal.cli.host.install.models.run.inner.with.observing.parakeet.install.state.suffix = monitoraggio dell'installazione di parakeet: { $state }{ $suffix }
 
 journal.cli.host.install.models.run.inner.with.parakeet.install.already.running.for = installazione parakeet già in esecuzione per una destinazione diversa
 
@@ -1836,7 +1836,7 @@ journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 }
 
 journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } scarica due artefatti nella cache del fornitore di questo diario prima di poter essere eseguito, entrambi da { $literal_2 }: il binario server { $literal_3 } ({ $literal_6 }) e il modello del parlato ({ $literal_5 }). vedi { $literal_1 }.
 
-journal.cli.host.install.provider.help = uso: { $syntax }{ $line_break }{ $line_break }Installa o riprova un ambiente di esecuzione del fornitore.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Fornitore da installare: '{ $literal }' o '{ $literal_7 }'.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }
+journal.cli.host.install.provider.help = uso: { $syntax }{ $line_break }{ $line_break }Installa l'ambiente di esecuzione di un fornitore o riprova l'installazione.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Fornitore da installare: '{ $literal }' o '{ $literal_7 }'.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }
 
 journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = lo smistamento dell'impronta locale ha omesso target_fingerprint_sha256
 
@@ -1844,7 +1844,7 @@ journal.cli.host.install.provider.observe.existing.with.provider.install.already
 
 journal.cli.host.install.provider.observe.existing.with.timed.out.observing.provider.install = tempo scaduto nell'osservazione dell'installazione { $provider }
 
-journal.cli.host.install.provider.progress.line.observing.provider.install.state.suffix = osservazione dell'installazione { $provider }: { $state }{ $suffix }
+journal.cli.host.install.provider.progress.line.observing.provider.install.state.suffix = monitoraggio dell'installazione di { $provider }: { $state }{ $suffix }
 
 journal.cli.host.install.provider.run.inner.with.parakeet.already.installed = parakeet già installato
 
@@ -1852,27 +1852,27 @@ journal.cli.host.install.provider.run.inner.with.unsupported.provider.provider.s
 
 journal.cli.host.install.provider.run.local.inner.with.platform.and.target.sha.local.already.installed = local già installato
 
-journal.cli.host.install.provider.unavailable.status.error.could.not.read.persisted.provider = non è stato possibile leggere lo stato persistente dell'installazione { $provider }: { $error }
+journal.cli.host.install.provider.unavailable.status.error.could.not.read.persisted.provider = non è stato possibile leggere lo stato salvato dell'installazione di { $provider }: { $error }
 
 journal.cli.host.install.provider.usage = uso: { $syntax }{ $line_break }
 
-journal.cli.host.installation.executable = non è stato possibile risolvere l'eseguibile corrente: { $error }
+journal.cli.host.installation.executable = non è stato possibile individuare il percorso dell'eseguibile in uso: { $error }
 
 journal.cli.host.installation.executable.parent = l'eseguibile corrente non ha una directory superiore
 
-journal.cli.host.installation.recovery = non è stato possibile verificare questa installazione.{ $line_break }esegui `{ $setup }` per controllarla. se la configurazione iniziale finisce correttamente, riprova.{ $line_break }dettagli: { $detail }
+journal.cli.host.installation.recovery = non è stato possibile verificare questa installazione.{ $line_break }esegui `{ $setup }` per controllarla. se il comando termina correttamente, riprova.{ $line_break }dettagli: { $detail }
 
 journal.cli.host.installation.root = non è stato possibile risolvere la radice dell'identità di installazione da { $directory }
 
 journal.cli.host.logs.count = conteggio non valido: { $detail }
 
-journal.cli.host.logs.follow.descriptor = catalogo non riuscito per { $path }: il descrittore oplog è cambiato durante il seguito
+journal.cli.host.logs.follow.descriptor = impossibile catalogare { $path }: il descrittore dell'oplog è cambiato durante il monitoraggio
 
 journal.cli.host.logs.follow.empty = Nessun file di registro trovato.
 
 journal.cli.host.logs.follow.failed = fallimento di { $operation } per { $path }
 
-journal.cli.host.logs.follow.root = catalogo non riuscito per { $path }: radice del diario non disponibile
+journal.cli.host.logs.follow.root = impossibile catalogare { $path }: radice del diario non disponibile
 
 journal.cli.host.logs.follow.source = fallimento di { $operation } per { $path }: { $source }
 
@@ -1886,7 +1886,7 @@ journal.cli.host.logs.health.error = registri di stato: { $detail }
 
 journal.cli.host.logs.health.usage = { $command }: errore: { $detail }
 
-journal.cli.host.logs.service.empty = === registri del servizio === (nessuna foglia oplog)
+journal.cli.host.logs.service.empty = === registri del servizio === (nessun file oplog)
 
 journal.cli.host.logs.service.error = registri del servizio: { $detail }
 
@@ -1919,9 +1919,9 @@ journal.cli.host.mcp.activity.created = { $space_4 }creato: { $created }
 journal.cli.host.mcp.activity.help = uso: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }Mostra che cosa hanno chiesto le connessioni e come è finita ogni richiesta.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }solo una connessione con token bearer, per la sua etichetta{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }solo una connessione { $term }, per il suo id client{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }con { $flag }, quale concessione, quando un id client ne ha diverse{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }solo le richieste a questo strumento{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }solo le richieste finite in questo modo{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }da questo giorno{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }fino a questo giorno incluso{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }al massimo N richieste, da 1 a 1000 (predefinito: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }stampa { $term_25 }{ $line_break }
 
 journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
-    [one] Nessuna corrispondenza nel { $examined } registro esaminato; più indietro può essercene ancora.
-    [many] Nessuna corrispondenza nei { $examined } di registri esaminati; più indietro può essercene ancora.
-   *[other] Nessuna corrispondenza nei { $examined } registri esaminati; più indietro può essercene ancora.
+    [one] Nessuna corrispondenza nel registro esaminato (totale: { $examined }); potrebbero esserci registri precedenti.
+    [many] Nessuna corrispondenza tra i { $examined } di registri esaminati; potrebbero esserci registri precedenti.
+   *[other] Nessuna corrispondenza nei { $examined } registri esaminati; potrebbero esserci registri precedenti.
 }
 
 journal.cli.host.mcp.activity.no.recorded.mcp.activity.matches = Nessuna attività { $literal_mcp } registrata corrisponde.
@@ -1961,15 +1961,15 @@ journal.cli.host.mcp.activity.result.truncated = { $count_quantity ->
 journal.cli.host.mcp.activity.schema.connection = (schema 1: nessuna connessione registrata)
 
 journal.cli.host.mcp.activity.shown.complete = { $shown_quantity ->
-    [one] { $shown } registro mostrato di { $examined } all'esame. { $counts }
-    [many] { $shown } di registri mostrati di { $examined } all'esame. { $counts }
-   *[other] { $shown } registri mostrati di { $examined } all'esame. { $counts }
+    [one] { $shown } registro mostrato su { $examined } esaminati. { $counts }
+    [many] { $shown } di registri mostrati su { $examined } esaminati. { $counts }
+   *[other] { $shown } registri mostrati su { $examined } esaminati. { $counts }
 }
 
 journal.cli.host.mcp.activity.shown.partial = { $shown_quantity ->
-    [one] { $shown } registro mostrato di { $examined } all'esame (più indietro può essercene ancora). { $counts }
-    [many] { $shown } di registri mostrati di { $examined } all'esame (più indietro può essercene ancora). { $counts }
-   *[other] { $shown } registri mostrati di { $examined } all'esame (più indietro può essercene ancora). { $counts }
+    [one] { $shown } registro mostrato su { $examined } esaminati (potrebbero esserci registri precedenti). { $counts }
+    [many] { $shown } di registri mostrati su { $examined } esaminati (potrebbero esserci registri precedenti). { $counts }
+   *[other] { $shown } registri mostrati su { $examined } esaminati (potrebbero esserci registri precedenti). { $counts }
 }
 
 journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
@@ -2000,7 +2000,7 @@ journal.cli.host.mcp.oauth.revoke.help = uso: { $syntax }{ $line_break }{ $line_
 
 journal.cli.host.mcp.oauth.revoked.oauth.client = Client { $literal_oauth } { $client_id } revocato.
 
-journal.cli.host.mcp.pairing.at.expires.at = Scade alle { $expires_at }.
+journal.cli.host.mcp.pairing.at.expires.at = Scadenza: { $expires_at }.
 
 journal.cli.host.mcp.pairing.at.it.works.only.at.your.own.domain = Funziona solo sul tuo dominio.
 
@@ -2094,15 +2094,15 @@ journal.cli.host.mcp.status.capability.error = capacità: errore
 
 journal.cli.host.mcp.status.help = uso: { $syntax }{ $line_break }{ $line_break }Mostra lo stato dell'endpoint { $term }.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }
 
-journal.cli.host.mcp.status.lan.disabled = porta lan: disattiva alla porta { $port }
+journal.cli.host.mcp.status.lan.disabled = accesso lan: disattivato sulla porta { $port }
 
-journal.cli.host.mcp.status.lan.enabled = porta lan: attivata alla porta { $port }
+journal.cli.host.mcp.status.lan.enabled = accesso lan: attivato sulla porta { $port }
 
-journal.cli.host.mcp.status.local.disabled = porta locale: non attivata a { $resource }
+journal.cli.host.mcp.status.local.disabled = accesso locale: non attivato su { $resource }
 
-journal.cli.host.mcp.status.local.enabled = porta locale: attivata a { $resource }
+journal.cli.host.mcp.status.local.enabled = accesso locale: attivato su { $resource }
 
-journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = solo stato di capacità/configurazione { $literal_mcp }; questo non riporta la vitalità del servizio.
+journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = solo lo stato della funzionalità e della configurazione { $literal_mcp }. Questo stato non indica se il servizio è in esecuzione.
 
 journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status }: non è stato possibile leggere il registro dei token bearer: { $error }
 
@@ -2120,7 +2120,7 @@ journal.cli.host.mcp.token.create.help = uso: { $syntax }{ $line_break }{ $line_
 
 journal.cli.host.mcp.token.created.bearer.token.for.label = Token bearer creato per l'etichetta { $label }.
 
-journal.cli.host.mcp.token.grant.before.the.agent.connects.an.agent.that.connected.first = Concedi prima che l'agente si connetta. Un agente che si è connesso prima conserva il suo vecchio elenco di strumenti finché non si riconnette.
+journal.cli.host.mcp.token.grant.before.the.agent.connects.an.agent.that.connected.first = Concedi l'accesso prima che l'agente si connetta. Se si è già connesso, mantiene l'elenco precedente degli strumenti finché non si riconnette.
 
 journal.cli.host.mcp.token.help = uso: { $syntax }{ $line_break }{ $line_break }Gestisci i token bearer { $term }.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $line_break }sottocomandi:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_6 }Crea un token bearer per una connessione{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_8 }Elenca i token{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_6 }Revoca un token{ $line_break }
 
@@ -2166,15 +2166,15 @@ journal.cli.host.open.run.open.url.path = apri il tuo diario: { $url }{ $path }
 
 journal.cli.host.open.socket.linux.down.isn.t.running.for.this = il tuo diario non è in esecuzione per questo account su questo computer, quindi non c'è niente da aprire. avvialo con { $literal_1 }.
 
-journal.cli.host.open.socket.linux.old.running.older.than.this.command = il tuo diario in esecuzione è più vecchio di questo comando. riavvialo con { $literal_1 }, poi { $literal_2 }, e riprova.
+journal.cli.host.open.socket.linux.old.running.older.than.this.command = il tuo diario in esecuzione è di una versione precedente a quella di questo comando. riavvialo con { $literal_1 }, poi { $literal_2 }, e riprova.
 
 journal.cli.host.open.socket.mac.down.isn.t.running.for.this = il tuo diario non è in esecuzione per questo account su questo computer, quindi non c'è niente da aprire. apri l'app del diario per avviarlo.
 
-journal.cli.host.open.socket.mac.old.running.older.than.this.command = il tuo diario in esecuzione è più vecchio di questo comando. esci dall'app del diario, aprila di nuovo, e riprova.
+journal.cli.host.open.socket.mac.old.running.older.than.this.command = il tuo diario in esecuzione è di una versione precedente a quella di questo comando. esci dall'app del diario, aprila di nuovo, e riprova.
 
 journal.cli.host.open.socket.windows.down.isn.t.running.for.this = il tuo diario non è in esecuzione per questo account su questo computer, quindi non c'è niente da aprire. avvialo dall'app del diario e riprova.
 
-journal.cli.host.open.socket.windows.old.running.older.than.this.command = il tuo diario in esecuzione è più vecchio di questo comando. riavvialo dall'app del diario, e riprova.
+journal.cli.host.open.socket.windows.old.running.older.than.this.command = il tuo diario in esecuzione è di una versione precedente a quella di questo comando. riavvialo dall'app del diario, e riprova.
 
 journal.cli.host.open.usage = uso: { $syntax }{ $line_break }
 
@@ -2200,7 +2200,7 @@ journal.cli.host.parser.direct.port.value.argument.direct.port.must.be.between.n
 
 journal.cli.host.parser.grab.argument.out.expected.one.argument = { $command }: errore: argomento { $flag }: atteso un solo argomento
 
-journal.cli.host.parser.grab.path.tokens.must.be.valid.unicode = { $command }: errore: i token di percorso devono essere Unicode validi
+journal.cli.host.parser.grab.path.tokens.must.be.valid.unicode = { $command }: errore: i token del percorso devono essere codificati in Unicode valido
 
 journal.cli.host.parser.grab.unrecognized.arguments.arguments = { $command }: errore: argomenti non riconosciuti: { $arguments }
 
@@ -2208,7 +2208,7 @@ journal.cli.host.parser.mcp.activity.expected.argument.after.name = { $command }
 
 journal.cli.host.parser.mcp.activity.limit.must.be.between.n1.and.n1000 = { $command }: errore: { $flag } deve essere compreso tra 1 e 1000
 
-journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: errore: { $name } deve essere non vuoto
+journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: errore: { $name } non può essere vuoto
 
 journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: errore: opzione sconosciuta { $other }; accettati: { $flag }, { $flag_2 }, { $flag_3 }, { $flag_4 }, { $flag_5 }, { $flag_6 }, { $flag_7 }, { $flag_8 }, { $flag_9 }
 
@@ -2230,13 +2230,13 @@ journal.cli.host.parser.mcp.pairing.invalid.mcp.pairing.command.value = { $comma
 
 journal.cli.host.parser.mcp.pairing.the.following.arguments.are.required.generate.revoke = { $command }: errore: i seguenti argomenti sono obbligatori: { $literal }, { $literal_2 }
 
-journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: errore: porta sconosciuta, scegli una tra { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
+journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command }: errore: accesso sconosciuto. Scegli uno di questi valori: { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
 
 journal.cli.host.parser.mcp.permission.invalid.mcp.permission.command.value = { $command }: errore: comando di permesso { $term } non valido: { $value }
 
 journal.cli.host.parser.mcp.permission.set.at.least.one.category.is.required = { $command }: errore: almeno un { $flag } è obbligatorio
 
-journal.cli.host.parser.mcp.permission.set.category.must.be.nonempty = { $command }: errore: la categoria deve essere non vuota
+journal.cli.host.parser.mcp.permission.set.category.must.be.nonempty = { $command }: errore: la categoria non può essere vuota
 
 journal.cli.host.parser.mcp.permission.set.category.must.be.valid.utf.n8.and.nonempty = { $command }: errore: la categoria deve essere { $term } valido e non vuota
 
@@ -2246,13 +2246,13 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.facet = { $co
 
 journal.cli.host.parser.mcp.permission.set.expected.argument.after.places.precision = { $command }: errore: argomento atteso dopo { $flag }
 
-journal.cli.host.parser.mcp.permission.set.facet.name.must.be.nonempty = { $command }: errore: il nome della facetta deve essere non vuoto
+journal.cli.host.parser.mcp.permission.set.facet.name.must.be.nonempty = { $command }: errore: il nome della facetta non può essere vuoto
 
 journal.cli.host.parser.mcp.permission.set.facet.name.must.be.valid.utf.n8.and.nonempty = { $command }: errore: il nome della facetta deve essere { $term } valido e non vuoto
 
 journal.cli.host.parser.mcp.permission.set.places.precision.must.be.nonempty = { $command }: errore: la precisione dei luoghi deve essere non vuota
 
-journal.cli.host.parser.mcp.permission.set.places.precision.must.be.valid.utf.n8.and.nonempty = { $command }: errore: la precisione dei luoghi deve essere { $term } valido e non vuota
+journal.cli.host.parser.mcp.permission.set.places.precision.must.be.valid.utf.n8.and.nonempty = { $command }: errore: la precisione dei luoghi va indicata in { $term } valido e non può essere vuota
 
 journal.cli.host.parser.mcp.permission.set.places.precision.repeated = { $command }: errore: { $flag } può essere indicato una sola volta
 
@@ -2268,9 +2268,9 @@ journal.cli.host.parser.mcp.probe.tool.is.required = { $command }: errore: { $fl
 
 journal.cli.host.parser.mcp.target.created.cannot.be.used.with.token = { $command }: errore: { $flag } non può essere usato con { $flag_2 }
 
-journal.cli.host.parser.mcp.target.created.timestamp.must.be.nonempty = { $command }: errore: il timestamp di creazione deve essere non vuoto
+journal.cli.host.parser.mcp.target.created.timestamp.must.be.nonempty = { $command }: errore: il timestamp di creazione non può essere vuoto
 
-journal.cli.host.parser.mcp.target.created.timestamp.must.be.valid.utf.n8.and.nonempty = { $command }: errore: il timestamp di creazione deve essere { $term } valido e non vuoto
+journal.cli.host.parser.mcp.target.created.timestamp.must.be.valid.utf.n8.and.nonempty = { $command }: errore: il timestamp di creazione va indicato in { $term } valido e non può essere vuoto
 
 journal.cli.host.parser.mcp.target.expected.argument.after.created = { $command }: errore: argomento atteso dopo { $flag }
 
@@ -2278,17 +2278,17 @@ journal.cli.host.parser.mcp.target.expected.argument.after.oauth = { $command }:
 
 journal.cli.host.parser.mcp.target.expected.argument.after.token = { $command }: errore: argomento atteso dopo { $flag }
 
-journal.cli.host.parser.mcp.target.oauth.client.id.must.be.nonempty = { $command }: errore: oauth client-id deve essere non vuoto
+journal.cli.host.parser.mcp.target.oauth.client.id.must.be.nonempty = { $command }: errore: oauth client-id non può essere vuoto
 
-journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: errore: oauth client-id deve essere { $term } valido e non vuoto
+journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: errore: oauth client-id va indicato in { $term } valido e non può essere vuoto
 
-journal.cli.host.parser.mcp.target.one.of.token.or.oauth.is.required = { $command }: errore: è obbligatorio uno tra { $flag } o { $flag_2 }
+journal.cli.host.parser.mcp.target.one.of.token.or.oauth.is.required = { $command }: errore: specifica una delle opzioni { $flag } e { $flag_2 }
 
 journal.cli.host.parser.mcp.target.specify.either.token.or.oauth.not.both = { $command }: errore: specifica { $flag } oppure { $flag_2 }, non entrambi
 
-journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command }: errore: l'etichetta del token deve essere non vuota
+journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command }: errore: l'etichetta del token non può essere vuota
 
-journal.cli.host.parser.mcp.target.token.label.must.be.valid.utf.n8.and.nonempty = { $command }: errore: l'etichetta del token deve essere { $term } valido e non vuota
+journal.cli.host.parser.mcp.target.token.label.must.be.valid.utf.n8.and.nonempty = { $command }: errore: l'etichetta del token va indicata in { $term } valido e non può essere vuota
 
 journal.cli.host.parser.mcp.target.unexpected.argument.option = { $command }: errore: argomento imprevisto: { $option }
 
@@ -2298,7 +2298,7 @@ journal.cli.host.parser.mcp.token.invalid.mcp.token.command.value = { $command }
 
 journal.cli.host.parser.mcp.token.label.expected.exactly.one.label.label.argument = { $command }: errore: atteso esattamente un argomento { $flag } { $argument }
 
-journal.cli.host.parser.mcp.token.label.label.must.be.valid.utf.n8.and.nonempty = { $command }: errore: l'etichetta deve essere { $term } valido e non vuota
+journal.cli.host.parser.mcp.token.label.label.must.be.valid.utf.n8.and.nonempty = { $command }: errore: l'etichetta va indicata in { $term } valido e non può essere vuota
 
 journal.cli.host.parser.mcp.token.label.the.following.arguments.are.required.label.label = { $command }: errore: i seguenti argomenti sono obbligatori: { $flag } { $argument }
 
@@ -2318,7 +2318,7 @@ journal.cli.host.parser.supervisor.argument.direct.port.expected.one.argument = 
 
 journal.cli.host.parser.supervisor.argument.direct.port.invalid.int.value = { $command }: errore: argomento { $flag }: valore intero non valido
 
-journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: errore: il giorno deve essere di otto cifre ({ $argument }), ricevuto { $value }
+journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: errore: inserisci una data di otto cifre ({ $argument}). Valore ricevuto: { $value }
 
 journal.cli.host.process.admission = ammissione del processo del diario non riuscita: { $error }
 
@@ -2330,7 +2330,7 @@ journal.cli.host.render.oauth.store.error.no.such.oauth.client = { $command_sols
 
 journal.cli.host.render.supervisor.host.outcome.supervisor.failed.to.boot = non è stato possibile avviare il supervisore: { $reason }
 
-journal.cli.host.render.supervisor.host.outcome.supervisor.lifecycle.shutdown.failed.cause.readiness.self.heartbeat.identity = non è stato possibile arrestare il ciclo di vita del supervisore: causa={ $cause }, prontezza={ $readiness }, self_heartbeat={ $self_heartbeat }, identità={ $identity }
+journal.cli.host.render.supervisor.host.outcome.supervisor.lifecycle.shutdown.failed.cause.readiness.self.heartbeat.identity = arresto del supervisore non riuscito durante il ciclo di vita: cause={ $cause }, readiness={ $readiness }, self_heartbeat={ $self_heartbeat }, identity={ $identity }
 
 journal.cli.host.render.token.store.error.token = { $command_solstone_journal_mcp_token } { $operation }: { $error }
 
@@ -2358,7 +2358,7 @@ journal.cli.host.sense.help = uso: { $syntax }{ $line_break }{ $spaces_20 }{ $sy
 
 journal.cli.host.sense.sense.batch.failed = lotto sense non riuscito: { $error }
 
-journal.cli.host.sense.sense.parent.loss.admission.failed = ammissione sense per perdita del superiore non riuscita: { $error }
+journal.cli.host.sense.sense.parent.loss.admission.failed = sense non ha potuto confermare l'autorizzazione all'avvio supervisionato: { $error }
 
 journal.cli.host.sense.service.sense.service.failed = servizio sense non riuscito: { $class }
 
@@ -2370,13 +2370,13 @@ journal.cli.host.service.argument.range = errore: argomento imprevisto '{ $text 
 
 journal.cli.host.service.argument.unexpected = errore: argomento imprevisto '{ $text }'; passa la porta come { $flag } { $argument }
 
-journal.cli.host.service.conflicting.absent.systemd.state = stato assente di { $systemd } in conflitto
+journal.cli.host.service.conflicting.absent.systemd.state = { $systemd } indica che il servizio è assente, ma gli altri dati non coincidono
 
 journal.cli.host.service.could.not.clear.the.service.s.ready.state = non è stato possibile azzerare lo stato pronto del servizio: { $error }
 
 journal.cli.host.service.could.not.find.the.solstone.installation.from = non è stato possibile trovare l'installazione di { $solstone } da { $path }
 
-journal.cli.host.service.could.not.resolve.journal = non è stato possibile risolvere il diario
+journal.cli.host.service.could.not.resolve.journal = non è stato possibile individuare il percorso del diario
 
 journal.cli.host.service.could.not.resolve.the.solstone.executable = non è stato possibile risolvere l'eseguibile di { $solstone }: { $error }
 
@@ -2401,47 +2401,47 @@ journal.cli.host.service.error.details = errore: { $detail }
 journal.cli.host.service.executable.parent = l'eseguibile del servizio non ha una directory superiore
 
 journal.cli.host.service.file.absent = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario rifiutato { $path }: assente
-    [install] servizio installazione rifiutato { $path }: assente
-    [operate] servizio operazione rifiutato { $path }: assente
-    [restart] servizio riavvio rifiutato { $path }: assente
-    [route-repair] servizio riparazione del percorso rifiutato { $path }: assente
-    [status] servizio stato rifiutato { $path }: assente
-    [stop] servizio arresto rifiutato { $path }: assente
-   *[uninstall] servizio disinstallazione rifiutato { $path }: assente
+    [change-journal-folder] operazione rifiutata (cambio della cartella del diario) ({ $path }): file di servizio assente
+    [install] operazione rifiutata (installazione del servizio) ({ $path }): file di servizio assente
+    [operate] operazione rifiutata (gestione del servizio) ({ $path }): file di servizio assente
+    [restart] operazione rifiutata (riavvio del servizio) ({ $path }): file di servizio assente
+    [route-repair] operazione rifiutata (riparazione della configurazione di avvio del servizio) ({ $path }): file di servizio assente
+    [status] operazione rifiutata (controllo dello stato del servizio) ({ $path }): file di servizio assente
+    [stop] operazione rifiutata (arresto del servizio) ({ $path }): file di servizio assente
+   *[uninstall] operazione rifiutata (disinstallazione del servizio) ({ $path }): file di servizio assente
 }
 
 journal.cli.host.service.file.foreign = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario rifiutato { $path }: non riconosciuto come file di servizio creato dal diario
-    [install] servizio installazione rifiutato { $path }: non riconosciuto come file di servizio creato dal diario
-    [operate] servizio operazione rifiutato { $path }: non riconosciuto come file di servizio creato dal diario
-    [restart] servizio riavvio rifiutato { $path }: non riconosciuto come file di servizio creato dal diario
-    [route-repair] servizio riparazione del percorso rifiutato { $path }: non riconosciuto come file di servizio creato dal diario
-    [status] servizio stato rifiutato { $path }: non riconosciuto come file di servizio creato dal diario
-    [stop] servizio arresto rifiutato { $path }: non riconosciuto come file di servizio creato dal diario
-   *[uninstall] servizio disinstallazione rifiutato { $path }: non riconosciuto come file di servizio creato dal diario
+    [change-journal-folder] operazione rifiutata (cambio della cartella del diario) ({ $path }): il file non risulta creato dal diario come file di servizio
+    [install] operazione rifiutata (installazione del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
+    [operate] operazione rifiutata (gestione del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
+    [restart] operazione rifiutata (riavvio del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
+    [route-repair] operazione rifiutata (riparazione della configurazione di avvio del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
+    [status] operazione rifiutata (controllo dello stato del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
+    [stop] operazione rifiutata (arresto del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
+   *[uninstall] operazione rifiutata (disinstallazione del servizio) ({ $path }): il file non risulta creato dal diario come file di servizio
 }
 
 journal.cli.host.service.file.managed = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario rifiutato { $path }: gestito
-    [install] servizio installazione rifiutato { $path }: gestito
-    [operate] servizio operazione rifiutato { $path }: gestito
-    [restart] servizio riavvio rifiutato { $path }: gestito
-    [route-repair] servizio riparazione del percorso rifiutato { $path }: gestito
-    [status] servizio stato rifiutato { $path }: gestito
-    [stop] servizio arresto rifiutato { $path }: gestito
-   *[uninstall] servizio disinstallazione rifiutato { $path }: gestito
+    [change-journal-folder] operazione rifiutata (cambio della cartella del diario) ({ $path }): file di servizio gestito
+    [install] operazione rifiutata (installazione del servizio) ({ $path }): file di servizio gestito
+    [operate] operazione rifiutata (gestione del servizio) ({ $path }): file di servizio gestito
+    [restart] operazione rifiutata (riavvio del servizio) ({ $path }): file di servizio gestito
+    [route-repair] operazione rifiutata (riparazione della configurazione di avvio del servizio) ({ $path }): file di servizio gestito
+    [status] operazione rifiutata (controllo dello stato del servizio) ({ $path }): file di servizio gestito
+    [stop] operazione rifiutata (arresto del servizio) ({ $path }): file di servizio gestito
+   *[uninstall] operazione rifiutata (disinstallazione del servizio) ({ $path }): file di servizio gestito
 }
 
 journal.cli.host.service.file.unknown = { $operation ->
-    [change-journal-folder] servizio cambio della cartella del diario rifiutato { $path }: non è stato possibile verificare il file di servizio: { $cause }
-    [install] servizio installazione rifiutato { $path }: non è stato possibile verificare il file di servizio: { $cause }
-    [operate] servizio operazione rifiutato { $path }: non è stato possibile verificare il file di servizio: { $cause }
-    [restart] servizio riavvio rifiutato { $path }: non è stato possibile verificare il file di servizio: { $cause }
-    [route-repair] servizio riparazione del percorso rifiutato { $path }: non è stato possibile verificare il file di servizio: { $cause }
-    [status] servizio stato rifiutato { $path }: non è stato possibile verificare il file di servizio: { $cause }
-    [stop] servizio arresto rifiutato { $path }: non è stato possibile verificare il file di servizio: { $cause }
-   *[uninstall] servizio disinstallazione rifiutato { $path }: non è stato possibile verificare il file di servizio: { $cause }
+    [change-journal-folder] operazione rifiutata (cambio della cartella del diario) ({ $path }): impossibile verificare il file di servizio: { $cause }
+    [install] operazione rifiutata (installazione del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
+    [operate] operazione rifiutata (gestione del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
+    [restart] operazione rifiutata (riavvio del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
+    [route-repair] operazione rifiutata (riparazione della configurazione di avvio del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
+    [status] operazione rifiutata (controllo dello stato del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
+    [stop] operazione rifiutata (arresto del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
+   *[uninstall] operazione rifiutata (disinstallazione del servizio) ({ $path }): impossibile verificare il file di servizio: { $cause }
 }
 
 journal.cli.host.service.incomplete.systemd.property.set = insieme incompleto di proprietà { $systemd }
@@ -2458,7 +2458,7 @@ journal.cli.host.service.inspect.stale.launchd.unit = ispezione dell'unità { $l
 
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = l'installazione è cambiata durante l'attesa della nuova cartella del diario
 
-journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } ha accettato la richiesta di rilascio, ma il servizio è ancora presente
+journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } ha accettato la richiesta di rimozione del servizio, ma il servizio risulta ancora registrato
 
 journal.cli.host.service.launchd.directory.is.not.a.real.directory = la directory { $launchd } non è una directory reale
 
@@ -2486,13 +2486,13 @@ journal.cli.host.service.manager.reload.service.after.changing.journal.folder = 
 
 journal.cli.host.service.manager.reload.systemd = non è stato possibile ricaricare systemd: { $result }
 
-journal.cli.host.service.manager.reload.systemd.for.route.repair = non è stato possibile ricaricare systemd per la riparazione del percorso: { $result }
+journal.cli.host.service.manager.reload.systemd.for.route.repair = non è stato possibile ricaricare systemd per la riparazione della configurazione di avvio del servizio: { $result }
 
 journal.cli.host.service.manager.request.launchd.unload = non è stato possibile richiedere il rilascio a launchd: { $result }
 
 journal.cli.host.service.manager.restart.service = non è stato possibile riavviare il servizio: { $result }
 
-journal.cli.host.service.manager.restart.service.for.route.repair = non è stato possibile riavviare il servizio per la riparazione del percorso: { $result }
+journal.cli.host.service.manager.restart.service.for.route.repair = non è stato possibile riavviare il servizio per la riparazione della configurazione di avvio del servizio: { $result }
 
 journal.cli.host.service.manager.start.after.changing.journal.folder = non è stato possibile avviare dopo il cambio della cartella del diario: { $result }
 
@@ -2506,9 +2506,9 @@ journal.cli.host.service.manager.stop.service.before.restart = non è stato poss
 
 journal.cli.host.service.manager.stop.stale.service = non è stato possibile fermare il servizio non aggiornato: { $result }
 
-journal.cli.host.service.manager.unload.stale.launchd.service = non è stato possibile rilasciare il servizio launchd non aggiornato: { $result }
+journal.cli.host.service.manager.unload.stale.launchd.service = non è stato possibile rimuovere il servizio launchd non aggiornato: { $result }
 
-journal.cli.host.service.manager.unload.stale.service = non è stato possibile rilasciare il servizio non aggiornato: { $result }
+journal.cli.host.service.manager.unload.stale.service = non è stato possibile rimuovere il servizio non aggiornato: { $result }
 
 journal.cli.host.service.metadata = metadati: { $error }
 
