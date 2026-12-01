@@ -2956,7 +2956,7 @@ journal.window.facets.curation.response.pair.below.threshold = el par de candida
 
 journal.window.facets.curation.response.pair.rejected = no se puede fusionar una candidata rechazada
 
-journal.window.facets.curation.response.speaker.busy.detail = las sugerencias de hablantes están ocupadas; vuelve a intentarlo
+journal.window.facets.curation.response.speaker.busy.detail = se están procesando las sugerencias de hablantes. vuelve a intentarlo
 
 journal.window.facets.curation.review.total =
     { $quantity ->
@@ -2965,7 +2965,7 @@ journal.window.facets.curation.review.total =
        *[other] { $count } sugerencias para revisar. elige un grupo para empezar.
     }
 
-journal.window.facets.curation.speaker.merge.question = "{ $source_name }" y "{ $target_name }" pueden ser el mismo hablante. ¿los fusionas?
+journal.window.facets.curation.speaker.merge.question = "{ $source_name }" y "{ $target_name }" podrían ser el mismo hablante. ¿fusionarlos?
 
 journal.window.facets.curation.status.text.journal = diario
 
@@ -3029,7 +3029,7 @@ journal.window.facets.curation.suggestions.filter.only.agent = solo de { $agent_
 
 journal.window.facets.curation.suggestions.group = de tus agentes
 
-journal.window.facets.curation.suggestions.keep.name = nombre a usar
+journal.window.facets.curation.suggestions.keep.name = nombre que se usará
 
 journal.window.facets.curation.suggestions.kind.name = un nombre
 
@@ -3039,28 +3039,28 @@ journal.window.facets.curation.suggestions.kind.what.happened = qué pasó en re
 
 journal.window.facets.curation.suggestions.kind.who.said.it = quién lo dijo
 
-journal.window.facets.curation.suggestions.lines.assigned.named =
+journal.window.facets.curation.suggestions.lines.assigned.named = 
     { $quantity ->
-        [one] esta línea fue dicha por { $speaker }
-        [many] estas { $count } líneas fueron dichas por { $speaker }
-       *[other] estas { $count } líneas fueron dichas por { $speaker }
-    }
+    [one] { $speaker } dijo esta línea
+    [many] { $speaker } dijo estas { $count } líneas
+   *[other] { $speaker } dijo estas { $count } líneas
+}
 
-journal.window.facets.curation.suggestions.lines.assigned.owner =
+journal.window.facets.curation.suggestions.lines.assigned.owner = 
     { $quantity ->
-        [one] esta línea fue dicha por { $speaker_start }ti{ $speaker_end }
-        [many] estas { $count } líneas fueron dichas por { $speaker_start }ti{ $speaker_end }
-       *[other] estas { $count } líneas fueron dichas por { $speaker_start }ti{ $speaker_end }
-    }
+    [one] { $speaker_start }tú{ $speaker_end } dijiste esta línea
+    [many] { $speaker_start }tú{ $speaker_end } dijiste estas { $count } líneas
+   *[other] { $speaker_start }tú{ $speaker_end } dijiste estas { $count } líneas
+}
 
-journal.window.facets.curation.suggestions.lines.assigned.unknown =
+journal.window.facets.curation.suggestions.lines.assigned.unknown = 
     { $quantity ->
-        [one] esta línea fue dicha por { $speaker_start }alguien que no conoces{ $speaker_end }
-        [many] estas { $count } líneas fueron dichas por { $speaker_start }alguien que no conoces{ $speaker_end }
-       *[other] estas { $count } líneas fueron dichas por { $speaker_start }alguien que no conoces{ $speaker_end }
-    }
+    [one] { $speaker_start }alguien que no conoces{ $speaker_end } dijo esta línea
+    [many] { $speaker_start }alguien que no conoces{ $speaker_end } dijo estas { $count } líneas
+   *[other] { $speaker_start }alguien que no conoces{ $speaker_end } dijo estas { $count } líneas
+}
 
-journal.window.facets.curation.suggestions.name.alias = { $former_name }, también como { $new_name }
+journal.window.facets.curation.suggestions.name.alias = a { $former_name } también se le conoce como { $new_name }
 
 journal.window.facets.curation.suggestions.name.change = { $former_name } → { $new_name }
 
@@ -3121,7 +3121,7 @@ journal.window.facets.curation.suggestions.stale.chip = ya cambió
 
 journal.window.facets.curation.suggestions.stale.pair.changed.after.agent = { $first_name } o { $second_name } cambió después de que { $agent_name } sugirió esto, así que no hay nada que aceptar.
 
-journal.window.facets.curation.suggestions.stale.pair.journal.candidate = tu diario ya está preguntando si { $first_name } y { $second_name } son la misma persona. puedes responder eso en posibles duplicados.
+journal.window.facets.curation.suggestions.stale.pair.journal.candidate = tu diario ya pregunta si { $first_name } y { $second_name } son la misma persona. puedes responder en posibles duplicados.
 
 journal.window.facets.curation.suggestions.stale.pair.journal.question = tu diario tiene su propia pregunta sobre { $first_name } y { $second_name }, así que aquí no hay nada que aceptar.
 
@@ -3131,7 +3131,7 @@ journal.window.facets.curation.suggestions.suggested = sugerido
 
 journal.window.facets.curation.suggestions.then = si aceptas
 
-journal.window.facets.curation.suggestions.then.account.days = tu diario vuelve a pensar con tu relato en esta actividad, y en { $affected_days }.
+journal.window.facets.curation.suggestions.then.account.days = tu diario vuelve a pensar en esta actividad con tu relato y también en { $affected_days }.
 
 journal.window.facets.curation.suggestions.then.activities.days =
     { $quantity ->
@@ -3170,13 +3170,13 @@ journal.window.facets.curation.visible.text.source = fuente:
 
 journal.window.facets.curation.visible.text.stream = flujo:
 
-journal.window.facets.curation.window.explanation.a.close.spelling.match.was.chosen = se eligió automáticamente una coincidencia de ortografía cercana
+journal.window.facets.curation.window.explanation.a.close.spelling.match.was.chosen = se eligió automáticamente una opción con una escritura similar
 
 journal.window.facets.curation.window.explanation.couldn.t.accept.that.so.nothing = no se pudo aceptar eso, así que nada cambió. vuelve a intentarlo en un momento.
 
 journal.window.facets.curation.window.explanation.couldn.t.load.what.your.agents = no se pudo cargar lo que sugirieron tus agentes.
 
-journal.window.facets.curation.window.explanation.couldn.t.undo.that.because.you = no se pudo deshacer eso, porque lo cambiaste desde entonces. tu cambio se queda.
+journal.window.facets.curation.window.explanation.couldn.t.undo.that.because.you = no se pudo deshacer porque después hiciste otro cambio. tu cambio se conserva.
 
 journal.window.facets.curation.window.explanation.earlier.from.your.agents = lo anterior de tus agentes
 
@@ -3210,15 +3210,15 @@ journal.window.facets.curation.window.explanation.you.kept.them.separate = los d
 
 journal.window.facets.curation.window.explanation.your.account.of.it = tu relato de esto
 
-journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so = tu diario no respondió, así que esto puede que ya esté hecho. volver a intentarlo no lo hará dos veces.
+journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so = tu diario no respondió y puede que esto ya se haya hecho. si reintentas, no se hará dos veces.
 
-journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2 = tu diario no respondió, así que esto puede que ya esté aceptado. volver a intentarlo no lo aceptará dos veces.
+journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2 = tu diario no respondió y puede que esto ya se haya aceptado. si reintentas, no se aceptará dos veces.
 
 journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = tu diario va a reconsiderarlo como algo que viste o escuchaste, sin que nadie más participe.
 
-journal.window.location.day.area.unnamed = sin una localidad con nombre cerca ({ $area })
+journal.window.location.day.area.unnamed = sin una localidad identificada cerca ({ $area })
 
-journal.window.location.day.empty = se guardó la ubicación, pero no se pudo nombrar ninguna lectura.
+journal.window.location.day.empty = se guardaron datos de ubicación, pero no se pudo asignar un nombre a ninguna lectura.
 
 journal.window.location.day.heading = ubicación el { $date }
 
@@ -3272,9 +3272,9 @@ journal.window.map.accessible.name.location.accuracy = precisión de ubicación
 
 journal.window.map.accessible.name.map = mapa
 
-journal.window.map.accessible.name.map.of.the.records.listed.here = mapa de los registros listados aquí, con localidades y fronteras
+journal.window.map.accessible.name.map.of.the.records.listed.here = mapa de los registros de esta lista, con localidades y fronteras
 
-journal.window.map.accessible.name.more.of.your.location = más de tu ubicación
+journal.window.map.accessible.name.more.of.your.location = más de tu historial de ubicaciones
 
 journal.window.map.accessible.name.other.weeks.and.this.month = otras semanas y este mes
 
@@ -3292,31 +3292,31 @@ journal.window.map.accessible.name.zoom.out = alejar
 
 journal.window.map.accuracy.download.button = descargar { $size }
 
-journal.window.map.accuracy.download.explanation = son{ $slot1 }{ $size }{ $slot2 }de { $slot3 }, la misma descarga para todo el mundo, así que obtenerla no dice nada sobre dónde has estado. los nombres se buscan en tu computadora.
+journal.window.map.accuracy.download.explanation = pesa{ $slot1 }{ $size }{ $slot2 }y viene de { $slot3 }. es la misma descarga para todos, así que descargarla no revela dónde has estado. los nombres se buscan en tu computadora.
 
 journal.window.map.accuracy.download.progress = descargando precisión de ubicación:{ $slot1 }{ $received }{ $slot2 }de{ $slot3 }{ $total }. puedes seguir usando tu diario mientras se descarga.
 
-journal.window.map.accuracy.explanation.names = una visita que reporta tu teléfono se nombra por los lugares dentro del margen de error de tu teléfono: "cerca de { $slot1 }".
+journal.window.map.accuracy.explanation.names = tu teléfono reporta la visita. se usa el nombre de los lugares en su margen de error: "cerca de { $slot1 }".
 
-journal.window.map.accuracy.explanation.outlines = una visita que reporta tu teléfono se nombra por el edificio, parque o campus en el que estuvo, y por los lugares dentro del margen de error de tu teléfono: "en { $slot1 }", "cerca de { $slot2 }".
+journal.window.map.accuracy.explanation.outlines = una visita reportada por tu teléfono toma el nombre del edificio, parque o campus donde ocurrió y el de los lugares en su margen de error: "en { $slot1 }", "cerca de { $slot2 }".
 
-journal.window.map.accuracy.offered.names = con precisión de ubicación, una visita que reporta tu teléfono se nombra por los lugares dentro del margen de error de tu teléfono: "cerca de { $slot1 }".
+journal.window.map.accuracy.offered.names = con precisión de ubicación, los nombres de una visita reportada por tu teléfono se basan en los lugares dentro del margen de error de tu teléfono: "cerca de { $slot1 }".
 
-journal.window.map.accuracy.offered.outlines = con precisión de ubicación, una visita que reporta tu teléfono se nombra por el edificio, parque o campus en el que estuvo, y por los lugares dentro del margen de error de tu teléfono: "en { $slot1 }", "cerca de { $slot2 }".
+journal.window.map.accuracy.offered.outlines = con precisión de ubicación, los nombres de una visita reportada por tu teléfono se basan en el edificio, parque o campus donde ocurrió, y por los lugares dentro del margen de error de tu teléfono: "en { $slot1 }", "cerca de { $slot2 }".
 
-journal.window.map.accuracy.remove.effect = libera { $storage }; los nombres vuelven a la localidad cercana.
+journal.window.map.accuracy.remove.effect = libera { $storage }. se vuelve a usar el nombre de la localidad cercana.
 
 journal.window.map.accuracy.status.verification.unavailable = no se pudieron verificar los paquetes de precisión instalados
 
-journal.window.map.accuracy.storage.insufficient = no hay suficiente espacio libre: la precisión de ubicación necesita { $required_storage } libres, más un poco de espacio de sobra.
+journal.window.map.accuracy.storage.insufficient = no hay suficiente espacio: para la precisión de ubicación se necesitan { $required_storage } disponibles y un poco más.
 
-journal.window.map.accuracy.update.available = la precisión de ubicación está activada. una descarga más reciente está lista desde updates.solstone.app: { $size }.
+journal.window.map.accuracy.update.available = la precisión de ubicación está activada. hay una descarga más reciente en updates.solstone.app: { $size }.
 
 journal.window.map.area.label.at.place = en{ $slot1 }{ $name }
 
-journal.window.map.area.label.inside = en{ $slot1 }{ $place }
+journal.window.map.area.label.inside = dentro de{ $slot1 }{ $place }
 
-journal.window.map.area.label.inside.qualified = en{ $slot1 }{ $place }{ $slot2 }{ $qualifier }
+journal.window.map.area.label.inside.qualified = dentro de{ $slot1 }{ $place }{ $slot2 }{ $qualifier }
 
 journal.window.map.area.label.near = cerca de{ $slot1 }{ $place }{ $slot2 }{ $qualifier }
 
@@ -3436,11 +3436,11 @@ journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }a{ $slot2 }{ $last }
 
-journal.window.map.day.location.none = tu diario no tiene ubicación de { $date }. la ubicación puede haber estado en pausa o desactivada, o puede que el teléfono no haya conectado con tu diario. tu diario no puede saber cuál.
+journal.window.map.day.location.none = tu diario no tiene datos de ubicación del { $date }. la ubicación pudo estar en pausa o desactivada, o puede que el teléfono no se haya conectado con tu diario. tu diario no sabe cuál fue la causa.
 
 journal.window.map.device.android.phone = teléfono { $slot1 }
 
-journal.window.map.device.android.tablet = tablet { $slot1 }
+journal.window.map.device.android.tablet = tableta { $slot1 }
 
 journal.window.map.device.detail.tier.balanced = nivel de detalle en la app de solstone: { $level_start }lugares + idas y venidas{ $level_end }.
 
@@ -3454,9 +3454,9 @@ journal.window.map.device.from.android.phone = de tu teléfono android
 
 journal.window.map.device.from.android.phone.named = de tu teléfono android ({ $device_name })
 
-journal.window.map.device.from.android.tablet = de tu tablet android
+journal.window.map.device.from.android.tablet = de tu tableta android
 
-journal.window.map.device.from.android.tablet.named = de tu tablet android ({ $device_name })
+journal.window.map.device.from.android.tablet.named = de tu tableta android ({ $device_name })
 
 journal.window.map.device.from.ipad = de tu ipad
 
@@ -3478,77 +3478,77 @@ journal.window.map.device.from.watch = de tu reloj
 
 journal.window.map.device.from.watch.named = de tu reloj ({ $device_name })
 
-journal.window.map.device.interrupted.android.phone =
+journal.window.map.device.interrupted.android.phone = 
     { $quantity ->
-        [one] tu teléfono android dijo que la ubicación se interrumpió una vez en este día.
-        [many] tu teléfono android dijo que la ubicación se interrumpió { $count } veces en este día.
-       *[other] tu teléfono android dijo que la ubicación se interrumpió { $count } veces en este día.
+        [one] tu teléfono android reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu teléfono android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu teléfono android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
     }
 
-journal.window.map.device.interrupted.android.phone.twice = tu teléfono android dijo que la ubicación se interrumpió dos veces en este día.
+journal.window.map.device.interrupted.android.phone.twice = tu teléfono android reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.android.tablet =
+journal.window.map.device.interrupted.android.tablet = 
     { $quantity ->
-        [one] tu tablet android dijo que la ubicación se interrumpió una vez en este día.
-        [many] tu tablet android dijo que la ubicación se interrumpió { $count } veces en este día.
-       *[other] tu tablet android dijo que la ubicación se interrumpió { $count } veces en este día.
+        [one] tu tableta android reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu tableta android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu tableta android reportó que se interrumpió el registro de ubicación { $count } veces ese día.
     }
 
-journal.window.map.device.interrupted.android.tablet.twice = tu tablet android dijo que la ubicación se interrumpió dos veces en este día.
+journal.window.map.device.interrupted.android.tablet.twice = tu tableta android reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.ipad =
+journal.window.map.device.interrupted.ipad = 
     { $quantity ->
-        [one] tu ipad dijo que la ubicación se interrumpió una vez en este día.
-        [many] tu ipad dijo que la ubicación se interrumpió { $count } veces en este día.
-       *[other] tu ipad dijo que la ubicación se interrumpió { $count } veces en este día.
+        [one] tu ipad reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu ipad reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu ipad reportó que se interrumpió el registro de ubicación { $count } veces ese día.
     }
 
-journal.window.map.device.interrupted.ipad.twice = tu ipad dijo que la ubicación se interrumpió dos veces en este día.
+journal.window.map.device.interrupted.ipad.twice = tu ipad reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.iphone =
+journal.window.map.device.interrupted.iphone = 
     { $quantity ->
-        [one] tu iphone dijo que la ubicación se interrumpió una vez en este día.
-        [many] tu iphone dijo que la ubicación se interrumpió { $count } veces en este día.
-       *[other] tu iphone dijo que la ubicación se interrumpió { $count } veces en este día.
+        [one] tu iphone reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu iphone reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu iphone reportó que se interrumpió el registro de ubicación { $count } veces ese día.
     }
 
-journal.window.map.device.interrupted.iphone.twice = tu iphone dijo que la ubicación se interrumpió dos veces en este día.
+journal.window.map.device.interrupted.iphone.twice = tu iphone reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.phone =
+journal.window.map.device.interrupted.phone = 
     { $quantity ->
-        [one] tu teléfono dijo que la ubicación se interrumpió una vez en este día.
-        [many] tu teléfono dijo que la ubicación se interrumpió { $count } veces en este día.
-       *[other] tu teléfono dijo que la ubicación se interrumpió { $count } veces en este día.
+        [one] tu teléfono reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu teléfono reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu teléfono reportó que se interrumpió el registro de ubicación { $count } veces ese día.
     }
 
-journal.window.map.device.interrupted.phone.twice = tu teléfono dijo que la ubicación se interrumpió dos veces en este día.
+journal.window.map.device.interrupted.phone.twice = tu teléfono reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.tablet =
+journal.window.map.device.interrupted.tablet = 
     { $quantity ->
-        [one] tu tablet dijo que la ubicación se interrumpió una vez en este día.
-        [many] tu tablet dijo que la ubicación se interrumpió { $count } veces en este día.
-       *[other] tu tablet dijo que la ubicación se interrumpió { $count } veces en este día.
+        [one] tu tableta reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu tableta reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu tableta reportó que se interrumpió el registro de ubicación { $count } veces ese día.
     }
 
-journal.window.map.device.interrupted.tablet.twice = tu tablet dijo que la ubicación se interrumpió dos veces en este día.
+journal.window.map.device.interrupted.tablet.twice = tu tableta reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.unknown =
+journal.window.map.device.interrupted.unknown = 
     { $quantity ->
-        [one] tu { $device } dijo que la ubicación se interrumpió una vez en este día.
-        [many] tu { $device } dijo que la ubicación se interrumpió { $count } veces en este día.
-       *[other] tu { $device } dijo que la ubicación se interrumpió { $count } veces en este día.
+        [one] tu { $device } reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu { $device } reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu { $device } reportó que se interrumpió el registro de ubicación { $count } veces ese día.
     }
 
-journal.window.map.device.interrupted.unknown.twice = tu { $device } dijo que la ubicación se interrumpió dos veces en este día.
+journal.window.map.device.interrupted.unknown.twice = tu { $device } reportó que se interrumpió el registro de ubicación dos veces ese día.
 
-journal.window.map.device.interrupted.watch =
+journal.window.map.device.interrupted.watch = 
     { $quantity ->
-        [one] tu reloj dijo que la ubicación se interrumpió una vez en este día.
-        [many] tu reloj dijo que la ubicación se interrumpió { $count } veces en este día.
-       *[other] tu reloj dijo que la ubicación se interrumpió { $count } veces en este día.
+        [one] tu reloj reportó que se interrumpió el registro de ubicación una vez ese día.
+        [many] tu reloj reportó que se interrumpió el registro de ubicación { $count } veces ese día.
+       *[other] tu reloj reportó que se interrumpió el registro de ubicación { $count } veces ese día.
     }
 
-journal.window.map.device.interrupted.watch.twice = tu reloj dijo que la ubicación se interrumpió dos veces en este día.
+journal.window.map.device.interrupted.watch.twice = tu reloj reportó que se interrumpió el registro de ubicación dos veces ese día.
 
 journal.window.map.device.phone = teléfono
 
@@ -3560,7 +3560,7 @@ journal.window.map.device.precision.off = la ubicación precisa está desactivad
 
 journal.window.map.device.precision.off.android.phone = la ubicación precisa está desactivada para solstone en tu teléfono android, así que sus lecturas nombran la localidad, no el edificio.
 
-journal.window.map.device.precision.off.android.tablet = la ubicación precisa está desactivada para solstone en tu tablet android, así que sus lecturas nombran la localidad, no el edificio.
+journal.window.map.device.precision.off.android.tablet = la ubicación precisa está desactivada para solstone en tu tableta android, así que sus lecturas nombran la localidad, no el edificio.
 
 journal.window.map.device.precision.off.ipad = la ubicación precisa está desactivada para solstone en tu ipad, así que sus lecturas nombran la localidad, no el edificio.
 
@@ -3568,7 +3568,7 @@ journal.window.map.device.precision.off.iphone = la ubicación precisa está des
 
 journal.window.map.device.precision.off.phone = la ubicación precisa está desactivada para solstone en tu teléfono, así que sus lecturas nombran la localidad, no el edificio.
 
-journal.window.map.device.precision.off.tablet = la ubicación precisa está desactivada para solstone en tu tablet, así que sus lecturas nombran la localidad, no el edificio.
+journal.window.map.device.precision.off.tablet = la ubicación precisa está desactivada para solstone en tu tableta, así que sus lecturas nombran la localidad, no el edificio.
 
 journal.window.map.device.precision.off.watch = la ubicación precisa está desactivada para solstone en tu reloj, así que sus lecturas nombran la localidad, no el edificio.
 
@@ -3576,9 +3576,9 @@ journal.window.map.device.stay.android.phone = una estancia que tu diario calcul
 
 journal.window.map.device.stay.android.phone.named = una estancia que tu diario calculó a partir de lecturas de tu teléfono android ({ $device_name })
 
-journal.window.map.device.stay.android.tablet = una estancia que tu diario calculó a partir de lecturas de tu tablet android
+journal.window.map.device.stay.android.tablet = una estancia que tu diario calculó a partir de lecturas de tu tableta android
 
-journal.window.map.device.stay.android.tablet.named = una estancia que tu diario calculó a partir de lecturas de tu tablet android ({ $device_name })
+journal.window.map.device.stay.android.tablet.named = una estancia que tu diario calculó a partir de lecturas de tu tableta android ({ $device_name })
 
 journal.window.map.device.stay.ipad = una estancia que tu diario calculó a partir de lecturas de tu ipad
 
@@ -3592,23 +3592,23 @@ journal.window.map.device.stay.phone = una estancia que tu diario calculó a par
 
 journal.window.map.device.stay.phone.named = una estancia que tu diario calculó a partir de lecturas de tu teléfono ({ $device_name })
 
-journal.window.map.device.stay.tablet = una estancia que tu diario calculó a partir de lecturas de tu tablet
+journal.window.map.device.stay.tablet = una estancia que tu diario calculó a partir de lecturas de tu tableta
 
-journal.window.map.device.stay.tablet.named = una estancia que tu diario calculó a partir de lecturas de tu tablet ({ $device_name })
+journal.window.map.device.stay.tablet.named = una estancia que tu diario calculó a partir de lecturas de tu tableta ({ $device_name })
 
 journal.window.map.device.stay.watch = una estancia que tu diario calculó a partir de lecturas de tu reloj
 
 journal.window.map.device.stay.watch.named = una estancia que tu diario calculó a partir de lecturas de tu reloj ({ $device_name })
 
-journal.window.map.device.tablet = tablet
+journal.window.map.device.tablet = tableta
 
 journal.window.map.device.visit.android.phone = una visita que reportó tu teléfono android
 
 journal.window.map.device.visit.android.phone.named = una visita que reportó tu teléfono android ({ $device_name })
 
-journal.window.map.device.visit.android.tablet = una visita que reportó tu tablet android
+journal.window.map.device.visit.android.tablet = una visita que reportó tu tableta android
 
-journal.window.map.device.visit.android.tablet.named = una visita que reportó tu tablet android ({ $device_name })
+journal.window.map.device.visit.android.tablet.named = una visita que reportó tu tableta android ({ $device_name })
 
 journal.window.map.device.visit.ipad = una visita que reportó tu ipad
 
@@ -3622,15 +3622,15 @@ journal.window.map.device.visit.phone = una visita que reportó tu teléfono
 
 journal.window.map.device.visit.phone.named = una visita que reportó tu teléfono ({ $device_name })
 
-journal.window.map.device.visit.tablet = una visita que reportó tu tablet
+journal.window.map.device.visit.tablet = una visita que reportó tu tableta
 
-journal.window.map.device.visit.tablet.named = una visita que reportó tu tablet ({ $device_name })
+journal.window.map.device.visit.tablet.named = una visita que reportó tu tableta ({ $device_name })
 
 journal.window.map.device.visit.watch = una visita que reportó tu reloj
 
 journal.window.map.device.visit.watch.named = una visita que reportó tu reloj ({ $device_name })
 
-journal.window.map.disclosure.label.how.places.are.worked.out = cómo se calculan los lugares
+journal.window.map.disclosure.label.how.places.are.worked.out = cómo se identifican los lugares
 
 journal.window.map.disclosure.label.how.the.month.is.drawn = cómo se dibuja el mes
 
@@ -3661,26 +3661,26 @@ journal.window.map.entry.readings.within = cada lectura aquí, con su margen de 
 
 journal.window.map.entry.reported.visit = una visita que{ $slot1 }{ $device }{ $slot2 }reportó
 
-journal.window.map.entry.stay.margin.inside.place = estas lecturas, con sus márgenes, quedan todas dentro de { $margin_meters } m de su centro, y todo eso está dentro de { $place }.
+journal.window.map.entry.stay.margin.inside.place = estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro, y todo eso está dentro de { $place }.
 
-journal.window.map.entry.stay.margin.near.place = { $place } está a { $distance_meters } m; estas lecturas, con sus márgenes, quedan todas dentro de { $margin_meters } m de su centro.
+journal.window.map.entry.stay.margin.near.place = { $place } está a { $distance_meters } m; estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro.
 
-journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; estas lecturas, con sus márgenes, quedan todas dentro de { $margin_meters } m de su centro.
+journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro.
 
-journal.window.map.entry.stay.precise.reason =
+journal.window.map.entry.stay.precise.reason = 
     { $quantity ->
         [one] { $count } lectura precisa está listada para esta estancia.
-        [many] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron dentro de 100 m de la primera de ellas durante al menos cinco minutos. sus tiempos son los de la primera y la última de ellas.
-       *[other] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron dentro de 100 m de la primera de ellas durante al menos cinco minutos. sus tiempos son los de la primera y la última de ellas.
+        [many] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron a no más de 100 m de la primera durante al menos cinco minutos. las horas de inicio y fin son las de la primera y la última lectura.
+       *[other] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron a no más de 100 m de la primera durante al menos cinco minutos. las horas de inicio y fin son las de la primera y la última lectura.
     }
 
 journal.window.map.entry.stay.recorded.device = una estancia que tu diario calculó a partir de lecturas de { $device }
 
-journal.window.map.entry.stay.within = estas lecturas, con sus márgenes, quedan todas dentro de { $area }.
+journal.window.map.entry.stay.within = estas lecturas, con sus márgenes de error, quedan todas dentro de { $area }.
 
-journal.window.map.entry.time.arrival = llegó{ $slot1 }{ $time }
+journal.window.map.entry.time.arrival = llegada:{ $slot1 }{ $time }
 
-journal.window.map.entry.time.departure = salió{ $slot1 }{ $time }
+journal.window.map.entry.time.departure = salida:{ $slot1 }{ $time }
 
 journal.window.map.entry.time.missing.arrival = no se conoce la llegada
 
@@ -3693,17 +3693,17 @@ journal.window.map.entry.transcripts.segments =
        *[other] abrir en transcripciones: { $count } segmentos
     }
 
-journal.window.map.entry.visit.margin.inside.place = tu teléfono te ubicó dentro de { $margin_meters } m, y todo eso está dentro de { $place }.
+journal.window.map.entry.visit.margin.inside.place = tu teléfono estimó tu ubicación con un margen de { $margin_meters } m, y todo eso está dentro de { $place }.
 
-journal.window.map.entry.visit.margin.near.place = { $place } está a { $distance_meters } m; tu teléfono te ubicó dentro de { $margin_meters } m.
+journal.window.map.entry.visit.margin.near.place = { $place } está a { $distance_meters } m; tu teléfono estimó tu ubicación con un margen de { $margin_meters } m.
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; tu teléfono te ubicó dentro de { $margin_meters } m.
+journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; tu teléfono estimó tu ubicación con un margen de { $margin_meters } m.
 
-journal.window.map.entry.visit.margin.too.wide = tu teléfono te ubicó dentro de { $margin_meters } m, demasiado amplio para nombrar un edificio o los lugares cercanos.
+journal.window.map.entry.visit.margin.too.wide = tu teléfono estimó tu ubicación con un margen de { $margin_meters } m. el margen es demasiado amplio para identificar un edificio o los lugares cercanos.
 
 journal.window.map.entry.visit.within = la posición de tu teléfono, con su margen de error, está dentro de { $area }.
 
-journal.window.map.field.label.call.it = llamarlo
+journal.window.map.field.label.call.it = nombre para este lugar
 
 journal.window.map.field.label.hide.this.place = ocultar este lugar
 
@@ -3777,28 +3777,28 @@ journal.window.map.month.area.distance.first =
         [south-east] { $distance } km al sureste de la primera área de la lista
     }
 
-journal.window.map.month.area.distance.month =
+journal.window.map.month.area.distance.month = 
     { $direction ->
-       *[east] { $distance } km al este del área más concurrida
-        [north-east] { $distance } km al noreste del área más concurrida
-        [north] { $distance } km al norte del área más concurrida
-        [north-west] { $distance } km al noroeste del área más concurrida
-        [west] { $distance } km al oeste del área más concurrida
-        [south-west] { $distance } km al suroeste del área más concurrida
-        [south] { $distance } km al sur del área más concurrida
-        [south-east] { $distance } km al sureste del área más concurrida
+       *[east] { $distance } km al este del área con más días
+        [north-east] { $distance } km al noreste del área con más días
+        [north] { $distance } km al norte del área con más días
+        [north-west] { $distance } km al noroeste del área con más días
+        [west] { $distance } km al oeste del área con más días
+        [south-west] { $distance } km al suroeste del área con más días
+        [south] { $distance } km al sur del área con más días
+        [south-east] { $distance } km al sureste del área con más días
     }
 
-journal.window.map.month.area.distance.trip =
+journal.window.map.month.area.distance.trip = 
     { $direction ->
-       *[east] { $distance } km al este del área más concurrida de este viaje
-        [north-east] { $distance } km al noreste del área más concurrida de este viaje
-        [north] { $distance } km al norte del área más concurrida de este viaje
-        [north-west] { $distance } km al noroeste del área más concurrida de este viaje
-        [west] { $distance } km al oeste del área más concurrida de este viaje
-        [south-west] { $distance } km al suroeste del área más concurrida de este viaje
-        [south] { $distance } km al sur del área más concurrida de este viaje
-        [south-east] { $distance } km al sureste del área más concurrida de este viaje
+       *[east] { $distance } km al este del área con más días de este viaje
+        [north-east] { $distance } km al noreste del área con más días de este viaje
+        [north] { $distance } km al norte del área con más días de este viaje
+        [north-west] { $distance } km al noroeste del área con más días de este viaje
+        [west] { $distance } km al oeste del área con más días de este viaje
+        [south-west] { $distance } km al suroeste del área con más días de este viaje
+        [south] { $distance } km al sur del área con más días de este viaje
+        [south-east] { $distance } km al sureste del área con más días de este viaje
     }
 
 journal.window.map.month.area.live.days =
@@ -3808,12 +3808,12 @@ journal.window.map.month.area.live.days =
        *[other] { $name }, { $count } días este mes
     }
 
-journal.window.map.month.area.open.stops =
+journal.window.map.month.area.open.stops = 
     { $quantity ->
-        [one] 1 visita no tiene su llegada o su salida, así que su tiempo no está en las horas ni en las noches. su día sí cuenta.
-        [many] { $count } visitas no tienen una llegada o una salida, así que su tiempo no está en las horas ni en las noches. sus días sí cuentan.
-       *[other] { $count } visitas no tienen una llegada o una salida, así que su tiempo no está en las horas ni en las noches. sus días sí cuentan.
-    }
+    [one] falta la hora de llegada o de salida de 1 visita. su duración no suma horas ni noches, pero el día sí cuenta.
+    [many] falta la hora de llegada o de salida de { $count } visitas. su duración no suma horas ni noches, pero sus días sí cuentan.
+   *[other] falta la hora de llegada o de salida de { $count } visitas. su duración no suma horas ni noches, pero sus días sí cuentan.
+}
 
 journal.window.map.month.area.size = un área de { $size } de ancho
 
@@ -3889,7 +3889,7 @@ journal.window.map.month.areas.show.all =
 
 journal.window.map.month.choice.trip = en el viaje{ $slot2 }del{ $slot1 }{ $date }
 
-journal.window.map.month.day.location.none = tu diario no tiene ubicación de{ $slot1 }{ $date }. la ubicación puede haber estado en pausa o desactivada, o el teléfono puede no haber conectado con tu diario. tu diario no puede saber cuál.
+journal.window.map.month.day.location.none = tu diario no tiene datos de ubicación del{ $slot1 }{ $date }. la ubicación pudo estar en pausa o desactivada, o el teléfono pudo no conectarse con tu diario. tu diario no sabe la causa.
 
 journal.window.map.month.day.stay.readings =
     { $quantity ->
@@ -3900,11 +3900,11 @@ journal.window.map.month.day.stay.readings =
 
 journal.window.map.month.days.show.fewer = mostrar menos días
 
-journal.window.map.month.explanation.midnight = solo el tiempo dentro de{ $slot1 }{ $month }{ $slot2 }cuenta. una visita que empezó el{ $slot5 }{ $day } de{ $slot4 }{ $previous }{ $slot3 }cuenta desde la medianoche.
+journal.window.map.month.explanation.midnight = solo cuenta el tiempo de{ $slot1 }{ $month }.{ $slot2 }una visita que comenzó el{ $slot3 }{ $day } de{ $slot4 }{ $previous }{ $slot5 }cuenta desde medianoche.
 
 journal.window.map.month.heading = { $month }{ $slot1 }{ $year }
 
-journal.window.map.month.live.areas.all = mostrando todas las áreas
+journal.window.map.month.live.areas.all = se muestran todas las áreas
 
 journal.window.map.month.live.choice.none = nada elegido
 
@@ -3937,41 +3937,41 @@ journal.window.map.month.map.area.summary.home =
        *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho. las mismas áreas están listadas en áreas de este mes.
     }
 
-journal.window.map.month.map.group.summary =
+journal.window.map.month.map.group.summary = 
     { $shaded_quantity ->
         [one] { $area_quantity ->
-        [one] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que guarda el { $areas } área listada en áreas de este mes.
-        [many] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que guarda las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que guarda las { $areas } áreas listadas en áreas de este mes.
+        [one] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene el { $areas } área listada en áreas de este mes.
+        [many] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
     }
         [many] { $area_quantity ->
-        [one] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan el { $areas } área listada en áreas de este mes.
-        [many] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan las { $areas } áreas listadas en áreas de este mes.
+        [one] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
+        [many] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
     }
        *[other] { $area_quantity ->
-        [one] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan el { $areas } área listada en áreas de este mes.
-        [many] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan las { $areas } áreas listadas en áreas de este mes.
+        [one] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
+        [many] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
     }
     }
 
-journal.window.map.month.map.group.summary.home =
+journal.window.map.month.map.group.summary.home = 
     { $shaded_quantity ->
         [one] { $area_quantity ->
-        [one] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que guarda el { $areas } área listada en áreas de este mes.
-        [many] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que guarda las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que guarda las { $areas } áreas listadas en áreas de este mes.
+        [one] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene el { $areas } área listada en áreas de este mes.
+        [many] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa del área alrededor de { $area }: { $shaded_areas } área sombreada, de { $size } de ancho, que contiene las { $areas } áreas listadas en áreas de este mes.
     }
         [many] { $area_quantity ->
-        [one] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan el { $areas } área listada en áreas de este mes.
-        [many] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan las { $areas } áreas listadas en áreas de este mes.
+        [one] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
+        [many] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
     }
        *[other] { $area_quantity ->
-        [one] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan el { $areas } área listada en áreas de este mes.
-        [many] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan las { $areas } áreas listadas en áreas de este mes.
-       *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que guardan las { $areas } áreas listadas en áreas de este mes.
+        [one] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen el { $areas } área listada en áreas de este mes.
+        [many] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
+       *[other] mapa del área alrededor de { $area }: { $shaded_areas } áreas sombreadas, cada una de { $size } de ancho, que contienen las { $areas } áreas listadas en áreas de este mes.
     }
     }
 
@@ -4040,7 +4040,7 @@ journal.window.map.month.stops.undrawn.wide =
 
 journal.window.map.month.strip.faded.bar = a una barra que se desvanece le falta la llegada o la salida.
 
-journal.window.map.month.strip.visits.and.stays = las barras llenas son visitas que reportó tu teléfono; las barras con contorno son estancias que calculó tu diario.
+journal.window.map.month.strip.visits.and.stays = las barras rellenas son visitas que reportó tu teléfono. las barras con contorno son estancias que dedujo tu diario.
 
 journal.window.map.month.time.all.day = todo el día
 
@@ -4160,7 +4160,7 @@ journal.window.map.section.heading.areas.this.month = áreas de este mes
 
 journal.window.map.section.heading.day.by.day = día a día
 
-journal.window.map.section.heading.deleting.any.of.this = eliminar cualquiera de esto
+journal.window.map.section.heading.deleting.any.of.this = eliminar parte de estos datos
 
 journal.window.map.section.heading.edit.this.place = editar este lugar
 
@@ -4182,19 +4182,19 @@ journal.window.map.text.loading.this.day.s.location = cargando la ubicación de 
 
 journal.window.map.text.loading.your.journal.s.location = cargando la ubicación de tu diario…
 
-journal.window.map.visible.text.a.hidden.place.is.off.the = un lugar oculto está fuera del mapa, y lo que tu diario escribe sobre dónde estuviste cada día lo deja fuera: en la búsqueda, para los agentes conectados y en las actividades. los resúmenes diarios nuevos también lo dejan fuera.
+journal.window.map.visible.text.a.hidden.place.is.off.the = un lugar oculto no aparece en el mapa. tu diario lo omite cuando describe dónde estuviste cada día: en la búsqueda, para los agentes conectados y en las actividades. también lo omite en los nuevos resúmenes diarios.
 
 journal.window.map.visible.text.a.night.counts.in.an.area = una noche cuenta en un área cuando una visita ahí cubre al menos dos horas entre las 22:00 y las 06:00.
 
-journal.window.map.visible.text.a.place.is.a.spot.your = un lugar es un punto donde tu teléfono reportó una visita, o una estancia, en dos fechas distintas, lo bastante cerca para ser un solo punto. la ubicación aproximada nunca forma un lugar.
+journal.window.map.visible.text.a.place.is.a.spot.your = un lugar reúne visitas reportadas por tu teléfono o estancias en dos fechas distintas, lo bastante cerca para ser un solo punto. la ubicación aproximada nunca genera un lugar.
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = un lugar dura lo que dura un segmento del que salió. elimina esos segmentos en transcripciones y el lugar, y su nombre, también se van.
+journal.window.map.visible.text.a.place.lasts.as.long.as = un lugar se conserva mientras exista un segmento del que proviene. si eliminas esos segmentos en transcripciones, también se eliminan el lugar y su nombre.
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = un lugar empieza a partir de visitas o estancias en dos o más fechas, todas dentro de 50 m entre sí y a más de 100 m de cualquier otro lugar. las posteriores dentro de 50 m de él se le unen. una estancia o visita con un margen de error de más de 50 m nunca forma uno ni se une a uno.
 
-journal.window.map.visible.text.a.place.you.hid.isn.t = un lugar que ocultaste no se dibuja. sus visitas se siguen mostrando en la lista de cada día.
+journal.window.map.visible.text.a.place.you.hid.isn.t = un lugar que ocultaste no aparece en el mapa. sus visitas siguen en la lista de cada día.
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = una estancia se calculó a partir de lecturas precisas, ninguna a más de cinco minutos de la otra, que se mantuvieron dentro de 100 m de la primera de ellas durante al menos cinco minutos. las lecturas aproximadas nunca forman una estancia. sus horas son su primera y su última lectura.
+journal.window.map.visible.text.a.stay.is.worked.out.from = una estancia se deduce de lecturas precisas, separadas por no más de cinco minutos, dentro de 100 m de la primera por al menos cinco minutos. las lecturas aproximadas nunca forman una estancia. el inicio y el fin son la primera y la última hora de lectura.
 
 journal.window.map.visible.text.a.stop.at.one.of.your = una parada en uno de tus lugares se dibuja donde está el lugar, así que un lugar nunca se divide entre dos áreas. una parada cuyo margen de error no se reportó, o es de más de 500 m, no se dibuja, y tampoco el tiempo entre paradas.
 
@@ -4206,29 +4206,29 @@ journal.window.map.visible.text.days.here = días aquí
 
 journal.window.map.visible.text.days.with.a.stop = días con una parada
 
-journal.window.map.visible.text.each.area.is.about.km.across = cada área mide alrededor de 1 km de ancho y guarda las paradas en ella: las visitas que reportó tu teléfono, y las estancias que calculó tu diario.
+journal.window.map.visible.text.each.area.is.about.km.across = cada área mide unos 1 km de ancho e incluye sus paradas: las visitas que reportó tu teléfono y las estancias que dedujo tu diario.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = cada registro de arriba se abre en transcripciones, donde eliminas sus segmentos del mismo modo que cualquier otro. un segmento eliminado sale de esta vista y de la búsqueda.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = abre cualquier registro de arriba en transcripciones y elimina sus segmentos como cualquier otro. un segmento eliminado deja de aparecer aquí y en la búsqueda.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = las barras llenas son visitas que reportó tu teléfono; las barras con contorno son estancias que calculó tu diario. cada lectura está en la página de cada día.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = las barras rellenas son visitas que reportó tu teléfono. las de contorno son estancias que dedujo tu diario. cada lectura aparece en la página de su día.
 
-journal.window.map.visible.text.for.readings.the.times.are.the = para las lecturas, las horas son la primera y la última lectura de la fila. no dicen cuánto tiempo estuviste en ninguna parte.
+journal.window.map.visible.text.for.readings.the.times.are.the = las horas indican cuándo se tomaron la primera y la última lectura de la fila. no indican cuánto tiempo estuviste en un lugar.
 
 journal.window.map.visible.text.hidden = oculto
 
 journal.window.map.visible.text.hours.are.shown.for.one.area = las horas se muestran para un área a la vez, y solo para el tiempo con ambos extremos conocidos. no se suman entre áreas, porque dos reportes pueden ubicar la misma hora en dos áreas.
 
-journal.window.map.visible.text.hours.with.both.ends.known = horas con ambos extremos conocidos
+journal.window.map.visible.text.hours.with.both.ends.known = horas con inicio y fin conocidos
 
 journal.window.map.visible.text.location.accuracy.is.on = la precisión de ubicación está activada.
 
 journal.window.map.visible.text.location.accuracy.is.unavailable = la precisión de ubicación no está disponible.
 
-journal.window.map.visible.text.location.may.have.been.paused.or = la ubicación puede haber estado en pausa o desactivada, o el teléfono puede no haber conectado con tu diario. tu diario no puede saber cuál.
+journal.window.map.visible.text.location.may.have.been.paused.or = la ubicación pudo estar en pausa o desactivada, o puede que el teléfono no se haya conectado con tu diario. tu diario no sabe la causa.
 
 journal.window.map.visible.text.location.was.kept.this.day.but = la ubicación se guardó este día, pero no hay paradas.
 
-journal.window.map.visible.text.named.features.only.streets.not.shown = solo elementos con nombre; no se muestran calles.
+journal.window.map.visible.text.named.features.only.streets.not.shown = solo elementos con nombre. las calles no se muestran.
 
 journal.window.map.visible.text.nights = noches
 
@@ -4238,13 +4238,13 @@ journal.window.map.visible.text.no.location.kept.for.this.month = sin ubicación
 
 journal.window.map.visible.text.no.places.yet = todavía no hay lugares.
 
-journal.window.map.visible.text.no.stops.to.draw.this.month = no hay paradas para dibujar este mes.
+journal.window.map.visible.text.no.stops.to.draw.this.month = no hay paradas para mostrar este mes.
 
 journal.window.map.visible.text.not.drawn.here = no se dibuja aquí:
 
 journal.window.map.visible.text.nothing.drawn.here = · aquí no hay nada dibujado
 
-journal.window.map.visible.text.on.the.map.a.run.of = en el mapa, una serie de lecturas precisas se muestra como un punto en su lectura del medio, así que un día no se lee como una ruta. la lista cuenta cada lectura.
+journal.window.map.visible.text.on.the.map.a.run.of = en el mapa, una serie de lecturas precisas aparece como un punto en la lectura intermedia. así, el día no parece una ruta. la lista cuenta todas las lecturas.
 
 journal.window.map.visible.text.saved = se guardó.
 
@@ -4258,7 +4258,7 @@ journal.window.map.visible.text.stops.in.order = paradas, en orden
 
 journal.window.map.visible.text.that.change.couldn.t.be.saved = no se pudo guardar ese cambio.
 
-journal.window.map.visible.text.the.shade.counts.days.not.hours = el sombreado cuenta días, no horas. un día cuenta una vez en un área, tenga los reportes que tenga, y una visita cuenta para su día aunque no se conozca su llegada o su salida.
+journal.window.map.visible.text.the.shade.counts.days.not.hours = el sombreado indica días, no horas. cada día cuenta una vez por área, sin importar cuántos reportes haya. una visita cuenta ese día aunque falte su hora de llegada o salida.
 
 journal.window.map.visible.text.the.stops.your.journal.holds.for = las paradas que tu diario guarda de este mes. cada área se sombrea según cuántos días tienen una parada en ella.
 
@@ -4266,29 +4266,29 @@ journal.window.map.visible.text.there.s.no.street.map.a = no hay un mapa de call
 
 journal.window.map.visible.text.there.s.no.street.map.the = no hay un mapa de calles. los nombres son los que vinieron con tu diario o los que descargaste, y no se le pide nada a ningún servicio de mapas.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = para quitar una visita o estancia, abre su día y elimina sus segmentos en transcripciones. un lugar dura lo que dura un segmento del que salió.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = para quitar una visita o estancia, abre su día y elimina sus segmentos en transcripciones. el lugar se conserva mientras exista un segmento que lo originó.
 
-journal.window.map.visible.text.what.you.call.a.place.a = lo que llamas un lugar, un nombre o casa o trabajo, se usa en la búsqueda y en el propio pensamiento de tu diario, y un agente que pueda ver transcripciones de todo tu diario puede leerlo.
+journal.window.map.visible.text.what.you.call.a.place.a = el nombre que le das a un lugar, incluso casa o trabajo, se usa en la búsqueda y en el razonamiento de tu diario. puede leerlo un agente con acceso a las transcripciones de todo tu diario.
 
 journal.window.map.visible.text.where = dónde
 
-journal.window.map.visible.text.where.starts.around.the.area.with = "dónde" empieza alrededor del área con más días: cada parada dentro de 50 km de ella. cualquier serie de días con una parada más lejos es un viaje, nombrado por sus fechas.
+journal.window.map.visible.text.where.starts.around.the.area.with = "dónde" parte del área con más días e incluye todas las paradas a 50 km o menos. una serie de días con una parada más lejos forma un viaje, que lleva sus fechas como nombre.
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can = con precisión de ubicación, una visita puede decir "cerca" de los lugares dentro del margen de error de tu teléfono. cada registro dice por qué se lee como se lee.
+journal.window.map.visible.text.with.location.accuracy.a.visit.can = con precisión de ubicación, una visita puede decir "cerca de" los lugares dentro del margen de error de tu teléfono. cada registro explica por qué lleva esa descripción.
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = con precisión de ubicación, una visita puede decir "en" un lugar cuando todo el margen de error de tu teléfono está dentro de su contorno, y "cerca" de los lugares dentro de ese margen. "dentro" significa que todo el margen está dentro de un contorno más grande, un barrio o una localidad. cada registro dice por qué se lee como se lee.
+journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = con precisión de ubicación, una visita dice "en" un lugar si todo el margen de error del teléfono queda en su contorno. dice "cerca de" los lugares en ese margen. "dentro de" indica que todo el margen cabe en un contorno mayor, un barrio o una localidad. cada registro explica su descripción.
 
-journal.window.map.visible.text.without.it.a.visit.is.named = sin eso, una visita se nombra por la localidad cercana.
+journal.window.map.visible.text.without.it.a.visit.is.named = sin esa precisión, la visita lleva el nombre de la localidad cercana.
 
-journal.window.map.visible.text.without.location.accuracy.each.reading.is = sin precisión de ubicación, cada lectura se nombra según la localidad que mejor representa su área, que no siempre es la localidad en la que estuviste. por eso dice "cerca".
+journal.window.map.visible.text.without.location.accuracy.each.reading.is = sin precisión de ubicación, cada lectura lleva el nombre de la localidad que mejor representa su área. quizá no sea donde estuviste. por eso aparece "cerca de".
 
-journal.window.map.visible.text.you.can.name.a.place.call = puedes nombrar un lugar, llamarlo casa o trabajo, u ocultarlo. ocultarlo mantiene fuera del mapa todo lo que está dentro de 50 m de él, y lo que tu diario escribe sobre dónde estuviste cada día lo deja fuera. la lista del día aquí lo sigue mostrando.
+journal.window.map.visible.text.you.can.name.a.place.call = puedes darle nombre a un lugar, llamarlo casa o trabajo, u ocultarlo. al ocultarlo, no aparecen en el mapa el lugar ni lo que está a 50 m o menos. tu diario lo omite al describir dónde estuviste cada día. la lista del día lo sigue mostrando.
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = tu diario no pudo leer la ubicación guardada de este día.
 
 journal.window.map.visible.text.your.journal.draws.this.from.the = tu diario dibuja esto a partir de las lecturas que le envió tu teléfono, y de los nombres que vinieron con tu diario o que descargaste. no se le pide nada a ningún servicio de mapas.
 
-journal.window.map.visible.text.your.phone.often.reports.an.arrival = tu teléfono a menudo reporta primero una llegada y después la visita completa. los dos reportes son una visita.
+journal.window.map.visible.text.your.phone.often.reports.an.arrival = tu teléfono a menudo reporta primero una llegada y después la visita completa. los dos reportes corresponden a una sola visita.
 
 journal.window.map.week.heading = la semana de{ $slot1 }{ $date }
 
@@ -4307,7 +4307,7 @@ journal.window.map.window.explanation.a.stay.your.journal.worked.out = una estan
 
 journal.window.map.window.explanation.a.visit.your.phone.reported = una visita que reportó tu teléfono
 
-journal.window.map.window.explanation.approximate.location.each.reading.is.only = ubicación aproximada: cada lectura solo sirve dentro de unos pocos kilómetros, lo bastante para nombrar la localidad, no el edificio.
+journal.window.map.window.explanation.approximate.location.each.reading.is.only = ubicación aproximada: cada lectura tiene un margen de unos kilómetros. basta para identificar la localidad, pero no el edificio.
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = elige un día en el calendario.
 
@@ -4323,7 +4323,7 @@ journal.window.map.window.explanation.location.accuracy.couldn.t.be.downloaded =
 
 journal.window.map.window.explanation.location.accuracy.couldn.t.be.saved = no se pudo guardar la precisión de ubicación en la carpeta de tu diario.
 
-journal.window.map.window.explanation.location.accuracy.failed.its.file.check = la precisión de ubicación no pasó la revisión de su archivo. descárgala de nuevo antes de usarla.
+journal.window.map.window.explanation.location.accuracy.failed.its.file.check = no pasó la revisión del archivo de precisión de ubicación. descárgalo de nuevo antes de usarlo.
 
 journal.window.map.window.explanation.location.comes.from.the.solstone.app = la ubicación viene de la app de solstone en tu teléfono, una vez que la activas ahí. lo que recibe entra en tu diario y aparece aquí, día a día.
 
@@ -4339,13 +4339,13 @@ journal.window.map.window.explanation.open.it.in.transcripts.to.see = ábrelo en
 
 journal.window.map.window.explanation.the.area.with.the.most.days = el área con más días
 
-journal.window.map.window.explanation.this.trip.s.busiest.area = el área más concurrida de este viaje
+journal.window.map.window.explanation.this.trip.s.busiest.area = el área con más días de este viaje
 
 journal.window.map.window.explanation.this.version.of.your.journal.has = esta versión de tu diario no tiene descarga de precisión de ubicación.
 
 journal.window.map.window.explanation.tied.for.the.most.days = empate en más días
 
-journal.window.map.window.explanation.where.two.reports.cover.the.same = cuando dos reportes cubren el mismo tiempo, las horas cuentan ese tiempo una sola vez.
+journal.window.map.window.explanation.where.two.reports.cover.the.same = si dos reportes abarcan el mismo intervalo, ese tiempo se suma una sola vez.
 
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = tu diario no pudo leer parte de la ubicación de este día.
 
